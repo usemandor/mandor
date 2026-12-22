@@ -95,7 +95,7 @@ tested packages/runner/src/script/script-place.ts
 
 **Cierre.** `npm run ci:test -- packages/vars/tests packages/runner/tests packages/host/tests/script apps/async/tests/unit-node apps/cli/tests/unit-node`.
 
-### [ ] Fase 2: Mensajes, operaciones, esquema y código generado usan lo que fijó un script
+### [x] Fase 2: Mensajes, operaciones, esquema y código generado usan lo que fijó un script
 
 **Objetivo.** Lo que se ve al pasar el ratón es lo que sale, en cualquier superficie.
 

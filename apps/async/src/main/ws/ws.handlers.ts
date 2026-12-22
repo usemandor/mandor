@@ -146,7 +146,15 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         ),
     );
     ipc.handle(CHANNELS.wsSend, (_event, raw) =>
-        sendOverSocket({ manager, opened, readSecret: deps.readSecret }, raw),
+        sendOverSocket(
+            {
+                manager,
+                opened,
+                readSecret: deps.readSecret,
+                scriptVariables: deps.scriptVariables,
+            },
+            raw,
+        ),
     );
     ipc.handle(CHANNELS.wsClose, (_event, raw) =>
         closeSocket({ manager, opened, opening, events }, raw),
@@ -157,6 +165,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         manager,
         opened,
         readSecret: deps.readSecret,
+        scriptVariables: deps.scriptVariables,
     });
 
     return () => {
@@ -181,6 +190,7 @@ type SendDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
     readSecret: ReadSecretValue;
+    scriptVariables: WsHandlerDeps['scriptVariables'];
 };
 
 async function sendOverSocket(deps: SendDeps, raw: unknown): Promise<Result<Empty>> {
@@ -208,7 +218,7 @@ async function sendOverSocket(deps: SendDeps, raw: unknown): Promise<Result<Empt
     }
 
     return socketAttempt('ws-send-failed', async () => {
-        const frame = await resolveWsSend(place, data, openedSocket);
+        const frame = await resolveWsSend(place, data, openedSocket, deps.scriptVariables);
 
         // A frame resolved for one socket never falls into the one that took its place meanwhile.
         if (deps.opened.get(id) !== openedSocket) {

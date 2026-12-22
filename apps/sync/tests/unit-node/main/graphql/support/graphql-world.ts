@@ -13,6 +13,7 @@ import {
     spyIpc,
     type IpcSpy,
 } from '@mandor/host/testing';
+import { createScriptVariables, type ScriptVariables } from '@mandor/runner';
 import { createEnvironment, createRequestItem } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
 import { buildSchema, graphqlSync } from 'graphql';
@@ -34,6 +35,8 @@ export type GraphqlWorld = {
     /** What reached the server, in order. */
     seen: Seen[];
     server: Server;
+    /** What scripts set, the same values the handlers read. */
+    scriptVariables: ScriptVariables;
 };
 
 function answer(
@@ -122,7 +125,11 @@ export function useGraphqlWorld(): GraphqlWorld {
         );
         openRepo(world.root);
         world.ipc = spyIpc();
-        world.dispose = registerGraphqlHandlers(redactingIpc(world.ipc), testDialing());
+        world.scriptVariables = createScriptVariables();
+        world.dispose = registerGraphqlHandlers(redactingIpc(world.ipc), {
+            ...testDialing(),
+            scriptVariables: world.scriptVariables,
+        });
     });
 
     afterEach(async () => {

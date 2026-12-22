@@ -68,7 +68,10 @@ const historyHandlers: AppHandlers = (ipc) => [registerHistoryHandlers(ipc, hist
 
 /** The schema of the server a GraphQL request points at, kept and asked for. */
 const graphqlHandlers: AppHandlers = (ipc, context) => [
-    registerGraphqlHandlers(ipc, dialing(context)),
+    registerGraphqlHandlers(ipc, {
+        ...dialing(context),
+        scriptVariables: context.scriptVariables,
+    }),
 ];
 
 /** The cookies the servers set, listed and edited, per environment. */
@@ -76,7 +79,10 @@ const cookiesHandlers: AppHandlers = (ipc) => [registerCookiesHandlers(ipc, cook
 
 /** A curl command read into a request, and a request written as code. */
 const codegenHandlers: AppHandlers = (ipc, context) => [
-    registerCodegenHandlers(ipc, { readSecret: (key) => readSecret(context.userDataDir, key) }),
+    registerCodegenHandlers(ipc, {
+        readSecret: (key) => readSecret(context.userDataDir, key),
+        scriptVariables: context.scriptVariables,
+    }),
 ];
 
 /** The channels only Sync answers, registered by the host after the common ones. */

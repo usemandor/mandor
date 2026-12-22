@@ -1,10 +1,11 @@
 import { graphqlOperationRequest, runOperationKind } from '@mandor/graphql';
 import type { WsOperationStartRequest } from '@mandor/ipc';
-import { type EnvironmentPlace, environmentScope, variableScopeOf } from '@mandor/runner';
+import type { EnvironmentPlace } from '@mandor/runner';
 import { itemParentOf } from '@mandor/schema';
 
 import { resolverOf, type SentThrough } from './resolve-ws-send.js';
 import type { SocketStartOperation } from './socket-manager.js';
+import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /**
  * The operation the port puts on the wire, built here and only here. The renderer hands over the
@@ -23,14 +24,14 @@ export async function resolveWsOperation(
     place: EnvironmentPlace,
     input: WsOperationStartRequest,
     socket: SentThrough,
+    set?: SetByScripts,
 ): Promise<SocketStartOperation> {
-    const scope = await environmentScope(
-        place,
-        input.workspaceId,
-        socket.environmentId,
-        itemParentOf(input.itemPath),
-    );
-    const resolve = resolverOf(variableScopeOf(scope), socket.secretsOff);
+    const at = {
+        workspaceId: input.workspaceId,
+        environmentId: socket.environmentId,
+        parentPath: itemParentOf(input.itemPath),
+    };
+    const resolve = resolverOf(await socketScope(place, at, set), socket.secretsOff);
     const { query, variables, operationName } = input.block;
 
     return {

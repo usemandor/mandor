@@ -13,12 +13,15 @@ import { resolveWsOperation } from './resolve-ws-operation.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
+import type { SetByScripts } from './socket-scope.js';
 
 /** What one operation needs: the port, how a kept value is asked for, and what each socket opened with. */
 export type OperationDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
     readSecret: ReadSecretValue;
+    /** What scripts set. Absent: no script runs. */
+    scriptVariables?: SetByScripts | undefined;
 };
 
 /**
@@ -44,7 +47,7 @@ export async function startOperationOverSocket(
     }
 
     return socketAttempt('ws-send-failed', async () => {
-        const operation = await resolveWsOperation(place, data, socket);
+        const operation = await resolveWsOperation(place, data, socket, deps.scriptVariables);
 
         // An operation resolved for one socket never falls into the one that took its place.
         if (deps.opened.get(id) !== socket) {

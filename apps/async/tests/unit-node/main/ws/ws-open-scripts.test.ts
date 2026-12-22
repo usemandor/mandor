@@ -1,6 +1,7 @@
 import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import { CHANNELS } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -68,6 +69,32 @@ function saidBefore() {
 }
 
 describe('the script that runs before a connection opens', () => {
+    /** The messages resolve with it too: a ticket fetched on connect is what the first one says. */
+    it('sets a value the messages of the connection leave with', async () => {
+        await sockets.variable('ticket', 'old');
+        await sockets.open({
+            transport: 'websocket',
+            template: { url: echo.url },
+            ...before('mandor.variables.set("ticket", "tk-9");'),
+        });
+        await waitFor(() => {
+            expect(sockets.states()).toContain('open');
+        });
+
+        const sent = await sockets.ipc.call(CHANNELS.wsSend, {
+            connectionId: 'echo',
+            workspaceId: 'payments',
+            template: 'hello {{ticket}}',
+            origin: null,
+            itemPath: null,
+        });
+
+        expect(sent).toMatchObject({ ok: true });
+        await waitFor(() => {
+            expect(JSON.stringify(sockets.frames())).toContain('hello tk-9');
+        });
+    });
+
     it('fetches a ticket, sets a value, and the socket opens with it', async () => {
         const tickets = await ticketServer();
 
