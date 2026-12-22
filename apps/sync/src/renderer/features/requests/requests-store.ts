@@ -1,4 +1,4 @@
-import type { SendableItem } from '@mandor/schema';
+import type { SendableItem, TextMemory } from '@mandor/schema';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
@@ -22,6 +22,8 @@ type RequestsActions = {
     reset: () => void;
     setExampleDraft: (resource: string, draft: ExampleDraft) => void;
     setPending: (resource: string, pending: PendingRequest) => void;
+    /** Keeps what the url bar remembers of a request; one with nothing in it leaves nothing kept. */
+    setBarMemory: (resource: string, memory: TextMemory) => void;
     /** Keeps what a request held in the kind it leaves, for when it comes back. */
     setAside: (resource: string, request: SendableItem) => void;
     setRequest: (resource: string, request: SendableItem) => void;
@@ -80,6 +82,7 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
         forget: (resource) => {
             set((state) => ({
                 asides: without(state.asides, resource),
+                barMemories: without(state.barMemories, resource),
                 exampleDrafts: without(state.exampleDrafts, resource),
                 pendings: without(state.pendings, resource),
                 reading: state.reading.filter((each) => each !== resource),
@@ -134,6 +137,15 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
         /** What was typed into an example: it waits for Ctrl+S, apart from its request's draft. */
         setExampleDraft: (resource, draft) => {
             set((state) => ({ exampleDrafts: { ...state.exampleDrafts, [resource]: draft } }));
+        },
+        setBarMemory: (resource, memory) => {
+            const isEmpty = memory.gone.length === 0 && memory.typing === undefined;
+
+            set((state) => ({
+                barMemories: isEmpty
+                    ? without(state.barMemories, resource)
+                    : { ...state.barMemories, [resource]: memory },
+            }));
         },
         setPending: (resource, pending) => {
             set((state) => ({ pendings: { ...state.pendings, [resource]: pending } }));

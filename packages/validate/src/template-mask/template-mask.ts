@@ -1,7 +1,11 @@
 import type { TextRange } from '../text-range/range-of-pointer.js';
 
-/** A `{{name}}` template, the way an environment variable is written into a text. */
-const TEMPLATE = /\{\{[^}]*\}\}/g;
+/**
+ * A `{{name}}` template, the way an environment variable is written into a text. It is one word:
+ * one left open stops at a quote, a backslash or a line break, or it would run on to the `}}` of
+ * another string and blind the quotes between them.
+ */
+const TEMPLATE = /\{\{[^}"\\\n]*\}\}/g;
 
 /**
  * The text with each template standing in for a number of its own width. A template is a value

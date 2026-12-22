@@ -9,4 +9,4 @@ params como JSON, cuya vista se descartó.
 | -------------------------------- | -------------------------------------------------------------------------------- | ------------- | --------- |
 | [01](01-docs-publicadas.md)      | Una publicación del workspace sale como archivo HTML o como enlace, sin servidor | H13 cerrado   | pendiente |
 | [02](02-variables-por-ambito.md) | Un script lee y escribe las variables de cada ámbito por su nombre               | ninguno       | pendiente |
-| [03](03-params-sin-perdidas.md)  | Escribir en la URL o en el texto masivo de Params no borra lo que ahí no se ve   | ninguno       | pendiente |
+| [03](03-params-sin-perdidas.md)  | Escribir en la URL o en el texto masivo de Params no borra lo que ahí no se ve   | ninguno       | hecho     |

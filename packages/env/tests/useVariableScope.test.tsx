@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useVariableScope } from '../src/hooks/useVariableScope.js';
-import { chainKey, reloadFolderChains } from '../src/lib/folder-chains.js';
+import { chainKey, loadFolderChain, reloadFolderChains } from '../src/lib/folder-chains.js';
 import { ItemPlaceContext } from '../src/lib/item-place.js';
 import { envStore } from '../src/env-store.js';
 
@@ -81,6 +81,36 @@ describe('useVariableScope', () => {
         expect(read).toHaveBeenCalledTimes(2);
         expect(envStore.getState().folderChains[chainKey('payments', 'pagos/altas')]).toEqual(
             chainWith('uno'),
+        );
+    });
+
+    /** The answer on its way may have left the disk before the write the reload is for. */
+    it('reads again after an answer already on its way, instead of taking it', async () => {
+        const answers: ((level: string) => void)[] = [];
+        const read = vi.spyOn(bridge.collections, 'chain').mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    answers.push((level) => {
+                        resolve(success(chainWith(level)));
+                    });
+                }),
+        );
+
+        envStore.setState({ folderChains: { [chainKey('payments', 'pagos')]: [] } });
+
+        const before = loadFolderChain('payments', 'pagos');
+        const after = reloadFolderChains('payments');
+
+        answers[0]?.('viejo');
+        await before;
+        await vi.waitFor(() => {
+            expect(read).toHaveBeenCalledTimes(2);
+        });
+        answers[1]?.('nuevo');
+        await after;
+
+        expect(envStore.getState().folderChains[chainKey('payments', 'pagos')]).toEqual(
+            chainWith('nuevo'),
         );
     });
 });

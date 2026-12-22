@@ -15,7 +15,7 @@ import { useKeyValueTableState, type KeyValueTableOptions } from './useKeyValueT
 
 type KeyValueTable = ReturnType<typeof useKeyValueTableState>;
 
-type KeyValueBodyProps = Pick<KeyValueTable, 'bulkDraft' | 'setBulkDraft'> & {
+type KeyValueBodyProps = Pick<KeyValueTable, 'bulkDraft' | 'changeBulk'> & {
     bulk: boolean;
     checkable: boolean;
     columns: KeyValueColumns;
@@ -40,7 +40,7 @@ export function PlainKeyValueTable({
     title,
     ...options
 }: PlainKeyValueTableProps): ReactNode {
-    const { bulkDraft, context, gridColumns, rootRef, rowsRef, setBulkDraft } =
+    const { bulkDraft, changeBulk, context, gridColumns, rootRef, rowsRef } =
         useKeyValueTableState(options);
 
     return (
@@ -58,7 +58,7 @@ export function PlainKeyValueTable({
                     checkable={context.checkable}
                     columns={gridColumns}
                     rowsRef={rowsRef}
-                    setBulkDraft={setBulkDraft}
+                    changeBulk={changeBulk}
                     title={title}
                 />
             </div>
@@ -70,10 +70,10 @@ export function PlainKeyValueTable({
 function KeyValueBody({
     bulk,
     bulkDraft,
+    changeBulk,
     checkable,
     columns,
     rowsRef,
-    setBulkDraft,
     title,
 }: KeyValueBodyProps) {
     const tableColumns = useMemo(() => tableColumnsOf(columns, checkable), [checkable, columns]);
@@ -89,7 +89,7 @@ function KeyValueBody({
                 >
                     <KeyValueTools />
                 </div>
-                <KeyValueBulk draft={bulkDraft} onDraftChange={setBulkDraft} />
+                <KeyValueBulk draft={bulkDraft} onDraftChange={changeBulk} />
             </div>
         );
     }

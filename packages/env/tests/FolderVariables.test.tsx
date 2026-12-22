@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
-import { chainKey } from '../src/lib/folder-chains.js';
+import { chainKey, reloadFolderChains } from '../src/lib/folder-chains.js';
 import {
     flushFolderVariablesWrite,
     scheduleFolderVariablesWrite,
@@ -165,6 +165,23 @@ describe('the writes and notes behind them', () => {
             envStore.getState().folderChains[chainKey('events', 'pedidos')]?.[0]?.settings
                 .variables,
         ).toEqual([{ ...HOST, name: 'bad name' }]);
+    });
+
+    it('keep a half-typed name on screen while another write reads the chain again', async () => {
+        const half = [HOST, { ...HOST, name: 'bad name' }];
+
+        envStore.setState({
+            folderChains: { [chainKey('events', 'pedidos')]: chainOf('folder', 'P') },
+        });
+        vi.spyOn(bridge.collections, 'chain').mockResolvedValue(success(chainOf('folder', 'P')));
+
+        scheduleFolderVariablesWrite('events', 'pedidos', half, vi.fn());
+        await reloadFolderChains('events');
+
+        expect(
+            envStore.getState().folderChains[chainKey('events', 'pedidos')]?.[0]?.settings
+                .variables,
+        ).toEqual(half);
     });
 
     it('tell a write the disk refused, and go back to what the disk holds', async () => {

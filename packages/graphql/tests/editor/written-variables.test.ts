@@ -15,6 +15,7 @@ describe('how many variables the text of an operation writes', () => {
         ['the keys before a comma that has none after it', '{ "a": 1, ', 1],
         ['a template bare for a value, and the keys after it', '{ "a": {{count}}, "b": "x" }', 2],
         ['a template between quotes', '{ "a": "{{count}}", "b": "x" }', 2],
+        ['the keys after a template left open', '{ "a": "{{x", "b": "y}}" }', 2],
         ['a template inside a name', '{ "{{key}}": 1 }', 1],
     ])('counts %s', (_what, text, count) => {
         expect(writtenVariables(text)).toBe(count);

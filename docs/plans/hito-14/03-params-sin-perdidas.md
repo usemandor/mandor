@@ -67,13 +67,14 @@ leer, y de ellos se copia solo lo que la fase nombra. La rama no se fusiona nunc
 | `matchedRequestLines` | ninguna                      | El emparejamiento es regla de dominio: qué fila es cuál. Ninguna librería sabe de filas con descripción y contrato                                                                |
 | Plantilla             | ninguna                      | Un regex                                                                                                                                                                          |
 
-El plan no añade dependencias.
+El plan no añade dependencias a las apps. Las pruebas de propiedades usan `fast-check`, solo de
+desarrollo: genera las ediciones con semilla fija y, al fallar, reduce el caso al mínimo.
 
 ## Las dos apps
 
 | Pieza                                                   | Dónde vive          | Quién la usa                                                                        |
 | ------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| `matchedRequestLines`, `unchangedEdges`                 | `packages/schema`   | barra de URL de Request; texto masivo de `packages/env`                             |
+| `typedRequestLines`, `unchangedEdges`                   | `packages/schema`   | barra de URL de Request; texto masivo de `packages/env`                             |
 | Texto masivo (`useKeyValueBulk`, `linesOfBulk`)         | `packages/env`      | toda tabla clave-valor de las dos apps: params, headers, variables                  |
 | Barra de URL que edita las filas (`splitUrlOf`, `gone`) | `apps/sync`         | solo Request: fila «Params y URL» de la tabla de diferencias, que escribe la fase 2 |
 | Plantilla                                               | `packages/validate` | editor JSONC y validación del body, las dos apps                                    |
@@ -84,7 +85,7 @@ El plan no añade dependencias.
 en este plan: la barra de Request (fase 2) y el texto masivo de `packages/env` (fases 3 y 4). Si
 la fase 3 no llegara a usarlos, vuelven a `apps/sync`.
 
-### [ ] Fase 1: Una plantilla abierta ya no se come el texto de al lado
+### [x] Fase 1: Una plantilla abierta ya no se come el texto de al lado
 
 **Objetivo.** `{"a": "{{x", "b": "y}}"}` se valida y se formatea como dos textos, no como una
 plantilla.
@@ -107,7 +108,7 @@ absent packages/validate/src/template-mask/template-mask.ts "/\{\{[^}]*\}\}/g"
 contains packages/validate/tests/template-mask/template-mask.test.ts "does not cross a quote"
 ```
 
-### [ ] Fase 2: Escribir en la barra de URL conserva las filas que la URL no muestra
+### [x] Fase 2: Escribir en la barra de URL conserva las filas que la URL no muestra
 
 **Objetivo.** En Request, teclear en la URL cambia solo los pares escritos: las filas apagadas, las
 vacías, las descripciones, el tipo y el contrato siguen. Borrar `a=1` y escribirlo otra vez
@@ -125,8 +126,10 @@ devuelve la fila que era.
 - `url-query-hidden.ts`, nuevo: qué filas no muestra la URL (apagadas, o encendidas sin clave ni
   valor) y su vuelta detrás de la encendida que las precedía. Esto cierra el hallazgo 6 de la rama
   (la fila vacía con descripción se perdía).
-- `split-bar-url.ts`, nuevo: lleva `gone` de la barra al store.
-- `requests.slice.ts` y `requests-store.ts`: `setGone` por request, olvidado al cerrar el request.
+- `split-bar-url.ts`, nuevo: lleva al store lo que la barra recuerda (`gone` y el par que se está
+  escribiendo, `typed-request-lines.ts`: a medio escribir, un par no es otro nombre).
+- `requests.slice.ts` y `requests-store.ts`: `setBarMemory` por request, olvidado al cerrar el
+  request.
 - `RequestPanel.tsx`: la barra llama a `splitBarUrl`.
 - `docs/specs/mandor.md`, tabla de diferencias, fila «Params y URL». Realtime: la URL y la tabla
   son dos dueños, y los params encendidos se suman al marcar (`effectiveUrlOf`). Request: la barra
@@ -143,17 +146,18 @@ descripción; escribir `&c=3` al final de la URL deja `b` apagado, con su descri
 `c`.
 
 ```check
-exports @mandor/schema matchedRequestLines
+exports @mandor/schema typedRequestLines
 exports @mandor/schema unchangedEdges
 tested packages/schema/src/request/matched-request-lines.ts
+tested packages/schema/src/request/typed-request-lines.ts
 tested packages/schema/src/request/unchanged-edges.ts
 tested apps/sync/src/renderer/features/requests/lib/url-query-hidden.ts
 tested apps/sync/src/renderer/features/requests/lib/split-bar-url.ts
-contains apps/sync/src/renderer/features/requests/requests.slice.ts "setGone"
+contains apps/sync/src/renderer/features/requests/requests-store.ts "setBarMemory"
 contains docs/specs/mandor.md "| Params y URL"
 ```
 
-### [ ] Fase 3: El texto masivo conserva cada fila y escribe con cada tecla
+### [x] Fase 3: El texto masivo conserva cada fila y escribe con cada tecla
 
 **Objetivo.** En las dos apps, el texto masivo de cualquier tabla clave-valor no pierde
 descripciones con claves repetidas; lo que se teclea ya está en las filas, así que enviar o cambiar
@@ -188,10 +192,10 @@ un valor y enviar sin volver a la tabla: sale lo nuevo y las dos descripciones s
 tested packages/env/src/components/key-value/key-value-bulk-rows.ts
 tested packages/env/src/components/key-value/useKeyValueBulk.ts
 contains packages/env/src/components/key-value/useKeyValueTableState.ts "useKeyValueBulk"
-matches packages/env/src/components/key-value /matchedRequestLines/
+matches packages/env/src/components/key-value /typedRequestLines/
 ```
 
-### [ ] Fase 4: Una tecla en el texto masivo solo toca las líneas que cambió
+### [x] Fase 4: Una tecla en el texto masivo solo toca las líneas que cambió
 
 **Objetivo.** Teclear en una línea del texto masivo deja intactas, con su fila, todas las líneas que
 no cambiaron, aunque tengan la misma clave que la editada.
@@ -218,7 +222,7 @@ file packages/env/tests/key-value-bulk.property.test.ts
 matches packages/env/src/components/key-value /unchangedEdges/
 ```
 
-### [ ] Fase 5: El recorrido queda probado de la tecla al disco
+### [x] Fase 5: El recorrido queda probado de la tecla al disco
 
 **Objetivo.** Una prueba de punta a punta dice que lo editado en la URL y en el texto masivo de
 Request llega al archivo sin perder filas.

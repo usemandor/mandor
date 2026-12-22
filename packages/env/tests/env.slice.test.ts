@@ -13,6 +13,7 @@ describe('the environment state a window starts with', () => {
             defaultEnvironmentIds: {},
             globals: [],
             scriptVariables: {},
+            typedChains: {},
         });
     });
 

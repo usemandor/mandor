@@ -20,7 +20,8 @@ import { graphqlBlockOf } from '../../lib/graphql-block-of.js';
 import { keepResponse } from '../../lib/keep-when-done.js';
 import { keyIntent } from '../../lib/send-shortcut.js';
 import { sendItem } from '../../lib/send-item.js';
-import { composeUrlOf, splitUrlOf } from '../../lib/url-query.js';
+import { splitBarUrl } from '../../lib/split-bar-url.js';
+import { composeUrlOf } from '../../lib/url-query.js';
 import { requestsStore } from '../../requests-store.js';
 import { IDLE_SEND } from '../../responses.slice.js';
 import { RequestActions } from '../bar/RequestActions.js';
@@ -107,9 +108,7 @@ export function RequestPanel() {
                         onPasteText={pasteCurl}
                         onSend={send}
                         onUrl={(line) => {
-                            const { query, url } = splitUrlOf(line);
-
-                            edit({ query, url });
+                            edit(splitBarUrl(resource, line, current.query));
                         }}
                         onVariablesChange={declare}
                         operation={graphqlBlockOf(current)}

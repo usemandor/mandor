@@ -100,6 +100,25 @@ describe('the headers of a collection or a folder, in its tab', () => {
         expect(cell('Value', 0)).toHaveTextContent('acme');
     });
 
+    /** The disk does not have the open line: showing it for one draw would say the text again. */
+    it('leaves the bulk text as it is being typed when the write lands', async () => {
+        const typed = 'X-Tenant:acme\n//\nX-Team:a';
+
+        vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue(success({}));
+        await show(chainOf([TENANT]));
+        fireEvent.click(screen.getByRole('button', { name: 'Bulk edit' }));
+
+        const text = screen.getByRole('textbox', { name: 'Bulk edit of pairs' });
+
+        fireEvent.change(text, { target: { value: typed } });
+        vi.spyOn(bridge.collections, 'chain').mockResolvedValue(
+            success(chainOf([TENANT, { enabled: true, key: 'X-Team', value: 'a' }])),
+        );
+        await act(() => settlePendingWrites());
+
+        expect(text).toHaveValue(typed);
+    });
+
     it('raises a toast when the write is refused, and shows what the disk holds', async () => {
         vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue(
             failure('not-found', 'the folder is gone'),

@@ -250,6 +250,8 @@ export {
     uniqueExampleName,
     withExamplesApart,
 } from './request/example-keys.js';
+export { typedRequestLines, type TextMemory } from './request/typed-request-lines.js';
+export { unchangedEdges } from './request/unchanged-edges.js';
 export type { RequestLine } from './request/request-line.js';
 export {
     DEFAULT_REQUEST_SETTINGS,

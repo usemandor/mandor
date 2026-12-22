@@ -115,6 +115,41 @@ describe('the requests store', () => {
         });
     });
 
+    describe('what the url bar remembers of a request', () => {
+        const ROW = { enabled: true, key: 'a', value: '1' };
+        const MEMORY = { gone: [ROW] };
+
+        it('is kept under the resource, and goes when its last view is gone', () => {
+            const requests = store();
+
+            requests.getState().setBarMemory('r1', MEMORY);
+            requests.getState().setBarMemory('r2', MEMORY);
+
+            expect(requests.getState().barMemories).toEqual({ r1: MEMORY, r2: MEMORY });
+
+            requests.getState().forget('r1');
+
+            expect(requests.getState().barMemories).toEqual({ r2: MEMORY });
+
+            requests.getState().reset();
+
+            expect(requests.getState().barMemories).toEqual({});
+        });
+
+        it('is not kept when there is nothing in it, and is while a pair is being written', () => {
+            const requests = store();
+            const typing = { gone: [], typing: { before: { gone: [], standing: [] }, last: ROW } };
+
+            requests.getState().setBarMemory('r1', typing);
+
+            expect(requests.getState().barMemories).toEqual({ r1: typing });
+
+            requests.getState().setBarMemory('r1', { gone: [], typing: undefined });
+
+            expect(requests.getState().barMemories).toEqual({});
+        });
+    });
+
     describe('the drafts of the examples', () => {
         const EXAMPLE = { body: '', contentType: '', name: 'Creado', status: '200' };
 

@@ -4,7 +4,7 @@ import { bridge, settlePendingWrites } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
-import { chainKey } from '../src/lib/folder-chains.js';
+import { chainKey, reloadFolderChains } from '../src/lib/folder-chains.js';
 import { scheduleFolderSettingsWrite } from '../src/lib/pending-folder-settings-write.js';
 
 const KEY = chainKey('events', 'pedidos');
@@ -206,5 +206,46 @@ describe('a setting of a folder on its way to disk', () => {
 
         expect(write.mock.calls[0]?.[0].patch).toEqual({ headers: [named] });
         expect(shown()).toEqual({ headers: [named, half] });
+    });
+
+    /** The disk showing for one draw is enough to rewrite an open text and move its caret. */
+    it('never shows the disk in place of what was typed, not even while the chain is read', async () => {
+        const seen: (FolderChainSettings | undefined)[] = [];
+        const named = { enabled: true, key: 'X-Tenant', value: 'acme' };
+        const half = { enabled: true, key: '', value: 'a medias' };
+
+        vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue(success({}));
+        answerChainWith({ headers: [named] });
+        scheduleFolderSettingsWrite('events', 'pedidos', { headers: [named, half] }, vi.fn());
+
+        const stop = envStore.subscribe(() => seen.push(shown()));
+
+        await settlePendingWrites();
+        stop();
+
+        expect(seen.length).toBeGreaterThan(0);
+        expect(seen).toEqual(seen.map(() => ({ headers: [named, half] })));
+    });
+
+    it('keeps what waits for its pause over a chain read again because the disk changed', async () => {
+        vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue(success({}));
+        answerChainWith({ auth: BASIC, description: 'Altas' });
+        scheduleFolderSettingsWrite('events', 'pedidos', { auth: BEARER }, vi.fn());
+
+        await reloadFolderChains('events');
+
+        expect(shown()).toEqual({ auth: BEARER, description: 'Altas' });
+    });
+
+    it('lets the disk win again once what was typed has landed', async () => {
+        vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue(success({}));
+        answerChainWith({ auth: BEARER });
+        scheduleFolderSettingsWrite('events', 'pedidos', { auth: BEARER }, vi.fn());
+        await settlePendingWrites();
+
+        answerChainWith({ auth: BASIC });
+        await reloadFolderChains('events');
+
+        expect(shown()).toEqual({ auth: BASIC });
     });
 });
