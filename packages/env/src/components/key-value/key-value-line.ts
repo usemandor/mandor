@@ -1,4 +1,4 @@
-import { matchedRequestLines, type KeyValueMeta } from '@mandor/schema';
+import { matchedRequestLines, unchangedEdges, type KeyValueMeta } from '@mandor/schema';
 
 import { nextLineId, type EntryLine } from '../../lib/entry-line.js';
 
@@ -137,12 +137,17 @@ function lineOfBulkRow(row: string): { disabled: boolean; key: string; value: st
     };
 }
 
+/** How the bulk text spells a line: `key:value`, commented with `//` when it is disabled. */
+function bulkSpellingOf(line: KeyValueLine): string {
+    return `${line.disabled ? '//' : ''}${line.name}:${line.value}`;
+}
+
 /**
  * The bulk text of the lines: one `key:value` per line, the disabled ones commented with `//`.
  * The text is the same table said in one column; nothing in it is a dialect of its own.
  */
 export function bulkTextOf(lines: readonly KeyValueLine[]): string {
-    return lines.map((line) => `${line.disabled ? '//' : ''}${line.name}:${line.value}`).join('\n');
+    return lines.map(bulkSpellingOf).join('\n');
 }
 
 /**
@@ -151,13 +156,20 @@ export function bulkTextOf(lines: readonly KeyValueLine[]): string {
  * brings it back. A line keeps its id, description and meta, so a pass through the bulk text
  * loses nothing the table held; a name the table never had arrives as a new line. What the text
  * leaves out is not lost: it comes back in `gone`, to be offered again to the next change.
+ *
+ * The lines the text still spells as it did, at the start and at the end, are not read again:
+ * a `key:value` cannot say every line (a value with a break, a key with a colon, a space at the
+ * end, a key that starts with `//`), and the ones nobody touched must not be rewritten into
+ * what it can. Only the text between them is read.
  */
 export function linesOfBulk(
     text: string,
     previous: readonly KeyValueLine[],
     gone: readonly KeyValueLine[] = [],
 ): { gone: KeyValueLine[]; lines: KeyValueLine[] } {
-    const spelled = text
+    const { head, middle, tail } = unchangedEdges(text, previous.map(bulkSpellingOf), '\n');
+    const tailFrom = previous.length - tail;
+    const spelled = middle
         .split('\n')
         .map((row) => row.trim())
         .filter((row) => row !== '')
@@ -166,10 +178,18 @@ export function linesOfBulk(
 
             return { enabled: !disabled, key, value };
         });
-    const matched = matchedRequestLines(spelled, bulkRowsOf(previous), bulkRowsOf(gone));
+    const matched = matchedRequestLines(
+        spelled,
+        bulkRowsOf(previous.slice(head, tailFrom)),
+        bulkRowsOf(gone),
+    );
 
     return {
         gone: matched.gone.map((row) => row.line),
-        lines: bulkLinesOf(matched.lines, previous, gone),
+        lines: [
+            ...previous.slice(0, head),
+            ...bulkLinesOf(matched.lines, previous, gone),
+            ...previous.slice(tailFrom),
+        ],
     };
 }

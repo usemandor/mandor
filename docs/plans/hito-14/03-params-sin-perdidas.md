@@ -192,7 +192,7 @@ contains packages/env/src/components/key-value/useKeyValueTableState.ts "useKeyV
 matches packages/env/src/components/key-value /matchedRequestLines/
 ```
 
-### [ ] Fase 4: Una tecla en el texto masivo solo toca las líneas que cambió
+### [x] Fase 4: Una tecla en el texto masivo solo toca las líneas que cambió
 
 **Objetivo.** Teclear en una línea del texto masivo deja intactas, con su fila, todas las líneas que
 no cambiaron, aunque tengan la misma clave que la editada.
