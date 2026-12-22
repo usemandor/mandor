@@ -92,12 +92,10 @@ describe('a workspace laid out as a specification keeps it', () => {
         const held = placedByName({
             ...DATA,
             description: 'Lo de la tienda.',
-            serverEnvironments: [{ id: 'x', name: 'x', variables: [] }],
         });
 
         expect(held).toMatchObject({ name: 'Tienda', connections: [], globals: [], docs: [] });
         expect(held).not.toHaveProperty('description');
-        expect(held).not.toHaveProperty('serverEnvironments');
         expect(held).not.toHaveProperty('collections');
     });
 });

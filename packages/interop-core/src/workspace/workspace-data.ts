@@ -76,12 +76,6 @@ export type WorkspaceData = {
     description?: string | undefined;
     connections: readonly Connection[];
     environments: readonly Environment[];
-    /**
-     * Environments a document says only as servers: a collection never carries an environment, yet
-     * the spec it leaves as keeps the address its requests were aimed at. Absent when the
-     * environments above speak for themselves.
-     */
-    serverEnvironments?: readonly Environment[] | undefined;
     /** The workspace's own auth; absent when unset or `{ inherit: true }`. */
     auth?: ConcreteAuth | undefined;
     /**

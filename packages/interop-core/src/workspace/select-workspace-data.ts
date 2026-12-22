@@ -3,7 +3,7 @@ import type { CollectionItem } from '@mandor/schema';
 import type { InteropScope } from '../scope/interop-scope.js';
 import { childrenInOrder } from './children-in-order.js';
 import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
-import { workspaceDataInScope } from './workspace-data-in-scope.js';
+import { type BesideKind, workspaceDataInScope } from './workspace-data-in-scope.js';
 import {
     collectionId,
     connectionId,
@@ -74,16 +74,17 @@ function settingsChosen(
 
 /**
  * The workspace cut down to the leaves the user left marked, named by the routes the outline
- * handed out, and to what the scope covers: a collection export never writes a connection or an
- * environment, whatever the request names. What is not a leaf is not asked: a folder with
- * nothing marked under it is gone, and one that stays keeps what it declares.
+ * handed out, and to what the scope covers: a collection export writes of the workspace only what
+ * the format takes beside a collection, whatever the request names. What is not a leaf is not
+ * asked: a folder with nothing marked under it is gone, and one that stays keeps what it declares.
  */
 export function selectWorkspaceData(
     data: WorkspaceData,
     chosen: ReadonlySet<string>,
     scope: InteropScope,
+    beside: readonly BesideKind[] = [],
 ): WorkspaceData {
-    const reached = workspaceDataInScope(data, scope);
+    const reached = workspaceDataInScope(data, scope, beside);
 
     return {
         ...reached,

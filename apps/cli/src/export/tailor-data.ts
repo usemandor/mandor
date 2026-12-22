@@ -71,7 +71,7 @@ function withoutExamples(data: WorkspaceData): WorkspaceData {
 }
 
 function withoutEnvironments(data: WorkspaceData): WorkspaceData {
-    return { ...data, environments: [], serverEnvironments: undefined };
+    return { ...data, environments: [] };
 }
 
 function withoutVariables(data: WorkspaceData): WorkspaceData {
@@ -87,10 +87,6 @@ const WITHOUT: Readonly<Record<Part, (data: WorkspaceData) => WorkspaceData>> = 
     variables: withoutVariables,
 };
 
-function known(data: WorkspaceData): Environment[] {
-    return [...data.environments, ...(data.serverEnvironments ?? [])];
-}
-
 /** Whether an environment is one of those asked for, by its name or by its id. */
 function isAsked(environment: Environment, asked: readonly string[]): boolean {
     return asked.includes(environment.name) || asked.includes(environment.id);
@@ -102,11 +98,12 @@ function withEnvs(data: WorkspaceData, asked: readonly string[]): WorkspaceData 
         return data;
     }
 
-    const existing = known(data);
-    const unknown = asked.filter((name) => !existing.some((each) => isAsked(each, [name])));
+    const unknown = asked.filter(
+        (name) => !data.environments.some((each) => isAsked(each, [name])),
+    );
 
     if (unknown.length > 0) {
-        const names = existing.map((each) => each.name).join(', ');
+        const names = data.environments.map((each) => each.name).join(', ');
 
         throw new UsageError(
             `No environment is named "${unknown.join('", "')}". The workspace has: ${names === '' ? 'none' : names}.`,
@@ -116,7 +113,6 @@ function withEnvs(data: WorkspaceData, asked: readonly string[]): WorkspaceData 
     return {
         ...data,
         environments: data.environments.filter((each) => isAsked(each, asked)),
-        serverEnvironments: data.serverEnvironments?.filter((each) => isAsked(each, asked)),
     };
 }
 

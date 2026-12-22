@@ -1,4 +1,8 @@
 {
+    "beside": {
+        "docs": "Docs",
+        "servers": "Servers"
+    },
     "cancel": "Cancel",
     "collection": "Export…",
     "export": "Export",
@@ -15,12 +19,14 @@
         "binaryBodyDropped": "{{format}} does not keep the file of this body: it comes back empty",
         "collectionNameAsFolder": "{{format}} keeps the requests at the top of the collection in a folder of its name",
         "collectionsByName": "{{format}} lists the collections by name, not in the order of the workspace",
+        "connectionAsServer": "{{format}} writes this connection as a server: its name and its address. The rest does not leave",
         "connectionQueryOffDropped": "{{format}} keeps the query in the URL: parameters switched off do not leave",
         "connectionSettingsDropped": "{{format}} does not keep the settings of this connection: reconnection, keep-alive, size, environment",
         "connectionsInFirstCollection": "{{format}} writes the connections with the first collection",
         "disabledScriptsDropped": "{{format}} cannot switch a script off: the ones switched off do not leave",
         "disabledVariablesDropped": "{{format}} cannot switch a variable off: those switched off do not leave",
         "docInDescription": "{{format}} writes this doc as a section of its description",
+        "environmentAsServer": "{{format}} writes this environment as a server, with the address in its baseUrl variable. The other variables do not leave",
         "exampleCookiesAsHeaders": "{{format}} has no cookies in an example: those of this request leave as Set-Cookie headers of the answer",
         "exampleDetailsDropped": "{{format}} does not keep everything of the examples of this request",
         "exampleTypeAsHeader": "{{format}} says only plain types by the kind of the body: other types of the examples of this request leave as a Content-Type header",
@@ -44,6 +50,7 @@
         "noConnections": "{{format}} has no connections",
         "noGraphqlOperations": "{{format}} has no place for GraphQL operations",
         "noGraphqlSockets": "{{format}} has no GraphQL connections",
+        "noServerAddress": "{{format}} takes the address of a server from the baseUrl variable, and this environment has none",
         "noSocketio": "{{format}} has no Socket.IO requests",
         "noVariables": "{{format}} has no place for these variables",
         "noWebsocketMessages": "{{format}} keeps no messages in its WebSocket requests",

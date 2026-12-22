@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import type { Environment } from '@mandor/schema';
 
-import { serversOfEnvironments } from '../../src/workspace/servers-of-environments.js';
+import {
+    serverAddressOf,
+    serversOfEnvironments,
+} from '../../src/workspace/servers-of-environments.js';
 
 function environment(overrides: Partial<Environment> = {}): Environment {
     return {
@@ -14,12 +17,11 @@ function environment(overrides: Partial<Environment> = {}): Environment {
 }
 
 describe('the servers the environments offer', () => {
-    it('says too the address of the environments a cut only reaches', () => {
-        const servers = serversOfEnvironments([], [environment()]);
+    it('takes the address from the baseUrl as the person wrote it, and from nothing else', () => {
+        const other = { name: 'host', value: 'https://a.test', enabled: true, secret: false };
 
-        expect(servers.map(({ name, url }) => [name, url])).toEqual([
-            ['Local', 'http://127.0.0.1'],
-        ]);
+        expect(serverAddressOf(environment())).toBe('http://127.0.0.1');
+        expect(serverAddressOf(environment({ variables: [other] }))).toBeUndefined();
     });
 
     it('answers no server for an environment without a baseUrl', () => {

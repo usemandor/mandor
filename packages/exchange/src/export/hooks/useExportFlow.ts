@@ -1,13 +1,15 @@
 import { useMessages } from '@mandor/i18n';
-import type { InteropScope } from '@mandor/interop-core';
+import type { InteropScope, OutlineNode } from '@mandor/interop-core';
 import type { ErrorCode } from '@mandor/ipc';
 import { bridge, useFailureToast, useShellStore } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
 import { useState } from 'react';
 
-import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
+import type { ChoiceNode } from '../../choice/lib/choice-state.js';
 import type { ExportChoices } from '../components/dialog/ExportFormatMenu.js';
+import { besideBranches } from '../lib/beside-branches.js';
 import { exportChoiceNodes } from '../lib/export-choice-nodes.js';
+import { markedAtFirst } from '../lib/marked-at-first.js';
 
 type ExportFlowOptions = {
     /** The formats this app writes, the first one chosen: main registered them, main answers. */
@@ -20,6 +22,12 @@ type ExportFlowOptions = {
 type Ask = { collection: string | undefined; format: string };
 
 const NONE: ReadonlySet<string> = new Set();
+
+/** How each scope lays its outline out: a workspace as it is, a collection with what goes along in branches. */
+const LAID_OUT: Readonly<Record<InteropScope, typeof besideBranches>> = {
+    collection: besideBranches,
+    workspace: (nodes, _words, drawn) => drawn(nodes),
+};
 
 /** The flow of one export dialog, as the dialog draws it. */
 export type ExportFlow = {
@@ -44,8 +52,8 @@ function coverageOf(scope: InteropScope, { collection }: Ask) {
 
 /**
  * The whole flow of one export dialog: ask main for the outline of the open workspace, or of one
- * of its collections, with everything marked, let the user clear what should stay, and write what
- * is left where the user says. The dialog draws; this decides.
+ * of its collections, with what was asked for marked, let the user change it, and write what is
+ * left where the user says. The dialog draws; this decides.
  */
 export function useExportFlow(
     onClose: () => void,
@@ -88,15 +96,20 @@ export function useExportFlow(
         }
 
         const format = formats.find(({ id }) => id === next.format)?.label ?? next.format;
-        const offered = exportChoiceNodes(
-            result.value.nodes,
-            { settings: messages('settings') },
-            (loss) => messages(`loss.${loss}`, { format }),
+        const outline = result.value.nodes;
+        const drawn = (each: readonly OutlineNode[]): ChoiceNode[] =>
+            exportChoiceNodes(each, { settings: messages('settings') }, (loss) =>
+                messages(`loss.${loss}`, { format }),
+            );
+        const offered = LAID_OUT[scope](
+            outline,
+            { docs: messages('beside.docs'), servers: messages('beside.servers') },
+            drawn,
         );
 
         setName(result.value.name);
         setNodes(offered);
-        setChosen(new Set(offered.flatMap(pickableIds)));
+        setChosen(markedAtFirst(outline, offered, scope));
     };
 
     const save = async (): Promise<void> => {

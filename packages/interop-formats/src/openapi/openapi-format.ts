@@ -52,6 +52,7 @@ export const openapiFormat: InteropFormat = {
     reads: ['yaml', 'yml', 'json'],
     writes: ['yaml', 'yml'],
     scopes: ['collection'],
+    beside: ['environment', 'doc'],
     input: 'file',
     unwritten: { message: 'messagesNotHttp' },
     unkept: {
@@ -60,6 +61,7 @@ export const openapiFormat: InteropFormat = {
             ...LEVEL_SETTINGS,
             folders: 'foldersFlattened',
         },
+        asServer: { environment: 'environmentAsServer', noAddress: 'noServerAddress' },
         docs: 'docInDescription',
         writesScripts: false,
         request: REQUEST,

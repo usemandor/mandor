@@ -94,14 +94,6 @@ describe('the data tailored to a delivery', () => {
         ).toEqual([LOCAL, PRODUCTION]);
     });
 
-    it('filters the environments a collection says as servers too', () => {
-        const data = workspace({ environments: [], serverEnvironments: [LOCAL, PRODUCTION] });
-
-        expect(tailorData(data, { ...NOTHING, envs: ['Local'] }).serverEnvironments).toEqual([
-            LOCAL,
-        ]);
-    });
-
     it('names the environments the workspace has when one asked for does not exist', () => {
         const ask = { ...NOTHING, envs: ['Staging'] };
 
@@ -151,14 +143,13 @@ describe('the data tailored to a delivery', () => {
     });
 
     it('takes the docs, the environments and the variables out whole', () => {
-        const base = workspace({ serverEnvironments: [LOCAL] });
+        const base = workspace();
 
         expect(tailorData(base, { ...NOTHING, without: ['docs'] }).docs).toEqual([]);
 
         const bare = tailorData(base, { ...NOTHING, without: ['environments'] });
 
         expect(bare.environments).toEqual([]);
-        expect(bare.serverEnvironments).toBeUndefined();
 
         const plain = tailorData(base, { ...NOTHING, without: ['variables'] });
 

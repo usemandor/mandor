@@ -81,7 +81,12 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
         collection: collectionOf(path),
         keep,
     });
-    const cut = workspaceDataInScope(data, path === null ? 'workspace' : 'collection');
+    const cut = workspaceDataInScope(
+        data,
+        path === null ? 'workspace' : 'collection',
+        // The docs and the connections of the workspace are nobody's ask yet: only its servers go.
+        format.beside?.filter((kind) => kind === 'environment'),
+    );
     const documents: FormatFile[] =
         keep !== undefined && data.collections.length === 0
             ? []

@@ -78,6 +78,7 @@ function outlineHandler(formats: readonly InteropFormat[]) {
                     collection,
                 }),
                 scope,
+                format.beside,
             );
 
             return {
@@ -112,7 +113,7 @@ function documentBuilder({
                 schemaBytes: MAX_SCHEMA_BYTES,
                 collection,
             });
-            const cut = selectWorkspaceData(data, new Set(chosen), scope);
+            const cut = selectWorkspaceData(data, new Set(chosen), scope, format.beside);
             const kept = await keptSecrets();
             const [first, ...rest] = codec.documentsOf(cut).map(({ path, document }) => ({
                 path,

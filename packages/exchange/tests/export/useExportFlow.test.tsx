@@ -163,6 +163,32 @@ describe('useExportFlow', () => {
         });
     });
 
+    it('offers what a collection takes along in branches, and writes a doc only once it is marked', async () => {
+        vi.spyOn(bridge.export, 'outline').mockResolvedValue(
+            success({
+                name: 'Pedidos',
+                nodes: [
+                    { children: [], id: 'environment/local', kind: 'environment', label: 'Local' },
+                    ...NODES,
+                    { children: [], id: 'doc/uso.md', kind: 'doc', label: 'Uso' },
+                ],
+            }),
+        );
+
+        const { result } = mountFlow(vi.fn(), 'collection');
+
+        await act(async () => {
+            await result.current.load('pedidos');
+        });
+
+        expect(result.current.nodes.map(({ label }) => label)).toEqual([
+            'Servers',
+            'Docs',
+            'Pedidos',
+        ]);
+        expect([...result.current.chosen]).toEqual(['environment/local', 'collection/0/item/0']);
+    });
+
     it('reads the outline again, on the same collection, when another format is chosen', async () => {
         const { result } = mountFlow(vi.fn(), 'collection');
 

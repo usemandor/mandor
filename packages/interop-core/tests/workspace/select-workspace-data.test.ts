@@ -240,6 +240,15 @@ describe('a workspace cut down to what was chosen', () => {
         expect(cut.collections.map((each) => each.name)).toEqual(['Tienda']);
     });
 
+    it('takes along of what the format names only what was chosen', () => {
+        const chosen = new Set(['doc/leeme.md', 'environment/staging', 'connection/produccion']);
+        const cut = selectWorkspaceData(DATA, chosen, 'collection', ['environment', 'doc']);
+
+        expect(cut.docs.map(({ name }) => name)).toEqual(['leeme.md']);
+        expect(cut.environments.map(({ id }) => id)).toEqual(['staging']);
+        expect(cut.connections).toEqual([]);
+    });
+
     it('keeps the arrangement of what stays', () => {
         const data: WorkspaceData = {
             name: 'Tienda',

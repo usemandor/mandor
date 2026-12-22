@@ -151,7 +151,7 @@ function exportsOf(format: InteropFormat, sample: WorkspaceData): WorkspaceData[
     }
 
     return sample.collections.map((collection) =>
-        workspaceDataInScope({ ...sample, collections: [collection] }, 'collection'),
+        workspaceDataInScope({ ...sample, collections: [collection] }, 'collection', format.beside),
     );
 }
 

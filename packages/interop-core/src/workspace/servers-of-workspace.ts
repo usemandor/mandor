@@ -27,10 +27,7 @@ export function serversOfWorkspace(
         return connections;
     }
 
-    const environments = serversOfEnvironments(
-        workspace.environments,
-        workspace.serverEnvironments,
-    );
+    const environments = serversOfEnvironments(workspace.environments);
 
     if (environments.length > 0) {
         return [...connections, ...environments];

@@ -92,7 +92,7 @@ contains packages/interop-core/src/workspace/outline-kind.ts "docInDescription"
 
 **Cierre.** `npm run ci:test -- packages/interop-core/tests packages/interop-formats/tests packages/store-fs/tests`.
 
-### [ ] Fase 2: Al exportar una colección se eligen los servidores y los documentos
+### [x] Fase 2: Al exportar una colección se eligen los servidores y los documentos
 
 **Objetivo.** El diálogo de las dos apps enseña los servidores y los documentos que el archivo puede
 llevar, y el archivo lleva solo lo marcado.
