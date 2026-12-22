@@ -6,7 +6,7 @@ import { at, mount } from './support/key-value.js';
 afterEach(cleanup);
 
 describe('the other faces of the key-value table', () => {
-    it('says the same lines as one bulk text, and reads them back when it returns', () => {
+    it('says the same lines as one bulk text, and writes each change of it as it is made', () => {
         const onLinesChange = vi.fn();
 
         mount(onLinesChange);
@@ -16,15 +16,44 @@ describe('the other faces of the key-value table', () => {
         const bulk = screen.getByRole('textbox', { name: 'Edición masiva de pares' });
 
         expect(bulk).toHaveValue('start:2024-07-16\n//end:2024-08-16\ntoken:{{token}}');
+        expect(onLinesChange).not.toHaveBeenCalled();
 
-        fireEvent.change(bulk, { target: { value: 'start:2024-07-20\ntoken:{{token}}' } });
+        fireEvent.change(bulk, {
+            target: { value: 'start:2024-07-20\n//end:2024-08-16\ntoken:{{token}}' },
+        });
+
+        expect(onLinesChange).toHaveBeenCalledTimes(1);
+        expect(onLinesChange).toHaveBeenLastCalledWith([
+            expect.objectContaining({ id: '0', name: 'start', value: '2024-07-20' }),
+            expect.objectContaining({ id: '1', name: 'end' }),
+            expect.objectContaining({ id: '2', name: 'token' }),
+        ]);
+    });
+
+    it('keeps the words of a line whose name is written over in the bulk text, and writes nothing on return', () => {
+        const onLinesChange = vi.fn();
+
+        mount(onLinesChange);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Edición masiva' }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Edición masiva de pares' }), {
+            target: { value: 'start:2024-07-16\n//end:2024-08-16\nescribe al momento:{{token}}' },
+        });
+
+        expect(onLinesChange).toHaveBeenLastCalledWith([
+            expect.objectContaining({ id: '0', name: 'start' }),
+            expect.objectContaining({ id: '1', name: 'end' }),
+            expect.objectContaining({
+                description: 'Token del entorno',
+                id: '2',
+                meta: { type: 'number' },
+                name: 'escribe al momento',
+            }),
+        ]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Editar clave-valor' }));
 
-        expect(onLinesChange).toHaveBeenLastCalledWith([
-            expect.objectContaining({ id: '0', name: 'start', value: '2024-07-20' }),
-            expect.objectContaining({ id: '2', name: 'token' }),
-        ]);
+        expect(onLinesChange).toHaveBeenCalledTimes(1);
     });
 
     it('shows the description column only while the menu asks for it', () => {

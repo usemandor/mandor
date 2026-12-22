@@ -1,0 +1,60 @@
+import { useState } from 'react';
+
+import { bulkTextOf, linesOfBulk, type KeyValueLine } from './key-value-line.js';
+
+/**
+ * The bulk text of a table: the lines said in one text, and every change of it written as it is
+ * made. The text is a draft of the lines, never their truth: when another view changes the lines
+ * behind the open text, the text says the new ones and forgets the lines it had let go.
+ */
+export function useKeyValueBulk(
+    lines: readonly KeyValueLine[],
+    onLinesChange: (lines: readonly KeyValueLine[]) => void,
+) {
+    const [bulk, setBulk] = useState(false);
+    const [bulkDraft, setBulkDraft] = useState('');
+    /** The lines the text left out while it stays open, to bring back if it says them again. */
+    const [gone, setGone] = useState<readonly KeyValueLine[]>([]);
+    /** The lines the text last said, with the text of them: what the owner held when it was last made. */
+    const [said, setSaid] = useState<{ lines: readonly KeyValueLine[]; text: string }>({
+        lines,
+        text: '',
+    });
+
+    // The lines win when another view changed them behind the open text. Set while drawing, so no
+    // frame shows the stale text.
+    if (bulk && said.lines !== lines) {
+        const text = bulkTextOf(lines);
+
+        if (text !== said.text) {
+            setBulkDraft(text);
+            setGone([]);
+            setSaid({ lines, text });
+        }
+    }
+
+    /** Every change of the text is the table changing: the lines it says are written at once. */
+    function changeBulk(text: string): void {
+        const written = linesOfBulk(text, lines, gone);
+
+        setBulkDraft(text);
+        setGone(written.gone);
+        setSaid({ lines, text: bulkTextOf(written.lines) });
+        onLinesChange(written.lines);
+    }
+
+    function toggleBulk(): void {
+        if (bulk) {
+            setBulk(false);
+
+            return;
+        }
+
+        setBulkDraft(bulkTextOf(lines));
+        setGone([]);
+        setSaid({ lines, text: bulkTextOf(lines) });
+        setBulk(true);
+    }
+
+    return { bulk, bulkDraft, changeBulk, toggleBulk };
+}

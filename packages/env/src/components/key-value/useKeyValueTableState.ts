@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { nextLineId } from '../../lib/entry-line.js';
 
 import {
-    bulkTextOf,
-    linesOfBulk,
     moveKeyValueLine,
     patchOf,
     withKeyValuePreset,
@@ -16,6 +14,7 @@ import {
 } from './key-value-line.js';
 import type { KeyValueTableContextValue } from './key-value-context.js';
 import { focusCellOf, walkGrid } from './key-value-walk.js';
+import { useKeyValueBulk } from './useKeyValueBulk.js';
 import { useKeyValueStack } from './useKeyValueStack.js';
 
 function NEVER_INVALID(): boolean {
@@ -70,8 +69,7 @@ export function useKeyValueTableState(options: KeyValueTableOptions) {
     const rootRef = useRef<HTMLDivElement>(null);
     const rowsRef = useRef<HTMLTableSectionElement>(null);
     const [autoShown, setAutoShown] = useState(false);
-    const [bulk, setBulk] = useState(false);
-    const [bulkDraft, setBulkDraft] = useState('');
+    const { bulk, bulkDraft, changeBulk, toggleBulk } = useKeyValueBulk(lines, onLinesChange);
     const [dragId, setDragId] = useState<string | undefined>(undefined);
     /** The cell of a line just spawned or walked to, focused once its row is drawn. */
     const focusCell = useRef<{ cell: string; id: string } | null>(null);
@@ -144,17 +142,7 @@ export function useKeyValueTableState(options: KeyValueTableOptions) {
         onToggleAuto: () => {
             setAutoShown(!autoShown);
         },
-        onToggleBulk: () => {
-            if (bulk) {
-                onLinesChange(linesOfBulk(bulkDraft, lines));
-                setBulk(false);
-
-                return;
-            }
-
-            setBulkDraft(bulkTextOf(lines));
-            setBulk(true);
-        },
+        onToggleBulk: toggleBulk,
         openPresets: () => {
             setManaging(true);
         },
@@ -181,10 +169,10 @@ export function useKeyValueTableState(options: KeyValueTableOptions) {
 
     return {
         bulkDraft,
+        changeBulk,
         context,
         gridColumns,
         rootRef,
         rowsRef,
-        setBulkDraft,
     };
 }

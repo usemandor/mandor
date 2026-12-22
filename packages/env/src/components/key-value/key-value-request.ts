@@ -11,7 +11,16 @@ export function keyValueLinesOf(lines: readonly RequestLine[]): KeyValueLine[] {
         meta: line.meta,
         name: line.key,
         value: line.value,
+        ...contractOf(line),
     }));
+}
+
+/** What a document gave a row besides its pair, when it gave anything. */
+function contractOf({ required, schema }: RequestLine): Pick<RequestLine, 'required' | 'schema'> {
+    return {
+        ...(required === undefined ? {} : { required }),
+        ...(schema === undefined ? {} : { schema }),
+    };
 }
 
 /**
@@ -19,21 +28,22 @@ export function keyValueLinesOf(lines: readonly RequestLine[]): KeyValueLine[] {
  * the user sees while writing it — and the file only receives the named ones, which is what
  * the writer drops on its way out. Whatever a line carries that its editor does not draw — the
  * contract a document gave it, `schema` and `required`, and the words and type a plain list
- * leaves out — it keeps, found by the identity it was drawn under; the id travels with the row
- * through a drag. A type the table drew is the table's: cleared there, it leaves the line.
+ * leaves out — it keeps: from the line when the line speaks of it, which is what a line brought
+ * back from outside the table needs, and else from the row found by the identity it was drawn
+ * under; the id travels with the row through a drag. What a line says is nothing, like a type
+ * cleared in the table or a contract left behind by a rename, leaves it.
  */
 export function requestLinesOf(
     lines: readonly KeyValueLine[],
     previous: readonly RequestLine[],
 ): RequestLine[] {
     return lines.map((line) => {
-        const before = withoutMeta(previous[Number(line.id)]);
-        const meta = Object.hasOwn(line, 'meta') ? line.meta : previous[Number(line.id)]?.meta;
+        const before = previous[Number(line.id)];
 
         return {
-            ...before,
+            ...plainOf(before),
+            ...carriedOf(line, before),
             ...(line.description === undefined ? {} : { description: line.description }),
-            ...(meta === undefined ? {} : { meta }),
             enabled: !line.disabled,
             key: line.name,
             value: line.value,
@@ -41,15 +51,29 @@ export function requestLinesOf(
     });
 }
 
-/** A request line without the type it carried, which the table decides on. */
-function withoutMeta(line: RequestLine | undefined): Partial<RequestLine> {
-    if (line === undefined) {
-        return {};
-    }
+/** The type and the contract of a line: what it says of each, or what its row held when it is silent. */
+function carriedOf(
+    line: KeyValueLine,
+    before: RequestLine | undefined,
+): Pick<RequestLine, 'meta' | 'required' | 'schema'> {
+    const meta = Object.hasOwn(line, 'meta') ? line.meta : before?.meta;
+    const required = Object.hasOwn(line, 'required') ? line.required : before?.required;
+    const schema = Object.hasOwn(line, 'schema') ? line.schema : before?.schema;
 
+    return {
+        ...(meta === undefined ? {} : { meta }),
+        ...(required === undefined ? {} : { required }),
+        ...(schema === undefined ? {} : { schema }),
+    };
+}
+
+/** A request line without what `carriedOf` decides on. */
+function plainOf(line: RequestLine | undefined): Partial<RequestLine> {
     const rest: Partial<RequestLine> = { ...line };
 
     delete rest.meta;
+    delete rest.required;
+    delete rest.schema;
 
     return rest;
 }

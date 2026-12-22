@@ -2,7 +2,7 @@ import type { RequestLine } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { keyValueLinesOf, requestLinesOf } from '../src/components/key-value/key-value-request.js';
-import type { KeyValueLine } from '../src/components/key-value/key-value-line.js';
+import { linesOfBulk, type KeyValueLine } from '../src/components/key-value/key-value-line.js';
 
 function line(
     id: string,
@@ -139,5 +139,118 @@ describe('the table and the request lines it is a view of', () => {
         expect(written).toEqual([
             { description: 'vive apagada', enabled: false, key: 'draft', value: 'x' },
         ]);
+    });
+
+    it('draws what the document said of a line on the line, so the line carries it wherever it goes', () => {
+        const lines = keyValueLinesOf([
+            requestLine('room', '1', { required: true, schema: '{"type":"string"}' }),
+            requestLine('page', '2'),
+        ]);
+
+        expect(lines).toEqual([
+            {
+                disabled: false,
+                id: '0',
+                name: 'room',
+                required: true,
+                schema: '{"type":"string"}',
+                value: '1',
+            },
+            { disabled: false, id: '1', name: 'page', value: '2' },
+        ]);
+    });
+
+    it('writes a line with the contract it carries when no row of the owner has its identity', () => {
+        const written = requestLinesOf(
+            [line('7', 'room', '1', { required: false, schema: '{"type":"string"}' })],
+            [requestLine('page', '2')],
+        );
+
+        expect(written).toEqual([
+            {
+                enabled: true,
+                key: 'room',
+                required: false,
+                schema: '{"type":"string"}',
+                value: '1',
+            },
+        ]);
+    });
+});
+
+/** The owner of the table the way the apps are: it draws lines by position and writes by it. */
+function ownerOf(request: RequestLine[]) {
+    const owner = { gone: [] as readonly KeyValueLine[], request };
+
+    return {
+        owner,
+        write: (text: string): void => {
+            const written = linesOfBulk(text, keyValueLinesOf(owner.request), owner.gone);
+
+            owner.gone = written.gone;
+            owner.request = requestLinesOf(written.lines, owner.request);
+        },
+    };
+}
+
+describe('a row of the bulk text that is renamed', () => {
+    it('loses, in the request too, the contract the document gave its old name', () => {
+        const { owner, write } = ownerOf([
+            requestLine('end', '2', {
+                description: 'Fin del rango',
+                required: true,
+                schema: '{"type":"integer"}',
+            }),
+        ]);
+
+        write('until:2');
+
+        expect(owner.request).toEqual([
+            requestLine('until', '2', { description: 'Fin del rango' }),
+        ]);
+        expect(owner.request[0]).not.toHaveProperty('schema');
+    });
+});
+
+describe('a row of the bulk text that is deleted and written again', () => {
+    const typed = requestLine('end', '2', { required: true, schema: '{"type":"integer"}' });
+
+    it('comes back with the contract the document gave it, when it was the last one', () => {
+        const { owner, write } = ownerOf([requestLine('start', '1'), typed]);
+
+        write('start:1');
+
+        expect(owner.request).toEqual([requestLine('start', '1')]);
+
+        write('start:1\nend:2');
+
+        expect(owner.request).toEqual([requestLine('start', '1'), typed]);
+    });
+
+    it('comes back with the contract the document gave it, when it was the first one', () => {
+        const { owner, write } = ownerOf([typed, requestLine('start', '1')]);
+
+        write('start:1');
+
+        expect(owner.request).toEqual([requestLine('start', '1')]);
+
+        write('start:1\nend:2');
+
+        expect(owner.request).toEqual([requestLine('start', '1'), typed]);
+    });
+
+    it('comes back switched off and with its words, contract and all, when the text says it so', () => {
+        const worded = requestLine('end', '2', {
+            description: 'Fin del rango',
+            enabled: false,
+            required: true,
+            schema: '{"type":"integer"}',
+        });
+        const { owner, write } = ownerOf([requestLine('start', '1'), worded]);
+
+        write('start:1');
+        write('start:1\n//end:2');
+
+        expect(owner.request).toEqual([requestLine('start', '1'), worded]);
     });
 });

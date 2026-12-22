@@ -1,3 +1,4 @@
+import type { RequestLine } from '@mandor/schema';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +7,7 @@ import {
     useKeyValueTableState,
     type KeyValueTableOptions,
 } from '../src/components/key-value/useKeyValueTableState.js';
+import { keyValueLinesOf, requestLinesOf } from '../src/components/key-value/key-value-request.js';
 
 const LINES: readonly KeyValueLine[] = [
     { disabled: false, id: '0', name: 'start', value: '1' },
@@ -133,7 +135,7 @@ describe('the state a table keeps while it stands', () => {
         expect(result.current.context.autoShown).toBe(false);
     });
 
-    it('says the lines in one text on the way in, and spells the draft back on the way out', () => {
+    it('says the lines in one text on the way in, and writes every change of it as it is made', () => {
         const { onLinesChange, result } = stateOf();
 
         act(() => {
@@ -141,19 +143,118 @@ describe('the state a table keeps while it stands', () => {
         });
         expect(result.current.context.bulk).toBe(true);
         expect(result.current.bulkDraft).toBe('start:1\n//end:2\ntoken:3');
+        expect(onLinesChange).not.toHaveBeenCalled();
 
         act(() => {
-            result.current.setBulkDraft('start:9\nextra:x');
+            result.current.changeBulk('start:9\n//end:2\ntoken:3');
+        });
+
+        expect(result.current.bulkDraft).toBe('start:9\n//end:2\ntoken:3');
+        expect(onLinesChange).toHaveBeenCalledTimes(1);
+        expect(onLinesChange).toHaveBeenLastCalledWith([
+            { ...LINES[0], value: '9' },
+            LINES[1],
+            LINES[2],
+        ]);
+    });
+
+    it('writes nothing when the table comes back from the bulk text', () => {
+        const { onLinesChange, result } = stateOf();
+
+        act(() => {
+            result.current.context.onToggleBulk();
+        });
+        act(() => {
+            result.current.changeBulk('start:9\nextra:x');
         });
         act(() => {
             result.current.context.onToggleBulk();
         });
 
         expect(result.current.context.bulk).toBe(false);
-        expect(onLinesChange).toHaveBeenCalledWith([
-            { ...LINES[0], value: '9' },
-            expect.objectContaining({ disabled: false, name: 'extra', value: 'x' }),
-        ]);
+        expect(onLinesChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('brings back the line the text left out, with its words, when the text says it again', () => {
+        const worded: readonly KeyValueLine[] = [
+            { disabled: false, id: '0', name: 'start', value: '1' },
+            { description: 'Fin del rango', disabled: true, id: '1', name: 'end', value: '2' },
+        ];
+        const written: (readonly KeyValueLine[])[] = [];
+        const { rerender, result } = renderHook(
+            ({ lines }: { lines: readonly KeyValueLine[] }) =>
+                useKeyValueTableState({
+                    columns: { description: false, value: true },
+                    environment: undefined,
+                    lines,
+                    onColumnsChange: () => undefined,
+                    onLinesChange: (next) => {
+                        written.push(next);
+                    },
+                    onVariablesChange: () => undefined,
+                    typed: false,
+                }),
+            { initialProps: { lines: worded } },
+        );
+
+        act(() => {
+            result.current.context.onToggleBulk();
+        });
+        act(() => {
+            result.current.changeBulk('start:1');
+        });
+        rerender({ lines: written[0] ?? [] });
+
+        expect(written[0]).toEqual([worded[0]]);
+
+        act(() => {
+            result.current.changeBulk('start:1\n//end:2');
+        });
+
+        expect(written[1]).toEqual(worded);
+    });
+
+    it('brings back, with the contract its document gave it, a line of an owner that numbers by position', () => {
+        const typed: RequestLine = {
+            enabled: true,
+            key: 'end',
+            required: true,
+            schema: '{"type":"integer"}',
+            value: '2',
+        };
+        const start: RequestLine = { enabled: true, key: 'start', value: '1' };
+        let request: RequestLine[] = [typed, start];
+        const { rerender, result } = renderHook(
+            ({ lines }: { lines: readonly KeyValueLine[] }) =>
+                useKeyValueTableState({
+                    columns: { description: false, value: true },
+                    environment: undefined,
+                    lines,
+                    onColumnsChange: () => undefined,
+                    onLinesChange: (next) => {
+                        request = requestLinesOf(next, request);
+                    },
+                    onVariablesChange: () => undefined,
+                    typed: false,
+                }),
+            { initialProps: { lines: keyValueLinesOf(request) } },
+        );
+
+        act(() => {
+            result.current.context.onToggleBulk();
+        });
+        act(() => {
+            result.current.changeBulk('start:1');
+        });
+        rerender({ lines: keyValueLinesOf(request) });
+
+        expect(request).toEqual([start]);
+
+        act(() => {
+            result.current.changeBulk('start:1\nend:2');
+        });
+
+        expect(request).toEqual([start, typed]);
     });
 
     it('opens the book of presets and puts it away', () => {

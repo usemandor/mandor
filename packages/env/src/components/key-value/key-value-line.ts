@@ -1,11 +1,20 @@
-import type { KeyValueMeta } from '@mandor/schema';
+import { matchedRequestLines, type KeyValueMeta } from '@mandor/schema';
 
 import { nextLineId, type EntryLine } from '../../lib/entry-line.js';
+
+import { bulkLinesOf, bulkRowsOf } from './key-value-bulk-rows.js';
 
 /** A line of a key-value table: everything an entry line keeps, plus what the columns add. */
 export type KeyValueLine = EntryLine & {
     description?: string | undefined;
     meta?: KeyValueMeta | undefined;
+    /**
+     * Whether the document a line came from asks for it. The table draws neither this nor
+     * `schema`; the line carries them so they go wherever it goes, even out of the table and back.
+     */
+    required?: boolean | undefined;
+    /** The JSON Schema of the value as text, when the document the line came from gave one. */
+    schema?: string | undefined;
     /**
      * A value the table wears masked until its row reveals it. Only a `secretable` table
      * offers the mark; a line marked in any other one is data waiting for its owner.
@@ -137,41 +146,30 @@ export function bulkTextOf(lines: readonly KeyValueLine[]): string {
 }
 
 /**
- * The lines a bulk text spells, keeping what each named line already was — its id, its
- * description and its meta — so toggling to bulk and back loses nothing the table held.
- * A name the table never had arrives as a new line; a name that left, leaves.
+ * The lines a bulk text spells, each one the line that was: the same one when its pair did not
+ * change, the one with its name when the value did, one that `gone` still holds when the text
+ * brings it back. A line keeps its id, description and meta, so a pass through the bulk text
+ * loses nothing the table held; a name the table never had arrives as a new line. What the text
+ * leaves out is not lost: it comes back in `gone`, to be offered again to the next change.
  */
-export function linesOfBulk(text: string, previous: readonly KeyValueLine[]): KeyValueLine[] {
-    const knownByName = new Map(previous.map((line) => [line.name, line]));
-    const taken = new Set<string>();
-    const lines: KeyValueLine[] = [];
+export function linesOfBulk(
+    text: string,
+    previous: readonly KeyValueLine[],
+    gone: readonly KeyValueLine[] = [],
+): { gone: KeyValueLine[]; lines: KeyValueLine[] } {
+    const spelled = text
+        .split('\n')
+        .map((row) => row.trim())
+        .filter((row) => row !== '')
+        .map((row) => {
+            const { disabled, key, value } = lineOfBulkRow(row);
 
-    for (const row of text.split('\n')) {
-        const trimmed = row.trim();
-
-        if (trimmed === '') {
-            continue;
-        }
-
-        const { disabled, key, value } = lineOfBulkRow(trimmed);
-        const known = knownByName.get(key);
-
-        if (known !== undefined && !taken.has(known.id)) {
-            taken.add(known.id);
-            lines.push({ ...known, disabled, name: key, value });
-
-            continue;
-        }
-
-        lines.push({
-            description: undefined,
-            disabled,
-            id: nextLineId([...previous, ...lines]),
-            meta: undefined,
-            name: key,
-            value,
+            return { enabled: !disabled, key, value };
         });
-    }
+    const matched = matchedRequestLines(spelled, bulkRowsOf(previous), bulkRowsOf(gone));
 
-    return lines;
+    return {
+        gone: matched.gone.map((row) => row.line),
+        lines: bulkLinesOf(matched.lines, previous, gone),
+    };
 }

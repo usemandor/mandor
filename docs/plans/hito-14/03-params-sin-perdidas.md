@@ -154,7 +154,7 @@ contains apps/sync/src/renderer/features/requests/requests-store.ts "setGone"
 contains docs/specs/mandor.md "| Params y URL"
 ```
 
-### [ ] Fase 3: El texto masivo conserva cada fila y escribe con cada tecla
+### [x] Fase 3: El texto masivo conserva cada fila y escribe con cada tecla
 
 **Objetivo.** En las dos apps, el texto masivo de cualquier tabla clave-valor no pierde
 descripciones con claves repetidas; lo que se teclea ya está en las filas, así que enviar o cambiar
