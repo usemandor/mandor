@@ -6,7 +6,7 @@ describe('initialRequestsSlice', () => {
     it('starts with an empty shelf and nothing in flight', () => {
         expect(initialRequestsSlice()).toEqual({
             asides: {},
-            gone: {},
+            barMemories: {},
             pendings: {},
             reading: [],
             requests: {},

@@ -89,6 +89,48 @@ function isEditable(rows: readonly RequestLine[], row: RequestLine): boolean {
     );
 }
 
+/** Names that begin like each other, so one of them is passed through on the way to another. */
+const nearRowsArbitrary: fc.Arbitrary<RequestLine[]> = fc.uniqueArray(
+    fc.record({
+        description: fc.constantFrom(undefined, 'uno', 'dos'),
+        enabled: fc.constantFrom(true, true, false),
+        key: fc.constantFrom('p', 'page', 'page_size', 'limit'),
+        schema: fc.constantFrom(undefined, '{"type":"string"}'),
+        value: fc.constantFrom('', '1', '12'),
+    }),
+    { maxLength: 4, minLength: 1, selector: (row) => row.key },
+);
+
+/** A pair whose name begins like the ones of the rows, with a value or without one. */
+const spellingArbitrary = fc
+    .tuple(
+        fc.constantFrom('p', 'page', 'page_size', 'pages', 'limit'),
+        fc.constantFrom('', '=1', '=7'),
+    )
+    .map((parts) => parts.join(''));
+
+/** The pairs with one more of them at a place, as much of it as is written; nothing written adds none. */
+function withPair(pairs: readonly string[], at: number, written: string): string {
+    const all = pairs.toSpliced(at, 0, ...(written === '' ? [] : [written]));
+
+    return `${URL}?${all.join('&')}`;
+}
+
+/** The pair after each of its letters, from none of them to all. */
+function lettersOf(spelling: string): string[] {
+    return Array.from({ length: spelling.length + 1 }, (_, end) => spelling.slice(0, end));
+}
+
+/** The bar after each of the texts, every one written over the last. */
+function typedOver(start: ReturnType<typeof splitUrlOf>, texts: readonly string[]) {
+    return texts.reduce(({ memory, query }, text) => splitUrlOf(text, query, memory), start);
+}
+
+/** The pairs the bar shows, as it spells them. */
+function pairsOf(rows: readonly RequestLine[]): string[] {
+    return rows.filter((row) => !isUnseen(row)).map((row) => composeUrlOf('', [row]).slice(1));
+}
+
 describe('the rows the url bar leaves', () => {
     it('are the same rows, by reference and in the same order, when the line says what it said', async () => {
         await fc.assert(
@@ -133,14 +175,14 @@ describe('the rows the url bar leaves', () => {
                 const rows = all.filter(
                     (row) => !row.key.includes('=') && !row.value.includes('&'),
                 );
-                const erased = splitUrlOf(URL, rows, []);
-                const back = splitUrlOf(composeUrlOf(URL, rows), erased.query, erased.gone);
+                const erased = splitUrlOf(URL, rows);
+                const back = splitUrlOf(composeUrlOf(URL, rows), erased.query, erased.memory);
 
                 expect(back.query.filter((row) => !isUnseen(row))).toEqual(
                     rows.filter((row) => !isUnseen(row)),
                 );
                 expect(back.query.filter(isUnseen)).toEqual(rows.filter(isUnseen));
-                expect(back.gone).toEqual([]);
+                expect(back.memory.gone).toEqual([]);
             }),
             FUZZ,
         );
@@ -167,6 +209,71 @@ describe('the rows the url bar leaves', () => {
                         each === row ? { ...row, value: `${row.value}z` } : each,
                     );
                 });
+            }),
+            FUZZ,
+        );
+    });
+});
+
+describe('a pair of the bar written letter by letter', () => {
+    /** Halfway the pair may say the same as another one, and then nobody can tell which is which. */
+    function isTwin(pairs: readonly string[], spelling: string): boolean {
+        return lettersOf(spelling).some((each) => pairs.includes(each));
+    }
+
+    it('ends in the rows it would leave pasted whole, with the ones that went among them', async () => {
+        await fc.assert(
+            fc.property(
+                nearRowsArbitrary,
+                fc.nat(),
+                fc.nat(),
+                spellingArbitrary,
+                (rows, pick, place, spelling) => {
+                    const pairs = pairsOf(rows);
+                    const left = pairs.toSpliced(pick % Math.max(pairs.length, 1), 1);
+                    const at = place % (left.length + 1);
+
+                    fc.pre(!isTwin(left, spelling));
+
+                    const erased = splitUrlOf(withPair(left, 0, ''), rows);
+                    const pasted = typedOver(erased, [withPair(left, at, spelling)]);
+                    const typed = typedOver(
+                        erased,
+                        lettersOf(spelling).map((each) => withPair(left, at, each)),
+                    );
+
+                    expect(typed.query).toEqual(pasted.query);
+                    expect(typed.memory.gone).toEqual(pasted.memory.gone);
+                },
+            ),
+            FUZZ,
+        );
+    });
+
+    it('is the row it was when it is erased letter by letter and pasted back', async () => {
+        await fc.assert(
+            fc.property(nearRowsArbitrary, fc.nat(), (rows, pick) => {
+                const pairs = pairsOf(rows);
+
+                fc.pre(pairs.length > 0);
+
+                const at = pick % pairs.length;
+                const spelling = pairs[at] ?? '';
+                const left = pairs.toSpliced(at, 1);
+
+                fc.pre(!isTwin(left, spelling));
+
+                const start = splitUrlOf(composeUrlOf(URL, rows), rows);
+                const back = typedOver(start, [
+                    ...lettersOf(spelling)
+                        .reverse()
+                        .map((each) => withPair(left, at, each)),
+                    withPair(left, at, spelling),
+                ]);
+
+                expect(back.query.filter((row) => !isUnseen(row))).toEqual(
+                    rows.filter((row) => !isUnseen(row)),
+                );
             }),
             FUZZ,
         );

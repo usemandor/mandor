@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { bulkTextOf, linesOfBulk } from './key-value-bulk-rows.js';
+import { bulkTextOf, linesOfBulk, type BulkMemory } from './key-value-bulk-rows.js';
 import type { KeyValueLine } from './key-value-line.js';
 
 /** The bulk text of a table, whether it is open, and the two ways it changes. */
@@ -10,6 +10,9 @@ type KeyValueBulk = {
     changeBulk: (text: string) => void;
     toggleBulk: () => void;
 };
+
+/** What a text nobody has written in remembers. */
+const NOTHING: BulkMemory = { gone: [] };
 
 /**
  * The bulk text of a table: the lines said in one text, and every change of it written as it is
@@ -22,8 +25,8 @@ export function useKeyValueBulk(
 ): KeyValueBulk {
     const [bulk, setBulk] = useState(false);
     const [bulkDraft, setBulkDraft] = useState('');
-    /** The lines the text left out while it stays open, to bring back if it says them again. */
-    const [gone, setGone] = useState<readonly KeyValueLine[]>([]);
+    /** What the text left out while it stays open, to bring back if it says it again. */
+    const [memory, setMemory] = useState(NOTHING);
     /** The lines the text last said, with the text of them: what the owner held when it was last made. */
     const [said, setSaid] = useState<{ lines: readonly KeyValueLine[]; text: string }>({
         lines,
@@ -37,17 +40,17 @@ export function useKeyValueBulk(
 
         if (text !== said.text) {
             setBulkDraft(text);
-            setGone([]);
+            setMemory(NOTHING);
             setSaid({ lines, text });
         }
     }
 
     /** Every change of the text is the table changing: the lines it says are written at once. */
     function changeBulk(text: string): void {
-        const written = linesOfBulk(text, lines, gone);
+        const written = linesOfBulk(text, lines, memory);
 
         setBulkDraft(text);
-        setGone(written.gone);
+        setMemory(written.memory);
         setSaid({ lines, text: bulkTextOf(written.lines) });
         onLinesChange(written.lines);
     }
@@ -60,7 +63,7 @@ export function useKeyValueBulk(
         }
 
         setBulkDraft(bulkTextOf(lines));
-        setGone([]);
+        setMemory(NOTHING);
         setSaid({ lines, text: bulkTextOf(lines) });
         setBulk(true);
     }

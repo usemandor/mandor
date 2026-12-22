@@ -42,15 +42,19 @@ describe('the url a person reads and the query the request carries', () => {
     });
 
     it('the line splits apart: the path back to the field, the pairs back to the table', () => {
-        expect(splitUrlOf('{{base}}/a?x=1&page', [])).toEqual({
-            gone: [],
+        expect(splitUrlOf('{{base}}/a?x=1&page', [])).toMatchObject({
+            memory: { gone: [] },
             query: [
                 { enabled: true, key: 'x', value: '1' },
                 { enabled: true, key: 'page', value: '' },
             ],
             url: '{{base}}/a',
         });
-        expect(splitUrlOf('{{base}}/a', [])).toEqual({ gone: [], query: [], url: '{{base}}/a' });
+        expect(splitUrlOf('{{base}}/a', [])).toEqual({
+            memory: { gone: [] },
+            query: [],
+            url: '{{base}}/a',
+        });
     });
 
     /** What is typed in the bar stays in sight: no escape is read or written on the way. */
@@ -112,7 +116,7 @@ describe('writing in the url', () => {
             line('pagex', '1', true, { description: 'Página', meta: { type: 'integer' } }),
         ]);
 
-        const back = splitUrlOf('/p?page=1', renamed.query, renamed.gone);
+        const back = splitUrlOf('/p?page=1', renamed.query, renamed.memory);
 
         expect(back.query).toHaveLength(1);
         expect(back.query[0]).toBe(described);
@@ -137,8 +141,8 @@ describe('writing in the url', () => {
         expect(splitUrlOf('/p?', rows).query).toEqual([off]);
         expect(splitUrlOf('/p', rows).query).toEqual([off]);
         expect(splitUrlOf('/p', rows).query[0]).toBe(off);
-        expect(splitUrlOf('/p', [line('a', '1')])).toEqual({
-            gone: [line('a', '1')],
+        expect(splitUrlOf('/p', [line('a', '1')])).toMatchObject({
+            memory: { gone: [line('a', '1')] },
             query: [],
             url: '/p',
         });
@@ -150,8 +154,8 @@ describe('writing in the url', () => {
             line('b', '2', true, { description: 'dos' }),
         ];
 
-        expect(splitUrlOf('https://otro/ruta?c=3&d=4', rows)).toEqual({
-            gone: [],
+        expect(splitUrlOf('https://otro/ruta?c=3&d=4', rows)).toMatchObject({
+            memory: { gone: [] },
             query: [
                 { description: 'uno', enabled: true, key: 'c', value: '3' },
                 { description: 'dos', enabled: true, key: 'd', value: '4' },
@@ -243,47 +247,47 @@ describe('the rows the bar lets go', () => {
         const erased = splitUrlOf('/p', [page, limit]);
 
         expect(erased.query).toEqual([]);
-        expect(erased.gone).toEqual([page, limit]);
-        expect(erased.gone[0]).toBe(page);
+        expect(erased.memory.gone).toEqual([page, limit]);
+        expect(erased.memory.gone[0]).toBe(page);
     });
 
     it('come back with what they carried when the line spells them again', () => {
         const erased = splitUrlOf('/p?', [page, limit]);
-        const back = splitUrlOf('/p?limit=5&page=1', erased.query, erased.gone);
+        const back = splitUrlOf('/p?limit=5&page=1', erased.query, erased.memory);
 
         expect(back.query).toEqual([limit, page]);
         expect(back.query[1]).toBe(page);
-        expect(back.gone).toEqual([]);
+        expect(back.memory.gone).toEqual([]);
     });
 
     it('come back by their name when the line spells another value for them', () => {
         const erased = splitUrlOf('/p', [page]);
-        const back = splitUrlOf('/p?page=7', erased.query, erased.gone);
+        const back = splitUrlOf('/p?page=7', erased.query, erased.memory);
 
         expect(back.query).toEqual([{ ...page, value: '7' }]);
-        expect(back.gone).toEqual([]);
+        expect(back.memory.gone).toEqual([]);
     });
 
     it('are the ones a pair left over, and the pair that stays keeps its own', () => {
         const edited = splitUrlOf('/p?page=2&', [page, limit]);
 
         expect(edited.query).toEqual([{ ...page, value: '2' }]);
-        expect(edited.gone).toEqual([limit]);
+        expect(edited.memory.gone).toEqual([limit]);
 
-        const back = splitUrlOf('/p?page=2&limit=5', edited.query, edited.gone);
+        const back = splitUrlOf('/p?page=2&limit=5', edited.query, edited.memory);
 
         expect(back.query).toEqual([{ ...page, value: '2' }, limit]);
-        expect(back.gone).toEqual([]);
+        expect(back.memory.gone).toEqual([]);
     });
 
     it('are offered again to the next change, and are not used twice', () => {
         const first = splitUrlOf('/p', [limit]);
-        const second = splitUrlOf('/p?other=1', first.query, first.gone);
+        const second = splitUrlOf('/p?other=1', first.query, first.memory);
 
-        expect(second.gone).toEqual([limit]);
+        expect(second.memory.gone).toEqual([limit]);
         expect(second.query).toEqual([line('other', '1')]);
 
-        const third = splitUrlOf('/p?limit=5&limit=5', [], [limit]);
+        const third = splitUrlOf('/p?limit=5&limit=5', [], { gone: [limit] });
 
         expect(third.query).toEqual([limit, line('limit', '5')]);
     });

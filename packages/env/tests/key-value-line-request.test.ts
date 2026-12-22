@@ -1,7 +1,7 @@
 import type { RequestLine } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import { linesOfBulk } from '../src/components/key-value/key-value-bulk-rows.js';
+import { linesOfBulk, type BulkMemory } from '../src/components/key-value/key-value-bulk-rows.js';
 import type { KeyValueLine } from '../src/components/key-value/key-value-line.js';
 import { keyValueLinesOf, requestLinesOf } from '../src/components/key-value/key-value-request.js';
 
@@ -181,14 +181,14 @@ describe('the table and the request lines it is a view of', () => {
 
 /** The owner of the table the way the apps are: it draws lines by position and writes by it. */
 function ownerOf(request: RequestLine[]) {
-    const owner = { gone: [] as readonly KeyValueLine[], request };
+    const owner: { memory: BulkMemory; request: RequestLine[] } = { memory: { gone: [] }, request };
 
     return {
         owner,
         write: (text: string): void => {
-            const written = linesOfBulk(text, keyValueLinesOf(owner.request), owner.gone);
+            const written = linesOfBulk(text, keyValueLinesOf(owner.request), owner.memory);
 
-            owner.gone = written.gone;
+            owner.memory = written.memory;
             owner.request = requestLinesOf(written.lines, owner.request);
         },
     };
@@ -253,5 +253,47 @@ describe('a row of the bulk text that is deleted and written again', () => {
         write('start:1\n//end:2');
 
         expect(owner.request).toEqual([requestLine('start', '1'), worded]);
+    });
+});
+
+describe('a row of the bulk text written letter by letter', () => {
+    const page = requestLine('page', '1', {
+        description: 'Página',
+        meta: { type: 'integer' },
+        required: true,
+        schema: '{"type":"integer"}',
+    });
+    const last = requestLine('z', '9');
+
+    it('is, in the request too, the row it was when it is taken away and pasted back', () => {
+        const plain = requestLine('page', '1', { description: 'Página' });
+        const { owner, write } = ownerOf([plain, last]);
+
+        ['page:\nz:9', 'pag\nz:9', 'p\nz:9', '\nz:9', 'z:9', 'page:1\nz:9'].forEach(write);
+
+        expect(owner.request).toEqual([plain, last]);
+    });
+
+    it('takes nothing from a deleted row because its name passes through the one of it', () => {
+        const { owner, write } = ownerOf([page, last]);
+
+        ['z:9', 'z:9\np', 'z:9\npage', 'z:9\npage_', 'z:9\npage_size:10'].forEach(write);
+
+        expect(owner.request).toEqual([last, requestLine('page_size', '10')]);
+    });
+
+    it('starts anew when the table changed what the row says of itself in between', () => {
+        const { owner, write } = ownerOf([page, last]);
+
+        write('pag:1\nz:9');
+        owner.request = owner.request.map((row) =>
+            row.key === 'pag' ? { ...row, description: 'Otra' } : row,
+        );
+        write('pages:1\nz:9');
+
+        expect(owner.request).toEqual([
+            requestLine('pages', '1', { description: 'Otra', meta: { type: 'integer' } }),
+            last,
+        ]);
     });
 });

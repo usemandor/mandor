@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { bulkTextOf, linesOfBulk } from '../src/components/key-value/key-value-bulk-rows.js';
+import {
+    bulkTextOf,
+    linesOfBulk,
+    type BulkMemory,
+} from '../src/components/key-value/key-value-bulk-rows.js';
 import type { KeyValueLine } from '../src/components/key-value/key-value-line.js';
 
 function line(
@@ -10,6 +14,15 @@ function line(
     extra: Partial<KeyValueLine> = {},
 ): KeyValueLine {
     return { disabled: false, id, name, value, ...extra };
+}
+
+/** What the text remembers once it left these lines out. */
+function memoryOf(...lines: readonly KeyValueLine[]): BulkMemory {
+    return linesOfBulk('', lines).memory;
+}
+
+function goneOf({ gone }: BulkMemory): KeyValueLine[] {
+    return gone.map((row) => row.line);
 }
 
 describe('the bulk text of a key-value table', () => {
@@ -30,13 +43,13 @@ describe('the bulk text of a key-value table', () => {
             }),
             line('1', 'end', '2024-08-16'),
         ];
-        const { gone, lines: read } = linesOfBulk(
+        const { lines: read, memory } = linesOfBulk(
             'start:2024-07-20\n//start-old:x\nnuevo:1',
             previous,
         );
 
         expect(read).toHaveLength(3);
-        expect(gone).toEqual([previous[1]]);
+        expect(goneOf(memory)).toEqual([previous[1]]);
         expect(read.map((each) => each.id)).toEqual(['0', '2', '3']);
         expect(read[0]).toMatchObject({
             description: 'Fecha de inicio',
@@ -68,10 +81,10 @@ describe('the bulk text of a key-value table', () => {
 
     it('keeps the line when its name is written over and nothing else is left to take the place', () => {
         const start = line('0', 'start', '1', { description: 'Inicio' });
-        const { gone, lines } = linesOfBulk('begin:1', [start]);
+        const { lines, memory } = linesOfBulk('begin:1', [start]);
 
         expect(lines).toEqual([{ ...start, name: 'begin' }]);
-        expect(gone).toEqual([]);
+        expect(goneOf(memory)).toEqual([]);
     });
 
     it('leaves the contract with the old name when a line is renamed, and gives it back with it', () => {
@@ -80,12 +93,12 @@ describe('the bulk text of a key-value table', () => {
             required: true,
             schema: '{"type":"integer"}',
         });
-        const { gone, lines } = linesOfBulk('begin:1', [typed]);
+        const { lines, memory } = linesOfBulk('begin:1', [typed]);
 
         expect(lines).toEqual([line('0', 'begin', '1', { description: 'Inicio' })]);
-        expect(gone).toEqual([typed]);
+        expect(goneOf(memory)).toEqual([typed]);
 
-        const back = linesOfBulk('begin:1\nstart:1', lines, gone);
+        const back = linesOfBulk('begin:1\nstart:1', lines, memory);
 
         expect(back.lines).toEqual([lines[0], { ...typed, id: '1' }]);
     });
@@ -105,12 +118,12 @@ describe('the bulk text of a key-value table', () => {
         const out = linesOfBulk('a:1', [kept, left]);
 
         expect(out.lines).toEqual([kept]);
-        expect(out.gone).toEqual([left]);
+        expect(goneOf(out.memory)).toEqual([left]);
 
-        const back = linesOfBulk('a:1\nb:2', out.lines, out.gone);
+        const back = linesOfBulk('a:1\nb:2', out.lines, out.memory);
 
         expect(back.lines).toEqual([kept, left]);
-        expect(back.gone).toEqual([]);
+        expect(goneOf(back.memory)).toEqual([]);
     });
 });
 
@@ -123,9 +136,9 @@ describe('the rows of the bulk text that a pair of `key:value` cannot say', () =
 
     it('leaves every row as it was when the text says what it said', () => {
         const rows = [multiline, colon, spaced, slashed, rest];
-        const { gone, lines } = linesOfBulk(bulkTextOf(rows), rows);
+        const { lines, memory } = linesOfBulk(bulkTextOf(rows), rows);
 
-        expect(gone).toEqual([]);
+        expect(goneOf(memory)).toEqual([]);
         expect(lines).toHaveLength(rows.length);
         rows.forEach((row, at) => {
             expect(lines[at]).toBe(row);
@@ -161,9 +174,9 @@ describe('the rows of the bulk text that a pair of `key:value` cannot say', () =
             line('1', 'b', '2', { description: 'dos' }),
             line('2', 'c', '3'),
         ];
-        const { gone, lines } = linesOfBulk('a:1\nb:20\nextra:7\nc:3', rows);
+        const { lines, memory } = linesOfBulk('a:1\nb:20\nextra:7\nc:3', rows);
 
-        expect(gone).toEqual([]);
+        expect(goneOf(memory)).toEqual([]);
         expect(lines[0]).toBe(rows[0]);
         expect(lines[1]).toEqual({ ...rows[1], value: '20' });
         expect(lines[2]).toMatchObject({ name: 'extra', value: '7' });
@@ -184,7 +197,7 @@ describe('the identity of the lines a bulk text leaves in the table', () => {
         const { lines } = linesOfBulk(
             'a:1\nnew:9\nother:8',
             [line('0', 'a', '1')],
-            [line('5', 'b', '2')],
+            memoryOf(line('5', 'b', '2')),
         );
 
         expect(lines.slice(1)).toEqual([line('6', 'new', '9'), line('7', 'other', '8')]);
@@ -193,7 +206,7 @@ describe('the identity of the lines a bulk text leaves in the table', () => {
     it('is its own for a line brought back, when no other line holds it', () => {
         const gone = line('5', 'b', '2', { description: 'dos' });
 
-        expect(linesOfBulk('a:1\nb:2', [line('0', 'a', '1')], [gone]).lines[1]).toBe(gone);
+        expect(linesOfBulk('a:1\nb:2', [line('0', 'a', '1')], memoryOf(gone)).lines[1]).toBe(gone);
     });
 
     it('is a new one for a line brought back when another line has taken its own', () => {
@@ -201,7 +214,7 @@ describe('the identity of the lines a bulk text leaves in the table', () => {
         const { lines } = linesOfBulk(
             'a:1\nb:2\nc:3',
             [line('0', 'a', '1'), line('1', 'c', '3')],
-            [gone],
+            memoryOf(gone),
         );
 
         expect(lines.map((each) => each.id)).toEqual(['0', '2', '1']);
@@ -211,7 +224,7 @@ describe('the identity of the lines a bulk text leaves in the table', () => {
     it('is not, for a line brought back, the one of a line that left in the same change', () => {
         const gone = line('1', 'b', '2', { description: 'dos' });
 
-        expect(linesOfBulk('b:7', [line('1', 'c', '3')], [gone]).lines).toEqual([
+        expect(linesOfBulk('b:7', [line('1', 'c', '3')], memoryOf(gone)).lines).toEqual([
             { ...gone, id: '2', value: '7' },
         ]);
     });

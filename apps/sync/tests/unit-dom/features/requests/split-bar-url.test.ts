@@ -25,12 +25,23 @@ describe('what the url bar does to the query of a request', () => {
         const erased = splitBarUrl(RESOURCE, '/p', [PAGE]);
 
         expect(erased.query).toEqual([]);
-        expect(requestsStore.getState().gone[RESOURCE]).toEqual([PAGE]);
+        expect(requestsStore.getState().barMemories[RESOURCE]?.gone).toEqual([PAGE]);
 
         const back = splitBarUrl(RESOURCE, '/p?page=1', erased.query);
 
         expect(back.query).toEqual([PAGE]);
-        expect(requestsStore.getState().gone[RESOURCE]).toBeUndefined();
+        expect(requestsStore.getState().barMemories[RESOURCE]?.gone).toEqual([]);
+    });
+
+    it('reads a pair written letter by letter as the one it ends up being', () => {
+        const plain: RequestLine = { description: 'Tope', enabled: true, key: 'limit', value: '5' };
+        const typed = ['/p?lim', '/p?l', '/p', '/p?limit=5'].reduce(
+            (query, text) => splitBarUrl(RESOURCE, text, query).query,
+            [plain],
+        );
+
+        expect(typed).toEqual([plain]);
+        expect(typed[0]).toBe(plain);
     });
 
     it('does not offer a row to another request', () => {

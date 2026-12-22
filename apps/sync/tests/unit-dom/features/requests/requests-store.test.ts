@@ -115,33 +115,38 @@ describe('the requests store', () => {
         });
     });
 
-    describe('the rows the url bar let go', () => {
+    describe('what the url bar remembers of a request', () => {
         const ROW = { enabled: true, key: 'a', value: '1' };
+        const MEMORY = { gone: [ROW] };
 
-        it('are kept under the resource, and go when its last view is gone', () => {
+        it('is kept under the resource, and goes when its last view is gone', () => {
             const requests = store();
 
-            requests.getState().setGone('r1', [ROW]);
-            requests.getState().setGone('r2', [ROW]);
+            requests.getState().setBarMemory('r1', MEMORY);
+            requests.getState().setBarMemory('r2', MEMORY);
 
-            expect(requests.getState().gone).toEqual({ r1: [ROW], r2: [ROW] });
+            expect(requests.getState().barMemories).toEqual({ r1: MEMORY, r2: MEMORY });
 
             requests.getState().forget('r1');
 
-            expect(requests.getState().gone).toEqual({ r2: [ROW] });
+            expect(requests.getState().barMemories).toEqual({ r2: MEMORY });
 
             requests.getState().reset();
 
-            expect(requests.getState().gone).toEqual({});
+            expect(requests.getState().barMemories).toEqual({});
         });
 
-        it('are not kept when there is none, so an empty list holds no place', () => {
+        it('is not kept when there is nothing in it, and is while a pair is being written', () => {
             const requests = store();
+            const typing = { gone: [], typing: { before: { gone: [], standing: [] }, last: ROW } };
 
-            requests.getState().setGone('r1', [ROW]);
-            requests.getState().setGone('r1', []);
+            requests.getState().setBarMemory('r1', typing);
 
-            expect(requests.getState().gone).toEqual({});
+            expect(requests.getState().barMemories).toEqual({ r1: typing });
+
+            requests.getState().setBarMemory('r1', { gone: [], typing: undefined });
+
+            expect(requests.getState().barMemories).toEqual({});
         });
     });
 

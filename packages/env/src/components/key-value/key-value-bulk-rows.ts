@@ -1,4 +1,9 @@
-import { matchedRequestLines, unchangedEdges, type RequestLine } from '@mandor/schema';
+import {
+    typedRequestLines,
+    unchangedEdges,
+    type RequestLine,
+    type TextMemory,
+} from '@mandor/schema';
 
 import { nextLineId } from '../../lib/entry-line.js';
 
@@ -6,6 +11,9 @@ import type { KeyValueLine } from './key-value-line.js';
 
 /** A table line as the matcher reads a row, carrying the line itself so nothing the table keeps is lost. */
 type BulkRow = RequestLine & { line: KeyValueLine };
+
+/** What the bulk text remembers from one change of it to the next. */
+export type BulkMemory = TextMemory<BulkRow>;
 
 /** The pair one bulk line spells. A line that carries no `:` keeps its value empty. */
 function lineOfBulkRow(row: string): { disabled: boolean; key: string; value: string } {
@@ -67,20 +75,37 @@ function spelledLine(row: BulkRow): KeyValueLine {
     return { ...written, required: row.required, schema: row.schema };
 }
 
+/** What a line says, whole: the owner makes its lines again on every write, so none is the same object. */
+function sayingOf(line: KeyValueLine): string {
+    const { description, disabled, meta, name, required, schema, secret, value } = line;
+
+    return JSON.stringify([name, value, disabled, description, meta, required, schema, secret]);
+}
+
+/** Whether a line of the table still says what the last change of the text left in it. */
+function isLastRow(last: BulkRow | RequestLine, now: BulkRow): boolean {
+    const { enabled, key: name, value } = last;
+    const left = isBulkRow(last) ? spelledLine(last) : { disabled: !enabled, id: '', name, value };
+
+    return sayingOf(left) === sayingOf(now.line);
+}
+
 /**
- * The lines the matched rows are. The ones that stood keep their identity. One brought back from
- * `gone` keeps its own unless a line of the table holds it, and one the text made takes an id no
- * line holds, standing or gone. None takes the id of a line that stood, even one that just left,
- * because the owner finds what a line carries by the id it was drawn under.
+ * The lines the matched rows are. The ones that stood keep their identity. One brought back, from
+ * the lines that went or from before the pair being written, keeps its own unless a line of the
+ * table holds it, and one the text made takes an id no line holds. None takes the id of a line
+ * that stood, even one that just left, because the owner finds what a line carries by the id it
+ * was drawn under.
  */
 function bulkLinesOf(
     rows: readonly RequestLine[],
     standing: readonly KeyValueLine[],
-    gone: readonly KeyValueLine[],
+    gone: readonly BulkRow[],
 ): KeyValueLine[] {
     const stood: ReadonlySet<KeyValueLine> = new Set(standing);
     const taken = new Set(standing.map((line) => line.id));
-    let next = Number(nextLineId([...standing, ...gone]));
+    const known = [...gone, ...rows.filter(isBulkRow)].map((row) => row.line);
+    let next = Number(nextLineId([...standing, ...known]));
 
     function freshId(): string {
         next += 1;
@@ -111,10 +136,10 @@ function bulkLinesOf(
 
 /**
  * The lines a bulk text spells, each one the line that was: the same one when its pair did not
- * change, the one with its name when the value did, one that `gone` still holds when the text
- * brings it back. A line keeps its id, description and meta, so a pass through the bulk text
- * loses nothing the table held; a name the table never had arrives as a new line. What the text
- * leaves out is not lost: it comes back in `gone`, to be offered again to the next change.
+ * change, the one with its name when the value did, one the text let go when it brings it back. A
+ * line keeps its id, description and meta, so a pass through the bulk text loses nothing the
+ * table held; a name the table never had arrives as a new line. What the text leaves out is not
+ * lost: `memory` holds it, to be handed to the next change.
  *
  * The lines the text still spells as it did, at the start and at the end, are not read again:
  * a `key:value` cannot say every line (a value with a break, a key with a colon, a space at the
@@ -124,8 +149,8 @@ function bulkLinesOf(
 export function linesOfBulk(
     text: string,
     previous: readonly KeyValueLine[],
-    gone: readonly KeyValueLine[] = [],
-): { gone: KeyValueLine[]; lines: KeyValueLine[] } {
+    memory: BulkMemory = { gone: [] },
+): { lines: KeyValueLine[]; memory: BulkMemory } {
     const { head, middle, tail } = unchangedEdges(text, previous.map(bulkSpellingOf), '\n');
     const tailFrom = previous.length - tail;
     const spelled = middle
@@ -137,18 +162,19 @@ export function linesOfBulk(
 
             return { enabled: !disabled, key, value };
         });
-    const matched = matchedRequestLines(
+    const written = typedRequestLines(
         spelled,
         bulkRowsOf(previous.slice(head, tailFrom)),
-        bulkRowsOf(gone),
+        memory,
+        isLastRow,
     );
 
     return {
-        gone: matched.gone.map((row) => row.line),
         lines: [
             ...previous.slice(0, head),
-            ...bulkLinesOf(matched.lines, previous, gone),
+            ...bulkLinesOf(written.lines, previous, memory.gone),
             ...previous.slice(tailFrom),
         ],
+        memory: written.memory,
     };
 }

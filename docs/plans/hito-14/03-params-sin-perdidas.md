@@ -74,7 +74,7 @@ desarrollo: genera las ediciones con semilla fija y, al fallar, reduce el caso a
 
 | Pieza                                                   | Dónde vive          | Quién la usa                                                                        |
 | ------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| `matchedRequestLines`, `unchangedEdges`                 | `packages/schema`   | barra de URL de Request; texto masivo de `packages/env`                             |
+| `typedRequestLines`, `unchangedEdges`                   | `packages/schema`   | barra de URL de Request; texto masivo de `packages/env`                             |
 | Texto masivo (`useKeyValueBulk`, `linesOfBulk`)         | `packages/env`      | toda tabla clave-valor de las dos apps: params, headers, variables                  |
 | Barra de URL que edita las filas (`splitUrlOf`, `gone`) | `apps/sync`         | solo Request: fila «Params y URL» de la tabla de diferencias, que escribe la fase 2 |
 | Plantilla                                               | `packages/validate` | editor JSONC y validación del body, las dos apps                                    |
@@ -126,8 +126,10 @@ devuelve la fila que era.
 - `url-query-hidden.ts`, nuevo: qué filas no muestra la URL (apagadas, o encendidas sin clave ni
   valor) y su vuelta detrás de la encendida que las precedía. Esto cierra el hallazgo 6 de la rama
   (la fila vacía con descripción se perdía).
-- `split-bar-url.ts`, nuevo: lleva `gone` de la barra al store.
-- `requests.slice.ts` y `requests-store.ts`: `setGone` por request, olvidado al cerrar el request.
+- `split-bar-url.ts`, nuevo: lleva al store lo que la barra recuerda (`gone` y el par que se está
+  escribiendo, `typed-request-lines.ts`: a medio escribir, un par no es otro nombre).
+- `requests.slice.ts` y `requests-store.ts`: `setBarMemory` por request, olvidado al cerrar el
+  request.
 - `RequestPanel.tsx`: la barra llama a `splitBarUrl`.
 - `docs/specs/mandor.md`, tabla de diferencias, fila «Params y URL». Realtime: la URL y la tabla
   son dos dueños, y los params encendidos se suman al marcar (`effectiveUrlOf`). Request: la barra
@@ -144,13 +146,14 @@ descripción; escribir `&c=3` al final de la URL deja `b` apagado, con su descri
 `c`.
 
 ```check
-exports @mandor/schema matchedRequestLines
+exports @mandor/schema typedRequestLines
 exports @mandor/schema unchangedEdges
 tested packages/schema/src/request/matched-request-lines.ts
+tested packages/schema/src/request/typed-request-lines.ts
 tested packages/schema/src/request/unchanged-edges.ts
 tested apps/sync/src/renderer/features/requests/lib/url-query-hidden.ts
 tested apps/sync/src/renderer/features/requests/lib/split-bar-url.ts
-contains apps/sync/src/renderer/features/requests/requests-store.ts "setGone"
+contains apps/sync/src/renderer/features/requests/requests-store.ts "setBarMemory"
 contains docs/specs/mandor.md "| Params y URL"
 ```
 
@@ -189,7 +192,7 @@ un valor y enviar sin volver a la tabla: sale lo nuevo y las dos descripciones s
 tested packages/env/src/components/key-value/key-value-bulk-rows.ts
 tested packages/env/src/components/key-value/useKeyValueBulk.ts
 contains packages/env/src/components/key-value/useKeyValueTableState.ts "useKeyValueBulk"
-matches packages/env/src/components/key-value /matchedRequestLines/
+matches packages/env/src/components/key-value /typedRequestLines/
 ```
 
 ### [x] Fase 4: Una tecla en el texto masivo solo toca las líneas que cambió

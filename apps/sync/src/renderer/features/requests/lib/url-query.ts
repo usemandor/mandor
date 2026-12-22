@@ -1,4 +1,9 @@
-import { matchedRequestLines, unchangedEdges, type RequestLine } from '@mandor/schema';
+import {
+    typedRequestLines,
+    unchangedEdges,
+    type RequestLine,
+    type TextMemory,
+} from '@mandor/schema';
 
 import { isHiddenLine, withHiddenLines, type ShownLine } from './url-query-hidden.js';
 
@@ -38,23 +43,9 @@ function pairOf(segment: string): { key: string; value: string } {
 
 type Shown = { at: number; line: RequestLine; spelling: string };
 
-/** A row of the edited middle, tagged with the place and the row it had; one that went has neither. */
-type Edited = RequestLine & { at?: number | undefined; was?: RequestLine | undefined };
-
-/** The row a pair of the edited middle ended up as, with the place the row had before, if it had one. */
-function shownOf(row: Edited): ShownLine {
-    const { at, was, ...rest } = row;
-
-    if (at === undefined || was === undefined) {
-        return { at: undefined, line: row };
-    }
-
-    return { at, line: rest.key === was.key && rest.value === was.value ? was : rest };
-}
-
-/** The row as it stood before the edit: a row the bar let go is offered again as it was. */
-function standingOf(row: Edited): RequestLine {
-    return row.was ?? row;
+/** The place in the query of a row of the edited middle, when the line had one. */
+function placeOf(edited: readonly Shown[], place: number | undefined): number | undefined {
+    return place === undefined ? undefined : edited[place]?.at;
 }
 
 /** The rows the bar shows, each with its place in the query and how it is spelled. */
@@ -68,36 +59,38 @@ function shownLines(previous: readonly RequestLine[]): Shown[] {
  * The url and its pairs, split apart from the line the bar holds. The pairs that still say what
  * they said at the start and the end of the query are the rows they were; only what lies
  * between is read again, and takes the row it was where it can, or one the bar let go before.
- * What the bar never shows (`isHiddenLine`) comes back where it was. The rows the line
- * leaves out are `gone`, to be handed to the next call so a row written back is the one it was.
+ * What the bar never shows (`isHiddenLine`) comes back where it was. `memory` is handed to the
+ * next call, so a row the line left out and writes back is the one it was.
  */
 export function splitUrlOf(
     text: string,
     previous: readonly RequestLine[],
-    gone: readonly RequestLine[] = [],
-): { gone: RequestLine[]; query: RequestLine[]; url: string } {
+    memory?: TextMemory,
+): { memory: TextMemory; query: RequestLine[]; url: string } {
     const at = text.indexOf('?');
     const typed = at === -1 ? '' : text.slice(at + 1);
     const shown = shownLines(previous);
     const spellings = shown.map(({ spelling }) => spelling);
     const { head, middle, tail } = unchangedEdges(typed, spellings, '&');
     const tailFrom = shown.length - tail;
-    const edited = shown
-        .slice(head, tailFrom)
-        .map(({ at: place, line }) => ({ ...line, at: place, was: line }));
+    const edited = shown.slice(head, tailFrom);
     const read = middle
         .split('&')
         .map(pairOf)
         .filter(({ key, value }) => key !== '' || value !== '');
-    const matched = matchedRequestLines<Edited>(read, edited, gone);
+    const written = typedRequestLines(
+        read,
+        edited.map(({ line }) => line),
+        memory,
+    );
     const kept: ShownLine[] = [
         ...shown.slice(0, head),
-        ...matched.lines.map(shownOf),
+        ...written.lines.map((line, n) => ({ at: placeOf(edited, written.places[n]), line })),
         ...shown.slice(tailFrom),
     ];
 
     return {
-        gone: matched.gone.map(standingOf),
+        memory: written.memory,
         query: withHiddenLines(previous, kept),
         url: at === -1 ? text : text.slice(0, at),
     };

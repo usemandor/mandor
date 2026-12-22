@@ -1,7 +1,7 @@
 import type { RequestLine } from './request-line.js';
 
 /** A pair as somebody wrote it, in a url or in a text: what it says, and nothing the row carries. */
-type SpelledLine = {
+export type SpelledLine = {
     /** Absent leaves the description of the row as it was; empty takes it away. */
     description?: string | undefined;
     /** Absent leaves the switch of the row as it was. */
@@ -46,7 +46,7 @@ const PASSES: readonly Pass[] = [
 ];
 
 function standsFor(spelled: SpelledLine, row: RequestLine | undefined): boolean {
-    return row !== undefined && spelled.key === row.key && spelled.value === row.value;
+    return spelled.key === row?.key && spelled.value === row.value;
 }
 
 /** How many pairs, from the start, say the same as the row in their place. */
@@ -185,13 +185,14 @@ function writtenLine<T extends RequestLine>(spelled: SpelledLine, row: T): T {
  * one that went when it brings its key back — and keeps everything that row carried, so what
  * somebody writes in a url or in a text does not erase what neither shows. `gone` holds the
  * rows to offer again to the next call: the ones left over, and the ones whose new key left a
- * contract behind, so writing the old name back finds it.
+ * contract behind, so writing the old name back finds it. `places` says where each line stood,
+ * and nothing for one brought back, or new.
  */
 export function matchedRequestLines<T extends RequestLine>(
     spelled: readonly SpelledLine[],
     known: readonly T[],
     gone: readonly T[] = [],
-): { gone: T[]; lines: (RequestLine | T)[] } {
+): { gone: T[]; lines: (RequestLine | T)[]; places: (number | undefined)[] } {
     const rows = [...known, ...gone];
     const owner = ownersOf(spelled, known, gone);
     const pairs = spelled.map((line, at) => {
@@ -209,6 +210,9 @@ export function matchedRequestLines<T extends RequestLine>(
         gone: rows.filter((_, at) => at < known.length + MOST_GONE && !whole.has(at)),
         lines: pairs.map(({ line, row }) =>
             row === undefined ? freshLine(line) : writtenLine(line, row),
+        ),
+        places: owner.map((place) =>
+            place === undefined || place >= known.length ? undefined : place,
         ),
     };
 }

@@ -53,15 +53,20 @@ function carriedUnder(key: string | undefined, row: KeyValueLine | undefined) {
     return { description, id, ...(name === key ? { required, schema } : {}) };
 }
 
+/** What a line says and carries, apart from the identity the table gives it. */
+function withoutId(line: KeyValueLine): KeyValueLine {
+    return { ...line, id: '' };
+}
+
 const FUZZ = { numRuns: 5_000, seed: 20_261_222 };
 
 describe('the rows the bulk text says', () => {
     it('are the same rows, by reference, whatever they hold, when the text says what it said', async () => {
         await fc.assert(
             fc.property(tableAround(SPELLED), ({ rows }) => {
-                const { gone, lines } = linesOfBulk(bulkTextOf(rows), rows);
+                const { lines, memory } = linesOfBulk(bulkTextOf(rows), rows);
 
-                expect(gone).toEqual([]);
+                expect(memory.gone).toEqual([]);
                 expect(lines).toHaveLength(rows.length);
                 rows.forEach((row, at) => {
                     expect(lines[at]).toBe(row);
@@ -106,11 +111,43 @@ describe('the rows the bulk text says', () => {
         await fc.assert(
             fc.property(tableAround(PLAIN), ({ at, rows }) => {
                 const erased = linesOfBulk(textWith(rows, at, null), rows);
-                const back = linesOfBulk(bulkTextOf(rows), erased.lines, erased.gone);
+                const back = linesOfBulk(bulkTextOf(rows), erased.lines, erased.memory);
 
                 expect(erased.lines).toHaveLength(rows.length - 1);
                 expect(back.lines).toEqual(rows);
-                expect(back.gone).toEqual([]);
+                expect(back.memory.gone).toEqual([]);
+            }),
+            FUZZ,
+        );
+    });
+
+    it('are, for a line written letter by letter, the ones it would leave pasted whole', async () => {
+        const names = fc.constantFrom('p', 'page', 'page_size', 'pages', 'limit');
+        const near = fc.uniqueArray(rowOf(names), { maxLength: 4, selector: (row) => row.name });
+
+        await fc.assert(
+            fc.property(near, fc.nat(), names, fc.constantFrom('', ':', ':1'), (all, ...pick) => {
+                const [place, name, value] = pick;
+                const rows = all.map((row, id): KeyValueLine => ({ ...row, id: String(id) }));
+                const [, ...left] = rows.map((row) => bulkTextOf([row]));
+                const at = place % (left.length + 1);
+                const letters = Array.from(`${name}${value}`, (_, end) =>
+                    `${name}${value}`.slice(0, end + 1),
+                );
+                const textOf = (written: string): string =>
+                    left.toSpliced(at, 0, written).join('\n');
+
+                fc.pre(!letters.some((each) => left.includes(`${each}:`) || left.includes(each)));
+
+                const erased = linesOfBulk(left.join('\n'), rows);
+                const pasted = linesOfBulk(textOf(`${name}${value}`), erased.lines, erased.memory);
+                const typed = letters.reduce(
+                    ({ lines, memory }, each) => linesOfBulk(textOf(each), lines, memory),
+                    erased,
+                );
+
+                expect(typed.lines.map(withoutId)).toEqual(pasted.lines.map(withoutId));
+                expect(typed.memory.gone).toEqual(pasted.memory.gone);
             }),
             FUZZ,
         );

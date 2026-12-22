@@ -1,4 +1,4 @@
-import type { RequestLine, SendableItem, SendableKind } from '@mandor/schema';
+import type { SendableItem, SendableKind, TextMemory } from '@mandor/schema';
 
 /** What was typed and is on its way to the file: the draft, and what the disk last held. */
 export type PendingRequest = { before: SendableItem | undefined; request: SendableItem };
@@ -10,10 +10,11 @@ export type RequestsSlice = {
      */
     asides: Record<string, Partial<Record<SendableKind, SendableItem>>>;
     /**
-     * The rows the url bar left out of the query, by resource, to offer again when it spells them:
-     * a row written back is the one it was. They live in the window, as long as the request is open.
+     * What the url bar remembers of the query it writes, by resource: the rows it left out, to
+     * offer again when it spells them, and the pair being written. It lives in the window, as long
+     * as the request is open.
      */
-    gone: Record<string, readonly RequestLine[]>;
+    barMemories: Record<string, TextMemory>;
     /** What the disk said, filed under the resource so two views of one item share one answer. */
     requests: Record<string, SendableItem>;
     /** Resources with a read in flight. A second view asks nothing and waits for the first. */
@@ -23,5 +24,5 @@ export type RequestsSlice = {
 };
 
 export function initialRequestsSlice(): RequestsSlice {
-    return { asides: {}, gone: {}, pendings: {}, reading: [], requests: {} };
+    return { asides: {}, barMemories: {}, pendings: {}, reading: [], requests: {} };
 }
