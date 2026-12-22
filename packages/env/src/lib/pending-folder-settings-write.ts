@@ -1,8 +1,9 @@
 import type { ErrorCode } from '@mandor/ipc';
 import { bridge, createPendingWrites } from '@mandor/shell';
 
+import type { TypedChainEdit } from '../env.slice.js';
 import { chainKey, reloadFolderChains } from './folder-chains.js';
-import { forgetTyped, showTyped, type TypedChainEdit } from './typed-chain-edits.js';
+import { forgetTyped, showTyped } from './typed-chain-edits.js';
 
 /** What a tab of a folder edits here: its variables have a write of their own. */
 export type FolderSettingsEdit = Omit<TypedChainEdit, 'variables'>;

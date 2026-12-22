@@ -1,24 +1,7 @@
-import type {
-    AuthConfig,
-    FolderChainLevel,
-    FolderChainSettings,
-    RequestLine,
-    RequestScripts,
-    Variable,
-} from '@mandor/schema';
+import type { FolderChainLevel, FolderChainSettings } from '@mandor/schema';
 
+import type { TypedChainEdit } from '../env.slice.js';
 import { envStore } from '../env-store.js';
-
-/**
- * What a tab of a group edits on its way to disk: `null` hands the auth back to the level above,
- * and takes the scripts out of the file once none is left.
- */
-export type TypedChainEdit = {
-    auth?: AuthConfig | null;
-    headers?: RequestLine[];
-    scripts?: RequestScripts | null;
-    variables?: Variable[];
-};
 
 /**
  * Shows an edit of a group at once in the chain every field of it reads, and holds it there: no

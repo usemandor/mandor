@@ -1,10 +1,26 @@
 import type { ErrorCode } from '@mandor/ipc';
-import type { Environment, FolderChainLevel, Variable } from '@mandor/schema';
-
-import type { TypedChainEdit } from './lib/typed-chain-edits.js';
+import type {
+    AuthConfig,
+    Environment,
+    FolderChainLevel,
+    RequestLine,
+    RequestScripts,
+    Variable,
+} from '@mandor/schema';
 
 /** A value a script set, as the window sees it: cut short and redacted in main. */
 export type ScriptVariablePreview = { name: string; preview: string };
+
+/**
+ * What a tab of a group edits on its way to disk: `null` hands the auth back to the level above,
+ * and takes the scripts out of the file once none is left.
+ */
+export type TypedChainEdit = {
+    auth?: AuthConfig | null;
+    headers?: RequestLine[];
+    scripts?: RequestScripts | null;
+    variables?: Variable[];
+};
 
 export type EnvSlice = {
     activeEnvironmentIds: Record<string, string>;
@@ -15,7 +31,6 @@ export type EnvSlice = {
      * beside the environment. Read once per place, and again when disk changes under it.
      */
     folderChains: Record<string, FolderChainLevel[]>;
-    /** The variables of the workspace file: the level below the environment, never secret. */
     /** The environment each workspace takes when nobody chose one, by workspace id. */
     defaultEnvironmentIds: Record<string, string>;
     /** The globals of the origin, every secret with an empty value: the level below the collection. */
