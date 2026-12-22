@@ -12,6 +12,7 @@ import type {
     InteropPayloadSchema,
     InteropSecurityScheme,
 } from '../ir/interop-document.js';
+import { documentDescriptionOf } from './document-description.js';
 import { withFoldersApart } from './folders-apart.js';
 import { operationOfItem } from './operation-of-item.js';
 import {
@@ -43,11 +44,12 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
     const http = httpOf(workspace);
     const operations = operationsOf(workspace, http, schemas);
     const groups = groupsOf(workspace, http);
+    const description = documentDescriptionOf(workspace);
 
     return {
         name: workspace.name,
         ...(workspace.version === undefined ? {} : { version: workspace.version }),
-        ...(workspace.description === undefined ? {} : { description: workspace.description }),
+        ...(description === undefined ? {} : { description }),
         sourceId: '',
         servers: serversOfWorkspace(
             workspace,

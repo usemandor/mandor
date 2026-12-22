@@ -126,8 +126,14 @@ export const FULL_SYNC_WORKSPACE: WorkspaceData = {
             name: 'leeme.md',
             title: 'Léeme de la tienda',
             text: '---\ntitle: Léeme de la tienda\n---\n# Tienda\n\nNotas con acentos y `código`.\n',
+            body: '# Tienda\n\nNotas con acentos y `código`.\n',
         },
-        { name: 'guia-de-uso.md', title: 'guia-de-uso', text: '# Guía\n\n1. Uno\n2. Dos\n' },
+        {
+            name: 'guia-de-uso.md',
+            title: 'guia-de-uso',
+            text: '# Guía\n\n1. Uno\n2. Dos\n',
+            body: '# Guía\n\n1. Uno\n2. Dos\n',
+        },
     ],
     collections: [STORE, UTILITIES],
     graphqlSchemas: [

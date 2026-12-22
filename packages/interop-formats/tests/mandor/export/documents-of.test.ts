@@ -73,7 +73,9 @@ describe('documentsOf a workspace bundle', () => {
             auth: { type: 'bearer', token: '{{token}}' },
             variables: [],
         });
-        expect(bundle.docs).toEqual(SYNC_WORKSPACE.docs);
+        expect(bundle.docs).toEqual(
+            SYNC_WORKSPACE.docs.map(({ name, title, text }) => ({ name, title, text })),
+        );
         expect(collection?.description).toBe('Todo lo de las mascotas');
         expect(collection?.folders[0]?.items[0]?.body).toEqual({
             method: 'DELETE',

@@ -20,6 +20,7 @@
         "connectionsInFirstCollection": "{{format}} escribe las conexiones con la primera colección",
         "disabledScriptsDropped": "{{format}} no puede apagar un script: los apagados no salen",
         "disabledVariablesDropped": "{{format}} no puede apagar una variable: las apagadas no salen",
+        "docInDescription": "{{format}} escribe este documento como una sección de su descripción",
         "exampleCookiesAsHeaders": "{{format}} no tiene cookies en un ejemplo: las de este request salen como headers Set-Cookie de la respuesta",
         "exampleDetailsDropped": "{{format}} no guarda todo de los ejemplos de este request",
         "exampleTypeAsHeader": "{{format}} solo dice los tipos simples por la clase del body: los demás tipos de los ejemplos de este request salen como un header Content-Type",

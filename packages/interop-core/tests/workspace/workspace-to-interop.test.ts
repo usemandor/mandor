@@ -58,6 +58,14 @@ describe('reading a workspace as the intermediate model', () => {
         expect(workspaceToIr(workspace())).not.toHaveProperty('description');
     });
 
+    it('says after it each doc of the workspace', () => {
+        const docs = [{ name: 'uso.md', title: 'Uso', text: 'Así.', body: 'Así.' }];
+
+        expect(workspaceToIr(workspace({ description: 'Tienda.', docs })).description).toBe(
+            'Tienda.\n\n# Uso\n\nAsí.',
+        );
+    });
+
     it('turns every connection into the server its url speaks', () => {
         const ir = workspaceToIr(
             workspace({

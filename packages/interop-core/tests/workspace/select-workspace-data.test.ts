@@ -36,8 +36,8 @@ const DATA: WorkspaceData = {
     environments: [environment('staging'), environment('local')],
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
     docs: [
-        { name: 'leeme.md', title: 'Leeme', text: '# Pasarela' },
-        { name: 'notas.md', title: 'Notas', text: 'Notas' },
+        { name: 'leeme.md', title: 'Leeme', text: '# Pasarela', body: '# Pasarela' },
+        { name: 'notas.md', title: 'Notas', text: 'Notas', body: 'Notas' },
     ],
     collections: [
         {

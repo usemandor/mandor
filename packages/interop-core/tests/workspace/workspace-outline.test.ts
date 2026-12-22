@@ -47,7 +47,9 @@ const WITH_SETTINGS: WorkspaceData = {
     ...DATA,
     auth: { type: 'bearer', token: 'abc' },
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
-    docs: [{ name: 'leeme.md', title: 'Todo sobre Pasarela', text: '# Pasarela' }],
+    docs: [
+        { name: 'leeme.md', title: 'Todo sobre Pasarela', text: '# Pasarela', body: '# Pasarela' },
+    ],
 };
 
 describe('the outline of a workspace', () => {

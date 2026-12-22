@@ -20,6 +20,7 @@
         "connectionsInFirstCollection": "{{format}} writes the connections with the first collection",
         "disabledScriptsDropped": "{{format}} cannot switch a script off: the ones switched off do not leave",
         "disabledVariablesDropped": "{{format}} cannot switch a variable off: those switched off do not leave",
+        "docInDescription": "{{format}} writes this doc as a section of its description",
         "exampleCookiesAsHeaders": "{{format}} has no cookies in an example: those of this request leave as Set-Cookie headers of the answer",
         "exampleDetailsDropped": "{{format}} does not keep everything of the examples of this request",
         "exampleTypeAsHeader": "{{format}} says only plain types by the kind of the body: other types of the examples of this request leave as a Content-Type header",

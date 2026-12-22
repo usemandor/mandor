@@ -221,7 +221,16 @@ function workspaceNodes(
             collectionNode(collection, index, { unwritten, unkept, left: NOTHING_LEFT }),
         ),
         ...data.docs.map((doc) =>
-            nodeOf({ id: docId(doc), kind: 'doc', label: doc.title }, [], unwritten),
+            nodeOf(
+                {
+                    id: docId(doc),
+                    kind: 'doc',
+                    label: doc.title,
+                    ...(unkept.docs === undefined ? {} : { unkept: [unkept.docs] }),
+                },
+                [],
+                unwritten,
+            ),
         ),
     ];
 }

@@ -21,7 +21,7 @@ const DATA: WorkspaceData = {
     ],
     environments: [{ id: 'staging', name: 'Staging', variables: [] }],
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
-    docs: [{ name: 'notas.md', title: 'Notas', text: '# Notas' }],
+    docs: [{ name: 'notas.md', title: 'Notas', text: '# Notas', body: '# Notas' }],
     collections: [
         { name: 'Tienda', settings: { variables: [], headers: [] }, folders: [], items: [ITEM] },
     ],

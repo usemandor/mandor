@@ -42,6 +42,7 @@ export const OUTLINE_LOSSES = [
     'connectionsInFirstCollection',
     'disabledScriptsDropped',
     'disabledVariablesDropped',
+    'docInDescription',
     'exampleCookiesAsHeaders',
     'exampleDetailsDropped',
     'exampleTypeAsHeader',

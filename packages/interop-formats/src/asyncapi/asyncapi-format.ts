@@ -16,6 +16,7 @@ export const asyncapiFormat: InteropFormat = {
     input: 'file',
     unwritten: { graphql: 'noGraphqlSockets', operation: 'noGraphqlOperations' },
     unkept: {
+        docs: 'docInDescription',
         writesScripts: false,
         collection: { variables: 'noVariables', items: 'collectionNameAsFolder' },
         folder: {

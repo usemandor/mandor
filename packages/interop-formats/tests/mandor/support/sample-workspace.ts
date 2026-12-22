@@ -41,7 +41,14 @@ export const SYNC_WORKSPACE: WorkspaceData = {
     ],
     auth: { type: 'bearer', token: '{{token}}' },
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
-    docs: [{ name: 'leeme.md', title: 'Leeme', text: '# Tienda\n\nNotas de la tienda.\n' }],
+    docs: [
+        {
+            name: 'leeme.md',
+            title: 'Leeme',
+            text: '# Tienda\n\nNotas de la tienda.\n',
+            body: '# Tienda\n\nNotas de la tienda.\n',
+        },
+    ],
     collections: [
         {
             name: 'Mascotas',

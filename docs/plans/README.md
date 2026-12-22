@@ -19,7 +19,7 @@ a [`specs/mandor.md`](../specs/mandor.md). Lo que falta, sin plan todavía:
 | H11 — Nombre, marco y scripts                        | hecho   |
 | H12 — CLI y MCP                                      | hecho   |
 | H13 — GraphQL en las dos apps                        | hecho   |
-| H14 — Docs publicadas y vars                         | abierto |
+| H14 — Docs en el export y vars                       | abierto |
 | H15 — Confianza profesional                          | hecho   |
 | H16 — Edición, conexiones fiables, contratos y CI/CD | hecho   |
 

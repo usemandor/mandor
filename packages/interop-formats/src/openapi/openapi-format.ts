@@ -60,6 +60,7 @@ export const openapiFormat: InteropFormat = {
             ...LEVEL_SETTINGS,
             folders: 'foldersFlattened',
         },
+        docs: 'docInDescription',
         writesScripts: false,
         request: REQUEST,
     },

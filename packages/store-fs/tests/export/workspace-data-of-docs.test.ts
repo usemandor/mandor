@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 describe('the docs and variables of a workspace as the codec receives them', () => {
-    it('reads each doc by its file, its title and the text exactly as it sits on disk', async () => {
+    it('reads each doc by its file, its title, the text exactly as it sits on disk and its body', async () => {
         const guia = '---\ntitle: Guía de uso\n---\n# Guía\n\nPrimero, el token.\n';
 
         await writeDoc(dir, 'tienda', 'k3m9x2q7a4bd.md', guia);
@@ -33,8 +33,18 @@ describe('the docs and variables of a workspace as the codec receives them', () 
         const data = await workspaceDataOf(dir, 'tienda', WHOLE);
 
         expect(data.docs).toEqual([
-            { name: 'alta.md', title: 'alta', text: 'Alta de clientes\n' },
-            { name: 'k3m9x2q7a4bd.md', title: 'Guía de uso', text: guia },
+            {
+                name: 'alta.md',
+                title: 'alta',
+                text: 'Alta de clientes\n',
+                body: 'Alta de clientes\n',
+            },
+            {
+                name: 'k3m9x2q7a4bd.md',
+                title: 'Guía de uso',
+                text: guia,
+                body: '# Guía\n\nPrimero, el token.\n',
+            },
         ]);
     });
 

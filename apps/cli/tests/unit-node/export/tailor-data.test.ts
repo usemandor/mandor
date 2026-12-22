@@ -44,7 +44,7 @@ function workspace(overrides: Partial<WorkspaceData> = {}): WorkspaceData {
         connections: [],
         environments: [LOCAL, PRODUCTION],
         globals: [{ name: 'tenant', value: 'acme', enabled: true, secret: false }],
-        docs: [{ name: 'intro.md', title: 'Intro', text: '# Intro' }],
+        docs: [{ name: 'intro.md', title: 'Intro', text: '# Intro', body: '# Intro' }],
         collections: [
             level('Orders', { folders: [level('Public', { folders: [level('Deep')] })] }),
         ],

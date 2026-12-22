@@ -18,6 +18,7 @@ import { readCollectionTree } from '../collection/read-collection-tree.js';
 import { readFolderSettings } from '../collection/read-folder-settings.js';
 import { readItem } from '../collection/read-item.js';
 import { listConnections } from '../connection/list-connections.js';
+import { docParts } from '../doc/doc-parts.js';
 import { listDocs } from '../doc/list-docs.js';
 import { readDoc } from '../doc/read-doc.js';
 import { listEnvironments } from '../environment/list-environments.js';
@@ -100,11 +101,11 @@ async function docsOf(root: string, workspaceId: string): Promise<WorkspaceDoc[]
     const listed = await listDocs(root, workspaceId);
 
     return Promise.all(
-        listed.map(async ({ name, title }) => ({
-            name,
-            title,
-            text: await readDoc(root, workspaceId, name),
-        })),
+        listed.map(async ({ name, title }) => {
+            const text = await readDoc(root, workspaceId, name);
+
+            return { name, title, text, body: docParts(text).body };
+        }),
     );
 }
 

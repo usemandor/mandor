@@ -38,6 +38,8 @@ export type UnkeptLevels = {
     /** Set when the document has no global variables: they end up in the collection. */
     globals?: OutlineLoss;
     environments?: OutlineLoss;
+    /** Set when a doc leaves as a section of the description and not as a doc of its own. */
+    docs?: OutlineLoss;
     /** Set when a variable cannot be marked secret: its value does not leave and the mark is gone. */
     secretMark?: OutlineLoss;
     connectionQueryOff?: OutlineLoss;

@@ -45,12 +45,15 @@ export type WorkspaceCollectionSource = WorkspaceFolderNode;
 /**
  * One note of the workspace: the name of its file, the title it is known by and the text in it,
  * exactly as it sits on disk. The title is also in the text, in its front matter; it is kept
- * apart so that whoever reads the workspace need not parse the text to name the note.
+ * apart so that whoever reads the workspace need not parse the text to name the note, and so is
+ * the body, for whoever writes what the note says and not the file.
  */
 export type WorkspaceDoc = {
     name: string;
     title: string;
     text: string;
+    /** The text without its front matter: what a person reads. */
+    body: string;
 };
 
 /**

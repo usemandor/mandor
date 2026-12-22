@@ -86,7 +86,7 @@ describe.each(SAMPLES)('the own format of $app', ({ app, data }) => {
         expect(lost).toEqual([
             'docs',
             ...data.docs.flatMap((_, d) =>
-                ['name', 'text', 'title'].map((key) => `docs[${String(d)}].${key}`),
+                ['body', 'name', 'text', 'title'].map((key) => `docs[${String(d)}].${key}`),
             ),
         ]);
     });
