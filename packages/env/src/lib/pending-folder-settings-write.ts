@@ -1,25 +1,11 @@
 import type { ErrorCode } from '@mandor/ipc';
-import type {
-    AuthConfig,
-    FolderChainLevel,
-    FolderChainSettings,
-    RequestLine,
-    RequestScripts,
-} from '@mandor/schema';
 import { bridge, createPendingWrites } from '@mandor/shell';
 
-import { envStore } from '../env-store.js';
 import { chainKey, reloadFolderChains } from './folder-chains.js';
+import { forgetTyped, showTyped, type TypedChainEdit } from './typed-chain-edits.js';
 
-/**
- * What a tab of a folder edits on its way to disk: `null` hands the auth back to the level above,
- * and takes the scripts out of the file once none is left.
- */
-export type FolderSettingsEdit = {
-    auth?: AuthConfig | null;
-    headers?: RequestLine[];
-    scripts?: RequestScripts | null;
-};
+/** What a tab of a folder edits here: its variables have a write of their own. */
+export type FolderSettingsEdit = Omit<TypedChainEdit, 'variables'>;
 
 type SettingsWrite = {
     workspaceId: string;
@@ -47,7 +33,7 @@ export function scheduleFolderSettingsWrite(
     const key = chainKey(workspaceId, path);
     const gathered = { ...PENDING.waiting(key)?.edit, ...edit };
 
-    showEdit(key, edit);
+    showTyped(key, edit);
     PENDING.schedule(key, { workspaceId, path, edit: gathered, onRefused });
 }
 
@@ -78,18 +64,15 @@ async function writeNow(key: string, write: SettingsWrite): Promise<void> {
 
     if (!result.ok) {
         onRefused(result.error.code);
+        forgetTyped(key, edit);
     }
 
     // Every item under the group reads a chain that holds it: they all hear the new values.
     await reloadFolderChains(workspaceId);
 
-    // What was typed while this one landed is newer than the answer that just came back; and a
-    // line half typed, which the file did not get, stays where it was being written.
-    const onScreen = PENDING.waiting(key)?.edit ?? (result.ok ? edit : undefined);
-
-    if (onScreen !== undefined) {
-        showEdit(key, onScreen);
-    }
+    // Let go only once the read is on screen: a line half typed, which the file did not get, stays
+    // where it was being written.
+    forgetTyped(key, edit);
 }
 
 /** A line half typed is what the user sees while writing it; the file gets the named ones. */
@@ -99,32 +82,4 @@ function editForFile(edit: FolderSettingsEdit): FolderSettingsEdit {
     }
 
     return { ...edit, headers: edit.headers.filter((line) => line.key !== '') };
-}
-
-/** The first level of the chain of a group is the group itself: that is the one being edited. */
-function showEdit(key: string, edit: FolderSettingsEdit): void {
-    envStore.setState((state) => {
-        const [own, ...above] = state.folderChains[key] ?? [];
-
-        if (own === undefined) {
-            return {};
-        }
-
-        const edited: FolderChainLevel = { ...own, settings: editedSettings(own.settings, edit) };
-
-        return { folderChains: { ...state.folderChains, [key]: [edited, ...above] } };
-    });
-}
-
-function editedSettings(
-    settings: FolderChainSettings,
-    edit: FolderSettingsEdit,
-): FolderChainSettings {
-    const { auth, scripts, ...rest } = { ...settings, ...edit };
-
-    return {
-        ...rest,
-        ...(auth ? { auth } : {}),
-        ...(scripts ? { scripts } : {}),
-    };
 }

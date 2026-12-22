@@ -1,6 +1,8 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { Environment, FolderChainLevel, Variable } from '@mandor/schema';
 
+import type { TypedChainEdit } from './lib/typed-chain-edits.js';
+
 /** A value a script set, as the window sees it: cut short and redacted in main. */
 export type ScriptVariablePreview = { name: string; preview: string };
 
@@ -23,6 +25,8 @@ export type EnvSlice = {
      * level of the scope. Main holds the values; each push of a send replaces its list here.
      */
     scriptVariables: Record<string, Record<string, ScriptVariablePreview[]>>;
+    /** What was typed in a group and is not on file yet, by `chainKey`: it shows over any read. */
+    typedChains: Record<string, TypedChainEdit>;
 };
 
 export function initialEnvSlice(): EnvSlice {
@@ -34,5 +38,6 @@ export function initialEnvSlice(): EnvSlice {
         defaultEnvironmentIds: {},
         globals: [],
         scriptVariables: {},
+        typedChains: {},
     };
 }
