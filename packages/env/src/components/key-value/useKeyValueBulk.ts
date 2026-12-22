@@ -1,6 +1,15 @@
 import { useState } from 'react';
 
-import { bulkTextOf, linesOfBulk, type KeyValueLine } from './key-value-line.js';
+import { bulkTextOf, linesOfBulk } from './key-value-bulk-rows.js';
+import type { KeyValueLine } from './key-value-line.js';
+
+/** The bulk text of a table, whether it is open, and the two ways it changes. */
+type KeyValueBulk = {
+    bulk: boolean;
+    bulkDraft: string;
+    changeBulk: (text: string) => void;
+    toggleBulk: () => void;
+};
 
 /**
  * The bulk text of a table: the lines said in one text, and every change of it written as it is
@@ -10,7 +19,7 @@ import { bulkTextOf, linesOfBulk, type KeyValueLine } from './key-value-line.js'
 export function useKeyValueBulk(
     lines: readonly KeyValueLine[],
     onLinesChange: (lines: readonly KeyValueLine[]) => void,
-) {
+): KeyValueBulk {
     const [bulk, setBulk] = useState(false);
     const [bulkDraft, setBulkDraft] = useState('');
     /** The lines the text left out while it stays open, to bring back if it says them again. */

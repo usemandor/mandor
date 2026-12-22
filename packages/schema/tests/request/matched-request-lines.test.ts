@@ -245,4 +245,59 @@ describe('the rows a written list of pairs is', () => {
         expect(lines[0]).toBe(rows[0]);
         expect(lines[1]).toEqual({ enabled: true, key: 'a', value: '1' });
     });
+
+    /** A row let go is never lost by the change that lets it go, however many go with it. */
+    it('offers again every row the change let go, and only the newest of the ones gone before', () => {
+        const rows = Array.from({ length: 6_000 }, (_, at) => row(String(at), `k${String(at)}`));
+        const first = matchedRequestLines([], rows);
+
+        expect(first.gone).toEqual(rows);
+
+        const { gone } = matchedRequestLines([], [row('new', 'new')], first.gone);
+
+        expect(gone).toHaveLength(5_001);
+        expect(gone[0]?.tag).toBe('new');
+        expect(gone.at(-1)).toBe(rows[4_999]);
+    });
+});
+
+/** A row that counts how many times its key is read: what a search costs, said without a clock. */
+class CountedRow implements RequestLine {
+    static reads = 0;
+    readonly enabled = true;
+    readonly value: string;
+    readonly #key: string;
+
+    constructor(key: string, value: string) {
+        this.#key = key;
+        this.value = value;
+    }
+
+    get key(): string {
+        CountedRow.reads += 1;
+
+        return this.#key;
+    }
+}
+
+/** How many times the keys are read when every one of the rows is written over with another key. */
+function readsOf(size: number): number {
+    const places = Array.from({ length: size }, (_, at) => String(at));
+    const rows = places.map((at) => new CountedRow(`old${at}`, at));
+    const went = places.map((at) => new CountedRow(`gone${at}`, at));
+
+    CountedRow.reads = 0;
+    matchedRequestLines(
+        places.map((at) => ({ key: `new${at}`, value: 'x' })),
+        rows,
+        went,
+    );
+
+    return CountedRow.reads;
+}
+
+describe('the cost of finding which row each pair is', () => {
+    it('grows with the rows, not with the rows times the pairs', () => {
+        expect(readsOf(400)).toBeLessThan(readsOf(100) * 5);
+    });
 });

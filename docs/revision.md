@@ -145,6 +145,7 @@ Skills `code-style`, `react-components`, `architecture`. Lo que más se repite:
 | Store de la ventana                        | `scopeToOrigin(…)`                                                  | `shell`                  |
 | Lista o tabla larga                        | `useRowWindow`, `Tree`, `KeyValueTable`                             | `ui`                     |
 | Editor de texto                            | `CodeEditor`; modelos con `retainModel` / `releaseModel`            | `ui`                     |
+| Texto que reescribe una lista de pares     | `unchangedEdges` y, para lo que cambió, `matchedRequestLines`       | `schema`                 |
 | Trabajo caro por tecla                     | `useSettledValue` (pausa de 300 ms)                                 | `ui`                     |
 | Módulo pesado que el arranque no usa       | `import()` al primer uso (`withSchemaChecker`, `withSchemaToValue`) | `validate`               |
 | Fila de ajustes, acción de barra           | `SettingRow` + `Switch`; `IconButton` con tooltip                   | `ui`                     |

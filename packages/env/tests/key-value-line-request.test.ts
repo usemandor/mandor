@@ -1,8 +1,9 @@
 import type { RequestLine } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
+import { linesOfBulk } from '../src/components/key-value/key-value-bulk-rows.js';
+import type { KeyValueLine } from '../src/components/key-value/key-value-line.js';
 import { keyValueLinesOf, requestLinesOf } from '../src/components/key-value/key-value-request.js';
-import { linesOfBulk, type KeyValueLine } from '../src/components/key-value/key-value-line.js';
 
 function line(
     id: string,

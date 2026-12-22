@@ -1,11 +1,8 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import {
-    bulkTextOf,
-    linesOfBulk,
-    type KeyValueLine,
-} from '../src/components/key-value/key-value-line.js';
+import { bulkTextOf, linesOfBulk } from '../src/components/key-value/key-value-bulk-rows.js';
+import type { KeyValueLine } from '../src/components/key-value/key-value-line.js';
 
 /** Few characters, the ones a `key:value` text trips on, so the shapes it cannot say come often. */
 const LETTERS = ['a', 'b', ':', '/', ' ', '1'];

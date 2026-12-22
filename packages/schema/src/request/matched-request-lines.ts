@@ -10,40 +10,43 @@ type SpelledLine = {
     value: string;
 };
 
+type Pair = Pick<SpelledLine, 'key' | 'value'>;
+
 /** The place of a row in the list the search walks, or nothing when no row answers. */
 type Found = number | undefined;
+
+/** A row and its place in that list: the rows that stand, and the ones that went behind them. */
+type Placed = { at: number; row: RequestLine };
 
 type Side = 'standing' | 'went';
 
 type Pass = {
-    fits: (spelled: SpelledLine, row: RequestLine) => boolean;
+    /** What a pair and a row have to say alike for the row to be the one the pair was. */
+    nameOf: (line: Pair) => string;
     side: Side;
 };
 
-function sameBoth(spelled: SpelledLine, row: RequestLine): boolean {
-    return spelled.key === row.key && spelled.value === row.value;
+/** How many of the rows that had already gone are still offered after a change, the newest first. */
+const MOST_GONE = 5_000;
+
+function wholePairOf({ key, value }: Pair): string {
+    return JSON.stringify([key, value]);
 }
 
-function sameKey(spelled: SpelledLine, row: RequestLine): boolean {
-    return spelled.key === row.key;
+function keyOf({ key }: Pair): string {
+    return key;
 }
 
 /** The order rows are looked for in: the ones standing before the ones that went, the whole pair before its key. */
 const PASSES: readonly Pass[] = [
-    { fits: sameBoth, side: 'standing' },
-    { fits: sameKey, side: 'standing' },
-    { fits: sameBoth, side: 'went' },
-    { fits: sameKey, side: 'went' },
+    { nameOf: wholePairOf, side: 'standing' },
+    { nameOf: keyOf, side: 'standing' },
+    { nameOf: wholePairOf, side: 'went' },
+    { nameOf: keyOf, side: 'went' },
 ];
 
-/** Whether the row at a place is on a side, when the rows that went come after the `split` first ones. */
-const ON_SIDE: Readonly<Record<Side, (at: number, split: number) => boolean>> = {
-    standing: (at, split) => at < split,
-    went: (at, split) => at >= split,
-};
-
 function standsFor(spelled: SpelledLine, row: RequestLine | undefined): boolean {
-    return row !== undefined && sameBoth(spelled, row);
+    return row !== undefined && spelled.key === row.key && spelled.value === row.value;
 }
 
 /** How many pairs, from the start, say the same as the row in their place. */
@@ -68,21 +71,21 @@ function edgeOwners(spelled: readonly SpelledLine[], standing: readonly RequestL
     });
 }
 
-function firstFree(
-    rows: readonly RequestLine[],
+/** The rows nobody took yet by what a pass looks for, the first one of each name last, to be popped. */
+function freeRowsOf(
+    rows: readonly Placed[],
     taken: ReadonlySet<Found>,
-    within: (at: number) => boolean,
-    fits: (row: RequestLine) => boolean,
-): Found {
-    const at = rows.findIndex((row, place) => within(place) && !taken.has(place) && fits(row));
+    nameOf: Pass['nameOf'],
+): Map<string, Placed[]> {
+    const free = rows.filter(({ at }) => !taken.has(at)).reverse();
 
-    return at === -1 ? undefined : at;
+    return Map.groupBy(free, ({ row }) => nameOf(row));
 }
 
-/** A row that stood and nobody took, for each pair left without one, when there are just as many. */
-function renamed(owner: Found[], taken: ReadonlySet<Found>, split: number): void {
+/** Gives the rows that stand and nobody took to the pairs left without one, when there are just as many. */
+function assignIdle(owner: Found[], taken: ReadonlySet<Found>, standing: number): void {
     const open = owner.flatMap((found, at) => (found === undefined ? [at] : []));
-    const idle = Array.from({ length: split }, (_, at) => at).filter((at) => !taken.has(at));
+    const idle = Array.from({ length: standing }, (_, at) => at).filter((at) => !taken.has(at));
 
     if (open.length === idle.length) {
         open.forEach((at, n) => {
@@ -91,27 +94,31 @@ function renamed(owner: Found[], taken: ReadonlySet<Found>, split: number): void
     }
 }
 
-/** Which row, by its place in `rows`, each pair is. The first `split` rows stand; the rest went. */
+/** Which row each pair is, by its place in the list of the rows that stand and the ones that went. */
 function ownersOf(
     spelled: readonly SpelledLine[],
-    rows: readonly RequestLine[],
-    split: number,
+    standing: readonly RequestLine[],
+    went: readonly RequestLine[],
 ): Found[] {
-    const owner = edgeOwners(spelled, rows.slice(0, split));
+    const owner = edgeOwners(spelled, standing);
     const taken = new Set(owner);
+    const rows: Readonly<Record<Side, readonly Placed[]>> = {
+        standing: standing.map((row, at) => ({ at, row })),
+        went: went.map((row, at) => ({ at: standing.length + at, row })),
+    };
 
-    for (const pass of PASSES) {
-        const within = (at: number): boolean => ON_SIDE[pass.side](at, split);
+    for (const { nameOf, side } of PASSES) {
+        const free = freeRowsOf(rows[side], taken, nameOf);
 
         spelled.forEach((line, at) => {
             if (owner[at] === undefined) {
-                owner[at] = firstFree(rows, taken, within, (row) => pass.fits(line, row));
+                owner[at] = free.get(nameOf(line))?.pop()?.at;
                 taken.add(owner[at]);
             }
         });
     }
 
-    renamed(owner, taken, split);
+    assignIdle(owner, taken, standing.length);
 
     return owner;
 }
@@ -186,21 +193,21 @@ export function matchedRequestLines<T extends RequestLine>(
     gone: readonly T[] = [],
 ): { gone: T[]; lines: (RequestLine | T)[] } {
     const rows = [...known, ...gone];
-    const owner = ownersOf(spelled, rows, known.length);
-    const taken = spelled.map((line, at) => {
+    const owner = ownersOf(spelled, known, gone);
+    const pairs = spelled.map((line, at) => {
         const place = owner[at];
 
         return { line, place, row: place === undefined ? undefined : rows[place] };
     });
     const whole = new Set(
-        taken
+        pairs
             .filter(({ line, row }) => row !== undefined && !leavesContract(line, row))
             .map(({ place }) => place),
     );
 
     return {
-        gone: rows.filter((_, at) => !whole.has(at)),
-        lines: taken.map(({ line, row }) =>
+        gone: rows.filter((_, at) => at < known.length + MOST_GONE && !whole.has(at)),
+        lines: pairs.map(({ line, row }) =>
             row === undefined ? freshLine(line) : writtenLine(line, row),
         ),
     };
