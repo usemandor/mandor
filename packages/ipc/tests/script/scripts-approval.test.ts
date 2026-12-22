@@ -4,7 +4,6 @@ import {
     SCRIPTS_STATUS_MAX,
     scriptsApproveRequestSchema,
     scriptsApproveResultSchema,
-    scriptsClearVariablesRequestSchema,
     scriptsForgetRequestSchema,
     scriptsStatusRequestSchema,
     scriptsStatusResultSchema,
@@ -74,19 +73,6 @@ describe('scriptsStatusRequestSchema', () => {
 });
 
 describe('the rest of the scripts channels', () => {
-    it('clears the values of one workspace, named', () => {
-        expect(scriptsClearVariablesRequestSchema.safeParse({ workspaceId: 'ws' }).success).toBe(
-            true,
-        );
-        expect(scriptsClearVariablesRequestSchema.safeParse({ workspaceId: '' }).success).toBe(
-            false,
-        );
-        expect(
-            scriptsClearVariablesRequestSchema.safeParse({ workspaceId: 'ws', origin: 'x' })
-                .success,
-        ).toBe(false);
-    });
-
     it('forgets with nothing to say, and switches with a flag', () => {
         expect(scriptsForgetRequestSchema.safeParse({}).success).toBe(true);
         expect(scriptsForgetRequestSchema.safeParse({ all: true }).success).toBe(false);

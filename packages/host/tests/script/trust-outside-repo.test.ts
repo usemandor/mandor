@@ -7,11 +7,11 @@ import { promisify } from 'node:util';
 import { initRepo } from '@mandor/git';
 import { CHANNELS } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { approvalKey, createScriptVariables } from '@mandor/runner';
+import { approvalKey } from '@mandor/runner';
 
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { openScripts, registerScriptsHandlers } from '../../src/script/scripts.handlers.js';
-import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
+import { silentReporting, spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 
 const exec = promisify(execFile);
 
@@ -91,8 +91,7 @@ beforeEach(async () => {
     root = await poisonedRepo();
     ipc = spyIpc();
     dispose = registerScriptsHandlers(ipc, {
-        ...(await openScripts(userData, 'script-worker.js')),
-        variables: createScriptVariables(),
+        ...(await openScripts(userData, 'script-worker.js', silentReporting().logger)),
     });
     setActiveOrigin({ id: ORIGIN, name: 'Local', kind: 'local', root });
 });

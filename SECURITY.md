@@ -51,6 +51,10 @@ what each one may do: [SCRIPTS.md](SCRIPTS.md).
 - **Secrets marked in an environment never enter the engine.** A send whose destination a script
   moved goes without any secret; one a script influenced that a redirect takes to another site
   goes without its secret headers.
+- **What a script sets stays on this machine.** It is never written into an environment nor synced,
+  and it rests encrypted with a key of the system keychain; without a keychain it is only in memory.
+  Under a name marked secret it is one more secret, and a host a script set gets none, also after
+  Mandor opens again.
 
 ### What is left
 

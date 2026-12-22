@@ -79,6 +79,20 @@ describe('runChain over time', () => {
         expect(deps.variables.values(PLACE)).toEqual({});
     });
 
+    it('drops what the next script sets too, when the workspace was cleared while the first ran', async () => {
+        const { send, held, asked } = heldSend();
+        const deps = depsOf();
+        const next = script('mandor.variables.set("b", "late")');
+        const running = runChain(runOf([script(setAfterSend('late')), next], { send }), deps);
+
+        await asked;
+        deps.variables.clear(PLACE);
+        held.answer?.(JSON.stringify({ ok: false, message: 'no' }));
+        await running;
+
+        expect(deps.variables.values(PLACE)).toEqual({});
+    });
+
     it('keeps the value of the run that arrives last, not of the one that started last', async () => {
         const first = heldSend();
         const deps = depsOf();

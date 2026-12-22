@@ -140,6 +140,7 @@ export { createEnvironment } from './environment/create-environment.js';
 export { environmentSchema } from './environment/environment-schema.js';
 export type { Environment } from './environment/environment.js';
 export { parseEnvironment } from './environment/parse-environment.js';
+export { markedSecretNames } from './environment/marked-secret-names.js';
 export { variableNameSchema } from './environment/variable-name-schema.js';
 export { variableSchema } from './environment/variable-schema.js';
 export type { Variable } from './environment/variable.js';

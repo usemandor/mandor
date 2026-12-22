@@ -11,6 +11,7 @@ import {
     type IpcSpy,
 } from '@mandor/host/testing';
 import { CHANNELS, type RequestSendRequest, type Result } from '@mandor/ipc';
+import { createScriptVariables } from '@mandor/runner';
 import { createEnvironment, createRequestItem, type SnippetTarget } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
 import { afterEach, beforeEach } from 'vitest';
@@ -23,13 +24,22 @@ export const SECRET = 'tok en/42?';
 /** The spellings a url can carry the secret in, the one written as it is included. */
 export const SPELLINGS = [SECRET, 'tok%20en%2F42%3F', 'tok+en%2F42%3F', 'tok%20en/42?'];
 
-export type CodegenHarness = { root: () => string; ipc: () => IpcSpy; dispose: () => void };
+export type CodegenHarness = {
+    root: () => string;
+    ipc: () => IpcSpy;
+    dispose: () => void;
+    /** What a script of an earlier send set in the environment of the requests. */
+    setByScript: (name: string, value: string) => void;
+};
+
+const PLACE = { origin: 'local', workspaceId: 'payments', environmentId: 'local' };
 
 /** A repo with the workspace `payments` and the handlers of codegen registered over it. */
 export function useCodegenHarness(): CodegenHarness {
     let root = '';
     let ipc: IpcSpy = spyIpc();
     let dispose = (): void => undefined;
+    let scriptVariables = createScriptVariables();
 
     beforeEach(async () => {
         root = await mkdtemp(join(tmpdir(), 'mandor-codegen-handlers-'));
@@ -49,8 +59,10 @@ export function useCodegenHarness(): CodegenHarness {
         );
         openRepo(root);
         ipc = spyIpc();
+        scriptVariables = createScriptVariables();
         dispose = registerCodegenHandlers(redactingIpc(ipc), {
             readSecret: () => Promise.resolve(SECRET),
+            scriptVariables,
         });
     });
 
@@ -66,6 +78,9 @@ export function useCodegenHarness(): CodegenHarness {
         ipc: () => ipc,
         dispose: () => {
             dispose();
+        },
+        setByScript: (name, value) => {
+            scriptVariables.apply(PLACE, scriptVariables.generation(PLACE), [{ name, value }]);
         },
     };
 }

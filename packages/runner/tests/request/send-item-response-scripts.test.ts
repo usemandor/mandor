@@ -82,6 +82,32 @@ describe('a send whose scripts read its answer', () => {
         ]);
     });
 
+    /** The environment was deleted, or what scripts set was forgotten, while the send flew. */
+    it('keeps nothing they set in a place that was cleared after the send began', async () => {
+        const approved = approvedScripts();
+        const place = { origin: 'local', workspaceId: 'payments', environmentId: 'local' };
+
+        await fixture.stop();
+        fixture = await startSendFixture(approved, {
+            route: ({ url }) => {
+                // Only the send under test: the one that settles would clear what it left.
+                if (url === '/echo?first') {
+                    approved.scriptVariables.clear(place);
+                }
+
+                return false;
+            },
+        });
+        await fixture.send({
+            url: '{{baseUrl}}/echo?first',
+            ...scripts("mandor.variables.set('tok', 'late');"),
+        });
+        await settle();
+
+        expect(fixture.told.filter((push) => push.phase === 'response')).toHaveLength(1);
+        expect(approved.scriptVariables.values(place)).toEqual({});
+    });
+
     it('hides from them a secret marked after the scripts before the send ran', async () => {
         const marker = await markingServer('late-secret-value');
 

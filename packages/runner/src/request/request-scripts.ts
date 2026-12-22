@@ -25,7 +25,7 @@ import {
     type EnvironmentScope,
     environmentScope,
 } from '../environment/environment-scope.js';
-import type { ScriptVariablesPlace } from '../script/script-variables.js';
+import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import { applyScriptEffects, noEffects } from './apply-script-effects.js';
 import type { SendGuard } from './guarded-resolution.js';
@@ -33,11 +33,11 @@ import { requestPhoto } from './request-photo.js';
 import type { ResponsesInFlight } from './responses-in-flight.js';
 import {
     runSendChain,
-    scriptPlaceOf,
     varsOf,
     type ChainScripts,
     type RequestScriptList,
     type ScriptsOutput,
+    type SendRun,
 } from './send-chain.js';
 
 type ScriptRequest = Pick<HttpSend, 'name' | 'scripts'>;
@@ -127,13 +127,14 @@ function runBefore(
     deps: SendScripts,
     scope: EnvironmentScope,
     input: Omit<HttpSendRequest, 'sendId'>,
-    run: { place: ScriptVariablesPlace; signal: AbortSignal },
+    run: SendRun,
 ): Promise<ScriptsOutput> {
     const script = deps.scriptVariables.values(run.place);
     const done: ScriptEffect[] = [];
 
     return runSendChain(deps, {
         ...run,
+        secretNames: scope.secretNames,
         list: requestScripts(scope.chain, input.request, 'onBeforeRequest'),
         snapshot: photoOf(scope, script, input.request, done),
         advance: (_snapshot, effects) => {
@@ -180,13 +181,11 @@ export async function scriptsBeforeSend(
     deps: SendScripts,
     place: EnvironmentPlace,
     input: Omit<HttpSendRequest, 'sendId'>,
-    signal: AbortSignal,
+    run: SendRun,
 ): Promise<BeforeSend> {
-    const at = scriptPlaceOf(place, input);
+    await deps.inFlight.settled(run.place, SCRIPT_LIMITS.chainMs, run.signal);
 
-    await deps.inFlight.settled(at, SCRIPT_LIMITS.chainMs, signal);
-
-    if (signal.aborted) {
+    if (run.signal.aborted) {
         return { output: undefined, result: failure('request-aborted', 'The send was cancelled.') };
     }
 
@@ -197,13 +196,11 @@ export async function scriptsBeforeSend(
         itemParentOf(input.itemPath),
     );
     const output =
-        input.skipScripts === true
-            ? undefined
-            : await runBefore(deps, scope, input, { place: at, signal });
+        input.skipScripts === true ? undefined : await runBefore(deps, scope, input, run);
 
     if (output?.error !== undefined) {
         return { output, result: chainFailure(output.error, SEND_END_CODES) };
     }
 
-    return guardOf(deps, { scope, at, input, output });
+    return guardOf(deps, { scope, at: run.place, input, output });
 }

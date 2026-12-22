@@ -13,5 +13,7 @@ export function defaultScripts(): ScriptsArea {
         readSwitch: () => Promise.resolve(success({ enabled: true })),
         writeSwitch: () => Promise.resolve(success({})),
         clearVariables: () => Promise.resolve(success({})),
+        readVariables: () => Promise.resolve(success({ environments: {} })),
+        dropVariable: () => Promise.resolve(success({})),
     };
 }

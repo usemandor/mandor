@@ -242,3 +242,21 @@ describe('the environment store', () => {
         });
     });
 });
+
+describe('what scripts set', () => {
+    const SET = [{ name: 'ticket', preview: 'tk-1' }];
+
+    /** The send chose none, so the default of the workspace resolved it: the hover reads it there. */
+    it('is shown in the environment that ruled the send', () => {
+        const store = createEnvStore(bridge());
+
+        store.getState().showScriptVariables(WORKSPACE_ID, null, SET);
+        store.setState({ defaultEnvironmentIds: { [WORKSPACE_ID]: 'qa' } });
+        store.getState().showScriptVariables(WORKSPACE_ID, null, SET);
+        store.getState().showScriptVariables(WORKSPACE_ID, 'prod', SET);
+
+        expect(store.getState().scriptVariables).toEqual({
+            [WORKSPACE_ID]: { '': SET, qa: SET, prod: SET },
+        });
+    });
+});

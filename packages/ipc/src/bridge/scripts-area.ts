@@ -3,12 +3,16 @@ import type {
     ScriptsStatusRequest,
     ScriptStatus,
 } from '../script/scripts-approval.js';
+import type {
+    ScriptsDropVariableRequest,
+    ScriptVariablePreview,
+} from '../script/scripts-variables.js';
 import type { Empty, Result } from '../result/result.js';
 
 /**
  * What the window says to main about the scripts of this machine: approve one, ask which are
- * approved, forget every approval, read or flip the switch that stops them all, and forget what
- * scripts set in a workspace. Main puts the origin and hashes the text; the window never names
+ * approved, forget every approval, read or flip the switch that stops them all, and see or forget
+ * what scripts set in a workspace. Main puts the origin and hashes the text; the window never names
  * either.
  */
 export type ScriptsArea = {
@@ -18,4 +22,8 @@ export type ScriptsArea = {
     readSwitch: () => Promise<Result<{ enabled: boolean }>>;
     writeSwitch: (enabled: boolean) => Promise<Result<Empty>>;
     clearVariables: (workspaceId: string) => Promise<Result<Empty>>;
+    readVariables: (
+        workspaceId: string,
+    ) => Promise<Result<{ environments: Record<string, ScriptVariablePreview[]> }>>;
+    dropVariable: (request: ScriptsDropVariableRequest) => Promise<Result<Empty>>;
 };

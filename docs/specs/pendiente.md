@@ -116,5 +116,5 @@ Cada uno entra solo cuando cumple su criterio.
 | Plugins de terceros  | Existe una segunda implementación real de un transporte                              |
 | Colaboración en vivo | Nunca mientras el trinquete siga en pie                                              |
 
-**Scripts, fuera de v1**: `setNextRequest`, datasets, visualizador, módulos, variables de script
-persistidas, scripts de workspace, scripts por mensaje en Realtime.
+**Scripts, fuera de v1**: `setNextRequest`, datasets, visualizador, módulos, `unset`, scripts de
+workspace, scripts por mensaje en Realtime.

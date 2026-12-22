@@ -2,6 +2,7 @@ import { createContext, type KeyboardEvent, useContext } from 'react';
 
 import type { Environment, Variable } from '@mandor/schema';
 
+import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import type {
     KeyValueAutoLine,
     KeyValueCell,
@@ -52,6 +53,8 @@ export type KeyValueTableContextValue = {
     openPresets: () => void;
     presets?: readonly KeyValuePreset[] | undefined;
     removeLine: (id: string) => void;
+    /** Where scripts set values over these rows, for a table of the variables they may override. */
+    scriptPlace?: ScriptValuesPlace | undefined;
     /** Whether the rows may carry a secret value: masked until the row itself reveals it. */
     secretable: boolean;
     /** The pair an arrow walked to, drawn wherever the scroll is. */

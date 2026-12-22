@@ -4,7 +4,9 @@ import {
     type ReadSecretValue,
     redactMessage,
     failureOfSend,
+    questionGuard,
     resolvedRequestOf,
+    type ScriptVariables,
 } from '@mandor/runner';
 import {
     CHANNELS,
@@ -21,6 +23,8 @@ import { snippetRequestOf } from './snippet-request-of.js';
 
 export type CodegenHandlerDeps = {
     readSecret: ReadSecretValue;
+    /** What scripts set: the code of a request says what a send of it would. */
+    scriptVariables: Pick<ScriptVariables, 'values'>;
 };
 
 type Snippet = { code: string; leftOutFile: string | null };
@@ -53,6 +57,7 @@ async function snippetOfInput(
     const resolved = await resolvedRequestOf(place, http, {
         signal: new AbortController().signal,
         tokens: 'placeholder',
+        guard: await questionGuard(deps.scriptVariables, place, http),
     });
 
     if (!resolved.ok) {

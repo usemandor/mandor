@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@mandor/ipc';
+import type { ErrorCode, ScriptVariablePreview } from '@mandor/ipc';
 import type {
     AuthConfig,
     Environment,
@@ -7,9 +7,6 @@ import type {
     RequestScripts,
     Variable,
 } from '@mandor/schema';
-
-/** A value a script set, as the window sees it: cut short and redacted in main. */
-export type ScriptVariablePreview = { name: string; preview: string };
 
 /**
  * What a tab of a group edits on its way to disk: `null` hands the auth back to the level above,

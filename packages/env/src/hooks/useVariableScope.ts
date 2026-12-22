@@ -1,3 +1,4 @@
+import type { ScriptVariablePreview } from '@mandor/ipc';
 import type { Environment } from '@mandor/schema';
 import { useShellStore } from '@mandor/shell';
 import type { VariableScope } from '@mandor/vars';
@@ -9,7 +10,6 @@ import { useFolderChain } from './useFolderChain.js';
 import { useStore } from 'zustand';
 
 import { envStore } from '../env-store.js';
-import type { ScriptVariablePreview } from '../env.slice.js';
 
 const NO_SCRIPT_VARIABLES: ScriptVariablePreview[] = [];
 
@@ -27,11 +27,11 @@ export function useVariableScope(environment: Environment | undefined): Variable
     );
     const chain = useFolderChain(workspaceId, parentPath);
     const globals = useStore(envStore, (state) => state.globals);
-    const scripted = useShellStore((state) => state.activeWorkspaceId);
+    const inFront = useShellStore((state) => state.activeWorkspaceId);
     const scriptVariables = useStore(
         envStore,
         (state) =>
-            state.scriptVariables[scripted ?? '']?.[environment?.id ?? ''] ?? NO_SCRIPT_VARIABLES,
+            state.scriptVariables[inFront ?? '']?.[environment?.id ?? ''] ?? NO_SCRIPT_VARIABLES,
     );
 
     return useMemo(

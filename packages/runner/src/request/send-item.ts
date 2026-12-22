@@ -14,7 +14,8 @@ import { scriptsBeforeSend, type SendScripts } from './request-scripts.js';
 import { httpResponseOf } from './response-of.js';
 import { responseText, scriptsOnResponse } from './response-scripts.js';
 import { scriptOutputPush, type SendMarks } from './script-output-push.js';
-import { scriptPlaceOf, type ScriptsOutput } from './send-chain.js';
+import type { ScriptsOutput, SendRun } from './send-chain.js';
+import { scriptPlaceOf } from '../script/script-place.js';
 import type { SendObserver, SentRequest } from './send-event.js';
 import type { SyncTransport } from './sync-transport.js';
 import { writesOf } from './writes-of.js';
@@ -134,18 +135,17 @@ function tell(
  */
 async function launchOnResponse(
     deps: SendScripts,
-    place: EnvironmentPlace,
     { input, guard }: Guarded,
+    run: SendRun,
     trace: Trace & { response: HttpResponse },
 ): Promise<void> {
-    const at = scriptPlaceOf(place, input);
     const answered = {
         guard,
         sent: trace.sent,
         response: trace.response,
         text: await responseText(trace.bodies, trace.response.body),
     };
-    const run = scriptsOnResponse(deps, at, answered, trace.signal).then(
+    const running = scriptsOnResponse(deps, run, answered).then(
         (output) => {
             tell(deps, { sendId: input.sendId, phase: 'response' }, output, trace);
         },
@@ -154,7 +154,7 @@ async function launchOnResponse(
         },
     );
 
-    deps.inFlight.track(at, run);
+    deps.inFlight.track(run.place, running);
 }
 
 /**
@@ -167,7 +167,13 @@ async function sendWithScripts(
     input: HttpSendRequest,
     trace: Trace,
 ): Promise<Result<HttpResponse>> {
-    const before = await scriptsBeforeSend(deps, place, input, trace.signal);
+    const at = await scriptPlaceOf(place, input);
+    const run = {
+        place: at,
+        generation: deps.scriptVariables.generation(at),
+        signal: trace.signal,
+    };
+    const before = await scriptsBeforeSend(deps, place, input, run);
     const phase = { sendId: input.sendId, phase: 'before' } as const;
 
     if (!before.result.ok) {
@@ -186,7 +192,7 @@ async function sendWithScripts(
     }
 
     if (answer.ok && input.skipScripts !== true) {
-        await launchOnResponse(deps, place, guarded, { ...trace, response: answer.value });
+        await launchOnResponse(deps, guarded, run, { ...trace, response: answer.value });
     }
 
     return answer;

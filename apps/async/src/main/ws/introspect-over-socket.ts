@@ -16,7 +16,7 @@ import {
     type Result,
     type WsGraphqlSchemaRequest,
 } from '@mandor/ipc';
-import { environmentScope, type ReadSecretValue, variableScopeOf } from '@mandor/runner';
+import type { ReadSecretValue } from '@mandor/runner';
 import { graphqlSchemaCacheSchema, type GraphqlSchemaCache } from '@mandor/schema';
 import {
     graphqlSchemaKey,
@@ -29,11 +29,14 @@ import { resolveText, withDefaultScheme } from '@mandor/vars';
 import type { OpenedSocket } from './port-socket.js';
 import { socketRequestOf, type SocketRequest } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
+import { type SetByScripts, socketScope } from './socket-scope.js';
 
 export type SchemaDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
     readSecret: ReadSecretValue;
+    /** What scripts set. Absent: no script runs. */
+    scriptVariables?: SetByScripts | undefined;
 };
 
 type Asked = SocketRequest<WsGraphqlSchemaRequest>;
@@ -44,13 +47,15 @@ const BYTES_PER_MIB = 1_048_576;
 const INTROSPECTION = graphqlSchemaCacheSchema.shape.introspection;
 
 /**
- * Names the schema kept for what a connection dials: its url as the environment resolves it, the
+ * Names the schema kept for what a connection dials: its url as the handshake resolves it, the
  * way a request does, so a request and a connection that dial the same server share what one of
  * them fetched. The url is resolved here: the window never holds what a secret in it is.
  */
-async function keyOf({ data: input, place }: Asked): Promise<string> {
-    const scope = await environmentScope(place, input.workspaceId, input.environmentId, null);
-    const url = withDefaultScheme(resolveText(input.url, variableScopeOf(scope)).text, 'ws');
+async function keyOf(deps: SchemaDeps, { data: input, place }: Asked): Promise<string> {
+    const { workspaceId, environmentId } = input;
+    const at = { workspaceId, environmentId, parentPath: null };
+    const scope = await socketScope(place, at, deps.scriptVariables);
+    const url = withDefaultScheme(resolveText(input.url, scope).text, 'ws');
 
     return graphqlSchemaKey(url, input.environmentId);
 }
@@ -68,7 +73,7 @@ export async function readSocketSchema(
 
     try {
         const { data: input, place } = asked.value;
-        const key = await keyOf(asked.value);
+        const key = await keyOf(deps, asked.value);
         const cache = await readGraphqlSchemaCache(place.root, input.workspaceId, key);
 
         return success(cache === null ? null : { key, cache });
@@ -180,7 +185,7 @@ export async function introspectOverSocket(
     }
 
     try {
-        const key = await keyOf(asked.value);
+        const key = await keyOf(deps, asked.value);
         const answer = await askSocket(deps, input.connectionId);
 
         if (!answer.ok) {

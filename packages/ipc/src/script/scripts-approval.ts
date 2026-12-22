@@ -50,11 +50,6 @@ export const scriptsStatusResultSchema = resultSchema(
 
 export const scriptsForgetRequestSchema = z.object({}).strict();
 
-/** Forgets what scripts set in a workspace of the origin open, in every environment. */
-export const scriptsClearVariablesRequestSchema = z
-    .object({ workspaceId: z.string().min(1) })
-    .strict();
-
 const scriptsSwitchStateSchema = z.object({ enabled: z.boolean() }).strict();
 
 export const scriptsSwitchReadResultSchema = resultSchema(scriptsSwitchStateSchema);

@@ -32,6 +32,44 @@ describe('what a snippet never says', () => {
         expect(code).toContain('api.test');
     });
 
+    /** The code says what a send says: a value a script set, and no secret for a host it chose. */
+    it('says what a script set, and leaves a secret as its name for a host a script chose', async () => {
+        harness.setByScript('page', '7');
+
+        const request = {
+            url: '{{baseUrl}}/a',
+            headers: [line('X-Page', '{{page}}'), line('X-Trace', '{{token}}')],
+        };
+        const before = await codeOf(harness.ipc(), request, 'curl');
+
+        harness.setByScript('baseUrl', 'http://elsewhere.test');
+
+        const after = await codeOf(harness.ipc(), request, 'curl');
+
+        expect(before.code).toContain('X-Page: 7');
+        expect(before.code).toContain('[redacted]');
+        expect(after.code).toContain('http://elsewhere.test/a');
+        expect(after.code).toContain('{{token}}');
+        expectNoSecret(after.code, SPELLINGS);
+    });
+
+    /** Written by hand too: what tells the value a script set from the one this machine keeps. */
+    it('hides the value a script set under a name marked secret', async () => {
+        harness.setByScript('token', 'fr3sh-value');
+
+        const { code } = await codeOf(
+            harness.ipc(),
+            {
+                url: 'http://api.test/',
+                headers: [line('X-Trace', '{{token}}'), line('X-Copy', 'fr3sh-value')],
+            },
+            'curl',
+        );
+
+        expect(code).toContain('X-Trace: [redacted]');
+        expect(code).toContain('X-Copy: [redacted]');
+    });
+
     it('says a credential written by hand as it was written', async () => {
         const { code } = await codeOf(
             harness.ipc(),

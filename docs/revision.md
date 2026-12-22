@@ -139,7 +139,7 @@ Skills `code-style`, `react-components`, `architecture`. Lo que más se repite:
 | Scope de variables de un envío             | `variableScopeOf`                                                   | `host`                   |
 | Secreto que cruza a ventana, log o archivo | `redactMessage`                                                     | `host`                   |
 | Red de un envío (proxy, TLS)               | `networkFor`; token OAuth por `fetchThrough`                        | `host`                   |
-| Handler de IPC                             | `HandlerIpc`, `activeRoot`, `failureOf`, `pushToWindow`             | `host`                   |
+| Handler de IPC                             | `HandlerIpc`, `activeRepo`, `failureOf`, `pushToWindow`             | `host`                   |
 | Entrada hostil pesada                      | worker con `WORKER_LIMITS`                                          | `host`                   |
 | Promesa sin esperar en la ventana          | `fireAndForget`                                                     | `shell`                  |
 | Store de la ventana                        | `scopeToOrigin(…)`                                                  | `shell`                  |

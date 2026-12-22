@@ -1,7 +1,9 @@
 import {
     effectiveEnvironment,
+    markedSecretNames,
     type Environment,
     type FolderChainLevel,
+    type Variable,
     type Workspace,
 } from '@mandor/schema';
 import { readEnvironment, readFolderChain, readGlobals, readWorkspace } from '@mandor/store-fs';
@@ -13,7 +15,7 @@ import {
     type VariableScope,
 } from '@mandor/vars';
 
-import { rememberSessionSecrets } from '../secret/session-secrets.js';
+import { markedSecretValues, rememberSessionSecrets } from '../secret/session-secrets.js';
 import type { ReadSecretValue } from './read-secret-value.js';
 import { environmentSecretValues, secretValuesAt } from './environment-secret-values.js';
 
@@ -39,6 +41,11 @@ export type EnvironmentScope = {
     environment: Environment | null;
     values: Record<string, string>;
     secrets: Record<string, string>;
+    /**
+     * The names marked secret in the environment and in the globals, switched on or not and with
+     * a value on this machine or without one: what a script sets under one of them is a secret.
+     */
+    secretNames: readonly string[];
     /** The globals of the origin: plain values from the file, secret ones from this machine. */
     globals: { values: Record<string, string>; secrets: Record<string, string> };
     chain: FolderChainLevel[];
@@ -58,13 +65,11 @@ export async function environmentScope(
     /** The folder the item hangs from; null when what resolves lives in no folder. */
     parentPath: string | null,
 ): Promise<EnvironmentScope> {
-    const workspace = await workspaceOf(place.root, workspaceId);
-    // Nobody chose one: the default of the workspace rules, as it does in the window.
-    const effective = effectiveEnvironment(environmentId, workspace);
+    const effective = await rulingEnvironmentId(place.root, workspaceId, environmentId);
     const environment = await environmentOf(place.root, workspaceId, effective);
     const secrets = await secretsOf(place, workspaceId, effective, environment);
-
-    const globals = await globalsOf(place);
+    const declared = await globalVariables(place.root);
+    const globals = await globalsOf(place, declared);
 
     // As soon as the values are known, before anything can refuse and write down why: an
     // error message about this resolution is already a border out of the process.
@@ -74,6 +79,7 @@ export async function environmentScope(
         environment,
         values: valuesOf(environment),
         secrets,
+        secretNames: markedSecretNames([...(environment?.variables ?? []), ...declared]),
         globals,
         chain: await readFolderChain(place.root, workspaceId, parentPath),
         ...(place.handed === undefined ? {} : { handed: place.handed }),
@@ -85,14 +91,17 @@ export async function environmentScope(
  * environment with the values this machine keeps for it, the collection, the globals of the origin
  * and the dynamic values, in the order `composeScope` alone knows. The kept names are marked secret, so what a
  * template builds from them — through a folder's value too — is hidden wherever it is shown.
- * What scripts set goes on top of everything, when the caller has it.
+ * What scripts set goes on top of everything, when the caller has it; under a name marked secret it
+ * is a secret the session has to know before anything of this resolution leaves the process.
  */
 export function variableScopeOf(
     scope: EnvironmentScope,
     script?: Readonly<Record<string, string>>,
 ): VariableScope {
+    rememberSessionSecrets(markedSecretValues(scope.secretNames, script ?? {}));
+
     return composeScope({
-        ...(script === undefined ? {} : { script }),
+        ...(script === undefined ? {} : { script, scriptSecret: scope.secretNames }),
         ...(scope.handed === undefined ? {} : { handed: scope.handed }),
         chain: chainValues(scope.chain),
         dynamic: computeDynamicValues(),
@@ -101,6 +110,18 @@ export function variableScopeOf(
         globals: { ...scope.globals.values, ...scope.globals.secrets },
         globalsSecret: Object.keys(scope.globals.secrets),
     });
+}
+
+/**
+ * The environment that rules a resolution: the one chosen and, with none, the default of the
+ * workspace, as the window picks it too.
+ */
+export async function rulingEnvironmentId(
+    root: string,
+    workspaceId: string,
+    chosen: string | null,
+): Promise<string | null> {
+    return chosen ?? effectiveEnvironment(null, await workspaceOf(root, workspaceId));
 }
 
 /** What the globals give a url, the secret values included: the level below the environment. */
@@ -162,18 +183,27 @@ async function workspaceOf(root: string, workspaceId: string): Promise<Workspace
     return read.ok ? read.value : null;
 }
 
-/** The globals of the origin as a resolution reads them; an unreadable file resolves nothing. */
-async function globalsOf(place: EnvironmentPlace): Promise<EnvironmentScope['globals']> {
-    const globals = await readGlobals(place.root).catch(() => ({ variables: [] }));
+/** The globals the origin declares; a file that does not load declares none. */
+export async function globalVariables(root: string): Promise<readonly Variable[]> {
+    const { variables } = await readGlobals(root).catch(() => ({ variables: [] }));
+
+    return variables;
+}
+
+/** The globals as a resolution reads them: plain values from the file, kept ones from here. */
+async function globalsOf(
+    place: EnvironmentPlace,
+    declared: readonly Variable[],
+): Promise<EnvironmentScope['globals']> {
     const values = Object.fromEntries(
-        globals.variables
+        declared
             .filter((variable) => variable.enabled && !variable.secret)
             .map((variable) => [variable.name, variable.value]),
     );
     const secrets = await secretValuesAt(
         place.readSecret,
         (name) => globalsSecretKey(place.repo, name),
-        globals.variables,
+        declared,
     );
 
     return { values, secrets };

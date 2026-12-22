@@ -5,13 +5,10 @@ import { memoryCookieJars } from '../cookies/memory-cookie-jars.js';
 import type { NetworkFor } from '../network/network-for.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { responsesInFlight } from '../request/responses-in-flight.js';
-import { scriptPlaceOf } from '../request/send-chain.js';
+import { scriptPlaceOf } from '../script/script-place.js';
+import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import type { SendItemDeps } from '../request/send-item.js';
-import {
-    createScriptVariables,
-    type ScriptVariables,
-    type ScriptVariablesPlace,
-} from '../script/script-variables.js';
+import { createScriptVariables, type ScriptVariables } from '../script/script-variables.js';
 import { redactMessage } from '../secret/redact-message.js';
 import {
     type CollectionRun,
@@ -234,7 +231,7 @@ export async function runCollection(
     const { found, targets } = runTargets(nodes, input.path, input.tags);
     const at = { root: place.root, workspaceId: input.workspaceId };
     const unreadable = unreadableUnder(warnings, at, input.path);
-    const variables = runVariables(scriptPlaceOf(place, input), input.variables ?? {});
+    const variables = runVariables(await scriptPlaceOf(place, input), input.variables ?? {});
 
     const refused = refusalOf({ found, targets }, unreadable, input);
 

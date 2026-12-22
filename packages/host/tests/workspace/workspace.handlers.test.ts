@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { initRepo, status } from '@mandor/git';
 import { CHANNELS, type ListedWorkspace, type Result } from '@mandor/ipc';
+import { createScriptVariables } from '@mandor/runner';
 import type { Workspace } from '@mandor/schema';
 import { writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -24,7 +25,10 @@ const freshRepo = copiedRepo(async (root) => {
 beforeEach(async () => {
     root = await freshRepo();
     ipc = spyIpc();
-    dispose = registerWorkspaceHandlers(ipc, { kind: 'async' });
+    dispose = registerWorkspaceHandlers(ipc, {
+        kind: 'async',
+        scriptVariables: createScriptVariables(),
+    });
 
     setActiveOrigin({ id: 'local', name: 'Local', kind: 'local', root });
 });
@@ -151,7 +155,10 @@ describe('listing the workspaces from the renderer', () => {
     /** Each app only ever sees the workspaces it knows how to open. */
     it('leaves out the workspaces of the other app', async () => {
         const other = spyIpc();
-        const disposeOther = registerWorkspaceHandlers(other, { kind: 'sync' });
+        const disposeOther = registerWorkspaceHandlers(other, {
+            kind: 'sync',
+            scriptVariables: createScriptVariables(),
+        });
 
         const ofAsync = await createdId('De async');
 

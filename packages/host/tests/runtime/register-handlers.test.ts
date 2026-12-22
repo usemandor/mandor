@@ -12,6 +12,8 @@ vi.mock('electron', () => ({ BrowserWindow: {}, dialog: {}, safeStorage: {}, she
 
 const ready = vi.fn();
 
+const { scripts, scriptVariables: variables } = noScripts();
+
 function depsWith(handlers: readonly AppHandlers[]) {
     return {
         kind: 'async' as const,
@@ -60,7 +62,7 @@ function depsWith(handlers: readonly AppHandlers[]) {
         stores: [],
         folderSettings: [],
         importWorker: 'import-worker.js',
-        scripts: noScripts().scripts,
+        scripts: { ...scripts, variables: { ...variables, opened: Promise.resolve() } },
     };
 }
 

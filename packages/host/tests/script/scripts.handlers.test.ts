@@ -11,7 +11,7 @@ import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { approvedScripts } from '../../src/script/approved-scripts.js';
 import { openScripts, registerScriptsHandlers } from '../../src/script/scripts.handlers.js';
 import { createScriptsSwitch } from '../../src/script/scripts-switch.js';
-import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
+import { silentReporting, spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 
 let userData: string;
 let ipc: IpcSpy;
@@ -190,35 +190,6 @@ describe('approving a script', () => {
     });
 });
 
-describe('clearing what scripts set', () => {
-    it('clears the workspace asked, in the origin open, and leaves the others', async () => {
-        const here = { origin: 'local', workspaceId: 'ws-1', environmentId: 'env' };
-        const other = { ...here, workspaceId: 'ws-2' };
-        const elsewhere = { ...here, origin: 'other' };
-
-        for (const place of [here, other, elsewhere]) {
-            variables.apply(place, variables.generation(place), [{ name: 'a', value: '1' }]);
-        }
-
-        await expect(
-            ipc.call(CHANNELS.scriptsClearVariables, { workspaceId: 'ws-1' }),
-        ).resolves.toEqual({ ok: true, value: {} });
-        expect(variables.values(here)).toEqual({});
-        expect(variables.values(other)).toEqual({ a: '1' });
-        expect(variables.values(elsewhere)).toEqual({ a: '1' });
-    });
-
-    it('refuses a request without a workspace, and answers a refusal with no origin open', async () => {
-        await expect(ipc.call(CHANNELS.scriptsClearVariables, {})).resolves.toMatchObject({
-            ok: false,
-        });
-        setActiveOrigin(null);
-        await expect(
-            ipc.call(CHANNELS.scriptsClearVariables, { workspaceId: 'ws-1' }),
-        ).resolves.toMatchObject({ ok: false });
-    });
-});
-
 describe('the switch of the scripts', () => {
     it('is on, and turning it off stays after a restart', async () => {
         await expect(ipc.call(CHANNELS.scriptsSwitchRead)).resolves.toEqual({
@@ -254,7 +225,7 @@ describe('the switch of the scripts', () => {
 
 describe('opening the scripts of a run', () => {
     it('gives the approvals and a switch that is on until someone turns it off', async () => {
-        const opened = await openScripts(userData, 'script-worker.js');
+        const opened = await openScripts(userData, 'script-worker.js', silentReporting().logger);
 
         expect(opened.scriptsSwitch.enabled()).toBe(true);
         await opened.approvals.approve('a'.repeat(64));
@@ -263,7 +234,7 @@ describe('opening the scripts of a run', () => {
     });
 
     it('refuses every chain once the run closed its workers', async () => {
-        const opened = await openScripts(userData, 'script-worker.js');
+        const opened = await openScripts(userData, 'script-worker.js', silentReporting().logger);
 
         opened.close();
 
@@ -275,14 +246,13 @@ describe('opening the scripts of a run', () => {
 });
 
 describe('the registration', () => {
-    it('answers the six channels and releases them all', () => {
+    it('answers its five channels and releases them all', () => {
         const channels = [
             CHANNELS.scriptsApprove,
             CHANNELS.scriptsStatus,
             CHANNELS.scriptsForget,
             CHANNELS.scriptsSwitchRead,
             CHANNELS.scriptsSwitchWrite,
-            CHANNELS.scriptsClearVariables,
         ];
 
         expect(ipc.registered()).toEqual(expect.arrayContaining(channels));

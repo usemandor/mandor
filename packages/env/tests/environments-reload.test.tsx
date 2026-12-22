@@ -1,7 +1,7 @@
 import { success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
-import { bridge, shellStore } from '@mandor/shell';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { bridge, forgetScripts, shellStore } from '@mandor/shell';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
@@ -148,5 +148,24 @@ describe('the environments the window shows when files change under it', () => {
         });
 
         expect(calls).toEqual([]);
+    });
+});
+
+describe('reading again what scripts set because this machine forgot it', () => {
+    it('lets go of what the window still showed', async () => {
+        vi.spyOn(bridge.scripts, 'readVariables').mockResolvedValue(success({ environments: {} }));
+        render(<Harness />);
+        await waitFor(() => {
+            expect(envStore.getState().environments).toEqual([PROD]);
+        });
+        envStore
+            .getState()
+            .showScriptVariables('pagos', 'prod', [{ name: 'host', preview: 'script.test' }]);
+
+        await act(async () => {
+            await forgetScripts();
+        });
+
+        expect(envStore.getState().scriptVariables['pagos']).toEqual({});
     });
 });

@@ -8,6 +8,8 @@ import { useStore } from 'zustand';
 import { envStore } from '../../env-store.js';
 import { GLOBALS_ROW } from '../../lib/globals-row.js';
 import { scheduleRowWrite } from '../../lib/environment-row-write.js';
+import { rulingEnvironmentId } from '../../lib/ruling-environment.js';
+import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import { EnvironmentDetail } from './EnvironmentDetail.js';
 import { EnvironmentList } from './EnvironmentList.js';
 
@@ -37,6 +39,10 @@ export function EnvironmentsDialog({
         envStore,
         (state) => state.defaultEnvironmentIds[workspaceId] ?? null,
     );
+    // The environment in use: a script sets its values there, over the globals too.
+    const rulingId = useStore(envStore, (state) =>
+        rulingEnvironmentId(state, workspaceId, environmentId ?? undefined),
+    );
     const [chosenId, setChosenId] = useState<string | null>(environmentId);
     const [draft, setDraft] = useState<Environment | null>(null);
     const [removingId, setRemovingId] = useState<string | null>(null);
@@ -48,6 +54,7 @@ export function EnvironmentsDialog({
             ? globalsRow
             : (environments.find((environment) => environment.id === chosenId) ?? environments[0]);
     const selectedId = stored?.id ?? null;
+    const setIn = selectedId === GLOBALS_ROW ? rulingId : selectedId;
     const shown = draft?.id === selectedId ? draft : stored;
 
     const change = (next: Environment): void => {
@@ -119,7 +126,11 @@ export function EnvironmentsDialog({
                     />
                 </DialogNav>
                 <DialogBody>
-                    <EnvironmentBody onChange={change} shown={shown} />
+                    <EnvironmentBody
+                        onChange={change}
+                        scriptPlace={{ workspaceId, environmentId: setIn }}
+                        shown={shown}
+                    />
                 </DialogBody>
             </Dialog>
             {/* modal-policy: irreversible-confirmation */}
@@ -145,9 +156,11 @@ export function EnvironmentsDialog({
 
 function EnvironmentBody({
     onChange,
+    scriptPlace,
     shown,
 }: {
     onChange: (next: Environment) => void;
+    scriptPlace: ScriptValuesPlace;
     shown: Environment | undefined;
 }) {
     const messages = useMessages('environment');
@@ -170,6 +183,7 @@ function EnvironmentBody({
             key={shown.id}
             onChange={onChange}
             renamable={shown.id !== GLOBALS_ROW}
+            scriptPlace={scriptPlace}
         />
     );
 }

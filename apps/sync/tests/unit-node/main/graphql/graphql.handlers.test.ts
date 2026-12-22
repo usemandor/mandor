@@ -106,3 +106,26 @@ describe('the channels of the schema of a server', () => {
         ).toEqual({ ok: true, value: null });
     });
 });
+
+describe('the schema of a server a script pointed the request at', () => {
+    const PLACE = { origin: 'local', workspaceId: 'payments', environmentId: 'local' };
+
+    it('is asked where the send would go, and kept under that server', async () => {
+        const { scriptVariables } = world;
+
+        scriptVariables.apply(PLACE, scriptVariables.generation(PLACE), [
+            { name: 'path', value: 'graphql' },
+        ]);
+
+        const asked = await world.ipc.call(
+            CHANNELS.graphqlIntrospect,
+            payload('{{baseUrl}}/{{path}}'),
+        );
+
+        expect(asked).toMatchObject({ ok: true });
+        expect(world.seen.map(({ url }) => url)).toEqual(['/graphql']);
+        await expect(
+            world.ipc.call(CHANNELS.graphqlSchemaRead, payload('{{baseUrl}}/graphql')),
+        ).resolves.toEqual(asked);
+    });
+});

@@ -50,9 +50,19 @@ There is no `require`, `import`, `fetch`, `setTimeout`, `setInterval`, `pm`, `in
 - `mandor.variables.replaceIn(text)` fills `{{name}}` placeholders with the values a script may
   read. A secret placeholder stays as written.
 
-Script variables live in memory, per origin, workspace and environment. They are never written to
-disk, never synced, and they are gone when Mandor closes. They rank above the environment, so a
-request after the script sees them. The command **Forget what scripts set** clears them.
+Script variables live on this machine, per origin, workspace and environment. A script never writes
+the environment: what it sets stays apart, is never synced, and ranks above everything written, so
+the send it runs in already uses it, and so does every request after.
+
+They are there when Mandor opens again, encrypted with a key of the system keychain. A Linux with no
+keychain keeps them only until Mandor closes. `mandor run` and the MCP server keep them for one run.
+
+The table of the environment, and the one of the globals for the environment in use, mark a variable
+a script set and show what goes out. The button beside the mark goes back to the written value; so
+does writing another value in the environment. The hover of `{{name}}` has the same button, and the command **Forget what scripts set** clears them all.
+
+A variable marked secret stays secret when a script sets it: no script reads it back, and the
+window, the log and the history never show it.
 
 ### `mandor.request`
 
@@ -193,8 +203,9 @@ no script chose.
 - Approving says who wrote the text on this machine. It does not say the script is harmless.
 - An HTTP call that went out cannot be undone. An approved script can delete on a server whatever
   its request is allowed to delete.
-- A token a script saves from a login is a script variable, not a secret. It shows in the console
-  and in the hover of `{{name}}`, and it is gone when Mandor closes.
+- A token a script saves from a login is a script variable, not a secret, unless the environment or
+  the globals have a variable of that name marked secret. Without the mark it shows in the console
+  and in the hover of `{{name}}`.
 - What a script prints is cleaned of known secrets before it reaches the window, in the forms listed
   above.
 
@@ -204,7 +215,7 @@ no script chose.
   `client_secret` or password. A script cannot read the secret, by design. SHA written in plain
   JavaScript runs, on data that is not secret. There is no built-in hash.
 - OAuth 2 is built in for client credentials and PKCE. There is no password grant.
-- Timers, modules, workspace-level scripts, a runner, keeping script variables after Mandor closes.
+- Timers, modules, workspace-level scripts, a runner, removing a script variable from a script.
 
 ## Patterns
 
@@ -275,8 +286,8 @@ What the bulb converts:
 | `sendRequest(options)`, with no callback                                                                              |                                                                               | `await mandor.sendRequest(options)`             |
 | `postman.setEnvironmentVariable`, `getEnvironmentVariable`, `setGlobalVariable`, `getGlobalVariable`                  |                                                                               | `mandor.variables.set`, `.get`                  |
 
-Values set this way are script variables: they last until Mandor closes and are never written to
-the environment. `pm.expect` keeps to the subset of assertions above. A header added as anything
+Values set this way are script variables: they stay on this machine and are never written to the
+environment. `pm.expect` keeps to the subset of assertions above. A header added as anything
 but an object with `key` and `value` stays as it was.
 
 What the bulb leaves, and how to write it by hand:
@@ -284,8 +295,8 @@ What the bulb leaves, and how to write it by hand:
 - `pm.sendRequest(options, callback)` → `const response = await mandor.sendRequest(options)`, then
   the body of the callback. A promise changes the flow of the script, so the bulb does not guess it.
   A request sent inside a function that is not `async` stays too.
-- `pm.environment.unset('x')` and the other `unset`: there is none, a script variable lasts until
-  Mandor closes.
+- `pm.environment.unset('x')` and the other `unset`: there is none. The button beside the mark of
+  the variable removes what a script set.
 - `pm.request.url` → `mandor.request.url`, a text and not an object; `pm.request.body.raw` →
   `mandor.request.body`.
 

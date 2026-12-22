@@ -16,6 +16,18 @@ export function rememberSessionSecrets(values: readonly string[]): void {
     }
 }
 
+/** The values a script set under names the person marked secret; an empty one hides nothing. */
+export function markedSecretValues(
+    marked: readonly string[],
+    values: Readonly<Record<string, string>>,
+): string[] {
+    const names = new Set(marked);
+
+    return Object.entries(values)
+        .filter(([name, value]) => names.has(name) && value !== '')
+        .map(([, value]) => value);
+}
+
 /** What every edge of this process has to hide before writing. */
 export function sessionSecrets(): readonly string[] {
     return resolved;

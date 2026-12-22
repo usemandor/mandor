@@ -5,6 +5,7 @@ import {
     environmentScope,
     newScriptSender,
     runChain,
+    scriptPlaceOf,
     variableScopeOf,
     variableSnapshot,
 } from '@mandor/runner';
@@ -12,7 +13,7 @@ import { scriptNotice, type ChainLog, type ConnectionTransport } from '@mandor/s
 import { SCRIPT_LIMITS } from '@mandor/script';
 import { resolveText } from '@mandor/vars';
 
-import { connectionPlaceOf, type ConnectionScriptDeps } from './before-connect.js';
+import type { ConnectionScriptDeps } from './before-connect.js';
 import { blankNote, noteOfChain, type ConnectionEvent, type EventNote } from './event-note.js';
 import type { OpenedSocket } from './port-socket.js';
 import type { SocketSendRequest } from './socket-manager.js';
@@ -151,7 +152,7 @@ async function sendEffects(
 
 async function runEvent(deps: EventRunDeps, run: EventRun, source: string): Promise<EventNote> {
     const { socket } = run;
-    const at = connectionPlaceOf(socket.place, socket);
+    const at = await scriptPlaceOf(socket.place, socket);
     const scope = await environmentScope(
         socket.place,
         socket.workspaceId,
@@ -170,6 +171,7 @@ async function runEvent(deps: EventRunDeps, run: EventRun, source: string): Prom
             advance: (snapshot) => snapshot,
             signal: run.signal,
             place: at,
+            secretNames: scope.secretNames,
             send: SENDS_REQUESTS[run.event]
                 ? newScriptSender({
                       networkFor: deps.networkFor,

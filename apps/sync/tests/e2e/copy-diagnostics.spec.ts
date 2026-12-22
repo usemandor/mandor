@@ -58,10 +58,8 @@ async function makeSecret(page: Page): Promise<void> {
     const row = variableRow(dialog, 'token');
 
     await row.getByRole('button', { name: 'Secret variable' }).click();
-    // The eye sits beside the actions of the row, and their icons answer for the pointer before
-    // it: the reveal is asked for with the keyboard, which no overlap can stand in the way of.
-    await row.getByRole('button', { name: 'Reveal value' }).focus();
-    await page.keyboard.press('Enter');
+    // With the pointer: the actions of the row stand beside the eye and never over it.
+    await row.getByRole('button', { name: 'Reveal value' }).click();
     await row.getByRole('textbox', { exact: true, name: 'Value' }).fill(SECRET);
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(dialog).toHaveCount(0);

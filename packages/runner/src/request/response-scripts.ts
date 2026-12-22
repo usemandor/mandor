@@ -6,12 +6,11 @@ import { bodyFile } from '@mandor/store-fs';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ChainSnapshot } from '../script/run-chain.js';
-import type { ScriptVariablesPlace } from '../script/script-variables.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { requestScripts, type SendScripts } from './request-scripts.js';
 import { decodedBytes } from './response-of.js';
-import { runSendChain, varsOf, type ScriptsOutput } from './send-chain.js';
+import { runSendChain, varsOf, type ScriptsOutput, type SendRun } from './send-chain.js';
 import type { SentRequest } from './send-event.js';
 
 const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
@@ -116,9 +115,8 @@ export type AnsweredSend = {
  */
 export async function scriptsOnResponse(
     deps: SendScripts,
-    at: ScriptVariablesPlace,
+    run: SendRun,
     answered: AnsweredSend,
-    signal: AbortSignal,
 ): Promise<ScriptsOutput> {
     const hide = answerRedactor();
     const { scope, base, applied } = answered.guard;
@@ -130,12 +128,13 @@ export async function scriptsOnResponse(
     const set: Record<string, string> = {};
 
     function photo(): ChainSnapshot {
-        const values = { ...deps.scriptVariables.values(at), ...set };
+        const values = { ...deps.scriptVariables.values(run.place), ...set };
 
         return { variables: variableSnapshot(scope, values), ...request, response };
     }
 
     return runSendChain(deps, {
+        ...run,
         list: requestScripts(scope.chain, base, 'onResponse'),
         snapshot: photo(),
         advance: (_snapshot, effects) => {
@@ -143,7 +142,6 @@ export async function scriptsOnResponse(
 
             return photo();
         },
-        place: at,
-        signal,
+        secretNames: scope.secretNames,
     });
 }

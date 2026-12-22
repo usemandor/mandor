@@ -112,4 +112,26 @@ describe('the variables of the environment on screen (EnvironmentDetail)', () =>
             },
         });
     });
+
+    it('goes back to the written value of a row a script had replaced', async () => {
+        envStore
+            .getState()
+            .showScriptVariables('payments', 'local', [{ name: 'host', preview: 'script.test' }]);
+        openWith([
+            { enabled: true, name: 'host', secret: false, value: 'api.test' },
+            { enabled: true, name: 'port', secret: false, value: '80' },
+        ]);
+
+        // One row alone: the query fails if the other carries the way back too.
+        const back = screen.getByRole('button', { name: 'Remove the value a script set' });
+
+        await act(async () => {
+            fireEvent.click(back);
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        expect(screen.queryByRole('button', { name: 'Remove the value a script set' })).toBeNull();
+        expect(screen.getAllByRole('textbox', { name: 'Value' })[0]).toHaveTextContent('api.test');
+        expect(bridge.environment.update).not.toHaveBeenCalled();
+    });
 });

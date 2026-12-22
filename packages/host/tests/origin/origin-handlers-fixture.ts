@@ -1,6 +1,7 @@
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createScriptVariables, type ScriptVariables } from '@mandor/runner';
 import { rememberOrigin } from '@mandor/store-fs';
 
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
@@ -28,6 +29,8 @@ export type OriginHandlersFixture = {
     exists: (...segments: string[]) => Promise<boolean>;
     ipc: IpcSpy;
     localRoot: string;
+    /** What scripts set, the same values the handlers clear. */
+    scriptVariables: ScriptVariables;
     userData: string;
 };
 
@@ -58,9 +61,11 @@ export async function setupOriginHandlers(localRepo: RepoCopy): Promise<OriginHa
     process.env['GIT_CONFIG_SYSTEM'] = join(base, 'no-system-config');
 
     const ipc = spyIpc();
+    const scriptVariables = createScriptVariables();
     const dispose = registerOriginHandlers(ipc, {
         repoFolder: 'realtime',
         userDataDir: userData,
+        scriptVariables,
         ...silentReporting(),
     });
 
@@ -73,7 +78,7 @@ export async function setupOriginHandlers(localRepo: RepoCopy): Promise<OriginHa
             () => false,
         );
 
-    return { base, dispose, exists, ipc, localRoot, userData };
+    return { base, dispose, exists, ipc, localRoot, scriptVariables, userData };
 }
 
 export async function teardownOriginHandlers(fixture: OriginHandlersFixture): Promise<void> {

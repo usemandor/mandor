@@ -1,14 +1,14 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { WsOpenRequest } from '@mandor/ipc';
-import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { createEnvironment } from '@mandor/schema';
+import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
     beforeConnectEntries,
-    connectionPlaceOf,
     scriptsBeforeConnect,
 } from '../../../../src/main/ws/before-connect.js';
 
@@ -63,16 +63,6 @@ describe('the scripts a connection runs before it opens', () => {
         expect(beforeConnectEntries(input())).toEqual([]);
         expect(beforeConnectEntries(input('throw 1;', { skipScripts: true }))).toEqual([]);
     });
-
-    it('reads and sets the values of the place of the connection', () => {
-        expect(
-            connectionPlaceOf(place(), { workspaceId: 'payments', environmentId: 'qa' }),
-        ).toEqual({
-            origin: 'local',
-            workspaceId: 'payments',
-            environmentId: 'qa',
-        });
-    });
 });
 
 describe('the guard an open resolves with', () => {
@@ -93,6 +83,29 @@ describe('the guard an open resolves with', () => {
         const before = await run(input('mandor.variables.set("ticket", "tk-1");'));
 
         expect(before.result).toMatchObject({ ok: true, value: { script: { ticket: 'tk-1' } } });
+    });
+
+    /** The environment declares it, and the file stays as it was: the value is of this machine. */
+    it('carries a value set over the one of the environment, and leaves the file alone', async () => {
+        const file = join(root, 'workspaces', 'payments', 'environments', 'qa.yaml');
+
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({
+                id: 'qa',
+                name: 'QA',
+                variables: [{ name: 'ticket', value: 'old', enabled: true, secret: false }],
+            }),
+        );
+
+        const written = await readFile(file, 'utf8');
+        const before = await run(
+            input('mandor.variables.set("ticket", "tk-2");', { environmentId: 'qa' }),
+        );
+
+        expect(before.result).toMatchObject({ ok: true, value: { script: { ticket: 'tk-2' } } });
+        await expect(readFile(file, 'utf8')).resolves.toBe(written);
     });
 
     it('says in the console that the socket will not reconnect on its own', async () => {

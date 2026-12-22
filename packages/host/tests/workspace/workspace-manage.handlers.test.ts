@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { initRepo, status } from '@mandor/git';
 import { CHANNELS, type Result } from '@mandor/ipc';
+import { createScriptVariables } from '@mandor/runner';
 import type { Workspace } from '@mandor/schema';
 import { inTurn, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -24,7 +25,10 @@ const freshRepo = copiedRepo(async (root) => {
 beforeEach(async () => {
     root = await freshRepo();
     ipc = spyIpc();
-    dispose = registerWorkspaceHandlers(ipc, { kind: 'async' });
+    dispose = registerWorkspaceHandlers(ipc, {
+        kind: 'async',
+        scriptVariables: createScriptVariables(),
+    });
 
     setActiveOrigin({ id: 'local', name: 'Local', kind: 'local', root });
 });
@@ -108,6 +112,7 @@ describe('deleting a workspace from the renderer', () => {
             forgetWorkspace: async (at, id) => {
                 forgotten.push([at, id, await exists('workspaces', id)]);
             },
+            scriptVariables: createScriptVariables(),
         });
 
         const created = await create({ name: 'Ventas' });
@@ -120,12 +125,33 @@ describe('deleting a workspace from the renderer', () => {
         expect(forgotten).toEqual([[root, id, true]]);
     });
 
+    it('takes what scripts set in its environments, and leaves the other workspaces theirs', async () => {
+        const scriptVariables = createScriptVariables();
+        const kept = { origin: 'local', workspaceId: 'other', environmentId: 'dev' };
+
+        dispose();
+        dispose = registerWorkspaceHandlers(ipc, { kind: 'sync', scriptVariables });
+
+        const created = await create({ name: 'Ventas' });
+        const workspaceId = created.ok ? created.value.id : '';
+        const gone = { origin: 'local', workspaceId, environmentId: 'dev' };
+
+        for (const place of [gone, kept]) {
+            scriptVariables.apply(place, 0, [{ name: 'token', value: 'tk' }]);
+        }
+
+        await expect(remove({ id: workspaceId })).resolves.toEqual({ ok: true, value: {} });
+        expect(scriptVariables.values(gone)).toEqual({});
+        expect(scriptVariables.values(kept)).toEqual({ token: 'tk' });
+    });
+
     /** Letting go of stored bodies takes the turn of the origin, and a turn is not reentrant. */
     it('forgets the workspace outside the turn the deletion holds', async () => {
         dispose();
         dispose = registerWorkspaceHandlers(ipc, {
             kind: 'sync',
             forgetWorkspace: (at) => inTurn(at, () => Promise.resolve()),
+            scriptVariables: createScriptVariables(),
         });
 
         const created = await create({ name: 'Ventas' });

@@ -12,12 +12,16 @@ const SCRIPT = {
     source: 'x',
 } as const;
 
+const SET = { environments: { dev: [{ name: 'token', preview: 'abc' }] } };
+const ONE = { workspaceId: 'ws', environmentId: 'dev', name: 'token' };
+
 describe('the scripts bridge of the preload', () => {
     it('sends each call to its channel with its payload', async () => {
         const ipc = spyBridgeIpc({
             [CHANNELS.scriptsApprove]: { ok: true, value: { approved: true } },
             [CHANNELS.scriptsStatus]: { ok: true, value: { statuses: ['approved'] } },
             [CHANNELS.scriptsSwitchRead]: { ok: true, value: { enabled: false } },
+            [CHANNELS.scriptsReadVariables]: { ok: true, value: SET },
         });
         const bridge = createScriptsBridge(createBridgeCall(ipc));
 
@@ -33,6 +37,8 @@ describe('the scripts bridge of the preload', () => {
         await expect(bridge.readSwitch()).resolves.toEqual({ ok: true, value: { enabled: false } });
         await bridge.writeSwitch(true);
         await bridge.clearVariables('ws');
+        await expect(bridge.readVariables('ws')).resolves.toEqual({ ok: true, value: SET });
+        await bridge.dropVariable(ONE);
 
         expect(ipc.calls).toEqual([
             [CHANNELS.scriptsApprove, SCRIPT],
@@ -41,6 +47,8 @@ describe('the scripts bridge of the preload', () => {
             [CHANNELS.scriptsSwitchRead, undefined],
             [CHANNELS.scriptsSwitchWrite, { enabled: true }],
             [CHANNELS.scriptsClearVariables, { workspaceId: 'ws' }],
+            [CHANNELS.scriptsReadVariables, { workspaceId: 'ws' }],
+            [CHANNELS.scriptsDropVariable, ONE],
         ]);
     });
 

@@ -1,4 +1,4 @@
-import { type EnvironmentPlace, environmentScope, variableScopeOf } from '@mandor/runner';
+import type { EnvironmentPlace } from '@mandor/runner';
 import type { WsSendRequest } from '@mandor/ipc';
 import { itemParentOf } from '@mandor/schema';
 import { compileSchema, loadSchemaChecker, validateValue } from '@mandor/validate';
@@ -6,6 +6,7 @@ import { resolveText, type VariableScope } from '@mandor/vars';
 
 import type { SecretsOff } from './resolve-ws-open.js';
 import type { SocketSendRequest } from './socket-manager.js';
+import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /** What a frame takes of the socket it rides: the environment it opened with, and its secrets. */
 export type SentThrough = { environmentId: string | null; secretsOff: SecretsOff };
@@ -28,14 +29,14 @@ export async function resolveWsSend(
     place: EnvironmentPlace,
     input: WsSendRequest,
     socket: SentThrough,
+    scriptValues?: SetByScripts,
 ): Promise<SocketSendRequest> {
-    const scope = await environmentScope(
-        place,
-        input.workspaceId,
-        socket.environmentId,
-        itemParentOf(input.itemPath),
-    );
-    const resolve = resolverOf(variableScopeOf(scope), socket.secretsOff);
+    const at = {
+        workspaceId: input.workspaceId,
+        environmentId: socket.environmentId,
+        parentPath: itemParentOf(input.itemPath),
+    };
+    const resolve = resolverOf(await socketScope(place, at, scriptValues), socket.secretsOff);
     const message = resolve(input.template);
 
     // The mark of the frame is the checker's answer, so the frame waits for it the first time.

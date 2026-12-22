@@ -26,6 +26,7 @@ export const ICON_NAMES = [
     'corner-radius',
     'dash',
     'delete',
+    'discard',
     'disconnect',
     'doc',
     'docs',

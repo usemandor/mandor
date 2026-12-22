@@ -270,7 +270,6 @@ export {
     SCRIPTS_STATUS_MAX,
     scriptsApproveRequestSchema,
     scriptsApproveResultSchema,
-    scriptsClearVariablesRequestSchema,
     scriptsForgetRequestSchema,
     scriptsStatusRequestSchema,
     scriptsStatusResultSchema,
@@ -281,6 +280,15 @@ export {
     type ScriptStatus,
     type ScriptsSwitchState,
 } from './script/scripts-approval.js';
+export {
+    SCRIPT_PREVIEW_CHARS,
+    scriptsClearVariablesRequestSchema,
+    scriptsDropVariableRequestSchema,
+    scriptsReadVariablesRequestSchema,
+    scriptsReadVariablesResultSchema,
+    type ScriptsDropVariableRequest,
+    type ScriptVariablePreview,
+} from './script/scripts-variables.js';
 export {
     updateConfigureRequestSchema,
     type UpdateChannel,

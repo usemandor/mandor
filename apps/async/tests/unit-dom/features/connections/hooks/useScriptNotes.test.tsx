@@ -118,11 +118,14 @@ describe('what the window hears of the scripts of a connection', () => {
         expect(envStore.getState().scriptVariables).toEqual({ events: { prod: SET } });
     });
 
-    it('shows nothing set for a connection that resolves against no environment', () => {
+    /** With none chosen the default of the workspace rules, and main keeps the values there. */
+    it('shows them in the default of the workspace for a connection that chose none', () => {
         connect(null);
         hear().say(scriptNoteOf({ variables: SET }));
+        envStore.setState({ defaultEnvironmentIds: { events: 'prod' } });
+        hear().say(scriptNoteOf({ variables: SET }));
 
-        expect(envStore.getState().scriptVariables).toEqual({});
+        expect(envStore.getState().scriptVariables).toEqual({ events: { '': SET, prod: SET } });
     });
 
     it('marks the timeline yet writes no console for a connection the window does not know', () => {

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { CHANNELS, type Empty, type Result } from '@mandor/ipc';
+import { createScriptVariables, type ScriptVariables } from '@mandor/runner';
 import { createEnvironment } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,6 +32,7 @@ let root: string;
 let userData: string;
 let written: string[];
 let logger: Logger;
+let scriptVariables: ScriptVariables;
 
 beforeEach(async () => {
     keychain.available = true;
@@ -42,7 +44,8 @@ beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-repo-'));
     userData = await mkdtemp(join(tmpdir(), 'mandor-user-'));
     ipc = spyIpc();
-    dispose = registerSecretHandlers(ipc, { userDataDir: userData, logger });
+    scriptVariables = createScriptVariables();
+    dispose = registerSecretHandlers(ipc, { userDataDir: userData, logger, scriptVariables });
 
     await writeRepoTree(root, 'Demo');
     await createWorkspace(root, { id: 'pagos', name: 'Pagos', kind: 'async' });
@@ -176,6 +179,29 @@ describe('taking a secret out', () => {
         keychain.available = false;
 
         await expect(clear({ ...WHERE, name: 'TOKEN' })).resolves.toEqual({ ok: true, value: {} });
+    });
+});
+
+describe('a secret a script set too', () => {
+    const PLACE = { origin: 'local', ...WHERE };
+
+    beforeEach(() => {
+        scriptVariables.apply(PLACE, 0, [
+            { name: 'TOKEN', value: 'from-script' },
+            { name: 'SPARE', value: 'from-script' },
+        ]);
+    });
+
+    it('is the one written by hand from then on, and the others stay', async () => {
+        await set({ ...WHERE, name: 'TOKEN', value: 'abc123' });
+
+        expect(scriptVariables.values(PLACE)).toEqual({ SPARE: 'from-script' });
+    });
+
+    it('goes with the one taken out by hand', async () => {
+        await clear({ ...WHERE, name: 'TOKEN' });
+
+        expect(scriptVariables.values(PLACE)).toEqual({ SPARE: 'from-script' });
     });
 });
 

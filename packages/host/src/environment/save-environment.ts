@@ -13,7 +13,7 @@ import { guardedWrite } from '../repo/guarded-write.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { keepEnvironmentSecrets } from '../secret/keep-environment-secrets.js';
 
-/** One edit of an environment of the open origin, whoever asks for it: the window or a script. */
+/** One edit of an environment of the open origin, as the window asks for it. */
 export type SaveEnvironmentRequest = {
     userDataDir: string;
     repo: ActiveRepo;

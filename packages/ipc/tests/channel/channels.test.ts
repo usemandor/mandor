@@ -158,6 +158,8 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     scriptsSwitchRead: (bridge) => bridge.scripts.readSwitch,
     scriptsSwitchWrite: (bridge) => bridge.scripts.writeSwitch,
     scriptsClearVariables: (bridge) => bridge.scripts.clearVariables,
+    scriptsReadVariables: (bridge) => bridge.scripts.readVariables,
+    scriptsDropVariable: (bridge) => bridge.scripts.dropVariable,
 };
 
 describe('CHANNELS', () => {

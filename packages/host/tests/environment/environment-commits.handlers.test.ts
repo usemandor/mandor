@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { initRepo } from '@mandor/git';
 import { CHANNELS, type Result } from '@mandor/ipc';
+import { createScriptVariables } from '@mandor/runner';
 import type { Environment } from '@mandor/schema';
 import { createWorkspace, readEnvironment, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -32,7 +33,11 @@ beforeEach(async () => {
     root = await freshRepo();
     userData = await mkdtemp(join(tmpdir(), 'mandor-user-'));
     ipc = spyIpc();
-    dispose = registerEnvironmentHandlers(ipc, { userDataDir: userData, ...silentReporting() });
+    dispose = registerEnvironmentHandlers(ipc, {
+        userDataDir: userData,
+        scriptVariables: createScriptVariables(),
+        ...silentReporting(),
+    });
 
     setActiveOrigin({ id: 'local', name: 'Local', kind: 'local', root });
 });

@@ -11,6 +11,7 @@ import {
     environmentScope,
     type EnvironmentPlace,
     globalValuesOf,
+    rulingEnvironmentId,
     variableScopeOf,
 } from '../../src/environment/environment-scope.js';
 import { environmentSecretKey } from '../../src/environment/environment-secret-key.js';
@@ -62,6 +63,7 @@ describe('environmentScope', () => {
             environment: null,
             values: {},
             secrets: {},
+            secretNames: [],
             globals: { values: {}, secrets: {} },
             chain: [expect.objectContaining({ level: 'workspace' })],
         });
@@ -164,15 +166,22 @@ describe('globalValuesOf', () => {
     });
 });
 
-describe('the environment that rules with none chosen', () => {
-    it('is the default of the workspace', async () => {
-        const file = join(root, 'workspaces', 'payments', 'workspace.yaml');
+async function defaultsToStaging(): Promise<void> {
+    const file = join(root, 'workspaces', 'payments', 'workspace.yaml');
 
-        await writeFile(
-            file,
-            `${await readFile(file, 'utf8')}defaultEnvironment: staging\n`,
-            'utf8',
-        );
+    await writeFile(file, `${await readFile(file, 'utf8')}defaultEnvironment: staging\n`, 'utf8');
+}
+
+describe('the environment that rules with none chosen', () => {
+    it('is the default of the workspace, unless one is chosen', async () => {
+        await defaultsToStaging();
+
+        await expect(rulingEnvironmentId(root, 'payments', null)).resolves.toBe('staging');
+        await expect(rulingEnvironmentId(root, 'payments', 'prod')).resolves.toBe('prod');
+    });
+
+    it('gives its values to what resolves', async () => {
+        await defaultsToStaging();
 
         const scope = await environmentScope(place, 'payments', null, null);
 
@@ -209,5 +218,53 @@ describe('variableScopeOf', () => {
         expect(resolved.values).toEqual({ url: 'api.test/eu', auth: 's3cret-value' });
         expect(resolved.used).toContainEqual({ name: 'token', level: 'environment', secret: true });
         expect(resolved.used).toContainEqual({ name: 'region', level: 'globals', secret: false });
+    });
+});
+
+describe('a value a script set under a name marked secret', () => {
+    beforeEach(async () => {
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({
+                id: 'staging',
+                name: 'Staging',
+                variables: [
+                    { name: 'host', value: 'api.test', enabled: true, secret: false },
+                    { name: 'token', value: '', enabled: true, secret: true },
+                    { name: 'resting', value: '', enabled: false, secret: true },
+                ],
+            }),
+        );
+        await writeGlobals(root, {
+            variables: [{ name: 'key', value: '', enabled: true, secret: true }],
+        });
+    });
+
+    /** On or off, with a value here or without one: the mark is the person's, on the name. */
+    it('is a secret, whatever of the name this machine keeps', async () => {
+        const scope = await environmentScope(placeKeeping({}), 'payments', 'staging', null);
+        const script = { token: 'set-1', resting: 'set-2', key: 'set-3', host: 'plain' };
+        const { used } = resolveTemplates(
+            { all: '{{token}} {{resting}} {{key}} {{host}}' },
+            variableScopeOf(scope, script),
+        );
+
+        expect(scope.secretNames).toEqual(['token', 'resting', 'key']);
+        expect(used).toEqual([
+            { name: 'token', level: 'script', secret: true },
+            { name: 'resting', level: 'script', secret: true },
+            { name: 'key', level: 'script', secret: true },
+            { name: 'host', level: 'script', secret: false },
+        ]);
+    });
+
+    it('is hidden from then on in everything that leaves the process', async () => {
+        const scope = await environmentScope(placeKeeping({}), 'payments', 'staging', null);
+
+        variableScopeOf(scope, { token: 'learnt-from-a-script', host: 'plain-from-a-script' });
+
+        expect(sessionSecrets()).toContain('learnt-from-a-script');
+        expect(sessionSecrets()).not.toContain('plain-from-a-script');
     });
 });

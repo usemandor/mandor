@@ -19,20 +19,20 @@ export { approvalKey, type ApprovalSubject } from './script/approval-key.js';
 export type { ChainEntry, ChainPlace, ScriptApprovals } from './script/chain-entries.js';
 export { chainFailure } from './script/chain-failure.js';
 export type { ChainLogger, ChainResult } from './script/chain-output.js';
-export {
-    runChain,
-    type ChainDeps,
-    type ChainEnvironment,
-    type ChainRun,
-    type ChainSnapshot,
-} from './script/run-chain.js';
+export { runChain, type ChainDeps, type ChainRun, type ChainSnapshot } from './script/run-chain.js';
 export type { ScriptOutcome, ScriptSender } from './script/run-on-worker.js';
+export {
+    scriptAreaPrefix,
+    scriptPlaceKey,
+    type ScriptVariablesPlace,
+} from './script/script-place-key.js';
 export {
     createScriptVariables,
     type ScriptVariableSet,
     type ScriptVariables,
-    type ScriptVariablesPlace,
 } from './script/script-variables.js';
+export { scriptPlaceOf } from './script/script-place.js';
+export { workspaceScriptPreviews } from './script/script-previews.js';
 export { newScriptSender } from './script/script-send.js';
 export { variableSnapshot } from './script/variable-snapshot.js';
 export {
@@ -98,6 +98,8 @@ export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';
 export type { HttpSendRequest } from './request/http-send.js';
 export type { ResolvedBody, ResolvedBodyOf } from './request/request-templates.js';
+export type { SendGuard } from './request/guarded-resolution.js';
+export { questionGuard } from './request/question-guard.js';
 export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js';
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';

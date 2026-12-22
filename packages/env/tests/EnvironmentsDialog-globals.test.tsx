@@ -65,6 +65,26 @@ describe('the globals in the environments dialog', () => {
         expect(screen.getAllByRole('textbox', { name: 'Key' })[0]).toHaveTextContent('host');
     });
 
+    it('say that a script set another value in the environment in use, and no other', () => {
+        envStore.setState({ activeEnvironmentIds: { payments: 'local' } });
+
+        const { showScriptVariables } = envStore.getState();
+
+        showScriptVariables('payments', 'other', [{ name: 'host', preview: 'other.test' }]);
+        open(null);
+        fireEvent.click(screen.getByRole('option', { name: 'Globals' }));
+
+        expect(screen.queryByRole('button', { name: 'Remove the value a script set' })).toBeNull();
+
+        act(() => {
+            showScriptVariables('payments', 'local', [{ name: 'host', preview: 'script.test' }]);
+        });
+
+        expect(
+            screen.getByRole('button', { name: 'Remove the value a script set' }),
+        ).toBeInTheDocument();
+    });
+
     it('write the list of the origin once the typing calms', async () => {
         const write = vi.spyOn(bridge.globals, 'write');
 

@@ -4,6 +4,7 @@ import { Input } from '@mandor/ui';
 import { type ReactNode, useState } from 'react';
 
 import { useVariableLines } from '../../hooks/useVariableLines.js';
+import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import { blocksTheWrite } from '../../lib/writable-variables.js';
 import { KeyValueTable } from '../key-value/KeyValueTable.js';
 import type { KeyValueColumns, KeyValueLine } from '../key-value/key-value-line.js';
@@ -15,6 +16,8 @@ type EnvironmentDetailProps = {
     onChange: (environment: Environment) => void;
     /** The globals keep their name: only an environment of the workspace is renamed. */
     renamable: boolean;
+    /** Where a script may have set other values over the ones written here. */
+    scriptPlace: ScriptValuesPlace;
 };
 
 /**
@@ -29,6 +32,7 @@ export function EnvironmentDetail({
     environment,
     onChange,
     renamable,
+    scriptPlace,
 }: EnvironmentDetailProps): ReactNode {
     const messages = useMessages('environment');
     const { adopt, lines } = useVariableLines(environment.variables);
@@ -51,6 +55,7 @@ export function EnvironmentDetail({
                 onColumnsChange={setColumns}
                 onLinesChange={onLinesChange}
                 onVariablesChange={() => undefined}
+                scriptPlace={scriptPlace}
                 secretable
                 title={messages('variables')}
                 typed={false}
@@ -61,7 +66,11 @@ export function EnvironmentDetail({
 }
 
 /** The name of an environment, to edit; the globals have none of their own to change. */
-function EnvironmentName({ environment, onChange, renamable }: EnvironmentDetailProps) {
+function EnvironmentName({
+    environment,
+    onChange,
+    renamable,
+}: Omit<EnvironmentDetailProps, 'scriptPlace'>) {
     const messages = useMessages('environment');
 
     if (!renamable) {

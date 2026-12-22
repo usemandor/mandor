@@ -151,6 +151,8 @@ export const CHANNELS = {
     scriptsSwitchRead: 'scripts:switch-read',
     scriptsSwitchWrite: 'scripts:switch-write',
     scriptsClearVariables: 'scripts:clear-variables',
+    scriptsReadVariables: 'scripts:read-variables',
+    scriptsDropVariable: 'scripts:drop-variable',
 } as const;
 
 /** A channel name as the wire knows it. */

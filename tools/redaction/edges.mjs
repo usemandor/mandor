@@ -54,6 +54,8 @@ export const NOT_A_TEXT_BORDER = {
         'the network settings of this machine: a proxy address, a user name and certificate paths; the password and the passphrases stay in the keychain',
     'packages/host/src/script/approved-scripts.ts':
         'the sha256 of the scripts this machine approved, one hash per line, never a text',
+    'packages/host/src/script/kept-script-variables.ts':
+        'the ciphertext of what scripts set, never a value: without a keychain it writes nothing',
     'packages/host/src/script/scripts-switch.ts':
         'the switch that turns the scripts off, a boolean of this machine',
     'packages/host/src/runtime/start-host.ts': 'hands ipcMain to the registration that wraps it',

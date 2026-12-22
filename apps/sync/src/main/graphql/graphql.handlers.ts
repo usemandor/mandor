@@ -16,7 +16,10 @@ import {
     type DispatchContext,
     failureOfSend,
     type HttpSendRequest,
+    questionGuard,
     resolveRequest,
+    type ScriptVariables,
+    type SendGuard,
 } from '@mandor/runner';
 import {
     graphqlSchemaKey,
@@ -30,8 +33,14 @@ import { introspectionOf } from './introspection-of.js';
 
 const CHANNEL_LIST: Channel[] = [CHANNELS.graphqlSchemaRead, CHANNELS.graphqlIntrospect];
 
+/** What a question asks of the app: what every request asks, and what scripts set. */
+type QuestionDeps = SendDeps & { scriptVariables: Pick<ScriptVariables, 'values'> };
+
+/** What a question is dispatched with: its guard, the one its url is known by too. */
+type QuestionContext = DispatchContext & { guard: SendGuard };
+
 type Work<T> = (
-    context: DispatchContext,
+    context: QuestionContext,
     input: GraphqlIntrospectRequest,
     signal: AbortSignal,
 ) => Promise<Result<T>>;
@@ -47,11 +56,12 @@ function questionOf(input: GraphqlIntrospectRequest): Omit<HttpSendRequest, 'sen
 }
 
 async function keyOf(
-    context: DispatchContext,
+    context: QuestionContext,
     input: GraphqlIntrospectRequest,
 ): Promise<Result<string>> {
     const resolved = await resolveRequest(context.place, questionOf(input), {
         auth: 'skip',
+        guard: context.guard,
         networkFor: context.networkFor,
         oauth: context.oauth,
     });
@@ -115,7 +125,7 @@ const introspect: Work<GraphqlSchemaKept> = async (context, input, signal) => {
  * The question travels the way a send does, so it is let in by the same rules, and it is not a
  * send: it is never written to the history. The disposer cuts what is still in flight.
  */
-export function registerGraphqlHandlers(ipc: HandlerIpc, deps: SendDeps): () => void {
+export function registerGraphqlHandlers(ipc: HandlerIpc, deps: QuestionDeps): () => void {
     const inflight = new Set<AbortController>();
 
     function handle<T>(channel: Channel, work: Work<T>): void {
@@ -129,11 +139,13 @@ export function registerGraphqlHandlers(ipc: HandlerIpc, deps: SendDeps): () => 
             const { input, place } = read.value;
             const controller = new AbortController();
             const { networkFor, transport, oauth } = deps;
-            const context = { place, networkFor, transport, oauth };
 
             inflight.add(controller);
 
             try {
+                const guard = await questionGuard(deps.scriptVariables, place, questionOf(input));
+                const context = { place, networkFor, transport, oauth, guard };
+
                 return await work(context, input, controller.signal);
             } catch (error) {
                 // Asking a server for its schema is a query: it writes nothing, cut or not.

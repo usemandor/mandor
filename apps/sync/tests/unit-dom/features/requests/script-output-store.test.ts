@@ -114,7 +114,7 @@ describe('what the scripts of a send said, as the window keeps it', () => {
     it('shows what scripts set in the place of the send, replaced by each push', () => {
         const store = scriptOutputStore.getState();
 
-        store.expect(FIRST, { workspaceId: 'pagos', environmentId: '', title: 'GET altas' });
+        store.expect(FIRST, { workspaceId: 'pagos', environmentId: null, title: 'GET altas' });
         store.receive(pushOf(FIRST, { variables: [{ name: 'a', preview: '1' }] }));
         store.receive(
             pushOf(FIRST, { phase: 'response', variables: [{ name: 'b', preview: '2' }] }),

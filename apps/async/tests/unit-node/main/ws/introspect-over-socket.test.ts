@@ -63,6 +63,25 @@ describe('asking an open GraphQL socket for its schema', () => {
         await expect(kept()).resolves.toEqual(answer);
     });
 
+    /** The connection dials what the script chose: the schema is kept under that same server. */
+    it('keeps the schema under the server a script pointed the connection at', async () => {
+        const source = `mandor.variables.set("server", "${sockets.server.url}");`;
+
+        await sockets.open({
+            transport: 'graphql',
+            template: { url: '{{server}}' },
+            scripts: { onBeforeConnect: { source } },
+        });
+        await vi.waitFor(() => {
+            expect(sockets.states()).toContain('open');
+        });
+
+        const answer = await introspect('{{server}}');
+
+        expect(answer.ok).toBe(true);
+        await expect(kept()).resolves.toEqual(answer);
+    });
+
     it('says the server did not answer in time when it lets the question wait', async () => {
         await sockets.openAndWait();
         vi.spyOn(ConnectionManager.prototype, 'startOperation').mockRejectedValueOnce(

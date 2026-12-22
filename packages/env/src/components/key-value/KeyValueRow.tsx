@@ -16,6 +16,7 @@ import type { KeyValueLine } from './key-value-line.js';
 import { KeyValueDescriptionCell } from './KeyValueDescriptionCell.js';
 import { KeyValueDragHandle } from './KeyValueDragHandle.js';
 import { KeyValueKeyInput } from './KeyValueKeyInput.js';
+import { KeyValueOverride } from './KeyValueOverride.js';
 import { KeyValueValueCell } from './KeyValueValueCell.js';
 import { TypePopover } from './TypePopover.js';
 
@@ -111,6 +112,7 @@ function KeyValueValueColumn({ line }: KeyValueLineProps) {
     return (
         <td data-kv-cell="value" data-part="key-value-cell">
             <KeyValueValueCell line={line} />
+            <KeyValueOverride line={line} />
         </td>
     );
 }
