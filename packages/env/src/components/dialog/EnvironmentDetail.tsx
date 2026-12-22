@@ -4,7 +4,7 @@ import { Input } from '@mandor/ui';
 import { type ReactNode, useState } from 'react';
 
 import { useVariableLines } from '../../hooks/useVariableLines.js';
-import { GLOBALS_ROW } from '../../lib/globals-row.js';
+import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import { blocksTheWrite } from '../../lib/writable-variables.js';
 import { KeyValueTable } from '../key-value/KeyValueTable.js';
 import type { KeyValueColumns, KeyValueLine } from '../key-value/key-value-line.js';
@@ -16,7 +16,8 @@ type EnvironmentDetailProps = {
     onChange: (environment: Environment) => void;
     /** The globals keep their name: only an environment of the workspace is renamed. */
     renamable: boolean;
-    workspaceId: string;
+    /** Where a script may have set other values over the ones written here. */
+    scriptPlace: ScriptValuesPlace;
 };
 
 /**
@@ -31,14 +32,11 @@ export function EnvironmentDetail({
     environment,
     onChange,
     renamable,
-    workspaceId,
+    scriptPlace,
 }: EnvironmentDetailProps): ReactNode {
     const messages = useMessages('environment');
     const { adopt, lines } = useVariableLines(environment.variables);
     const [columns, setColumns] = useState<KeyValueColumns>(COLUMNS);
-    // A script sets its values in an environment, never in the globals.
-    const scripted =
-        environment.id === GLOBALS_ROW ? undefined : { workspaceId, environmentId: environment.id };
 
     const onLinesChange = (next: readonly KeyValueLine[]): void => {
         onChange({ ...environment, variables: adopt(next) });
@@ -57,7 +55,7 @@ export function EnvironmentDetail({
                 onColumnsChange={setColumns}
                 onLinesChange={onLinesChange}
                 onVariablesChange={() => undefined}
-                scripted={scripted}
+                scriptPlace={scriptPlace}
                 secretable
                 title={messages('variables')}
                 typed={false}
@@ -72,7 +70,7 @@ function EnvironmentName({
     environment,
     onChange,
     renamable,
-}: Omit<EnvironmentDetailProps, 'workspaceId'>) {
+}: Omit<EnvironmentDetailProps, 'scriptPlace'>) {
     const messages = useMessages('environment');
 
     if (!renamable) {

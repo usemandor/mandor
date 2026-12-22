@@ -177,6 +177,11 @@ export function keptScriptVariables(
             clearFrom(scriptAreaPrefix(area));
         },
         drop(place, names) {
+            // Nothing changes: a place the keychain did not open today is not let go for this.
+            if (names.length === 0) {
+                return;
+            }
+
             const key = scriptPlaceKey(place);
 
             memory.drop(place, names);

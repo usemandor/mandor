@@ -31,6 +31,17 @@ function secret(name: string): Variable {
     return { enabled: true, name, secret: true, value: '' };
 }
 
+/** The channels as they are while the file of the last run is still being read. */
+function reopenLater(): void {
+    dispose();
+
+    const opened = new Promise<void>((resolve) => {
+        open = resolve;
+    });
+
+    dispose = registerScriptVariablesHandlers(ipc, { ...variables, opened });
+}
+
 beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-script-variables-'));
     await writeRepoTree(root, 'Demo');
@@ -118,13 +129,7 @@ describe('what scripts set, as a window sees it', () => {
     });
 
     it('waits for what the last run kept before it answers', async () => {
-        dispose();
-
-        const opened = new Promise<void>((resolve) => {
-            open = resolve;
-        });
-
-        dispose = registerScriptVariablesHandlers(ipc, { ...variables, opened });
+        reopenLater();
 
         const answer = read();
 
@@ -163,6 +168,18 @@ describe('what scripts set, as a window sees it', () => {
 describe('letting go of one value a script set', () => {
     const drop = (environmentId: string | null, name: string) =>
         ipc.call(CHANNELS.scriptsDropVariable, { workspaceId: 'ws-1', environmentId, name });
+
+    it('drops what the last run kept too, when it is asked before that came back', async () => {
+        reopenLater();
+
+        const dropped = drop('dev', 'host');
+
+        set(DEV, { host: 'back.test' });
+        open();
+        await dropped;
+
+        expect(variables.values(DEV)).toEqual({});
+    });
 
     it('drops that name in that environment, and nothing else', async () => {
         set(DEV, { host: 'api.test', user: 'ana' });

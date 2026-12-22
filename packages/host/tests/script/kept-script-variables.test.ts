@@ -189,6 +189,8 @@ describe('a machine that cannot open or keep what scripts set', () => {
 
         expect(variables.values(HERE)).toEqual({});
         set(variables, OTHER, 'a', '1');
+        // An edit of the environment that touches no value lets go of no name.
+        variables.drop(HERE, []);
         await writesSettled();
         expect((await onDisk())[key]).toBe(sealed);
 

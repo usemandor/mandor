@@ -256,13 +256,14 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
   script que llega de otro (sincronización, importación) no corre hasta aprobarlo aquí.
 - Regla de destino: un script no manda a un host que el item no nombra.
 - Lo que un script fija vive aparte, por origen, workspace y entorno: nunca se escribe en el
-  entorno, no sincroniza y va por encima de todo lo escrito; gana la última escritura. Sale ya en
-  ese envío. En las apps sigue al reabrir (`script-variables.json` en `userData`, un texto cifrado
-  con `safeStorage` por lugar; sin llavero, solo memoria); en la CLI y el MCP dura la corrida. Se
-  borra con su workspace, origen o entorno, y un nombre que se edita a mano suelta el suyo.
+  entorno, no sincroniza y va por encima de todo lo escrito. Entre scripts gana la última escritura.
+  Sale ya en ese envío. En las apps sigue al reabrir (`script-variables.json` en `userData`, un
+  texto cifrado con `safeStorage` por lugar; sin llavero, solo memoria); en la CLI y el MCP dura la
+  corrida. Se borra con su workspace, origen o entorno, y lo que un envío ya en vuelo traiga después no entra.
+  Un nombre que se edita a mano en el entorno suelta el suyo; en globales, colección o carpeta, no.
 - Un nombre marcado secreto lo sigue siendo cuando lo fija un script, y un `{{secreto}}` dentro de lo
-  que un script fijó queda literal. La fila del entorno y el globo dicen que un script puso otro
-  valor, con el botón que vuelve al escrito.
+  que un script fijó queda literal. La fila del entorno, la de globales (por el entorno en uso)
+  y el globo dicen que un script puso otro valor, con el botón que vuelve al escrito.
 - Topes en `SCRIPT_LIMITS`: 5 s por script, 30 s y 32 scripts por cadena, 64 MiB, 8 workers,
   10 `sendRequest` por corrida.
 - API `mandor.`: `variables`, `request`, `response`, `test`, `expect`, `sendRequest`; en Realtime,

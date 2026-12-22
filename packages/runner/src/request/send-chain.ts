@@ -6,6 +6,7 @@ import type { ChainEntry } from '../script/chain-entries.js';
 import type { ChainResult } from '../script/chain-output.js';
 import type { NetworkFor } from '../network/network-for.js';
 import { newScriptSender } from '../script/script-send.js';
+import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import type { ScriptVariables } from '../script/script-variables.js';
 
 /** What one chain of scripts of a send asks of whoever sends, whichever its phase. */
@@ -29,10 +30,17 @@ export type RequestScriptList = {
 /** What the scripts of one phase of a send said, for the window, whatever came of them. */
 export type ScriptsOutput = ChainResult;
 
+/**
+ * What both chains of one send share: where they write what they set, the generation of that place
+ * when the send began, and what cuts them. A place cleared while the send flies stays cleared.
+ */
+export type SendRun = { place: ScriptVariablesPlace; generation: number; signal: AbortSignal };
+
 /** One chain of a send: its scripts, the photo the first one starts on, and how the photo moves. */
-type SendChain = Pick<ChainRun, 'snapshot' | 'advance' | 'signal' | 'place' | 'secretNames'> & {
-    list: RequestScriptList;
-};
+type SendChain = SendRun &
+    Pick<ChainRun, 'snapshot' | 'advance' | 'secretNames'> & {
+        list: RequestScriptList;
+    };
 
 type ScriptEffect = ChainResult['effects'][number];
 

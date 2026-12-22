@@ -57,9 +57,9 @@ the send it runs in already uses it, and so does every request after.
 They are there when Mandor opens again, encrypted with a key of the system keychain. A Linux with no
 keychain keeps them only until Mandor closes. `mandor run` and the MCP server keep them for one run.
 
-The table of the environment marks a variable a script set, and shows what goes out. The button
-beside the mark goes back to the written value; so does writing another value there. The hover of
-`{{name}}` has the same button, and the command **Forget what scripts set** clears them all.
+The table of the environment, and the one of the globals for the environment in use, mark a variable
+a script set and show what goes out. The button beside the mark goes back to the written value; so
+does writing another value in the environment. The hover of `{{name}}` has the same button, and the command **Forget what scripts set** clears them all.
 
 A variable marked secret stays secret when a script sets it: no script reads it back, and the
 window, the log and the history never show it.

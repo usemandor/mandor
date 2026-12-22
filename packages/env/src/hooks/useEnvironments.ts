@@ -1,5 +1,5 @@
 import type { Environment } from '@mandor/schema';
-import { fireAndForget, useRepoChanged, useShellStore } from '@mandor/shell';
+import { fireAndForget, onScriptsForgotten, useRepoChanged, useShellStore } from '@mandor/shell';
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 
@@ -22,7 +22,7 @@ export function useEnvironments(): readonly Environment[] {
  * only brings them in does not draw again each time they change.
  *
  * They are read again when their files, or the file of the workspace that holds its variables,
- * change on disk without the window.
+ * change on disk without the window; what scripts set in them, when this machine forgets it.
  */
 export function useEnvironmentsRead(): void {
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
@@ -31,6 +31,16 @@ export function useEnvironmentsRead(): void {
         if (workspaceId !== null) {
             fireAndForget(envStore.getState().load(workspaceId));
         }
+    }, [workspaceId]);
+
+    useEffect(() => {
+        if (workspaceId === null) {
+            return undefined;
+        }
+
+        return onScriptsForgotten(() => {
+            fireAndForget(envStore.getState().readScriptVariables(workspaceId));
+        });
     }, [workspaceId]);
 
     useRepoChanged(

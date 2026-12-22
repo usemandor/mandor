@@ -25,6 +25,11 @@ export type ChainRun = {
     advance: (snapshot: ChainSnapshot, effects: readonly ScriptEffect[]) => ChainSnapshot;
     signal: AbortSignal;
     place: ScriptVariablesPlace;
+    /**
+     * The generation of the place when the work this chain is part of began. Without one, the
+     * chain is all of that work.
+     */
+    generation?: number | undefined;
     /** The names the person marked secret: what a script sets under one never leaves in clear. */
     secretNames: readonly string[];
     /** Answers a `sendRequest`; without it a script that sends is cut. */
@@ -48,6 +53,7 @@ type Ran = Pick<ChainResult, 'effects' | 'logs' | 'tests' | 'error'>;
 
 type Step = {
     run: ChainRun;
+    generation: number;
     deps: ChainDeps;
     chain: ScriptChain;
     signal: AbortSignal;
@@ -88,8 +94,7 @@ function endOf(step: Step, error: ScriptError | undefined): ScriptError | undefi
 
 /** Runs one script on the photo; keeps what it set only if it ended clean and nothing moved on. */
 async function runOne(step: Step, entry: ChainEntry, snapshot: ChainSnapshot): Promise<Ran> {
-    const { run, deps } = step;
-    const generation = deps.variables.generation(run.place);
+    const { run, deps, generation } = step;
     const info = { event: entry.event, name: entry.name };
     const input: ScriptRunInput = {
         event: entry.event,
@@ -135,13 +140,16 @@ async function runEach(step: Step, runnable: readonly ChainEntry[]): Promise<Ran
 }
 
 /** One clock and one chain of workers for every script; the chain lets its workers go at the end. */
-async function runAll(run: ChainRun, deps: ChainDeps, runnable: ChainEntry[]): Promise<Ran> {
+async function runAll(
+    { run, deps, generation }: Pick<Step, 'run' | 'deps' | 'generation'>,
+    runnable: ChainEntry[],
+): Promise<Ran> {
     const timeout = clockOf(deps);
     const signal = AbortSignal.any([run.signal, timeout]);
     const chain = deps.startChain({ onSend: run.send });
 
     try {
-        return await runEach({ run, deps, chain, signal, timeout }, runnable);
+        return await runEach({ run, deps, generation, chain, signal, timeout }, runnable);
     } finally {
         chain.close();
     }
@@ -176,6 +184,8 @@ function refusalOf(deps: ChainDeps, count: number): Omit<ChainResult, 'variables
  */
 export async function runChain(run: ChainRun, deps: ChainDeps): Promise<ChainResult> {
     const enabled = run.entries.filter((entry) => entry.enabled !== false);
+    // Read before anything waits: what is cleared from here on stays cleared.
+    const generation = run.generation ?? deps.variables.generation(run.place);
     const values = (): Record<string, string> => deps.variables.values(run.place);
 
     if (enabled.length === 0) {
@@ -195,7 +205,7 @@ export async function runChain(run: ChainRun, deps: ChainDeps): Promise<ChainRes
     const ran: Ran =
         sorted.runnable.length === 0
             ? { effects: [], logs: [], tests: [] }
-            : await runAll(run, deps, sorted.runnable);
+            : await runAll({ run, deps, generation }, sorted.runnable);
     const logs = [...sorted.logs, ...ran.logs];
     const set = values();
 

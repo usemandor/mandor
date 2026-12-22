@@ -66,9 +66,12 @@ async function requestSeenWith(sent: SentRequest | undefined) {
             networkFor: DIRECT_NETWORK,
             inFlight: responsesInFlight(),
         },
-        await scriptPlaceOf(place, input),
+        {
+            place: await scriptPlaceOf(place, input),
+            generation: 0,
+            signal: new AbortController().signal,
+        },
         { guard, sent, response: ANSWER, text: '' },
-        new AbortController().signal,
     );
 
     return spied.runs.at(0)?.snapshot.request;

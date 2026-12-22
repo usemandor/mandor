@@ -1,5 +1,5 @@
 import { useTranslator } from '@mandor/i18n';
-import { bridge, fireAndForget, settlePendingWrites, useFailureToast } from '@mandor/shell';
+import { fireAndForget, forgetScripts, settlePendingWrites, useFailureToast } from '@mandor/shell';
 import { Button, ConfirmDialog, SettingRow } from '@mandor/ui';
 import { useState } from 'react';
 
@@ -37,7 +37,7 @@ export function ForgetApprovalsRow() {
                     setAsking(false);
                     fireAndForget(
                         settlePendingWrites()
-                            .then(() => bridge.scripts.forget())
+                            .then(forgetScripts)
                             .then((result) => {
                                 if (!result.ok) {
                                     notifyFailure(result.error.code);
