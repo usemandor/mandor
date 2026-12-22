@@ -109,7 +109,10 @@ describe('a workspace cut down to what was chosen', () => {
             'collection/1',
         ]);
 
-        expect(inWorkspace(everything)).toEqual(DATA);
+        expect(inWorkspace(everything)).toEqual({
+            ...DATA,
+            connectionEnvironments: DATA.environments,
+        });
     });
 
     it('drops the connections and the environments that were not chosen', () => {
@@ -224,7 +227,10 @@ describe('a workspace cut down to what was chosen', () => {
             return node.children.length === 0 ? [node.id] : node.children.flatMap(walk);
         });
 
-        expect(inWorkspace(new Set(leaves))).toEqual(DATA);
+        expect(inWorkspace(new Set(leaves))).toEqual({
+            ...DATA,
+            connectionEnvironments: DATA.environments,
+        });
     });
 
     it('offers nothing above the collections when the scope is a collection', () => {

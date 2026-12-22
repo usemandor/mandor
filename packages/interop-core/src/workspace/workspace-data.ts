@@ -76,6 +76,12 @@ export type WorkspaceData = {
     description?: string | undefined;
     connections: readonly Connection[];
     environments: readonly Environment[];
+    /**
+     * The environments the addresses of the connections are read against, when they are not those
+     * that leave: a connection tells its address whole even when its environment stays behind.
+     * Absent: `environments`.
+     */
+    connectionEnvironments?: readonly Environment[] | undefined;
     /** The workspace's own auth; absent when unset or `{ inherit: true }`. */
     auth?: ConcreteAuth | undefined;
     /**

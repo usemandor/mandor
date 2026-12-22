@@ -63,6 +63,7 @@ export {
     nameOr,
     textOf,
 } from './import/resource-parts.js';
+export { readServerVariables, writtenServerVariables } from './ir/server-variables.js';
 export { urlProtocolOf } from './ir/url-protocol.js';
 export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';

@@ -50,6 +50,7 @@ describe('the workspace cut to what a scope covers (workspaceDataInScope)', () =
         expect(workspaceDataInScope(DATA, 'collection', ['connection'])).toMatchObject({
             ...none,
             connections,
+            connectionEnvironments: environments,
         });
         expect(workspaceDataInScope(DATA, 'collection', ['environment', 'doc'])).toMatchObject({
             ...none,

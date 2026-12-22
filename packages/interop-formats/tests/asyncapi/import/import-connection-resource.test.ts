@@ -91,4 +91,33 @@ describe('connectionResourceOf', () => {
         });
         expect(resource.degradations).toEqual([]);
     });
+
+    it('writes the variables of the address as a person does, and leaves any other brace', () => {
+        const resource = connectionResourceOf(
+            serverOf({
+                url: 'wss://{host}/salas/{id}/{{old}}',
+                description: 'La de verdad.',
+                variables: { host: { default: 'a.test' } },
+            }),
+            'abc',
+        );
+
+        expect(resource.fields).toMatchObject({
+            url: 'wss://{{host}}/salas/{id}/{{old}}',
+            description: 'La de verdad.',
+        });
+    });
+
+    /** The parser says the address of a server with its protocol, and nobody dials `socket.io://`. */
+    it.each([
+        ['socket.io', 'socket.io://a.test/', 'https://a.test/'],
+        ['socketio', 'socketio://a.test/', 'https://a.test/'],
+        ['socket.io', 'ws://a.test/', 'http://a.test/'],
+        ['socket.io', 'http://a.test/', 'http://a.test/'],
+    ])('gives a %s server an address Socket.IO dials: %s', (protocol, url, dialed) => {
+        expect(connectionResourceOf(serverOf({ protocol, url }), 'abc').fields).toMatchObject({
+            transport: 'socketio',
+            url: dialed,
+        });
+    });
 });

@@ -44,6 +44,7 @@ const interopServerVariableSchema = z
 const interopServerSchema = z
     .object({
         name: line,
+        description: z.string().optional(),
         url: line,
         protocol: line,
         security: z.array(line),

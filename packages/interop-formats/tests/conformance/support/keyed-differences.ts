@@ -3,8 +3,12 @@ type Place = { path: string; shape: string };
 /** One place where two values do not say the same, with what each side holds there. */
 export type Change = { path: string; was: unknown; now: unknown };
 
-/** What the store assigns again when it imports: the person never sees it, so it is not a loss. */
-const REASSIGNED = new Set([
+/**
+ * What the person never sees, so it is not a loss: what the store assigns again when it imports,
+ * and the environments a cut carries only to read the addresses of its connections against.
+ */
+const UNSEEN = new Set([
+    'connectionEnvironments',
     'connections[].id',
     'environments[].id',
     'graphqlSchemas[].id',
@@ -188,7 +192,7 @@ function compareKey(
     child: Place,
     out: Change[],
 ): void {
-    if (REASSIGNED.has(child.shape) || (holdsNothing(key, was) && holdsNothing(key, now))) {
+    if (UNSEEN.has(child.shape) || (holdsNothing(key, was) && holdsNothing(key, now))) {
         return;
     }
 

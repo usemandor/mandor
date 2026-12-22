@@ -19,7 +19,7 @@
         "binaryBodyDropped": "{{format}} does not keep the file of this body: it comes back empty",
         "collectionNameAsFolder": "{{format}} keeps the requests at the top of the collection in a folder of its name",
         "collectionsByName": "{{format}} lists the collections by name, not in the order of the workspace",
-        "connectionAsServer": "{{format}} writes this connection as a server: its name and its address. The rest does not leave",
+        "connectionAsServer": "{{format}} writes this connection as a server: its name, its description and its address, with the value of the variables in it. The rest does not leave",
         "connectionQueryOffDropped": "{{format}} keeps the query in the URL: parameters switched off do not leave",
         "connectionSettingsDropped": "{{format}} does not keep the settings of this connection: reconnection, keep-alive, size, environment",
         "connectionsInFirstCollection": "{{format}} writes the connections with the first collection",

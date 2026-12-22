@@ -22,7 +22,9 @@ const CUT_BY_SCOPE: Readonly<
     collection: ({ name, collections, connections, docs, environments }, beside) => ({
         name: collections.length === 1 ? (collections[0]?.name ?? name) : name,
         ...descriptionOfOne(collections),
-        connections: beside.includes('connection') ? connections : [],
+        ...(beside.includes('connection')
+            ? { connections, connectionEnvironments: environments }
+            : { connections: [] }),
         environments: beside.includes('environment') ? environments : [],
         globals: [],
         docs: beside.includes('doc') ? docs : [],

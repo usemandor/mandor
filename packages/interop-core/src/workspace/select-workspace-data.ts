@@ -96,6 +96,8 @@ export function selectWorkspaceData(
         environments: reached.environments.filter((environment) =>
             chosen.has(environmentId(environment)),
         ),
+        // Left out by itself, an environment still tells the address of a connection that leaves.
+        connectionEnvironments: reached.connectionEnvironments ?? reached.environments,
         collections: reached.collections.flatMap((collection, index) =>
             levelChosen(collection, collectionId(index), chosen),
         ),

@@ -19,7 +19,8 @@ const SOCKETIO_PROTOCOLS = new Set(['socket.io', 'socketio']);
 export function connectionResourceOf(server: InteropServer, sourceId: string): ImportResource {
     const socketio = SOCKETIO_PROTOCOLS.has(server.protocol) || declaresSocketIo(server);
     const transport: ConnectionTransport = socketio ? 'socketio' : 'websocket';
-    const url = socketio ? httpUrlOf(server.url) : server.url;
+    const address = withPlaceholders(server);
+    const url = socketio ? httpUrlOf(address) : address;
     const owned = { name: server.name, url, transport, headers: [] };
 
     return {
@@ -29,7 +30,11 @@ export function connectionResourceOf(server: InteropServer, sourceId: string): I
         // the same file again on a re-import, which is what makes the second pass an update.
         route: slugify(server.name),
         name: server.name,
-        fields: { ...owned, ...server.extras },
+        fields: {
+            ...owned,
+            ...(server.description === undefined ? {} : { description: server.description }),
+            ...server.extras,
+        },
         origin: { kind: 'asyncapi', sourceId, fingerprint: connectionClaimFingerprint(owned) },
         degradations: degradationsOf(server, socketio),
     };
@@ -57,14 +62,21 @@ function declaresSocketIo(server: InteropServer): boolean {
     return isRecord(ws) && ws['x-socketio'] === true;
 }
 
+/** The address with each variable the server declares as a person writes one; any other brace is text. */
+function withPlaceholders({ url, variables }: InteropServer): string {
+    return url.replace(/\{([^{}]+)\}/gu, (written, name: string) =>
+        Object.hasOwn(variables, name) ? `{{${name}}}` : written,
+    );
+}
+
+/** What Socket.IO dials for each scheme a document says for it: it speaks http, and a document does not say so. */
+const DIALED: ReadonlyMap<string, string> = new Map([
+    ['ws', 'http'],
+    ['wss', 'https'],
+    ['socket.io', 'https'],
+    ['socketio', 'https'],
+]);
+
 function httpUrlOf(url: string): string {
-    if (url.startsWith('wss://')) {
-        return `https://${url.slice('wss://'.length)}`;
-    }
-
-    if (url.startsWith('ws://')) {
-        return `http://${url.slice('ws://'.length)}`;
-    }
-
-    return url;
+    return url.replace(/^[a-z.]+(?=:\/\/)/u, (scheme) => DIALED.get(scheme) ?? scheme);
 }

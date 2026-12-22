@@ -121,7 +121,7 @@ tested packages/exchange/src/export/lib/marked-at-first.ts
 **Cierre.** `npm run ci:test -- packages/exchange/tests packages/host/tests/export` y mirar el diálogo
 en las dos apps, en claro y oscuro.
 
-### [ ] Fase 3: Una conexión sale con su dirección legible
+### [x] Fase 3: Una conexión sale con su dirección legible
 
 **Objetivo.** El servidor de un AsyncAPI dice la dirección de la conexión con sus variables, el valor
 que tienen en su entorno y su descripción.

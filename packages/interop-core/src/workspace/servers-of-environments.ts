@@ -1,7 +1,8 @@
 import type { Environment } from '@mandor/schema';
 
-import type { InteropServer, InteropServerVariable } from '../ir/interop-document.js';
+import type { InteropServer } from '../ir/interop-document.js';
 import { urlProtocolOf } from '../ir/url-protocol.js';
+import { templatedUrlOf } from './templated-url.js';
 
 /**
  * The environments as the servers a document offers, read the other way of what an import
@@ -22,10 +23,9 @@ export function serversOfEnvironments(environments: readonly Environment[]): Int
 
         servers.push({
             name: nameOf(environment, seen),
-            url: address.replace(/\{\{([^{}]+)\}\}/gu, '{$1}'),
+            ...templatedUrlOf(address, environment.variables),
             protocol: urlProtocolOf(address),
             security: [],
-            variables: variablesOf(address, environment),
             extras: {},
         });
     }
@@ -46,20 +46,4 @@ function nameOf(environment: Environment, seen: Map<string, number>): string {
     seen.set(environment.name, count);
 
     return count === 1 ? environment.name : `${environment.name} (${String(count)})`;
-}
-
-/** One variable per placeholder of the url, in the order the url names them. */
-function variablesOf(url: string, environment: Environment): Record<string, InteropServerVariable> {
-    const variables: Record<string, InteropServerVariable> = {};
-
-    for (const match of url.matchAll(/\{\{([^{}]+)\}\}/gu)) {
-        const name = match[1] ?? '';
-        const value = environment.variables.find(
-            (variable) => variable.name === name && variable.enabled && !variable.secret,
-        );
-
-        variables[name] = { default: value?.value ?? '' };
-    }
-
-    return variables;
 }

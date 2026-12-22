@@ -1,5 +1,10 @@
 import type { AsyncAPIDocumentInterface } from '@asyncapi/parser';
-import { type InteropSecurityScheme, type InteropServer, isRecord } from '@mandor/interop-core';
+import {
+    type InteropSecurityScheme,
+    type InteropServer,
+    isRecord,
+    readServerVariables,
+} from '@mandor/interop-core';
 
 import { securityNamesOf } from './map-security.js';
 import { unknownKeys } from '../document/unknown-keys.js';
@@ -30,13 +35,15 @@ export function serversOf(
         .all()
         .map((server) => {
             const rawServer = rawNamed(raw, 'servers', server.id());
+            const description = rawServer?.['description'];
 
             return {
                 name: server.id(),
+                ...(typeof description === 'string' ? { description } : {}),
                 url: server.url(),
                 protocol: server.protocol(),
                 security: securityNamesOf(rawServer?.['security'], schemes),
-                variables: {},
+                variables: readServerVariables(rawServer?.['variables']),
                 extras: rawServer === undefined ? {} : unknownKeys(rawServer, KNOWN),
             };
         });

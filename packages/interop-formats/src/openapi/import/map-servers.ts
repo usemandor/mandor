@@ -1,11 +1,11 @@
 import {
     type InteropServer,
-    type InteropServerVariable,
     isRecord,
+    readServerVariables,
     urlProtocolOf,
 } from '@mandor/interop-core';
 
-import { asRecord, firstText, listAt, recordAt, textAt } from '../document/node-access.js';
+import { firstText, listAt } from '../document/node-access.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 const KNOWN = ['url', 'description', 'variables'];
@@ -27,7 +27,7 @@ function serverOf(server: Record<string, unknown>, taken: Set<string>): InteropS
         url,
         protocol: urlProtocolOf(url),
         security: [],
-        variables: variablesOf(recordAt(server, 'variables')),
+        variables: readServerVariables(server['variables']),
         extras: unknownKeys(server, KNOWN),
     };
 }
@@ -43,20 +43,4 @@ function uniqueName(base: string, taken: Set<string>): string {
     taken.add(name);
 
     return name;
-}
-
-function variablesOf(variables: Record<string, unknown>): Record<string, InteropServerVariable> {
-    return Object.fromEntries(
-        Object.entries(variables).map(([name, value]) => [name, variableOf(asRecord(value))]),
-    );
-}
-
-function variableOf(variable: Record<string, unknown>): InteropServerVariable {
-    const values = variable['enum'];
-
-    return {
-        default: String(variable['default']),
-        enum: Array.isArray(values) ? values.map(String) : undefined,
-        description: textAt(variable, 'description'),
-    };
 }

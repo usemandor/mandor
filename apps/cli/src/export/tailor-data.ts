@@ -71,7 +71,7 @@ function withoutExamples(data: WorkspaceData): WorkspaceData {
 }
 
 function withoutEnvironments(data: WorkspaceData): WorkspaceData {
-    return { ...data, environments: [] };
+    return { ...data, environments: [], connectionEnvironments: [] };
 }
 
 function withoutVariables(data: WorkspaceData): WorkspaceData {
