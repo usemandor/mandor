@@ -29,6 +29,14 @@ describe('the pairs of a text that still say what they said', () => {
         });
     });
 
+    it('counts every pair left, from the end, when the first ones were taken out', () => {
+        expect(unchangedEdges('b=2&c=3', ['a=1', 'b=2', 'c=3'], '&')).toEqual({
+            head: 0,
+            middle: '',
+            tail: 2,
+        });
+    });
+
     it('keeps a pair whole while its value carries an ampersand', () => {
         expect(unchangedEdges('a=x&y&b=3', ['a=x&y', 'b=2'], '&')).toEqual({
             head: 1,

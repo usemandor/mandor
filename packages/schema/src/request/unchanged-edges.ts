@@ -18,7 +18,6 @@ type Spelled = { separator: string; text: string };
 function afterPair(
     { separator, text }: Spelled,
     from: number,
-    to: number,
     spelling: string | undefined,
 ): number | undefined {
     if (spelling === undefined || !text.startsWith(spelling, from)) {
@@ -27,12 +26,8 @@ function afterPair(
 
     const end = from + spelling.length;
 
-    if (end > to) {
-        return undefined;
-    }
-
-    if (end === to) {
-        return to;
+    if (end === text.length) {
+        return end;
     }
 
     return text.startsWith(separator, end) ? end + 1 : undefined;
@@ -63,15 +58,14 @@ function beforePair(
 }
 
 function takenFromStart(spelled: Spelled, spellings: readonly string[]): Taken {
-    const { length } = spelled.text;
     let edge = 0;
     let count = 0;
-    let next = afterPair(spelled, edge, length, spellings[count]);
+    let next = afterPair(spelled, edge, spellings[count]);
 
     while (next !== undefined) {
         edge = next;
         count += 1;
-        next = afterPair(spelled, edge, length, spellings[count]);
+        next = afterPair(spelled, edge, spellings[count]);
     }
 
     return { count, edge };
