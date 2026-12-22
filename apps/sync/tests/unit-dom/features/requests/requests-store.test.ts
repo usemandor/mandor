@@ -115,6 +115,36 @@ describe('the requests store', () => {
         });
     });
 
+    describe('the rows the url bar let go', () => {
+        const ROW = { enabled: true, key: 'a', value: '1' };
+
+        it('are kept under the resource, and go when its last view is gone', () => {
+            const requests = store();
+
+            requests.getState().setGone('r1', [ROW]);
+            requests.getState().setGone('r2', [ROW]);
+
+            expect(requests.getState().gone).toEqual({ r1: [ROW], r2: [ROW] });
+
+            requests.getState().forget('r1');
+
+            expect(requests.getState().gone).toEqual({ r2: [ROW] });
+
+            requests.getState().reset();
+
+            expect(requests.getState().gone).toEqual({});
+        });
+
+        it('are not kept when there is none, so an empty list holds no place', () => {
+            const requests = store();
+
+            requests.getState().setGone('r1', [ROW]);
+            requests.getState().setGone('r1', []);
+
+            expect(requests.getState().gone).toEqual({});
+        });
+    });
+
     describe('the drafts of the examples', () => {
         const EXAMPLE = { body: '', contentType: '', name: 'Creado', status: '200' };
 

@@ -1,4 +1,4 @@
-import type { SendableItem } from '@mandor/schema';
+import type { RequestLine, SendableItem } from '@mandor/schema';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
@@ -22,6 +22,8 @@ type RequestsActions = {
     reset: () => void;
     setExampleDraft: (resource: string, draft: ExampleDraft) => void;
     setPending: (resource: string, pending: PendingRequest) => void;
+    /** Keeps the rows the url bar left out of a request; none leaves nothing kept. */
+    setGone: (resource: string, rows: readonly RequestLine[]) => void;
     /** Keeps what a request held in the kind it leaves, for when it comes back. */
     setAside: (resource: string, request: SendableItem) => void;
     setRequest: (resource: string, request: SendableItem) => void;
@@ -81,6 +83,7 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
             set((state) => ({
                 asides: without(state.asides, resource),
                 exampleDrafts: without(state.exampleDrafts, resource),
+                gone: without(state.gone, resource),
                 pendings: without(state.pendings, resource),
                 reading: state.reading.filter((each) => each !== resource),
                 requests: without(state.requests, resource),
@@ -134,6 +137,14 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
         /** What was typed into an example: it waits for Ctrl+S, apart from its request's draft. */
         setExampleDraft: (resource, draft) => {
             set((state) => ({ exampleDrafts: { ...state.exampleDrafts, [resource]: draft } }));
+        },
+        setGone: (resource, rows) => {
+            set((state) => ({
+                gone:
+                    rows.length === 0
+                        ? without(state.gone, resource)
+                        : { ...state.gone, [resource]: rows },
+            }));
         },
         setPending: (resource, pending) => {
             set((state) => ({ pendings: { ...state.pendings, [resource]: pending } }));

@@ -67,7 +67,8 @@ leer, y de ellos se copia solo lo que la fase nombra. La rama no se fusiona nunc
 | `matchedRequestLines` | ninguna                      | El emparejamiento es regla de dominio: qué fila es cuál. Ninguna librería sabe de filas con descripción y contrato                                                                |
 | Plantilla             | ninguna                      | Un regex                                                                                                                                                                          |
 
-El plan no añade dependencias.
+El plan no añade dependencias a las apps. Las pruebas de propiedades usan `fast-check`, solo de
+desarrollo: genera las ediciones con semilla fija y, al fallar, reduce el caso al mínimo.
 
 ## Las dos apps
 
@@ -107,7 +108,7 @@ absent packages/validate/src/template-mask/template-mask.ts "/\{\{[^}]*\}\}/g"
 contains packages/validate/tests/template-mask/template-mask.test.ts "does not cross a quote"
 ```
 
-### [ ] Fase 2: Escribir en la barra de URL conserva las filas que la URL no muestra
+### [x] Fase 2: Escribir en la barra de URL conserva las filas que la URL no muestra
 
 **Objetivo.** En Request, teclear en la URL cambia solo los pares escritos: las filas apagadas, las
 vacías, las descripciones, el tipo y el contrato siguen. Borrar `a=1` y escribirlo otra vez
@@ -149,7 +150,7 @@ tested packages/schema/src/request/matched-request-lines.ts
 tested packages/schema/src/request/unchanged-edges.ts
 tested apps/sync/src/renderer/features/requests/lib/url-query-hidden.ts
 tested apps/sync/src/renderer/features/requests/lib/split-bar-url.ts
-contains apps/sync/src/renderer/features/requests/requests.slice.ts "setGone"
+contains apps/sync/src/renderer/features/requests/requests-store.ts "setGone"
 contains docs/specs/mandor.md "| Params y URL"
 ```
 
