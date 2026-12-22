@@ -1,5 +1,5 @@
 import { type EnvironmentPlace, rulingEnvironmentId } from '../environment/environment-scope.js';
-import type { ScriptVariablesPlace } from './script-variables.js';
+import type { ScriptVariablesPlace } from './script-place-key.js';
 
 /**
  * The place whose values the scripts of a send or a connection read and set. With no environment

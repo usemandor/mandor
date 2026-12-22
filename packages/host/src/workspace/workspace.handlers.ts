@@ -7,6 +7,7 @@ import {
     workspaceRenameRequestSchema,
     type ListedWorkspace,
 } from '@mandor/ipc';
+import type { ScriptVariables } from '@mandor/runner';
 import { newId, type Workspace, type WorkspaceKind } from '@mandor/schema';
 import {
     createWorkspace as writeWorkspace,
@@ -32,6 +33,8 @@ export type WorkspaceHandlerDeps = {
      * it is gone, nothing says what was its. The host does not know what that is.
      */
     forgetWorkspace?: ((root: string, workspaceId: string) => Promise<void>) | undefined;
+    /** What scripts set over its environments goes with the workspace. */
+    scriptVariables: Pick<ScriptVariables, 'clear'>;
 };
 
 /**
@@ -75,7 +78,7 @@ function workspacePlaces(root: string, workspaceId: string): string[] {
 
 /** Deleting is irreversible, so it lands as its own commit the moment it is done. */
 function deleteChannel(deps: WorkspaceHandlerDeps) {
-    return rootedHandler(workspaceDeleteRequestSchema, async (root, { id }) => {
+    return rootedHandler(workspaceDeleteRequestSchema, async (root, { id }, origin) => {
         // Once the folder is gone there is no name left to read, so the history asks for it first.
         const name = await nameOnDisk(root, repoRelative(root, workspaceFile(root, id)));
 
@@ -85,6 +88,7 @@ function deleteChannel(deps: WorkspaceHandlerDeps) {
             { root, paths: workspacePlaces(root, id), change: { kind: 'delete-workspace', name } },
             () => deleteWorkspace(root, id),
         );
+        deps.scriptVariables.clear({ origin, workspaceId: id });
 
         return {};
     });

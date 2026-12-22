@@ -11,7 +11,8 @@ import { sortEntries, type ChainEntry, type ScriptApprovals } from './chain-entr
 import { outputOfRun, redactedResult, type ChainLogger, type ChainResult } from './chain-output.js';
 import { markedSecretValues, rememberSessionSecrets } from '../secret/session-secrets.js';
 import type { ScriptSender } from './run-on-worker.js';
-import type { ScriptVariables, ScriptVariablesPlace } from './script-variables.js';
+import type { ScriptVariablesPlace } from './script-place-key.js';
+import type { ScriptVariables } from './script-variables.js';
 import type { ScriptChain, ScriptChainOptions } from './start-script-worker.js';
 
 /** What a script sees, but its `info`: the chain writes that for each script. */

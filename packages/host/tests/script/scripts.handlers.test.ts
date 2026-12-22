@@ -11,7 +11,7 @@ import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { approvedScripts } from '../../src/script/approved-scripts.js';
 import { openScripts, registerScriptsHandlers } from '../../src/script/scripts.handlers.js';
 import { createScriptsSwitch } from '../../src/script/scripts-switch.js';
-import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
+import { silentReporting, spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 
 let userData: string;
 let ipc: IpcSpy;
@@ -254,7 +254,7 @@ describe('the switch of the scripts', () => {
 
 describe('opening the scripts of a run', () => {
     it('gives the approvals and a switch that is on until someone turns it off', async () => {
-        const opened = await openScripts(userData, 'script-worker.js');
+        const opened = await openScripts(userData, 'script-worker.js', silentReporting().logger);
 
         expect(opened.scriptsSwitch.enabled()).toBe(true);
         await opened.approvals.approve('a'.repeat(64));
@@ -263,7 +263,7 @@ describe('opening the scripts of a run', () => {
     });
 
     it('refuses every chain once the run closed its workers', async () => {
-        const opened = await openScripts(userData, 'script-worker.js');
+        const opened = await openScripts(userData, 'script-worker.js', silentReporting().logger);
 
         opened.close();
 

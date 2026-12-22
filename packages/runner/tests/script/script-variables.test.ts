@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { scriptPlaceKey } from '../../src/script/script-place-key.js';
 import { createScriptVariables } from '../../src/script/script-variables.js';
 
 const HERE = { origin: 'local', workspaceId: 'ws', environmentId: 'dev' };
@@ -96,5 +97,65 @@ describe('createScriptVariables', () => {
         expect(variables.apply(HERE, at(), [{ name: 'bbbbb', value: '1234' }])).toBe('full');
         expect(variables.values(HERE)).toEqual({ a: '1' });
         expect(variables.apply(HERE, at(), [{ name: 'a', value: '1234' }])).toBe('applied');
+    });
+
+    it('clears one environment, or everything of an origin, and nothing beside it', () => {
+        const variables = createScriptVariables();
+        const none = { ...HERE, environmentId: null };
+        const remote = { ...HERE, origin: 'remote' };
+        const started = variables.generation(HERE);
+
+        for (const place of [HERE, none, remote]) {
+            variables.apply(place, variables.generation(place), [{ name: 'a', value: '1' }]);
+        }
+
+        variables.clear(HERE);
+
+        expect(variables.values(HERE)).toEqual({});
+        expect(variables.values(none)).toEqual({ a: '1' });
+        expect(variables.apply(HERE, started, [{ name: 'b', value: '2' }])).toBe('stale');
+
+        variables.clear({ origin: 'local' });
+
+        expect(variables.values(none)).toEqual({});
+        expect(variables.values(remote)).toEqual({ a: '1' });
+    });
+
+    it('lets go of the names it is told, and a run on its way may set them again', () => {
+        const variables = createScriptVariables();
+        const started = variables.generation(HERE);
+
+        variables.apply(HERE, started, [
+            { name: 'a', value: '1' },
+            { name: 'b', value: '2' },
+        ]);
+        variables.drop(HERE, ['a', 'missing']);
+        variables.drop({ ...HERE, workspaceId: 'other' }, ['b']);
+
+        expect(variables.values(HERE)).toEqual({ b: '2' });
+        expect(variables.apply(HERE, started, [{ name: 'a', value: '3' }])).toBe('applied');
+        expect(variables.values(HERE)).toEqual({ b: '2', a: '3' });
+    });
+
+    it('brings back what was kept under what was set since, and nothing that was cleared', () => {
+        const variables = createScriptVariables();
+        const other = { ...HERE, workspaceId: 'other' };
+        const kept = [
+            ['a', 'old'],
+            ['b', 'old'],
+        ] as const;
+
+        variables.apply(HERE, variables.generation(HERE), [{ name: 'a', value: 'new' }]);
+        variables.clear({ origin: 'local', workspaceId: 'other' });
+        variables.restore(scriptPlaceKey(HERE), kept);
+        variables.restore(scriptPlaceKey(other), kept);
+
+        expect(variables.values(HERE)).toEqual({ a: 'new', b: 'old' });
+        expect(variables.entries(scriptPlaceKey(HERE))).toEqual([
+            ['a', 'new'],
+            ['b', 'old'],
+        ]);
+        expect(variables.values(other)).toEqual({});
+        expect(variables.entries(scriptPlaceKey(other))).toEqual([]);
     });
 });

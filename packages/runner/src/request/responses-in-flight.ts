@@ -1,4 +1,4 @@
-import type { ScriptVariablesPlace } from '../script/script-variables.js';
+import { scriptPlaceKey, type ScriptVariablesPlace } from '../script/script-place-key.js';
 
 /**
  * The `onResponse` chains still running, by the place whose values they may set. A send waits for
@@ -11,10 +11,6 @@ export type ResponsesInFlight = {
     /** Waits for the chains of the place, `withinMs` at the most, or until `signal` cuts it. */
     settled: (place: ScriptVariablesPlace, withinMs: number, signal: AbortSignal) => Promise<void>;
 };
-
-function keyOf({ origin, workspaceId, environmentId }: ScriptVariablesPlace): string {
-    return JSON.stringify([origin, workspaceId, environmentId]);
-}
 
 /** Resolves once the signal is cut; `stop` lets go of the signal when nothing cut it. */
 function cutBy(signal: AbortSignal): { cut: Promise<undefined>; stop: () => void } {
@@ -48,7 +44,7 @@ export function responsesInFlight(): ResponsesInFlight {
 
     return {
         track: (place, run) => {
-            const key = keyOf(place);
+            const key = scriptPlaceKey(place);
             const runs = running.get(key) ?? new Set();
 
             runs.add(run);
@@ -64,7 +60,7 @@ export function responsesInFlight(): ResponsesInFlight {
             );
         },
         settled: async (place, withinMs, signal) => {
-            const runs = [...(running.get(keyOf(place)) ?? [])];
+            const runs = [...(running.get(scriptPlaceKey(place)) ?? [])];
 
             if (runs.length === 0 || signal.aborted) {
                 return;

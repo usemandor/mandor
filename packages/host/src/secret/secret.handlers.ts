@@ -10,7 +10,7 @@ import {
     type Result,
     type RevealedSecret,
 } from '@mandor/ipc';
-import { environmentSecretKey } from '@mandor/runner';
+import { environmentSecretKey, type ScriptVariables } from '@mandor/runner';
 import { readEnvironment } from '@mandor/store-fs';
 import type { ZodType } from 'zod';
 
@@ -24,6 +24,8 @@ import { forgetSecret, readSecretIndex, rememberSecret } from './secret-index.js
 export type SecretHandlerDeps = {
     userDataDir: string;
     logger: Logger;
+    /** A secret written or taken away by hand wins over what a script set under its name. */
+    scriptVariables: Pick<ScriptVariables, 'drop'>;
 };
 
 /** Where a request landed: the origin main resolved it against, and the request itself. */
@@ -67,6 +69,8 @@ async function setSecret(deps: SecretHandlerDeps, raw: unknown): Promise<Result<
             await rememberSecret(repo.root, key);
         }
 
+        deps.scriptVariables.drop({ ...request, origin: repo.id }, [request.name]);
+
         return success({});
     } catch (error) {
         return failureOf(error);
@@ -86,6 +90,7 @@ async function dropSecret(deps: SecretHandlerDeps, raw: unknown): Promise<Result
     try {
         await clearSecret(deps.userDataDir, key);
         await forgetSecret(repo.root, key);
+        deps.scriptVariables.drop({ ...request, origin: repo.id }, [request.name]);
 
         return success({});
     } catch (error) {

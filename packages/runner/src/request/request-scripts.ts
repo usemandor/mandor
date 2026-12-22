@@ -26,7 +26,7 @@ import {
     environmentScope,
 } from '../environment/environment-scope.js';
 import { scriptPlaceOf } from '../script/script-place.js';
-import type { ScriptVariablesPlace } from '../script/script-variables.js';
+import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import { applyScriptEffects, noEffects } from './apply-script-effects.js';
 import type { SendGuard } from './guarded-resolution.js';

@@ -27,14 +27,14 @@ describe('a handler over the disk of the active origin', () => {
         expect(answer.ok ? '' : answer.error.message).toBe('no active origin');
     });
 
-    it('hands the work the root of the origin and the request as checked', async () => {
+    it('hands the work the root of the origin, the request as checked and the id of the origin', async () => {
         setActiveOrigin({ id: 'local', name: 'Local', kind: 'local', root: '/repo' });
 
-        const handler = rootedHandler(schema, (root, { name }) =>
-            Promise.resolve(`${root}:${name}`),
+        const handler = rootedHandler(schema, (root, { name }, origin) =>
+            Promise.resolve(`${origin}:${root}:${name}`),
         );
 
-        expect(await handler({ name: 'a' })).toEqual({ ok: true, value: '/repo:a' });
+        expect(await handler({ name: 'a' })).toEqual({ ok: true, value: 'local:/repo:a' });
     });
 
     it('turns what the work threw into the refusal the channel decides on', async () => {

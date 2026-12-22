@@ -22,10 +22,14 @@ export type { ChainLogger, ChainResult } from './script/chain-output.js';
 export { runChain, type ChainDeps, type ChainRun, type ChainSnapshot } from './script/run-chain.js';
 export type { ScriptOutcome, ScriptSender } from './script/run-on-worker.js';
 export {
+    scriptAreaPrefix,
+    scriptPlaceKey,
+    type ScriptVariablesPlace,
+} from './script/script-place-key.js';
+export {
     createScriptVariables,
     type ScriptVariableSet,
     type ScriptVariables,
-    type ScriptVariablesPlace,
 } from './script/script-variables.js';
 export { scriptPlaceOf } from './script/script-place.js';
 export { newScriptSender } from './script/script-send.js';

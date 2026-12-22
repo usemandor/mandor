@@ -1,7 +1,7 @@
 import { createPlainI18n } from '@mandor/i18n';
 import type { FolderSetting, InteropFormat, StorableKind } from '@mandor/interop-core';
 import type { WorkspaceKind } from '@mandor/schema';
-import { createScriptVariables, type ScriptVariables } from '@mandor/runner';
+import type { ScriptVariables } from '@mandor/runner';
 
 import { registerAboutHandlers, type AboutHandlerDeps } from '../about/about.handlers.js';
 import {
@@ -35,7 +35,11 @@ import type { AppMenuHolder } from '../menu/app-menu-holder.js';
 import { registerMenuHandlers } from '../menu/menu.handlers.js';
 import { registerWindowLogHandlers } from '../log/window-log.handlers.js';
 import { registerNetworkHandlers } from '../network/network.handlers.js';
-import { registerScriptsHandlers, type RunScripts } from '../script/scripts.handlers.js';
+import {
+    type HostScripts,
+    registerScriptsHandlers,
+    type RunScripts,
+} from '../script/scripts.handlers.js';
 import { systemChooseNetworkFile } from '../network/system-choose-network-file.js';
 import { systemNetworkFor } from '../network/system-network-for.js';
 import { registerNoticeHandlers } from '../notice/notice.handlers.js';
@@ -91,8 +95,8 @@ export type HandlerDeps = {
     formats: readonly InteropFormat[];
     /** The bundle every import reads its files in: a worker that a document cannot stop. */
     importWorker: string;
-    /** What this machine approved, whether scripts run at all, and the workers they run in. */
-    scripts: RunScripts;
+    /** What this machine approved, whether scripts run at all, their workers and what they set. */
+    scripts: HostScripts;
     /** The kinds of leaf this app keeps; an import leaves out the others with their reason. */
     stores: readonly StorableKind[];
     /** What this app keeps of a collection or a folder; an import leaves out the others. */
@@ -100,10 +104,8 @@ export type HandlerDeps = {
 } & Pick<WorkspaceHandlerDeps, 'forgetWorkspace'>;
 
 /** What main knows once the window exists, handed to the handlers an app brings of its own. */
-export type AppHandlerContext = Pick<
-    HandlerDeps,
-    'window' | 'userDataDir' | 'logger' | 'scripts'
-> & {
+export type AppHandlerContext = Pick<HandlerDeps, 'window' | 'userDataDir' | 'logger'> & {
+    scripts: RunScripts;
     /** How a module of the app tells the person something; the one outbox of this window. */
     notices: NoticeOutbox;
     /** What scripts set, the same values the window clears: one for the handlers of this window. */
@@ -125,12 +127,12 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
     // Redaction is the outer layer: what leaves is redacted, and what the log writes redacts itself.
     const ipc = redactedIpc(loggedIpc(bare, deps.logger));
     const { notices } = deps;
-    const scriptVariables = createScriptVariables();
+    const { variables: scriptVariables, ...scripts } = deps.scripts;
     const context = {
         window: deps.window,
         userDataDir: deps.userDataDir,
         logger: deps.logger,
-        scripts: deps.scripts,
+        scripts,
         notices,
         scriptVariables,
     };
@@ -141,8 +143,13 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             userDataDir: deps.userDataDir,
             notices,
             logger: deps.logger,
+            scriptVariables,
         }),
-        registerWorkspaceHandlers(ipc, { kind: deps.kind, forgetWorkspace: deps.forgetWorkspace }),
+        registerWorkspaceHandlers(ipc, {
+            kind: deps.kind,
+            forgetWorkspace: deps.forgetWorkspace,
+            scriptVariables,
+        }),
         registerAuthHandlers(ipc),
         registerFolderSettingsHandlers(ipc),
         registerGlobalsHandlers(ipc, { userDataDir: deps.userDataDir }),
@@ -185,6 +192,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             userDataDir: deps.userDataDir,
             notices,
             logger: deps.logger,
+            scriptVariables,
         }),
         registerExportHandlers(ipc, {
             chooseSavePath: systemSaveDialog((name) => saveFiltersOf(deps.formats, name)),
@@ -192,12 +200,16 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             formats: deps.formats,
             keptSecrets: () => keptSecretValues(deps.userDataDir),
         }),
-        registerSecretHandlers(ipc, { userDataDir: deps.userDataDir, logger: deps.logger }),
+        registerSecretHandlers(ipc, {
+            userDataDir: deps.userDataDir,
+            logger: deps.logger,
+            scriptVariables,
+        }),
         registerNetworkHandlers(ipc, {
             userDataDir: deps.userDataDir,
             chooseFile: systemChooseNetworkFile,
         }),
-        registerScriptsHandlers(ipc, { ...deps.scripts, variables: scriptVariables }),
+        registerScriptsHandlers(ipc, deps.scripts),
         registerSessionHandlers(ipc),
         registerAboutHandlers(ipc, deps.about),
         registerAppearanceHandlers(ipc, deps.appearance),

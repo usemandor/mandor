@@ -96,6 +96,7 @@ export async function removeOrigin(deps: OriginHandlerDeps, raw: unknown): Promi
         await rm(origin.root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
         await clearSecret(deps.userDataDir, originSecretKey(origin.id));
         await forgetOrigin(deps.userDataDir, origin.id);
+        deps.scriptVariables.clear({ origin: origin.id });
 
         return success({});
     } catch (error) {

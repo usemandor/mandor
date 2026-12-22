@@ -10,6 +10,7 @@ import {
     type EnvironmentChanges,
     type Result,
 } from '@mandor/ipc';
+import type { ScriptVariables } from '@mandor/runner';
 import { createEnvironment as makeEnvironment, newId, type Environment } from '@mandor/schema';
 import {
     deleteEnvironment as dropEnvironment,
@@ -30,11 +31,14 @@ import { rememberText } from '../repo/known-texts.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { registerActiveEnvironmentHandlers } from './active-environment.handlers.js';
+import { editedNames } from './edited-names.js';
 import { environmentPath, saveEnvironment } from './save-environment.js';
 
 /** Where the values of the secret variables go, which is never the repo. */
 export type EnvironmentHandlerDeps = UnreadableDeps & {
     userDataDir: string;
+    /** What scripts set over an environment: it goes with it, and an edit by hand wins over it. */
+    scriptVariables: Pick<ScriptVariables, 'clear' | 'drop'>;
 };
 
 export function registerEnvironmentHandlers(
@@ -46,7 +50,7 @@ export function registerEnvironmentHandlers(
     ipc.handle(CHANNELS.environmentCreate, (_event, raw) => createChannel(raw));
     ipc.handle(CHANNELS.environmentList, (_event, raw) => listChannel(deps)(raw));
     ipc.handle(CHANNELS.environmentUpdate, (_event, raw) => updateEnvironment(deps, raw));
-    ipc.handle(CHANNELS.environmentDelete, (_event, raw) => deleteChannel(raw));
+    ipc.handle(CHANNELS.environmentDelete, (_event, raw) => deleteChannel(deps)(raw));
 
     return () => {
         disposeActive();
@@ -108,7 +112,8 @@ async function updateEnvironment(
 
     try {
         const { workspaceId, environmentId, changes } = request.data;
-        const { root } = repo.value;
+        const { id: origin, root } = repo.value;
+        const before = await readEnvironment(root, workspaceId, environmentId);
 
         await saveEnvironment({
             userDataDir: deps.userDataDir,
@@ -118,30 +123,40 @@ async function updateEnvironment(
             changes: edited(changes),
         });
 
+        if (changes.variables !== undefined) {
+            deps.scriptVariables.drop(
+                { origin, workspaceId, environmentId },
+                editedNames(before.variables, changes.variables),
+            );
+        }
+
         return success(await readEnvironment(root, workspaceId, environmentId));
     } catch (error) {
         return failureOf(error);
     }
 }
 
-const deleteChannel = rootedHandler(
-    environmentDeleteRequestSchema,
-    async (root, { workspaceId, environmentId }): Promise<Empty> => {
-        const path = environmentPath(root, workspaceId, environmentId);
+function deleteChannel({ scriptVariables }: EnvironmentHandlerDeps) {
+    return rootedHandler(
+        environmentDeleteRequestSchema,
+        async (root, { workspaceId, environmentId }, origin): Promise<Empty> => {
+            const path = environmentPath(root, workspaceId, environmentId);
 
-        await reshapeRepo(
-            {
-                root,
-                paths: [path],
-                // The file is about to go: the name is read while it is still there.
-                change: { kind: 'delete-environment', name: await nameOnDisk(root, path) },
-            },
-            () => dropEnvironment(root, workspaceId, environmentId),
-        );
+            await reshapeRepo(
+                {
+                    root,
+                    paths: [path],
+                    // The file is about to go: the name is read while it is still there.
+                    change: { kind: 'delete-environment', name: await nameOnDisk(root, path) },
+                },
+                () => dropEnvironment(root, workspaceId, environmentId),
+            );
+            scriptVariables.clear({ origin, workspaceId, environmentId });
 
-        return {};
-    },
-);
+            return {};
+        },
+    );
+}
 
 function edited({ name, variables }: EnvironmentChanges): EnvironmentPatch {
     return {

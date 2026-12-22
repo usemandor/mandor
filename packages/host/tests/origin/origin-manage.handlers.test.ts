@@ -107,6 +107,24 @@ describe('removing an origin from the renderer', () => {
         await expect(list()).resolves.toMatchObject({ ok: true, value: [{ id: 'local' }] });
     });
 
+    it('takes what scripts set in it, and leaves the other origins theirs', async () => {
+        const stored = teamOrigin('https://github.com/org/team.git');
+        const { scriptVariables } = fixture;
+        const gone = { origin: 'team', workspaceId: 'ws', environmentId: 'dev' };
+        const kept = { ...gone, origin: 'local' };
+
+        await rememberOrigin(fixture.userData, stored);
+
+        for (const place of [gone, kept]) {
+            scriptVariables.apply(place, 0, [{ name: 'token', value: 'tk' }]);
+        }
+
+        await expect(remove({ id: 'team' })).resolves.toEqual({ ok: true, value: {} });
+
+        expect(scriptVariables.values(gone)).toEqual({});
+        expect(scriptVariables.values(kept)).toEqual({ token: 'tk' });
+    });
+
     it('leaves the origin first when the window is working in it', async () => {
         const stored = teamOrigin('https://github.com/org/team.git');
 

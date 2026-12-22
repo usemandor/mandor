@@ -25,8 +25,10 @@ import {
 
 import { checkedRequest } from '../ipc/checked-request.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
+import type { Logger } from '../log/create-logger.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { approvedScripts, type ApprovedScripts } from './approved-scripts.js';
+import { keptScriptVariables } from './kept-script-variables.js';
 import { createScriptsSwitch, type ScriptsSwitch } from './scripts-switch.js';
 
 type ScriptsHandlerDeps = {
@@ -34,7 +36,7 @@ type ScriptsHandlerDeps = {
     scriptsSwitch: ScriptsSwitch;
 };
 
-/** What the handlers of scripts answer from: the two of the run and the values of the window. */
+/** What the handlers of scripts answer from: the two of the run and what the scripts set. */
 type HandlerScripts = ScriptsHandlerDeps & { variables: ScriptVariables };
 
 /** The scripts of the run as a window sees them: it may start chains, never close the workers. */
@@ -43,19 +45,25 @@ export type RunScripts = ScriptsHandlerDeps & {
     startChain: (options: ScriptChainOptions) => ScriptChain;
 };
 
+/** The scripts of the run with what they set, which only the host opens and hands around. */
+export type HostScripts = RunScripts & { variables: ScriptVariables };
+
 /**
- * One of each for the whole run: the approvals and the switch are what every window asks, and the
- * workers of the bundle at `workerPath` outlive a window. `close` is for the end of the run.
+ * One of each for the whole run: the approvals, the switch and what scripts set are what every
+ * window asks, and the workers of the bundle at `workerPath` outlive a window. `close` is for the
+ * end of the run.
  */
 export async function openScripts(
     userDataDir: string,
     workerPath: string,
-): Promise<RunScripts & { close: () => void }> {
+    logger: Pick<Logger, 'log'>,
+): Promise<HostScripts & { close: () => void }> {
     const slots = newScriptSlots(workerPath);
 
     return {
         approvals: approvedScripts(userDataDir),
         scriptsSwitch: await createScriptsSwitch(userDataDir),
+        variables: keptScriptVariables(userDataDir, logger),
         startChain: (options) => startScriptWorker(slots, options),
         close: () => {
             slots.close();

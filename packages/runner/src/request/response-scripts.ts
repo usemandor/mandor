@@ -6,7 +6,7 @@ import { bodyFile } from '@mandor/store-fs';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ChainSnapshot } from '../script/run-chain.js';
-import type { ScriptVariablesPlace } from '../script/script-variables.js';
+import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { requestScripts, type SendScripts } from './request-scripts.js';

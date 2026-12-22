@@ -1,11 +1,11 @@
 import { SCRIPT_LIMITS } from '@mandor/script';
 
-/** Where the values a script set live: one origin, one workspace, one environment. */
-export type ScriptVariablesPlace = {
-    origin: string;
-    workspaceId: string;
-    environmentId: string | null;
-};
+import {
+    scriptAreaPrefix,
+    scriptPlaceKey,
+    type ScriptVariablesArea,
+    type ScriptVariablesPlace,
+} from './script-place-key.js';
 
 export type ScriptVariableSet = { name: string; value: string };
 
@@ -24,15 +24,23 @@ export type ScriptVariables = {
         generation: number,
         sets: readonly ScriptVariableSet[],
     ): ApplyVerdict;
-    /** Forgets every value of a workspace, in all its environments: what comes late is dropped. */
-    clear(place: Omit<ScriptVariablesPlace, 'environmentId'>): void;
+    /** Forgets every value of an area: what a run that started before brings is dropped. */
+    clear(area: ScriptVariablesArea): void;
+    /** Lets go of some names of a place. A run that is on its way may still set them again. */
+    drop(place: ScriptVariablesPlace, names: readonly string[]): void;
     /** What forgetting the approvals does: every place moves on, and what comes late is dropped. */
     forget(): void;
 };
 
-function workspaceKey(place: Omit<ScriptVariablesPlace, 'environmentId'>): string {
-    return JSON.stringify([place.origin, place.workspaceId]);
-}
+/** The same values for whoever keeps them on the machine, by the key of their place. */
+type KeyedValues = {
+    entries(key: string): [string, string][];
+    /**
+     * Brings back what was kept, under what was set since: a script that ran meanwhile knows
+     * better, and a place that was cleared meanwhile stays empty.
+     */
+    restore(key: string, entries: readonly (readonly [string, string])[]): void;
+};
 
 function fits(values: ReadonlyMap<string, string>, limits: VariableLimits): boolean {
     let total = 0;
@@ -51,43 +59,44 @@ function fits(values: ReadonlyMap<string, string>, limits: VariableLimits): bool
 }
 
 /**
- * The values scripts set, in the memory of main and nowhere else: never a file, never a repo, gone
- * when the app closes. A place is an origin, a workspace and an environment. Clearing a workspace
- * or forgetting the approvals moves the generation on, so a run that started before cannot write
+ * The values scripts set, in memory: never in a file of the origin. Clearing an area or forgetting
+ * the approvals moves the generation of its places on, so a run that started before cannot write
  * after.
  */
-export function createScriptVariables(limits: VariableLimits = SCRIPT_LIMITS): ScriptVariables {
-    const workspaces = new Map<string, Map<string, Map<string, string>>>();
+export function createScriptVariables(
+    limits: VariableLimits = SCRIPT_LIMITS,
+): ScriptVariables & KeyedValues {
+    const places = new Map<string, Map<string, string>>();
+    /** When each area was cleared, by how the keys of its places start. */
     const clearedAt = new Map<string, number>();
     let moves = 0;
-    let forgotAt = 0;
 
-    function generation(place: ScriptVariablesPlace): number {
-        return Math.max(clearedAt.get(workspaceKey(place)) ?? 0, forgotAt);
+    function generationOf(key: string): number {
+        const moved = [...clearedAt].filter(([prefix]) => key.startsWith(prefix));
+
+        return Math.max(0, ...moved.map(([, at]) => at));
     }
 
-    function environmentsOf(place: ScriptVariablesPlace): Map<string, Map<string, string>> {
-        const key = workspaceKey(place);
-        const known = workspaces.get(key) ?? new Map<string, Map<string, string>>();
+    function clearFrom(prefix: string): void {
+        moves += 1;
+        clearedAt.set(prefix, moves);
 
-        workspaces.set(key, known);
-
-        return known;
+        for (const key of [...places.keys()].filter((each) => each.startsWith(prefix))) {
+            places.delete(key);
+        }
     }
 
     return {
-        values: (place) =>
-            Object.fromEntries(
-                workspaces.get(workspaceKey(place))?.get(place.environmentId ?? '') ?? [],
-            ),
-        generation,
+        values: (place) => Object.fromEntries(places.get(scriptPlaceKey(place)) ?? []),
+        generation: (place) => generationOf(scriptPlaceKey(place)),
         apply(place, started, sets) {
-            if (started !== generation(place)) {
+            const key = scriptPlaceKey(place);
+
+            if (started !== generationOf(key)) {
                 return 'stale';
             }
 
-            const environments = environmentsOf(place);
-            const next = new Map(environments.get(place.environmentId ?? ''));
+            const next = new Map(places.get(key));
 
             for (const { name, value } of sets) {
                 next.delete(name);
@@ -98,19 +107,26 @@ export function createScriptVariables(limits: VariableLimits = SCRIPT_LIMITS): S
                 return 'full';
             }
 
-            environments.set(place.environmentId ?? '', next);
+            places.set(key, next);
 
             return 'applied';
         },
-        clear(place) {
-            moves += 1;
-            clearedAt.set(workspaceKey(place), moves);
-            workspaces.delete(workspaceKey(place));
+        clear: (area) => {
+            clearFrom(scriptAreaPrefix(area));
         },
-        forget() {
-            moves += 1;
-            forgotAt = moves;
-            workspaces.clear();
+        drop(place, names) {
+            for (const name of names) {
+                places.get(scriptPlaceKey(place))?.delete(name);
+            }
+        },
+        forget: () => {
+            clearFrom('');
+        },
+        entries: (key) => [...(places.get(key) ?? [])],
+        restore(key, entries) {
+            if (generationOf(key) === 0) {
+                places.set(key, new Map([...entries, ...(places.get(key) ?? [])]));
+            }
         },
     };
 }

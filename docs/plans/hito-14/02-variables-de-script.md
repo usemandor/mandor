@@ -120,7 +120,7 @@ contains apps/sync/src/main/graphql/graphql.handlers.ts "questionGuard"
 
 **Cierre.** `npm run ci:test -- apps/async/tests/unit-node apps/sync/tests/unit-node packages/runner/tests/request`.
 
-### [ ] Fase 3: Lo que fijó un script sobrevive al cierre, cifrado, y se borra con lo suyo
+### [x] Fase 3: Lo que fijó un script sobrevive al cierre, cifrado, y se borra con lo suyo
 
 **Objetivo.** Cerrar y abrir Mandor conserva los valores; en el disco no hay ninguno en claro.
 
@@ -130,6 +130,10 @@ tested packages/host/src/script/kept-script-variables.ts
 contains packages/host/src/origin/origin-manage.ts "scriptVariables"
 contains packages/host/src/workspace/workspace.handlers.ts "scriptVariables"
 contains packages/host/src/environment/environment.handlers.ts "scriptVariables"
+file packages/runner/src/script/script-place-key.ts
+tested packages/runner/src/script/script-place-key.ts
+file packages/host/src/environment/edited-names.ts
+tested packages/host/src/environment/edited-names.ts
 ```
 
 **Cambios.**

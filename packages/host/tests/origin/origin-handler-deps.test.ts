@@ -1,3 +1,4 @@
+import { createScriptVariables } from '@mandor/runner';
 import { describe, expect, it } from 'vitest';
 
 import type { OriginHandlerDeps } from '../../src/origin/origin-handler-deps.js';
@@ -8,6 +9,7 @@ describe('the deps of the origin handlers', () => {
         const deps: OriginHandlerDeps = {
             repoFolder: 'realtime',
             userDataDir: '/users/ana/mandor',
+            scriptVariables: createScriptVariables(),
             ...silentReporting(),
         };
 
@@ -15,6 +17,7 @@ describe('the deps of the origin handlers', () => {
             'logger',
             'notices',
             'repoFolder',
+            'scriptVariables',
             'userDataDir',
         ]);
     });

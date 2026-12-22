@@ -126,7 +126,7 @@ async function run(
     const about = electronAboutDeps(config.productName, config.icon, sources);
     const appearance = electronAppearanceDeps();
     // The workers of scripts outlive a window, like the approvals: they close when the run ends.
-    const scripts = await openScripts(userDataDir, layout.scriptWorker);
+    const scripts = await openScripts(userDataDir, layout.scriptWorker, logger);
     const deps = { ...started, about, appearance, cspNonce, logger, scripts, update, userDataDir };
     const options = { ...config, ...layout, entryUrl: renderer.entryUrl };
     const session = createOneSession(

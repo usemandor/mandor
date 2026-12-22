@@ -2,6 +2,7 @@ import { rm } from 'node:fs/promises';
 
 import { initRepo } from '@mandor/git';
 import { CHANNELS, type Result } from '@mandor/ipc';
+import { createScriptVariables } from '@mandor/runner';
 import type { Workspace } from '@mandor/schema';
 import { writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -41,7 +42,10 @@ const freshRepo = copiedRepo(async (root) => {
 beforeEach(async () => {
     root = await freshRepo();
     ipc = spyIpc();
-    dispose = registerWorkspaceHandlers(ipc, { kind: 'sync' });
+    dispose = registerWorkspaceHandlers(ipc, {
+        kind: 'sync',
+        scriptVariables: createScriptVariables(),
+    });
 
     setActiveOrigin({ id: 'local', name: 'Local', kind: 'local', root });
 });

@@ -1,7 +1,7 @@
 import { success, type Err, type Result } from '@mandor/ipc';
 import type { ZodType } from 'zod';
 
-import { activeRoot } from '../origin/active-root.js';
+import { activeRepo } from '../origin/active-repo.js';
 import { checkedRequest, type ToldAt } from './checked-request.js';
 import { failureOf } from './failure-of.js';
 
@@ -11,11 +11,12 @@ import { failureOf } from './failure-of.js';
  * store threw into a refusal that crosses the bridge. Written once so an area of six channels
  * reads as six lines of intent instead of six copies of the same preamble. A channel whose
  * faults mean something else than the default says so in `onError`, and one whose refusals at a
- * place are the person's to fix names them in `told`.
+ * place are the person's to fix names them in `told`. `run` also gets the id of the origin it
+ * started in: by the time it is done the window may be in another.
  */
 export function rootedHandler<Input, Value>(
     schema: ZodType<Input>,
-    run: (root: string, input: Input) => Promise<Value>,
+    run: (root: string, input: Input, origin: string) => Promise<Value>,
     onError: (error: unknown) => Err = failureOf,
     told: readonly ToldAt[] = [],
 ): (raw: unknown) => Promise<Result<Value>> {
@@ -26,14 +27,14 @@ export function rootedHandler<Input, Value>(
             return request;
         }
 
-        const root = activeRoot();
+        const repo = activeRepo();
 
-        if (!root.ok) {
-            return root;
+        if (!repo.ok) {
+            return repo;
         }
 
         try {
-            return success(await run(root.value, request.value));
+            return success(await run(repo.value.root, request.value, repo.value.id));
         } catch (error) {
             return onError(error);
         }
