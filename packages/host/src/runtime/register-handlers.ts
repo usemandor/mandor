@@ -42,6 +42,7 @@ import { registerNoticeHandlers } from '../notice/notice.handlers.js';
 import type { NoticeOutbox } from '../notice/raise-notice.js';
 import { registerUpdateHandlers, type UpdateHandlerDeps } from '../update/update.handlers.js';
 import { registerOriginHandlers } from '../origin/origin.handlers.js';
+import { keptSecretValues } from '../origin/secret-store.js';
 import { registerSavedGraphqlSchemaHandlers } from '../saved-graphql-schema/saved-graphql-schema.handlers.js';
 import { systemChooseSchemaFile } from '../saved-graphql-schema/system-choose-schema-file.js';
 import { registerSecretHandlers } from '../secret/secret.handlers.js';
@@ -189,6 +190,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             chooseSavePath: systemSaveDialog((name) => saveFiltersOf(deps.formats, name)),
             chooseSaveFolder: systemSaveFolder(),
             formats: deps.formats,
+            keptSecrets: () => keptSecretValues(deps.userDataDir),
         }),
         registerSecretHandlers(ipc, { userDataDir: deps.userDataDir, logger: deps.logger }),
         registerNetworkHandlers(ipc, {

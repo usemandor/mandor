@@ -91,8 +91,9 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
         throw new UsageError('Nothing to export: no request or message matches.');
     }
 
+    // The command keeps no secret of its own, and the keychain of the app is not its to open.
     return documents.map((file) => ({
         path: file.path,
-        text: codec.textOf(redactedDocument(file.document)),
+        text: codec.textOf(redactedDocument(file.document, [])),
     }));
 }

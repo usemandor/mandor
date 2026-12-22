@@ -15,7 +15,10 @@ import {
 import { forgetSessionSecrets } from '@mandor/runner';
 
 import type { ChooseSaveFolder } from '../../src/export/choose-save-folder.js';
-import { registerExportHandlers } from '../../src/export/export.handlers.js';
+import {
+    type ExportHandlerDeps,
+    registerExportHandlers,
+} from '../../src/export/export.handlers.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 import { fixtureFormat } from '../interop/fixture-format.js';
@@ -75,6 +78,7 @@ async function seedWorkspace(dir: string): Promise<void> {
 
 export async function openBench(
     formats: readonly InteropFormat[] = [fixtureFormat],
+    keptSecrets: ExportHandlerDeps['keptSecrets'] = () => Promise.resolve([]),
 ): Promise<ExportBench> {
     const dir = await mkdtemp(join(tmpdir(), 'mandor-export-'));
     const ipc = spyIpc();
@@ -88,6 +92,7 @@ export async function openBench(
         },
         chooseSaveFolder,
         formats,
+        keptSecrets,
     });
     const bench: ExportBench = {
         chosen: join(dir, 'out.json'),

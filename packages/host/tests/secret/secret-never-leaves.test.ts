@@ -39,6 +39,7 @@ beforeEach(async () => {
             chooseSavePath: () => Promise.resolve(join(dir, 'activity.jsonl')),
             chooseSaveFolder: () => Promise.resolve(join(dir, 'out')),
             formats: [fixtureFormat],
+            keptSecrets: () => Promise.resolve([]),
         }),
     ];
     await writeRepoTree(dir, 'Demo');

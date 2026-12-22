@@ -221,7 +221,8 @@ activo › colección › globales del origen › dinámicas`. No hay variables 
   variables que ve un script; lo que sobra queda literal.
 - Secreto = variable de entorno marcada. Valor en `safeStorage`, referencia en `.mandor/`, cadena
   vacía en el YAML. Todo lo que cruza a la ventana, al log, a la grabación o a una exportación
-  pasa por la redacción. Un token escrito a mano en una cabecera es texto normal y sincroniza.
+  pasa por la redacción; una exportación, contra todo secreto que guarda la máquina, se haya usado
+  hoy o no. Un token escrito a mano en una cabecera es texto normal y sincroniza.
   Un valor que alguien escribe a mano en un secreto, fuera de la app, pasa a `safeStorage` y el
   archivo se commitea sin él; si `safeStorage` no lo toma, el archivo no se commitea.
 - Auth: mismos esquemas en las dos apps; cambia dónde se aplican (conexión en Realtime; request,
