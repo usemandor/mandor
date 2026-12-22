@@ -15,7 +15,7 @@ type InheritedValueProps = {
 
 /**
  * The value some level other than the environment gives, read here and written where it lives. One
- * a script set is written nowhere, so its way out is right beside it.
+ * a script set is in no list a person can open, so its way out is right beside it.
  */
 export function InheritedValue({ environment, name, trace }: InheritedValueProps) {
     const messages = useMessages('environment');

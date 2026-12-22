@@ -53,7 +53,7 @@ export type KeyValueTableOptions = {
     /** The named groups the table may take in whole. */
     presets?: readonly KeyValuePreset[] | undefined;
     /** Where scripts set values over these rows, for a table of the variables they may override. */
-    scripted?: ScriptValuesPlace | undefined;
+    scriptPlace?: ScriptValuesPlace | undefined;
     /** Whether the rows may carry a secret value that the row itself unmasks. */
     secretable?: boolean | undefined;
     /** Whether rows carry a type at all. Without it, no row offers the type panel. */

@@ -18,12 +18,14 @@ type KeyValueOverrideProps = {
  */
 export function KeyValueOverride({ line }: KeyValueOverrideProps) {
     const messages = useMessages('environment');
-    const { scripted } = useKeyValueTable();
+    const { scriptPlace } = useKeyValueTable();
     const preview = useStore(envStore, ({ scriptVariables }) =>
-        scripted === undefined ? undefined : scriptValueAt(scriptVariables, scripted, line.name),
+        scriptPlace === undefined
+            ? undefined
+            : scriptValueAt(scriptVariables, scriptPlace, line.name),
     );
 
-    if (scripted === undefined || preview === undefined) {
+    if (scriptPlace === undefined || preview === undefined) {
         return null;
     }
 
@@ -44,7 +46,7 @@ export function KeyValueOverride({ line }: KeyValueOverrideProps) {
                     </Badge>
                 </span>
             </Tooltip>
-            <DropScriptValueButton name={line.name} place={scripted} />
+            <DropScriptValueButton name={line.name} place={scriptPlace} />
         </span>
     );
 }

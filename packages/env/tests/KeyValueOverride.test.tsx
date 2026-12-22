@@ -10,12 +10,12 @@ import { mountInTable } from './support/key-value-state.js';
 const PLACE = { workspaceId: 'pagos', environmentId: 'prod' };
 const LINE: KeyValueLine = { disabled: false, id: '0', name: 'host', value: 'written.test' };
 
-function mount(line: KeyValueLine, scripted: typeof PLACE | undefined = PLACE): void {
+function mount(line: KeyValueLine, scriptPlace: typeof PLACE | undefined = PLACE): void {
     mountInTable(
         <ToastProvider messages={{ close: 'Cerrar', more: (count) => String(count) }}>
             <KeyValueOverride line={line} />
         </ToastProvider>,
-        { scripted },
+        { scriptPlace },
     );
 }
 

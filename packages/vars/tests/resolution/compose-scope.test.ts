@@ -47,10 +47,7 @@ describe('composeScope', () => {
         ]);
     });
 
-    /**
-     * Secrecy is declared on the variables of an environment, which is the only level whose
-     * values come from a declaration the user wrote. The rest carry the field empty.
-     */
+    /** A level only holds as secret the names it was told are: the others carry the field empty. */
     it('marks as secret the names the environment declared secret', () => {
         const scope = composeScope({ environment: { TOKEN: 'tok_abcdefgh' }, secret: ['TOKEN'] });
 
@@ -77,7 +74,7 @@ describe('composeScope', () => {
         expect(resolveText('{{host}} {{region}}', scope).text).toBe('from-person from-script');
     });
 
-    /** The script level exists and stays empty until scripts land, and still wins. */
+    /** What a script set beats everything written, on disk or by the person who ran it. */
     it('lets the script level win over every other level when it has a value', () => {
         const scope = composeScope({
             script: { host: 'from-script' },

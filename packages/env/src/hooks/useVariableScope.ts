@@ -27,11 +27,11 @@ export function useVariableScope(environment: Environment | undefined): Variable
     );
     const chain = useFolderChain(workspaceId, parentPath);
     const globals = useStore(envStore, (state) => state.globals);
-    const scripted = useShellStore((state) => state.activeWorkspaceId);
+    const inFront = useShellStore((state) => state.activeWorkspaceId);
     const scriptVariables = useStore(
         envStore,
         (state) =>
-            state.scriptVariables[scripted ?? '']?.[environment?.id ?? ''] ?? NO_SCRIPT_VARIABLES,
+            state.scriptVariables[inFront ?? '']?.[environment?.id ?? ''] ?? NO_SCRIPT_VARIABLES,
     );
 
     return useMemo(

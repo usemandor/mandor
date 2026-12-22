@@ -29,14 +29,14 @@ export async function resolveWsSend(
     place: EnvironmentPlace,
     input: WsSendRequest,
     socket: SentThrough,
-    set?: SetByScripts,
+    scriptValues?: SetByScripts,
 ): Promise<SocketSendRequest> {
     const at = {
         workspaceId: input.workspaceId,
         environmentId: socket.environmentId,
         parentPath: itemParentOf(input.itemPath),
     };
-    const resolve = resolverOf(await socketScope(place, at, set), socket.secretsOff);
+    const resolve = resolverOf(await socketScope(place, at, scriptValues), socket.secretsOff);
     const message = resolve(input.template);
 
     // The mark of the frame is the checker's answer, so the frame waits for it the first time.

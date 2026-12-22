@@ -281,6 +281,7 @@ export {
     type ScriptsSwitchState,
 } from './script/scripts-approval.js';
 export {
+    SCRIPT_PREVIEW_CHARS,
     scriptsClearVariablesRequestSchema,
     scriptsDropVariableRequestSchema,
     scriptsReadVariablesRequestSchema,

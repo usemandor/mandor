@@ -4,11 +4,11 @@ import { z } from 'zod';
 import { resultSchema } from '../result/result-schema.js';
 
 /** How much of a value a script set the window sees. */
-const PREVIEW_CHARS = 256;
+export const SCRIPT_PREVIEW_CHARS = 256;
 
 /** A value a script set, as the window may see it: cut short, and redacted in main. */
 export const scriptVariablePreviewSchema = z
-    .object({ name: z.string(), preview: z.string().max(PREVIEW_CHARS) })
+    .object({ name: z.string(), preview: z.string().max(SCRIPT_PREVIEW_CHARS) })
     .strict();
 
 /** Forgets what scripts set in a workspace of the origin open, in every environment. */

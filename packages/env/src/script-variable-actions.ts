@@ -31,6 +31,7 @@ export type ScriptVariableActions = {
 
 type Update = (change: (state: EnvSlice) => Pick<EnvSlice, 'scriptVariables'>) => void;
 
+/** The actions over what scripts set: main holds the values, and this side only what it was shown. */
 export function scriptVariableActions(
     bridge: Pick<CoreBridge, 'scripts'>,
     update: Update,

@@ -1,5 +1,6 @@
 import {
     effectiveEnvironment,
+    markedSecretNames,
     type Environment,
     type FolderChainLevel,
     type Variable,
@@ -52,16 +53,6 @@ export type EnvironmentScope = {
     handed?: Readonly<Record<string, string>>;
 };
 
-/** The names marked secret in an environment and in the globals, on or off, with a value or not. */
-export function markedSecretNames(
-    environment: Environment | null,
-    globals: readonly Variable[],
-): string[] {
-    return [...(environment?.variables ?? []), ...globals]
-        .filter((variable) => variable.secret)
-        .map((variable) => variable.name);
-}
-
 /**
  * Reads an environment and everything a template may need from it. Every border that resolves
  * —opening a socket, sending a frame, sending a request— goes through here, so the values of an environment are
@@ -88,7 +79,7 @@ export async function environmentScope(
         environment,
         values: valuesOf(environment),
         secrets,
-        secretNames: markedSecretNames(environment, declared),
+        secretNames: markedSecretNames([...(environment?.variables ?? []), ...declared]),
         globals,
         chain: await readFolderChain(place.root, workspaceId, parentPath),
         ...(place.handed === undefined ? {} : { handed: place.handed }),

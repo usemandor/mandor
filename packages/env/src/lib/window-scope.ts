@@ -1,5 +1,10 @@
 import type { ScriptVariablePreview } from '@mandor/ipc';
-import type { Environment, FolderChainLevel, Variable } from '@mandor/schema';
+import {
+    markedSecretNames,
+    type Environment,
+    type FolderChainLevel,
+    type Variable,
+} from '@mandor/schema';
 import { chainValues, composeScope, type VariableScope } from '@mandor/vars';
 
 /** One list for every place where no script set anything. */
@@ -19,18 +24,17 @@ export function windowScope(
     scriptVariables: readonly ScriptVariablePreview[] = NO_SCRIPT_VARIABLES,
 ): VariableScope {
     const declared = environment?.variables.filter((variable) => variable.enabled) ?? [];
-    const marked = [...(environment?.variables ?? []), ...globals].filter(({ secret }) => secret);
 
     return composeScope({
         script: Object.fromEntries(scriptVariables.map(({ name, preview }) => [name, preview])),
-        scriptSecret: marked.map(({ name }) => name),
+        scriptSecret: markedSecretNames([...(environment?.variables ?? []), ...globals]),
         chain: chainValues(chain),
         environment: Object.fromEntries(declared.map(({ name, value }) => [name, value])),
-        secret: declared.filter((variable) => variable.secret).map((variable) => variable.name),
+        secret: markedSecretNames(declared),
         globals: Object.fromEntries(
             globals.filter((variable) => variable.enabled).map(({ name, value }) => [name, value]),
         ),
-        globalsSecret: globals.filter((variable) => variable.secret).map(({ name }) => name),
+        globalsSecret: markedSecretNames(globals),
     });
 }
 

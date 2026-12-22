@@ -24,14 +24,14 @@ export async function resolveWsOperation(
     place: EnvironmentPlace,
     input: WsOperationStartRequest,
     socket: SentThrough,
-    set?: SetByScripts,
+    scriptValues?: SetByScripts,
 ): Promise<SocketStartOperation> {
     const at = {
         workspaceId: input.workspaceId,
         environmentId: socket.environmentId,
         parentPath: itemParentOf(input.itemPath),
     };
-    const resolve = resolverOf(await socketScope(place, at, set), socket.secretsOff);
+    const resolve = resolverOf(await socketScope(place, at, scriptValues), socket.secretsOff);
     const { query, variables, operationName } = input.block;
 
     return {

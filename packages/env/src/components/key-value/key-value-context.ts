@@ -54,7 +54,7 @@ export type KeyValueTableContextValue = {
     presets?: readonly KeyValuePreset[] | undefined;
     removeLine: (id: string) => void;
     /** Where scripts set values over these rows, for a table of the variables they may override. */
-    scripted?: ScriptValuesPlace | undefined;
+    scriptPlace?: ScriptValuesPlace | undefined;
     /** Whether the rows may carry a secret value: masked until the row itself reveals it. */
     secretable: boolean;
     /** The pair an arrow walked to, drawn wherever the scroll is. */

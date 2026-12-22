@@ -1,9 +1,10 @@
+import type { ScriptVariablePreview } from '@mandor/ipc';
 import type { ChainLog, ScriptError, ScriptTest, SkippedScript } from '@mandor/schema';
 import { scriptRunOutputSchema, type ScriptEffect, type ScriptRunOutput } from '@mandor/script';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ScriptOutcome } from './run-on-worker.js';
-import { previewsOf, type ScriptPreview } from './script-previews.js';
+import { previewsOf } from './script-previews.js';
 
 /** Where a chain tells what the person does not see: a trap of the engine, a value that did not land. */
 export type ChainLogger = { log: (level: 'error' | 'warn', message: string) => void };
@@ -17,7 +18,7 @@ export type ChainResult = {
     /** The scripts that would have run, had the switch of this machine been on. */
     switchedOff: number;
     /** What scripts set so far in the place of the send, cut short and redacted. */
-    variables: ScriptPreview[];
+    variables: ScriptVariablePreview[];
     error?: ScriptError;
 };
 
