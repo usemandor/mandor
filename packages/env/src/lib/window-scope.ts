@@ -20,9 +20,11 @@ export function windowScope(
     scriptVariables: readonly ScriptVariablePreview[] = NO_SCRIPT_VARIABLES,
 ): VariableScope {
     const declared = environment?.variables.filter((variable) => variable.enabled) ?? [];
+    const marked = [...(environment?.variables ?? []), ...globals].filter(({ secret }) => secret);
 
     return composeScope({
         script: Object.fromEntries(scriptVariables.map(({ name, preview }) => [name, preview])),
+        scriptSecret: marked.map(({ name }) => name),
         chain: chainValues(chain),
         environment: Object.fromEntries(declared.map(({ name, value }) => [name, value])),
         secret: declared.filter((variable) => variable.secret).map((variable) => variable.name),

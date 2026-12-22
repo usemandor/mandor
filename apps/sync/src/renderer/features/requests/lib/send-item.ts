@@ -45,7 +45,7 @@ export async function sendWith(resource: string, input: SendInput | null): Promi
     // Main tells what the scripts said while the send is still on its way: it is awaited from now.
     scriptOutputStore.getState().expect(sendId, {
         workspaceId: input.workspaceId,
-        environmentId: input.environmentId ?? '',
+        environmentId: input.environmentId,
         title: `${sendableItemMark(input.request)} ${input.request.name}`,
     });
 

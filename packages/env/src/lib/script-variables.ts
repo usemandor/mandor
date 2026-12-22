@@ -1,15 +1,23 @@
 import type { EnvSlice, ScriptVariablePreview } from '../env.slice.js';
+import { rulingEnvironmentId } from './ruling-environment.js';
 
 type ScriptVariables = EnvSlice['scriptVariables'];
 
-/** What scripts set in one environment of a workspace, replaced by what the last send told. */
+type RulingState = Parameters<typeof rulingEnvironmentId>[0];
+
+/**
+ * What scripts set where a send resolved, replaced by what the last one told. A send that chose no
+ * environment resolved in the default of the workspace, and there is where main keeps its values.
+ */
 export function shownScriptVariables(
-    all: ScriptVariables,
-    workspaceId: string,
-    environmentId: string,
+    state: RulingState & Pick<EnvSlice, 'scriptVariables'>,
+    { workspaceId, environmentId }: { workspaceId: string; environmentId: string | null },
     variables: readonly ScriptVariablePreview[],
 ): ScriptVariables {
-    return { ...all, [workspaceId]: { ...all[workspaceId], [environmentId]: [...variables] } };
+    const all = state.scriptVariables;
+    const ruling = rulingEnvironmentId(state, workspaceId, environmentId) ?? '';
+
+    return { ...all, [workspaceId]: { ...all[workspaceId], [ruling]: [...variables] } };
 }
 
 /** Every workspace but one: what scripts set there is forgotten in all its environments. */

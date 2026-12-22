@@ -144,6 +144,7 @@ export async function scriptsOnResponse(
             return photo();
         },
         place: at,
+        secretNames: scope.secretNames,
         signal,
     });
 }

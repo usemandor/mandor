@@ -12,6 +12,7 @@ import {
     type NetworkFor,
     newScriptSender,
     runChain,
+    scriptPlaceOf,
     type ScriptVariablesPlace,
     variableSnapshot,
 } from '@mandor/runner';
@@ -64,18 +65,6 @@ function isVar(effect: ScriptEffect): effect is Extract<ScriptEffect, { kind: 'v
 /** The values the effects of a script set; the last one of a name wins. */
 function varsOf(effects: readonly ScriptEffect[]): Record<string, string> {
     return Object.fromEntries(effects.filter(isVar).map(({ name, value }) => [name, value]));
-}
-
-/** The place whose values the scripts of a connection read and set. */
-export function connectionPlaceOf(
-    place: EnvironmentPlace,
-    input: Pick<WsOpenRequest, 'workspaceId' | 'environmentId'>,
-): ScriptVariablesPlace {
-    return {
-        origin: place.repo,
-        workspaceId: input.workspaceId,
-        environmentId: input.environmentId,
-    };
 }
 
 /** The script of `onBeforeConnect`, unless the open skips its scripts. */
@@ -135,6 +124,7 @@ function runBefore(deps: ConnectionScriptDeps, run: BeforeRun): Promise<ChainRes
             },
             signal,
             place: at,
+            secretNames: scope.secretNames,
             // The secrets of this moment come out of every answer, a secret learnt half way too.
             send: newScriptSender({
                 networkFor: deps.networkFor,
@@ -161,7 +151,7 @@ export async function scriptsBeforeConnect(
     input: WsOpenRequest,
     signal: AbortSignal,
 ): Promise<BeforeConnect> {
-    const at = connectionPlaceOf(place, input);
+    const at = await scriptPlaceOf(place, input);
     // A connection is not in the collection: no folder of the tree resolves its url or headers.
     const scope = await environmentScope(place, input.workspaceId, input.environmentId, null);
     const entries = beforeConnectEntries(input);

@@ -14,7 +14,8 @@ import { scriptsBeforeSend, type SendScripts } from './request-scripts.js';
 import { httpResponseOf } from './response-of.js';
 import { responseText, scriptsOnResponse } from './response-scripts.js';
 import { scriptOutputPush, type SendMarks } from './script-output-push.js';
-import { scriptPlaceOf, type ScriptsOutput } from './send-chain.js';
+import type { ScriptsOutput } from './send-chain.js';
+import { scriptPlaceOf } from '../script/script-place.js';
 import type { SendObserver, SentRequest } from './send-event.js';
 import type { SyncTransport } from './sync-transport.js';
 import { writesOf } from './writes-of.js';
@@ -138,7 +139,7 @@ async function launchOnResponse(
     { input, guard }: Guarded,
     trace: Trace & { response: HttpResponse },
 ): Promise<void> {
-    const at = scriptPlaceOf(place, input);
+    const at = await scriptPlaceOf(place, input);
     const answered = {
         guard,
         sent: trace.sent,

@@ -1,19 +1,17 @@
-import type { RequestSendRequest } from '@mandor/ipc';
 import type { ChainLog } from '@mandor/schema';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import { type ChainDeps, type ChainRun, runChain } from '../script/run-chain.js';
 import type { ChainEntry } from '../script/chain-entries.js';
 import type { ChainResult } from '../script/chain-output.js';
-import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import type { NetworkFor } from '../network/network-for.js';
 import { newScriptSender } from '../script/script-send.js';
-import type { ScriptVariables, ScriptVariablesPlace } from '../script/script-variables.js';
+import type { ScriptVariables } from '../script/script-variables.js';
 
 /** What one chain of scripts of a send asks of whoever sends, whichever its phase. */
 export type ChainScripts = {
     /** What this machine approved, whether scripts run at all, and the workers they run in. */
-    scripts: Pick<ChainDeps, 'approvals' | 'scriptsSwitch' | 'environment' | 'startChain'>;
+    scripts: Pick<ChainDeps, 'approvals' | 'scriptsSwitch' | 'startChain'>;
     /** What scripts set: the values of the window in the app, those of one run in the CLI. */
     scriptVariables: ScriptVariables;
     logger: ChainDeps['logger'];
@@ -32,7 +30,7 @@ export type RequestScriptList = {
 export type ScriptsOutput = ChainResult;
 
 /** One chain of a send: its scripts, the photo the first one starts on, and how the photo moves. */
-type SendChain = Pick<ChainRun, 'snapshot' | 'advance' | 'signal' | 'place'> & {
+type SendChain = Pick<ChainRun, 'snapshot' | 'advance' | 'signal' | 'place' | 'secretNames'> & {
     list: RequestScriptList;
 };
 
@@ -45,18 +43,6 @@ function isVar(effect: ScriptEffect): effect is Extract<ScriptEffect, { kind: 'v
 /** The values the effects of a script set; the last one of a name wins. */
 export function varsOf(effects: readonly ScriptEffect[]): Record<string, string> {
     return Object.fromEntries(effects.filter(isVar).map(({ name, value }) => [name, value]));
-}
-
-/** The place whose values the scripts of a send read and set. */
-export function scriptPlaceOf(
-    place: EnvironmentPlace,
-    input: Pick<RequestSendRequest, 'workspaceId' | 'environmentId'>,
-): ScriptVariablesPlace {
-    return {
-        origin: place.repo,
-        workspaceId: input.workspaceId,
-        environmentId: input.environmentId,
-    };
 }
 
 /** Runs one chain of a send, with what does not run of it told beside what ran. */

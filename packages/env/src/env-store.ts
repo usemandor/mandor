@@ -31,10 +31,13 @@ type EnvActions = {
     setGlobals: (variables: readonly Variable[]) => Promise<void>;
     /** The environment that rules a workspace when nobody chose one; null takes it away. */
     setDefault: (workspaceId: string, environmentId: string | null) => Promise<void>;
-    /** What scripts set in one environment of a workspace, as the last send told it. */
+    /**
+     * What scripts set where a send resolved, as the last one told it. With no environment chosen
+     * that is the default of the workspace, where main keeps it.
+     */
     showScriptVariables: (
         workspaceId: string,
-        environmentId: string,
+        environmentId: string | null,
         variables: readonly ScriptVariablePreview[],
     ) => void;
     /** Forgets what scripts set in every environment of a workspace, once main forgot it. */
@@ -165,9 +168,8 @@ function actionsFor(
         showScriptVariables: (workspaceId, environmentId, variables) => {
             set((state) => ({
                 scriptVariables: shownScriptVariables(
-                    state.scriptVariables,
-                    workspaceId,
-                    environmentId,
+                    state,
+                    { workspaceId, environmentId },
                     variables,
                 ),
             }));

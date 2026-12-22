@@ -12,7 +12,7 @@ import type { SendEntry } from '../responses.slice.js';
  * The workspace and the environment a send resolved in, where what its scripts set lands, and
  * the heading its lines carry in the console of the window.
  */
-type SendPlace = { workspaceId: string; environmentId: string; title: string };
+type SendPlace = { workspaceId: string; environmentId: string | null; title: string };
 
 type ScriptRun = {
     place: SendPlace;

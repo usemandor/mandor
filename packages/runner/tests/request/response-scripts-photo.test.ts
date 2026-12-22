@@ -8,7 +8,7 @@ import { environmentScope } from '../../src/environment/environment-scope.js';
 import { noEffects } from '../../src/request/apply-script-effects.js';
 import { responsesInFlight } from '../../src/request/responses-in-flight.js';
 import { scriptsOnResponse } from '../../src/request/response-scripts.js';
-import { scriptPlaceOf } from '../../src/request/send-chain.js';
+import { scriptPlaceOf } from '../../src/script/script-place.js';
 import type { SentRequest } from '../../src/request/send-event.js';
 import {
     DIRECT_NETWORK,
@@ -66,7 +66,7 @@ async function requestSeenWith(sent: SentRequest | undefined) {
             networkFor: DIRECT_NETWORK,
             inFlight: responsesInFlight(),
         },
-        scriptPlaceOf(place, input),
+        await scriptPlaceOf(place, input),
         { guard, sent, response: ANSWER, text: '' },
         new AbortController().signal,
     );

@@ -70,6 +70,55 @@ describe('a send whose scripts run before it leaves', () => {
         expect(fixture.received[1]?.headers['x-page']).toBe('2');
     });
 
+    /** The environment declares `page`: what a script sets over it rules, and in this very send. */
+    it('sends a value set over the one of the environment in the send that set it', async () => {
+        await fixture.stop();
+        fixture = await startSendFixture(approvedScripts(), {
+            variables: [{ name: 'page', value: 'old', enabled: true, secret: false }],
+        });
+
+        await fixture.send({
+            url: '{{baseUrl}}/echo',
+            headers: [line('X-Page', '{{page}}')],
+            ...before('mandor.variables.set("page", "new");'),
+        });
+
+        expect(fixture.received[0]?.headers['x-page']).toBe('new');
+    });
+
+    /** Neither the send that set the host nor the ones after: the person never wrote it. */
+    it('sends no secret to a host a script set over the one of the environment', async () => {
+        const other = await otherOrigin();
+        const request = { url: '{{baseUrl}}/echo', headers: [line('X-Mine', '{{token}}')] };
+
+        try {
+            await fixture.send({
+                ...request,
+                ...before(`mandor.variables.set("baseUrl", "${other.url}");`),
+            });
+            await fixture.send(request);
+
+            expect(fixture.received).toEqual([]);
+            expect(other.received.map((headers) => headers['x-mine'])).toEqual([
+                '{{token}}',
+                '{{token}}',
+            ]);
+        } finally {
+            await other.close();
+        }
+    });
+
+    it('sends the secret a script set under a marked name, and tells the window none of it', async () => {
+        await fixture.send({
+            url: '{{baseUrl}}/echo',
+            headers: [line('X-Mine', '{{token}}')],
+            ...before('mandor.variables.set("token", "fr3sh-value");'),
+        });
+
+        expect(fixture.received[0]?.headers['x-mine']).toBe('fr3sh-value');
+        expect(JSON.stringify(fixture.told)).not.toContain('fr3sh-value');
+    });
+
     it('never fills a secret into a line a script wrote, and still fills the person’s', async () => {
         await fixture.send({
             url: '{{baseUrl}}/echo',

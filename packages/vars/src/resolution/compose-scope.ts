@@ -3,8 +3,13 @@ import type { VariableScope } from './variable-scope.js';
 
 /** The values each level provides, before the engine orders them by precedence. */
 export type ScopeValues = {
-    /** Values a script set at runtime. The level exists and stays empty until scripts land. */
+    /** Values a script set at runtime. */
     script?: Readonly<Record<string, string>>;
+    /**
+     * Names the person marked secret in the environment or in the globals: the mark is of the
+     * name, so what a script sets under one of them is a secret too.
+     */
+    scriptSecret?: readonly string[];
     /**
      * Values the person handed the work from outside its files, as `--var` on a command line.
      * They are no script's: a destination they name is the person's, as one written on disk is.
@@ -21,10 +26,7 @@ export type ScopeValues = {
     globalsSecret?: readonly string[];
     /** Dynamic values, computed by the caller once per resolution. */
     dynamic?: Readonly<Record<string, string>>;
-    /**
-     * Names of the active environment declared secret. Only that level can carry them: it is
-     * the one whose values come from variables the user declares one by one.
-     */
+    /** Names of the active environment declared secret. */
     secret?: readonly string[];
 };
 
@@ -50,7 +52,7 @@ export function composeScope(values: ScopeValues = {}): VariableScope {
     const chain = values.chain ?? [];
 
     return [
-        { name: 'script', values: values.script ?? {}, secret: [] },
+        { name: 'script', values: values.script ?? {}, secret: values.scriptSecret ?? [] },
         ...handedLevel(values.handed),
         ...chainLevels(chain, 'above'),
         { name: 'environment', values: values.environment ?? {}, secret: values.secret ?? [] },

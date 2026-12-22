@@ -21,6 +21,7 @@ const SCOPE: EnvironmentScope = {
     environment: null,
     values: { base: 'https://api.test', auth: 'Bearer {{token}}', url: '{{base}}{{path}}' },
     secrets: { token: 's3cr3t' },
+    secretNames: ['token', 'key'],
     globals: { values: { region: 'eu' }, secrets: { key: 'k3y' } },
     chain: [FOLDER],
 };
@@ -50,14 +51,14 @@ describe('variableSnapshot', () => {
         expect(text).toContain('{{token}}-{{key}}');
     });
 
-    it('puts what scripts set on top of every level, as a plain value', () => {
+    it('puts what scripts set on top of every level, a name marked secret still by its name alone', () => {
         const snapshot = byName(
             variableSnapshot(SCOPE, { base: 'https://other.test', token: 't' }),
         );
 
         expect(snapshot['base']).toEqual({ value: 'https://other.test' });
         expect(snapshot['url']).toEqual({ value: 'https://other.test/orders' });
-        expect(snapshot['token']).toEqual({ value: 't' });
+        expect(snapshot['token']).toEqual({ withheld: true });
     });
 
     it('leaves out the values made for each send and a variable switched off', () => {

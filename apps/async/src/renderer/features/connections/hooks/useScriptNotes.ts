@@ -31,7 +31,7 @@ function markTimeline(note: WsScriptNote): void {
 function showVariables(note: WsScriptNote, environmentId: string | null): void {
     const workspaceId = shellStore.getState().activeWorkspaceId;
 
-    if (workspaceId !== null && environmentId !== null && note.variables.length > 0) {
+    if (workspaceId !== null && note.variables.length > 0) {
         envStore.getState().showScriptVariables(workspaceId, environmentId, note.variables);
     }
 }

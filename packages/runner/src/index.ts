@@ -19,13 +19,7 @@ export { approvalKey, type ApprovalSubject } from './script/approval-key.js';
 export type { ChainEntry, ChainPlace, ScriptApprovals } from './script/chain-entries.js';
 export { chainFailure } from './script/chain-failure.js';
 export type { ChainLogger, ChainResult } from './script/chain-output.js';
-export {
-    runChain,
-    type ChainDeps,
-    type ChainEnvironment,
-    type ChainRun,
-    type ChainSnapshot,
-} from './script/run-chain.js';
+export { runChain, type ChainDeps, type ChainRun, type ChainSnapshot } from './script/run-chain.js';
 export type { ScriptOutcome, ScriptSender } from './script/run-on-worker.js';
 export {
     createScriptVariables,
@@ -33,6 +27,7 @@ export {
     type ScriptVariables,
     type ScriptVariablesPlace,
 } from './script/script-variables.js';
+export { scriptPlaceOf } from './script/script-place.js';
 export { newScriptSender } from './script/script-send.js';
 export { variableSnapshot } from './script/variable-snapshot.js';
 export {

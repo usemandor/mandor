@@ -27,7 +27,6 @@ import { checkedRequest } from '../ipc/checked-request.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { approvedScripts, type ApprovedScripts } from './approved-scripts.js';
-import { createScriptEnvironment, type ScriptEnvironment } from './script-environment.js';
 import { createScriptsSwitch, type ScriptsSwitch } from './scripts-switch.js';
 
 type ScriptsHandlerDeps = {
@@ -42,8 +41,6 @@ type HandlerScripts = ScriptsHandlerDeps & { variables: ScriptVariables };
 export type RunScripts = ScriptsHandlerDeps & {
     /** A chain of scripts over the workers of the app, which a script cannot stop. */
     startChain: (options: ScriptChainOptions) => ScriptChain;
-    /** Where a value a script set goes when the environment of the run declares its name. */
-    environment?: ScriptEnvironment;
 };
 
 /**
@@ -60,7 +57,6 @@ export async function openScripts(
         approvals: approvedScripts(userDataDir),
         scriptsSwitch: await createScriptsSwitch(userDataDir),
         startChain: (options) => startScriptWorker(slots, options),
-        environment: createScriptEnvironment(userDataDir),
         close: () => {
             slots.close();
         },

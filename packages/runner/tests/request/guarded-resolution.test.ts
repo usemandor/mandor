@@ -39,6 +39,7 @@ const SCOPE: EnvironmentScope = {
     environment: null,
     values: { baseUrl: 'https://api.test' },
     secrets: { token: 's3cr3t' },
+    secretNames: ['token', 'globalKey'],
     globals: { values: {}, secrets: { globalKey: 'g10bal' } },
     chain: [
         level('folder', 'Orders', [line('X-Folder', 'f')]),
@@ -120,6 +121,16 @@ describe('guardedResolution', () => {
         expect(guarded.secrets.headers).toEqual(['X-Store', 'X-Mine']);
         expect(guarded.secrets.bodySecret).toBe(true);
         expect(guarded.secrets.spellings).toEqual(expect.arrayContaining(['s3cr3t', 'g10bal']));
+    });
+
+    /** The value is a secret of this send as much as the one kept in the keychain. */
+    it('counts the value a script set under a marked name among the spellings to hold', () => {
+        const { guarded, values } = resolve(noEffects(REQUEST), { token: 'fr3sh', page: '2' });
+
+        expect(values['X-Mine']).toBe('fr3sh');
+        expect(guarded.secrets.headers).toEqual(['X-Store', 'X-Mine']);
+        expect(guarded.secrets.spellings).toContain('fr3sh');
+        expect(guarded.secrets.spellings).not.toContain('2');
     });
 
     it('sends nothing secret once a script moved the url to another origin', () => {

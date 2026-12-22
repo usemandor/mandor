@@ -8,6 +8,7 @@ import {
 } from '@mandor/vars';
 
 import { type EnvironmentScope, variableScopeOf } from '../environment/environment-scope.js';
+import { markedSecretValues } from '../secret/session-secrets.js';
 import { wroteAny, type AppliedEffects, type WrittenParts } from './apply-script-effects.js';
 import { resolvedText } from './request-templates.js';
 
@@ -130,14 +131,15 @@ function secretsOf(
     resolved: ResolveTemplatesResult,
     keys: readonly string[],
 ): GuardedSecrets {
-    const { secrets, globals } = guard.scope;
+    const { secrets, globals, secretNames } = guard.scope;
+    const kept = Object.values({ ...globals.secrets, ...secrets });
 
     return {
         headers: headerNames(keys, resolved),
         bodySecret: keys.some((key) => BODY_KEY.test(key)),
         // Every secret of the place, not only the ones the request named: a hop whose address
         // spells one of them is held either way.
-        spellings: answerSpellings(Object.values({ ...globals.secrets, ...secrets })),
+        spellings: answerSpellings([...kept, ...markedSecretValues(secretNames, guard.script)]),
     };
 }
 

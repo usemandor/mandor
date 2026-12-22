@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { runChain } from '../../src/script/run-chain.js';
 import { createScriptVariables } from '../../src/script/script-variables.js';
-import { forgetSessionSecrets, rememberSessionSecrets } from '../../src/secret/session-secrets.js';
+import {
+    forgetSessionSecrets,
+    rememberSessionSecrets,
+    sessionSecrets,
+} from '../../src/secret/session-secrets.js';
 import { PLACE, depsOf, runOf, script } from './fixtures/chain-runs.js';
 
 afterEach(() => {
@@ -173,44 +177,25 @@ describe('runChain', () => {
         expect(JSON.stringify(leaves)).not.toContain('s3cr3t');
     });
 
-    /** What the environment declares goes there, and the memory lets go of the name. */
-    it('hands the environment the names it declares and keeps the rest in memory', async () => {
-        const kept: string[] = [];
-        const deps = depsOf({
-            environment: {
-                keep: (_place, sets) => {
-                    kept.push(
-                        ...sets.filter(({ name }) => name === 'token').map(({ value }) => value),
-                    );
-
-                    return Promise.resolve(sets.filter(({ name }) => name !== 'token'));
-                },
-            },
-        });
-
-        deps.variables.apply(PLACE, deps.variables.generation(PLACE), [
-            { name: 'token', value: 'old' },
-        ]);
-        await runChain(
-            runOf([script('mandor.variables.set("token", "new"); mandor.variables.set("a", "1")')]),
+    /** The name says it, not the value: nobody had seen this one before the script set it. */
+    it('hides the value a script sets under a name marked secret, wherever it leaves', async () => {
+        const deps = depsOf();
+        const result = await runChain(
+            runOf(
+                [
+                    script(
+                        'mandor.variables.set("token", "fr3sh-value"); console.log("fr3sh-value")',
+                    ),
+                ],
+                { secretNames: ['token'] },
+            ),
             deps,
         );
+        const { effects, ...leaves } = result;
 
-        expect(kept).toEqual(['new']);
-        expect(deps.variables.values(PLACE)).toEqual({ a: '1' });
-    });
-
-    it('keeps every value in memory when the environment cannot take them, and logs it', async () => {
-        const deps = depsOf({
-            environment: { keep: () => Promise.reject(new Error('disk full')) },
-        });
-
-        await runChain(runOf([script('mandor.variables.set("token", "new")')]), deps);
-
-        expect(deps.variables.values(PLACE)).toEqual({ token: 'new' });
-        expect(deps.lines).toContainEqual([
-            'warn',
-            'a value a script set did not reach its environment: Error: disk full',
-        ]);
+        expect(effects).toEqual([{ kind: 'var', name: 'token', value: 'fr3sh-value' }]);
+        expect(deps.variables.values(PLACE)).toEqual({ token: 'fr3sh-value' });
+        expect(JSON.stringify(leaves)).not.toContain('fr3sh-value');
+        expect(sessionSecrets()).toContain('fr3sh-value');
     });
 });

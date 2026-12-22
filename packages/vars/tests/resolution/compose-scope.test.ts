@@ -30,6 +30,23 @@ describe('composeScope', () => {
         ]);
     });
 
+    /** The mark is of the name: a value a script puts under it is as secret as the one it covers. */
+    it('keeps a name declared secret as a secret when a script sets it', () => {
+        const scope = composeScope({
+            script: { TOKEN: 'fr3sh', page: '2' },
+            scriptSecret: ['TOKEN'],
+            environment: { TOKEN: 'tok_abcdefgh' },
+            secret: ['TOKEN'],
+        });
+        const { text, used } = resolveText('{{TOKEN}}/{{page}}', scope);
+
+        expect(text).toBe('fr3sh/2');
+        expect(used).toEqual([
+            { name: 'TOKEN', level: 'script', secret: true },
+            { name: 'page', level: 'script', secret: false },
+        ]);
+    });
+
     /**
      * Secrecy is declared on the variables of an environment, which is the only level whose
      * values come from a declaration the user wrote. The rest carry the field empty.

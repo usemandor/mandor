@@ -25,6 +25,7 @@ import {
     type EnvironmentScope,
     environmentScope,
 } from '../environment/environment-scope.js';
+import { scriptPlaceOf } from '../script/script-place.js';
 import type { ScriptVariablesPlace } from '../script/script-variables.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import { applyScriptEffects, noEffects } from './apply-script-effects.js';
@@ -33,7 +34,6 @@ import { requestPhoto } from './request-photo.js';
 import type { ResponsesInFlight } from './responses-in-flight.js';
 import {
     runSendChain,
-    scriptPlaceOf,
     varsOf,
     type ChainScripts,
     type RequestScriptList,
@@ -134,6 +134,7 @@ function runBefore(
 
     return runSendChain(deps, {
         ...run,
+        secretNames: scope.secretNames,
         list: requestScripts(scope.chain, input.request, 'onBeforeRequest'),
         snapshot: photoOf(scope, script, input.request, done),
         advance: (_snapshot, effects) => {
@@ -182,7 +183,7 @@ export async function scriptsBeforeSend(
     input: Omit<HttpSendRequest, 'sendId'>,
     signal: AbortSignal,
 ): Promise<BeforeSend> {
-    const at = scriptPlaceOf(place, input);
+    const at = await scriptPlaceOf(place, input);
 
     await deps.inFlight.settled(at, SCRIPT_LIMITS.chainMs, signal);
 
