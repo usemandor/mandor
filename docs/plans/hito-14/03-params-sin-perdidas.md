@@ -84,7 +84,7 @@ El plan no añade dependencias.
 en este plan: la barra de Request (fase 2) y el texto masivo de `packages/env` (fases 3 y 4). Si
 la fase 3 no llegara a usarlos, vuelven a `apps/sync`.
 
-### [ ] Fase 1: Una plantilla abierta ya no se come el texto de al lado
+### [x] Fase 1: Una plantilla abierta ya no se come el texto de al lado
 
 **Objetivo.** `{"a": "{{x", "b": "y}}"}` se valida y se formatea como dos textos, no como una
 plantilla.
