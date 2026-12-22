@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { docSectionOf } from '../../src/workspace/doc-section.js';
 
 function section(title: string, ...lines: string[]): string {
-    return docSectionOf({ title, body: lines.join('\n') });
+    return docSectionOf({ title, body: lines.join('\n') }, 1);
 }
 
 describe('a doc as a section of a longer text', () => {
@@ -22,6 +22,25 @@ describe('a doc as a section of a longer text', () => {
             '# Errores\n\nTodos llevan un código.',
         );
         expect(section('Errores', 'Errores', '=======', '', 'Texto.')).toBe('# Errores\n\nTexto.');
+    });
+
+    it.each([
+        ['Errores', '# **Errores**'],
+        ['Get [x] y z', '# Get \\[x\\] y `z`'],
+        ['Usa `npm`', '# Usa `npm`'],
+        ['A & B', '# A &amp; B'],
+        ['Uno Dos', 'Uno\\\nDos\n==='],
+    ])('knows %j when the doc writes it as %j', (title, heading) => {
+        expect(section(title, heading, '', 'Texto.')).toMatch(/^# .*\n\nTexto\.$/u);
+    });
+
+    it('keeps a title that says more than the title: where it leads', () => {
+        expect(section('Errores', '# [Errores](https://a.test)')).toBe(
+            '# Errores\n\n## [Errores](https://a.test)',
+        );
+        expect(section('Errores', '# [Errores][e]', '', '[e]: https://a.test')).toBe(
+            '# Errores\n\n## [Errores](<https://a.test>)',
+        );
     });
 
     it('keeps a first heading that is not the title, or not of the first level', () => {
@@ -103,9 +122,17 @@ describe('the links of a doc that leaves', () => {
         );
     });
 
-    it('leave a footnote and a reference nobody defines as they are written', () => {
-        const text = 'Dicho[^1] y [suelto].\n\n[^1]: nota';
+    it('leave a reference nobody defines as it is written', () => {
+        expect(section('Guía', 'Dicho y [suelto].')).toBe('# Guía\n\nDicho y [suelto].');
+    });
+});
 
-        expect(section('Guía', text)).toBe(`# Guía\n\n${text}`);
+describe('the footnotes of a doc', () => {
+    it('go under the place of the doc, so the first of each doc is another', () => {
+        const body = 'Dicho[^1].\n\n[^1]: Una nota.';
+
+        expect(docSectionOf({ title: 'Guía', body }, 2)).toBe(
+            '# Guía\n\nDicho[^2-1].\n\n[^2-1]: Una nota.',
+        );
     });
 });

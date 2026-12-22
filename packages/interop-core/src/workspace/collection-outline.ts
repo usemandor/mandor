@@ -8,7 +8,7 @@ import {
 import { childrenInOrder } from './children-in-order.js';
 import { collectionId, folderId, itemId } from './outline-ids.js';
 import { itemKindOf, type OutlineLoss, type UnwrittenKinds } from './outline-kind.js';
-import { nodeOf, type OutlineNode } from './outline-node.js';
+import { barredFor, nodeOf, type OutlineNode } from './outline-node.js';
 import { itemNoteOf } from './unkept-of-item.js';
 import { collectionNoteOf, levelNoteOf, type UnkeptLevels } from './unkept-parts.js';
 import { leftOutRoutes } from './unkept-routes.js';
@@ -45,7 +45,7 @@ function itemNode(
     );
     const barred = unreadableReasonOf(item) ?? rules.left.get(id);
 
-    return node.reason === undefined && barred !== undefined ? { ...node, reason: barred } : node;
+    return barredFor(node, barred);
 }
 
 /**

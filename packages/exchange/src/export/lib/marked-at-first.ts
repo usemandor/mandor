@@ -1,4 +1,9 @@
-import type { InteropScope, OutlineKind, OutlineNode } from '@mandor/interop-core';
+import {
+    type BesideKind,
+    besideKindOf,
+    type InteropScope,
+    type OutlineNode,
+} from '@mandor/interop-core';
 
 import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
 
@@ -7,8 +12,8 @@ import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
  * not: they are the workspace's, and leave when somebody says so. Its environments start marked,
  * because without the address of one the document describes an API and not where it is.
  */
-const STARTS_OUT: Readonly<Record<InteropScope, ReadonlySet<OutlineKind>>> = {
-    collection: new Set(['connection', 'doc', 'graphql', 'socketio']),
+const STARTS_OUT: Readonly<Record<InteropScope, ReadonlySet<BesideKind | undefined>>> = {
+    collection: new Set(['connection', 'doc']),
     workspace: new Set(),
 };
 
@@ -19,7 +24,7 @@ export function markedAtFirst(
     scope: InteropScope,
 ): Set<string> {
     const out = new Set(
-        outline.filter(({ kind }) => STARTS_OUT[scope].has(kind)).map(({ id }) => id),
+        outline.filter(({ kind }) => STARTS_OUT[scope].has(besideKindOf(kind))).map(({ id }) => id),
     );
 
     return new Set(offered.flatMap(pickableIds).filter((id) => !out.has(id)));

@@ -21,4 +21,33 @@ describe('what a document says of itself', () => {
         );
         expect(documentDescriptionOf({ docs: docs.slice(1) })).toBe('# Errores\n\n## Códigos');
     });
+
+    it('ends what one of them leaves open, so it does not take the next', () => {
+        const docs = [doc('Instalar', '```sh\nnpm i'), doc('Errores', '<!-- borrador')];
+
+        expect(documentDescriptionOf({ description: '~~~\nhola', docs })).toBe(
+            '~~~\nhola\n~~~\n\n# Instalar\n\n```sh\nnpm i\n```\n\n# Errores\n\n<!-- borrador',
+        );
+    });
+
+    it('keeps the links and the footnotes of each apart', () => {
+        const docs = [doc('Uno', 'Ver [a] y[^1].\n\n[^1]: nota'), doc('Dos', 'Y[^1].\n\n[^1]: otra')];
+        const description = 'Lee [a].\n\n[a]: https://a.test';
+
+        expect(documentDescriptionOf({ description, docs })).toBe(
+            [
+                'Lee [a](<https://a.test>).',
+                '# Uno',
+                'Ver [a] y[^1-1].',
+                '[^1-1]: nota',
+                '# Dos',
+                'Y[^2-1].',
+                '[^2-1]: otra',
+            ].join('\n\n'),
+        );
+    });
+
+    it('starts with the docs when the workspace says nothing', () => {
+        expect(documentDescriptionOf({ description: ' \n', docs: [doc('Uno', '')] })).toBe('# Uno');
+    });
 });

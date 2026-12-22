@@ -1,10 +1,10 @@
 import { type InteropServer, writtenServerVariables } from '@mandor/interop-core';
 
-/** The scheme, which may be a variable, and the person of an address are no part of its host. */
-const ADDRESS =
-    /^(?:(?:[a-z][a-z0-9+.-]*|\{[^{}]+\}):\/\/)?(?:[^/?#@]*@)?(?<host>[^/?#]*)(?<pathname>[^?#]*)/iu;
+import { ADDRESS_BESIDE, addressBeside, type AddressParts } from '../document/address-beside.js';
 
-type Place = { host: string; pathname?: string };
+/** The person and the query of an address are no part of its place. The scheme may be a variable. */
+const ADDRESS =
+    /^(?:(?<scheme>[a-z][a-z0-9+.-]*|\{[^{}]+\}):\/\/)?(?:[^/?#@]*@)?(?<host>[^/?#]*)(?<pathname>[^?#]*)/iu;
 
 /**
  * The servers of the document, from the connections the workspace holds. The format wants the
@@ -25,35 +25,36 @@ export function serversOfDocument(
 }
 
 function serverOf(server: InteropServer): Record<string, unknown> {
-    const place = placeOf(server.url);
+    const { host, pathname, scheme } = partsOf(server.url);
+    const beside = addressBeside({ host, pathname, scheme }, server.protocol);
 
     return {
-        ...place,
+        host,
+        ...(pathname === '' ? {} : { pathname }),
         protocol: server.protocol,
+        ...(beside === undefined ? {} : { [ADDRESS_BESIDE]: beside }),
         ...(server.description === undefined ? {} : { description: server.description }),
-        ...writtenServerVariables(variablesIn(place, server.variables)),
+        ...writtenServerVariables(variablesIn(beside ?? `${host}${pathname}`, server.variables)),
         ...(server.security.length === 0 ? {} : { security: securityOf(server.security) }),
         ...server.extras,
     };
 }
 
-function placeOf(url: string): Place {
-    const { host = '', pathname = '' } = ADDRESS.exec(url)?.groups ?? {};
+function partsOf(url: string): AddressParts {
+    const { host = '', pathname = '', scheme } = ADDRESS.exec(url)?.groups ?? {};
 
-    if (host === '') {
-        return { host: url };
-    }
-
-    return pathname === '' || pathname === '/' ? { host } : { host, pathname };
+    return host === ''
+        ? { host: url, pathname: '' }
+        : { host, pathname: pathname.replace(/^\/$/u, ''), scheme };
 }
 
-/** Only what the host and the path name: the document has no query to use the others in. */
+/** Only what the address names here: the document has no query to use the others in. */
 function variablesIn(
-    { host, pathname = '' }: Place,
+    address: string,
     variables: InteropServer['variables'],
 ): InteropServer['variables'] {
     return Object.fromEntries(
-        Object.entries(variables).filter(([name]) => `${host}${pathname}`.includes(`{${name}}`)),
+        Object.entries(variables).filter(([name]) => address.includes(`{${name}}`)),
     );
 }
 

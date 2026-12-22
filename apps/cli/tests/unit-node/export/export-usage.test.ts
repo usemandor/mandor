@@ -27,6 +27,9 @@ describe('the help of mandor export', () => {
 
         expect(continued).toHaveLength(2);
         expect(continued.every((line) => line.endsWith(' \\'))).toBe(true);
-        expect(written.every((line) => line.length <= 100)).toBe(true);
+    });
+
+    it('fits the width of a terminal', () => {
+        expect(EXPORT_USAGE.split('\n').filter((line) => line.length > 100)).toEqual([]);
     });
 });

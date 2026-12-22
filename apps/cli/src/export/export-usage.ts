@@ -5,8 +5,9 @@ export const EXPORT_USAGE = `Usage: mandor export <address> --format <format> [o
 Writes what the app exports, taken out of a workspace of Mandor Request or Mandor Realtime on
 this machine: the document of a format, as the window writes it. An address that names a
 workspace exports all of it, with its connections, environments and docs; one that names a
-collection, a folder or a request exports that, with the environments as its servers. The document goes to stdout and what is told goes to stderr,
-so it can be piped; --out writes it to a file instead.
+collection, a folder or a request exports that, and an openapi lists its environments as servers.
+The document goes to stdout and what is told goes to stderr, so it can be piped; --out writes it
+to a file instead.
 
 The address names things as in "mandor run": by the names the app shows, joined with "/", as in
 "Payments/Orders". "mandor ls" prints every name and id.
@@ -44,8 +45,8 @@ Where the workspaces are (default: the origins Mandor shows on this machine):
 
   -h, --help               Show this help
 
---repo, --env, --doc and --connection repeat; --tags and --exclude-tags also take several names with commas. The
-value of a secret is never in the document, whatever these options say.
+--repo, --env, --doc and --connection repeat; --tags and --exclude-tags also take several names
+with commas. The value of a secret is never in the document, whatever these options say.
 
 Examples:
   mandor export "Payments/Orders" --format openapi --out openapi.yaml

@@ -28,9 +28,12 @@ export function templatedUrlOf(
     return { url, variables: named };
 }
 
-/** The value a document may tell of a variable: one that is off or secret has none. */
+/**
+ * The value a document may tell of a variable: one that is off or secret has none. Of two rows
+ * with one name the last is the one that is sent, and a secret in any of them makes it secret.
+ */
 export function tellableValueOf(name: string, variables: readonly Variable[]): string | undefined {
-    return variables.find(
-        (variable) => variable.name === name && variable.enabled && !variable.secret,
-    )?.value;
+    const rows = variables.filter((variable) => variable.enabled && variable.name === name);
+
+    return rows.some(({ secret }) => secret) ? undefined : rows.at(-1)?.value;
 }

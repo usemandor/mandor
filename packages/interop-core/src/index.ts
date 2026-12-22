@@ -91,7 +91,7 @@ export { childrenInOrder, inSequence } from './workspace/children-in-order.js';
 export { workspaceToIr } from './workspace/workspace-to-interop.js';
 export { selectWorkspaceData } from './workspace/select-workspace-data.js';
 export { type BesideKind, workspaceDataInScope } from './workspace/workspace-data-in-scope.js';
-export { type OutlineKind, type OutlineLoss } from './workspace/outline-kind.js';
+export { besideKindOf, type OutlineKind, type OutlineLoss } from './workspace/outline-kind.js';
 export { type UnkeptParts } from './workspace/unkept-parts.js';
 export { type OutlineNode } from './workspace/outline-node.js';
 export { outlineNodeSchema, workspaceOutline } from './workspace/workspace-outline.js';

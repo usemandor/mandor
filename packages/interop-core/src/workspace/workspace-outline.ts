@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { collectionNode, type OutlineRules } from './collection-outline.js';
 import { connectionId, docId, environmentId, SETTINGS_ID } from './outline-ids.js';
-import { nodeOf, type OutlineNode } from './outline-node.js';
+import { barredFor, nodeOf, type OutlineNode } from './outline-node.js';
 import {
     connectionKindOf,
     OUTLINE_KINDS,
@@ -98,9 +98,7 @@ function environmentNode(
         unwritten,
     );
 
-    return node.reason === undefined && server.reason !== undefined
-        ? { ...node, reason: server.reason }
-        : node;
+    return barredFor(node, server.reason);
 }
 
 const NOTHING_LEFT: ReadonlyMap<string, OutlineLoss> = new Map();

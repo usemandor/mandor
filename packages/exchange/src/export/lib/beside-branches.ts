@@ -1,4 +1,4 @@
-import type { OutlineKind, OutlineNode } from '@mandor/interop-core';
+import { type BesideKind, besideKindOf, type OutlineNode } from '@mandor/interop-core';
 
 import type { ChoiceNode } from '../../choice/lib/choice-state.js';
 
@@ -7,10 +7,17 @@ type BesideBranch = 'docs' | 'servers';
 
 const BRANCHES = ['servers', 'docs'] as const satisfies readonly BesideBranch[];
 
-const KINDS: Readonly<Record<BesideBranch, ReadonlySet<OutlineKind>>> = {
-    docs: new Set(['doc']),
-    servers: new Set(['connection', 'environment', 'graphql', 'socketio']),
+const BRANCH_OF: Readonly<Record<BesideKind, BesideBranch>> = {
+    connection: 'servers',
+    doc: 'docs',
+    environment: 'servers',
 };
+
+function branchOf({ kind }: OutlineNode): BesideBranch | undefined {
+    const beside = besideKindOf(kind);
+
+    return beside === undefined ? undefined : BRANCH_OF[beside];
+}
 
 /**
  * The outline of a collection as the export offers it: what the document takes along of the
@@ -25,9 +32,9 @@ export function besideBranches(
 ): ChoiceNode[] {
     const branches = BRANCHES.map((branch) => ({
         branch,
-        children: drawn(nodes.filter(({ kind }) => KINDS[branch].has(kind))),
+        children: drawn(nodes.filter((node) => branchOf(node) === branch)),
     }));
-    const rest = nodes.filter(({ kind }) => !BRANCHES.some((branch) => KINDS[branch].has(kind)));
+    const rest = nodes.filter((node) => branchOf(node) === undefined);
 
     return [
         ...branches

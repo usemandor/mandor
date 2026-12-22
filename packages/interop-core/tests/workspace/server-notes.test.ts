@@ -1,4 +1,4 @@
-import type { Connection, Environment, Variable } from '@mandor/schema';
+import { createConnection, type Environment, type Variable } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { environmentServerNoteOf } from '../../src/workspace/server-notes.js';
@@ -31,7 +31,7 @@ function environment(id: string, variables: Variable[]): Environment {
 
 const DATA: WorkspaceData = {
     name: 'Pasarela',
-    connections: [{ id: 'c', name: 'C', transport: 'websocket' } as Connection],
+    connections: [createConnection({ id: 'c', name: 'C', url: 'wss://a.test' })],
     environments: [
         environment('staging', [ADDRESS, { ...ADDRESS, name: 'token', enabled: false }]),
         environment('vacio', [{ ...ADDRESS, name: 'host' }]),

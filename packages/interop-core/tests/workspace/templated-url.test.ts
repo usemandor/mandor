@@ -43,4 +43,14 @@ describe('the value a document may tell of a variable', () => {
         expect(tellableValueOf('room', VARIABLES)).toBeUndefined();
         expect(tellableValueOf('key', VARIABLES)).toBeUndefined();
     });
+
+    it('is the last of two rows with one name, as it is sent, and none if any is a secret', () => {
+        const row = { name: 'host', value: 'a.test', enabled: true, secret: false };
+        const last = { ...row, value: 'b.test' };
+
+        expect(tellableValueOf('host', [row, last])).toBe('b.test');
+        expect(tellableValueOf('host', [row, { ...last, enabled: false }])).toBe('a.test');
+        expect(tellableValueOf('host', [{ ...row, secret: true }, last])).toBeUndefined();
+        expect(tellableValueOf('host', [row, { ...last, secret: true }])).toBeUndefined();
+    });
 });

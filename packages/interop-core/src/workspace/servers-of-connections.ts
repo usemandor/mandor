@@ -27,9 +27,9 @@ export function serverOfConnection(
 }
 
 /**
- * The address with its scheme in sight. One that opens with a variable (`{{baseUrl}}/ws`) takes
- * its scheme from the value, and a document says the protocol and the host apart: with the
- * variable left in the host, the scheme would be read twice.
+ * The address with its scheme in sight. One that opens with a variable (`{{baseUrl}}/ws`,
+ * `{{scheme}}://a.test`) takes its scheme from the value, and a document says the protocol and
+ * the host apart: with the variable left in place, the scheme would be read twice, or not at all.
  */
 function addressOf(url: string, variables: readonly Variable[]): string {
     const [opening] = scanTemplate(url);
@@ -39,8 +39,9 @@ function addressOf(url: string, variables: readonly Variable[]): string {
     }
 
     const value = tellableValueOf(opening.name, variables) ?? '';
+    const written = url.replace(`{{${opening.name}}}`, () => value);
 
-    return SCHEME.test(value) ? url.replace(`{{${opening.name}}}`, () => value) : url;
+    return SCHEME.test(written) ? written : url;
 }
 
 function descriptionOf({ description = '' }: Connection): Pick<InteropServer, 'description'> {

@@ -185,17 +185,20 @@ test falla si pierde algo sin declararlo.
   repite es el comando de la CLI.
 - **Docs en la descripción** (`docInDescription`). Cada doc es una sección de `info.description`,
   detrás de la descripción de la colección: su título como `#` y su texto debajo, con los títulos
-  un nivel más abajo si alguno quedaría a la altura del suyo. Las referencias de Markdown se
-  escriben donde se usan, para que dos docs no se tomen los enlaces, y un enlace `mandor://` deja
-  sus palabras y pierde la dirección. Se corta el texto por la posición de cada nodo
-  (`mdast-util-from-markdown`): lo que nadie cambia sale como se escribió. Al importar vuelve como
-  descripción de la colección, no como docs.
+  un nivel más abajo si alguno quedaría a la altura del suyo. Ningún texto toca al siguiente
+  (`interop-core/src/markdown/`): las referencias se escriben donde se usan, las notas al pie
+  llevan el número del doc y un bloque de código o un comentario sin cerrar se cierra. Un enlace o
+  una imagen `mandor://` deja sus palabras y pierde la dirección. Se edita el texto por la posición
+  de cada nodo: lo que nadie cambia sale como se escribió. Al importar vuelve como descripción de
+  la colección, no como docs.
 - **Servidores.** Un entorno lo es por su `baseUrl`; sin ella no sale y el diálogo dice por qué
   (`noServerAddress`). Una conexión sale con su nombre, su descripción y su dirección, leída contra
   su propio entorno. En los dos, `{{var}}` se escribe `{var}` y se declara con su valor; de una
   secreta, apagada o sin definir sale el nombre con el valor vacío. Una conexión que empieza por una
   variable (`{{baseUrl}}/ws`) toma de su valor el protocolo y el host, que AsyncAPI guarda aparte.
-  Headers, params y auth de la conexión no salen.
+  Lo que esas partes no dicen (un esquema en una variable sin valor, un Socket.IO por `http`) va
+  en `x-mandor-url`, y al importar vuelve la misma dirección. Headers, params y auth de la conexión
+  no salen.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona

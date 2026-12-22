@@ -76,4 +76,20 @@ describe('one connection as the server it dials', () => {
             variables: { baseUrl: { default: '' } },
         });
     });
+
+    it('takes the scheme an address keeps in a variable of its own', () => {
+        const scheme = { name: 'scheme', value: 'wss', enabled: true, secret: false };
+        const opened = connection({ url: '{{scheme}}://a.test/live' });
+
+        expect(serverOfConnection(opened, [scheme])).toMatchObject({
+            url: 'wss://a.test/live',
+            protocol: 'wss',
+            variables: {},
+        });
+        expect(serverOfConnection(opened, [])).toMatchObject({
+            url: '{scheme}://a.test/live',
+            protocol: 'ws',
+            variables: { scheme: { default: '' } },
+        });
+    });
 });

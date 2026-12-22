@@ -2,7 +2,7 @@ import type { Environment } from '@mandor/schema';
 
 import type { InteropServer } from '../ir/interop-document.js';
 import { urlProtocolOf } from '../ir/url-protocol.js';
-import { templatedUrlOf } from './templated-url.js';
+import { tellableValueOf, templatedUrlOf } from './templated-url.js';
 
 /**
  * The environments as the servers a document offers, read the other way of what an import
@@ -33,11 +33,11 @@ export function serversOfEnvironments(environments: readonly Environment[]): Int
     return servers;
 }
 
-/** The address an environment says, with its placeholders; none when its `baseUrl` is missing, off or empty. */
+/** The address an environment says, with its placeholders; none when it has no `baseUrl` to tell, or an empty one. */
 export function serverAddressOf({ variables }: Environment): string | undefined {
-    return variables.find(
-        ({ enabled, name, value }) => name === 'baseUrl' && enabled && value !== '',
-    )?.value;
+    const address = tellableValueOf('baseUrl', variables);
+
+    return address === '' ? undefined : address;
 }
 
 function nameOf(environment: Environment, seen: Map<string, number>): string {

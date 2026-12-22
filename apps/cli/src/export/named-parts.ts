@@ -1,8 +1,8 @@
 import {
     type BesideKind,
+    besideKindOf,
     type InteropFormat,
     type InteropScope,
-    type OutlineKind,
     type WorkspaceData,
     workspaceOutline,
 } from '@mandor/interop-core';
@@ -13,13 +13,6 @@ import { UsageError } from '../cli/usage-error.js';
 export type NamedParts = Readonly<Record<BesideKind, readonly string[]>>;
 
 const KINDS = ['connection', 'doc', 'environment'] as const satisfies readonly BesideKind[];
-
-/** The nodes of the outline each kind answers for: a connection is one kind there per transport. */
-const DRAWN_AS: Readonly<Record<BesideKind, ReadonlySet<OutlineKind>>> = {
-    connection: new Set(['connection', 'graphql', 'socketio']),
-    doc: new Set(['doc']),
-    environment: new Set(['environment']),
-};
 
 /** What a format needs of a thing it has a place for, when the thing may not have it. */
 const NEEDS: Readonly<Record<BesideKind, string>> = {
@@ -72,7 +65,7 @@ export function refuseNoPlace(format: InteropFormat, data: WorkspaceData, named:
 
     for (const kind of KINDS.filter((each) => named[each].length > 0)) {
         const labels = barred
-            .filter((node) => DRAWN_AS[kind].has(node.kind))
+            .filter((node) => besideKindOf(node.kind) === kind)
             .map(({ label }) => label);
 
         if (labels.length > 0) {

@@ -89,10 +89,9 @@ describe('writing the servers of the document', () => {
     });
 
     it.each([
-        ['{baseUrl}/live', { host: '{baseUrl}', pathname: '/live' }],
-        ['{scheme}://a.test/live', { host: 'a.test', pathname: '/live' }],
-        ['wss://ana:clave@a.test:8080/', { host: 'a.test:8080' }],
-        ['wss://[::1]:8080#top', { host: '[::1]:8080' }],
+        ['WS://ana:clave@a.test:8080/', { host: 'a.test:8080' }],
+        ['ws://[::1]:8080#top', { host: '[::1]:8080' }],
+        ['a.test/live', { host: 'a.test', pathname: '/live' }],
         ['', { host: '' }],
     ])('reads the host and the path of %j', (url, place) => {
         const servers = serversOfDocument([
@@ -100,5 +99,24 @@ describe('writing the servers of the document', () => {
         ]);
 
         expect(servers['uno']).toEqual({ ...place, protocol: 'ws' });
+    });
+
+    it.each([
+        ['{baseUrl}/live', { host: '{baseUrl}', pathname: '/live' }, '{baseUrl}/live', 'baseUrl'],
+        ['{baseUrl}?t={t}', { host: '{baseUrl}' }, '{baseUrl}', 'baseUrl'],
+        ['{Scheme}://a.test', { host: 'a.test' }, '{Scheme}://a.test', 'Scheme'],
+    ])('says beside its parts the address %j, with its variable', (url, place, beside, name) => {
+        const filled = { default: '' };
+        const variables = { baseUrl: filled, Scheme: filled, t: filled };
+        const servers = serversOfDocument([
+            { name: 'uno', url, protocol: 'ws', security: [], variables, extras: {} },
+        ]);
+
+        expect(servers['uno']).toEqual({
+            ...place,
+            protocol: 'ws',
+            'x-mandor-url': beside,
+            variables: { [name]: filled },
+        });
     });
 });

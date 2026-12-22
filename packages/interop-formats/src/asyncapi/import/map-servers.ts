@@ -7,6 +7,7 @@ import {
 } from '@mandor/interop-core';
 
 import { securityNamesOf } from './map-security.js';
+import { ADDRESS_BESIDE } from '../document/address-beside.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 const KNOWN = [
@@ -18,6 +19,7 @@ const KNOWN = [
     'security',
     'variables',
     'description',
+    ADDRESS_BESIDE,
 ];
 
 /**
@@ -36,11 +38,12 @@ export function serversOf(
         .map((server) => {
             const rawServer = rawNamed(raw, 'servers', server.id());
             const description = rawServer?.['description'];
+            const address = rawServer?.[ADDRESS_BESIDE];
 
             return {
                 name: server.id(),
                 ...(typeof description === 'string' ? { description } : {}),
-                url: server.url(),
+                url: typeof address === 'string' ? address : server.url(),
                 protocol: server.protocol(),
                 security: securityNamesOf(rawServer?.['security'], schemes),
                 variables: readServerVariables(rawServer?.['variables']),
