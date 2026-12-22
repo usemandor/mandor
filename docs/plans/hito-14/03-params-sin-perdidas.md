@@ -222,7 +222,7 @@ file packages/env/tests/key-value-bulk.property.test.ts
 matches packages/env/src/components/key-value /unchangedEdges/
 ```
 
-### [ ] Fase 5: El recorrido queda probado de la tecla al disco
+### [x] Fase 5: El recorrido queda probado de la tecla al disco
 
 **Objetivo.** Una prueba de punta a punta dice que lo editado en la URL y en el texto masivo de
 Request llega al archivo sin perder filas.
