@@ -177,6 +177,25 @@ test falla si pierde algo sin declararlo.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.
+- **Lo que acompaña a una colección.** Un formato declara en `beside` qué toma del workspace junto
+  a una colección: OpenAPI, entornos y docs; AsyncAPI, conexiones y docs. El diálogo los ofrece en
+  las ramas «Servidores» y «Docs», encima de la colección, y el archivo lleva solo lo marcado. Los
+  entornos empiezan marcados, porque sin su dirección el documento no dice dónde está la API; docs
+  y conexiones, no: son del workspace y nadie los pidió. La selección no se guarda: la receta que se
+  repite es el comando de la CLI.
+- **Docs en la descripción** (`docInDescription`). Cada doc es una sección de `info.description`,
+  detrás de la descripción de la colección: su título como `#` y su texto debajo, con los títulos
+  un nivel más abajo si alguno quedaría a la altura del suyo. Las referencias de Markdown se
+  escriben donde se usan, para que dos docs no se tomen los enlaces, y un enlace `mandor://` deja
+  sus palabras y pierde la dirección. Se corta el texto por la posición de cada nodo
+  (`mdast-util-from-markdown`): lo que nadie cambia sale como se escribió. Al importar vuelve como
+  descripción de la colección, no como docs.
+- **Servidores.** Un entorno lo es por su `baseUrl`; sin ella no sale y el diálogo dice por qué
+  (`noServerAddress`). Una conexión sale con su nombre, su descripción y su dirección, leída contra
+  su propio entorno. En los dos, `{{var}}` se escribe `{var}` y se declara con su valor; de una
+  secreta, apagada o sin definir sale el nombre con el valor vacío. Una conexión que empieza por una
+  variable (`{{baseUrl}}/ws`) toma de su valor el protocolo y el host, que AsyncAPI guarda aparte.
+  Headers, params y auth de la conexión no salen.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona
@@ -372,8 +391,12 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   openapi, postman, insomnia, bruno, mandor; Realtime: asyncapi, insomnia, bruno, mandor); otro
   sale 2 con los que sí escribe. Sin `--out` el documento va a stdout y lo que se cuenta, a
   stderr; `--out` es un archivo, o una carpeta (si existe o el formato escribe varios archivos).
-  Se ajusta con `--title`, `--doc-version` (solo openapi y asyncapi), `--env` (repetible) y
-  `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). **Salida estable**:
+  Se ajusta con `--title`, `--doc-version` (solo openapi y asyncapi), `--env`, `--doc` y
+  `--connection` (repetibles, por nombre o id; un doc, por título o archivo; salen en el orden
+  pedido) y `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). Una colección
+  lleva solo los docs y conexiones que se nombran; un workspace los lleva todos, o solo los
+  nombrados. Un nombre que nadie tiene, o algo sin sitio en el formato, sale 2. La página para leer
+  la hace un visor de fuera (`npx @redocly/cli build-docs`), no Mandor. **Salida estable**:
   el mismo workspace da los mismos bytes cada vez, sin fecha ni id sorteado; `--check` se apoya
   en eso: no escribe, compara bytes con lo que hay en `--out` y sale 1 nombrando cada archivo que
   falta o difiere. Sale 2 si falta `--out` con `--check`, el formato no es el de la app o no hay
@@ -519,10 +542,10 @@ nuevo en el aviso pide una fila aquí o un nombre distinto.
 
 Propuestas que se pensaron, o se empezaron, y no entran. Volver a abrir una pide un motivo nuevo.
 
-| Propuesta                                                                      | Motivo                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Params como JSON: vista o editor del objeto, y también «pegar JSON como filas» | Una query es una lista plana de textos y JSON un árbol con tipos. La vista enseña números, booleanos y listas que el servidor recibe como texto, y en una de tres formas de lista que cada framework lee distinto. Sería una cuarta vista del mismo dato, sincronizada para siempre; la tabla y la URL ya lo cubren. Se construyó en la rama `feat/params-como-json` y se dejó: sus arreglos de pérdida de datos se rescataron aparte |
-| Archivo de entregas (`--config`) y documento legible en `mandor export`        | Se consultó y no se eligió; el documento legible es tema de docs                                                                                                                                                                                                                                                                                                                                                                      |
+| Propuesta                                                                                             | Motivo                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Params como JSON: vista o editor del objeto, y también «pegar JSON como filas»                        | Una query es una lista plana de textos y JSON un árbol con tipos. La vista enseña números, booleanos y listas que el servidor recibe como texto, y en una de tres formas de lista que cada framework lee distinto. Sería una cuarta vista del mismo dato, sincronizada para siempre; la tabla y la URL ya lo cubren. Se construyó en la rama `feat/params-como-json` y se dejó: sus arreglos de pérdida de datos se rescataron aparte |
+| Archivo de entregas (`--config`), entrega guardada por cliente y página HTML propia en la exportación | Una entrega se repite con un comando de la CLI escrito en el pipeline, y la página la dibuja cualquier visor de OpenAPI con los docs ya dentro. Guardar la selección pide un objeto más en el workspace, y una página propia, mantener un visor que ya existe hecho                                                                                                                                                                   |
 
 ## Publicación
 

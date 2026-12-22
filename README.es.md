@@ -116,6 +116,11 @@ un script que vino de otra persona espera tu aprobación. Los detalles están en
 **Entra y sal cuando quieras.** Exporta un workspace, una colección o una carpeta como OpenAPI,
 AsyncAPI, Postman, Insomnia, Bruno o un archivo de Mandor. Nada te retiene aquí salvo la app misma.
 
+**Documentación que acompaña a tu API.** Al exportar una colección a OpenAPI o AsyncAPI eliges los
+requests, los servidores y los docs de tu workspace que van dentro. Tus primeros pasos y tu guía de
+errores abren el documento como secciones de su descripción, así que cualquier visor los muestra
+encima de los endpoints.
+
 **Una herramienta de escritorio de verdad.** Paleta de comandos, navegación con teclado, temas
 claro y oscuro, en inglés y en español.
 
@@ -187,6 +192,16 @@ para otro programa. Los secretos solo llegan por `--var` o por variables llamada
 
 Mantén al día tu OpenAPI publicado: `mandor export --check` no escribe nada y falla cuando el
 archivo de tu repositorio ya no coincide con la colección de la que sale.
+
+Dale a un cliente una sola página con lo que necesita: los requests, el servidor y los docs que
+elijas, dibujados por cualquier visor de OpenAPI. Con Redocly es un archivo HTML que puedes enviar
+o alojar donde quieras, y `--inlineBundle` deja sus scripts dentro:
+
+```sh
+mandor export "Pagos/Público" --format openapi --env Producción \
+  --doc "Primeros pasos" --doc Errores --out pagos.yaml
+npx @redocly/cli build-docs pagos.yaml --inlineBundle --output pagos.html
+```
 
 ## Deja que tu agente de IA lo use
 

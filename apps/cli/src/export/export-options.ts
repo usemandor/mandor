@@ -21,6 +21,8 @@ const OPTIONS = {
     title: { type: 'string' },
     'doc-version': { type: 'string' },
     env: { type: 'string', multiple: true },
+    doc: { type: 'string', multiple: true },
+    connection: { type: 'string', multiple: true },
     without: { type: 'string', multiple: true },
     help: { type: 'boolean', short: 'h' },
 } as const;
@@ -47,6 +49,10 @@ export type ExportOptions = {
     docVersion: string | null;
     /** Only these environments come out, by name or id; empty keeps them all. */
     envs: string[];
+    /** The docs that come out, by title or file: only these of a workspace, and these along with a collection. */
+    docs: string[];
+    /** The connections that come out, by name or id, as the docs do. */
+    connections: string[];
     /** The parts that do not come out. */
     without: Part[];
     help: boolean;
@@ -69,6 +75,7 @@ function partsOf(words: string[]): Part[] {
 /** Two options that ask for opposite things, or that have nothing to act on, are a command written wrong. */
 function refuseContradiction(asked: {
     envs: readonly string[];
+    docs: readonly string[];
     without: readonly Part[];
     check: boolean;
     out: string | undefined;
@@ -77,6 +84,10 @@ function refuseContradiction(asked: {
         throw new UsageError(
             '--env keeps environments and --without environments drops them: pick one.',
         );
+    }
+
+    if (asked.docs.length > 0 && asked.without.includes('docs')) {
+        throw new UsageError('--doc keeps docs and --without docs drops them: pick one.');
     }
 
     if (asked.check && (asked.out === undefined || asked.out === STDOUT)) {
@@ -106,8 +117,15 @@ export function exportOptions(args: readonly string[]): ExportOptions {
 
     const without = partsOf(commaListOf(values.without));
     const envs = listOf(values.env);
+    const docs = listOf(values.doc);
 
-    refuseContradiction({ envs, without, check: values.check === true && !help, out: values.out });
+    refuseContradiction({
+        envs,
+        docs,
+        without,
+        check: values.check === true && !help,
+        out: values.out,
+    });
 
     return {
         address: textOf(address),
@@ -122,6 +140,8 @@ export function exportOptions(args: readonly string[]): ExportOptions {
         title: textOf(values.title),
         docVersion: textOf(values['doc-version']),
         envs,
+        docs,
+        connections: listOf(values.connection),
         without,
         help,
     };

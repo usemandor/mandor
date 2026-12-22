@@ -9,6 +9,7 @@ import {
     SCRIPT,
     SECRET,
     seedChat,
+    seedDocs,
     seedExportable,
     seedProduction,
     seedSecret,
@@ -20,6 +21,7 @@ beforeEach(async () => {
     fixture = await startCliFixture();
     await seedExportable(fixture);
     await seedProduction(fixture);
+    await seedDocs(fixture);
     await seedChat(fixture);
 });
 
@@ -80,6 +82,47 @@ describe('an export tailored to a delivery', () => {
     it('refuses an environment the workspace does not have, and names the ones it has', async () => {
         await expect(textOf('Payments', 'openapi', { envs: ['Staging'] })).rejects.toThrow(
             'No environment is named "Staging". The workspace has: Local, Production.',
+        );
+    });
+
+    it('puts the docs that are named in the description of a collection, in their order', async () => {
+        const plain = await textOf('Payments/Orders', 'openapi');
+        const told = await textOf('Payments/Orders', 'openapi', {
+            docs: ['Getting started', 'errors'],
+        });
+
+        expect(plain).not.toContain('Ask for a key.');
+        expect(told).toContain('Ask for a key.');
+        expect(told.indexOf('# Getting started')).toBeLessThan(told.indexOf('# Errors'));
+    });
+
+    it('puts the docs of a whole workspace unless some are named or none is wanted', async () => {
+        const all = await textOf('Payments', 'openapi');
+        const one = await textOf('Payments', 'openapi', { docs: ['Errors'] });
+
+        expect(all).toContain('# Getting started');
+        expect(all).toContain('# Errors');
+        expect(one).not.toContain('# Getting started');
+        expect(one).toContain('# Errors');
+        expect(await textOf('Payments', 'openapi', { without: ['docs'] })).not.toContain(
+            '# Errors',
+        );
+    });
+
+    it('writes a connection as the server of a collection of messages when it is named', async () => {
+        const plain = await textOf('Chat/Events', 'asyncapi');
+        const served = await textOf('Chat/Events', 'asyncapi', { connections: ['Live'] });
+
+        expect(plain).not.toContain('chat.test');
+        expect(served).toContain('host: chat.test');
+    });
+
+    it('refuses what the format would leave out without a word', async () => {
+        await expect(textOf('Payments/Orders', 'postman', { docs: ['Errors'] })).rejects.toThrow(
+            'postman has no place for the doc "Errors" in the export of a collection.',
+        );
+        await expect(textOf('Payments', 'postman', { docs: ['Errors'] })).rejects.toThrow(
+            'postman has no place for the doc "Errors".',
         );
     });
 

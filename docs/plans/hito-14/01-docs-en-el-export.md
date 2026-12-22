@@ -145,7 +145,7 @@ común los pinta.
 
 **Cierre.** `npm run ci:test -- packages/interop-core/tests packages/interop-formats/tests`.
 
-### [ ] Fase 4: La CLI elige documentos y conexiones, y la guía explica cómo sacar la página
+### [x] Fase 4: La CLI elige documentos y conexiones, y la guía explica cómo sacar la página
 
 **Objetivo.** `mandor export` hace la misma entrega que el diálogo, repetible en CI.
 

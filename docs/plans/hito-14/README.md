@@ -7,6 +7,6 @@ params como JSON, cuya vista se descartó.
 
 | Plan                            | Entrega                                                                                    | Prerequisitos | Estado   |
 | ------------------------------- | ------------------------------------------------------------------------------------------ | ------------- | -------- |
-| [01](01-docs-en-el-export.md)   | Al exportar se elige qué documentos y qué servidores van dentro del OpenAPI o del AsyncAPI | H13 cerrado   | en curso |
+| [01](01-docs-en-el-export.md)   | Al exportar se elige qué documentos y qué servidores van dentro del OpenAPI o del AsyncAPI | H13 cerrado   | hecho    |
 | [02](02-variables-de-script.md) | Lo que un script fija sale en ese envío, se queda en esta máquina y se ve                  | ninguno       | hecho    |
 | [03](03-params-sin-perdidas.md) | Escribir en la URL o en el texto masivo de Params no borra lo que ahí no se ve             | ninguno       | hecho    |

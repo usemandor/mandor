@@ -4,8 +4,8 @@ export const EXPORT_USAGE = `Usage: mandor export <address> --format <format> [o
 
 Writes what the app exports, taken out of a workspace of Mandor Request or Mandor Realtime on
 this machine: the document of a format, as the window writes it. An address that names a
-workspace exports all of it, with its connections and environments; one that names a collection,
-a folder or a request exports that. The document goes to stdout and what is told goes to stderr,
+workspace exports all of it, with its connections, environments and docs; one that names a
+collection, a folder or a request exports that, with the environments as its servers. The document goes to stdout and what is told goes to stderr,
 so it can be piped; --out writes it to a file instead.
 
 The address names things as in "mandor run": by the names the app shows, joined with "/", as in
@@ -23,6 +23,11 @@ How it is tailored, for a delivery to somebody else:
   --title <text>           The title of the document, in place of the name of the workspace
   --doc-version <text>     Its version (openapi and asyncapi have a place for it)
   --env <name>             Keep only this environment, by name or id, as the servers (repeatable)
+  --doc <name>             Put this doc, by its title or its file, in the description of an
+                           openapi or an asyncapi, a section each in the order given; of a whole
+                           workspace, keep only it (repeatable)
+  --connection <name>      The same for a connection, by name or id: a server of an asyncapi
+                           (repeatable)
   --without <list>         Leave out parts, separated by commas, of: scripts, examples, docs,
                            environments, variables
 
@@ -39,15 +44,17 @@ Where the workspaces are (default: the origins Mandor shows on this machine):
 
   -h, --help               Show this help
 
---repo and --env repeat; --tags and --exclude-tags also take several names with commas. The
+--repo, --env, --doc and --connection repeat; --tags and --exclude-tags also take several names with commas. The
 value of a secret is never in the document, whatever these options say.
 
 Examples:
   mandor export "Payments/Orders" --format openapi --out openapi.yaml
   mandor export Payments --format mandor --out payments.mandor.yaml
   mandor export Payments --tags partner --format postman > payments.postman.json
-  mandor export Payments --format openapi --title "Payments API" --doc-version 2.0.0 \
+  mandor export Payments --format openapi --title "Payments API" --doc-version 2.0.0 \\
     --env Production --without scripts,docs --out payments.yaml
+  mandor export "Payments/Public" --format openapi --env Production \\
+    --doc "Getting started" --doc Errors --out partner.yaml
   mandor export Payments --format openapi --out contracts/payments.yaml --check
 
 Exit codes:

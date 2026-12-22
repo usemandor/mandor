@@ -16,4 +16,17 @@ describe('the help of mandor export', () => {
         expect(EXPORT_USAGE).toMatch(/\n {2}0 {4}the document was written/u);
         expect(EXPORT_USAGE).toMatch(/\n {2}130 /u);
     });
+
+    /** A shell takes the next line only after a backslash, and a template eats one that is alone. */
+    it('writes an example of two lines as a shell takes it', () => {
+        const [, examples = ''] = EXPORT_USAGE.split('Examples:\n');
+        const [lines = ''] = examples.split('\n\n');
+
+        const written = lines.split('\n');
+        const continued = written.filter((_line, index) => written[index + 1]?.startsWith('    '));
+
+        expect(continued).toHaveLength(2);
+        expect(continued.every((line) => line.endsWith(' \\'))).toBe(true);
+        expect(written.every((line) => line.length <= 100)).toBe(true);
+    });
 });
