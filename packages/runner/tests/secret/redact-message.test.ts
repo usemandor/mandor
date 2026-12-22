@@ -120,7 +120,15 @@ describe('redacting a document still data', () => {
         rememberSessionSecrets(['s3cr3t-value']);
 
         expect(
-            redactedDocument({ info: { title: 'Pasarela' }, examples: ['token s3cr3t-value'] }),
+            redactedDocument({ info: { title: 'Pasarela' }, examples: ['token s3cr3t-value'] }, []),
         ).toEqual({ info: { title: 'Pasarela' }, examples: [`token ${REDACTED}`] });
+    });
+
+    it('hides a value the machine keeps and the session never learned', () => {
+        rememberSessionSecrets(['s3cr3t-value']);
+
+        expect(
+            redactedDocument({ one: 's3cr3t-value', two: 'tok_9f4c2ae7' }, ['tok_9f4c2ae7']),
+        ).toEqual({ one: REDACTED, two: REDACTED });
     });
 });

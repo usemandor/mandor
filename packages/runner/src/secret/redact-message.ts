@@ -14,22 +14,24 @@ import { sessionSecrets } from './session-secrets.js';
  * to hide nothing. It is read first, without copying, and copied only when something must go.
  */
 export function redactMessage(message: unknown): unknown {
-    const spellings = spellingsToHide(sessionSecrets());
-
-    if (spellings.length === 0 || !spellsAny(message, spellings)) {
-        return message;
-    }
-
-    return redactAgainst(message, spellings);
+    return hiddenIn(message, spellingsToHide(sessionSecrets()));
 }
 
 /**
  * The same hiding, for a document of a format while it is still data: an object in, an object
- * with the same keys out, so the format can still write it as its text.
+ * with the same keys out, so the format can still write it as its text. `kept` are the values the
+ * machine keeps beside those of the session: a document leaves for good, so what no send used
+ * today is hidden too.
  */
-export function redactedDocument(document: Record<string, unknown>): Record<string, unknown> {
+export function redactedDocument(
+    document: Record<string, unknown>,
+    kept: readonly string[],
+): Record<string, unknown> {
+    const secrets = new Set([...sessionSecrets(), ...kept]);
+    const spellings = spellingsToHide([...secrets]);
+
     return Object.fromEntries(
-        Object.entries(document).map(([name, value]) => [name, redactMessage(value)]),
+        Object.entries(document).map(([name, value]) => [name, hiddenIn(value, spellings)]),
     );
 }
 
@@ -54,13 +56,15 @@ export function answerRedactor(): (text: string) => string {
  * every one of those spellings goes. An answer that holds none leaves as it came, uncopied.
  */
 export function redactAnswer(answer: unknown): unknown {
-    const spellings = answerSpellings(sessionSecrets());
+    return hiddenIn(answer, answerSpellings(sessionSecrets()));
+}
 
-    if (spellings.length === 0 || !spellsAny(answer, spellings)) {
-        return answer;
+function hiddenIn(message: unknown, spellings: readonly string[]): unknown {
+    if (spellings.length === 0 || !spellsAny(message, spellings)) {
+        return message;
     }
 
-    return redactAgainst(answer, spellings);
+    return redactAgainst(message, spellings);
 }
 
 /** Whether some text inside the message holds one of the spellings, read without a copy. */

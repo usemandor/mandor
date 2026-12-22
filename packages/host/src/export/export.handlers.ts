@@ -33,6 +33,8 @@ export type ExportHandlerDeps = {
     chooseSaveFolder: ChooseSaveFolder;
     /** The formats the app writes. The request names one by its id. */
     formats: readonly InteropFormat[];
+    /** Every secret value this machine keeps, whether a send used it today or not. */
+    keptSecrets: () => Promise<readonly string[]>;
 };
 
 /** One file of what a write has built, before the user says where it goes. */
@@ -89,10 +91,14 @@ function outlineHandler(formats: readonly InteropFormat[]) {
 
 /**
  * The workspace cut to the leaves that were chosen, as the files of the format, each redacted
- * while it is still data. The codec loads when an export asks for it, never at startup, and
+ * while it is still data, against every secret this machine keeps: a copy of one does not leave
+ * because its environment was not used today. The codec loads when an export asks for it, never at startup, and
  * never inside the renderer.
  */
-function documentBuilder(formats: readonly InteropFormat[]) {
+function documentBuilder({
+    formats,
+    keptSecrets,
+}: Pick<ExportHandlerDeps, 'formats' | 'keptSecrets'>) {
     return formattedHandler(
         exportWriteRequestSchema,
         formats,
@@ -107,9 +113,10 @@ function documentBuilder(formats: readonly InteropFormat[]) {
                 collection,
             });
             const cut = selectWorkspaceData(data, new Set(chosen), scope);
+            const kept = await keptSecrets();
             const [first, ...rest] = codec.documentsOf(cut).map(({ path, document }) => ({
                 path,
-                text: codec.textOf(redactedDocument(document)),
+                text: codec.textOf(redactedDocument(document, kept)),
             }));
 
             if (first === undefined) {
@@ -122,7 +129,7 @@ function documentBuilder(formats: readonly InteropFormat[]) {
 }
 
 function writeHandler(deps: ExportHandlerDeps) {
-    const build = documentBuilder(deps.formats);
+    const build = documentBuilder(deps);
 
     return async (raw: unknown): Promise<Result<ExportedFile>> => {
         const built = await build(raw);
