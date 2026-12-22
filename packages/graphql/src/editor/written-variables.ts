@@ -1,7 +1,10 @@
 import { visit } from 'jsonc-parser';
 
-/** A `{{name}}` template: a value the parser cannot read until it is resolved. */
-const TEMPLATE = /\{\{[^}]*\}\}/gu;
+/**
+ * A `{{name}}` template: a value the parser cannot read until it is resolved. One left open stops
+ * at a quote, a backslash or a line break, so it does not swallow the keys up to another `}}`.
+ */
+const TEMPLATE = /\{\{[^}"\\\n]*\}\}/gu;
 
 /**
  * How many variables the text of an operation writes: the keys of its object, however deep their

@@ -75,6 +75,13 @@ describe('reading JSON with comments', () => {
         ]);
     });
 
+    /** The template is one word: left open, it does not run on to a `}}` inside another string. */
+    it('does not read a template across the quotes of a string', () => {
+        const kinds = tokensOf('{"a": {{x, "b": "y}}"}').map(([, kind]) => kind);
+
+        expect(kinds).not.toContain('template');
+    });
+
     it('marks what no JSON can hold', () => {
         expect(tokensOf('{a}')).toEqual([
             ['{', 'delimiter.bracket'],

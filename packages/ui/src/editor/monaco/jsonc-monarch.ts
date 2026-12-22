@@ -16,7 +16,7 @@ export const JSONC_MONARCH: languages.IMonarchLanguage = {
     tokenizer: {
         root: [
             { include: '@whitespace' },
-            [/\{\{[^}]*\}\}/, 'template'],
+            [/\{\{[^}"\\\n]*\}\}/, 'template'],
             [/[{}]/, 'delimiter.bracket'],
             [/[[\]]/, 'delimiter.array'],
             [/:/, 'delimiter.colon'],
