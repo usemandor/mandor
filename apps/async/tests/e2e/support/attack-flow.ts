@@ -134,12 +134,7 @@ export async function giveTheSecret(page: Page, secret: string): Promise<void> {
         .filter({ hasText: /secret/u })
         .first();
 
-    // The eye sits beside the actions of the row, and their icons answer for the pointer before
-    // it: the reveal is asked for with the keyboard, which no overlap can stand in the way of.
-    const eye = row.getByRole('button', { name: 'Reveal value' });
-
-    await eye.focus();
-    await page.keyboard.press('Enter');
+    await row.getByRole('button', { name: 'Reveal value' }).click();
     await row.getByRole('textbox', { exact: true, name: 'Value' }).fill(secret);
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(dialog).toHaveCount(0);

@@ -27,6 +27,7 @@ import { CopyIcon } from './copy.js';
 import { CornerRadiusIcon } from './corner-radius.js';
 import { DashIcon } from './dash.js';
 import { DeleteIcon } from './delete.js';
+import { DiscardIcon } from './discard.js';
 import { DisconnectIcon } from './disconnect.js';
 import { DocIcon } from './doc.js';
 import { DocsIcon } from './docs.js';
@@ -134,6 +135,7 @@ export const ICONS = {
     'corner-radius': CornerRadiusIcon,
     dash: DashIcon,
     delete: DeleteIcon,
+    discard: DiscardIcon,
     disconnect: DisconnectIcon,
     doc: DocIcon,
     docs: DocsIcon,

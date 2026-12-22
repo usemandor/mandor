@@ -32,6 +32,7 @@ export {
     type ScriptVariables,
 } from './script/script-variables.js';
 export { scriptPlaceOf } from './script/script-place.js';
+export { workspaceScriptPreviews } from './script/script-previews.js';
 export { newScriptSender } from './script/script-send.js';
 export { variableSnapshot } from './script/variable-snapshot.js';
 export {

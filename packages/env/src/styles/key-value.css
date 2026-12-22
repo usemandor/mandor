@@ -51,6 +51,17 @@
     top: calc(-1 * var(--focus-ring-width));
 }
 
+/* Una celda con controles propios —el ojo de un secreto, la vuelta de lo que puso un script—
+   termina siempre donde empiezan las acciones de su fila: debajo de ellas no se podrían pulsar, y
+   apartarse solo al llegar el puntero los movería justo cuando se va a por ellos. */
+[data-part='table']
+    [data-part='key-value-cell']:has(
+        [data-part='key-value-secret'],
+        [data-part='key-value-override']
+    ):has(+ [data-part='table-row-actions']) {
+    --table-cell-covered: var(--table-row-actions-width, 0px);
+}
+
 /* El campo de dentro no dibuja marco propio: un solo foco por celda, y discreto. */
 [data-part='key-value-table'] [data-part='input'],
 [data-part='key-value-table'] [data-part='input']:focus-within,

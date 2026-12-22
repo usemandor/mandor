@@ -4,6 +4,7 @@ import { DYNAMIC_NAMES, traceVariable, type VariableScope } from '@mandor/vars';
 import { Button, Input } from '@mandor/ui';
 
 import { inheritedTrace } from '../../lib/inherited-trace.js';
+import { InheritedValue } from './InheritedValue.js';
 import { VariableTrace } from './VariableTrace.js';
 import { useEffect, useRef, useState } from 'react';
 
@@ -77,13 +78,7 @@ export function VariablePopoverBody({
     if (inherited !== undefined) {
         return (
             <div className="flex flex-col gap-gap-control" data-part="variable-popover-inherited">
-                <Input
-                    disabled
-                    label={messages('variableValue')}
-                    onValueChange={() => undefined}
-                    value={inherited.winner.value}
-                />
-                <VariableTrace environment={environment} trace={inherited} />
+                <InheritedValue environment={environment} name={name} trace={inherited} />
                 <div className="flex items-center justify-end">
                     <SeeAll messages={messages} onSeeAll={onSeeAll} />
                 </div>

@@ -2,6 +2,7 @@ import {
     CHANNELS,
     emptyResultSchema,
     scriptsApproveResultSchema,
+    scriptsReadVariablesResultSchema,
     scriptsStatusResultSchema,
     scriptsSwitchReadResultSchema,
     type CoreBridge,
@@ -19,5 +20,8 @@ export function createScriptsBridge(call: BridgeCall): CoreBridge['scripts'] {
         writeSwitch: (enabled) => call(CHANNELS.scriptsSwitchWrite, emptyResultSchema, { enabled }),
         clearVariables: (workspaceId) =>
             call(CHANNELS.scriptsClearVariables, emptyResultSchema, { workspaceId }),
+        readVariables: (workspaceId) =>
+            call(CHANNELS.scriptsReadVariables, scriptsReadVariablesResultSchema, { workspaceId }),
+        dropVariable: (request) => call(CHANNELS.scriptsDropVariable, emptyResultSchema, request),
     };
 }

@@ -26,6 +26,7 @@ export { CopyIcon } from './copy.js';
 export { CornerRadiusIcon } from './corner-radius.js';
 export { DashIcon } from './dash.js';
 export { DeleteIcon } from './delete.js';
+export { DiscardIcon } from './discard.js';
 export { DisconnectIcon } from './disconnect.js';
 export { DocIcon } from './doc.js';
 export { DocsIcon } from './docs.js';

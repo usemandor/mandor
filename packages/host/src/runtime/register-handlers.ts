@@ -40,6 +40,7 @@ import {
     registerScriptsHandlers,
     type RunScripts,
 } from '../script/scripts.handlers.js';
+import { registerScriptVariablesHandlers } from '../script/script-variables.handlers.js';
 import { systemChooseNetworkFile } from '../network/system-choose-network-file.js';
 import { systemNetworkFor } from '../network/system-network-for.js';
 import { registerNoticeHandlers } from '../notice/notice.handlers.js';
@@ -210,6 +211,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             chooseFile: systemChooseNetworkFile,
         }),
         registerScriptsHandlers(ipc, deps.scripts),
+        registerScriptVariablesHandlers(ipc, scriptVariables),
         registerSessionHandlers(ipc),
         registerAboutHandlers(ipc, deps.about),
         registerAppearanceHandlers(ipc, deps.appearance),

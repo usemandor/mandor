@@ -1,3 +1,4 @@
+import type { ScriptVariablePreview } from '@mandor/ipc';
 import type { Environment } from '@mandor/schema';
 import { useShellStore } from '@mandor/shell';
 import type { VariableScope } from '@mandor/vars';
@@ -9,7 +10,6 @@ import { useFolderChain } from './useFolderChain.js';
 import { useStore } from 'zustand';
 
 import { envStore } from '../env-store.js';
-import type { ScriptVariablePreview } from '../env.slice.js';
 
 const NO_SCRIPT_VARIABLES: ScriptVariablePreview[] = [];
 

@@ -1,7 +1,6 @@
 import {
     CHANNELS,
     scriptsApproveRequestSchema,
-    scriptsClearVariablesRequestSchema,
     scriptsForgetRequestSchema,
     scriptsStatusRequestSchema,
     scriptsSwitchWriteRequestSchema,
@@ -19,7 +18,6 @@ import {
     newScriptSlots,
     type ScriptChain,
     type ScriptChainOptions,
-    type ScriptVariables,
     startScriptWorker,
 } from '@mandor/runner';
 
@@ -28,7 +26,7 @@ import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import type { Logger } from '../log/create-logger.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { approvedScripts, type ApprovedScripts } from './approved-scripts.js';
-import { keptScriptVariables } from './kept-script-variables.js';
+import { type KeptScriptVariables, keptScriptVariables } from './kept-script-variables.js';
 import { createScriptsSwitch, type ScriptsSwitch } from './scripts-switch.js';
 
 type ScriptsHandlerDeps = {
@@ -36,8 +34,8 @@ type ScriptsHandlerDeps = {
     scriptsSwitch: ScriptsSwitch;
 };
 
-/** What the handlers of scripts answer from: the two of the run and what the scripts set. */
-type HandlerScripts = ScriptsHandlerDeps & { variables: ScriptVariables };
+/** Forgetting every approval forgets what scripts set, so these handlers hold it too. */
+type HandlerScripts = ScriptsHandlerDeps & { variables: Pick<KeptScriptVariables, 'forget'> };
 
 /** The scripts of the run as a window sees them: it may start chains, never close the workers. */
 export type RunScripts = ScriptsHandlerDeps & {
@@ -46,7 +44,7 @@ export type RunScripts = ScriptsHandlerDeps & {
 };
 
 /** The scripts of the run with what they set, which only the host opens and hands around. */
-export type HostScripts = RunScripts & { variables: ScriptVariables };
+export type HostScripts = RunScripts & { variables: KeptScriptVariables };
 
 /**
  * One of each for the whole run: the approvals, the switch and what scripts set are what every
@@ -168,18 +166,6 @@ async function forget(deps: HandlerScripts): Promise<Result<Empty>> {
     return success({});
 }
 
-function clearVariables(deps: HandlerScripts, workspaceId: string): Result<Empty> {
-    const repo = activeRepo();
-
-    if (!repo.ok) {
-        return repo;
-    }
-
-    deps.variables.clear({ origin: repo.value.id, workspaceId });
-
-    return success({});
-}
-
 async function writeSwitch(deps: ScriptsHandlerDeps, enabled: boolean): Promise<Result<Empty>> {
     await deps.scriptsSwitch.set(enabled);
 
@@ -219,13 +205,6 @@ export function registerScriptsHandlers(ipc: HandlerIpc, deps: HandlerScripts): 
 
         return request.ok ? writeSwitch(deps, request.value.enabled) : request;
     });
-    ipc.handle(CHANNELS.scriptsClearVariables, (_event, raw) => {
-        const request = checkedRequest(scriptsClearVariablesRequestSchema, raw);
-
-        return Promise.resolve(
-            request.ok ? clearVariables(deps, request.value.workspaceId) : request,
-        );
-    });
 
     return () => {
         ipc.removeHandler(CHANNELS.scriptsApprove);
@@ -233,6 +212,5 @@ export function registerScriptsHandlers(ipc: HandlerIpc, deps: HandlerScripts): 
         ipc.removeHandler(CHANNELS.scriptsForget);
         ipc.removeHandler(CHANNELS.scriptsSwitchRead);
         ipc.removeHandler(CHANNELS.scriptsSwitchWrite);
-        ipc.removeHandler(CHANNELS.scriptsClearVariables);
     };
 }

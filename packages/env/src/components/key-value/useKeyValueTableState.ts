@@ -2,6 +2,7 @@ import type { Environment, Variable } from '@mandor/schema';
 import { useEffect, useRef, useState } from 'react';
 
 import { nextLineId } from '../../lib/entry-line.js';
+import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 
 import {
     moveKeyValueLine,
@@ -51,6 +52,8 @@ export type KeyValueTableOptions = {
     onVariablesChange: (variables: readonly Variable[]) => void;
     /** The named groups the table may take in whole. */
     presets?: readonly KeyValuePreset[] | undefined;
+    /** Where scripts set values over these rows, for a table of the variables they may override. */
+    scripted?: ScriptValuesPlace | undefined;
     /** Whether the rows may carry a secret value that the row itself unmasks. */
     secretable?: boolean | undefined;
     /** Whether rows carry a type at all. Without it, no row offers the type panel. */

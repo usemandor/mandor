@@ -3,8 +3,8 @@ import type { Variable } from '@mandor/schema';
 import { bridge as rendererBridge, createLatestRead, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import { initialEnvSlice, type EnvSlice, type ScriptVariablePreview } from './env.slice.js';
-import { droppedScriptVariables, shownScriptVariables } from './lib/script-variables.js';
+import { initialEnvSlice, type EnvSlice } from './env.slice.js';
+import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
     /** The id of the environment it made, or null when the bridge refused. */
@@ -31,27 +31,17 @@ type EnvActions = {
     setGlobals: (variables: readonly Variable[]) => Promise<void>;
     /** The environment that rules a workspace when nobody chose one; null takes it away. */
     setDefault: (workspaceId: string, environmentId: string | null) => Promise<void>;
-    /**
-     * What scripts set where a send resolved, as the last one told it. With no environment chosen
-     * that is the default of the workspace, where main keeps it.
-     */
-    showScriptVariables: (
-        workspaceId: string,
-        environmentId: string | null,
-        variables: readonly ScriptVariablePreview[],
-    ) => void;
-    /** Forgets what scripts set in every environment of a workspace, once main forgot it. */
-    dropScriptVariables: (workspaceId: string) => void;
 };
 
-type EnvStore = EnvActions & EnvSlice;
+type EnvStore = EnvActions & EnvSlice & ScriptVariableActions;
 export type EnvStoreApi = StoreApi<EnvStore>;
 
 function actionsFor(
     bridge: CoreBridge,
     set: EnvStoreApi['setState'],
     get: () => EnvStore,
-): EnvActions {
+): EnvActions & ScriptVariableActions {
+    const scripted = scriptVariableActions(bridge, set, get);
     // The list, the active ones and the variables on screen are of the workspace asked for last.
     const ask = createLatestRead();
 
@@ -91,7 +81,8 @@ function actionsFor(
         }));
     };
 
-    const actions: EnvActions = {
+    const actions: EnvActions & ScriptVariableActions = {
+        ...scripted,
         create: async (workspaceId, name) => {
             const result = await bridge.environment.create({ workspaceId, name });
 
@@ -116,6 +107,7 @@ function actionsFor(
                 bridge.environment.loadActive(),
                 bridge.environment.loadDefault({ workspaceId }),
                 bridge.globals.read({}),
+                scripted.readScriptVariables(workspaceId),
             ]);
 
             if (!latest()) {
@@ -156,7 +148,8 @@ function actionsFor(
                 return;
             }
 
-            await reload(workspaceId);
+            // Main forgot what scripts set in it, and here it would come back with its id.
+            await Promise.all([reload(workspaceId), scripted.readScriptVariables(workspaceId)]);
 
             if (environmentId === get().activeEnvironmentIds[workspaceId]) {
                 await setActive(workspaceId, null);
@@ -164,20 +157,6 @@ function actionsFor(
         },
         reset: () => {
             set({ ...initialEnvSlice(), ...actions }, true);
-        },
-        showScriptVariables: (workspaceId, environmentId, variables) => {
-            set((state) => ({
-                scriptVariables: shownScriptVariables(
-                    state,
-                    { workspaceId, environmentId },
-                    variables,
-                ),
-            }));
-        },
-        dropScriptVariables: (workspaceId) => {
-            set((state) => ({
-                scriptVariables: droppedScriptVariables(state.scriptVariables, workspaceId),
-            }));
         },
         setActive,
         setVariables: (workspaceId, environmentId, variables) =>
@@ -231,7 +210,8 @@ function actionsFor(
                 return;
             }
 
-            await reload(workspaceId);
+            // A value written by hand takes the place of what a script set under its name.
+            await Promise.all([reload(workspaceId), scripted.readScriptVariables(workspaceId)]);
         },
     };
 

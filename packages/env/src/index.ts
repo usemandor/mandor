@@ -18,7 +18,6 @@ export {
     type KeyValuePreset,
 } from './components/key-value/key-value-line.js';
 export { envStore } from './env-store.js';
-export type { ScriptVariablePreview } from './env.slice.js';
 export { clearScriptVariables } from './register-script-variable-commands.js';
 export { ScriptVariableCommands } from './components/commands/ScriptVariableCommands.js';
 export { withNewLine, type EntryLine } from './lib/entry-line.js';

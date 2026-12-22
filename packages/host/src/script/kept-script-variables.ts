@@ -31,7 +31,7 @@ type Sealed = Record<string, string>;
 /** What has to reach the file: the areas that were cleared, then the places that changed. */
 type Changes = { cleared: string[]; changed: Set<string> };
 
-type KeptScriptVariables = ScriptVariables & {
+export type KeptScriptVariables = ScriptVariables & {
     /** Resolves once what the last run kept is back, or could not be opened. */
     opened: Promise<void>;
 };

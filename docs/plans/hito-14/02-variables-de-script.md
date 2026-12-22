@@ -148,7 +148,7 @@ tested packages/host/src/environment/edited-names.ts
 
 **Cierre.** `npm run ci:test -- packages/host/tests packages/runner/tests/script`.
 
-### [ ] Fase 4: La fila del entorno dice que un script puso otro valor, y deja volver
+### [x] Fase 4: La fila del entorno dice que un script puso otro valor, y deja volver
 
 **Objetivo.** Al abrir Mandor la ventana ya sabe lo que fijaron los scripts. La variable lo dice en
 el editor de entornos y en su globo, con un botón que vuelve al valor del entorno.

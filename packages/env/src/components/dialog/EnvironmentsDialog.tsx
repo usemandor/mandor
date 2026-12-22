@@ -119,7 +119,7 @@ export function EnvironmentsDialog({
                     />
                 </DialogNav>
                 <DialogBody>
-                    <EnvironmentBody onChange={change} shown={shown} />
+                    <EnvironmentBody onChange={change} shown={shown} workspaceId={workspaceId} />
                 </DialogBody>
             </Dialog>
             {/* modal-policy: irreversible-confirmation */}
@@ -146,9 +146,11 @@ export function EnvironmentsDialog({
 function EnvironmentBody({
     onChange,
     shown,
+    workspaceId,
 }: {
     onChange: (next: Environment) => void;
     shown: Environment | undefined;
+    workspaceId: string;
 }) {
     const messages = useMessages('environment');
 
@@ -170,6 +172,7 @@ function EnvironmentBody({
             key={shown.id}
             onChange={onChange}
             renamable={shown.id !== GLOBALS_ROW}
+            workspaceId={workspaceId}
         />
     );
 }

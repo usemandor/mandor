@@ -158,4 +158,12 @@ describe('createScriptVariables', () => {
         expect(variables.values(other)).toEqual({});
         expect(variables.entries(scriptPlaceKey(other))).toEqual([]);
     });
+
+    it('brings back a place nobody touched since, whole', () => {
+        const variables = createScriptVariables();
+
+        variables.restore(scriptPlaceKey(HERE), [['a', 'old']]);
+
+        expect(variables.values(HERE)).toEqual({ a: 'old' });
+    });
 });

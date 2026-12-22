@@ -3,6 +3,7 @@ import { scriptRunOutputSchema, type ScriptEffect, type ScriptRunOutput } from '
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ScriptOutcome } from './run-on-worker.js';
+import { previewsOf, type ScriptPreview } from './script-previews.js';
 
 /** Where a chain tells what the person does not see: a trap of the engine, a value that did not land. */
 export type ChainLogger = { log: (level: 'error' | 'warn', message: string) => void };
@@ -16,12 +17,9 @@ export type ChainResult = {
     /** The scripts that would have run, had the switch of this machine been on. */
     switchedOff: number;
     /** What scripts set so far in the place of the send, cut short and redacted. */
-    variables: { name: string; preview: string }[];
+    variables: ScriptPreview[];
     error?: ScriptError;
 };
-
-/** How much of a value of a script the window sees. */
-const PREVIEW_CHARS = 256;
 
 const UNREADABLE: ScriptError = {
     message: 'The script worker ended on an output that could not be read',
@@ -106,10 +104,7 @@ export function redactedResult(
             name: hide(test.name),
             ...(test.message === undefined ? {} : { message: hide(test.message) }),
         })),
-        variables: Object.entries(variables).map(([name, value]) => ({
-            name,
-            preview: hide(value).slice(0, PREVIEW_CHARS),
-        })),
+        variables: previewsOf(variables, hide),
         ...(error === undefined ? {} : { error: { ...error, message: hide(error.message) } }),
     };
 }

@@ -8,5 +8,5 @@ params como JSON, cuya vista se descartó.
 | Plan                            | Entrega                                                                          | Prerequisitos | Estado    |
 | ------------------------------- | -------------------------------------------------------------------------------- | ------------- | --------- |
 | [01](01-docs-publicadas.md)     | Una publicación del workspace sale como archivo HTML o como enlace, sin servidor | H13 cerrado   | pendiente |
-| [02](02-variables-de-script.md) | Lo que un script fija sale en ese envío, se queda en esta máquina y se ve        | ninguno       | en curso  |
+| [02](02-variables-de-script.md) | Lo que un script fija sale en ese envío, se queda en esta máquina y se ve        | ninguno       | hecho     |
 | [03](03-params-sin-perdidas.md) | Escribir en la URL o en el texto masivo de Params no borra lo que ahí no se ve   | ninguno       | hecho     |

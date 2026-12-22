@@ -1,7 +1,6 @@
+import type { ScriptVariablePreview } from '@mandor/ipc';
 import type { Environment, FolderChainLevel, Variable } from '@mandor/schema';
 import { chainValues, composeScope, type VariableScope } from '@mandor/vars';
-
-import type { ScriptVariablePreview } from '../env.slice.js';
 
 /** One list for every place where no script set anything. */
 const NO_SCRIPT_VARIABLES: readonly ScriptVariablePreview[] = [];

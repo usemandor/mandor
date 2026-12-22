@@ -52,6 +52,16 @@ export type EnvironmentScope = {
     handed?: Readonly<Record<string, string>>;
 };
 
+/** The names marked secret in an environment and in the globals, on or off, with a value or not. */
+export function markedSecretNames(
+    environment: Environment | null,
+    globals: readonly Variable[],
+): string[] {
+    return [...(environment?.variables ?? []), ...globals]
+        .filter((variable) => variable.secret)
+        .map((variable) => variable.name);
+}
+
 /**
  * Reads an environment and everything a template may need from it. Every border that resolves
  * —opening a socket, sending a frame, sending a request— goes through here, so the values of an environment are
@@ -78,9 +88,7 @@ export async function environmentScope(
         environment,
         values: valuesOf(environment),
         secrets,
-        secretNames: [...(environment?.variables ?? []), ...declared]
-            .filter((variable) => variable.secret)
-            .map((variable) => variable.name),
+        secretNames: markedSecretNames(environment, declared),
         globals,
         chain: await readFolderChain(place.root, workspaceId, parentPath),
         ...(place.handed === undefined ? {} : { handed: place.handed }),
@@ -185,7 +193,7 @@ async function workspaceOf(root: string, workspaceId: string): Promise<Workspace
 }
 
 /** The globals the origin declares; a file that does not load declares none. */
-async function globalVariables(root: string): Promise<readonly Variable[]> {
+export async function globalVariables(root: string): Promise<readonly Variable[]> {
     const { variables } = await readGlobals(root).catch(() => ({ variables: [] }));
 
     return variables;
