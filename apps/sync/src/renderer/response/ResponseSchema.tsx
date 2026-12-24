@@ -11,6 +11,8 @@ export type AnswerSchema = {
     chosen: string;
     /** The examples of the status that came, best fit first: any of them can be chosen instead. */
     examples: readonly { key: string; name: string }[];
+    /** Why the body of the answer gives nothing to write a schema from. */
+    generateOff?: string | undefined;
     /** The rules of the schema the answer broke. */
     issues: readonly SchemaIssue[];
     /** The body of the answer, read for what came where a rule broke. */
@@ -75,6 +77,7 @@ const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
 export function ResponseSchema({
     chosen,
     examples,
+    generateOff,
     issues,
     judged,
     modelKey,
@@ -101,6 +104,7 @@ export function ResponseSchema({
                     editor: labels('exampleSchemaEditor'),
                     generate: labels('generateFromResponse'),
                 }}
+                generateOff={generateOff}
                 onGenerate={onGenerate}
                 options={OPTIONS}
             >

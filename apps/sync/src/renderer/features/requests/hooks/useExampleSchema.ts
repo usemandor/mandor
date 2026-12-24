@@ -1,7 +1,7 @@
-import { useMessages } from '@mandor/i18n';
+import { useMessages, useOffReasons } from '@mandor/i18n';
 import { useKeepTab } from '@mandor/shell';
-import { useSchemaChecker, useToast } from '@mandor/ui';
-import { keepingStrictness } from '@mandor/validate';
+import { useDraftState, useSchemaChecker, useToast } from '@mandor/ui';
+import { keepingStrictness, payloadState } from '@mandor/validate';
 
 import { editExampleSchema } from '../lib/example-draft-write.js';
 import { generatedSchema, schemaErrorOf } from '../lib/example-schema.js';
@@ -22,6 +22,8 @@ export function useExampleSchema(
     const { notify } = useToast();
     const keep = useKeepTab();
     const checked = useSchemaChecker();
+    const off = useOffReasons();
+    const bodyRead = useDraftState(payloadState, view?.example.body ?? '', resource);
 
     function change(text: string): void {
         // An edited schema is no longer a look the next click replaces.
@@ -31,6 +33,7 @@ export function useExampleSchema(
 
     return {
         error: checked ? schemaErrorOf(view?.example.schema) : undefined,
+        generateOff: off.body[bodyRead],
         onChange: change,
         onGenerate: () => {
             const text = generatedSchema(view?.example.body ?? '');

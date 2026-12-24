@@ -299,6 +299,5 @@
     "saveResponseAsExample": "Guardar response como ejemplo",
     "openAsRequest": "Abrir como request",
     "generateFromResponse": "Generar desde la response",
-    "responseSchemaExample": "Example del schema",
-    "responseSchemaNotJson": "La response no es JSON"
+    "responseSchemaExample": "Example del schema"
 }

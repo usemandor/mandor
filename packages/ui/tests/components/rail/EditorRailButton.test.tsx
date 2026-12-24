@@ -60,4 +60,30 @@ describe('a button of the rail', () => {
         );
         expect(screen.getByRole('button', { name: 'Format' })).not.toHaveAttribute('aria-pressed');
     });
+
+    it('does nothing while it has nothing to act on, keeps the keyboard and says why', async () => {
+        const onClick = vi.fn();
+
+        render(
+            <EditorRail label="Actions">
+                <EditorRailButton
+                    icon="format"
+                    label="Format"
+                    off="Nothing is written"
+                    onClick={onClick}
+                />
+            </EditorRail>,
+        );
+
+        const button = screen.getByRole('button', { name: 'Format' });
+
+        fireEvent.click(button);
+        fireEvent.focus(button);
+
+        expect(onClick).not.toHaveBeenCalled();
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        // Not natively disabled: that would take the tooltip and the keyboard away.
+        expect(button).toBeEnabled();
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Nothing is written');
+    });
 });

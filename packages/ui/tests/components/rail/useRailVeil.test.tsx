@@ -80,4 +80,20 @@ describe('the veil that follows the pointer in a rail', () => {
 
         expect(veil).toHaveAttribute('data-y', '4px');
     });
+
+    it('goes off over a button that is off: nothing there answers the pointer', () => {
+        render(
+            <EditorRail label="Actions">
+                <EditorRailButton icon="format" label="Format" />
+                <EditorRailButton icon="generate" label="Generate" off="Write a schema first" />
+            </EditorRail>,
+        );
+
+        const veil = byPart('editor-rail-veil');
+
+        fireEvent.pointerOver(standAt('Format', 4));
+        fireEvent.pointerOver(standAt('Generate', 40));
+
+        expect(veil).not.toHaveAttribute('data-on');
+    });
 });

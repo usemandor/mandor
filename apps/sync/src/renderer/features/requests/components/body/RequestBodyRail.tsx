@@ -6,10 +6,12 @@ import {
     EditorRailButton,
     EditorRailPalette,
     EditorRailRule,
+    offWhenBlank,
     type CodeEditorHandle,
 } from '@mandor/ui';
 import type { RefObject } from 'react';
 
+import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
 import {
     BEAUTIFIES,
     BODY_TYPE_GROUPS,
@@ -22,24 +24,26 @@ import {
 type RequestBodyRailProps = {
     /** The editor of the text of the body, which lays it out when its kind has a layout. */
     editor: RefObject<CodeEditorHandle | null>;
-    /** The body the schema asks for, or nothing while there is no schema to generate from. */
-    onGenerate?: (() => void) | undefined;
+    /** The body the schema asks for, or nothing for a body that has none to ask. */
+    generation?: Generation | undefined;
     onTypeChange: (type: RequestBodyType) => void;
+    /** The text of the body, empty for a kind that is not written. */
+    text: string;
     type: RequestBodyType;
 };
 
-type BodyToolsProps = Pick<RequestBodyRailProps, 'editor' | 'onGenerate' | 'type'>;
+type BodyToolsProps = Pick<RequestBodyRailProps, 'editor' | 'generation' | 'text' | 'type'>;
 
 /**
  * What can be done to the text of a body: lay it out, or write it anew from its schema. A body
  * that is filled in a table or points to a file has no text, so its rail ends at the kind; and a
  * text with neither action draws no line that would part nothing.
  */
-function BodyTools({ editor, onGenerate, type }: BodyToolsProps) {
+function BodyTools({ editor, generation, text, type }: BodyToolsProps) {
     const labels = useMessages('requests');
     const words = useMessages('editor');
     const formats = BEAUTIFIES[type];
-    const generates = onGenerate !== undefined;
+    const generates = generation !== undefined;
 
     if (!writesText(type) || (!formats && !generates)) {
         return null;
@@ -48,8 +52,13 @@ function BodyTools({ editor, onGenerate, type }: BodyToolsProps) {
     return (
         <>
             <EditorRailRule />
-            <BodyFormat editor={editor} label={words('format')} shown={formats} />
-            <BodyGenerate label={labels('generateFromSchema')} onGenerate={onGenerate} />
+            <BodyFormat
+                editor={editor}
+                label={words('format')}
+                off={offWhenBlank(text, words('formatOffBlank'))}
+                shown={formats}
+            />
+            <BodyGenerate generation={generation} label={labels('generateFromSchema')} />
         </>
     );
 }
@@ -57,10 +66,11 @@ function BodyTools({ editor, onGenerate, type }: BodyToolsProps) {
 type BodyFormatProps = {
     editor: RefObject<CodeEditorHandle | null>;
     label: string;
+    off: string | undefined;
     shown: boolean;
 };
 
-function BodyFormat({ editor, label, shown }: BodyFormatProps) {
+function BodyFormat({ editor, label, off, shown }: BodyFormatProps) {
     if (!shown) {
         return null;
     }
@@ -69,6 +79,7 @@ function BodyFormat({ editor, label, shown }: BodyFormatProps) {
         <EditorRailButton
             icon="format"
             label={label}
+            off={off}
             onClick={() => {
                 // The layout is the editor's to run; the rail never waits for it.
                 fireAndForget(editor.current?.run('format'));
@@ -77,14 +88,21 @@ function BodyFormat({ editor, label, shown }: BodyFormatProps) {
     );
 }
 
-type BodyGenerateProps = { label: string; onGenerate: (() => void) | undefined };
+type BodyGenerateProps = { generation: Generation | undefined; label: string };
 
-function BodyGenerate({ label, onGenerate }: BodyGenerateProps) {
-    if (onGenerate === undefined) {
+function BodyGenerate({ generation, label }: BodyGenerateProps) {
+    if (generation === undefined) {
         return null;
     }
 
-    return <EditorRailButton icon="generate" label={label} onClick={onGenerate} />;
+    return (
+        <EditorRailButton
+            icon="generate"
+            label={label}
+            off={generation.off}
+            onClick={generation.run}
+        />
+    );
 }
 
 /**
@@ -92,7 +110,13 @@ function BodyGenerate({ label, onGenerate }: BodyGenerateProps) {
  * and under it what can be done to its text. The button shows the kind chosen, and its tooltip
  * names it.
  */
-export function RequestBodyRail({ editor, onGenerate, onTypeChange, type }: RequestBodyRailProps) {
+export function RequestBodyRail({
+    editor,
+    generation,
+    onTypeChange,
+    text,
+    type,
+}: RequestBodyRailProps) {
     const labels = useMessages('requests');
     const words = useMessages('editor');
 
@@ -119,7 +143,7 @@ export function RequestBodyRail({ editor, onGenerate, onTypeChange, type }: Requ
                 }}
                 value={type}
             />
-            <BodyTools editor={editor} onGenerate={onGenerate} type={type} />
+            <BodyTools editor={editor} generation={generation} text={text} type={type} />
         </EditorRail>
     );
 }

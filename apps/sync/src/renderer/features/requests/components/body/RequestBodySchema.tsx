@@ -3,12 +3,14 @@ import type { RequestBody } from '@mandor/schema';
 import { SchemaPane, type EditorOptions } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
 
+import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
+
 type RequestBodySchemaProps = {
     body: RequestBody;
     /** The rules of the schema the body breaks. */
     broken: readonly TemplateIssue[];
-    /** The schema the body tells, or nothing while the body has no shape to tell. */
-    onGenerate: (() => void) | undefined;
+    /** The schema the body tells, or nothing for a body that has no shape to tell. */
+    generation: Generation | undefined;
     onSchemaChange: (schema: string) => void;
     resource: string;
     schema: string;
@@ -24,7 +26,7 @@ const OPTIONS: EditorOptions = { wordWrap: 'on' };
 export function RequestBodySchema({
     body,
     broken,
-    onGenerate,
+    generation,
     onSchemaChange,
     resource,
     schema,
@@ -48,7 +50,8 @@ export function RequestBodySchema({
                 editor: labels('bodySchemaEditor'),
                 generate: labels('generateFromBody'),
             }}
-            onGenerate={onGenerate}
+            generateOff={generation?.off}
+            onGenerate={generation?.run}
             options={OPTIONS}
         />
     );

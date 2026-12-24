@@ -1,5 +1,10 @@
-import { useEditorIssueMessage, useMessages, useSchemaWords } from '@mandor/i18n';
-import { applyGeneratedPayload, withSchemaToValue } from '@mandor/validate';
+import { useEditorIssueMessage, useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
+import {
+    applyGeneratedPayload,
+    payloadState,
+    schemaState,
+    withSchemaToValue,
+} from '@mandor/validate';
 import type { ConnectionTransport, MessagePayloadType } from '@mandor/schema';
 import {
     EditorRailRule,
@@ -9,6 +14,7 @@ import {
     TabsPanel,
     TabsStrip,
     TabsTab,
+    useDraftState,
     useSchemaChecker,
     useSettledValue,
     useToast,
@@ -85,7 +91,8 @@ export function MessageStrip({
     };
 
     function onGeneratePayload(): void {
-        if (schema.trim() === '') {
+        // The button is off by what was read at the last pause; the click reads the text now.
+        if (schemaState(schema) !== 'ready') {
             return;
         }
 
@@ -113,6 +120,11 @@ export function MessageStrip({
                 : [],
         [checked, generatesSchema, settled],
     );
+
+    // What each generation reads, and why it is off when that is not there to read.
+    const off = useOffReasons();
+    const schemaRead = useDraftState(schemaState, schema, resource);
+    const payloadRead = useDraftState(payloadState, payload, resource);
 
     const lead = (
         <>
@@ -167,12 +179,12 @@ export function MessageStrip({
                             editor: messages('payloadEditor'),
                             // The declared type decides: the button does not read the text.
                             format: generatesSchema ? editorWords('format') : undefined,
+                            formatOff: off.format,
                             generate: messages('generateFromSchema'),
                             rail: editorWords('rail'),
                         }}
-                        onGenerate={
-                            generatesSchema && schema.trim() !== '' ? onGeneratePayload : undefined
-                        }
+                        generateOff={off.schema[schemaRead]}
+                        onGenerate={generatesSchema ? onGeneratePayload : undefined}
                         options={options}
                     >
                         {lead}
@@ -193,6 +205,7 @@ export function MessageStrip({
                             editor: messages('schemaEditor'),
                             generate: messages('schemaPaneGenerate'),
                         }}
+                        generateOff={off.payload[payloadRead]}
                         onGenerate={generatesSchema ? onGenerateSchema : undefined}
                         options={{ wordWrap: options.wordWrap }}
                     >

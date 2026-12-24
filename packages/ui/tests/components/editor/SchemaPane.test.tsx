@@ -9,6 +9,7 @@ import { editorAt } from '../../../src/testing/editors-in.js';
 const LABELS = {
     editor: 'Schema editor',
     format: 'Format',
+    formatOff: 'Nothing is written',
     generate: 'Generate from body',
     rail: 'Editor actions',
 };
@@ -56,6 +57,31 @@ describe('the schema pane', () => {
         render(paneOf({ onGenerate: undefined }));
 
         expect(screen.queryByRole('button', { name: 'Generate from body' })).toBeNull();
+    });
+
+    it('keeps format in place and off while nothing is written, and on once there is', () => {
+        const editor = { key: 's', language: 'json' as const, onValueChange: () => undefined };
+        const { rerender } = render(paneOf({ editor: { ...editor, value: ' \n ' } }));
+        const format = screen.getByRole('button', { name: 'Format' });
+
+        expect(format).toHaveAttribute('aria-disabled', 'true');
+
+        rerender(paneOf({ editor: { ...editor, value: '{}' } }));
+
+        expect(format).not.toHaveAttribute('aria-disabled');
+    });
+
+    it('turns the generation off with the reason it is handed', () => {
+        const onGenerate = vi.fn();
+
+        render(paneOf({ generateOff: 'Write a schema first', onGenerate }));
+
+        const generate = screen.getByRole('button', { name: 'Generate from body' });
+
+        fireEvent.click(generate);
+
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(onGenerate).not.toHaveBeenCalled();
     });
 
     it('draws the editor and its rail in one frame, with no strip of actions over it', () => {

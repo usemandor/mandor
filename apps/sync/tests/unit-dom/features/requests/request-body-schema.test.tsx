@@ -71,11 +71,34 @@ describe('the schema of the body of a request', () => {
         });
     });
 
-    it('offers no body to generate while no schema is written', () => {
-        draw(json('{"id": 1}'));
+    it.each([
+        [undefined, 'Write a schema first'],
+        ['{ "type": ', 'The schema has errors'],
+    ])('keeps the generation of the body off over the schema %j', async (schema, reason) => {
+        draw(json('{"id": 1}', schema));
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Body' }));
 
-        expect(screen.queryByRole('button', { name: 'Generate from the schema' })).toBeNull();
+        const generate = screen.getByRole('button', { name: 'Generate from the schema' });
+
+        fireEvent.focus(generate);
+
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
+    });
+
+    it.each([
+        ['', 'Write a body first'],
+        ['{ "id": ', 'The body has errors'],
+    ])('keeps the generation of the schema off over the body %j', async (content, reason) => {
+        draw(json(content));
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
+
+        const generate = await screen.findByRole('button', { name: 'Generate from the body' });
+
+        fireEvent.focus(generate);
+
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
     });
 
     it('offers no generation in the pane when there is nothing to generate from', async () => {
@@ -83,7 +106,7 @@ describe('the schema of the body of a request', () => {
             <RequestBodySchema
                 body={{ content: 'hola', type: 'text' }}
                 broken={[]}
-                onGenerate={undefined}
+                generation={undefined}
                 onSchemaChange={() => undefined}
                 resource={RESOURCE}
                 schema={SCHEMA}

@@ -1,5 +1,5 @@
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MessageStrip } from '../../../../src/renderer/features/messages/components/strip/MessageStrip.js';
@@ -22,7 +22,7 @@ const GATEWAY: OutboundTarget = {
     transport: 'websocket',
 };
 
-function draw(section: Section = 'payload', schema = '') {
+function draw(section: Section = 'payload', schema = '', payload = '{ "id": 1 }') {
     const onDescriptionChange = vi.fn();
     const onGenerateSchema = vi.fn();
     const onPayloadChange = vi.fn();
@@ -42,7 +42,7 @@ function draw(section: Section = 'payload', schema = '') {
                 onSchemaChange={onSchemaChange}
                 onSectionChange={onSectionChange}
                 onSend={onSend}
-                payload='{ "id": 1 }'
+                payload={payload}
                 payloadLanguage="jsonc"
                 payloadType="json"
                 resource={RESOURCE}
@@ -174,15 +174,49 @@ describe('the strip of a message', () => {
         expect(onPayloadTypeChange).toHaveBeenCalledWith('text');
     });
 
-    /** There is nothing to generate from while no schema is written: the button is not drawn. */
-    it('draws the generation of the payload only once a schema is written', () => {
-        draw('payload');
+    /** The button keeps its place: what changes is whether there is something to read. */
+    it.each([
+        ['', 'Write a schema first'],
+        ['{ "type": ', 'The schema has errors'],
+    ])('keeps the generation of the payload off over the schema %j', async (schema, reason) => {
+        draw('payload', schema);
 
-        expect(screen.queryByRole('button', { name: 'Generate from schema' })).toBeNull();
+        const generate = screen.getByRole('button', { name: 'Generate from schema' });
 
-        cleanup();
+        fireEvent.focus(generate);
+
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
+    });
+
+    it('turns the generation of the payload on once the schema reads', () => {
         draw('payload', '{"type":"object"}');
 
-        expect(screen.getByRole('button', { name: 'Generate from schema' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Generate from schema' })).not.toHaveAttribute(
+            'aria-disabled',
+        );
+    });
+
+    it.each([
+        ['', 'Write a payload first'],
+        ['{ "id": ', 'The payload has errors'],
+    ])('keeps the generation of the schema off over the payload %j', async (payload, reason) => {
+        draw('schema', '', payload);
+
+        const generate = screen.getByRole('button', { name: 'Generate from body' });
+
+        fireEvent.focus(generate);
+
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
+    });
+
+    it('turns format off while the payload says nothing', () => {
+        draw('payload', '', '  ');
+
+        expect(screen.getByRole('button', { name: 'Format' })).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        );
     });
 });

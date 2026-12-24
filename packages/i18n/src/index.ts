@@ -9,5 +9,6 @@ export { useEditorIssueMessage } from './hooks/useEditorIssueMessage.js';
 export { useLanguage } from './hooks/useLanguage.js';
 export { useMessages } from './hooks/useMessages.js';
 export { useSchemaWords } from './hooks/useSchemaWords.js';
+export { useOffReasons } from './hooks/useOffReasons.js';
 export { useScriptWords, type ScriptWords } from './hooks/useScriptWords.js';
 export { useTranslator, type Translator } from './hooks/useTranslator.js';

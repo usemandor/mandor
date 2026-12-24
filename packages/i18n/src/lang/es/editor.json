@@ -71,5 +71,12 @@
     "replaceSchemaDetail": "El schema actual dice más de lo que el payload puede reconstruir.",
     "replaceSchemaTitle": "El schema actual tiene restricciones",
     "rail": "Acciones del editor",
-    "format": "Formatear"
+    "format": "Formatear",
+    "schemaOffBlank": "Escribe un schema primero",
+    "schemaOffBroken": "El schema tiene errores",
+    "formatOffBlank": "No hay nada escrito",
+    "payloadOffBlank": "Escribe un payload primero",
+    "payloadOffBroken": "El payload tiene errores",
+    "bodyOffBlank": "Escribe un body primero",
+    "bodyOffBroken": "El body tiene errores"
 }

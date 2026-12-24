@@ -768,6 +768,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   Las docs la llevan sin banda propia encima y cada vista ofrece solo a dónde se puede ir: leyendo,
   «Editar»; escribiendo, «Leer» y «Vista previa» al lado, que se enciende y apaga (Ctrl+K V). Lo que
   el sitio añade, como enviar en la descripción de Realtime, va primero.
+  Formatear y las generaciones entre texto y schema están siempre en su sitio cuando tocan al tipo
+  de texto, y se apagan sin nada sobre qué actuar: texto en blanco, schema que no compila o payload
+  que no se lee como JSON. Apagado sigue al alcance del teclado y su tooltip dice por qué.
 - Pestañas de la rejilla: inactiva sin relleno, activa con `surface-tab-active`, nunca acento.
   Arrastrar solo acopla en el contenido de un grupo, entero o una mitad, con un velo que lo deja
   ver; la barra solo ordena, con una línea donde quedaría la pestaña, y no se marca ningún sitio

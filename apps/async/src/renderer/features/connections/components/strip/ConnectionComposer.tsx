@@ -1,8 +1,8 @@
 import { useEditorVariables } from '@mandor/env';
-import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
-import { applyGeneratedPayload, withSchemaToValue } from '@mandor/validate';
+import { useEditorIssueMessage, useMessages, useOffReasons } from '@mandor/i18n';
+import { applyGeneratedPayload, schemaState, withSchemaToValue } from '@mandor/validate';
 import type { Environment, MessagePayloadType, Variable } from '@mandor/schema';
-import { SchemaPane, schemaLintOf, useToast } from '@mandor/ui';
+import { SchemaPane, schemaLintOf, useDraftState, useToast } from '@mandor/ui';
 import { useMemo, type PropsWithChildren, type ReactNode } from 'react';
 
 import { payloadLanguage } from '../../../../editor/payload-language.js';
@@ -53,6 +53,10 @@ export function ConnectionComposer({
 
     // The resolver rides the options, so a change of environment reconfigures the editor once.
     const { payload = '', schema = '' } = event ?? {};
+    const documentKey =
+        event === undefined ? `composer-${connectionId}` : `event-${event.eventResource}`;
+    const off = useOffReasons();
+    const written = useDraftState(schemaState, schema, documentKey);
 
     const options = useMemo(
         () => ({
@@ -66,7 +70,8 @@ export function ConnectionComposer({
     );
 
     function onGenerateFromSchemaClick(): void {
-        if (schema.trim() === '') {
+        // The button is off by what was read at the last pause; the click reads the text now.
+        if (schemaState(schema) !== 'ready') {
             return;
         }
 
@@ -90,10 +95,7 @@ export function ConnectionComposer({
         >
             <SchemaPane
                 editor={{
-                    key:
-                        event === undefined
-                            ? `composer-${connectionId}`
-                            : `event-${event.eventResource}`,
+                    key: documentKey,
                     language: payloadLanguage(payloadType, payload),
                     onValueChange: onPayloadChange,
                     value: payload,
@@ -102,9 +104,11 @@ export function ConnectionComposer({
                     editor: messages('payloadEditor'),
                     // The format the user declared is what decides: the button does not read the text.
                     format: json ? replaceWords('format') : undefined,
+                    formatOff: off.format,
                     generate: messages('generateFromSchema'),
                     rail: replaceWords('rail'),
                 }}
+                generateOff={off.schema[written]}
                 onGenerate={json ? onGenerateFromSchemaClick : undefined}
                 options={options}
             >

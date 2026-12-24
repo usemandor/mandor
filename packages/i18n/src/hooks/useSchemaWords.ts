@@ -60,6 +60,8 @@ type SchemaWords = {
         docs: (doc: SchemaDocAsked) => string | undefined;
         /** The words of the button that lays the text of the schema out. */
         format: string;
+        /** Why that button is off while nothing is written. */
+        formatOff: string;
         /** How a reader names the column of buttons beside the editor. */
         rail: string;
         /** The words of the options of a schema. */
@@ -115,6 +117,7 @@ export function useSchemaWords(): SchemaWords {
                     return isDocKey(key) ? docs(key) : undefined;
                 },
                 format: words('format'),
+                formatOff: words('formatOffBlank'),
                 rail: words('rail'),
                 settings: {
                     button: words('schemaSettingsButton'),

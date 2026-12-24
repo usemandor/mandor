@@ -20,6 +20,8 @@ import { textOfResponse } from '../../lib/example-of.js';
 export type ExampleSchemaTab = {
     /** Why the text of the schema cannot be read, when it cannot. */
     error?: string | undefined;
+    /** Why the expected body gives nothing to write a schema from. */
+    generateOff?: string | undefined;
     /** Writes the schema from the expected body of the example. */
     onGenerate: () => void;
     onChange: (text: string) => void;
@@ -49,6 +51,7 @@ const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
 export function ExampleSchema({
     comparison,
     error,
+    generateOff,
     modelKey,
     onChange,
     onGenerate,
@@ -112,6 +115,7 @@ export function ExampleSchema({
                         <EditorRailButton
                             icon="generate"
                             label={labels('exampleRegenerateSchema')}
+                            off={generateOff}
                             onClick={onGenerate}
                         />
                         <SchemaSettings

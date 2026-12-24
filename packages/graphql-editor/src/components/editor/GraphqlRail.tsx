@@ -1,6 +1,6 @@
 import { prettyQuery } from '@mandor/graphql';
 import { useMessages } from '@mandor/i18n';
-import { EditorRail, EditorRailButton } from '@mandor/ui';
+import { EditorRail, EditorRailButton, offWhenBlank } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import { useGraphqlEditor } from '../../hooks/useGraphqlEditor.js';
@@ -24,6 +24,7 @@ export function GraphqlRail({ children }: PropsWithChildren) {
             <EditorRailButton
                 icon="format"
                 label={labels('beautify')}
+                off={offWhenBlank(block.query, editorWords('formatOffBlank'))}
                 onClick={() => {
                     const pretty = prettyQuery(block.query);
 

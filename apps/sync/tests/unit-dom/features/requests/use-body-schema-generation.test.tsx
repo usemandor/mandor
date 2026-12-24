@@ -28,7 +28,9 @@ function generation(request: RequestItem, onNotify?: (request: ToastRequest) => 
         return <AppProviders onNotify={onNotify}>{children}</AppProviders>;
     }
 
-    const { result } = renderHook(() => useBodySchemaGeneration(request, onChange), { wrapper });
+    const { result } = renderHook(() => useBodySchemaGeneration(request, onChange, 'pedido'), {
+        wrapper,
+    });
 
     return { onChange, result };
 }
@@ -48,13 +50,20 @@ describe('the generations between a body and its schema', () => {
         expect(result.current).toEqual({ generateBody: undefined, generateSchema: undefined });
     });
 
-    it('writes the schema a json body tells, and offers no body without a schema', () => {
+    it('writes the schema a json body tells, and has no body to write without a schema', () => {
         const { onChange, result } = generation(json('{"id": 1}'));
 
-        expect(result.current.generateBody).toBeUndefined();
+        expect(result.current.generateBody?.off).toBe('Write a schema first');
+        expect(result.current.generateSchema?.off).toBeUndefined();
 
         act(() => {
-            result.current.generateSchema?.();
+            result.current.generateBody?.run();
+        });
+
+        expect(onChange).not.toHaveBeenCalled();
+
+        act(() => {
+            result.current.generateSchema?.run();
         });
 
         expect(onChange).toHaveBeenCalledWith({
@@ -67,7 +76,7 @@ describe('the generations between a body and its schema', () => {
         const { onChange, result } = generation(json('', SCHEMA), onNotify);
 
         act(() => {
-            result.current.generateBody?.();
+            result.current.generateBody?.run();
         });
 
         expect(onNotify).not.toHaveBeenCalled();
@@ -83,7 +92,7 @@ describe('the generations between a body and its schema', () => {
         });
 
         act(() => {
-            result.current.generateBody?.();
+            result.current.generateBody?.run();
         });
 
         expect(onChange).not.toHaveBeenCalled();
@@ -105,12 +114,22 @@ describe('the generations between a body and its schema', () => {
         });
 
         act(() => {
-            result.current.generateSchema?.();
+            result.current.generateSchema?.run();
         });
 
         expect(onChange).not.toHaveBeenCalled();
         expect(asked.map((request) => request.title)).toEqual([
             'The current schema carries restrictions',
         ]);
+    });
+
+    it.each([
+        ['', 'Write a body first'],
+        ['{', 'The body has errors'],
+    ])('has no schema to write from the body %j', (content, reason) => {
+        const { result } = generation(json(content, SCHEMA));
+
+        expect(result.current.generateSchema?.off).toBe(reason);
+        expect(result.current.generateBody?.off).toBeUndefined();
     });
 });
