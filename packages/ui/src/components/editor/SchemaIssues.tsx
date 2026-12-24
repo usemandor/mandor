@@ -228,7 +228,7 @@ function IssueVerdict({ issues, message, pair }: IssueVerdictProps) {
             <Badge className="min-w-0 max-w-1/3 font-mono" tone="success">
                 <span className="min-w-0 truncate">{pair.expected}</span>
             </Badge>
-            <ChevronRightIcon className="shrink-0 text-text-tertiary" size="sm" />
+            <ChevronRightIcon className="text-text-tertiary" size="sm" />
             <span className="shrink-0 text-text-tertiary">{issues.received}</span>
             <Badge className="min-w-0 max-w-1/3 font-mono" tone="warning">
                 <span className="min-w-0 truncate">{pair.received}</span>

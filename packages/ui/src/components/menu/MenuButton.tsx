@@ -27,6 +27,11 @@ type MenuButtonProps = {
  * `IconButton` inside a `MenuTrigger`, and it carries no chevron because there is no name for
  * one to follow.
  *
+ * The name takes a share of the window and ends in an ellipsis past it. Three of these stand in
+ * the title row, and what is named is written by a person: at the width of the text, one long
+ * name would crush the search and three would push the window buttons out of the window. Whole, it
+ * is in the list the button opens.
+ *
  * A tone is a dot on the corner of the glyph, not a colour on the name: the name stays the
  * contrast of the row, and the dot only says how what it names is doing.
  *
@@ -55,7 +60,7 @@ export function MenuButton({
                 >
                     <Icon name={icon} />
                 </span>
-                <span className="min-w-0 truncate">{label}</span>
+                <span className="min-w-0 max-w-menu-name truncate">{label}</span>
                 <ChevronDownIcon size="sm" />
             </Button>
         </MenuTrigger>

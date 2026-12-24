@@ -6,9 +6,14 @@ import { WINDOW_SIZE } from '../../../../packages/host/src/window/window-size.js
 import { scaleTokenValues } from '../../../../packages/ui/src/styles/token-scale-values.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
+import { createWorkspaceIn } from './support/origin-flow.js';
 
 /** A URL nothing answers on. The tab is here to be measured, never to be dialled. */
 const NOWHERE = 'wss://127.0.0.1:9/socket';
+
+/** A name as long as a person writes it: at its full width it takes two thirds of the title row. */
+const LONG_NAME =
+    'Payments and bank reconciliation for the partner shops of the north and the centre';
 
 /** The bands of the chrome, each one named by the part it plays in the window. */
 const CHROME = ['titlebar', 'sidebar', 'status-bar'];
@@ -202,6 +207,25 @@ async function expectCentred(app: ElectronApplication, page: Page): Promise<void
     expect(Math.abs(narrow.measured - narrow.allowed)).toBeLessThanOrEqual(1);
 }
 
+/** Whether the end of the title row is still in the window, and the search still says its words. */
+async function titleRow(page: Page): Promise<{ endsInside: boolean; searchReads: boolean }> {
+    return page.evaluate(() => {
+        const end = document.querySelector("[data-part='title-end']");
+        const words = document.querySelector("[data-part='command-center'] .truncate");
+
+        return {
+            endsInside: end !== null && end.getBoundingClientRect().right <= innerWidth,
+            searchReads: words !== null && words.scrollWidth <= words.clientWidth,
+        };
+    });
+}
+
+/** At the narrowest the window goes, a long name ends in an ellipsis and moves nothing out. */
+async function expectLongNameGivesWay(page: Page): Promise<void> {
+    await createWorkspaceIn(page, 'Personal', LONG_NAME);
+    expect(await titleRow(page)).toEqual({ endsInside: true, searchReads: true });
+}
+
 test('rounds its tabs by a step, draws its bands on the frame and centres the command centre', async () => {
     const sandbox = await makeSandbox();
     const { app, page } = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
@@ -235,6 +259,7 @@ test('rounds its tabs by a step, draws its bands on the frame and centres the co
         await expectCentred(app, page);
         // Every box that scrolls takes four pixels for its bar, the width being the requirement.
         expect(await scrollbarWidth(page)).toBe(4);
+        await expectLongNameGivesWay(page);
     } finally {
         await app.close();
         await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });

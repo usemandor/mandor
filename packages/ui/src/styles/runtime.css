@@ -33,6 +33,11 @@ textarea,
     user-select: text;
 }
 
+/* A glyph never gives way: in a row too short for what it holds, the name ends in an ellipsis. */
+[data-part='icon'] {
+    flex-shrink: 0;
+}
+
 /**
  * The pending arc of a button turns while the action runs: a still arc reads as a broken
  * glyph, not as work in progress. The turn is the one motion that never ends, so it takes a
