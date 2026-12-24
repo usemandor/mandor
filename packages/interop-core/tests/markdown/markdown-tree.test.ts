@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    childrenOf,
-    markdownTreeOf,
-    nodesFrom,
-    ofType,
-} from '../../src/markdown/markdown-tree.js';
+import { childrenOf, markdownTreeOf, nodesFrom, ofType } from '../../src/markdown/markdown-tree.js';
 
 describe('a text as Markdown reads it', () => {
     it('is each node and what it holds, in the order they are written', () => {

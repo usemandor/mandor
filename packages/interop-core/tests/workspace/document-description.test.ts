@@ -31,7 +31,10 @@ describe('what a document says of itself', () => {
     });
 
     it('keeps the links and the footnotes of each apart', () => {
-        const docs = [doc('Uno', 'Ver [a] y[^1].\n\n[^1]: nota'), doc('Dos', 'Y[^1].\n\n[^1]: otra')];
+        const docs = [
+            doc('Uno', 'Ver [a] y[^1].\n\n[^1]: nota'),
+            doc('Dos', 'Y[^1].\n\n[^1]: otra'),
+        ];
         const description = 'Lee [a].\n\n[a]: https://a.test';
 
         expect(documentDescriptionOf({ description, docs })).toBe(
