@@ -49,7 +49,7 @@ Todo vive en `interop-core`, `interop-formats`, `store-fs`, `ipc` y `host`, y lo
 
 Nada nuevo en `packages/` con una sola app detrás.
 
-### [ ] Fase 1: Lo que sale es válido y su nombre cabe
+### [x] Fase 1: Lo que sale es válido y su nombre cabe
 
 **Objetivo.** Cualquier colección produce un OpenAPI que su propio lector acepta, y ningún nombre de
 archivo pasa de lo que admite el disco.

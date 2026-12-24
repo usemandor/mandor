@@ -1,5 +1,9 @@
-import { workspaceToIr, type FormatFile, type WorkspaceData } from '@mandor/interop-core';
-import { slugify } from '@mandor/schema';
+import {
+    claimStem,
+    workspaceToIr,
+    type FormatFile,
+    type WorkspaceData,
+} from '@mandor/interop-core';
 
 import { irToDocument } from './interop-to-document.js';
 
@@ -8,5 +12,7 @@ import { irToDocument } from './interop-to-document.js';
  * named after it.
  */
 export function documentsOf(data: WorkspaceData): FormatFile[] {
-    return [{ path: `${slugify(data.name)}.yaml`, document: irToDocument(workspaceToIr(data)) }];
+    const stem = claimStem(data.name, [], 'workspace', '.yaml');
+
+    return [{ path: `${stem}.yaml`, document: irToDocument(workspaceToIr(data)) }];
 }

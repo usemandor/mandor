@@ -24,7 +24,7 @@ export function websocketFilesOf(
     return connections
         .filter((connection) => connection.transport === 'websocket')
         .map((connection, index) => ({
-            path: `${prefix}${claimStem(connection.name, directory.taken, 'websocket')}.yml`,
+            path: `${prefix}${claimStem(connection.name, directory.taken, 'websocket', '.yml')}.yml`,
             document: websocketDocumentOf(connection, {
                 seq: first + index,
                 inherited,

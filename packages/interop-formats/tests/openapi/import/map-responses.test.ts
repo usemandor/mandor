@@ -65,8 +65,26 @@ describe('the responses an operation shows', () => {
         expect(responses.map((response) => `${response.status} ${response.contentType}`)).toEqual([
             '200 application/json',
             '200 text/plain',
-            'default text/plain',
+            ' text/plain',
         ]);
+    });
+
+    it('brings what answers under default with no status, named by its key when unnamed', () => {
+        const responses = responsesOf(
+            {
+                responses: {
+                    default: {
+                        content: {
+                            'text/plain': { example: 'a' },
+                            'application/json': { schema: { type: 'string' } },
+                        },
+                    },
+                },
+            },
+            NO_DOCUMENT,
+        );
+
+        expect(responses.map(({ name, status }) => [name, status])).toEqual([['default', '']]);
     });
 
     it('is empty when the operation shows none', () => {

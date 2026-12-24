@@ -1,6 +1,10 @@
-import type { FormatFile, WorkspaceData, WorkspaceFolderNode } from '@mandor/interop-core';
 import {
-    slugify,
+    claimStem,
+    type FormatFile,
+    type WorkspaceData,
+    type WorkspaceFolderNode,
+} from '@mandor/interop-core';
+import {
     BUNDLE_FORMAT,
     ownScriptsOrNothing,
     type CollectionItem,
@@ -12,6 +16,8 @@ import {
 } from '@mandor/schema';
 
 type Document = FormatFile['document'];
+
+const EXTENSION = '.mandor.yaml';
 
 /** The record without the keys that say nothing: an absent value and an empty list are no decision. */
 function present(entries: Record<string, unknown>): Document {
@@ -97,5 +103,7 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
 
 /** The workspace as the one bundle it is, in a file named after it. */
 export function documentsOf(data: WorkspaceData, app: WorkspaceKind): FormatFile[] {
-    return [{ path: `${slugify(data.name)}.mandor.yaml`, document: bundleOf(data, app) }];
+    const stem = claimStem(data.name, [], 'workspace', EXTENSION);
+
+    return [{ path: `${stem}${EXTENSION}`, document: bundleOf(data, app) }];
 }

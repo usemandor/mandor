@@ -21,7 +21,7 @@ export function requestFilesOf(
     return items
         .filter((item) => isSentOverHttp(item.kind))
         .map((item, index) => ({
-            path: `${prefix}${claimStem(item.name, directory.taken, 'request')}.yml`,
+            path: `${prefix}${claimStem(item.name, directory.taken, 'request', '.yml')}.yml`,
             document: requestDocumentOf(item, first + index),
         }));
 }

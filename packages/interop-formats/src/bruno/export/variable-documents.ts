@@ -38,7 +38,7 @@ export function environmentFilesOf(environments: readonly Environment[]): Format
     const taken: string[] = [];
 
     return environments.map((environment) => ({
-        path: `${ENVIRONMENTS_DIR}/${claimStem(environment.name, taken, 'environment')}.yml`,
+        path: `${ENVIRONMENTS_DIR}/${claimStem(environment.name, taken, 'environment', '.yml')}.yml`,
         document: {
             name: environment.name,
             variables: named(environment.variables).map(environmentVariableOf),
