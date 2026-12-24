@@ -53,6 +53,7 @@ const SCALE_NAMES = [
     'radius-lg',
     'radius-xl',
     'radius-full',
+    'icon-2xs',
     'icon-sm',
     'icon-md',
     'icon-lg',

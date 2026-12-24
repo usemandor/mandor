@@ -40,7 +40,7 @@ export function EntryMark({ entry, label }: EntryMarkProps) {
     return (
         <ActivityHint className="flex shrink-0 items-center" content={label}>
             <ActivityMark label={label} tone={tone}>
-                <Glyph size="xs" />
+                <Glyph size="2xs" />
             </ActivityMark>
         </ActivityHint>
     );

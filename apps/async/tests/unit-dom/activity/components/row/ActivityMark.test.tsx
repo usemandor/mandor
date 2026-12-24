@@ -19,7 +19,7 @@ describe('the mark that opens a line of the activity', () => {
 
         const mark = screen.getByRole('img', { name: 'Recibido' });
 
-        expect(mark).toHaveClass('size-4.5', ink);
+        expect(mark).toHaveClass('size-4', ink);
         expect(mark).toHaveAttribute('data-tone', tone);
     });
 });

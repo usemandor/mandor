@@ -93,6 +93,7 @@ export const scaleTokenValues = {
     'mandor-gap-group': '16px',
     'mandor-gap-section': '24px',
     'mandor-gap-gutter': '8px',
+    'mandor-icon-2xs': '10px',
     'mandor-icon-xs': '12px',
     'mandor-icon-sm': '14px',
     'mandor-icon-md': '16px',

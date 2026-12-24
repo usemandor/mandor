@@ -17,13 +17,16 @@ type ActivityMarkProps = PropsWithChildren<{
     tone: ActivityTone;
 }>;
 
-/** The tinted square that opens every line of the activity and heads its detail. */
+/**
+ * The tinted square that opens every line of the activity and heads its detail. It is shorter than
+ * the line, and its glyph keeps air on every side: a mark is read beside the words, not over them.
+ */
 export function ActivityMark({ children, label, tone }: ActivityMarkProps) {
     return (
         <span
             aria-label={label}
             className={cn(
-                'flex size-4.5 shrink-0 items-center justify-center rounded-sm',
+                'flex size-4 shrink-0 items-center justify-center rounded-sm',
                 TONE_CLASSES[tone],
             )}
             data-part="activity-mark"
