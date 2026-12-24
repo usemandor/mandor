@@ -736,6 +736,7 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Marco y tarjetas: la ventana es `surface-frame` y cada zona una `Card` (`surface-card`) con hueco
   de 8 y radio de 10. Request y Realtime parten su item en tres tarjetas con nombre (destino,
   request o mensaje, respuesta o actividad); lo que se parte dentro de una tarjeta sigue pegado.
+  Las dos de abajo nacen a mitades; la línea arrastrada se recuerda y doble clic la devuelve.
 - Barra de botones del editor: una columna de botones a un lado del editor, vertical y de un solo
   `Toolbar` (las flechas la recorren, Tab la cruza de una vez). Va a la derecha o a la izquierda
   según el ajuste `editor.railSide`, el mismo en las dos apps y en todos los editores; sin

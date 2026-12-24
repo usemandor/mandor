@@ -33,8 +33,8 @@ import { SendResponse } from '../response/SendResponse.js';
 import { RequestSections } from './RequestSections.js';
 import { useRequestDraft } from './useRequestDraft.js';
 
-/** The request takes a little less than half: the answer is what is read at length. */
-const REQUEST_SHARE = 46;
+/** Half each until the line is dragged, as in Realtime: neither side is born the small one. */
+const REQUEST_SHARE = 50;
 
 /** Root of the requests feature: the only component that reads the store. Children get props. */
 export function RequestPanel() {

@@ -99,6 +99,12 @@ describe('the connection panel', () => {
         expect(byPart('connection-panel')).toHaveClass('gap-gap-gutter');
     });
 
+    it('gives the message and the activity half each until the line is dragged', () => {
+        expect(
+            screen.getByRole('separator', { name: 'Redimensionar editor y actividad' }),
+        ).toHaveAttribute('aria-valuenow', '50');
+    });
+
     /** The switch of the status line stands the message beside the activity or over it. */
     it('stands the message beside the activity, and over it once the layout turns', () => {
         expect(byPart('split-pane')).toHaveAttribute('data-direction', 'row');

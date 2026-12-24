@@ -30,8 +30,8 @@ type ConnectionPanelProps = {
     resource: ResourceUri;
 };
 
-/** The message takes two fifths: the activity is what is read at length. */
-const MESSAGE_SHARE = 40;
+/** Half each until the line is dragged, as in Request: neither side is born the small one. */
+const MESSAGE_SHARE = 50;
 
 /** Root of the connections feature: the only component that reads the store. Children get props. */
 export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps) {
