@@ -30,6 +30,8 @@ const VARIABLE_TOKEN_PART = 'variable-token';
  * Fills a field's editable node from its segments: one text node per plain stretch, one
  * marked span per token. It replaces what the node held, so repainting the same field
  * twice never doubles a character, and it changes no text the caret could be standing in.
+ * A node that already reads that way is left alone: the history of what was typed hangs from
+ * its nodes, and a fresh copy of them would leave Ctrl+Z with nothing to step back.
  */
 export function paintSegments(node: HTMLElement, segments: readonly InputSegment[]): void {
     const fill = document.createDocumentFragment();
@@ -64,5 +66,18 @@ export function paintSegments(node: HTMLElement, segments: readonly InputSegment
         fill.append(token);
     }
 
+    if (holdsAlready(node, fill)) {
+        return;
+    }
+
     node.replaceChildren(fill);
+}
+
+function holdsAlready(node: HTMLElement, fill: DocumentFragment): boolean {
+    const painted = Array.from(fill.childNodes);
+
+    return (
+        node.childNodes.length === painted.length &&
+        painted.every((child, index) => node.childNodes[index]?.isEqualNode(child) === true)
+    );
 }

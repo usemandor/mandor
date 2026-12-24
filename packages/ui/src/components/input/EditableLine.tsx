@@ -15,7 +15,7 @@ import { paintSegments, type InputSegment } from '../../lib/paint-segments.js';
 import { textAroundSelection, type PasteAround } from '../../lib/text-around-selection.js';
 import { withEditableRef } from './with-editable-ref.js';
 
-type EditableLineProps = {
+export type EditableLineProps = {
     /** The id of the option of a list this line walks while the focus stays in it. */
     activeDescendant?: string | undefined;
     /** The id of the list the line narrows and walks. */

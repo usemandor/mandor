@@ -1,38 +1,33 @@
-import type { KeyboardEvent, RefObject } from 'react';
-
 import { DisabledControlTooltip } from '../tooltip/DisabledControlTooltip.js';
-import { EditableLine } from './EditableLine.js';
+import { EditableLine, type EditableLineProps } from './EditableLine.js';
 import { FieldBox, type FieldVariant } from './FieldBox.js';
 import { useFieldWiring } from './field-wiring.js';
-import type { InputSegment } from '../../lib/paint-segments.js';
-import type { PasteAround } from '../../lib/text-around-selection.js';
 
-type InputProps = {
-    /** The id of the option of a list the field walks while the focus stays in it. */
-    activeDescendant?: string | undefined;
+/** What the box hands to its line as it came. */
+type LineProps = Pick<
+    EditableLineProps,
+    | 'activeDescendant'
+    | 'controls'
+    | 'editableRef'
+    | 'label'
+    | 'onKeyDown'
+    | 'onPasteText'
+    | 'onUndo'
+    | 'onValueChange'
+    | 'placeholder'
+    | 'segments'
+    | 'value'
+>;
+
+type InputProps = LineProps & {
     className?: string | undefined;
-    /** The id of the list the field narrows and walks. */
-    controls?: string | undefined;
     describedBy?: string | undefined;
     disabled?: boolean | undefined;
     disabledReason?: string | undefined;
-    /** Receives the editable span, so the caller can put the caret in it from outside React. */
-    editableRef?: RefObject<HTMLSpanElement | null> | undefined;
     id?: string | undefined;
     invalid?: boolean | undefined;
-    label: string;
-    onValueChange: (value: string) => void;
-    /** The keys the line receives, after it has handled its own. */
-    onKeyDown?: ((event: KeyboardEvent<HTMLSpanElement>) => void) | undefined;
-    /** Sees a paste before it lands; `true` means it took the text and nothing is inserted. */
-    onPasteText?: ((text: string, around: PasteAround) => boolean) | undefined;
-    /** Sees a step back before the field takes it; `true` means the owner took it. */
-    onUndo?: (() => boolean) | undefined;
-    placeholder?: string | undefined;
-    segments?: readonly InputSegment[] | undefined;
     /** The unit the value is read in, written inside the box and never editable. */
     unit?: string | undefined;
-    value: string;
     variant?: FieldVariant | undefined;
 };
 
