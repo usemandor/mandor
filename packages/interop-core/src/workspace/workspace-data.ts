@@ -45,12 +45,15 @@ export type WorkspaceCollectionSource = WorkspaceFolderNode;
 /**
  * One note of the workspace: the name of its file, the title it is known by and the text in it,
  * exactly as it sits on disk. The title is also in the text, in its front matter; it is kept
- * apart so that whoever reads the workspace need not parse the text to name the note.
+ * apart so that whoever reads the workspace need not parse the text to name the note, and so is
+ * the body, for whoever writes what the note says and not the file.
  */
 export type WorkspaceDoc = {
     name: string;
     title: string;
     text: string;
+    /** The text without its front matter: what a person reads. */
+    body: string;
 };
 
 /**
@@ -74,11 +77,11 @@ export type WorkspaceData = {
     connections: readonly Connection[];
     environments: readonly Environment[];
     /**
-     * Environments a document says only as servers: a collection never carries an environment, yet
-     * the spec it leaves as keeps the address its requests were aimed at. Absent when the
-     * environments above speak for themselves.
+     * The environments the addresses of the connections are read against, when they are not those
+     * that leave: a connection tells its address whole even when its environment stays behind.
+     * Absent: `environments`.
      */
-    serverEnvironments?: readonly Environment[] | undefined;
+    connectionEnvironments?: readonly Environment[] | undefined;
     /** The workspace's own auth; absent when unset or `{ inherit: true }`. */
     auth?: ConcreteAuth | undefined;
     /**

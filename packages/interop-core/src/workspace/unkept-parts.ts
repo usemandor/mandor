@@ -2,6 +2,7 @@ import { hasOwnScripts, type RequestSettings } from '@mandor/schema';
 
 import { isRecord } from '../ir/is-record.js';
 import type { OutlineLoss, UnwrittenKinds } from './outline-kind.js';
+import type { ServerNotes } from './server-notes.js';
 import { detailLossesOf, lostDetailsOf, type LostDetails } from './unkept-details.js';
 import type {
     WorkspaceData,
@@ -38,6 +39,10 @@ export type UnkeptLevels = {
     /** Set when the document has no global variables: they end up in the collection. */
     globals?: OutlineLoss;
     environments?: OutlineLoss;
+    /** Set when what says an address leaves as a server of the document. */
+    asServer?: ServerNotes;
+    /** Set when a doc leaves as a section of the description and not as a doc of its own. */
+    docs?: OutlineLoss;
     /** Set when a variable cannot be marked secret: its value does not leave and the mark is gone. */
     secretMark?: OutlineLoss;
     connectionQueryOff?: OutlineLoss;
@@ -267,6 +272,7 @@ export function connectionNoteOf(
     const rows = { query: connection.params, headers: connection.headers, auth: connection.auth };
     const losses = [
         ...connectionScriptsLossOf(connection.scripts, unkept),
+        unkept.asServer?.connection,
         ...(data.collections.length > 1 ? [unkept.connections] : []),
         ...(queryOff ? [unkept.connectionQueryOff] : []),
         ...(holdsSettings(connection) ? [unkept.connectionSettings] : []),

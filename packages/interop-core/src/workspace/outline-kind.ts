@@ -7,6 +7,8 @@ import {
     REQUEST_ITEM_KIND,
 } from '@mandor/schema';
 
+import type { BesideKind } from './workspace-data-in-scope.js';
+
 export const OUTLINE_KINDS = [
     'collection',
     'connection',
@@ -37,11 +39,14 @@ export const OUTLINE_LOSSES = [
     'binaryBodyDropped',
     'collectionNameAsFolder',
     'collectionsByName',
+    'connectionAsServer',
     'connectionQueryOffDropped',
     'connectionSettingsDropped',
     'connectionsInFirstCollection',
     'disabledScriptsDropped',
     'disabledVariablesDropped',
+    'docInDescription',
+    'environmentAsServer',
     'exampleCookiesAsHeaders',
     'exampleDetailsDropped',
     'exampleTypeAsHeader',
@@ -65,6 +70,7 @@ export const OUTLINE_LOSSES = [
     'noConnections',
     'noGraphqlOperations',
     'noGraphqlSockets',
+    'noServerAddress',
     'noSocketio',
     'noVariables',
     'noWebsocketMessages',
@@ -119,6 +125,20 @@ const ITEM_KINDS = new Map<string, OutlineKind>([
 /** The kind a connection of this transport is outlined as. */
 export function connectionKindOf(transport: ConnectionTransport): OutlineKind {
     return CONNECTION_KINDS[transport];
+}
+
+/** What of the workspace each kind of node is, for the kinds that may go along with a collection. */
+const BESIDE_KINDS: Partial<Record<OutlineKind, BesideKind>> = {
+    connection: 'connection',
+    doc: 'doc',
+    environment: 'environment',
+    graphql: 'connection',
+    socketio: 'connection',
+};
+
+/** The kind a format names in its `beside` for this node; none for what a collection holds itself. */
+export function besideKindOf(kind: OutlineKind): BesideKind | undefined {
+    return BESIDE_KINDS[kind];
 }
 
 /** The kind an item is outlined as. */

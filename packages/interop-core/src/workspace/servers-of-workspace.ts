@@ -21,16 +21,13 @@ export function serversOfWorkspace(
     workspace: WorkspaceData,
     requests: readonly CollectionItem[],
 ): InteropServer[] {
-    const connections = workspace.connections.map(serverOfConnection);
+    const connections = serversOfConnections(workspace);
 
     if (requests.length === 0) {
         return connections;
     }
 
-    const environments = serversOfEnvironments(
-        workspace.environments,
-        workspace.serverEnvironments,
-    );
+    const environments = serversOfEnvironments(workspace.environments);
 
     if (environments.length > 0) {
         return [...connections, ...environments];
@@ -43,6 +40,19 @@ export function serversOfWorkspace(
             connections,
         ),
     ];
+}
+
+/** The connections, each with the variables of the environment it names. */
+function serversOfConnections({
+    connections,
+    environments,
+    connectionEnvironments = environments,
+}: WorkspaceData): InteropServer[] {
+    const variables = new Map(connectionEnvironments.map((each) => [each.id, each.variables]));
+
+    return connections.map((connection) =>
+        serverOfConnection(connection, variables.get(connection.environmentId ?? '') ?? []),
+    );
 }
 
 /**

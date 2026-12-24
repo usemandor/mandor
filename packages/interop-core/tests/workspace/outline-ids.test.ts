@@ -15,7 +15,9 @@ describe('the routes of an outline', () => {
     it('name a place in the workspace data by what holds it', () => {
         expect(connectionId({ id: 'produccion' } as Connection)).toBe('connection/produccion');
         expect(environmentId({ id: 'staging' } as Environment)).toBe('environment/staging');
-        expect(docId({ name: 'leeme.md', title: 'Leeme', text: '' })).toBe('doc/leeme.md');
+        expect(docId({ name: 'leeme.md', title: 'Leeme', text: '', body: '' })).toBe(
+            'doc/leeme.md',
+        );
         expect(SETTINGS_ID).toBe('settings');
     });
 

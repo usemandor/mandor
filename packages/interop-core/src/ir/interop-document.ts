@@ -107,6 +107,8 @@ export type InteropDirection = (typeof INTEROP_DIRECTIONS)[number];
 export type InteropServer = {
     /** Unique within the document, because operations point at servers by name. */
     name: string;
+    /** What the document says this endpoint is for. */
+    description?: string | undefined;
     /** As the document states it. What `{{var}}` it carries resolves against the workspace, later. */
     url: string;
     /** What the document says speaks at this endpoint. The mapper chooses the transport it maps to. */

@@ -73,6 +73,10 @@ function serverDiff(path: string, left: InteropServer, right: InteropServer): st
         differences.push(`${path}.protocol`);
     }
 
+    if (left.description !== right.description) {
+        differences.push(`${path}.description`);
+    }
+
     if (!irEqual(left.security, right.security)) {
         differences.push(`${path}.security`);
     }

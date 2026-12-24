@@ -43,6 +43,7 @@ Lo que no cambia nunca:
 | H11 Nombre, marco y scripts                        | El producto se llama Mandor; la ventana es un marco con tres tarjetas, superposiciones sólidas y el ui-lab al día; scripts con `mandor.`, editor con tipos y contexto, bombilla que convierte Postman, Insomnia y Bruno                                                                                                                                                                                                                                                                            | `chrome-shape`, `script-editor`                                                                                                     |
 | H12 CLI y MCP                                      | `mandor` corre colecciones de Request en terminal y CI, con reportes JSON y JUnit; un MCP por stdio y una skill para el agente de quien usa Mandor; sale a npm como `@usemandor/cli`                                                                                                                                                                                                                                                                                                               | sin e2e: `apps/cli/tests/unit-node` (`run-command`, `mcp-server`)                                                                   |
 | H13 GraphQL en las dos apps                        | Request crea, edita, guarda y envía requests GraphQL como tipo propio; Realtime abre conexiones GraphQL sobre WebSocket, con operaciones y suscripciones; el esquema, su documentación y el editor se escriben una vez                                                                                                                                                                                                                                                                             | `graphql-request` (Request), `graphql-connection` (Realtime)                                                                        |
+| H14 Docs en el export y variables de script        | Al exportar una colección se eligen los servidores y los docs que van dentro, en la app y con `mandor export --doc`; lo que fija un script sale en ese envío, se queda en esta máquina y se puede quitar; escribir en la URL o en el texto masivo de Params no pierde lo que ahí no se ve                                                                                                                                                                                                          | `export-beside`, `script-variables` (las dos), `params-keep-rows` (Request)                                                         |
 | H15 Confianza profesional                          | Una reconexión no repite escrituras y la conexión revive sola; cada fallo dice qué pasó; cada formato de intercambio vuelve igual o declara lo que pierde; la CLI dice qué comprobó; el archivo de workspace es un contrato publicado, con JSON Schema, corpus de conformidad, `mandor validate` y `mandor schema`; copiar diagnóstico                                                                                                                                                             | `reconnect-path`, `graphql-write-once` (Realtime), `graphql-variables`, `copy-diagnostics` (Request), `mandor-round-trip` (las dos) |
 | H16 Edición, conexiones fiables, contratos y CI/CD | Cada editor con su barra de controles; Request envía QUERY y la URL sale como se escribe, codificada una sola vez; la conexión de Realtime obedece al último abrir o cerrar y dice por qué cayó; Socket.IO manda y recibe eventos enteros, con el ACK tardío enlazado; una respuesta GraphQL da el mismo veredicto pese lo que pese; importar no pierde nada; `mandor export`, con `--check` para el pipeline; el repo vive en `usemandor/mandor`, con cola de fusión, y la web en `usemandor.com` | `dialed-address`, `socketio-path` (Realtime), `request-send` (Request)                                                              |
 
@@ -177,6 +178,28 @@ test falla si pierde algo sin declararlo.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.
+- **Lo que acompaña a una colección.** Un formato declara en `beside` qué toma del workspace junto
+  a una colección: OpenAPI, entornos y docs; AsyncAPI, conexiones y docs. El diálogo los ofrece en
+  las ramas «Servidores» y «Docs», encima de la colección, y el archivo lleva solo lo marcado. Los
+  entornos empiezan marcados, porque sin su dirección el documento no dice dónde está la API; docs
+  y conexiones, no: son del workspace y nadie los pidió. La selección no se guarda: la receta que se
+  repite es el comando de la CLI.
+- **Docs en la descripción** (`docInDescription`). Cada doc es una sección de `info.description`,
+  detrás de la descripción de la colección: su título como `#` y su texto debajo, con los títulos
+  un nivel más abajo si alguno quedaría a la altura del suyo. Ningún texto toca al siguiente
+  (`interop-core/src/markdown/`): las referencias se escriben donde se usan, las notas al pie
+  llevan el número del doc y un bloque de código o un comentario sin cerrar se cierra. Un enlace o
+  una imagen `mandor://` deja sus palabras y pierde la dirección. Se edita el texto por la posición
+  de cada nodo: lo que nadie cambia sale como se escribió. Al importar vuelve como descripción de
+  la colección, no como docs.
+- **Servidores.** Un entorno lo es por su `baseUrl`; sin ella no sale y el diálogo dice por qué
+  (`noServerAddress`). Una conexión sale con su nombre, su descripción y su dirección, leída contra
+  su propio entorno. En los dos, `{{var}}` se escribe `{var}` y se declara con su valor; de una
+  secreta, apagada o sin definir sale el nombre con el valor vacío. Una conexión que empieza por una
+  variable (`{{baseUrl}}/ws`) toma de su valor el protocolo y el host, que AsyncAPI guarda aparte.
+  Lo que esas partes no dicen (un esquema en una variable sin valor, un Socket.IO por `http`) va
+  en `x-mandor-url`, y al importar vuelve la misma dirección. Headers, params y auth de la conexión
+  no salen.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona
@@ -372,8 +395,12 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   openapi, postman, insomnia, bruno, mandor; Realtime: asyncapi, insomnia, bruno, mandor); otro
   sale 2 con los que sí escribe. Sin `--out` el documento va a stdout y lo que se cuenta, a
   stderr; `--out` es un archivo, o una carpeta (si existe o el formato escribe varios archivos).
-  Se ajusta con `--title`, `--doc-version` (solo openapi y asyncapi), `--env` (repetible) y
-  `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). **Salida estable**:
+  Se ajusta con `--title`, `--doc-version` (solo openapi y asyncapi), `--env`, `--doc` y
+  `--connection` (repetibles, por nombre o id; un doc, por título o archivo; salen en el orden
+  pedido) y `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). Una colección
+  lleva solo los docs y conexiones que se nombran; un workspace los lleva todos, o solo los
+  nombrados. Un nombre que nadie tiene, o algo sin sitio en el formato, sale 2. La página para leer
+  la hace un visor de fuera (`npx @redocly/cli build-docs`), no Mandor. **Salida estable**:
   el mismo workspace da los mismos bytes cada vez, sin fecha ni id sorteado; `--check` se apoya
   en eso: no escribe, compara bytes con lo que hay en `--out` y sale 1 nombrando cada archivo que
   falta o difiere. Sale 2 si falta `--out` con `--check`, el formato no es el de la app o no hay
@@ -519,10 +546,10 @@ nuevo en el aviso pide una fila aquí o un nombre distinto.
 
 Propuestas que se pensaron, o se empezaron, y no entran. Volver a abrir una pide un motivo nuevo.
 
-| Propuesta                                                                      | Motivo                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Params como JSON: vista o editor del objeto, y también «pegar JSON como filas» | Una query es una lista plana de textos y JSON un árbol con tipos. La vista enseña números, booleanos y listas que el servidor recibe como texto, y en una de tres formas de lista que cada framework lee distinto. Sería una cuarta vista del mismo dato, sincronizada para siempre; la tabla y la URL ya lo cubren. Se construyó en la rama `feat/params-como-json` y se dejó: sus arreglos de pérdida de datos se rescataron aparte |
-| Archivo de entregas (`--config`) y documento legible en `mandor export`        | Se consultó y no se eligió; el documento legible es tema de docs                                                                                                                                                                                                                                                                                                                                                                      |
+| Propuesta                                                                                             | Motivo                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Params como JSON: vista o editor del objeto, y también «pegar JSON como filas»                        | Una query es una lista plana de textos y JSON un árbol con tipos. La vista enseña números, booleanos y listas que el servidor recibe como texto, y en una de tres formas de lista que cada framework lee distinto. Sería una cuarta vista del mismo dato, sincronizada para siempre; la tabla y la URL ya lo cubren. Se construyó en la rama `feat/params-como-json` y se dejó: sus arreglos de pérdida de datos se rescataron aparte |
+| Archivo de entregas (`--config`), entrega guardada por cliente y página HTML propia en la exportación | Una entrega se repite con un comando de la CLI escrito en el pipeline, y la página la dibuja cualquier visor de OpenAPI con los docs ya dentro. Guardar la selección pide un objeto más en el workspace, y una página propia, mantener un visor que ya existe hecho                                                                                                                                                                   |
 
 ## Publicación
 

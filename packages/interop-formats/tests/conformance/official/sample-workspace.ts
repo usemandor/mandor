@@ -212,6 +212,6 @@ export const OFFICIAL_SAMPLE: WorkspaceData = {
     ],
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
     auth: { type: 'bearer', token: '{{t}}' },
-    docs: [{ name: 'leeme.md', title: 'Leeme', text: '# Tienda' }],
+    docs: [{ name: 'leeme.md', title: 'Leeme', text: '# Tienda', body: '# Tienda' }],
     collections: [COLLECTION],
 };

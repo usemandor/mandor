@@ -23,6 +23,9 @@ import { z } from 'zod';
 
 const docFieldsSchema = z.object({ text: z.string() });
 
+/** The block a doc opens with to say its title, which is not what it says. */
+const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/u;
+
 /** What the person accepted of the plan: an entry the app leaves out, or that stops on a conflict, writes nothing. */
 function writtenBy(plan: ImportPlan): ImportResource[] {
     return plan.entries.flatMap(({ resource, selected }) =>
@@ -139,11 +142,11 @@ export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
         globals: placed(written, 'globals').flatMap(({ fields }) =>
             variableSchema.array().parse(fields['variables'] ?? []),
         ),
-        docs: placed(written, 'doc').map(({ fields, name: title, route }) => ({
-            name: route,
-            title,
-            text: docFieldsSchema.parse(fields).text,
-        })),
+        docs: placed(written, 'doc').map(({ fields, name: title, route }) => {
+            const { text } = docFieldsSchema.parse(fields);
+
+            return { name: route, title, text, body: text.replace(FRONT_MATTER, '') };
+        }),
         collections: placed(written, 'collection').map((collection) => levelOf(collection, below)),
         graphqlSchemas: placed(written, 'graphql-schema').map(({ fields, route }) =>
             savedGraphqlSchemaSchema.parse({ ...fields, id: route }),

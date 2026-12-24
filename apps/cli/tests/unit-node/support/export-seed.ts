@@ -4,6 +4,8 @@ import {
     createCollection,
     createCollectionItem,
     createConnection,
+    createDoc,
+    writeDoc,
     writeEnvironment,
     writeItem,
 } from '@mandor/store-fs';
@@ -65,6 +67,19 @@ export async function seedProduction(fixture: CliFixture): Promise<void> {
             ],
         }),
     );
+}
+
+/** The docs of Request: how to begin, and what an error looks like. */
+export async function seedDocs(fixture: CliFixture): Promise<void> {
+    const docs = [
+        { name: 'errors.md', title: 'Errors', body: 'Every error has a `code`.\n' },
+        { name: 'getting-started.md', title: 'Getting started', body: 'Ask for a key.\n' },
+    ];
+
+    for (const { name, title, body } of docs) {
+        await createDoc(fixture.root, WORKSPACE, { name, title });
+        await writeDoc(fixture.root, WORKSPACE, name, body);
+    }
 }
 
 /** The secret of the environment as a run would hold it: known to the session, never on disk. */
@@ -130,6 +145,8 @@ export const EVERY: Omit<ExportAsk, 'format'> = {
     title: null,
     docVersion: null,
     envs: [],
+    docs: [],
+    connections: [],
     without: [],
 };
 

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { WorkspaceData, WorkspaceFolderNode } from '@mandor/interop-core';
 import { createConnection, createEnvironment, type CollectionItem } from '@mandor/schema';
 
-import { UsageError } from '../../../src/cli/usage-error.js';
 import { PARTS, type Tailoring, tailorData } from '../../../src/export/tailor-data.js';
 
-const NOTHING: Tailoring = { title: null, version: null, envs: [], without: [] };
+const NOBODY = { connection: [], doc: [], environment: [] };
+const NOTHING: Tailoring = { title: null, version: null, named: NOBODY, without: [] };
 const SCRIPTS = { onResponse: { source: 'log(1)' } };
 const EXAMPLES = [{ name: 'ok', status: 200 }];
 
@@ -44,7 +44,7 @@ function workspace(overrides: Partial<WorkspaceData> = {}): WorkspaceData {
         connections: [],
         environments: [LOCAL, PRODUCTION],
         globals: [{ name: 'tenant', value: 'acme', enabled: true, secret: false }],
-        docs: [{ name: 'intro.md', title: 'Intro', text: '# Intro' }],
+        docs: [{ name: 'intro.md', title: 'Intro', text: '# Intro', body: '# Intro' }],
         collections: [
             level('Orders', { folders: [level('Public', { folders: [level('Deep')] })] }),
         ],
@@ -67,7 +67,12 @@ describe('the data tailored to a delivery', () => {
         const copy = structuredClone(given);
 
         expect(tailorData(given, NOTHING)).toEqual(given);
-        tailorData(given, { ...NOTHING, without: [...PARTS], title: 'X', envs: ['Local'] });
+        tailorData(given, {
+            title: 'X',
+            version: '2',
+            named: { ...NOBODY, environment: ['Local'] },
+            without: [...PARTS],
+        });
         expect(given).toEqual(copy);
     });
 
@@ -85,33 +90,17 @@ describe('the data tailored to a delivery', () => {
         expect(tailorData(workspace({ version: '1.0.0' }), NOTHING).version).toBe('1.0.0');
     });
 
-    it('keeps only the environments asked for, by name or by id, in the order they were', () => {
-        expect(tailorData(workspace(), { ...NOTHING, envs: ['Production'] }).environments).toEqual([
-            PRODUCTION,
-        ]);
-        expect(
-            tailorData(workspace(), { ...NOTHING, envs: ['prod', 'local'] }).environments,
-        ).toEqual([LOCAL, PRODUCTION]);
-    });
+    it('keeps only the parts it names, and then takes out the ones that do not come out', () => {
+        const named = { ...NOBODY, environment: ['Production'] };
 
-    it('filters the environments a collection says as servers too', () => {
-        const data = workspace({ environments: [], serverEnvironments: [LOCAL, PRODUCTION] });
-
-        expect(tailorData(data, { ...NOTHING, envs: ['Local'] }).serverEnvironments).toEqual([
-            LOCAL,
-        ]);
-    });
-
-    it('names the environments the workspace has when one asked for does not exist', () => {
-        const ask = { ...NOTHING, envs: ['Staging'] };
-
-        expect(() => tailorData(workspace(), ask)).toThrow(UsageError);
-        expect(() => tailorData(workspace(), ask)).toThrow(
-            'No environment is named "Staging". The workspace has: Local, Production.',
-        );
-        expect(() => tailorData(workspace({ environments: [] }), ask)).toThrow(
-            'The workspace has: none.',
-        );
+        expect(tailorData(workspace(), { ...NOTHING, named })).toMatchObject({
+            environments: [PRODUCTION],
+            docs: [{ title: 'Intro' }],
+        });
+        expect(tailorData(workspace(), { ...NOTHING, named, without: ['docs'] })).toMatchObject({
+            environments: [PRODUCTION],
+            docs: [],
+        });
     });
 
     it.each([
@@ -151,14 +140,14 @@ describe('the data tailored to a delivery', () => {
     });
 
     it('takes the docs, the environments and the variables out whole', () => {
-        const base = workspace({ serverEnvironments: [LOCAL] });
+        const base = workspace();
 
         expect(tailorData(base, { ...NOTHING, without: ['docs'] }).docs).toEqual([]);
 
         const bare = tailorData(base, { ...NOTHING, without: ['environments'] });
 
-        expect(bare.environments).toEqual([]);
-        expect(bare.serverEnvironments).toBeUndefined();
+        // Nor what a connection would tell of its own: the address keeps the names and no value.
+        expect(bare).toMatchObject({ environments: [], connectionEnvironments: [] });
 
         const plain = tailorData(base, { ...NOTHING, without: ['variables'] });
 

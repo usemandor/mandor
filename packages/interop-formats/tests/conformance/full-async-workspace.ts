@@ -149,8 +149,14 @@ export const FULL_ASYNC_WORKSPACE: WorkspaceData = {
             name: 'leeme.md',
             title: 'Léeme de la pasarela',
             text: '---\ntitle: Léeme de la pasarela\n---\n# Pasarela\n\nNotas con acentos y `código`.\n',
+            body: '# Pasarela\n\nNotas con acentos y `código`.\n',
         },
-        { name: 'guia-de-uso.md', title: 'guia-de-uso', text: '# Guía\n\n1. Uno\n2. Dos\n' },
+        {
+            name: 'guia-de-uso.md',
+            title: 'guia-de-uso',
+            text: '# Guía\n\n1. Uno\n2. Dos\n',
+            body: '# Guía\n\n1. Uno\n2. Dos\n',
+        },
     ],
     collections: [ORDERS, NOTICES],
     graphqlSchemas: [

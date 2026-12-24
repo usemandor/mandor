@@ -63,6 +63,7 @@ export {
     nameOr,
     textOf,
 } from './import/resource-parts.js';
+export { readServerVariables, writtenServerVariables } from './ir/server-variables.js';
 export { urlProtocolOf } from './ir/url-protocol.js';
 export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';
@@ -89,8 +90,8 @@ export { withoutByteOrderMark } from './format/without-byte-order-mark.js';
 export { childrenInOrder, inSequence } from './workspace/children-in-order.js';
 export { workspaceToIr } from './workspace/workspace-to-interop.js';
 export { selectWorkspaceData } from './workspace/select-workspace-data.js';
-export { workspaceDataInScope } from './workspace/workspace-data-in-scope.js';
-export { type OutlineKind, type OutlineLoss } from './workspace/outline-kind.js';
+export { type BesideKind, workspaceDataInScope } from './workspace/workspace-data-in-scope.js';
+export { besideKindOf, type OutlineKind, type OutlineLoss } from './workspace/outline-kind.js';
 export { type UnkeptParts } from './workspace/unkept-parts.js';
 export { type OutlineNode } from './workspace/outline-node.js';
 export { outlineNodeSchema, workspaceOutline } from './workspace/workspace-outline.js';

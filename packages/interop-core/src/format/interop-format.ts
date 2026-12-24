@@ -3,6 +3,7 @@ import type { InteropScope } from '../scope/interop-scope.js';
 import type { WorkspaceData } from '../workspace/workspace-data.js';
 import type { UnwrittenKinds } from '../workspace/outline-kind.js';
 import type { UnkeptLevels } from '../workspace/unkept-parts.js';
+import type { BesideKind } from '../workspace/workspace-data-in-scope.js';
 import type { InteropInput } from './interop-input.js';
 
 /**
@@ -47,6 +48,12 @@ export type InteropFormat = {
     writes: readonly string[];
     /** What it covers: a format that lists `workspace` can carry the whole workspace. */
     scopes: readonly InteropScope[];
+    /**
+     * What of the workspace it takes along when a collection is what leaves: a document that
+     * describes an API also says where it is served and what to read before calling it. Absent,
+     * a collection leaves alone.
+     */
+    beside?: readonly BesideKind[];
     /** What the person picks to import it. */
     input: InteropInput;
     /**

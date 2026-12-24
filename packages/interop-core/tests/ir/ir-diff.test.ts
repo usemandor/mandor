@@ -47,6 +47,15 @@ describe('comparing two documents of the intermediate model', () => {
         expect(irDiff(left, right)).toEqual(['servers.produccion.url']);
     });
 
+    it('names the words a server says of itself', () => {
+        const server = serverOf('produccion', 'wss://pasarela.ejemplo.com/v1');
+        const left = documentOf({ servers: [{ ...server, description: 'La real.' }] });
+
+        expect(irDiff(left, documentOf({ servers: [server] }))).toEqual([
+            'servers.produccion.description',
+        ]);
+    });
+
     it('reads a ref path as addressing, not as content', () => {
         const message: InteropMessage = {
             name: 'reciboEmitido',

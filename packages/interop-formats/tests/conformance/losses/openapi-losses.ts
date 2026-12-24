@@ -32,9 +32,13 @@ const EXAMPLE_DETAILS = ['cookies', 'headers', 'request'] as const;
  * difference between the sample and what is read back, and each is a loss the format declares,
  * in an outline note before the export or in a degradation when it is read. A document has no
  * levels: its folders are tags, only the first one stays, and what a level decides is written in
- * each operation or not at all.
+ * each operation or not at all. It takes along the environments and the docs of the workspace,
+ * which a collection import does not read back.
  */
 export const OPENAPI_LOSSES: readonly LossRow[] = [
+    row('docs', { note: 'docInDescription' }),
+    row('levels[].settings.description', { note: 'docInDescription' }),
+    row('environments', { note: 'environmentAsServer' }),
     row('items[]', { note: 'routeNotWritten' }, wentWith('kind', 'request')),
     row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),

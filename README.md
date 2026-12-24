@@ -112,6 +112,10 @@ came from someone else waits for your approval. [SCRIPTS.md](SCRIPTS.md) has the
 **Move in, move out.** Export a workspace, a collection or a folder as OpenAPI, AsyncAPI, Postman,
 Insomnia, Bruno or a Mandor file. Nothing keeps you here but the app itself.
 
+**Docs that go with the API.** Exporting a collection to OpenAPI or AsyncAPI, you pick the requests,
+the servers and the docs of your workspace that go in it. Your getting started and your error guide
+open the document as sections of its description, so any viewer shows them above the endpoints.
+
 **A real desktop tool.** A command palette, keyboard-first navigation, light and dark themes,
 English and Spanish.
 
@@ -183,6 +187,16 @@ report prints them. In GitHub Actions:
 
 Keep your published OpenAPI honest: `mandor export --check` writes nothing and fails when the file
 in your repository no longer matches the collection it comes from.
+
+Give a client one page with what they need: the requests, the server and the docs you choose, drawn
+by any OpenAPI viewer. With Redocly it is one HTML file you can send or host anywhere, and
+`--inlineBundle` keeps its scripts inside it:
+
+```sh
+mandor export "Payments/Public" --format openapi --env Production \
+  --doc "Getting started" --doc Errors --out payments.yaml
+npx @redocly/cli build-docs payments.yaml --inlineBundle --output payments.html
+```
 
 ## Let your AI agent use it
 

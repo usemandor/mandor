@@ -6,10 +6,13 @@ import { row, type LossRow } from '../support/loss-path.js';
  * difference between the sample and what is read back, and each is a loss the format declares,
  * in an outline note before the export or in a degradation when it is read. A document has no
  * levels: its folders are tags, only the first one stays, and what a level decides is not
- * written at all. It opens on one collection, so the connections and the environments of the
- * sample are not part of what it writes.
+ * written at all. It opens on one collection and takes along the connections and the docs of the
+ * workspace, which a collection import does not read back.
  */
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
+    row('connections', { note: 'connectionAsServer' }),
+    row('docs', { note: 'docInDescription' }),
+    row('levels[].settings.description', { note: 'docInDescription' }),
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),
     row('items[]', { note: 'messageNamedByAddress' }, wentWith('kind', 'message')),
     row('items[+]', { note: 'messageNamedByAddress' }, cameWith('kind', 'message')),

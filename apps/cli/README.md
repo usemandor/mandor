@@ -37,10 +37,10 @@ work syncs to with `--repo <dir>`.
   collection, a folder or a request, as OpenAPI, AsyncAPI, Postman, Insomnia, Bruno or the
   Mandor file. The address is the one `run` takes, and so are `--id`, `--tags` and
   `--exclude-tags`. The document goes to stdout, or to the file or folder `--out` names, and what
-  it tells goes to stderr. `--title`, `--doc-version`, `--env` and `--without` tailor it for
-  someone else: its title and version, only the environments you name, and none of the scripts,
-  examples, docs, environments or variables. The value of a secret is never in it, with any
-  of them.
+  it tells goes to stderr. `--title`, `--doc-version`, `--env`, `--doc`, `--connection` and
+  `--without` tailor it for someone else: its title and version, only the environments you name,
+  the docs and the connections that go with it, and none of the scripts, examples, docs,
+  environments or variables. The value of a secret is never in it, with any of them.
 - `mandor validate <file>` tells whether a workspace file (`.mandor.yaml`) meets the format, as the
   apps read it, with the line and the column of each problem. It reads that one file and nothing
   else. A key the format does not list is a warning, and an error with `--strict`; `--json` prints
@@ -179,8 +179,8 @@ On the main branch, the same command without `--check` writes the file, and a la
 ## Handing a collection to someone else
 
 After a deploy, export only what a partner may see: one folder, the requests tagged `partner`,
-the production server as the only server, your own title and version, and none of the scripts or
-notes. A secret never leaves, with or without these options.
+the production server as the only server, your own title and version, and the docs of your
+workspace that explain it. A secret never leaves, with or without these options.
 
 ```yaml
 - uses: actions/checkout@v7
@@ -194,14 +194,29 @@ notes. A secret never leaves, with or without these options.
 - run: >
       npx @usemandor/cli export "Payments/Public" --tags partner --format openapi
       --title "Payments API" --doc-version "$VERSION" --env Production
-      --without scripts,docs --repo collections --out dist/payments.yaml
+      --doc "Getting started" --doc Errors --repo collections --out dist/payments.yaml
   env:
       VERSION: ${{ github.ref_name }}
+- run: npx @redocly/cli build-docs dist/payments.yaml --inlineBundle --output dist/payments.html
+  env:
+      REDOCLY_TELEMETRY: 'off' # without it, the page reports its use to Redocly from the browser of the reader
 - uses: actions/upload-artifact@v7
   with:
       name: payments-api
-      path: dist/payments.yaml
+      path: dist # the OpenAPI, and the page Redocly draws from it
 ```
+
+What goes along with the requests, in an `openapi` and an `asyncapi`:
+
+| Option                | What it does                                                                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--env <name>`        | Keep only this environment, by name or id, as the servers of an `openapi`; without it, every environment with a `baseUrl` is one                           |
+| `--doc <name>`        | Put this doc, by its title or its file, in the description of the document: a section each, in the order given, that any viewer shows above the endpoints  |
+| `--connection <name>` | Put this connection, by name or id, as a server of an `asyncapi`: its address with the value its environment gives to each variable, a secret by name only |
+
+All three repeat. A collection or a folder takes no doc and no connection until one is named; a
+whole workspace takes them all, and naming some keeps only those. A name nobody has, or one the
+format has no place for, exits `2`.
 
 For a partner who works in Postman, use `--format postman` instead; a Postman collection has no
 place for `--doc-version`, so leave that option out.

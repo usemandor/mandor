@@ -132,10 +132,10 @@ describe('the HTTP side of a workspace with requests', () => {
         expect(ir.channels).toEqual([{ name: '/pets', address: '/pets', extras: {} }]);
     });
 
-    it('says the environments a collection only reaches as servers', () => {
+    it('says the environments as servers', () => {
         const ir = workspaceToIr(
             workspace({
-                serverEnvironments: [{ id: 'local', name: 'Local', variables: [BASE] }],
+                environments: [{ id: 'local', name: 'Local', variables: [BASE] }],
                 collections: [
                     {
                         name: 'tienda',

@@ -120,4 +120,30 @@ describe('the servers of a workspace', () => {
     it('are none of HTTP while no request speaks it', () => {
         expect(serversOfWorkspace(WORKSPACE, [])).toEqual([]);
     });
+
+    it('reads each connection against its own environment, even one that stays behind', () => {
+        const host = (value: string) => [{ name: 'host', value, enabled: true, secret: false }];
+        const connection = {
+            id: 'live',
+            name: 'Live',
+            transport: 'websocket' as const,
+            url: 'wss://{{host}}',
+            headers: [],
+        };
+        const data: WorkspaceData = {
+            ...WORKSPACE,
+            connections: [
+                { ...connection, environmentId: 'prod' },
+                { ...connection, environmentId: null },
+            ],
+            environments: [{ id: 'prod', name: 'Production', variables: host('a.test') }],
+        };
+        const told = (each: WorkspaceData) =>
+            serversOfWorkspace(each, []).map(({ variables }) => variables['host']?.default);
+
+        expect(told(data)).toEqual(['a.test', '']);
+        expect(
+            told({ ...data, environments: [], connectionEnvironments: data.environments }),
+        ).toEqual(['a.test', '']);
+    });
 });

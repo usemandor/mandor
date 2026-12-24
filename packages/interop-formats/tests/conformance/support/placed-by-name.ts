@@ -10,7 +10,7 @@ type PlacedLevel = { name: string; settings: WorkspaceFolderSettings };
 type PlacedItem = CollectionItem & { at: string; position: number };
 
 /** What a workspace holds that a specification has no place for: the collections say the rest. */
-const NOT_COMPARED = new Set(['collections', 'description', 'serverEnvironments']);
+const NOT_COMPARED = new Set(['collections', 'description']);
 
 /**
  * The tables of rows of a request a document keeps as parameters, each with what its rows say of
@@ -79,9 +79,7 @@ function itemsOf(level: WorkspaceFolderNode, above: string): PlacedItem[] {
  * as two more fields. A document writes a collection as the operations that carry its folder as
  * a tag, so a level that stays, one that goes and an item that changes level are each one
  * difference, and what an item says of itself is compared whatever level it ended in. The items
- * go by name, not by the order the walk found them, which is the document's to choose. Where the
- * servers of a document came from is the environments' business, which the collection does not
- * carry.
+ * go by name, not by the order the walk found them, which is the document's to choose.
  */
 export function placedByName(
     data: WorkspaceData,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    besideKindOf,
     connectionKindOf,
     itemKindOf,
     unwrittenReasonOf,
@@ -65,5 +66,16 @@ describe('unwrittenReasonOf', () => {
     it('has no reason for a kind the format writes', () => {
         expect(unwrittenReasonOf('request', {})).toBeUndefined();
         expect(unwrittenReasonOf('socketio', {})).toBeUndefined();
+    });
+});
+
+describe('what may go along with a collection', () => {
+    it('is an environment, a doc or a connection, whatever its transport', () => {
+        expect(besideKindOf('environment')).toBe('environment');
+        expect(besideKindOf('doc')).toBe('doc');
+        expect(besideKindOf('connection')).toBe('connection');
+        expect(besideKindOf('socketio')).toBe('connection');
+        expect(besideKindOf('graphql')).toBe('connection');
+        expect(besideKindOf('request')).toBeUndefined();
     });
 });

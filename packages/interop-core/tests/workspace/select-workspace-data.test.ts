@@ -36,8 +36,8 @@ const DATA: WorkspaceData = {
     environments: [environment('staging'), environment('local')],
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
     docs: [
-        { name: 'leeme.md', title: 'Leeme', text: '# Pasarela' },
-        { name: 'notas.md', title: 'Notas', text: 'Notas' },
+        { name: 'leeme.md', title: 'Leeme', text: '# Pasarela', body: '# Pasarela' },
+        { name: 'notas.md', title: 'Notas', text: 'Notas', body: 'Notas' },
     ],
     collections: [
         {
@@ -109,7 +109,10 @@ describe('a workspace cut down to what was chosen', () => {
             'collection/1',
         ]);
 
-        expect(inWorkspace(everything)).toEqual(DATA);
+        expect(inWorkspace(everything)).toEqual({
+            ...DATA,
+            connectionEnvironments: DATA.environments,
+        });
     });
 
     it('drops the connections and the environments that were not chosen', () => {
@@ -224,7 +227,10 @@ describe('a workspace cut down to what was chosen', () => {
             return node.children.length === 0 ? [node.id] : node.children.flatMap(walk);
         });
 
-        expect(inWorkspace(new Set(leaves))).toEqual(DATA);
+        expect(inWorkspace(new Set(leaves))).toEqual({
+            ...DATA,
+            connectionEnvironments: DATA.environments,
+        });
     });
 
     it('offers nothing above the collections when the scope is a collection', () => {
@@ -238,6 +244,15 @@ describe('a workspace cut down to what was chosen', () => {
         expect(cut.environments).toEqual([]);
         expect(cut.docs).toEqual([]);
         expect(cut.collections.map((each) => each.name)).toEqual(['Tienda']);
+    });
+
+    it('takes along of what the format names only what was chosen', () => {
+        const chosen = new Set(['doc/leeme.md', 'environment/staging', 'connection/produccion']);
+        const cut = selectWorkspaceData(DATA, chosen, 'collection', ['environment', 'doc']);
+
+        expect(cut.docs.map(({ name }) => name)).toEqual(['leeme.md']);
+        expect(cut.environments.map(({ id }) => id)).toEqual(['staging']);
+        expect(cut.connections).toEqual([]);
     });
 
     it('keeps the arrangement of what stays', () => {

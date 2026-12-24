@@ -44,3 +44,8 @@ export function nodeOf(
 
     return { ...base, children, ...(reason === undefined ? {} : { reason }) };
 }
+
+/** The node barred for a reason of its own, when its kind has a place and this one still does not leave. */
+export function barredFor(node: OutlineNode, reason: OutlineLoss | undefined): OutlineNode {
+    return node.reason === undefined && reason !== undefined ? { ...node, reason } : node;
+}

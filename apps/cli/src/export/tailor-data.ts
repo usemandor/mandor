@@ -3,9 +3,9 @@ import type {
     WorkspaceFolderNode,
     WorkspaceFolderSettings,
 } from '@mandor/interop-core';
-import type { CollectionItem, Connection, Environment } from '@mandor/schema';
+import type { CollectionItem, Connection } from '@mandor/schema';
 
-import { UsageError } from '../cli/usage-error.js';
+import { type NamedParts, withNamed } from './named-parts.js';
 
 /** The parts of a workspace a delivery may leave out, in the order they are taken out. */
 export const PARTS = ['scripts', 'examples', 'docs', 'environments', 'variables'] as const;
@@ -18,8 +18,8 @@ export type Tailoring = {
     title: string | null;
     /** Replaces its version; null keeps the one the format always writes. */
     version: string | null;
-    /** The only environments that come out, by name or id; empty keeps them all. */
-    envs: readonly string[];
+    /** The only connections, docs and environments that come out, by name or id. */
+    named: NamedParts;
     /** The parts that do not come out. */
     without: readonly Part[];
 };
@@ -71,7 +71,7 @@ function withoutExamples(data: WorkspaceData): WorkspaceData {
 }
 
 function withoutEnvironments(data: WorkspaceData): WorkspaceData {
-    return { ...data, environments: [], serverEnvironments: undefined };
+    return { ...data, environments: [], connectionEnvironments: [] };
 }
 
 function withoutVariables(data: WorkspaceData): WorkspaceData {
@@ -87,51 +87,18 @@ const WITHOUT: Readonly<Record<Part, (data: WorkspaceData) => WorkspaceData>> = 
     variables: withoutVariables,
 };
 
-function known(data: WorkspaceData): Environment[] {
-    return [...data.environments, ...(data.serverEnvironments ?? [])];
-}
-
-/** Whether an environment is one of those asked for, by its name or by its id. */
-function isAsked(environment: Environment, asked: readonly string[]): boolean {
-    return asked.includes(environment.name) || asked.includes(environment.id);
-}
-
-/** The environments that stay: only the asked ones, and a name nobody holds is an error that lists them. */
-function withEnvs(data: WorkspaceData, asked: readonly string[]): WorkspaceData {
-    if (asked.length === 0) {
-        return data;
-    }
-
-    const existing = known(data);
-    const unknown = asked.filter((name) => !existing.some((each) => isAsked(each, [name])));
-
-    if (unknown.length > 0) {
-        const names = existing.map((each) => each.name).join(', ');
-
-        throw new UsageError(
-            `No environment is named "${unknown.join('", "')}". The workspace has: ${names === '' ? 'none' : names}.`,
-        );
-    }
-
-    return {
-        ...data,
-        environments: data.environments.filter((each) => isAsked(each, asked)),
-        serverEnvironments: data.serverEnvironments?.filter((each) => isAsked(each, asked)),
-    };
-}
-
 /**
- * The workspace as a delivery to somebody else wants it: its own title and version, only the
- * environments asked for, and none of the parts left out. Pure: it reads nothing and changes
+ * The workspace as a delivery to somebody else wants it: its own title and version, only what is
+ * named of its parts, and none of the parts left out. Pure: it reads nothing and changes
  * nothing of what it is handed.
  */
 export function tailorData(data: WorkspaceData, asked: Tailoring): WorkspaceData {
-    const named: WorkspaceData = {
+    const titled: WorkspaceData = {
         ...data,
         name: asked.title ?? data.name,
         version: asked.version ?? data.version,
     };
-    const only = withEnvs(named, asked.envs);
+    const only = withNamed(titled, asked.named);
 
     return PARTS.filter((part) => asked.without.includes(part)).reduce(
         (tailored, part) => WITHOUT[part](tailored),

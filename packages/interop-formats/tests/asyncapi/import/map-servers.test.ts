@@ -38,6 +38,53 @@ describe('serversOf', () => {
             ws: { query: { token: '{{token}}' } },
         });
     });
+
+    it('reads what the document says of the server and the variables of its address', async () => {
+        const { document, raw } = await parseAsyncapiDocument(
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                info: { title: 't', version: '1' },
+                servers: {
+                    salas: {
+                        host: '{host}',
+                        pathname: '/salas/{sala}',
+                        protocol: 'wss',
+                        description: 'La de verdad.',
+                        variables: { host: { default: 'a.test' }, sala: {} },
+                    },
+                },
+                channels: {},
+            }),
+        );
+
+        expect(serversOf(document, raw, {})[0]).toMatchObject({
+            url: 'wss://{host}/salas/{sala}',
+            description: 'La de verdad.',
+            variables: { host: { default: 'a.test' }, sala: { default: '' } },
+        });
+    });
+
+    it('takes the whole address the document says beside its parts, and does not carry it on', async () => {
+        const { document, raw } = await parseAsyncapiDocument(
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                info: { title: 't', version: '1' },
+                servers: {
+                    local: {
+                        host: 'localhost:3000',
+                        protocol: 'socket.io',
+                        'x-mandor-url': 'http://localhost:3000',
+                    },
+                },
+                channels: {},
+            }),
+        );
+
+        expect(serversOf(document, raw, {})[0]).toMatchObject({
+            url: 'http://localhost:3000',
+            extras: {},
+        });
+    });
 });
 
 describe('rawNamed', () => {

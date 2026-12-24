@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { CHANNELS } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { fixtureFormat } from '../interop/fixture-format.js';
 import { everyNode, openBench, outlineOf, writeOf, type ExportBench } from './export-bench.js';
 
 let bench: ExportBench;
@@ -63,5 +64,28 @@ describe('writing one collection', () => {
 
         expect(written).toContain('registrarPedido');
         expect(written).not.toContain('pasarela.ejemplo.com');
+    });
+});
+
+describe('one collection in a format that takes along the connections of its workspace', () => {
+    beforeEach(async () => {
+        await bench.stop();
+        bench = await openBench([{ ...fixtureFormat, beside: ['connection'] }]);
+    });
+
+    it('offers them beside the collection, and writes only the ones that were chosen', async () => {
+        const { nodes } = (await outlineOf(bench, TIENDA)).value;
+
+        expect(nodes.map(({ id }) => id)).toEqual(['connection/produccion', 'collection/0']);
+
+        await writeOf(bench, ['collection/0/item/0'], TIENDA);
+        expect(await readFile(join(bench.dir, 'out.json'), 'utf8')).not.toContain(
+            'pasarela.ejemplo.com',
+        );
+
+        await writeOf(bench, ['connection/produccion', 'collection/0/item/0'], TIENDA);
+        expect(await readFile(join(bench.dir, 'out.json'), 'utf8')).toContain(
+            'pasarela.ejemplo.com',
+        );
     });
 });

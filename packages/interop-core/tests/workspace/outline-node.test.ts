@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { nodeOf, type OutlineNode } from '../../src/workspace/outline-node.js';
+import { barredFor, nodeOf, type OutlineNode } from '../../src/workspace/outline-node.js';
 
 const BASE = { id: 'c0', kind: 'folder', label: 'Pedidos' } as const;
 
@@ -42,5 +42,13 @@ describe('a node of the outline', () => {
         const node = nodeOf(BASE, [leaf('noGraphqlSockets'), leaf()], {});
 
         expect(node).not.toHaveProperty('reason');
+    });
+});
+
+describe('a node barred for a reason of its own', () => {
+    it('takes the reason, unless it has none or its kind is out already', () => {
+        expect(barredFor(leaf(), 'noServerAddress')).toEqual(leaf('noServerAddress'));
+        expect(barredFor(leaf(), undefined)).toEqual(leaf());
+        expect(barredFor(leaf('noConnections'), 'noServerAddress')).toEqual(leaf('noConnections'));
     });
 });

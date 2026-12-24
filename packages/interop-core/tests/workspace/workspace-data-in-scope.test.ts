@@ -21,7 +21,7 @@ const DATA: WorkspaceData = {
     ],
     environments: [{ id: 'staging', name: 'Staging', variables: [] }],
     globals: [{ name: 'region', value: 'eu', enabled: true, secret: false }],
-    docs: [{ name: 'notas.md', title: 'Notas', text: '# Notas' }],
+    docs: [{ name: 'notas.md', title: 'Notas', text: '# Notas', body: '# Notas' }],
     collections: [
         { name: 'Tienda', settings: { variables: [], headers: [] }, folders: [], items: [ITEM] },
     ],
@@ -32,16 +32,32 @@ describe('the workspace cut to what a scope covers (workspaceDataInScope)', () =
         expect(workspaceDataInScope(DATA, 'workspace')).toEqual(DATA);
     });
 
-    it('keeps only the collections when the scope is a collection, and the address of the environments for the servers', () => {
+    it('keeps only the collections when the scope is a collection', () => {
         expect(workspaceDataInScope(DATA, 'collection')).toEqual({
             name: 'Tienda',
             connections: [],
             environments: [],
-            serverEnvironments: DATA.environments,
             globals: [],
             docs: [],
             collections: DATA.collections,
         });
+    });
+
+    it('takes along of the workspace what the format names, each kind by itself', () => {
+        const none = { connections: [], docs: [], environments: [], globals: [] };
+        const { connections, docs, environments } = DATA;
+
+        expect(workspaceDataInScope(DATA, 'collection', ['connection'])).toMatchObject({
+            ...none,
+            connections,
+            connectionEnvironments: environments,
+        });
+        expect(workspaceDataInScope(DATA, 'collection', ['environment', 'doc'])).toMatchObject({
+            ...none,
+            docs,
+            environments,
+        });
+        expect(workspaceDataInScope(DATA, 'workspace', ['doc'])).toEqual(DATA);
     });
 
     it('gives the document the description of the one collection, when it has one', () => {

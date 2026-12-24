@@ -13,9 +13,12 @@ export const asyncapiFormat: InteropFormat = {
     reads: ['yaml', 'yml', 'json'],
     writes: ['yaml', 'yml'],
     scopes: ['collection'],
+    beside: ['connection', 'doc'],
     input: 'file',
     unwritten: { graphql: 'noGraphqlSockets', operation: 'noGraphqlOperations' },
     unkept: {
+        asServer: { connection: 'connectionAsServer' },
+        docs: 'docInDescription',
         writesScripts: false,
         collection: { variables: 'noVariables', items: 'collectionNameAsFolder' },
         folder: {

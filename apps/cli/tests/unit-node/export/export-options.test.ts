@@ -38,6 +38,8 @@ describe('the options of mandor export', () => {
             title: null,
             docVersion: null,
             envs: [],
+            docs: [],
+            connections: [],
             without: [],
             help: false,
         });
@@ -92,6 +94,33 @@ describe('the options of mandor export', () => {
 
         expect(() => exportOptions(both)).toThrow(
             '--env keeps environments and --without environments drops them: pick one.',
+        );
+    });
+
+    it('reads the docs and the connections that come out, a whole name each', () => {
+        expect(
+            exportOptions([
+                'Payments/Orders',
+                '--format',
+                'asyncapi',
+                '--doc',
+                'Getting started',
+                '--doc',
+                'Errors, and what they mean',
+                '--connection',
+                'Live',
+            ]),
+        ).toMatchObject({
+            docs: ['Getting started', 'Errors, and what they mean'],
+            connections: ['Live'],
+        });
+    });
+
+    it('refuses to keep docs and to leave them out at once', () => {
+        const both = ['Payments', '--format', 'openapi', '--doc', 'Intro', '--without', 'docs'];
+
+        expect(() => exportOptions(both)).toThrow(
+            '--doc keeps docs and --without docs drops them: pick one.',
         );
     });
 
