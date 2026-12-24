@@ -1,0 +1,15 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: A retry whose ceiling is below its first wait
+connections:
+    - id: chat
+      name: Chat
+      transport: websocket
+      headers: []
+      environmentId: null
+      url: wss://chat.example.test/socket
+      retry:
+          initialWaitMs: 8000
+          maximumWaitMs: 500

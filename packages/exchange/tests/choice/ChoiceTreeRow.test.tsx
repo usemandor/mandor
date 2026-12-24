@@ -52,6 +52,16 @@ describe('a choice tree row', () => {
         expect(byPart('checkbox')).toHaveAttribute('aria-checked', 'mixed');
     });
 
+    it('tints the glyph of a connection or a message with its transport', () => {
+        renderRow(node('orders', { icon: 'transport-socketio', transport: 'socketio' }));
+
+        expect(screen.getByRole('treeitem').querySelector('[data-transport] svg')).not.toBeNull();
+        expect(screen.getByRole('treeitem').querySelector('[data-transport]')).toHaveAttribute(
+            'data-transport',
+            'socketio',
+        );
+    });
+
     it('draws the glyph of the node, and none when it has none', () => {
         renderRow(node('orders', { icon: 'folder' }));
 

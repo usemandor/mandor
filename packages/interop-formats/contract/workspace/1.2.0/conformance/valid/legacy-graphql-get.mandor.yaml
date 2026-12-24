@@ -1,0 +1,32 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: A GraphQL body sent by GET, and an old example in a GraphQL request
+collections:
+    - name: Pets
+      items:
+          - kind: request
+            name: Pets by GET
+            body:
+                method: GET
+                url: https://api.example.test/graphql
+                body:
+                    type: graphql
+                    query: '{ pets { id } }'
+          - kind: graphql
+            name: Pets
+            body:
+                url: https://api.example.test/graphql
+                graphql:
+                    query: '{ pets { id } }'
+                    variables: ''
+                examples:
+                    - name: Old one
+                      status: '200'
+                      contentType: application/json
+                      body: '{}'
+                      request:
+                          body:
+                              type: graphql
+                              query: '{ pets { name } }'

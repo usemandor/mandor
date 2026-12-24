@@ -63,7 +63,11 @@ function ChoiceGlyph({ node }: { node: ChoiceNode }) {
         return null;
     }
 
-    return <Icon name={node.icon} size="sm" />;
+    return (
+        <span className="flex shrink-0 items-center" data-transport={node.transport}>
+            <Icon name={node.icon} size="sm" />
+        </span>
+    );
 }
 
 function ChoiceTreeName({

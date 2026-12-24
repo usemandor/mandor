@@ -62,24 +62,35 @@ describe('the nodes of an export outline', () => {
         );
 
         expect(nodes.map((each) => each.icon)).toEqual([
-            'connection',
+            'transport-websocket',
             'environment',
             'collection',
             'braces',
             'doc',
         ]);
-        expect(nodes[2]?.children.map((each) => each.icon)).toEqual(['folder', 'message', 'file']);
+        expect(nodes[2]?.children.map((each) => each.icon)).toEqual([
+            'folder',
+            'transport-websocket',
+            'file',
+        ]);
         expect(nodes[2]?.children[0]?.children[0]?.icon).toBe('http');
     });
 
-    it('wear the glyph of GraphQL on an operation and the one of a connection on its socket', () => {
+    it('give a connection and each message the mark and the colour of its transport', () => {
+        const kinds = ['graphql', 'operation', 'socketio', 'socketioMessage', 'message'] as const;
         const nodes = exportChoiceNodes(
-            [node('graphql', 'a'), node('operation', 'b')],
+            kinds.map((kind) => node(kind, kind)),
             NO_WORDS,
             lossWords,
         );
 
-        expect(nodes.map((each) => each.icon)).toEqual(['connection', 'graphql']);
+        expect(nodes.map((each) => [each.icon, each.transport])).toEqual([
+            ['graphql', 'graphql'],
+            ['graphql', 'graphql'],
+            ['transport-socketio', 'socketio'],
+            ['transport-socketio', 'socketio'],
+            ['transport-websocket', 'websocket'],
+        ]);
     });
 
     it('carry the mark main sent, which only a request wears', () => {

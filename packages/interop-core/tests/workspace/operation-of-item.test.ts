@@ -47,6 +47,7 @@ describe('reading a message item as the operation it is', () => {
                     description: 'Un pedido recién creado',
                     $ref: '#/channels/pedidos/messages/pedido',
                     contentType: 'application/json',
+                    event: 'pedido',
                     expectAck: { enabled: true, timeoutMs: 1_000 },
                 },
             }),
@@ -62,6 +63,7 @@ describe('reading a message item as the operation it is', () => {
             },
         });
         expect(message?.extras).not.toHaveProperty('$ref');
+        expect(message?.extras).not.toHaveProperty('event');
     });
 
     it('registers the embedded schema under the name the message answers to', () => {

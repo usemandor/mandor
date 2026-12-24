@@ -39,6 +39,12 @@ describe('what a collection takes along of its workspace', () => {
         expect(branches.map(({ open }) => open)).toEqual([true, true, true]);
     });
 
+    it('wears no mark of a protocol on the branch of the servers', () => {
+        const [servers] = offered([node('socketio'), node('environment')]);
+
+        expect([servers?.icon, servers?.transport]).toEqual(['connection', undefined]);
+    });
+
     it('has no branch for what the workspace does not hold', () => {
         expect(offered([node('collection')]).map(({ id }) => id)).toEqual(['collection/1']);
     });

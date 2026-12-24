@@ -1,0 +1,5 @@
+mandor: workspace
+formatVersion: '1'
+app: sync
+workspace:
+    name: A version written as text

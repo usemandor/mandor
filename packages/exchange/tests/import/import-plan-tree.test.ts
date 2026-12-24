@@ -80,7 +80,30 @@ describe('the nodes of an import plan', () => {
         );
 
         expect(nodes.map((node) => node.icon)).toEqual(['connection', 'key', 'collection']);
-        expect(nodes[2]?.children[0]?.icon).toBe('message');
+        expect(nodes[2]?.children[0]?.icon).toBe('transport-websocket');
+    });
+
+    it('give a connection and each message the mark and the colour of its transport', () => {
+        const item = entryOf('item', 'c/d');
+        const connection = entryOf('connection', 'a');
+        const nodes = importChoiceNodes(
+            planOf([
+                {
+                    ...connection,
+                    resource: { ...connection.resource, fields: { transport: 'socketio' } },
+                },
+                entryOf('collection', 'c'),
+                { ...item, resource: { ...item.resource, itemKind: 'socketio' } },
+            ]),
+            WORDS,
+        );
+
+        expect(
+            [nodes[0], nodes[1]?.children[0]].map((each) => [each?.icon, each?.transport]),
+        ).toEqual([
+            ['transport-socketio', 'socketio'],
+            ['transport-socketio', 'socketio'],
+        ]);
     });
 
     it('give a request the glyph of a request, as the export does', () => {

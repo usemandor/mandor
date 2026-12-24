@@ -23,6 +23,7 @@ const CLAIMED_BODY_KEYS = new Set([
     'tags',
     'origin',
     'channel',
+    'event',
     'payload',
     'payloadType',
     'schema',

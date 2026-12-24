@@ -50,6 +50,13 @@ describe('parsing an intermediate document', () => {
         expect(document.operations[0]?.message?.payloadSchema).toBe('pedido');
     });
 
+    it('keeps the servers a channel says it is offered on', () => {
+        const channels = base.channels.map((channel) => ({ ...channel, servers: ['produccion'] }));
+        const document = interopDocumentSchema.parse({ ...base, channels });
+
+        expect(document.channels[0]?.servers).toEqual(['produccion']);
+    });
+
     it('reads a document that names no message for an operation', () => {
         const document = interopDocumentSchema.parse({
             ...base,

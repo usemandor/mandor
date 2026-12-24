@@ -10,6 +10,7 @@ import type {
 
 import { CONTENT_TYPES } from '../document/content-types.js';
 import { groupTagOf } from '../document/group-tag.js';
+import { channelServersOf, serversOfDocument } from './document-servers.js';
 
 type Message = Record<string, unknown>;
 
@@ -34,6 +35,8 @@ type Traffic = {
     schemas: Record<string, InteropPayloadSchema>;
     shared: Set<string>;
     bodies: Record<string, Message>;
+    /** The servers as the document writes them, for the channels that point at some. */
+    servers: Record<string, Record<string, unknown>>;
 };
 
 /**
@@ -51,6 +54,7 @@ export function trafficOfDocument(ir: InteropDocument): {
         schemas: ir.payloadSchemas,
         shared: sharedSchemaNames(ir.operations),
         bodies: {},
+        servers: serversOfDocument(ir.servers),
     };
     const channels: Record<string, unknown> = {};
     const operations: Record<string, unknown> = {};
@@ -93,6 +97,7 @@ function channelOf(
     return {
         address: channel.address,
         ...(channel.description === undefined ? {} : { description: channel.description }),
+        ...channelServersOf(channel.servers, traffic.servers),
         ...messagesAside(travelling, traffic),
         ...channel.extras,
     };

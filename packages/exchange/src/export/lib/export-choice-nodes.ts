@@ -1,22 +1,34 @@
 import type { IconName } from '@mandor/icons';
 import type { OutlineKind, OutlineLoss, OutlineNode } from '@mandor/interop-core';
+import type { ConnectionTransport } from '@mandor/schema';
 
 import type { ChoiceNode } from '../../choice/lib/choice-state.js';
 
 /** The glyph each kind of node wears; an item wears the one of its kind. */
 const KIND_ICONS: Record<OutlineKind, IconName> = {
     collection: 'collection',
-    connection: 'connection',
+    connection: 'transport-websocket',
     doc: 'doc',
     environment: 'environment',
     folder: 'folder',
-    graphql: 'connection',
-    message: 'message',
+    graphql: 'graphql',
+    message: 'transport-websocket',
     operation: 'graphql',
     other: 'file',
     request: 'http',
     settings: 'braces',
-    socketio: 'connection',
+    socketio: 'transport-socketio',
+    socketioMessage: 'transport-socketio',
+};
+
+/** The transport of the kinds that have one: a connection and the messages it sends. */
+const KIND_TRANSPORTS: Partial<Record<OutlineKind, ConnectionTransport>> = {
+    connection: 'websocket',
+    graphql: 'graphql',
+    message: 'websocket',
+    operation: 'graphql',
+    socketio: 'socketio',
+    socketioMessage: 'socketio',
 };
 
 /**
@@ -37,6 +49,7 @@ export function exportChoiceNodes(
     return nodes.map((node) => ({
         children: exportChoiceNodes(node.children, words, lossWords),
         icon: KIND_ICONS[node.kind],
+        transport: KIND_TRANSPORTS[node.kind],
         id: node.id,
         label: words[node.kind] ?? node.label,
         mark: node.mark,

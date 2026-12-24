@@ -9,6 +9,14 @@ function message(name: string, tags: string[], body: Record<string, unknown>): C
     return { kind: 'message', name, tags, body: { channel: 'pedidos', ...body } };
 }
 
+function socketIoMessage(
+    name: string,
+    tags: string[],
+    body: Record<string, unknown>,
+): CollectionItem {
+    return { kind: 'socketio', name, tags, body };
+}
+
 function operation(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
     return { kind: 'operation', name, tags, body };
 }
@@ -25,14 +33,22 @@ const MESSAGES: readonly CollectionItem[] = [
             null,
             2,
         ),
+    }),
+    message('saludo', [], { payload: 'hola, ñandú', payloadType: 'text' }),
+    message('imagen', ['binario'], { payload: 'iVBORw0KGgo=', payloadType: 'binary' }),
+    socketIoMessage('anunciar-pedido', ['vivo'], {
+        event: 'pedido:nuevo',
+        payload: '{"id":1}',
+        payloadType: 'json',
+        description: 'Anuncia el pedido.',
+        schema: JSON.stringify({ type: 'object' }),
         expectAck: { enabled: true, timeoutMs: 2500 },
     }),
-    message('saludo', [], {
-        payload: 'hola, ñandú',
+    socketIoMessage('saludar', [], {
+        payload: 'hola',
         payloadType: 'text',
         expectAck: { enabled: false, timeoutMs: 1000 },
     }),
-    message('imagen', ['binario'], { payload: 'iVBORw0KGgo=', payloadType: 'binary' }),
 ];
 
 const COUNT = operation('contar', ['vivo'], {
@@ -105,7 +121,7 @@ const ORDERS: WorkspaceFolderNode = {
     },
     folders: [INCOMING],
     items: MESSAGES,
-    sequence: ['item', 'folder', 'item', 'item'],
+    sequence: ['item', 'folder', 'item', 'item', 'item', 'item'],
 };
 
 const NOTICES: WorkspaceFolderNode = {

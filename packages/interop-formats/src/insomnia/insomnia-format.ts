@@ -22,6 +22,7 @@ export const insomniaFormat: InteropFormat = {
         message: 'noWebsocketMessages',
         operation: 'noGraphqlOperations',
         socketio: 'socketioOwnKind',
+        socketioMessage: 'socketioOwnKind',
     },
     unkept: {
         collection: {

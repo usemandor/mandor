@@ -1,0 +1,12 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: Two environments that are one file
+environments:
+    - id: staging
+      name: Staging
+      variables: []
+    - id: staging
+      name: Staging again
+      variables: []

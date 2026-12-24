@@ -58,6 +58,7 @@ const interopChannelSchema = z
         name: line,
         address: line,
         description: z.string().optional(),
+        servers: z.array(line).optional(),
         extras,
     })
     .strict() satisfies z.ZodType<InteropChannel>;

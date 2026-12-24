@@ -22,6 +22,7 @@ export const brunoFormat: InteropFormat = {
         graphql: 'noGraphqlSockets',
         operation: 'noGraphqlOperations',
         socketio: 'noSocketio',
+        socketioMessage: 'noSocketio',
     },
     unkept: {
         collection: {},

@@ -9,11 +9,21 @@ import {
     socketResources,
     type TakenRoutes,
 } from '@mandor/interop-core';
-import type { ItemOrigin } from '@mandor/schema';
+import { type ItemOrigin, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 
 import { connectionResourceOf } from './import-connection-resource.js';
+import { itemKindOfOperation, type SendableItemKind } from './item-kind-of-operation.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
 import { operationGroupOf, tagsBesideGroup } from './operation-group.js';
+
+/** What each kind of message writes of the address of its channel. */
+const ADDRESS_FIELDS: Record<
+    SendableItemKind,
+    (address: string, name: string) => Record<string, unknown>
+> = {
+    message: channelFields,
+    [SOCKETIO_MESSAGE_ITEM_KIND]: eventFields,
+};
 
 // The envelope keys the collection owns. A document key by one of these names would write over
 // the envelope itself, so it is kept aside instead of spread into the item.
@@ -82,15 +92,20 @@ function itemResourceOf(
     const group = operationGroupOf(operation, document);
     const folder = folderRouteOf(group, document, claims, collection);
     const tags = tagsBesideGroup(operation, group);
+    const name = nameOf(operation, document, claims.crowded);
+    const itemKind = itemKindOfOperation(operation, document);
     const fields = {
-        ...fieldsOf(operation, document),
+        ...fieldsOf(
+            operation,
+            document,
+            ADDRESS_FIELDS[itemKind](addressOf(operation, document), name),
+        ),
         ...(tags.length === 0 ? {} : { tags }),
     };
-    const name = nameOf(operation, document, claims.crowded);
 
     return {
         place: 'item',
-        itemKind: 'message',
+        itemKind,
         route: claimRoute(claims.taken, folder, name, 'message'),
         name,
         fields,
@@ -166,10 +181,29 @@ function originOf(sourceId: string, owned: Record<string, unknown>): ItemOrigin 
     return { kind: 'asyncapi', sourceId, fingerprint: fingerprintOf(owned) };
 }
 
-function fieldsOf(operation: InteropOperation, document: InteropDocument): Record<string, unknown> {
+function addressOf(operation: InteropOperation, document: InteropDocument): string {
+    return channelOf(document, operation.channel)?.address ?? operation.channel;
+}
+
+function channelFields(address: string): Record<string, unknown> {
+    return { channel: address };
+}
+
+function eventFields(address: string, name: string): Record<string, unknown> {
+    const event = ownEventOf({ name, event: address });
+
+    return event === undefined ? {} : { event };
+}
+
+function fieldsOf(
+    operation: InteropOperation,
+    document: InteropDocument,
+    addressed: Record<string, unknown>,
+): Record<string, unknown> {
     const message = operation.message;
 
     return {
+        ...addressed,
         ...knownFieldsOf(operation, document),
         ...bookkeepingOf(operation),
         ...looseExtras(message?.extras),
@@ -187,7 +221,6 @@ function knownFieldsOf(
     const description = typeof described === 'string' ? described : channel?.description;
 
     return {
-        channel: channel?.address ?? operation.channel,
         payload: payloadOf(message, document),
         payloadType: message?.payloadType ?? 'json',
         ...(schema === undefined ? {} : { schema }),

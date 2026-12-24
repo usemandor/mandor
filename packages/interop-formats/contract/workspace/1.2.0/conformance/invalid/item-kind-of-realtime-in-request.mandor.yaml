@@ -1,0 +1,13 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: A message in Request
+collections:
+    - name: Chat
+      items:
+          - kind: message
+            name: Hello
+            body:
+                channel: chat
+                payload: '{}'

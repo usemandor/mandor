@@ -21,6 +21,7 @@ describe('brunoFormat', () => {
             'graphql',
             'operation',
             'socketio',
+            'socketioMessage',
         ]);
     });
 

@@ -700,8 +700,9 @@ cambia.
   `open-format` de la web dice qué es el archivo, cómo validarlo y qué versión lee cada app.
 - **Tres números, ninguno deriva de otro.** El `formatVersion` que el archivo declara
   (`BUNDLE_FORMAT`, un entero); la revisión del contrato, un semver propio (patch corrige
-  descripciones y ejemplos, minor añade claves opcionales, major es un `BUNDLE_FORMAT` nuevo y su
-  primer número es el formato que describe); y la versión de cada app.
+  descripciones y ejemplos, minor añade claves opcionales o un tipo de ítem: un archivo que no lo
+  usa se lee igual que antes, major es un `BUNDLE_FORMAT` nuevo y su primer número es el formato
+  que describe); y la versión de cada app.
 - **Un id no se repite.** Desde la revisión `1.1.1` (un parche: cambia la descripción y entran
   casos inválidos, la forma del schema no), en las listas de `environments`, `connections` y
   `graphqlSchemas` el `id` es único, y en `docs` el `name`, sin distinguir mayúsculas: cada uno es

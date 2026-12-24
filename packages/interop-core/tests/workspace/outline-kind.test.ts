@@ -23,8 +23,10 @@ describe('itemKindOf', () => {
         const item = (kind: string) => ({ kind, name: 'x', tags: [], body: {} });
 
         expect(
-            [item('request'), item('message'), item('operation'), item('raro')].map(itemKindOf),
-        ).toEqual(['request', 'message', 'operation', 'other']);
+            ['request', 'message', 'socketio', 'operation', 'raro'].map((kind) =>
+                itemKindOf(item(kind)),
+            ),
+        ).toEqual(['request', 'message', 'socketioMessage', 'operation', 'other']);
     });
 });
 
@@ -41,6 +43,18 @@ describe('unwrittenReasonOf', () => {
         );
         expect(
             unwrittenReasonOf('socketio', { socketio: 'noSocketio', connection: 'noConnections' }),
+        ).toBe('noSocketio');
+    });
+
+    it('says of a Socket.IO message what the format says of messages, unless it names its own', () => {
+        expect(unwrittenReasonOf('socketioMessage', { message: 'messagesNotHttp' })).toBe(
+            'messagesNotHttp',
+        );
+        expect(
+            unwrittenReasonOf('socketioMessage', {
+                socketioMessage: 'noSocketio',
+                message: 'messagesNotHttp',
+            }),
         ).toBe('noSocketio');
     });
 

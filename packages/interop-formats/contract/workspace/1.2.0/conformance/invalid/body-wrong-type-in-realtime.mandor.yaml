@@ -1,0 +1,13 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: A payload that is a number
+collections:
+    - name: Chat
+      items:
+          - kind: message
+            name: Hello
+            body:
+                channel: chat
+                payload: 7

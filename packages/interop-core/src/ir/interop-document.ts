@@ -139,6 +139,8 @@ export type InteropChannel = {
     address: string;
     /** What the document says this channel is for, kept for the item that describes itself. */
     description?: string | undefined;
+    /** The servers the channel is offered on, by name; absent when it is offered on all of them. */
+    servers?: string[] | undefined;
     extras: Record<string, unknown>;
 };
 

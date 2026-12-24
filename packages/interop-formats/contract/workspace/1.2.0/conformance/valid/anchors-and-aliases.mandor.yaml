@@ -1,0 +1,17 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: Anchors and aliases
+    variables: &region
+        - name: region
+          value: eu
+          enabled: true
+          secret: false
+environments:
+    - id: prod
+      name: Prod
+      variables: *region
+    - id: staging
+      name: Staging
+      variables: *region

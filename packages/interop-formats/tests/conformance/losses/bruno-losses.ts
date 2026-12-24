@@ -119,6 +119,7 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
         { note: 'messagesInConnectionOfName' },
         wentWith('kind', 'message'),
     ),
+    row('collections[].…items[]', { note: 'noSocketio' }, wentWith('kind', 'socketio')),
     row(
         'collections[].…items[+]',
         { note: 'messagesInConnectionOfName' },

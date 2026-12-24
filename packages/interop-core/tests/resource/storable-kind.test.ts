@@ -9,6 +9,10 @@ describe('storableKindOf', () => {
         expect(storableKindOf({ place: 'item', itemKind: 'message' })).toBe('message');
     });
 
+    it('keeps a Socket.IO message where messages are kept', () => {
+        expect(storableKindOf({ place: 'item', itemKind: 'socketio' })).toBe('message');
+    });
+
     it('names no kind for an item of a kind apps do not choose between', () => {
         expect(storableKindOf({ place: 'item', itemKind: 'raro' })).toBeNull();
         expect(storableKindOf({ place: 'item', itemKind: null })).toBeNull();

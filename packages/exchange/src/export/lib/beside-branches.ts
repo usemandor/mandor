@@ -19,11 +19,19 @@ function branchOf({ kind }: OutlineNode): BesideBranch | undefined {
     return beside === undefined ? undefined : BRANCH_OF[beside];
 }
 
+/** A branch wears the glyph of what it holds; one of connections wears no protocol's mark. */
+function branchIconOf(first: ChoiceNode | undefined): ChoiceNode['icon'] {
+    if (first?.transport !== undefined) {
+        return 'connection';
+    }
+
+    return first?.icon ?? null;
+}
+
 /**
  * The outline of a collection as the export offers it: what the document takes along of the
  * workspace in a branch each, and below them the collection. The branches come first because a
- * collection runs long, and what is under it would never be seen. Each wears the glyph of what it
- * holds.
+ * collection runs long, and what is under it would never be seen.
  */
 export function besideBranches(
     nodes: readonly OutlineNode[],
@@ -41,7 +49,7 @@ export function besideBranches(
             .filter(({ children }) => children.length > 0)
             .map(({ branch, children }) => ({
                 children,
-                icon: children[0]?.icon ?? null,
+                icon: branchIconOf(children[0]),
                 id: `beside/${branch}`,
                 label: words[branch],
                 open: true,

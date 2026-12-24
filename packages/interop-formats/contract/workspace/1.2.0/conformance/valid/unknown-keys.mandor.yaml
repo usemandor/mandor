@@ -1,0 +1,32 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+revision: a key of a later release
+workspace:
+    name: Unknown keys
+    owner: nobody
+collections:
+    - name: Pets
+      color: green
+      items:
+          - kind: request
+            name: List pets
+            pinned: true
+            body:
+                url: '{{baseUrl}}/pets'
+                lastSeen: yesterday
+                auth:
+                    type: bearer
+                    token: abc
+                    scheme: old
+                examples:
+                    - name: Ok
+                      status: '200'
+                      contentType: text/plain
+                      body: ''
+                      cookies:
+                          - name: id
+                            value: '1'
+                            httpOnly: true
+                            secure: false
+                            partitioned: true

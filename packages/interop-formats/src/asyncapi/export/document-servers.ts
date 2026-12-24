@@ -24,6 +24,26 @@ export function serversOfDocument(
     return written;
 }
 
+/**
+ * The pointers to the servers of one channel; a channel offered on all of them says none. Two
+ * connections that read the same as servers are pointed at once: the format refuses a list that
+ * repeats one.
+ */
+export function channelServersOf(
+    names: readonly string[] | undefined,
+    written: Record<string, Record<string, unknown>>,
+): Record<string, unknown> {
+    if (names === undefined) {
+        return {};
+    }
+
+    const distinct = new Map(names.map((name) => [JSON.stringify(written[name]), name]));
+
+    return {
+        servers: [...distinct.values()].map((name) => ({ $ref: `#/servers/${pointerOf(name)}` })),
+    };
+}
+
 function serverOf(server: InteropServer): Record<string, unknown> {
     const { host, pathname, scheme } = partsOf(server.url);
     const beside = addressBeside({ host, pathname, scheme }, server.protocol);

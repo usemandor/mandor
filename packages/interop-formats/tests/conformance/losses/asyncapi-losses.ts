@@ -16,6 +16,8 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),
     row('items[]', { note: 'messageNamedByAddress' }, wentWith('kind', 'message')),
     row('items[+]', { note: 'messageNamedByAddress' }, cameWith('kind', 'message')),
+    row('items[]', { note: 'messageNamedByAddress' }, wentWith('kind', 'socketio')),
+    row('items[+]', { note: 'messageNamedByAddress' }, cameWith('kind', 'socketio')),
     row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),
     row('items[].body.expectAck', { note: 'acknowledgementDropped' }),

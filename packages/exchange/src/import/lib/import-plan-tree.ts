@@ -2,10 +2,13 @@ import type { IconName } from '@mandor/icons';
 import type { Degradation, ImportPlan, ImportPlanEntry } from '@mandor/interop-core';
 import {
     collectionItemMark,
+    CONNECTION_TRANSPORTS,
+    type ConnectionTransport,
     GRAPHQL_REQUEST_ITEM_KIND,
     MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
     REQUEST_ITEM_KIND,
+    SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
@@ -33,9 +36,24 @@ const PLACE_ICONS: Record<ImportPlanEntry['place'], IconName> = {
 const ITEM_ICONS: ReadonlyMap<string, IconName> = new Map([
     [REQUEST_ITEM_KIND, 'http'],
     [GRAPHQL_REQUEST_ITEM_KIND, 'graphql'],
-    [MESSAGE_ITEM_KIND, 'message'],
+    [MESSAGE_ITEM_KIND, 'transport-websocket'],
+    [SOCKETIO_MESSAGE_ITEM_KIND, 'transport-socketio'],
     [OPERATION_ITEM_KIND, 'graphql'],
 ]);
+
+/** The transport whose colour the glyph of a kind of item wears, for those that have one. */
+const ITEM_TRANSPORTS: ReadonlyMap<string, ConnectionTransport> = new Map([
+    [MESSAGE_ITEM_KIND, 'websocket'],
+    [SOCKETIO_MESSAGE_ITEM_KIND, 'socketio'],
+    [OPERATION_ITEM_KIND, 'graphql'],
+]);
+
+/** The glyph of a connection, by its transport. */
+const CONNECTION_ICONS: Record<ConnectionTransport, IconName> = {
+    graphql: 'graphql',
+    socketio: 'transport-socketio',
+    websocket: 'transport-websocket',
+};
 
 function parentOf(route: string): string {
     return route.split('/').slice(0, -1).join('/');
@@ -50,8 +68,22 @@ function itemKindOf({ place, resource }: ImportPlanEntry): string | null {
     return resource?.itemKind ?? null;
 }
 
+/** The transport a row speaks: of its connection, or of the kind of its item. */
+function transportOf(entry: ImportPlanEntry): ConnectionTransport | undefined {
+    if (entry.place === 'connection') {
+        return CONNECTION_TRANSPORTS.find((each) => each === entry.resource?.fields['transport']);
+    }
+
+    return ITEM_TRANSPORTS.get(itemKindOf(entry) ?? '');
+}
+
 function iconOf(entry: ImportPlanEntry): IconName {
     const kind = itemKindOf(entry);
+    const transport = transportOf(entry);
+
+    if (entry.place === 'connection' && transport !== undefined) {
+        return CONNECTION_ICONS[transport];
+    }
 
     return (kind === null ? undefined : ITEM_ICONS.get(kind)) ?? PLACE_ICONS[entry.place];
 }
@@ -118,6 +150,7 @@ export function importChoiceNodes(plan: ImportPlan, words: ImportWords): ChoiceN
         const node: ChoiceNode = {
             children: [],
             icon: iconOf(entry),
+            transport: transportOf(entry),
             id: String(index),
             label: entry.name,
             mark: markOf(entry),

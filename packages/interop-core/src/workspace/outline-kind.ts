@@ -5,6 +5,7 @@ import {
     MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
     REQUEST_ITEM_KIND,
+    SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 import type { BesideKind } from './workspace-data-in-scope.js';
@@ -22,6 +23,7 @@ export const OUTLINE_KINDS = [
     'request',
     'settings',
     'socketio',
+    'socketioMessage',
 ] as const;
 
 /** What a node of the outline is: the kinds a format can have no place for are the ones named. */
@@ -106,18 +108,20 @@ const CONNECTION_KINDS: Record<ConnectionTransport, OutlineKind> = {
 
 /**
  * The kind a format answers for when it names none for the one asked: Socket.IO and GraphQL are
- * connections, and an operation is a message.
+ * connections, and an operation and a Socket.IO message are messages.
  */
 const FALLBACK_KINDS: Partial<Record<OutlineKind, OutlineKind>> = {
     graphql: 'connection',
     operation: 'message',
     socketio: 'connection',
+    socketioMessage: 'message',
 };
 
 /** The kinds of item the outline tells apart; anything else is `other`. A GraphQL request is one. */
 const ITEM_KINDS = new Map<string, OutlineKind>([
     [MESSAGE_ITEM_KIND, 'message'],
     [OPERATION_ITEM_KIND, 'operation'],
+    [SOCKETIO_MESSAGE_ITEM_KIND, 'socketioMessage'],
     [REQUEST_ITEM_KIND, 'request'],
     [GRAPHQL_REQUEST_ITEM_KIND, 'request'],
 ]);

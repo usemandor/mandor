@@ -1,10 +1,13 @@
 import type { IconName } from '@mandor/icons';
+import type { ConnectionTransport } from '@mandor/schema';
 
 /** One line of a tree the user chooses from: its name, what hangs below it, and whether it can be chosen. */
 export type ChoiceNode = {
     children: ChoiceNode[];
     /** The glyph of the line; null draws none. */
     icon: IconName | null;
+    /** The transport whose colour the glyph wears, when the line is a connection or a message. */
+    transport?: ConnectionTransport | undefined;
     /** Stable while the choice lasts and never empty: the chosen set speaks in these. */
     id: string;
     label: string;

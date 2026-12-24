@@ -116,6 +116,10 @@ function channelDiff(path: string, left: InteropChannel, right: InteropChannel):
         differences.push(`${path}.description`);
     }
 
+    if (!irEqual(left.servers, right.servers)) {
+        differences.push(`${path}.servers`);
+    }
+
     if (!irEqual(left.extras, right.extras)) {
         differences.push(`${path}.extras`);
     }

@@ -1,4 +1,4 @@
-import type { AsyncAPIDocumentInterface } from '@asyncapi/parser';
+import type { AsyncAPIDocumentInterface, ChannelInterface } from '@asyncapi/parser';
 import { type InteropChannel, nameOr } from '@mandor/interop-core';
 
 import { rawNamed } from './map-servers.js';
@@ -33,7 +33,25 @@ export function channelsOf(
                 name: channel.id(),
                 address: nameOr(channel.address() ?? '', channel.id()),
                 description: channel.description(),
+                ...serversOfChannel(channel, rawChannel),
                 extras: rawChannel === undefined ? {} : unknownKeys(rawChannel, KNOWN),
             };
         });
+}
+
+/** The servers a channel names; the parser answers with all of them for one that names none. */
+function serversOfChannel(
+    channel: ChannelInterface,
+    raw: Record<string, unknown> | undefined,
+): Pick<InteropChannel, 'servers'> {
+    if (raw?.['servers'] === undefined) {
+        return {};
+    }
+
+    return {
+        servers: channel
+            .servers()
+            .all()
+            .map((server) => server.id()),
+    };
 }

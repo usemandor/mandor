@@ -4,11 +4,10 @@ import {
     connectionClaimFingerprint,
     type ImportResource,
     type InteropServer,
-    isRecord,
 } from '@mandor/interop-core';
 import type { ConnectionTransport } from '@mandor/schema';
 
-const SOCKETIO_PROTOCOLS = new Set(['socket.io', 'socketio']);
+import { speaksSocketIo } from './speaks-socketio.js';
 
 /**
  * The connection one server becomes. The protocol chooses the transport — and the url has to
@@ -21,7 +20,7 @@ export function connectionResourceOf(
     sourceId: string,
     route: string,
 ): ImportResource {
-    const socketio = SOCKETIO_PROTOCOLS.has(server.protocol) || declaresSocketIo(server);
+    const socketio = speaksSocketIo(server);
     const transport: ConnectionTransport = socketio ? 'socketio' : 'websocket';
     const address = withPlaceholders(server);
     const url = socketio ? httpUrlOf(address) : address;
@@ -52,18 +51,6 @@ function degradationsOf(server: InteropServer, socketio: boolean): Degradation[]
     }
 
     return reasons;
-}
-
-function declaresSocketIo(server: InteropServer): boolean {
-    const bindings = server.extras['bindings'];
-
-    if (!isRecord(bindings)) {
-        return false;
-    }
-
-    const ws = bindings['ws'];
-
-    return isRecord(ws) && ws['x-socketio'] === true;
 }
 
 /** The address with each variable the server declares as a person writes one; any other brace is text. */

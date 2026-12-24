@@ -20,7 +20,8 @@ import {
     type RequestFolder,
     type RequestSecurity,
 } from './operation-of-request.js';
-import { channelNameOf, channelsOf, requestChannelsOf } from './channels-of-workspace.js';
+import { channelNameOf } from './channels-of-workspace.js';
+import { documentChannelsOf } from './document-channels.js';
 import { registerItemSchema } from './register-item-schema.js';
 import { defaultSecurityOf, ownAuthOf, schemesOf } from './security-of-auth.js';
 import { serversOfWorkspace } from './servers-of-workspace.js';
@@ -56,7 +57,7 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
             itemsOf(workspace).filter((item) => isSentOverHttp(item.kind)),
         ),
         security: http?.security ?? {},
-        channels: [...channelsOf(itemsOf(workspace)), ...requestChannelsOf(operations)],
+        channels: documentChannelsOf(itemsOf(workspace), workspace.connections, operations),
         operations,
         defaultSecurity: http?.defaultSecurity ?? [],
         payloadSchemas: schemas,
