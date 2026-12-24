@@ -43,7 +43,7 @@ export function RequestPanel() {
     const request = useRequest(resource);
     const environment = useRequestEnvironment(resource);
     const entry = useStore(requestsStore, (state) => state.sends[resource] ?? IDLE_SEND);
-    const pasteCurl = useCurlPaste(resource);
+    const curl = useCurlPaste(resource);
     const code = useRequestCode(resource);
     const place = useRequestPlace(resource);
     const examples = useExampleActions();
@@ -105,8 +105,9 @@ export function RequestPanel() {
                         onCancel={() => {
                             fireAndForget(cancelItem(resource));
                         }}
-                        onPasteText={pasteCurl}
+                        onPasteText={curl.paste}
                         onSend={send}
+                        onUndo={curl.undo}
                         onUrl={(line) => {
                             edit(splitBarUrl(resource, line, current.query));
                         }}

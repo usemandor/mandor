@@ -54,9 +54,7 @@
     "cookiesEmptyTitle": "No cookies",
     "copy": "Copy",
     "copyAll": "Copy all",
-    "curlApplied": "Request filled from curl",
-    "curlImportLabel": "Or paste a curl command",
-    "curlImportOpen": "Open as request",
+    "curlImportLabel": "Paste a curl command",
     "curlInvalid": {
         "notCurl": "The pasted text is not a curl command.",
         "noUrl": "The curl command has no URL.",
@@ -79,7 +77,6 @@
         "mixedBody": "The command has a form and data; the form is kept.",
         "settingOutOfRange": "The value of {{subject}} is out of range and is ignored."
     },
-    "curlUndo": "Undo",
     "defaultsHelp": "What every request does while its own settings say nothing else. A request that changes one keeps that one, and only that one.",
     "defaultsTitle": "Requests",
     "descriptionEditor": "Description",

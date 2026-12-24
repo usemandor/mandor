@@ -22,6 +22,7 @@ function sendBar(overrides: Partial<React.ComponentProps<typeof RequestBar>> = {
             onCancel={() => undefined}
             onPasteText={() => false}
             onSend={() => undefined}
+            onUndo={() => false}
             onUrl={() => undefined}
             onVariablesChange={() => undefined}
             resource="mandor://demo/orders/request/list"

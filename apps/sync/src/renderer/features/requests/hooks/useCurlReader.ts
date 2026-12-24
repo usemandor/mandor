@@ -1,8 +1,6 @@
-import type { ErrorCode } from '@mandor/ipc';
 import { useMessages } from '@mandor/i18n';
 import type { CurlParse } from '@mandor/schema';
-import { fireAndForget, useFailureToast } from '@mandor/shell';
-import { useToast } from '@mandor/ui';
+import { writeConsole } from '@mandor/shell';
 import { useCallback } from 'react';
 
 import { syncBridge } from '../../../app/sync-bridge.js';
@@ -10,75 +8,62 @@ import { syncBridge } from '../../../app/sync-bridge.js';
 /** A curl command main could read, with what it could not keep. */
 type ParsedCurl = CurlParse & { kind: 'parsed' };
 
-/** What main said of the text, or the code that stopped it. */
-type Reading = { error: ErrorCode } | { parse: CurlParse };
-
-async function readCurl(text: string): Promise<Reading> {
-    try {
-        const result = await syncBridge.codegen.fromCurl({ text });
-
-        return result.ok ? { parse: result.value } : { error: result.error.code };
-    } catch {
-        return { error: 'unknown' };
-    }
-}
+/** The command read, or in words why nothing can be filled with it. */
+type CurlReading = { parsed: ParsedCurl } | { refused: string };
 
 type CurlReader = {
-    /** What the command said that the request could not keep, in words, or nothing. */
-    noticesOf: (parse: ParsedCurl) => string | undefined;
-    /** Asks main to read the text; what stops it is told as a toast and fills nothing. */
-    read: (text: string, fill: (parse: ParsedCurl) => void) => void;
+    /** Asks main to read the text. It tells nobody: what to do with a refusal is the caller's. */
+    read: (text: string) => Promise<CurlReading>;
+    /** Writes to the console what the command said that the request of that name does not keep. */
+    tell: (name: string, parsed: ParsedCurl) => void;
 };
 
 /**
  * Reads a curl command for whoever fills a request with it: the url of a request, the import.
- * A fault and a command that cannot be read are told here, once for both, in the same words.
+ * No toast on the way: a paste is answered by the request it fills, and what the request cannot
+ * keep waits in the console, which is not opened for it.
  */
 export function useCurlReader(): CurlReader {
-    const fail = useFailureToast();
+    const errors = useMessages('errors');
     const labels = useMessages('requests');
-    const { notify } = useToast();
 
     const read = useCallback(
-        (text: string, fill: (parse: ParsedCurl) => void) => {
-            fireAndForget(
-                readCurl(text).then((reading) => {
-                    if ('error' in reading) {
-                        fail(reading.error);
+        async (text: string): Promise<CurlReading> => {
+            try {
+                const result = await syncBridge.codegen.fromCurl({ text });
 
-                        return;
-                    }
+                if (!result.ok) {
+                    return { refused: errors(result.error.code) };
+                }
 
-                    if (reading.parse.kind === 'invalid') {
-                        notify({
-                            title: labels(`curlInvalid.${reading.parse.reason}`, {
-                                subject: reading.parse.subject ?? '',
-                            }),
-                            tone: 'warning',
-                        });
+                const parse = result.value;
 
-                        return;
-                    }
+                if (parse.kind === 'invalid') {
+                    const subject = parse.subject ?? '';
 
-                    fill(reading.parse);
-                }),
-            );
+                    return { refused: labels(`curlInvalid.${parse.reason}`, { subject }) };
+                }
+
+                return { parsed: parse };
+            } catch {
+                return { refused: errors('unknown') };
+            }
         },
-        [fail, labels, notify],
+        [errors, labels],
     );
 
-    const noticesOf = useCallback(
-        (parse: ParsedCurl) => {
-            const detail = parse.notices
-                .map((notice) =>
-                    labels(`curlNotice.${notice.code}`, { subject: notice.subject ?? '' }),
-                )
-                .join(' ');
+    const tell = useCallback(
+        (name: string, { notices }: ParsedCurl) => {
+            const lines = notices.map((notice) =>
+                labels(`curlNotice.${notice.code}`, { subject: notice.subject ?? '' }),
+            );
 
-            return detail.length > 0 ? detail : undefined;
+            if (lines.length > 0) {
+                writeConsole([{ level: 'warn', source: name, text: lines.join('\n') }]);
+            }
         },
         [labels],
     );
 
-    return { noticesOf, read };
+    return { read, tell };
 }

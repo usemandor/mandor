@@ -776,6 +776,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - La consola guarda lo que dijo el trabajo del usuario: requests, tests y mensajes de scripts, y
   las importaciones fallidas con sus archivos y el motivo. Los fallos internos de la ventana van
   solo al log, y los avisos solo a la campana.
+- Request: pegar un comando curl en la importación abre un request suelto y en la URL rellena el
+  que está delante, sin avisos; lo que el request no guarda queda en la consola. En la URL, Ctrl+Z
+  justo después devuelve el request entero, y un curl que no se puede leer entra como texto.
 - Las acciones de una fila del lateral flotan sobre el final del nombre, como el cierre de una
   pestaña: salen con el puntero o el teclado y no reservan sitio. El menú de una colección o
   carpeta va por grupos: crear, una línea por sección de su pestaña, renombrar y lo de la app,
