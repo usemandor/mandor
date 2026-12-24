@@ -96,6 +96,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "cloud": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "cloud",
+                "sha256": "6fbd71ada39f4391fc45ecfd864b72c7d580831841c28bd4f6237487a1395b68",
+                "license": "CC-BY-4.0"
+            }
+        },
         "code": {
             "state": "approved",
             "source": {
@@ -684,6 +693,27 @@
                 "ownWeight": true,
                 "considered": ["plug"],
                 "reason": "es la marca del protocolo; plug dice conectar, no WebSocket."
+            }
+        },
+        "view-grid": {
+            "state": "approved",
+            "source": {
+                "origin": "derived",
+                "file": "authoring/view-grid.svg",
+                "base": "codicons:layout",
+                "sha256": "ec99e9e33236b49af46c0e7dda859be60399a246eb5c9a39eac81700f44555b4",
+                "license": "CC-BY-4.0",
+                "considered": ["layout", "table", "extensions"],
+                "reason": "layout dice los paneles de una ventana, table una tabla y extensions las extensiones; van cuatro cajas de layout."
+            }
+        },
+        "view-list": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "list-unordered",
+                "sha256": "8cf1c6cea7b0f4bac289cb95f62e7879581252bd08c3c97383d42539192f0d1c",
+                "license": "CC-BY-4.0"
             }
         },
         "warning": {

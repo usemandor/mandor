@@ -1,5 +1,5 @@
 import { SearchIcon } from '@mandor/icons';
-import type { RefObject } from 'react';
+import type { KeyboardEvent, RefObject } from 'react';
 
 import { EditableLine } from './EditableLine.js';
 import { FieldBox } from './FieldBox.js';
@@ -14,6 +14,8 @@ type SearchInputProps = {
     editableRef?: RefObject<HTMLSpanElement | null> | undefined;
     label: string;
     onValueChange: (value: string) => void;
+    /** The keys the line receives, after it has handled its own. */
+    onKeyDown?: ((event: KeyboardEvent<HTMLSpanElement>) => void) | undefined;
     placeholder?: string | undefined;
     value: string;
 };
@@ -34,6 +36,7 @@ export function SearchInput({
     editableRef,
     label,
     onValueChange,
+    onKeyDown,
     placeholder,
     value,
 }: SearchInputProps) {
@@ -47,6 +50,7 @@ export function SearchInput({
                 editableRef={editableRef}
                 invalid={false}
                 label={label}
+                onKeyDown={onKeyDown}
                 onValueChange={onValueChange}
                 placeholder={placeholder}
                 role="searchbox"

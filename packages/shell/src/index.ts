@@ -29,6 +29,14 @@ export { registerSurface, windowSurface } from './command/window-surface.js';
 export { originName } from './origin-name.js';
 export { dropOriginState, onOriginLeft, scopeToOrigin } from './origin/origin-scope.js';
 export { paneLayoutStore, togglePaneLayout, type PaneLayout } from './pane-layout/pane-layout.js';
+export { matchesFilter } from './page-view/matches-filter.js';
+export {
+    pageViewStore,
+    setPageShape,
+    setWorkspaceOrder,
+    type PageKey,
+    type WorkspaceOrder,
+} from './page-view/page-view.js';
 export type { SearchEntry, SearchField, WorkspaceEntries } from './search/search-entry.js';
 export { useMenuEditSteps } from './hooks/useMenuEditSteps.js';
 export { useMenuLanguage } from './hooks/useMenuLanguage.js';

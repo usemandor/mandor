@@ -188,6 +188,14 @@
     --grid-template-columns-settings: var(--mandor-width-settings-nav) minmax(0, 1fr);
     --grid-template-columns-setting-row: minmax(0, 1fr) var(--mandor-width-setting-control);
     --grid-template-columns-form-row: var(--mandor-width-form-label) minmax(0, 1fr);
+    --grid-template-columns-page-head: auto minmax(0, 1fr) auto;
+    --grid-template-columns-page-cards: repeat(
+        auto-fill,
+        minmax(var(--mandor-width-page-card), 1fr)
+    );
+    /* A page narrower than this, by its own width: `@max-page-narrow:`. A container query takes
+       no variable, so the measure is written here. */
+    --container-page-narrow: 40rem;
     --spacing-pad-control: var(--mandor-pad-inline-control);
     --spacing-pad-panel: var(--mandor-pad-inline-panel);
     --spacing-pad-dialog: var(--mandor-pad-inline-dialog);

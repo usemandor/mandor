@@ -15,6 +15,7 @@ import { ChevronRightIcon } from './chevron-right.js';
 import { ChevronUpIcon } from './chevron-up.js';
 import { ClearAllIcon } from './clear-all.js';
 import { CloseIcon } from './close.js';
+import { CloudIcon } from './cloud.js';
 import { CodeIcon } from './code.js';
 import { CollapseAllIcon } from './collapse-all.js';
 import { CollectionIcon } from './collection.js';
@@ -100,6 +101,8 @@ import { TransportStompIcon } from './transport-stomp.js';
 import { TransportWebsocketIcon } from './transport-websocket.js';
 import { UnfoldIcon } from './unfold.js';
 import { UrlencodedIcon } from './urlencoded.js';
+import { ViewGridIcon } from './view-grid.js';
+import { ViewListIcon } from './view-list.js';
 import { WarningIcon } from './warning.js';
 import { WindowCloseIcon } from './window-close.js';
 import { WindowMaximizeIcon } from './window-maximize.js';
@@ -127,6 +130,7 @@ export const ICONS = {
     'chevron-up': ChevronUpIcon,
     'clear-all': ClearAllIcon,
     close: CloseIcon,
+    cloud: CloudIcon,
     code: CodeIcon,
     'collapse-all': CollapseAllIcon,
     collection: CollectionIcon,
@@ -212,6 +216,8 @@ export const ICONS = {
     'transport-websocket': TransportWebsocketIcon,
     unfold: UnfoldIcon,
     urlencoded: UrlencodedIcon,
+    'view-grid': ViewGridIcon,
+    'view-list': ViewListIcon,
     warning: WarningIcon,
     'window-close': WindowCloseIcon,
     'window-maximize': WindowMaximizeIcon,

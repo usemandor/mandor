@@ -63,6 +63,7 @@ export const scaleTokenValues = {
     'mandor-width-setting-control': '200px',
     'mandor-width-reading': '720px',
     'mandor-width-page': '840px',
+    'mandor-width-page-card': '236px',
     'mandor-width-form': '640px',
     'mandor-width-form-label': '220px',
     'mandor-width-dialog-confirm': '400px',

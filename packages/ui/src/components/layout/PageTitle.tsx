@@ -5,11 +5,11 @@ type PageTitleProps = PropsWithChildren<{
     id: string;
 }>;
 
-/** The name of a page. It gives way to the actions of the page, cut before they move. */
+/** The name of a page, on the first line of its head. */
 export function PageTitle({ children, id }: PageTitleProps) {
     return (
         <h1
-            className="min-w-0 flex-1 truncate text-lg font-semibold text-text-primary"
+            className="col-start-2 row-start-1 min-w-0 truncate text-2xl font-semibold text-text-primary"
             data-part="page-title"
             id={id}
         >

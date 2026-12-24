@@ -1,0 +1,160 @@
+import { WorkspaceIcon } from '@mandor/icons';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import type { PageShape } from '../../src/components/page/page-shape.js';
+import { byPart } from '../../src/testing/by-part.js';
+
+import {
+    EntryDatum,
+    EntryIcon,
+    EntryMenu,
+    EntryName,
+    EntryNote,
+    EntryOpen,
+    EntryText,
+    Page,
+    PageBar,
+    PageCount,
+    PageEntry,
+    PageFilter,
+    PageGrid,
+    PageList,
+    PageNoMatch,
+    PageViewSwitch,
+    TooltipProvider,
+} from '../../src/index.js';
+
+const SHAPES = { list: PageList, grid: PageGrid };
+const LABELS: Record<PageShape, string> = { list: 'See as list', grid: 'See as grid' };
+
+function Entry({ name, open, onOpen }: { name: string; open: boolean; onOpen: () => void }) {
+    return (
+        <PageEntry active={open} part="thing-row">
+            <EntryIcon>
+                <WorkspaceIcon />
+            </EntryIcon>
+            <EntryText>
+                <EntryName>{name}</EntryName>
+                <EntryNote>Three things</EntryNote>
+            </EntryText>
+            <EntryDatum column="date">Today</EntryDatum>
+            <EntryOpen onOpen={onOpen} open={open} openedLabel="Opened" openLabel="Open" />
+            <EntryMenu>
+                <button type="button">More</button>
+            </EntryMenu>
+        </PageEntry>
+    );
+}
+
+function Things({ onOpen }: { onOpen: () => void }) {
+    const [shape, setShape] = useState<PageShape>('list');
+    const [query, setQuery] = useState('');
+    const Entries = SHAPES[shape];
+
+    return (
+        <Page aria-labelledby="things">
+            <h1 id="things">Things</h1>
+            <PageBar>
+                <PageFilter label="Filter" onValueChange={setQuery} value={query} />
+                <PageViewSwitch labels={LABELS} onShapeChange={setShape} shape={shape} />
+            </PageBar>
+            <Entries>
+                <Entry name="Alpha" onOpen={onOpen} open />
+                <Entry name="Beta" onOpen={onOpen} open={false} />
+            </Entries>
+            <PageCount>{`2 things ${query}`}</PageCount>
+        </Page>
+    );
+}
+
+describe('the entries of a page', () => {
+    it('names each entry by its name, and offers the way in only to the ones not open', () => {
+        const onOpen = vi.fn();
+
+        render(<Things onOpen={onOpen} />, { wrapper: TooltipProvider });
+
+        const open = screen.getByRole('listitem', { name: 'Alpha' });
+        const closed = screen.getByRole('listitem', { name: 'Beta' });
+
+        expect(within(open).queryByRole('button', { name: 'Open' })).toBeNull();
+        expect(open).toHaveTextContent('Opened');
+        expect(open).toHaveAttribute('data-active', 'true');
+        expect(closed).toHaveAttribute('data-part', 'thing-row');
+
+        fireEvent.click(within(closed).getByRole('button', { name: 'Open' }));
+
+        expect(onOpen).toHaveBeenCalledTimes(1);
+        expect(within(closed).getByRole('button', { name: 'Open' })).toHaveAccessibleDescription(
+            'Beta',
+        );
+    });
+
+    it('says a cut name whole under the pointer', () => {
+        render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });
+
+        expect(screen.getByText('Alpha')).toHaveAttribute('title', 'Alpha');
+        expect(screen.getAllByText('Three things')[0]).toHaveAttribute('title', 'Three things');
+    });
+
+    it('changes shape from one button that shows only the other one', () => {
+        render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });
+
+        expect(byPart('page-list')).toBeVisible();
+
+        const toGrid = screen.getByRole('button', { name: 'See as grid' });
+
+        act(() => {
+            toGrid.focus();
+        });
+        fireEvent.click(toGrid);
+
+        expect(byPart('page-grid')).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'See as grid' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'See as list' })).toHaveFocus();
+        expect(screen.getByRole('listitem', { name: 'Beta' })).toHaveTextContent('Three things');
+    });
+
+    it('announces the count', () => {
+        render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });
+
+        expect(screen.getByRole('status')).toHaveTextContent('2 things');
+    });
+});
+
+describe('the filter of a page', () => {
+    it('is emptied by Escape, and keeps what was typed for any other key', () => {
+        const onValueChange = vi.fn();
+
+        render(<PageFilter label="Filter" onValueChange={onValueChange} value="al" />);
+
+        const field = screen.getByRole('searchbox', { name: 'Filter' });
+
+        fireEvent.keyDown(field, { key: 'a' });
+
+        expect(onValueChange).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(field, { key: 'Escape' });
+
+        expect(onValueChange).toHaveBeenCalledWith('');
+        expect(field).toHaveTextContent('');
+    });
+});
+
+describe('a page the filter leaves empty', () => {
+    it('says so and offers the way back', () => {
+        const onClear = vi.fn();
+
+        render(
+            <PageNoMatch
+                clearLabel="Clear the filter"
+                message="Nothing matches"
+                onClear={onClear}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Clear the filter' }));
+
+        expect(screen.getByRole('status')).toHaveTextContent('Nothing matches');
+        expect(onClear).toHaveBeenCalledTimes(1);
+    });
+});
