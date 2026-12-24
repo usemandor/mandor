@@ -1,9 +1,10 @@
-import { ChevronDownIcon } from '@mandor/icons';
+import { ChevronDownIcon, SlidersIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
-import { Button, Menu, MenuContent, MenuItem, MenuTrigger } from '@mandor/ui';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { useKeyValueTable } from './key-value-context.js';
+import { KeyValueCommand } from './KeyValueCommand.js';
 
 /**
  * The book of named groups the table may take in whole: one entry per preset, and the way
@@ -20,10 +21,14 @@ export function KeyValuePresets(): ReactNode {
     return (
         <Menu>
             <MenuTrigger>
-                <Button size="sm" variant="ghost">
-                    {messages('keyValuePresets')}
-                    <ChevronDownIcon size="sm" />
-                </Button>
+                <KeyValueCommand
+                    className="@max-md:w-control-sm @max-md:px-0"
+                    label={messages('keyValuePresets')}
+                >
+                    <SlidersIcon className="hidden @max-md:block" />
+                    <span className="@max-md:sr-only">{messages('keyValuePresets')}</span>
+                    <ChevronDownIcon className="@max-md:hidden" size="sm" />
+                </KeyValueCommand>
             </MenuTrigger>
             <MenuContent>
                 <MenuItem onSelect={table.openPresets}>

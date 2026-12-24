@@ -6,11 +6,14 @@ import { cellColumnsOf, type KeyValueCell, type KeyValueColumns } from './key-va
 const HANDLE_COLUMN: TableColumn = { id: 'handle', kind: 'fixed', size: 'handle' };
 const CHECK_COLUMN: TableColumn = { id: 'check', kind: 'fixed', size: 'check' };
 
-/** The share each column of text starts with: the description reads longest, the value least. */
+/**
+ * The share each column of text starts with: the description reads longest, the value least. Each
+ * narrows far, so the last one keeps room for the commands of the head in the smallest window.
+ */
 const CELL_COLUMNS: Readonly<Record<KeyValueCell, TableColumn>> = {
-    description: { id: 'description', kind: 'fluid', min: 'md', weight: 1.2 },
-    key: { id: 'key', kind: 'fluid', min: 'md', weight: 1.1 },
-    value: { id: 'value', kind: 'fluid', min: 'md', weight: 1 },
+    description: { id: 'description', kind: 'fluid', min: 'sm', weight: 1.2 },
+    key: { id: 'key', kind: 'fluid', min: 'sm', weight: 1.1 },
+    value: { id: 'value', kind: 'fluid', min: 'sm', weight: 1 },
 };
 
 /** The tracks of the table for the columns in force; a table with no switch has no track for it. */
