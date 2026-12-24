@@ -43,6 +43,9 @@ const OPTIONS: ParserOptions = {
     },
 };
 
+/** Where an OpenAPI document describes an API: the validator asks for an entry in one of them. */
+const DESCRIBING = ['paths', 'webhooks', 'components'];
+
 /**
  * The one place that reads the parser. The text becomes data, the data is validated as the
  * document it says it is, and a Swagger 2.0 or OpenAPI 3.0 document is lifted to 3.1 so that
@@ -50,7 +53,7 @@ const OPTIONS: ParserOptions = {
  */
 export async function parseOpenapiDocument(text: string): Promise<ParsedOpenapi> {
     const raw = rawDocumentOf(text);
-    const result = await validate(structuredClone(raw), OPTIONS);
+    const result = await validate(structuredClone(withSomething(raw)), OPTIONS);
 
     if (!result.valid) {
         throw new OpenapiParseError(result.errors.map((error) => firstLine(error.message)));
@@ -72,6 +75,24 @@ export async function parseOpenapiDocument(text: string): Promise<ParsedOpenapi>
             ...[...circular].map((name) => degradation('circularSchema', { name })),
         ],
     };
+}
+
+/**
+ * The validator refuses a document that describes nothing yet, as an empty collection is
+ * written. It is still a document: an empty section says the same and is taken.
+ */
+function withSomething(raw: APIDocument): APIDocument {
+    const describesNothing = DESCRIBING.every((part) => isEmpty(Reflect.get(raw, part)));
+
+    if (!('openapi' in raw) || !describesNothing) {
+        return raw;
+    }
+
+    return apiDocumentOf({ ...raw, components: { schemas: {} } });
+}
+
+function isEmpty(part: unknown): boolean {
+    return part === undefined || (isRecord(part) && Object.keys(part).length === 0);
 }
 
 /**

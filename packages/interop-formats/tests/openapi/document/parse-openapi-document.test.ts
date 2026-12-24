@@ -41,6 +41,23 @@ describe('reading an OpenAPI document', () => {
         expect(notes.map(({ code }) => code)).not.toContain('convertedOpenapi30');
     });
 
+    it.each([
+        ['3.1.0', { paths: {} }],
+        ['3.1.0', {}],
+        ['3.1.0', { paths: {}, webhooks: {}, components: {} }],
+        ['3.2.0', { paths: {} }],
+    ])('reads a %s document that describes nothing yet: %j', async (openapi, parts) => {
+        const text = JSON.stringify({ openapi, info: { title: 'T', version: '1' }, ...parts });
+
+        await expect(parseOpenapiDocument(text)).resolves.toMatchObject({ notes: [] });
+    });
+
+    it('still refuses a document that describes nothing and says it wrong', async () => {
+        const text = JSON.stringify({ openapi: '3.1.0', info: { title: 'T' }, paths: [] });
+
+        expect(await problemsOf(text)).not.toEqual([]);
+    });
+
     it('follows every $ref, so what comes out has no pointers left', async () => {
         const { document } = await parseOpenapiDocument(fixtureText('petstore-3.0.json'));
 
