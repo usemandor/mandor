@@ -2,7 +2,7 @@ import { ITEM_TAB_KIND } from '@mandor/collections';
 import type { GridLeaf, SessionTab } from '@mandor/ipc';
 
 import type { OutboundTarget } from '../outbound/outbound-port.js';
-import { type ComposedKind, composedKindOf } from './composed-kind.js';
+import { type ComposedKind, serves } from './composed-kind.js';
 
 /** What is opened from the collection, and what the window has open to take it. */
 export type ConnectionForInput = {
@@ -54,7 +54,7 @@ export function connectionFor(input: ConnectionForInput): string | undefined {
 function openServing(input: ConnectionForInput): Candidate[] {
     const serving = new Map(
         input.targets
-            .filter((target) => composedKindOf(target.transport) === input.kind)
+            .filter((target) => serves(target.transport, input.kind))
             .map((target) => [target.id, target]),
     );
 

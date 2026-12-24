@@ -2,27 +2,25 @@ import { useMessages } from '@mandor/i18n';
 import type { ConnectionTransport } from '@mandor/schema';
 import { Button } from '@mandor/ui';
 
-import type { ComposedKind } from '../../../composer/composed-kind.js';
+import { admittedBy, type ComposedKind } from '../../../composer/composed-kind.js';
 import { useSendChoices } from '../../hooks/useSendChoices.js';
 import type { OutboundTarget } from '../../outbound-port.js';
 import { targetsFor } from '../../targets-for.js';
 import { SendTargetButton } from './SendTargetButton.js';
 import { SendTargetPopover } from './SendTargetPopover.js';
 
-/** What the list says with no connection that can send it, and the ways to make one. */
-const WAYS = {
-    message: {
-        none: 'sendNoSocket',
-        fresh: [
-            { label: 'newWebSocketConnection', transport: 'websocket' },
-            { label: 'newSocketioConnection', transport: 'socketio' },
-        ],
-    },
-    operation: {
-        none: 'sendNoGraphql',
-        fresh: [{ label: 'newGraphqlConnection', transport: 'graphql' }],
-    },
-} as const satisfies Record<ComposedKind, unknown>;
+/** What the list says with no connection that can send it. */
+const NONE = {
+    message: 'sendNoSocket',
+    operation: 'sendNoGraphql',
+} as const satisfies Record<ComposedKind, string>;
+
+/** The way to make a connection of each transport. */
+const NEW_CONNECTION = {
+    graphql: 'newGraphqlConnection',
+    socketio: 'newSocketioConnection',
+    websocket: 'newWebSocketConnection',
+} as const satisfies Record<ConnectionTransport, string>;
 
 type SendToConnectionProps = {
     kind: ComposedKind;
@@ -53,7 +51,7 @@ export function SendToConnection({ kind, onNewConnection, onSend }: SendToConnec
                 className="mt-1 flex flex-col border-t border-border-subtle pt-1"
                 data-part="send-new"
             >
-                {WAYS[kind].fresh.map(({ label, transport }) => (
+                {admittedBy(kind).map((transport) => (
                     <Button
                         className="justify-start"
                         key={transport}
@@ -64,7 +62,7 @@ export function SendToConnection({ kind, onNewConnection, onSend }: SendToConnec
                         size="sm"
                         variant="ghost"
                     >
-                        {messages(label)}
+                        {messages(NEW_CONNECTION[transport])}
                     </Button>
                 ))}
             </div>
@@ -84,5 +82,5 @@ function NoConnection({ choices, kind }: NoConnectionProps) {
         return null;
     }
 
-    return <p className="px-2 py-1 text-sm text-text-secondary">{messages(WAYS[kind].none)}</p>;
+    return <p className="px-2 py-1 text-sm text-text-secondary">{messages(NONE[kind])}</p>;
 }

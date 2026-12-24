@@ -1,19 +1,30 @@
 import type { ConnectionTransport } from '@mandor/schema';
 
+const KINDS = ['message', 'operation'] as const;
+
 /** What the composer of a connection takes from the collection. */
-export type ComposedKind = 'message' | 'operation';
+export type ComposedKind = (typeof KINDS)[number];
 
 /**
- * What each transport can send, and so what its connection has mounted. A table the transports
- * are looked up in: a transport that learns operations later is one row here and nowhere else.
+ * The transports each kind of item admits. The one place that says which connection serves what:
+ * where an item opens, where it can be sent and which connections can be made for it all read it.
  */
-const COMPOSED_KINDS: Readonly<Record<ConnectionTransport, ComposedKind>> = {
-    graphql: 'operation',
-    socketio: 'message',
-    websocket: 'message',
+const ADMITTED: Readonly<Record<ComposedKind, readonly ConnectionTransport[]>> = {
+    message: ['websocket', 'socketio'],
+    operation: ['graphql'],
 };
+
+/** The transports that send this kind of item. */
+export function admittedBy(kind: ComposedKind): readonly ConnectionTransport[] {
+    return ADMITTED[kind];
+}
+
+/** Whether a connection of this transport can send this kind of item. */
+export function serves(transport: ConnectionTransport, kind: ComposedKind): boolean {
+    return ADMITTED[kind].includes(transport);
+}
 
 /** What a connection of this transport has mounted and sends. */
 export function composedKindOf(transport: ConnectionTransport): ComposedKind {
-    return COMPOSED_KINDS[transport];
+    return KINDS.find((kind) => serves(transport, kind)) ?? 'message';
 }
