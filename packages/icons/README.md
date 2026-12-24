@@ -47,7 +47,9 @@ Cada fuente de [`authoring/`](authoring/) declara en el manifiesto su origen, ha
 modificaciones y motivo. Al elegir un Codicon o dibujar una fuente propia, comprobarla a las
 tres escalas y sobre claro y oscuro: el detalle que se pierde a 14 o el peso que molesta a 24
 son motivo de descarte. Las marcas de proveedor y de transporte llevan su trazo oficial,
-también relleno; nunca una aproximación dibujada aquí.
+también relleno; nunca una aproximación dibujada aquí. gRPC,
+SSE, MQTT y STOMP ya tienen la suya: el transporte que llegue solo añade su fila en la tabla de
+`TransportLogo`.
 
 ## Uso
 

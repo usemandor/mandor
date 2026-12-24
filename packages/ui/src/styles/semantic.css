@@ -74,6 +74,10 @@
     --solid-danger-active: var(--primitive-danger-active);
     --host-bitbucket: var(--primitive-host-bitbucket-light);
     --transport-socketio: var(--primitive-transport-socketio-light);
+    --transport-grpc: var(--primitive-transport-grpc-light);
+    --transport-mqtt: var(--primitive-transport-mqtt-light);
+    --transport-stomp: var(--primitive-transport-stomp-light);
+    --transport-sse: var(--primitive-orange-light-9);
     --focus-ring: var(--primitive-accent-light-9);
     --focus-ring-width: 1px;
 }

@@ -95,7 +95,11 @@ import { SlidersIcon } from './sliders.js';
 import { SplitHorizontalIcon } from './split-horizontal.js';
 import { SplitVerticalIcon } from './split-vertical.js';
 import { TextIcon } from './text.js';
+import { TransportGrpcIcon } from './transport-grpc.js';
+import { TransportMqttIcon } from './transport-mqtt.js';
 import { TransportSocketioIcon } from './transport-socketio.js';
+import { TransportSseIcon } from './transport-sse.js';
+import { TransportStompIcon } from './transport-stomp.js';
 import { TransportWebsocketIcon } from './transport-websocket.js';
 import { UnfoldIcon } from './unfold.js';
 import { UrlencodedIcon } from './urlencoded.js';
@@ -207,7 +211,11 @@ export const ICONS = {
     'split-horizontal': SplitHorizontalIcon,
     'split-vertical': SplitVerticalIcon,
     text: TextIcon,
+    'transport-grpc': TransportGrpcIcon,
+    'transport-mqtt': TransportMqttIcon,
     'transport-socketio': TransportSocketioIcon,
+    'transport-sse': TransportSseIcon,
+    'transport-stomp': TransportStompIcon,
     'transport-websocket': TransportWebsocketIcon,
     unfold: UnfoldIcon,
     urlencoded: UrlencodedIcon,

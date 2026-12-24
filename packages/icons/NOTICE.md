@@ -1,6 +1,6 @@
 # NOTICE — @mandor/icons
 
-Las geometrías de 89 de las 108 intenciones del registro se toman de
+Las geometrías de 89 de las 112 intenciones del registro se toman de
 [`@vscode/codicons`](https://github.com/microsoft/vscode-codicons) 0.0.46-24, obra de Microsoft,
 con licencia [CC-BY-4.0](licenses/codicons.txt). La geometría se usa verbatim desde el paquete
 fijado; este paquete no redistribuye los SVG del proveedor ni su fuente tipográfica.
@@ -16,7 +16,11 @@ Intenciones con otra fuente (no provienen de Codicons):
 | `origin-azure`        | simple-icons            | marca oficial del servidor, llevada a 16×16                            |
 | `origin-bitbucket`    | simple-icons            | marca oficial del servidor, llevada a 16×16                            |
 | `origin-gitlab`       | simple-icons            | marca oficial del servidor, llevada a 16×16                            |
+| `transport-grpc`      | propia                  | del símbolo de gRPC: dos rombos y la flecha                            |
+| `transport-mqtt`      | simple-icons            | marca oficial del protocolo, llevada a 16×16                           |
 | `transport-socketio`  | simple-icons            | marca oficial del protocolo, llevada a 16×16                           |
+| `transport-sse`       | propia                  | SSE no tiene logo: sus letras y una flecha de una vía                  |
+| `transport-stomp`     | propia                  | de la bota del logo de STOMP                                           |
 | `transport-websocket` | propia                  | a partir del símbolo de WebSocket                                      |
 | `corner-radius`       | derivada de `square`    | esquina con radio; Codicons no ofrece el radio de esquina              |
 | `wrap-text-off`       | derivada de `word-wrap` | variante «apagado»; Codicons no la ofrece                              |

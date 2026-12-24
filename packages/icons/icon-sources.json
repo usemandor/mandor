@@ -623,6 +623,24 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "transport-grpc": {
+            "state": "approved",
+            "source": {
+                "origin": "own",
+                "file": "authoring/transport-grpc.svg",
+                "sha256": "46d550c202fdf139898627cba9c8107ba9b3d530b42a5a0c0c664f5b18ce9403",
+                "license": "Mandor (MIT)"
+            }
+        },
+        "transport-mqtt": {
+            "state": "approved",
+            "source": {
+                "origin": "simple-icons",
+                "file": "authoring/transport-mqtt.svg",
+                "sha256": "7cfcc013031bc72981c9c7763718da339114d83a2bc3c50649869416a6304bf3",
+                "license": "CC0-1.0"
+            }
+        },
         "transport-socketio": {
             "state": "approved",
             "source": {
@@ -630,6 +648,24 @@
                 "file": "authoring/transport-socketio.svg",
                 "sha256": "3466f5a17ef8383c6e344e78ecfe6ee51787b3cf38503426c66f5d7575f5f0f7",
                 "license": "CC0-1.0"
+            }
+        },
+        "transport-sse": {
+            "state": "approved",
+            "source": {
+                "origin": "own",
+                "file": "authoring/transport-sse.svg",
+                "sha256": "41b194eb0efd829b19b912a7829e6d749c835674ff47849784e4087c4f07ca15",
+                "license": "Mandor (MIT)"
+            }
+        },
+        "transport-stomp": {
+            "state": "approved",
+            "source": {
+                "origin": "own",
+                "file": "authoring/transport-stomp.svg",
+                "sha256": "edaec7986c0937adc985fb63d609a0d3e7a5d9101e82002257f13c10d9c25c31",
+                "license": "Mandor (MIT)"
             }
         },
         "transport-websocket": {

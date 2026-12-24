@@ -11,4 +11,10 @@ export const BRAND_MARKS = {
     'transport-graphql': '#e10098',
     'transport-socketio-light': '#010101',
     'transport-socketio-dark': '#ffffff',
+    'transport-grpc-light': '#244b5a',
+    'transport-grpc-dark': '#00b0ad',
+    'transport-mqtt-light': '#660066',
+    'transport-mqtt-dark': '#d383d3',
+    'transport-stomp-light': '#010101',
+    'transport-stomp-dark': '#ffffff',
 };

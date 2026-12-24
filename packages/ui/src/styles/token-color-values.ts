@@ -72,6 +72,10 @@ export const lightTokenValues = {
     'solid-danger-active': '#a52327',
     'host-bitbucket': '#0052cc',
     'transport-socketio': '#010101',
+    'transport-grpc': '#244b5a',
+    'transport-mqtt': '#660066',
+    'transport-stomp': '#010101',
+    'transport-sse': '#ba5104',
     'focus-ring': '#0e7c8c',
     'focus-ring-width': '1px',
 } as const;
@@ -148,6 +152,10 @@ export const darkTokenValues = {
     'solid-danger-active': '#a52327',
     'host-bitbucket': '#2684ff',
     'transport-socketio': '#ffffff',
+    'transport-grpc': '#00b0ad',
+    'transport-mqtt': '#d383d3',
+    'transport-stomp': '#ffffff',
+    'transport-sse': '#fca86b',
     'focus-ring': '#18cccc',
     'focus-ring-width': '1px',
 } as const;

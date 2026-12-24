@@ -228,6 +228,12 @@
     --primitive-transport-graphql: #e10098;
     --primitive-transport-socketio-light: #010101;
     --primitive-transport-socketio-dark: #ffffff;
+    --primitive-transport-grpc-light: #244b5a;
+    --primitive-transport-grpc-dark: #00b0ad;
+    --primitive-transport-mqtt-light: #660066;
+    --primitive-transport-mqtt-dark: #d383d3;
+    --primitive-transport-stomp-light: #010101;
+    --primitive-transport-stomp-dark: #ffffff;
     --primitive-markdown-light-canvas: #fffffe;
     --primitive-markdown-light-canvas-subtle: #f6f8fa;
     --primitive-markdown-light-fg: #24292f;

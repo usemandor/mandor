@@ -73,6 +73,10 @@
         --solid-danger-active: var(--primitive-danger-active);
         --host-bitbucket: var(--primitive-host-bitbucket-dark);
         --transport-socketio: var(--primitive-transport-socketio-dark);
+        --transport-grpc: var(--primitive-transport-grpc-dark);
+        --transport-mqtt: var(--primitive-transport-mqtt-dark);
+        --transport-stomp: var(--primitive-transport-stomp-dark);
+        --transport-sse: var(--primitive-orange-dark-11);
         --focus-ring: var(--primitive-accent-dark-9);
         --focus-ring-width: 1px;
     }
@@ -153,6 +157,10 @@
     --solid-danger-active: var(--primitive-danger-active);
     --host-bitbucket: var(--primitive-host-bitbucket-dark);
     --transport-socketio: var(--primitive-transport-socketio-dark);
+    --transport-grpc: var(--primitive-transport-grpc-dark);
+    --transport-mqtt: var(--primitive-transport-mqtt-dark);
+    --transport-stomp: var(--primitive-transport-stomp-dark);
+    --transport-sse: var(--primitive-orange-dark-11);
     --focus-ring: var(--primitive-accent-dark-9);
     --focus-ring-width: 1px;
 }

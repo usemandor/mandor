@@ -435,6 +435,22 @@ textarea,
     color: var(--text-iris);
 }
 
+[data-transport='grpc'] {
+    color: var(--transport-grpc);
+}
+
+[data-transport='mqtt'] {
+    color: var(--transport-mqtt);
+}
+
+[data-transport='stomp'] {
+    color: var(--transport-stomp);
+}
+
+[data-transport='sse'] {
+    color: var(--transport-sse);
+}
+
 [data-host='local'],
 [data-host='generic'] {
     color: var(--text-secondary);

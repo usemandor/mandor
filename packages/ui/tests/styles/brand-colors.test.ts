@@ -14,6 +14,10 @@ const TRANSPORTS = {
     graphql: { light: '#e10098', dark: '#e10098' },
     socketio: { light: '#010101', dark: '#ffffff' },
     websocket: { light: 'text-iris', dark: 'text-iris' },
+    grpc: { light: '#244b5a', dark: '#00b0ad' },
+    mqtt: { light: '#660066', dark: '#d383d3' },
+    stomp: { light: '#010101', dark: '#ffffff' },
+    sse: { light: 'primitive-orange-light-9', dark: 'primitive-orange-dark-11' },
 };
 
 /** The token the runtime sheet paints one mark with. */
