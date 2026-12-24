@@ -16,7 +16,7 @@ describe('the feed of notices as a component', () => {
             <MessagesProvider preferences={{ language: 'en' }}>
                 <TooltipProvider>
                     <ToastProvider
-                        messages={{ close: 'Close', more: (count) => `+${String(count)}` }}
+                        messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}
                     >
                         <NoticeFeed />
                     </ToastProvider>

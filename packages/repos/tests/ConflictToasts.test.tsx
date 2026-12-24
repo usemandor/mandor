@@ -12,9 +12,7 @@ function Window() {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Close', more: (count: number) => `${String(count)} more` }}
-                >
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     <ConflictToasts />
                 </ToastProvider>
             </TooltipProvider>

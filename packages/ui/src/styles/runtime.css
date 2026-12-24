@@ -1046,74 +1046,72 @@ textarea,
 }
 
 /*
- * Notices stack in their corner: the newest in front and the two before it peeking out above, a
- * step smaller each, with what they say faded out. With the pointer or the focus on the stack it
- * opens into a list, each notice lifted by the heights `useToastStack` measured; what does not
- * fit is counted above it. A notice moves by the travel of the scale, which a system asking for
- * less motion stills, and fades by a duration that stays.
+ * The notices float in the corner the reader picked, a column with the newest on the side of the
+ * corner, clear of the title bar and of the status line: they are never covered. A notice fades in
+ * from the side edge it stands by and fades out; a system asking for less motion takes the travel
+ * away and keeps the fade.
  */
 [data-part='toast-viewport'] {
-    block-size: calc(var(--toast-front-height, 0px) + 20px);
-    pointer-events: none;
-    transition: block-size var(--mandor-duration-travel) var(--mandor-ease-out);
-}
-
-/* The air above the front notice takes no click; once the stack is open, its gaps keep it open. */
-[data-part='toast-viewport'] > *,
-[data-part='toast-viewport']:hover,
-[data-part='toast-viewport']:focus-within {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mandor-gap-control);
+    inline-size: var(--mandor-width-toast);
+    max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+    list-style: none;
+    /* A dialog turns the pointer off everywhere else; a notice over it stays pressable. */
     pointer-events: auto;
 }
 
-[data-part='toast-viewport'] > [data-part='toast'] {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline: 0;
-    transform-origin: 50% 0;
-    transition:
-        transform var(--mandor-duration-travel) var(--mandor-ease-out),
-        opacity var(--mandor-duration-base) var(--mandor-ease-out);
+[data-part='toast-viewport'][data-position^='bottom'] {
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:not(:last-child) {
-    block-size: var(--toast-front-height);
+[data-part='toast-viewport'][data-position^='top'] {
+    top: calc(var(--mandor-height-titlebar) + var(--mandor-gap-control));
+    flex-direction: column-reverse;
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:not(:last-child) > * {
-    opacity: 0;
-    transition: opacity var(--mandor-duration-base) var(--mandor-ease-out);
+[data-part='toast-viewport'][data-position$='left'] {
+    --toast-edge: -1;
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:nth-last-child(2) {
-    transform: translateY(-10px) scale(0.95);
+[data-part='toast-viewport'][data-position$='right'] {
+    --toast-edge: 1;
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:nth-last-child(3) {
-    transform: translateY(-20px) scale(0.9);
-    opacity: 0.7;
+/* The side is the screen's, not the writing's: a window written from the right names it the
+   other way round. */
+[data-part='toast-viewport'][data-position$='left'],
+:root[dir='rtl'] [data-part='toast-viewport'][data-position$='right'] {
+    inset-inline: var(--mandor-gap-control) auto;
 }
 
-[data-part='toast-viewport']:hover,
-[data-part='toast-viewport']:focus-within {
-    block-size: var(--toast-stack-height);
+[data-part='toast-viewport'][data-position$='right'],
+:root[dir='rtl'] [data-part='toast-viewport'][data-position$='left'] {
+    inset-inline: auto var(--mandor-gap-control);
 }
 
-[data-part='toast-viewport']:hover > [data-part='toast'],
-[data-part='toast-viewport']:focus-within > [data-part='toast'] {
-    block-size: auto;
-    opacity: 1;
-    transform: translateY(calc(-1 * var(--toast-offset)));
+@keyframes mandor-toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--toast-edge) * var(--mandor-motion-shift)));
+    }
 }
 
-[data-part='toast-viewport']:hover > [data-part='toast'] > *,
-[data-part='toast-viewport']:focus-within > [data-part='toast'] > * {
-    opacity: 1;
+@keyframes mandor-toast-out {
+    to {
+        opacity: 0;
+    }
 }
 
-[data-part='toast-viewport'] > [data-part='toast-overflow'] {
-    position: absolute;
-    inset-block-end: calc(100% + var(--mandor-gap-control));
-    inset-inline-end: 0;
+[data-part='toast'][data-state='open'] {
+    animation: mandor-toast-in var(--mandor-duration-slow) var(--mandor-ease-out);
+}
+
+[data-part='toast'][data-state='closed'] {
+    animation: mandor-toast-out var(--mandor-duration-exit) var(--mandor-ease-in) forwards;
+    pointer-events: none;
 }
 
 /* The last stretch of a trail that is written in place: as wide as its text, never narrower than

@@ -18,7 +18,7 @@ function Window({ children }: PropsWithChildren) {
         <MessagesProvider preferences={{ language: 'es' }}>
             <TooltipProvider>
                 <ToastProvider
-                    messages={{ close: 'Cerrar aviso', more: (count) => `+${String(count)}` }}
+                    messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
                     onNotify={notified}
                 >
                     {children}

@@ -112,7 +112,7 @@
     --mandor-duration-exit: 150ms;
     --mandor-duration-travel: 200ms;
     --mandor-delay-handle: 300ms;
-    --mandor-motion-shift: 6px;
+    --mandor-motion-shift: 8px;
     --mandor-motion-scale: 0.98;
     --mandor-motion-scale-overlay: 0.96;
     --mandor-ease-out: cubic-bezier(0.16, 1, 0.3, 1);

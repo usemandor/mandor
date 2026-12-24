@@ -19,7 +19,8 @@ describe('the toast of a failure', () => {
                         <ToastProvider
                             messages={{
                                 close: 'Cerrar aviso',
-                                more: (count) => `+${String(count)}`,
+                                label: 'Notice',
+                                region: 'Notices',
                             }}
                             onNotify={(request) => {
                                 told.push(request);
@@ -49,7 +50,8 @@ describe('the toast of a failure', () => {
                         <ToastProvider
                             messages={{
                                 close: 'Cerrar aviso',
-                                more: (count) => `+${String(count)}`,
+                                label: 'Notice',
+                                region: 'Notices',
                             }}
                         >
                             {children}

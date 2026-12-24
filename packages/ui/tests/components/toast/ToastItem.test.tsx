@@ -12,6 +12,7 @@ function spec(overrides: Partial<ToastSpec> = {}): ToastSpec {
         count: 1,
         id: 'toast-1',
         key: 'info:Saved',
+        open: true,
         title: 'Saved',
         tone: 'info',
         ...overrides,

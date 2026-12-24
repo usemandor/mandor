@@ -12,7 +12,7 @@ const LINE: KeyValueLine = { disabled: false, id: '0', name: 'host', value: 'wri
 
 function mount(line: KeyValueLine, scriptPlace: typeof PLACE | undefined = PLACE): void {
     mountInTable(
-        <ToastProvider messages={{ close: 'Cerrar', more: (count) => String(count) }}>
+        <ToastProvider messages={{ close: 'Cerrar', label: 'Notice', region: 'Notices' }}>
             <KeyValueOverride line={line} />
         </ToastProvider>,
         { scriptPlace },

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { conflictDrafts } from '../../src/lib/conflict-drafts.js';
 
-const TOAST_WORDS = { close: 'Close', more: (count: number) => `${String(count)} more` };
+const TOAST_WORDS = { close: 'Close', label: 'Notice', region: 'Notices' };
 
 export function Wrapper({ children }: { children: ReactNode }) {
     return (

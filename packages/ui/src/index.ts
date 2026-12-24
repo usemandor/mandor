@@ -153,6 +153,7 @@ export { insertPlainText } from './lib/insert-plain-text.js';
 export { signCreatedStyles } from './lib/style-nonce.js';
 export { TREE_INDENT } from './styles/tree-indent.js';
 export type { ToastAction, ToastRequest, ToastTone } from './lib/toast-queue.js';
+export type { ToastPosition } from './lib/toast-position.js';
 export { CodeEditor, type CodeEditorHandle } from './components/editor/CodeEditor.js';
 export type { EditorView } from './editor/monaco/mount-editor.js';
 export { DiffCodeEditor } from './components/editor/DiffCodeEditor.js';

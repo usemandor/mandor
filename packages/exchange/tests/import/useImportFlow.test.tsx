@@ -66,7 +66,10 @@ async function buildAndApply(onNotify: () => void): Promise<void> {
         return (
             <MessagesProvider preferences={{ language: 'en' }}>
                 <TooltipProvider>
-                    <ToastProvider messages={{ close: 'Close', more: String }} onNotify={onNotify}>
+                    <ToastProvider
+                        messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}
+                        onNotify={onNotify}
+                    >
                         {children}
                     </ToastProvider>
                 </TooltipProvider>

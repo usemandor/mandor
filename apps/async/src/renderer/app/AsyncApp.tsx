@@ -71,7 +71,8 @@ export function AsyncApp() {
                 onNotify={recordNotice}
                 messages={{
                     close: messages('toastClose'),
-                    more: (count: number) => messages('toastMore', { count }),
+                    label: messages('toastLabel'),
+                    region: messages('toastRegion'),
                 }}
             >
                 <AsyncTabKinds />

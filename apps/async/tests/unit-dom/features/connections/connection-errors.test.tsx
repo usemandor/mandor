@@ -21,7 +21,7 @@ function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
             <TooltipProvider>
-                <ToastProvider messages={{ close: 'Cerrar', more: () => 'Más' }}>
+                <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
                     {children}
                 </ToastProvider>
             </TooltipProvider>

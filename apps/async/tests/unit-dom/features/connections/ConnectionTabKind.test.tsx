@@ -23,7 +23,7 @@ const TAB = { id: 'alpha', kind: 'connection', resource: RESOURCE };
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <ToastProvider messages={{ close: 'Cerrar', more: (count) => `${String(count)} más` }}>
+            <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
                 <TooltipProvider>{children}</TooltipProvider>
             </ToastProvider>
         </MessagesProvider>

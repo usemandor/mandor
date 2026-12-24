@@ -34,7 +34,7 @@ export function NoticeRow({ notice, now, onDismiss }: NoticeRowProps) {
 
     return (
         <li
-            className="flex rounded-md border border-transparent ps-pad-panel pe-pad-control hover:veil"
+            className="rounded-md border border-transparent ps-pad-panel pe-pad-control hover:veil"
             data-part="notice"
             data-tone={tone}
             onKeyDown={(event) => {

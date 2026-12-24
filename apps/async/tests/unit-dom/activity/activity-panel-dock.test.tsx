@@ -32,7 +32,7 @@ function draw(): void {
         <MessagesProvider preferences={{ language: 'es' }}>
             <TooltipProvider>
                 <ToastProvider
-                    messages={{ close: 'Cerrar aviso', more: (count) => `+${String(count)}` }}
+                    messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
                 >
                     <ActivityPanel
                         entries={ENTRIES}

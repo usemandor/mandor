@@ -13,7 +13,7 @@ function drawImport(workspaceId: string | undefined, onChoose: (id: string) => v
     render(
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider messages={{ close: 'Close', more: (count) => String(count) }}>
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     <SchemaImportButton onChoose={onChoose} workspaceId={workspaceId} />
                 </ToastProvider>
             </TooltipProvider>

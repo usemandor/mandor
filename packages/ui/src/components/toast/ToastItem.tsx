@@ -40,7 +40,7 @@ export function ToastItem({ closeLabel, onDismiss, toast }: ToastItemProps) {
                     onDismiss(toast.id);
                 }
             }}
-            open
+            open={toast.open}
             type={TONE_URGENCY[toast.tone]}
         >
             <Notice tone={toast.tone}>

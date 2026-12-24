@@ -25,10 +25,7 @@ export function Notice({ children, tone }: NoticeProps) {
     return (
         <div className="flex w-full items-start gap-gap-control" data-part="notice-form">
             <span
-                className={cn(
-                    'flex h-control-sm shrink-0 items-center justify-center',
-                    TONE_COLORS[tone],
-                )}
+                className={cn('grid h-control-sm shrink-0 place-items-center', TONE_COLORS[tone])}
                 data-part="notice-icon"
             >
                 <Glyph />

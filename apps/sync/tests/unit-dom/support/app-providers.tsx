@@ -14,7 +14,7 @@ export function AppProviders({ children, onNotify }: AppProvidersProps) {
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
                 <ToastProvider
-                    messages={{ close: 'Close', more: (count) => `${String(count)} more` }}
+                    messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}
                     onNotify={onNotify}
                 >
                     <PreferencesProvider>{children}</PreferencesProvider>

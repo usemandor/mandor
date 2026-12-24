@@ -17,9 +17,10 @@ export type ToastRequest = {
     tone: ToastTone;
 };
 
-export type ToastSpec = ToastRequest & { count: number; id: string; key: string };
+/** A notice that was closed stays listed, shut, while it fades; the next one clears it. */
+export type ToastSpec = ToastRequest & { count: number; id: string; key: string; open: boolean };
 
-/** Four is a wall of text in the corner. The rest only get counted. */
+/** Four is a wall of text in the corner. The one that leaves is the oldest. */
 const VISIBLE_LIMIT = 3;
 
 const TONE_DURATIONS: Record<ToastTone, number> = {
@@ -43,7 +44,8 @@ export function durationFor(tone: ToastTone): number {
 
 /**
  * Adds a notice, or folds it into the one on screen with the same key: the count goes up, the
- * latest text wins and the new `id` restarts the timer of the toast it lands on.
+ * latest text wins and the new `id` restarts the timer of the toast it lands on. Past the limit
+ * the oldest is shut; the ones shut before are dropped here.
  */
 export function enqueueToast(
     queue: readonly ToastSpec[],
@@ -51,23 +53,29 @@ export function enqueueToast(
     id: string,
 ): readonly ToastSpec[] {
     const key = request.key ?? `${request.tone}:${request.title}`;
-    const present = queue.find((toast) => toast.key === key);
+    const standing = queue.filter((toast) => toast.open);
+    const present = standing.find((toast) => toast.key === key);
 
-    if (present === undefined) {
-        return [...queue, { ...request, count: 1, id, key }];
+    if (present !== undefined) {
+        const count = present.count + 1;
+
+        return standing.map((toast) =>
+            toast === present ? { ...request, count, id, key, open: true } : toast,
+        );
     }
 
-    return queue.map((toast) =>
-        toast === present ? { ...request, count: present.count + 1, id, key } : toast,
-    );
+    const next = [...standing, { ...request, count: 1, id, key, open: true }];
+    const excess = next.length - VISIBLE_LIMIT;
+
+    return next.map((toast, index) => (index < excess ? { ...toast, open: false } : toast));
 }
 
-/** The newest stay readable at the bottom; everything older collapses into a count. */
-export function visibleToasts(queue: readonly ToastSpec[]): {
-    hidden: number;
-    shown: readonly ToastSpec[];
-} {
-    const start = Math.max(0, queue.length - VISIBLE_LIMIT);
+/** Shuts one notice, leaving it listed so it can fade out. */
+export function closeToast(queue: readonly ToastSpec[], id: string): readonly ToastSpec[] {
+    return queue.map((toast) => (toast.id === id ? { ...toast, open: false } : toast));
+}
 
-    return { hidden: start, shown: queue.slice(start) };
+/** Shuts every notice on screen. */
+export function closeAllToasts(queue: readonly ToastSpec[]): readonly ToastSpec[] {
+    return queue.map((toast) => ({ ...toast, open: false }));
 }
