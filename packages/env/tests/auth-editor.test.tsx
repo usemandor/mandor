@@ -82,6 +82,14 @@ describe('AuthEditor', () => {
         expect(screen.getByText('The workspace carries the auth that applies.')).toBeVisible();
     });
 
+    /** The workspace starts with no auth written, and there is no level above it to inherit. */
+    it('reads a level with nothing above and nothing of its own as no auth', () => {
+        show({ inheritable: false, onChange: vi.fn(), value: undefined });
+
+        expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('No auth');
+        expect(screen.queryByText('Uses the auth of the level above.')).toBeNull();
+    });
+
     it('offers inherit only where inheriting is an answer', async () => {
         show({ inheritable: true, onChange: vi.fn(), value: { inherit: true } });
 

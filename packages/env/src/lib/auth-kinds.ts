@@ -124,6 +124,17 @@ export function kindOf(auth: AuthConfig | undefined): AuthKind {
     return auth.type;
 }
 
+/** The kind a level reads: with nothing above to defer to, carrying nothing is «none». */
+export function shownKind(auth: AuthConfig | undefined, inheritable: boolean): AuthKind {
+    const kind = kindOf(auth);
+
+    if (kind === 'inherit' && !inheritable) {
+        return 'none';
+    }
+
+    return kind;
+}
+
 /** The kinds that ask a server for a token, which the window then holds for the level. */
 export function asksForToken(kind: AuthKind): boolean {
     return kind === 'oauth2-client-credentials' || kind === 'oauth2-code-pkce';
