@@ -1,12 +1,6 @@
 import { rm } from 'node:fs/promises';
 
-import { renameWithRetry } from '../disk/rename-with-retry.js';
-
-/**
- * A folder is refused for longer than a file: an antivirus walking it, or a watcher, holds it
- * while it reads what is inside. Twenty attempts wait a little under three seconds.
- */
-const FOLDER_ATTEMPTS = 20;
+import { FOLDER_ATTEMPTS, renameWithRetry } from '../disk/rename-with-retry.js';
 
 /** Removing waits for a holder too: each retry waits 100 ms longer than the one before. */
 export const HELD_REMOVAL = { recursive: true, maxRetries: 5 } as const;

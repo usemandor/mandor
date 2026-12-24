@@ -162,10 +162,12 @@ export { REPO_FORMAT } from './repo/repo-format.js';
 export { fitsFileName } from './id/fits-file-name.js';
 export { IdError } from './id/id-error.js';
 export { assertSegment, segmentsOf } from './id/path-id.js';
+export { MAX_SEGMENT_LENGTH } from './id/segment.js';
 export { SEGMENT } from './id/segment-pattern.js';
 export { freeName } from './id/free-name.js';
 export { newId } from './id/new-id.js';
 export { slugify } from './id/slugify.js';
+export { withinBytes } from './id/within-bytes.js';
 
 export { createMessageItem } from './message/create-message-item.js';
 export { messageItemBody } from './message/message-item-body.js';

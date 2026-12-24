@@ -1,13 +1,12 @@
 import { IdError } from './id-error.js';
 import { MAX_NEW_SEGMENT_LENGTH } from './segment.js';
 import { SEGMENT } from './segment-pattern.js';
+import { withinBytes } from './within-bytes.js';
 
 /** What an id may hold besides the hyphen: the letters and digits of `SEGMENT`, and marks. */
 const NOT_IN_ID = /[^\p{Ll}\p{Lm}\p{Lo}\p{M}\p{Nd}]+/gu;
 
 const LATIN_OR_DIGIT = /^[a-z0-9]+$/i;
-
-const BYTES = new TextEncoder();
 
 /**
  * The next suffix to try for each base, by the set of ids it is told apart in. An import of
@@ -55,24 +54,6 @@ function plainLetter(letter: string): string {
     const bare = letter.normalize('NFKD').replace(/\p{M}/gu, '');
 
     return LATIN_OR_DIGIT.test(bare) ? bare : letter;
-}
-
-/** The longest start of the id that fits the bytes, never cutting a letter in two. */
-function withinBytes(id: string, budget: number): string {
-    let used = 0;
-    let kept = '';
-
-    for (const letter of id) {
-        used += BYTES.encode(letter).length;
-
-        if (used > budget) {
-            break;
-        }
-
-        kept += letter;
-    }
-
-    return kept;
 }
 
 function freeSuffix(base: string, occupied: ReadonlySet<string>): string {

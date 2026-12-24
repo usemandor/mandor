@@ -1,7 +1,6 @@
-import { slugFor } from '../import/claim-route.js';
+import { MAX_SEGMENT_LENGTH, withinBytes } from '@mandor/schema';
 
-/** What the name of one file may weigh on disk, its number and its extension included. */
-const NAME_BYTES = 255;
+import { slugFor } from '../import/claim-route.js';
 
 /** The device names Windows keeps for itself, whatever extension follows them. */
 const RESERVED = /^(?:con|prn|aux|nul|com\d|lpt\d)$/u;
@@ -21,7 +20,7 @@ const CLAIMS = new WeakMap<readonly string[], Claims>();
 export function claimStem(name: string, taken: string[], fallback: string, extension = ''): string {
     const claims = claimsOf(taken);
     const base = slugFor(name, [], fallback);
-    const room = NAME_BYTES - BYTES.encode(extension).length;
+    const room = MAX_SEGMENT_LENGTH - BYTES.encode(extension).length;
     let counter = claims.next.get(base) ?? 1;
     let stem = numbered(base, counter, room);
 
@@ -58,23 +57,5 @@ function foldOf(name: string): string {
 function numbered(base: string, counter: number, room: number): string {
     const suffix = counter === 1 ? '' : `-${String(counter)}`;
 
-    return `${cut(base, room - suffix.length)}${suffix}`;
-}
-
-/** The longest start of the name that fits the bytes, never cutting a letter in two. */
-function cut(name: string, budget: number): string {
-    let used = 0;
-    let kept = '';
-
-    for (const letter of name) {
-        used += BYTES.encode(letter).length;
-
-        if (used > budget) {
-            return kept.replace(/-+$/u, '');
-        }
-
-        kept += letter;
-    }
-
-    return kept;
+    return `${withinBytes(base, room - suffix.length)}${suffix}`;
 }
