@@ -15,6 +15,7 @@
     "foldFolders": "Colapsar carpetas",
     "folderDocs": "Docs",
     "folderGone": "Esta carpeta ya no existe",
+    "goneReason": "Se borró o se movió fuera de esta ventana.",
     "itemGone": "Este item ya no existe",
     "folderNoSections": "Esta carpeta no tiene secciones",
     "folderSections": "Secciones de la carpeta",

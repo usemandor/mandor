@@ -10,8 +10,8 @@ import { ItemProvider } from '../../item-context.js';
  * a tree that threw on the first click would be worse than a tree that admits what it is. An item
  * the tree no longer holds says that instead, as the tab of a folder does.
  *
- * The tab lays no card of its own: each kind draws its body on the cards it needs, and the page
- * of an unknown kind rests on one.
+ * The tab lays no card of its own: each kind draws its body on the cards it needs, and the pages
+ * that stand in for a body rest on one.
  */
 export function ItemTab() {
     const messages = useMessages('collections');
@@ -55,5 +55,13 @@ function ItemGone() {
         return null;
     }
 
-    return <EmptyState description="" icon="file" title={messages('itemGone')} />;
+    return (
+        <Card>
+            <EmptyState
+                description={messages('goneReason')}
+                icon="file"
+                title={messages('itemGone')}
+            />
+        </Card>
+    );
 }

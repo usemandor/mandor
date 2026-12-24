@@ -120,7 +120,9 @@ describe('the tab of a folder', () => {
     it('stays open and says so once its group is gone', () => {
         showTab(folderResource('Local APIs', 'events', 'pedidos/nadie'));
 
-        expect(screen.getByText('This folder is gone')).toBeInTheDocument();
+        expect(screen.getByRole('status', { name: 'This folder is gone' })).toHaveTextContent(
+            'It was deleted or moved outside this window.',
+        );
     });
 
     /** A session restored into a cold window has not read the tree: nothing is known to be gone. */

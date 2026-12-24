@@ -1,6 +1,7 @@
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { bridge, selectTabs, shellStore, tabKind, TabProvider } from '@mandor/shell';
 import { translatorIn } from '@mandor/shell/testing/tab-kind';
+import { byPart } from '@mandor/ui/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -144,7 +145,9 @@ describe('the page of the tab of an item', () => {
         await act(() => loadCollection('events'));
         showTab('pedidos/nadie');
 
-        expect(screen.getByText('This item is gone')).toBeInTheDocument();
+        expect(byPart('card')).toHaveTextContent(
+            'This item is goneIt was deleted or moved outside this window.',
+        );
         expect(screen.queryByText(/Nothing in this window/)).toBeNull();
     });
 

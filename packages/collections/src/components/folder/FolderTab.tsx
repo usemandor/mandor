@@ -30,13 +30,15 @@ export function FolderTab() {
     }
 
     if (node === null) {
-        return <FolderTabEmpty description={messages('folderGone')} />;
+        return (
+            <FolderTabEmpty description={messages('goneReason')} title={messages('folderGone')} />
+        );
     }
 
     const open = sections.find((section) => section.id === chosen)?.id ?? sections[0]?.id;
 
     if (open === undefined) {
-        return <FolderTabEmpty description={messages('folderNoSections')} />;
+        return <FolderTabEmpty description="" title={messages('folderNoSections')} />;
     }
 
     return (
@@ -67,10 +69,10 @@ export function FolderTab() {
 }
 
 /** The tab with nothing to show: the group is gone, or the app declared no section. */
-function FolderTabEmpty({ description }: { description: string }) {
+function FolderTabEmpty({ description, title }: { description: string; title: string }) {
     return (
         <div className="flex h-full min-h-0 flex-1 flex-col" data-part="folder-tab">
-            <EmptyState description="" icon="folder" title={description} />
+            <EmptyState description={description} icon="folder" title={title} />
         </div>
     );
 }

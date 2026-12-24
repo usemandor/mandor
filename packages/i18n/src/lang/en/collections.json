@@ -15,6 +15,7 @@
     "foldFolders": "Collapse folders",
     "folderDocs": "Docs",
     "folderGone": "This folder is gone",
+    "goneReason": "It was deleted or moved outside this window.",
     "itemGone": "This item is gone",
     "folderNoSections": "This folder has no sections",
     "folderSections": "Folder sections",
