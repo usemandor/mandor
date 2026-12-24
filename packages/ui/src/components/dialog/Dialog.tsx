@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
+import { useFocusOpener } from '../../hooks/useFocusOpener.js';
 import { hasEditToRestore } from '../../lib/held-text.js';
 import { IconButton } from '../button/IconButton.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
@@ -22,8 +23,12 @@ type DialogProps = PropsWithChildren<{
  * the focus starts on what the dialog holds, which is what whoever opened it came for.
  *
  * Escape on a line that can still give back what it held does that first; the next one closes.
+ *
+ * No trigger opens it, so it remembers who had the focus and gives it back when it leaves.
  */
 export function Dialog({ children, closeLabel, onOpenChange, open, title }: DialogProps) {
+    const opener = useFocusOpener(open);
+
     return (
         <DialogPrimitive.Root onOpenChange={onOpenChange} open={open}>
             <DialogPrimitive.Portal>
@@ -32,6 +37,15 @@ export function Dialog({ children, closeLabel, onOpenChange, open, title }: Dial
                         aria-describedby={undefined}
                         className={DIALOG_SURFACE}
                         data-part="dialog"
+                        onCloseAutoFocus={(event) => {
+                            const held = document.activeElement;
+
+                            // Whatever the closing left holding the focus keeps it.
+                            if (held === null || held === document.body) {
+                                event.preventDefault();
+                                opener?.deref()?.focus();
+                            }
+                        }}
                         onEscapeKeyDown={(event) => {
                             if (hasEditToRestore(document.activeElement)) {
                                 event.preventDefault();
