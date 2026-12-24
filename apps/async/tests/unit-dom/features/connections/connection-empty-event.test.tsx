@@ -15,6 +15,7 @@ import { fakeConnection } from './support/fake-connections.js';
 
 const RESOURCE = 'mandor://demo/payments/connection/alpha';
 const EVENT = {
+    event: '',
     eventName: 'Saludo',
     eventResource: 'mandor://demo/payments/item/message/saludo',
     payload: '{}',

@@ -119,38 +119,39 @@ describe('the send button of an item', () => {
         );
     });
 
-    /** A message has no use for a GraphQL connection, up or not. */
-    it('offers a message the WebSocket and Socket.IO connections alone', () => {
+    /** Each kind leaves through the connections of its own transport, and no other. */
+    it.each([
+        ['message', 'ws', 'io'],
+        ['socketio', 'io', 'ws'],
+    ] as const)('offers a %s the connections that send it alone', (kind, shown, hidden) => {
         const { onSend } = draw(
             [
                 target('gql', true),
                 target('ws', false, 'websocket'),
                 target('io', false, 'socketio'),
             ],
-            'message',
+            kind,
         );
 
         press();
 
         expect(onSend).not.toHaveBeenCalled();
         expect(screen.queryByRole('button', { name: 'gql' })).toBeNull();
-        expect(screen.getByRole('button', { name: 'ws' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'io' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: hidden })).toBeNull();
+        expect(screen.getByRole('button', { name: shown })).toBeVisible();
     });
 
     it.each([
-        ['New WebSocket connection', 'websocket'],
-        ['New Socket.IO connection', 'socketio'],
-    ])('makes a message a %s with nowhere to go', (name, transport) => {
-        const { onNewConnection } = draw([target('gql', true)], 'message');
+        ['message', 'WebSocket', 'websocket'],
+        ['socketio', 'Socket.IO', 'socketio'],
+    ] as const)('makes a %s a new connection with nowhere to go', (kind, name, transport) => {
+        const { onNewConnection } = draw([target('gql', true)], kind);
 
         press();
 
-        expect(
-            screen.getByText('No WebSocket or Socket.IO connections in this workspace'),
-        ).toBeVisible();
+        expect(screen.getByText(`No ${name} connections in this workspace`)).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name }));
+        fireEvent.click(screen.getByRole('button', { name: `New ${name} connection` }));
 
         expect(onNewConnection).toHaveBeenCalledWith(transport);
         expect(screen.queryByRole('dialog')).toBeNull();

@@ -16,6 +16,8 @@ export type OutboundTarget = {
 /** One frame on its way out: the template as it was written, and what it was written in. */
 export type OutboundFrame = {
     template: string;
+    /** The event it is emitted as; a transport without named events leaves it out. */
+    event: string;
     /** The collection item this came from, so the timeline can name it. */
     origin: string;
     /** Where that item sits in the collection, so main resolves it with its folders. */

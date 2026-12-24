@@ -1,8 +1,8 @@
-import { ItemBody, ItemKind } from '@mandor/collections';
-import { GraphqlIcon } from '@mandor/icons';
+import { ItemBody, ItemKind, ItemMark } from '@mandor/collections';
+import { GraphqlIcon, type IconComponent } from '@mandor/icons';
 import { OPERATION_ITEM_KIND } from '@mandor/schema';
 import { Card } from '@mandor/ui';
-import { lazy, Suspense } from 'react';
+import { type ComponentProps, lazy, Suspense } from 'react';
 
 import { openOperationInComposer } from '../../operation-composer/open-operation-in-composer.js';
 import { operationsStore } from './operations-store.js';
@@ -23,7 +23,7 @@ const OperationPanelLoaded = lazy(async () => ({
 export function OperationItemKind() {
     return (
         <ItemKind
-            component={GraphqlIcon}
+            component={GraphqlGlyph}
             kind={OPERATION_ITEM_KIND}
             newLabel="messages:newGraphqlOperation"
             open={openOperationInComposer}
@@ -38,6 +38,18 @@ export function OperationItemKind() {
                     </Suspense>
                 </Card>
             </ItemBody>
+            <ItemMark>
+                <GraphqlGlyph size="sm" />
+            </ItemMark>
         </ItemKind>
+    );
+}
+
+/** The mark of the connection an operation goes through, in the colour of its brand. */
+function GraphqlGlyph(appearance: ComponentProps<IconComponent>) {
+    return (
+        <span className="inline-flex shrink-0" data-part="operation-glyph" data-transport="graphql">
+            <GraphqlIcon {...appearance} />
+        </span>
     );
 }

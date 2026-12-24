@@ -6,6 +6,7 @@ import { registerOutboundPort } from '../../../../../src/renderer/outbound/outbo
 import { outboundPortOf } from '../../../support/outbound-port-of.js';
 
 const FRAME: OutboundFrame = {
+    event: 'Pedido creado',
     itemPath: 'pedido-creado',
     origin: 'Pedido creado',
     template: '{ "id": 1 }',

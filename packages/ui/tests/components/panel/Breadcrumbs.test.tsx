@@ -90,6 +90,27 @@ describe('breadcrumbs', () => {
         expect(onValueChange).toHaveBeenCalledExactlyOnceWith('chat:receive');
     });
 
+    /** An empty field says what stands in for it, never the text of the stretch it replaced. */
+    it('shows in an empty field what it was given to say', () => {
+        render(
+            <Breadcrumbs
+                field={{
+                    label: 'Evento',
+                    onValueChange: vi.fn(),
+                    placeholder: 'Saludo',
+                    value: '',
+                }}
+                label="Ubicación"
+                parts={['pagos', 'Saludo']}
+            />,
+        );
+
+        expect(screen.getByRole('textbox', { name: 'Evento' })).toHaveAttribute(
+            'placeholder',
+            'Saludo',
+        );
+    });
+
     it('draws no field and keeps the text of the last stretch without one', () => {
         render(<Breadcrumbs label="Ubicación" parts={['pagos', 'gateway']} />);
 

@@ -34,12 +34,15 @@ describe('the connections an item can leave through', () => {
         expect(targetsFor('operation').map(({ id }) => id)).toEqual(['gql']);
     });
 
-    it('are the WebSocket and Socket.IO ones for a message', () => {
+    it.each([
+        ['message', ['ws']],
+        ['socketio', ['io']],
+    ] as const)('are the ones of its own transport for a %s', (kind, ids) => {
         release = registerOutboundPort(
             portOf([target('ws', 'websocket'), target('gql', 'graphql'), target('io', 'socketio')]),
         );
 
-        expect(targetsFor('message').map(({ id }) => id)).toEqual(['ws', 'io']);
+        expect(targetsFor(kind).map(({ id }) => id)).toEqual(ids);
     });
 
     it('are none while no feature put a port in the window', () => {

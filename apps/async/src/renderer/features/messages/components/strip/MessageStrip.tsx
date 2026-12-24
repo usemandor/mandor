@@ -23,6 +23,7 @@ import {
 } from '@mandor/ui';
 import { useMemo } from 'react';
 
+import type { MessageKind } from '../../../../composer/composed-kind.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
 import { SendToConnection } from '../../../../outbound/components/panel/SendToConnection.js';
 import type { OutboundTarget } from '../../../../outbound/outbound-port.js';
@@ -32,6 +33,8 @@ import { MessageDescription } from './MessageDescription.js';
 
 type MessageStripProps = {
     description: string;
+    /** Which message this is, and with it which connections send it. */
+    kind: MessageKind;
     onDescriptionChange: (description: string) => void;
     onGenerateSchema: () => void;
     onNewConnection: (transport: ConnectionTransport) => void;
@@ -62,6 +65,7 @@ type MessageStripProps = {
  */
 export function MessageStrip({
     description,
+    kind,
     onDescriptionChange,
     onGenerateSchema,
     onNewConnection,
@@ -128,7 +132,7 @@ export function MessageStrip({
 
     const lead = (
         <>
-            <SendToConnection kind="message" onNewConnection={onNewConnection} onSend={onSend} />
+            <SendToConnection kind={kind} onNewConnection={onNewConnection} onSend={onSend} />
             <PayloadTypePalette
                 label={messages('payloadTypeLabel')}
                 names={{

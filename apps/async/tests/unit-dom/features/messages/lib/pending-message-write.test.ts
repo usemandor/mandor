@@ -13,7 +13,10 @@ import { messagesStore } from '../../../../../src/renderer/features/messages/mes
 
 const RESOURCE = itemResource('Local', 'local', 'saludo');
 
-const ON_DISK = createMessageItem({ name: 'saludo', payload: 'del disco' });
+const ON_DISK = {
+    ...createMessageItem({ name: 'saludo', payload: 'del disco' }),
+    kind: 'message' as const,
+};
 
 beforeEach(() => {
     vi.restoreAllMocks();

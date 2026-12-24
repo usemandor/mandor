@@ -21,6 +21,8 @@ type BreadcrumbsProps = PropsWithChildren<{
 export type BreadcrumbsField = {
     label: string;
     onValueChange: (value: string) => void;
+    /** What the field says it will stand for while it is empty. */
+    placeholder?: string | undefined;
     value: string;
 };
 
@@ -117,6 +119,7 @@ function BreadcrumbsFieldStretch({ field }: { field: BreadcrumbsField }) {
             onChange={(event) => {
                 field.onValueChange(event.currentTarget.value);
             }}
+            placeholder={field.placeholder}
             type="text"
             value={field.value}
         />

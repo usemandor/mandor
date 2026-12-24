@@ -432,15 +432,6 @@
                 "license": "CC-BY-4.0"
             }
         },
-        "message": {
-            "state": "approved",
-            "source": {
-                "origin": "codicons",
-                "id": "comment",
-                "sha256": "1a3a9e749deaf48bcc0a17b6647fd2dc70bf689cba58eee80e469c447f2f9d22",
-                "license": "CC-BY-4.0"
-            }
-        },
         "more-horizontal": {
             "state": "approved",
             "source": {

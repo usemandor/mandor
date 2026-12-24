@@ -20,6 +20,7 @@ const BLOCK = { query: '{ a }', variables: '' };
 
 function holdEvent(): void {
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'Saludo',
         eventResource: EVENT,
         payload: 'hola',

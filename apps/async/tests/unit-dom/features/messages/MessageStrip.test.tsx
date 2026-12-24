@@ -34,6 +34,7 @@ function draw(section: Section = 'payload', schema = '', payload = '{ "id": 1 }'
         <AppProviders>
             <MessageStrip
                 description="Lo que avisa"
+                kind="message"
                 onDescriptionChange={onDescriptionChange}
                 onGenerateSchema={onGenerateSchema}
                 onNewConnection={() => undefined}

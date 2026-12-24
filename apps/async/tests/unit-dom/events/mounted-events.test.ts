@@ -10,6 +10,7 @@ beforeEach(() => {
 describe('the messages the connections have mounted', () => {
     it('names the connection and the file of each, and leaves free text out', () => {
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'saludo',
             eventResource: 'mandor://local/events/item/saludo',
             payload: 'hola',
@@ -18,7 +19,7 @@ describe('the messages the connections have mounted', () => {
         });
         composerEventsStore.getState().setPayload('beta', 'suelto');
 
-        expect(mountedEvents()).toEqual([
+        expect(mountedEvents('message')).toEqual([
             {
                 connectionId: 'alpha',
                 name: 'saludo',

@@ -33,7 +33,7 @@ const PORT: OutboundPort = outboundPortOf({
 });
 
 function draw(): void {
-    render(<MessageDestination />, { wrapper: AppProviders });
+    render(<MessageDestination kind="message" />, { wrapper: AppProviders });
 }
 
 beforeEach(() => {

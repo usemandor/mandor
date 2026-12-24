@@ -5,7 +5,8 @@
  * frame is judged by nobody — silence, never an invented warning.
  */
 export type InboundSchemas = {
-    schemaForChannel: (channel: string) => Promise<string | undefined>;
+    /** `named` says the transport named it, as an event; otherwise the payload did. */
+    schemaForChannel: (channel: string, named: boolean) => Promise<string | undefined>;
 };
 
 let provider: InboundSchemas | undefined;

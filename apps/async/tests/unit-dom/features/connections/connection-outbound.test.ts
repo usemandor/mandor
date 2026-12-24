@@ -9,7 +9,12 @@ import { connectionOutbound } from '../../../../src/renderer/features/connection
 
 import { fakeConnection } from './support/fake-connections.js';
 
-const FRAME = { origin: 'Pedido creado', itemPath: null, template: '{ "id": "{{pedidoId}}" }' };
+const FRAME = {
+    event: 'Pedido creado',
+    origin: 'Pedido creado',
+    itemPath: null,
+    template: '{ "id": "{{pedidoId}}" }',
+};
 
 const OPERATION = {
     block: { query: 'subscription S { tick }', variables: '{}' },
@@ -91,15 +96,17 @@ describe('the connections of this app as somewhere a frame can go', () => {
 
     /**
      * A Socket.IO connection emits named events, and main refuses an emission with no name. The
-     * item is the event, as in the composer, whose send names the event it holds.
+     * frame says which one, apart from the item the timeline signs it with.
      */
-    it('names the event after the item, so a transport of named events can emit it', async () => {
+    it('emits it as the event the frame names, signed with the item', async () => {
         const send = vi.spyOn(asyncBridge.ws, 'send');
 
         connectionsStore.getState().setConnectionState('alpha', 'open');
-        await connectionOutbound().send('alpha', { ...FRAME, origin: 'Saludo' });
+        await connectionOutbound().send('alpha', { ...FRAME, event: 'order:created' });
 
-        expect(send).toHaveBeenCalledWith(expect.objectContaining({ event: 'Saludo' }));
+        expect(send).toHaveBeenCalledWith(
+            expect.objectContaining({ event: 'order:created', origin: 'Pedido creado' }),
+        );
     });
 
     it('hands the mark of a frame written as JSON to the send, and none otherwise', async () => {

@@ -15,12 +15,15 @@ import { AppProviders } from '../../../../support/app-providers.js';
 import { outboundPortOf } from '../../../../support/outbound-port-of.js';
 
 const RESOURCE = 'mandor://local/events/item/pedido-creado';
-const MESSAGE = createMessageItem({
-    name: 'Pedido creado',
-    channel: 'pedidos.creado',
-    payload: '{ "id": 1 }',
-    payloadType: 'json',
-});
+const MESSAGE = {
+    ...createMessageItem({
+        name: 'Pedido creado',
+        channel: 'pedidos.creado',
+        payload: '{ "id": 1 }',
+        payloadType: 'json',
+    }),
+    kind: 'message' as const,
+};
 
 /** Longer than the pause the writer waits for, so the timer has certainly gone off. */
 const AFTER_THE_PAUSE = 2000;
@@ -108,6 +111,7 @@ describe('the panel of a message', () => {
             {
                 frame: {
                     asJson: true,
+                    event: 'Pedido creado',
                     itemPath: 'pedido-creado',
                     origin: 'Pedido creado',
                     schema: undefined,

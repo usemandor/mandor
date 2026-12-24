@@ -1,11 +1,15 @@
 import { useMessages } from '@mandor/i18n';
 import { Input } from '@mandor/ui';
 
+import type { HeldMessage } from '../../lib/held-message.js';
+import { MESSAGE_KINDS } from '../../lib/message-kinds.js';
 import { MessageDestination } from './MessageDestination.js';
 
 type MessageToolbarProps = {
-    channel: string;
-    onChannelChange: (channel: string) => void;
+    message: HeldMessage;
+    /** What the collection calls it: the event it goes out as when it names none. */
+    name: string;
+    onChange: (changes: Partial<HeldMessage>) => void;
 };
 
 /**
@@ -13,8 +17,10 @@ type MessageToolbarProps = {
  * that showed neither would lie by omission. How it is read and the send itself sit in the rail of
  * each section, beside the text they act on.
  */
-export function MessageToolbar({ channel, onChannelChange }: MessageToolbarProps) {
+export function MessageToolbar({ message, name, onChange }: MessageToolbarProps) {
     const messages = useMessages('messages');
+    const { changed, empty, label, written } = MESSAGE_KINDS[message.kind];
+    const placeholder = empty === null ? name : messages(empty);
 
     return (
         <div
@@ -23,12 +29,14 @@ export function MessageToolbar({ channel, onChannelChange }: MessageToolbarProps
         >
             <Input
                 className="min-w-0 flex-1"
-                label={messages('channelLabel')}
-                onValueChange={onChannelChange}
-                placeholder={messages('noChannel')}
-                value={channel}
+                label={messages(label)}
+                onValueChange={(value) => {
+                    onChange(changed(value));
+                }}
+                placeholder={placeholder}
+                value={written(message)}
             />
-            <MessageDestination />
+            <MessageDestination kind={message.kind} />
         </div>
     );
 }

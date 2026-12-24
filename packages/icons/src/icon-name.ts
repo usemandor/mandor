@@ -64,7 +64,6 @@ export const ICON_NAMES = [
     'loading',
     'markdown',
     'menu',
-    'message',
     'more-horizontal',
     'more-vertical',
     'none',

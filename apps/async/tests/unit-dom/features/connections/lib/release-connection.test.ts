@@ -41,6 +41,7 @@ describe('letting go of a connection when its view closes', () => {
     it('drops the event its composer held', () => {
         vi.spyOn(asyncBridge.ws, 'close').mockResolvedValue(success({}));
         composerEventsStore.getState().select('echo', {
+            event: '',
             eventName: 'ping',
             eventResource: '',
             payload: '{}',

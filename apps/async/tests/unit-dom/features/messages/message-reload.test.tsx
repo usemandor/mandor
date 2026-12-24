@@ -19,7 +19,10 @@ import { AppProviders } from '../../support/app-providers.js';
 const RESOURCE = itemResource('Local', 'local', 'saludo');
 const PARTS = itemPartsOf(RESOURCE);
 
-const TYPED = createMessageItem({ name: 'saludo', payload: 'tecleado' });
+const TYPED = {
+    ...createMessageItem({ name: 'saludo', payload: 'tecleado' }),
+    kind: 'message' as const,
+};
 
 let calls: string[];
 

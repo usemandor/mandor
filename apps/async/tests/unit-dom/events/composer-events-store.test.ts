@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
+import {
+    composerEventsStore,
+    socketIoComposerStore,
+} from '../../../src/renderer/events/composer-events-store.js';
 
 beforeEach(() => {
     composerEventsStore.getState().reset();
@@ -9,6 +12,7 @@ beforeEach(() => {
 describe('the composer events store', () => {
     it('holds one event per connection, clean when it arrives', () => {
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'Saludo',
             eventResource: 'mandor://demo/events/item/message/saludo',
             payload: 'hola',
@@ -18,6 +22,7 @@ describe('the composer events store', () => {
 
         expect(composerEventsStore.getState().byConnection['alpha']).toEqual({
             dirty: false,
+            event: '',
             eventName: 'Saludo',
             eventResource: 'mandor://demo/events/item/message/saludo',
             payload: 'hola',
@@ -28,6 +33,7 @@ describe('the composer events store', () => {
 
     it('marks the event dirty on typing and clean again on a save', () => {
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'Saludo',
             eventResource: 'mandor://demo/events/item/message/saludo',
             payload: '',
@@ -47,6 +53,7 @@ describe('the composer events store', () => {
 
     it('marks the event dirty when the declared format changes', () => {
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'Saludo',
             eventResource: 'mandor://demo/events/item/message/saludo',
             payload: 'hola',
@@ -77,6 +84,7 @@ describe('the composer events store', () => {
 
     it('forgets the composer of a connection that closed', () => {
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'Saludo',
             eventResource: 'mandor://demo/events/item/message/saludo',
             payload: '',
@@ -87,5 +95,20 @@ describe('the composer events store', () => {
         composerEventsStore.getState().clear('alpha');
 
         expect(composerEventsStore.getState().byConnection['alpha']).toBeUndefined();
+    });
+});
+
+describe('the composers of the two kinds of message', () => {
+    it('marks the event of its own as typing, and leaves the other composer alone', () => {
+        socketIoComposerStore.getState().reset();
+        socketIoComposerStore.getState().setEvent('alpha', 'chat:hello');
+
+        expect(socketIoComposerStore.getState().byConnection['alpha']).toMatchObject({
+            dirty: true,
+            event: 'chat:hello',
+        });
+        expect(composerEventsStore.getState().byConnection['alpha']).toBeUndefined();
+
+        socketIoComposerStore.getState().reset();
     });
 });

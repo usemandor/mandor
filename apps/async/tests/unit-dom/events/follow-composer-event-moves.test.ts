@@ -14,6 +14,7 @@ let stop = (): void => undefined;
 
 function holding(resource: string): void {
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'Saludo',
         eventResource: resource,
         payload: 'hola',

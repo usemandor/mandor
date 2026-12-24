@@ -3,8 +3,8 @@ import type { MessagePayloadType } from '@mandor/schema';
 import { useStore } from 'zustand';
 
 import { closeComposed } from '../../../composer/close-composed.js';
-import { composedKindOf } from '../../../composer/composed-kind.js';
-import { composerEventsStore } from '../../../events/composer-events-store.js';
+import { messageKindOf } from '../../../composer/composed-kind.js';
+import { EVENT_KINDS } from '../../../events/event-kinds.js';
 import { composerEventName } from '../lib/composer-event-name.js';
 import { composerTrail } from '../lib/composer-trail.js';
 import { selectTransportFor } from '../selectors.js';
@@ -22,10 +22,12 @@ import { connectionsStore } from '../connections-store.js';
  * transport it had: it is not drawn and not sent, and comes back with the transport.
  */
 export function useComposerEvent(connectionId: string) {
-    const held = useStore(composerEventsStore, (state) => state.byConnection[connectionId]);
     const transport = useStore(connectionsStore, selectTransportFor(connectionId));
-    const takesMessages = transport !== undefined && composedKindOf(transport) === 'message';
-    const composerEvent = takesMessages ? held : undefined;
+    const kind = transport === undefined ? undefined : messageKindOf(transport);
+    // With none to read, the store asked is beside the point: what it holds is not shown.
+    const { store } = EVENT_KINDS[kind ?? 'message'];
+    const held = useStore(store, (state) => state.byConnection[connectionId]);
+    const composerEvent = kind === undefined ? undefined : held;
     const collectionNodes = useStore(collectionStore, (state) => state.nodes);
     const resource = composerEvent?.eventResource ?? '';
     // The name is read back from the tree every time, so a rename lands here without the
@@ -38,19 +40,22 @@ export function useComposerEvent(connectionId: string) {
             composerEvent === undefined ? [] : composerTrail(resource, eventName, collectionNodes),
         eventName,
         onClose: (): void => {
-            closeComposed('message', connectionId);
+            closeComposed(kind ?? 'message', connectionId);
+        },
+        onEventChange: (name: string): void => {
+            store.getState().setEvent(connectionId, name);
         },
         onPayloadChange: (payload: string): void => {
-            composerEventsStore.getState().setPayload(connectionId, payload);
+            store.getState().setPayload(connectionId, payload);
         },
         onSchemaChange: (schema: string): void => {
-            composerEventsStore.getState().setSchema(connectionId, schema);
+            store.getState().setSchema(connectionId, schema);
         },
         onPayloadTypeChange: (payloadType: MessagePayloadType): void => {
-            composerEventsStore.getState().setPayloadType(connectionId, payloadType);
+            store.getState().setPayloadType(connectionId, payloadType);
         },
         onExpectAckChange: (enabled: boolean): void => {
-            composerEventsStore.getState().setExpectAck(connectionId, enabled);
+            store.getState().setExpectAck(connectionId, enabled);
         },
     };
 }

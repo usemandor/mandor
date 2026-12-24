@@ -66,7 +66,7 @@ export async function judgeInbound(
         return [];
     }
 
-    const schema = await schemas.schemaForChannel(channel);
+    const schema = await schemas.schemaForChannel(channel, record.event !== undefined);
 
     if (schema === undefined || schema.trim() === '') {
         remember(entry.id, []);

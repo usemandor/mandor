@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     messagesStore,
-    MessageItemKind,
+    MessageItemKinds,
 } from '../../../../src/renderer/features/messages/index.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { flush } from '../../support/flush.js';
@@ -58,7 +58,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     resource = itemResource(originName(), 'events', 'pedido-creado');
-    unregister = render(<MessageItemKind />).unmount;
+    unregister = render(<MessageItemKinds />).unmount;
 });
 
 afterEach(() => {

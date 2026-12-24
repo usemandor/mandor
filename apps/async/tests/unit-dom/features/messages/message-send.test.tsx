@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     messagesStore,
-    MessageItemKind,
+    MessageItemKinds,
 } from '../../../../src/renderer/features/messages/index.js';
 import type {
     OutboundFrame,
@@ -83,7 +83,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     resource = itemResource(originName(), 'events', 'pedido-creado');
-    offItem = render(<MessageItemKind />).unmount;
+    offItem = render(<MessageItemKinds />).unmount;
     offPort = registerOutboundPort(
         outboundPortOf({
             send: (targetId, frame) => {
@@ -121,6 +121,7 @@ describe('sending a message of the collection', () => {
             {
                 frame: {
                     asJson: true,
+                    event: 'Pedido creado',
                     origin: 'Pedido creado',
                     itemPath: 'pedido-creado',
                     template: '{ "id": "{{pedidoId}}" }',

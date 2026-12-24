@@ -1,15 +1,16 @@
 import { itemNameOf, itemPartsOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
-import { MESSAGE_ITEM_KIND, messageItemBody, type MessageItem } from '@mandor/schema';
 import { createPendingWrites } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { tellItemWritten } from '../../../composer/item-written.js';
 import { messagesStore } from '../messages-store.js';
+import type { HeldMessage } from './held-message.js';
+import { MESSAGE_KINDS } from './message-kinds.js';
 
 type MessageWrite = {
-    message: MessageItem;
-    before: MessageItem | undefined;
+    message: HeldMessage;
+    before: HeldMessage | undefined;
     onError: (code: ErrorCode) => void;
 };
 
@@ -21,7 +22,7 @@ const PENDING = createPendingWrites<string, MessageWrite>(writeNow);
  */
 export function scheduleMessageWrite(
     resource: string,
-    message: MessageItem,
+    message: HeldMessage,
     onError: (code: ErrorCode) => void,
 ): void {
     // What a refusal goes back to is what the file holds: the edit before the last one, still
@@ -48,11 +49,13 @@ async function writeNow(
         return;
     }
 
+    // The name the file takes decides whether the event written on the message is its own.
+    const name = itemNameOf(resource, message.name);
     const result = await asyncBridge.collections.writeItem({
         fields: {
-            kind: MESSAGE_ITEM_KIND,
-            name: itemNameOf(resource, message.name),
-            ...messageItemBody(message),
+            kind: message.kind,
+            name,
+            ...MESSAGE_KINDS[message.kind].body({ ...message, name }),
         },
         path: parts.path,
         workspaceId: parts.workspaceId,

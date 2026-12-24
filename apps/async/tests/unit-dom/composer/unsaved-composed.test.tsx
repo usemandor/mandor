@@ -39,6 +39,7 @@ function written() {
 /** The connection holds Saludo with something typed over it. */
 function edited(): void {
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'saludo',
         eventResource: SALUDO.resource,
         payload: 'hola',

@@ -5,7 +5,6 @@ import {
     itemLeaf,
     itemResource,
 } from '@mandor/collections';
-import { GraphqlIcon } from '@mandor/icons';
 import { success } from '@mandor/ipc';
 import { createOperationItem, OPERATION_ITEM_KIND, type CollectionNode } from '@mandor/schema';
 import { originName, selectGroupOfTab, shellStore, TabProvider } from '@mandor/shell';
@@ -57,8 +56,11 @@ afterEach(() => {
 
 describe('the operation leaf in the collection', () => {
     /** The icon is the registry's answer: the row only asks the leaf what an operation looks like. */
-    it('gives the operation kind the glyph of GraphQL', () => {
-        expect(itemLeaf(OPERATION_ITEM_KIND)?.component).toBe(GraphqlIcon);
+    it('wears on an operation the mark of GraphQL, like the connection it goes through', () => {
+        const Glyph = itemLeaf(OPERATION_ITEM_KIND)?.component ?? (() => null);
+        const { container } = render(<Glyph size="sm" />);
+
+        expect(container.firstChild).toHaveAttribute('data-transport', 'graphql');
     });
 
     it('draws a row for the operation of the workspace', async () => {

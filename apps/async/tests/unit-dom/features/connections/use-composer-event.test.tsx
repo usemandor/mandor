@@ -9,6 +9,7 @@ import { useComposerEvent } from '../../../../src/renderer/features/connections/
 import { fakeConnection } from './support/fake-connections.js';
 
 const EVENT = {
+    event: '',
     eventName: 'Saludo',
     eventResource: 'mandor://demo/payments/item/message/saludo',
     payload: '',

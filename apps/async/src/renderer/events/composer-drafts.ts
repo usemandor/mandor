@@ -2,13 +2,12 @@ import { fireAndForget, shellStore } from '@mandor/shell';
 import { MESSAGE_PAYLOAD_TYPES, parseMessagePayloadType } from '@mandor/schema';
 import { z } from 'zod';
 
+import type { MessageKind } from '../composer/composed-kind.js';
 import { followItem } from '../composer/follow-item.js';
 import { operationDraftOf } from '../operation-composer/operation-composer-draft.js';
-import {
-    operationComposerStore,
-    type ComposedOperation,
-} from '../operation-composer/operation-composer-store.js';
-import { composerEventsStore, type ComposerEvent } from './composer-events-store.js';
+import { operationComposerStore } from '../operation-composer/operation-composer-store.js';
+import { composerEventsStore, socketIoComposerStore } from './composer-events-store.js';
+import { EVENT_KINDS } from './event-kinds.js';
 
 /**
  * What a draft on the session looks like. It is the composer's own event said plainly, and a
@@ -17,6 +16,7 @@ import { composerEventsStore, type ComposerEvent } from './composer-events-store
  */
 const draftSchema = z.object({
     dirty: z.boolean(),
+    event: z.string().default(''),
     eventName: z.string(),
     eventResource: z.string(),
     payload: z.string(),
@@ -24,6 +24,9 @@ const draftSchema = z.object({
     schema: z.string(),
     expectAck: z.object({ enabled: z.boolean(), timeoutMs: z.number() }).optional(),
 });
+
+/** Where the draft of a Socket.IO connection travels, beside the flat one. */
+const besideSchema = z.object({ socketio: z.unknown() });
 
 /**
  * The composer of a connection is not written down anywhere in the work: the event it holds is
@@ -33,26 +36,23 @@ const draftSchema = z.object({
  * connection reopens with its composer empty, ready for the next event.
  *
  * The drafts travel on the session's `tabState`, keyed by connection id, which is the id of the
- * tab that holds the connection. A connection holds an event, an operation or both, and its draft
- * is the event with the operation beside it. This module is the only writer and the only reader
- * of those keys: it lays the composers down on every change and picks them back up when a
- * session lands.
+ * tab that holds the connection. A connection holds a message of one kind or another, an
+ * operation, or several of them: the WebSocket message is the draft itself, and the Socket.IO one
+ * and the operation go beside it. This module is the only writer and the only reader of those
+ * keys: it lays the composers down on every change and picks them back up when a session lands.
  */
 export function registerComposerDrafts(): () => void {
     let carried: Record<string, unknown> | null = null;
 
     const lay = (): void => {
-        shellStore
-            .getState()
-            .setTabState(
-                draftsOf(
-                    composerEventsStore.getState().byConnection,
-                    operationComposerStore.getState().byConnection,
-                ),
-            );
+        shellStore.getState().setTabState(draftsOf());
     };
 
-    const layDown = [composerEventsStore.subscribe(lay), operationComposerStore.subscribe(lay)];
+    const layDown = [
+        composerEventsStore.subscribe(lay),
+        socketIoComposerStore.subscribe(lay),
+        operationComposerStore.subscribe(lay),
+    ];
 
     const pickUp = shellStore.subscribe((state) => {
         // A session load replaces the bag whole; the drafts this module laid down come back as
@@ -64,7 +64,8 @@ export function registerComposerDrafts(): () => void {
         carried = state.tabState;
 
         for (const [connectionId, value] of Object.entries(state.tabState)) {
-            restoreEvent(connectionId, value);
+            restoreEvent('message', connectionId, value);
+            restoreEvent('socketio', connectionId, besideSchema.safeParse(value).data?.socketio);
             restoreOperation(connectionId, value);
         }
     });
@@ -78,12 +79,13 @@ export function registerComposerDrafts(): () => void {
     };
 }
 
-/** Puts back the event of a draft, unless the composer already holds one. */
-function restoreEvent(connectionId: string, value: unknown): void {
+/** Puts back the message of a draft, unless the composer already holds one. */
+function restoreEvent(kind: MessageKind, connectionId: string, value: unknown): void {
     const draft = draftSchema.safeParse(value);
+    const { store } = EVENT_KINDS[kind];
 
-    if (draft.success && composerEventsStore.getState().byConnection[connectionId] === undefined) {
-        composerEventsStore.getState().restore(connectionId, draft.data);
+    if (draft.success && store.getState().byConnection[connectionId] === undefined) {
+        store.getState().restore(connectionId, draft.data);
 
         // The file may have changed while the window was closed.
         if (!draft.data.dirty) {
@@ -108,29 +110,31 @@ function restoreOperation(connectionId: string, value: unknown): void {
     }
 }
 
-/** The bag the session carries: one plain draft per connection that is holding something. */
-function draftsOf(
-    events: Record<string, ComposerEvent | undefined>,
-    operations: Record<string, ComposedOperation | undefined>,
-): Record<string, unknown> {
-    const connectionIds = new Set([...Object.keys(events), ...Object.keys(operations)]);
+/** What one connection is holding, as one plain draft; no key at all when it holds nothing. */
+function draftOf(connectionId: string): Record<string, unknown> {
+    const socketio = socketIoComposerStore.getState().byConnection[connectionId];
+    const operation = operationComposerStore.getState().byConnection[connectionId];
+
+    return {
+        ...composerEventsStore.getState().byConnection[connectionId],
+        ...(socketio === undefined ? {} : { socketio: { ...socketio } }),
+        ...(operation === undefined ? {} : { operation: { ...operation } }),
+    };
+}
+
+/** The bag the session carries: one draft per connection that is holding something. */
+function draftsOf(): Record<string, unknown> {
+    const connectionIds = new Set(
+        [composerEventsStore, socketIoComposerStore, operationComposerStore].flatMap((store) =>
+            Object.keys(store.getState().byConnection),
+        ),
+    );
 
     return Object.fromEntries(
         [...connectionIds].flatMap((connectionId) => {
-            const event = events[connectionId];
-            const operation = operations[connectionId];
+            const draft = draftOf(connectionId);
 
-            return event === undefined && operation === undefined
-                ? []
-                : [
-                      [
-                          connectionId,
-                          {
-                              ...event,
-                              ...(operation === undefined ? {} : { operation: { ...operation } }),
-                          },
-                      ],
-                  ];
+            return Object.keys(draft).length === 0 ? [] : [[connectionId, draft]];
         }),
     );
 }

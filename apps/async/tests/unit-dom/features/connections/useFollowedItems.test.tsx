@@ -21,6 +21,7 @@ beforeEach(() => {
     composerEventsStore.getState().reset();
     messagesStore.getState().reset();
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'saludo',
         eventResource: SALUDO,
         payload: 'hola',
@@ -28,6 +29,7 @@ beforeEach(() => {
         schema: '',
     });
     messagesStore.getState().setMessage(SALUDO, {
+        kind: 'message',
         name: 'saludo',
         payload: 'hola',
         payloadType: 'text',

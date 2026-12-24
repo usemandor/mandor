@@ -64,7 +64,6 @@ export { LinkIcon } from './link.js';
 export { LoadingIcon } from './loading.js';
 export { MarkdownIcon } from './markdown.js';
 export { MenuIcon } from './menu.js';
-export { MessageIcon } from './message.js';
 export { MoreHorizontalIcon } from './more-horizontal.js';
 export { MoreVerticalIcon } from './more-vertical.js';
 export { NoneIcon } from './none.js';

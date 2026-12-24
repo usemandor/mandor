@@ -9,7 +9,7 @@ import { useLayoutEffect } from 'react';
 
 import { ActivitySettings } from '../activity/ActivitySettings.js';
 import { ConnectionDefaultsSettings, ConnectionTabKind } from '../features/connections/index.js';
-import { MessageItemKind, registerMessageSchemas } from '../features/messages/index.js';
+import { MessageItemKinds, registerMessageSchemas } from '../features/messages/index.js';
 import { OperationItemKind } from '../features/operations/index.js';
 import { switchAsyncOriginTo } from './switch-origin.js';
 import { AsyncFolderSections } from './AsyncFolderSections.js';
@@ -38,7 +38,7 @@ export function AsyncTabKinds() {
             <ItemTabKind />
             <FolderTabKind />
             <AsyncFolderSections />
-            <MessageItemKind />
+            <MessageItemKinds />
             <OperationItemKind />
             <OriginsTabKind
                 onSwitch={(id) => {

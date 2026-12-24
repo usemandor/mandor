@@ -3,4 +3,4 @@
 
 export { messagesStore } from './messages-store.js';
 export { registerMessageSchemas } from './lib/register-message-schemas.js';
-export { MessageItemKind } from './MessageItemKind.js';
+export { MessageItemKinds } from './MessageItemKinds.js';

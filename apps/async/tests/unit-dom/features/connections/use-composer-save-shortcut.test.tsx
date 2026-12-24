@@ -40,6 +40,7 @@ beforeEach(() => {
     connectionsStore.getState().upsertConnection(fakeConnection('alpha', 'Gateway'));
     composerEventsStore.getState().reset();
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'Saludo',
         eventResource: 'mandor://demo/payments/item/message/saludo',
         payload: '',

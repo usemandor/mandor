@@ -23,6 +23,7 @@ describe('the tab of an item a connection wrote', () => {
         expect(readItem).not.toHaveBeenCalled();
 
         messagesStore.getState().setMessage(SALUDO, {
+            kind: 'message',
             name: 'saludo',
             payload: 'hola',
             payloadType: 'text',

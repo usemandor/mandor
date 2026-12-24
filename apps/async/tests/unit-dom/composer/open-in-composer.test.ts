@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import { openInComposer } from '../../../src/renderer/composer/open-in-composer.js';
 import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
-import { MessageItemKind } from '../../../src/renderer/features/messages/MessageItemKind.js';
+import { MessageItemKinds } from '../../../src/renderer/features/messages/MessageItemKinds.js';
 import { OperationItemKind } from '../../../src/renderer/features/operations/OperationItemKind.js';
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
 import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
@@ -56,7 +56,7 @@ beforeEach(() => {
             ),
         );
     // The kinds as the app declares them: the tree opens through them.
-    render(createElement(MessageItemKind));
+    render(createElement(MessageItemKinds));
     render(createElement(OperationItemKind));
     UNDO.push(registerOutboundPort(portDialing(DIALED)));
 });

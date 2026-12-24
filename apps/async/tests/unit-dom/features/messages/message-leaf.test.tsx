@@ -1,12 +1,15 @@
-import { MessageIcon } from '@mandor/icons';
 import { CollectionSidebar, collectionStore, itemLeaf } from '@mandor/collections';
 import { success } from '@mandor/ipc';
-import { MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
+import { MESSAGE_ITEM_KIND, SOCKETIO_MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
 import { selectGroupOfTab, shellStore } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MessageItemKind } from '../../../../src/renderer/features/messages/index.js';
+import {
+    SocketIoGlyph,
+    WebSocketGlyph,
+} from '../../../../src/renderer/features/messages/components/mark/MessageGlyphs.js';
+import { MessageItemKinds } from '../../../../src/renderer/features/messages/index.js';
 import { AppProviders } from '../../support/app-providers.js';
 
 function message(path: string, name: string): CollectionNode {
@@ -28,7 +31,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    unregister = render(<MessageItemKind />).unmount;
+    unregister = render(<MessageItemKinds />).unmount;
 });
 
 afterEach(() => {
@@ -50,8 +53,15 @@ describe('the message leaf in the collection', () => {
     });
 
     /** The icon is the registry's answer: the row only asks the leaf what a message looks like. */
-    it('gives the message kind an icon of its own', () => {
-        expect(itemLeaf(MESSAGE_ITEM_KIND)?.component).toBe(MessageIcon);
+    it.each([
+        [MESSAGE_ITEM_KIND, WebSocketGlyph, 'websocket', 'messages:newMessage'],
+        [SOCKETIO_MESSAGE_ITEM_KIND, SocketIoGlyph, 'socketio', 'messages:newSocketIoMessage'],
+    ])('wears on a %s the mark of its connection', (kind, Glyph, transport, newLabel) => {
+        const { container } = render(<Glyph size="sm" />);
+
+        expect(itemLeaf(kind)?.component).toBe(Glyph);
+        expect(itemLeaf(kind)?.newLabel).toBe(newLabel);
+        expect(container.firstChild).toHaveAttribute('data-transport', transport);
     });
 
     it('opens a tab of the item when the row is picked', async () => {

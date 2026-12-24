@@ -13,6 +13,7 @@ const readItem = vi.spyOn(asyncBridge.collections, 'readItem');
 
 function mount(connectionId: string): void {
     composerEventsStore.getState().select(connectionId, {
+        event: '',
         eventName: 'saludo',
         eventResource: SALUDO,
         payload: 'hola',

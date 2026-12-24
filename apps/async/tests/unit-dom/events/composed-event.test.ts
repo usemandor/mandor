@@ -10,6 +10,7 @@ const SALUDO = 'mandor://demo/events/item/message/saludo';
 
 function compose(eventResource: string): void {
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'Saludo',
         eventResource,
         payload: 'hola',
@@ -26,15 +27,15 @@ describe('what a connection tab holds inside (composed-event)', () => {
     it('is the message of the collection its composer holds', () => {
         compose(SALUDO);
 
-        expect(composedEvent('alpha')).toBe(SALUDO);
-        expect(composedEvent('beta')).toBeNull();
+        expect(composedEvent('message', 'alpha')).toBe(SALUDO);
+        expect(composedEvent('message', 'beta')).toBeNull();
     });
 
     /** Free text is a draft with no file behind it: the tree lists nothing for it. */
     it('is nothing while the composer holds free text', () => {
         compose('');
 
-        expect(composedEvent('alpha')).toBeNull();
+        expect(composedEvent('message', 'alpha')).toBeNull();
     });
 
     it('says when the composer took another message, and stops saying it once let go', () => {

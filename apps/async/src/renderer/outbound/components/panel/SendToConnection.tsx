@@ -11,7 +11,8 @@ import { SendTargetPopover } from './SendTargetPopover.js';
 
 /** What the list says with no connection that can send it. */
 const NONE = {
-    message: 'sendNoSocket',
+    message: 'sendNoWebSocket',
+    socketio: 'sendNoSocketIo',
     operation: 'sendNoGraphql',
 } as const satisfies Record<ComposedKind, string>;
 

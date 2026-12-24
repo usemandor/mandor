@@ -8,6 +8,8 @@ import { composerActions } from '../composer/composer-actions.js';
 /** The event one connection's composer is holding, and whether it still differs from the file. */
 export type ComposerEvent = {
     dirty: boolean;
+    /** The event it is emitted as, when it is not the name; empty on a transport without events. */
+    event: string;
     eventName: string;
     eventResource: string;
     payload: string;
@@ -28,6 +30,7 @@ type State = {
     restore: (connectionId: string, event: ComposerEvent) => void;
     reset: () => void;
     select: (connectionId: string, event: Omit<ComposerEvent, 'dirty'>) => void;
+    setEvent: (connectionId: string, name: string) => void;
     setPayload: (connectionId: string, payload: string) => void;
     setSchema: (connectionId: string, schema: string) => void;
     setPayloadType: (connectionId: string, payloadType: MessagePayloadType) => void;
@@ -45,6 +48,7 @@ function withEvent(
     // format is the same default the schema writes into every event file.
     const fallback: ComposerEvent = {
         dirty: false,
+        event: '',
         eventName: '',
         eventResource: '',
         payload: '',
@@ -60,71 +64,91 @@ function withEvent(
  * event it composes is a file of the collection: typing leaves the two different until a save
  * puts them back together.
  */
-export const composerEventsStore = scopeToOrigin(
-    createStore<State>()((set) => ({
-        ...composerActions<ComposerEvent>(set),
-        /**
-         * Follows a file that was renamed or filed elsewhere while a composer held it. The free
-         * text of a composer with no file behind it has no address to follow, and is left alone.
-         */
-        moveEvent: (from, to) => {
-            set((state) => ({
-                byConnection: Object.fromEntries(
-                    Object.entries(state.byConnection).map(([connectionId, event]) => [
-                        connectionId,
-                        event === undefined || event.eventResource === ''
-                            ? event
-                            : {
-                                  ...event,
-                                  eventResource: movedResource(event.eventResource, from, to),
-                              },
-                    ]),
-                ),
-            }));
-        },
-        select: (connectionId, event) => {
-            set((state) => ({
-                byConnection: withComposer(state.byConnection, connectionId, {
-                    ...event,
-                    dirty: false,
-                }),
-            }));
-        },
-        setPayload: (connectionId, payload) => {
-            set((state) => ({
-                byConnection: withEvent(state, connectionId, (event) => ({
-                    ...event,
-                    dirty: true,
-                    payload,
-                })),
-            }));
-        },
-        setSchema: (connectionId, schema) => {
-            set((state) => ({
-                byConnection: withEvent(state, connectionId, (event) => ({
-                    ...event,
-                    dirty: true,
-                    schema,
-                })),
-            }));
-        },
-        setPayloadType: (connectionId, payloadType) => {
-            set((state) => ({
-                byConnection: withEvent(state, connectionId, (event) => ({
-                    ...event,
-                    dirty: true,
-                    payloadType,
-                })),
-            }));
-        },
-        setExpectAck: (connectionId, enabled) => {
-            set((state) => ({
-                byConnection: withEvent(state, connectionId, (event) => ({
-                    ...event,
-                    dirty: true,
-                    expectAck: { enabled, timeoutMs: event.expectAck?.timeoutMs ?? 10_000 },
-                })),
-            }));
-        },
-    })),
-);
+function createComposerEventsStore() {
+    return scopeToOrigin(
+        createStore<State>()((set) => ({
+            ...composerActions<ComposerEvent>(set),
+            /**
+             * Follows a file that was renamed or filed elsewhere while a composer held it. The free
+             * text of a composer with no file behind it has no address to follow, and is left alone.
+             */
+            moveEvent: (from, to) => {
+                set((state) => ({
+                    byConnection: Object.fromEntries(
+                        Object.entries(state.byConnection).map(([connectionId, event]) => [
+                            connectionId,
+                            event === undefined || event.eventResource === ''
+                                ? event
+                                : {
+                                      ...event,
+                                      eventResource: movedResource(event.eventResource, from, to),
+                                  },
+                        ]),
+                    ),
+                }));
+            },
+            select: (connectionId, event) => {
+                set((state) => ({
+                    byConnection: withComposer(state.byConnection, connectionId, {
+                        ...event,
+                        dirty: false,
+                    }),
+                }));
+            },
+            setEvent: (connectionId, name) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        event: name,
+                    })),
+                }));
+            },
+            setPayload: (connectionId, payload) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        payload,
+                    })),
+                }));
+            },
+            setSchema: (connectionId, schema) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        schema,
+                    })),
+                }));
+            },
+            setPayloadType: (connectionId, payloadType) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        payloadType,
+                    })),
+                }));
+            },
+            setExpectAck: (connectionId, enabled) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        expectAck: { enabled, timeoutMs: event.expectAck?.timeoutMs ?? 10_000 },
+                    })),
+                }));
+            },
+        })),
+    );
+}
+
+/** The messages the WebSocket connections hold. */
+export const composerEventsStore = createComposerEventsStore();
+
+/**
+ * The same for the Socket.IO connections, apart from those: a connection that changes transport
+ * finds what it held in the one it had when it goes back to it.
+ */
+export const socketIoComposerStore = createComposerEventsStore();

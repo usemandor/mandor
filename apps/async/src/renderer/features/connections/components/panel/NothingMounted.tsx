@@ -10,12 +10,12 @@ type Words = {
     title: 'noMessageOpen' | 'noOperationOpen';
 };
 
-const MESSAGE: Words = { body: 'noMessageOpenBody', icon: 'message', title: 'noMessageOpen' };
+const MESSAGE = { body: 'noMessageOpenBody', title: 'noMessageOpen' } as const;
 
 const WORDS: Readonly<Record<ConnectionTransport, Words>> = {
     graphql: { body: 'noOperationOpenBody', icon: 'graphql', title: 'noOperationOpen' },
-    socketio: MESSAGE,
-    websocket: MESSAGE,
+    socketio: { ...MESSAGE, icon: 'transport-socketio' },
+    websocket: { ...MESSAGE, icon: 'transport-websocket' },
 };
 
 type NothingMountedProps = PropsWithChildren<{ transport: ConnectionTransport }>;

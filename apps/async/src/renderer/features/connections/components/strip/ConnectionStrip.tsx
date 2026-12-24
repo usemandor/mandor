@@ -36,15 +36,13 @@ type ConnectionStripProps = {
     environment: Environment | undefined;
     /** The event the composer holds. A connection with none shows no strip at all. */
     event: ComposerEvent | undefined;
-    /** The name the event is emitted to: the one the trail writes, or the one the collection has. */
-    eventName: string;
     onDescriptionChange: (description: string) => void;
     onExpectAckChange: (enabled: boolean) => void;
     onPayloadChange: (payload: string) => void;
     onSchemaChange: (schema: string) => void;
     onPayloadTypeChange: (payloadType: MessagePayloadType) => void;
     onSectionChange: (section: string) => void;
-    onSend: (data: string, eventName: string) => void;
+    onSend: (data: string) => void;
     onVariablesChange: (variables: readonly Variable[]) => void;
     section: string;
     payloadType: MessagePayloadType;
@@ -63,7 +61,6 @@ export function ConnectionStrip({
     description,
     environment,
     event,
-    eventName,
     onDescriptionChange,
     onExpectAckChange,
     onPayloadChange,
@@ -93,7 +90,7 @@ export function ConnectionStrip({
     );
 
     function send(): void {
-        onSend(event === undefined ? '' : event.payload, eventName);
+        onSend(event === undefined ? '' : event.payload);
     }
 
     /** Every section leads with the same send: written once, drawn at the head of each rail. */

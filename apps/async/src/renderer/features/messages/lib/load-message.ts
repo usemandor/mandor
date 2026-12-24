@@ -1,14 +1,20 @@
 import { itemPartsOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
-import { parseCollectionItem, parseMessageItem, type MessageItem } from '@mandor/schema';
+import { parseCollectionItem } from '@mandor/schema';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
+import { messageKindNamed } from '../../../composer/composed-kind.js';
 import { messagesStore } from '../messages-store.js';
+import type { HeldMessage } from './held-message.js';
+import { MESSAGE_KINDS } from './message-kinds.js';
 
 /** A body Mandor cannot read is a file fault, not a crash: the tab says so and stays open. */
-export function messageOf(fields: unknown): MessageItem | null {
+export function messageOf(fields: unknown): HeldMessage | null {
     try {
-        return parseMessageItem(parseCollectionItem(fields));
+        const item = parseCollectionItem(fields);
+        const kind = messageKindNamed(item.kind);
+
+        return kind === undefined ? null : { ...MESSAGE_KINDS[kind].read(item), kind };
     } catch {
         return null;
     }

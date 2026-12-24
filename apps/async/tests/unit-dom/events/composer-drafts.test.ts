@@ -3,7 +3,10 @@ import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
-import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
+import {
+    composerEventsStore,
+    socketIoComposerStore,
+} from '../../../src/renderer/events/composer-events-store.js';
 import { registerComposerDrafts } from '../../../src/renderer/events/composer-drafts.js';
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
 
@@ -11,6 +14,7 @@ const RESOURCE = 'mandor://local/events/item/message/saludo';
 
 const DRAFT = {
     dirty: true,
+    event: '',
     eventName: 'Pedido creado',
     eventResource: RESOURCE,
     payload: '{ "borrador": true }',
@@ -39,6 +43,7 @@ describe('the draft a composer is left with', () => {
         connectionTab('alpha');
 
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'saludo',
             eventResource: RESOURCE,
             payload: 'hola',
@@ -60,6 +65,7 @@ describe('the draft a composer is left with', () => {
         connectionTab('alpha');
 
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'saludo',
             eventResource: RESOURCE,
             payload: 'hola',
@@ -116,6 +122,7 @@ describe('the draft a composer is left with', () => {
         connectionTab('alpha');
 
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'otro',
             eventResource: RESOURCE,
             payload: '',
@@ -140,6 +147,7 @@ describe('the draft a composer is left with', () => {
         connectionTab('alpha');
 
         composerEventsStore.getState().select('alpha', {
+            event: '',
             eventName: 'saludo',
             eventResource: RESOURCE,
             payload: 'hola',
@@ -164,6 +172,7 @@ describe('the draft a composer is left with', () => {
             connectionTab('alpha');
 
             composerEventsStore.getState().select('alpha', {
+                event: '',
                 eventName: 'saludo',
                 eventResource: RESOURCE,
                 payload: 'hola',
@@ -226,5 +235,45 @@ describe('the draft a composer is left with', () => {
 
             stop();
         });
+    });
+});
+
+/** A connection that goes from one transport to the other keeps what it held on each. */
+describe('the draft of a Socket.IO connection', () => {
+    const SOCKETIO = { ...DRAFT, event: 'chat:hello', payload: 'por socket.io' };
+
+    beforeEach(() => {
+        socketIoComposerStore.getState().reset();
+    });
+
+    it('travels beside the flat one of the WebSocket', () => {
+        const stop = registerComposerDrafts();
+
+        connectionTab('alpha');
+        composerEventsStore.getState().restore('alpha', { ...DRAFT, payloadType: 'json' });
+        socketIoComposerStore.getState().restore('alpha', { ...SOCKETIO, payloadType: 'json' });
+
+        expect(shellStore.getState().tabState['alpha']).toMatchObject({
+            payload: DRAFT.payload,
+            socketio: { event: 'chat:hello', payload: 'por socket.io' },
+        });
+
+        stop();
+        socketIoComposerStore.getState().reset();
+    });
+
+    it('comes back to its own composer when the session lands', () => {
+        const stop = registerComposerDrafts();
+
+        shellStore.getState().setTabState({ alpha: { ...DRAFT, socketio: SOCKETIO } });
+
+        expect(composerEventsStore.getState().byConnection['alpha']?.payload).toBe(DRAFT.payload);
+        expect(socketIoComposerStore.getState().byConnection['alpha']).toMatchObject({
+            event: 'chat:hello',
+            payload: 'por socket.io',
+        });
+
+        stop();
+        socketIoComposerStore.getState().reset();
     });
 });

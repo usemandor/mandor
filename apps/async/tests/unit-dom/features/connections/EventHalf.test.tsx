@@ -4,7 +4,10 @@ import { editorAt } from '@mandor/ui/testing/editors-in';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { composerEventsStore } from '../../../../src/renderer/events/composer-events-store.js';
+import {
+    composerEventsStore,
+    socketIoComposerStore,
+} from '../../../../src/renderer/events/composer-events-store.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/index.js';
 import { composedItem } from '../../../../src/renderer/features/connections/lib/composed-item.js';
 import { operationComposerStore } from '../../../../src/renderer/operation-composer/operation-composer-store.js';
@@ -13,6 +16,7 @@ import { openComposerEvent } from './support/open-composer-event.js';
 
 beforeEach(() => {
     composerEventsStore.getState().reset();
+    socketIoComposerStore.getState().reset();
     operationComposerStore.getState().reset();
     connectionsStore.getState().reset();
     shellStore.getState().reset();
@@ -23,13 +27,14 @@ afterEach(() => {
     cleanup();
 
     composerEventsStore.getState().reset();
+    socketIoComposerStore.getState().reset();
     operationComposerStore.getState().reset();
     connectionsStore.getState().reset();
     shellStore.getState().reset();
 });
 
 /** Moves the connection `alpha` to another transport, as its url bar does. */
-function dial(transport: 'graphql' | 'websocket'): void {
+function dial(transport: 'graphql' | 'socketio' | 'websocket'): void {
     const connection = connectionsStore.getState().connections[0];
 
     if (connection !== undefined) {
@@ -92,19 +97,26 @@ describe('the half of a connection', () => {
     });
 });
 
-/** The name the event is emitted to is written in the trail, and only where the transport has one. */
+/** The event it is emitted as is written in the trail, and only where the transport has one. */
 describe('the event name in the trail of the half of an event', () => {
-    it('writes it in the last stretch of a Socket.IO connection, from the name it has', () => {
-        openComposerEvent('alpha');
+    function eventField(): HTMLElement {
+        return screen.getByRole('textbox', { name: 'Event' });
+    }
+
+    it('writes it in the last stretch of a Socket.IO connection, over the name of the message', () => {
+        openComposerEvent('alpha', 'socketio');
         mountConnectionPanel('socketio');
 
-        const field = screen.getByRole('textbox', { name: 'Event' });
+        expect(eventField()).toHaveValue('');
+        expect(eventField()).toHaveAttribute('placeholder', 'Saludo');
 
-        expect(field).toHaveValue('Saludo');
+        fireEvent.change(eventField(), { target: { value: 'chat:bye' } });
 
-        fireEvent.change(field, { target: { value: 'Despedida' } });
-
-        expect(screen.getByRole('textbox', { name: 'Event' })).toHaveValue('Despedida');
+        expect(eventField()).toHaveValue('chat:bye');
+        expect(socketIoComposerStore.getState().byConnection['alpha']).toMatchObject({
+            dirty: true,
+            event: 'chat:bye',
+        });
     });
 
     it.each(['websocket', 'graphql'] as const)('draws no field on a %s connection', (transport) => {
@@ -114,25 +126,30 @@ describe('the event name in the trail of the half of an event', () => {
         expect(screen.queryByRole('textbox', { name: 'Event' })).toBeNull();
     });
 
-    /** What was typed for an event is not what the next one shows. */
-    it('keeps a draft to the event it was typed for', () => {
+    /** Each transport has its own message mounted, and finds it again on the way back. */
+    it('keeps what each transport has mounted through a change of transport', () => {
         openComposerEvent('alpha');
-        mountConnectionPanel('socketio');
-        fireEvent.change(screen.getByRole('textbox', { name: 'Event' }), {
-            target: { value: 'Despedida' },
-        });
+        mountConnectionPanel('websocket');
         act(() => {
-            composerEventsStore.getState().select('alpha', {
-                eventName: 'Otro',
-                eventResource: 'mandor://demo/payments/item/message/otro',
-                payload: '',
-                payloadType: 'json',
-                schema: '',
-                expectAck: { enabled: false, timeoutMs: 10_000 },
-            });
+            composerEventsStore.getState().setPayload('alpha', 'por websocket');
         });
 
-        expect(screen.getByRole('textbox', { name: 'Event' })).toHaveValue('Otro');
+        dial('socketio');
+
+        expect(within(byPart('nothing-mounted')).getByText('No message open')).toBeVisible();
+        expect(composedItem('alpha')).toBeNull();
+
+        act(() => {
+            openComposerEvent('alpha', 'socketio');
+        });
+
+        expect(byPart('connection-event')).toBeVisible();
+
+        dial('websocket');
+
+        expect(byPart('connection-event')).toBeVisible();
+        expect(composerEventsStore.getState().byConnection['alpha']?.payload).toBe('por websocket');
+        expect(socketIoComposerStore.getState().byConnection['alpha']).toBeDefined();
     });
 });
 
@@ -145,7 +162,7 @@ describe('the rail of the sections of an event', () => {
     }
 
     it('leads with the send, then the ack on Socket.IO, then the tools of the editor', async () => {
-        openComposerEvent('alpha');
+        openComposerEvent('alpha', 'socketio');
         mountConnectionPanel('socketio');
         await editorAt(0);
 

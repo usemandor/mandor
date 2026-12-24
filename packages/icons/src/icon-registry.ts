@@ -65,7 +65,6 @@ import { LinkIcon } from './link.js';
 import { LoadingIcon } from './loading.js';
 import { MarkdownIcon } from './markdown.js';
 import { MenuIcon } from './menu.js';
-import { MessageIcon } from './message.js';
 import { MoreHorizontalIcon } from './more-horizontal.js';
 import { MoreVerticalIcon } from './more-vertical.js';
 import { NoneIcon } from './none.js';
@@ -181,7 +180,6 @@ export const ICONS = {
     loading: LoadingIcon,
     markdown: MarkdownIcon,
     menu: MenuIcon,
-    message: MessageIcon,
     'more-horizontal': MoreHorizontalIcon,
     'more-vertical': MoreVerticalIcon,
     none: NoneIcon,
