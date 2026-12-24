@@ -73,6 +73,20 @@ describe('where the notices float', () => {
         expect(scales).toContain('--mandor-duration-exit: 150ms;');
     });
 
+    it('takes a notice along with the pointer that drags it, and back when let go too soon', async () => {
+        const runtime = await cssOf('runtime.css');
+
+        expect(ruleFor(runtime, `${TOAST}[data-swipe='move']`)).toContain(
+            'translateX(var(--radix-toast-swipe-move-x))',
+        );
+        expect(ruleFor(runtime, `${TOAST}[data-swipe='cancel']`)).toContain(
+            'transition: transform var(--mandor-duration-travel)',
+        );
+        expect(ruleFor(runtime, `${TOAST}[data-swipe='end']`)).toContain(
+            'translateX(var(--radix-toast-swipe-end-x))',
+        );
+    });
+
     /** A notice of one line is as tall as a header: the air is what a control leaves of it. */
     it('stands a notice of one line as tall as a header', async () => {
         const runtime = await cssOf('runtime.css');

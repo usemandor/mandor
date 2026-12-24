@@ -1114,6 +1114,20 @@ textarea,
     pointer-events: none;
 }
 
+/* Dragged toward its edge, a notice goes with the pointer: let go far enough it fades where it is,
+   let go before that it returns. */
+[data-part='toast'][data-swipe='move'] {
+    transform: translateX(var(--radix-toast-swipe-move-x));
+}
+
+[data-part='toast'][data-swipe='cancel'] {
+    transition: transform var(--mandor-duration-travel) var(--mandor-ease-out);
+}
+
+[data-part='toast'][data-swipe='end'] {
+    transform: translateX(var(--radix-toast-swipe-end-x));
+}
+
 /* The last stretch of a trail that is written in place: as wide as its text, never narrower than
    a short name. */
 [data-part='breadcrumbs-field'] {
