@@ -52,6 +52,7 @@ export const fixtureFormat: InteropFormat = {
     id: 'fixture',
     label: 'Fixture',
     reads: ['json'],
+    marks: [],
     writes: ['json'],
     scopes: ['collection'],
     input: 'file',

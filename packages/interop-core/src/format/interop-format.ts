@@ -54,6 +54,18 @@ export type InteropFormat = {
     label: string;
     /** The extensions of the files it imports, without the dot. */
     reads: readonly string[];
+    /**
+     * The files that make the folder holding one of them a single document of this format, with
+     * everything under it. Absent, each file is a document on its own.
+     */
+    roots?: readonly string[];
+    /**
+     * Texts a document of this format carries near its top, so a file that does not parse can
+     * still be told as one of them.
+     */
+    marks: readonly string[];
+    /** A document of this format is a whole workspace, which lands as one of its own. */
+    ownWorkspace?: boolean;
     /** The extensions of the files it exports, without the dot. */
     writes: readonly string[];
     /** What it covers: a format that lists `workspace` can carry the whole workspace. */

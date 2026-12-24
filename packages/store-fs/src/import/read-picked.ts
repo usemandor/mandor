@@ -7,7 +7,7 @@ import type { InteropFile } from '@mandor/interop-core';
 import { PickTooLargeError } from './pick-too-large-error.js';
 
 /** What a folder holds that is never part of what the user means to import. */
-const SKIPPED = new Set(['.git', 'node_modules']);
+export const SKIPPED: ReadonlySet<string> = new Set(['.git', 'node_modules']);
 
 /** Who watches the read: the person can stop it, and hears how many files it has read. */
 export type ReadWatch = { signal: AbortSignal; onRead: (files: number) => void };

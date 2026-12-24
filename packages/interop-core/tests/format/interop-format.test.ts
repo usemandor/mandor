@@ -29,6 +29,7 @@ describe('a format the pipeline is handed', () => {
             id: 'prueba',
             label: 'Prueba',
             reads: ['json'],
+            marks: [],
             writes: ['json'],
             scopes: ['collection'],
             input: 'file',

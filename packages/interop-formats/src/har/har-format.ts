@@ -11,6 +11,7 @@ export const harFormat: InteropFormat = {
     id: 'har',
     label: 'HAR',
     reads: ['har', 'json'],
+    marks: ['"log"'],
     writes: [],
     scopes: ['collection'],
     input: 'file',

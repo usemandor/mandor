@@ -11,6 +11,7 @@ export const asyncapiFormat: InteropFormat = {
     id: 'asyncapi',
     label: 'AsyncAPI',
     reads: ['yaml', 'yml', 'json'],
+    marks: ['asyncapi:', '"asyncapi"'],
     writes: ['yaml', 'yml'],
     scopes: ['collection'],
     beside: ['connection', 'doc'],

@@ -108,7 +108,7 @@ idéntico al de hoy, y una prueba lo fija.
 **Cierre.** Pruebas en disco real: nombres de 249, 250, 251 y 400 bytes, con acentos y con letras de
 tres bytes, dos con el mismo principio; se escriben, se leen y son dos.
 
-### [ ] Fase 2: De una lista de archivos salen documentos, y lo roto dice dónde
+### [x] Fase 2: De una lista de archivos salen documentos, y lo roto dice dónde
 
 **Objetivo.** Dada una carpeta mezclada, saber qué documentos trae sin abrir ninguno, y de uno roto
 decir la línea.

@@ -1,6 +1,6 @@
 import type { InteropFormat } from '@mandor/interop-core';
 
-import { looksLikeBrunoFiles } from './document/sniff-bruno.js';
+import { BRUNO_ROOT_FILES, looksLikeBrunoFiles } from './document/sniff-bruno.js';
 
 /**
  * Bruno as the app lists it. It reads a folder with one collection or several, in OpenCollection
@@ -12,6 +12,8 @@ export const brunoFormat: InteropFormat = {
     id: 'bruno',
     label: 'Bruno',
     reads: ['yml', 'bru', 'json'],
+    roots: BRUNO_ROOT_FILES,
+    marks: ['opencollection', '"type": "collection"', '"type":"collection"', 'meta {'],
     writes: ['yml'],
     scopes: ['collection', 'workspace'],
     input: 'folder',

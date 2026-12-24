@@ -13,6 +13,7 @@
     },
     "dependencies": {
         "@mandor/schema": "0.0.0",
+        "jsonc-parser": "3.3.1",
         "mdast-util-from-markdown": "2.1.0",
         "mdast-util-gfm-footnote": "2.1.0",
         "micromark-extension-gfm-footnote": "2.1.0",

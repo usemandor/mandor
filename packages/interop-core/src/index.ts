@@ -66,6 +66,10 @@ export {
 } from './import/resource-parts.js';
 export { readServerVariables, writtenServerVariables } from './ir/server-variables.js';
 export { urlProtocolOf } from './ir/url-protocol.js';
+export { listDocuments } from './document/list-documents.js';
+export type { ListedDocument, ListedFile } from './document/list-documents.js';
+export { textFault } from './document/text-fault.js';
+export type { TextFault } from './document/text-fault.js';
 export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';
 export { cookieOfSetCookie, saysCookie, setCookieOf } from './format/set-cookie.js';
