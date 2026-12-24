@@ -7,6 +7,7 @@ import { fireAndForget } from '@mandor/shell';
 import { EditorRailRule, EditorRailSend } from '@mandor/ui';
 import { useStore } from 'zustand';
 
+import { closeComposed } from '../../../../composer/close-composed.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 import {
     operationComposerStore,
@@ -55,7 +56,7 @@ export function GraphqlOperationHalf({
             <ConnectionCrumbs
                 closeLabel={messages('closeOperation')}
                 onClose={() => {
-                    operationComposerStore.getState().clear(connection.id);
+                    closeComposed('operation', connection.id);
                 }}
                 parts={crumbs}
                 transport={connection.transport}

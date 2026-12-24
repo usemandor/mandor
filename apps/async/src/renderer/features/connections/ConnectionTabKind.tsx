@@ -11,6 +11,7 @@ import { useConnectionPushes } from './hooks/useConnectionPushes.js';
 import { useScriptNotes } from './hooks/useScriptNotes.js';
 import {
     composedItem,
+    composerAsks,
     composerHoldsUnsaved,
     saveComposed,
     subscribeComposedItems,
@@ -38,8 +39,8 @@ function TabStatusDot() {
  * page of an empty group goes with it: it is about connections. The tab is named only from its
  * row in the lateral, so it has no editor of its own.
  *
- * The tab is dirty while its composer holds an edit of a collection event or operation that was
- * not saved: closing it by hand asks first, because the composer dies with the tab.
+ * The tab is dirty while a composer holds an edit no save put back, or an operation written in it:
+ * closing it by hand asks first, by the name of the item, because the composer dies with the tab.
  *
  * What it has open inside is the item its composer holds: the lateral marks that one in the
  * collection while the tab is in front, since the item has no tab of its own.
@@ -67,6 +68,7 @@ export function ConnectionTabKind() {
                 subscribeInside={subscribeComposedItems}
                 subscribeTitles={subscribeConnectionTitles}
                 title={connectionTitle}
+                unsaved={composerAsks}
             >
                 <TabIndicator>
                     <TabTransportMark />

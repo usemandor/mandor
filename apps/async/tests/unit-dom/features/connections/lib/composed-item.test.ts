@@ -6,6 +6,7 @@ import { composerEventsStore } from '../../../../../src/renderer/events/composer
 import { connectionsStore } from '../../../../../src/renderer/features/connections/connections-store.js';
 import {
     composedItem,
+    composerAsks,
     composerHoldsUnsaved,
     saveComposed,
     subscribeComposedItems,
@@ -93,6 +94,18 @@ describe('what a connection tab holds inside, message or operation', () => {
         composerEventsStore.getState().setPayload('alpha', 'adiós');
 
         expect(composerHoldsUnsaved('alpha')).toBe(true);
+    });
+
+    it('asks on close once per composer with something to lose, the hidden one too', () => {
+        holdEvent();
+        holdOperation();
+
+        expect(composerAsks('alpha')).toEqual([]);
+
+        composerEventsStore.getState().setPayload('alpha', 'adiós');
+        operationComposerStore.getState().setGraphql('alpha', { ...BLOCK, query: '{ b }' });
+
+        expect(composerAsks('alpha')).toHaveLength(2);
     });
 
     it('saves into its file what the transport of the connection has mounted', async () => {

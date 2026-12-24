@@ -28,8 +28,12 @@ describe('what closing a connection would lose (operation-composer-unsaved)', ()
         expect(operationComposerUnsaved('alpha')).toBe(false);
     });
 
-    it('is never free text, which has nowhere to be saved', () => {
+    it('is what was written in the connection, unless it is nothing but blanks', () => {
         operationComposerStore.getState().setGraphql('alpha', BLOCK);
+
+        expect(operationComposerUnsaved('alpha')).toBe(true);
+
+        operationComposerStore.getState().setGraphql('alpha', { query: '  ', variables: '' });
 
         expect(operationComposerUnsaved('alpha')).toBe(false);
         expect(operationComposerUnsaved('nadie')).toBe(false);

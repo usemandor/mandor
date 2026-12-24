@@ -2,9 +2,10 @@ import { leavesOf, type GridNode } from '@mandor/ipc';
 
 import { leafOf } from '../grid/grid-leaf.js';
 import { tabKind } from './tab-kind-registry.js';
+import { tabTitleOf } from './tab-title.js';
 import type { Tab } from './tab.js';
 import { tabPreferences } from './tab-preferences.js';
-import { unsavedQuestion } from './unsaved-question.js';
+import { type UnsavedAsk, unsavedQuestion } from './unsaved-question.js';
 
 /** What the window offers to close something while giving its kind the chance to say no. */
 export type CloseRequests = {
@@ -36,6 +37,30 @@ function shownElsewhere(grid: GridNode, tab: Tab, leaving: readonly Tab[]): bool
     );
 }
 
+/** The question of a tab whose kind words none of its own: saved through the kind, named by it. */
+function tabAsk(tab: Tab): UnsavedAsk {
+    const save = tabKind(tab.kind)?.save;
+
+    return {
+        save: save === undefined ? undefined : () => save(tab.id, tab.resource),
+        words: (translate) => ({
+            body: translate('shell:unsavedBody'),
+            title: translate('shell:unsavedTitle', { title: tabTitleOf(tab, translate) }),
+        }),
+    };
+}
+
+/** Asks about each piece of unsaved work of a tab in turn: the first no keeps the tab. */
+async function askEach(asks: readonly UnsavedAsk[]): Promise<boolean> {
+    for (const each of asks) {
+        if (!(await unsavedQuestion.getState().ask(each))) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 /**
  * The question a tab asks before it goes, or none. Unsaved work asks the window's own question
  * —save, let go, or stay—, unless another view that stays open still holds it, or the person
@@ -54,7 +79,7 @@ function questionOf(
         kind?.dirty?.(tab.id, tab.resource) === true &&
         !shownElsewhere(grid, tab, leaving)
     ) {
-        return () => unsavedQuestion.getState().ask(tab);
+        return () => askEach(kind.unsaved?.(tab.id) ?? [tabAsk(tab)]);
     }
 
     const ask = kind?.beforeClose;

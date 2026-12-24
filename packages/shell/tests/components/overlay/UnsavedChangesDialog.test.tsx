@@ -5,12 +5,8 @@ import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UnsavedChangesDialog, type TabSaveOutcome } from '../../../src/index.js';
-import { declareTabKindSpec } from '../../../src/testing/tab-kind.js';
-import { unsavedQuestion } from '../../../src/tab/unsaved-question.js';
+import { type UnsavedAsk, unsavedQuestion } from '../../../src/tab/unsaved-question.js';
 
-const TAB = { id: 'login', kind: 'draft', resource: 'mandor://r/w/item/login' };
-
-const UNDO: (() => void)[] = [];
 const notified = vi.fn();
 
 function Window({ children }: PropsWithChildren) {
@@ -28,21 +24,19 @@ function Window({ children }: PropsWithChildren) {
     );
 }
 
-function declare(save?: () => Promise<TabSaveOutcome>): void {
-    UNDO.push(
-        declareTabKindSpec({
-            closable: true,
-            dirty: () => true,
-            icon: 'send',
-            id: 'draft',
-            save,
-            title: () => 'Login',
+/** The question of a tab, as closing it words it: named by its title, saved by its kind. */
+function questionOf(save?: () => Promise<TabSaveOutcome>): UnsavedAsk {
+    return {
+        save,
+        words: (translate) => ({
+            body: translate('shell:unsavedBody'),
+            title: translate('shell:unsavedTitle', { title: 'Login' }),
         }),
-    );
+    };
 }
 
-function ask(): Promise<boolean> {
-    const answer = unsavedQuestion.getState().ask(TAB);
+function ask(save?: () => Promise<TabSaveOutcome>): Promise<boolean> {
+    const answer = unsavedQuestion.getState().ask(questionOf(save));
 
     render(<UnsavedChangesDialog />, { wrapper: Window });
 
@@ -60,19 +54,13 @@ afterEach(() => {
     cleanup();
     notified.mockClear();
     unsavedQuestion.setState({ asking: null });
-
-    for (const undo of UNDO.splice(0)) {
-        undo();
-    }
 });
 
-describe('the question a tab with unsaved work asks as it closes', () => {
-    it('names the tab and lets it go once its work is saved', async () => {
+describe('the question unsaved work asks before it goes', () => {
+    it('says what it was asked with and lets the work go once it is saved', async () => {
         const save = vi.fn().mockResolvedValue(null);
 
-        declare(save);
-
-        const answer = ask();
+        const answer = ask(save);
 
         expect(
             await screen.findByRole('alertdialog', { name: '¿Guardar los cambios de «Login»?' }),
@@ -82,13 +70,11 @@ describe('the question a tab with unsaved work asks as it closes', () => {
         await answered();
 
         await expect(answer).resolves.toBe(true);
-        expect(save).toHaveBeenCalledWith('login', TAB.resource);
+        expect(save).toHaveBeenCalledOnce();
     });
 
     it('keeps the tab and says why when the save is refused', async () => {
-        declare(vi.fn().mockResolvedValue('fs-write'));
-
-        const answer = ask();
+        const answer = ask(vi.fn().mockResolvedValue('fs-write'));
 
         fireEvent.click(await screen.findByRole('button', { name: 'Guardar' }));
         await answered();
@@ -98,9 +84,7 @@ describe('the question a tab with unsaved work asks as it closes', () => {
     });
 
     it('keeps the tab and says nothing when the person stayed while saving', async () => {
-        declare(vi.fn().mockResolvedValue('kept'));
-
-        const answer = ask();
+        const answer = ask(vi.fn().mockResolvedValue('kept'));
 
         fireEvent.click(await screen.findByRole('button', { name: 'Guardar' }));
         await answered();
@@ -111,9 +95,7 @@ describe('the question a tab with unsaved work asks as it closes', () => {
 
     /** A save that broke instead of answering must not leave the question saving for ever. */
     it('keeps the tab and says so when the save breaks', async () => {
-        declare(vi.fn().mockRejectedValue(new Error('the window lost main')));
-
-        const answer = ask();
+        const answer = ask(vi.fn().mockRejectedValue(new Error('the window lost main')));
 
         fireEvent.click(await screen.findByRole('button', { name: 'Guardar' }));
         await answered();
@@ -123,9 +105,7 @@ describe('the question a tab with unsaved work asks as it closes', () => {
     });
 
     it('lets the tab go without saving, or keeps it, as answered', async () => {
-        declare(vi.fn());
-
-        const discarded = ask();
+        const discarded = ask(vi.fn());
 
         fireEvent.click(await screen.findByRole('button', { name: 'No guardar' }));
         await answered();
@@ -135,7 +115,7 @@ describe('the question a tab with unsaved work asks as it closes', () => {
         let kept: Promise<boolean> = Promise.resolve(true);
 
         act(() => {
-            kept = unsavedQuestion.getState().ask(TAB);
+            kept = unsavedQuestion.getState().ask(questionOf(vi.fn()));
         });
         fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
         await answered();
@@ -143,12 +123,15 @@ describe('the question a tab with unsaved work asks as it closes', () => {
         await expect(kept).resolves.toBe(false);
     });
 
-    it('offers no save for a kind that cannot save', async () => {
-        declare();
-        void ask();
+    it('offers no save for work with nowhere to go, in its own words', async () => {
+        void unsavedQuestion.getState().ask({
+            words: () => ({ body: 'Se pierde.', discard: 'Descartar', title: '¿Descartar?' }),
+        });
+        render(<UnsavedChangesDialog />, { wrapper: Window });
 
         await screen.findByRole('alertdialog');
 
         expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Descartar' })).toBeVisible();
     });
 });

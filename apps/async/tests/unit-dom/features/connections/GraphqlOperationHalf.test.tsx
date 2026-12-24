@@ -122,7 +122,7 @@ describe('the half of the operation of a GraphQL connection', () => {
         operationComposerStore.getState().select('alpha', {
             graphql: { query: QUERY, variables: '' },
             name: 'Tick',
-            resource: '',
+            resource: 'mandor://demo/payments/item/operation/tick',
         });
         await mountGraphqlPanel();
 

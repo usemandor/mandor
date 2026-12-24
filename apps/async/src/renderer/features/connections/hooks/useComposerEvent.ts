@@ -2,6 +2,7 @@ import { collectionStore } from '@mandor/collections';
 import type { MessagePayloadType } from '@mandor/schema';
 import { useStore } from 'zustand';
 
+import { closeComposed } from '../../../composer/close-composed.js';
 import { composedKindOf } from '../../../composer/composed-kind.js';
 import { composerEventsStore } from '../../../events/composer-events-store.js';
 import { composerEventName } from '../lib/composer-event-name.js';
@@ -37,7 +38,7 @@ export function useComposerEvent(connectionId: string) {
             composerEvent === undefined ? [] : composerTrail(resource, eventName, collectionNodes),
         eventName,
         onClose: (): void => {
-            composerEventsStore.getState().clear(connectionId);
+            closeComposed('message', connectionId);
         },
         onPayloadChange: (payload: string): void => {
             composerEventsStore.getState().setPayload(connectionId, payload);

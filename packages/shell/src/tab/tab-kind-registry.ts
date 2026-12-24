@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { createDeclarations } from '../declare/declarations.js';
 import type { Tab } from './tab.js';
+import type { UnsavedAsk } from './unsaved-question.js';
 
 /**
  * What a save answers: nothing once the work is on disk, the code of the refusal, or `kept` when
@@ -73,6 +74,11 @@ export type TabKindLogic = {
      * it is saved. A dirty kind without it is only offered to let the work go or to stay.
      */
     save?: ((tabId: string, resource: Tab['resource']) => Promise<TabSaveOutcome>) | undefined;
+    /**
+     * The questions a dirty tab asks as it closes, for a kind whose work is not named after the
+     * tab or cannot all be saved. Without it the tab asks one, by its title, saved with `save`.
+     */
+    unsaved?: ((tabId: string) => readonly UnsavedAsk[]) | undefined;
     /**
      * Read off the resource on every draw, so a renamed file retitles its tabs by itself. A kind
      * whose title is a word of the interface says it with `translate`, in the language of the
