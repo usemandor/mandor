@@ -31,7 +31,7 @@
         --surface-window-close-active: var(--primitive-red-dark-10);
         --text-primary: var(--primitive-neutral-dark-12);
         --text-secondary: var(--primitive-neutral-dark-11);
-        --text-disabled: var(--primitive-neutral-dark-8);
+        --text-disabled: var(--primitive-neutral-dark-9);
         --text-accent: var(--primitive-accent-dark-11);
         --text-variable: var(--primitive-variable-dark-11);
         --text-success: var(--primitive-green-dark-11);
@@ -109,7 +109,7 @@
     --surface-window-close-active: var(--primitive-red-dark-10);
     --text-primary: var(--primitive-neutral-dark-12);
     --text-secondary: var(--primitive-neutral-dark-11);
-    --text-disabled: var(--primitive-neutral-dark-8);
+    --text-disabled: var(--primitive-neutral-dark-9);
     --text-accent: var(--primitive-accent-dark-11);
     --text-success: var(--primitive-green-dark-11);
     --text-warning: var(--primitive-amber-dark-11);
