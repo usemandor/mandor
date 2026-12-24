@@ -6,8 +6,7 @@ import { useStore } from 'zustand';
 
 import { fireAndForget } from '../../fire-and-forget.js';
 import { useFailureToast } from '../../hooks/useFailureToast.js';
-import type { TabSaveOutcome } from '../../tab/tab-kind-registry.js';
-import { unsavedQuestion } from '../../tab/unsaved-question.js';
+import { type TabSaveOutcome, unsavedQuestion } from '../../tab/unsaved-question.js';
 
 /**
  * The question unsaved work asks before it goes, in the words of whoever asks: a tab closing by

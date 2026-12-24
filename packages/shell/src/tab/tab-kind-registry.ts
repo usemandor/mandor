@@ -1,17 +1,10 @@
 import type { Translator } from '@mandor/i18n';
-import type { ErrorCode } from '@mandor/ipc';
 import type { IconName } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { createDeclarations } from '../declare/declarations.js';
 import type { Tab } from './tab.js';
-import type { UnsavedAsk } from './unsaved-question.js';
-
-/**
- * What a save answers: nothing once the work is on disk, the code of the refusal, or `kept` when
- * the person chose, while saving, to keep the tab after all — a save that first asks where.
- */
-export type TabSaveOutcome = ErrorCode | 'kept' | null;
+import type { TabSaveOutcome, UnsavedAsk } from './unsaved-question.js';
 
 /** What a kind decides: the window asks it, and nothing here is drawn. */
 export type TabKindLogic = {

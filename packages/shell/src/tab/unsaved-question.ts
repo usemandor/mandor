@@ -1,9 +1,15 @@
 import type { Translator } from '@mandor/i18n';
+import type { ErrorCode } from '@mandor/ipc';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { scopeToOrigin } from '../origin/origin-scope.js';
-import type { TabSaveOutcome } from './tab-kind-registry.js';
 import { tabPreferences } from './tab-preferences.js';
+
+/**
+ * What a save answers: nothing once the work is on disk, the code of the refusal, or `kept` when
+ * the person chose, while saving, to keep the tab after all — a save that first asks where.
+ */
+export type TabSaveOutcome = ErrorCode | 'kept' | null;
 
 /** What the question about one piece of unsaved work says and how that work is put away. */
 export type UnsavedAsk = {
