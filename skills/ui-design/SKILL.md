@@ -43,7 +43,7 @@ skill de iconografía. Aquí: cómo se ve, cómo se arma y cómo se usa.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
 | ¿Dónde va un contenido?       | En una tarjeta sobre el marco. El cromo va en el marco. Nunca tarjeta dentro de tarjeta.             |
 | ¿Qué separa dos zonas?        | El hueco del marco entre tarjetas. Dentro de una tarjeta, espacio y tono; línea solo si se arrastra. |
-| ¿Radio?                       | Control y fila 3 · pestaña 6 · tarjeta, menú y popover 10 · diálogo y aviso 12 · compacta 0.         |
+| ¿Radio?                       | Control y fila 3 · pestaña 6 · tarjeta, menú, popover y aviso 10 · diálogo 12 · compacta 0.          |
 | ¿Sombra?                      | Solo lo que flota. Las tarjetas no llevan: las separa el tono.                                       |
 | ¿Altura?                      | Control 28 · fila 24 · pestaña 28 en tira de 38 · barra de título 40 · control en diálogo 32.        |
 | ¿Texto base?                  | 13 px, la misma familia en toda la interfaz, URL y tablas incluidas; monoespaciada solo en código.   |

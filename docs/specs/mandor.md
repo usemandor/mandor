@@ -757,10 +757,18 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   pone hueco y radio a 0; el movimiento reducido quita escala y desplazamiento y conserva el
   fundido.
 - Lo que flota es sólido: diálogos de una superficie con radio 12, menús y capas con radio 10, y
-  avisos como tarjetas de 380 px apiladas de a tres. Ajustes es una lista, sin cajas.
+  avisos con radio y sombra de menú. Ajustes es una lista, sin cajas.
+- Un aviso tiene la misma forma flotando y en la campana: icono del tono, título, detalle en gris,
+  `×N`, y en la línea del título la acción y el cierre. Flotan de a tres como mucho, en columna de
+  380 px, en la esquina que diga Ajustes (abajo a la derecha si no se toca; al cambiarla sale uno
+  de muestra) y sin tapar las barras de título ni de estado. El cuarto saca al más viejo. El de
+  error no se cierra solo; los demás, a los 4 o 6 s, y el tiempo se detiene con el puntero o el
+  foco dentro. La campana lista errores y advertencias con su hora y «Borrar todo»; abierta,
+  retira los flotantes y lo nuevo entra en la lista.
 - Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar,
-  abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan; editor: fuente, tamaño,
-  sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas, lo propio de cada app (defaults y
+  abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos;
+  editor: fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de
+  botones), Temas, lo propio de cada app (defaults y
   retención), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de. Acerca de no
   lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes, sistema y
   arquitectura, copiar informe, copiar diagnóstico, reportar un problema, sitio y licencias.
