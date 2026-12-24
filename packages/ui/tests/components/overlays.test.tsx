@@ -67,6 +67,21 @@ describe('the floating surface primitives', () => {
         );
     });
 
+    it('is as wide as a floating notice when it holds the record of them', async () => {
+        render(
+            <Popover open>
+                <PopoverPanel label="Avisos" shape="record">
+                    Sin avisos
+                </PopoverPanel>
+            </Popover>,
+        );
+
+        const panel = await screen.findByRole('dialog', { name: 'Avisos' });
+
+        expect(panel).toHaveClass('w-toast', 'p-1');
+        expect(panel).not.toHaveClass('w-80');
+    });
+
     it('anchors a hover panel on a virtual rect without taking the focus', async () => {
         const anchor = {
             current: { getBoundingClientRect: () => new DOMRect(10, 10, 60, 16) },

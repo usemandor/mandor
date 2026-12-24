@@ -1,6 +1,5 @@
 import { useMessages } from '@mandor/i18n';
 import {
-    Button,
     CornerCount,
     EmptyState,
     IconButton,
@@ -14,6 +13,7 @@ import { useShellStore } from '../../hooks/useShellStore.js';
 import { selectUnreadNotices, type Notice } from '../../notices.slice.js';
 import { NOTICES_SURFACE } from '../../command/window-commands.js';
 import { registerSurface } from '../../command/window-surface.js';
+import { focusFirstRow } from './focus-first-row.js';
 import { NoticeRow } from './NoticeRow.js';
 
 /**
@@ -63,7 +63,7 @@ export function NoticeCenter() {
                     />
                 </PopoverTrigger>
             </CornerCount>
-            <PopoverPanel label={messages('title')}>
+            <PopoverPanel label={messages('title')} shape="record">
                 <NoticeList notices={notices} onClear={clear} onDismiss={dismiss} />
             </PopoverPanel>
         </Popover>
@@ -77,6 +77,33 @@ type NoticeListProps = {
 };
 
 function NoticeList({ notices, onClear, onDismiss }: NoticeListProps) {
+    const messages = useMessages('notices');
+
+    return (
+        <section aria-label={messages('title')} className="flex flex-col">
+            <div
+                className="flex h-header items-center justify-between gap-gap-control border-x border-transparent ps-pad-panel pe-pad-control"
+                data-part="notice-header"
+            >
+                <h2 className="text-sm font-semibold text-text-primary">{messages('title')}</h2>
+                <ClearAll empty={notices.length === 0} onClear={onClear} />
+            </div>
+            <NoticeRows notices={notices} onDismiss={onDismiss} />
+        </section>
+    );
+}
+
+function ClearAll({ empty, onClear }: { empty: boolean; onClear: () => void }) {
+    const messages = useMessages('notices');
+
+    if (empty) {
+        return null;
+    }
+
+    return <IconButton icon="clear-all" label={messages('clearAll')} onClick={onClear} />;
+}
+
+function NoticeRows({ notices, onDismiss }: Omit<NoticeListProps, 'onClear'>) {
     const messages = useMessages('notices');
     // The ages are told from the moment the list opened: the panel leaves when it closes, so the
     // next opening tells them again.
@@ -93,15 +120,10 @@ function NoticeList({ notices, onClear, onDismiss }: NoticeListProps) {
     }
 
     return (
-        <section aria-label={messages('title')} className="flex flex-col gap-gap-control">
-            <ul className="flex max-h-96 list-none flex-col overflow-y-auto">
-                {notices.map((notice) => (
-                    <NoticeRow key={notice.id} notice={notice} now={now} onDismiss={onDismiss} />
-                ))}
-            </ul>
-            <Button onClick={onClear} size="sm" variant="ghost">
-                {messages('clearAll')}
-            </Button>
-        </section>
+        <ul className="flex max-h-96 list-none flex-col overflow-y-auto" ref={focusFirstRow}>
+            {notices.map((notice) => (
+                <NoticeRow key={notice.id} notice={notice} now={now} onDismiss={onDismiss} />
+            ))}
+        </ul>
     );
 }
