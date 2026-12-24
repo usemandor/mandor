@@ -1,10 +1,10 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatBytes } from '@mandor/i18n';
 import { ArrowInboundIcon, ArrowOutboundIcon } from '@mandor/icons';
 import type { HttpResponse } from '@mandor/schema';
 
 import { FactHeading } from './FactHeading.js';
 import { FactRows } from './FactRows.js';
-import { formatBytes, responseBytesOf } from './lib/format-response.js';
+import { responseBytesOf } from './lib/format-response.js';
 
 type ResponseSizeDetailProps = {
     sizes: HttpResponse['sizes'];

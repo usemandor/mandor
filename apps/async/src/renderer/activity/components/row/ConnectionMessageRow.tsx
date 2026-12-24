@@ -1,4 +1,4 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 import { ArrowInboundIcon, ArrowOutboundIcon, WarningIcon } from '@mandor/icons';
 import { localEndOf, type ActivityRecord } from '@mandor/ipc';
 import { cn } from '@mandor/ui';
@@ -7,7 +7,6 @@ import { memo } from 'react';
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
 import { useInboundVerdict } from '../../hooks/useInboundVerdict.js';
 import type { VerdictIssue } from '../../inbound-verdict.js';
-import { formatByteSize } from '../../lib/format-byte-size.js';
 import { formatActivityTime } from '../../lib/format-activity-time.js';
 import { LostOperationRow } from './LostOperationRow.js';
 import { UnansweredAckRow } from './UnansweredAckRow.js';
@@ -138,7 +137,7 @@ function FrameRow({ entry }: ConnectionMessageRowProps) {
             >
                 {formatActivityTime(entry.at, language)}
             </time>
-            <span className="w-13 shrink-0 text-end">{formatByteSize(entry.bytes, language)}</span>
+            <span className="w-13 shrink-0 text-end">{formatBytes(entry.bytes, language)}</span>
         </div>
     );
 }

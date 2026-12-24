@@ -1,9 +1,9 @@
 import type { HttpResponse } from '@mandor/schema';
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatBytes, formatDuration } from '@mandor/i18n';
 import { Badge, Tooltip } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
-import { formatBytes, formatDuration, responseBytesOf } from './lib/format-response.js';
+import { responseBytesOf } from './lib/format-response.js';
 import { ResponseFact } from './ResponseFact.js';
 import { ResponseNetworkDetail } from './ResponseNetworkDetail.js';
 import { ResponseSizeDetail } from './ResponseSizeDetail.js';

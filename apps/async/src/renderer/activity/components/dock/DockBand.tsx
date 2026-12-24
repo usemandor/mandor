@@ -1,4 +1,4 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 import { ArrowInboundIcon, ArrowOutboundIcon } from '@mandor/icons';
 import { IconButton } from '@mandor/ui';
 import { use, type PropsWithChildren } from 'react';
@@ -7,7 +7,6 @@ import type { ActivityEntry } from '../../activity-entry.js';
 import { directionOf } from '../../activity-tally.js';
 import { DockCloseContext } from '../../dock-close.js';
 import { formatActivityTime } from '../../lib/format-activity-time.js';
-import { formatByteSize } from '../../lib/format-byte-size.js';
 
 const SIDE_OF_DIRECTION = {
     in: { Glyph: ArrowInboundIcon, label: 'directionIn' },
@@ -37,7 +36,7 @@ export function DockBand({ children, entry }: DockBandProps) {
             >
                 <DockDirection direction={directionOf(entry)} />
                 <span className="min-w-0 truncate text-text-secondary">
-                    <span>{formatByteSize(entry.bytes, language)}</span>{' '}
+                    <span>{formatBytes(entry.bytes, language)}</span>{' '}
                     <span aria-hidden="true" className="text-text-tertiary">
                         ·
                     </span>{' '}

@@ -1,8 +1,5 @@
-import {
-    formatBytes,
-    formatDuration,
-    httpVersionLabel,
-} from '../../../response/lib/format-response.js';
+import { formatBytes, formatDuration } from '@mandor/i18n';
+import { httpVersionLabel } from '../../../response/lib/format-response.js';
 import type { FactKey } from './response-diff.js';
 
 /** The version a response was read over: two, or the one every server speaks. */

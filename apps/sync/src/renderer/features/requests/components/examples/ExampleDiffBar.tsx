@@ -1,8 +1,7 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatDuration } from '@mandor/i18n';
 import type { RequestExample } from '@mandor/schema';
 import { IconButton } from '@mandor/ui';
 
-import { formatDuration } from '../../../../response/lib/format-response.js';
 import { ResponseStatus } from '../../../../response/ResponseStatus.js';
 import type { ExampleComparison } from '../../lib/compare/compare-example.js';
 

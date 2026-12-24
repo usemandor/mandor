@@ -1,7 +1,6 @@
-import { formatNumber, useLanguage } from '@mandor/i18n';
+import { formatBytes, formatNumber, useLanguage } from '@mandor/i18n';
 import { tallyOf } from '../../activity-tally.js';
 import type { ActivityEntry } from '../../activity-entry.js';
-import { formatByteSize } from '../../lib/format-byte-size.js';
 
 type ActivityTallyProps = {
     entries: readonly ActivityEntry[];
@@ -15,8 +14,8 @@ type ActivityTallyProps = {
 export function ActivityTally({ entries }: ActivityTallyProps) {
     const language = useLanguage();
     const tally = tallyOf(entries);
-    const inbound = `↓${formatNumber(tally.inbound.count, language)}·${formatByteSize(tally.inbound.bytes, language)}`;
-    const outbound = `↑${formatNumber(tally.outbound.count, language)}·${formatByteSize(tally.outbound.bytes, language)}`;
+    const inbound = `↓${formatNumber(tally.inbound.count, language)}·${formatBytes(tally.inbound.bytes, language)}`;
+    const outbound = `↑${formatNumber(tally.outbound.count, language)}·${formatBytes(tally.outbound.bytes, language)}`;
 
     return (
         <span

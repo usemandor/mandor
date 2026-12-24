@@ -1,8 +1,7 @@
 import { WarningIcon } from '@mandor/icons';
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
-import { formatByteSize } from '../../lib/format-byte-size.js';
 import { formatActivityTime } from '../../lib/format-activity-time.js';
 
 type UnansweredAckRowProps = {
@@ -38,7 +37,7 @@ export function UnansweredAckRow({ entry }: UnansweredAckRowProps) {
             >
                 {formatActivityTime(entry.at, language)}
             </time>
-            <span className="w-13 shrink-0 text-end">{formatByteSize(entry.bytes, language)}</span>
+            <span className="w-13 shrink-0 text-end">{formatBytes(entry.bytes, language)}</span>
         </div>
     );
 }

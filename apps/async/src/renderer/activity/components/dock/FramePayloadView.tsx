@@ -1,9 +1,8 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 import { FORMAT_BYTES } from '@mandor/ipc';
 import { CodeEditor, HEX_DUMP_BYTES, HexView, type EditorOptions } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
-import { formatByteSize } from '../../lib/format-byte-size.js';
 import { frameByteLength, frameHead, type Frame } from '../../lib/frame-payload.js';
 import { frameText } from '../../lib/frame-text.js';
 import { languageOfView, type FrameView, type TextFrameView } from '../../lib/frame-views.js';
@@ -150,8 +149,8 @@ function DumpHeadNote({ frame, limit }: { frame: Frame; limit: number }) {
         >
             <span className="min-w-0 truncate">
                 {messages('dumpHead', {
-                    shown: formatByteSize(limit, language),
-                    total: formatByteSize(total, language),
+                    shown: formatBytes(limit, language),
+                    total: formatBytes(total, language),
                 })}
             </span>
         </p>

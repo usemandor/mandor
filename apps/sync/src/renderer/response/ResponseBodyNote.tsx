@@ -1,7 +1,5 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatBytes } from '@mandor/i18n';
 import { Button } from '@mandor/ui';
-
-import { formatBytes } from './lib/format-response.js';
 
 /** How much of the body is in, and whether the viewer gave up laying it out. */
 export type ResponseBodyProgress = {

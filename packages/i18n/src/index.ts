@@ -1,6 +1,8 @@
 export { MessagesProvider } from './MessagesProvider.js';
 export { createI18n } from './create-i18n.js';
 export { createPlainI18n } from './create-plain-i18n.js';
+export { formatBytes } from './format-bytes.js';
+export { formatDuration } from './format-duration.js';
 export { formatNumber } from './format-number.js';
 export { DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language } from './generated/resources.js';
 export { useEditorIssueMessage } from './hooks/useEditorIssueMessage.js';

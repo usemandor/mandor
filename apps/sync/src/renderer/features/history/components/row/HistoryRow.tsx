@@ -1,10 +1,10 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatDuration } from '@mandor/i18n';
 import { GRAPHQL_MARK, type HistorySummary } from '@mandor/schema';
 import { Checkbox, cn, ListRow, MethodMark, RowLabel } from '@mandor/ui';
 import { memo } from 'react';
 import { useStore } from 'zustand';
 
-import { formatDuration, statusFamilyOf } from '../../../../response/lib/format-response.js';
+import { statusFamilyOf } from '../../../../response/lib/format-response.js';
 import { STATUS_TONE } from '../../../../response/lib/status-tone.js';
 import { historyStore } from '../../history-store.js';
 import { selectHistoryFor } from '../../select-history-for.js';

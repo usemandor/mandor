@@ -1,11 +1,10 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatBytes } from '@mandor/i18n';
 import { HEX_DUMP_BYTES, HexView } from '@mandor/ui';
 
 import { BodyPreview } from './BodyPreview.js';
 import { BodyText } from './BodyText.js';
 import type { BodyContent } from './lib/body-content.js';
 import type { BodyFormat } from './lib/body-formats.js';
-import { formatBytes } from './lib/format-response.js';
 
 type ResponseBodyViewProps = {
     content: BodyContent;

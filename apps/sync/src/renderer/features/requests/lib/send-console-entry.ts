@@ -1,9 +1,8 @@
+import { formatDuration } from '@mandor/i18n';
 import type { useMessages } from '@mandor/i18n';
 import type { ErrorCode, RequestSendLog } from '@mandor/ipc';
 import type { ConsoleWrite } from '@mandor/shell';
 import type { ConsoleLevel, ConsoleSection } from '@mandor/ui';
-
-import { formatDuration } from '../../../response/lib/format-response.js';
 
 type Labels = {
     requests: ReturnType<typeof useMessages<'requests'>>;

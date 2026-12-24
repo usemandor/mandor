@@ -1,8 +1,7 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatDuration } from '@mandor/i18n';
 import type { HttpResponse } from '@mandor/schema';
 
 import { FactHeading } from './FactHeading.js';
-import { formatDuration } from './lib/format-response.js';
 import { timingPhasesOf, type TimingPhaseName } from './lib/timing-phases.js';
 import { TimingRow } from './TimingRow.js';
 
