@@ -1,5 +1,5 @@
 import { IdError } from './id-error.js';
-import { MAX_SEGMENT_LENGTH } from './segment.js';
+import { MAX_NEW_SEGMENT_LENGTH } from './segment.js';
 import { SEGMENT } from './segment-pattern.js';
 
 /** What an id may hold besides the hyphen: the letters and digits of `SEGMENT`, and marks. */
@@ -43,7 +43,7 @@ function slugBase(name: string): string {
         throw new IdError(name);
     }
 
-    return withinBytes(slug, MAX_SEGMENT_LENGTH);
+    return withinBytes(slug, MAX_NEW_SEGMENT_LENGTH);
 }
 
 /**
@@ -107,5 +107,5 @@ function nextSuffixes(occupied: ReadonlySet<string>): Map<string, number> {
 function suffixed(base: string, counter: number): string {
     const suffix = `-${String(counter)}`;
 
-    return `${withinBytes(base, MAX_SEGMENT_LENGTH - suffix.length)}${suffix}`;
+    return `${withinBytes(base, MAX_NEW_SEGMENT_LENGTH - suffix.length)}${suffix}`;
 }

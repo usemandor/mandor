@@ -159,6 +159,7 @@ export {
 export { type Globals, globalsSchema, parseGlobals } from './globals/globals-schema.js';
 export { REPO_FORMAT } from './repo/repo-format.js';
 
+export { fitsFileName } from './id/fits-file-name.js';
 export { IdError } from './id/id-error.js';
 export { assertSegment, segmentsOf } from './id/path-id.js';
 export { SEGMENT } from './id/segment-pattern.js';

@@ -36,6 +36,16 @@ describe('writing a file atomically', () => {
         expect(await readdir(root)).toEqual(['mandor.yaml']);
     });
 
+    /** The temporary does not repeat the name: a name at the ceiling still has room for it. */
+    it('writes a file whose name takes all 255 bytes', async () => {
+        const path = join(root, `${'a'.repeat(250)}.yaml`);
+
+        await atomicWrite(path, 'name: Largo\n');
+
+        expect(await readFile(path, 'utf8')).toBe('name: Largo\n');
+        expect(await readdir(root)).toEqual([`${'a'.repeat(250)}.yaml`]);
+    });
+
     /** A failed write must not leave a half file for the next reader to find. */
     it('removes the temporary and rejects when the destination cannot be replaced', async () => {
         const path = join(root, 'workspaces');
@@ -78,6 +88,12 @@ describe('the temporary of a write', () => {
             'workspaces/pagos/workspace.yaml.0f8e2a6c-1b2d-4c3e-9f4a-5b6c7d8e9f0a.tmp';
 
         expect(isWriteTemporary(temporary)).toBe(true);
+    });
+
+    it('knows the temporary that sits beside its file under a name of its own', () => {
+        expect(isWriteTemporary('workspaces/pagos/.0f8e2a6c-1b2d-4c3e-9f4a-5b6c7d8e9f0a.tmp')).toBe(
+            true,
+        );
     });
 
     it('leaves alone a file of a person that only ends like one', () => {

@@ -85,7 +85,7 @@ Este plan no toca main ni la ventana: deja en los paquetes puros lo que el plan 
 Nada nuevo sube a `packages/` sin las dos apps detrás. Todo lo que nace aquí lo usa `host`, que es de
 las dos.
 
-### [ ] Fase 1: Un nombre largo cabe en disco
+### [x] Fase 1: Un nombre largo cabe en disco
 
 **Objetivo.** Un request con el nombre más largo posible se guarda y se vuelve a leer.
 

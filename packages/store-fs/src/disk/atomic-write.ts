@@ -1,12 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { open, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 import { renameWithRetry } from './rename-with-retry.js';
 
 /** The temporary is a sibling so the rename stays inside one filesystem, where it is atomic. */
 const TEMPORARY_SUFFIX = '.tmp';
 
-/** `<file>.<uuid>.tmp`: the name of a temporary, whose uuid no file of a person carries. */
+/**
+ * `.<uuid>.tmp`: the name of a temporary, whose uuid no file of a person carries. Builds before
+ * this one left `<file>.<uuid>.tmp`, which reads as one too.
+ */
 const TEMPORARY = /\.[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\.tmp$/u;
 
 /**
@@ -24,8 +28,9 @@ export function isWriteTemporary(path: string): boolean {
  */
 export async function atomicWrite(path: string, contents: string): Promise<void> {
     // One temporary per write: two saves of the same file in flight would otherwise write into
-    // one temporary at once, and the rename could carry the bytes of both.
-    const temporary = `${path}.${randomUUID()}${TEMPORARY_SUFFIX}`;
+    // one temporary at once, and the rename could carry the bytes of both. It does not repeat the
+    // name of the file, which may leave no room for anything after it.
+    const temporary = join(dirname(path), `.${randomUUID()}${TEMPORARY_SUFFIX}`);
 
     // The temporary sits inside a tree that syncs: whatever fails, it does not stay behind.
     try {
