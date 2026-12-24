@@ -78,7 +78,9 @@ test('does not send a mutation again when the connection comes back, and says it
         // The server never answered it: nobody knows if it ran, and asking again could run it twice.
         restart(server);
         await expect(framesSaying(page, LOST)).toHaveCount(1);
-        await expect(framesSaying(page, LOST)).toContainText('Save');
+        await expect(
+            framesSaying(page, LOST).locator('[data-part="activity-mark"]'),
+        ).toHaveAccessibleName('Save');
         await expect.poll(() => greetings(server)).toBe(2);
         await expectConnected(page, 'Pedidos');
 

@@ -38,7 +38,10 @@ async function emitAndExpectAckPair(page: Page, message: string): Promise<void> 
     await expect(page.locator('[data-part="activity-row"][data-reply="true"]')).toContainText(
         message,
     );
-    await expect(page.locator('[data-part="activity-row"][data-reply="true"]')).toContainText(/ms/);
+    // How long the answer took is no column of the line: its mark says it.
+    await expect(
+        page.locator('[data-part="activity-row"][data-reply="true"] [data-part="activity-mark"]'),
+    ).toHaveAccessibleName(/^Reply.* \d+(\.\d+)? m?s/u);
 }
 
 /**
