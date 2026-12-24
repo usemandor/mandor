@@ -32,6 +32,7 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
     const { docs } = useGraphqlEditor();
     const listId = useId();
     const line = useRef<HTMLSpanElement>(null);
+    const field = useRef<HTMLDivElement>(null);
     const [text, setText] = useState('');
     /** Whether the field holds the focus: the results show only then, as in GraphiQL. */
     const [open, setOpen] = useState(false);
@@ -91,7 +92,7 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
 
     return (
         <div
-            className="relative flex h-header shrink-0 items-center px-pad-panel"
+            className="flex min-w-0 flex-1 items-center"
             data-part="docs-search"
             onBlur={() => {
                 setOpen(false);
@@ -100,6 +101,7 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
                 setOpen(true);
             }}
             onKeyDownCapture={onKeys}
+            ref={field}
         >
             <SearchInput
                 activeDescendant={
@@ -118,6 +120,7 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
             />
             <DocsSearchResults
                 active={active?.key}
+                anchor={field}
                 listId={listId}
                 onOpen={openRow}
                 open={open}

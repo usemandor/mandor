@@ -68,6 +68,17 @@ textarea,
     transform: rotate(calc(var(--mandor-inline-sign) * 90deg));
 }
 
+/* A documentation too short for its way to a schema loses the glyph, never a button. */
+[data-part='schema-docs'] {
+    container: schema-docs / size;
+}
+
+@container schema-docs (max-height: 12rem) {
+    [data-part='empty-state-glyph'] {
+        display: none;
+    }
+}
+
 [data-part='activity-viewport'],
 [data-part='console-entries-viewport'],
 [data-part='docs-entries-viewport'],
@@ -993,8 +1004,16 @@ textarea,
     transform-origin: var(--radix-context-menu-content-transform-origin);
 }
 
-[data-part='popover-panel'] {
+[data-part='popover-panel'],
+[data-part='popover-list'] {
     transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+/* A list hung from a field: as wide as the field and never too narrow to read, never taller than
+   the room on the side it opened to. */
+[data-part='popover-list'] {
+    width: max(var(--radix-popover-trigger-width), 16rem);
+    max-height: min(20rem, var(--radix-popover-content-available-height));
 }
 
 [data-part='hover-card-panel'] {
@@ -1017,6 +1036,7 @@ textarea,
     [data-part='menu-content'],
     [data-part='context-menu-content'],
     [data-part='popover-panel'],
+    [data-part='popover-list'],
     [data-part='hover-card-panel'],
     [data-part='select-content'],
     [data-part='command-palette']
@@ -1029,6 +1049,7 @@ textarea,
     [data-part='menu-content'],
     [data-part='context-menu-content'],
     [data-part='popover-panel'],
+    [data-part='popover-list'],
     [data-part='hover-card-panel'],
     [data-part='select-content'],
     [data-part='command-palette'],

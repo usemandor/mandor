@@ -26,7 +26,7 @@ export function DocsTrailBar({ pages }: DocsTrailBarProps) {
     return (
         <ol
             aria-label={labels('docsTrail')}
-            className="m-0 flex min-w-0 flex-1 list-none items-center gap-gap-tight overflow-hidden px-pad-panel text-sm whitespace-nowrap"
+            className="m-0 flex min-w-0 flex-1 list-none items-center gap-gap-tight overflow-hidden text-sm whitespace-nowrap"
             data-part="docs-trail"
         >
             {steps.map((step) => (

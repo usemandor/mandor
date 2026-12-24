@@ -65,6 +65,7 @@ export { HoverCard } from './components/popover/HoverCard.js';
 export { HoverCardPanel } from './components/popover/HoverCardPanel.js';
 export { HoverCardTrigger } from './components/popover/HoverCardTrigger.js';
 export { Popover, type PopoverAnchor } from './components/popover/Popover.js';
+export { PopoverList } from './components/popover/PopoverList.js';
 export { PopoverPanel } from './components/popover/PopoverPanel.js';
 export { PopoverTrigger } from './components/popover/PopoverTrigger.js';
 export { RowActions } from './components/row/RowActions.js';

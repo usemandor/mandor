@@ -743,8 +743,10 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   proveedor va a la derecha y sin menú. Mide por su propio ancho, por contenedor: 28, 32 o 36 px
   de botón, con hueco y radio que salen de él. Tooltips y paletas se abren hacia el editor, nunca
   sobre la barra. Se mueve de lado desde Ajustes o con clic derecho sobre ella. En GraphQL la
-  barra es una sola, de alto completo junto a la query y las variables, y la documentación se
-  abre del lado contrario a la barra, con su botón al final de ella.
+  barra es una sola, de alto completo, con el botón de la documentación al final. La query y las
+  variables van primero, con 65 de 100, y la documentación detrás: al lado, en el opuesto a la
+  barra, desde 400 px de hueco; debajo si no. Su nombre y su buscador comparten línea cuando
+  caben, los resultados flotan sin tapar la barra y sin schema solo está la forma de obtenerlo.
   El body de la respuesta de Request la usa para formato, vista previa, ajuste de líneas, copiar y
   guardar; al pie lleva una línea con cuánto llegó y «Cargar más», que desaparece cuando el body
   está entero y ordenado.

@@ -27,6 +27,8 @@ describe('the documentation while there is no schema to read', () => {
 
         expect(docs().getByText('Explore the schema')).toBeVisible();
         expect(docs().queryByRole('searchbox')).toBeNull();
+        // Nothing to name or search yet: the whole height is the way to a schema.
+        expect(docs().queryByText('Documentation')).toBeNull();
         expect(refresh).not.toHaveBeenCalled();
 
         fireEvent.click(docs().getByRole('button', { name: 'Fetch schema' }));

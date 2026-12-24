@@ -20,6 +20,7 @@ const LAYERS = [
     ['menu-content', 'var(--radix-dropdown-menu-content-transform-origin)'],
     ['context-menu-content', 'var(--radix-context-menu-content-transform-origin)'],
     ['popover-panel', 'var(--radix-popover-content-transform-origin)'],
+    ['popover-list', 'var(--radix-popover-content-transform-origin)'],
     ['hover-card-panel', 'var(--radix-hover-card-content-transform-origin)'],
     ['select-content', 'var(--radix-select-content-transform-origin)'],
     ['tooltip', 'var(--radix-tooltip-content-transform-origin)'],
