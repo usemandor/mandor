@@ -104,9 +104,11 @@
 
 /**
  * The sheet of github.com (`github-markdown-css`, MIT), at the size a desktop tool reads at: Mona
- * Sans at the medium step of the interface on lines of 1.5, the headings on GitHub's scale, a column of 980 px at most with 45 px of air at its sides and
- * 16 px above and below. The code is written in the mono type of the product, the one the editor
- * beside the page writes it in.
+ * Sans at the medium step of the interface on lines of 1.5 and the headings on GitHub's scale. The
+ * column is narrower than theirs, 720 px at most with 45 px of air at its sides and 16 px above and
+ * below: a line the eye returns from without losing its place, that still holds 80 columns of code.
+ * The code is written in the mono type of the product, the one the editor beside the page writes
+ * it in.
  */
 [data-part='markdown'] {
     box-sizing: border-box;
@@ -118,7 +120,7 @@
     letter-spacing: normal;
     line-height: 1.5;
     margin-inline: auto;
-    max-width: 980px;
+    max-width: 720px;
     overflow-wrap: break-word;
     padding: 16px 45px;
     /*
