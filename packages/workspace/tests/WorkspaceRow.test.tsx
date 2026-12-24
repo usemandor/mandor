@@ -7,7 +7,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WorkspaceRow } from '../src/components/panel/WorkspaceRow.js';
 
-const EVENTS = { id: 'events', kind: 'async' as const, name: 'Events', modifiedAt: null };
+const EVENTS = {
+    id: 'events',
+    kind: 'async' as const,
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+};
 
 function row(overrides: Partial<Parameters<typeof WorkspaceRow>[0]> = {}): ReactNode {
     const props = {

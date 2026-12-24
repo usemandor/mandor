@@ -5,8 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { activateWorkspace, adoptOrigin } from '../src/adopt-origin.js';
 import { workspacesStore } from '../src/workspaces-store.js';
 
-const EVENTS: ListedWorkspace = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null };
-const ORDERS: ListedWorkspace = { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null };
+const EVENTS: ListedWorkspace = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+};
+const ORDERS: ListedWorkspace = {
+    id: 'orders',
+    kind: 'async',
+    name: 'Orders',
+    contents: null,
+    modifiedAt: null,
+};
 
 /** The origin the window opens onto, with the session it saved the last time it was open. */
 function sessionOn(activeWorkspaceId: string | null): UiSession {

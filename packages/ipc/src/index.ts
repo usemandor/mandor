@@ -250,6 +250,7 @@ export { workspaceDeleteRequestSchema } from './workspace/workspace-delete.js';
 export {
     workspaceListRequestSchema,
     type ListedWorkspace,
+    type WorkspaceContents,
     workspaceListResultSchema,
 } from './workspace/workspace-list.js';
 export {

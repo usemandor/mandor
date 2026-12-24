@@ -1,4 +1,3 @@
-import { lastChange } from '@mandor/git';
 import {
     CHANNELS,
     workspaceCreateRequestSchema,
@@ -24,6 +23,7 @@ import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
+import { listedWorkspace, listedWorkspaces } from './listed-workspace.js';
 
 export type WorkspaceHandlerDeps = {
     /** The kind of workspace this app hosts. Main stamps it; the renderer never sends it. */
@@ -56,16 +56,18 @@ export function registerWorkspaceHandlers(ipc: HandlerIpc, deps: WorkspaceHandle
 }
 
 function createChannel(deps: WorkspaceHandlerDeps) {
-    return rootedHandler(workspaceCreateRequestSchema, (root, { name }) =>
-        reshapeRepo(
+    return rootedHandler(workspaceCreateRequestSchema, async (root, { name }) => {
+        const made = await reshapeRepo(
             {
                 root,
                 paths: (made: Workspace) => workspacePlaces(root, made.id),
                 change: { kind: 'create-workspace', name },
             },
             () => writeWorkspace(root, { id: newId(), name, kind: deps.kind }),
-        ),
-    );
+        );
+
+        return listedWorkspace(root, made);
+    });
 }
 
 /** The folder of a workspace and the order of workspaces kept in the repo file. */
@@ -99,13 +101,7 @@ function listChannel(deps: WorkspaceHandlerDeps) {
         const opened = await loadRepo(root);
         const ofThisApp = opened.workspaces.filter((workspace) => workspace.kind === deps.kind);
 
-        // The date comes from the history git keeps, in the shape git paths speak.
-        return Promise.all(
-            ofThisApp.map(async (workspace) => ({
-                ...workspace,
-                modifiedAt: await lastChange(root, `workspaces/${workspace.id}`),
-            })),
-        );
+        return listedWorkspaces(root, ofThisApp);
     });
 }
 

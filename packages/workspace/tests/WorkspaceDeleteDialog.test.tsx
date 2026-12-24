@@ -6,7 +6,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WorkspaceDeleteDialog } from '../src/components/dialog/WorkspaceDeleteDialog.js';
 
-const EVENTS = { id: 'events', kind: 'async' as const, name: 'Events', modifiedAt: null };
+const EVENTS = {
+    id: 'events',
+    kind: 'async' as const,
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+};
 
 function Wrapper({ children }: { children: ReactNode }) {
     return (

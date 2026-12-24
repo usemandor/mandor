@@ -52,7 +52,7 @@ export function WorkspacePanel() {
                     if (result.ok) {
                         workspacesStore
                             .getState()
-                            .upsertWorkspace({ ...result.value, modifiedAt: workspace.modifiedAt });
+                            .upsertWorkspace({ ...workspace, ...result.value });
                     } else {
                         reportFailure(result.error.code);
                     }
@@ -129,10 +129,7 @@ export function WorkspacePanel() {
                 }}
                 onCreated={(fresh) => {
                     setCreating(false);
-                    workspacesStore.getState().upsertWorkspace({
-                        ...fresh,
-                        modifiedAt: new Date().toISOString(),
-                    });
+                    workspacesStore.getState().upsertWorkspace(fresh);
                     setActiveWorkspace(fresh.id);
                 }}
             />

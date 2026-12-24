@@ -161,6 +161,10 @@ export { bodiesDir, bodyFile } from './body/body-path.js';
 export { removeBodies } from './body/remove-bodies.js';
 export { writeSession } from './session/write-session.js';
 
+export {
+    countWorkspaceContents,
+    type WorkspaceCounts,
+} from './workspace/count-workspace-contents.js';
 export { createWorkspace } from './workspace/create-workspace.js';
 export { deleteWorkspace } from './workspace/delete-workspace.js';
 export { listWorkspaces } from './workspace/list-workspaces.js';

@@ -60,7 +60,9 @@ describe('the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         workspacesStore
             .getState()
-            .setWorkspaces([{ id: 'events', kind: 'async', name: 'Events', modifiedAt: null }]);
+            .setWorkspaces([
+                { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
+            ]);
 
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
@@ -71,7 +73,9 @@ describe('the workspace panel', () => {
     it('offers the empty state while no origin is active', () => {
         workspacesStore
             .getState()
-            .setWorkspaces([{ id: 'events', kind: 'async', name: 'Events', modifiedAt: null }]);
+            .setWorkspaces([
+                { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
+            ]);
 
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
@@ -113,8 +117,8 @@ describe('opening from the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         shellStore.getState().setActiveWorkspace('orders');
         workspacesStore.getState().setWorkspaces([
-            { id: 'events', kind: 'async', name: 'Events', modifiedAt: null },
-            { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null },
+            { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
+            { id: 'orders', kind: 'async', name: 'Orders', contents: null, modifiedAt: null },
         ]);
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
@@ -134,7 +138,9 @@ describe('renaming from the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         workspacesStore
             .getState()
-            .setWorkspaces([{ id: 'events', kind: 'async', name: 'Events', modifiedAt: null }]);
+            .setWorkspaces([
+                { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
+            ]);
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
         fireEvent.pointerDown(screen.getByRole('button', { name: 'Workspace options' }), {
@@ -161,8 +167,8 @@ describe('deleting from the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         shellStore.getState().setActiveWorkspace('orders');
         workspacesStore.getState().setWorkspaces([
-            { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null },
-            { id: 'events', kind: 'async', name: 'Events', modifiedAt: null },
+            { id: 'orders', kind: 'async', name: 'Orders', contents: null, modifiedAt: null },
+            { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
         ]);
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
@@ -184,8 +190,8 @@ describe('deleting from the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         shellStore.getState().setActiveWorkspace('events');
         workspacesStore.getState().setWorkspaces([
-            { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null },
-            { id: 'events', kind: 'async', name: 'Events', modifiedAt: null },
+            { id: 'orders', kind: 'async', name: 'Orders', contents: null, modifiedAt: null },
+            { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
         ]);
         render(<WorkspacePanel />, { wrapper: Wrapper });
 

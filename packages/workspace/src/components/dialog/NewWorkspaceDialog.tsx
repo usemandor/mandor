@@ -1,6 +1,6 @@
 import { AddIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
-import type { Workspace } from '@mandor/schema';
+import type { ListedWorkspace } from '@mandor/ipc';
 import { Button, Dialog, DialogBody, DialogFooter, Field, Input, runOnEnter } from '@mandor/ui';
 import { useRef, useState } from 'react';
 
@@ -10,7 +10,7 @@ import { useNameSelected } from './useNameSelected.js';
 
 type NewWorkspaceDialogProps = {
     /** Called with what main answered, so the panel can offer it and make it the open one. */
-    onCreated: (workspace: Workspace) => void;
+    onCreated: (workspace: ListedWorkspace) => void;
     onClose: () => void;
 };
 

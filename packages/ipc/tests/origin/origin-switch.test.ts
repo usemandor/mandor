@@ -26,7 +26,13 @@ describe('originSwitchResultSchema', () => {
         const opened = {
             repo: { formatVersion: 1, name: 'Personal', workspaces: ['pagos'] },
             workspaces: [
-                { id: 'pagos', kind: 'sync', name: 'Pagos', modifiedAt: '2026-11-17T10:00:00Z' },
+                {
+                    id: 'pagos',
+                    kind: 'sync',
+                    name: 'Pagos',
+                    contents: { collections: 1, connections: 0, docs: 2, environments: 1 },
+                    modifiedAt: '2026-11-17T10:00:00Z',
+                },
             ],
         };
 

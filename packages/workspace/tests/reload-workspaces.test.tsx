@@ -9,8 +9,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadWorkspaces } from '../src/reload-workspaces.js';
 import { WorkspaceMenu, workspacesStore } from '../src/index.js';
 
-const EVENTS = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null } as const;
-const ORDERS = { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null } as const;
+const EVENTS = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+} as const;
+const ORDERS = {
+    id: 'orders',
+    kind: 'async',
+    name: 'Orders',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 function Wrapper({ children }: { children: ReactNode }) {
     return <MessagesProvider preferences={{ language: 'en' }}>{children}</MessagesProvider>;

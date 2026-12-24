@@ -9,7 +9,7 @@ import { SyncWorkspaceImportAction } from '../../../src/renderer/app/SyncWorkspa
 import { AppProviders } from '../support/app-providers.js';
 
 const origin = { kind: 'mandor' as const, sourceId: 'abc' };
-const PETS = { id: 'pets', kind: 'sync', name: 'Pets', modifiedAt: null } as const;
+const PETS = { id: 'pets', kind: 'sync', name: 'Pets', contents: null, modifiedAt: null } as const;
 
 describe('the import of a workspace in Sync (the button of the list of workspaces)', () => {
     beforeEach(() => {

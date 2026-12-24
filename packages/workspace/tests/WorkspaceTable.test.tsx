@@ -6,11 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WorkspaceTable } from '../src/components/panel/WorkspaceTable.js';
 
-const EVENTS = { id: 'events', kind: 'async' as const, name: 'Events', modifiedAt: null };
+const EVENTS = {
+    id: 'events',
+    kind: 'async' as const,
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+};
 const ORDERS = {
     id: 'orders',
     kind: 'async' as const,
     name: 'Orders',
+    contents: null,
     modifiedAt: new Date().toISOString(),
 };
 

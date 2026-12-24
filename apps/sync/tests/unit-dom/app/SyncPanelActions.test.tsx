@@ -35,7 +35,9 @@ beforeEach(() => {
     shellStore.getState().setActiveWorkspace('personal');
     workspacesStore
         .getState()
-        .setWorkspaces([{ id: 'personal', kind: 'sync', name: 'Personal', modifiedAt: null }]);
+        .setWorkspaces([
+            { id: 'personal', kind: 'sync', name: 'Personal', contents: null, modifiedAt: null },
+        ]);
 });
 
 afterEach(() => {

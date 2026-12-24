@@ -8,9 +8,15 @@ export function defaultWorkspace(): CoreBridge['workspace'] {
     return {
         create: (input) =>
             Promise.resolve(
-                success(
-                    createWorkspace({ id: slugify(input.name), name: input.name, kind: 'async' }),
-                ),
+                success({
+                    ...createWorkspace({
+                        id: slugify(input.name),
+                        name: input.name,
+                        kind: 'async',
+                    }),
+                    contents: { collections: 0, connections: 0, docs: 0, environments: 0 },
+                    modifiedAt: null,
+                }),
             ),
         delete: () => Promise.resolve(success({})),
         list: () => Promise.resolve(success([])),

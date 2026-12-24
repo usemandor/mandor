@@ -9,7 +9,13 @@ import { AsyncWorkspaceImportAction } from '../../../src/renderer/app/AsyncWorks
 import { AppProviders } from '../support/app-providers.js';
 
 const origin = { kind: 'mandor' as const, sourceId: 'abc' };
-const EVENTS = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null } as const;
+const EVENTS = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 describe('the import of a workspace in Async (the button of the list of workspaces)', () => {
     beforeEach(() => {

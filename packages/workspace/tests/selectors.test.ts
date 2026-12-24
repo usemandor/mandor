@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { selectWorkspaces } from '../src/selectors.js';
 import { createWorkspacesStore } from '../src/workspaces-store.js';
 
-const EVENTS = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null } as const;
+const EVENTS = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 describe('the workspaces a component reads', () => {
     it('are the ones the store holds', () => {
