@@ -94,6 +94,8 @@ export const ICON_NAMES = [
     'split-horizontal',
     'split-vertical',
     'text',
+    'transport-socketio',
+    'transport-websocket',
     'unfold',
     'urlencoded',
     'warning',

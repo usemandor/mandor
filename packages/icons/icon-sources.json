@@ -462,37 +462,37 @@
         "origin-azure": {
             "state": "approved",
             "source": {
-                "origin": "own",
+                "origin": "simple-icons",
                 "file": "authoring/origin-azure.svg",
-                "sha256": "ae0097def009161eec7424aece1acf25fed775c4665d63634ace6bd1cb80196f",
-                "license": "Mandor (MIT)"
+                "sha256": "d4b73d83b61c30d38f815363a8153852944ef43a160e0da53c93353b84fff203",
+                "license": "CC0-1.0"
             }
         },
         "origin-bitbucket": {
             "state": "approved",
             "source": {
-                "origin": "own",
+                "origin": "simple-icons",
                 "file": "authoring/origin-bitbucket.svg",
-                "sha256": "63659b0a64d2fb062a5190946bba287dbff0f20640fe73823cfed9aea5a6c7f3",
-                "license": "Mandor (MIT)"
+                "sha256": "a55b8093beb2f22fff9490f0dcc5989e94355c8241515a16645e4c45fdd4c900",
+                "license": "CC0-1.0"
             }
         },
         "origin-github": {
             "state": "approved",
             "source": {
-                "origin": "own",
-                "file": "authoring/origin-github.svg",
-                "sha256": "07de8943c157777adaec0849b60e718a0f163f7f03bc6f66e6eeefbfda139f57",
-                "license": "Mandor (MIT)"
+                "origin": "codicons",
+                "id": "github-inverted",
+                "sha256": "2dfcf263722bdb3b74fc0a3e80ffcbeab8d7c261a35ccb155aa683726136b263",
+                "license": "CC-BY-4.0"
             }
         },
         "origin-gitlab": {
             "state": "approved",
             "source": {
-                "origin": "own",
+                "origin": "simple-icons",
                 "file": "authoring/origin-gitlab.svg",
-                "sha256": "4fe7222338e912e4059fc05e4ddfb428e8d3093f923ffc4936a0ec7fff138a30",
-                "license": "Mandor (MIT)"
+                "sha256": "ef06c3d5d95afad82ffb6f83a6e0688c961655aff7e7e3a3671c512d5ca45b61",
+                "license": "CC0-1.0"
             }
         },
         "origin-local": {
@@ -621,6 +621,24 @@
                 "id": "split-vertical",
                 "sha256": "82c749b8c70e229dfaf051d855b9aa51e124bef527bbe46f137351e7d40932c8",
                 "license": "CC-BY-4.0"
+            }
+        },
+        "transport-socketio": {
+            "state": "approved",
+            "source": {
+                "origin": "simple-icons",
+                "file": "authoring/transport-socketio.svg",
+                "sha256": "3466f5a17ef8383c6e344e78ecfe6ee51787b3cf38503426c66f5d7575f5f0f7",
+                "license": "CC0-1.0"
+            }
+        },
+        "transport-websocket": {
+            "state": "approved",
+            "source": {
+                "origin": "own",
+                "file": "authoring/transport-websocket.svg",
+                "sha256": "a1e68cb834c38939e6b7dc1e2676fc4b4ab5118fc6d0009f822f871c53af703a",
+                "license": "Mandor (MIT)"
             }
         },
         "warning": {

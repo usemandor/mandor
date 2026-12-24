@@ -221,6 +221,13 @@
     --primitive-danger-hover: #b9282c;
     --primitive-danger-active: #a52327;
     --primitive-handle: #00a4f4;
+    --primitive-host-gitlab: #fc6d26;
+    --primitive-host-bitbucket-light: #0052cc;
+    --primitive-host-bitbucket-dark: #2684ff;
+    --primitive-host-azure-devops: #0078d7;
+    --primitive-transport-graphql: #e10098;
+    --primitive-transport-socketio-light: #010101;
+    --primitive-transport-socketio-dark: #ffffff;
     --primitive-markdown-light-canvas: #fffffe;
     --primitive-markdown-light-canvas-subtle: #f6f8fa;
     --primitive-markdown-light-fg: #24292f;

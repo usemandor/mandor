@@ -403,11 +403,12 @@ textarea,
 }
 
 /**
- * The brand colors of the known hosts: the one closed table the system accepts from outside
- * its tokens. A host the table does not know, and the local origin, draw in secondary text.
+ * The brand colors of the known hosts and of the transports of a connection: the one closed table
+ * the system accepts from outside its tokens. A host the table does not know, and the local origin,
+ * draw in secondary text. A transport with no colour of its own wears one of the window's.
  */
 [data-host='github'] {
-    color: var(--primitive-host-github);
+    color: var(--text-primary);
 }
 
 [data-host='gitlab'] {
@@ -415,11 +416,23 @@ textarea,
 }
 
 [data-host='bitbucket'] {
-    color: var(--primitive-host-bitbucket);
+    color: var(--host-bitbucket);
 }
 
 [data-host='azure-devops'] {
     color: var(--primitive-host-azure-devops);
+}
+
+[data-transport='graphql'] {
+    color: var(--primitive-transport-graphql);
+}
+
+[data-transport='socketio'] {
+    color: var(--transport-socketio);
+}
+
+[data-transport='websocket'] {
+    color: var(--text-iris);
 }
 
 [data-host='local'],

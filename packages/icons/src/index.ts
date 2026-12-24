@@ -94,6 +94,8 @@ export { SlidersIcon } from './sliders.js';
 export { SplitHorizontalIcon } from './split-horizontal.js';
 export { SplitVerticalIcon } from './split-vertical.js';
 export { TextIcon } from './text.js';
+export { TransportSocketioIcon } from './transport-socketio.js';
+export { TransportWebsocketIcon } from './transport-websocket.js';
 export { UnfoldIcon } from './unfold.js';
 export { UrlencodedIcon } from './urlencoded.js';
 export { WarningIcon } from './warning.js';

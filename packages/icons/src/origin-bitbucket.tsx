@@ -6,7 +6,13 @@ import { IconFrame } from './icon-frame.js';
 export function OriginBitbucketIcon(props: IconAppearanceProps) {
     return (
         <IconFrame {...props}>
-            <path d="M2.5 3 13.5 3 12.2 13 3.8 13ZM12.4 4 3.6 4 4.7 12 11.3 12Z" />
+            <path
+                d={
+                    'M1.35 1.608a0.455 0.455 0 0 0 -0.455 0.529l1.934 11.739c0.05 0.296 0.305 ' +
+                    '0.514 0.606 0.517H12.711a0.457 0.457 0 0 0 0.456 -0.383l1.938 -11.87a0.455 ' +
+                    '0.455 0 0 0 -0.455 -0.528zM9.493 10.092H6.532L5.73 5.906h4.481z'
+                }
+            />
         </IconFrame>
     );
 }

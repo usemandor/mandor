@@ -27,6 +27,8 @@ Color, contraste, superficies, bordes, sombras, radio, tipografía, iconos y mov
   recibir no es un éxito y no va en verde.
 - Los tonos categóricos (métodos, tipos, gráficos) son una familia aparte de los semánticos, de
   croma bajo, y no se reutilizan como estado.
+- **Las marcas ajenas** (conexiones y servidores) llevan su color oficial, sin aclarar ni
+  oscurecer: una tabla cerrada en los tokens, pintada por `data-transport` y `data-host`.
 - **Oscuro se rederiva, no se invierte.** En claro, el marco es un gris muy claro y la tarjeta
   blanca; en oscuro, el marco es el más hondo y la tarjeta sube un escalón. Lo que flota sube
   otro. Dos capas contiguas nunca comparten valor.

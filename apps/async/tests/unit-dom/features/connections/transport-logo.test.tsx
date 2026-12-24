@@ -1,8 +1,14 @@
-import type { ConnectionTransport } from '@mandor/schema';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { TransportSocketioIcon, TransportWebsocketIcon } from '@mandor/icons';
+import { CONNECTION_TRANSPORTS, type ConnectionTransport } from '@mandor/schema';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { TransportLogo } from '../../../../src/renderer/features/connections/components/transport/TransportLogo.js';
+
+const RUNTIME_SHEET = join(process.cwd(), 'packages', 'ui', 'src', 'styles', 'runtime.css');
 
 function draw(transport: ConnectionTransport): HTMLElement {
     const { container } = render(<TransportLogo transport={transport} />);
@@ -17,25 +23,24 @@ function draw(transport: ConnectionTransport): HTMLElement {
 }
 
 describe('the logo of a transport', () => {
-    it('draws the websocket mark in the hue this window gives it', () => {
-        const mark = draw('websocket');
+    it.each([
+        ['websocket', TransportWebsocketIcon],
+        ['socketio', TransportSocketioIcon],
+    ] as const)('draws the official mark of %s', (transport, Icon) => {
+        const { container } = render(<Icon />);
 
-        expect(mark.querySelector('[data-part="websocket-logo"]')).not.toBeNull();
-        expect(mark).toHaveClass('text-text-iris');
+        expect(draw(transport).querySelector('path')?.getAttribute('d')).toBe(
+            container.querySelector('path')?.getAttribute('d'),
+        );
     });
 
-    it('draws the socket.io mark in its own hue, out of the record keyed by the union', () => {
-        const mark = draw('socketio');
+    it('names its transport so the sheet can colour it, one rule for every transport', async () => {
+        const sheet = await readFile(RUNTIME_SHEET, 'utf8');
 
-        expect(mark.querySelector('[data-part="socket-io-logo"]')).not.toBeNull();
-        expect(mark).toHaveClass('text-text-secondary');
-    });
-
-    it('draws the graphql mark in the pink the other app gives it, shared with no other transport', () => {
-        const mark = draw('graphql');
-
-        expect(mark.querySelector('svg')).not.toBeNull();
-        expect(mark).toHaveClass('text-text-method-graphql');
+        for (const transport of CONNECTION_TRANSPORTS) {
+            expect(draw(transport)).toHaveAttribute('data-transport', transport);
+            expect(sheet).toContain(`[data-transport='${transport}']`);
+        }
     });
 
     /** The logo is decoration the transport carries: no reader is asked to stop at it. */

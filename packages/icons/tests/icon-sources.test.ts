@@ -9,7 +9,7 @@ const manifestPath = join(packageRoot, 'icon-sources.json');
 
 type CodiconSource = { origin: 'codicons'; id: string; sha256: string; license: string };
 type OwnSource = {
-    origin: 'own' | 'derived';
+    origin: 'own' | 'derived' | 'simple-icons';
     file: string;
     base?: string | undefined;
     sha256: string;
@@ -117,7 +117,9 @@ describe('the icon-sources manifest', () => {
         const manifest = await readManifest();
         const notice = await readFile(join(packageRoot, 'NOTICE.md'), 'utf8');
         const rows = [
-            ...notice.matchAll(/^\|\s*`([a-z-]+)`\s*\|\s*(propia|derivada de `[a-z0-9-]+`)\s*\|/gm),
+            ...notice.matchAll(
+                /^\|\s*`([a-z-]+)`\s*\|\s*(propia|simple-icons|derivada de `[a-z0-9-]+`)\s*\|/gm,
+            ),
         ].flatMap((match) => {
             const name = match[1];
             const origin = match[2];
@@ -149,6 +151,12 @@ describe('the icon-sources manifest', () => {
 
             if (origin === 'propia') {
                 expect(source.origin, `${name}: origen`).toBe('own');
+                continue;
+            }
+
+            if (origin === 'simple-icons') {
+                expect(source.origin, `${name}: origen`).toBe('simple-icons');
+                expect(source.license, `${name}: licencia`).toBe('CC0-1.0');
                 continue;
             }
 

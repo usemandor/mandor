@@ -29,7 +29,7 @@ describe('what opens a connection tab', () => {
 
         render(<ConnectionTransportMark connectionId="alpha" />, { wrapper: AppProviders });
 
-        expect(document.querySelector('[data-part="websocket-logo"]')).not.toBeNull();
+        expect(document.querySelector('[data-transport="websocket"]')).not.toBeNull();
         expect(screen.queryByRole('img', { name: 'Connected' })).toBeNull();
     });
 

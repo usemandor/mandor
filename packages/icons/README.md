@@ -7,7 +7,7 @@ paquete no conoce pantallas ni productos concretos.
 ## Arquitectura
 
 La fuente de verdad es [`icon-sources.json`](icon-sources.json): una entrada por intención con su
-fuente (de `@vscode/codicons` 0.0.46-24, propia o derivada), su hash y su estado. Las fuentes
+fuente (de `@vscode/codicons` 0.0.46-24, de simple-icons, propia o derivada), su hash y su estado. Las fuentes
 propias viven en [`authoring/`](authoring/). [`tools/build-icons.mjs`](tools/build-icons.mjs)
 lee el manifiesto con [`tools/read-icon-sources.mjs`](tools/read-icon-sources.mjs), normaliza
 cada SVG con [`tools/normalize-icon-svg.mjs`](tools/normalize-icon-svg.mjs) y genera los
@@ -46,8 +46,8 @@ contornos ya expandidos; un stroke editable vale solo en la mesa de dibujo.
 Cada fuente de [`authoring/`](authoring/) declara en el manifiesto su origen, hash,
 modificaciones y motivo. Al elegir un Codicon o dibujar una fuente propia, comprobarla a las
 tres escalas y sobre claro y oscuro: el detalle que se pierde a 14 o el peso que molesta a 24
-son motivo de descarte. Las marcas de proveedor se dibujan como símbolo contorneado con su
-nombre visible al lado; nunca logotipos huecos inventados.
+son motivo de descarte. Las marcas de proveedor y de transporte llevan su trazo oficial,
+también relleno; nunca una aproximación dibujada aquí.
 
 ## Uso
 

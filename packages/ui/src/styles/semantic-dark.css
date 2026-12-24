@@ -71,6 +71,8 @@
         --solid-danger: var(--primitive-red-light-11);
         --solid-danger-hover: var(--primitive-danger-hover);
         --solid-danger-active: var(--primitive-danger-active);
+        --host-bitbucket: var(--primitive-host-bitbucket-dark);
+        --transport-socketio: var(--primitive-transport-socketio-dark);
         --focus-ring: var(--primitive-accent-dark-9);
         --focus-ring-width: 1px;
     }
@@ -149,6 +151,8 @@
     --solid-danger: var(--primitive-red-light-11);
     --solid-danger-hover: var(--primitive-danger-hover);
     --solid-danger-active: var(--primitive-danger-active);
+    --host-bitbucket: var(--primitive-host-bitbucket-dark);
+    --transport-socketio: var(--primitive-transport-socketio-dark);
     --focus-ring: var(--primitive-accent-dark-9);
     --focus-ring-width: 1px;
 }
