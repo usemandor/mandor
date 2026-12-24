@@ -1,7 +1,7 @@
 import type { CollectionItemFields } from '@mandor/schema';
-import { selectGroupOfTab, shellStore } from '@mandor/shell';
 
 import { asyncBridge } from '../app/async-bridge.js';
+import { showConnection } from './show-connection.js';
 
 /** The item of the collection a connection's composer is asked to hold, and where it goes. */
 export type ItemForTab = {
@@ -26,12 +26,10 @@ export async function readItemIntoTab(
         path: input.path,
         workspaceId: input.workspaceId,
     });
-    const group = selectGroupOfTab(shellStore.getState(), input.connectionId);
 
-    if (group === null) {
+    if (!showConnection(input.connectionId)) {
         return;
     }
 
-    shellStore.getState().setActiveTab(group, input.connectionId);
     place(result.ok ? result.value : null);
 }

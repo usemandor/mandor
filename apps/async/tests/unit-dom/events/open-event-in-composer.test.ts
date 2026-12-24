@@ -2,11 +2,13 @@ import { collectionStore } from '@mandor/collections';
 import type { CollectionNode } from '@mandor/schema';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { selectActiveTabId, shellStore } from '@mandor/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
 import { openEventInComposer } from '../../../src/renderer/events/open-event-in-composer.js';
+import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
+import { portDialing } from '../support/outbound-port-of.js';
 
 vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
     success({ kind: 'message', name: 'saludo', payload: 'hola', payloadType: 'json' }),
@@ -37,7 +39,14 @@ async function flush(connectionId: string): Promise<void> {
     });
 }
 
+let release = (): void => undefined;
+
+afterEach(() => {
+    release();
+});
+
 beforeEach(() => {
+    release = registerOutboundPort(portDialing({ alpha: 'websocket', beta: 'socketio' }));
     shellStore.getState().reset();
     collectionStore.getState().setNodes(NODES);
     composerEventsStore.getState().reset();

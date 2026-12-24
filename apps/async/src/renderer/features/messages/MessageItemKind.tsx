@@ -10,8 +10,8 @@ import { MessagePanel } from './components/panel/MessagePanel.js';
 /**
  * What Async knows that the collection does not: an item of kind message is drawn by this feature.
  * The package never names the kind, so Sync declares its own and neither sees the other.
- * Choosing an event lands it in the composer of the connection the user works in, and only
- * when no connection is open does it fall through to a tab of its own.
+ * Choosing a message mounts it on an open WebSocket or Socket.IO connection, and only when none
+ * takes it does it fall through to a tab of its own.
  */
 export function MessageItemKind() {
     return (

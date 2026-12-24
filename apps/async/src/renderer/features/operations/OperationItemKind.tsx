@@ -17,8 +17,8 @@ const OperationPanelLoaded = lazy(async () => ({
 
 /**
  * What Async knows that the collection does not: an item of kind operation is drawn by this
- * feature. Choosing an operation lands it in the composer of the GraphQL connection the user
- * works in, and only when no such connection is in front does it fall through to a tab of its own.
+ * feature. Choosing an operation mounts it on an open GraphQL connection, and only when none
+ * takes it does it fall through to a tab of its own.
  */
 export function OperationItemKind() {
     return (

@@ -21,6 +21,7 @@ export {
 export { itemPartsOf, itemResource } from './lib/item-resource.js';
 export { loadCollection } from './lib/load-collection.js';
 export { openItem } from './lib/open-item.js';
+export { ITEM_TAB_KIND } from './item-tab-kind.js';
 export { siblingNames } from './lib/sibling-names.js';
 export { itemTrail } from './lib/item-trail.js';
 export { itemNameOf } from './lib/item-name.js';
