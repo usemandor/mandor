@@ -1,7 +1,7 @@
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { allByPart, byPart } from '@mandor/ui/testing';
 import { MARKDOWN_PREVIEW_EVENT } from '@mandor/ui';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DocWrite } from '../src/components/surface/DocWrite.js';
@@ -58,30 +58,12 @@ describe('the doc written as markdown', () => {
         expect((await editorAt(0)).wraps()).toBe(true);
     });
 
-    it('opens the page from the band, naming the chord that does the same', () => {
-        const { onView } = write();
-
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Open the preview beside it (Ctrl+K V)' }),
-        );
-
-        expect(onView).toHaveBeenCalledWith({ preview: true });
-    });
-
-    it('closes the page from the same button', () => {
-        const { onView } = write(true);
-
-        fireEvent.click(screen.getByRole('button', { name: /^Close the preview \(/ }));
-
-        expect(onView).toHaveBeenCalledWith({ preview: false });
-    });
-
-    /** `Ctrl+K V` is pressed in the editor, which knows nothing of the band: it is heard here. */
+    /** `Ctrl+K V` is pressed in the editor, which knows nothing of the rail: it is heard here. */
     it('opens the page when the chord climbs out of the editor', () => {
         const { container, onView } = write();
 
         act(() => {
-            byPart('doc-body', container).dispatchEvent(
+            byPart('doc-write', container).firstElementChild?.dispatchEvent(
                 new CustomEvent(MARKDOWN_PREVIEW_EVENT, { bubbles: true }),
             );
         });
@@ -89,11 +71,16 @@ describe('the doc written as markdown', () => {
         expect(onView).toHaveBeenCalledWith({ preview: true });
     });
 
-    it('goes back to the page from the last button of its band', () => {
-        const { onView } = write();
+    /** The same chord goes back: it walks between the two ways of writing. */
+    it('closes the page when the chord is pressed with the page beside the markdown', () => {
+        const { container, onView } = write(true);
 
-        fireEvent.click(screen.getByRole('button', { name: 'View' }));
+        act(() => {
+            byPart('doc-write', container).firstElementChild?.dispatchEvent(
+                new CustomEvent(MARKDOWN_PREVIEW_EVENT, { bubbles: true }),
+            );
+        });
 
-        expect(onView).toHaveBeenCalledWith({ mode: 'read' });
+        expect(onView).toHaveBeenCalledWith({ preview: false });
     });
 });

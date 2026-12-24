@@ -747,6 +747,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   El body de la respuesta de Request la usa para formato, vista previa, ajuste de líneas, copiar y
   guardar; al pie lleva una línea con cuánto llegó y «Cargar más», que desaparece cuando el body
   está entero y ordenado.
+  Las docs la llevan sin banda propia encima y cada vista ofrece solo a dónde se puede ir: leyendo,
+  «Editar»; escribiendo, «Leer» y «Vista previa» al lado, que se enciende y apaga (Ctrl+K V). Lo que
+  el sitio añade, como enviar en la descripción de Realtime, va primero.
 - Pestañas de la rejilla: inactiva sin relleno, activa con `surface-tab-active`, nunca acento.
 - Foco sin anillo exterior: `data-focus-frame` recolorea un borde propio de 1 px. Un control se
   rellena (`surface-control`) con borde transparente que el foco recolorea y el error pinta.

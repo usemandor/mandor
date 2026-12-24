@@ -21,11 +21,11 @@ function openTab() {
     });
 }
 
-/** What the band offers says which side the tab is on: the way back is only on the editor. */
+/** What the rail offers says which side the tab is on: the way back is only on the editor. */
 async function writing(): Promise<boolean> {
-    await screen.findByRole('button', { name: /^(View|Edit)$/ });
+    await screen.findByRole('button', { name: /^(Read|Edit)$/ });
 
-    return screen.queryByRole('button', { name: 'View' }) !== null;
+    return screen.queryByRole('button', { name: 'Read' }) !== null;
 }
 
 function onDisk(text: string): void {

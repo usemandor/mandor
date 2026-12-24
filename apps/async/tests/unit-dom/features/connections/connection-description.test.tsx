@@ -1,6 +1,7 @@
 import { shellStore } from '@mandor/shell';
+import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
@@ -94,6 +95,22 @@ describe('the description of a connection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
         expect((await editorAt(0)).text()).toBe('# Ya escrito\n');
+    });
+
+    /** The doc has a rail of its own: the connection hands it the send, so there is one bar. */
+    it('has one rail beside it, with the send first and the way to write the doc last', () => {
+        show('alpha');
+        open('Description');
+
+        const description = within(byPart('connection-description'));
+        const rail = description.getByRole('toolbar', { name: 'Editor actions' });
+        const controls = [...rail.querySelectorAll('button')].map((button) =>
+            button.getAttribute('aria-label'),
+        );
+
+        expect(controls.at(0)).toBe('Send');
+        expect(controls.at(-1)).toBe('Edit');
+        expect(description.getAllByRole('toolbar')).toHaveLength(1);
     });
 
     /** Composing is what the panel is for; the description is read when it is wanted. */

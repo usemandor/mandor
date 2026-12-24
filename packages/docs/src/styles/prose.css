@@ -4,8 +4,8 @@
     font-style: italic;
 }
 
-/** Viewer, band, editor and page are one canvas: nothing is painted as a strip of its own. */
-[data-part='doc-surface'],
+/** Viewer, editor and page are one canvas. The rail beside it stands on the card, as any rail. */
+[data-part='doc-body'],
 [data-part='doc-page'] {
     background: var(--markdown-canvas);
 }
@@ -19,6 +19,11 @@
 [data-part='markdown']
     :is([data-part='doc-alert'], [data-part='doc-diagram'], [data-part='doc-code-block']) {
     margin: 0 0 16px;
+
+    /* The block that closes a doc closes it like any other: the air under it is the page's. */
+    &:last-child {
+        margin-block-end: 0;
+    }
 }
 
 /** The block holds the margin; the code inside it sits flush. */

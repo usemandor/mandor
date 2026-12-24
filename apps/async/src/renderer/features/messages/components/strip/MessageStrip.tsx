@@ -2,8 +2,6 @@ import { useEditorIssueMessage, useMessages, useSchemaWords } from '@mandor/i18n
 import { applyGeneratedPayload, withSchemaToValue } from '@mandor/validate';
 import type { MessagePayloadType } from '@mandor/schema';
 import {
-    EditorRail,
-    EditorRailFrame,
     EditorRailRule,
     SchemaPane,
     Tabs,
@@ -150,14 +148,13 @@ export function MessageStrip({
                     </TabsList>
                 </TabsStrip>
                 <TabsPanel value="description">
-                    <EditorRailFrame>
-                        <MessageDescription
-                            onChange={onDescriptionChange}
-                            resource={resource}
-                            value={description}
-                        />
-                        <EditorRail label={editorWords('rail')}>{lead}</EditorRail>
-                    </EditorRailFrame>
+                    <MessageDescription
+                        onChange={onDescriptionChange}
+                        resource={resource}
+                        value={description}
+                    >
+                        {lead}
+                    </MessageDescription>
                 </TabsPanel>
                 <TabsPanel value="payload">
                     <SchemaPane

@@ -134,6 +134,18 @@ describe('the strip of a message', () => {
         },
     );
 
+    /** The doc has a rail of its own: the message hands it the buttons, so there is one bar. */
+    it('draws one rail beside the description, with the way to write it under the send', () => {
+        draw('description');
+
+        const rail = screen.getByRole('toolbar', { name: 'Editor actions' });
+        const send = within(rail).getByRole('button', { name: 'Send' });
+        const edit = within(rail).getByRole('button', { name: 'Edit' });
+
+        expect(screen.getAllByRole('toolbar')).toHaveLength(1);
+        expect(send.compareDocumentPosition(edit)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
     it('sends through the only live connection from the rail', () => {
         const { onSend } = draw('payload');
 
