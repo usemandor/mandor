@@ -6,15 +6,13 @@ type NoticeTitleProps = PropsWithChildren<{
 }>;
 
 /**
- * The first line, in the band the glyph, the action and the way out stand centred on. It cuts at
- * two lines; the count stands after it and is never cut with it.
+ * The first line, in the band the glyph, the action and the way out stand centred on. The count
+ * stands after it, so whoever cuts the title never cuts the count with it.
  */
 export function NoticeTitle({ children, count }: NoticeTitleProps) {
     return (
         <div className="my-1 flex items-start gap-gap-icon-text" data-part="notice-title">
-            <div className="line-clamp-2 min-w-0 text-sm break-words text-text-primary">
-                {children}
-            </div>
+            <div className="min-w-0 text-sm break-words text-text-primary">{children}</div>
             <NoticeCount count={count} />
         </div>
     );

@@ -27,7 +27,10 @@ type ToastItemProps = {
     toast: ToastSpec;
 };
 
-/** One floating notice. Never the only copy of what it says. */
+/**
+ * One floating notice. Never the only copy of what it says: it cuts its title at two lines and its
+ * detail at three, so it never grows into a wall, and the record of notices keeps them whole.
+ */
 export function ToastItem({ closeLabel, onDismiss, toast }: ToastItemProps) {
     return (
         <ToastPrimitive.Root
@@ -47,7 +50,7 @@ export function ToastItem({ closeLabel, onDismiss, toast }: ToastItemProps) {
                 <NoticeText>
                     <NoticeTitle count={toast.count}>
                         <ToastPrimitive.Title asChild>
-                            <span>{toast.title}</span>
+                            <span className="line-clamp-2">{toast.title}</span>
                         </ToastPrimitive.Title>
                     </NoticeTitle>
                     <ToastDetail detail={toast.detail} />
@@ -69,7 +72,7 @@ function ToastDetail({ detail }: { detail: ToastSpec['detail'] }) {
     return (
         <NoticeDetail>
             <ToastPrimitive.Description asChild>
-                <span>{detail}</span>
+                <span className="line-clamp-3">{detail}</span>
             </ToastPrimitive.Description>
         </NoticeDetail>
     );

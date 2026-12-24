@@ -62,14 +62,14 @@ describe('the shape of a notice', () => {
         expect(onClose).toHaveBeenCalledOnce();
     });
 
-    it('cuts the title at two lines and the detail at three', () => {
+    it('says all of it: cutting is up to whoever floats it', () => {
         draw();
 
-        expect(screen.getByText('Sin conexión')).toHaveClass('line-clamp-2', 'text-sm');
-        expect(byPart('notice-detail')).toHaveClass('line-clamp-3', 'text-text-secondary');
+        expect(screen.getByText('Sin conexión').className).not.toMatch(/line-clamp|truncate/u);
+        expect(byPart('notice-detail').className).not.toMatch(/line-clamp|truncate/u);
     });
 
-    it('counts after the title, outside what the title cuts, and says nothing of one', () => {
+    it('counts after the title, outside its text, and says nothing of one', () => {
         draw({ count: 3 });
 
         expect(byPart('notice-count')).toHaveTextContent('×3');

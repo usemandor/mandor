@@ -763,8 +763,8 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   380 px, en la esquina que diga Ajustes (abajo a la derecha si no se toca; al cambiarla sale uno
   de muestra) y sin tapar las barras de título ni de estado. El cuarto saca al más viejo. El de
   error no se cierra solo; los demás, a los 4 o 6 s, y el tiempo se detiene con el puntero o el
-  foco dentro. La campana lista errores y advertencias con su hora y «Borrar todo»; abierta,
-  retira los flotantes y lo nuevo entra en la lista.
+  foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
+  abierta, retira los flotantes y lo nuevo entra en la lista.
 - Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar,
   abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos;
   editor: fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de

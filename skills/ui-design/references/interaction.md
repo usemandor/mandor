@@ -105,11 +105,11 @@ Dos canales, y ninguno más:
 | Registro | lo permanente y copiable: lo que hizo la red o el proceso | una entrada en la tarjeta de lo que vuelve  |
 
 **El aviso tiene una sola forma**, flotando y en la lista de la campana: icono de 16 en el color
-de su tono, sin caja; título normal de hasta dos líneas; detalle en gris de hasta tres; `×N` tras
-el título; como mucho **una** acción (botón secundario pequeño, nunca un enlace ni bajo el texto)
-y el cierre, los dos en la línea del título. Icono, primera línea, acción y cierre comparten
-centro; un aviso de una línea mide lo que una cabecera (40). En la lista, el texto termina con la
-hora.
+de su tono, sin caja; título normal; detalle en gris; `×N` tras el título; como mucho **una**
+acción (botón secundario pequeño, nunca un enlace ni bajo el texto) y el cierre, los dos en la
+línea del título. Icono, primera línea, acción y cierre comparten centro; un aviso de una línea
+mide lo que una cabecera (40). Flotando corta el título a dos líneas y el detalle a tres; la lista
+los enseña enteros y termina con la hora.
 
 - **Flotante**: 380 de ancho, superficie, borde, radio y sombra de menú; a 8 del borde de la
   ventana y de la barra de título o de estado, que nunca tapa.

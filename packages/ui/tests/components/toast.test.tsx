@@ -150,10 +150,10 @@ describe('the toast channel', () => {
             return;
         }
 
-        expect(within(toast).getByText('Todo mal').parentElement).toHaveClass('line-clamp-2');
-        expect(
-            within(toast).getByText('El server tardó 30 segundos en responder.').parentElement,
-        ).toHaveClass('line-clamp-3');
+        expect(within(toast).getByText('Todo mal')).toHaveClass('line-clamp-2');
+        expect(within(toast).getByText('El server tardó 30 segundos en responder.')).toHaveClass(
+            'line-clamp-3',
+        );
     });
 
     /**

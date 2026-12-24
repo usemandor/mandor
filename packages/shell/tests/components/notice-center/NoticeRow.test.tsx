@@ -75,6 +75,18 @@ describe('a row of the notice centre', () => {
         );
     });
 
+    /** The floating one cuts them; this is where the rest of the message is read. */
+    it('shows a long title and a long detail whole', () => {
+        const title = 'No se pudo leer '.repeat(20).trim();
+        const detail = 'pedidos.request.yaml '.repeat(20).trim();
+
+        draw(notice({ detail, title }));
+
+        expect(byPart('notice-title')).toHaveTextContent(title);
+        expect(byPart('notice-detail')).toHaveTextContent(detail);
+        expect(byPart('notice-text').innerHTML).not.toMatch(/line-clamp|truncate/u);
+    });
+
     it('is told apart by its tone', () => {
         draw(notice({ tone: 'warning' }));
 
