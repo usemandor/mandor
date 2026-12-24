@@ -20,7 +20,7 @@ export type UnsavedAsk = {
 };
 
 /** The words of one question; `discard` replaces «don't save» where nothing could be saved. */
-export type UnsavedWords = { body: string; discard?: string; title: string };
+type UnsavedWords = { body: string; discard?: string; title: string };
 
 type UnsavedQuestion = {
     /** The question that waits for a word, with the way to give it; nothing while no one asks. */
