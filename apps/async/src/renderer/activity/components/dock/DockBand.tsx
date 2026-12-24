@@ -34,14 +34,22 @@ export function DockBand({ children, entry }: DockBandProps) {
             className="flex h-section shrink-0 items-center gap-gap-tight px-pad-panel"
             data-part="activity-dock-head"
         >
+            {/* band-policy: one-line — the figures that do not fit wrap out of sight, never cut. */}
             <div
-                className="me-auto flex min-w-0 items-center gap-gap-control text-xs tabular-nums"
+                className="me-auto flex h-row min-w-0 flex-wrap items-center gap-x-gap-tight overflow-hidden text-xs tabular-nums"
                 data-part="activity-dock-summary"
             >
-                <EntryMark entry={entry} label={hint} />
-                <span className="shrink-0 font-semibold text-text-primary">{title}</span>
-                <DockName name={name} />
-                <span className="shrink-0 text-text-secondary">{figures.join(' · ')}</span>
+                {/* band-policy: one-line — as high as the row, so the next line stays out of sight. */}
+                <span className="me-gap-tight flex h-row min-w-0 items-center gap-gap-control">
+                    <EntryMark entry={entry} label={hint} />
+                    <span className="shrink-0 font-semibold text-text-primary">{title}</span>
+                    <DockName name={name} />
+                </span>
+                {figures.map((figure, position) => (
+                    <span className="shrink-0 text-text-secondary" key={figure}>
+                        {position === 0 ? figure : ` · ${figure}`}
+                    </span>
+                ))}
             </div>
             {children}
             <DockClose />
@@ -55,7 +63,7 @@ function DockName({ name }: { name: string | undefined }) {
         return null;
     }
 
-    return <span className="min-w-0 truncate text-text-secondary">{name}</span>;
+    return <span className="max-w-45 min-w-0 truncate text-text-secondary">{name}</span>;
 }
 
 function DockClose() {

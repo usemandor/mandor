@@ -30,15 +30,12 @@ export function ActivityTally({ entries }: ActivityTallyProps) {
             data-part="activity-tally"
         >
             <span>{entries.length}</span>
-            {/* Inline, so the line it does not fit in ends in an ellipsis: a flex row only cuts it. */}
-            <span className="min-w-0 truncate">
-                <TallySide side="inbound" tally={tally.inbound}>
-                    <ArrowInboundIcon size="xs" />
-                </TallySide>
-                <TallySide side="outbound" tally={tally.outbound}>
-                    <ArrowOutboundIcon size="xs" />
-                </TallySide>
-            </span>
+            <TallySide side="inbound" tally={tally.inbound}>
+                <ArrowInboundIcon size="xs" />
+            </TallySide>
+            <TallySide side="outbound" tally={tally.outbound}>
+                <ArrowOutboundIcon size="xs" />
+            </TallySide>
         </span>
     );
 }
@@ -54,15 +51,23 @@ function TallySide({ children, side, tally }: TallySideProps) {
     const { ink, label } = SIDES[side];
 
     return (
-        <span className="me-gap-control last:me-0" data-part="activity-tally-side">
-            <span
-                aria-label={messages(label)}
-                className={cn('me-gap-tight inline-block align-middle', ink)}
-                role="img"
-            >
-                {children}
+        // band-policy: one-line — a weight that does not fit wraps out of sight: whole or absent.
+        <span
+            className="flex h-row min-w-min flex-wrap items-center gap-x-gap-tight overflow-hidden @max-md:hidden"
+            data-part="activity-tally-side"
+        >
+            {/* band-policy: one-line — as high as the row, so the next line stays out of sight. */}
+            <span className="flex h-row items-center gap-gap-tight">
+                <span
+                    aria-label={messages(label)}
+                    className={cn('flex shrink-0 items-center', ink)}
+                    role="img"
+                >
+                    {children}
+                </span>
+                {formatNumber(tally.count, language)}
             </span>
-            {`${formatNumber(tally.count, language)} · ${formatBytes(tally.bytes, language)}`}
+            <span>{` · ${formatBytes(tally.bytes, language)}`}</span>
         </span>
     );
 }
