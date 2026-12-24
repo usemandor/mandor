@@ -24,6 +24,15 @@ export async function createWorkspace(page: Page, name: string): Promise<void> {
     await expect(page.getByRole('dialog')).toBeHidden();
 }
 
+/** What acts on the open workspace is a line of the menu of its row. */
+export async function chooseOnOpenWorkspace(page: Page, line: string): Promise<void> {
+    await page
+        .locator('[data-part="workspace-row"][data-active="true"]')
+        .getByRole('button', { name: 'Workspace options' })
+        .click();
+    await page.getByRole('menuitem', { exact: true, name: line }).click();
+}
+
 /** A workspace of its own, made from the one that is open, with a document read into its preview. */
 export async function previewInNewWorkspace(
     page: Page,
@@ -80,7 +89,7 @@ export async function exportWorkspace(
     { file, name }: { file: string; name: string },
     exportsDir: string,
 ): Promise<string> {
-    await page.getByRole('button', { name: 'Export a workspace' }).click();
+    await chooseOnOpenWorkspace(page, 'Export');
 
     const tree = page.locator('[data-part="choice-tree"]');
 

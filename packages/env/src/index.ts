@@ -1,5 +1,6 @@
 export { AuthEditor } from './components/auth/AuthEditor.js';
-export { WorkspaceAuthAction } from './components/auth/WorkspaceAuthAction.js';
+export { WorkspaceAuthDialog } from './components/auth/WorkspaceAuthDialog.js';
+export { WorkspaceAuthItem } from './components/auth/WorkspaceAuthItem.js';
 export { EnvironmentPicker } from './components/picker/EnvironmentPicker.js';
 export { EnvironmentSelect } from './components/picker/EnvironmentSelect.js';
 export { ForgetScriptVariablesButton } from './components/commands/ForgetScriptVariablesButton.js';

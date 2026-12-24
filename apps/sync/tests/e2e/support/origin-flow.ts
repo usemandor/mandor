@@ -67,7 +67,7 @@ export async function remoteLog(bare: string): Promise<string[]> {
  */
 export async function addOrigin(page: Page, input: { name: string; url: string }): Promise<void> {
     await page.getByRole('button', { exact: true, name: LOCAL }).click();
-    await page.getByRole('menuitem', { name: 'Gestionar orígenes' }).click();
+    await page.getByRole('menuitem', { name: 'Administrar orígenes' }).click();
     await page.getByRole('button', { name: 'Añadir origen' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Añadir origen' });

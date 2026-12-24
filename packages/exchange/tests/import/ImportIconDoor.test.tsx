@@ -16,20 +16,29 @@ afterEach(() => {
     shellStore.getState().reset();
 });
 
-describe('the door of a collection import', () => {
+describe('the door of an import', () => {
     it('is an icon that opens the import once a workspace is open', () => {
         const onOpen = vi.fn();
 
         shellStore.getState().setActiveWorkspace('personal');
-        render(<ImportIconDoor onOpen={onOpen} />, { wrapper: AppProviders });
+        render(<ImportIconDoor onOpen={onOpen} scope="collection" />, { wrapper: AppProviders });
         fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
 
         expect(onOpen).toHaveBeenCalledTimes(1);
     });
 
     it('waits while no workspace is open, because the collection would have nowhere to go', () => {
-        render(<ImportIconDoor onOpen={vi.fn()} />, { wrapper: AppProviders });
+        render(<ImportIconDoor onOpen={vi.fn()} scope="collection" />, { wrapper: AppProviders });
 
         expect(screen.getByRole('button', { name: 'Import a document' })).toBeDisabled();
+    });
+
+    it('asks for a workspace of its own without one open, because it makes it', () => {
+        const onOpen = vi.fn();
+
+        render(<ImportIconDoor onOpen={onOpen} scope="workspace" />, { wrapper: AppProviders });
+        fireEvent.click(screen.getByRole('button', { name: 'Import a workspace' }));
+
+        expect(onOpen).toHaveBeenCalledTimes(1);
     });
 });

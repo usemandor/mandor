@@ -43,6 +43,18 @@ describe('the workspace menu', () => {
         expect(screen.getByRole('button', { name: /No workspace/ })).toBeVisible();
     });
 
+    /** The list says which one is open the way the list of origins does: by the weight of its line. */
+    it('marks the line of the open workspace and no other', () => {
+        workspacesStore.getState().setWorkspaces([EVENTS, ORDERS]);
+        shellStore.getState().setActiveWorkspace('events');
+
+        render(<WorkspaceMenu onManage={vi.fn()} />, { wrapper: Wrapper });
+        openMenu();
+
+        expect(screen.getByRole('menuitem', { name: 'Events' })).toHaveClass('font-semibold');
+        expect(screen.getByRole('menuitem', { name: 'Orders' })).not.toHaveClass('font-semibold');
+    });
+
     it('switches the active workspace', () => {
         workspacesStore.getState().setWorkspaces([EVENTS, ORDERS]);
         shellStore.getState().setActiveWorkspace('events');

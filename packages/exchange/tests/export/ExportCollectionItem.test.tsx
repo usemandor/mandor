@@ -30,6 +30,6 @@ describe('the line of the menu of a collection that takes it out', () => {
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Export…' }));
         stop();
 
-        expect(heard).toHaveBeenCalledWith({ collection: 'pedidos' });
+        expect(heard).toHaveBeenCalledWith({ scope: 'collection', collection: 'pedidos' });
     });
 });

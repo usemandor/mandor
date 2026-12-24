@@ -23,6 +23,7 @@ function tableOf(
                     notice="syncFailed"
                     onCheck={vi.fn()}
                     onEmpty={vi.fn()}
+                    onOpen={vi.fn()}
                     onRemove={vi.fn()}
                     onRenameCancel={vi.fn()}
                     onRenameCommit={vi.fn()}
@@ -51,6 +52,13 @@ describe('OriginTable', () => {
         tableOf([TEAM], { [TEAM.id]: false });
 
         expect(screen.getByRole('img', { name: 'No response' })).toBeVisible();
+    });
+
+    it('marks the open origin and no other', () => {
+        tableOf([LOCAL, TEAM], {}, TEAM.id);
+
+        expect(screen.getByRole('cell', { name: /^Team\s*Open$/u })).toBeVisible();
+        expect(screen.getByRole('cell', { name: 'Local' })).toBeVisible();
     });
 
     it('says the notice only in the row of the open origin', () => {

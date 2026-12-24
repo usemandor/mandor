@@ -1,7 +1,7 @@
 import type { OutlineNode } from '@mandor/interop-core';
 import { success } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ExportDialogAction } from '../../src/export/components/dialog/ExportDialogAction.js';
@@ -28,7 +28,7 @@ beforeEach(() => {
 const FORMATS: ExportChoices = [{ id: 'asyncapi', label: 'AsyncAPI' }];
 
 describe('the export action', () => {
-    it('is a button, on the workspace scope, that opens the dialog with the outline asked for', async () => {
+    it('opens on the workspace when its line rings, with the outline asked for', async () => {
         vi.spyOn(bridge.export, 'outline').mockResolvedValue(
             success({ name: 'Pasarela', nodes: NODES }),
         );
@@ -37,7 +37,11 @@ describe('the export action', () => {
             wrapper: AppProviders,
         });
 
-        fireEvent.click(screen.getByRole('button', { name: 'Export a workspace' }));
+        expect(screen.queryByRole('button')).toBeNull();
+
+        act(() => {
+            requestExport({ scope: 'workspace' });
+        });
 
         await waitFor(() => {
             expect(screen.getByText('Pasarela')).toBeVisible();
@@ -50,7 +54,7 @@ describe('the export action', () => {
         });
     });
 
-    it('has no button on the collection scope: it waits for the line of a menu to ring it', async () => {
+    it('opens on one collection when the line of its menu rings, and not for the workspace', async () => {
         vi.spyOn(bridge.export, 'outline').mockResolvedValue(
             success({ name: 'Orders API', nodes: NODES }),
         );
@@ -59,10 +63,14 @@ describe('the export action', () => {
             wrapper: AppProviders,
         });
 
-        expect(screen.queryByRole('button', { name: 'Export a workspace' })).toBeNull();
+        act(() => {
+            requestExport({ scope: 'workspace' });
+        });
+
+        expect(screen.queryByRole('dialog')).toBeNull();
 
         act(() => {
-            requestExport({ collection: 'pedidos' });
+            requestExport({ scope: 'collection', collection: 'pedidos' });
         });
 
         await waitFor(() => {

@@ -8,7 +8,7 @@ import {
     syncNoticeOf,
     useShellStore,
 } from '@mandor/shell';
-import { Button } from '@mandor/ui';
+import { Button, PageActions, PageDescription, PageHeader, PageTitle } from '@mandor/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { checkOrigin } from '../../lib/check-origin.js';
@@ -27,8 +27,8 @@ type OriginsPanelProps = {
 };
 
 /**
- * The management page of the origins: a title that says where the work lives, the action that
- * adds one under it, and the table below — every remote origin asked once as the page opens.
+ * The management page of the origins: a head that says where the work lives, with the action that
+ * adds one on it, and the table below — every remote origin asked once as the page opens.
  * All inside the reading width of the app, like every page of the window. Main owns the list;
  * the panel only asks.
  */
@@ -88,28 +88,19 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
             data-part="origins-panel"
         >
             <div
-                className="mx-auto flex h-full w-full max-w-2xl flex-col gap-gap-section overflow-y-auto p-pad-panel pt-gap-section"
+                className="mx-auto flex h-full w-full max-w-2xl flex-col gap-gap-group overflow-y-auto p-pad-panel pt-gap-section"
                 data-part="origin-list"
             >
-                <header className="flex flex-col gap-gap-control">
-                    <h1 className="text-lg font-semibold text-text-primary" id="origins-heading">
-                        {messages('heading')}
-                    </h1>
-                    <p className="text-sm text-text-secondary">{messages('subtitle')}</p>
-                </header>
-                <div className="flex items-center gap-gap-control" data-part="origin-actions">
-                    <Button
-                        className="gap-gap-control"
-                        onClick={() => {
-                            actions.openAdd();
-                        }}
-                        size="sm"
-                        variant="secondary"
-                    >
-                        <AddIcon size="sm" />
-                        {messages('addAction')}
-                    </Button>
-                </div>
+                <PageHeader>
+                    <PageTitle id="origins-heading">{messages('heading')}</PageTitle>
+                    <PageDescription>{messages('subtitle')}</PageDescription>
+                    <PageActions>
+                        <Button onClick={actions.openAdd} size="sm" variant="secondary">
+                            <AddIcon size="sm" />
+                            {messages('addAction')}
+                        </Button>
+                    </PageActions>
+                </PageHeader>
                 <ConflictList conflicts={conflicts} />
                 <OriginTable
                     activeOriginId={activeOriginId}
@@ -117,6 +108,9 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                     notice={notice}
                     onCheck={check}
                     onEmpty={actions.askEmpty}
+                    onOpen={(origin) => {
+                        onSwitch(origin.id);
+                    }}
                     onRemove={actions.askRemove}
                     onRenameCancel={actions.cancelRename}
                     onRenameCommit={actions.rename}

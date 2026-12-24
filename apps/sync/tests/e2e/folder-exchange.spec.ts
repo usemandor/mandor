@@ -4,7 +4,12 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { localRepo, PERSONAL, workspaceDir } from './support/disk-names.js';
-import { exportWorkspace, importWorkspace, openWorkspacesPanel } from './support/exchange-flow.js';
+import {
+    chooseOnOpenWorkspace,
+    exportWorkspace,
+    importWorkspace,
+    openWorkspacesPanel,
+} from './support/exchange-flow.js';
 import { applyImport, dropTexts, pickerOf, previewOf } from './support/import-flow.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
@@ -192,7 +197,7 @@ test('the tab of each folder shows the doc that came back with it', async () => 
 
 test('the export says what Postman does not keep of a folder, on the row of that folder', async () => {
     await openWorkspacesPanel(page, SECOND);
-    await page.getByRole('button', { name: 'Export a workspace' }).click();
+    await chooseOnOpenWorkspace(page, 'Export');
     await page.locator('[data-part="export-format"]').click();
     await page
         .locator('[role^="menuitem"]')

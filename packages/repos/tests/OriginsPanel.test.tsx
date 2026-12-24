@@ -68,7 +68,7 @@ describe('the origins panel', () => {
     it('lists every origin in its table, the local one first', async () => {
         await panel();
 
-        expect(screen.getByRole('cell', { name: 'Local' })).toBeVisible();
+        expect(screen.getByRole('cell', { name: /^Local/u })).toBeVisible();
         expect(screen.getByRole('cell', { name: 'Team' })).toBeVisible();
     });
 
@@ -160,6 +160,19 @@ describe('the origins panel', () => {
             });
             expect(listed).toHaveBeenCalled();
         });
+    });
+
+    it('opens another origin from the menu of its row, through the order of the app', async () => {
+        const onSwitch = vi.fn();
+
+        await panel(onSwitch);
+
+        expect(screen.getByRole('cell', { name: /^Local\s*Open$/u })).toBeVisible();
+
+        rowMenuOf('Team');
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
+
+        expect(onSwitch).toHaveBeenCalledWith('team');
     });
 
     it('empties an origin only after its name is typed by hand', async () => {

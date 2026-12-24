@@ -1,7 +1,7 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
 import type { ListedWorkspace } from '@mandor/ipc';
 import { WorkspaceIcon } from '@mandor/icons';
-import { InlineNameInput, TableRowActions } from '@mandor/ui';
+import { Badge, InlineNameInput, TableRowActions } from '@mandor/ui';
 
 import { formatModified } from '../../lib/format-modified.js';
 import { WorkspaceRowMenu } from '../menu/WorkspaceRowMenu.js';
@@ -10,6 +10,7 @@ type WorkspaceRowProps = {
     workspace: ListedWorkspace;
     active: boolean;
     renaming: boolean;
+    onOpen: () => void;
     onRenameRequest: () => void;
     /** Answers whether the name was worth asking main about; the input keeps the row otherwise. */
     onRenameCommit: (name: string) => boolean;
@@ -18,13 +19,15 @@ type WorkspaceRowProps = {
 };
 
 /**
- * One workspace of the table. The row is reading; the way in is the workspace selector of the
- * window, and the only writing it does is the rename, in place, the way the collection renames.
+ * One workspace of the table. The row is reading and marks the open one; the way into another is
+ * a line of its menu, and the only writing it does is the rename, in place, the way the
+ * collection renames.
  */
 export function WorkspaceRow({
     workspace,
     active,
     renaming,
+    onOpen,
     onRenameRequest,
     onRenameCommit,
     onRenameCancel,
@@ -36,6 +39,7 @@ export function WorkspaceRow({
         <tr data-active={active} data-part="workspace-row">
             <td>
                 <WorkspaceName
+                    active={active}
                     onRenameCancel={onRenameCancel}
                     onRenameCommit={onRenameCommit}
                     renaming={renaming}
@@ -46,18 +50,27 @@ export function WorkspaceRow({
                 {formatModified(workspace.modifiedAt, language)}
             </td>
             <TableRowActions reveal="always">
-                <WorkspaceRowMenu onDelete={onDelete} onRename={onRenameRequest} />
+                <WorkspaceRowMenu
+                    active={active}
+                    onDelete={onDelete}
+                    onOpen={onOpen}
+                    onRename={onRenameRequest}
+                />
             </TableRowActions>
         </tr>
     );
 }
 
 function WorkspaceName({
+    active,
     onRenameCancel,
     onRenameCommit,
     renaming,
     workspace,
-}: Pick<WorkspaceRowProps, 'onRenameCancel' | 'onRenameCommit' | 'renaming' | 'workspace'>) {
+}: Pick<
+    WorkspaceRowProps,
+    'active' | 'onRenameCancel' | 'onRenameCommit' | 'renaming' | 'workspace'
+>) {
     const messages = useMessages('workspace');
 
     if (renaming) {
@@ -75,6 +88,18 @@ function WorkspaceName({
         <span className="flex min-w-0 items-center gap-gap-icon-text">
             <WorkspaceIcon />
             <span className="min-w-0 truncate">{workspace.name}</span>
+            <OpenMark active={active} />
         </span>
     );
+}
+
+/** The mark of the open one, after its name, which gives way before the mark does. */
+function OpenMark({ active }: { active: boolean }) {
+    const messages = useMessages('workspace');
+
+    if (!active) {
+        return null;
+    }
+
+    return <Badge className="shrink-0">{messages('opened')}</Badge>;
 }

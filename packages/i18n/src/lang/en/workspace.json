@@ -12,12 +12,14 @@
     "emptyBody": "Create one to start keeping your work.",
     "emptyTitle": "No workspaces",
     "heading": "Workspaces",
-    "subtitle": "Each project of the origins in use, with what it holds and when it was last touched.",
+    "subtitle": "The projects in {{name}} and when each last changed.",
     "manage": "Manage workspaces",
     "nameLabel": "Workspace name",
     "newTitle": "New workspace",
     "newWorkspace": "New workspace",
     "none": "No workspace",
     "rename": "Rename",
-    "rowOptions": "Workspace options"
+    "rowOptions": "Workspace options",
+    "open": "Open",
+    "opened": "Open"
 }

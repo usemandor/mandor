@@ -9,6 +9,15 @@ export async function openWorkspacesPanel(page: Page, activeWorkspace: string): 
     await page.getByRole('menuitem', { name: 'Manage workspaces' }).click();
 }
 
+/** What acts on the open workspace is a line of the menu of its row. */
+async function chooseOnOpenWorkspace(page: Page, line: string): Promise<void> {
+    await page
+        .locator('[data-part="workspace-row"][data-active="true"]')
+        .getByRole('button', { name: 'Workspace options' })
+        .click();
+    await page.getByRole('menuitem', { exact: true, name: line }).click();
+}
+
 /** One workspace of its own, born from the dialog the panel opens. */
 export async function createWorkspace(page: Page, name: string): Promise<void> {
     await page.getByRole('button', { name: 'New workspace' }).click();
@@ -65,7 +74,7 @@ export async function exportWorkspace(
     { file, name }: { file: string; name: string },
     exportsDir: string,
 ): Promise<string> {
-    await page.getByRole('button', { name: 'Export a workspace' }).click();
+    await chooseOnOpenWorkspace(page, 'Export');
 
     const tree = page.locator('[data-part="choice-tree"]');
 

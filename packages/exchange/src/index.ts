@@ -6,3 +6,4 @@ export { onImported } from './import/lib/imported-signal.js';
 export { useImportDialog } from './import/hooks/useImportDialog.js';
 export { ExportDialogAction } from './export/components/dialog/ExportDialogAction.js';
 export { ExportCollectionItem } from './export/components/menu/ExportCollectionItem.js';
+export { ExportWorkspaceItem } from './export/components/menu/ExportWorkspaceItem.js';

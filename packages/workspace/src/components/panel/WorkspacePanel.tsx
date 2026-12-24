@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import type { ErrorCode, ListedWorkspace } from '@mandor/ipc';
 import { bridge, fireAndForget, useFailureToast, useShellStore } from '@mandor/shell';
-import { Button, EmptyState } from '@mandor/ui';
+import { Button, EmptyState, PageHeader, PageTitle } from '@mandor/ui';
 import { useState, type ComponentProps } from 'react';
 import { useStore } from 'zustand';
 
@@ -11,10 +11,11 @@ import { workspacesStore } from '../../workspaces-store.js';
 import { NewWorkspaceDialog } from '../dialog/NewWorkspaceDialog.js';
 import { WorkspaceDeleteDialog } from '../dialog/WorkspaceDeleteDialog.js';
 import { WorkspaceActions } from './WorkspaceActions.js';
+import { WorkspaceDescription } from './WorkspaceDescription.js';
 import { WorkspaceTable } from './WorkspaceTable.js';
 
 /**
- * The workspaces of the active origin as a page: a title that says what it is, the actions under
+ * The workspaces of the active origin as a page: a head that says what it is, with the actions on
  * it, and the table below — all inside the reading width of the app, because this is a page of
  * the window and not the window itself.
  */
@@ -87,21 +88,19 @@ export function WorkspacePanel() {
             data-part="workspace-panel"
         >
             <div
-                className="mx-auto flex h-full w-full max-w-2xl flex-col gap-gap-section overflow-y-auto p-pad-panel pt-gap-section"
+                className="mx-auto flex h-full w-full max-w-2xl flex-col gap-gap-group overflow-y-auto p-pad-panel pt-gap-section"
                 data-part="workspace-list"
             >
-                <header className="flex flex-col gap-gap-control">
-                    <h1 className="text-lg font-semibold text-text-primary" id="workspaces-heading">
-                        {messages('heading')}
-                    </h1>
-                    <p className="text-sm text-text-secondary">{messages('subtitle')}</p>
-                </header>
-                <WorkspaceActions
-                    canCreate={activeOriginId !== null}
-                    onNew={() => {
-                        setCreating(true);
-                    }}
-                />
+                <PageHeader>
+                    <PageTitle id="workspaces-heading">{messages('heading')}</PageTitle>
+                    <WorkspaceDescription />
+                    <WorkspaceActions
+                        canCreate={activeOriginId !== null}
+                        onNew={() => {
+                            setCreating(true);
+                        }}
+                    />
+                </PageHeader>
                 <WorkspaceList
                     activeOriginId={activeOriginId}
                     activeWorkspaceId={activeWorkspaceId}
@@ -109,6 +108,9 @@ export function WorkspacePanel() {
                         setCreating(true);
                     }}
                     onDelete={setDeleting}
+                    onOpen={(workspace) => {
+                        setActiveWorkspace(workspace.id);
+                    }}
                     onRenameCancel={() => {
                         setRenamingId(null);
                     }}

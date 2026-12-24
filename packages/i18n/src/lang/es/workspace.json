@@ -12,12 +12,14 @@
     "emptyBody": "Crea uno para empezar a guardar tu trabajo.",
     "emptyTitle": "Sin workspaces",
     "heading": "Workspaces",
-    "subtitle": "Cada proyecto del origen en uso, con lo que guarda y cuándo se tocó por última vez.",
+    "subtitle": "Los proyectos de {{name}} y cuándo cambiaron por última vez.",
     "manage": "Administrar workspaces",
     "nameLabel": "Nombre del workspace",
     "newTitle": "Nuevo workspace",
     "newWorkspace": "Nuevo workspace",
     "none": "Sin workspace",
     "rename": "Renombrar",
-    "rowOptions": "Opciones del workspace"
+    "rowOptions": "Opciones del workspace",
+    "open": "Abrir",
+    "opened": "Abierto"
 }

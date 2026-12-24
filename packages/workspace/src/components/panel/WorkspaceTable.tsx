@@ -8,6 +8,7 @@ type WorkspaceTableProps = {
     workspaces: readonly ListedWorkspace[];
     activeWorkspaceId: string | null;
     renamingId: string | null;
+    onOpen: (workspace: ListedWorkspace) => void;
     onRenameRequest: (workspace: ListedWorkspace) => void;
     onRenameCommit: (workspace: ListedWorkspace, name: string) => boolean;
     onRenameCancel: () => void;
@@ -27,6 +28,7 @@ export function WorkspaceTable({
     workspaces,
     activeWorkspaceId,
     renamingId,
+    onOpen,
     onRenameRequest,
     onRenameCommit,
     onRenameCancel,
@@ -48,6 +50,9 @@ export function WorkspaceTable({
                         key={workspace.id}
                         onDelete={() => {
                             onDelete(workspace);
+                        }}
+                        onOpen={() => {
+                            onOpen(workspace);
                         }}
                         onRenameCancel={onRenameCancel}
                         onRenameCommit={(name) => {

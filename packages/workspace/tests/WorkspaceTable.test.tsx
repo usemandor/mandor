@@ -27,6 +27,7 @@ function table(): ReactNode {
         <WorkspaceTable
             activeWorkspaceId="events"
             onDelete={vi.fn()}
+            onOpen={vi.fn()}
             onRenameCancel={vi.fn()}
             onRenameCommit={vi.fn()}
             onRenameRequest={vi.fn()}

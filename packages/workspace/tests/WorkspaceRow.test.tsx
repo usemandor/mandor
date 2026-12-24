@@ -14,6 +14,7 @@ function row(overrides: Partial<Parameters<typeof WorkspaceRow>[0]> = {}): React
         workspace: EVENTS,
         active: false,
         renaming: false,
+        onOpen: vi.fn(),
         onRenameRequest: vi.fn(),
         onRenameCommit: vi.fn(),
         onRenameCancel: vi.fn(),
@@ -39,7 +40,7 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('one row of the workspace table', () => {
-    /** Working in a workspace is the selector's business; the page only configures. */
+    /** The way into a workspace is a line of its menu, never its name. */
     it('shows the name as reading, not as a way in', () => {
         render(row(), { wrapper: Wrapper });
 
@@ -47,11 +48,11 @@ describe('one row of the workspace table', () => {
         expect(screen.queryByRole('button', { name: 'Events' })).toBeNull();
     });
 
-    /** A workspace no commit has touched yet says so with a dash, not with a date that guesses. */
-    it('marks the row of the open workspace as the one that is selected', () => {
+    it('marks the open workspace after its name, in the same cell', () => {
         render(row({ active: true }), { wrapper: Wrapper });
 
         expect(screen.getByRole('row', { name: /Events/ })).toHaveAttribute('data-active', 'true');
+        expect(screen.getByRole('cell', { name: /^Events\s*Open$/u })).toBeVisible();
     });
 
     /** A workspace is a thing to act on: its menu stands in sight at rest, not only on hover. */
@@ -61,6 +62,7 @@ describe('one row of the workspace table', () => {
         expect(byPart('table-row-actions')).toHaveAttribute('data-reveal', 'always');
     });
 
+    /** A workspace no commit has touched yet says so with a dash, not with a date that guesses. */
     it('keeps its date column empty when nothing touched the workspace', () => {
         render(row(), { wrapper: Wrapper });
 

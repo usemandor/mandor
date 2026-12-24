@@ -13,6 +13,7 @@ import {
     responseOf,
     saveRequest,
 } from './support/send-flow.js';
+import { chooseOnOpenWorkspace } from './support/exchange-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 
 test.describe.configure({ mode: 'serial' });
@@ -57,7 +58,7 @@ async function type(name: string, value: string): Promise<void> {
 async function setWorkspaceClientCredentials(): Promise<void> {
     await page.getByRole('button', { name: 'Personal', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Manage workspaces' }).click();
-    await page.getByRole('button', { name: 'Authentication' }).click();
+    await chooseOnOpenWorkspace(page, 'Authentication');
 
     const dialog = page.getByRole('dialog', { name: 'Authentication' });
 

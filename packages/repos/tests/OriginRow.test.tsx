@@ -36,6 +36,7 @@ function row(
                     notice={notice}
                     onCheck={vi.fn()}
                     onEmpty={vi.fn()}
+                    onOpen={vi.fn()}
                     onRemove={vi.fn()}
                     onRenameCancel={vi.fn()}
                     onRenameCommit={vi.fn()}
@@ -102,6 +103,7 @@ describe('one origin of the table (OriginRow)', () => {
                         notice={null}
                         onCheck={vi.fn()}
                         onEmpty={vi.fn()}
+                        onOpen={vi.fn()}
                         onRemove={vi.fn()}
                         onRenameCancel={vi.fn()}
                         onRenameCommit={onRenameCommit}

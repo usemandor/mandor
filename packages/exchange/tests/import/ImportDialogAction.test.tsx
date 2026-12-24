@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 describe('the import action', () => {
-    it('is a button with words on the workspace scope, and it opens the dialog', () => {
+    it('is an icon named for the workspace on the workspace scope, and it opens the dialog', () => {
         render(
             <ImportDialogAction
                 formats={[{ label: 'AsyncAPI', hint: '2.x or 3.x', input: 'files' }]}

@@ -1,9 +1,8 @@
 import type { InteropScope } from '@mandor/interop-core';
-import { useState, type ComponentType, type PropsWithChildren } from 'react';
+import { useState, type PropsWithChildren } from 'react';
 
 import type { ImportChoice } from '../../lib/import-choice.js';
 import type { ImportedDocument } from '../../lib/imported-document.js';
-import { ImportButtonDoor } from './ImportButtonDoor.js';
 import { ImportDialog } from './ImportDialog.js';
 import { ImportIconDoor } from './ImportIconDoor.js';
 
@@ -19,12 +18,6 @@ type ImportDialogActionProps = PropsWithChildren<{
     scope: InteropScope;
 }>;
 
-/** How each scope is reached: a collection by an icon in its section, the workspace by a button. */
-const DOORS: Readonly<Record<InteropScope, ComponentType<{ onOpen: () => void }>>> = {
-    collection: ImportIconDoor,
-    workspace: ImportButtonDoor,
-};
-
 /** The door of an import and the import that opens on top of it. */
 export function ImportDialogAction({
     children,
@@ -32,7 +25,6 @@ export function ImportDialogAction({
     onImported,
     scope,
 }: ImportDialogActionProps) {
-    const Door = DOORS[scope];
     const [open, setOpen] = useState(false);
 
     if (formats.length === 0) {
@@ -41,10 +33,11 @@ export function ImportDialogAction({
 
     return (
         <>
-            <Door
+            <ImportIconDoor
                 onOpen={() => {
                     setOpen(true);
                 }}
+                scope={scope}
             />
             <OpenImport
                 formats={formats}

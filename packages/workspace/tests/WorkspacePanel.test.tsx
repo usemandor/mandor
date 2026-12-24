@@ -110,6 +110,25 @@ describe('the workspace panel', () => {
     });
 });
 
+describe('opening from the workspace panel', () => {
+    it('opens another workspace from the menu of its row and moves the mark to it', () => {
+        shellStore.setState({ activeOriginId: ORIGIN });
+        shellStore.getState().setActiveWorkspace('orders');
+        workspacesStore.getState().setWorkspaces([
+            { id: 'events', kind: 'async', name: 'Events', modifiedAt: null },
+            { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null },
+        ]);
+        render(<WorkspacePanel />, { wrapper: Wrapper });
+
+        openFirstRowMenu();
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
+
+        expect(shellStore.getState().activeWorkspaceId).toBe('events');
+        expect(screen.getByRole('cell', { name: /^Events\s*Open$/u })).toBeVisible();
+        expect(screen.getByRole('cell', { name: 'Orders' })).toBeVisible();
+    });
+});
+
 describe('renaming from the workspace panel', () => {
     it('renames in place through the menu of the row', async () => {
         const rename = vi.spyOn(bridge.workspace, 'rename');

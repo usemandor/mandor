@@ -13,6 +13,7 @@ type OriginTableProps = {
     /** What the open origin says of its synchronization; the row of that origin is the one that shows it. */
     notice: SyncNotice | null;
     renamingId: string | null;
+    onOpen: (origin: Origin) => void;
     onRenameRequest: (origin: Origin) => void;
     onRenameCommit: (origin: Origin, name: string) => boolean;
     onRenameCancel: () => void;
@@ -38,6 +39,7 @@ export function OriginTable({
     checks,
     notice,
     renamingId,
+    onOpen,
     onRenameRequest,
     onRenameCommit,
     onRenameCancel,
@@ -67,6 +69,9 @@ export function OriginTable({
                         }}
                         onEmpty={() => {
                             onEmpty(origin);
+                        }}
+                        onOpen={() => {
+                            onOpen(origin);
                         }}
                         onRemove={() => {
                             onRemove(origin);

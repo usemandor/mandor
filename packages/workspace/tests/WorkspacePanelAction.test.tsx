@@ -1,55 +1,83 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { TooltipProvider } from '@mandor/ui';
-import { cleanup, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { MenuItem, TooltipProvider } from '@mandor/ui';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { WorkspaceActions } from '../src/components/panel/WorkspaceActions.js';
+import { WorkspaceRowMenu } from '../src/components/menu/WorkspaceRowMenu.js';
 import { WorkspacePanelAction } from '../src/index.js';
 
-/** The actions of the page, with whatever the app wrote beside them in the tree. */
-function page(added: ReactNode) {
+/** The menu of one row, with whatever the app wrote beside it in the tree. */
+function page(active: boolean, declared: boolean) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                {added}
-                <WorkspaceActions canCreate onNew={vi.fn()} />
+                <Declared declared={declared} />
+                <WorkspaceRowMenu
+                    active={active}
+                    onDelete={vi.fn()}
+                    onOpen={vi.fn()}
+                    onRename={vi.fn()}
+                />
             </TooltipProvider>
         </MessagesProvider>
     );
+}
+
+/**
+ * The registry outlives a file, and the place of an id is where it first arrived, ever: the ids
+ * here are ones no other file declares, so the order is the one this test sets.
+ */
+function Declared({ declared }: { declared: boolean }) {
+    if (!declared) {
+        return null;
+    }
+
+    return (
+        <>
+            <WorkspacePanelAction id="arrives-first">
+                <MenuItem onSelect={vi.fn()}>Sign</MenuItem>
+            </WorkspacePanelAction>
+            <WorkspacePanelAction id="arrives-second">
+                <MenuItem onSelect={vi.fn()}>Send away</MenuItem>
+            </WorkspacePanelAction>
+        </>
+    );
+}
+
+function lines(): (string | null)[] {
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Workspace options' }), {
+        button: 0,
+        ctrlKey: false,
+        pointerType: 'mouse',
+    });
+
+    return screen.getAllByRole('menuitem').map((line) => line.textContent);
 }
 
 afterEach(() => {
     cleanup();
 });
 
-describe('an action of the workspaces page declared in the tree', () => {
-    /**
-     * The registry outlives a file, and the place of an id is where it first arrived, ever: the
-     * ids here are ones no other file declares, so the order is the one this test sets.
-     */
-    it('stands beside the way in while it is mounted, in the order it arrived', () => {
-        const view = render(
-            page(
-                <>
-                    <WorkspacePanelAction id="arrives-first">
-                        <button type="button">Import</button>
-                    </WorkspacePanelAction>
-                    <WorkspacePanelAction id="arrives-second">
-                        <button type="button">Export</button>
-                    </WorkspacePanelAction>
-                </>,
-            ),
-        );
+describe('a line of the menu of the open workspace, declared in the tree', () => {
+    it('stands first in the menu of the open row, in the order it arrived', () => {
+        render(page(true, true));
 
-        expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-            'New workspace',
-            'Import',
-            'Export',
-        ]);
+        expect(lines()).toEqual(['Sign', 'Send away', 'Rename', 'Delete']);
+        expect(screen.getAllByRole('separator')).toHaveLength(2);
+    });
 
-        view.rerender(page(null));
+    it('is not offered on a workspace that is not open', () => {
+        render(page(false, true));
 
-        expect(screen.queryByRole('button', { name: 'Import' })).toBeNull();
+        expect(lines()).toEqual(['Open', 'Rename', 'Delete']);
+    });
+
+    it('leaves with its declaration', () => {
+        const view = render(page(true, true));
+
+        view.rerender(page(true, false));
+
+        expect(lines()).toEqual(['Rename', 'Delete']);
+        expect(screen.getAllByRole('separator')).toHaveLength(1);
     });
 });
