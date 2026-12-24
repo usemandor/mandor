@@ -1,9 +1,14 @@
-import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '@mandor/schema';
+import {
+    formatResourceUri,
+    parseResourceUri,
+    originSegment,
+    type ResourceUri,
+} from '@mandor/schema';
 
 export function itemResource(origin: string, workspaceId: string, path: string): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(origin),
+        repo: originSegment(origin),
         workspace: workspaceId,
         kind: 'item',
         path,

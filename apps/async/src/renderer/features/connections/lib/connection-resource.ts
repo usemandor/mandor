@@ -1,4 +1,9 @@
-import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '@mandor/schema';
+import {
+    formatResourceUri,
+    parseResourceUri,
+    originSegment,
+    type ResourceUri,
+} from '@mandor/schema';
 
 /**
  * Where a connection lives, named the way the workspace names it. A tab holds this and not the
@@ -11,7 +16,7 @@ export function connectionResource(
 ): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(originName),
+        repo: originSegment(originName),
         workspace: workspaceId,
         kind: 'connection',
         path: connectionId,

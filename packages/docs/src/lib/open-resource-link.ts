@@ -2,7 +2,7 @@ import {
     collectionItemPaths,
     formatResourceUri,
     parseResourceUri,
-    slugify,
+    originSegment,
     type ResourceUriParts,
 } from '@mandor/schema';
 import {
@@ -42,7 +42,7 @@ export async function openResourceLink(uri: string, aside: boolean): Promise<Lin
         return 'linkOtherWorkspace';
     }
 
-    if (parts.repo !== slugify(originName())) {
+    if (parts.repo !== originSegment(originName())) {
         return 'linkOtherRepo';
     }
 

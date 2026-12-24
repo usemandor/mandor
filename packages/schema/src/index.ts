@@ -363,6 +363,7 @@ export {
 export { OriginUrlError } from './origin/origin-url-error.js';
 export { isOriginUrl, splitOriginUrl } from './origin/origin-url.js';
 
+export { originSegment } from './resource/origin-segment.js';
 export { formatResourceUri } from './resource/format-resource-uri.js';
 export { parseResourceUri } from './resource/parse-resource-uri.js';
 export { resourceUriSchema } from './resource/resource-uri-schema.js';

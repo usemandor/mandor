@@ -1,4 +1,9 @@
-import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '@mandor/schema';
+import {
+    formatResourceUri,
+    parseResourceUri,
+    originSegment,
+    type ResourceUri,
+} from '@mandor/schema';
 
 /**
  * Where a doc lives. The file name is the path of the URI and the workspace is a part of it, so
@@ -7,7 +12,7 @@ import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '
 export function docResource(origin: string, workspaceId: string, name: string): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(origin),
+        repo: originSegment(origin),
         workspace: workspaceId,
         kind: 'doc',
         path: name,
