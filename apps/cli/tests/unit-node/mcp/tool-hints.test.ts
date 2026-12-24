@@ -34,6 +34,8 @@ const KIND_OF: Record<string, keyof typeof TOOL_HINTS> = {
     update_graphql_request: 'write',
     create_message: 'write',
     update_message: 'write',
+    create_socketio_message: 'write',
+    update_socketio_message: 'write',
     create_graphql_operation: 'write',
     update_graphql_operation: 'write',
     create_connection: 'write',

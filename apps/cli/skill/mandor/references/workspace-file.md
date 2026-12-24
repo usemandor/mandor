@@ -143,9 +143,14 @@ collections:
     - name: Orders
       items:
           - kind: message
+            name: Ping
+            body:
+                payload: '{ "type": "ping" }'
+                payloadType: json
+          - kind: socketio
             name: Join
             body:
-                channel: join
+                event: room:join
                 payload: '{ "room": "orders" }'
                 payloadType: json
           - kind: operation
@@ -161,8 +166,8 @@ collections:
 - `formatVersion: 1`, a number. Not the app version, not the contract revision `1.0.0`. App 0.1.0
   exported this same format with a `2`: change it to `1`. Newer than 1 from any other app: do not
   touch it, the CLI and the app need an update.
-- `app` decides the item kinds: `sync` takes `request` and `graphql`; `async` takes `message` and
-  `operation`. One kind of the other app: whole file refused. `connections` only in `async`.
+- `app` decides the item kinds: `sync` takes `request` and `graphql`; `async` takes `message`
+  (WebSocket), `socketio` (Socket.IO) and `operation` (GraphQL). One kind of the other app: whole file refused. `connections` only in `async`.
 - Item: `kind`, `name`, `tags`, `body`. Every field an MCP tool takes goes inside `body`. So the HTTP
   body of a request is `body.body`, with a `type`: `none`; `json`, `text`, `xml` with `content`;
   `urlencoded`, `form` with `fields`; `binary` with `file`. A `form` field with `kind: file` names its
@@ -175,8 +180,9 @@ collections:
   lines, never maps. Line: `key`,
   `value`; optional `enabled`, `description`, `required`, `schema`, `meta`. Absent `enabled` is on.
 - `graphql.variables`, `connectionParams`, `payload`, `content`: text, not YAML objects.
-- `payloadType`: `json`, `text`, or `binary` with the payload in base64. `channel` is the event in
-  Socket.IO.
+- `payloadType`: `json`, `text`, or `binary` with the payload in base64.
+- A `message` may say its `channel`. A `socketio` item says its `event` only when it is not its
+  `name`, and may say `expectAck`: `{ enabled, timeoutMs }`.
 - Ids of `environments`, `connections`, `graphqlSchemas`: lowercase letters, digits, `-`; each is
   unique in its list, or the file is refused.
 - Connection needs `id`, `name`, `url`, `headers`, `environmentId` (an id of `environments`, or

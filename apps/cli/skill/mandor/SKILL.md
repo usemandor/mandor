@@ -89,7 +89,8 @@ CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
     | -------------------------- | -------------------------- | -------------------------- |
     | HTTP request               | `create_request`           | `update_request`           |
     | GraphQL request            | `create_graphql_request`   | `update_graphql_request`   |
-    | Realtime message           | `create_message`           | `update_message`           |
+    | Realtime WebSocket message | `create_message`           | `update_message`           |
+    | Realtime Socket.IO message | `create_socketio_message`  | `update_socketio_message`  |
     | Realtime GraphQL operation | `create_graphql_operation` | `update_graphql_operation` |
     | Realtime connection        | `create_connection`        | `update_connection`        |
 
@@ -110,6 +111,8 @@ Shapes:
 - **GraphQL request**: no method, no HTTP body; goes out as a POST of JSON.
   `graphql: { query, variables, operationName }`, `variables` is JSON **text**. `schema` is the id of
   a schema saved in the workspace; absent, the schema comes from introspection.
+- **Message** of Realtime: one kind per transport, and each is sent only by its connection. A
+  Socket.IO message is emitted as its `event`, or as its name when it has none.
 - **GraphQL operation** of Realtime: same `graphql` block; query, mutation or subscription. No url:
   the open GraphQL connection sends it. After a drop only a subscription resumes; a query or mutation
   under way is reported lost, never sent twice.
