@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * The types of the whole monorepo: the root config, the lab and the `tsconfig.json` of every
- * package and app, each checked on its own, as many at once as the machine has cores.
+ * The types of the whole monorepo: the root config and the `tsconfig.json` of every package and
+ * app, each checked on its own, as many at once as the machine has cores.
  *
  * The check runs on the native compiler (TypeScript 7, installed as `typescript-native`): the
  * same language, a fraction of the time, and the time is what a runner bills. The linter still
@@ -24,7 +24,6 @@ const TSC = 'node_modules/typescript-native/bin/tsc';
 
 const projects = [
     'tsconfig.json',
-    'tools/ui-lab/tsconfig.json',
     ...globSync(['packages/*/tsconfig.json', 'apps/*/tsconfig.json'])
         .map((file) => file.replaceAll('\\', '/'))
         .sort(),

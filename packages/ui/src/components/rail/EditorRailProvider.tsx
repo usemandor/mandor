@@ -7,7 +7,7 @@ type EditorRailProviderProps = PropsWithChildren<EditorRailSetup>;
 /**
  * The one place a window says which side its rails stand on and what their menu does. Every rail
  * under it follows the side and moves it from its own menu; without it a rail stands on the right
- * and has no menu, which is what the lab and the tests that do not mount it see.
+ * and has no menu, which is what a test that does not mount it sees.
  */
 export function EditorRailProvider({
     children,

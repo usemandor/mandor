@@ -15,7 +15,6 @@ export {
     type KeyValueAutoLine,
     type KeyValueColumns,
     type KeyValueLine,
-    type KeyValuePreset,
 } from './components/key-value/key-value-line.js';
 export { envStore } from './env-store.js';
 export { clearScriptVariables } from './register-script-variable-commands.js';

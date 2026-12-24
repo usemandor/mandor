@@ -8,7 +8,6 @@ import {
     EmptyRow,
     EmptyState,
     ListRow,
-    Panel,
     RowLabel,
     SplitHalf,
     SplitPane,
@@ -73,20 +72,13 @@ describe('the structural primitives', () => {
         expect(region.querySelector('h2')).toBeNull();
     });
 
-    it('labels panels and writes the way out of an empty region inside it', () => {
+    it('writes the way out of an empty region inside it', () => {
         render(
-            <Panel title="Actividad">
-                <EmptyState
-                    title="Sin actividad"
-                    description="Conecta para empezar"
-                    icon="connection"
-                >
-                    <Button>Conectar</Button>
-                </EmptyState>
-            </Panel>,
+            <EmptyState title="Sin actividad" description="Conecta para empezar" icon="connection">
+                <Button>Conectar</Button>
+            </EmptyState>,
         );
 
-        expect(screen.getByRole('region', { name: 'Actividad' })).toBeVisible();
         const emptyState = screen.getByRole('status', { name: 'Sin actividad' });
 
         expect(emptyState).toBeVisible();
