@@ -170,6 +170,8 @@ export { slugify } from './id/slugify.js';
 export { withinBytes } from './id/within-bytes.js';
 
 export { createMessageItem } from './message/create-message-item.js';
+export { createSocketIoMessageItem } from './message/create-socketio-message-item.js';
+export { eventOfMessage, ownEventOf } from './message/event-of-message.js';
 export { messageItemBody } from './message/message-item-body.js';
 export { messageItemSchema } from './message/message-item-schema.js';
 export { MESSAGE_ITEM_KIND } from './message/message-item-kind.js';
@@ -180,6 +182,11 @@ export {
     type MessagePayloadType,
 } from './message/message-payload-type.js';
 export { parseMessageItem } from './message/parse-message-item.js';
+export { parseSocketIoMessageItem } from './message/parse-socketio-message-item.js';
+export { socketIoMessageItemBody } from './message/socketio-message-item-body.js';
+export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
+export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';
+export type { SocketIoMessageItem } from './message/socketio-message-item.js';
 export { createOperationItem } from './operation/create-operation-item.js';
 export { operationItemBody } from './operation/operation-item-body.js';
 export { OPERATION_ITEM_KIND } from './operation/operation-item-kind.js';
