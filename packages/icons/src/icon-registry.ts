@@ -33,6 +33,7 @@ import { DocIcon } from './doc.js';
 import { DocsIcon } from './docs.js';
 import { DuplicateIcon } from './duplicate.js';
 import { EditIcon } from './edit.js';
+import { EditCodeIcon } from './edit-code.js';
 import { EnvironmentIcon } from './environment.js';
 import { ErrorIcon } from './error.js';
 import { ExportIcon } from './export.js';
@@ -78,6 +79,7 @@ import { PanelMaximizeIcon } from './panel-maximize.js';
 import { PinIcon } from './pin.js';
 import { PinnedIcon } from './pinned.js';
 import { PreviewIcon } from './preview.js';
+import { PreviewBesideIcon } from './preview-beside.js';
 import { PulseIcon } from './pulse.js';
 import { RecordIcon } from './record.js';
 import { RefreshIcon } from './refresh.js';
@@ -141,6 +143,7 @@ export const ICONS = {
     docs: DocsIcon,
     duplicate: DuplicateIcon,
     edit: EditIcon,
+    'edit-code': EditCodeIcon,
     environment: EnvironmentIcon,
     error: ErrorIcon,
     export: ExportIcon,
@@ -186,6 +189,7 @@ export const ICONS = {
     pin: PinIcon,
     pinned: PinnedIcon,
     preview: PreviewIcon,
+    'preview-beside': PreviewBesideIcon,
     pulse: PulseIcon,
     record: RecordIcon,
     refresh: RefreshIcon,

@@ -819,8 +819,26 @@
             "state": "approved",
             "source": {
                 "origin": "codicons",
+                "id": "preview",
+                "sha256": "1f10be99a03583c47522d6fbb94705ed0888317c12ea418ddcb47436acc84784",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "preview-beside": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
                 "id": "open-preview",
                 "sha256": "6ce580940ec710f125a3dd1ac3ee786486bba0b6f080eb0a8fabf65e20da95d0",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "edit-code": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "edit-code",
+                "sha256": "d9346c8664ac3f64f42ba98d91989badc213481150042f1b2884a7c79553e180",
                 "license": "CC-BY-4.0"
             }
         },
