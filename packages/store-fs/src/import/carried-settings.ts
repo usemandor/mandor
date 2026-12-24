@@ -7,8 +7,11 @@ import {
     requestScriptsSchema,
     type FolderSettings,
     type ItemOrigin,
+    type RequestLine,
 } from '@mandor/schema';
 
+import type { FolderSettingsPatch } from '../collection/write-folder-settings.js';
+import { documentOver, documentOverVariables } from './document-over.js';
 import { ownAuthOf, type OwnedSettings } from './own-collection.js';
 import type { WritableEntry } from './writable-entry.js';
 
@@ -43,6 +46,29 @@ export function settingsPatchOf(carried: ReturnType<typeof carriedBy>) {
         auth: carried.auth,
         headers: listOrNone(carried.headers),
         scripts: Object.keys(carried.scripts).length === 0 ? undefined : carried.scripts,
+    };
+}
+
+function headerName(line: RequestLine): string {
+    return line.key.toLowerCase();
+}
+
+/**
+ * What replacing writes over settings a person set: what the document brings takes their place,
+ * and what only they have (a setting, a variable, a header, a script) stays.
+ */
+export function replacingPatchOf(
+    held: FolderSettings,
+    carried: ReturnType<typeof carriedBy>,
+): FolderSettingsPatch {
+    const scripts = { ...held.scripts, ...carried.scripts };
+
+    return {
+        description: carried.description ?? held.description,
+        variables: listOrNone(documentOverVariables(held.variables ?? [], carried.variables)),
+        auth: carried.auth ?? held.auth,
+        headers: listOrNone(documentOver(held.headers ?? [], carried.headers, headerName)),
+        scripts: Object.keys(scripts).length === 0 ? undefined : scripts,
     };
 }
 

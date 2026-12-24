@@ -30,11 +30,17 @@ export async function writeEntry(
     root: string,
     workspaceId: string,
     entry: WritableEntry,
+    overEdits = false,
 ): Promise<void> {
-    await WRITERS[entry.place](root, workspaceId, entry);
+    await WRITERS[entry.place](root, workspaceId, entry, overEdits);
 }
 
-type EntryWriter = (root: string, workspaceId: string, entry: WritableEntry) => Promise<void>;
+type EntryWriter = (
+    root: string,
+    workspaceId: string,
+    entry: WritableEntry,
+    overEdits: boolean,
+) => Promise<void>;
 
 async function writeItemOf(root: string, workspaceId: string, entry: WritableEntry): Promise<void> {
     const resource = entry.resource;

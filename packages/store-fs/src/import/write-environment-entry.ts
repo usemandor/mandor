@@ -2,6 +2,7 @@ import { variableSchema, type Environment, type Variable } from '@mandor/schema'
 
 import { readEnvironment } from '../environment/read-environment.js';
 import { writeEnvironment } from '../environment/write-environment.js';
+import { documentOverVariables } from './document-over.js';
 import type { WritableEntry } from './writable-entry.js';
 
 /**
@@ -9,12 +10,13 @@ import type { WritableEntry } from './writable-entry.js';
  * an earlier import wrote keeps every value the person has filled in since: the name follows the
  * document and a variable the document added comes in with its default, but no value is touched
  * and no variable is dropped — an environment is where the user keeps what the document cannot
- * know.
+ * know. Replacing (`overEdits`) takes the values of the document, never over a secret one.
  */
 export async function writeEnvironmentEntry(
     root: string,
     workspaceId: string,
     entry: WritableEntry,
+    overEdits = false,
 ): Promise<void> {
     const origin = entry.resource.origin;
     const fields = entry.resource.fields;
@@ -35,10 +37,14 @@ export async function writeEnvironmentEntry(
 
     const current = await readEnvironment(root, workspaceId, entry.route);
 
+    const variables = overEdits
+        ? documentOverVariables(current.variables, incoming)
+        : mergedVariables(current, incoming);
+
     await writeEnvironment(root, workspaceId, {
         ...current,
         name,
-        variables: mergedVariables(current, incoming),
+        variables,
         origin,
     });
 }

@@ -8,6 +8,7 @@ import {
     type InteropRead,
     type InteropScope,
     type StorableKind,
+    type withFreeRoutes,
 } from '@mandor/interop-core';
 import { newId } from '@mandor/schema';
 
@@ -30,10 +31,33 @@ export type ImportPlanAsk = ImportKeeps & {
     workspaceId?: string | undefined;
     /** Takes the values of the secrets the document brings, which the plan carries blank. */
     held: HeldSecrets;
+    /** The collections of the workspace compared with; without them, all of them. */
+    collections?: readonly string[] | undefined;
+    /** What is done to the resources once what stands is known, before they are compared. */
+    arrange?: BuildImportArrange | undefined;
 };
+
+/** Moves or drops resources in the light of what stands, as `withFreeRoutes` does. */
+export type BuildImportArrange = typeof withFreeRoutes;
 
 /** An import ready to be read and accepted: the name the document gave itself, and its plan. */
 export type BuiltImportPlan = { name: string; plan: ImportPlan };
+
+function asBrought(resources: Parameters<BuildImportArrange>[0]) {
+    return resources;
+}
+
+/**
+ * A document that brings nothing but variables has no other home than the workspace, whatever
+ * door it came in through.
+ */
+function reachOf({ resources }: InteropRead, scope: InteropScope): InteropScope {
+    const onlyVariables =
+        resources.length > 0 &&
+        resources.every(({ place }) => place === 'environment' || place === 'globals');
+
+    return onlyVariables ? 'workspace' : scope;
+}
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */
 function docNamedAsStored(entry: ImportPlanEntry): ImportPlanEntry {
@@ -67,17 +91,20 @@ function docsNamedAsStored(plan: ImportPlan): ImportPlan {
 export async function buildImportPlan(
     root: string,
     read: InteropRead,
-    { scope, workspaceId, stores, folderSettings, held }: ImportPlanAsk,
+    ask: ImportPlanAsk,
 ): Promise<BuiltImportPlan> {
-    const existing = workspaceId === undefined ? [] : await existingResourcesOf(root, workspaceId);
+    const { workspaceId, stores, folderSettings, held, arrange = asBrought } = ask;
+    const existing =
+        workspaceId === undefined
+            ? []
+            : await existingResourcesOf(root, workspaceId, ask.collections);
+    const reach = reachOf(read, ask.scope);
 
     // The scope cuts both sides of the diff: what the document brings beyond it is not written,
     // and what the workspace holds beyond it is not a removal.
-    const plan = importPlan(
-        resourcesInScope(holdSecrets(read.resources, held), scope),
-        resourcesInScope(existing, scope),
-        newId,
-    );
+    const standing = resourcesInScope(existing, reach);
+    const brought = resourcesInScope(holdSecrets(read.resources, held), reach);
+    const plan = importPlan(arrange(brought, standing), standing, newId);
 
     return {
         name: read.name,

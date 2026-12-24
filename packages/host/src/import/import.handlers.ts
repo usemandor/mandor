@@ -181,7 +181,7 @@ async function applyAll(
         async () => {
             const workspaceId = await workspaceOfTarget(root, kind, target);
             const keep = importedSecretsKeeper(held, { userDataDir, root, repo, workspaceId });
-            const applied = await applyImportPlan(root, workspaceId, plan, keep);
+            const applied = await applyImportPlan(root, workspaceId, plan, { keep });
 
             return { applied: applied.filter((entry) => entry.ok).length, workspaceId };
         },

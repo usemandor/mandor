@@ -172,7 +172,7 @@ function listPicked(paths: readonly string[], signal: AbortSignal): Promise<Pick
 **Cierre.** Prueba con una carpeta mezclada en disco: dos Postman, un OpenAPI en YAML, un Bruno con
 otro Bruno dentro, un `package.json`, un PNG y un JSON cortado.
 
-### [ ] Fase 3: Cada documento se compara con lo suyo, en la manera elegida
+### [x] Fase 3: Cada documento se compara con lo suyo, en la manera elegida
 
 **Objetivo.** El plan de un documento sale de leer su colección y no el workspace, y ningún recurso se
 queda fuera por un sitio ocupado.

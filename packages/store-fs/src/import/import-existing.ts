@@ -12,11 +12,12 @@ import type { CollectionNode, Connection, Environment, Workspace } from '@mandor
 
 import { MAX_FILE_BYTES } from '../disk/read-file-text.js';
 
-import { readCollectionTree } from '../collection/read-collection-tree.js';
+import { readCollectionsOf, readCollectionTree } from '../collection/read-collection-tree.js';
 import { readFolderFile, readFolderSettings } from '../collection/read-folder-settings.js';
 import { readItem } from '../collection/read-item.js';
 import { listConnections } from '../connection/list-connections.js';
 import { listDocs } from '../doc/list-docs.js';
+import { readDoc } from '../doc/read-doc.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
@@ -27,18 +28,20 @@ import { ownFingerprint } from './own-collection.js';
  * What the workspace already holds, as the plan sees it: every connection, environment and GraphQL
  * schema with its origin, every folder and every note with none, every item with whatever import wrote it,
  * and the auth of the workspace file when there is one. This is the side of the diff the user's own work lives
- * on, so it is read straight from disk and never guessed.
+ * on, so it is read straight from disk and never guessed. With `collections` named, only those
+ * are read; all of them without.
  */
 export async function existingResourcesOf(
     root: string,
     workspaceId: string,
+    collections?: readonly string[],
 ): Promise<ExistingResource[]> {
-    const [listed, tree, environments, workspace, docs, schemas] = await Promise.all([
+    const [listed, nodes, environments, workspace, docs, schemas] = await Promise.all([
         listConnections(root, workspaceId),
-        readCollectionTree(root, workspaceId),
+        collectionsOf(root, workspaceId, collections),
         listEnvironments(root, workspaceId),
         readWorkspace(root, workspaceId),
-        listDocs(root, workspaceId),
+        docsOf(root, workspaceId),
         graphqlSchemasOf(root, workspaceId),
     ]);
 
@@ -46,10 +49,46 @@ export async function existingResourcesOf(
         ...(workspace.ok ? workspaceOf(workspace.value) : []),
         ...environments.environments.map(environmentOf),
         ...listed.connections.map(connectionOf),
-        ...docs.map(({ name, title }) => ({ place: 'doc' as const, route: name, name: title })),
+        ...docs,
         ...schemas,
-        ...(await nodesOf(root, workspaceId, tree.nodes)),
+        ...(await nodesOf(root, workspaceId, nodes)),
     ];
+}
+
+async function collectionsOf(
+    root: string,
+    workspaceId: string,
+    routes: readonly string[] | undefined,
+): Promise<CollectionNode[]> {
+    return routes === undefined
+        ? (await readCollectionTree(root, workspaceId)).nodes
+        : readCollectionsOf(root, workspaceId, routes);
+}
+
+/** Every note, with the hash of what it says: one already there word for word is not brought. */
+async function docsOf(root: string, workspaceId: string): Promise<ExistingResource[]> {
+    const docs = await listDocs(root, workspaceId);
+
+    return Promise.all(
+        docs.map(async ({ name, title }) => ({
+            place: 'doc' as const,
+            route: name,
+            name: title,
+            fingerprint: await textFingerprint(root, workspaceId, name),
+        })),
+    );
+}
+
+async function textFingerprint(
+    root: string,
+    workspaceId: string,
+    name: string,
+): Promise<string | undefined> {
+    try {
+        return fingerprintOf({ text: await readDoc(root, workspaceId, name) });
+    } catch {
+        return undefined;
+    }
 }
 
 /**

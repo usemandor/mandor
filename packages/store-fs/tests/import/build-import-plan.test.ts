@@ -194,3 +194,27 @@ describe('buildImportPlan', () => {
         ]);
     });
 });
+
+describe('the reach of a document that brings only variables', () => {
+    it('plans it into the workspace though the door was the collections', async () => {
+        const built = await buildImportPlan(root, readOf(secretEnvironment('')), {
+            ...KEEPS,
+            scope: 'collection',
+            workspaceId: 'pasarela',
+            held: new Map(),
+        });
+
+        expect(classesOf(built.plan.entries)).toEqual(['add']);
+    });
+
+    it('keeps the reach of one that brings something else too', async () => {
+        const built = await buildImportPlan(root, readOf(secretEnvironment(''), CONNECTION), {
+            ...KEEPS,
+            scope: 'collection',
+            workspaceId: 'pasarela',
+            held: new Map(),
+        });
+
+        expect(built.plan.entries).toEqual([]);
+    });
+});

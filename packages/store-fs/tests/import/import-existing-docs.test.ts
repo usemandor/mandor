@@ -4,6 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { fingerprintOf } from '@mandor/interop-core';
+
 import { createWorkspace, writeRepoTree, writeDoc } from '../../src/index.js';
 import { existingResourcesOf } from '../../src/import/import-existing.js';
 
@@ -30,8 +32,18 @@ describe('the docs existingResourcesOf sees', () => {
         );
 
         expect(docs).toEqual([
-            { place: 'doc', route: 'alta.md', name: 'alta' },
-            { place: 'doc', route: 'guia.md', name: 'guia' },
+            {
+                place: 'doc',
+                route: 'alta.md',
+                name: 'alta',
+                fingerprint: fingerprintOf({ text: '# Alta' }),
+            },
+            {
+                place: 'doc',
+                route: 'guia.md',
+                name: 'guia',
+                fingerprint: fingerprintOf({ text: '# Guía' }),
+            },
         ]);
     });
 });

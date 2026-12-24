@@ -142,5 +142,12 @@ export {
     type ImportPlanEntry,
     type ImportPlanEntryClass,
 } from './plan/import-plan.js';
+export {
+    collectionHomes,
+    type ArrivingCollection,
+    type StandingCollection,
+} from './plan/collection-homes.js';
+export { asCopy, IMPORT_WAYS, replacing, type ImportWay } from './plan/import-way.js';
+export { withFreeRoutes } from './plan/with-free-routes.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';
 export { importPlanSchema } from './plan/import-plan-schema.js';

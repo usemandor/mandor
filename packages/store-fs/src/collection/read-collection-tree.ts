@@ -55,6 +55,21 @@ export async function readCollectionTree(
     return { nodes, warnings: walk.warnings };
 }
 
+/** The same walk for the collections named, those of them that are there. */
+export async function readCollectionsOf(
+    root: string,
+    workspaceId: string,
+    routes: readonly string[],
+): Promise<CollectionNode[]> {
+    const walk: Walk = { root, workspaceId, warnings: [] };
+    const { order } = await readCollectionsFile(root, workspaceId);
+    const { folders } = await collectionEntries(collectionDir(root, workspaceId));
+    const wanted = new Set(routes);
+    const names = reconciledOrder(order, folders).filter((name) => wanted.has(name));
+
+    return Promise.all(names.map((name) => collectionNode(walk, name)));
+}
+
 /** The warning of an item with no collection above it, with the name it carries when it has one. */
 async function looseItem(file: string): Promise<LoadWarning> {
     const name = nameOfYaml(await readTextOrNull(file));

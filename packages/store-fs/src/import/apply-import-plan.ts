@@ -13,11 +13,14 @@ import { removeEntry, writeEntry } from './write-entry.js';
 /** What runs before an entry is written, so a value it holds is safe before its file changes. */
 export type KeepSecretsOf = (entry: ImportPlanEntry) => Promise<void>;
 
-type Applying = {
-    root: string;
-    workspaceId: string;
-    keep: KeepSecretsOf;
+/** How a plan is applied, besides what it says. */
+export type ApplyImportOptions = {
+    keep?: KeepSecretsOf;
+    /** Writes over the settings and the values a person set, which replacing asks for. */
+    overEdits?: boolean;
 };
+
+type Applying = { root: string; workspaceId: string } & Required<ApplyImportOptions>;
 
 function keepNothing(): Promise<void> {
     return Promise.resolve();
@@ -35,9 +38,9 @@ export async function applyImportPlan(
     root: string,
     workspaceId: string,
     plan: ImportPlan,
-    keep: KeepSecretsOf = keepNothing,
+    { keep = keepNothing, overEdits = false }: ApplyImportOptions = {},
 ): Promise<AppliedResource[]> {
-    const applying: Applying = { root, workspaceId, keep };
+    const applying: Applying = { root, workspaceId, keep, overEdits };
     const applied: AppliedResource[] = [];
 
     for (const entry of ordered(plan)) {
@@ -137,7 +140,7 @@ async function answered(
 /** The secrets of the entry go somewhere safe before its file is written over. */
 async function written(applying: Applying, entry: WritableEntry): Promise<void> {
     await applying.keep(entry);
-    await writeEntry(applying.root, applying.workspaceId, entry);
+    await writeEntry(applying.root, applying.workspaceId, entry, applying.overEdits);
 }
 
 /** A folder an import may not touch has a code of its own; any other failure says what it said. */

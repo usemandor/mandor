@@ -171,7 +171,10 @@ export { writeImportedWorkspace } from './workspace/write-imported-workspace.js'
 export { writeDefaultEnvironment } from './workspace/write-default-environment.js';
 
 export { applyImportPlan } from './import/apply-import-plan.js';
+export type { ApplyImportOptions, KeepSecretsOf } from './import/apply-import-plan.js';
+export { standingCollections } from './import/standing-collections.js';
 export { buildImportPlan, type ImportKeeps } from './import/build-import-plan.js';
+export type { BuildImportArrange } from './import/build-import-plan.js';
 export { heldOf, holdSecrets, type HeldSecrets } from './import/held-secrets.js';
 export { listPicked } from './import/list-picked.js';
 export type { ListFolder, PickedFile } from './import/list-picked.js';
