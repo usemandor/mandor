@@ -1,7 +1,16 @@
 import { useMessages } from '@mandor/i18n';
 import { isOriginUrl } from '@mandor/schema';
 import { fireAndForget, useFailureToast } from '@mandor/shell';
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, useToast } from '@mandor/ui';
+import {
+    Button,
+    Dialog,
+    DialogBody,
+    DialogFooter,
+    Field,
+    Input,
+    runOnEnter,
+    useToast,
+} from '@mandor/ui';
 import { useState } from 'react';
 
 import { addOrigin } from '../../lib/add-origin.js';
@@ -24,8 +33,13 @@ export function AddOriginDialog({ onAdded, onClose }: AddOriginDialogProps) {
     const [name, setName] = useState('');
     const [url, setUrl] = useState('');
     const [busy, setBusy] = useState(false);
+    const waiting = busy || name.trim() === '' || url.trim() === '';
 
     const submit = (): void => {
+        if (waiting) {
+            return;
+        }
+
         if (!isOriginUrl(url)) {
             toast.notify({ title: messages('invalidUrl'), tone: 'error' });
 
@@ -67,13 +81,19 @@ export function AddOriginDialog({ onAdded, onClose }: AddOriginDialogProps) {
                     <Field id="add-origin-name" label={messages('addName')}>
                         <Input
                             label={messages('addName')}
+                            onKeyDown={runOnEnter(submit)}
                             onValueChange={setName}
                             value={name}
                             variant="text"
                         />
                     </Field>
                     <Field id="add-origin-address" label={messages('addUrl')}>
-                        <Input label={messages('addUrl')} onValueChange={setUrl} value={url} />
+                        <Input
+                            label={messages('addUrl')}
+                            onKeyDown={runOnEnter(submit)}
+                            onValueChange={setUrl}
+                            value={url}
+                        />
                     </Field>
                 </div>
             </DialogBody>
@@ -81,12 +101,7 @@ export function AddOriginDialog({ onAdded, onClose }: AddOriginDialogProps) {
                 <Button onClick={onClose} variant="secondary">
                     {messages('cancel')}
                 </Button>
-                <Button
-                    disabled={busy || name.trim() === '' || url.trim() === ''}
-                    loading={busy}
-                    onClick={submit}
-                    variant="primary"
-                >
+                <Button disabled={waiting} loading={busy} onClick={submit} variant="primary">
                     {busy ? messages('adding') : messages('addSubmit')}
                 </Button>
             </DialogFooter>

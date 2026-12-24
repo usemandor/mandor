@@ -1,7 +1,7 @@
 import { AddIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { Workspace } from '@mandor/schema';
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from '@mandor/ui';
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, runOnEnter } from '@mandor/ui';
 import { useRef, useState } from 'react';
 
 import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
@@ -67,6 +67,7 @@ export function NewWorkspaceDialog({ onCreated, onClose }: NewWorkspaceDialogPro
                     <Input
                         editableRef={fieldRef}
                         label={messages('nameLabel')}
+                        onKeyDown={runOnEnter(create)}
                         onValueChange={setName}
                         value={name}
                         variant="text"

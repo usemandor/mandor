@@ -76,6 +76,31 @@ describe('the new workspace dialog', () => {
         expect(onClose).not.toHaveBeenCalled();
     });
 
+    it('creates with Enter in the name, and waits like the button when there is none', async () => {
+        const create = vi.spyOn(bridge.workspace, 'create');
+
+        render(<NewWorkspaceDialog onClose={vi.fn()} onCreated={vi.fn()} />, {
+            wrapper: Wrapper,
+        });
+
+        const field = screen.getByRole('textbox', { name: 'Workspace name' });
+
+        field.textContent = '';
+        fireEvent.input(field);
+        fireEvent.keyDown(field, { key: 'Enter' });
+        expect(create).not.toHaveBeenCalled();
+
+        field.textContent = 'Events';
+        fireEvent.input(field);
+        await act(() => {
+            fireEvent.keyDown(field, { key: 'Enter' });
+
+            return Promise.resolve();
+        });
+
+        expect(create).toHaveBeenCalledExactlyOnceWith({ name: 'Events' });
+    });
+
     /** Every new thing comes named: the name is proposed, selected, and the first key replaces it. */
     it('proposes a name, selected for the first key to replace', async () => {
         render(<NewWorkspaceDialog onClose={vi.fn()} onCreated={vi.fn()} />, {

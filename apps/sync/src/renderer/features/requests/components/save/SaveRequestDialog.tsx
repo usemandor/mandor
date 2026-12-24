@@ -8,6 +8,7 @@ import {
     Field,
     Input,
     RowLabel,
+    runOnEnter,
     Tree,
     TreeRow,
 } from '@mandor/ui';
@@ -56,6 +57,7 @@ function SaveRequestForm({ asking }: { asking: SaveToAsking }) {
                     <Field id="save-request-name" label={labels('saveToName')}>
                         <Input
                             label={labels('saveToName')}
+                            onKeyDown={runOnEnter(to.save)}
                             onValueChange={to.setName}
                             value={to.name}
                             variant="text"

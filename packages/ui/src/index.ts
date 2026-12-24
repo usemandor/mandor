@@ -150,6 +150,7 @@ export { caretOffsetIn, caretRectAt, placeCaretAt, rangeOfOffsets } from './lib/
 export { holdText, restoreHeldText } from './lib/held-text.js';
 export { detectedFormat, type PayloadFormat } from './lib/detected-format.js';
 export { insertPlainText } from './lib/insert-plain-text.js';
+export { runOnEnter } from './lib/run-on-enter.js';
 export { signCreatedStyles } from './lib/style-nonce.js';
 export { TREE_INDENT } from './styles/tree-indent.js';
 export type { ToastAction, ToastRequest, ToastTone } from './lib/toast-queue.js';
