@@ -57,4 +57,22 @@ describe('a step of the history the window asks for', () => {
 
         expect(execCommand).toHaveBeenCalledWith('redo');
     });
+
+    /** A field whose owner wrote its text keeps that history, not the browser. */
+    it('leaves a step back to the focused element that takes it, and no other step', () => {
+        const field = document.body.appendChild(document.createElement('div'));
+
+        field.tabIndex = 0;
+        field.addEventListener('mandor-undo', (offer) => {
+            offer.preventDefault();
+        });
+        field.focus();
+        applyEditStep('undo');
+
+        expect(execCommand).not.toHaveBeenCalled();
+
+        applyEditStep('redo');
+
+        expect(execCommand).toHaveBeenCalledWith('redo');
+    });
 });

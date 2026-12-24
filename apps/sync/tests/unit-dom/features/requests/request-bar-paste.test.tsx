@@ -42,7 +42,7 @@ describe('the paste of the bar', () => {
             clipboardData: { getData: () => 'curl http://x' },
         });
 
-        expect(onPasteText).toHaveBeenCalledWith('curl http://x');
+        expect(onPasteText).toHaveBeenCalledWith('curl http://x', { head: '', tail: '' });
         expect(onUrl).not.toHaveBeenCalled();
     });
 });

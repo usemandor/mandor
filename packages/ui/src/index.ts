@@ -39,6 +39,7 @@ export { Input } from './components/input/Input.js';
 export { NumberInput } from './components/input/NumberInput.js';
 export { SuggestList, type SuggestOption } from './components/input/SuggestList.js';
 export type { InputSegment } from './lib/paint-segments.js';
+export type { PasteAround } from './lib/text-around-selection.js';
 export { SearchInput } from './components/input/SearchInput.js';
 export { Textarea } from './components/input/Textarea.js';
 export { ListRow } from './components/row/ListRow.js';

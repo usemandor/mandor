@@ -5,6 +5,7 @@ import { EditableLine } from './EditableLine.js';
 import { FieldBox, type FieldVariant } from './FieldBox.js';
 import { useFieldWiring } from './field-wiring.js';
 import type { InputSegment } from '../../lib/paint-segments.js';
+import type { PasteAround } from '../../lib/text-around-selection.js';
 
 type InputProps = {
     /** The id of the option of a list the field walks while the focus stays in it. */
@@ -24,7 +25,9 @@ type InputProps = {
     /** The keys the line receives, after it has handled its own. */
     onKeyDown?: ((event: KeyboardEvent<HTMLSpanElement>) => void) | undefined;
     /** Sees a paste before it lands; `true` means it took the text and nothing is inserted. */
-    onPasteText?: ((text: string) => boolean) | undefined;
+    onPasteText?: ((text: string, around: PasteAround) => boolean) | undefined;
+    /** Sees a step back before the field takes it; `true` means the owner took it. */
+    onUndo?: (() => boolean) | undefined;
     placeholder?: string | undefined;
     segments?: readonly InputSegment[] | undefined;
     /** The unit the value is read in, written inside the box and never editable. */
@@ -58,6 +61,7 @@ export function Input({
     onValueChange,
     onKeyDown,
     onPasteText,
+    onUndo,
     placeholder,
     segments,
     unit,
@@ -86,6 +90,7 @@ export function Input({
                     onValueChange={onValueChange}
                     onKeyDown={onKeyDown}
                     onPasteText={onPasteText}
+                    onUndo={onUndo}
                     placeholder={placeholder}
                     segments={segments}
                     value={value}
