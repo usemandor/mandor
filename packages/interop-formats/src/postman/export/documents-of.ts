@@ -13,7 +13,9 @@ function globalsOf(data: WorkspaceData): FormatFile[] {
         return [];
     }
 
-    return [{ path: 'workspace.postman_globals.json', document: globalsFileOf(data.globals) }];
+    const document = globalsFileOf(data.globals);
+
+    return [{ path: 'workspace.postman_globals.json', of: 'Globals', document }];
 }
 
 /**
@@ -36,6 +38,7 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
 
             return {
                 path: `${stem}${COLLECTION_EXTENSION}`,
+                of: collection.name,
                 document: collectionDocumentOf(collection, data),
             };
         }),
@@ -49,6 +52,7 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
 
             return {
                 path: `${stem}${ENVIRONMENT_EXTENSION}`,
+                of: environment.name,
                 document: environmentFileOf(environment),
             };
         }),

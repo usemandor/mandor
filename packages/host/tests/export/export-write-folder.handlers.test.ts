@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { CHANNELS } from '@mandor/ipc';
@@ -18,8 +18,12 @@ const severalFormat: InteropFormat = {
         Promise.resolve({
             read: () => Promise.reject(new Error('writes only')),
             documentsOf: (data) => [
-                { path: 'main.json', document: { name: data.name } },
-                { path: 'parts/connections.json', document: { count: data.connections.length } },
+                { path: 'main.json', of: data.name, document: { name: data.name } },
+                {
+                    path: 'parts/connections.json',
+                    of: 'connections',
+                    document: { count: data.connections.length },
+                },
             ],
             textOf: (document) => JSON.stringify(document),
         }),
@@ -43,22 +47,50 @@ afterEach(async () => {
 });
 
 describe('writing several files', () => {
-    it('asks for a folder, not for a name, and writes each file at its path inside it', async () => {
+    it('asks for a folder, not for a name, and makes the export its own folder inside it', async () => {
         const folder = join(bench.dir, 'out');
 
         await mkdir(folder);
         bench.folder = folder;
 
         const answer = await writeSeveral(await idsOf(bench, 'connection'));
+        const own = join(folder, 'Pasarela');
 
-        expect(answer).toEqual({ ok: true, value: { path: folder } });
+        expect(answer).toEqual({ ok: true, value: { path: own } });
         expect(bench.suggested).toEqual([]);
-        await expect(readFile(join(folder, 'main.json'), 'utf8')).resolves.toBe(
-            '{"name":"Pasarela"}',
-        );
-        await expect(readFile(join(folder, 'parts', 'connections.json'), 'utf8')).resolves.toBe(
+        await expect(readFile(join(own, 'main.json'), 'utf8')).resolves.toBe('{"name":"Pasarela"}');
+        await expect(readFile(join(own, 'parts', 'connections.json'), 'utf8')).resolves.toBe(
             '{"count":1}',
         );
+    });
+
+    it('makes a second folder when it exports to the same place again', async () => {
+        const folder = join(bench.dir, 'out');
+        const chosen = await idsOf(bench, 'connection');
+
+        await mkdir(folder);
+        bench.folder = folder;
+        await writeSeveral(chosen);
+
+        const answer = await writeSeveral(chosen);
+
+        expect(answer).toEqual({ ok: true, value: { path: join(folder, 'Pasarela 2') } });
+        await expect(readdir(folder)).resolves.toEqual(['Pasarela', 'Pasarela 2']);
+    });
+
+    it('leaves nothing when the app is closed while it asks where', async () => {
+        const folder = join(bench.dir, 'out');
+        const chosen = await idsOf(bench, 'connection');
+
+        await mkdir(folder);
+        bench.folder = folder;
+
+        const answer = writeSeveral(chosen);
+
+        bench.dispose();
+
+        await expect(answer).resolves.toEqual({ ok: true, value: { path: null } });
+        await expect(readdir(folder)).resolves.toEqual([]);
     });
 
     it('writes nothing and says so when the user closed the folder dialog', async () => {

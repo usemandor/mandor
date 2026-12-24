@@ -52,6 +52,8 @@ export {
     type KeptItem,
     type WorkspaceDataAsk,
 } from './export/workspace-data-of.js';
+export { exportFolderName } from './export/export-folder-name.js';
+export { landExport, type ExportPlace } from './export/land-export.js';
 
 export { conflictId } from './conflict/conflict-path.js';
 export { listConflicts } from './conflict/list-conflicts.js';
@@ -72,7 +74,7 @@ export { ChangedOnDiskError } from './disk/changed-on-disk-error.js';
 export { contentHashOf } from './disk/content-hash.js';
 export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
-export { everyTurnOver, inTurn } from './disk/in-turn.js';
+export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
 export type { DiskChange } from './disk/disk-change.js';
 export { documentOf } from './disk/document-of.js';
 export { fileExists } from './disk/file-exists.js';

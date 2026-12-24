@@ -1,7 +1,7 @@
-import { claimStem, type FormatFile } from '@mandor/interop-core';
+import { claimStem } from '@mandor/interop-core';
 import type { ConcreteAuth, Connection } from '@mandor/schema';
 
-import type { Directory } from './request-files.js';
+import type { BrunoFile, Directory } from './request-files.js';
 import type { SavedMessages } from './saved-messages.js';
 import { websocketDocumentOf } from './websocket-document.js';
 
@@ -17,7 +17,7 @@ export function websocketFilesOf(
         inherited: ConcreteAuth | undefined;
         saved: SavedMessages;
     },
-): FormatFile[] {
+): BrunoFile[] {
     const { directory, first, inherited, saved } = place;
     const prefix = directory.path === '' ? '' : `${directory.path}/`;
 

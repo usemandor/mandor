@@ -3,6 +3,9 @@ import { type CollectionItem, isSentOverHttp } from '@mandor/schema';
 
 import { requestDocumentOf } from './request-document.js';
 
+/** A file of the collection, before it is told which document it is part of. */
+export type BrunoFile = Pick<FormatFile, 'path' | 'document'>;
+
 /** The directory the files go to: its path from the root of the collection, and the names taken. */
 export type Directory = { path: string; taken: string[] };
 
@@ -15,7 +18,7 @@ export function requestFilesOf(
     items: readonly CollectionItem[],
     directory: Directory,
     first: number,
-): FormatFile[] {
+): BrunoFile[] {
     const prefix = directory.path === '' ? '' : `${directory.path}/`;
 
     return items

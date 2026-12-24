@@ -40,6 +40,7 @@ beforeEach(async () => {
             chooseSaveFolder: () => Promise.resolve(join(dir, 'out')),
             formats: [fixtureFormat],
             keptSecrets: () => Promise.resolve([]),
+            target: { isDestroyed: () => true, webContents: { send: () => undefined } },
         }),
     ];
     await writeRepoTree(dir, 'Demo');

@@ -47,6 +47,8 @@ export const CHANNELS = {
     exportJsonl: 'export:jsonl',
     exportOutline: 'export:outline',
     exportWrite: 'export:write',
+    exportProgress: 'export:progress',
+    exportStop: 'export:stop',
     docCreate: 'doc:create',
     docDelete: 'doc:delete',
     docList: 'doc:list',

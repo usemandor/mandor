@@ -1,8 +1,8 @@
 import {
-    claimStem,
     type FormatFile,
     type WorkspaceData,
     type WorkspaceFolderNode,
+    wholeFile,
 } from '@mandor/interop-core';
 import {
     BUNDLE_FORMAT,
@@ -103,7 +103,5 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
 
 /** The workspace as the one bundle it is, in a file named after it. */
 export function documentsOf(data: WorkspaceData, app: WorkspaceKind): FormatFile[] {
-    const stem = claimStem(data.name, [], 'workspace', EXTENSION);
-
-    return [{ path: `${stem}${EXTENSION}`, document: bundleOf(data, app) }];
+    return wholeFile(data, EXTENSION, bundleOf(data, app));
 }

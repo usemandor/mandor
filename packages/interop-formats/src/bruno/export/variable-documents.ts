@@ -1,5 +1,7 @@
-import { claimStem, type FormatDocument, type FormatFile } from '@mandor/interop-core';
+import { claimStem, type FormatDocument } from '@mandor/interop-core';
 import type { Environment, Variable } from '@mandor/schema';
+
+import type { BrunoFile } from './request-files.js';
 
 /** The directory Bruno keeps the environments of a collection in. */
 export const ENVIRONMENTS_DIR = 'environments';
@@ -34,7 +36,7 @@ export function variableDocumentsOf(variables: readonly Variable[]): FormatDocum
 }
 
 /** One file per environment of the workspace, in `environments/`, named after it. */
-export function environmentFilesOf(environments: readonly Environment[]): FormatFile[] {
+export function environmentFilesOf(environments: readonly Environment[]): BrunoFile[] {
     const taken: string[] = [];
 
     return environments.map((environment) => ({

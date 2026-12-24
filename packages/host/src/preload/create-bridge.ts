@@ -48,7 +48,7 @@ export function createCoreBridge(ipc: BridgeIpc): CoreBridge {
         import: createImportBridge(call, ipc),
         environment: createEnvironmentBridge(call),
         secret: createSecretBridge(call),
-        export: createExportBridge(call),
+        export: createExportBridge(call, ipc),
         doc: createDocBridge(call),
         savedGraphqlSchemas: createSavedGraphqlSchemaBridge(call),
         session: createSessionBridge(call),

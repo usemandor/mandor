@@ -54,9 +54,11 @@ no cambia de alto al plegar ni al filtrar. Chevron en cada rama; pulsar una rama
 pulsar una hoja la marca. La línea de arriba es el nombre de lo que se exporta y marca todo. Sin conteos ni
 descripciones. Lo que un formato no lleva se ve apagado y su nota dice por qué, como hoy. Pie: «Exportar».
 
-**Reglas.** Cambiar de formato conserva el filtro, lo plegado y lo desmarcado que siga existiendo. Mientras se
-lee, la lista espera con el anillo y sin moverse nada. Con un solo formato no hay selector. Mismo teclado que
-importar.
+**Reglas.** Cambiar de formato conserva el filtro, lo plegado y lo desmarcado que siga existiendo, por su
+camino de nombres: un id es una posición de una lectura y la siguiente puede moverlas. Antes de pedir el
+árbol se guarda lo que esperaba su pausa (`settlePendingWrites`), como hoy. Cerrar sin exportar llama a
+`export:stop`, que suelta lo leído. Mientras se lee, la lista espera con el anillo y sin moverse nada. Con un
+solo formato no hay selector. Mismo teclado que importar.
 
 **No hacer.** Copiar piezas de `import/`: la que sirva a los dos diálogos sube dentro de `exchange`.
 
@@ -78,7 +80,10 @@ matches packages/i18n/src/lang/es/export.json /Exportando/
   dice la tarjeta al irse, no un aviso.
 - Importar y exportar a la vez: dos tarjetas apiladas, la última abajo.
 - Al terminar, el aviso «Documento exportado» y la tarjeta se va.
-- Si falla, la tarjeta se queda con el motivo y «Reintentar», que vuelve a escribir en el mismo sitio.
+- Si falla, la tarjeta se queda con el motivo y «Reintentar», que vuelve a escribir lo mismo en el mismo
+  sitio sin preguntar: canal `export:retry`. Main guarda lo armado y el sitio del último export que falló, y
+  los suelta al salir bien, al descartar la tarjeta o al empezar otro.
+- `of` llega con el nombre que le pone el formato: `Globals` se enseña en el idioma de la app.
 
 **No hacer.** Una tarjeta nueva. Decir en el aviso la ruta o cuántos archivos salieron.
 

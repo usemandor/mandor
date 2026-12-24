@@ -83,6 +83,8 @@ export function defaultExport(): CoreBridge['export'] & JsonlExportArea {
         jsonl: (input) => Promise.resolve(success({ path: `/tmp/${input.suggestedName}` })),
         outline: () => Promise.resolve(success({ name: 'Demo', nodes: [] })),
         write: () => Promise.resolve(success({ path: '/tmp/demo.yaml' })),
+        stop: () => Promise.resolve(success({})),
+        onProgress: () => () => undefined,
     };
 }
 

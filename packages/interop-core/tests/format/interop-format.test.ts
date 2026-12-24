@@ -20,7 +20,9 @@ describe('a format the pipeline is handed', () => {
         let loaded = 0;
         const codec: InteropCodec = {
             read: () => Promise.resolve(READ),
-            documentsOf: (data) => [{ path: 'vacio.json', document: { name: data.name } }],
+            documentsOf: (data) => [
+                { path: 'vacio.json', of: data.name, document: { name: data.name } },
+            ],
             textOf: (document) => JSON.stringify(document),
         };
         const format: InteropFormat = {

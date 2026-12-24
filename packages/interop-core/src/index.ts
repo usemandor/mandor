@@ -39,6 +39,7 @@ export {
 } from './import/auth-draft.js';
 export { claimRoute, slugFor, type TakenRoutes } from './import/claim-route.js';
 export { claimStem } from './export/claim-stem.js';
+export { wholeFile } from './export/whole-file.js';
 export { clientCredentialsDraft, codeFlowDraft } from './import/oauth2-drafts.js';
 export { environmentResources } from './import/environment-resources.js';
 export { socketResources } from './import/socket-resources.js';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { everyTurnOver, inTurn } from '../../src/index.js';
+import { everyTurnOver, inTurn, turnOver, turnsAsked } from '../../src/index.js';
 
 /** A piece of work that reads, gives way to whatever else is pending, then writes. */
 function readThenWrite(store: string[], value: string): () => Promise<void> {
@@ -76,5 +76,54 @@ describe('work in turn by key', () => {
         await expect(failed).rejects.toThrow('disk full');
         await started;
         await expect(over).resolves.toEqual(['one', 'two']);
+    });
+});
+
+describe('what a reader learns of the turns of a key', () => {
+    it('counts every turn asked for, the failed ones and the ones still waiting', async () => {
+        const before = turnsAsked('counted');
+        const failed = inTurn('counted', () => Promise.reject(new Error('disk full')));
+        const next = inTurn('counted', () => Promise.resolve());
+
+        expect(turnsAsked('counted')).toBe(before + 2);
+        await expect(failed).rejects.toThrow('disk full');
+        await next;
+        expect(turnsAsked('counted')).toBe(before + 2);
+        expect(turnsAsked('never')).toBe(0);
+    });
+
+    it('waits for the turns asked for so far, and not for the ones asked later', async () => {
+        const done: string[] = [];
+        let release: () => void = () => undefined;
+        const first = inTurn(
+            'waited',
+            () =>
+                new Promise<void>((resolve) => {
+                    release = () => {
+                        done.push('first');
+                        resolve();
+                    };
+                }),
+        );
+        const over = turnOver('waited').then(() => [...done]);
+        let free: () => void = () => undefined;
+        const later = inTurn(
+            'waited',
+            () =>
+                new Promise<void>((resolve) => {
+                    free = resolve;
+                }),
+        );
+
+        await Promise.resolve();
+        release();
+
+        await expect(over).resolves.toEqual(['first']);
+        await first;
+        await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+        });
+        free();
+        await later;
     });
 });

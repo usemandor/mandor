@@ -1,5 +1,5 @@
 import {
-    claimStem,
+    wholeFile,
     workspaceToIr,
     type FormatFile,
     type WorkspaceData,
@@ -12,7 +12,5 @@ import { irToDocument } from './interop-to-document.js';
  * named after it.
  */
 export function documentsOf(data: WorkspaceData): FormatFile[] {
-    const stem = claimStem(data.name, [], 'workspace', '.yaml');
-
-    return [{ path: `${stem}.yaml`, document: irToDocument(workspaceToIr(data)) }];
+    return wholeFile(data, '.yaml', irToDocument(workspaceToIr(data)));
 }

@@ -1,6 +1,9 @@
 /** The last piece of work of each key: the next one waits for it. */
 const TURNS = new Map<string, Promise<unknown>>();
 
+/** How many turns each key has been asked for, the failed ones too. */
+const ASKED = new Map<string, number>();
+
 /**
  * Runs `work` once every piece of work given the same key before it is done, whether it ended
  * well or not. A file written whole after reading it, or a check followed by a file operation,
@@ -18,6 +21,7 @@ export async function inTurn<T>(key: string, work: () => Promise<T>): Promise<T>
     const settled = turn.catch(() => undefined);
 
     TURNS.set(key, settled);
+    ASKED.set(key, turnsAsked(key) + 1);
 
     try {
         return await turn;
@@ -37,4 +41,14 @@ export async function everyTurnOver(): Promise<void> {
     while (TURNS.size > 0) {
         await Promise.all(TURNS.values());
     }
+}
+
+/** What was read of a key before this grew may no longer be what is there. */
+export function turnsAsked(key: string): number {
+    return ASKED.get(key) ?? 0;
+}
+
+/** Resolves once the turns asked for so far on a key are over; those asked later are not awaited. */
+export async function turnOver(key: string): Promise<void> {
+    await TURNS.get(key);
 }

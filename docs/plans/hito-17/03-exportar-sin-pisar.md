@@ -22,8 +22,9 @@
 - **Un archivo se escribe por renombrado; varios, en una carpeta propia.** La carpeta lleva el nombre del
   workspace o de la colección, se arma al lado con nombre temporal y se renombra al final. Si ya hay una
   con ese nombre, la nueva lleva número: exportar nunca mezcla con lo que había.
-- **Lo que se enseña y lo que se escribe salen de la misma lectura.** Main la guarda mientras nadie tome
-  el turno del repo: si algo cambió, se vuelve a leer. Un guardado que estaba en camino no se queda fuera.
+- **Lo que se enseña y lo que se escribe salen de la misma lectura.** Cada marca nombra un lugar de esa
+  lectura: en otra, el mismo lugar puede ser de otro request. Al enseñarla se vuelve a leer si algo
+  cambió; al escribir, nunca. Un guardado que estaba en camino no se queda fuera.
 - **El avance va por documento, no por archivo.** Bruno escribe miles de archivos; a la persona le
   importan sus colecciones. Cada `FormatFile` dice de quién es (`of`).
 - **Main cede el hilo entre archivo y archivo.** Construir y redactar es CPU; sin ceder, la app se queda
@@ -73,7 +74,7 @@ matches packages/interop-formats/tests/openapi/export /without a status/
 
 **Cierre.** Una prueba exporta cada muestra de `tests/` a OpenAPI y la valida con el lector.
 
-### [ ] Fase 2: Un export aterriza completo o no deja nada
+### [x] Fase 2: Un export aterriza completo o no deja nada
 
 **Objetivo.** Cortar un export a la mitad no deja archivos, y repetirlo no pisa el anterior.
 
@@ -101,8 +102,9 @@ function landExport(
 
 **Reglas.**
 
-- `name` conserva como se lee el nombre: mayúsculas, espacios y acentos. Solo pierde lo que Windows no
-  admite y los puntos y espacios del final; vacío, el nombre del formato.
+- `name` conserva como se lee el nombre: mayúsculas, espacios y acentos. Lo que Windows no admite deja un
+  espacio (`Pagos/Cobros` → `Pagos Cobros`) y se van los puntos y espacios del final; vacío, el nombre del
+  formato.
 - Si todos los archivos cuelgan ya de una única carpeta, esa no se repite dentro de la propia.
 - Ocupado el nombre: `Pagos 2`, `Pagos 3`. Se mira al renombrar, no al empezar.
 - El armado está al lado del destino, en el mismo disco, y se borra ante cualquier fallo o corte.
@@ -114,7 +116,7 @@ function landExport(
 **Cierre.** Pruebas en disco real: cortar en el archivo 1, en medio y antes de renombrar; repetir tres
 veces; una carpeta ajena con el mismo nombre queda intacta.
 
-### [ ] Fase 3: El export avanza por documentos y se puede detener
+### [x] Fase 3: El export avanza por documentos y se puede detener
 
 **Objetivo.** Se pregunta dónde guardar enseguida, se ve cuánto lleva y se puede parar.
 
@@ -145,8 +147,9 @@ diálogo del sistema. Un solo export a la vez: otro mientras corre se rechaza co
   misma colección comparten el suyo; dos colecciones homónimas son dos documentos.
 - El primer empuje sale antes de escribir nada y trae la lista completa. Después, como mucho cada 100 ms.
 - `export-reads.ts` guarda la última lectura con su origen, su workspace y su colección, y la suelta al
-  terminar de escribir, al leer otra cosa o al cerrar la ventana. Vale mientras nadie haya tomado el
-  turno de ese repo desde que se hizo: `inTurn` pasa a contar los turnos de cada llave.
+  terminar de escribir, al detener, al leer otra cosa o al cerrar la ventana. Enseñarla la reutiliza
+  mientras nadie haya tomado el turno de ese repo desde que se hizo: `inTurn` pasa a contar los turnos de
+  cada llave. Escribirla la reutiliza siempre. La que un guardado cruzó se repite con el turno tomado.
 - Lo que se redacta y contra qué no cambia: cada documento, mientras es dato, contra todos los secretos de
   la máquina.
 - Salir de la app corta el export y borra el armado.

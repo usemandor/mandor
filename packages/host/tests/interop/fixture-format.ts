@@ -34,7 +34,11 @@ const codec: InteropCodec = {
         return Promise.resolve({ name: fixture.document.name, resources: fixture.resources });
     },
     documentsOf: (data) => [
-        { path: `${slugify(data.name)}.json`, document: { ...workspaceToIr(data) } },
+        {
+            path: `${slugify(data.name)}.json`,
+            of: data.name,
+            document: { ...workspaceToIr(data) },
+        },
     ],
     textOf: (document) => JSON.stringify(document, null, 2),
 };

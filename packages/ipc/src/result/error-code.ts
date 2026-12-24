@@ -7,6 +7,9 @@ import { z } from 'zod';
 export const errorCodeSchema = z.enum([
     'fs-read',
     'fs-write',
+    'fs-permission',
+    'fs-full',
+    'export-running',
     'git-missing',
     'git-not-a-repo',
     'git-failed',

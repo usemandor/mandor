@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { open, unlink } from 'node:fs/promises';
+import { open, unlink, writeFile } from 'node:fs/promises';
 
 import { renameWithRetry } from './rename-with-retry.js';
 
@@ -36,6 +36,18 @@ export async function atomicWrite(path: string, contents: string): Promise<void>
 
         throw error;
     }
+}
+
+/**
+ * A new file of a tree nobody reads until one rename lands it whole: there the tree is the
+ * temporary. A name already taken is refused; `flush` waits for the disk.
+ */
+export async function writeStagedFile(
+    path: string,
+    contents: string,
+    flush: boolean,
+): Promise<void> {
+    await writeFile(path, contents, { encoding: 'utf8', flag: 'wx', flush });
 }
 
 /** `fsync` before the rename, or the rename can land while the bytes are still in cache. */

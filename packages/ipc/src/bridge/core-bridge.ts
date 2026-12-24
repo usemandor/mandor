@@ -39,6 +39,7 @@ import type { EnvironmentDeleteRequest } from '../environment/environment-delete
 import type { EnvironmentListRequest } from '../environment/environment-list.js';
 import type { EnvironmentUpdateRequest } from '../environment/environment-update.js';
 import type { ExportOutline, ExportOutlineRequest } from '../export/export-outline.js';
+import type { ExportProgress } from '../export/export-progress.js';
 import type { ExportedFile } from '../export/export-jsonl.js';
 import type { ExportWriteRequest } from '../export/export-write.js';
 import type { Empty, Result } from '../result/result.js';
@@ -145,8 +146,15 @@ export type CoreBridge = {
     export: {
         /** What one workspace would export in a format the app listed, as a tree; nothing is written. */
         outline: (input: ExportOutlineRequest) => Promise<Result<ExportOutline>>;
-        /** Writes the leaves left marked at the path the dialog of the system answers; null when closed. */
+        /**
+         * Writes the leaves left marked at the path the dialog of the system answers; null when
+         * closed or stopped. One at a time: another while one runs is refused.
+         */
         write: (input: ExportWriteRequest) => Promise<Result<ExportedFile>>;
+        /** Cuts the write in progress, which then leaves nothing on disk. */
+        stop: () => Promise<Result<Empty>>;
+        /** How far the write in progress is, document by document. */
+        onProgress: (handler: (push: ExportProgress) => void) => Unsubscribe;
     };
     doc: DocBridge;
     /** The GraphQL schemas the workspace keeps, which either app reads to build and check a query. */

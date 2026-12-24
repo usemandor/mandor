@@ -19,19 +19,22 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
     const stems: string[] = [];
     const saved = savedMessagesOf(data);
 
-    return collections.flatMap((collection, index) => {
+    return collections.flatMap((collection, index): FormatFile[] => {
         const files = collectionFilesOf(
             collection,
             index === 0 ? data : { ...data, connections: [] },
             saved,
         );
 
-        if (collections.length === 1) {
-            return files;
-        }
+        const stem =
+            collections.length === 1 ? '' : claimStem(collection.name, stems, 'collection');
+        const prefix = stem === '' ? '' : `${stem}/`;
 
-        const stem = claimStem(collection.name, stems, 'collection');
-
-        return files.map((file) => ({ ...file, path: `${stem}/${file.path}` }));
+        return files.map(({ path, document }) => ({
+            path: `${prefix}${path}`,
+            of: collection.name,
+            folder: stem,
+            document,
+        }));
     });
 }

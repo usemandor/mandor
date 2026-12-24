@@ -130,6 +130,7 @@ export { exportJsonlRequestSchema, exportJsonlResultSchema } from './export/expo
 export type { ExportRecord, ExportedFile, JsonlExportArea } from './export/export-jsonl.js';
 export { exportOutlineRequestSchema, exportOutlineResultSchema } from './export/export-outline.js';
 export { exportWriteRequestSchema, exportWriteResultSchema } from './export/export-write.js';
+export { exportProgressPushSchema, type ExportProgress } from './export/export-progress.js';
 
 export {
     importApplyRequestSchema,

@@ -200,6 +200,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             chooseSaveFolder: systemSaveFolder(),
             formats: deps.formats,
             keptSecrets: () => keptSecretValues(deps.userDataDir),
+            target: deps.window,
         }),
         registerSecretHandlers(ipc, {
             userDataDir: deps.userDataDir,

@@ -22,6 +22,7 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
 
         return {
             path: `${stem}${EXTENSION}`,
+            of: collection.name,
             document: collectionDocumentOf(
                 collection,
                 index === 0 ? data : { ...data, connections: [] },

@@ -19,7 +19,17 @@ export type InteropFile = { path: string; text: string };
 export type InteropRead = { name: string; resources: ImportResource[] };
 
 /** One file of an export, still data: the path it takes inside what the user picked. */
-export type FormatFile = { path: string; document: FormatDocument };
+export type FormatFile = {
+    path: string;
+    /** What it carries, by name: a collection, an environment or the globals. */
+    of: string;
+    /**
+     * The directory of a document written as several files: the ones that share it are one
+     * document. Absent, the file is a whole document.
+     */
+    folder?: string;
+    document: FormatDocument;
+};
 
 /**
  * What the pipeline asks of a format once it is loaded. Importing reads files into what the
