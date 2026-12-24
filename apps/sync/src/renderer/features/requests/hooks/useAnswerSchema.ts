@@ -93,7 +93,8 @@ export function useAnswerSchema(
             response === undefined || !checked ? [] : (answerVerdict(text, response)?.issues ?? []),
         [checked, response, text],
     );
-    const judged = response === undefined ? '' : textOfResponse(response);
+    // Only an answer an example stands for is read: the body of any other is never parsed.
+    const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
     const bodyRead = useDraftState(payloadState, judged, resource);
 
     if (chosen === undefined || response === undefined) {
