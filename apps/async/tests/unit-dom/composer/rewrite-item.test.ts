@@ -1,4 +1,5 @@
 import { failure, success } from '@mandor/ipc';
+import { createPendingWrites } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
@@ -26,6 +27,26 @@ describe('rewriting the item a composer came from', () => {
             path: 'message/saludo',
             workspaceId: 'events',
         });
+    });
+
+    /** Landing after the save, what a tab was still writing would put the old text back. */
+    it('lets what a tab still waits to write go first', async () => {
+        const said: string[] = [];
+        const pending = createPendingWrites<string, string>((_, value) => {
+            said.push(value);
+
+            return Promise.resolve();
+        });
+
+        readItem.mockImplementation(() => {
+            said.push('read');
+
+            return Promise.resolve(success({ kind: 'message', name: 'saludo' }));
+        });
+        pending.schedule(RESOURCE, 'tab');
+        await rewriteItem(RESOURCE, (current) => current);
+
+        expect(said).toEqual(['tab', 'read']);
     });
 
     it('says the file could not be read when the resource has no file behind it', async () => {
