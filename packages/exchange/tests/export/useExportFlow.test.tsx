@@ -1,6 +1,6 @@
 import type { InteropScope, OutlineNode } from '@mandor/interop-core';
 import { success } from '@mandor/ipc';
-import { bridge, shellStore } from '@mandor/shell';
+import { bridge, createPendingWrites, shellStore } from '@mandor/shell';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -62,6 +62,30 @@ describe('useExportFlow', () => {
         expect(result.current.nodes.map((node) => node.id)).toEqual(['collection/0']);
         expect([...result.current.chosen]).toEqual(['collection/0/item/0']);
         expect(result.current.busy).toBeNull();
+    });
+
+    it('saves what was just typed before it asks main for what there is', async () => {
+        const order: string[] = [];
+        const writes = createPendingWrites<string, string>((_key, text) => {
+            order.push(text);
+
+            return Promise.resolve();
+        });
+
+        vi.spyOn(bridge.export, 'outline').mockImplementation(() => {
+            order.push('outline');
+
+            return Promise.resolve(success({ name: 'Pasarela', nodes: NODES }));
+        });
+        writes.schedule('pedidos', 'typed');
+
+        const { result } = mountFlow();
+
+        await act(async () => {
+            await result.current.load();
+        });
+
+        expect(order).toEqual(['typed', 'outline']);
     });
 
     it('writes only what is left marked, and closes when the file lands', async () => {

@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import type { InteropScope, OutlineNode } from '@mandor/interop-core';
 import type { ErrorCode } from '@mandor/ipc';
-import { bridge, useFailureToast, useShellStore } from '@mandor/shell';
+import { bridge, settlePendingWrites, useFailureToast, useShellStore } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
 import { useState } from 'react';
 
@@ -80,6 +80,8 @@ export function useExportFlow(
 
         setAsk(next);
         setBusy('loading');
+        // What is still waiting for its pause goes to disk first, or it is left out of the file.
+        await settlePendingWrites();
 
         const result = await bridge.export.outline({
             workspaceId: activeWorkspaceId,
