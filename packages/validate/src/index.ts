@@ -1,6 +1,7 @@
 // The only barrel in the package. It states the public API and nothing else: inside the
 // package every module imports the file that defines the symbol.
 
+export { schemaFields, type SchemaField } from './schema-fields/schema-fields.js';
 export { compileSchema } from './compile-schema/compile-schema.js';
 export {
     loadedSchemaChecker,
