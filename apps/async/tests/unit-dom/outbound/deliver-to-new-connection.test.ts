@@ -4,14 +4,12 @@ import type { CollectionNode } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
-import { deliverToNewConnection } from '../../../../../src/renderer/features/operations/lib/deliver-to-new-connection.js';
-import { operationComposerStore } from '../../../../../src/renderer/operation-composer/operation-composer-store.js';
-import type {
-    OutboundPort,
-    OutboundTarget,
-} from '../../../../../src/renderer/outbound/outbound-port.js';
-import { registerOutboundPort } from '../../../../../src/renderer/outbound/outbound-registry.js';
+import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
+import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
+import { deliverToNewConnection } from '../../../src/renderer/outbound/deliver-to-new-connection.js';
+import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
+import type { OutboundPort, OutboundTarget } from '../../../src/renderer/outbound/outbound-port.js';
+import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
 
 const RESOURCE = 'mandor://local/events/item/operation/tick';
 
@@ -25,6 +23,15 @@ const NODES: CollectionNode[] = [
         path: 'operation',
     },
 ];
+
+const DELIVERY = {
+    connectionName: 'New connection',
+    kind: 'operation' as const,
+    name: 'tick',
+    notify: () => undefined,
+    resource: RESOURCE,
+    transport: 'graphql' as const,
+};
 
 const MADE: OutboundTarget = {
     environmentId: null,
@@ -59,6 +66,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     collectionStore.getState().setNodes(NODES);
     operationComposerStore.getState().reset();
+    composerEventsStore.getState().reset();
     vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
         success({
             graphql: { query: 'subscription Tick { tick }', variables: '' },
@@ -75,18 +83,18 @@ afterEach(() => {
     shellStore.getState().reset();
 });
 
-describe('taking an operation to a connection that was just made', () => {
-    it('makes a connection of GraphQL with the name it is told', async () => {
+describe('taking an item to a connection that was just made', () => {
+    it('makes a connection of the transport asked for, with the name it is told', async () => {
         const { create, port } = portMaking(MADE);
 
         release = registerOutboundPort(port);
-        await deliverToNewConnection(RESOURCE, 'New connection', vi.fn());
+        await deliverToNewConnection(DELIVERY);
 
         expect(create).toHaveBeenCalledWith('graphql', 'New connection', expect.any(Function));
     });
 
     /** A connection just made has no url: the operation waits in its composer, never sent. */
-    it('lays the operation in the composer of the connection in front', async () => {
+    it('mounts the item on the connection it made', async () => {
         const { port } = portMaking(MADE);
 
         shellStore
@@ -94,7 +102,7 @@ describe('taking an operation to a connection that was just made', () => {
             .openTab(ROOT_GROUP_ID, { id: 'nueva', kind: 'connection', resource: 'mandor://x' });
         release = registerOutboundPort(port);
 
-        await deliverToNewConnection(RESOURCE, 'New connection', vi.fn());
+        await deliverToNewConnection(DELIVERY);
 
         await vi.waitFor(() => {
             expect(operationComposerStore.getState().byConnection['nueva']?.resource).toBe(
@@ -103,17 +111,31 @@ describe('taking an operation to a connection that was just made', () => {
         });
     });
 
+    it('mounts a message on the connection made for it', async () => {
+        const { create, port } = portMaking({ ...MADE, transport: 'socketio' });
+
+        shellStore
+            .getState()
+            .openTab(ROOT_GROUP_ID, { id: 'nueva', kind: 'connection', resource: 'mandor://x' });
+        release = registerOutboundPort(port);
+
+        await deliverToNewConnection({ ...DELIVERY, kind: 'message', transport: 'socketio' });
+
+        expect(create).toHaveBeenCalledWith('socketio', 'New connection', expect.any(Function));
+        expect(composerEventsStore.getState().byConnection['nueva']?.eventResource).toBe(RESOURCE);
+    });
+
     it('lays nothing when the connection could not be made', async () => {
         const { port } = portMaking(null);
 
         release = registerOutboundPort(port);
-        await deliverToNewConnection(RESOURCE, 'New connection', vi.fn());
+        await deliverToNewConnection(DELIVERY);
 
         expect(operationComposerStore.getState().byConnection).toEqual({});
     });
 
     it('lays nothing without a port', async () => {
-        await deliverToNewConnection(RESOURCE, 'New connection', vi.fn());
+        await deliverToNewConnection(DELIVERY);
 
         expect(operationComposerStore.getState().byConnection).toEqual({});
     });

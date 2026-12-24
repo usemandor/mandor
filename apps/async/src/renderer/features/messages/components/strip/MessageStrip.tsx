@@ -1,6 +1,6 @@
 import { useEditorIssueMessage, useMessages, useSchemaWords } from '@mandor/i18n';
 import { applyGeneratedPayload, withSchemaToValue } from '@mandor/validate';
-import type { MessagePayloadType } from '@mandor/schema';
+import type { ConnectionTransport, MessagePayloadType } from '@mandor/schema';
 import {
     EditorRailRule,
     SchemaPane,
@@ -18,16 +18,17 @@ import {
 import { useMemo } from 'react';
 
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
+import { SendToConnection } from '../../../../outbound/components/panel/SendToConnection.js';
 import type { OutboundTarget } from '../../../../outbound/outbound-port.js';
 import { schemaVerdict } from '../../../../outbound/schema-verdict.js';
 
 import { MessageDescription } from './MessageDescription.js';
-import { MessageSend } from './MessageSend.js';
 
 type MessageStripProps = {
     description: string;
     onDescriptionChange: (description: string) => void;
     onGenerateSchema: () => void;
+    onNewConnection: (transport: ConnectionTransport) => void;
     onPayloadChange: (payload: string) => void;
     onPayloadTypeChange: (payloadType: MessagePayloadType) => void;
     onSchemaChange: (schema: string) => void;
@@ -41,8 +42,6 @@ type MessageStripProps = {
     section: string;
     /** How the payload is checked against its schema, or nothing when nobody checks it. */
     schemaLint?: EditorOptions['schemaLint'];
-    /** Read when the send is pressed, so the list is never a stale copy of what is up. */
-    targets: () => OutboundTarget[];
 };
 
 /**
@@ -59,6 +58,7 @@ export function MessageStrip({
     description,
     onDescriptionChange,
     onGenerateSchema,
+    onNewConnection,
     onPayloadChange,
     onPayloadTypeChange,
     onSchemaChange,
@@ -71,7 +71,6 @@ export function MessageStrip({
     schema,
     section,
     schemaLint,
-    targets,
 }: MessageStripProps) {
     const messages = useMessages('messages');
     const issueMessage = useEditorIssueMessage();
@@ -117,7 +116,7 @@ export function MessageStrip({
 
     const lead = (
         <>
-            <MessageSend onSend={onSend} targets={targets} />
+            <SendToConnection kind="message" onNewConnection={onNewConnection} onSend={onSend} />
             <PayloadTypePalette
                 label={messages('payloadTypeLabel')}
                 names={{

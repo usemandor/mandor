@@ -12,15 +12,9 @@ const UP = target('up', true);
 const ALSO_UP = target('also-up', true);
 const SHUT = target('shut', false);
 
-function pressed(found: OutboundTarget[], liveFirst?: boolean) {
+function pressed(found: OutboundTarget[]) {
     const onSend = vi.fn();
-    const hook = renderHook(() =>
-        useSendChoices({
-            ...(liveFirst === undefined ? {} : { liveFirst }),
-            onSend,
-            targets: () => found,
-        }),
-    );
+    const hook = renderHook(() => useSendChoices({ onSend, targets: () => found }));
 
     act(() => {
         hook.result.current.onOpenChange(true);
@@ -44,14 +38,8 @@ describe('the choice a send button opens', () => {
         expect(hook.result.current.choices).toEqual([UP, SHUT, ALSO_UP]);
     });
 
-    it('leaves the shut ones off while another is up, when it puts the live first', () => {
-        const { hook } = pressed([UP, SHUT, ALSO_UP], true);
-
-        expect(hook.result.current.choices).toEqual([UP, ALSO_UP]);
-    });
-
     it('lists every one when none is up, so the choice is which one to open', () => {
-        const { hook } = pressed([SHUT], true);
+        const { hook } = pressed([SHUT]);
 
         expect(hook.result.current.choices).toEqual([SHUT]);
     });

@@ -2,19 +2,17 @@ import { itemNameOf, useItem } from '@mandor/collections';
 import { useEditorVariables } from '@mandor/env';
 import { GraphqlOperation, GraphqlRunName, type GraphqlSchemaAsk } from '@mandor/graphql-editor';
 import { useMessages } from '@mandor/i18n';
-import type { GraphqlBlock } from '@mandor/schema';
+import type { ConnectionTransport, GraphqlBlock } from '@mandor/schema';
 import { fireAndForget, useFailureToast, useKeepTab } from '@mandor/shell';
 import { EditorRailRule } from '@mandor/ui';
 
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 import { sendOperation } from '../../../../operation-composer/send-operation.js';
+import { SendToConnection } from '../../../../outbound/components/panel/SendToConnection.js';
+import { deliverToNewConnection } from '../../../../outbound/deliver-to-new-connection.js';
 import type { OutboundTarget } from '../../../../outbound/outbound-port.js';
 import { useOperation } from '../../hooks/useOperation.js';
-import { deliverToNewConnection } from '../../lib/deliver-to-new-connection.js';
-import { graphqlTargets } from '../../lib/graphql-targets.js';
 import { scheduleOperationWrite } from '../../lib/pending-operation-write.js';
-
-import { OperationSend } from './OperationSend.js';
 
 /**
  * An operation of the collection has no server to ask, so there is no schema to read and no
@@ -63,10 +61,17 @@ export function OperationPanel() {
         );
     }
 
-    function onNewConnection(): void {
+    function onNewConnection(transport: ConnectionTransport): void {
         fireAndForget(
-            deliverToNewConnection(resource, connections('newConnection'), (code) => {
-                notifyFailure(code);
+            deliverToNewConnection({
+                connectionName: connections('newConnection'),
+                kind: 'operation',
+                name: itemNameOf(resource, current.name),
+                notify: (code) => {
+                    notifyFailure(code);
+                },
+                resource,
+                transport,
             }),
         );
     }
@@ -91,10 +96,10 @@ export function OperationPanel() {
                 variables={variables.editor}
             >
                 <>
-                    <OperationSend
+                    <SendToConnection
+                        kind="operation"
                         onNewConnection={onNewConnection}
                         onSend={onSend}
-                        targets={graphqlTargets}
                     />
                     <EditorRailRule />
                 </>

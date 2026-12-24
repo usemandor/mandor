@@ -1,12 +1,12 @@
 import { itemNameOf, useItem } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import type { MessageItem } from '@mandor/schema';
+import type { ConnectionTransport, MessageItem } from '@mandor/schema';
 import { fireAndForget, useFailureToast, useKeepTab, useResourceSection } from '@mandor/shell';
 import { useToast, schemaLintOf } from '@mandor/ui';
 import { applyGeneratedSchema, schemaOfDraft } from '@mandor/validate';
 
+import { deliverToNewConnection } from '../../../../outbound/deliver-to-new-connection.js';
 import type { OutboundTarget } from '../../../../outbound/outbound-port.js';
-import { outboundPort } from '../../../../outbound/outbound-registry.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 import { wirePayload } from '../../../../events/wire-payload.js';
 import { useMessage } from '../../hooks/useMessage.js';
@@ -23,6 +23,7 @@ export function MessagePanel() {
     const { resource } = useItem();
     const notifyFailure = useFailureToast();
     const editorWords = useMessages('editor');
+    const connections = useMessages('connections');
     const toast = useToast();
     const message = useMessage(resource);
     const keep = useKeepTab();
@@ -79,6 +80,21 @@ export function MessagePanel() {
         );
     }
 
+    function onNewConnection(transport: ConnectionTransport): void {
+        fireAndForget(
+            deliverToNewConnection({
+                connectionName: connections('newConnection'),
+                kind: 'message',
+                name: itemNameOf(resource, current.name),
+                notify: (code) => {
+                    notifyFailure(code);
+                },
+                resource,
+                transport,
+            }),
+        );
+    }
+
     return (
         <div className="flex h-full min-h-0 flex-col" data-part="message-panel">
             <MessageToolbar
@@ -94,6 +110,7 @@ export function MessagePanel() {
                     edit({ description: description === '' ? undefined : description });
                 }}
                 onGenerateSchema={generateSchema}
+                onNewConnection={onNewConnection}
                 onPayloadChange={(payload) => {
                     edit({ payload });
                 }}
@@ -112,7 +129,6 @@ export function MessagePanel() {
                 schema={current.schema ?? ''}
                 section={section}
                 schemaLint={schemaLint}
-                targets={() => outboundPort()?.targets() ?? []}
             />
         </div>
     );

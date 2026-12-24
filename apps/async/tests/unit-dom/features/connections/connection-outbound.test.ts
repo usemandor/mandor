@@ -1,6 +1,6 @@
 import { envStore } from '@mandor/env';
 import { failure, success } from '@mandor/ipc';
-import { selectGroupOfTab, shellStore } from '@mandor/shell';
+import { selectActiveTabId, selectGroupOfTab, shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
@@ -124,6 +124,24 @@ describe('the connections of this app as somewhere a frame can go', () => {
             expect.objectContaining({ connectionId: 'beta', environmentId: 'staging' }),
         );
         expect(send).toHaveBeenCalledWith(expect.objectContaining({ connectionId: 'beta' }));
+    });
+
+    /** A live socket with no tab is one nobody can see or close. */
+    it('gives a connection with no tab one in front, and leaves one that has it where it is', async () => {
+        const shown = (): string | null => selectActiveTabId(shellStore.getState());
+
+        connectionsStore.getState().setConnectionState('alpha', 'open');
+        await connectionOutbound().send('alpha', FRAME);
+
+        expect(shown()).toBe('alpha');
+
+        await connectionOutbound().send('beta', FRAME);
+
+        expect(shown()).toBe('beta');
+
+        await connectionOutbound().send('alpha', FRAME);
+
+        expect(shown()).toBe('beta');
     });
 
     it('sends nothing when the socket refused to come up', async () => {

@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from 'react';
 
 import { onlyLiveTarget } from '../../../outbound/only-live-target.js';
-import { outboundPort, subscribeOutbound } from '../../../outbound/outbound-registry.js';
+import { subscribeOutbound } from '../../../outbound/outbound-registry.js';
+import { targetsFor } from '../../../outbound/targets-for.js';
 
 function destinationName(): string | null {
-    return onlyLiveTarget(outboundPort()?.targets() ?? [])?.name ?? null;
+    return onlyLiveTarget(targetsFor('message'))?.name ?? null;
 }
 
 function destinationEnvironment(): string | null {
-    return onlyLiveTarget(outboundPort()?.targets() ?? [])?.environmentId ?? null;
+    return onlyLiveTarget(targetsFor('message'))?.environmentId ?? null;
 }
 
 /**

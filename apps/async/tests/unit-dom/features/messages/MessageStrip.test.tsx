@@ -5,8 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { MessageStrip } from '../../../../src/renderer/features/messages/components/strip/MessageStrip.js';
 
 import type { OutboundTarget } from '../../../../src/renderer/outbound/outbound-port.js';
+import { registerOutboundPort } from '../../../../src/renderer/outbound/outbound-registry.js';
 
 import { AppProviders } from '../../support/app-providers.js';
+import { outboundPortOf } from '../../support/outbound-port-of.js';
 
 const RESOURCE = 'mandor://local/events/message/pedido-creado';
 
@@ -34,6 +36,7 @@ function draw(section: Section = 'payload', schema = '') {
                 description="Lo que avisa"
                 onDescriptionChange={onDescriptionChange}
                 onGenerateSchema={onGenerateSchema}
+                onNewConnection={() => undefined}
                 onPayloadChange={onPayloadChange}
                 onPayloadTypeChange={onPayloadTypeChange}
                 onSchemaChange={onSchemaChange}
@@ -45,7 +48,6 @@ function draw(section: Section = 'payload', schema = '') {
                 resource={RESOURCE}
                 schema={schema}
                 section={open}
-                targets={() => [GATEWAY]}
             />
         </AppProviders>
     );
@@ -147,11 +149,20 @@ describe('the strip of a message', () => {
     });
 
     it('sends through the only live connection from the rail', () => {
+        const release = registerOutboundPort(
+            outboundPortOf({
+                send: () => Promise.resolve(),
+                subscribe: () => () => undefined,
+                targets: () => [GATEWAY],
+            }),
+        );
         const { onSend } = draw('payload');
 
         fireEvent.click(screen.getByRole('button', { name: 'Send' }));
 
         expect(onSend).toHaveBeenCalledWith(GATEWAY);
+
+        release();
     });
 
     it('tells the payload type picked from the rail', async () => {

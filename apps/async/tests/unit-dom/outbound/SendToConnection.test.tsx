@@ -2,25 +2,37 @@ import { EditorRail } from '@mandor/ui';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { OperationSend } from '../../../../../../src/renderer/features/operations/components/panel/OperationSend.js';
-import type { OutboundTarget } from '../../../../../../src/renderer/outbound/outbound-port.js';
-import { AppProviders } from '../../../../support/app-providers.js';
+import type { ComposedKind } from '../../../src/renderer/composer/composed-kind.js';
+import { SendToConnection } from '../../../src/renderer/outbound/components/panel/SendToConnection.js';
+import type { OutboundTarget } from '../../../src/renderer/outbound/outbound-port.js';
+import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
+import { AppProviders } from '../support/app-providers.js';
+import { outboundPortOf } from '../support/outbound-port-of.js';
 
-function target(id: string, live: boolean): OutboundTarget {
-    return { environmentId: null, id, live, name: id, transport: 'graphql' };
+function target(
+    id: string,
+    live: boolean,
+    transport: OutboundTarget['transport'] = 'graphql',
+): OutboundTarget {
+    return { environmentId: null, id, live, name: id, transport };
 }
 
-function draw(targets: OutboundTarget[]) {
+let release: () => void = () => undefined;
+
+function draw(targets: OutboundTarget[], kind: ComposedKind = 'operation') {
     const onNewConnection = vi.fn();
     const onSend = vi.fn();
 
+    release = registerOutboundPort(
+        outboundPortOf({
+            send: () => Promise.resolve(),
+            subscribe: () => () => undefined,
+            targets: () => targets,
+        }),
+    );
     render(
         <EditorRail label="Editor actions">
-            <OperationSend
-                onNewConnection={onNewConnection}
-                onSend={onSend}
-                targets={() => targets}
-            />
+            <SendToConnection kind={kind} onNewConnection={onNewConnection} onSend={onSend} />
         </EditorRail>,
         { wrapper: AppProviders },
     );
@@ -35,9 +47,10 @@ function press(): void {
 
 afterEach(() => {
     cleanup();
+    release();
 });
 
-describe('the send button of an operation', () => {
+describe('the send button of an item', () => {
     it('sends through the only connection that is up without asking', () => {
         const { onSend } = draw([target('alpha', true), target('beta', false)]);
 
@@ -104,5 +117,42 @@ describe('the send button of an operation', () => {
             'data-side',
             'left',
         );
+    });
+
+    /** A message has no use for a GraphQL connection, up or not. */
+    it('offers a message the WebSocket and Socket.IO connections alone', () => {
+        const { onSend } = draw(
+            [
+                target('gql', true),
+                target('ws', false, 'websocket'),
+                target('io', false, 'socketio'),
+            ],
+            'message',
+        );
+
+        press();
+
+        expect(onSend).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'gql' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'ws' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'io' })).toBeVisible();
+    });
+
+    it.each([
+        ['New WebSocket connection', 'websocket'],
+        ['New Socket.IO connection', 'socketio'],
+    ])('makes a message a %s with nowhere to go', (name, transport) => {
+        const { onNewConnection } = draw([target('gql', true)], 'message');
+
+        press();
+
+        expect(
+            screen.getByText('No WebSocket or Socket.IO connections in this workspace'),
+        ).toBeVisible();
+
+        fireEvent.click(screen.getByRole('button', { name }));
+
+        expect(onNewConnection).toHaveBeenCalledWith(transport);
+        expect(screen.queryByRole('dialog')).toBeNull();
     });
 });

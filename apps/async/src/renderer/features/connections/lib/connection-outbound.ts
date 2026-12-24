@@ -1,6 +1,6 @@
 import type { ErrorCode, WsState } from '@mandor/ipc';
 import type { Connection, ConnectionTransport } from '@mandor/schema';
-import { settlePendingWrites, shellStore } from '@mandor/shell';
+import { selectGroupOfTab, settlePendingWrites, shellStore } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import type {
@@ -11,6 +11,7 @@ import type {
 } from '../../../outbound/outbound-port.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { openConnection } from './open-connection.js';
 import { openSocket } from './open-socket.js';
 import { sendMessage } from './send-message.js';
 import { startConnection } from './start-connection.js';
@@ -45,8 +46,9 @@ function subscribeTargets(listener: () => void): () => void {
 
 /**
  * The connection a frame is meant for and the workspace it lives in, with its socket up: a
- * connection that is down is opened first, because choosing it is choosing to open it. Nothing
- * when it is not here or the socket refused to come up — the refusal is already on the connection.
+ * connection that is down is opened first, because choosing it is choosing to open it, and one with
+ * no tab gets one in front, so its socket and its traffic are on screen. Nothing when it is not
+ * here or the socket refused to come up — the refusal is already on the connection.
  */
 async function liveConnection(
     targetId: string,
@@ -59,6 +61,10 @@ async function liveConnection(
     }
 
     const live = isLive(connectionsStore.getState().states[targetId]);
+
+    if (selectGroupOfTab(shellStore.getState(), targetId) === null) {
+        openConnection(connection, { workspaceId });
+    }
 
     if (!live && !(await openSocket(connection, { workspaceId }))) {
         return null;
