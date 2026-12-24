@@ -6,8 +6,26 @@ import { renameBorn } from './collection-event.js';
 /** The folder the operations of a run live in: the collection only creates folders at the root. */
 const OPERATION_FOLDER = 'operaciones';
 
+/**
+ * A GraphQL connection opens with no operation: asks for the blank one when nothing is mounted
+ * yet, and leaves the editor on screen as it is otherwise.
+ */
+export async function openBlankOperation(page: Page): Promise<void> {
+    const blank = page.getByRole('button', { exact: true, name: 'Write an operation' });
+    const editor = page.locator('[data-part="graphql-editor"]:visible');
+
+    await expect(blank.or(editor).first()).toBeVisible();
+
+    if (await blank.isVisible()) {
+        await blank.click();
+    }
+
+    await expect(editor.first()).toBeVisible();
+}
+
 /** Writes the text into the editor of the operation of the connection in front. */
 export async function writeOperation(page: Page, text: string): Promise<void> {
+    await openBlankOperation(page);
     await writeInEditor(page, 'graphql-editor', text);
 }
 

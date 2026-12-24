@@ -40,15 +40,21 @@ async function openFromCollection(page: Page, name: string): Promise<void> {
  * holding an edit nobody saved asks first, and the answer given is `answer`; while the question
  * is up the window behind it is hidden, so the tab is only gone once nothing is asking.
  */
-async function closeTab(page: Page, name: string, answer?: string): Promise<void> {
+async function closeTab(
+    page: Page,
+    name: string,
+    answer?: { choice: string; unsaved: string },
+): Promise<void> {
     const tab = page.getByRole('tab', { name });
-    const question = page.getByRole('alertdialog', { name: `Save the changes to “${name}”?` });
+    const question = page.getByRole('alertdialog', { name: /^Save the changes to / });
 
     await tab.click();
     await tab.getByRole('button', { name: 'Close tab' }).click();
 
     if (answer !== undefined) {
-        await question.getByRole('button', { exact: true, name: answer }).click();
+        // The question names what would be lost: on a connection, what it has mounted.
+        await expect(question).toHaveAccessibleName(`Save the changes to “${answer.unsaved}”?`);
+        await question.getByRole('button', { exact: true, name: answer.choice }).click();
     }
 
     await expect(question).toHaveCount(0);
@@ -148,7 +154,7 @@ async function restoreWorkbench(page: Page, arranged: string[][], url: string): 
     await expect(page.locator('.dv-groupview')).toHaveCount(2);
     await expect.poll(() => windowShape(page)).toEqual(arranged);
     // The message typed into the event is still in the composer, and was never saved.
-    await closeTab(page, CONNECTION, "Don't save");
+    await closeTab(page, CONNECTION, { choice: "Don't save", unsaved: EVENT });
     await openFromCollection(page, CONNECTION);
     await expect(
         page

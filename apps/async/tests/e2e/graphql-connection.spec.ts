@@ -19,6 +19,7 @@ import {
     connect,
     createOperation,
     framesSaying,
+    openBlankOperation,
     operationPath,
     sendComposed,
     writeConnectionParams,
@@ -58,6 +59,7 @@ test('talks graphql-transport-ws with the params of the environment and says why
 
 /** Asks the server for its schema through the open socket and takes a suggestion from it. */
 async function suggestFromSchema(page: Page): Promise<void> {
+    await openBlankOperation(page);
     await page.getByRole('button', { name: 'Fetch schema' }).click();
     await expect(page.getByText(/^Schema from/)).toBeVisible();
     await writeOperation(page, '{ he');
@@ -140,7 +142,12 @@ test('keeps an operation in the collection and sends it from its own tab, by the
 
     await inAnApp(server, async (page, repoRoot) => {
         await createGraphqlConnection(page, 'Pedidos', server.url, repoRoot);
-        // A connection that is not GraphQL in front: the operation has nowhere to land, so it opens.
+        // No GraphQL connection has a tab: the operation has nowhere to land, so it opens its own.
+        const pedidos = page.getByRole('tab', { name: 'Pedidos' });
+
+        await pedidos.click();
+        await pedidos.getByRole('button', { name: 'Close tab' }).click();
+        await expect(pedidos).toHaveCount(0);
         await createConnection(page, 'Eco', 'ws://127.0.0.1:1', repoRoot);
         await createOperation(page, 'Contar');
         await page.getByRole('treeitem', { name: 'Contar' }).click();
