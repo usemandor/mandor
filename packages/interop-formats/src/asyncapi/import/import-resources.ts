@@ -1,13 +1,15 @@
 import {
+    claimRoute,
     collectionResourceOf,
     fingerprintOf,
     type ImportResource,
     type InteropChannel,
     type InteropDocument,
     type InteropOperation,
-    underCollection,
+    socketResources,
+    type TakenRoutes,
 } from '@mandor/interop-core';
-import { slugify, type ItemOrigin } from '@mandor/schema';
+import type { ItemOrigin } from '@mandor/schema';
 
 import { connectionResourceOf } from './import-connection-resource.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
@@ -43,17 +45,20 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
     );
 
     return [
-        ...document.servers.map((server) => connectionResourceOf(server, document.sourceId)),
+        ...socketResources(
+            [{ sourceId: document.sourceId, sockets: document.servers }],
+            connectionResourceOf,
+        ),
         collection,
         ...claims.folders.values(),
         ...items,
     ];
 }
 
-/** What an import keeps while it writes: the folders it opened and the slugs they took. */
+/** What an import keeps while it writes: the folders it opened and the ids taken in each one. */
 type Claims = {
     folders: Map<string, ImportResource>;
-    taken: Map<string, Set<string>>;
+    taken: TakenRoutes;
     /** The channels more than one item travels: an address cannot tell those items apart. */
     crowded: ReadonlySet<string>;
 };
@@ -75,27 +80,18 @@ function itemResourceOf(
     collection: string,
 ): ImportResource {
     const group = operationGroupOf(operation, document);
-
-    ensureFolder(group, document, claims.folders, collection);
-
+    const folder = folderRouteOf(group, document, claims, collection);
     const tags = tagsBesideGroup(operation, group);
     const fields = {
         ...fieldsOf(operation, document),
         ...(tags.length === 0 ? {} : { tags }),
     };
     const name = nameOf(operation, document, claims.crowded);
-    const folderRoute =
-        claims.folders.get(group)?.route ?? underCollection(collection, slugify(group));
-    const used = claims.taken.get(folderRoute) ?? new Set<string>();
-    const slug = slugify(name, [...used]);
-
-    used.add(slug);
-    claims.taken.set(folderRoute, used);
 
     return {
         place: 'item',
         itemKind: 'message',
-        route: `${folderRoute}/${slug}`,
+        route: claimRoute(claims.taken, folder, name, 'message'),
         name,
         fields,
         origin: originOf(document.sourceId, { name, ...fields }),
@@ -104,32 +100,27 @@ function itemResourceOf(
 }
 
 /**
- * The folder a group of traffic travels under, written once and shared by its items. The group
- * name is the key: two operations of one group land in the same folder even when the folder's
- * route had to take a suffix to stay apart from another group's. Its doc is what the tags of the
- * document say of the group.
+ * Where the folder a group of traffic travels under is, written once and shared by its items. The
+ * group name is the key: two operations of one group land in the same folder even when the
+ * folder's route had to take a suffix to stay apart from another group's. Its doc is what the tags
+ * of the document say of the group.
  */
-function ensureFolder(
+function folderRouteOf(
     name: string,
     document: InteropDocument,
-    folders: Map<string, ImportResource>,
+    claims: Claims,
     collection: string,
-): void {
-    if (folders.has(name)) {
-        return;
+): string {
+    const standing = claims.folders.get(name);
+
+    if (standing !== undefined) {
+        return standing.route;
     }
 
-    const route = underCollection(
-        collection,
-        slugify(
-            name,
-            [...folders.values()].map((folder) => folder.name),
-        ),
-    );
-
+    const route = claimRoute(claims.taken, collection, name, 'folder');
     const description = document.groups?.find((group) => group.path[0] === name)?.description;
 
-    folders.set(name, {
+    claims.folders.set(name, {
         place: 'folder',
         itemKind: null,
         route,
@@ -138,6 +129,8 @@ function ensureFolder(
         origin: { kind: 'asyncapi', sourceId: document.sourceId },
         degradations: [],
     });
+
+    return route;
 }
 
 /**
@@ -159,7 +152,8 @@ function nameOf(
     const candidates = [address, operation.message?.name, operation.channel, operation.name];
 
     return (
-        candidates.find((value) => typeof value === 'string' && value.length > 0) ?? operation.name
+        candidates.find((value) => typeof value === 'string' && value.trim() !== '') ??
+        operation.name
     );
 }
 

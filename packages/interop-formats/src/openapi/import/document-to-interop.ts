@@ -3,6 +3,7 @@ import {
     type Degradation,
     type InteropDocument,
     type InteropGroup,
+    nameOr,
 } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
@@ -24,7 +25,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const { document, notes } = await parseOpenapiDocument(text);
     const root = rootExtrasOf(document);
     const info = recordAt(document, 'info');
-    const name = String(info['title']).trim();
+    const name = nameOr(String(info['title']).trim(), 'OpenAPI');
     const description = textAt(info, 'description');
     const groups = groupsOf(document);
     const interop: InteropDocument = {

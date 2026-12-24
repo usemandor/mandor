@@ -9,7 +9,6 @@ import {
     type InteropOperation,
     type InteropParameter,
     type TakenRoutes,
-    underCollection,
     distinct,
 } from '@mandor/interop-core';
 import {
@@ -34,11 +33,11 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
         origin: { kind: 'har', sourceId: document.sourceId },
     });
     const inside = collection.route;
-    const taken: TakenRoutes = new Map([['', new Set([collection.route])]]);
+    const taken: TakenRoutes = new Map();
     const routes = new Map<string, string>();
     const folders = (document.groups ?? []).map((group) => {
         const host = group.path.join('');
-        const route = underCollection(inside, claimRoute(taken, '', host, 'host'));
+        const route = claimRoute(taken, inside, host, 'host');
 
         routes.set(host, route);
 
@@ -46,10 +45,6 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
             name: host,
         });
     });
-
-    // The slugs the folders took inside the collection, so a request with no group that lands
-    // beside them cannot take the segment of a directory that is already there.
-    taken.set(inside, new Set(folders.map((folder) => folder.route.slice(inside.length + 1))));
 
     const items = document.operations.flatMap((operation) => {
         const http = operation.http;

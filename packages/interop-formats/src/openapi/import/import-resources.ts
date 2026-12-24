@@ -1,15 +1,15 @@
 import {
+    claimRoute,
     collectionResourceOf,
     type ImportResource,
     type InteropDocument,
     type InteropOperation,
     type InteropScope,
-    underCollection,
+    type TakenRoutes,
 } from '@mandor/interop-core';
 
 import { environmentResourcesOf } from './environment-resources.js';
-import { type RequestContext, requestResourceOf } from './request-resource.js';
-import { routeOf } from './route-of.js';
+import { requestResourceOf } from './request-resource.js';
 import { scopeRulesOf } from './scope-rules.js';
 import { workspaceResourceOf } from './workspace-auth.js';
 
@@ -31,21 +31,10 @@ export function importResourcesOf(
         description: document.description,
         origin: { kind: 'openapi', sourceId: document.sourceId },
     });
-    const folders = foldersOf(document, collection.route);
-    const taken = new Map<string, Set<string>>([
-        ['', new Set([collection.route])],
-        // The slugs the folders took inside the collection, so a request with no tag that lands
-        // beside them cannot take the segment of a directory that is already there.
-        [
-            collection.route,
-            new Set(
-                [...folders.values()].map((folder) =>
-                    folder.route.slice(collection.route.length + 1),
-                ),
-            ),
-        ],
-    ]);
-    const top = collection.route;
+    // The folders claim first, so a request with no tag that lands beside them never takes the
+    // segment of a directory that is already there.
+    const taken: TakenRoutes = new Map();
+    const folders = foldersOf(document, collection.route, taken);
     const rules = scopeRulesOf(scope);
     const context = {
         sourceId: document.sourceId,
@@ -58,11 +47,15 @@ export function importResourcesOf(
         operation.http === undefined
             ? []
             : [
-                  requestResourceOf(
-                      operation,
-                      operation.http,
-                      routed(operation, { context, folders, taken, top }),
-                  ),
+                  requestResourceOf(operation, operation.http, {
+                      ...context,
+                      route: claimRoute(
+                          taken,
+                          folderOf(operation, folders)?.route ?? collection.route,
+                          operation.name,
+                          'request',
+                      ),
+                  }),
               ],
     );
 
@@ -94,23 +87,20 @@ function tagsInOrder(document: InteropDocument): string[] {
     return [...new Set([...declared.filter((tag) => used.has(tag)), ...used])];
 }
 
-function foldersOf(document: InteropDocument, collection: string): Map<string, ImportResource> {
+function foldersOf(
+    document: InteropDocument,
+    collection: string,
+    taken: TakenRoutes,
+): Map<string, ImportResource> {
     const folders = new Map<string, ImportResource>();
 
     for (const tag of tagsInOrder(document)) {
-        const route = underCollection(
-            collection,
-            routeOf(
-                tag,
-                [...folders.values()].map((folder) => folder.name),
-            ),
-        );
         const description = document.groups?.find((group) => group.path[0] === tag)?.description;
 
         folders.set(tag, {
             place: 'folder',
             itemKind: null,
-            route,
+            route: claimRoute(taken, collection, tag, 'folder'),
             name: tag,
             fields: { name: tag, ...(description === undefined ? {} : { description }) },
             origin: { kind: 'openapi', sourceId: document.sourceId },
@@ -121,28 +111,12 @@ function foldersOf(document: InteropDocument, collection: string): Map<string, I
     return folders;
 }
 
-/** The route of a request: its folder and the name it takes there, free of its neighbours'. */
-function routed(
+/** The folder a request is filed in; without a tag it goes straight inside the collection. */
+function folderOf(
     operation: InteropOperation,
-    { context, folders, taken, top }: Routing,
-): RequestContext {
+    folders: ReadonlyMap<string, ImportResource>,
+): ImportResource | undefined {
     const tag = tagOf(operation);
-    const folder = tag === undefined ? undefined : folders.get(tag);
-    const parent = folder?.route ?? top;
-    const used = taken.get(parent) ?? new Set<string>();
-    const slug = routeOf(operation.name, [...used]);
 
-    used.add(slug);
-    taken.set(parent, used);
-
-    // The top is the collection's own route, so a request never files at the document root:
-    // without a tag it goes straight inside the collection, which is the only root there is.
-    return { ...context, route: `${parent}/${slug}` };
+    return tag === undefined ? undefined : folders.get(tag);
 }
-
-type Routing = {
-    context: Omit<RequestContext, 'route'>;
-    folders: Map<string, ImportResource>;
-    taken: Map<string, Set<string>>;
-    top: string;
-};

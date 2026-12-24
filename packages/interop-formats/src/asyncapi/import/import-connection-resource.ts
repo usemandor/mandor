@@ -6,7 +6,7 @@ import {
     type InteropServer,
     isRecord,
 } from '@mandor/interop-core';
-import { slugify, type ConnectionTransport } from '@mandor/schema';
+import type { ConnectionTransport } from '@mandor/schema';
 
 const SOCKETIO_PROTOCOLS = new Set(['socket.io', 'socketio']);
 
@@ -16,7 +16,11 @@ const SOCKETIO_PROTOCOLS = new Set(['socket.io', 'socketio']);
  * ws(s). A protocol Mandor cannot dial yet still enters, as websocket, saying so: dropping
  * the endpoint would be dropping the service's front door.
  */
-export function connectionResourceOf(server: InteropServer, sourceId: string): ImportResource {
+export function connectionResourceOf(
+    server: InteropServer,
+    sourceId: string,
+    route: string,
+): ImportResource {
     const socketio = SOCKETIO_PROTOCOLS.has(server.protocol) || declaresSocketIo(server);
     const transport: ConnectionTransport = socketio ? 'socketio' : 'websocket';
     const address = withPlaceholders(server);
@@ -28,7 +32,7 @@ export function connectionResourceOf(server: InteropServer, sourceId: string): I
         itemKind: null,
         // The route is the id the connection will take on disk: the same server name meets
         // the same file again on a re-import, which is what makes the second pass an update.
-        route: slugify(server.name),
+        route,
         name: server.name,
         fields: {
             ...owned,

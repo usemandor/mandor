@@ -18,7 +18,7 @@ export function operationGroupOf(operation: InteropOperation, document: InteropD
         }
     }
 
-    return tags.find((tag) => !tag.includes(':')) ?? document.name;
+    return tags.find((tag) => !tag.includes(':') && tag.trim() !== '') ?? document.name;
 }
 
 /** The plain tags left once one opened the folder: the item keeps them. */

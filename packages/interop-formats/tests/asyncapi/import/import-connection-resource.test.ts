@@ -66,6 +66,7 @@ describe('connectionResourceOf', () => {
                 extras: { bindings: { ws: { 'x-socketio': true } } },
             }),
             'abc',
+            'produccion',
         );
 
         expect(resource.fields).toMatchObject({
@@ -83,7 +84,7 @@ describe('connectionResourceOf', () => {
     });
 
     it('names a plain websocket server without complaints', () => {
-        const resource = connectionResourceOf(serverOf({}), 'abc');
+        const resource = connectionResourceOf(serverOf({}), 'abc', 'produccion');
 
         expect(resource.fields).toMatchObject({
             transport: 'websocket',
@@ -100,6 +101,7 @@ describe('connectionResourceOf', () => {
                 variables: { host: { default: 'a.test' } },
             }),
             'abc',
+            'produccion',
         );
 
         expect(resource.fields).toMatchObject({
@@ -115,7 +117,7 @@ describe('connectionResourceOf', () => {
         ['socket.io', 'ws://a.test/', 'http://a.test/'],
         ['socket.io', 'http://a.test/', 'http://a.test/'],
     ])('gives a %s server an address Socket.IO dials: %s', (protocol, url, dialed) => {
-        expect(connectionResourceOf(serverOf({ protocol, url }), 'abc').fields).toMatchObject({
+        expect(connectionResourceOf(serverOf({ protocol, url }), 'abc', 'a').fields).toMatchObject({
             transport: 'socketio',
             url: dialed,
         });

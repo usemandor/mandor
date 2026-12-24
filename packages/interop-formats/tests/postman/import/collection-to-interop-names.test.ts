@@ -68,10 +68,14 @@ describe('collectionToInterop: names', () => {
             ]),
         );
 
-        expect(document.groups?.map((group) => group.path)).toEqual([['folder']]);
+        expect(document.groups?.map((group) => group.path)).toEqual([['Folder']]);
         expect(document.operations.map((each) => each.name)).toEqual([
-            'folder / request',
-            'request',
+            'Folder / Request',
+            'Request',
+        ]);
+        expect(document.operations.map((each) => each.http?.summary)).toEqual([
+            'Request',
+            'Request',
         ]);
         expect(document.operations[1]?.http?.group).toBeUndefined();
         expect(document.channels[1]?.address).toBe('/');

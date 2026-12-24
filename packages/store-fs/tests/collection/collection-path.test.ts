@@ -1,8 +1,12 @@
 import { join } from 'node:path';
 
+import { claimRoute } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import {
+    COLLECTION_DEFINITION_FILE,
+    COLLECTIONS_FILE,
+    FOLDER_FILE,
     collectionsFile,
     folderDir,
     folderFile,
@@ -29,4 +33,14 @@ describe('where the collection lives', () => {
     it('names the file of one item, keeping the extension out of the path', () => {
         expect(itemFile(ROOT, 'pagos', 'pedidos/crear')).toBe(under('pedidos', 'crear.yaml'));
     });
+
+    /** An item written there would be the file of its collection, or one that is never listed. */
+    it.each([COLLECTIONS_FILE, COLLECTION_DEFINITION_FILE, FOLDER_FILE])(
+        'never gives an item of an import the place of %s',
+        (file) => {
+            const route = claimRoute(new Map(), 'pedidos', file.replace('.yaml', ''), 'request');
+
+            expect(itemFile(ROOT, 'pagos', route)).not.toBe(under('pedidos', file));
+        },
+    );
 });

@@ -28,4 +28,19 @@ describe('channelsOf', () => {
             },
         ]);
     });
+
+    it('goes by its name when the document gives it no address, or a blank one', async () => {
+        const { document, raw } = await parseAsyncapiDocument(
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                info: { title: 't', version: '1' },
+                channels: { avisos: { address: null }, recibos: { address: ' ' } },
+            }),
+        );
+
+        expect(channelsOf(document, raw).map(({ address }) => address)).toEqual([
+            'avisos',
+            'recibos',
+        ]);
+    });
 });

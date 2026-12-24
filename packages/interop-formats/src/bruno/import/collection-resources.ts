@@ -65,7 +65,7 @@ export function collectionResourcesOf(document: BrunoDocument): ImportResource[]
         ...level.settings,
         origin: { kind: 'bruno', sourceId: document.sourceId },
     });
-    const taken: TakenRoutes = new Map([[collection.route, new Set<string>()]]);
+    const taken: TakenRoutes = new Map();
 
     return [
         { ...collection, degradations: degradationsOf(document, level.degradations) },

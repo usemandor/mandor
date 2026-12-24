@@ -66,12 +66,12 @@ describe('operationOf', () => {
         expect(operation.http?.description).toBe('mine');
     });
 
-    it('is a GET with no url, no group and no summary when the document says nothing', () => {
+    it('is a GET with no url and no group, called a request, when the document says nothing', () => {
         const { operation } = operationOf({ name: null }, {}, { name: 'R', group: [] });
 
         expect(operation.http).toMatchObject({
             method: 'GET',
-            summary: undefined,
+            summary: 'Request',
             url: undefined,
             group: undefined,
         });

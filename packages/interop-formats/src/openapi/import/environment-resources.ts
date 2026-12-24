@@ -3,11 +3,11 @@ import {
     type ImportResource,
     type InteropDocument,
     type InteropServer,
+    slugFor,
 } from '@mandor/interop-core';
 import type { Variable } from '@mandor/schema';
 
 import { authOfScheme } from './auth-of-scheme.js';
-import { routeOf } from './route-of.js';
 import { workspaceAuthOf } from './workspace-auth.js';
 
 const NO_SERVER: InteropServer = {
@@ -30,7 +30,7 @@ export function environmentResourcesOf(document: InteropDocument): ImportResourc
     const routes: string[] = [];
 
     return servers.map((server) => {
-        const route = routeOf(server.name, routes);
+        const route = slugFor(server.name, routes, 'environment');
         const variables = variablesOf(server, asked);
 
         routes.push(route);

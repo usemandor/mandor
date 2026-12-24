@@ -61,7 +61,7 @@ export function collectionResourcesOf(document: InsomniaDocument): ImportResourc
         variables: base.variables,
         origin: { kind: 'insomnia', sourceId: document.sourceId },
     });
-    const taken: TakenRoutes = new Map([[collection.route, new Set<string>()]]);
+    const taken: TakenRoutes = new Map();
     const degradations = [
         ...base.degradations,
         ...document.skipped.map(({ kind, name }) => skippedText(kind, name)),

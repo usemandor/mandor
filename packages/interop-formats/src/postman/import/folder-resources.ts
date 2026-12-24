@@ -31,7 +31,7 @@ export function folderTreeOf(document: InteropDocument, base = ''): FolderTree {
     const tree: FolderTree = {
         resources: [],
         routes: new Map(),
-        taken: new Map([[base, new Set()]]),
+        taken: new Map(),
     };
 
     for (const group of document.groups ?? []) {

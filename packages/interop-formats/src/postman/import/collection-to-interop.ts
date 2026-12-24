@@ -1,9 +1,10 @@
-import type {
-    InteropDocument,
-    InteropGroup,
-    InteropOperation,
-    InteropSecurityScheme,
-    InteropVariable,
+import {
+    type InteropDocument,
+    type InteropGroup,
+    type InteropOperation,
+    type InteropSecurityScheme,
+    type InteropVariable,
+    nameOr,
 } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
@@ -49,7 +50,7 @@ export function collectionToInterop(collection: PostmanCollection): InteropDocum
     visit(collection.item, [], walk);
 
     return {
-        name: collection.info.name,
+        name: nameOr(collection.info.name, 'Postman'),
         description: descriptionOf(collection.info.description),
         sourceId: documentSourceId(
             'collection',
@@ -101,7 +102,7 @@ function visitFolder(
     where: { path: string[]; siblings: Set<string> },
     walk: Walk,
 ): void {
-    const path = [...where.path, uniqueName(where.siblings, nameOf(item.name, 'folder'))];
+    const path = [...where.path, uniqueName(where.siblings, nameOr(item.name ?? '', 'Folder'))];
     const { security, scheme } = securityOf(
         authSchemeOf(item.auth),
         `folder:${JSON.stringify(path)}`,
@@ -129,7 +130,7 @@ function visitRequest(
     path: string[],
     walk: Walk,
 ): void {
-    const name = uniqueName(walk.taken, [...path, nameOf(item.name, 'request')].join(' / '));
+    const name = uniqueName(walk.taken, [...path, nameOr(item.name ?? '', 'Request')].join(' / '));
     const { operation, scheme } = operationOf(item, request, { name, group: path });
 
     walk.sequence.push('item');
@@ -139,8 +140,4 @@ function visitRequest(
     }
 
     walk.operations.push(operation);
-}
-
-function nameOf(name: string | null | undefined, fallback: string): string {
-    return name === undefined || name === null || name.trim() === '' ? fallback : name;
 }

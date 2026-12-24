@@ -4,6 +4,7 @@ import {
     type InteropGroup,
     type InteropPayloadSchema,
     isRecord,
+    nameOr,
 } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
@@ -40,7 +41,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const description = document.info().description();
 
     return {
-        name: document.info().title(),
+        name: nameOr(document.info().title(), 'AsyncAPI'),
         ...(description === undefined ? {} : { description }),
         sourceId: documentSourceId(text),
         servers: serversOf(document, raw, schemes),

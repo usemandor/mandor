@@ -81,6 +81,6 @@ describe('request-resource and folder-resources: what a document may leave out',
             groups: [{ path: [], security: null, scripts: [], extras: {} }],
         }).find((each) => each.place === 'folder');
 
-        expect(folder?.route).toBe('loose/folder');
+        expect(folder?.route).toBe('loose/folder-2');
     });
 });

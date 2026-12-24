@@ -1,5 +1,5 @@
 import type { AsyncAPIDocumentInterface } from '@asyncapi/parser';
-import type { InteropChannel } from '@mandor/interop-core';
+import { type InteropChannel, nameOr } from '@mandor/interop-core';
 
 import { rawNamed } from './map-servers.js';
 import { unknownKeys } from '../document/unknown-keys.js';
@@ -31,7 +31,7 @@ export function channelsOf(
 
             return {
                 name: channel.id(),
-                address: channel.address() ?? channel.id(),
+                address: nameOr(channel.address() ?? '', channel.id()),
                 description: channel.description(),
                 extras: rawChannel === undefined ? {} : unknownKeys(rawChannel, KNOWN),
             };
