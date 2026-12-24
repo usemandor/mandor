@@ -17,13 +17,13 @@ describe('the row of a network failure', () => {
     it('says the failure in words, from its code alone', () => {
         render(<ConnectionFaultRow entry={faultEntryOf('ws-open-failed')} />, { wrapper: Wrapper });
 
-        expect(byPart('activity-fault-message')).toHaveTextContent('No se pudo abrir la conexión.');
+        expect(byPart('activity-fault-row')).toHaveTextContent('No se pudo abrir la conexión.');
     });
 
     it('marks the row with the error state of the connection', () => {
         render(<ConnectionFaultRow entry={faultEntryOf()} />, { wrapper: Wrapper });
 
-        expect(screen.getByRole('img', { name: 'Error' })).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Error' })).toHaveAttribute('data-tone', 'failed');
     });
 
     it('sits at the moment it happened', () => {

@@ -42,21 +42,25 @@ describe('the row of an operation the socket lost', () => {
         draw(<LostOperationRow end="lost" entry={lostEntry('Save order')} />);
 
         expect(screen.getByText(OPERATION_LOST)).toBeVisible();
-        expect(screen.getByText('Save order')).toHaveAttribute('data-part', 'activity-name');
+        expect(screen.getByRole('img', { name: 'Save order' })).toHaveAttribute(
+            'data-tone',
+            'quiet',
+        );
     });
 
     it('calls an operation nobody named an anonymous operation', () => {
         draw(<LostOperationRow end="lost" entry={lostEntry()} />);
 
-        expect(screen.getByText('Anonymous operation')).toBeVisible();
+        expect(screen.getByRole('img', { name: 'Anonymous operation' })).toBeVisible();
     });
 
-    /** What the server never said is not an arrow in or out, and not a fault: it has no direction glyph. */
-    it('is the row the timeline draws for the frame, with neither arrow nor a fault mark', () => {
+    /** What the server never said is not an arrow in or out, and not a fault: it stays quiet. */
+    it('is the row the timeline draws for the frame, with neither arrow nor weight', () => {
         draw(<ConnectionMessageRow entry={lostEntry('Save order')} />);
 
         expect(screen.getByText(OPERATION_LOST)).toBeVisible();
-        expect(screen.queryByRole('img')).toBeNull();
+        expect(screen.getByRole('img')).toHaveAccessibleName('Save order');
+        expect(screen.queryByText('0 B')).toBeNull();
     });
 });
 
@@ -66,13 +70,16 @@ describe('the row of an operation the socket interrupted after the server answer
 
         expect(screen.getByText(OPERATION_INTERRUPTED)).toBeVisible();
         expect(screen.queryByText(OPERATION_LOST)).toBeNull();
-        expect(screen.getByText('Save order')).toHaveAttribute('data-part', 'activity-name');
+        expect(screen.getByRole('img', { name: 'Save order' })).toHaveAttribute(
+            'data-tone',
+            'quiet',
+        );
     });
 
     it('is the row the timeline draws for the frame, with no arrow', () => {
         draw(<ConnectionMessageRow entry={interruptedEntry('Save order')} />);
 
         expect(screen.getByText(OPERATION_INTERRUPTED)).toBeVisible();
-        expect(screen.queryByRole('img')).toBeNull();
+        expect(screen.getByRole('img')).toHaveAttribute('data-tone', 'quiet');
     });
 });

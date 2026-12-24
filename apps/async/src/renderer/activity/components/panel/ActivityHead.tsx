@@ -95,7 +95,10 @@ export function ActivityHead({
                 </span>
                 <ActivityTally entries={entries} />
             </span>
-            <div className="flex items-center gap-gap-control" data-part="activity-head-actions">
+            <div
+                className="flex shrink-0 items-center gap-gap-control"
+                data-part="activity-head-actions"
+            >
                 <SearchInput
                     className="w-33 shrink-0"
                     label={messages('search')}
@@ -114,7 +117,7 @@ export function ActivityHead({
                         <MenuItem checked={sides.inbound} onSelect={toggleSide('inbound')}>
                             <span
                                 aria-hidden="true"
-                                className="flex shrink-0 items-center text-text-success"
+                                className="flex shrink-0 items-center text-text-iris"
                             >
                                 <ArrowInboundIcon size="sm" />
                             </span>

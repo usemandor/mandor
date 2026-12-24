@@ -60,12 +60,17 @@ describe('the detail of a chosen frame', () => {
             wrapper: Wrapper,
         });
 
+        const reads = (): number => parse.mock.calls.filter(([text]) => text === data).length;
+        const first = reads();
+
         shown.rerender(<ConnectionMessageDetail entry={frameEntry({ data })} />);
 
-        const reads = parse.mock.calls.filter(([text]) => text === data).length;
+        const again = reads();
 
         parse.mockRestore();
-        expect(reads).toBe(1);
+        // Once for the name its band says and once for the view; drawing again reads nothing.
+        expect(first).toBe(2);
+        expect(again).toBe(first);
     });
 
     /** New bytes on every draw made the dump of the whole frame again with every frame that crossed. */

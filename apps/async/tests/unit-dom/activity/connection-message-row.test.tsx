@@ -1,196 +1,125 @@
-import { MessagesProvider } from '@mandor/i18n';
-import { act, render, screen } from '@testing-library/react';
+import { allByPart, byPart } from '@mandor/ui/testing';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import type { FollowedRecord } from '../../../src/renderer/activity/activity-entry.js';
 import { ConnectionMessageRow } from '../../../src/renderer/activity/components/row/ConnectionMessageRow.js';
+import { AppProviders } from '../support/app-providers.js';
 import { messageEntryOf } from '../support/activity-entries.js';
 
-type RecordExtra =
-    | { event?: string; replyTo?: string; elapsedMs?: number; args?: number; lateReply?: boolean }
-    | { replyTo: string; timedOut: true; event?: string }
-    | { binary: true };
-
-function entryOf(data: string, extra?: RecordExtra) {
-    return messageEntryOf({ data, ...extra });
-}
-
-function draw(data: string, extra?: Parameters<typeof entryOf>[1]) {
-    return render(
-        <MessagesProvider preferences={{ language: 'es' }}>
-            <ConnectionMessageRow entry={entryOf(data, extra)} />
-        </MessagesProvider>,
+function draw(record: Partial<FollowedRecord> = {}): void {
+    render(
+        <AppProviders>
+            <ConnectionMessageRow entry={messageEntryOf(record)} />
+        </AppProviders>,
     );
 }
 
-describe('one row of the timeline', () => {
-    it('names the direction with the arrow, and nothing else', () => {
-        draw('hola');
+function preview(): HTMLElement {
+    return byPart('activity-preview');
+}
 
-        expect(screen.getByRole('img', { name: 'Recibido' })).toBeVisible();
-        expect(screen.queryByRole('img', { name: 'Enviado' })).toBeNull();
+describe('one message of the timeline', () => {
+    it('marks which way it went, by shape, colour and words', () => {
+        draw();
+
+        const mark = screen.getByRole('img', { name: 'Received' });
+
+        expect(mark).toHaveAttribute('data-tone', 'inbound');
+        expect(byPart('activity-row')).toHaveAttribute('data-direction', 'in');
     });
 
-    /** A frame that answers an operation nobody named is still of an operation: the row says so. */
-    it('calls the frame of an operation nobody named an anonymous operation', () => {
-        render(
-            <MessagesProvider preferences={{ language: 'es' }}>
-                <ConnectionMessageRow
-                    entry={messageEntryOf({ graphql: { message: 'next', operationId: 'op-1' } })}
-                />
-            </MessagesProvider>,
-        );
+    it('marks what was sent in another tone', () => {
+        draw({ direction: 'out' });
 
-        expect(screen.getByText('Operación anónima')).toHaveAttribute('data-part', 'activity-name');
-    });
-
-    it('names the frame after its operation when it has one, and never calls it anonymous', () => {
-        render(
-            <MessagesProvider preferences={{ language: 'es' }}>
-                <ConnectionMessageRow
-                    entry={messageEntryOf({
-                        graphql: { message: 'next', operationId: 'op-1' },
-                        origin: 'Tick',
-                    })}
-                />
-            </MessagesProvider>,
-        );
-
-        expect(screen.getByText('Tick')).toBeVisible();
-        expect(screen.queryByText('Operación anónima')).toBeNull();
-    });
-
-    /** The server spoke after the stop: the row says so, beside the name the operation had. */
-    it('says «after stop» on a frame that came after its operation ended', () => {
-        render(
-            <MessagesProvider preferences={{ language: 'es' }}>
-                <ConnectionMessageRow
-                    entry={messageEntryOf({
-                        graphql: { message: 'next', operationId: 'op-1' },
-                        late: true,
-                        origin: 'Tick',
-                    })}
-                />
-            </MessagesProvider>,
-        );
-
-        expect(screen.getByText('Tick')).toBeVisible();
-        expect(screen.getByText('después de detener')).toHaveAttribute(
-            'data-part',
-            'activity-late',
-        );
-    });
-
-    it('says nothing of a stop on a frame of an operation that is still alive', () => {
-        draw('hola');
-
-        expect(screen.queryByText('después de detener')).toBeNull();
-    });
-
-    it('carries the time and the size of the frame', () => {
-        draw('hola');
-
-        expect(screen.getByRole('time')).toBeInTheDocument();
-        expect(screen.getByText('4 B')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Sent' })).toHaveAttribute('data-tone', 'outbound');
     });
 
     /** A payload of two lines must never stretch the row: the row is one line, always. */
-    it('previews the payload on a single line, however many it has', () => {
-        draw('primera línea\nsegunda línea');
+    it('reads as its payload on a single line, however many it has', () => {
+        draw({ data: 'first line\nsecond line', event: 'chat:message' });
 
-        const preview = screen.getByText(/primera línea/u);
-
-        expect(preview).toHaveAttribute('data-part', 'activity-preview');
-        expect(preview).toHaveClass('truncate');
-        expect(preview.textContent).not.toContain('segunda');
+        expect(preview()).toHaveClass('truncate', 'text-text-primary');
+        expect(preview()).toHaveTextContent(/^first line/u);
+        expect(preview().textContent).not.toContain('second');
+        expect(screen.queryByText('chat:message')).toBeNull();
     });
 
-    /** Three columns: the arrow, the middle that names and previews the frame, time and weight. */
-    it('sits the middle column between the arrow and the time, taking the room left over', () => {
-        draw('hola');
+    it('reads as its event, aside, when it carried nothing to show', () => {
+        draw({ args: 0, data: '', event: 'ping' });
 
-        const middle = screen.getByText('hola').parentElement;
-        const row = middle?.parentElement;
-        const columns = row ? [...row.children] : [];
-
-        expect(columns[0]).toHaveAttribute('data-part', 'activity-direction');
-        expect(columns[1]).toHaveAttribute('data-part', 'activity-middle');
-        expect(columns.at(-2)).toHaveAttribute('dateTime');
-        expect(columns.at(-1)).toHaveTextContent('B');
+        expect(preview()).toHaveTextContent('ping');
+        expect(preview()).toHaveClass('text-text-secondary');
+        expect(screen.getByRole('img', { name: 'Received · ping · no data' })).toBeVisible();
     });
 
-    it('goes before the payload the name of the event that carried the frame', async () => {
-        draw('{"value":1}', { event: 'chat:message' });
-        await act(() => Promise.resolve());
+    it('reads an operation nobody named as anonymous when there is nothing else to show', () => {
+        draw({ data: '', graphql: { message: 'complete', operationId: 'op-1' } });
 
-        expect(screen.getByText('chat:message')).toBeVisible();
+        expect(preview()).toHaveTextContent('Anonymous operation');
     });
 
-    /** Nothing came with the event: an empty preview alone would read as a payload that got lost. */
-    it('says an event arrived with no data, beside its name', () => {
-        draw('', { event: 'ping', args: 0 });
+    /** What the line has no room for is said by its mark, so nothing of the frame is lost. */
+    it('says on its mark the item, the event, the arguments and that it came after the stop', () => {
+        draw({ args: 2, event: 'order', late: true, origin: 'New order' });
 
-        expect(screen.getByText('sin datos')).toHaveAttribute('data-part', 'activity-args');
-        expect(screen.getByText('ping')).toBeVisible();
+        expect(
+            screen.getByRole('img', {
+                name: 'Received · New order · order · 2 arguments · after stop',
+            }),
+        ).toBeVisible();
     });
 
-    it('counts the arguments of an event that carried several', () => {
-        draw('["created",{"id":1}]', { event: 'order', args: 2 });
+    it('says an item and an event of the same name once', () => {
+        draw({ direction: 'out', event: 'order', origin: 'order' });
 
-        expect(screen.getByText('2 argumentos')).toHaveAttribute('data-part', 'activity-args');
+        expect(screen.getByRole('img', { name: 'Sent · order' })).toBeVisible();
     });
 
-    it('says nothing of the arguments of an event that carried one', () => {
-        draw('{"id":1}', { event: 'order' });
+    it('carries its weight and its moment in their columns', () => {
+        draw({ data: 'x'.repeat(1500) });
 
-        expect(screen.queryByText(/argumento|sin datos/u)).toBeNull();
-    });
-
-    it('says nothing about events when the transport carries none', () => {
-        draw('hola');
-
-        const middle = screen.getByText('hola').parentElement;
-
-        expect(middle?.querySelector('[data-part="activity-event"]')).toBeNull();
+        expect(screen.getByText('1.5 kB')).toBeInTheDocument();
+        expect(screen.getByRole('time')).toBeInTheDocument();
     });
 
     /** The base64 the frame travelled in is not what arrived: the row shows the bytes. */
     it('previews a frame that never was text as the bytes it opens with', () => {
-        draw('AAEC/w==', { binary: true });
+        draw({ binary: true, data: 'AAEC/w==' });
 
-        expect(screen.getByText('00 01 02 FF')).toHaveAttribute('data-part', 'activity-preview');
+        expect(preview()).toHaveTextContent('00 01 02 FF');
     });
 
-    it('draws the answer indented under its emission, with the time it took', () => {
-        draw('hola', { replyTo: 'ack-1', elapsedMs: 132 });
+    /** An answer is no success of its own: it wears the colour of what was sent. */
+    it('marks an answer to something sent as one, with how long it took and that it was late', () => {
+        draw({ elapsedMs: 5400, event: 'order', lateReply: true, replyTo: 'ack-1' });
 
-        const row = screen.getByText('hola').closest('[data-part="activity-row"]');
+        const mark = screen.getByRole('img', { name: 'Reply to order · 5.4 s · late' });
 
-        expect(row).toHaveAttribute('data-reply', 'true');
-        expect(screen.getByText('132 ms')).toBeVisible();
+        expect(mark).toHaveAttribute('data-tone', 'outbound');
+        expect(byPart('activity-row')).toHaveAttribute('data-reply', 'true');
     });
 
-    /** The server answered after the wait ran out: the answer says so beside the time it took. */
-    it('marks an answer that came after its wait ran out, beside its time', () => {
-        draw('hola', { replyTo: 'ack-1', elapsedMs: 5_400, lateReply: true });
+    it('takes the wait that ran out as a failure, with how long it waited and no weight', () => {
+        draw({ data: '', elapsedMs: 5004, event: 'order', replyTo: 'ack-1', timedOut: true });
 
-        expect(screen.getByText('tardía')).toHaveAttribute('data-part', 'activity-ack-late');
-        expect(screen.getByText('5400 ms')).toBeVisible();
+        expect(screen.getByRole('img', { name: 'No reply · order' })).toHaveAttribute(
+            'data-tone',
+            'failed',
+        );
+        expect(screen.getByText('No reply after 5 s')).toBeVisible();
+        expect(screen.queryByText('0 B')).toBeNull();
     });
 
-    it('says nothing of a late answer on one that came in time, or on the wait that ran out', () => {
-        draw('hola', { replyTo: 'ack-1', elapsedMs: 132 });
-        draw('', { replyTo: 'ack-2', timedOut: true, event: 'chat:message' });
+    it('warns after the text of a frame that did not meet its schema', () => {
+        draw({ direction: 'out', schemaUnmet: true });
 
-        expect(screen.queryByText('tardía')).toBeNull();
-    });
+        const warning = screen.getByRole('img', { name: 'Does not meet its schema' });
 
-    it('wears the fault of the timeline when the wait ran out unanswered', () => {
-        draw('', { replyTo: 'ack-1', timedOut: true, event: 'chat:message' });
-
-        const row = screen
-            .getByText('chat:message — Ack sin respuesta')
-            .closest('[data-part="activity-row"]');
-
-        expect(row).toHaveAttribute('data-reply', 'fault');
+        expect(warning).toHaveAttribute('data-part', 'activity-schema-unmet');
+        expect(
+            preview().compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).not.toBe(0);
+        expect(allByPart('activity-schema-unmet')).toHaveLength(1);
     });
 });

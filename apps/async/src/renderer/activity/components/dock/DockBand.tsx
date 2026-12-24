@@ -1,29 +1,33 @@
 import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
-import { ArrowInboundIcon, ArrowOutboundIcon } from '@mandor/icons';
 import { IconButton } from '@mandor/ui';
 import { use, type PropsWithChildren } from 'react';
 
 import type { ActivityEntry } from '../../activity-entry.js';
 import { directionOf } from '../../activity-tally.js';
 import { DockCloseContext } from '../../dock-close.js';
-import { formatActivityTime } from '../../lib/format-activity-time.js';
-
-const SIDE_OF_DIRECTION = {
-    in: { Glyph: ArrowInboundIcon, label: 'directionIn' },
-    out: { Glyph: ArrowOutboundIcon, label: 'directionOut' },
-} as const;
+import { useEntryWords } from '../../hooks/useEntryWords.js';
+import { formatActivityMillis } from '../../lib/format-activity-time.js';
+import { EntryMark } from '../row/EntryMark.js';
 
 type DockBandProps = PropsWithChildren<{
     entry: ActivityEntry;
 }>;
 
 /**
- * The band over the detail of an entry. It says of the entry what the row said — which way it
- * crossed, what it weighed, its moment — then carries what its detail does with it, and last
- * the way out of the dock. Each detail draws it, because what it can do with the entry is its own.
+ * The band over the detail of an entry. It heads it with the mark and the words of its line,
+ * then what the line had no room for — what it weighed, its moment to the millisecond, how long
+ * an answer took — then carries what its detail does with it, and last the way out of the dock.
+ * Each detail draws it, because what it can do with the entry is its own.
  */
 export function DockBand({ children, entry }: DockBandProps) {
     const language = useLanguage();
+    const { facts, hint, name, title } = useEntryWords(entry);
+    const crossed = directionOf(entry) !== undefined;
+    const figures = [
+        ...(crossed ? [formatBytes(entry.bytes, language)] : []),
+        formatActivityMillis(entry.at, language),
+        ...facts,
+    ];
 
     return (
         <div
@@ -34,14 +38,10 @@ export function DockBand({ children, entry }: DockBandProps) {
                 className="me-auto flex min-w-0 items-center gap-gap-control text-xs tabular-nums"
                 data-part="activity-dock-summary"
             >
-                <DockDirection direction={directionOf(entry)} />
-                <span className="min-w-0 truncate text-text-secondary">
-                    <span>{formatBytes(entry.bytes, language)}</span>{' '}
-                    <span aria-hidden="true" className="text-text-tertiary">
-                        ·
-                    </span>{' '}
-                    <span>{formatActivityTime(entry.at, language)}</span>
-                </span>
+                <EntryMark entry={entry} label={hint} />
+                <span className="shrink-0 font-semibold text-text-primary">{title}</span>
+                <DockName name={name} />
+                <span className="shrink-0 text-text-secondary">{figures.join(' · ')}</span>
             </div>
             {children}
             <DockClose />
@@ -49,24 +49,13 @@ export function DockBand({ children, entry }: DockBandProps) {
     );
 }
 
-/** Which way the entry crossed, glyph and word; an entry that never crossed the wire says none. */
-function DockDirection({ direction }: { direction: ReturnType<typeof directionOf> }) {
-    const messages = useMessages('connections');
-
-    if (direction === undefined) {
+/** The event or the operation the entry is about, when it has one. */
+function DockName({ name }: { name: string | undefined }) {
+    if (name === undefined) {
         return null;
     }
 
-    const { Glyph, label } = SIDE_OF_DIRECTION[direction];
-
-    return (
-        <span className="flex shrink-0 items-center gap-gap-icon-text">
-            <span aria-hidden="true" className="flex items-center text-text-tertiary">
-                <Glyph size="sm" />
-            </span>
-            <span className="font-semibold text-text-primary">{messages(label)}</span>
-        </span>
-    );
+    return <span className="min-w-0 truncate text-text-secondary">{name}</span>;
 }
 
 function DockClose() {

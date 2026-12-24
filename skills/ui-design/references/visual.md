@@ -23,6 +23,8 @@ Color, contraste, superficies, bordes, sombras, radio, tipografía, iconos y mov
   nunca decorativo, nunca en contenido. Cada app tiene el suyo; es una entrada del tema.
 - **Semánticos** (peligro, aviso, éxito, info) significan estado de un resultado y nada más.
   Nunca solo color: icono o texto acompañan.
+- En un registro de actividad el color es dirección o resultado, nunca decoración; enviar o
+  recibir no es un éxito y no va en verde.
 - Los tonos categóricos (métodos, tipos, gráficos) son una familia aparte de los semánticos, de
   croma bajo, y no se reutilizan como estado.
 - **Oscuro se rederiva, no se invierte.** En claro, el marco es un gris muy claro y la tarjeta

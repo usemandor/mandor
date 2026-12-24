@@ -123,6 +123,11 @@ lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo
 escrito.
 
+Cada línea de la actividad de Realtime son cuatro columnas: marca, detalle en una línea, peso y
+hora; el nombre del evento, la duración y «tardía» los dicen el tooltip y la banda del detalle. El
+color de la marca dice solo qué es la línea: violeta lo recibido, azul lo enviado y su respuesta,
+verde la conexión abierta, rojo lo que falló y gris lo demás, desconectar incluido.
+
 Lo que llega por Socket.IO llega entero: un evento sin argumentos aparece como «sin datos», uno con
 varios muestra la lista como JSON (los bytes de cada uno, por su tamaño) y dice cuántos eran, y el
 callback con el que un servidor pide respuesta no cuenta como dato. Un ACK que el servidor llama

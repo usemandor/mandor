@@ -5,7 +5,7 @@ import type { FakeBridge } from '@mandor/ipc/testing';
 import { createEnvironment } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
-import { allByPart, byPart } from '@mandor/ui/testing';
+import { allByPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { cleanup, act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -172,15 +172,19 @@ describe('the detail of a chosen entry', () => {
 
 describe('what a sent frame says about where it came from', () => {
     /** Forty sends a week are forty rows: the one that says which item it was is the useful one. */
-    it('names the collection item the frame was written in, on the row itself', () => {
+    it('names the collection item the frame was written in, on the mark of its row', () => {
         pushOut('Pedido creado', 'local');
 
-        expect(byPart('activity-name')).toHaveTextContent('Pedido creado');
+        expect(screen.getByRole('img', { name: 'Enviado · Pedido creado' })).toBeInTheDocument();
     });
 
     it('says nothing about an item for a frame nobody wrote in the collection', () => {
         push('hola', 1700000000000);
 
-        expect(allByPart('activity-name')).toHaveLength(0);
+        const marks = screen.getAllByRole('img', { name: /^Recibido/u });
+
+        expect(new Set(marks.map((mark) => mark.getAttribute('aria-label')))).toEqual(
+            new Set(['Recibido']),
+        );
     });
 });

@@ -141,7 +141,7 @@ describe('the head of the timeline', () => {
 
         expect(title).toHaveTextContent('Actividad');
         expect(title).not.toHaveClass('uppercase');
-        expect(document.querySelector('[data-part="activity-tally"]')).toHaveTextContent('↓1·4 B');
+        expect(document.querySelector('[data-part="activity-tally"]')).toHaveTextContent('1 · 4 B');
     });
 
     /**
