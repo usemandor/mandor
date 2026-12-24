@@ -21,5 +21,5 @@ export async function loadCollection(workspaceId: string): Promise<void> {
         return;
     }
 
-    store.setNodes(result.value);
+    store.setNodes(result.value, workspaceId);
 }

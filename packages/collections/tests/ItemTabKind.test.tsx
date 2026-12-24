@@ -1,5 +1,5 @@
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
-import { bridge, selectTabs, shellStore, tabKind } from '@mandor/shell';
+import { bridge, selectTabs, shellStore, tabKind, TabProvider } from '@mandor/shell';
 import { translatorIn } from '@mandor/shell/testing/tab-kind';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     collectionStore,
     CollectionSidebar,
+    ItemTab,
     ItemTabKind,
+    loadCollection,
     WorkspaceCollection,
 } from '../src/index.js';
 import { ITEM_TAB_KIND } from '../src/item-tab-kind.js';
@@ -115,6 +117,43 @@ describe('opening an item from the tree', () => {
         await clickItem('Pedido creado');
 
         expect(tabKind(ITEM_TAB_KIND)?.trail?.(PEDIDO)).toEqual(['Pedidos']);
+    });
+});
+
+describe('the page of the tab of an item', () => {
+    function showTab(path: string): void {
+        const resource = `mandor://local-apis/events/item/${path}`;
+
+        render(
+            <TabProvider value={{ resource, tabId: 'tab' }}>
+                <ItemTab />
+            </TabProvider>,
+            { wrapper: AppProviders },
+        );
+    }
+
+    /** A session restored into a cold window has not read the tree: nothing is known to be gone. */
+    it('says nothing while the tree has not landed', () => {
+        showTab('pedidos/pedido-creado');
+
+        expect(screen.queryByText('This item is gone')).toBeNull();
+        expect(screen.queryByText(/Nothing in this window/)).toBeNull();
+    });
+
+    it('says the item is gone once the tree landed without it', async () => {
+        await act(() => loadCollection('events'));
+        showTab('pedidos/nadie');
+
+        expect(screen.getByText('This item is gone')).toBeInTheDocument();
+        expect(screen.queryByText(/Nothing in this window/)).toBeNull();
+    });
+
+    it('names an item whose kind nobody declared', async () => {
+        await act(() => loadCollection('events'));
+        showTab('pedidos/pedido-creado');
+
+        expect(screen.getByText('Pedido creado')).toBeInTheDocument();
+        expect(screen.getByText(/Nothing in this window/)).toBeInTheDocument();
     });
 });
 
