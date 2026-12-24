@@ -15,7 +15,7 @@ export function ExampleDiffEmpty() {
             title={labels('exampleUnchecked')}
         >
             <ol
-                className="flex items-center gap-gap-control text-xs text-text-tertiary"
+                className="flex items-center gap-gap-control text-xs text-text-secondary"
                 data-part="example-diff-steps"
             >
                 <li className="flex items-center gap-gap-tight">

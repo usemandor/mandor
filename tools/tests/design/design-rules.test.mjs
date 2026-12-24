@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { bandGeometryProblems } from '../../design/band-geometry.mjs';
+import { colorClassProblems } from '../../design/color-classes.mjs';
 import { focusRingProblems } from '../../design/focus-ring.mjs';
 import { inlineValueProblems } from '../../design/inline-values.mjs';
+import { sourceFiles } from '../../design/source-files.mjs';
 import { writingSideProblems } from '../../design/writing-sides.mjs';
 
 function file(path, text) {
@@ -275,5 +277,41 @@ describe('the sides of the line', () => {
         );
 
         expect(writingSideProblems([grid])).toEqual([]);
+    });
+});
+
+describe('the colour class rule', () => {
+    const theme = file(
+        'packages/ui/src/styles/index.css',
+        '@theme { --color-*: initial; --color-text-secondary: var(--text-secondary); ' +
+            '--color-surface-card: var(--surface-card); }\n' +
+            ':root { --primitive-accent-light-1: red; }',
+    );
+
+    it('reports a class whose colour the theme does not declare', () => {
+        const component = file(
+            'packages/ui/src/components/Row.tsx',
+            'const ROW = "text-text-tertiary hover:bg-surface-nowhere border-t-accent-3/50";',
+        );
+
+        const problems = colorClassProblems([theme, component]);
+
+        expect(problems).toHaveLength(3);
+        expect(problems[0]).toContain('text-text-tertiary');
+        expect(problems[2]).toContain('border-t-accent-3');
+    });
+
+    it('allows the colours the theme declares and the utilities that are not colours', () => {
+        const component = file(
+            'packages/ui/src/lib/tone.ts',
+            'const TONE = "text-text-secondary bg-surface-card/50 border-solid text-2xs ' +
+                'var(--text-tertiary) data-text-text-x";',
+        );
+
+        expect(colorClassProblems([theme, component])).toEqual([]);
+    });
+
+    it('holds over every source of the repo', async () => {
+        expect(colorClassProblems(await sourceFiles())).toEqual([]);
     });
 });

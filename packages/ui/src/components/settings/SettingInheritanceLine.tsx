@@ -44,7 +44,7 @@ export function SettingInheritanceLine({ inheritance }: SettingInheritanceLinePr
 
     return (
         <span
-            className="inline-flex items-center gap-gap-tight text-xs text-text-tertiary"
+            className="inline-flex items-center gap-gap-tight text-xs text-text-secondary"
             data-part="setting-inherited"
         >
             {caption}

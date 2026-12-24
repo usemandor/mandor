@@ -49,7 +49,7 @@ export function ExampleDiffFacts({ facts }: ExampleDiffFactsProps) {
                     {facts.map((fact) => (
                         <tr key={`${fact.kind}:${fact.name}`}>
                             <td>
-                                <span className="text-text-tertiary">
+                                <span className="text-text-secondary">
                                     {labels(KIND_LABEL[fact.kind])}
                                 </span>{' '}
                                 {fact.name}

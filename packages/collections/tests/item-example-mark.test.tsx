@@ -83,6 +83,6 @@ describe('the mark an example wears (ItemExampleMark)', () => {
             key: 'ArrowRight',
         });
 
-        expect(screen.getByText('500')).toHaveClass('text-text-tertiary');
+        expect(screen.getByText('500')).toHaveClass('text-text-secondary');
     });
 });
