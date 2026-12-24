@@ -1,17 +1,12 @@
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
-import type { FocusEvent, ReactElement } from 'react';
+import type { ReactElement } from 'react';
+
+import { onlyWhereFocusShows } from './focus-that-shows.js';
 
 type TooltipProps = {
     children: ReactElement;
     content: string;
 };
-
-/** Keeps the text shut when the focus lands where the window draws none. */
-function onlyWhereFocusShows(event: FocusEvent<HTMLElement>): void {
-    if (event.currentTarget.matches(':focus:not(:focus-visible)')) {
-        event.preventDefault();
-    }
-}
 
 /**
  * Shows short explanatory text without adding a focusable surface.
