@@ -219,4 +219,41 @@ describe('the places a drag marks', () => {
         expect(held.marked).toBe(true);
         expect(tabsOfGroups()).toEqual([['two', 'one']]);
     });
+
+    /** GroupDragGhost is drawn here: the library's own label speaks English whatever the window does. */
+    it('says how many tabs a dragged group carries, and takes it to half of another', async () => {
+        scene();
+        shellStore.getState().openTab(ROOT_GROUP_ID, tabFor('three'));
+
+        const { container } = draw();
+        const held = await holdDrag(
+            part(container, '.dv-void-container'),
+            part(container, '.dv-content-container', 1),
+            'bottom',
+        );
+
+        expect(held.pictured).toBe('2 pestañas');
+        await held.release();
+        expect(shellStore.getState().grid).toMatchObject({
+            axis: 'column',
+            children: [
+                { kind: 'leaf', tabs: [{ id: 'two' }] },
+                { kind: 'leaf', tabs: [{ id: 'one' }, { id: 'three' }] },
+            ],
+        });
+    });
+
+    it('counts a group of one tab in the singular', async () => {
+        scene();
+
+        const { container } = draw();
+        const held = await holdDrag(
+            part(container, '.dv-void-container'),
+            part(container, '.dv-void-container'),
+        );
+
+        expect(held.pictured).toBe('1 pestaña');
+        expect(held.marked).toBe(false);
+        await held.release();
+    });
 });

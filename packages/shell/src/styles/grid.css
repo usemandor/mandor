@@ -365,3 +365,7 @@
     height: var(--mandor-height-grid-tab);
     margin-block: auto;
 }
+
+:root[data-density='compact'] [data-part='group-drag-ghost'] {
+    border-radius: 0;
+}

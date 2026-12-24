@@ -20,6 +20,7 @@ import { tabPointingOf } from '../../grid/tab-pointing.js';
 import { useDrawnGrid } from '../../hooks/useDrawnGrid.js';
 import { useGridView } from '../../hooks/useGridView.js';
 import { shellStore } from '../../shell-store.js';
+import { GroupDragGhost } from './GroupDragGhost.js';
 import { GroupTab } from './GroupTab.js';
 import { GroupTabContent } from './GroupTabContent.js';
 import { GroupWatermark } from './GroupWatermark.js';
@@ -194,6 +195,7 @@ export function GroupGrid() {
                     disableTabsOverflowList
                     // Only what a group shows takes a tab: the edge of the grid is no place.
                     dndEdges={false}
+                    groupDragGhostComponent={GroupDragGhost}
                     leftHeaderActionsComponent={LeftHeaderActions}
                     noPanelsOverlay="emptyGroup"
                     onReady={(event: DockviewReadyEvent) => {

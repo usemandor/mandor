@@ -27,6 +27,8 @@
     "consoleShowTimestamps": "Show timestamps",
     "consoleTitle": "Console",
     "copied": "Copied",
+    "draggedTabs_one": "{{count, number}} tab",
+    "draggedTabs_other": "{{count, number}} tabs",
     "faultDetail": "The detail is in the app log",
     "faultReload": "Reload",
     "faultRetry": "Try again",

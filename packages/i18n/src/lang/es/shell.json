@@ -27,6 +27,8 @@
     "consoleShowTimestamps": "Mostrar la hora de cada entrada",
     "consoleTitle": "Consola",
     "copied": "Copiado",
+    "draggedTabs_one": "{{count, number}} pestaña",
+    "draggedTabs_other": "{{count, number}} pestañas",
     "faultDetail": "El detalle está en el log de la app",
     "faultReload": "Recargar",
     "faultRetry": "Reintentar",
