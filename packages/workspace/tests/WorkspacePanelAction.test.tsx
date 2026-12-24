@@ -12,12 +12,7 @@ function page(active: boolean, declared: boolean) {
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
                 <Declared declared={declared} />
-                <WorkspaceRowMenu
-                    active={active}
-                    onDelete={vi.fn()}
-                    onOpen={vi.fn()}
-                    onRename={vi.fn()}
-                />
+                <WorkspaceRowMenu active={active} onDelete={vi.fn()} onRename={vi.fn()} />
             </TooltipProvider>
         </MessagesProvider>
     );
@@ -69,7 +64,7 @@ describe('a line of the menu of the open workspace, declared in the tree', () =>
     it('is not offered on a workspace that is not open', () => {
         render(page(false, true));
 
-        expect(lines()).toEqual(['Open', 'Rename', 'Delete']);
+        expect(lines()).toEqual(['Rename', 'Delete']);
     });
 
     it('leaves with its declaration', () => {

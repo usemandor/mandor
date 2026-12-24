@@ -25,7 +25,7 @@
     "localState": "On this machine",
     "manage": "Manage origins",
     "open": "Open",
-    "opened": "Open",
+    "opened": "Opened",
     "remove": "Remove from list",
     "removeBody": "{{name}} leaves the list and its copy on this machine goes. What the workspaces held does not come back.",
     "removeConfirm": "Remove {{name}}",

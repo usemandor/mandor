@@ -1,6 +1,7 @@
 import { WorkspaceAuthDialog, WorkspaceAuthItem } from '@mandor/env';
 import { ExportWorkspaceItem } from '@mandor/exchange';
-import { WorkspaceListAction, WorkspacePanelAction } from '@mandor/workspace';
+import { useMessages } from '@mandor/i18n';
+import { WorkspaceListAction, WorkspacePanelAction, WorkspaceSentence } from '@mandor/workspace';
 
 import { HANDSHAKE_SCHEMES } from '../features/connections/index.js';
 
@@ -16,6 +17,9 @@ import { AsyncWorkspaceImportAction } from './AsyncWorkspaceImportAction.js';
 export function AsyncPanelActions() {
     return (
         <>
+            <WorkspaceSentence>
+                <AsyncSentence />
+            </WorkspaceSentence>
             <WorkspacePanelAction id="auth">
                 <WorkspaceAuthItem />
             </WorkspacePanelAction>
@@ -32,4 +36,11 @@ export function AsyncPanelActions() {
             <AsyncWorkspaceExportAction />
         </>
     );
+}
+
+/** What a workspace of this app is made of, as its page says it. */
+function AsyncSentence() {
+    const messages = useMessages('async');
+
+    return messages('workspacesSentence');
 }

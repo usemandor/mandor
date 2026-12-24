@@ -1,4 +1,4 @@
-import { DeleteIcon, RenameIcon, WorkspaceIcon } from '@mandor/icons';
+import { DeleteIcon, RenameIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import { useDeclaredList } from '@mandor/shell';
 import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mandor/ui';
@@ -9,16 +9,15 @@ import { workspacePanelActionDeclarations } from '../../panel-actions.js';
 type WorkspaceRowMenuProps = {
     /** The open workspace is the one the lines the app declared act on. */
     active: boolean;
-    onOpen: () => void;
     onRename: () => void;
     onDelete: () => void;
 };
 
 /**
- * What one row of the table offers: on the open workspace, what acts on it, and on the others,
- * the way into it; on every row, renaming in place and, apart, the way out.
+ * What the menu of one workspace offers: on the open one, what acts on it; on every one, renaming
+ * in place and, apart, the way out. The way into another is a button of its entry.
  */
-export function WorkspaceRowMenu({ active, onOpen, onRename, onDelete }: WorkspaceRowMenuProps) {
+export function WorkspaceRowMenu({ active, onRename, onDelete }: WorkspaceRowMenuProps) {
     const messages = useMessages('workspace');
 
     return (
@@ -27,7 +26,6 @@ export function WorkspaceRowMenu({ active, onOpen, onRename, onDelete }: Workspa
                 <IconButton icon="more-horizontal" label={messages('rowOptions')} size="sm" />
             </MenuTrigger>
             <MenuContent>
-                <OpenItem active={active} onSelect={onOpen} />
                 <OpenWorkspaceLines active={active} />
                 <MenuItem onSelect={onRename}>
                     <RenameIcon />
@@ -40,25 +38,6 @@ export function WorkspaceRowMenu({ active, onOpen, onRename, onDelete }: Workspa
                 </MenuItem>
             </MenuContent>
         </Menu>
-    );
-}
-
-/** Opens the workspace, under the glyph workspaces have. */
-function OpenItem({ active, onSelect }: { active: boolean; onSelect: () => void }) {
-    const messages = useMessages('workspace');
-
-    if (active) {
-        return null;
-    }
-
-    return (
-        <>
-            <MenuItem onSelect={onSelect}>
-                <WorkspaceIcon />
-                {messages('open')}
-            </MenuItem>
-            <MenuSeparator />
-        </>
     );
 }
 

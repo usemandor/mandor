@@ -1,6 +1,7 @@
 import { WorkspaceAuthDialog, WorkspaceAuthItem } from '@mandor/env';
 import { ExportWorkspaceItem } from '@mandor/exchange';
-import { WorkspaceListAction, WorkspacePanelAction } from '@mandor/workspace';
+import { useMessages } from '@mandor/i18n';
+import { WorkspaceListAction, WorkspacePanelAction, WorkspaceSentence } from '@mandor/workspace';
 
 import { SyncWorkspaceExportAction } from './SyncWorkspaceExportAction.js';
 import { SyncWorkspaceImportAction } from './SyncWorkspaceImportAction.js';
@@ -14,6 +15,9 @@ import { SyncWorkspaceImportAction } from './SyncWorkspaceImportAction.js';
 export function SyncPanelActions() {
     return (
         <>
+            <WorkspaceSentence>
+                <SyncSentence />
+            </WorkspaceSentence>
             <WorkspacePanelAction id="auth">
                 <WorkspaceAuthItem />
             </WorkspacePanelAction>
@@ -27,4 +31,11 @@ export function SyncPanelActions() {
             <SyncWorkspaceExportAction />
         </>
     );
+}
+
+/** What a workspace of this app is made of, as its page says it. */
+function SyncSentence() {
+    const messages = useMessages('sync');
+
+    return messages('workspacesSentence');
 }

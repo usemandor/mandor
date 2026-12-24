@@ -67,5 +67,9 @@
     "unsavedDiscard": "No guardar",
     "unsavedSave": "Guardar",
     "unsavedTitle": "¿Guardar los cambios de «{{title}}»?",
-    "untitled": "Sin título"
+    "untitled": "Sin título",
+    "pageFilter": "Filtrar",
+    "pageViewGrid": "Ver en cuadrícula",
+    "pageViewList": "Ver en lista",
+    "pageClearFilter": "Quitar el filtro"
 }

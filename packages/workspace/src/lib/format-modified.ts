@@ -1,30 +1,36 @@
 import type { Language } from '@mandor/i18n';
 
+/** The sentence a date is said in, and the date as that sentence takes it. */
+export type ModifiedLabel = {
+    key: 'modifiedToday' | 'modifiedOn';
+    date: string;
+};
+
 /**
- * The date of one workspace as the table reads it, short and in the language the window speaks:
+ * The date of one workspace as the page reads it, short and in the language the window speaks:
  * the time when it changed today, the day when it was this year, and the year only when it was
  * not — a date that repeats in every row what the rows already share says nothing.
  */
-export function formatModified(when: string | null, language: Language): string {
-    if (when === null) {
-        return NEVER_TOUCHED;
-    }
-
+export function formatModified(when: string, language: Language): ModifiedLabel {
     const date = new Date(when);
+    const now = new Date();
 
-    return new Intl.DateTimeFormat(language, partsOf(date, new Date())).format(date);
-}
-
-function partsOf(date: Date, now: Date): Intl.DateTimeFormatOptions {
     if (date.toDateString() === now.toDateString()) {
-        return { hour: 'numeric', minute: '2-digit' };
+        return {
+            key: 'modifiedToday',
+            date: said(date, language, { hour: 'numeric', minute: '2-digit' }),
+        };
     }
 
-    if (date.getFullYear() === now.getFullYear()) {
-        return { day: 'numeric', month: 'short' };
-    }
+    const day: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+    const thisYear = date.getFullYear() === now.getFullYear();
 
-    return { day: 'numeric', month: 'short', year: 'numeric' };
+    return {
+        key: 'modifiedOn',
+        date: said(date, language, thisYear ? day : { ...day, year: 'numeric' }),
+    };
 }
 
-const NEVER_TOUCHED = '—';
+function said(date: Date, language: Language, parts: Intl.DateTimeFormatOptions): string {
+    return new Intl.DateTimeFormat(language, parts).format(date);
+}

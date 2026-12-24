@@ -27,17 +27,9 @@ describe('the menu of one workspace row', () => {
         const onRename = vi.fn();
         const onDelete = vi.fn();
 
-        render(
-            <WorkspaceRowMenu
-                active={false}
-                onDelete={onDelete}
-                onOpen={vi.fn()}
-                onRename={onRename}
-            />,
-            {
-                wrapper: Wrapper,
-            },
-        );
+        render(<WorkspaceRowMenu active={false} onDelete={onDelete} onRename={onRename} />, {
+            wrapper: Wrapper,
+        });
         open();
         fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
         open();
@@ -47,26 +39,13 @@ describe('the menu of one workspace row', () => {
         expect(onDelete).toHaveBeenCalledTimes(1);
     });
 
-    it('leads into a workspace that is not the open one, and not into the open one', () => {
-        const onOpen = vi.fn();
-        const view = render(
-            <WorkspaceRowMenu
-                active={false}
-                onDelete={vi.fn()}
-                onOpen={onOpen}
-                onRename={vi.fn()}
-            />,
-            { wrapper: Wrapper },
-        );
-
-        open();
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
-        view.rerender(
-            <WorkspaceRowMenu active onDelete={vi.fn()} onOpen={onOpen} onRename={vi.fn()} />,
-        );
+    it('offers no way in, which is a button of the entry', () => {
+        render(<WorkspaceRowMenu active onDelete={vi.fn()} onRename={vi.fn()} />, {
+            wrapper: Wrapper,
+        });
         open();
 
-        expect(onOpen).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole('menuitem', { name: 'Open' })).toBeNull();
+        expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
     });
 });

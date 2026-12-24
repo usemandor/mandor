@@ -1,17 +1,15 @@
-import { useMessages } from '@mandor/i18n';
-import { useShellStore } from '@mandor/shell';
+import { useDeclaredList } from '@mandor/shell';
 import { PageDescription } from '@mandor/ui';
 
-/** The sentence of the workspaces page names their origin; between two origins there is none. */
-export function WorkspaceDescription() {
-    const messages = useMessages('workspace');
-    const origin = useShellStore((state) =>
-        state.origins.find((each) => each.id === state.activeOriginId),
-    );
+import { workspaceSentenceDeclarations } from '../../sentence.js';
 
-    if (origin === undefined) {
+/** The sentence the app declared for the workspaces page; an app that declares none shows none. */
+export function WorkspaceDescription() {
+    const [sentence] = useDeclaredList(workspaceSentenceDeclarations);
+
+    if (sentence === undefined) {
         return null;
     }
 
-    return <PageDescription>{messages('subtitle', { name: origin.name })}</PageDescription>;
+    return <PageDescription>{sentence.content}</PageDescription>;
 }

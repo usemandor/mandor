@@ -1,34 +1,22 @@
-import { MessagesProvider } from '@mandor/i18n';
-import { shellStore } from '@mandor/shell';
-import { cleanup, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { WorkspaceDescription } from '../src/components/panel/WorkspaceDescription.js';
-
-function Wrapper({ children }: { children: ReactNode }) {
-    return <MessagesProvider preferences={{ language: 'en' }}>{children}</MessagesProvider>;
-}
-
-afterEach(() => {
-    // The window goes first: resetting a store under a mounted tree is an update outside act.
-    cleanup();
-    shellStore.getState().reset();
-});
+import { WorkspaceSentence } from '../src/index.js';
 
 describe('the sentence of the workspaces page', () => {
-    it('names the origin whose projects the page lists', () => {
-        shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
-        shellStore.setState({ activeOriginId: 'local' });
+    it('is the one the app declared, while it is declared', () => {
+        const view = render(
+            <>
+                <WorkspaceSentence>Each workspace is a project.</WorkspaceSentence>
+                <WorkspaceDescription />
+            </>,
+        );
 
-        render(<WorkspaceDescription />, { wrapper: Wrapper });
+        expect(screen.getByText('Each workspace is a project.')).toBeVisible();
 
-        expect(screen.getByText('The projects in Local and when each last changed.')).toBeVisible();
-    });
+        view.rerender(<WorkspaceDescription />);
 
-    it('says nothing between one origin and the next', () => {
-        render(<WorkspaceDescription />, { wrapper: Wrapper });
-
-        expect(screen.queryByText(/The projects in/u)).toBeNull();
+        expect(screen.queryByText('Each workspace is a project.')).toBeNull();
     });
 });

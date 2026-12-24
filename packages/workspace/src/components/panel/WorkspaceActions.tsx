@@ -25,7 +25,7 @@ export function WorkspaceActions({ canCreate, onNew }: WorkspaceActionsProps) {
             {makers.map((action) => (
                 <Fragment key={action.id}>{action.content}</Fragment>
             ))}
-            <Button disabled={!canCreate} onClick={onNew} size="sm" variant="secondary">
+            <Button disabled={!canCreate} onClick={onNew} variant="primary">
                 <AddIcon size="sm" />
                 {messages('newWorkspace')}
             </Button>

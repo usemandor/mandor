@@ -2,7 +2,7 @@ import { shellStore } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ImportIconDoor } from '../../src/import/components/dialog/ImportIconDoor.js';
+import { ImportDoor } from '../../src/import/components/dialog/ImportDoor.js';
 
 import { AppProviders } from '../support/providers.js';
 
@@ -21,14 +21,14 @@ describe('the door of an import', () => {
         const onOpen = vi.fn();
 
         shellStore.getState().setActiveWorkspace('personal');
-        render(<ImportIconDoor onOpen={onOpen} scope="collection" />, { wrapper: AppProviders });
+        render(<ImportDoor onOpen={onOpen} scope="collection" />, { wrapper: AppProviders });
         fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
 
         expect(onOpen).toHaveBeenCalledTimes(1);
     });
 
     it('waits while no workspace is open, because the collection would have nowhere to go', () => {
-        render(<ImportIconDoor onOpen={vi.fn()} scope="collection" />, { wrapper: AppProviders });
+        render(<ImportDoor onOpen={vi.fn()} scope="collection" />, { wrapper: AppProviders });
 
         expect(screen.getByRole('button', { name: 'Import a document' })).toBeDisabled();
     });
@@ -36,9 +36,12 @@ describe('the door of an import', () => {
     it('asks for a workspace of its own without one open, because it makes it', () => {
         const onOpen = vi.fn();
 
-        render(<ImportIconDoor onOpen={onOpen} scope="workspace" />, { wrapper: AppProviders });
-        fireEvent.click(screen.getByRole('button', { name: 'Import a workspace' }));
+        render(<ImportDoor onOpen={onOpen} scope="workspace" />, { wrapper: AppProviders });
+        const door = screen.getByRole('button', { name: 'Import a workspace' });
 
+        fireEvent.click(door);
+
+        expect(door).toHaveTextContent('Import');
         expect(onOpen).toHaveBeenCalledTimes(1);
     });
 });

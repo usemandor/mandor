@@ -4,7 +4,7 @@ import { useState, type PropsWithChildren } from 'react';
 import type { ImportChoice } from '../../lib/import-choice.js';
 import type { ImportedDocument } from '../../lib/imported-document.js';
 import { ImportDialog } from './ImportDialog.js';
-import { ImportIconDoor } from './ImportIconDoor.js';
+import { ImportDoor } from './ImportDoor.js';
 
 /**
  * The children are another way in the app offers, drawn above the dropzone while no document is
@@ -33,7 +33,7 @@ export function ImportDialogAction({
 
     return (
         <>
-            <ImportIconDoor
+            <ImportDoor
                 onOpen={() => {
                     setOpen(true);
                 }}
