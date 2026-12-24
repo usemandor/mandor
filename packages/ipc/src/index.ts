@@ -156,6 +156,32 @@ export {
     type ImportPlanBuilt,
     importPlanBuildResultSchema,
 } from './import/import-plan-build.js';
+export { importProblemSchema, type ImportProblem } from './import/import-problem.js';
+export {
+    IMPORT_ROW_STATES,
+    importRowSchema,
+    importRowsChangedSchema,
+    importRowsResultSchema,
+    type ImportRow,
+    type ImportRowState,
+    type ImportRowsChanged,
+} from './import/import-row.js';
+export {
+    importAddRequestSchema,
+    importAddResultSchema,
+    importDoorSchema,
+    importForgetRequestSchema,
+    importRetryRequestSchema,
+    importStartRequestSchema,
+    type ImportAdd,
+    type ImportAddRequest,
+    type ImportAdded,
+    type ImportDoor,
+    type ImportDropped,
+    type ImportForgetRequest,
+    type ImportRetryRequest,
+    type ImportStartRequest,
+} from './import/import-tray.js';
 export type { ImportPlan } from '@mandor/interop-core';
 
 export { type OpenedOrigin } from './origin/opened-origin.js';

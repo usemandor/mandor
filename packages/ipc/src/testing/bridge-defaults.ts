@@ -124,24 +124,6 @@ export function defaultDoc(): CoreBridge['doc'] {
     };
 }
 
-const EMPTY_PLAN = { name: '', plan: { identity: null, entries: [] } };
-
-export function defaultImport(): CoreBridge['import'] {
-    return {
-        plan: () => Promise.resolve(success(EMPTY_PLAN)),
-        apply: ({ target }) =>
-            Promise.resolve(
-                success({
-                    applied: 0,
-                    workspaceId: 'workspaceId' in target ? target.workspaceId : 'imported',
-                }),
-            ),
-        pick: () => Promise.resolve(success({ files: null })),
-        cancel: () => Promise.resolve(success({})),
-        onProgress: () => () => undefined,
-    };
-}
-
 export function defaultEnvironment(): CoreBridge['environment'] {
     return {
         create: (input) =>

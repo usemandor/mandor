@@ -2,6 +2,7 @@ import type { CoreBridge } from '@mandor/ipc';
 
 import { createBridgeCall } from './bridge-call.js';
 import type { BridgeIpc } from './bridge-ipc.js';
+import type { PathOfFile } from './dropped-documents.js';
 import { createAppBridge } from './bridges/app-bridge.js';
 import { createConflictBridge } from './bridges/conflict-bridge.js';
 import { createCollectionsBridge } from './bridges/collections-bridge.js';
@@ -36,7 +37,7 @@ import { createWorkspaceBridge } from './bridges/workspace-bridge.js';
  * channel, which is where a payload written by a renderer has to be doubted. What arrives the
  * other way is validated too, at the edge where the schema of the channel exists.
  */
-export function createCoreBridge(ipc: BridgeIpc): CoreBridge {
+export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge {
     const call = createBridgeCall(ipc);
 
     return {
@@ -45,7 +46,7 @@ export function createCoreBridge(ipc: BridgeIpc): CoreBridge {
         auth: createAuthBridge(call),
         globals: createGlobalsBridge(call),
         collections: createCollectionsBridge(call),
-        import: createImportBridge(call, ipc),
+        import: createImportBridge(call, ipc, pathOf),
         environment: createEnvironmentBridge(call),
         secret: createSecretBridge(call),
         export: createExportBridge(call, ipc),

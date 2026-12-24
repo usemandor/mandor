@@ -40,7 +40,6 @@ import {
     defaultDoc,
     defaultEnvironment,
     defaultExport,
-    defaultImport,
     defaultOrigin,
     defaultRecord,
     defaultSecret,
@@ -57,6 +56,7 @@ import { defaultConflict, type ConflictChangedHandler } from './default-conflict
 import { defaultLog } from './default-log.js';
 import { defaultNetwork } from './default-network.js';
 import { defaultScripts } from './default-scripts.js';
+import { defaultImport } from './default-import.js';
 import { defaultNotice, type NoticeRaisedHandler } from './default-notice.js';
 import { defaultUpdate, type UpdateChangedHandler } from './default-update.js';
 import { defaultCookies } from './default-cookies.js';

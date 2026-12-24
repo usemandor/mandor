@@ -398,7 +398,7 @@ export {
 export { byName } from './fields/by-name.js';
 export { effectiveEnvironment } from './workspace/effective-environment.js';
 export type { Workspace } from './workspace/workspace.js';
-export type { WorkspaceKind } from './workspace/workspace-kinds.js';
+export { WORKSPACE_KINDS, type WorkspaceKind } from './workspace/workspace-kinds.js';
 
 export { decodedEscapes, literalEscapes } from './escape/percent-escapes.js';
 

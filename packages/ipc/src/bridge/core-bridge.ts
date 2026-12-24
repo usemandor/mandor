@@ -22,10 +22,7 @@ import type {
     CollectionSearchRequest,
 } from '../collection/collection-search.js';
 import type { CollectionTreeRequest } from '../collection/collection-tree.js';
-import type { ImportApplyRequest, ImportApplied } from '../import/import-apply.js';
-import type { ImportPickRequest, ImportPicked } from '../import/import-pick.js';
-import type { ImportProgressPush } from '../import/import-progress.js';
-import type { ImportPlanBuildRequest, ImportPlanBuilt } from '../import/import-plan-build.js';
+import type { ImportArea } from '../import/import-area.js';
 import type { DocBridge } from '../doc/doc-bridge.js';
 import type { SavedGraphqlSchemaArea } from '../saved-graphql-schema/saved-graphql-schema-area.js';
 import type { EnvironmentCreateRequest } from '../environment/environment-create.js';
@@ -109,18 +106,7 @@ export type CoreBridge = {
         /** Patches what the window edits of a collection or a folder: its words and variables. */
         writeSettings: (input: CollectionSettingsWriteRequest) => Promise<Result<Empty>>;
     };
-    import: {
-        /** Parses in main and answers the whole difference; the window keeps breathing meanwhile. */
-        plan: (input: ImportPlanBuildRequest) => Promise<Result<ImportPlanBuilt>>;
-        /** Writes the accepted plan as one commit and answers with what became of each entry. */
-        apply: (input: ImportApplyRequest) => Promise<Result<ImportApplied>>;
-        /** Asks main for the open dialog of the operating system; no files when it was cancelled. */
-        pick: (input: ImportPickRequest) => Promise<Result<ImportPicked>>;
-        /** Stops the read in course: a pick answers no files, a plan answers `import-cancelled`. */
-        cancel: () => Promise<Result<Empty>>;
-        /** How many files main has read of what was picked; the first push says it began. */
-        onProgress: (handler: (push: ImportProgressPush) => void) => Unsubscribe;
-    };
+    import: ImportArea;
     environment: {
         create: (input: EnvironmentCreateRequest) => Promise<Result<Environment>>;
         list: (input: EnvironmentListRequest) => Promise<Result<Environment[]>>;

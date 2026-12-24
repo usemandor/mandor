@@ -4,10 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { createCoreBridge } from '../../src/preload/create-bridge.js';
 import { REFUSED, spyBridgeIpc } from '../../src/testing/spy-bridge-ipc.js';
 
+function nowhere(): string {
+    return '';
+}
+
 describe('the bridge the preload exposes', () => {
     it('sends every call to the channel that carries its name', async () => {
         const ipc = spyBridgeIpc();
-        const bridge = createCoreBridge(ipc);
+        const bridge = createCoreBridge(ipc, nowhere);
 
         await bridge.origin.list();
         await bridge.origin.switch({ id: 'local' });
@@ -53,14 +57,14 @@ describe('the bridge the preload exposes', () => {
 
     /** Nothing throws across the bridge: a refusal arrives as data and reaches the caller whole. */
     it('hands back the answer of main untouched', async () => {
-        const bridge = createCoreBridge(spyBridgeIpc());
+        const bridge = createCoreBridge(spyBridgeIpc(), nowhere);
 
         await expect(bridge.origin.switch({ id: 'local' })).resolves.toEqual(REFUSED);
     });
 
     /** Sockets, recordings, connections and lines of activity are Async's to add, not the core's. */
     it('reaches no area only one app serves', () => {
-        const bridge = createCoreBridge(spyBridgeIpc());
+        const bridge = createCoreBridge(spyBridgeIpc(), nowhere);
 
         expect(bridge).not.toHaveProperty('ws');
         expect(bridge).not.toHaveProperty('record');
@@ -75,7 +79,7 @@ describe('the bridge the preload exposes', () => {
     it('refuses a push that does not match the schema of its channel', () => {
         const ipc = spyBridgeIpc();
 
-        createCoreBridge(ipc).window.onMaximizedChange(() => undefined);
+        createCoreBridge(ipc, nowhere).window.onMaximizedChange(() => undefined);
 
         expect(() => {
             ipc.emit(CHANNELS.windowMaximized, { maximized: 'melted' });
@@ -85,6 +89,7 @@ describe('the bridge the preload exposes', () => {
     it('refuses a session answer that does not match the renderer contract', async () => {
         const bridge = createCoreBridge(
             spyBridgeIpc({ [CHANNELS.sessionLoad]: { ok: true, value: { tabs: 'many' } } }),
+            nowhere,
         );
 
         await expect(bridge.session.load()).rejects.toThrow();
@@ -92,7 +97,7 @@ describe('the bridge the preload exposes', () => {
 
     it('moves the window through the channels that own it', async () => {
         const ipc = spyBridgeIpc();
-        const bridge = createCoreBridge(ipc);
+        const bridge = createCoreBridge(ipc, nowhere);
 
         await bridge.window.minimize();
         await bridge.window.toggleMaximize();
@@ -114,7 +119,9 @@ describe('the bridge the preload exposes', () => {
     it('delivers the maximized push and stops at the unsubscribe', () => {
         const ipc = spyBridgeIpc();
         const seen: unknown[] = [];
-        const stop = createCoreBridge(ipc).window.onMaximizedChange((push) => seen.push(push));
+        const stop = createCoreBridge(ipc, nowhere).window.onMaximizedChange((push) =>
+            seen.push(push),
+        );
 
         ipc.emit(CHANNELS.windowMaximized, { maximized: true });
         stop();

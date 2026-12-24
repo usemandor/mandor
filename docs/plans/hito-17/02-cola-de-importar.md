@@ -63,7 +63,7 @@ Todo vive en `ipc` y `host` y lo registran las dos. Cada app pasa lo que ya pasa
 
 Nada nuevo en `packages/` con una sola app detrás.
 
-### [ ] Fase 1: El contrato de filas cruza el puente
+### [x] Fase 1: El contrato de filas cruza el puente
 
 **Objetivo.** La ventana puede añadir, empezar, detener, reintentar y olvidar, y oír cómo va cada fila.
 

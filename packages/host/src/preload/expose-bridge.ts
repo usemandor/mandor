@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 
 import type { CoreBridge } from '@mandor/ipc';
 
@@ -20,6 +20,9 @@ type ExtendBridge = (core: CoreBridge, kit: BridgeKit) => CoreBridge;
 export function exposeBridge(extend: ExtendBridge = (core) => core): void {
     contextBridge.exposeInMainWorld(
         'mandor',
-        extend(createCoreBridge(ipcRenderer), bridgeKitOf(ipcRenderer)),
+        extend(
+            createCoreBridge(ipcRenderer, (file) => webUtils.getPathForFile(file)),
+            bridgeKitOf(ipcRenderer),
+        ),
     );
 }

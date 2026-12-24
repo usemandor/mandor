@@ -2,7 +2,7 @@ import type { Dirent } from 'node:fs';
 import { open, readdir, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import type { InteropFile } from '@mandor/interop-core';
+import { IMPORT_FILE_BYTES, type InteropFile } from '@mandor/interop-core';
 
 import { PickTooLargeError } from './pick-too-large-error.js';
 
@@ -24,7 +24,7 @@ const MIB = 1024 * 1024;
  * mebibytes; a file of gigabytes picked by mistake, or handed over by an agent, would hold the
  * process until the system ran out of memory.
  */
-export const PICK_LIMITS: PickLimits = { fileBytes: 256 * MIB, totalBytes: 1024 * MIB };
+export const PICK_LIMITS: PickLimits = { fileBytes: IMPORT_FILE_BYTES, totalBytes: 1024 * MIB };
 
 type Reading = ReadWatch & { read: InteropFile[]; limits: PickLimits; bytes: number };
 

@@ -16,7 +16,7 @@ que se escribió.
 | Plan                            | Entrega                                                                                 | Prerequisitos | Estado    |
 | ------------------------------- | --------------------------------------------------------------------------------------- | ------------- | --------- |
 | [01](01-documentos-enteros.md)  | Cada documento de lo elegido se lee, se planea y se escribe solo, y entra entero o nada | ninguno       | hecho     |
-| [02](02-cola-de-importar.md)    | Main lleva la cola: lee en paralelo, escribe, avisa del avance y no retiene guardados   | 01            | pendiente |
+| [02](02-cola-de-importar.md)    | Main lleva la cola: lee en paralelo, escribe, avisa del avance y no retiene guardados   | 01            | en curso  |
 | [03](03-exportar-sin-pisar.md)  | Un export termina completo o no deja rastro, no pisa nada y dice cuánto lleva           | ninguno       | hecho     |
 | [04](04-dialogo-de-importar.md) | Importar es una lista de documentos y una cola que se puede dejar atrás                 | 02            | pendiente |
 | [05](05-dialogo-de-exportar.md) | Exportar es elegir el formato y lo que sale, con las piezas de importar                 | 03, 04        | pendiente |
