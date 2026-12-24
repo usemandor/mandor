@@ -3,15 +3,20 @@ import type { InteropFormat } from '../format/interop-format.js';
 /** A file of what was picked, not opened. `path` is relative to what was picked, with `/`. */
 export type ListedFile = { path: string; bytes: number };
 
-/** One document of what was picked. `chosen`: a file of it was picked by hand, so it is answered. */
-export type ListedDocument = { name: string; files: readonly ListedFile[]; chosen: boolean };
-
+/** What the listing needs to know of a file. Whoever lists may keep more of each one in it. */
 type Picked = ListedFile & { chosen: boolean };
+
+/** One document of what was picked. `chosen`: a file of it was picked by hand, so it is answered. */
+export type ListedDocument<File extends ListedFile = ListedFile> = {
+    name: string;
+    files: readonly File[];
+    chosen: boolean;
+};
 
 type Reading = Pick<InteropFormat, 'reads' | 'roots'>;
 
 /** A document and the path it is ordered by: its file, or the folder that is its root. */
-type Placed = { at: string; files: readonly Picked[] };
+type Placed<File> = { at: string; files: readonly File[] };
 
 function nameOf(path: string): string {
     return path.slice(path.lastIndexOf('/') + 1);
@@ -53,7 +58,7 @@ function byPath(left: string, right: string): number {
     return Number(left > right) - Number(left < right);
 }
 
-function documentOf({ at, files }: Placed): ListedDocument {
+function documentOf<File extends Picked>({ at, files }: Placed<File>): ListedDocument<File> {
     return { name: nameOf(at), files, chosen: files.some((file) => file.chosen) };
 }
 
@@ -61,16 +66,17 @@ function documentOf({ at, files }: Placed): ListedDocument {
  * The documents of what was picked, told from the names alone. A folder that keeps a root file of
  * some format is one document with everything under it. Outside those, each file whose extension
  * some format reads is one, and so is each file picked by hand, whatever it is. The files of a
- * document are the ones that were given, so whoever holds them knows which they are.
+ * document are the ones that were given, with all that was in them: two files picked by hand from
+ * two folders may have one name, so it is never the path that tells them apart.
  */
-export function listDocuments(
-    files: readonly Picked[],
+export function listDocuments<File extends Picked>(
+    files: readonly File[],
     formats: readonly Reading[],
-): ListedDocument[] {
+): ListedDocument<File>[] {
     const roots = rootsOf(files, formats);
     const reads = new Set(formats.flatMap((format) => format.reads));
-    const folders = new Map<string, Picked[]>();
-    const alone: Placed[] = [];
+    const folders = new Map<string, File[]>();
+    const alone: Placed<File>[] = [];
 
     for (const file of files.toSorted((left, right) => byPath(left.path, right.path))) {
         const root = ownerOf(file.path, roots);

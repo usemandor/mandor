@@ -77,8 +77,17 @@ describe('the documents of what was picked', () => {
         ]);
     });
 
-    it('keeps two files of one name apart', () => {
-        expect(listDocuments(byHand('a.json', 'a.json'), FORMATS)).toHaveLength(2);
+    it('keeps two files of one name apart, each with all it was listed with', () => {
+        const twins = ['/one/a.json', '/two/a.json'].map((absolute) => ({
+            absolute,
+            bytes: 1,
+            chosen: true,
+            path: 'a.json',
+        }));
+
+        expect(
+            listDocuments(twins, FORMATS).map((each) => each.files.map((file) => file.absolute)),
+        ).toEqual([['/one/a.json'], ['/two/a.json']]);
     });
 
     it('finds nothing in nothing', () => {

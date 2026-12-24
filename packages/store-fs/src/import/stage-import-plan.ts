@@ -119,10 +119,18 @@ async function assertWorkspace(stage: ImportStage, { root, workspaceId }: StageA
 
 /** A collection that appeared meanwhile is someone's: nothing lands over it. */
 async function refuseTaken({ root, workspaceId }: StageAsk, apart: Apart): Promise<void> {
+    const taken = new Set<string>();
+
+    for (const collection of apart.collections) {
+        if (await isThere(folderDir(root, workspaceId, collection))) {
+            taken.add(collection);
+        }
+    }
+
     for (const [entry, answer] of apart.answers) {
         const collection = collectionOf(entry);
 
-        if (answer.ok && (await isThere(folderDir(root, workspaceId, collection)))) {
+        if (answer.ok && taken.has(collection)) {
             refuse(apart.answers, entry, String(new NameTakenError(collection)));
         }
     }
