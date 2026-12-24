@@ -4,7 +4,7 @@ import { onlyLiveTarget } from '../../../src/renderer/outbound/only-live-target.
 import type { OutboundTarget } from '../../../src/renderer/outbound/outbound-port.js';
 
 function target(id: string, live: boolean): OutboundTarget {
-    return { environmentId: null, id, live, name: id, transport: 'websocket' };
+    return { environmentId: null, id, live, name: id, transport: 'websocket', url: 'ws://host' };
 }
 
 describe('the connection a send takes without asking', () => {

@@ -1,4 +1,4 @@
-import { ItemTab, collectionStore, itemResource } from '@mandor/collections';
+import { collectionStore, ItemProvider, itemResource } from '@mandor/collections';
 import { success } from '@mandor/ipc';
 import { MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
 import { originName, shellStore, TabProvider } from '@mandor/shell';
@@ -10,6 +10,7 @@ import {
     messagesStore,
     MessageItemKinds,
 } from '../../../../src/renderer/features/messages/index.js';
+import { MessagePanel } from '../../../../src/renderer/features/messages/components/panel/MessagePanel.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { flush } from '../../support/flush.js';
 
@@ -31,6 +32,17 @@ function spyOnWrite() {
     return vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(success({}));
 }
 
+function draw(): void {
+    render(
+        <ItemProvider value={{ resource, saved: undefined }}>
+            <TabProvider value={{ resource: resource, tabId: resource }}>
+                <MessagePanel />
+            </TabProvider>
+        </ItemProvider>,
+        { wrapper: AppProviders },
+    );
+}
+
 async function show(): Promise<void> {
     vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
         success({
@@ -40,12 +52,7 @@ async function show(): Promise<void> {
             payloadType: 'json',
         }),
     );
-    render(
-        <TabProvider value={{ resource: resource, tabId: resource }}>
-            <ItemTab />
-        </TabProvider>,
-        { wrapper: AppProviders },
-    );
+    draw();
     await flush();
 }
 
@@ -112,12 +119,7 @@ describe('the schema of a message', () => {
                 schema: '{"type":"object","properties":{"id":{"type":"number"}}}',
             }),
         );
-        render(
-            <TabProvider value={{ resource: resource, tabId: resource }}>
-                <ItemTab />
-            </TabProvider>,
-            { wrapper: AppProviders },
-        );
+        draw();
         await flush();
 
         fireEvent.click(screen.getByRole('button', { name: 'Generate from schema' }));
@@ -150,12 +152,7 @@ describe('the schema of a message', () => {
                 payloadType: 'json',
             }),
         );
-        render(
-            <TabProvider value={{ resource: resource, tabId: resource }}>
-                <ItemTab />
-            </TabProvider>,
-            { wrapper: AppProviders },
-        );
+        draw();
         await flush();
 
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
@@ -178,12 +175,7 @@ describe('the schema of a message', () => {
                 schema: '{"properties": {"id": {"type": "string"}}}',
             }),
         );
-        render(
-            <TabProvider value={{ resource: resource, tabId: resource }}>
-                <ItemTab />
-            </TabProvider>,
-            { wrapper: AppProviders },
-        );
+        draw();
         await flush();
 
         const tab = screen.getByRole('tab', { name: 'Schema' });

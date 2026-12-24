@@ -71,8 +71,8 @@ describe('the tab of a message', () => {
         );
         await flush();
 
-        expect(screen.getByText('pedidos.creado')).toBeInTheDocument();
-        expect(byPart('card')).toContainElement(screen.getByText('pedidos.creado'));
+        expect(screen.getByText('channel pedidos.creado')).toBeInTheDocument();
+        expect(byPart('card')).toContainElement(screen.getByText('channel pedidos.creado'));
     });
 
     /** Two views of one item are one file: reading it twice would be two answers about one truth. */

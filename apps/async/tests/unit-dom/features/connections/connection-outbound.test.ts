@@ -65,6 +65,7 @@ describe('the connections of this app as somewhere a frame can go', () => {
                 live: false,
                 name: 'Gateway',
                 transport: 'websocket',
+                url: 'ws://127.0.0.1:8080/alpha',
             },
             {
                 environmentId: 'staging',
@@ -72,6 +73,7 @@ describe('the connections of this app as somewhere a frame can go', () => {
                 live: false,
                 name: 'Billing',
                 transport: 'websocket',
+                url: 'ws://127.0.0.1:8080/beta',
             },
         ]);
     });
@@ -233,11 +235,21 @@ describe('the connections of this app as somewhere a frame can go', () => {
             live: false,
             name: 'New connection',
             transport: 'graphql',
+            url: 'ws://127.0.0.1:8080/gamma',
         });
         expect(create).toHaveBeenCalledWith(
             expect.objectContaining({ transport: 'graphql', workspaceId: 'events' }),
         );
         expect(selectGroupOfTab(shellStore.getState(), 'gamma')).not.toBeNull();
+    });
+
+    /** A sheet hands the item to a connection that has no tab yet. */
+    it('opens the tab of the connection asked for, and nothing for one that is not there', () => {
+        connectionOutbound().open('gone');
+        connectionOutbound().open('beta');
+
+        expect(selectGroupOfTab(shellStore.getState(), 'beta')).not.toBeNull();
+        expect(selectGroupOfTab(shellStore.getState(), 'gone')).toBeNull();
     });
 
     it('tells the code and makes nothing when the connection could not be created', async () => {

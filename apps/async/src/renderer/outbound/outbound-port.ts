@@ -5,6 +5,8 @@ import type { ConnectionTransport, GraphqlBlock } from '@mandor/schema';
 export type OutboundTarget = {
     id: string;
     name: string;
+    /** Where it dials, as written. */
+    url: string;
     /** Whether the socket is live. A connection that is not gets opened before the frame goes. */
     live: boolean;
     /** What it resolves against: the environment of the connection, or none. */
@@ -50,6 +52,8 @@ export type OutboundOperation = {
 export type OutboundPort = {
     /** Every connection of the workspace, the live ones first. */
     targets: () => OutboundTarget[];
+    /** Brings the connection to the window in a tab of its own, as the sidebar opens it. */
+    open: (targetId: string) => void;
     /** Calls back whenever the answer of `targets` may have changed, until the call it returns. */
     subscribe: (listener: () => void) => () => void;
     /** Sends the frame, opening the connection first when it is not live. */

@@ -13,6 +13,7 @@ const GATEWAY: OutboundTarget = {
     live: false,
     name: 'Gateway',
     transport: 'websocket',
+    url: 'ws://host',
 };
 
 /** A popover whose opening lists one connection, the way a send with a choice to make does. */

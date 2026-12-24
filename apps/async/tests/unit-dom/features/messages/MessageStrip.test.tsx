@@ -20,6 +20,7 @@ const GATEWAY: OutboundTarget = {
     live: true,
     name: 'Gateway',
     transport: 'websocket',
+    url: 'ws://host',
 };
 
 function draw(section: Section = 'payload', schema = '', payload = '{ "id": 1 }') {

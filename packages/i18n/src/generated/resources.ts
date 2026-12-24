@@ -25,6 +25,7 @@ import enPreferences from '../lang/en/preferences.json';
 import enRequests from '../lang/en/requests.json';
 import enSchema from '../lang/en/schema.json';
 import enScripts from '../lang/en/scripts.json';
+import enSheet from '../lang/en/sheet.json';
 import enShell from '../lang/en/shell.json';
 import enSync from '../lang/en/sync.json';
 import enUpdates from '../lang/en/updates.json';
@@ -54,6 +55,7 @@ import esPreferences from '../lang/es/preferences.json';
 import esRequests from '../lang/es/requests.json';
 import esSchema from '../lang/es/schema.json';
 import esScripts from '../lang/es/scripts.json';
+import esSheet from '../lang/es/sheet.json';
 import esShell from '../lang/es/shell.json';
 import esSync from '../lang/es/sync.json';
 import esUpdates from '../lang/es/updates.json';
@@ -98,6 +100,7 @@ export const EN_RESOURCE = {
     requests: enRequests,
     schema: enSchema,
     scripts: enScripts,
+    sheet: enSheet,
     shell: enShell,
     sync: enSync,
     updates: enUpdates,
@@ -130,6 +133,7 @@ const ES_RESOURCE = {
     requests: esRequests,
     schema: esSchema,
     scripts: esScripts,
+    sheet: esSheet,
     shell: esShell,
     sync: esSync,
     updates: esUpdates,
@@ -165,6 +169,7 @@ export const NAMESPACES = [
     'requests',
     'schema',
     'scripts',
+    'sheet',
     'shell',
     'sync',
     'updates',

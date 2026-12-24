@@ -1,4 +1,4 @@
-import { ItemTab, collectionStore, itemResource } from '@mandor/collections';
+import { collectionStore, ItemProvider, itemResource } from '@mandor/collections';
 import { envStore } from '@mandor/env';
 import { success } from '@mandor/ipc';
 import { createEnvironment, MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
@@ -10,6 +10,7 @@ import {
     messagesStore,
     MessageItemKinds,
 } from '../../../../src/renderer/features/messages/index.js';
+import { MessagePanel } from '../../../../src/renderer/features/messages/components/panel/MessagePanel.js';
 import type {
     OutboundFrame,
     OutboundTarget,
@@ -35,7 +36,7 @@ let resource = '';
 let targets: OutboundTarget[] = [];
 
 function target(id: string, name: string, live: boolean, environmentId = 'local'): OutboundTarget {
-    return { environmentId, id, live, name, transport: 'websocket' };
+    return { environmentId, id, live, name, transport: 'websocket', url: 'ws://host' };
 }
 
 async function show(): Promise<void> {
@@ -48,9 +49,11 @@ async function show(): Promise<void> {
         }),
     );
     render(
-        <TabProvider value={{ resource: resource, tabId: resource }}>
-            <ItemTab />
-        </TabProvider>,
+        <ItemProvider value={{ resource, saved: undefined }}>
+            <TabProvider value={{ resource: resource, tabId: resource }}>
+                <MessagePanel />
+            </TabProvider>
+        </ItemProvider>,
         { wrapper: AppProviders },
     );
     await flush();

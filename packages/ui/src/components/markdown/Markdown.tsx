@@ -5,8 +5,11 @@ import { useTextZoom } from '../../hooks/useTextZoom.js';
 import type { MarkdownRuntime } from './markdown-runtime.js';
 import type { MarkdownTreeProps } from './MarkdownTree.js';
 
-/** Where the text sits: a page of its own, or a note inside a panel that sets its column. */
-type MarkdownLayout = 'note' | 'page';
+/**
+ * Where the text sits: a page of its own, a note inside a panel that sets its column, or the
+ * sheet of an item, where it is what there is to read.
+ */
+type MarkdownLayout = 'note' | 'page' | 'sheet';
 
 export type MarkdownProps = MarkdownTreeProps & {
     /** A page keeps GitHub's column and its air; a note takes the panel's, at the interface size. */

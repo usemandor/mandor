@@ -14,7 +14,7 @@ function target(
     live: boolean,
     transport: OutboundTarget['transport'] = 'graphql',
 ): OutboundTarget {
-    return { environmentId: null, id, live, name: id, transport };
+    return { environmentId: null, id, live, name: id, transport, url: 'ws://host' };
 }
 
 let release: () => void = () => undefined;

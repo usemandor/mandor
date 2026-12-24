@@ -5,7 +5,7 @@ import { Card } from '@mandor/ui';
 import type { MessageKind } from '../../composer/composed-kind.js';
 import { openEventInComposer } from '../../events/open-event-in-composer.js';
 import { SocketIoGlyph, WebSocketGlyph } from './components/mark/MessageGlyphs.js';
-import { MessagePanel } from './components/panel/MessagePanel.js';
+import { MessageSheet } from './components/sheet/MessageSheet.js';
 import { messagesStore } from './messages-store.js';
 
 /**
@@ -54,7 +54,7 @@ function MessageKindDeclaration({ glyph: Glyph, kind, newLabel }: MessageKindDec
         >
             <ItemBody>
                 <Card>
-                    <MessagePanel />
+                    <MessageSheet />
                 </Card>
             </ItemBody>
             <ItemMark>

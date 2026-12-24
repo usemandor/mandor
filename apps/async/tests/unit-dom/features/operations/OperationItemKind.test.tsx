@@ -17,7 +17,7 @@ import {
     operationsStore,
 } from '../../../../src/renderer/features/operations/index.js';
 import { AppProviders } from '../../support/app-providers.js';
-import { lazyLoaded, OPERATION_PANEL } from '../../support/lazy-loaded.js';
+import { lazyLoaded, OPERATION_SHEET } from '../../support/lazy-loaded.js';
 
 const TICK: CollectionNode = {
     itemKind: OPERATION_ITEM_KIND,
@@ -80,7 +80,7 @@ describe('the operation leaf in the collection', () => {
 });
 
 describe('the tab of an operation', () => {
-    it('draws the panel of the operation on the card the body rests on', async () => {
+    it('draws the sheet of the operation on the card the body rests on', async () => {
         vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
             success({
                 graphql: { query: 'subscription Tick { tick }', variables: '' },
@@ -96,11 +96,11 @@ describe('the tab of an operation', () => {
             { wrapper: AppProviders },
         );
 
-        // The panel loads the first time one is drawn: the test waits for that load, then for the
+        // The sheet loads the first time one is drawn: the test waits for that load, then for the
         // card to hold it, which comes after the item is read.
-        await lazyLoaded(OPERATION_PANEL);
+        await lazyLoaded(OPERATION_SHEET);
         await waitFor(() => {
-            expect(byPart('card')).toContainElement(byPart('operation-panel'));
+            expect(byPart('card')).toContainElement(byPart('sheet'));
         });
     });
 

@@ -1,0 +1,127 @@
+/*
+ * The sheet of an item: one centred column that never scrolls, read from the top down. What does
+ * not fit scrolls inside its own part, and the measures follow the width of the panel, which the
+ * frame of its rail is the box of.
+ */
+
+[data-part='sheet-page'] {
+    padding: calc(var(--mandor-gap-section) + var(--mandor-gap-control))
+        var(--mandor-pad-inline-dialog) var(--mandor-pad-inline-dialog);
+}
+
+[data-part='sheet-header'] > [data-part='transport-logo'] {
+    height: var(--mandor-icon-xl);
+    width: var(--mandor-icon-xl);
+}
+
+[data-part='sheet-lead'] {
+    margin-block-start: var(--mandor-gap-group);
+}
+
+/* Two lines of the first paragraph; the rest of a long one is read in its part. */
+[data-part='sheet-lead'] p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+/*
+ * The room of the parts comes from what the item holds, told as two counts: the lines of its
+ * longest text and the rows of its table. It is never under its floor, gives way before anything
+ * else when the panel is short, and is the same whichever part is open.
+ */
+[data-part='sheet-parts'] {
+    --sheet-lines: attr(data-lines type(<number>), 0);
+    --sheet-rows: attr(data-rows type(<number>), 0);
+    --sheet-floor: 148px;
+    --sheet-head: calc(var(--mandor-height-control) + var(--mandor-gap-control));
+    flex: 0 1000
+        calc(
+            var(--sheet-head) +
+                max(
+                    var(--sheet-floor),
+                    var(--sheet-lines) * 20px + 26px,
+                    var(--sheet-rows) * var(--mandor-height-section) + 1px
+                )
+        );
+    margin-block-start: calc(var(--mandor-gap-group) + var(--mandor-gap-tight));
+    min-height: calc(var(--sheet-head) + var(--sheet-floor));
+}
+
+[data-part='sheet-parts'] [data-part='tabs-section'] {
+    overflow: auto;
+    padding-block-start: var(--mandor-gap-control);
+}
+
+[data-part='sheet-parts'] [data-part='tabs-trigger'] {
+    height: var(--mandor-height-control);
+}
+
+[data-part='sheet-rows'] {
+    border-block-start: 1px solid var(--border-subtle);
+    font-size: var(--mandor-text-sm-size);
+}
+
+[data-part='sheet-rows'] > li {
+    align-items: center;
+    border-block-end: 1px solid var(--border-subtle);
+    column-gap: var(--mandor-gap-control);
+    display: grid;
+    min-height: var(--mandor-height-section);
+}
+
+[data-part='sheet-field'] {
+    grid-template-columns: 124px 96px 84px minmax(0, 1fr);
+}
+
+[data-part='sheet-variable'] {
+    grid-template-columns: 124px 96px minmax(0, 1fr);
+}
+
+[data-part='sheet-connections'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: var(--mandor-gap-control);
+    margin-block-start: var(--mandor-gap-section);
+    min-height: 0;
+}
+
+/* Three rows and a half, so that a fourth is seen to be there. */
+[data-part='sheet-targets'] {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--mandor-radius-panel);
+    max-height: calc(3.5 * var(--mandor-height-row-pair));
+    min-height: var(--mandor-height-row-pair);
+    overflow-y: auto;
+}
+
+[data-part='sheet-target'] {
+    padding-inline: var(--mandor-pad-inline-panel) var(--mandor-gap-control);
+}
+
+[data-part='sheet-target'] + [data-part='sheet-target'] {
+    border-block-start: 1px solid var(--border-subtle);
+}
+
+[data-part='sheet-none'] {
+    padding: var(--mandor-pad-inline-panel) var(--mandor-pad-inline-panel)
+        var(--mandor-pad-inline-panel) var(--mandor-gap-group);
+}
+
+@container (max-width: 639px) {
+    [data-part='sheet-page'] {
+        padding: calc(var(--mandor-gap-group) + var(--mandor-gap-tight)) var(--mandor-gap-group)
+            var(--mandor-gap-group);
+    }
+
+    [data-part='sheet-field'] {
+        grid-template-columns: 104px 88px minmax(0, 1fr);
+    }
+
+    [data-part='sheet-field'] > [data-part='sheet-required'],
+    [data-part='sheet-address'] {
+        display: none;
+    }
+}

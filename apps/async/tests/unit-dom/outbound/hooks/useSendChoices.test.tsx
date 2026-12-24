@@ -5,7 +5,7 @@ import { useSendChoices } from '../../../../src/renderer/outbound/hooks/useSendC
 import type { OutboundTarget } from '../../../../src/renderer/outbound/outbound-port.js';
 
 function target(id: string, live: boolean): OutboundTarget {
-    return { environmentId: null, id, live, name: id, transport: 'websocket' };
+    return { environmentId: null, id, live, name: id, transport: 'websocket', url: 'ws://host' };
 }
 
 const UP = target('up', true);

@@ -1,0 +1,70 @@
+import type { ErrorCode } from '@mandor/ipc';
+import { type ConnectionTransport, parseResourceUri } from '@mandor/schema';
+import { fireAndForget, selectGroupOfTab, shellStore } from '@mandor/shell';
+
+import type { ComposedKind } from '../../composer/composed-kind.js';
+import { COMPOSERS } from '../../composer/composers.js';
+import { mountItem } from '../../composer/mount-item.js';
+import { deliverToNewConnection } from '../../outbound/deliver-to-new-connection.js';
+import { outboundPort } from '../../outbound/outbound-registry.js';
+
+/** The item a sheet shows, and the tab the sheet is in. */
+export type FromSheet = {
+    kind: ComposedKind;
+    name: string;
+    resource: string;
+    tabId: string;
+};
+
+type NewConnection = {
+    connectionName: string;
+    notify: (code: ErrorCode) => void;
+    transport: ConnectionTransport;
+};
+
+/** Opens the connection, mounts the item on it and leaves the sheet, which has done its job. */
+export async function openHere(from: FromSheet, connectionId: string): Promise<void> {
+    const parts = parseResourceUri(from.resource);
+
+    if (parts.scope !== 'workspace') {
+        return;
+    }
+
+    outboundPort()?.open(connectionId);
+    await mountItem(from.kind, {
+        connectionId,
+        name: from.name,
+        path: parts.path,
+        resource: from.resource,
+        workspaceId: parts.workspace,
+    });
+    closeSheet(from, connectionId);
+}
+
+/** The same, on a connection made for it. */
+export async function openInNew(from: FromSheet, connection: NewConnection): Promise<void> {
+    const connectionId = await deliverToNewConnection({
+        ...connection,
+        kind: from.kind,
+        name: from.name,
+        resource: from.resource,
+    });
+
+    if (connectionId !== null) {
+        closeSheet(from, connectionId);
+    }
+}
+
+/** A mount the reader turned down, or one that failed, leaves the sheet where it was. */
+function closeSheet({ kind, resource, tabId }: FromSheet, connectionId: string): void {
+    if (COMPOSERS[kind].held(connectionId) !== resource) {
+        return;
+    }
+
+    const shell = shellStore.getState();
+    const groupId = selectGroupOfTab(shell, tabId);
+
+    if (groupId !== null) {
+        fireAndForget(shell.requestCloseTab(groupId, tabId));
+    }
+}

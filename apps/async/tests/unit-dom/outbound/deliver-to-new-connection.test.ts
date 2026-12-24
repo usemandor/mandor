@@ -39,6 +39,7 @@ const MADE: OutboundTarget = {
     live: false,
     name: 'New connection',
     transport: 'graphql',
+    url: 'ws://host',
 };
 
 let release: () => void = () => undefined;
@@ -53,6 +54,7 @@ function portMaking(target: OutboundTarget | null): {
         create,
         port: {
             createTarget: create,
+            open: () => undefined,
             send: () => Promise.resolve(),
             startOperation: () => Promise.resolve(true),
             subscribe: () => () => undefined,

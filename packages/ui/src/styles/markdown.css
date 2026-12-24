@@ -417,6 +417,37 @@
     }
 }
 
+/**
+ * The sheet of an item: a passage to be read, not a page. The type of the interface at its body
+ * size, a line no longer than the eye follows, and titles that only head what is under them.
+ */
+[data-part='markdown'][data-layout='sheet'] {
+    font-family: var(--mandor-font-ui);
+    font-size: var(--mandor-text-md-size);
+    margin-inline: 0;
+    max-width: 68ch;
+    padding: 0;
+
+    & :is(p, blockquote, ul, ol, dl, table, pre, details) {
+        margin: 0 0 8px;
+    }
+
+    & :is(h1, h2, h3, h4, h5, h6) {
+        border: 0;
+        font-size: var(--mandor-text-md-size);
+        margin: 0 0 8px;
+        padding: 0;
+    }
+
+    & :is(ul, ol) {
+        padding-inline-start: 20px;
+    }
+
+    & > :last-child {
+        margin-block-end: 0;
+    }
+}
+
 /** The code, in the colours of github.com: the scopes the editor colours markdown by. */
 [data-part='markdown'] {
     & :is(.hljs, .hljs-subst) {

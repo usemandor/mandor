@@ -26,6 +26,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     offPort = registerOutboundPort({
         createTarget: () => Promise.resolve(null),
+        open: () => undefined,
         send: () => Promise.resolve(),
         startOperation: (targetId, operation) => {
             started.push({ operation, targetId });

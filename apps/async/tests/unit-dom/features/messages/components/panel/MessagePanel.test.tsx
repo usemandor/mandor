@@ -62,6 +62,7 @@ beforeEach(() => {
                     live: true,
                     name: 'Gateway',
                     transport: 'websocket',
+                    url: 'ws://host',
                 },
             ],
         }),

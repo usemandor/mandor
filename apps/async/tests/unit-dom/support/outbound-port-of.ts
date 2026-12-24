@@ -8,6 +8,7 @@ export function outboundPortOf(
 ): OutboundPort {
     return {
         createTarget: () => Promise.resolve(null),
+        open: () => undefined,
         startOperation: () => Promise.resolve(false),
         ...port,
     };
@@ -27,6 +28,7 @@ export function portDialing(
                 live: false,
                 name: id,
                 transport,
+                url: `ws://${id}`,
             })),
     });
 }

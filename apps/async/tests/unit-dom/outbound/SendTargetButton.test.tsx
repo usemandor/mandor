@@ -12,6 +12,7 @@ describe('the button of a connection a frame can leave through', () => {
             live: true,
             name: 'Gateway',
             transport: 'websocket',
+            url: 'ws://host',
         } as const;
 
         render(<SendTargetButton onPick={onPick} target={target} />);

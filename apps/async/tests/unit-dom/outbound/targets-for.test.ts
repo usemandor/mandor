@@ -5,12 +5,13 @@ import type { OutboundPort, OutboundTarget } from '../../../src/renderer/outboun
 import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
 
 function target(id: string, transport: OutboundTarget['transport']): OutboundTarget {
-    return { environmentId: null, id, live: true, name: id, transport };
+    return { environmentId: null, id, live: true, name: id, transport, url: 'ws://host' };
 }
 
 function portOf(targets: OutboundTarget[]): OutboundPort {
     return {
         createTarget: () => Promise.resolve(null),
+        open: () => undefined,
         send: () => Promise.resolve(),
         startOperation: () => Promise.resolve(true),
         subscribe: () => () => undefined,

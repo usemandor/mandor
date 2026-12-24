@@ -19,7 +19,7 @@ type Delivery = {
 /**
  * Makes a connection and mounts the item on it. A connection just made has no url, so nothing is
  * sent: the item waits in the tab that opened, where the address is written and the send is one
- * press away.
+ * press away. Answers the connection made, or nothing when none was.
  */
 export async function deliverToNewConnection({
     connectionName,
@@ -28,12 +28,12 @@ export async function deliverToNewConnection({
     notify,
     resource,
     transport,
-}: Delivery): Promise<void> {
+}: Delivery): Promise<string | null> {
     const parts = parseResourceUri(resource);
     const target = await outboundPort()?.createTarget(transport, connectionName, notify);
 
     if (target === null || target === undefined || parts.scope !== 'workspace') {
-        return;
+        return null;
     }
 
     await mountItem(kind, {
@@ -43,4 +43,6 @@ export async function deliverToNewConnection({
         resource,
         workspaceId: parts.workspace,
     });
+
+    return target.id;
 }

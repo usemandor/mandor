@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     connectionFor,
+    connectionsFor,
     type ConnectionForInput,
 } from '../../../src/renderer/composer/connection-for.js';
 
@@ -33,6 +34,7 @@ function targets(dialed: Dialed, ids: readonly string[]): ConnectionForInput['ta
         live: dialed[id]?.live ?? false,
         name: id,
         transport: dialed[id]?.transport ?? 'graphql',
+        url: '',
     }));
 }
 
@@ -132,5 +134,41 @@ describe('the connection that takes what is opened from the collection', () => {
         };
 
         expect(connectionFor(input)).toBeUndefined();
+    });
+});
+
+describe('every connection that can take what is opened', () => {
+    function listed(groups: GridLeaf[], ids: readonly string[], dialed: Dialed = {}): string[] {
+        return connectionsFor({
+            activeGroupId: 'left',
+            groups,
+            held: (id) => (id === 'held' ? RESOURCE : null),
+            kind: 'operation',
+            recent: { left: ['old', 'late'] },
+            resource: RESOURCE,
+            targets: targets(dialed, ids),
+        });
+    }
+
+    it('lists those with a tab first, in the order one is chosen by, then the rest', () => {
+        const groups = [group('left', ['item', 'old', 'late']), group('right', ['held'])];
+
+        expect(listed(groups, ['alone', 'old', 'late', 'held', 'spare'])).toEqual([
+            'held',
+            'old',
+            'late',
+            'alone',
+            'spare',
+        ]);
+    });
+
+    it('puts the one in front before every other', () => {
+        const groups = [group('left', ['front']), group('right', ['held'])];
+
+        expect(listed(groups, ['held', 'front'])).toEqual(['front', 'held']);
+    });
+
+    it('leaves out the ones whose transport cannot send it', () => {
+        expect(listed([group('left', ['ws'])], ['ws', 'graph'], SOCKET)).toEqual(['graph']);
     });
 });

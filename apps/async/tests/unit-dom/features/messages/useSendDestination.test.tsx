@@ -14,7 +14,14 @@ let heard: () => void = () => undefined;
 let offPort: () => void = () => undefined;
 
 function target(name: string, live: boolean): OutboundTarget {
-    return { environmentId: 'staging', id: name, live, name, transport: 'websocket' };
+    return {
+        environmentId: 'staging',
+        id: name,
+        live,
+        name,
+        transport: 'websocket',
+        url: 'ws://host',
+    };
 }
 
 const PORT: OutboundPort = outboundPortOf({

@@ -36,18 +36,28 @@ type Candidate = {
  * 4. none is open: none.
  */
 export function connectionFor(input: ConnectionForInput): string | undefined {
-    const open = openServing(input);
-    const front = open.find((each) => each.front);
+    const [best] = openServing(input).toSorted(byOrder);
 
-    if (front !== undefined) {
-        return front.id;
-    }
-
-    if (hasOwnTab(input)) {
+    if (best?.front !== true && hasOwnTab(input)) {
         return undefined;
     }
 
-    return open.toSorted(byOrder)[0]?.id;
+    return best?.id;
+}
+
+/**
+ * Every connection that can take it, for whoever lists them: those with a tab first, in the order
+ * `connectionFor` would take them, then the rest as the targets come, the live ones first.
+ */
+export function connectionsFor(input: ConnectionForInput): string[] {
+    const open = openServing(input)
+        .toSorted(byOrder)
+        .map((each) => each.id);
+    const shut = input.targets
+        .filter((target) => serves(target.transport, input.kind) && !open.includes(target.id))
+        .map((target) => target.id);
+
+    return [...open, ...shut];
 }
 
 /** The connection tabs of the window whose transport sends what is opened. */
@@ -84,6 +94,7 @@ function candidateOf(
             front: focused && shown,
             id: tab.id,
             order: [
+                first(focused && shown),
                 first(input.held(tab.id) === input.resource),
                 first(shown),
                 first(target.live),

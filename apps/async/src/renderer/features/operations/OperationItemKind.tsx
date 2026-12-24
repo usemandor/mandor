@@ -9,10 +9,10 @@ import { operationsStore } from './operations-store.js';
 
 /**
  * The editor of GraphQL and its language service weigh more than the rest of the window put
- * together: the panel of an operation loads the first time one is drawn, not with the window.
+ * together: the sheet of an operation loads the first time one is drawn, not with the window.
  */
-const OperationPanelLoaded = lazy(async () => ({
-    default: (await import('./components/panel/OperationPanel.js')).OperationPanel,
+const OperationSheetLoaded = lazy(async () => ({
+    default: (await import('./components/sheet/OperationSheet.js')).OperationSheet,
 }));
 
 /**
@@ -34,7 +34,7 @@ export function OperationItemKind() {
             <ItemBody>
                 <Card>
                     <Suspense fallback={null}>
-                        <OperationPanelLoaded />
+                        <OperationSheetLoaded />
                     </Suspense>
                 </Card>
             </ItemBody>

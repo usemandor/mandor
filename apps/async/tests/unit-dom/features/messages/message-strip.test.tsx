@@ -1,4 +1,4 @@
-import { ItemTab, collectionStore, itemResource } from '@mandor/collections';
+import { collectionStore, ItemProvider, itemResource } from '@mandor/collections';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
 import { originName, selectSection, shellStore, TabProvider } from '@mandor/shell';
@@ -10,6 +10,7 @@ import {
     messagesStore,
     MessageItemKinds,
 } from '../../../../src/renderer/features/messages/index.js';
+import { MessagePanel } from '../../../../src/renderer/features/messages/components/panel/MessagePanel.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { flush } from '../../support/flush.js';
 
@@ -60,9 +61,11 @@ async function show(): Promise<void> {
         }),
     );
     render(
-        <TabProvider value={{ resource: resource, tabId: resource }}>
-            <ItemTab />
-        </TabProvider>,
+        <ItemProvider value={{ resource, saved: undefined }}>
+            <TabProvider value={{ resource: resource, tabId: resource }}>
+                <MessagePanel />
+            </TabProvider>
+        </ItemProvider>,
         { wrapper: AppProviders },
     );
     await flush();

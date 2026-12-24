@@ -31,7 +31,7 @@ const started: { operation: OutboundOperation; targetId: string }[] = [];
 let offPort: () => void = () => undefined;
 
 function target(id: string, live: boolean): OutboundTarget {
-    return { environmentId: null, id, live, name: id, transport: 'graphql' };
+    return { environmentId: null, id, live, name: id, transport: 'graphql', url: 'ws://host' };
 }
 
 function draw(): void {
@@ -53,6 +53,7 @@ beforeEach(() => {
     liveOperationsStore.getState().reset();
     offPort = registerOutboundPort({
         createTarget: () => Promise.resolve(null),
+        open: () => undefined,
         send: () => Promise.resolve(),
         startOperation: (targetId, operation) => {
             started.push({ operation, targetId });

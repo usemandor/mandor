@@ -193,7 +193,7 @@ export { useToast } from './hooks/useToast.js';
 export { useTextZoomInput } from './hooks/useTextZoomInput.js';
 export { setTextZoom, watchTextZoom } from './lib/text-zoom.js';
 export { useWindowTheme } from './hooks/useWindowTheme.js';
-export { Markdown } from './components/markdown/Markdown.js';
+export { Markdown, type MarkdownProps } from './components/markdown/Markdown.js';
 export {
     MARKDOWN_DEFAULT_SCHEMA,
     type MarkdownSchema,

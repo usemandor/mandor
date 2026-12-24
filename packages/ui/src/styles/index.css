@@ -20,6 +20,7 @@
 @import './focus.css';
 @import './markdown.css';
 @import './editor.css';
+@import './sheet.css';
 
 @source '../../../';
 @source '../../../../apps';
