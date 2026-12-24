@@ -1,4 +1,4 @@
-type SchemaOptions = {
+export type SchemaOptions = {
     /** Every key the value has is one it must have, in each object, however deep. */
     required?: boolean;
 };
@@ -7,7 +7,8 @@ type SchemaOptions = {
  * The JSON Schema a value meets, written from the value itself. Conservative and dumb on
  * purpose: it names types and shapes, and by default decides nothing about `required`,
  * `format` or `pattern` — a guess about what the server demands is a false error waiting to
- * happen, and the message a person is about to send is such a guess.
+ * happen, and the message a person is about to send is such a guess. A value nobody knows yet
+ * (`Infinity`, how a bare template reads) is promised nothing: any value meets it.
  *
  * `required: true` is for the value of an answer already observed: the keys it came with are
  * what the API returned, and whoever reads the result edits it.
@@ -42,6 +43,10 @@ function schemaOf(value: unknown, required: boolean): Record<string, unknown> {
         return required
             ? { type: 'object', properties, required: Object.keys(properties) }
             : { type: 'object', properties };
+    }
+
+    if (value === Infinity) {
+        return {};
     }
 
     if (typeof value === 'number') {

@@ -1,16 +1,12 @@
 import type { RequestExample } from '@mandor/schema';
-import { compileSchema, schemaFromValue } from '@mandor/validate';
+import { compileSchema, schemaOfDraft } from '@mandor/validate';
 
 /**
  * The schema an expected body promises, with every key it has asked for: the keys that came are
  * what the API returned, and whoever reads the result edits it. A body that is not JSON has none.
  */
 export function generatedSchema(body: string): string | null {
-    try {
-        return schemaFromValue(JSON.parse(body) as unknown, { required: true });
-    } catch {
-        return null;
-    }
+    return schemaOfDraft(body, { required: true });
 }
 
 /**

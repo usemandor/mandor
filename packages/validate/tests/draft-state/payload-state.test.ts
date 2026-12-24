@@ -15,4 +15,8 @@ describe('what a payload offers to a generation (payloadState)', () => {
         expect(payloadState('{ "id": 1 }')).toBe('ready');
         expect(payloadState('[]')).toBe('ready');
     });
+
+    it('is ready with what the editor and the send allow: comments, commas and templates', () => {
+        expect(payloadState('{ "id": {{id}}, // the order\n }')).toBe('ready');
+    });
 });

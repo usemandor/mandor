@@ -49,7 +49,8 @@ export function compactJson(text: string): string {
         .join('');
 }
 
-function sentTokens(text: string): Token[] {
+/** The tokens a JSONC text sends, each with where it is written: comments and trailing commas out. */
+export function sentTokens(text: string): Token[] {
     const spoken = spokenTokens(text);
     const trailing = new Set(trailingOf(spoken));
 

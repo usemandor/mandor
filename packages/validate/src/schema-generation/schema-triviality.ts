@@ -1,7 +1,7 @@
 import { parse, type ParseError } from 'jsonc-parser';
 
-import { schemaFromValue } from '../schema-from-value/schema-from-value.js';
 import { keepingStrictness } from '../schema-strictness/keeping-strictness.js';
+import { schemaOfDraft } from './schema-of-draft.js';
 
 /** How much the schema on file says beyond what the body already tells on its own. */
 export type SchemaTriviality = 'empty' | 'asGenerated' | 'hasMore';
@@ -54,13 +54,13 @@ export function schemaTriviality(payload: string, schema: string): SchemaTrivial
         return 'hasMore';
     }
 
-    let generated: string;
+    const generated = schemaOfDraft(payload);
 
-    try {
-        generated = keepingStrictness(schema, schemaFromValue(JSON.parse(payload)));
-    } catch {
+    if (generated === null) {
         return 'hasMore';
     }
 
-    return sameData(current, JSON.parse(generated)) ? 'asGenerated' : 'hasMore';
+    return sameData(current, JSON.parse(keepingStrictness(schema, generated)))
+        ? 'asGenerated'
+        : 'hasMore';
 }
