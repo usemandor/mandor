@@ -1038,6 +1038,14 @@ textarea,
 }
 
 /*
+ * A notice of one line stands as tall as a header: the air over and under its first line is what
+ * is left of that height around a control, less the edge of a pixel.
+ */
+:is([data-part='toast'], [data-part='notice']) {
+    padding-block: calc((var(--mandor-height-header) - var(--mandor-height-control-sm)) / 2 - 1px);
+}
+
+/*
  * Notices stack in their corner: the newest in front and the two before it peeking out above, a
  * step smaller each, with what they say faded out. With the pointer or the focus on the stack it
  * opens into a list, each notice lifted by the heights `useToastStack` measured; what does not

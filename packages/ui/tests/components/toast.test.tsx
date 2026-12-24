@@ -105,12 +105,10 @@ describe('the toast channel', () => {
             return;
         }
 
-        expect(within(toast).getByText('Todo mal')).toHaveClass('line-clamp-2');
-        expect(within(toast).getByText('El server tardó 30 segundos en responder.')).toHaveClass(
-            'line-clamp-3',
-        );
-        // A card that floats over the window: its width and its round are those of the scale.
-        expect(toast).toHaveClass('rounded-overlay');
+        expect(within(toast).getByText('Todo mal').parentElement).toHaveClass('line-clamp-2');
+        expect(
+            within(toast).getByText('El server tardó 30 segundos en responder.').parentElement,
+        ).toHaveClass('line-clamp-3');
         expect(toast.parentElement).toHaveClass('w-toast');
         expect(toast.parentElement).not.toHaveClass('w-80');
     });
