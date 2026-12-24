@@ -15,7 +15,7 @@
     "cancelConnect": "Cancelar",
     "clear": "Limpiar",
     "close": "Cerrar",
-    "closeEvent": "Cerrar el evento",
+    "closeMessage": "Cerrar el mensaje",
     "closeOperation": "Cerrar la operación",
     "code": "Código",
     "composer": "Editor de mensaje",
@@ -62,7 +62,7 @@
     "engineTransportWebsocketOnly": "Solo WebSocket",
     "environment": "Entorno",
     "eventArgumentCount": "{{count}} argumentos",
-    "eventHalf": "Evento y su mensaje",
+    "messageHalf": "Mensaje abierto",
     "eventName": "Evento",
     "eventNoArguments": "sin datos",
     "export": "Exportar",
@@ -111,8 +111,8 @@
     "newConnection": "Nueva conexión",
     "noConnectionOpen": "Seleccione o cree una conexión",
     "noConnectionOpenBody": "Cada conexión abierta ocupa una pestaña de este grupo.",
-    "noEventOpen": "Seleccione un evento de las colecciones",
-    "noEventOpenBody": "El evento que abra se compone aquí y se envía por esta conexión.",
+    "noMessageOpen": "Ningún mensaje abierto",
+    "noMessageOpenBody": "Abre uno desde Colecciones y se envía por esta conexión.",
     "openConsole": "Abrir consola",
     "openFolder": "Mostrar en la carpeta",
     "operation": "Operación",
@@ -224,5 +224,8 @@
     "verifyCertificate": "Verificar el certificado del servidor",
     "verifyCertificateHelp": "Solo afecta a wss.",
     "viewHex": "Hex",
-    "viewRaw": "Raw"
+    "viewRaw": "Raw",
+    "noOperationOpen": "Ninguna operación abierta",
+    "noOperationOpenBody": "Abre una desde Colecciones y se ejecuta en esta conexión.",
+    "writeOperation": "Escribir una operación"
 }

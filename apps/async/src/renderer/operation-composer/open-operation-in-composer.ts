@@ -8,10 +8,10 @@ import {
 } from '@mandor/schema';
 import { fireAndForget, selectActiveTabId, selectTabs, shellStore } from '@mandor/shell';
 
+import { composedKindOf } from '../composer/composed-kind.js';
 import { type ItemForTab, readItemIntoTab } from '../composer/read-item-into-tab.js';
 import { composerEventsStore } from '../events/composer-events-store.js';
 import { outboundPort } from '../outbound/outbound-registry.js';
-import { composesOperations } from './composes-operations.js';
 import { operationComposerStore } from './operation-composer-store.js';
 
 /** The connection the user is working in, when it is one that composes operations. */
@@ -24,7 +24,7 @@ function composingConnection(): string | null {
         ?.targets()
         .find((each) => each.id === active?.id);
 
-    return active !== undefined && target !== undefined && composesOperations(target.transport)
+    return active !== undefined && target !== undefined && composedKindOf(target.transport) === 'operation'
         ? active.id
         : null;
 }

@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { composerEventsStore } from '../../../../src/renderer/events/composer-events-store.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/index.js';
+import { composedItem } from '../../../../src/renderer/features/connections/lib/composed-item.js';
 import { operationComposerStore } from '../../../../src/renderer/operation-composer/operation-composer-store.js';
-import { mountConnectionPanel, mountGraphqlPanel } from './support/mount-connection-panel.js';
+import { mountConnectionPanel } from './support/mount-connection-panel.js';
 import { openComposerEvent } from './support/open-composer-event.js';
 
 beforeEach(() => {
@@ -27,37 +28,68 @@ afterEach(() => {
     shellStore.getState().reset();
 });
 
-/** What the half of the event shows while the connection holds no event, by what it dials. */
-describe('the half of the event of a connection', () => {
-    it.each(['websocket', 'socketio'] as const)(
-        'says what is missing on a %s connection with no event open',
-        (transport) => {
-            mountConnectionPanel(transport);
+/** Moves the connection `alpha` to another transport, as its url bar does. */
+function dial(transport: 'graphql' | 'websocket'): void {
+    const connection = connectionsStore.getState().connections[0];
 
-            expect(byPart('no-event-open')).toBeVisible();
-            expect(allByPart('connection-operation')).toHaveLength(0);
-        },
-    );
+    if (connection !== undefined) {
+        act(() => {
+            connectionsStore.getState().upsertConnection({ ...connection, transport });
+        });
+    }
+}
 
-    it('shows the editor of an operation on a GraphQL connection with no event open', async () => {
-        // The editor of the operation loads apart: the test waits for the half before the editor.
-        await mountGraphqlPanel();
-        await editorAt(0);
+/** What the half of a connection shows while nothing is mounted on it, by what it dials. */
+describe('the half of a connection', () => {
+    it.each([
+        ['websocket', 'No message open'],
+        ['socketio', 'No message open'],
+        ['graphql', 'No operation open'],
+    ] as const)('opens a %s connection empty, saying %s', (transport, title) => {
+        mountConnectionPanel(transport);
 
-        expect(byPart('connection-operation')).toBeVisible();
-        expect(allByPart('no-event-open')).toHaveLength(0);
+        expect(within(byPart('nothing-mounted')).getByText(title)).toBeVisible();
+        expect(allByPart('connection-operation')).toHaveLength(0);
+        expect(allByPart('connection-event')).toHaveLength(0);
     });
 
-    it.each(['websocket', 'graphql'] as const)(
-        'lets an event that is open take the half of a %s connection',
-        (transport) => {
-            openComposerEvent('alpha');
-            mountConnectionPanel(transport);
+    it('offers to write an operation by hand on GraphQL alone', () => {
+        mountConnectionPanel('websocket');
 
-            expect(byPart('connection-event')).toBeVisible();
-            expect(allByPart('connection-operation')).toHaveLength(0);
-        },
-    );
+        expect(screen.queryByRole('button', { name: 'Write an operation' })).toBeNull();
+
+        dial('graphql');
+
+        expect(screen.getByRole('button', { name: 'Write an operation' })).toBeVisible();
+    });
+
+    it('lets a message that is mounted take the half of a WebSocket connection', () => {
+        openComposerEvent('alpha');
+        mountConnectionPanel('websocket');
+
+        expect(byPart('connection-event')).toBeVisible();
+    });
+
+    /** What the transport cannot send is put aside, not lost: it returns with the transport. */
+    it('neither draws nor marks a message while the transport takes operations', () => {
+        openComposerEvent('alpha');
+        mountConnectionPanel('websocket');
+        act(() => {
+            composerEventsStore.getState().setPayload('alpha', 'hola');
+        });
+
+        dial('graphql');
+
+        expect(allByPart('connection-event')).toHaveLength(0);
+        expect(within(byPart('nothing-mounted')).getByText('No operation open')).toBeVisible();
+        expect(composedItem('alpha')).toBeNull();
+
+        dial('websocket');
+
+        expect(byPart('connection-event')).toBeVisible();
+        expect(composerEventsStore.getState().byConnection['alpha']?.payload).toBe('hola');
+        expect(composedItem('alpha')).toBe('mandor://demo/payments/item/message/saludo');
+    });
 });
 
 /** The name the event is emitted to is written in the trail, and only where the transport has one. */

@@ -50,13 +50,13 @@ afterEach(() => {
 });
 
 describe('the half of the operation of a GraphQL connection', () => {
-    /** A GraphQL connection is where an operation is written: there is nothing to open first. */
-    it('shows the editor of an operation while no event is open', async () => {
+    it('opens a blank editor with the caret in its query once one is asked for', async () => {
         await mountGraphqlPanel();
 
-        expect(byPart('connection-operation')).toBeVisible();
-        expect(screen.queryByText('Select an event from the collections')).toBeNull();
         expect((await editorAt(0)).text()).toBe('');
+        await waitFor(() => {
+            expect(byPart('graphql-query-text').contains(document.activeElement)).toBe(true);
+        });
     });
 
     it('holds what is typed in the composer as free text with no file behind it', async () => {
@@ -131,7 +131,8 @@ describe('the half of the operation of a GraphQL connection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Close the operation' }));
 
         await waitFor(() => {
-            expect(operationComposerStore.getState().byConnection['alpha']).toBeUndefined();
+            expect(screen.getByText('No operation open')).toBeVisible();
         });
+        expect(operationComposerStore.getState().byConnection['alpha']).toBeUndefined();
     });
 });

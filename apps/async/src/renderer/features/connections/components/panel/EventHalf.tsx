@@ -1,52 +1,13 @@
 import { useMessages } from '@mandor/i18n';
-import type { Connection, ConnectionTransport, Environment, Variable } from '@mandor/schema';
-import {
-    lazy,
-    Suspense,
-    useState,
-    type ComponentProps,
-    type ComponentType,
-    type KeyboardEvent,
-} from 'react';
+import type { Connection, ConnectionTransport } from '@mandor/schema';
+import { useState, type ComponentProps, type ComponentType, type KeyboardEvent } from 'react';
 
+import { type ComposedKind, composedKindOf } from '../../../../composer/composed-kind.js';
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
 import { ConnectionStrip } from '../strip/ConnectionStrip.js';
 import { ConnectionCrumbs } from './ConnectionCrumbs.js';
-import { NoEventOpen } from './NoEventOpen.js';
-
-type EmptyHalfProps = {
-    connection: Connection;
-    environment: Environment | undefined;
-    onVariablesChange: (variables: readonly Variable[]) => void;
-};
-
-/**
- * The editor of GraphQL and its language service weigh more than the rest of the window put
- * together: the half loads the first time a GraphQL connection draws one, not with the window.
- */
-const GraphqlOperationHalfLoaded = lazy(async () => ({
-    default: (await import('./GraphqlOperationHalf.js')).GraphqlOperationHalf,
-}));
-
-/** The operation half of a GraphQL connection, drawn once it has loaded. */
-function GraphqlEmptyHalf(props: EmptyHalfProps) {
-    return (
-        <Suspense fallback={null}>
-            <GraphqlOperationHalfLoaded {...props} />
-        </Suspense>
-    );
-}
-
-/**
- * What the half shows while the connection holds no event. A connection of GraphQL is where an
- * operation is written, so it shows the editor of one; the others have nothing to write until an
- * event is picked from the collection, and say so.
- */
-const EMPTY_HALVES: Record<ConnectionTransport, ComponentType<EmptyHalfProps>> = {
-    graphql: GraphqlEmptyHalf,
-    socketio: NoEventOpen,
-    websocket: NoEventOpen,
-};
+import { NothingMounted } from './NothingMounted.js';
+import { OperationHalf } from './OperationHalf.js';
 
 /** Which transports name the event they emit to: the name is a field of the trail only there. */
 const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
@@ -61,20 +22,35 @@ type EventHalfProps = Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'
     onClose: () => void;
 };
 
-/** The event the connection holds, under the trail that names it, or what shows in its place. */
-export function EventHalf({ connection, crumbs, onClose, ...strip }: EventHalfProps) {
+/** What each kind of connection shows in this half: what it has mounted, or what is missing. */
+const HALVES: Readonly<Record<ComposedKind, ComponentType<EventHalfProps>>> = {
+    message: MessageHalf,
+    operation: ConnectionOperationHalf,
+};
+
+/** The half of what is mounted on a connection, decided by what its transport sends. */
+export function EventHalf(props: EventHalfProps) {
+    const Half = HALVES[composedKindOf(props.connection.transport)];
+
+    return <Half {...props} />;
+}
+
+function ConnectionOperationHalf({ connection, environment, onVariablesChange }: EventHalfProps) {
+    return (
+        <OperationHalf
+            connection={connection}
+            environment={environment}
+            onVariablesChange={onVariablesChange}
+        />
+    );
+}
+
+/** The message the connection holds, under the trail that names it, or what shows in its place. */
+function MessageHalf({ connection, crumbs, onClose, ...strip }: EventHalfProps) {
     const { event } = strip;
 
     if (event === undefined) {
-        const Empty = EMPTY_HALVES[connection.transport];
-
-        return (
-            <Empty
-                connection={connection}
-                environment={strip.environment}
-                onVariablesChange={strip.onVariablesChange}
-            />
-        );
+        return <NothingMounted transport={connection.transport} />;
     }
 
     return <EventOpen crumbs={crumbs} event={event} onClose={onClose} strip={strip} />;
@@ -111,14 +87,14 @@ function EventOpen({ crumbs, event, onClose, strip }: EventOpenProps) {
 
     return (
         <div
-            aria-label={messages('eventHalf')}
+            aria-label={messages('messageHalf')}
             className="flex h-full min-h-0 min-w-0 flex-col"
             data-part="connection-event"
             onKeyDown={onKeyDown}
             role="group"
         >
             <ConnectionCrumbs
-                closeLabel={messages('closeEvent')}
+                closeLabel={messages('closeMessage')}
                 field={
                     NAMES_ITS_EVENT[strip.transport]
                         ? {

@@ -49,12 +49,12 @@ afterEach(() => {
     shellStore.getState().reset();
 });
 
-describe('a connection with no event open', () => {
+describe('a connection with no message open', () => {
     /** A composer over nothing reads as a view that failed to load. One sentence reads as a way in. */
     it('sends the reader to the collection instead of drawing the composer', () => {
         show();
 
-        expect(screen.getByText('Select an event from the collections')).toBeVisible();
+        expect(screen.getByText('No message open')).toBeVisible();
         expect(screen.queryByRole('group', { name: 'Message composer' })).toBeNull();
         expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
     });
@@ -64,10 +64,10 @@ describe('a connection with no event open', () => {
         show();
 
         expect(byPart('activity-panel')).toBeVisible();
-        expect(byPart('activity-panel').contains(byPart('no-event-open'))).toBe(false);
+        expect(byPart('activity-panel').contains(byPart('nothing-mounted'))).toBe(false);
     });
 
-    it('keeps the url of the connection reachable with no event open', () => {
+    it('keeps the url of the connection reachable with no message open', () => {
         show();
 
         expect(screen.getByRole('textbox', { name: 'Connection URL' })).toBeVisible();
@@ -91,10 +91,10 @@ describe('a connection with an event open', () => {
     });
 
     it('closes the event from the band and answers with the way back to the collection', () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Close the event' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Close the message' }));
 
         expect(composerEventsStore.getState().byConnection['alpha']).toBeUndefined();
-        expect(screen.getByText('Select an event from the collections')).toBeVisible();
+        expect(screen.getByText('No message open')).toBeVisible();
         expect(screen.queryByRole('group', { name: 'Message composer' })).toBeNull();
         expect(byPart('activity-panel')).toBeVisible();
     });

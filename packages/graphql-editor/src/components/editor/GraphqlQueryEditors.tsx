@@ -20,6 +20,8 @@ import { GraphqlVariablesHalf } from './GraphqlVariablesHalf.js';
 const GRAPHQL_SPLIT = 65;
 
 type GraphqlQueryEditorsProps = {
+    /** Whether the query takes the caret as it opens. */
+    focusQuery?: boolean | undefined;
     /** What the editor of the variables reads of the `{{var}}` written in it. */
     variables: EditorVariables;
 };
@@ -29,7 +31,7 @@ type GraphqlQueryEditorsProps = {
  * band under the query while nothing is written in them, and open where values were written. The
  * buttons are not here: the rail of the operation stands beside all of it.
  */
-export function GraphqlQueryEditors({ variables }: GraphqlQueryEditorsProps) {
+export function GraphqlQueryEditors({ focusQuery = false, variables }: GraphqlQueryEditorsProps) {
     const labels = useMessages('graphql');
     const { block } = useGraphqlEditor();
     const [split, setSplit] = useSplit('graphql', GRAPHQL_SPLIT);
@@ -49,7 +51,7 @@ export function GraphqlQueryEditors({ variables }: GraphqlQueryEditorsProps) {
             >
                 <SplitHalf>
                     <div className="h-full min-h-0 min-w-0" data-part="graphql-query-text">
-                        <QueryEditor />
+                        <QueryEditor focusOnMount={focusQuery} />
                     </div>
                 </SplitHalf>
                 <GraphqlVariablesHalf onOpenChange={setOpen} open={open} variables={variables} />
@@ -63,17 +65,18 @@ export function GraphqlQueryEditors({ variables }: GraphqlQueryEditorsProps) {
  * The query. With a schema it is checked against it and suggests from it; without one it is only
  * checked for syntax. The operation that runs is the one the caret last went into, as in GraphiQL.
  */
-function QueryEditor() {
+function QueryEditor({ focusOnMount }: { focusOnMount: boolean }) {
     const labels = useMessages('graphql');
     const { block, modelKey, view, onChange } = useGraphqlEditor();
     /** The editor compares these by identity: a new object each render would rebuild its providers. */
     const options = useMemo(
         () => ({
             check: graphqlDiagnostics(view.schema),
+            focusOnMount,
             wordWrap: 'on' as const,
             ...(view.schema === null ? {} : { suggest: graphqlSuggestions(view.schema) }),
         }),
-        [view.schema],
+        [focusOnMount, view.schema],
     );
 
     return (

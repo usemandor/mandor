@@ -4,7 +4,9 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { composerEventsStore } from '../../../../src/renderer/events/composer-events-store.js';
+import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
 import { useComposerEvent } from '../../../../src/renderer/features/connections/hooks/useComposerEvent.js';
+import { fakeConnection } from './support/fake-connections.js';
 
 const EVENT = {
     eventName: 'Saludo',
@@ -40,6 +42,8 @@ describe('the event being composed, with the trail it hangs from', () => {
     beforeEach(() => {
         collectionStore.getState().reset();
         composerEventsStore.getState().reset();
+        connectionsStore.getState().reset();
+        connectionsStore.getState().upsertConnection(fakeConnection('alpha', 'Gateway'));
     });
 
     it('holds no event and no trail while the connection has none open', () => {
