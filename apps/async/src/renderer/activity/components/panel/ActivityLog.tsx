@@ -81,7 +81,7 @@ export function ActivityLog({ entries, label, onSelect, selectedId }: ActivityLo
 
                         return (
                             <ListRow
-                                className="ps-0"
+                                className="border-x-0 ps-0"
                                 density="line"
                                 key={key}
                                 onSelect={() => {
