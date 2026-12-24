@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AlertDialog } from 'radix-ui';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AlertFrame } from '../../../src/components/dialog/AlertFrame.js';
 import { byPart } from '../../../src/testing/by-part.js';
+import { fadesOut } from '../../support/fades-out.js';
 
 function draw(onOpenChange: (open: boolean) => void): void {
     render(
@@ -36,6 +37,19 @@ function Asker() {
         </>
     );
 }
+
+/** A question whose words go with what it was about, as they do in the window once it is answered. */
+function About({ name }: { name: string | null }) {
+    return (
+        <AlertFrame onOpenChange={vi.fn()} open={name !== null} title={`¿Borrar «${name ?? ''}»?`}>
+            <AlertDialog.Description>{name ?? ''}</AlertDialog.Description>
+        </AlertFrame>
+    );
+}
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe('the frame of a dialog that asks (AlertFrame)', () => {
     it('names the question and holds what the dialog puts inside it', () => {
@@ -75,5 +89,20 @@ describe('the frame of a dialog that asks (AlertFrame)', () => {
         await waitFor(() => {
             expect(opener).toHaveFocus();
         });
+    });
+
+    it('keeps its words while it fades out, and has the new ones the next time it asks', () => {
+        fadesOut("[data-part='dialog'], [data-part='dialog-scrim']");
+
+        const { rerender } = render(<About name="Login" />);
+
+        rerender(<About name={null} />);
+
+        expect(byPart('dialog')).toHaveAttribute('data-state', 'closed');
+        expect(byPart('dialog')).toHaveTextContent('¿Borrar «Login»?Login');
+
+        rerender(<About name="Pagos" />);
+
+        expect(byPart('dialog')).toHaveTextContent('¿Borrar «Pagos»?Pagos');
     });
 });

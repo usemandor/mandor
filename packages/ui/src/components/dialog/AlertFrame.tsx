@@ -1,5 +1,5 @@
 import { AlertDialog } from 'radix-ui';
-import { useRef, type PropsWithChildren } from 'react';
+import { memo, useRef, type PropsWithChildren } from 'react';
 
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
 import { DialogHeader } from './DialogHeader.js';
@@ -37,13 +37,29 @@ export function AlertFrame({ children, onOpenChange, open, title }: AlertFramePr
                             opener.current = focused instanceof HTMLElement ? focused : null;
                         }}
                     >
-                        <DialogHeader>
-                            <AlertDialog.Title className={DIALOG_TITLE}>{title}</AlertDialog.Title>
-                        </DialogHeader>
-                        {children}
+                        <AsAsked open={open}>
+                            <DialogHeader>
+                                <AlertDialog.Title className={DIALOG_TITLE}>
+                                    {title}
+                                </AlertDialog.Title>
+                            </DialogHeader>
+                            {children}
+                        </AsAsked>
                     </AlertDialog.Content>
                 </AlertDialog.Overlay>
             </AlertDialog.Portal>
         </AlertDialog.Root>
     );
 }
+
+/**
+ * The words of the question as they were asked, held while the dialog fades out: whoever asks lets
+ * go of what it was about with the answer, and a title that lost its name would be the last thing
+ * read.
+ */
+const AsAsked = memo(
+    function AsAsked({ children }: PropsWithChildren<{ open: boolean }>) {
+        return children;
+    },
+    (_, next) => !next.open,
+);
