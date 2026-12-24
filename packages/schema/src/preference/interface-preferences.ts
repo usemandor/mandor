@@ -1,6 +1,6 @@
 import { SWITCH_VALUES, type PreferenceDefinition } from './preference-definition.js';
 
-/** How the window treats its tabs, in both apps. */
+/** How the window treats its tabs and its notices, in both apps. */
 export const INTERFACE_PREFERENCES = [
     {
         defaultValue: 'on',
@@ -32,5 +32,15 @@ export const INTERFACE_PREFERENCES = [
         type: 'select',
         unitKey: 'preferences:unitTabs',
         values: ['10', '20', '50', '100'],
+    },
+    {
+        defaultValue: 'bottom-right',
+        helpKey: 'preferences:noticePositionHelp',
+        key: 'notices.position',
+        labelKey: 'preferences:noticePosition',
+        scope: 'app',
+        section: 'interface',
+        type: 'select',
+        values: ['bottom-right', 'bottom-left', 'top-right', 'top-left'],
     },
 ] as const satisfies readonly PreferenceDefinition[];

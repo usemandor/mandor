@@ -7,3 +7,4 @@ export { PreferencesProvider } from './preferences-context.js';
 export { registerSettingsSurface } from './register-settings-surface.js';
 export { SettingsSection } from './components/dialog/SettingsSection.js';
 export { openSettings } from './settings-dialog-store.js';
+export { NoticeToasts } from './NoticeToasts.js';

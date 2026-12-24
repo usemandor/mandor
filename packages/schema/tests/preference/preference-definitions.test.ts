@@ -99,9 +99,21 @@ describe('PREFERENCE_DEFINITIONS', () => {
             'editor.indentType': 'spaces',
             'editor.railSide': 'right',
             'editor.wordWrap': 'on',
+            'notices.position': 'bottom-right',
             'tabs.alwaysNew': 'off',
             'tabs.askUnsaved': 'on',
             'tabs.closedKept': '20',
+        });
+    });
+
+    /** The corners a window has, the one notices stood in until there was a choice first. */
+    it('offers the four corners for the notices, one for each window of an app', () => {
+        expect(
+            INTERFACE_PREFERENCES.find((definition) => definition.key === 'notices.position'),
+        ).toMatchObject({
+            scope: 'app',
+            type: 'select',
+            values: ['bottom-right', 'bottom-left', 'top-right', 'top-left'],
         });
     });
 

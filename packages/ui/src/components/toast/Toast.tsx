@@ -61,6 +61,8 @@ export function ToastProvider({
 
             setQueue((current) => enqueueToast(current, request, id));
             onNotify?.(request);
+
+            return id;
         },
         [onNotify],
     );

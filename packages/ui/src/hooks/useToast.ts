@@ -4,7 +4,8 @@ import type { ToastRequest } from '../lib/toast-queue.js';
 
 export type ToastApi = {
     dismiss: (id: string) => void;
-    notify: (request: ToastRequest) => void;
+    /** Returns the id of the notice on screen, for whoever takes it back. */
+    notify: (request: ToastRequest) => string;
 };
 
 export const ToastContext = createContext<ToastApi | undefined>(undefined);
