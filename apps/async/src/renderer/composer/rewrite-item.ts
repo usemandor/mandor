@@ -3,6 +3,7 @@ import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionItemFields } from '@mandor/schema';
 
 import { asyncBridge } from '../app/async-bridge.js';
+import { tellItemWritten } from './item-written.js';
 
 /**
  * Reads the item of the collection a composer came from, lets `rewrite` change what the
@@ -34,5 +35,11 @@ export async function rewriteItem(
         workspaceId: parts.workspaceId,
     });
 
-    return result.ok ? null : result.error.code;
+    if (!result.ok) {
+        return result.error.code;
+    }
+
+    tellItemWritten(resource, 'connection');
+
+    return null;
 }

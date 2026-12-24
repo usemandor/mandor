@@ -8,6 +8,7 @@ import { ConnectionTransportMark } from './components/tab/ConnectionTransportMar
 import { connectionTitle, subscribeConnectionTitles } from './connection-tab-kind.js';
 import { useConnectionConsole } from './hooks/useConnectionConsole.js';
 import { useConnectionPushes } from './hooks/useConnectionPushes.js';
+import { useFollowedItems } from './hooks/useFollowedItems.js';
 import { useScriptNotes } from './hooks/useScriptNotes.js';
 import {
     composedItem,
@@ -43,12 +44,14 @@ function TabStatusDot() {
  * closing it by hand asks first, by the name of the item, because the composer dies with the tab.
  *
  * What it has open inside is the item its composer holds: the lateral marks that one in the
- * collection while the tab is in front, since the item has no tab of its own.
+ * collection while the tab is in front, since the item has no tab of its own. What it has
+ * mounted follows the file of the item while nothing is written over it.
  */
 export function ConnectionTabKind() {
     useConnectionPushes();
     useScriptNotes();
     useConnectionConsole();
+    useFollowedItems();
 
     return (
         <>

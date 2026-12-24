@@ -1,7 +1,8 @@
-import { shellStore } from '@mandor/shell';
+import { fireAndForget, shellStore } from '@mandor/shell';
 import { MESSAGE_PAYLOAD_TYPES, parseMessagePayloadType } from '@mandor/schema';
 import { z } from 'zod';
 
+import { followItem } from '../composer/follow-item.js';
 import { operationDraftOf } from '../operation-composer/operation-composer-draft.js';
 import {
     operationComposerStore,
@@ -83,6 +84,11 @@ function restoreEvent(connectionId: string, value: unknown): void {
 
     if (draft.success && composerEventsStore.getState().byConnection[connectionId] === undefined) {
         composerEventsStore.getState().restore(connectionId, draft.data);
+
+        // The file may have changed while the window was closed.
+        if (!draft.data.dirty) {
+            fireAndForget(followItem(draft.data.eventResource));
+        }
     }
 }
 
@@ -95,6 +101,10 @@ function restoreOperation(connectionId: string, value: unknown): void {
         operationComposerStore.getState().byConnection[connectionId] === undefined
     ) {
         operationComposerStore.getState().restore(connectionId, operation);
+
+        if (!operation.dirty) {
+            fireAndForget(followItem(operation.resource));
+        }
     }
 }
 

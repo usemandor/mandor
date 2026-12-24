@@ -4,6 +4,7 @@ import { MESSAGE_ITEM_KIND, messageItemBody, type MessageItem } from '@mandor/sc
 import { createPendingWrites } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
+import { tellItemWritten } from '../../../composer/item-written.js';
 import { messagesStore } from '../messages-store.js';
 
 type MessageWrite = {
@@ -58,6 +59,8 @@ async function writeNow(
     });
 
     if (result.ok) {
+        tellItemWritten(resource, 'tab');
+
         return;
     }
 

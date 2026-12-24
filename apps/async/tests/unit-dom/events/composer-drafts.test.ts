@@ -1,7 +1,8 @@
-import { ROOT_GROUP_ID } from '@mandor/ipc';
+import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { shellStore } from '@mandor/shell';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
 import { registerComposerDrafts } from '../../../src/renderer/events/composer-drafts.js';
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
@@ -80,6 +81,23 @@ describe('the draft a composer is left with', () => {
         expect(composerEventsStore.getState().byConnection['alpha']).toEqual(DRAFT);
 
         stop();
+    });
+
+    /** The file may have changed while the window was closed. */
+    it('brings a draft with nothing written over it up to its file', async () => {
+        const readItem = vi
+            .spyOn(asyncBridge.collections, 'readItem')
+            .mockResolvedValue(success({ kind: 'message', name: 'saludo', payload: 'buenas' }));
+        const stop = registerComposerDrafts();
+
+        shellStore.setState({ tabState: { alpha: { ...DRAFT, dirty: false } } });
+
+        await vi.waitFor(() => {
+            expect(composerEventsStore.getState().byConnection['alpha']?.payload).toBe('buenas');
+        });
+
+        stop();
+        readItem.mockRestore();
     });
 
     it('leaves out a bag entry that is not a draft', () => {
