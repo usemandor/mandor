@@ -754,6 +754,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   «Editar»; escribiendo, «Leer» y «Vista previa» al lado, que se enciende y apaga (Ctrl+K V). Lo que
   el sitio añade, como enviar en la descripción de Realtime, va primero.
 - Pestañas de la rejilla: inactiva sin relleno, activa con `surface-tab-active`, nunca acento.
+  Arrastrar solo acopla en el contenido de un grupo, entero o una mitad, con un velo que lo deja
+  ver; la barra solo ordena, con una línea donde quedaría la pestaña, y no se marca ningún sitio
+  donde soltar no cambie nada o no pueda cumplirlo. El borde de la rejilla no es destino.
 - Foco sin anillo exterior: `data-focus-frame` recolorea un borde propio de 1 px. Un control se
   rellena (`surface-control`) con borde transparente que el foco recolorea y el error pinta.
 - Densidad y animaciones son preferencias de apariencia (`data-density`, `data-motion`). Compacta

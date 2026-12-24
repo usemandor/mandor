@@ -21,15 +21,69 @@ const POINTS: Record<DropSide, [number, number]> = {
     top: [SIDE / 2, EDGE],
 };
 
+/** A drag held in the air over one element of the window. */
+export type HeldDrag = {
+    /** What the picture handed over to go under the pointer reads. */
+    pictured: string;
+    /** Whether the window marks a place to let go. */
+    marked: boolean;
+    /** Lets go where the drag is held. */
+    release: () => Promise<void>;
+};
+
+/**
+ * Lifts a tab, or whatever else the view lets be dragged, and holds it over an element, on the
+ * side asked for, so a test reads what is marked before it lets go.
+ *
+ * The view reads the drag off the document — where the pointer is, and how big the thing under
+ * it is — and a test document measures nothing, so the element is told what size to claim for the
+ * length of the drag. What travels between the two ends is the view's own, and is never faked.
+ * Each step runs inside act: the view answers the events with updates of its own, some of them a
+ * frame later, and a test that let them land bare would see them fall outside of it.
+ */
+export async function holdDrag(
+    source: Element,
+    target: Element,
+    side: DropSide = 'center',
+): Promise<HeldDrag> {
+    const [clientX, clientY] = POINTS[side];
+    let image: Element | undefined;
+    const transfer = dataTransfer((element) => {
+        image = element;
+    });
+    const send = (to: Element, type: string) =>
+        to.dispatchEvent(dragEvent(type, clientX, clientY, transfer));
+
+    measured(target);
+    act(() => {
+        send(source, 'dragstart');
+    });
+    // Read now, as the browser takes its picture: the view throws the element away a turn later.
+    const pictured = image?.textContent ?? '';
+
+    await act(async () => {
+        send(target, 'dragenter');
+        send(target, 'dragover');
+        await frames(FRAMES);
+    });
+
+    return {
+        pictured,
+        marked: document.querySelector('.dv-drop-target-selection') !== null,
+        release: async () => {
+            await act(async () => {
+                send(target, 'drop');
+                send(source, 'dragend');
+                await frames(FRAMES);
+            });
+            ghostGone();
+        },
+    };
+}
+
 /**
  * Drags a tab onto a group the way a hand does, so a test moves one without knowing how the
  * view listens.
- *
- * The view reads the drag off the document — where the pointer is, and how big the thing under
- * it is — and a test document measures nothing, so the group is told what size to claim for the
- * length of the drag. What travels between the two ends is the view's own, and is never faked.
- * The whole drag runs inside act: the view answers the events with updates of its own, some of
- * them a frame later, and a test that let them land bare would see them fall outside of it.
  */
 export async function dragTabOnto(
     tab: Element,
@@ -42,19 +96,9 @@ export async function dragTabOnto(
         throw new Error('the group has nothing to drop a tab onto');
     }
 
-    const [clientX, clientY] = POINTS[side];
-    const transfer = dataTransfer();
+    const held = await holdDrag(tab, target, side);
 
-    measured(target);
-    await act(async () => {
-        tab.dispatchEvent(dragEvent('dragstart', clientX, clientY, transfer));
-        target.dispatchEvent(dragEvent('dragenter', clientX, clientY, transfer));
-        target.dispatchEvent(dragEvent('dragover', clientX, clientY, transfer));
-        target.dispatchEvent(dragEvent('drop', clientX, clientY, transfer));
-        tab.dispatchEvent(dragEvent('dragend', clientX, clientY, transfer));
-        await frames(FRAMES);
-    });
-    ghostGone();
+    await held.release();
 }
 
 async function frames(count: number): Promise<void> {
@@ -71,8 +115,8 @@ function ghostGone(): void {
     }
 }
 
-/** The group claims a size and a place for as long as the drag lasts, and a test throws it away. */
-function measured(target: HTMLElement): void {
+/** The element claims a size and a place for as long as the drag lasts, and a test throws it away. */
+function measured(target: Element): void {
     Object.defineProperty(target, 'offsetWidth', { value: SIDE, configurable: true });
     Object.defineProperty(target, 'offsetHeight', { value: SIDE, configurable: true });
     target.getBoundingClientRect = () => new DOMRect(0, 0, SIDE, SIDE);
@@ -85,7 +129,7 @@ function dragEvent(type: string, clientX: number, clientY: number, transfer: unk
 }
 
 /** What a drag carries between the two ends of it, as much of it as the view reaches for. */
-function dataTransfer() {
+function dataTransfer(pictured: (element: Element) => void) {
     const carried = new Map<string, string>();
 
     return {
@@ -95,6 +139,6 @@ function dataTransfer() {
         types: [] as string[],
         getData: (key: string) => carried.get(key) ?? '',
         setData: (key: string, value: string) => carried.set(key, value),
-        setDragImage: () => undefined,
+        setDragImage: pictured,
     };
 }

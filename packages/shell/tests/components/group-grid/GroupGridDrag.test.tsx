@@ -1,6 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { leavesOf, ROOT_GROUP_ID } from '@mandor/ipc';
-import { dragTabOnto } from '@mandor/shell/testing';
+import { dragTabOnto, holdDrag } from '@mandor/shell/testing';
 import { TooltipProvider } from '@mandor/ui';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -60,19 +60,43 @@ afterEach(() => {
     }
 });
 
-describe('dragging a tab between the groups of the window', () => {
-    beforeEach(() => {
-        UNREGISTER.push(
-            declareTabKindSpec({
-                id: 'doc',
-                closable: true,
-                icon: 'file',
-                body: <ShownResource />,
-                title: (resource) => resource.slice(resource.lastIndexOf('/') + 1),
-            }),
-        );
-    });
+beforeEach(() => {
+    UNREGISTER.push(
+        declareTabKindSpec({
+            id: 'doc',
+            closable: true,
+            icon: 'file',
+            body: <ShownResource />,
+            title: (resource) => resource.slice(resource.lastIndexOf('/') + 1),
+        }),
+    );
+});
 
+/** The element of the window the drag is held over, which has to be there. */
+function part(container: Element, selector: string, index = 0): Element {
+    const found = container.querySelectorAll(selector)[index];
+
+    if (found === undefined) {
+        throw new Error(`the window is drawing no ${selector}`);
+    }
+
+    return found;
+}
+
+function tabsOfGroups(): string[][] {
+    return leavesOf(shellStore.getState().grid).map((leaf) => leaf.tabs.map((tab) => tab.id));
+}
+
+/** One group with the tabs named, the first of them in front. */
+function alone(...ids: string[]): void {
+    shellStore.getState().reset();
+
+    for (const id of ids) {
+        shellStore.getState().openTab(ROOT_GROUP_ID, tabFor(id));
+    }
+}
+
+describe('dragging a tab between the groups of the window', () => {
     /** The window keeps the tree, so a tab let go on another strip belongs to that group now. */
     it('moves the tab to the group it was dropped on, and closes the one it left empty', async () => {
         scene();
@@ -117,5 +141,82 @@ describe('dragging a tab between the groups of the window', () => {
                 { kind: 'leaf', tabs: [{ id: 'one' }] },
             ],
         });
+    });
+});
+
+describe('the places a drag marks', () => {
+    it('marks nothing for the only tab over what it shows, and letting go changes nothing', async () => {
+        alone('one');
+
+        const { container } = draw();
+        const before = shellStore.getState().grid;
+        const content = part(container, '.dv-content-container');
+        const middle = await holdDrag(tabOf('one.md'), content);
+
+        await middle.release();
+
+        const edge = await holdDrag(tabOf('one.md'), content, 'right');
+
+        await edge.release();
+
+        expect([middle.marked, edge.marked]).toEqual([false, false]);
+        expect(shellStore.getState().grid).toEqual(before);
+    });
+
+    it('marks a half of its own group when another tab stays, and never the whole', async () => {
+        alone('one', 'two');
+
+        const { container } = draw();
+        const content = part(container, '.dv-content-container');
+        const middle = await holdDrag(tabOf('one.md'), content);
+
+        await middle.release();
+
+        const edge = await holdDrag(tabOf('one.md'), content, 'right');
+
+        await edge.release();
+
+        expect([middle.marked, edge.marked]).toEqual([false, true]);
+        expect(tabsOfGroups()).toEqual([['two'], ['one']]);
+    });
+
+    it('takes no tab on the edge of the grid', async () => {
+        alone('one', 'two');
+
+        const { container } = draw();
+        const held = await holdDrag(tabOf('one.md'), part(container, '.dv-dockview'), 'right');
+
+        await held.release();
+
+        expect(held.marked).toBe(false);
+        expect(tabsOfGroups()).toEqual([['one', 'two']]);
+    });
+
+    it('marks the side of another tab and leaves the tab there', async () => {
+        alone('one', 'two', 'three');
+
+        const { container } = draw();
+        const still = await holdDrag(tabOf('one.md'), part(container, '.dv-tab', 1), 'left');
+
+        await still.release();
+
+        const moved = await holdDrag(tabOf('one.md'), part(container, '.dv-tab', 2), 'left');
+
+        await moved.release();
+
+        expect([still.marked, moved.marked]).toEqual([false, true]);
+        expect(tabsOfGroups()).toEqual([['two', 'one', 'three']]);
+    });
+
+    it('passes a tab to the group whose band it was let go on', async () => {
+        scene();
+
+        const { container } = draw();
+        const held = await holdDrag(tabOf('one.md'), part(container, '.dv-void-container', 1));
+
+        await held.release();
+
+        expect(held.marked).toBe(true);
+        expect(tabsOfGroups()).toEqual([['two', 'one']]);
     });
 });
