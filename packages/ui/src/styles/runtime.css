@@ -249,22 +249,28 @@ textarea,
 
 /* The two halves add up to the whole pane: a share for the first, the rest for the second.
    The handle owns no track — a fixed one on top of the share was the overflow the surface
-   audit measured — it lies over the boundary instead. */
+   audit measured — it lies over the boundary instead. What parts the halves is taken from both
+   alike, so half and half is two halves of one size. */
 [data-part='split-pane'] {
+    --mandor-split-gap: 0px;
+    --mandor-split-first: calc(
+        attr(data-position type(<percentage>), 50%) - var(--mandor-split-gap) / 2
+    );
+
     position: relative;
-    grid-template-columns: attr(data-position type(<percentage>), 50%) minmax(0, 1fr);
+    grid-template-columns: var(--mandor-split-first) minmax(0, 1fr);
 }
 
 /* Stacked halves: the position measures height, and the divider runs across. */
 [data-part='split-pane'][data-direction='column'] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: attr(data-position type(<percentage>), 50%) minmax(0, 1fr);
+    grid-template-rows: var(--mandor-split-first) minmax(0, 1fr);
 }
 
 /* A first half that leads from the end: the share is the last track and the first half is
    drawn there, though it stays first in the tree. Stacked, the pane never carries `data-lead`. */
 [data-part='split-pane'][data-lead='end'] {
-    grid-template-columns: minmax(0, 1fr) attr(data-position type(<percentage>), 50%);
+    grid-template-columns: minmax(0, 1fr) var(--mandor-split-first);
 }
 
 [data-part='split-pane'][data-lead='end'] > :first-child {
@@ -346,13 +352,13 @@ textarea,
    middle. The gutter already parts them, so the line of the handle stays unpainted until it is
    pointed at or dragged. */
 [data-part='split-pane'][data-gap='gutter'] {
-    gap: var(--mandor-gap-gutter);
+    --mandor-split-gap: var(--mandor-gap-gutter);
+
+    gap: var(--mandor-split-gap);
 }
 
 [data-gap='gutter'] > [data-part='split-handle'] {
-    inset-inline-start: calc(
-        attr(data-position type(<percentage>), 50%) + var(--mandor-gap-gutter) / 2 - 2px
-    );
+    inset-inline-start: calc(attr(data-position type(<percentage>), 50%) - 2px);
 }
 
 /* The line lies over the boundary of the share, counted from the other edge. */
@@ -361,16 +367,12 @@ textarea,
 }
 
 [data-lead='end'][data-gap='gutter'] > [data-part='split-handle'] {
-    inset-inline-start: calc(
-        100% - attr(data-position type(<percentage>), 50%) - var(--mandor-gap-gutter) / 2 - 2px
-    );
+    inset-inline-start: calc(100% - attr(data-position type(<percentage>), 50%) - 2px);
 }
 
 [data-direction='column'][data-gap='gutter'] > [data-part='split-handle'] {
     inset-inline-start: 0;
-    inset-block-start: calc(
-        attr(data-position type(<percentage>), 50%) + var(--mandor-gap-gutter) / 2 - 2px
-    );
+    inset-block-start: calc(attr(data-position type(<percentage>), 50%) - 2px);
 }
 
 [data-gap='gutter'] > [data-part='split-handle']:not(:hover, :active)::before {

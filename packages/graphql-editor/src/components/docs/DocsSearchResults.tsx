@@ -17,9 +17,10 @@ type DocsSearchResultsProps = {
 };
 
 /**
- * What a search found, hung from the field over the editors and the documentation, never over
- * the rail beside them, so it is read however small the documentation is: the fields of the type on screen first and, under «Other results»,
- * the rest. The focus never leaves the field, so the arrows keep walking and the list stays open.
+ * What a search found, hung from the field over the editors and the documentation, never over the
+ * rail beside them, so it is read however small the documentation is: the fields of the type on
+ * screen first and, under «Other results», the rest. The focus never leaves the field, so the
+ * arrows keep walking and the list stays open.
  */
 export function DocsSearchResults({
     active,

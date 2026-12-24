@@ -30,9 +30,16 @@ describe('the split pane grid', () => {
         const rule = ruleOf("[data-part='split-pane'] {");
         const columns = /grid-template-columns: ([^;]+);/.exec(rule)?.[1] ?? '';
 
-        expect(columns).toContain('attr(data-position');
-        expect(columns).toContain('minmax(0, 1fr)');
-        expect(columns).not.toMatch(/\d+px/);
+        expect(columns).toBe('var(--mandor-split-first) minmax(0, 1fr)');
+        expect(rule).toMatch(/--mandor-split-first: calc\(\s*attr\(data-position/);
+    });
+
+    /** Taken from the second half alone, two cards at 50 % measured 382 and 374 pixels. */
+    it('takes what parts the halves from both of them alike', () => {
+        const rule = ruleOf("[data-part='split-pane'] {");
+
+        expect(rule).toContain('--mandor-split-gap: 0px');
+        expect(rule).toMatch(/--mandor-split-first: [^;]+ - var\(--mandor-split-gap\) \/ 2\s*\)/);
     });
 
     it('lays the handle over the boundary instead of giving it a track of its own', () => {
@@ -44,7 +51,7 @@ describe('the split pane grid', () => {
     it('keeps the same shape when the halves stack, with no fixed track either', () => {
         const rule = ruleOf("[data-part='split-pane'][data-direction='column'] {");
 
-        expect(rule).toMatch(/grid-template-rows: attr\(data-position[^;]*minmax\(0, 1fr\)/);
+        expect(rule).toContain('grid-template-rows: var(--mandor-split-first) minmax(0, 1fr)');
         expect(rule).not.toMatch(/grid-template-(rows|columns):[^;]*\d+px/);
     });
 
@@ -164,7 +171,7 @@ describe('the split pane grid', () => {
     it('gives the share to the last track and draws the first half there', () => {
         const shape = ruleOf("[data-part='split-pane'][data-lead='end'] {");
 
-        expect(shape).toMatch(/grid-template-columns: minmax\(0, 1fr\) attr\(data-position/);
+        expect(shape).toContain('grid-template-columns: minmax(0, 1fr) var(--mandor-split-first)');
         expect(ruleOf("[data-part='split-pane'][data-lead='end'] > :first-child {")).toContain(
             'order: 2',
         );
@@ -197,11 +204,12 @@ describe('the split pane grid', () => {
         );
 
         expect(screen.getByRole('separator').parentElement).toHaveAttribute('data-gap', 'gutter');
-        expect(ruleOf("[data-part='split-pane'][data-gap='gutter'] {")).toContain(
-            'gap: var(--mandor-gap-gutter)',
-        );
+        const shape = ruleOf("[data-part='split-pane'][data-gap='gutter'] {");
+
+        expect(shape).toContain('--mandor-split-gap: var(--mandor-gap-gutter)');
+        expect(shape).toContain('gap: var(--mandor-split-gap)');
         expect(ruleOf("[data-gap='gutter'] > [data-part='split-handle'] {")).toContain(
-            'var(--mandor-gap-gutter) / 2',
+            'attr(data-position type(<percentage>), 50%) - 2px',
         );
     });
 });
