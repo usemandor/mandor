@@ -172,6 +172,16 @@ export { writeDefaultEnvironment } from './workspace/write-default-environment.j
 
 export { applyImportPlan } from './import/apply-import-plan.js';
 export type { ApplyImportOptions, KeepSecretsOf } from './import/apply-import-plan.js';
+export { openStage, dropStage, type ImportStage } from './import/import-stage.js';
+export {
+    stageImportPlan,
+    type SettledImport,
+    type StageAsk,
+    type StagedImport,
+} from './import/stage-import-plan.js';
+export { landStage } from './import/land-stage.js';
+export { recoverStages } from './import/recover-stages.js';
+export { WorkspaceGoneError } from './import/workspace-gone-error.js';
 export { standingCollections } from './import/standing-collections.js';
 export { buildImportPlan, type ImportKeeps } from './import/build-import-plan.js';
 export type { BuildImportArrange } from './import/build-import-plan.js';

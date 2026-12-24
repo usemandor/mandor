@@ -1,6 +1,3 @@
-import { collectionPlace } from '@mandor/schema';
-
-import { createCollectionFolder } from '../collection/create-collection-folder.js';
 import { readFolderSettings } from '../collection/read-folder-settings.js';
 import { writeFolderSettings } from '../collection/write-folder-settings.js';
 import {
@@ -11,8 +8,8 @@ import {
     setByHand,
     settingsPatchOf,
 } from './carried-settings.js';
-import { createUnlessTaken } from './create-unless-taken.js';
 import { FolderImportTakenError } from './folder-import-taken-error.js';
+import { newGroupKeys } from './new-group-keys.js';
 import { ownFolderFingerprint } from './own-collection.js';
 import type { WritableEntry } from './writable-entry.js';
 
@@ -29,12 +26,7 @@ export async function writeFolderEntry(
     entry: WritableEntry,
     overEdits = false,
 ): Promise<void> {
-    const { parent, name: id } = collectionPlace(entry.route);
-
-    await createUnlessTaken(() =>
-        createCollectionFolder(root, workspaceId, parent, { id, name: entry.name }),
-    );
-
+    const fresh = await newGroupKeys(root, workspaceId, entry.route);
     const folder = await readFolderSettings(root, workspaceId, entry.route);
     const carried = carriedBy(entry);
     const origin = entry.resource.origin;
@@ -55,6 +47,7 @@ export async function writeFolderEntry(
     // would leave an auth with no owner, and the next import would call it a person's.
     await writeFolderSettings(root, workspaceId, entry.route, {
         name: entry.name,
+        ...fresh,
         ...(byHand ? replacingPatchOf(folder, carried) : settingsPatchOf(carried)),
         importOrigin: incoming ? claimOf(origin, ownFolderFingerprint(carried)) : undefined,
     });

@@ -1,11 +1,12 @@
 import type { ImportPlanEntry, ResourcePlace } from '@mandor/interop-core';
-import { collectionPlace, itemBodyProblem, withExamplesApart } from '@mandor/schema';
+import { collectionPlace, itemBodyProblem, slugSchema, withExamplesApart } from '@mandor/schema';
 
-import { createCollectionItem } from '../collection/create-collection-item.js';
+import { holderOf } from '../collection/collection-level.js';
 import { removeCollectionNode } from '../collection/remove-collection-node.js';
 import { writeItem } from '../collection/write-item.js';
 import { deleteConnection } from '../connection/delete-connection.js';
 import { deleteEnvironment } from '../environment/delete-environment.js';
+import { RootItemError } from '../collection/root-item-error.js';
 import { deleteSavedGraphqlSchema } from '../saved-graphql-schema/delete-saved-graphql-schema.js';
 import { writeImportedWorkspace } from '../workspace/write-imported-workspace.js';
 import { writeCollectionEntry } from './write-collection-entry.js';
@@ -16,7 +17,6 @@ import { writeFolderEntry } from './write-folder-entry.js';
 import { writeGraphqlSchemaEntry } from './write-graphql-schema-entry.js';
 import { writeWorkspaceEntry } from './write-workspace-entry.js';
 import { keepGlobals, writeGlobalsEntry } from './write-globals-entry.js';
-import { createUnlessTaken } from './create-unless-taken.js';
 import { ImportItemInvalidError } from './import-item-invalid-error.js';
 import type { WritableEntry } from './writable-entry.js';
 
@@ -57,10 +57,13 @@ async function writeItemOf(root: string, workspaceId: string, entry: WritableEnt
     }
 
     // The plan already picked the id of the item: it is the last segment of its route.
-    await createUnlessTaken(() =>
-        createCollectionItem(root, workspaceId, parent, { id, kind, name }),
-    );
+    slugSchema.parse(id);
 
+    if (holderOf(parent) === 'root') {
+        throw new RootItemError(entry.route);
+    }
+
+    // One write, with all it says: its holder's order is written once, after all of them.
     await writeItem(root, workspaceId, entry.route, {
         kind,
         name,

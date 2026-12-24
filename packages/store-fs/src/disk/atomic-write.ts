@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { open, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import { withOpenFileSlot } from './open-file-slot.js';
 import { renameWithRetry } from './rename-with-retry.js';
 
 /** The temporary is a sibling so the rename stays inside one filesystem, where it is atomic. */
@@ -24,9 +25,14 @@ export function isWriteTemporary(path: string): boolean {
 /**
  * Replaces a file through a sibling temporary. A reader arriving mid-write sees either the
  * previous bytes or the new ones, never a truncated file, and a crash costs nothing already
- * on disk. Every write in this package goes through here.
+ * on disk. Every write in this package goes through here, and each holds one of the open file
+ * slots, so writing thousands at once opens no more than the system allows.
  */
-export async function atomicWrite(path: string, contents: string): Promise<void> {
+export function atomicWrite(path: string, contents: string): Promise<void> {
+    return withOpenFileSlot(() => replaced(path, contents));
+}
+
+async function replaced(path: string, contents: string): Promise<void> {
     // One temporary per write: two saves of the same file in flight would otherwise write into
     // one temporary at once, and the rename could carry the bytes of both. It does not repeat the
     // name of the file, which may leave no room for anything after it.

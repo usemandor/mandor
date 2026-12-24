@@ -6,6 +6,7 @@ import type {
     ResourcePlace,
 } from '@mandor/interop-core';
 
+import { arrangeAdded } from './arrange-added.js';
 import { FolderImportTakenError } from './folder-import-taken-error.js';
 import { isWritable, type WritableEntry } from './writable-entry.js';
 import { removeEntry, writeEntry } from './write-entry.js';
@@ -22,17 +23,20 @@ export type ApplyImportOptions = {
 
 type Applying = { root: string; workspaceId: string } & Required<ApplyImportOptions>;
 
+type Answers = Map<ImportPlanEntry, AppliedResource>;
+
 function keepNothing(): Promise<void> {
     return Promise.resolve();
 }
 
 /**
  * Writes what the user accepted, in an order that cannot orphan anything: the workspace and its
- * environments first, then folders, the items inside them, the connections, the notes, and the
- * removals last of all. A conflict writes nothing and says so, and so does an update the plan
- * marked as changing nothing: its file is left as it is, and it answers `unchanged`. A write or
- * removal that fails answers with its reason and the rest still go. Everything answers as an
- * `AppliedResource`, and the ones that are `ok` are the count the import reports.
+ * environments first, then collections and folders, then their items, all at once, then the
+ * order of each holder, the connections, the notes, and the removals last of all. A conflict
+ * writes nothing and says so, and so does an update the plan marked as changing nothing: its
+ * file is left as it is, and it answers `unchanged`. A write or removal that fails answers with
+ * its reason and the rest still go. Everything answers as an `AppliedResource`, in the order of
+ * `inApplyOrder`, and the ones that are `ok` are the count the import reports.
  */
 export async function applyImportPlan(
     root: string,
@@ -40,14 +44,20 @@ export async function applyImportPlan(
     plan: ImportPlan,
     { keep = keepNothing, overEdits = false }: ApplyImportOptions = {},
 ): Promise<AppliedResource[]> {
-    const applying: Applying = { root, workspaceId, keep, overEdits };
-    const applied: AppliedResource[] = [];
+    const applying: Applying = { root, workspaceId, keep: oneAtATime(keep), overEdits };
+    const entries = inApplyOrder(plan);
+    const tree = entries.filter((entry) => turnOf(entry) <= TREE_TURN);
+    const rest = entries.filter((entry) => turnOf(entry) > TREE_TURN);
+    const holders = tree.filter((entry) => entry.place !== 'item');
+    const items = tree.filter((entry) => entry.place === 'item');
+    const answers: Answers = new Map();
 
-    for (const entry of ordered(plan)) {
-        applied.push(await applyEntry(applying, entry));
-    }
+    await inTurnEach(applying, holders, answers);
+    await atOnce(applying, items, answers);
+    await arrange(applying, tree, answers);
+    await inTurnEach(applying, rest, answers);
 
-    return applied;
+    return entries.flatMap((entry) => answers.get(entry) ?? []);
 }
 
 /**
@@ -55,10 +65,8 @@ export async function applyImportPlan(
  * collection, then its folders and items as the plan lists them, parents first and each level
  * in the arrangement it came in, then connections; removals run last, on what is left.
  */
-function ordered(plan: ImportPlan): ImportPlanEntry[] {
-    return [...plan.entries].toSorted(
-        (left, right) => TURN[left.class](left) - TURN[right.class](right),
-    );
+export function inApplyOrder(plan: ImportPlan): ImportPlanEntry[] {
+    return [...plan.entries].toSorted((left, right) => turnOf(left) - turnOf(right));
 }
 
 /** The turn of each place. */
@@ -74,6 +82,12 @@ const ORDER: Record<ResourcePlace, number> = {
     'graphql-schema': 5,
 };
 
+/** The last turn of what hangs in the tree, whose holders are arranged once it is written. */
+const TREE_TURN = 3;
+
+/** What is listed in the order of whoever holds it. */
+const LISTED: ReadonlySet<ResourcePlace> = new Set(['collection', 'folder', 'item']);
+
 function turnOfPlace(entry: ImportPlanEntry): number {
     return ORDER[entry.place];
 }
@@ -85,6 +99,66 @@ const TURN: Record<ImportPlanEntryClass, (entry: ImportPlanEntry) => number> = {
     conflict: turnOfPlace,
     removal: () => 6,
 };
+
+function turnOf(entry: ImportPlanEntry): number {
+    return TURN[entry.class](entry);
+}
+
+async function inTurnEach(
+    applying: Applying,
+    entries: readonly ImportPlanEntry[],
+    answers: Answers,
+): Promise<void> {
+    for (const entry of entries) {
+        answers.set(entry, await applyEntry(applying, entry));
+    }
+}
+
+/** Items touch a file each, so they go together; two of one route go one after the other. */
+async function atOnce(
+    applying: Applying,
+    items: readonly ImportPlanEntry[],
+    answers: Answers,
+): Promise<void> {
+    const routes = Map.groupBy(items, (entry) => entry.route);
+
+    await Promise.all([...routes.values()].map((same) => inTurnEach(applying, same, answers)));
+}
+
+/** Lists what was written in its holder's order; a holder that cannot be written fails its own. */
+async function arrange(
+    applying: Applying,
+    entries: readonly ImportPlanEntry[],
+    answers: Answers,
+): Promise<void> {
+    const listed = entries.filter(
+        (entry) => LISTED.has(entry.place) && answers.get(entry)?.ok === true,
+    );
+    const { root, workspaceId } = applying;
+    const routes = listed.map((entry) => entry.route);
+    const failed = await arrangeAdded(root, workspaceId, routes);
+
+    for (const entry of listed) {
+        const reason = failed.get(entry.route);
+
+        if (reason !== undefined) {
+            answers.set(entry, refused(entry, reason));
+        }
+    }
+}
+
+/** The values are kept one entry at a time: whoever keeps them reads and writes one store. */
+function oneAtATime(keep: KeepSecretsOf): KeepSecretsOf {
+    let last: Promise<unknown> = Promise.resolve();
+
+    return (entry) => {
+        const run = last.then(() => keep(entry));
+
+        last = run.catch(() => undefined);
+
+        return run;
+    };
+}
 
 async function applyEntry(applying: Applying, entry: ImportPlanEntry): Promise<AppliedResource> {
     const { root, workspaceId } = applying;

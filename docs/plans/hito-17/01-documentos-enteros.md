@@ -245,7 +245,7 @@ function standingCollections(root: string, workspaceId: string): Promise<Standin
 **Cierre.** Pruebas: reimportar el mismo documento en las tres maneras con un item editado, uno creado
 a mano, uno renombrado y uno que el documento ya no trae. Diez mil items contra diez mil.
 
-### [ ] Fase 4: Un documento se arma aparte y aterriza entero
+### [x] Fase 4: Un documento se arma aparte y aterriza entero
 
 **Objetivo.** Lo que hay en el repo es siempre lo de antes o lo de después, y escribir 84 requests
 cuesta 84 escrituras y no 252.
