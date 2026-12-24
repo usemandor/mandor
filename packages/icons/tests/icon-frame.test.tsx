@@ -44,7 +44,7 @@ describe('the icon frame', () => {
     });
 
     it('steps through the three sizes of the scale', () => {
-        expect(ICON_SIZE_PX).toEqual({ lg: 24, md: 16, sm: 14 });
+        expect(ICON_SIZE_PX).toEqual({ lg: 24, md: 16, sm: 14, xs: 12 });
 
         const { container } = render(<AddIcon size="sm" />);
 

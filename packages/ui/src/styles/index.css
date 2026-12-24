@@ -192,6 +192,7 @@
     --spacing-gap-group: var(--mandor-gap-group);
     --spacing-gap-section: var(--mandor-gap-section);
     --spacing-gap-gutter: var(--mandor-gap-gutter);
+    --spacing-icon-xs: var(--mandor-icon-xs);
     --spacing-icon-sm: var(--mandor-icon-sm);
     --spacing-icon-md: var(--mandor-icon-md);
     --spacing-icon-lg: var(--mandor-icon-lg);
