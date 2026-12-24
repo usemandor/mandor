@@ -1,7 +1,7 @@
 import { CollectionSidebar, collectionStore, itemLeaf } from '@mandor/collections';
 import { success } from '@mandor/ipc';
 import { REQUEST_ITEM_KIND, type CollectionNode } from '@mandor/schema';
-import { SendIcon } from '@mandor/icons';
+import { HttpIcon } from '@mandor/icons';
 import { shellStore } from '@mandor/shell';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -58,7 +58,7 @@ describe('the request leaf in the collection', () => {
 
     /** The icon is the registry's answer: the row only asks the leaf what a request looks like. */
     it('gives the request kind an icon of its own', () => {
-        expect(itemLeaf(REQUEST_ITEM_KIND)?.component).toBe(SendIcon);
+        expect(itemLeaf(REQUEST_ITEM_KIND)?.component).toBe(HttpIcon);
         expect(itemLeaf(REQUEST_ITEM_KIND)?.newLabel).toBe('requests:newRequest');
     });
 });

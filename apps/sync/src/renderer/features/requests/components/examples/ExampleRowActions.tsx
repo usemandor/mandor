@@ -1,6 +1,6 @@
 import { exampleResource, useCollectionRow } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import { SendIcon } from '@mandor/icons';
+import { HttpIcon } from '@mandor/icons';
 import { originName } from '@mandor/shell';
 import { MenuItem } from '@mandor/ui';
 
@@ -23,7 +23,7 @@ export function ExampleRowActions() {
                 openExampleAsRequest(resource);
             }}
         >
-            <SendIcon />
+            <HttpIcon />
             {labels('openAsRequest')}
         </MenuItem>
     );

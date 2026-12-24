@@ -49,6 +49,10 @@ describe('the tab of a request saved nowhere (loose-request-tab-kind)', () => {
         expect(kind.title(RESOURCE, translatorIn('en'))).toBe('Orders');
     });
 
+    it('is drawn as a request, not as the act of sending one', () => {
+        expect(tabKindOf(LOOSE_REQUEST_TAB_KIND).icon).toBe('http');
+    });
+
     it('asks before closing only once edited, and never comes back once closed', () => {
         const kind = tabKindOf(LOOSE_REQUEST_TAB_KIND);
         const blank = httpItem({ name: 'Orders' });

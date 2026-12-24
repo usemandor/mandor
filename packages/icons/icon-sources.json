@@ -34,10 +34,10 @@
         "braces": {
             "state": "approved",
             "source": {
-                "origin": "own",
-                "file": "authoring/braces.svg",
-                "sha256": "b8a18ad540defb7721cdc1bf67164616e7647eb79fcc05ce1f821ba9bc641e0c",
-                "license": "Mandor (MIT)"
+                "origin": "codicons",
+                "id": "symbol-namespace",
+                "sha256": "599119a929d894146c16ad07bda6ed053b53deef86825b368ba6f863ceee2f92",
+                "license": "CC-BY-4.0"
             }
         },
         "check": {

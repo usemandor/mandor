@@ -39,7 +39,7 @@ export function LooseRequestTabKind() {
                 dirty={(_tabId, resource) =>
                     requestsStore.getState().pendings[resource] !== undefined
                 }
-                icon="send"
+                icon="http"
                 id={LOOSE_REQUEST_TAB_KIND}
                 release={(_tabId, resource) => {
                     requestsStore.getState().forget(resource);
