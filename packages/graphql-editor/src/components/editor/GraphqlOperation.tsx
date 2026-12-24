@@ -38,12 +38,12 @@ export function GraphqlOperation({
     return (
         <GraphqlEditor block={block} modelKey={modelKey} onChange={onChange} schema={schema}>
             <GraphqlDocsSplit>
-                <GraphqlDocsHalf>
-                    <SchemaDocs />
-                </GraphqlDocsHalf>
                 <SplitHalf>
                     <GraphqlQueryEditors variables={variables} />
                 </SplitHalf>
+                <GraphqlDocsHalf>
+                    <SchemaDocs />
+                </GraphqlDocsHalf>
             </GraphqlDocsSplit>
             <GraphqlRail>{children}</GraphqlRail>
         </GraphqlEditor>

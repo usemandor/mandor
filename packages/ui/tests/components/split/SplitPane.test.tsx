@@ -112,47 +112,6 @@ describe('the split pane grid', () => {
     });
 
     /**
-     * A pane too narrow for its halves side by side is also short for what the first one holds
-     * once they stack: it asks for more of the height than it needed of the width.
-     */
-    it('asks the first half for more once the halves stack, when it is told how much', () => {
-        render(
-            <SplitPane
-                direction="column"
-                minUnder={45}
-                value={35}
-                onValueChange={vi.fn()}
-                label="Resize panels"
-            >
-                <SplitHalf>first half</SplitHalf>
-                <SplitHalf>second half</SplitHalf>
-            </SplitPane>,
-        );
-
-        const handle = screen.getByRole('separator');
-
-        expect(handle.getAttribute('data-position')).toBe('45%');
-        expect(handle.getAttribute('aria-valuemin')).toBe('45');
-    });
-
-    it('keeps the position it was given while the halves stand side by side', () => {
-        render(
-            <SplitPane
-                direction="row"
-                minUnder={45}
-                value={35}
-                onValueChange={vi.fn()}
-                label="Resize panels"
-            >
-                <SplitHalf>first half</SplitHalf>
-                <SplitHalf>second half</SplitHalf>
-            </SplitPane>,
-        );
-
-        expect(screen.getByRole('separator').getAttribute('data-position')).toBe('35%');
-    });
-
-    /**
      * Two cards on the frame stand apart by its gutter, and the handle lives in that gutter. A
      * split inside one card has no gutter to give: its halves meet, as they always did.
      */

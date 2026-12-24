@@ -5,36 +5,34 @@ import type { PropsWithChildren } from 'react';
 
 import { useGraphqlEditor } from '../../hooks/useGraphqlEditor.js';
 
-/** The documentation opens on a third of the width, before the editors, as in GraphiQL. */
-const DOCS_SPLIT = 35;
+/** The query opens on two thirds, beside the documentation or over it: it is what is written. */
+const QUERY_SHARE = 65;
+
+/** The narrowest pane read side by side: 260 px of query and 140 of documentation. */
+const SIDE_BY_SIDE_ROOM = 400;
 
 /**
- * Stacked over the editors, in a panel too narrow to stand beside them, it gets almost half the
- * height: less leaves a title and a search box with no room for what the schema says.
- */
-const DOCS_SPLIT_STACKED = 45;
-
-/**
- * The editors and, beside them, the documentation of the schema, on the edge opposite to the rail
- * of buttons. Folded, the editors take the whole width and stay where they were in the tree, so
- * they are not drawn anew; so does the documentation when the rail changes sides.
+ * The editors and the documentation of the schema: beside them, on the edge opposite to the rail
+ * of buttons, or under them in a pane too narrow for both. Folded, the editors take the whole pane
+ * and stay where they were in the tree, so they are not drawn anew; so does the documentation when
+ * the rail changes sides.
  */
 export function GraphqlDocsSplit({ children }: PropsWithChildren) {
     const labels = useMessages('graphql');
     const { docs } = useGraphqlEditor();
-    const [split, setSplit] = useSplit('graphql-docs', DOCS_SPLIT);
-    const { farEdge } = useEditorRailSide();
+    const [split, setSplit] = useSplit('graphql-query-docs', QUERY_SHARE);
+    const { barEdge } = useEditorRailSide();
 
     return (
         <SplitPane
             className="h-full min-h-0 min-w-0 flex-1"
             collapsed={!docs.open}
             direction="fit"
-            initial={DOCS_SPLIT}
+            initial={QUERY_SHARE}
             label={labels('docsSplit')}
-            lead={farEdge}
-            minUnder={DOCS_SPLIT_STACKED}
+            lead={barEdge}
             onValueChange={setSplit}
+            room={SIDE_BY_SIDE_ROOM}
             value={split}
         >
             {children}

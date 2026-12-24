@@ -91,12 +91,12 @@ function LiveEditor({ block, options }: { block: GraphqlBlock; options: DrawOpti
                 schema={{ facts, refresh }}
             >
                 <GraphqlDocsSplit>
-                    <GraphqlDocsHalf>
-                        <SchemaDocs />
-                    </GraphqlDocsHalf>
                     <SplitHalf>
                         <GraphqlQueryEditors variables={NO_VARIABLES} />
                     </SplitHalf>
+                    <GraphqlDocsHalf>
+                        <SchemaDocs />
+                    </GraphqlDocsHalf>
                 </GraphqlDocsSplit>
                 <GraphqlRail>{lead}</GraphqlRail>
             </GraphqlEditor>

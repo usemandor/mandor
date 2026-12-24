@@ -1,3 +1,4 @@
+import { byPart } from '@mandor/ui/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -51,12 +52,27 @@ describe('the editor of a graphql operation', () => {
             '[data-part="graphql-editor"] [data-part="split-pane"]',
         );
 
-        expect(split).not.toHaveAttribute('data-lead');
+        // The query leads from the edge the rail stands at, so the documentation takes the other.
+        expect(split).toHaveAttribute('data-lead', 'end');
 
         fireEvent.contextMenu(screen.getByRole('toolbar', { name: 'Editor actions' }));
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Move left' }));
 
-        expect(split).toHaveAttribute('data-lead', 'end');
+        expect(split).not.toHaveAttribute('data-lead');
+    });
+
+    /** First in the tree is left of the pair or on top of it: the query keeps the larger share. */
+    it('writes the query before the documentation and gives it two thirds', () => {
+        drawGraphqlEditor({ query: '{ a }', variables: '' });
+
+        const split = screen.getByRole('separator', {
+            name: 'Resize the editors and the documentation',
+        }).parentElement;
+        const [first, second] = split?.querySelectorAll(':scope > [data-part="split-half"]') ?? [];
+
+        expect(first).toContainElement(byPart('graphql-query-editors'));
+        expect(second).toContainElement(screen.getByRole('region', { name: 'Documentation' }));
+        expect(split).toHaveAttribute('data-position', '65%');
     });
 
     it('keeps the query in the same editor when the rail changes side or the docs open', async () => {
@@ -67,10 +83,21 @@ describe('the editor of a graphql operation', () => {
 
         const editor = document.querySelector('[data-part="graphql-query-text"]');
 
+        // Open from the start: there is no schema yet. Folded and opened again around the move.
         fireEvent.click(screen.getByRole('button', { name: 'Documentation' }));
+
+        expect(screen.queryByRole('region', { name: 'Documentation' })).toBeNull();
+        expect(document.querySelector('[data-part="graphql-query-text"]')).toBe(editor);
+
         fireEvent.contextMenu(screen.getByRole('toolbar', { name: 'Editor actions' }));
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Move left' }));
 
+        expect(document.querySelector('[data-part="graphql-query-text"]')).toBe(editor);
+        expect(editorCount()).toBe(1);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Documentation' }));
+
+        expect(screen.getByRole('region', { name: 'Documentation' })).toBeVisible();
         expect(document.querySelector('[data-part="graphql-query-text"]')).toBe(editor);
         expect(editorCount()).toBe(1);
     });

@@ -75,6 +75,9 @@ export function GraphqlSections({
                         schema={schema}
                     >
                         <GraphqlDocsSplit>
+                            <SplitHalf>
+                                <GraphqlQueryEditors variables={variables.editor} />
+                            </SplitHalf>
                             <GraphqlDocsHalf>
                                 <SchemaDocs>
                                     <SchemaImportButton
@@ -83,9 +86,6 @@ export function GraphqlSections({
                                     />
                                 </SchemaDocs>
                             </GraphqlDocsHalf>
-                            <SplitHalf>
-                                <GraphqlQueryEditors variables={variables.editor} />
-                            </SplitHalf>
                         </GraphqlDocsSplit>
                         <GraphqlRail />
                     </GraphqlEditor>
