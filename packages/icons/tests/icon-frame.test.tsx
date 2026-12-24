@@ -43,8 +43,8 @@ describe('the icon frame', () => {
         expect(svg?.getAttribute('style')).toBeNull();
     });
 
-    it('steps through the three sizes of the scale', () => {
-        expect(ICON_SIZE_PX).toEqual({ lg: 24, md: 16, sm: 14, xs: 12 });
+    it('steps through the sizes of the scale', () => {
+        expect(ICON_SIZE_PX).toEqual({ lg: 24, md: 16, sm: 14, xl: 32, xs: 12 });
 
         const { container } = render(<AddIcon size="sm" />);
 

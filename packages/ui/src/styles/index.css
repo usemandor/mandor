@@ -148,6 +148,9 @@
     --text-xl: var(--mandor-text-xl-size);
     --text-xl--line-height: var(--mandor-text-xl-line);
     --text-xl--letter-spacing: calc(var(--mandor-text-xl-tracking) * var(--mandor-tracking));
+    --text-2xl: var(--mandor-text-2xl-size);
+    --text-2xl--line-height: var(--mandor-text-2xl-line);
+    --text-2xl--letter-spacing: calc(var(--mandor-text-2xl-tracking) * var(--mandor-tracking));
     --text-code: var(--mandor-text-code-size);
     --text-code--line-height: var(--mandor-text-code-line);
     --text-code--letter-spacing: calc(var(--mandor-text-code-tracking) * var(--mandor-tracking));
@@ -173,6 +176,8 @@
     --spacing-statusbar: var(--mandor-height-statusbar);
     --spacing-sidebar: var(--mandor-width-sidebar);
     --spacing-settings-nav: var(--mandor-width-settings-nav);
+    --spacing-reading: var(--mandor-width-reading);
+    --spacing-page: var(--mandor-width-page);
     --spacing-form: var(--mandor-width-form);
     --spacing-toggle: var(--mandor-width-toggle);
     --spacing-command-center: var(--mandor-width-command-center);
@@ -196,6 +201,7 @@
     --spacing-icon-sm: var(--mandor-icon-sm);
     --spacing-icon-md: var(--mandor-icon-md);
     --spacing-icon-lg: var(--mandor-icon-lg);
+    --spacing-icon-xl: var(--mandor-icon-xl);
     --spacing-icon-app: var(--mandor-icon-app);
     --radius-none: var(--mandor-radius-none);
     --radius-sm: var(--mandor-radius-sm);

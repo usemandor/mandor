@@ -28,8 +28,8 @@ flowchart TB
 Cada componente anida sus `<path>` en `IconFrame`: un `<svg>` de `viewBox="0 0 16 16"` con
 `fill="currentColor"`, `data-part="icon"`, `aria-hidden="true"` y `focusable="false"`. Los
 tamaños son `xs` (12 px, solo dentro de una marca teñida), `sm` (14 px), `md` (16 px, por
-defecto) y `lg` (24 px). El color explícito va por el
-atributo de presentación `color` del frame; sin él, hereda `currentColor`.
+defecto), `lg` (24 px) y `xl` (32 px, junto al título de una página). El color explícito va por
+el atributo de presentación `color` del frame; sin él, hereda `currentColor`.
 
 El proveedor está encapsulado: solo `packages/icons` lee `@vscode/codicons`, solo en generación.
 Lo comprueban la regla `mandor/no-foreign-icon-source`, la frontera `codicons-only-in-icons` de
@@ -68,7 +68,7 @@ function Nuevo() {
 }
 ```
 
-Props de apariencia: `size?: 'xs' | 'sm' | 'md' | 'lg'`, `color?: CSSProperties['color']` y
+Props de apariencia: `size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'`, `color?: CSSProperties['color']` y
 `className`. Sin `weight`, sin handlers, sin children: el icono es decorativo y sale oculto del
 árbol accesible; el control que lo contiene aporta su nombre.
 
