@@ -194,8 +194,10 @@ workspaces/<id>/
   aparta y se restauran los locales. La regla vive también en `.git/info/exclude`, donde ningún
   cambio traído la quita.
 - La sesión guarda la rejilla y las pestañas de cada workspace: cambiar de workspace aparta las del
-  que se deja y devuelve las del que entra, sin cerrar ni conectar nada. Las páginas de la app y
-  los ajustes se quedan en la ventana; una pestaña cerrada se reabre solo en su workspace.
+  que se deja y devuelve las del que entra. Los sockets siguen como estaban, salvo que una conexión
+  automática sin marcar se marca al verse su pestaña, y que dos conexiones con el mismo id no quedan
+  vivas a la vez: entrar en un workspace cierra la del otro. Las páginas de la app y los ajustes se
+  quedan en la ventana; una pestaña cerrada de un workspace se reabre solo en él.
 
 ## Intercambio
 
