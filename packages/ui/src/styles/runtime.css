@@ -889,6 +889,9 @@ textarea,
     grid-template-rows: auto minmax(0, 1fr) auto;
     width: var(--mandor-width-dialog-form);
     --mandor-height-control: var(--mandor-height-control-dialog);
+    --dialog-first-line: calc(var(--mandor-pad-inline-dialog) + var(--mandor-text-lg-size) / 2);
+    /* A dialog stays round in the compact density, and so do the boxes that stand in it. */
+    --mandor-radius-panel: calc(var(--mandor-radius-overlay) - 2px);
 }
 
 [data-part='dialog'][role='alertdialog'] {
@@ -957,31 +960,34 @@ textarea,
 }
 
 /**
- * The title, the way out and the first section stand on one line, the middle of a band as tall as
- * a header. Each offset is that band minus what stands in it, halved, so a change of height in the
- * scale moves the three together. A title too long for one line grows its band downwards and
- * leaves its first line where it was.
+ * A dialog keeps the same air at its four edges: the letters of the title start as far from the
+ * top as from the side. The way out and the first section stand on the line of the title, and each
+ * offset is that line minus half of what stands on it, so a change in the scale moves the three
+ * together. A title too long for one line grows downwards and leaves its first line where it was.
  */
 [data-part='dialog-nav'] {
     grid-area: nav;
-    padding-block-start: calc((var(--mandor-height-header) - var(--mandor-height-row)) / 2);
+    padding-block-start: calc(var(--dialog-first-line) - var(--mandor-height-row) / 2);
 }
 
 [data-part='dialog-header'] {
     grid-area: header;
-    padding-block: calc((var(--mandor-height-header) - var(--mandor-text-lg-line)) / 2);
+    padding-block: calc(var(--dialog-first-line) - var(--mandor-text-lg-line) / 2)
+        calc(var(--mandor-space-base) * 5);
     padding-inline: var(--mandor-pad-inline-dialog);
 }
 
-/* The way out owns a square of the band at the corner, and the title stops short of it. */
+/* The glyph of the way out ends where the body does, and the title stops short of its button. */
 [data-part='dialog']:has(> [data-part='dialog-close']) > [data-part='dialog-header'] {
-    padding-inline-end: var(--mandor-height-header);
+    padding-inline-end: calc(
+        var(--dialog-first-line) + var(--mandor-height-control) / 2 + var(--mandor-gap-control)
+    );
 }
 
 [data-part='dialog-close'] {
     position: absolute;
-    inset-block-start: calc((var(--mandor-height-header) - var(--mandor-height-control)) / 2);
-    inset-inline-end: calc((var(--mandor-height-header) - var(--mandor-height-control)) / 2);
+    inset-block-start: calc(var(--dialog-first-line) - var(--mandor-height-control) / 2);
+    inset-inline-end: calc(var(--dialog-first-line) - var(--mandor-height-control) / 2);
 }
 
 [data-part='dialog-body'] {
