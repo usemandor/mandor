@@ -108,13 +108,18 @@ async function stop(
         return failure('bad-request', request.error.message);
     }
 
-    const stopped = await deps.recorder.stop(request.data.connectionId);
+    try {
+        const stopped = await deps.recorder.stop(request.data.connectionId);
 
-    if (stopped === undefined) {
-        return failure('bad-request', `no recording runs for ${request.data.connectionId}`);
+        if (stopped === undefined) {
+            return failure('bad-request', `no recording runs for ${request.data.connectionId}`);
+        }
+
+        return success(stopped);
+    } catch (error) {
+        // The disk refused the last lines: the file stayed short, so no path and no count of it.
+        return failure('fs-write', String(error));
     }
-
-    return success(stopped);
 }
 
 function status(

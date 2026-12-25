@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -114,6 +115,25 @@ describe('the channels of the recording', () => {
 
         expect(again).toMatchObject({ ok: false, error: { code: 'bad-request' } });
     });
+
+    // skip-policy: /dev/full, the file every write to fails, exists on Linux only.
+    it.skipIf(!existsSync('/dev/full'))(
+        'answers a stop whose file stayed short as a write that failed, with no path',
+        async () => {
+            const { deps, handlers } = harness();
+
+            await picked(handlers, '/dev/full');
+            await handlers.get('record:start')?.({}, { connectionId: 'echo', path: '/dev/full' });
+            deps.recorder.write({
+                connectionId: 'echo',
+                records: [{ at: 0, data: 'hola', direction: 'in' }],
+            });
+
+            const stopped = await handlers.get('record:stop')?.({}, { connectionId: 'echo' });
+
+            expect(stopped).toMatchObject({ ok: false, error: { code: 'fs-write' } });
+        },
+    );
 
     it('answers whether the connection is being written', async () => {
         const { handlers } = harness();
