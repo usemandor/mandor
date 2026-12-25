@@ -34,7 +34,7 @@ export function EmptyState({ children, description, icon, title }: EmptyStatePro
             <h2 className="text-md text-text-primary" id={titleId}>
                 {title}
             </h2>
-            <div className="max-w-90 text-sm text-text-secondary">{description}</div>
+            <div className="max-w-90 text-sm text-balance text-text-secondary">{description}</div>
             {children}
         </div>
     );

@@ -1,7 +1,7 @@
 {
     "name": "Mandor Request",
-    "noTabOpen": "Seleccione o abra un elemento",
-    "noTabOpenBody": "Lo que abra desde el lateral ocupa una pestaña de este grupo.",
+    "noTabOpen": "Selecciona o abre un elemento",
+    "noTabOpenBody": "Lo que abras desde el lateral ocupa una pestaña de este grupo.",
     "settings": "Configuración",
     "windowTitle": "Mandor Request",
     "workspacesSentence": "Cada workspace es un proyecto con sus colecciones, entornos y docs."

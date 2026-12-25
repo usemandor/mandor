@@ -126,7 +126,7 @@ describe('what the connection app declares for the whole window', () => {
     it('says what a group with no tab in it shows', () => {
         render(<GroupGrid />, { wrapper: Wrapper });
 
-        expect(screen.getByText('Seleccione o cree una conexión')).toBeVisible();
+        expect(screen.getByText('Selecciona o crea una conexión')).toBeVisible();
     });
 });
 

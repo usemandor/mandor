@@ -112,7 +112,7 @@
     "discardOperationBody": "No está en ninguna colección: si sigues, se pierde.",
     "discardOperationTitle": "¿Descartar la operación que escribiste?",
     "newConnection": "Nueva conexión",
-    "noConnectionOpen": "Seleccione o cree una conexión",
+    "noConnectionOpen": "Selecciona o crea una conexión",
     "noConnectionOpenBody": "Cada conexión abierta ocupa una pestaña de este grupo.",
     "noMessageOpen": "Ningún mensaje abierto",
     "noMessageOpenBody": "Abre uno desde Colecciones y se envía por esta conexión.",
