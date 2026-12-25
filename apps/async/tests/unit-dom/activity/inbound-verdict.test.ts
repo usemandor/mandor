@@ -1,4 +1,3 @@
-import { dropOriginState } from '@mandor/shell';
 import { loadSchemaChecker } from '@mandor/validate';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -28,7 +27,6 @@ describe('judging the frames that arrive', () => {
         offs.splice(0).forEach((off) => {
             off();
         });
-        dropOriginState();
     });
 
     function provide(schema: string | undefined) {
@@ -90,36 +88,37 @@ describe('judging the frames that arrive', () => {
 
     it('judges a frame once and remembers the verdict for who opens it later', async () => {
         const schemaForChannel = provide(SCHEMA);
+        const entry = { id: 'h' };
 
-        expect(inboundVerdictOf({ id: 'h' })).toBeUndefined();
+        expect(inboundVerdictOf(entry)).toBeUndefined();
 
-        const first = await judgeInbound({ id: 'h' }, recordOf(WRONG));
-        const second = await judgeInbound({ id: 'h' }, recordOf(WRONG));
+        const first = await judgeInbound(entry, recordOf(WRONG));
+        const second = await judgeInbound(entry, recordOf(WRONG));
 
         expect(second).toBe(first);
-        expect(inboundVerdictOf({ id: 'h' })).toBe(first);
+        expect(inboundVerdictOf(entry)).toBe(first);
         expect(schemaForChannel).toHaveBeenCalledTimes(1);
     });
 
-    it('forgets what it judged when the origin is left', async () => {
+    /** What the activity lets go of takes its verdict along: nothing is kept by the name alone. */
+    it('keeps the verdict with the entry and not with its name', async () => {
         provide(SCHEMA);
         await judgeInbound({ id: 'i' }, recordOf(WRONG));
-
-        dropOriginState();
 
         expect(inboundVerdictOf({ id: 'i' })).toBeUndefined();
     });
 
-    it('keeps no more than its limit, dropping the oldest verdict first', async () => {
+    /** The activity keeps up to the most its setting allows: all of those keep their verdict. */
+    it('keeps the verdict of an entry however many are judged after it', async () => {
         provide(SCHEMA);
 
-        await judgeInbound({ id: 'first' }, recordOf(WRONG));
+        const first = { id: 'first' };
+        const judged = await judgeInbound(first, recordOf(WRONG));
 
-        for (let index = 0; index < 512; index += 1) {
+        for (let index = 0; index < 2_000; index += 1) {
             await judgeInbound({ id: `fill-${String(index)}` }, recordOf(RIGHT));
         }
 
-        expect(inboundVerdictOf({ id: 'first' })).toBeUndefined();
-        expect(inboundVerdictOf({ id: 'fill-511' })).toEqual([]);
+        expect(inboundVerdictOf(first)).toBe(judged);
     });
 });
