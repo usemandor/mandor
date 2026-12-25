@@ -37,6 +37,7 @@ export function ConnectionAuthSection({
                 environmentId={environmentId}
                 inheritable
                 inheritedLabel={auth === null ? undefined : messages('inheritedFromWorkspace')}
+                level={`${workspaceId}/${connection.id}`}
                 onChange={(next) => {
                     onConnectionChange({ auth: next });
                 }}
