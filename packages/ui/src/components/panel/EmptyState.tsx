@@ -24,7 +24,7 @@ export function EmptyState({ children, description, icon, title }: EmptyStatePro
     return (
         <div
             aria-labelledby={titleId}
-            className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-gap-control overflow-y-auto p-gap-section text-center"
+            className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-gap-control overflow-y-auto px-gap-group py-gap-section text-center"
             data-part="empty-state"
             role="status"
         >
