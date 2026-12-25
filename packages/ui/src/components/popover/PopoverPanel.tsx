@@ -2,6 +2,7 @@ import { Popover as PopoverPrimitive } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
+import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
 
 /** Air a panel keeps to the edges of the window: a control gap. */
 const WINDOW_MARGIN = 8;
@@ -58,7 +59,7 @@ export function PopoverPanel({
                 side={side}
                 sideOffset={SHAPES[shape].offset}
             >
-                {children}
+                <HeaderActionsContext value={false}>{children}</HeaderActionsContext>
             </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
     );

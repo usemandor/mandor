@@ -2,7 +2,11 @@ import { Collapsible as CollapsiblePrimitive } from 'radix-ui';
 import { createContext, type PropsWithChildren } from 'react';
 import { ChevronRightIcon } from '@mandor/icons';
 
-/** True under the header of a section, where an `IconButton` takes the header's own box, glyph and ink. */
+/**
+ * True under the header of a section, where an `IconButton` takes the header's own box, glyph and
+ * ink. What a button there opens keeps the context of whoever opened it, so every surface that
+ * floats turns it off.
+ */
 export const HeaderActionsContext = createContext(false);
 
 type CollapsibleHeaderProps = PropsWithChildren<{

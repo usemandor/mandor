@@ -5,6 +5,7 @@ import { useFilesDrop } from '../../hooks/useFilesDrop.js';
 import { useFocusOpener } from '../../hooks/useFocusOpener.js';
 import { hasEditToRestore } from '../../lib/held-text.js';
 import { IconButton } from '../button/IconButton.js';
+import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
 import { DialogHeader } from './DialogHeader.js';
 
@@ -68,20 +69,22 @@ export function Dialog({
                             }
                         }}
                     >
-                        <DialogHeader>
-                            <DialogPrimitive.Title className={DIALOG_TITLE}>
-                                {title}
-                            </DialogPrimitive.Title>
-                        </DialogHeader>
-                        {children}
-                        <DialogPrimitive.Close asChild>
-                            <IconButton
-                                data-part="dialog-close"
-                                icon="close"
-                                label={closeLabel}
-                                size="md"
-                            />
-                        </DialogPrimitive.Close>
+                        <HeaderActionsContext value={false}>
+                            <DialogHeader>
+                                <DialogPrimitive.Title className={DIALOG_TITLE}>
+                                    {title}
+                                </DialogPrimitive.Title>
+                            </DialogHeader>
+                            {children}
+                            <DialogPrimitive.Close asChild>
+                                <IconButton
+                                    data-part="dialog-close"
+                                    icon="close"
+                                    label={closeLabel}
+                                    size="md"
+                                />
+                            </DialogPrimitive.Close>
+                        </HeaderActionsContext>
                     </DialogPrimitive.Content>
                 </DialogPrimitive.Overlay>
             </DialogPrimitive.Portal>
