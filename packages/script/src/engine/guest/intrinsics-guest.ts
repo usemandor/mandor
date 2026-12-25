@@ -21,6 +21,7 @@ const I = {
     construct: Reflect.construct,
     species: Symbol.species,
     WeakMap,
+    Proxy,
     toObject: Object,
     Promise,
     resolve: Promise.resolve.bind(Promise),

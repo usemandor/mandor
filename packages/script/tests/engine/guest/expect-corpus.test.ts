@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { EXPECT_GUEST } from '../../../src/engine/guest/expect-guest.js';
 import { newWasmModule, type WasmModule } from '../../../src/engine/wasm-module.js';
-import { fails, HOLDS, thrownBy, outputOf } from './support.js';
+import { HOLDS, fails, thrownBy, lineOf, outputOf } from './support.js';
 
 let wasm: WasmModule;
 
@@ -154,6 +154,29 @@ describe('expect of the guest: corpus of edge cases', () => {
             expect(
                 await answerTo(`mandor.expect(${value}).to.be.an(${JSON.stringify(type)})`),
             ).toBe(answer.replace(' a ', ' an '));
+        });
+    });
+
+    describe('a word there is no assertion for', () => {
+        it.each([
+            ['a flag of chai', 'mandor.expect([1]).to.be.empty', 'empty'],
+            ['a word after not', 'mandor.expect(1).not.to.be.ok', 'ok'],
+            ['a word after a verb', 'mandor.expect(1).to.equal(1).and.oneOf([1])', 'oneOf'],
+            ['a verb that is called', 'mandor.expect([1]).to.deep.equal([1])', 'deep'],
+        ])('throws and names it: %s', async (_name, statement, word) => {
+            expect(await answerTo(statement)).toBe(`Error: mandor.expect has no "${word}"`);
+        });
+
+        it('lets a promise, a log and a symbol read an assertion', async () => {
+            expect(await lineOf(wasm, 'mandor.expect(1).to.equal(1)')).toBe('{}');
+            expect(await answerTo('String(mandor.expect(1).to[Symbol.iterator])')).toBe(HOLDS);
+
+            const output = await outputOf(
+                wasm,
+                'mandor.test("a", async () => { await mandor.expect(1).to.equal(1); });',
+            );
+
+            expect(output.tests).toEqual([{ name: 'a', passed: true }]);
         });
     });
 

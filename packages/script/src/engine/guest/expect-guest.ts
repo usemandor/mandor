@@ -1,7 +1,8 @@
 /**
  * `expect(value)`: assertions in the chai way, a subset and nothing more. The chain words say
  * nothing; `not` flips what comes after; a verb or a flag that fails throws an `AssertionError`
- * that says what was expected and what was received. Needs `I`, `show` and `DEEP_EQUAL_GUEST`.
+ * that says what was expected and what was received. A word outside the subset throws, so a case
+ * that names one never passes without having looked. Needs `I`, `show` and `DEEP_EQUAL_GUEST`.
  */
 export const EXPECT_GUEST = String.raw`
 function fullRepr(value) {
@@ -115,10 +116,27 @@ function assert(spec, actual, args, negated) {
     }
 }
 
+// What the language itself reads of any value: reading one is no mistake of the script.
+const SILENT = { then: 1, catch: 1, toJSON: 1, inspect: 1, toString: 1, valueOf: 1, constructor: 1, stack: 1 };
+
+// The words of self, and only those: any other throws, instead of reading undefined and passing.
+function guarded(self, owner) {
+    const get = (target, key) => {
+        if (typeof key === 'string' && !I.hasOwn(target, key) && !I.hasOwn(SILENT, key)) {
+            throw new I.Error(owner + ' has no ' + I.stringify(key));
+        }
+
+        return target[key];
+    };
+
+    return new I.Proxy(self, { get });
+}
+
 // The words of an assertion of actual, on self: a new object, or one that is also a function.
-function assertion(actual, negated, self = {}) {
-    const same = { get: () => self };
-    const flip = { get: () => assertion(actual, !negated) };
+function assertion(actual, negated, self = {}, owner = 'mandor.expect') {
+    const word = guarded(self, owner);
+    const same = { get: () => word };
+    const flip = { get: () => assertion(actual, !negated, {}, owner) };
 
     I.define(self, 'not', flip);
 
@@ -131,7 +149,7 @@ function assertion(actual, negated, self = {}) {
     for (let index = 0; index < verbs.length; index += 1) {
         const spec = VERBS[verbs[index]];
 
-        self[verbs[index]] = (...args) => { assert(spec, actual, args, negated); return self; };
+        self[verbs[index]] = (...args) => { assert(spec, actual, args, negated); return word; };
     }
 
     const flags = I.keys(FLAGS);
@@ -139,10 +157,10 @@ function assertion(actual, negated, self = {}) {
     for (let index = 0; index < flags.length; index += 1) {
         const spec = FLAGS[flags[index]];
 
-        I.define(self, flags[index], { get: () => { assert(spec, actual, [], negated); return self; } });
+        I.define(self, flags[index], { get: () => { assert(spec, actual, [], negated); return word; } });
     }
 
-    return self;
+    return word;
 }
 
 function expect(actual) {

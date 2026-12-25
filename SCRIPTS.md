@@ -107,7 +107,8 @@ activity line of the scripts (Mandor Realtime).
 - Flags read as properties: `true`, `false`, `null`, `undefined`, `exist`.
 
 A failed assertion throws an `AssertionError` that says what was expected and what was received.
-Plugins, `should`, `assert` and the rest of chai are not there.
+Plugins, `should`, `assert` and the rest of chai are not there: a word of theirs, after `expect` or
+`response.to`, throws and says which one.
 
 ### `console`
 
@@ -290,8 +291,9 @@ What the bulb converts:
 | `postman.setEnvironmentVariable`, `getEnvironmentVariable`, `setGlobalVariable`, `getGlobalVariable`                  |                                                                               | `mandor.variables.set`, `.get`                  |
 
 Values set this way are script variables: they stay on this machine and are never written to the
-environment. `pm.expect` keeps to the subset of assertions above. A header added as anything
-but an object with `key` and `value` stays as it was.
+environment. A chain of `expect` or `response.to` with a word that Mandor does not have stays
+whole, as it came. A header added as anything but an object with `key` and `value` stays as it
+was.
 
 What the bulb leaves, and how to write it by hand:
 
