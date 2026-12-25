@@ -1,6 +1,7 @@
-import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
 import type { WorkspaceData } from '@mandor/interop-core';
 import { inTurn, turnOver, turnsAsked, workspaceDataOf } from '@mandor/store-fs';
+
+import { schemaBytesInForce } from '../limits/limits-in-force.js';
 
 /** What one read of an export is of. */
 export type ExportSource = {
@@ -102,5 +103,5 @@ function isSame(one: ExportSource, other: ExportSource): boolean {
 }
 
 function readFromDisk({ root, workspaceId, collection }: ExportSource): Promise<WorkspaceData> {
-    return workspaceDataOf(root, workspaceId, { schemaBytes: MAX_SCHEMA_BYTES, collection });
+    return workspaceDataOf(root, workspaceId, { schemaBytes: schemaBytesInForce(), collection });
 }

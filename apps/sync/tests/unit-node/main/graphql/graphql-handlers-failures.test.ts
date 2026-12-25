@@ -1,13 +1,17 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { closeRepo } from '@mandor/host/testing';
+import { closeRepo, limitsInForce, setLimitsInForce } from '@mandor/host/testing';
 import { CHANNELS } from '@mandor/ipc';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { payload, useGraphqlWorld } from './support/graphql-world.js';
 
 const world = useGraphqlWorld();
+
+afterEach(() => {
+    setLimitsInForce(null);
+});
 
 describe('the channels of the schema of a server, when they cannot answer', () => {
     it('answers no schema while the url holds a variable, and asks a server that is not there', async () => {
@@ -39,6 +43,14 @@ describe('the channels of the schema of a server, when they cannot answer', () =
             await world.ipc.call(CHANNELS.graphqlIntrospect, payload('{{baseUrl}}/huge')),
         ).toMatchObject({ ok: false, error: { code: 'request-too-large' } });
         expect(await readdir(join(world.root, '.mandor', 'bodies')).catch(() => [])).toEqual([]);
+    });
+
+    it('reads an answer past the shipped size once the limit is raised', async () => {
+        setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
+
+        expect(
+            await world.ipc.call(CHANNELS.graphqlIntrospect, payload('{{baseUrl}}/huge')),
+        ).toMatchObject({ ok: false, error: { code: 'graphql-introspection' } });
     });
 
     /**

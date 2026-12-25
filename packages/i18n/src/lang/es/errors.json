@@ -33,7 +33,7 @@
     "graphql-schema-not-json": "El archivo empieza como JSON pero no es JSON válido.",
     "graphql-schema-no-schema": "El archivo no tiene un schema GraphQL: ni SDL ni el resultado de una introspección.",
     "graphql-schema-invalid": "El schema GraphQL del archivo no es válido.",
-    "graphql-schema-too-large": "El schema GraphQL pesa más de lo que Mandor lee: 16 MiB.",
+    "graphql-schema-too-large": "El schema pesa más que el límite de Configuración.",
     "graphql-schema-closed": "Conecta primero: el schema se pide por la conexión abierta.",
     "graphql-schema-missing": "Ese schema GraphQL ya no está en el workspace.",
     "conflict-open": "Todavía hay puntos sin elegir, así que no se cambió nada.",

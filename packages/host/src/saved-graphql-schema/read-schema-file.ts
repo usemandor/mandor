@@ -1,10 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 
-import { MAX_SCHEMA_BYTES, schemaFromText, type SchemaRefusal } from '@mandor/graphql';
+import { schemaFromText, type SchemaRefusal } from '@mandor/graphql';
 import type { ErrorCode } from '@mandor/ipc';
 import { entityNameSchema } from '@mandor/schema';
 
+import { schemaBytesInForce } from '../limits/limits-in-force.js';
 import { GraphqlSchemaRefusedError } from './graphql-schema-refused-error.js';
 
 /** Why a text holds no schema, as the code the window explains it by. */
@@ -31,11 +32,12 @@ export async function readSchemaFile(path: string, untitled: string): Promise<Sc
     const { size } = await stat(path);
     const stem = basename(path, extname(path));
     const name = entityNameSchema.safeParse(stem).success ? stem : untitled;
+    const limit = schemaBytesInForce();
 
-    if (size > MAX_SCHEMA_BYTES) {
+    if (size > limit) {
         throw new GraphqlSchemaRefusedError(
             'graphql-schema-too-large',
-            `The schema weighs ${String(size)} bytes, over ${String(MAX_SCHEMA_BYTES)}`,
+            `The schema weighs ${String(size)} bytes, over ${String(limit)}`,
         );
     }
 

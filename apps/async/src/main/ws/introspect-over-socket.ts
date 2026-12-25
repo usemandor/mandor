@@ -1,12 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    firstErrorMessage,
-    INTROSPECTION_QUERY,
-    MAX_SCHEMA_BYTES,
-    schemaOfAnswer,
-} from '@mandor/graphql';
-import { failureOf } from '@mandor/host';
+import { firstErrorMessage, INTROSPECTION_QUERY, schemaOfAnswer } from '@mandor/graphql';
+import { failureOf, schemaBytesInForce } from '@mandor/host';
 import {
     failure,
     success,
@@ -151,10 +146,12 @@ async function askSocket(deps: SchemaDeps, connectionId: string): Promise<Result
 }
 
 function introspectionOf(answer: unknown): Result<GraphqlSchemaCache['introspection']> {
-    if (Buffer.byteLength(JSON.stringify(answer)) > MAX_SCHEMA_BYTES) {
+    const limit = schemaBytesInForce();
+
+    if (Buffer.byteLength(JSON.stringify(answer)) > limit) {
         return failure(
             'graphql-schema-too-large',
-            `The schema is bigger than ${String(MAX_SCHEMA_BYTES / BYTES_PER_MIB)} MiB`,
+            `The schema is bigger than ${String(limit / BYTES_PER_MIB)} MiB`,
         );
     }
 

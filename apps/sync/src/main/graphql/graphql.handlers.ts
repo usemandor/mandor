@@ -1,5 +1,5 @@
-import { INTROSPECTION_QUERY, MAX_SCHEMA_BYTES } from '@mandor/graphql';
-import type { HandlerIpc } from '@mandor/host';
+import { INTROSPECTION_QUERY } from '@mandor/graphql';
+import { schemaBytesInForce, type HandlerIpc } from '@mandor/host';
 import {
     CHANNELS,
     failure,
@@ -91,14 +91,15 @@ const introspect: Work<GraphqlSchemaKept> = async (context, input, signal) => {
         return key;
     }
 
+    const limit = schemaBytesInForce();
     const dispatched = await dispatchItem(
         context,
         questionOf(input),
         {
             // Nothing names a schema spilled to disk, so nothing would remove it: past the most
             // main reads, the question dies instead, and no byte of it is kept.
-            spillThresholdBytes: MAX_SCHEMA_BYTES + 1,
-            maxResponseBytes: MAX_SCHEMA_BYTES,
+            spillThresholdBytes: limit + 1,
+            maxResponseBytes: limit,
         },
         signal,
     );

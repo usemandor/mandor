@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { limitsInForce, setLimitsInForce } from '@mandor/host/testing';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import type { GraphqlSchemaCache } from '@mandor/schema';
 import {
@@ -25,6 +26,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    setLimitsInForce(null);
     await sockets.close();
     await sockets.stop();
 });
@@ -61,6 +63,18 @@ describe('asking an open GraphQL socket for its schema', () => {
         });
         expect(JSON.stringify(answer)).toContain('"hello"');
         await expect(kept()).resolves.toEqual(answer);
+    });
+
+    /** The smallest answer is past a limit of nothing: what rules is the setting, read on asking. */
+    it('keeps no schema past the limit the person chose', async () => {
+        await sockets.openAndWait();
+        setLimitsInForce({ ...limitsInForce(), schemaMb: 0 });
+
+        await expect(introspect()).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'graphql-schema-too-large' },
+        });
+        await expect(kept()).resolves.toEqual({ ok: true, value: null });
     });
 
     /** The connection dials what the script chose: the schema is kept under that same server. */

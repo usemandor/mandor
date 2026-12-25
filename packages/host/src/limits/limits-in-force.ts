@@ -1,5 +1,5 @@
 import type { LimitsConfigureRequest } from '@mandor/ipc';
-import { resolvePreferenceValues } from '@mandor/schema';
+import { MIB_BYTES, resolvePreferenceValues } from '@mandor/schema';
 
 // Main keeps one set per process: the window hands its own over when it is up and at each change,
 // and until then the ones Mandor ships hold.
@@ -26,4 +26,9 @@ export function limitsInForce(): LimitsConfigureRequest {
 /** Takes what the window chose; `null` goes back to what Mandor ships. */
 export function setLimitsInForce(limits: LimitsConfigureRequest | null): void {
     chosen = limits;
+}
+
+/** The most a GraphQL schema may weigh now, in bytes, wherever it comes from. */
+export function schemaBytesInForce(): number {
+    return limitsInForce().schemaMb * MIB_BYTES;
 }

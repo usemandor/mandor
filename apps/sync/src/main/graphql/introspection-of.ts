@@ -1,12 +1,11 @@
-import { MAX_SCHEMA_BYTES, schemaOfAnswer, type GraphqlAnswer } from '@mandor/graphql';
+import { schemaOfAnswer, type GraphqlAnswer } from '@mandor/graphql';
+import { limitsInForce } from '@mandor/host';
 import { graphqlSchemaCacheSchema, type GraphqlSchemaCache } from '@mandor/schema';
 import type { SyncResponse } from '@mandor/transport-sync';
 
 export type IntrospectionResult =
     | { ok: true; introspection: GraphqlSchemaCache['introspection'] }
     | { ok: false; message: string };
-
-const BYTES_PER_MIB = 1_048_576;
 
 /** The introspection as the cache keeps it: loose, so what the server sent is written back whole. */
 const INTROSPECTION = graphqlSchemaCacheSchema.shape.introspection;
@@ -30,7 +29,7 @@ export function introspectionOf(response: SyncResponse): IntrospectionResult {
     if (response.body.kind !== 'inline') {
         return {
             ok: false,
-            message: `The schema is bigger than ${String(MAX_SCHEMA_BYTES / BYTES_PER_MIB)} MiB`,
+            message: `The schema is bigger than ${String(limitsInForce().schemaMb)} MiB`,
         };
     }
 
