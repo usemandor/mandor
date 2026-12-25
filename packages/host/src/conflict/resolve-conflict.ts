@@ -11,8 +11,9 @@ import {
     removeConflict,
 } from '@mandor/store-fs';
 
-import { requestSync } from '../origin/origin-runtime.js';
+import { announceImport, requestSync } from '../origin/origin-runtime.js';
 import { announceConflictsChanged } from '../repo/conflict-events.js';
+import { entitiesOfPaths } from '../repo/entities-of-paths.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { trackWrite } from '../runtime/write-drain.js';
 import { clashOfRecord } from './clash-of-record.js';
@@ -52,7 +53,7 @@ async function writeAnswered(root: string, path: string, text: string | null): P
  * Closes a clash with the answers of a person. The merge runs again over the file as it is now
  * and the three texts the record kept, so an answer finds its question by id; if any question is
  * left open the clash stays as it was and nothing is written. What lands is committed in the act,
- * and the sync that was waiting for the clash goes on.
+ * the window is told to read the entity again, and the sync that was waiting goes on.
  */
 export async function resolveConflict(
     root: string,
@@ -83,6 +84,8 @@ export async function resolveConflict(
         await writeAnswered(root, record.path, merged.text);
         await removeConflict(root, id);
     });
+    // The window holds the text from before the answers: a tab open on it reads them now.
+    announceImport(root, entitiesOfPaths([record.path]));
     announceConflictsChanged(root);
     requestSync();
 }

@@ -6,8 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConflictOpenError } from '../../src/conflict/conflict-open-error.js';
 import { keepMine, resolveConflict } from '../../src/conflict/resolve-conflict.js';
+import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { onConflictsChanged } from '../../src/repo/conflict-events.js';
-import { forgetTexts } from '../../src/repo/known-texts.js';
+import { guardedWrite } from '../../src/repo/guarded-write.js';
+import { forgetTexts, rememberText } from '../../src/repo/known-texts.js';
 import { mergeDivergence } from '../../src/sync/merge-divergence.js';
 import { stepDepsOf } from '../../src/sync/step-deps.js';
 import { syncStep } from '../../src/sync/sync-step.js';
@@ -22,9 +24,12 @@ import {
 } from '../sync/two-machines.js';
 import { clashedRequest } from './clashed-request.js';
 
-const requestSync = vi.hoisted(() => vi.fn());
+const { announceImport, requestSync } = vi.hoisted(() => ({
+    announceImport: vi.fn(),
+    requestSync: vi.fn(),
+}));
 
-vi.mock('../../src/origin/origin-runtime.js', () => ({ requestSync }));
+vi.mock('../../src/origin/origin-runtime.js', () => ({ announceImport, requestSync }));
 
 let machines: TwoMachines;
 
@@ -41,6 +46,7 @@ const seeded = machinesOf({ ...SEED, [ITEM]: clashedRequest({}) }, (built) =>
 afterEach(async () => {
     forgetTexts(machines.mine.root);
     vi.unstubAllEnvs();
+    announceImport.mockClear();
     requestSync.mockClear();
     await removeMachines(machines);
 });
@@ -153,6 +159,41 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         expect(await textOf(ITEM)).toBe(theirs);
         expect((await listConflicts(machines.mine.root)).conflicts).toEqual([]);
         expect(requestSync).toHaveBeenCalledTimes(1);
+    });
+});
+
+/** The tab of the clashed request was open on the provisional text while the clash was answered. */
+describe('the window after a clash is resolved', () => {
+    it('is told which entity changed, so the open tab reads the choice', async () => {
+        const id = await clashed();
+
+        await resolveConflict(machines.mine.root, id, ANSWERS);
+
+        expect(announceImport).toHaveBeenCalledWith(machines.mine.root, [
+            { area: 'collections', workspaceId: 'pagos', path: 'login' },
+        ]);
+    });
+
+    it('does not undo the choice with a write made over what it had read', async () => {
+        const id = await clashed();
+        const { root } = machines.mine;
+        const held = await textOf(ITEM);
+        const typed = (base: string) => base.replace('name: Login', 'name: Login nuevo');
+
+        rememberText(root, ITEM, held);
+        await resolveConflict(root, id, ANSWERS);
+
+        await guardedWrite({
+            root,
+            path: ITEM,
+            change: { kind: 'update-item', name: 'Login' },
+            oursFrom: (base) => typed(base ?? ''),
+            write: () => writeFile(join(root, ITEM), typed(held), 'utf8'),
+        });
+        await flushCommits(root);
+
+        expect(await textOf(ITEM)).toContain('value: text/csv');
+        expect(await textOf(ITEM)).toContain('name: Login nuevo');
     });
 });
 
