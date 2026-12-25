@@ -12,7 +12,7 @@ import { useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
 import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
 import { bodyFileOf } from '../../lib/body-file.js';
-import { bodyAfterKindChange } from './body-kinds.js';
+import { changeBodyKind } from './change-body-kind.js';
 import { RequestBodyChoices } from './RequestBodyChoices.js';
 import { RequestBodyRail } from './RequestBodyRail.js';
 import { RequestBodyView } from './RequestBodyView.js';
@@ -23,7 +23,7 @@ type RequestBodyEditorProps = {
     environment: Environment | undefined;
     /** The JSON Schema the body promises, as text; the margin checks the content against it. */
     bodySchema?: string | undefined;
-    /** Who owns the text: two views of one request share the document and its undo. */
+    /** The resource that owns the text: two views of one request share the document and its undo. */
     modelKey: string;
     onChange: (body: RequestBody) => void;
     /** The body the schema asks for, or nothing for a body that has none to ask. */
@@ -83,7 +83,7 @@ export function RequestBodyEditor({
     }
 
     const onTypeChange = (type: RequestBodyType) => {
-        onChange(bodyAfterKindChange(body, type));
+        onChange(changeBodyKind(modelKey, body, type));
     };
 
     return (
