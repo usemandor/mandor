@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { bundledPackages } from '../notices/bundled-packages.mjs';
+import { libraryFiles } from './library-files.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -49,6 +50,7 @@ export function appBuildConfig({ appDir, mainEntry }) {
                     onwarn: quietDependencyWarnings,
                 },
             },
+            resolve: { alias: libraryFiles },
             plugins: [noted('main')],
         },
         preload: {

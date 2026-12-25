@@ -3,10 +3,11 @@
  * The built command line, run as a CI job runs it: on whatever node runs this script, against the
  * example repo in `smoke-repo/` and a server on this machine. It proves what the tests of the
  * sources cannot: that the build starts on that node, loads its worker and the engine of the
- * scripts, reads a repo from disk, and exits with the code and the report a job reads; that the
- * license of Mandor and the notices of what it bundles travel with it; and that it holds as a
- * process: a reader that leaves early, the SIGTERM of a cancelled job, an agent that leaves while
- * its writes are in flight, and no run leaving its temporary folder behind.
+ * scripts, reads a repo from disk, writes and reads every format of the exchange, and exits with
+ * the code and the report a job reads; that the license of Mandor and the notices of what it
+ * bundles travel with it; and that it holds as a process: a reader that leaves early, the SIGTERM
+ * of a cancelled job, an agent that leaves while its writes are in flight, and no run leaving its
+ * temporary folder behind.
  *
  * Usage: `node tools/cli/smoke-cli.mjs <entry> [version]`, where `<entry>` is the `mandor.mjs` of
  * a build or of an installed package, and `[version]` the one it must say it is, when known.
@@ -18,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { expectThat, outcome, startMandor } from './smoke-child.mjs';
+import { smokeExchange } from './smoke-exchange.mjs';
 import { smokeMcp } from './smoke-mcp.mjs';
 
 const REPO = join(import.meta.dirname, 'smoke-repo');
@@ -269,6 +271,7 @@ async function main(entry, expected) {
         await mkdir(place.tmp);
         await smokeCommands(place, expected);
         await smokeFormat(place);
+        await smokeExchange(place);
         await smokeClosedPipe(place);
         await smokeSigterm(place);
         await smokeMcp(place);

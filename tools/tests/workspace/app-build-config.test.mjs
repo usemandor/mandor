@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,6 +42,17 @@ describe('the build every Electron app shares (appBuildConfig)', () => {
             expect(installed.filter((name) => name.startsWith('@mandor/'))).toEqual([]);
         },
     );
+
+    /**
+     * The Bruno library requires `ohm-js`, whose file for bundlers holds a `default` alone: from
+     * there `grammar` is missing and every Bruno document fails, in the built app only.
+     */
+    it('takes the grammar library of Bruno from the file node loads, with its functions', () => {
+        const { main } = appBuildConfig({ appDir: APP_DIR, mainEntry: 'src/main/start-async.ts' });
+        const library = createRequire(import.meta.url)(main.resolve.alias['ohm-js']);
+
+        expect(library.grammar('Greeting { Exp = "hi" }').match('hi').succeeded()).toBe(true);
+    });
 
     it('lays the preload out as one CommonJS file and bundles all it imports', () => {
         const { preload } = appBuildConfig({
