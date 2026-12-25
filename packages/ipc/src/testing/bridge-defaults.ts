@@ -98,6 +98,7 @@ export function defaultGlobals(): CoreBridge['globals'] {
 export function defaultCollections(): CoreBridge['collections'] {
     return {
         tree: () => Promise.resolve(success([])),
+        part: () => Promise.resolve(success({ standing: [], nodes: [] })),
         move: () => Promise.resolve(success({})),
         reorder: () => Promise.resolve(success({})),
         renameFolder: () => Promise.resolve(success({})),

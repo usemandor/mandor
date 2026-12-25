@@ -17,6 +17,7 @@ export const CHANNELS = {
     workspaceRename: 'workspace:rename',
     workspaceDelete: 'workspace:delete',
     collectionTree: 'collections:tree',
+    collectionPart: 'collections:part',
     collectionMove: 'collections:move',
     collectionReorder: 'collections:reorder',
     collectionRenameFolder: 'collections:rename-folder',

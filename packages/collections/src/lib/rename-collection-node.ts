@@ -31,5 +31,5 @@ export async function renameCollectionNode(
         return;
     }
 
-    await loadCollection(workspaceId);
+    await loadCollection(workspaceId, [node.path]);
 }

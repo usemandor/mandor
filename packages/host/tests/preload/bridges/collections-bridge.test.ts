@@ -11,6 +11,7 @@ describe('the collection bridge of the preload', () => {
         const bridge = createCollectionsBridge(createBridgeCall(ipc));
 
         await bridge.tree({ workspaceId: 'ws' });
+        await bridge.part({ workspaceId: 'ws', collections: ['folder'] });
         await bridge.move({
             workspaceId: 'ws',
             from: 'folder/echo',
@@ -32,6 +33,7 @@ describe('the collection bridge of the preload', () => {
 
         expect(ipc.calls).toEqual([
             [CHANNELS.collectionTree, { workspaceId: 'ws' }],
+            [CHANNELS.collectionPart, { workspaceId: 'ws', collections: ['folder'] }],
             [
                 CHANNELS.collectionMove,
                 { workspaceId: 'ws', from: 'folder/echo', to: 'other', kind: 'item', before: null },

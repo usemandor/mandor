@@ -46,7 +46,7 @@ import { rememberText } from '../repo/known-texts.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { writeInRepo } from '../repo/write-in-repo.js';
-import { readTree } from './collection-tree.js';
+import { readPart, readTree } from './collection-tree.js';
 import { holderName, nodeName } from './node-names.js';
 import { searchCollection } from './search-collection.js';
 
@@ -182,6 +182,7 @@ const remove = rootedHandler(collectionDeleteRequestSchema, async (root, { works
 function handlersOf(reporting: UnreadableDeps) {
     return [
         [CHANNELS.collectionTree, readTree(reporting)],
+        [CHANNELS.collectionPart, readPart(reporting)],
         [CHANNELS.collectionMove, move],
         [CHANNELS.collectionReorder, reorder],
         [CHANNELS.collectionRenameFolder, renamer('rename-folder', renameFolder)],

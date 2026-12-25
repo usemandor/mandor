@@ -1,13 +1,71 @@
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
 import { loadCollection } from '../src/lib/load-collection.js';
+import { TWO_FOLDERS } from './support/two-folders.js';
+
+const WORKSPACE = 'events';
+const BOTH = ['pedidos', 'envios'];
+
+const [ORDERS, SHIPMENTS] = TWO_FOLDERS as [CollectionNode, CollectionNode];
+
+type Answer = (nodes: CollectionNode[], standing?: string[]) => void;
+
+type HeldMain = {
+    /** What each read asked for, in turn: the whole tree, or some of its collections. */
+    asked: ('whole' | string[])[];
+    /** Answers the next read, waiting for it to be asked for. */
+    answer: (...answer: Parameters<Answer>) => Promise<void>;
+};
+
+/** Main, answering each read when the test says. */
+function heldMain(): HeldMain {
+    const asked: HeldMain['asked'] = [];
+    const answers: Answer[] = [];
+    let answered = 0;
+
+    vi.spyOn(bridge.collections, 'tree').mockImplementation(() => {
+        asked.push('whole');
+
+        return new Promise((resolve) => {
+            answers.push((nodes) => {
+                resolve(success(nodes));
+            });
+        });
+    });
+    vi.spyOn(bridge.collections, 'part').mockImplementation(({ collections }) => {
+        asked.push(collections);
+
+        return new Promise((resolve) => {
+            answers.push((nodes, standing = []) => {
+                resolve(success({ standing, nodes }));
+            });
+        });
+    });
+
+    return {
+        asked,
+        answer: async (...answer) => {
+            const turn = answered;
+
+            answered += 1;
+            await vi.waitFor(() => {
+                expect(answers.length).toBeGreaterThan(turn);
+            });
+            answers[turn]?.(...answer);
+        },
+    };
+}
 
 function item(name: string): CollectionNode {
     return { kind: 'item', itemKind: 'message', name, path: name, tags: [] };
+}
+
+function onScreen(): string[] {
+    return collectionStore.getState().nodes.map((node) => node.name);
 }
 
 afterEach(() => {
@@ -16,26 +74,169 @@ afterEach(() => {
 });
 
 describe('loadCollection', () => {
+    it('reads the whole tree of a workspace it does not hold', async () => {
+        const main = heldMain();
+        const done = loadCollection(WORKSPACE, ['pedidos']);
+
+        await main.answer(TWO_FOLDERS);
+        await done;
+
+        expect(main.asked).toEqual(['whole']);
+        expect(onScreen()).toEqual(['Pedidos', 'Envios']);
+        expect(collectionStore.getState().treeOf).toBe(WORKSPACE);
+    });
+
+    it('reads only the collections that changed, and leaves the rest as it was', async () => {
+        const main = heldMain();
+
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+
+        const done = loadCollection(WORKSPACE, ['pedidos/pedido-creado', 'pedidos', '']);
+
+        await main.answer([{ ...ORDERS, name: 'Orders' }], BOTH);
+        await done;
+
+        expect(main.asked).toEqual([['pedidos']]);
+        expect(onScreen()).toEqual(['Orders', 'Envios']);
+        expect(collectionStore.getState().nodes[1]).toBe(SHIPMENTS);
+    });
+
+    it('puts a new collection where it stands, and lets go of one that is gone', async () => {
+        const main = heldMain();
+
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+
+        const done = loadCollection(WORKSPACE, ['nueva', 'pedidos']);
+
+        await main.answer([{ ...ORDERS, name: 'New', path: 'nueva' }], ['nueva', 'envios']);
+        await done;
+
+        expect(onScreen()).toEqual(['New', 'Envios']);
+    });
+
+    it('reads the whole tree when a collection stands that it was not told of', async () => {
+        const main = heldMain();
+
+        collectionStore.getState().setNodes([ORDERS], WORKSPACE);
+
+        const done = loadCollection(WORKSPACE, ['pedidos']);
+
+        await main.answer([ORDERS], BOTH);
+        await main.answer(TWO_FOLDERS);
+        await done;
+
+        expect(main.asked).toEqual([['pedidos'], 'whole']);
+        expect(onScreen()).toEqual(['Pedidos', 'Envios']);
+    });
+
+    it('reads once more, after what is being read, all that changed meanwhile', async () => {
+        const main = heldMain();
+
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+
+        const first = loadCollection(WORKSPACE, ['pedidos']);
+
+        await vi.waitFor(() => {
+            expect(main.asked).toEqual([['pedidos']]);
+        });
+
+        const rest = [
+            loadCollection(WORKSPACE, ['envios']),
+            loadCollection(WORKSPACE, ['pedidos/pedido-creado']),
+        ];
+
+        await main.answer([{ ...ORDERS, name: 'Once' }], BOTH);
+        await first;
+        expect(onScreen()).toEqual(['Once', 'Envios']);
+
+        await main.answer([{ ...ORDERS, name: 'Twice' }, SHIPMENTS], BOTH);
+        await Promise.all(rest);
+        expect(onScreen()).toEqual(['Twice', 'Envios']);
+        expect(main.asked).toEqual([['pedidos'], ['envios', 'pedidos']]);
+    });
+
+    it('reads the whole tree next when that is among what was asked meanwhile', async () => {
+        const main = heldMain();
+
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+
+        const first = loadCollection(WORKSPACE, ['pedidos']);
+
+        await vi.waitFor(() => {
+            expect(main.asked).toHaveLength(1);
+        });
+
+        const rest = [
+            loadCollection(WORKSPACE, ['envios']),
+            loadCollection(WORKSPACE),
+            loadCollection(WORKSPACE, ['pedidos']),
+        ];
+
+        await main.answer([ORDERS], BOTH);
+        await main.answer([SHIPMENTS]);
+        await Promise.all([first, ...rest]);
+
+        expect(main.asked).toEqual([['pedidos'], 'whole']);
+        expect(onScreen()).toEqual(['Envios']);
+    });
+
     it('keeps on screen the tree of the workspace asked for last, whichever answers last', async () => {
-        const answers = new Map<string, (nodes: CollectionNode[]) => void>();
+        const main = heldMain();
 
-        vi.spyOn(bridge.collections, 'tree').mockImplementation(
-            ({ workspaceId }) =>
-                new Promise((resolve) => {
-                    answers.set(workspaceId, (nodes) => {
-                        resolve(success(nodes));
-                    });
-                }),
-        );
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
 
-        const left = loadCollection('left');
+        const left = loadCollection(WORKSPACE, ['pedidos']);
+
+        await vi.waitFor(() => {
+            expect(main.asked).toHaveLength(1);
+        });
+
+        const waiting = loadCollection(WORKSPACE, ['envios']);
+        const late = main.answer;
         const opened = loadCollection('opened');
 
-        answers.get('opened')?.([item('opened')]);
-        await opened;
-        answers.get('left')?.([item('left')]);
-        await left;
+        await vi.waitFor(() => {
+            expect(main.asked).toEqual([['pedidos'], 'whole']);
+        });
+        await late([{ ...ORDERS, name: 'Late' }], BOTH);
+        await Promise.all([left, waiting]);
+        expect(onScreen()).toEqual(['Pedidos', 'Envios']);
 
-        expect(collectionStore.getState().nodes.map((node) => node.name)).toEqual(['opened']);
+        await main.answer([item('opened')]);
+        await opened;
+
+        expect(onScreen()).toEqual(['opened']);
+        expect(main.asked).toEqual([['pedidos'], 'whole']);
+    });
+
+    it('says why something could not be read, leaves the tree as it was and reads on', async () => {
+        const part = vi
+            .spyOn(bridge.collections, 'part')
+            .mockResolvedValue(failure('fs-read', 'x'));
+        const tree = vi
+            .spyOn(bridge.collections, 'tree')
+            .mockResolvedValue(failure('fs-permission', 'x'));
+
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+        await loadCollection(WORKSPACE, ['pedidos']);
+
+        expect(collectionStore.getState().error).toBe('fs-read');
+        expect(onScreen()).toEqual(['Pedidos', 'Envios']);
+
+        await loadCollection(WORKSPACE);
+
+        expect(collectionStore.getState().error).toBe('fs-permission');
+        expect(onScreen()).toEqual(['Pedidos', 'Envios']);
+
+        part.mockRejectedValueOnce(new Error('main went away'));
+        tree.mockResolvedValue(success([ORDERS]));
+
+        const refused = loadCollection(WORKSPACE, ['pedidos']);
+        const next = refused.catch(() => undefined).then(() => loadCollection(WORKSPACE));
+
+        await expect(refused).rejects.toThrow('main went away');
+        await next;
+
+        expect(onScreen()).toEqual(['Pedidos']);
     });
 });

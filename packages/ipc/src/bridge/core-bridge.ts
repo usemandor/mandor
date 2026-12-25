@@ -21,7 +21,11 @@ import type {
     CollectionSearchHit,
     CollectionSearchRequest,
 } from '../collection/collection-search.js';
-import type { CollectionTreeRequest } from '../collection/collection-tree.js';
+import type {
+    CollectionPart,
+    CollectionPartRequest,
+    CollectionTreeRequest,
+} from '../collection/collection-tree.js';
 import type { ImportArea } from '../import/import-area.js';
 import type { DocBridge } from '../doc/doc-bridge.js';
 import type { SavedGraphqlSchemaArea } from '../saved-graphql-schema/saved-graphql-schema-area.js';
@@ -84,6 +88,8 @@ export type CoreBridge = {
     collections: {
         /** Structure, names and order of one workspace. Bodies stay on disk until one is opened. */
         tree: (input: CollectionTreeRequest) => Promise<Result<CollectionNode[]>>;
+        /** The same for some collections, with the name of every one that stands, in order. */
+        part: (input: CollectionPartRequest) => Promise<Result<CollectionPart>>;
         move: (input: CollectionMoveRequest) => Promise<Result<Empty>>;
         /** Arranges the siblings of one folder, which is the one file a reorder writes. */
         reorder: (input: CollectionReorderRequest) => Promise<Result<Empty>>;

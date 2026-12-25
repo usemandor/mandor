@@ -62,7 +62,7 @@ async function collectionsOf(
 ): Promise<CollectionNode[]> {
     return routes === undefined
         ? (await readCollectionTree(root, workspaceId)).nodes
-        : readCollectionsOf(root, workspaceId, routes);
+        : (await readCollectionsOf(root, workspaceId, routes)).nodes;
 }
 
 /** Every note, with the hash of what it says: one already there word for word is not brought. */

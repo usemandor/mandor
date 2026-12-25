@@ -30,5 +30,8 @@ export async function removeCollectionNodes(
         blankItemTabs(workspaceId, node);
     }
 
-    await loadCollection(workspaceId);
+    await loadCollection(
+        workspaceId,
+        nodes.map(({ path }) => path),
+    );
 }

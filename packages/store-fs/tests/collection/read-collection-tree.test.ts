@@ -1,11 +1,17 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { CollectionSetNode } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createWorkspace, writeRepoTree, readCollectionTree } from '../../src/index.js';
+import {
+    collectionDir,
+    createWorkspace,
+    readCollectionsOf,
+    readCollectionTree,
+    writeRepoTree,
+} from '../../src/index.js';
 import { mountCollection, TWO_FOLDERS } from './support/mounted-collection.js';
 
 let root: string;
@@ -189,5 +195,36 @@ describe('reading the collection of a workspace', () => {
         });
 
         expect(await namesOf()).toEqual(['pedidos']);
+    });
+});
+
+describe('reading some collections of a workspace', () => {
+    it('reads the ones named, and says which ones stand in their order', async () => {
+        await mountCollection(root, WORKSPACE, TWO_FOLDERS);
+
+        const { nodes: whole } = await readCollectionTree(root, WORKSPACE);
+        const part = await readCollectionsOf(root, WORKSPACE, ['envios', 'gone']);
+
+        expect(part).toEqual({
+            standing: ['pedidos', 'envios'],
+            nodes: whole.filter((node) => node.path === 'envios'),
+            warnings: [],
+        });
+    });
+
+    it('names the files it could not read in those, and in no other', async () => {
+        await mountCollection(root, WORKSPACE, TWO_FOLDERS);
+
+        for (const collection of ['pedidos', 'envios']) {
+            const file = join(collectionDir(root, WORKSPACE), collection, 'broken.yaml');
+
+            await writeFile(file, 'name: [', 'utf8');
+        }
+
+        const { warnings } = await readCollectionsOf(root, WORKSPACE, ['envios']);
+
+        expect(warnings.map(({ path }) => path)).toEqual([
+            join(collectionDir(root, WORKSPACE), 'envios', 'broken.yaml'),
+        ]);
     });
 });

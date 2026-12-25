@@ -24,6 +24,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     workspaceList: (bridge) => bridge.workspace.list,
     workspaceRename: (bridge) => bridge.workspace.rename,
     collectionTree: (bridge) => bridge.collections.tree,
+    collectionPart: (bridge) => bridge.collections.part,
     collectionMove: (bridge) => bridge.collections.move,
     collectionReorder: (bridge) => bridge.collections.reorder,
     collectionRenameFolder: (bridge) => bridge.collections.renameFolder,

@@ -40,7 +40,7 @@ export {
     writeFolderSettings,
 } from './collection/write-folder-settings.js';
 export { removeCollectionNode } from './collection/remove-collection-node.js';
-export { readCollectionTree } from './collection/read-collection-tree.js';
+export { readCollectionsOf, readCollectionTree } from './collection/read-collection-tree.js';
 export { readItem } from './collection/read-item.js';
 export { editItem, type ItemEdit } from './collection/edit-item.js';
 export { isFolder, itemPlace, nodePlaces, orderPlace } from './collection/collection-places.js';

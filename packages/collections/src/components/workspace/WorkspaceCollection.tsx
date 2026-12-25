@@ -30,9 +30,13 @@ export function WorkspaceCollection(): null {
 
     useRepoChanged(
         (entity) => entity.area === 'collections' && entity.workspaceId === workspaceId,
-        () => {
+        (changes) => {
+            const paths = changes
+                .filter((entity) => entity.area === 'collections')
+                .map(({ path }) => path);
+
             if (workspaceId !== null) {
-                fireAndForget(loadCollection(workspaceId));
+                fireAndForget(loadCollection(workspaceId, paths));
             }
         },
     );

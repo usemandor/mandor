@@ -22,6 +22,9 @@ export type ListedCollection = {
     warnings: LoadWarning[];
 };
 
+/** Some collections of a workspace, and in `standing` the name of every one it holds, in order. */
+export type ListedPart = ListedCollection & { standing: string[] };
+
 /** What one walk of the tree carries along: where it is reading, and what it could not read. */
 type Walk = {
     root: string;
@@ -40,34 +43,43 @@ export async function readCollectionTree(
     workspaceId: string,
 ): Promise<ListedCollection> {
     const walk: Walk = { root, workspaceId, warnings: [] };
-    const { order } = await readCollectionsFile(root, workspaceId);
-    const { folders, items } = await collectionEntries(collectionDir(root, workspaceId));
-
-    // The top level holds collections: an item file that lost its folder is a shape the
-    // workspace does not draw, so it is named in a warning and left out, like an unreadable one.
-    walk.warnings.push(
-        ...(await Promise.all(items.map((name) => looseItem(itemFile(root, workspaceId, name))))),
-    );
-
-    const names = reconciledOrder(order, folders);
-    const nodes = await Promise.all(names.map((name) => collectionNode(walk, name)));
+    const standing = await standingIn(walk);
+    const nodes = await Promise.all(standing.map((name) => collectionNode(walk, name)));
 
     return { nodes, warnings: walk.warnings };
 }
 
-/** The same walk for the collections named, those of them that are there. */
+/** The same walk for the collections named, those of them that stand. */
 export async function readCollectionsOf(
     root: string,
     workspaceId: string,
     routes: readonly string[],
-): Promise<CollectionNode[]> {
+): Promise<ListedPart> {
     const walk: Walk = { root, workspaceId, warnings: [] };
-    const { order } = await readCollectionsFile(root, workspaceId);
-    const { folders } = await collectionEntries(collectionDir(root, workspaceId));
+    const standing = await standingIn(walk);
     const wanted = new Set(routes);
-    const names = reconciledOrder(order, folders).filter((name) => wanted.has(name));
+    const nodes = await Promise.all(
+        standing.filter((name) => wanted.has(name)).map((name) => collectionNode(walk, name)),
+    );
 
-    return Promise.all(names.map((name) => collectionNode(walk, name)));
+    return { standing, nodes, warnings: walk.warnings };
+}
+
+/**
+ * The collections of the workspace, in their order. The top level holds nothing else: an item file
+ * that lost its folder is a shape the workspace does not draw, so it is named in a warning and
+ * left out, like an unreadable one.
+ */
+async function standingIn(walk: Walk): Promise<string[]> {
+    const { root, warnings, workspaceId } = walk;
+    const { order } = await readCollectionsFile(root, workspaceId);
+    const { folders, items } = await collectionEntries(collectionDir(root, workspaceId));
+
+    warnings.push(
+        ...(await Promise.all(items.map((name) => looseItem(itemFile(root, workspaceId, name))))),
+    );
+
+    return reconciledOrder(order, folders);
 }
 
 /** The warning of an item with no collection above it, with the name it carries when it has one. */

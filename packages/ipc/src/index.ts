@@ -47,6 +47,9 @@ export { collectionWriteItemRequestSchema } from './collection/collection-write-
 export { collectionRenameRequestSchema } from './collection/collection-rename.js';
 export { collectionReorderRequestSchema } from './collection/collection-reorder.js';
 export {
+    type CollectionPart,
+    collectionPartRequestSchema,
+    collectionPartResultSchema,
     collectionTreeRequestSchema,
     collectionTreeResultSchema,
 } from './collection/collection-tree.js';

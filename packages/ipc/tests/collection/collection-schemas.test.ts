@@ -8,6 +8,8 @@ import { collectionDeleteRequestSchema } from '../../src/collection/collection-d
 import { collectionReadItemRequestSchema } from '../../src/collection/collection-read-item.js';
 import { collectionRenameRequestSchema } from '../../src/collection/collection-rename.js';
 import {
+    collectionPartRequestSchema,
+    collectionPartResultSchema,
     collectionTreeRequestSchema,
     collectionTreeResultSchema,
 } from '../../src/collection/collection-tree.js';
@@ -24,6 +26,17 @@ describe('the payloads of the collection channels', () => {
             ok: true,
             value: [],
         });
+    });
+
+    it('collection-part asks for some collections and answers them with the ones that stand', () => {
+        const asked = { workspaceId: 'pagos', collections: ['pedidos'] };
+        const answer = { ok: true, value: { standing: ['pedidos', 'envios'], nodes: [] } };
+
+        expect(collectionPartRequestSchema.parse(asked)).toEqual(asked);
+        expect(() =>
+            collectionPartRequestSchema.parse({ ...asked, collections: ['pedidos/crear'] }),
+        ).toThrow();
+        expect(collectionPartResultSchema.parse(answer)).toEqual(answer);
     });
 
     it('collection-create makes a folder when no kind travels, and answers its path', () => {

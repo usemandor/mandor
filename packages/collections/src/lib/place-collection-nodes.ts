@@ -33,7 +33,14 @@ export async function placeCollectionNodes(
     }
 
     followSelection(moved);
-    await loadCollection(workspaceId);
+    await loadCollection(
+        workspaceId,
+        nodes.flatMap(({ path }) => [path, landingOf(path, spot)]),
+    );
+}
+
+function landingOf(path: string, { parent }: CollectionSpot): string {
+    return childPath(parent, collectionPlace(path).name);
 }
 
 /**
@@ -48,7 +55,7 @@ async function placeCollectionNode(
 ): Promise<string | null> {
     const { parent, name } = collectionPlace(node.path);
     const { before } = spot;
-    const to = childPath(spot.parent, name);
+    const to = landingOf(node.path, spot);
 
     // What a tab of a folder typed reaches its file on the path it had, before the path changes.
     await settlePendingWrites();

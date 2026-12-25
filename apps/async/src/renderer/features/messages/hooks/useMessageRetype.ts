@@ -24,7 +24,9 @@ export function useMessageRetype(
 
         edit(retypedMessage(message, kind));
         fireAndForget(
-            flushPendingMessageWrite(resource).then(() => loadCollection(parts.workspaceId)),
+            flushPendingMessageWrite(resource).then(() =>
+                loadCollection(parts.workspaceId, [parts.path]),
+            ),
         );
     };
 }

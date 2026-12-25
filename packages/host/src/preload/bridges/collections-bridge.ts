@@ -2,6 +2,7 @@ import {
     CHANNELS,
     collectionChainResultSchema,
     collectionCreateResultSchema,
+    collectionPartResultSchema,
     collectionReadItemResultSchema,
     collectionSearchResultSchema,
     collectionTreeResultSchema,
@@ -15,6 +16,7 @@ import type { BridgeCall } from '../bridge-call.js';
 export function createCollectionsBridge(call: BridgeCall): CoreBridge['collections'] {
     return {
         tree: (input) => call(CHANNELS.collectionTree, collectionTreeResultSchema, input),
+        part: (input) => call(CHANNELS.collectionPart, collectionPartResultSchema, input),
         move: (input) => call(CHANNELS.collectionMove, emptyResultSchema, input),
         reorder: (input) => call(CHANNELS.collectionReorder, emptyResultSchema, input),
         renameFolder: (input) => call(CHANNELS.collectionRenameFolder, emptyResultSchema, input),

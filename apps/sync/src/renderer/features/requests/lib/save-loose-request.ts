@@ -58,7 +58,7 @@ export async function saveLooseRequest({
 
     requestsStore.getState().setRequest(itemResource(originName(), workspaceId, made.value), kept);
     requestsStore.getState().clearPending(resource);
-    await loadCollection(workspaceId);
+    await loadCollection(workspaceId, [made.value]);
 
     return success(made.value);
 }
