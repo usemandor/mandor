@@ -35,6 +35,7 @@ export type { FieldVariant } from './components/input/FieldBox.js';
 export { FormRow } from './components/input/FormRow.js';
 export { IconButton } from './components/button/IconButton.js';
 export { InlineNameInput } from './components/input/InlineNameInput.js';
+export { TitleInput } from './components/input/TitleInput.js';
 export { Input } from './components/input/Input.js';
 export { NumberInput } from './components/input/NumberInput.js';
 export { SuggestList, type SuggestOption } from './components/input/SuggestList.js';

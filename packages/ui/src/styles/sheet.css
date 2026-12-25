@@ -35,18 +35,24 @@
     --sheet-lines: attr(data-lines type(<number>), 0);
     --sheet-rows: attr(data-rows type(<number>), 0);
     --sheet-floor: 148px;
+    --sheet-least: var(--sheet-floor);
     --sheet-head: calc(var(--mandor-height-control) + var(--mandor-gap-control));
     flex: 0 1000
         calc(
             var(--sheet-head) +
                 max(
-                    var(--sheet-floor),
+                    var(--sheet-least),
                     var(--sheet-lines) * 20px + 26px,
                     var(--sheet-rows) * var(--mandor-height-section) + 1px
                 )
         );
     margin-block-start: calc(var(--mandor-gap-group) + var(--mandor-gap-tight));
     min-height: calc(var(--sheet-head) + var(--sheet-floor));
+}
+
+/* Written parts want room to type in; a window that has none still takes it back. */
+[data-part='sheet-parts'][data-writing='true'] {
+    --sheet-least: 242px;
 }
 
 [data-part='sheet-parts'] [data-part='tabs-section'] {

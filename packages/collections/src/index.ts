@@ -27,6 +27,7 @@ export { itemTrail } from './lib/item-trail.js';
 export { itemNameOf } from './lib/item-name.js';
 export { itemTitle } from './lib/item-title.js';
 export { nodeAt } from './lib/node-at.js';
+export { renameCollectionNode } from './lib/rename-collection-node.js';
 export { CollectionsSection } from './components/sidebar/CollectionsSection.js';
 export { CollectionRowAction } from './components/sidebar/CollectionRowAction.js';
 export { CollectionsSectionAction } from './components/sidebar/CollectionsSectionAction.js';

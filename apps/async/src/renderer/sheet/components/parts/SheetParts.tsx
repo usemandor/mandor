@@ -8,13 +8,22 @@ type SheetPartsProps = PropsWithChildren<{
     rows: number;
     value: string;
     onValueChange: (value: string) => void;
+    /** Written parts ask for more room than read ones. */
+    writing: boolean;
 }>;
 
 /**
  * The parts of the item, one at a time in the same room: what the room measures comes from what
  * the item holds, never from the part that is open, so changing part moves nothing below.
  */
-export function SheetParts({ children, lines, rows, value, onValueChange }: SheetPartsProps) {
+export function SheetParts({
+    children,
+    lines,
+    rows,
+    value,
+    onValueChange,
+    writing,
+}: SheetPartsProps) {
     const sheet = useMessages('sheet');
 
     return (
@@ -23,6 +32,7 @@ export function SheetParts({ children, lines, rows, value, onValueChange }: Shee
             data-lines={lines}
             data-part="sheet-parts"
             data-rows={rows}
+            data-writing={writing}
         >
             <Tabs onValueChange={onValueChange} value={value}>
                 {children}

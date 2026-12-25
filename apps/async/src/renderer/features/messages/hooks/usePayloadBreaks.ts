@@ -1,0 +1,23 @@
+import type { MessageItem } from '@mandor/schema';
+import { useSchemaChecker, useSettledValue } from '@mandor/ui';
+import type { TemplateIssue } from '@mandor/validate';
+import { useMemo } from 'react';
+
+import { payloadLanguage } from '../../../editor/payload-language.js';
+import { schemaVerdict } from '../../../outbound/schema-verdict.js';
+
+/** What the body breaks of its schema, read once the typing pauses. */
+export function usePayloadBreaks(message: MessageItem, resource: string): TemplateIssue[] {
+    const checked = useSchemaChecker();
+    const { payload, payloadType } = message;
+    const schema = message.schema ?? '';
+    const json = payloadLanguage(payloadType, payload) === 'jsonc';
+    const written = useMemo(() => ({ payload, schema }), [payload, schema]);
+    // Parsing a body of megabytes at every key lagged the typing.
+    const settled = useSettledValue(written, resource);
+
+    return useMemo(
+        () => (checked ? schemaVerdict({ ...settled, payloadType: json ? 'json' : 'text' }) : []),
+        [checked, json, settled],
+    );
+}

@@ -1,0 +1,80 @@
+import { useMessages, useSchemaWords } from '@mandor/i18n';
+import {
+    SchemaIssues,
+    withSchemaWords,
+    type CodeEditorHandle,
+    type EditorOptions,
+} from '@mandor/ui';
+import type { SchemaField, TemplateIssue } from '@mandor/validate';
+import { useMemo, type RefObject } from 'react';
+
+import { SheetCode } from '../../../../sheet/components/parts/SheetCode.js';
+import { SheetSchema } from '../../../../sheet/components/parts/SheetSchema.js';
+
+type MessageSchemaPartProps = {
+    broken: readonly TemplateIssue[];
+    editor: RefObject<CodeEditorHandle | null>;
+    fields: readonly SchemaField[] | null;
+    judged: string;
+    onChange: (schema: string) => void;
+    resource: string;
+    text: string;
+    writing: boolean;
+};
+
+/** The schema of the message: its fields while read, its text while written. */
+export function MessageSchemaPart({
+    fields,
+    resource,
+    text,
+    writing,
+    ...written
+}: MessageSchemaPartProps) {
+    const modelKey = `message-schema-${resource}`;
+
+    if (!writing) {
+        return <SheetSchema fields={fields} modelKey={modelKey} text={text} />;
+    }
+
+    return <SchemaText modelKey={modelKey} text={text} {...written} />;
+}
+
+type SchemaTextProps = Pick<
+    MessageSchemaPartProps,
+    'broken' | 'editor' | 'judged' | 'onChange' | 'text'
+> & { modelKey: string };
+
+/** The text of the schema, with what the body breaks of it listed under it. */
+function SchemaText({ broken, editor, judged, modelKey, onChange, text }: SchemaTextProps) {
+    const messages = useMessages('messages');
+    const editorWords = useMessages('editor');
+    const schemaWords = useSchemaWords();
+    const { docs, uncheckedPattern } = schemaWords.pane;
+    const options = useMemo<EditorOptions>(
+        () => withSchemaWords({}, { docs, uncheckedPattern }),
+        [docs, uncheckedPattern],
+    );
+
+    return (
+        <div className="flex h-full min-h-0 flex-col" data-part="sheet-schema-editor">
+            <SchemaIssues
+                issues={schemaWords.issues(editorWords('schemaSubjectPayload'), broken)}
+                judged={judged}
+                onPick={(issue) => {
+                    editor.current?.selectPointer(issue.schemaPath);
+                }}
+                schema={text}
+            >
+                <SheetCode
+                    label={messages('schemaEditor')}
+                    language="json"
+                    modelKey={modelKey}
+                    onChange={onChange}
+                    options={options}
+                    ref={editor}
+                    value={text}
+                />
+            </SchemaIssues>
+        </div>
+    );
+}

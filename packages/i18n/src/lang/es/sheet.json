@@ -1,21 +1,25 @@
 {
     "binary": "Binario",
+    "channel": "Canal",
     "channelOf": "canal {{channel}}",
     "connections": "Conexiones",
     "copied": "Copiado",
     "copy": "Copiar",
     "createConnection": "Crear conexión {{transport}}",
     "description": "Descripción",
+    "edit": "Editar",
     "fields": "Campos del schema",
     "json": "JSON",
     "message": "Mensaje",
     "messageEditor": "Mensaje",
     "messageType": "Mensaje {{transport}}",
     "mutation": "mutation",
+    "name": "Nombre",
     "newConnection": "Nueva conexión {{transport}}",
     "noConnection": "No hay ninguna conexión {{transport}} en este workspace",
     "noConnectionMessage": "Crea una y el mensaje se abre en ella, listo para enviar.",
     "noConnectionOperation": "Crea una y la operación se abre en ella, lista para ejecutar.",
+    "none": "Ninguno",
     "openHere": "Abrir aquí",
     "openHereNamed": "Abrir aquí: {{name}}",
     "openMessage": "Ábrelo en una conexión",
@@ -28,5 +32,6 @@
     "sections": "Partes de la ficha",
     "subscription": "subscription",
     "text": "Texto",
-    "variables": "Variables"
+    "variables": "Variables",
+    "view": "Ver la ficha"
 }

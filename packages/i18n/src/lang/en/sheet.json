@@ -1,21 +1,25 @@
 {
     "binary": "Binary",
+    "channel": "Channel",
     "channelOf": "channel {{channel}}",
     "connections": "Connections",
     "copied": "Copied",
     "copy": "Copy",
     "createConnection": "Create {{transport}} connection",
     "description": "Description",
+    "edit": "Edit",
     "fields": "Schema fields",
     "json": "JSON",
     "message": "Message",
     "messageEditor": "Message",
     "messageType": "{{transport}} message",
     "mutation": "mutation",
+    "name": "Name",
     "newConnection": "New {{transport}} connection",
     "noConnection": "There is no {{transport}} connection in this workspace",
     "noConnectionMessage": "Create one and the message opens in it, ready to send.",
     "noConnectionOperation": "Create one and the operation opens in it, ready to run.",
+    "none": "None",
     "openHere": "Open here",
     "openHereNamed": "Open here: {{name}}",
     "openMessage": "Open it in a connection",
@@ -28,5 +32,6 @@
     "sections": "Parts of the sheet",
     "subscription": "subscription",
     "text": "Text",
-    "variables": "Variables"
+    "variables": "Variables",
+    "view": "View it"
 }

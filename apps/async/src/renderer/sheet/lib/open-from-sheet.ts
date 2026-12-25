@@ -7,6 +7,7 @@ import { COMPOSERS } from '../../composer/composers.js';
 import { mountItem } from '../../composer/mount-item.js';
 import { deliverToNewConnection } from '../../outbound/deliver-to-new-connection.js';
 import { outboundPort } from '../../outbound/outbound-registry.js';
+import { settleSheetWrite } from './sheet-write-failures.js';
 
 /** The item a sheet shows, and the tab the sheet is in. */
 export type FromSheet = {
@@ -26,7 +27,8 @@ type NewConnection = {
 export async function openHere(from: FromSheet, connectionId: string): Promise<void> {
     const parts = parseResourceUri(from.resource);
 
-    if (parts.scope !== 'workspace') {
+    // A change that did not reach the file keeps the sheet where it can be seen.
+    if (parts.scope !== 'workspace' || !(await settleSheetWrite(from.resource))) {
         return;
     }
 
@@ -43,6 +45,10 @@ export async function openHere(from: FromSheet, connectionId: string): Promise<v
 
 /** The same, on a connection made for it. */
 export async function openInNew(from: FromSheet, connection: NewConnection): Promise<void> {
+    if (!(await settleSheetWrite(from.resource))) {
+        return;
+    }
+
     const connectionId = await deliverToNewConnection({
         ...connection,
         kind: from.kind,
