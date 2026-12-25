@@ -1,41 +1,11 @@
-import { success, type ImportRow, type ImportRowsChanged } from '@mandor/ipc';
+import { failure } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ImportDialog } from '../../src/import/components/dialog/ImportDialog.js';
-import { importRowsStore } from '../../src/import/import-rows-store.js';
-
+import { importButton, line, openDialog, standInMain } from '../support/import-dialog-harness.js';
 import { importRow } from '../support/import-rows.js';
-import { AppProviders } from '../support/providers.js';
-
-const FORMATS = ['OpenAPI', 'Postman'];
-
-let push: (change: ImportRowsChanged) => void = () => undefined;
-
-async function open(rows: ImportRow[] = [], onClose = vi.fn()): Promise<() => void> {
-    vi.spyOn(bridge.import, 'rows').mockResolvedValue(success({ rows }));
-
-    await act(async () => {
-        render(<ImportDialog formats={FORMATS} onClose={onClose} scope="collection" />, {
-            wrapper: AppProviders,
-        });
-        await Promise.resolve();
-    });
-
-    return onClose;
-}
-
-function told(rows: ImportRow[]): void {
-    act(() => {
-        push({ rows, gone: [] });
-    });
-}
-
-function line(name: string): HTMLElement {
-    return screen.getByRole('treeitem', { name });
-}
 
 function names(): (string | null)[] {
     return screen
@@ -51,22 +21,7 @@ function typeFilter(value: string): void {
     fireEvent.input(field);
 }
 
-function importButton(): HTMLElement {
-    return screen.getByRole('button', { name: 'Import' });
-}
-
-beforeEach(() => {
-    importRowsStore.setState(importRowsStore.getInitialState(), true);
-    shellStore.getState().setActiveWorkspace('personal');
-    vi.spyOn(bridge.import, 'onRowsChanged').mockImplementation((handler) => {
-        push = handler;
-
-        return () => undefined;
-    });
-    vi.spyOn(bridge.import, 'add').mockResolvedValue(success({ added: 1 }));
-    vi.spyOn(bridge.import, 'start').mockResolvedValue(success({}));
-    vi.spyOn(bridge.import, 'forget').mockResolvedValue(success({}));
-});
+beforeEach(standInMain);
 
 afterEach(() => {
     cleanup();
@@ -75,7 +30,7 @@ afterEach(() => {
 
 describe('the import dialog with no documents (ImportEmpty)', () => {
     it('says what it takes and asks for files or a folder through the door of its scope', async () => {
-        await open();
+        await openDialog();
 
         expect(screen.getByRole('region', { name: 'Drop files or a folder' })).toHaveTextContent(
             'OpenAPI · Postman',
@@ -94,7 +49,7 @@ describe('the import dialog with no documents (ImportEmpty)', () => {
     });
 
     it('takes what is dropped anywhere on the sheet', async () => {
-        await open();
+        await openDialog();
         const file = new File(['{}'], 'api.json');
 
         await act(async () => {
@@ -106,11 +61,25 @@ describe('the import dialog with no documents (ImportEmpty)', () => {
 
         expect(bridge.import.add).toHaveBeenCalledWith(expect.objectContaining({ from: [file] }));
     });
+
+    it('says in the place of the formats why what was let go was not taken', async () => {
+        vi.mocked(bridge.import.add).mockResolvedValue(failure('import-too-large', 'too large'));
+        await openDialog();
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Choose files' }));
+            await Promise.resolve();
+        });
+
+        expect(screen.getByRole('status')).toHaveTextContent('1 GB');
+        expect(document.querySelector('[data-part="import-formats"]')).toBeNull();
+        expect(document.querySelector('[data-part="toast"]')).toBeNull();
+    });
 });
 
 describe('the import dialog with documents (DocumentList, DocumentRow, LineMark, ImportApply)', () => {
     it('groups them by format (FormatRow), what cannot be read first (UnreadableRow, TornRow)', async () => {
-        await open([
+        await openDialog([
             importRow('Pedidos'),
             importRow('Catalogo', { format: 'OpenAPI' }),
             importRow('Roto', {
@@ -134,7 +103,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
     });
 
     it('starts the marked ones with the way chosen for each (WaySelect), closes and forgets the rest', async () => {
-        const onClose = await open([
+        const onClose = await openDialog([
             importRow('Pedidos', { here: true }),
             importRow('Pagos'),
             importRow('Envios'),
@@ -164,28 +133,8 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it('waits for the last document to be read and starts them all together', async () => {
-        await open([importRow('Pedidos'), importRow('Lento', { state: 'reading' })]);
-
-        fireEvent.click(importButton());
-
-        expect(bridge.import.start).not.toHaveBeenCalled();
-
-        await act(async () => {
-            told([importRow('Lento')]);
-            await Promise.resolve();
-        });
-
-        expect(bridge.import.start).toHaveBeenCalledWith({
-            documents: [
-                { id: 'Pedidos', way: 'update' },
-                { id: 'Lento', way: 'update' },
-            ],
-        });
-    });
-
     it('only closes when nothing is marked (FormatRow takes its group out)', async () => {
-        const onClose = await open([importRow('Pedidos'), importRow('Pagos')]);
+        const onClose = await openDialog([importRow('Pedidos'), importRow('Pagos')]);
 
         fireEvent.click(byPart('checkbox', line('Postman')));
 
@@ -201,7 +150,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
     });
 
     it('marks and unmarks with a press on the line', async () => {
-        await open([importRow('Pedidos')]);
+        await openDialog([importRow('Pedidos')]);
 
         fireEvent.click(line('Pedidos'));
 
@@ -210,7 +159,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
     });
 
     it('narrows by name, and Escape clears the filter before it closes (DocumentBar)', async () => {
-        const onClose = await open([importRow('Catálogo'), importRow('Pagos')]);
+        const onClose = await openDialog([importRow('Catálogo'), importRow('Pagos')]);
 
         typeFilter('catalogo');
 
@@ -227,7 +176,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
     });
 
     it('forgets what was not started when it is closed', async () => {
-        const onClose = await open([importRow('Pedidos')]);
+        const onClose = await openDialog([importRow('Pedidos')]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
@@ -237,7 +186,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
     });
 
     it('says what of a document will not come as it was (DocumentNotes)', async () => {
-        await open([
+        await openDialog([
             importRow('Pedidos', {
                 notes: [{ code: 'scriptsNotApproved', values: { count: '2' } }],
             }),

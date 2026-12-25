@@ -1,22 +1,26 @@
 import { useMessages } from '@mandor/i18n';
 import { Icon } from '@mandor/icons';
+import type { ErrorCode } from '@mandor/ipc';
 import { Button } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import type { Asking, ImportSource } from '../../hooks/useImportAdd.js';
+import { ImportRefused } from './ImportRefused.js';
 
 type ImportEmptyProps = PropsWithChildren<{
-    asking: Asking;
+    asking: readonly Asking[];
     /** The formats of the app, told so that nobody drops a document blind. */
     formats: readonly string[];
     onAdd: (from: ImportSource) => void;
+    /** Why the last documents let go here were not taken. */
+    refused: ErrorCode | null;
 }>;
 
 /**
  * The dialog with no documents: what the app offers besides them, above, and the place where
  * they are dropped or picked from. The whole sheet takes a drop; this place says so.
  */
-export function ImportEmpty({ asking, children, formats, onAdd }: ImportEmptyProps) {
+export function ImportEmpty({ asking, children, formats, onAdd, refused }: ImportEmptyProps) {
     const messages = useMessages('import');
 
     return (
@@ -28,13 +32,13 @@ export function ImportEmpty({ asking, children, formats, onAdd }: ImportEmptyPro
                 data-part="import-dropzone"
                 role="region"
             >
-                <DropGlyph busy={asking !== null} />
+                <DropGlyph busy={asking.length > 0} />
                 <p className="mt-4 text-md font-semibold text-text-primary">
                     {messages('dropTitle')}
                 </p>
-                <p className="mt-1 text-xs text-text-secondary" data-part="import-formats">
-                    {formats.join(' · ')}
-                </p>
+                <div className="mt-1">
+                    <DropFormats formats={formats} refused={refused} />
+                </div>
                 <div className="mt-6 flex items-center gap-gap-control" data-part="import-picks">
                     <Button
                         onClick={() => {
@@ -55,6 +59,19 @@ export function ImportEmpty({ asking, children, formats, onAdd }: ImportEmptyPro
                 </div>
             </div>
         </>
+    );
+}
+
+/** What can be let go here, or why what was let go was not taken: one line for either. */
+function DropFormats({ formats, refused }: Pick<ImportEmptyProps, 'formats' | 'refused'>) {
+    if (refused !== null) {
+        return <ImportRefused code={refused} />;
+    }
+
+    return (
+        <p className="text-xs text-text-secondary" data-part="import-formats">
+            {formats.join(' · ')}
+        </p>
     );
 }
 

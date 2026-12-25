@@ -2,7 +2,11 @@ import { success, type ImportRow, type ImportRowsChanged, type Result } from '@m
 import { windowBridge } from '@mandor/ipc/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { connectImportRows, importRowsStore } from '../../src/import/import-rows-store.js';
+import {
+    askImportRows,
+    connectImportRows,
+    importRowsStore,
+} from '../../src/import/import-rows-store.js';
 import { importRow } from '../support/import-rows.js';
 
 /** Main, with the answer to the question for the whole list held until the test lets it out. */
@@ -116,6 +120,23 @@ describe('the documents of the window', () => {
         await main.answer([importRow('new')]);
 
         expect(listed()).toEqual(['new']);
+    });
+
+    it('hold, once asked for, what main has not told yet', async () => {
+        const main = standInMain();
+
+        connect();
+        await main.answer([importRow('a')]);
+        vi.mocked(windowBridge().import.rows).mockResolvedValue(
+            success({ rows: [importRow('a'), importRow('b', { state: 'reading' })] }),
+        );
+        const asking = askImportRows();
+
+        main.push({ rows: [importRow('a', { state: 'waiting' })] });
+        await asking;
+
+        expect(listed()).toEqual(['a', 'b']);
+        expect(importRowsStore.getState().byId['a']?.state).toBe('waiting');
     });
 
     it('change in place, are added at the end and leave', () => {

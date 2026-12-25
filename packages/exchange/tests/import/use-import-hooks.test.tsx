@@ -1,6 +1,5 @@
-import { failure, success } from '@mandor/ipc';
+import { failure, success, type ImportAdded, type Result } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
-import { byPart } from '@mandor/ui/testing';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,9 +7,30 @@ import { useImportAdd } from '../../src/import/hooks/useImportAdd.js';
 import { useImportStart } from '../../src/import/hooks/useImportStart.js';
 import { useListedRows } from '../../src/import/hooks/useListedRows.js';
 import { importRowsStore } from '../../src/import/import-rows-store.js';
+import { queueStore } from '../../src/queue/queue-store.js';
 
 import { importRow } from '../support/import-rows.js';
 import { AppProviders } from '../support/providers.js';
+
+/** Main holding the answer to every way asked for, in the order they were. */
+function heldAnswers(): ((result: Result<ImportAdded>) => Promise<void>)[] {
+    const answers: ((result: Result<ImportAdded>) => Promise<void>)[] = [];
+
+    vi.spyOn(bridge.import, 'add').mockImplementation(() => {
+        const { promise, resolve } = Promise.withResolvers<Result<ImportAdded>>();
+
+        answers.push((result) =>
+            act(async () => {
+                resolve(result);
+                await promise;
+            }),
+        );
+
+        return promise;
+    });
+
+    return answers;
+}
 
 beforeEach(() => {
     importRowsStore.setState(importRowsStore.getInitialState(), true);
@@ -36,36 +56,76 @@ describe('the documents the dialog lists (useListedRows)', () => {
 });
 
 describe('the way documents are added (useImportAdd)', () => {
-    it('says which way is waiting until main answers, and tells a failure', async () => {
-        const answers: (() => void)[] = [];
+    it('says every way that waits, each until its own documents are found', async () => {
+        const answers = heldAnswers();
+        const { result } = renderHook(() => useImportAdd('workspace'), { wrapper: AppProviders });
 
-        vi.spyOn(bridge.import, 'add').mockImplementation(
-            () =>
-                new Promise((resolve) => {
-                    answers.push(() => {
-                        resolve(failure('import-too-large', 'too large'));
-                    });
-                }),
+        act(() => {
+            result.current.add('folder');
+            result.current.add([]);
+        });
+
+        expect(result.current.asking).toEqual(['folder', 'drop']);
+        expect(bridge.import.add).toHaveBeenCalledWith({
+            door: { scope: 'workspace' },
+            from: 'folder',
+        });
+
+        await answers[1]?.(success({ added: 0 }));
+
+        expect(result.current.asking).toEqual(['folder']);
+
+        await answers[0]?.(success({ added: 0 }));
+
+        expect(result.current.asking).toEqual([]);
+    });
+
+    it('waits until what was found is in the list', async () => {
+        const answers = heldAnswers();
+        const listed: number[] = [];
+
+        vi.spyOn(bridge.import, 'rows').mockResolvedValue(
+            success({ rows: [importRow('a', { state: 'reading' })] }),
         );
+        const { result } = renderHook(
+            () => {
+                const addition = useImportAdd('workspace');
+
+                if (addition.asking.length === 0) {
+                    listed.push(importRowsStore.getState().ids.length);
+                }
+
+                return addition;
+            },
+            { wrapper: AppProviders },
+        );
+
+        act(() => {
+            result.current.add('files');
+        });
+        await answers[0]?.(success({ added: 1 }));
+
+        expect(result.current.asking).toEqual([]);
+        expect([listed[0], listed.at(-1)]).toEqual([0, 1]);
+    });
+
+    it('says why the last ones were not taken until more are added', async () => {
+        const answers = heldAnswers();
         const { result } = renderHook(() => useImportAdd('workspace'), { wrapper: AppProviders });
 
         act(() => {
             result.current.add('files');
         });
+        await answers[0]?.(failure('import-too-large', 'too large'));
 
-        expect(result.current.asking).toBe('files');
-        expect(bridge.import.add).toHaveBeenCalledWith({
-            door: { scope: 'workspace' },
-            from: 'files',
+        expect(result.current.refused).toBe('import-too-large');
+        expect(result.current.asking).toEqual([]);
+
+        act(() => {
+            result.current.add('files');
         });
 
-        await act(async () => {
-            answers[0]?.();
-            await Promise.resolve();
-        });
-
-        expect(result.current.asking).toBeNull();
-        expect(byPart('toast', document.body).dataset['tone']).toBe('error');
+        expect(result.current.refused).toBeNull();
     });
 
     it('adds nothing to a collection while no workspace is open', () => {
@@ -85,9 +145,16 @@ describe('the start of an import (useImportStart)', () => {
         const close = vi.fn();
 
         importRowsStore.getState().apply({ rows: [importRow('a')], gone: [] });
-        const { result } = renderHook(() => useImportStart('collection', close, false), {
-            wrapper: AppProviders,
-        });
+        const { result } = renderHook(
+            () =>
+                useImportStart({
+                    onClose: close,
+                    reading: false,
+                    scope: 'collection',
+                    trouble: 0,
+                }),
+            { wrapper: AppProviders },
+        );
 
         await act(async () => {
             result.current.start();
@@ -98,4 +165,27 @@ describe('the start of an import (useImportStart)', () => {
         expect(bridge.import.start).toHaveBeenCalledTimes(1);
         expect(close).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+        ['workspace', 'collection', 1],
+        ['collection', 'workspace', 1],
+        ['collection', 'collection', 0],
+    ] as const)(
+        'through the door of a %s, takes the person to where a %s lands %i times',
+        async (scope, holds, times) => {
+            importRowsStore.getState().apply({ rows: [importRow('a', { holds })], gone: [] });
+            queueStore.setState(queueStore.getInitialState(), true);
+            const { result } = renderHook(
+                () => useImportStart({ onClose: vi.fn(), reading: false, scope, trouble: 0 }),
+                { wrapper: AppProviders },
+            );
+
+            await act(async () => {
+                result.current.start();
+                await Promise.resolve();
+            });
+
+            expect(queueStore.getState().opening).toHaveLength(times);
+        },
+    );
 });

@@ -14,66 +14,96 @@ function markedDocuments() {
         .map((id) => ({ id, way: ways[id] ?? ('update' as const) }));
 }
 
+/** Whether nothing sent stays in the workspace on screen, so whoever sent it is taken there. */
+function landsElsewhere(scope: InteropScope, ids: readonly string[]): boolean {
+    const { byId } = importRowsStore.getState();
+
+    return scope === 'workspace' || ids.every((id) => byId[id]?.holds === 'workspace');
+}
+
+type ImportStartOptions = {
+    onClose: () => void;
+    /** Documents are still being found or read. */
+    reading: boolean;
+    scope: InteropScope;
+    /** How many things the dialog says did not enter: a document, or the last ones added. */
+    trouble: number;
+};
+
 /**
  * Starts the import of what is marked: the dialog goes at once and what it did not take is
- * forgotten. With documents still being read it waits, `waiting`, and starts them all together
- * when the last is read; closing the dialog meanwhile starts nothing. The door's `scope` says
- * whether each document opens a workspace of its own when it lands.
+ * forgotten. With documents still being found or read it waits, `waiting`, and starts them all
+ * together when the last is read; closing the dialog meanwhile starts nothing. Trouble that came
+ * up in that wait was seen by nobody, so the dialog stays with it.
  */
-export function useImportStart(
-    scope: InteropScope,
-    onClose: () => void,
-    reading: boolean,
-): { start: () => void; waiting: boolean } {
+export function useImportStart({ onClose, reading, scope, trouble }: ImportStartOptions): {
+    start: () => void;
+    waiting: boolean;
+} {
     const fail = useFailureToast();
-    const [waiting, setWaiting] = useState(false);
+    // The trouble there was when the import was asked for with documents still on their way.
+    const [asked, setAsked] = useState<{ trouble: number } | null>(null);
+    const answered = useRef(asked);
     // A second click while the dialog goes must not start the same documents again.
-    const started = useRef(false);
+    const gone = useRef(false);
 
     async function send(): Promise<void> {
         const documents = markedDocuments();
 
-        onClose();
-
-        if (documents.length > 0) {
-            queueStore.getState().started(
-                documents.map(({ id }) => id),
-                scope === 'workspace',
-            );
-
-            const result = await bridge.import.start({ documents });
-
-            if (!result.ok) {
-                fail(result.error.code);
-            }
+        if (documents.length === 0) {
+            return;
         }
 
+        const ids = documents.map(({ id }) => id);
+
+        queueStore.getState().started(ids, landsElsewhere(scope, ids));
+
+        const result = await bridge.import.start({ documents });
+
+        if (!result.ok) {
+            fail(result.error.code);
+        }
+    }
+
+    async function sendAndForget(): Promise<void> {
+        await send();
         await bridge.import.forget({ ids: 'unstarted' });
     }
 
-    function sendOnce(): void {
-        if (!started.current) {
-            started.current = true;
-            fireAndForget(send());
+    function go(): void {
+        if (!gone.current) {
+            gone.current = true;
+            onClose();
+            fireAndForget(sendAndForget());
         }
     }
 
     // The last document being read is told by main, not by anything done here.
     useEffect(() => {
-        if (waiting && !reading) {
-            sendOnce();
+        if (asked === null || reading || answered.current === asked) {
+            return;
         }
-    });
 
-    const start = (): void => {
-        if (reading) {
-            setWaiting(true);
+        answered.current = asked;
+
+        if (trouble > asked.trouble) {
+            fireAndForget(send());
 
             return;
         }
 
-        sendOnce();
+        go();
+    });
+
+    const start = (): void => {
+        if (reading) {
+            setAsked({ trouble });
+
+            return;
+        }
+
+        go();
     };
 
-    return { start, waiting };
+    return { start, waiting: asked !== null && reading };
 }

@@ -1,5 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { InteropScope } from '@mandor/interop-core';
+import type { ErrorCode } from '@mandor/ipc';
 import { bridge, fireAndForget } from '@mandor/shell';
 import { Dialog, DialogBody } from '@mandor/ui';
 import { useEffect, useState, type PropsWithChildren } from 'react';
@@ -30,9 +31,15 @@ type ImportDialogProps = PropsWithChildren<{
 export function ImportDialog({ children, formats, onClose, scope }: ImportDialogProps) {
     const messages = useMessages('import');
     const rows = useListedRows();
-    const { add, asking } = useImportAdd(scope);
-    const reading = rows.some((row) => row.state === 'reading');
-    const { start, waiting } = useImportStart(scope, onClose, reading);
+    const { add, asking, refused } = useImportAdd(scope);
+    const reading = asking.length > 0 || rows.some((row) => row.state === 'reading');
+    const broken = rows.filter((row) => row.state === 'unreadable').length;
+    const { start, waiting } = useImportStart({
+        onClose,
+        reading,
+        scope,
+        trouble: broken + (refused === null ? 0 : 1),
+    });
     const [filter, setFilter] = useState('');
 
     useEffect(() => connectImportRows(), []);
@@ -70,24 +77,31 @@ export function ImportDialog({ children, formats, onClose, scope }: ImportDialog
                             listed={rows.length > 0}
                             onAdd={add}
                             onFilter={setFilter}
+                            refused={refused}
                         >
                             {children}
                         </ImportContent>
                     </ImportDialogContext>
                 </div>
             </DialogBody>
-            <ImportApply onApply={start} shown={rows.length > 0} waiting={waiting} />
+            <ImportApply
+                onApply={start}
+                refused={refused}
+                shown={rows.length > 0}
+                waiting={waiting}
+            />
         </Dialog>
     );
 }
 
 type ImportContentProps = PropsWithChildren<{
-    asking: Asking;
+    asking: readonly Asking[];
     filter: string;
     formats: readonly string[];
     listed: boolean;
     onAdd: (from: ImportSource) => void;
     onFilter: (filter: string) => void;
+    refused: ErrorCode | null;
 }>;
 
 /** The list once there is something to list, and until then the place documents are let in. */
@@ -99,10 +113,11 @@ function ImportContent({
     listed,
     onAdd,
     onFilter,
+    refused,
 }: ImportContentProps) {
     if (!listed) {
         return (
-            <ImportEmpty asking={asking} formats={formats} onAdd={onAdd}>
+            <ImportEmpty asking={asking} formats={formats} onAdd={onAdd} refused={refused}>
                 {children}
             </ImportEmpty>
         );

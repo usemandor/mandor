@@ -124,26 +124,42 @@ export const importRowsStore = createStore<ImportRowsActions & ImportRowsState>(
     },
 }));
 
+/** What main has told since each question about the whole list that is still on its way. */
+const questions = new Set<Set<string>>();
+
+/**
+ * Takes the whole list from main. A change crosses a moment after it happens, so whoever has to
+ * find something in the list right away asks for it instead of waiting to be told.
+ */
+export async function askImportRows(): Promise<void> {
+    const told = new Set<string>();
+
+    questions.add(told);
+
+    const result = await bridge.import.rows();
+
+    questions.delete(told);
+
+    if (result.ok) {
+        importRowsStore.getState().seed(result.value.rows, told);
+    }
+}
+
 /** Listens to the changes and asks for the whole list; what answers it stops listening. */
 function listen(): () => void {
-    const told = new Set<string>();
     const unsubscribe = bridge.import.onRowsChanged((push) => {
-        for (const id of [...push.rows.map((row) => row.id), ...push.gone]) {
-            told.add(id);
+        const ids = [...push.rows.map((row) => row.id), ...push.gone];
+
+        for (const told of questions) {
+            for (const id of ids) {
+                told.add(id);
+            }
         }
 
         importRowsStore.getState().apply(push);
     });
 
-    async function ask(): Promise<void> {
-        const result = await bridge.import.rows();
-
-        if (result.ok) {
-            importRowsStore.getState().seed(result.value.rows, told);
-        }
-    }
-
-    fireAndForget(ask());
+    fireAndForget(askImportRows());
 
     return unsubscribe;
 }

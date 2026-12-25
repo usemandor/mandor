@@ -10,7 +10,7 @@ const PICKS = [
 ] as const;
 
 type DocumentBarProps = {
-    asking: Asking;
+    asking: readonly Asking[];
     filter: string;
     onAdd: (from: ImportSource) => void;
     onFilter: (filter: string) => void;
@@ -30,7 +30,7 @@ export function DocumentBar({ asking, filter, onAdd, onFilter }: DocumentBarProp
                 value={filter}
             />
             {PICKS.map(({ from, icon, label }) => {
-                const busy = asking === from;
+                const busy = asking.includes(from);
 
                 return (
                     <IconButton
