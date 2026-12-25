@@ -704,13 +704,13 @@ textarea,
     height: attr(data-total-size type(<length>), 0px);
 }
 
-[data-part='queue-list']::after {
+[data-part='card-list']::after {
     display: block;
     height: attr(data-total-size type(<length>), 0px);
     content: '';
 }
 
-[data-part='queue-row'],
+[data-part='card-row'],
 [data-part='tree-line'] {
     position: absolute;
     inset-inline: 0;
@@ -1219,16 +1219,29 @@ textarea,
 }
 
 /*
- * The card of the bottom corner: where the notices of that corner stand when there is none, and
- * under them when there is. It comes up as it appears and fades where it is as it leaves.
+ * The cards of the bottom corner, one over another with the last one started at the bottom. The
+ * notices of that corner stand above them, and where they are when there is none. Too tall for the
+ * window, each card gives up height and its list scrolls.
  */
-[data-part='corner-card'] {
+[data-part='corner-stack'] {
     anchor-name: --mandor-corner-card;
     position: fixed;
     inset-inline-end: var(--mandor-gap-control);
     bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
     z-index: calc(var(--mandor-z-dialog) - 1);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mandor-gap-control);
+    max-block-size: calc(
+        100vh - var(--mandor-height-titlebar) - var(--mandor-height-statusbar) - 2 *
+            var(--mandor-gap-control)
+    );
     max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+}
+
+/* With no card there is nothing to stand above: an empty stack would push the notices up. */
+[data-part='corner-stack']:empty {
+    display: none;
 }
 
 [data-part='toast-viewport'][data-position='bottom-right'] {

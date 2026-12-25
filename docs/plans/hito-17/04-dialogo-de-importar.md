@@ -157,13 +157,13 @@ recorrido solo con teclado.
 **Objetivo.** Importar cierra el diálogo y una tarjeta cuenta cómo va; se oculta, se detiene y se reintenta.
 
 ```check
-file packages/exchange/src/queue/components/card/QueueCard.tsx
-tested packages/exchange/src/queue/components/card/QueueCard.tsx
+file packages/exchange/src/corner/components/card/ExchangeCards.tsx
+tested packages/exchange/src/corner/components/card/ExchangeCards.tsx
 file packages/exchange/src/queue/components/status-line/QueueStatus.tsx
 tested packages/exchange/src/queue/components/status-line/QueueStatus.tsx
-exports @mandor/exchange QueueCard
-contains apps/sync/src/renderer/app/SyncApp.tsx "QueueCard"
-contains apps/async/src/renderer/app/AsyncApp.tsx "QueueCard"
+exports @mandor/exchange ExchangeCards
+contains apps/sync/src/renderer/app/SyncApp.tsx "ExchangeCards"
+contains apps/async/src/renderer/app/AsyncApp.tsx "ExchangeCards"
 ```
 
 **Forma.** Tarjeta de 380 sobre la barra de estado, del lado derecho, con la superficie, el borde, el radio y

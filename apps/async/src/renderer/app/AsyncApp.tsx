@@ -4,7 +4,7 @@
 import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
-import { QueueCard } from '@mandor/exchange';
+import { ExchangeCards } from '@mandor/exchange';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import { ConflictToasts, openOriginsTab, useOriginBoot } from '@mandor/repos';
 import {
@@ -95,7 +95,7 @@ export function AsyncApp() {
                         <StatusLine />
                     </StatusBar>
                 </AppShell>
-                <QueueCard onReveal={revealCollection} onWorkspaceLanded={openNewWorkspace} />
+                <ExchangeCards onReveal={revealCollection} onWorkspaceLanded={openNewWorkspace} />
                 <OriginSwitching />
                 <UnsavedChangesDialog />
                 <CommandPalette />

@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { fireAndForget } from '@mandor/shell';
 import { Button, Dialog, DialogBody, DialogFooter } from '@mandor/ui';
-import type { ReactNode } from 'react';
+import { useEffect, useEffectEvent, type ReactNode } from 'react';
 
 import { ChoiceTree } from '../../../choice/components/tree/ChoiceTree.js';
 import { useChoiceView } from '../../../choice/hooks/useChoiceView.js';
@@ -22,6 +22,15 @@ type ExportDialogProps = {
 export function ExportDialog({ flow, formats }: ExportDialogProps): ReactNode {
     const messages = useMessages('export');
     const view = useChoiceView(flow.top);
+    const leave = useEffectEvent(flow.leave);
+
+    // However the dialog goes, main is told: this owns the whole life of the dialog.
+    useEffect(
+        () => () => {
+            leave();
+        },
+        [],
+    );
 
     return (
         // modal-policy: short-config-form — named, chosen from, and only where it goes left.

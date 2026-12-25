@@ -22,6 +22,8 @@ export type ExportFlow = {
     close: () => void;
     /** The id of the format being asked for. */
     format: string;
+    /** The dialog is gone, whatever took it. */
+    leave: () => void;
     /** Reads what would leave; the collection is the route a collection door was opened on. */
     load: (collection?: string) => Promise<void>;
     reading: boolean;
@@ -80,6 +82,7 @@ export function useExportFlow(
             onClose();
         },
         format: outline.format,
+        leave: start.leave,
         load: async (collection) => {
             if (activeWorkspaceId === null) {
                 return;

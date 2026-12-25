@@ -64,7 +64,7 @@ solo formato no hay selector. Mismo teclado que importar.
 
 **Cierre.** App abierta: los dos diálogos en la misma foto, con un formato, con cuatro, leyendo y filtrado.
 
-### [ ] Fase 2: Un workspace se exporta en la tarjeta
+### [x] Fase 2: Un workspace se exporta en la tarjeta
 
 **Objetivo.** Se elige dónde, el diálogo se cierra y la tarjeta dice por qué documento va; se puede parar.
 

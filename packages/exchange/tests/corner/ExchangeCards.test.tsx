@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { importRowsStore } from '../../src/import/import-rows-store.js';
-import { QueueCard } from '../../src/queue/components/card/QueueCard.js';
+import { ExchangeCards } from '../../src/corner/components/card/ExchangeCards.js';
 import { queueStore } from '../../src/queue/queue-store.js';
 import { importRow } from '../support/import-rows.js';
 import { AppProviders } from '../support/providers.js';
@@ -25,7 +25,7 @@ async function open(rows: ImportRow[]): Promise<void> {
         render(
             <>
                 <StatusLine />
-                <QueueCard onReveal={reveal} onWorkspaceLanded={openWorkspace} />
+                <ExchangeCards onReveal={reveal} onWorkspaceLanded={openWorkspace} />
             </>,
             { wrapper: AppProviders },
         );
@@ -48,7 +48,11 @@ function press(name: string): void {
 }
 
 function news(): string {
-    return byPart('queue-news').textContent;
+    return byPart('card-news').textContent;
+}
+
+function status(): HTMLElement {
+    return byPart('card-status');
 }
 
 beforeEach(() => {
@@ -70,12 +74,14 @@ afterEach(() => {
 
 /**
  * Mounted whole, it runs the card (QueuePanel, QueueHeader, QueueList, QueueRow and its
- * QueuePendingLine, QueueDoneLine and QueueFailedLine), the button of the status line
- * (QueueStatus), queue-context, its hooks (useQueue, useQueueActions, useQueueLeave,
- * useQueueNews, useOpenLanded) and what they lean on: forget-rows, status-words. A list longer
- * than the card is `QueueList.test.tsx`.
+ * QueuePendingLine, QueueDoneLine and QueueFailedLine), what is there without it (QueueWatch,
+ * QueueStatus), queue-context, its hooks (useQueue, useQueueActions, useQueueLeave,
+ * useQueueNews, useOpenLanded), what they lean on (forget-rows, status-words) and the shared
+ * pieces of a card (CardHeader, CardHideButton, CardList, CardRow, CardStateLine, CardDoneMark,
+ * CardFailedLine, CardNews, CardStatusButton, useCardLeave, card-row-context). A list longer than the card is
+ * `queue/QueueList.test.tsx`.
  */
-describe('the card of the import queue (QueueCard)', () => {
+describe('the card of the import queue (ExchangeCards)', () => {
     it('finds what main was doing and counts it, without naming each document aloud', async () => {
         await open([
             importRow('a', { name: 'Orders', state: 'done' }),
@@ -85,8 +91,8 @@ describe('the card of the import queue (QueueCard)', () => {
         ]);
 
         expect(screen.getByRole('region', { name: 'Importing' })).toBeDefined();
-        expect(byPart('queue-header').textContent).toContain('1 of 3');
-        expect(allByPart('queue-row').map((row) => row.dataset['state'])).toEqual([
+        expect(byPart('card-header').textContent).toContain('1 of 3');
+        expect(allByPart('card-row').map((row) => row.dataset['state'])).toEqual([
             'done',
             'running',
             'waiting',
@@ -99,21 +105,21 @@ describe('the card of the import queue (QueueCard)', () => {
         await open([importRow('a')]);
 
         expect(card()).toBeNull();
-        expect(document.querySelector('[data-part="queue-status"]')).toBeNull();
+        expect(document.querySelector('[data-part="card-status"]')).toBeNull();
     });
 
     it('hides, and comes back from the status line that says how far it went', async () => {
         await open([importRow('a', { state: 'running' })]);
 
-        expect(byPart('queue-status').textContent).toBe('Importing');
+        expect(status().textContent).toBe('Importing');
 
         press('Hide');
 
         expect(card()).toBeNull();
-        expect(byPart('queue-status').textContent).toBe('Importing 0 of 1');
-        expect(byPart('queue-status').getAttribute('aria-expanded')).toBe('false');
+        expect(status().textContent).toBe('Importing 0 of 1');
+        expect(status().getAttribute('aria-expanded')).toBe('false');
 
-        fireEvent.click(byPart('queue-status'));
+        fireEvent.click(status());
 
         expect(card()).not.toBeNull();
     });
@@ -123,7 +129,7 @@ describe('the card of the import queue (QueueCard)', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Hide' }), { detail: 0 });
 
-        expect(document.activeElement).toBe(byPart('queue-status'));
+        expect(document.activeElement).toBe(status());
     });
 
     it('stops what waits', async () => {
@@ -148,9 +154,9 @@ describe('the card of the import queue (QueueCard)', () => {
         ]);
 
         expect(screen.getByRole('region', { name: 'Not imported' })).toBeDefined();
-        expect(allByPart('queue-row')).toHaveLength(1);
-        expect(allByPart('queue-row')[0]?.textContent).toContain('Gone');
-        expect(byPart('queue-status').textContent).toBe('1 not imported');
+        expect(allByPart('card-row')).toHaveLength(1);
+        expect(allByPart('card-row')[0]?.textContent).toContain('Gone');
+        expect(status().textContent).toBe('1 not imported');
         expect(news()).toBe('1 not imported');
         // What did get in is counted no more by whatever is imported next.
         expect(forget).toHaveBeenCalledExactlyOnceWith({ ids: ['a'] });
@@ -167,11 +173,11 @@ describe('the card of the import queue (QueueCard)', () => {
 
     it('starts the list of what was left out at its top', async () => {
         await open([importRow('a', { state: 'running' })]);
-        const working = byPart('queue-list');
+        const working = byPart('card-list');
 
         told([importRow('a', { state: 'failed', problem: { code: 'missing' } })]);
 
-        expect(byPart('queue-list')).not.toBe(working);
+        expect(byPart('card-list')).not.toBe(working);
     });
 
     it('writes to the console what main adds about a failure', async () => {
@@ -272,8 +278,8 @@ describe('the card of the import queue (QueueCard)', () => {
         });
 
         expect(card()?.dataset['state']).toBe('open');
-        expect(byPart('queue-header').textContent).toContain('Imported1 of 1');
-        expect(byPart('queue-status').textContent).toBe('Imported');
+        expect(byPart('card-header').textContent).toContain('Imported1 of 1');
+        expect(status().textContent).toBe('Imported');
         expect(news()).toBe('Import finished');
 
         act(() => {

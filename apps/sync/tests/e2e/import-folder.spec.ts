@@ -164,7 +164,7 @@ test('a mixed folder comes in, less what is unmarked, while the work goes on', a
     await typeInto(page.getByRole('textbox', { name: 'URL' }), 'http://127.0.0.1:1/adios');
     await saveRequest(page);
     await page.mouse.move(0, 0);
-    await expect(page.locator('[data-part="queue-status"]')).toHaveCount(0);
+    await expect(page.locator('[data-part="card-status"]')).toHaveCount(0);
 
     for (const name of ['Pagos', 'Almacén', 'Inventario']) {
         await expect(page.getByRole('treeitem', { exact: true, name })).toHaveCount(1);

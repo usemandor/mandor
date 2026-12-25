@@ -13,6 +13,7 @@ function flowOf(overrides: Partial<ExportFlow> = {}): ExportFlow {
         chosen: new Set(['place']),
         close: vi.fn(),
         format: 'asyncapi',
+        leave: vi.fn(),
         load: vi.fn(),
         reading: false,
         save: vi.fn(),

@@ -6,6 +6,7 @@ export { Badge } from './components/indicator/Badge.js';
 export { CARD_LINE_HEIGHT } from './components/card/card-line-height.js';
 export { CardLink } from './components/card/CardLink.js';
 export { CornerCard } from './components/card/CornerCard.js';
+export { CornerStack } from './components/card/CornerStack.js';
 export { ProgressLine } from './components/indicator/ProgressLine.js';
 export { Breadcrumbs, type BreadcrumbsField } from './components/panel/Breadcrumbs.js';
 export { Button, type ButtonVariant } from './components/button/Button.js';

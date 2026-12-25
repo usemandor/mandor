@@ -1,9 +1,9 @@
-import { Icon, type IconName } from '@mandor/icons';
+import type { IconName } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import { StatusItem } from '@mandor/shell';
-import { Button, cn } from '@mandor/ui';
 import { useStore } from 'zustand';
 
+import { CardStatusButton } from '../../../card/components/status-line/CardStatusButton.js';
 import { useQueue } from '../../hooks/useQueue.js';
 import type { QueueStage } from '../../lib/queue-view.js';
 import { STATUS_WORDS } from '../../lib/status-words.js';
@@ -14,20 +14,6 @@ const GLYPHS: Readonly<Record<QueueStage, IconName>> = {
     finished: 'check',
     idle: 'check',
     working: 'loading',
-};
-
-const TONES: Readonly<Record<QueueStage, string>> = {
-    broken: 'text-text-error',
-    finished: '',
-    idle: '',
-    working: '',
-};
-
-const SPINS: Readonly<Record<QueueStage, '' | undefined>> = {
-    broken: undefined,
-    finished: undefined,
-    idle: undefined,
-    working: '',
 };
 
 /** The piece of the status line that brings the card out and puts it away. */
@@ -52,22 +38,8 @@ function QueueStatusButton() {
     }
 
     return (
-        <Button
-            aria-expanded={!hidden}
-            className={cn('text-xs tabular-nums', !hidden && 'bg-surface-selected')}
-            data-part="queue-status"
-            onClick={flip}
-            size="sm"
-            variant="ghost"
-        >
-            <span
-                aria-hidden="true"
-                className={cn('flex items-center', TONES[stage])}
-                data-spin={SPINS[stage]}
-            >
-                <Icon name={GLYPHS[stage]} size="sm" />
-            </span>
+        <CardStatusButton card="import" glyph={GLYPHS[stage]} hidden={hidden} onFlip={flip}>
             {STATUS_WORDS[stage](messages, view, hidden)}
-        </Button>
+        </CardStatusButton>
     );
 }

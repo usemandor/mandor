@@ -3,9 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CardLink } from '../../src/components/card/CardLink.js';
 import { CornerCard } from '../../src/components/card/CornerCard.js';
+import { CornerStack } from '../../src/components/card/CornerStack.js';
 import { ProgressLine } from '../../src/components/indicator/ProgressLine.js';
 
 describe('the card of the corner (CornerCard), its lines (CardLink) and its progress (ProgressLine)', () => {
+    it('stands with the others of the corner in one stack (CornerStack), in the order given', () => {
+        const view = render(
+            <CornerStack>
+                <CornerCard label="Exporting">first</CornerCard>
+                <CornerCard label="Importing">second</CornerCard>
+            </CornerStack>,
+        );
+        const names = [...view.container.querySelectorAll('[data-part="corner-stack"] > *')].map(
+            (card) => card.getAttribute('aria-label'),
+        );
+
+        expect(names).toEqual(['Exporting', 'Importing']);
+    });
+
     it('is a named region the keyboard can be left on, fading when it goes', () => {
         const view = render(<CornerCard label="Importing">inside</CornerCard>);
         const card = screen.getByRole('region', { name: 'Importing' });

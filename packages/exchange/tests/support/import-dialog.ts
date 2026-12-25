@@ -38,7 +38,7 @@ export async function expectRead(page: Page): Promise<void> {
 
 /** Takes what is marked and waits for the queue to write it all and leave. */
 export async function applyImport(page: Page): Promise<void> {
-    const status = page.locator('[data-part="queue-status"]');
+    const status = page.locator('[data-part="card-status"]');
 
     await page.getByRole('button', { exact: true, name: 'Import' }).click();
     await expect(listOf(page)).toBeHidden();
