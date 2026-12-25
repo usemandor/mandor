@@ -1,6 +1,7 @@
-import { answerSpellings, redact, redactSpellings, spellingsToHide } from '@mandor/vars';
+import { redactSpellings, spellingsToHide } from '@mandor/vars';
 
 import { sessionSecrets } from './session-secrets.js';
+import { sessionAnswerSpellings, sessionHidingSpellings } from './session-spellings.js';
 
 /**
  * Hides every secret value inside a message, however deep it sits. The message on its way out
@@ -14,7 +15,7 @@ import { sessionSecrets } from './session-secrets.js';
  * to hide nothing. It is read first, without copying, and copied only when something must go.
  */
 export function redactMessage(message: unknown): unknown {
-    return hiddenIn(message, spellingsToHide(sessionSecrets()));
+    return hiddenIn(message, sessionHidingSpellings());
 }
 
 /**
@@ -37,15 +38,16 @@ export function redactedDocument(
 
 /** The same hiding, for the file that leaves as one text. */
 export function redactedText(text: string): string {
-    return redact(text, sessionSecrets());
+    return redactSpellings(text, sessionHidingSpellings());
 }
 
 /**
  * The hiding for what a server answered, on its way to a file others read: every secret of the
- * session, of any length and however the server wrote it back. The spellings are worked out once.
+ * session, of any length and however the server wrote it back. The list is the one of this
+ * moment, whatever joins the session afterwards.
  */
 export function answerRedactor(): (text: string) => string {
-    const spellings = answerSpellings(sessionSecrets());
+    const spellings = sessionAnswerSpellings();
 
     return (text) => redactSpellings(text, spellings);
 }
@@ -56,7 +58,7 @@ export function answerRedactor(): (text: string) => string {
  * every one of those spellings goes. An answer that holds none leaves as it came, uncopied.
  */
 export function redactAnswer(answer: unknown): unknown {
-    return hiddenIn(answer, answerSpellings(sessionSecrets()));
+    return hiddenIn(answer, sessionAnswerSpellings());
 }
 
 function hiddenIn(message: unknown, spellings: readonly string[]): unknown {

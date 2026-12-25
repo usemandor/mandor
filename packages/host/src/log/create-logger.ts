@@ -1,8 +1,7 @@
 import { appendFile, stat } from 'node:fs/promises';
 
-import { sessionSecrets } from '@mandor/runner';
+import { redactedText } from '@mandor/runner';
 import { renameWithRetry } from '@mandor/store-fs';
-import { redact } from '@mandor/vars';
 
 import { LOG_LEVELS, type LogLevel } from './log-level.js';
 
@@ -49,7 +48,7 @@ export function createLogger(options: LoggerOptions): Logger {
 
 /** Redacted here, at the last step before the text becomes a line of a file anyone reads. */
 function line(level: LogLevel, message: string): string {
-    return `${new Date().toISOString()} ${level} ${redact(message, sessionSecrets())}\n`;
+    return `${new Date().toISOString()} ${level} ${redactedText(message)}\n`;
 }
 
 async function append(file: string, maxBytes: number, text: string): Promise<void> {
