@@ -33,7 +33,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     resource = itemResource(originName(), 'events', 'pedido-creado');
-    unregister = render(<MessageItemKinds />).unmount;
+    unregister = render(<MessageItemKinds />, { wrapper: AppProviders }).unmount;
 });
 
 afterEach(() => {

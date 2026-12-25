@@ -54,23 +54,23 @@ describe('mounting on a connection the message read from a file (place-event)', 
         expect(held('message')).toBeUndefined();
     });
 
-    it.each(KINDS)('opens a %s empty under its name when its file could not be read', (kind) => {
-        placeEvent(kind, 'alpha', SALUDO, null);
-
-        expect(held(kind)).toMatchObject({
-            ...EVENT_KINDS[kind].empty,
+    it.each(KINDS)('keeps the %s it has when the file holds something else', (kind) => {
+        EVENT_KINDS[kind].store.getState().select('alpha', {
+            event: '',
             eventName: 'Saludo',
             eventResource: SALUDO.resource,
+            payload: 'antes',
+            payloadType: 'text',
+            schema: '',
         });
-    });
-
-    it.each(KINDS)('opens a %s empty when its file holds something else', (kind) => {
-        placeEvent(kind, 'alpha', SALUDO, {
+        const before = held(kind);
+        const placed = placeEvent(kind, 'alpha', SALUDO, {
             graphql: { query: '{ a }', variables: '' },
             kind: 'operation',
             name: 'saludo',
         });
 
-        expect(held(kind)).toMatchObject(EVENT_KINDS[kind].empty);
+        expect(placed).toBe(false);
+        expect(held(kind)).toBe(before);
     });
 });

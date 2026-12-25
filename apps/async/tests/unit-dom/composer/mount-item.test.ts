@@ -1,4 +1,4 @@
-import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { MESSAGE_ITEM_KIND, OPERATION_ITEM_KIND, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,6 +16,7 @@ import { operationComposerStore } from '../../../src/renderer/operation-composer
 type Read = Awaited<ReturnType<typeof asyncBridge.collections.readItem>>;
 
 const readItem = vi.spyOn(asyncBridge.collections, 'readItem');
+const notify = vi.fn();
 
 /** What each kind of item looks like in its file when it reads fine. */
 const BODY: Record<ComposedKind, Record<string, unknown>> = {
@@ -54,6 +55,7 @@ function gatedReads(): Map<string, (answer: Read) => void> {
 
 beforeEach(() => {
     readItem.mockReset();
+    notify.mockReset();
     composerEventsStore.getState().reset();
     socketIoComposerStore.getState().reset();
     operationComposerStore.getState().reset();
@@ -67,8 +69,8 @@ beforeEach(() => {
 describe('two items asked for on one connection', () => {
     it('keeps the one asked for last when an earlier read answers late', async () => {
         const gates = gatedReads();
-        const first = mountItem('message', item('a'));
-        const second = mountItem('message', item('b'));
+        const first = mountItem('message', item('a'), notify);
+        const second = mountItem('message', item('b'), notify);
 
         await vi.waitFor(() => {
             expect(gates.size).toBe(2);
@@ -83,15 +85,15 @@ describe('two items asked for on one connection', () => {
 
     it('drops a read in flight when the item already mounted is asked for again', async () => {
         readItem.mockResolvedValue(fileOf('b'));
-        await mountItem('message', item('b'));
+        await mountItem('message', item('b'), notify);
 
         const gates = gatedReads();
-        const other = mountItem('message', item('a'));
+        const other = mountItem('message', item('a'), notify);
 
         await vi.waitFor(() => {
             expect(gates.size).toBe(1);
         });
-        await mountItem('message', item('b'));
+        await mountItem('message', item('b'), notify);
         gates.get('a')?.(fileOf('a'));
         await other;
 
@@ -100,8 +102,8 @@ describe('two items asked for on one connection', () => {
 
     it('lets the read of one connection alone when another one asks', async () => {
         const gates = gatedReads();
-        const first = mountItem('message', item('a'));
-        const second = mountItem('message', item('b', 'beta'));
+        const first = mountItem('message', item('a'), notify);
+        const second = mountItem('message', item('b', 'beta'), notify);
 
         await vi.waitFor(() => {
             expect(gates.size).toBe(2);
@@ -112,5 +114,39 @@ describe('two items asked for on one connection', () => {
 
         expect(COMPOSERS.message.held('alpha')).toBe(item('a').resource);
         expect(COMPOSERS.message.held('beta')).toBe(item('b').resource);
+    });
+});
+
+describe('an item that cannot be mounted', () => {
+    it.each<[ComposedKind, string, Read, string]>([
+        ['message', 'its file cannot be read', failure('fs-read', 'gone'), 'fs-read'],
+        [
+            'message',
+            'its file is no message',
+            success({ kind: MESSAGE_ITEM_KIND, name: 'rota', payload: 5 }),
+            'fs-read',
+        ],
+        [
+            'socketio',
+            'its file is no message',
+            success({ kind: SOCKETIO_MESSAGE_ITEM_KIND, name: 'rota', payload: 5 }),
+            'fs-read',
+        ],
+        [
+            'operation',
+            'its file is no operation',
+            success({ graphql: 5, kind: OPERATION_ITEM_KIND, name: 'rota' }),
+            'fs-read',
+        ],
+        ['operation', 'it is gone', failure('not-found', 'gone'), 'not-found'],
+    ])('keeps the %s mounted and says so when %s', async (kind, _case, answer, code) => {
+        readItem.mockResolvedValue(fileOf('buena', kind));
+        await mountItem(kind, item('buena'), notify);
+        readItem.mockResolvedValue(answer);
+
+        await mountItem(kind, item('rota'), notify);
+
+        expect(COMPOSERS[kind].held('alpha')).toBe(item('buena').resource);
+        expect(notify.mock.calls).toEqual([[code]]);
     });
 });

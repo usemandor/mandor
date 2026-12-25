@@ -66,7 +66,7 @@ describe('opening an event in the composer', () => {
             resource: 'mandor://local/connection/alpha',
         });
 
-        expect(openEventInComposer('message', RESOURCE)).toBe(true);
+        expect(openEventInComposer('message', RESOURCE, vi.fn())).toBe(true);
 
         await flush('alpha');
 
@@ -94,7 +94,7 @@ describe('opening an event in the composer', () => {
         });
         shellStore.getState().setActiveTab(ROOT_GROUP_ID, 'beta');
 
-        expect(openEventInComposer('message', RESOURCE)).toBe(true);
+        expect(openEventInComposer('message', RESOURCE, vi.fn())).toBe(true);
 
         await flush('beta');
 
@@ -107,7 +107,7 @@ describe('opening an event in the composer', () => {
     });
 
     it('says no when no connection is open, and opens nothing itself', () => {
-        expect(openEventInComposer('message', RESOURCE)).toBe(false);
+        expect(openEventInComposer('message', RESOURCE, vi.fn())).toBe(false);
         expect(composerEventsStore.getState().byConnection).toEqual({});
     });
 
@@ -122,7 +122,7 @@ describe('opening an event in the composer', () => {
             resource: `mandor://local/connection/${id}`,
         });
 
-        expect(openEventInComposer(kind, RESOURCE)).toBe(false);
+        expect(openEventInComposer(kind, RESOURCE, vi.fn())).toBe(false);
     });
 
     it('lands a Socket.IO message in its own composer, past a WebSocket in front', async () => {
@@ -136,8 +136,11 @@ describe('opening an event in the composer', () => {
             kind: 'connection',
             resource: 'mandor://local/connection/alpha',
         });
+        vi.mocked(asyncBridge.collections.readItem).mockResolvedValueOnce(
+            success({ kind: 'socketio', name: 'saludo', payload: 'hola', payloadType: 'json' }),
+        );
 
-        expect(openEventInComposer('socketio', RESOURCE)).toBe(true);
+        expect(openEventInComposer('socketio', RESOURCE, vi.fn())).toBe(true);
 
         await vi.waitFor(() => {
             expect(socketIoComposerStore.getState().byConnection['gamma']).toMatchObject({

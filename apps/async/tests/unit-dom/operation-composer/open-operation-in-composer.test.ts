@@ -56,7 +56,7 @@ describe('opening an operation in the composer', () => {
     it('lands the operation in the GraphQL connection in front', async () => {
         connectionTab('alpha');
 
-        expect(openOperationInComposer(RESOURCE)).toBe(true);
+        expect(openOperationInComposer(RESOURCE, vi.fn())).toBe(true);
 
         await vi.waitFor(() => {
             expect(operationComposerStore.getState().byConnection['alpha']).toBeDefined();
@@ -74,7 +74,7 @@ describe('opening an operation in the composer', () => {
     it('says no with a connection of another transport in front, and lands nothing', () => {
         connectionTab('beta');
 
-        expect(openOperationInComposer(RESOURCE)).toBe(false);
+        expect(openOperationInComposer(RESOURCE, vi.fn())).toBe(false);
         expect(operationComposerStore.getState().byConnection).toEqual({});
     });
 
@@ -82,7 +82,7 @@ describe('opening an operation in the composer', () => {
         connectionTab('alpha');
         connectionTab('beta');
 
-        expect(openOperationInComposer(RESOURCE)).toBe(true);
+        expect(openOperationInComposer(RESOURCE, vi.fn())).toBe(true);
 
         await vi.waitFor(() => {
             expect(operationComposerStore.getState().byConnection['alpha']).toBeDefined();
@@ -91,7 +91,7 @@ describe('opening an operation in the composer', () => {
     });
 
     it('says no when no connection is open', () => {
-        expect(openOperationInComposer(RESOURCE)).toBe(false);
+        expect(openOperationInComposer(RESOURCE, vi.fn())).toBe(false);
         expect(operationComposerStore.getState().byConnection).toEqual({});
     });
 });

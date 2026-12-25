@@ -69,7 +69,7 @@ async function mountOver(): Promise<{ done: Promise<void> }> {
     let done = Promise.resolve();
 
     await settle(() => {
-        done = mountItem('message', OTRO);
+        done = mountItem('message', OTRO, vi.fn());
     });
 
     return { done };

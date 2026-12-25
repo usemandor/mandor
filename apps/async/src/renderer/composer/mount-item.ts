@@ -1,3 +1,4 @@
+import type { ErrorCode } from '@mandor/ipc';
 import { askBeforeLosing, settlePendingWrites } from '@mandor/shell';
 
 import type { ComposedKind } from './composed-kind.js';
@@ -13,9 +14,14 @@ const turnOf = createLatestReadByKey();
  * Puts an item of the collection on a connection and brings the connection to the front. One it
  * already has mounted is not read again: it shows with what was written over it. Another one only
  * takes its place once what would be lost is saved or let go of. What a tab of the item was still
- * about to write lands before the file is read.
+ * about to write lands before the file is read. A file that cannot be read, or that is no such
+ * item, mounts nothing and is told.
  */
-export async function mountItem(kind: ComposedKind, item: ItemForTab): Promise<void> {
+export async function mountItem(
+    kind: ComposedKind,
+    item: ItemForTab,
+    notify: (code: ErrorCode) => void,
+): Promise<void> {
     const composer = COMPOSERS[kind];
     const latest = turnOf(item.connectionId);
 
@@ -37,9 +43,14 @@ export async function mountItem(kind: ComposedKind, item: ItemForTab): Promise<v
     }
 
     await settlePendingWrites();
-    await readItemIntoTab(item, (fields) => {
-        if (latest()) {
-            composer.place(item.connectionId, item, fields);
-        }
+
+    const fault = await readItemIntoTab(item, (fields) => {
+        const placed = !latest() || composer.place(item.connectionId, item, fields);
+
+        return Promise.resolve(placed ? null : 'fs-read');
     });
+
+    if (fault !== null) {
+        notify(fault);
+    }
 }

@@ -25,7 +25,11 @@ type NewConnection = {
 };
 
 /** Opens the connection, mounts the item on it and leaves the sheet, which has done its job. */
-export async function openHere(from: FromSheet, connectionId: string): Promise<void> {
+export async function openHere(
+    from: FromSheet,
+    connectionId: string,
+    notify: (code: ErrorCode) => void,
+): Promise<void> {
     const parts = parseResourceUri(from.resource);
 
     // A change that did not reach the file keeps the sheet where it can be seen.
@@ -34,13 +38,15 @@ export async function openHere(from: FromSheet, connectionId: string): Promise<v
     }
 
     outboundPort()?.open(connectionId);
-    await mountItem(from.kind, {
+    const item = {
         connectionId,
         name: from.name,
         path: parts.path,
         resource: from.resource,
         workspaceId: parts.workspace,
-    });
+    };
+
+    await mountItem(from.kind, item, notify);
     closeSheet(from, connectionId);
 }
 

@@ -28,11 +28,12 @@ export type Composer = {
     held: (connectionId: string) => string | null;
     /** Every connection that holds a file of the collection, the hidden ones included. */
     mounted: () => Mounted[];
+    /** Mounts what the file holds; false, and nothing changes, when it is no such item. */
     place: (
         connectionId: string,
         item: { name: string; resource: string },
-        fields: CollectionItemFields | null,
-    ) => void;
+        fields: CollectionItemFields,
+    ) => boolean;
     save: (connectionId: string) => Promise<ErrorCode | null>;
 };
 
@@ -45,9 +46,7 @@ function eventComposer(kind: MessageKind): Composer {
         },
         held: (connectionId) => composedEvent(kind, connectionId),
         mounted: () => mountedEvents(kind),
-        place: (connectionId, item, fields) => {
-            placeEvent(kind, connectionId, item, fields);
-        },
+        place: (connectionId, item, fields) => placeEvent(kind, connectionId, item, fields),
         save: (connectionId) => saveEventInComposer(kind, connectionId),
     };
 }

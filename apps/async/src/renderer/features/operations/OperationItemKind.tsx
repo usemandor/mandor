@@ -1,6 +1,7 @@
 import { ItemBody, ItemKind, ItemMark } from '@mandor/collections';
 import { GraphqlIcon, type IconComponent } from '@mandor/icons';
 import { OPERATION_ITEM_KIND } from '@mandor/schema';
+import { useFailureToast } from '@mandor/shell';
 import { Card } from '@mandor/ui';
 import { type ComponentProps, lazy, Suspense } from 'react';
 
@@ -21,12 +22,14 @@ const OperationSheetLoaded = lazy(async () => ({
  * takes it does it fall through to a tab of its own.
  */
 export function OperationItemKind() {
+    const notifyFailure = useFailureToast();
+
     return (
         <ItemKind
             component={GraphqlGlyph}
             kind={OPERATION_ITEM_KIND}
             newLabel="messages:newGraphqlOperation"
-            open={openOperationInComposer}
+            open={(resource) => openOperationInComposer(resource, notifyFailure)}
             release={(resource) => {
                 operationsStore.getState().forget(resource);
             }}
