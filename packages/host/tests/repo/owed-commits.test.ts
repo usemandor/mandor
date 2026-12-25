@@ -27,6 +27,9 @@ const COLLECTIONS = 'workspaces/shop/collections';
 const LISTING = 'workspaces/shop/collections/collections.yaml';
 const logger = { log: vi.fn(), flush: () => Promise.resolve() };
 
+/** What a commit asks of git, which starts a process for every command. */
+const GIT_DONE = { timeout: 10_000 };
+
 function runtimeHome(): { userDataDir: string; repo: string } {
     const { userDataDir, id } = runtimeOrigin(repo);
 
@@ -202,7 +205,7 @@ describe('what a landed document owes the history', () => {
             history.writing(false);
             await vi.waitFor(async () => {
                 await expect(repo.dirty()).resolves.toBe('');
-            });
+            }, GIT_DONE);
             await expect(subjects()).resolves.toEqual([
                 'import document b',
                 'import document a',
@@ -221,7 +224,7 @@ describe('what a landed document owes the history', () => {
             history.writing(false);
             await vi.waitFor(async () => {
                 await expect(subjects()).resolves.toEqual(['import document a', 'init repo']);
-            });
+            }, GIT_DONE);
         });
 
         it('stays for the next opening once closed', async () => {
