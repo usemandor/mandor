@@ -5,23 +5,36 @@
  */
 import { z } from 'zod';
 
-const answerSchema = z.record(z.string(), z.unknown());
+/** Seconds, written as a number or as text; anything else is a lifetime nobody said. */
+const lifetimeSchema = z
+    .union([z.number(), z.string().transform((text) => Number.parseFloat(text))])
+    .pipe(z.number().nonnegative())
+    .optional()
+    .catch(undefined);
 
-/** A token endpoint answer without the identity it may carry. Refusals pass as they came. */
+/** What keeps a token. How a provider writes the rest of its answer is its own business. */
+const grantedSchema = z.object({
+    access_token: z.string().min(1),
+    refresh_token: z.string().min(1).optional().catch(undefined),
+    expires_in: lifetimeSchema,
+});
+
+/**
+ * A token endpoint answer as the standard writes it: the token, its life and its renewal, always
+ * sent as a bearer. Refusals, and an answer with no token to keep, pass as they came.
+ */
 export async function tokenAnswerOf(response: Response): Promise<Response> {
     if (response.status !== 200) {
         return response;
     }
 
-    const answer = answerSchema.safeParse(await jsonOf(response));
+    const granted = grantedSchema.safeParse(await jsonOf(response));
 
-    if (!answer.success) {
+    if (!granted.success) {
         return response;
     }
 
-    const { id_token: _identity, ...rest } = answer.data;
-
-    return Response.json(rest);
+    return Response.json({ ...granted.data, token_type: 'bearer' });
 }
 
 /** The redirect of a code flow without the issuer it names; `state` and `code` stay. */
