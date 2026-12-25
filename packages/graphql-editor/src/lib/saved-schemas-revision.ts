@@ -1,11 +1,11 @@
-/** How many times the window changed the schemas of a workspace since it opened. */
+/** How many times the schemas of a workspace changed since the window opened. */
 let revision = 0;
 
 const listeners = new Set<() => void>();
 
 /**
- * Says that the window imported, replaced, renamed or deleted a schema of a workspace: every
- * request that reads one reads it again, in this tab and in the others.
+ * Says that a schema of a workspace was imported, replaced, renamed or deleted, by the window or
+ * under it: every request that reads one reads it again, in this tab and in the others.
  */
 export function bumpSavedSchemas(): void {
     revision += 1;

@@ -1,5 +1,5 @@
 import { failure } from '@mandor/ipc';
-import { bridge, fireAndForget } from '@mandor/shell';
+import { bridge, fireAndForget, useRepoChanged } from '@mandor/shell';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import type { GraphqlSchemaAsk, GraphqlSchemaFacts } from '../lib/graphql-schema-view.js';
@@ -43,8 +43,8 @@ async function readSaved(workspaceId: string, id: string, key: string): Promise<
 
 /**
  * The schema of the workspace a request reads instead of asking its server, read when it is
- * first looked at and again whenever the window changes the schemas. Without an id it reads
- * nothing: the request asks its server. One that is gone says so with its own code.
+ * first looked at and again whenever the schemas change, in the window or under it. Without an
+ * id it reads nothing: the request asks its server. One that is gone says so with its own code.
  */
 export function useSavedGraphqlSchema(
     workspaceId: string | undefined,
@@ -55,6 +55,11 @@ export function useSavedGraphqlSchema(
     const key = JSON.stringify([workspaceId, schemaId, revision]);
     const pending = useMemo(() => pendingFacts(key), [key]);
     const facts = read?.key === key ? read.facts : pending;
+
+    useRepoChanged(
+        (entity) => entity.area === 'graphql-schema' && entity.workspaceId === workspaceId,
+        bumpSavedSchemas,
+    );
 
     useEffect(() => {
         let live = true;

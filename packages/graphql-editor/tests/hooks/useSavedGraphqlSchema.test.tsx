@@ -87,4 +87,28 @@ describe('reading the schema of the workspace a request chose', () => {
         });
         expect(result.current.facts.version).not.toBe(first);
     });
+
+    /** Changes brought from elsewhere replace the file under the window. */
+    it('reads the schema again when its file changes under the window', async () => {
+        seed(ORDERS);
+
+        const { result } = renderHook(() => useSavedGraphqlSchema('w1', 'orders'));
+
+        await waitFor(() => {
+            expect(result.current.facts.loading).toBe(false);
+        });
+
+        seed({ ...ORDERS, sdl: 'type Query { order: String }' });
+        act(() => {
+            windowBridge().emitRepoChanged({
+                changes: [{ area: 'graphql-schema', workspaceId: 'w1', id: 'orders' }],
+            });
+        });
+
+        await waitFor(() => {
+            expect(result.current.facts).toMatchObject({
+                saved: { sdl: 'type Query { order: String }' },
+            });
+        });
+    });
 });

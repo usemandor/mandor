@@ -38,6 +38,14 @@ describe('entityOfPath', () => {
             { area: 'environment', workspaceId: 'pagos', id: 'local' },
         ],
         [`${WS}/connections/chat.yaml`, { area: 'connection', workspaceId: 'pagos', id: 'chat' }],
+        [
+            `${WS}/graphql-schemas/orders.yaml`,
+            { area: 'graphql-schema', workspaceId: 'pagos', id: 'orders' },
+        ],
+        [
+            `${WS}/graphql-schemas/orders.graphql`,
+            { area: 'graphql-schema', workspaceId: 'pagos', id: 'orders' },
+        ],
     ])('names `%s`', (path, entity) => {
         expect(entityOfPath(path)).toEqual(entity);
     });
@@ -62,6 +70,8 @@ describe('entityOfPath', () => {
         `${WS}/environments/Local.yaml`,
         `${WS}/environments/a/b.yaml`,
         `${WS}/connections/chat.json`,
+        `${WS}/graphql-schemas/orders.json`,
+        `${WS}/graphql-schemas/Orders.graphql`,
         `${WS}/bodies/x.bin`,
         `${WS}/constructor/x.yaml`,
         `${WS}/__proto__/x.yaml`,
