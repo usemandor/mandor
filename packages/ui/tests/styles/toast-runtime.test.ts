@@ -107,6 +107,16 @@ describe('where the notices float', () => {
         );
     });
 
+    /** Above the cards, a notice covered the buttons of the dialog that was open. */
+    it('gives the corner back to the notices while a dialog keeps the cards behind its veil', async () => {
+        const runtime = await cssOf('runtime.css');
+        const covered = `body:has(> [data-part='dialog-scrim']) ${VIEWPORT}[data-position='bottom-right']`;
+
+        expect(ruleFor(runtime, covered)).toContain(
+            'bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap))',
+        );
+    });
+
     /** A notice of one line is as tall as a header: the air is what a control leaves of it. */
     it('stands a notice of one line as tall as a header', async () => {
         const runtime = await cssOf('runtime.css');

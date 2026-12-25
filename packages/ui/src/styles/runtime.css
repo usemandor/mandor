@@ -1264,6 +1264,12 @@ textarea,
     );
 }
 
+/* A dialog leaves the cards behind its veil, out of reach: the notices take the corner back, where
+   they are clear of its buttons. */
+body:has(> [data-part='dialog-scrim']) [data-part='toast-viewport'][data-position='bottom-right'] {
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
+}
+
 @keyframes mandor-card-in {
     from {
         opacity: 0;
