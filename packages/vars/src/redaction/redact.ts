@@ -1,6 +1,7 @@
 import { encodeQueryName, encodeQueryValue, typedUrlText } from '@mandor/schema';
 
 import { encodePathValue } from '../path/path-value-text.js';
+import { trimHeaderValue } from '../resolution/trim-header-value.js';
 import { tooShortToHide } from './too-short-to-hide.js';
 
 /** What stands where a secret was. One fixed marker, so a reader knows what happened. */
@@ -23,10 +24,11 @@ function parsedSpellingsOf(secret: string): string[] {
 
 /**
  * The spellings a secret takes inside a URL, longest first: the value as the keychain keeps it,
- * whole as `encodeURIComponent` writes it, as a literal query value (`URLSearchParams`, where a
- * space is `+`), as the name or the value of a query row writes it, as a path parameter does and
- * as it leaves typed. A shorter spelling can be a piece of a longer one, so the longest goes
- * first and the shorter finds nothing left of it to eat.
+ * as a header carries it, without the whitespace around it, whole as `encodeURIComponent` writes
+ * it, as a literal query value (`URLSearchParams`, where a space is `+`), as the name or the value
+ * of a query row writes it, as a path parameter does and as it leaves typed. A shorter spelling
+ * can be a piece of a longer one, so the longest goes first and the shorter finds nothing left of
+ * it to eat.
  */
 export function spellingsOf(secret: string): string[] {
     const asQuery = new URLSearchParams([['', secret]]).toString().slice(1);
@@ -34,6 +36,7 @@ export function spellingsOf(secret: string): string[] {
     const asValue = encodeQueryValue(secret);
     const spellings = new Set([
         secret,
+        trimHeaderValue(secret),
         encodeURIComponent(secret),
         asQuery,
         asName,
@@ -41,6 +44,9 @@ export function spellingsOf(secret: string): string[] {
         encodePathValue(secret),
         ...parsedSpellingsOf(secret),
     ]);
+
+    // A value of whitespace alone has nothing left to look for once trimmed.
+    spellings.delete('');
 
     return [...spellings].sort((first, second) => second.length - first.length);
 }

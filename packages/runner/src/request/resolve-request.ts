@@ -54,27 +54,31 @@ export type WireRequest = WireSettings & {
     guarded?: GuardedRequest | undefined;
 };
 
+function isCookie([name]: [string, string]): boolean {
+    return name.toLowerCase() === 'cookie';
+}
+
 /**
  * The headers of the request with the ones the auth produces beside them. The header written
  * by hand wins over the one the auth would add, whatever the case; the cookies of an API key
- * ride one `Cookie` header, added to the one the user wrote if there is one.
+ * ride one `Cookie` header, with every one the user wrote.
  */
 function headersWithAuth(written: [string, string][], parts: AuthParts): [string, string][] {
     const writtenNames = new Set(written.map(([name]) => name.toLowerCase()));
     const authHeaders = parts.headers.filter(([name]) => !writtenNames.has(name.toLowerCase()));
-    const authCookie = parts.cookies.map(([name, value]) => `${name}=${value}`).join('; ');
-    const writtenCookie = written.find(([name]) => name.toLowerCase() === 'cookie');
+    const authCookies = parts.cookies.map(([name, value]) => `${name}=${value}`);
 
-    if (authCookie === '') {
+    if (authCookies.length === 0) {
         return [...written, ...authHeaders];
     }
 
-    const cookie: [string, string] =
-        writtenCookie === undefined
-            ? ['Cookie', authCookie]
-            : ['Cookie', `${writtenCookie[1]}; ${authCookie}`];
+    const cookies = [...written.filter(isCookie).map(([, value]) => value), ...authCookies];
 
-    return [...written.filter(([name]) => name.toLowerCase() !== 'cookie'), cookie, ...authHeaders];
+    return [
+        ...written.filter((header) => !isCookie(header)),
+        ['Cookie', cookies.filter((value) => value !== '').join('; ')],
+        ...authHeaders,
+    ];
 }
 
 type ResolveOptions = {
