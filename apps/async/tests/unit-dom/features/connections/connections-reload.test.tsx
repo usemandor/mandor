@@ -94,6 +94,25 @@ describe('reading the connections again because their files changed on disk', ()
         ]);
     });
 
+    it('keeps what was created and leaves out what was removed while it was reading', async () => {
+        const other = fakeConnection('other', 'Other');
+        const born = fakeConnection('born', 'Born');
+        const answer =
+            Promise.withResolvers<Awaited<ReturnType<typeof asyncBridge.connection.list>>>();
+
+        vi.mocked(asyncBridge.connection.list).mockReturnValue(answer.promise);
+        connectionsStore.getState().setConnections([ECHO, other]);
+
+        const reread = reloadConnections(SCOPE);
+
+        connectionsStore.getState().removeConnection(other.id);
+        connectionsStore.getState().upsertConnection(born);
+        answer.resolve(success([ECHO, other]));
+        await reread;
+
+        expect(connectionsStore.getState().connections).toEqual([born, ECHO]);
+    });
+
     it('keeps what is live as it was', async () => {
         connectionsStore.getState().setConnections([ECHO]);
         connectionsStore.getState().setConnectionState('echo', 'open');

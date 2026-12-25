@@ -12,8 +12,8 @@ const ask = createLatestRead();
 
 /**
  * Loads the connections of an opened workspace, replacing the list of the previous one. `shown` is
- * what the window held when the list was asked for: a connection written on since keeps what was
- * written, which the answer may not have.
+ * what the window held when the list was asked for: what was written, created or removed since is
+ * newer than the answer, and stays as the window has it.
  */
 export async function loadConnections(
     scope: WorkspaceScope,
@@ -23,14 +23,27 @@ export async function loadConnections(
     const result = await asyncBridge.connection.list(scope);
 
     if (result.ok && latest()) {
-        const held = connectionsStore.getState().connections;
-
-        connectionsStore
-            .getState()
-            .setConnections(result.value.map((read) => newerOf(read, shown, held)));
+        showNewer(result.value, shown);
     }
 
     return result;
+}
+
+function showNewer(read: readonly Connection[], shown: readonly Connection[]): void {
+    const store = connectionsStore.getState();
+    const held = store.connections;
+    const born = held.filter((now) => !holds(shown, now) && !holds(read, now));
+    const kept = read.filter((each) => !holds(shown, each) || holds(held, each));
+
+    store.setConnections(kept.map((each) => newerOf(each, shown, held)));
+
+    for (const connection of born) {
+        store.upsertConnection(connection);
+    }
+}
+
+function holds(list: readonly Connection[], { id }: Connection): boolean {
+    return list.some((each) => each.id === id);
 }
 
 function newerOf(
