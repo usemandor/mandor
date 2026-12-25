@@ -1,9 +1,8 @@
 import type { InteropScope } from '@mandor/interop-core';
 import type { ImportProblem } from '@mandor/ipc';
 
-import { startDocumentReader, type DocumentReader } from './document-reader.js';
+import { startDocumentReader, type DocumentReader, type WorkerLimits } from './document-reader.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
-import { WORKER_LIMITS, type WorkerLimits } from './read-in-worker.js';
 import type {
     DocumentRead,
     DocumentReadReply,
@@ -44,6 +43,12 @@ type Pool = {
 };
 
 const OUT_OF_MEMORY = 'ERR_WORKER_OUT_OF_MEMORY';
+
+/**
+ * Generous for a real document: the largest public specifications read in a few seconds and a
+ * few hundred megabytes. What passes them is a document built to hang or swell its parser.
+ */
+export const WORKER_LIMITS: WorkerLimits = { timeMs: 60_000, memoryMb: 1024 };
 
 /**
  * A few workers that read one document after another, so a folder of them does not start a

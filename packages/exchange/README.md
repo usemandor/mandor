@@ -1,30 +1,26 @@
 # `@mandor/exchange`
 
-Lleva documentos de otros formatos al workspace. Hoy reúne el diálogo de **importar**: el usuario elige o suelta un archivo, ve el plan como árbol (qué se añade, qué se actualiza, qué choca) y aplica lo que deja marcado. El paquete no conoce el formato ni dónde aterriza lo importado: cada app lo registra con su identificador de formato, sus textos y lo que hace al terminar.
+Lleva documentos de otros formatos al workspace y saca los propios. El paquete no conoce ningún formato ni dónde aterriza lo traído: cada app le dice qué formatos lee y qué hacer al pulsar una fila terminada.
 
 ## Uso
 
 ```tsx
-<ImportDialogAction
-    format="asyncapi"
-    hint="AsyncAPI 2.x o 3.x, en JSON o YAML"
-    note="Cada mensaje queda como evento sin destino"
-    onImported={(workspaceId) => void loadCollection(workspaceId)}
-/>
+<ImportDialogAction formats={['AsyncAPI']} scope="collection" />
+
+<QueueCard onReveal={revealCollection} onWorkspaceLanded={openNewWorkspace} />
 ```
 
-- `format`: id del formato; viaja a `bridge.import.plan` y `apply`.
-- `hint` y `note`: lo que dice la zona de soltar y el pie del diálogo.
-- `onImported`: lo que la app recarga tras escribir (las colecciones propias).
-- `onImported` del barril es la señal que otras partes de la ventana escuchan cuando un import termina.
+- `formats`: los nombres que el diálogo enseña. Sin ninguno no hay botón.
+- `scope`: lo que se trae (una colección o un workspace), que decide también la puerta.
+- Los hijos de `ImportDialogAction` son otra entrada de la app, encima de la zona de soltar; llegan al diálogo con `useImportDialog`.
+- `QueueCard` se monta una vez, en la raíz de la app: es la cola que sigue cuando el diálogo se cierra.
 
 ## Estructura
 
 ```
-src/import/
-  components/dialog/   diálogo, zona de soltar, árbol, notas, pie
-  hooks/useImportFlow  pick → plan → apply, con el estado de la selección
-  lib/                 árbol del plan, lectura de archivo soltado, señal de import
+src/import/   el diálogo: zona de soltar y lista de documentos que se marcan
+src/queue/    la tarjeta de la cola y su aviso en la barra de estado
+src/export/   el diálogo de exportar
 ```
 
-Las notas del documento (lo que el plan no puede mostrar como fila) salen encima del árbol; sin notas no se pinta nada.
+Las filas las lleva main: la ventana las pide al abrir y sigue `onRowsChanged`. Lo que se escribe lo releen las vistas por `repo:changed`.

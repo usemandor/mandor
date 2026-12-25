@@ -15,7 +15,7 @@ import { bindRuntimeWindow, closeOriginRuntime, requestSync } from '../origin/or
 import { noticeMissingKeychain } from '../origin/system-keychain.js';
 import { openScripts } from '../script/scripts.handlers.js';
 import { openImports } from '../import/open-imports.js';
-import { appLayout, type AppLayout } from './app-layout.js';
+import { appLayout } from './app-layout.js';
 import { once } from './once.js';
 import { createOneSession } from './one-session.js';
 import type { HandlerDeps } from './handler-deps.js';
@@ -167,7 +167,7 @@ async function openSession(config: OpenConfig, deps: OpenDeps): Promise<CreatedW
 }
 
 /** What a window opens with: the choices of the app, and where its pieces were built. */
-type OpenConfig = StartHostConfig & CreateWindowOptions & Pick<AppLayout, 'importWorker'>;
+type OpenConfig = StartHostConfig & CreateWindowOptions;
 
 function open(config: OpenConfig, deps: OpenDeps): CreatedWindow {
     const { cspNonce, holder, logger, timeline } = deps;

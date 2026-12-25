@@ -74,10 +74,7 @@ export const errorCodeSchema = z.enum([
     'not-found',
     'conflict-open',
     'bad-request',
-    'import-format-unknown',
-    'import-other-app',
     'format-newer',
-    'import-cancelled',
     'import-too-large',
     'unknown',
 ]);

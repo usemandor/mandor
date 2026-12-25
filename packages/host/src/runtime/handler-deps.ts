@@ -49,8 +49,6 @@ export type HandlerDeps = {
     handlers: readonly AppHandlers[];
     /** The documents this app imports and exports. The host names none of them. */
     formats: readonly InteropFormat[];
-    /** The bundle every import reads its files in: a worker that a document cannot stop. */
-    importWorker: string;
     /** The list of documents being imported, which outlives the window. */
     imports: Pick<Imports, 'tray' | 'queue'>;
     /** What this machine approved, whether scripts run at all, their workers and what they set. */

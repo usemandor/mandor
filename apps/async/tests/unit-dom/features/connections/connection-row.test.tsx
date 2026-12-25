@@ -14,7 +14,6 @@ import {
 
 import { AppProviders } from '../../support/app-providers.js';
 import { fakeConnection } from './support/fake-connections.js';
-import { reloadNever } from './support/reload-never.js';
 
 const RESOURCE = 'mandor://local-apis/events/connection/echo';
 
@@ -24,7 +23,7 @@ async function renderRow(): Promise<void> {
     render(
         <>
             <TabOf tab={{ id: 'echo', kind: 'connection', resource: RESOURCE }} />
-            <WorkspaceConnections reloadWhen={reloadNever} />
+            <WorkspaceConnections />
             <ConnectionsSidebar />
         </>,
         { wrapper: AppProviders },

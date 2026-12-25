@@ -13,9 +13,7 @@ import { sourceKey } from './source-key.js';
 import { spotOf } from './spot-of.js';
 
 /** The four differences a plan can state about one resource. They are closed: a fifth is a bug. */
-export const IMPORT_PLAN_ENTRY_CLASSES = ['add', 'update', 'removal', 'conflict'] as const;
-
-export type ImportPlanEntryClass = (typeof IMPORT_PLAN_ENTRY_CLASSES)[number];
+export type ImportPlanEntryClass = 'add' | 'update' | 'removal' | 'conflict';
 
 /** What the import would do to one resource. The user reads these before anything touches disk. */
 export type ImportPlanEntry = {

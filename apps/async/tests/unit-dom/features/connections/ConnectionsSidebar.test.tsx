@@ -13,12 +13,11 @@ import {
 
 import { AppProviders } from '../../support/app-providers.js';
 import { fakeConnection } from './support/fake-connections.js';
-import { reloadNever } from './support/reload-never.js';
 
 function renderSidebar(): void {
     render(
         <>
-            <WorkspaceConnections reloadWhen={reloadNever} />
+            <WorkspaceConnections />
             <ConnectionsSidebar />
         </>,
         { wrapper: AppProviders },

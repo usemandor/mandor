@@ -63,7 +63,6 @@ function depsWith(handlers: readonly AppHandlers[]) {
         formats: [],
         stores: [],
         folderSettings: [],
-        importWorker: 'import-worker.js',
         imports: openImports({
             formats: [],
             stores: [],

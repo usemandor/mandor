@@ -3,7 +3,11 @@ import type { Worker } from 'node:worker_threads';
 
 import { describe, expect, it } from 'vitest';
 
-import { createDocumentReaders, type DocumentReaders } from '../../src/import/document-readers.js';
+import {
+    createDocumentReaders,
+    WORKER_LIMITS,
+    type DocumentReaders,
+} from '../../src/import/document-readers.js';
 import { ImportCancelledError } from '../../src/import/import-cancelled-error.js';
 import type { DocumentRead } from '../../src/import/serve-document-reads.js';
 import { holdMain } from '../support/hold-main.js';
@@ -160,5 +164,9 @@ describe('the workers that read documents', () => {
             problem: { code: 'failed', detail: 'TypeError' },
         });
         expect(faults).toEqual(['TypeError\n    at parse']);
+    });
+
+    it('gives a real document a minute and a gigabyte by default', () => {
+        expect(WORKER_LIMITS).toEqual({ timeMs: 60_000, memoryMb: 1024 });
     });
 });

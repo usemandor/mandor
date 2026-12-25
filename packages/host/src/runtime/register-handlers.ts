@@ -11,9 +11,7 @@ import { registerAuthTokenHandlers } from '../auth/auth-token.handlers.js';
 import { registerConflictHandlers } from '../conflict/conflict.handlers.js';
 import { registerDocHandlers } from '../doc/doc.handlers.js';
 import { registerEnvironmentHandlers } from '../environment/environment.handlers.js';
-import { registerImportHandlers } from '../import/import.handlers.js';
 import { registerImportTrayHandlers } from '../import/import-tray.handlers.js';
-import { readerInWorker } from '../import/read-in-worker.js';
 import { systemOpenDialog } from '../import/system-open-dialog.js';
 import { registerExportHandlers } from '../export/export.handlers.js';
 import { systemSaveDialog } from '../export/system-save-dialog.js';
@@ -88,16 +86,6 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             networkFor: systemNetworkFor(deps.userDataDir),
         }),
         registerCollectionHandlers(ipc, { notices, logger: deps.logger }),
-        registerImportHandlers(ipc, {
-            chooseDocument: systemOpenDialog(openFiltersOf(deps.formats)),
-            formats: deps.formats,
-            readImport: readerInWorker(deps.importWorker),
-            stores: deps.stores,
-            folderSettings: deps.folderSettings,
-            kind: deps.kind,
-            userDataDir: deps.userDataDir,
-            target: deps.window,
-        }),
         registerImportTrayHandlers(ipc, {
             tray: deps.imports.tray,
             queue: deps.imports.queue,

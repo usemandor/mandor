@@ -196,7 +196,7 @@ avisos.
 **Cierre.** App abierta con 28 documentos: seguir editando un request mientras corre, ocultar, volver a abrir,
 detener y reintentar uno que falló; con un aviso saliendo por el mismo rincón y con la consola abierta.
 
-### [ ] Fase 4: Lo que solo usaba el diálogo viejo desaparece
+### [x] Fase 4: Lo que solo usaba el diálogo viejo desaparece
 
 **Objetivo.** Queda un camino para importar.
 

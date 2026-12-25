@@ -2,10 +2,6 @@ import {
     CHANNELS,
     emptyResultSchema,
     importAddResultSchema,
-    importApplyResultSchema,
-    importPickResultSchema,
-    importPlanBuildResultSchema,
-    importProgressPushSchema,
     importRowsChangedSchema,
     importRowsResultSchema,
     type CoreBridge,
@@ -18,10 +14,7 @@ import type { BridgeIpc } from '../bridge-ipc.js';
 import { droppedDocuments, type PathOfFile } from '../dropped-documents.js';
 import { subscribe } from '../subscribe.js';
 
-/**
- * Importing documents: the list main keeps of them, with the push of how each row goes; and the
- * single document of before, its difference built first and written once.
- */
+/** Importing documents: the list main keeps of them, with the push of how each row goes. */
 export function createImportBridge(
     call: BridgeCall,
     ipc: BridgeIpc,
@@ -41,14 +34,6 @@ export function createImportBridge(
         onRowsChanged: (handler) =>
             subscribe(ipc, CHANNELS.importRowsChanged, (push) => {
                 handler(importRowsChangedSchema.parse(push));
-            }),
-        plan: (input) => call(CHANNELS.importPlanBuild, importPlanBuildResultSchema, input),
-        apply: (input) => call(CHANNELS.importApply, importApplyResultSchema, input),
-        pick: (input) => call(CHANNELS.importPick, importPickResultSchema, input),
-        cancel: () => call(CHANNELS.importCancel, emptyResultSchema),
-        onProgress: (handler) =>
-            subscribe(ipc, CHANNELS.importProgress, (push) => {
-                handler(importProgressPushSchema.parse(push));
             }),
     };
 }

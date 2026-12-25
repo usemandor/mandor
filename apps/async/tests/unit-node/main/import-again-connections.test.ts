@@ -2,7 +2,7 @@ import { mkdtemp, rm, stat, utimes } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { answerRead } from '@mandor/host/import-worker';
+import { answerDocument } from '@mandor/host/document-worker';
 import type { ImportPlan } from '@mandor/interop-core';
 import {
     applyImportPlan,
@@ -54,11 +54,10 @@ afterEach(async () => {
     await rm(root, { recursive: true, force: true });
 });
 
-/** The plan of the document as the window builds it: the whole workspace, as the app keeps it. */
+/** The plan of the document as an import builds it: the whole workspace, as the app keeps it. */
 async function planOf(document: string): Promise<ImportPlan> {
-    const reply = await answerRead(ASYNC_FORMATS, {
-        formatId: 'asyncapi',
-        files: [{ path: 'chat.yaml', text: document }],
+    const reply = await answerDocument(ASYNC_FORMATS, {
+        source: { name: 'chat.yaml', text: document },
         scope: 'workspace',
     });
 

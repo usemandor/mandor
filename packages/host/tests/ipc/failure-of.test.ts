@@ -1,5 +1,4 @@
 import { GitError } from '@mandor/git';
-import { ImportOtherAppError } from '@mandor/interop-core';
 import { AuthTokenError, NetworkFileError, UnsupportedProxyError } from '@mandor/runner';
 import { FormatVersionError, IdError } from '@mandor/schema';
 import { FileReadError, PickTooLargeError } from '@mandor/store-fs';
@@ -74,12 +73,6 @@ describe('the refusal a thrown error becomes', () => {
 
     it('tells a file of a newer build by its own code', () => {
         expect(failureOf(new FormatVersionError(9, 2, 'repo')).error.code).toBe('format-newer');
-    });
-
-    it('tells a document of the other app by its own code', () => {
-        expect(failureOf(new ImportOtherAppError('async', 'sync')).error.code).toBe(
-            'import-other-app',
-        );
     });
 
     it('calls anything it does not recognise unknown', () => {

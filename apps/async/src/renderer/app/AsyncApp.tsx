@@ -4,7 +4,7 @@
 import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
-import { onImported, QueueCard } from '@mandor/exchange';
+import { QueueCard } from '@mandor/exchange';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import { ConflictToasts, openOriginsTab, useOriginBoot } from '@mandor/repos';
 import {
@@ -68,7 +68,7 @@ export function AsyncApp() {
                 <ScriptVariableCommands />
                 <WorkspaceCollection />
                 <WorkspaceDocs />
-                <WorkspaceConnections reloadWhen={onImported} />
+                <WorkspaceConnections />
                 <AppShell>
                     <AsyncTitleBar
                         onManageOrigins={openOriginsTab}

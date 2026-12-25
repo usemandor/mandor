@@ -6,8 +6,10 @@ import {
 } from 'node:worker_threads';
 
 import { ImportCancelledError } from './import-cancelled-error.js';
-import type { WorkerLimits } from './read-in-worker.js';
 import type { DocumentReadReply, DocumentReadRequest } from './serve-document-reads.js';
+
+/** How long a read may take and how much memory it may hold before main ends it. */
+export type WorkerLimits = { timeMs: number; memoryMb: number };
 
 /** One thread that reads a document after another. */
 export type DocumentReader = {

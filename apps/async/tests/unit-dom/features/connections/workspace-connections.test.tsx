@@ -12,7 +12,6 @@ import {
 
 import { AppProviders } from '../../support/app-providers.js';
 import { fakeConnection } from './support/fake-connections.js';
-import { reloadNever } from './support/reload-never.js';
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -38,7 +37,7 @@ describe('the connections the window keeps', () => {
      * blanked the panel of every open connection and dialled the restored ones a second time.
      */
     it('keeps the connections and their live state through a fold of the section', async () => {
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: AppProviders });
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
 
         const unfolded = render(<ConnectionsSidebar />, { wrapper: AppProviders });
 
@@ -52,36 +51,5 @@ describe('the connections the window keeps', () => {
         expect(screen.getByRole('option', { name: 'Echo' })).toBeVisible();
         expect(connectionsStore.getState().states['echo']).toBe('open');
         expect(asyncBridge.connection.list).toHaveBeenCalledTimes(1);
-    });
-
-    /**
-     * An import writes connections behind the list's back. Whoever knows that it happened says
-     * so through `reloadWhen`, and the list reads again: the feature never names the import.
-     */
-    it('reads the connections again when told something wrote them', async () => {
-        let reload: () => void = () => undefined;
-        const stop = vi.fn();
-
-        const drawn = render(
-            <WorkspaceConnections
-                reloadWhen={(handler) => {
-                    reload = handler;
-
-                    return stop;
-                }}
-            />,
-            { wrapper: AppProviders },
-        );
-
-        await vi.waitFor(() => {
-            expect(asyncBridge.connection.list).toHaveBeenCalledTimes(1);
-        });
-        act(() => {
-            reload();
-        });
-
-        expect(asyncBridge.connection.list).toHaveBeenCalledTimes(2);
-        drawn.unmount();
-        expect(stop).toHaveBeenCalledTimes(1);
     });
 });

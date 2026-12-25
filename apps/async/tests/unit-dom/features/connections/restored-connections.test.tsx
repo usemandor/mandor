@@ -14,8 +14,6 @@ import {
     WorkspaceConnections,
 } from '../../../../src/renderer/features/connections/index.js';
 
-import { reloadNever } from './support/reload-never.js';
-
 const WORKSPACE_ID = 'events';
 
 function connection(id: string, autoConnect?: boolean): Connection {
@@ -72,7 +70,7 @@ describe('the connections a restored window comes back with', () => {
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
         restoreTabs();
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: Wrapper });
+        render(<WorkspaceConnections />, { wrapper: Wrapper });
 
         await waitFor(() => {
             expect(open).toHaveBeenCalledWith({
@@ -104,7 +102,7 @@ describe('the connections a restored window comes back with', () => {
 
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: Wrapper });
+        render(<WorkspaceConnections />, { wrapper: Wrapper });
 
         await waitFor(() => {
             expect(connectionsStore.getState().connections).toHaveLength(1);
@@ -141,7 +139,7 @@ describe('the connections a restored window comes back with', () => {
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
         restoreTabs();
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: Wrapper });
+        render(<WorkspaceConnections />, { wrapper: Wrapper });
 
         await waitFor(() => {
             expect(connectionsStore.getState().connections).toHaveLength(1);
