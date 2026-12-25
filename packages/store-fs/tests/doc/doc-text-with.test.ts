@@ -31,8 +31,31 @@ describe('writing a body that brings a header of its own', () => {
         expect(docTextWith(first, { body: pasted })).toBe(pasted);
     });
 
-    it('lets it win over the header the doc had', () => {
-        expect(docTextWith('---\ntitle: Notas\n---\nViejo\n', { body: pasted })).toBe(pasted);
+    it('lets it win over a header whose every key it keeps', () => {
+        const whole = '---\ntitle: Nuevas\nautor: ana\n---\nhola\n';
+
+        expect(docTextWith('---\ntitle: Notas\n---\nViejo\n', { body: whole })).toBe(whole);
+    });
+
+    it('keeps the header of the doc when the pasted one would lose a key of it', () => {
+        const text = '---\ntitle: Guía\ntags: [a]\n---\nhola\n';
+        const both = `---\ntitle: Guía\ntags: [a]\n---\n${pasted}`;
+
+        expect(docTextWith(text, { body: pasted })).toBe(both);
+        expect(docTextWith(both, { body: pasted })).toBe(both);
+    });
+
+    it('saves a body with two headers of its own the same way twice', () => {
+        const stacked = '---\nautor: ana\n---\n---\nautor: eva\n---\nhola\n';
+
+        expect(docTextWith('Viejo\n', { body: stacked })).toBe(stacked);
+        expect(docTextWith(stacked, { body: stacked })).toBe(stacked);
+    });
+
+    it('keeps the byte order mark of the file over the pasted header', () => {
+        expect(docTextWith('\uFEFF---\nautor: eva\n---\nViejo\n', { body: pasted })).toBe(
+            `\uFEFF${pasted}`,
+        );
     });
 
     it('takes two rules at the top of a body for markdown, not for a header', () => {

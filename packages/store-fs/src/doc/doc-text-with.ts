@@ -1,4 +1,5 @@
 import { parseYaml } from '@mandor/merge';
+import { isMap, isScalar } from 'yaml';
 
 import { docParts, frontYaml, type DocParts } from './doc-parts.js';
 
@@ -16,22 +17,53 @@ function frontWithTitle(front: string, title: string): string {
     return `---\n${yaml.toString()}---\n`;
 }
 
-/** A block with keys of its own at the top: one that holds nothing is two rules of markdown. */
-function bringsHeader(body: string): boolean {
-    return parseYaml(frontYaml(docParts(body).front)).contents !== null;
+/** The keys of the header a text opens with; a block that holds none is two rules of markdown. */
+function headerKeys(front: string): string[] {
+    const { contents } = parseYaml(frontYaml(front));
+
+    if (!isMap(contents)) {
+        return [];
+    }
+
+    return contents.items.map(({ key }) => String(isScalar(key) ? key.value : key));
 }
 
 /**
- * The header and the body of a doc once this body is written over it. A header newly written at
- * the top of the body is the header of the doc: the editor keeps showing it until the doc is read
- * again, so each save must not stack it over itself.
+ * Whether the header newly written at the top of the body takes the place of the one of the doc:
+ * only when no key of that one would be lost, and the body did not already hold one on disk.
+ */
+function replacesHeader(kept: DocParts, body: string): boolean {
+    const written = headerKeys(docParts(body).front);
+
+    return (
+        written.length > 0 &&
+        headerKeys(docParts(kept.body).front).length === 0 &&
+        headerKeys(kept.front).every((key) => written.includes(key))
+    );
+}
+
+function unmarked(text: string): string {
+    return text.startsWith(BYTE_ORDER_MARK) ? text.slice(BYTE_ORDER_MARK.length) : text;
+}
+
+/**
+ * The header and the body of a doc once this body is written over it. The editor keeps showing a
+ * pasted header until the doc is read again, so a body that is already the whole file changes
+ * nothing: each save must not stack the header over itself.
  */
 function writtenOver(kept: DocParts, body: string): Pick<DocParts, 'body' | 'front'> {
-    if (bringsHeader(body) && !bringsHeader(kept.body)) {
-        return docParts(body);
+    if (unmarked(body) === unmarked(kept.front + kept.body)) {
+        return kept;
     }
 
-    return { front: kept.front, body };
+    if (!replacesHeader(kept, body)) {
+        return { front: kept.front, body };
+    }
+
+    const written = docParts(body);
+    const mark = kept.front.startsWith(BYTE_ORDER_MARK) ? BYTE_ORDER_MARK : '';
+
+    return { front: mark + unmarked(written.front), body: written.body };
 }
 
 /**
