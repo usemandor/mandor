@@ -235,26 +235,21 @@ describe('the port over electron-updater', () => {
         await expect(port.downloadUpdate()).resolves.toBeUndefined();
     });
 
-    /** With auto download the library hands the download over: nobody else waits for it. */
-    it('waits for the download a look starts by itself, and takes its failure with it', async () => {
+    /** With auto download the library hands the download over: nobody else takes its failure. */
+    it('answers a look without waiting for the download it starts, and takes its failure', async () => {
         const { port } = await loadedPort();
         const download = Promise.withResolvers<string[]>();
-        let looked = false;
+        const taken = vi.spyOn(download.promise, 'catch');
 
         updater.checkForUpdates.mockResolvedValueOnce({ downloadPromise: download.promise });
 
-        const look = port.checkForUpdates().then(() => {
-            looked = true;
-        });
+        await expect(port.checkForUpdates()).resolves.toBeUndefined();
 
-        // The marker: a look with nothing to download ends while the first one still waits.
-        await port.checkForUpdates();
-
-        expect(looked).toBe(false);
+        expect(taken).toHaveBeenCalledOnce();
 
         download.reject(new Error('sha512 checksum mismatch'));
 
-        await expect(look).resolves.toBeUndefined();
+        await expect(taken.mock.results[0]?.value).resolves.toBeUndefined();
     });
 
     it('knows that a version was downloaded once the library says so', async () => {
