@@ -2,10 +2,12 @@ import { itemResource } from '@mandor/collections';
 import { EMPTY_UI_SESSION, ROOT_GROUP_ID, success, type UiSession } from '@mandor/ipc';
 import { switchOriginTo } from '@mandor/repos';
 import { REQUEST_ITEM_KIND } from '@mandor/schema';
-import { shellStore } from '@mandor/shell';
+import { selectTabs, shellStore } from '@mandor/shell';
+import { declareTabKindSpec } from '@mandor/shell/testing/tab-kind';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    LOOSE_REQUEST_TAB_KIND,
     looseResource,
     looseTabId,
 } from '../../../../src/renderer/features/requests/lib/loose-resource.js';
@@ -138,6 +140,64 @@ describe('requests saved nowhere across a restart (loose-requests-session)', () 
         });
 
         expect(requestsStore.getState().requests[RESOURCE]?.name).toBe('Mine');
+    });
+});
+
+/** A session main keeps from one window to the next. */
+function keepSession(): void {
+    let session: UiSession = EMPTY_UI_SESSION;
+
+    vi.spyOn(window.mandor.session, 'save').mockImplementation((request) => {
+        session = request.session;
+
+        return Promise.resolve(success({}));
+    });
+    vi.spyOn(window.mandor.session, 'load').mockImplementation(() =>
+        Promise.resolve(success(session)),
+    );
+}
+
+/** The window closes and another one opens on the session main kept. */
+async function restart(): Promise<void> {
+    await shellStore.getState().flushSession();
+    stop();
+    requestsStore.getState().reset();
+    shellStore.getState().reset();
+    stop = registerLooseRequests();
+    await shellStore.getState().loadSession('local');
+}
+
+describe('requests saved nowhere and the workspace of the window', () => {
+    it('keeps one, with its edit, through a change of workspace and a restart made elsewhere', async () => {
+        keepSession();
+
+        const unregister = declareTabKindSpec({
+            closable: true,
+            icon: 'connection',
+            id: LOOSE_REQUEST_TAB_KIND,
+            title: () => 'Request',
+        });
+
+        await shellStore.getState().loadSession('local');
+        shellStore.getState().setActiveWorkspace('local');
+        openLooseRequest(ROOT_GROUP_ID, REQUEST_ITEM_KIND, 'New request', () => EDITED);
+
+        const opened = selectTabs(shellStore.getState());
+        const resource = opened[0]?.resource ?? '';
+
+        shellStore.getState().setActiveWorkspace('billing');
+
+        expect(selectTabs(shellStore.getState())).toEqual([]);
+
+        await restart();
+        shellStore.getState().setActiveWorkspace('local');
+
+        expect(selectTabs(shellStore.getState())).toEqual(opened);
+        expect(requestsStore.getState().requests[resource]?.url).toBe(EDITED.url);
+        expect(requestsStore.getState().pendings[resource]?.before?.url).toBe('');
+
+        unregister();
+        vi.restoreAllMocks();
     });
 });
 
