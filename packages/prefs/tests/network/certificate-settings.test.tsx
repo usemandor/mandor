@@ -209,6 +209,35 @@ describe('the certificates of the settings', () => {
         expect(screen.getByRole('heading', { name: 'api.test' })).toBeVisible();
     });
 
+    /** Without a host main never heard of it, so no write could tell it the certificate is gone. */
+    it('clears the passphrase of a certificate removed before it had a host', async () => {
+        const setSecret = vi.spyOn(bridge.network, 'setSecret').mockResolvedValue(success({}));
+
+        await openCertificates(stateWith({}));
+        fireEvent.click(screen.getByRole('button', { name: 'Add certificate' }));
+
+        const phrase = await screen.findByRole('textbox', { name: 'Passphrase' });
+
+        phrase.textContent = 'open sesame';
+        fireEvent.input(phrase);
+        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        await screen.findByRole('button', { name: 'Forget' });
+
+        const target = setSecret.mock.lastCall?.[0].target;
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove certificate' }));
+        fireEvent.click(
+            within(await screen.findByRole('alertdialog')).getByRole('button', {
+                name: 'Remove certificate',
+            }),
+        );
+
+        await waitFor(() => {
+            expect(setSecret).toHaveBeenLastCalledWith({ target, value: '' });
+        });
+        expect(target).toMatchObject({ kind: 'certificate' });
+    });
+
     it('clears one file of a certificate', async () => {
         const write = vi.spyOn(bridge.network, 'write').mockResolvedValue(success({}));
         const certificate = {

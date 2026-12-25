@@ -66,6 +66,13 @@ export function heldSecretKeys(userDataDir: string): string[] {
         .map((held) => held.slice(prefix.length));
 }
 
+/** Every key with a value kept for it, on disk or only in this process. */
+export async function keptSecretKeys(userDataDir: string): Promise<string[]> {
+    const onDisk = Object.keys(await readSecrets(userDataDir));
+
+    return [...new Set([...heldSecretKeys(userDataDir), ...onDisk])];
+}
+
 /** The value kept under a key, or nothing when this machine keeps none for it. */
 export async function readSecret(userDataDir: string, key: string): Promise<string | null> {
     const held = memory.get(memoryKey(userDataDir, key));
