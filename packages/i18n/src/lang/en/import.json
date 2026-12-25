@@ -143,8 +143,8 @@
     "queue": {
         "working": "Importing",
         "broken": "Not imported",
-        "count": "{{done}} of {{total}}",
-        "workingCount": "Importing {{done}} of {{total}}",
+        "count": "{{done, number}} of {{total, number}}",
+        "workingCount": "Importing {{done, number}} of {{total, number}}",
         "failedCount": "{{count, number}} not imported",
         "stop": "Stop",
         "hide": "Hide",

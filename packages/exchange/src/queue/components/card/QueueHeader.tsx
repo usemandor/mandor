@@ -24,9 +24,9 @@ type QueueHeaderProps = {
 /** What the card is about, how far it has gone, and what can be done with the whole queue. */
 export function QueueHeader({ title, view }: QueueHeaderProps) {
     const messages = useMessages('import');
-    const { done, stage, total } = view;
+    const { stage } = view;
     const Actions = ACTIONS[stage];
-    const count = COUNTED[stage] ? messages('queue.count', { done, total }) : null;
+    const count = COUNTED[stage] ? messages('queue.count', view.count) : null;
 
     return (
         <CardHeader count={count} title={title}>

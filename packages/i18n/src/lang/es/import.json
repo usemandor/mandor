@@ -143,8 +143,8 @@
     "queue": {
         "working": "Importando",
         "broken": "Sin importar",
-        "count": "{{done}} de {{total}}",
-        "workingCount": "Importando {{done}} de {{total}}",
+        "count": "{{done, number}} de {{total, number}}",
+        "workingCount": "Importando {{done, number}} de {{total, number}}",
         "failedCount": "{{count, number}} sin importar",
         "stop": "Detener",
         "hide": "Ocultar",

@@ -71,7 +71,7 @@
         "workspaceNameDropped": "{{format}} has no place for the name of a workspace"
     },
     "run": {
-        "count": "{{done}} of {{total}}",
+        "count": "{{done, number}} of {{total, number}}",
         "discard": "Discard",
         "done": "Exported",
         "failed": "Not exported",
@@ -88,7 +88,7 @@
         "stop": "Stop",
         "stopped": "Stopped",
         "working": "Exporting",
-        "workingCount": "Exporting {{done}} of {{total}}"
+        "workingCount": "Exporting {{done, number}} of {{total, number}}"
     },
     "saved": "Document exported",
     "settings": "Settings and variables",
