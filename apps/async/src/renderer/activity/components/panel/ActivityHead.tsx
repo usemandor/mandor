@@ -39,8 +39,8 @@ type ActivityHeadProps = PropsWithChildren<{
  * else there. On the right, the line the search asks for leads, whatever its owner puts follows
  * it, then the filter that hides whole sides or keeps only what breaks its schema, and the two
  * actions on what the timeline holds. The state of the head is the panel's: this reads it and
- * says what changed, and the timeline draws the answer. In a narrow panel the search gives way
- * first, then the weights beside the title, then what crossed: nothing is ever drawn cut.
+ * says what changed, and the timeline draws the answer. In a narrow panel the weights beside the
+ * title give way first, then what crossed, and the search takes what is left: nothing is cut.
  */
 export function ActivityHead({
     children,

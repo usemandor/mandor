@@ -213,6 +213,7 @@
     "stopOperation": "Detener {{name}}",
     "subprotocols": "Subprotocolos",
     "subprotocolsHelp": "Separados por comas, en orden de preferencia.",
+    "tallySide": "{{direction}}: {{count}} · {{bytes}}",
     "time": "Hora",
     "transportGraphql": "GraphQL",
     "transportNamed": "Tipo de conexión: {{name}}",
