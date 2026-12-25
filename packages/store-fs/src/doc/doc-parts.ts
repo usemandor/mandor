@@ -1,12 +1,12 @@
 import { docTitle } from '@mandor/schema';
 import { parseYaml } from '@mandor/merge';
-import { isMap } from 'yaml';
+import { isMap, isScalar } from 'yaml';
 
-/** The block a doc may open with: `---`, optional lines, `---`. */
-const FRONT = /^---\r?\n(?:[\s\S]*?\r?\n)?---(?:\r?\n|$)/u;
+/** The block a doc may open with: `---`, optional lines, `---`, behind a byte order mark or not. */
+const FRONT = /^\uFEFF?---\r?\n(?:[\s\S]*?\r?\n)?---(?:\r?\n|$)/u;
 
 /** The delimiters of a front matter block, cut off to leave the yaml inside. */
-const OPENING = /^---\r?\n/u;
+const OPENING = /^\uFEFF?---\r?\n/u;
 const CLOSING = /(?:^|\r?\n)---(?:\r?\n|$)$/u;
 
 export type DocParts = { front: string; title: string; body: string };
@@ -14,6 +14,15 @@ export type DocParts = { front: string; title: string; body: string };
 /** The yaml between the delimiters of a front matter block. */
 export function frontYaml(front: string): string {
     return front.replace(OPENING, '').replace(CLOSING, '');
+}
+
+/** A title left unquoted may read as a number or a date: it is the text as written. */
+function titleIn(node: unknown): string {
+    if (!isScalar(node) || node.value === null) {
+        return '';
+    }
+
+    return typeof node.value === 'string' ? node.value : (node.source ?? '');
 }
 
 /**
@@ -35,13 +44,7 @@ export function docParts(text: string): DocParts {
         return { front: '', title: '', body: text };
     }
 
-    const title: unknown = yaml.get('title');
-
-    return {
-        front,
-        title: typeof title === 'string' ? title : '',
-        body: text.slice(front.length),
-    };
+    return { front, title: titleIn(yaml.get('title', true)), body: text.slice(front.length) };
 }
 
 /** The title a doc is known by: the one in its front matter, or the name of its file. */

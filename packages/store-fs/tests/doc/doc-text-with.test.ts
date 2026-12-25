@@ -20,6 +20,37 @@ describe('writing the body of a doc', () => {
     });
 });
 
+describe('writing a body that brings a header of its own', () => {
+    const pasted = '---\nautor: ana\n---\nhola\n';
+
+    /** The editor keeps the pasted header on screen, so the same whole text is saved again. */
+    it('makes it the header of the doc, however many times it is saved', () => {
+        const first = docTextWith('Viejo\n', { body: pasted });
+
+        expect(first).toBe(pasted);
+        expect(docTextWith(first, { body: pasted })).toBe(pasted);
+    });
+
+    it('lets it win over the header the doc had', () => {
+        expect(docTextWith('---\ntitle: Notas\n---\nViejo\n', { body: pasted })).toBe(pasted);
+    });
+
+    it('takes two rules at the top of a body for markdown, not for a header', () => {
+        const text = '---\ntitle: Notas\n---\nViejo\n';
+
+        expect(docTextWith(text, { body: '---\n---\nNuevo\n' })).toBe(
+            '---\ntitle: Notas\n---\n---\n---\nNuevo\n',
+        );
+    });
+
+    /** A doc that already has the two of them stays byte for byte where nothing is touched. */
+    it('leaves alone a header the body already held on disk', () => {
+        const text = `---\ntitle: Notas\n---\n${pasted}`;
+
+        expect(docTextWith(text, { body: pasted })).toBe(text);
+    });
+});
+
 describe('writing the title of a doc', () => {
     it('opens the front matter of a doc that had none, and keeps its body', () => {
         expect(docTextWith('# Hola\n', { title: 'Notas' })).toBe(
@@ -55,6 +86,21 @@ describe('writing the title of a doc', () => {
         expect(
             docTextWith('---\ntitle: Notas\n---\nViejo\n', { title: 'Ideas', body: 'Nuevo\n' }),
         ).toBe('---\ntitle: Ideas\n---\nNuevo\n');
+    });
+
+    it('keeps a byte order mark as the first thing of the file', () => {
+        expect(docTextWith('\uFEFF---\ntitle: Uno\n---\nhola', { title: 'Dos' })).toBe(
+            '\uFEFF---\ntitle: Dos\n---\nhola',
+        );
+        expect(docTextWith('\uFEFFhola', { title: 'Uno' })).toBe(
+            '\uFEFF---\ntitle: Uno\n---\nhola',
+        );
+    });
+
+    it('replaces a title written as a number with text', () => {
+        expect(docTextWith('---\ntitle: 2024\n---\n', { title: '2025' })).toBe(
+            '---\ntitle: "2025"\n---\n',
+        );
     });
 
     it('changes nothing when the patch is empty', () => {
