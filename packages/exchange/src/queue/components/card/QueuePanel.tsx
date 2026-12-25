@@ -42,7 +42,7 @@ export function QueuePanel({ view }: QueuePanelProps) {
         <CornerCard label={title} leaving={leaving} ref={card}>
             <QueueHeader title={title} view={view} />
             <ProgressLine label={messages('queue.progress')} value={view.progress} />
-            <QueueList ids={view.ids} key={LISTS[view.stage]} />
+            <QueueList key={LISTS[view.stage]} view={view} />
         </CornerCard>
     );
 }

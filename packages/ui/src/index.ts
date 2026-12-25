@@ -3,6 +3,8 @@ export { AddressBar } from './components/input/AddressBar.js';
 export { AppBody } from './components/layout/AppBody.js';
 export { AppShell } from './components/layout/AppShell.js';
 export { Badge } from './components/indicator/Badge.js';
+export { CARD_LINE_HEIGHT } from './components/card/card-line-height.js';
+export { CardLink } from './components/card/CardLink.js';
 export { CornerCard } from './components/card/CornerCard.js';
 export { ProgressLine } from './components/indicator/ProgressLine.js';
 export { Breadcrumbs, type BreadcrumbsField } from './components/panel/Breadcrumbs.js';

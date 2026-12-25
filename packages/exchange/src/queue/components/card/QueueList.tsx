@@ -1,58 +1,74 @@
 import { useMessages } from '@mandor/i18n';
-import { walkWithin } from '@mandor/ui';
-import { useEffect, useRef } from 'react';
+import { CARD_LINE_HEIGHT, useRowWindow, walkWithin } from '@mandor/ui';
+import { useRef } from 'react';
 import { useStore } from 'zustand';
 
-import { importRowsStore } from '../../../import/import-rows-store.js';
+import { useQueueFollow } from '../../hooks/useQueueFollow.js';
+import type { QueueStage, QueueView } from '../../lib/queue-view.js';
+import { reachFrom } from '../../lib/reach-from.js';
+import { queueStore } from '../../queue-store.js';
 import { QueueRow } from './QueueRow.js';
 
 /** Up and down walk what can be pressed in the card: the rows that lead somewhere and retry. */
 const walkQueue = walkWithin('button');
 
+/** What a row adds to its height to say under its name why it was left out. */
+const REASON_HEIGHT = 20;
+
+/** How tall a row counts before it is drawn: most of a list are lines, all of what was left out has its reason. */
+const ROW_HEIGHTS: Readonly<Record<QueueStage, number>> = {
+    broken: CARD_LINE_HEIGHT + REASON_HEIGHT,
+    finished: CARD_LINE_HEIGHT,
+    idle: CARD_LINE_HEIGHT,
+    working: CARD_LINE_HEIGHT,
+};
+
 type QueueListProps = {
-    ids: readonly string[];
+    view: QueueView;
 };
 
 /**
- * The documents of the queue. The list goes after the one being written while nobody moves it;
- * whoever scrolls or walks it keeps it where they left it.
+ * The documents of the queue, only the ones on screen in the DOM: a thousand cost what ten do. The
+ * tabulator stops in it once, at the row the keyboard was left on.
  */
-export function QueueList({ ids }: QueueListProps) {
+export function QueueList({ view: { ids, stage, stops } }: QueueListProps) {
     const messages = useMessages('import');
     const list = useRef<HTMLUListElement>(null);
-    const freed = useRef(false);
-    const running = useStore(
-        importRowsStore,
-        (state) => state.ids.find((id) => state.byId[id]?.state === 'running') ?? null,
-    );
-
-    useEffect(() => {
-        if (running !== null && !freed.current) {
-            list.current
-                ?.querySelector('[data-state="running"]')
-                ?.scrollIntoView({ block: 'nearest' });
-        }
-    }, [running]);
-
-    function free(): void {
-        freed.current = true;
-    }
+    const left = useStore(queueStore, (state) => state.line);
+    const stop = stops.find((id) => id === left) ?? stops[0];
+    const rows = useRowWindow({
+        count: ids.length,
+        kept: reachFrom(stops, stop).map((id) => ids.indexOf(id)),
+        keyOf: (index) => ids[index] ?? index,
+        rowHeight: ROW_HEIGHTS[stage],
+        scroller: () => list.current,
+    });
+    const letGo = useQueueFollow(ids, rows.scrollTo);
 
     return (
         <ul
             aria-label={messages('queue.list')}
-            className="flex max-h-67 flex-col overflow-y-auto p-1.5"
+            className="relative m-1.5 max-h-64 overflow-y-auto"
             data-part="queue-list"
+            data-total-size={`${String(rows.total)}px`}
             onKeyDown={(event) => {
-                free();
+                letGo();
                 walkQueue(event);
             }}
-            onPointerDown={free}
-            onWheel={free}
+            onPointerDown={letGo}
+            onWheel={letGo}
             ref={list}
         >
-            {ids.map((id) => (
-                <QueueRow id={id} key={id} />
+            {rows.drawn.map(({ index, key, start }) => (
+                <QueueRow
+                    count={ids.length}
+                    id={key}
+                    index={index}
+                    key={key}
+                    measure={rows.measure}
+                    start={start}
+                    stop={key === stop}
+                />
             ))}
         </ul>
     );

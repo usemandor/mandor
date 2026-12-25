@@ -15,8 +15,6 @@ const IN_SHOP = { workspaceId: 'shop', collection: 'orders' };
 let push: (change: ImportRowsChanged) => void = () => undefined;
 
 const reveal = vi.fn();
-// jsdom scrolls nothing, and the shared setup stands in only for a `div`.
-const scroll = vi.fn();
 const openWorkspace = vi.fn(() => Promise.resolve());
 
 /** The card with the status line its button stands on, and main holding these rows. */
@@ -61,8 +59,6 @@ beforeEach(() => {
 
         return () => undefined;
     });
-    Object.assign(HTMLLIElement.prototype, { scrollIntoView: scroll });
-    scroll.mockClear();
     reveal.mockClear();
     openWorkspace.mockClear();
 });
@@ -70,14 +66,14 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
-    Reflect.deleteProperty(HTMLLIElement.prototype, 'scrollIntoView');
 });
 
 /**
  * Mounted whole, it runs the card (QueuePanel, QueueHeader, QueueList, QueueRow and its
  * QueuePendingLine, QueueDoneLine and QueueFailedLine), the button of the status line
  * (QueueStatus), queue-context, its hooks (useQueue, useQueueActions, useQueueLeave,
- * useQueueNews, useOpenLanded) and what they lean on: forget-rows, status-words.
+ * useQueueNews, useOpenLanded) and what they lean on: forget-rows, status-words. A list longer
+ * than the card is `QueueList.test.tsx`.
  */
 describe('the card of the import queue (QueueCard)', () => {
     it('finds what main was doing and counts it, without naming each document aloud', async () => {
@@ -259,25 +255,6 @@ describe('the card of the import queue (QueueCard)', () => {
         told([importRow('b', { state: 'done', landed: IN_SHOP })]);
 
         expect(openWorkspace).toHaveBeenCalledExactlyOnceWith('shop');
-    });
-
-    it('goes after the document being written until the person moves the list', async () => {
-        await open([
-            importRow('a', { state: 'running' }),
-            importRow('b', { state: 'waiting' }),
-            importRow('c', { state: 'waiting' }),
-        ]);
-
-        expect(scroll).toHaveBeenCalledOnce();
-
-        told([importRow('a', { state: 'done' }), importRow('b', { state: 'running' })]);
-
-        expect(scroll).toHaveBeenCalledTimes(2);
-
-        fireEvent.wheel(byPart('queue-list'));
-        told([importRow('b', { state: 'done' }), importRow('c', { state: 'running' })]);
-
-        expect(scroll).toHaveBeenCalledTimes(2);
     });
 
     it('leaves by itself once everything is in, and waits while someone is on it', async () => {

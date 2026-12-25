@@ -6,13 +6,15 @@ import type { MouseEvent } from 'react';
 
 import { problemDetail, problemWords } from '../../../import/lib/problem-words.js';
 import { useQueueActions } from '../../hooks/useQueueActions.js';
+import { queueStop } from '../../lib/queue-stop.js';
 
 type QueueFailedLineProps = {
     row: ImportRow;
+    stop: boolean;
 };
 
 /** A document that did not get in: its name, why, and another go at it. */
-export function QueueFailedLine({ row }: QueueFailedLineProps) {
+export function QueueFailedLine({ row, stop }: QueueFailedLineProps) {
     const messages = useMessages('import');
     const { retry } = useQueueActions();
     const { id, name, problem } = row;
@@ -29,10 +31,9 @@ export function QueueFailedLine({ row }: QueueFailedLineProps) {
     }
 
     return (
-        <li
-            className="flex shrink-0 items-start gap-gap-icon-text border border-transparent py-1 ps-2.5 pe-1 text-sm"
-            data-part="queue-row"
-            data-state="failed"
+        <div
+            className="flex items-start gap-gap-icon-text border border-transparent py-1 ps-2.5 pe-1 text-sm"
+            data-part="queue-line"
         >
             <span
                 aria-hidden="true"
@@ -49,8 +50,9 @@ export function QueueFailedLine({ row }: QueueFailedLineProps) {
                 icon="refresh"
                 label={messages('queue.retry', { name })}
                 onClick={again}
+                {...queueStop(id, stop)}
             />
-        </li>
+        </div>
     );
 }
 

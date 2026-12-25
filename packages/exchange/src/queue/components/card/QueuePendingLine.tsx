@@ -14,10 +14,9 @@ export function QueuePendingLine({ row }: QueuePendingLineProps) {
     const Glyph = running ? LoadingIcon : CircleIcon;
 
     return (
-        <li
-            className="flex min-h-crumb shrink-0 items-center gap-gap-icon-text border border-transparent ps-2.5 pe-1 text-sm"
-            data-part="queue-row"
-            data-state={row.state}
+        <div
+            className="flex min-h-crumb items-center gap-gap-icon-text border border-transparent ps-2.5 pe-1 text-sm"
+            data-part="queue-line"
         >
             <span
                 aria-hidden="true"
@@ -28,6 +27,6 @@ export function QueuePendingLine({ row }: QueuePendingLineProps) {
             </span>
             <RowLabel className={cn(!running && 'text-text-secondary')}>{row.name}</RowLabel>
             <span className="sr-only">{messages(running ? 'queue.running' : 'queue.waiting')}</span>
-        </li>
+        </div>
     );
 }

@@ -12,8 +12,8 @@ export type QueueView = {
     /** How much of the whole has gone, from 0 to 1. */
     progress: number;
     stage: QueueStage;
-    /** The first row that takes you where it went in. */
-    firstLink: string | null;
+    /** Those of them with something to press, which is where the arrows stop. */
+    stops: readonly string[];
 };
 
 function runningShare({ written }: ImportRow): number {
@@ -48,6 +48,11 @@ export function leadsSomewhere({ holds, landed, state }: ImportRow): boolean {
     return (
         state === 'done' && landed !== null && (landed.collection !== null || holds === 'workspace')
     );
+}
+
+/** Whether the row has something to press: the way to where it went in, or another go at it. */
+function isStop(row: ImportRow): boolean {
+    return row.state === 'failed' || leadsSomewhere(row);
 }
 
 function stageOf(total: number, over: boolean, failed: number): QueueStage {
@@ -85,6 +90,6 @@ export function queueView(
         ids: listed.map((row) => row.id),
         progress: PROGRESS[stage](gone, rows.length),
         stage,
-        firstLink: listed.find(leadsSomewhere)?.id ?? null,
+        stops: listed.filter(isStop).map((row) => row.id),
     };
 }

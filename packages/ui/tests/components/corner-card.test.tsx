@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
+import { CardLink } from '../../src/components/card/CardLink.js';
 import { CornerCard } from '../../src/components/card/CornerCard.js';
 import { ProgressLine } from '../../src/components/indicator/ProgressLine.js';
 
-describe('the card of the corner (CornerCard) and its progress (ProgressLine)', () => {
+describe('the card of the corner (CornerCard), its lines (CardLink) and its progress (ProgressLine)', () => {
     it('is a named region the keyboard can be left on, fading when it goes', () => {
         const view = render(<CornerCard label="Importing">inside</CornerCard>);
         const card = screen.getByRole('region', { name: 'Importing' });
@@ -19,6 +20,24 @@ describe('the card of the corner (CornerCard) and its progress (ProgressLine)', 
         );
 
         expect(card.dataset['state']).toBe('closed');
+    });
+
+    it('has lines that take the person somewhere, out of the way of the tabulator when told', () => {
+        const pressed = vi.fn();
+
+        render(
+            <CardLink onClick={pressed} tabIndex={-1}>
+                Orders
+            </CardLink>,
+        );
+        const line = screen.getByRole('button', { name: 'Orders' });
+
+        fireEvent.click(line);
+
+        expect(pressed).toHaveBeenCalledOnce();
+        expect(line.tabIndex).toBe(-1);
+        // The grey of a row says where the keyboard is; the frame of a button would draw a line.
+        expect(line.dataset['focusFrame']).toBeUndefined();
     });
 
     it('says how far the work has gone', () => {

@@ -696,13 +696,21 @@ textarea,
 /**
  * A long tree draws only the lines on screen: the viewport is as tall as every line would be,
  * and each drawn line stands where it would stand in the whole tree. The numbers change as the
- * tree scrolls, so they arrive on the element and turn into measures here.
+ * tree scrolls, so they arrive on the element and turn into measures here. The list of a card
+ * scrolls by itself, and what makes it as tall as all its lines hangs from it.
  */
 [data-part='tree-viewport'] {
     position: relative;
     height: attr(data-total-size type(<length>), 0px);
 }
 
+[data-part='queue-list']::after {
+    display: block;
+    height: attr(data-total-size type(<length>), 0px);
+    content: '';
+}
+
+[data-part='queue-row'],
 [data-part='tree-line'] {
     position: absolute;
     inset-inline: 0;

@@ -51,7 +51,17 @@ describe('what the card says of the rows of the window', () => {
 
         expect(queue.stage).toBe('finished');
         expect(queue.progress).toBe(1);
-        expect(queue.firstLink).toBe('a');
+    });
+
+    it('stops the arrows at the rows with something to press', () => {
+        const queue = view(
+            importRow('a', { state: 'done', landed: LANDED }),
+            importRow('b', { state: 'done' }),
+            importRow('c', { state: 'failed' }),
+            importRow('d', { state: 'running' }),
+        );
+
+        expect(queue.stops).toEqual(['a', 'c']);
     });
 
     it('leads only to a collection or to a workspace of its own', () => {

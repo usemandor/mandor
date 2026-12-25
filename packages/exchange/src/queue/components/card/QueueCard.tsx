@@ -24,7 +24,7 @@ type QueueCardProps = {
 export function QueueCard({ onReveal, onWorkspaceLanded }: QueueCardProps) {
     const view = useQueue();
     const open = useOpenLanded(onReveal);
-    const context = useMemo(() => ({ firstLink: view.firstLink, open }), [open, view.firstLink]);
+    const context = useMemo(() => ({ open }), [open]);
 
     useEffect(() => connectImportRows(), []);
     useQueueNews(onWorkspaceLanded);
