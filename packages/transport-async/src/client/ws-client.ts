@@ -76,15 +76,23 @@ export class WsClient {
         });
     }
 
-    /** The socket of one attempt. */
+    /**
+     * The socket of one attempt. `ws` refuses a header or a subprotocol by throwing, so what was
+     * said connecting says here that it ended.
+     */
     private dial(url: URL, signal: AbortSignal): WebSocket {
         const { headers, subprotocols } = offerOf(this.options.headers, this.options.subprotocols);
 
-        return new WebSocket(
-            url,
-            subprotocols,
-            dialOptionsOf({ ...this.options, headers }, signal),
-        );
+        try {
+            return new WebSocket(
+                url,
+                subprotocols,
+                dialOptionsOf({ ...this.options, headers }, signal),
+            );
+        } catch (error) {
+            this.setState('closed');
+            throw error;
+        }
     }
 
     /**
@@ -253,18 +261,12 @@ export class WsClient {
     private handleMessage(data: RawData, isBinary: boolean): void {
         if (isBinary) {
             // Copy out of the Buffer: callers get plain bytes, not a view with a Node prototype.
-            this.events.onMessage({
-                kind: 'binary',
-                data: new Uint8Array(asBuffer(data)),
-            });
+            this.events.onMessage({ kind: 'binary', data: new Uint8Array(asBuffer(data)) });
 
             return;
         }
 
-        this.events.onMessage({
-            kind: 'text',
-            data: asBuffer(data).toString('utf8'),
-        });
+        this.events.onMessage({ kind: 'text', data: asBuffer(data).toString('utf8') });
     }
 
     private handleError(error: Error): void {
