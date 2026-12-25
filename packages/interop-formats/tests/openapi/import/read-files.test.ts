@@ -41,6 +41,7 @@ describe('reading an OpenAPI import', () => {
             'sectionKept',
             'sectionKept',
             'onlyFirstServer',
+            'serverVariablesFilled',
         ]);
     });
 

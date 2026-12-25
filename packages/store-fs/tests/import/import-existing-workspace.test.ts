@@ -9,6 +9,7 @@ import { fingerprintOf } from '@mandor/interop-core';
 import {
     writeRepoTree,
     createWorkspace,
+    readEnvironment,
     writeEnvironment,
     writeImportedWorkspace,
 } from '../../src/index.js';
@@ -29,7 +30,7 @@ afterEach(async () => {
 });
 
 describe('the envelopes existingResourcesOf already sees', () => {
-    it('lists environments by name only, so a value the person filled in is not drift', async () => {
+    it('hashes an environment by name only, so a value the person filled in is not drift', async () => {
         const origin = { kind: 'openapi' as const, sourceId: 'shop' };
         const variables = [
             { name: 'baseUrl', value: 'https://mine.example', enabled: true, secret: false },
@@ -44,6 +45,7 @@ describe('the envelopes existingResourcesOf already sees', () => {
                 name: 'Prod',
                 origin,
                 fingerprint: fingerprintOf({ name: 'Prod', variables: ['baseUrl'] }),
+                fields: await readEnvironment(root, 'pasarela', 'prod'),
             },
         ]);
     });

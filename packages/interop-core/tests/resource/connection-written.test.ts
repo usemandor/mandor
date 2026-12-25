@@ -35,9 +35,15 @@ describe('what an import writes of a connection', () => {
         expect(connectionWrittenOf('x', {})).toMatchObject({ transport: 'websocket' });
     });
 
-    it('has no address when the document carries none, and no headers when it lists none', () => {
-        expect(connectionWrittenOf('x', { url: 12 })).toMatchObject({ url: '', headers: [] });
-        expect(connectionWrittenOf('x', {})).toMatchObject({ url: '', headers: [] });
+    it('has no address when the document carries none', () => {
+        expect(connectionWrittenOf('x', { url: 12 })).toMatchObject({ url: '' });
+        expect(connectionWrittenOf('x', {})).toMatchObject({ url: '' });
+    });
+
+    it('tells a document that lists no headers from one that says nothing of them', () => {
+        expect(connectionWrittenOf('x', { headers: [] })).toMatchObject({ headers: [] });
+        expect(connectionWrittenOf('x', {})).not.toHaveProperty('headers');
+        expect(connectionWrittenOf('x', { headers: 'none' })).not.toHaveProperty('headers');
     });
 
     it('carries the query, notes, auth, settings and scripts of the document', () => {
@@ -73,6 +79,6 @@ describe('what an import writes of a connection', () => {
     it('does not carry what a connection file keeps and an import does not write', () => {
         const written = connectionWrittenOf('x', { id: 'x', origin: { kind: 'mandor' }, extra: 1 });
 
-        expect(Object.keys(written).toSorted()).toEqual(['headers', 'name', 'transport', 'url']);
+        expect(Object.keys(written).toSorted()).toEqual(['name', 'transport', 'url']);
     });
 });

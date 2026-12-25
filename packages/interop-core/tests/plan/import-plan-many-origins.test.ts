@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { importPlan } from '../../src/plan/import-plan.js';
+import { sourceKey } from '../../src/plan/source-key.js';
 import type { ExistingResource } from '../../src/resource/existing-resource.js';
 import type { ImportResource } from '../../src/resource/import-resource.js';
 
@@ -20,6 +21,13 @@ function resource(
         origin,
         degradations: [],
     };
+}
+
+function standing(
+    place: ExistingResource['place'],
+    origin: ImportResource['origin'],
+): ExistingResource {
+    return { place, route: 'viejo', name: 'viejo', origin };
 }
 
 describe('planning the files of a workspace', () => {
@@ -74,15 +82,9 @@ describe('planning the files of a workspace', () => {
     });
 
     it('offers to remove what any of the sources wrote and no longer carries', () => {
-        const gone: ExistingResource = {
-            place: 'environment',
-            route: 'viejo',
-            name: 'viejo',
-            origin: environment,
-        };
         const plan = importPlan(
             [resource('collection', collection), resource('environment', environment)],
-            [gone],
+            [standing('connection', environment)],
             () => 'minted',
         );
 
@@ -91,5 +93,25 @@ describe('planning the files of a workspace', () => {
             'add:local',
             'removal:viejo',
         ]);
+    });
+
+    it('speaks for the sources it is told of, whatever part of the document it is given', () => {
+        const held = [standing('connection', environment)];
+        const sources = new Set([sourceKey(environment)]);
+
+        expect(importPlan([], held, () => 'minted').entries).toEqual([]);
+        expect(importPlan([], held, () => 'minted', sources).entries).toMatchObject([
+            { class: 'removal', place: 'connection', route: 'viejo' },
+        ]);
+    });
+
+    it('never takes an environment away: its values are the ones a person filled in', () => {
+        const plan = importPlan(
+            [resource('collection', environment)],
+            [standing('environment', environment)],
+            () => 'minted',
+        );
+
+        expect(plan.entries.map(({ class: kind }) => kind)).toEqual(['add']);
     });
 });

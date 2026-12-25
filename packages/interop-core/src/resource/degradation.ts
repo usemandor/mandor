@@ -84,6 +84,7 @@ export const DEGRADATION_CODES = [
     'securityHttpUnsupported',
     'securityNotDeclared',
     'securityTypeUnsupported',
+    'serverVariablesFilled',
     'settingNoEquivalent',
     'templateUnsupported',
     'urlFragmentNotKept',

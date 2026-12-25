@@ -1,5 +1,5 @@
-import { collectionResourceOf, type InteropRead } from '@mandor/interop-core';
-import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { collectionResourceOf, type ImportResource, type InteropRead } from '@mandor/interop-core';
+import { applyImportPlan, createWorkspace, writeRepoTree } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { planDocument } from '../../src/import/plan-document.js';
@@ -16,6 +16,20 @@ const read: InteropRead = {
         collectionResourceOf({ name: 'Orders', origin: { kind: 'postman', sourceId: 'orders' } }),
     ],
 };
+
+function environment(base: string): ImportResource {
+    const variables = [{ name: 'base', value: base, enabled: true, secret: false }];
+
+    return {
+        place: 'environment',
+        itemKind: null,
+        route: 'prod',
+        name: 'Prod',
+        fields: { name: 'Prod', variables },
+        origin: { kind: 'postman', sourceId: 'orders' },
+        degradations: [],
+    };
+}
 
 const ask = {
     scope: 'collection',
@@ -36,5 +50,20 @@ describe('the plan of one document', () => {
         expect(copy.overEdits).toBe(false);
         expect(replaced.plan.entries.map((entry) => entry.name)).toEqual(['Orders']);
         expect(replaced.overEdits).toBe(true);
+    });
+
+    it('copies a collection and not the environment that already says the same', async () => {
+        const root = await repo();
+        const whole = { ...read, resources: [...read.resources, environment('https://a.test')] };
+        const changed = { ...read, resources: [environment('https://b.test')] };
+        const { plan } = await planDocument(root, whole, { ...ask, way: 'update' });
+
+        await applyImportPlan(root, 'shop', plan);
+
+        const copy = await planDocument(root, whole, { ...ask, way: 'copy' });
+        const other = await planDocument(root, changed, { ...ask, way: 'copy' });
+
+        expect(copy.plan.entries.map((entry) => entry.name)).toEqual(['Orders (copy)']);
+        expect(other.plan.entries.map((entry) => entry.name)).toEqual(['Prod (Orders)']);
     });
 });

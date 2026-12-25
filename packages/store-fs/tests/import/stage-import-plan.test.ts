@@ -20,7 +20,7 @@ import {
 import { readOrder, writeOrder } from '../../src/collection/collection-order.js';
 import { dropStage, openStage } from '../../src/import/import-stage.js';
 import { landStage } from '../../src/import/land-stage.js';
-import { stageImportPlan, staysOutside } from '../../src/import/stage-import-plan.js';
+import { stageImportPlan } from '../../src/import/stage-import-plan.js';
 import { WorkspaceGoneError } from '../../src/import/workspace-gone-error.js';
 import { collection, folder, item, of } from './shop-import.js';
 import { treeOf } from './tree-of.js';
@@ -170,16 +170,6 @@ describe('a document staged apart and landed whole', () => {
         expect(await treeOf(root)).toEqual(before);
     });
 
-    it('is put together outside the turn only when it just adds', async () => {
-        const first = await planOf(FIRST);
-
-        expect(staysOutside(first)).toBe(true);
-        await brought(first);
-        expect(staysOutside(await planOf([collection(), item('api/a', 'https://two/a')]))).toBe(
-            false,
-        );
-    });
-
     it('lands nothing when the collection it adds appeared meanwhile', async () => {
         const plan = await planOf(FIRST);
         const added = plan.entries.find((each) => each.place === 'collection')?.route ?? '';
@@ -205,17 +195,16 @@ describe('a document staged apart and landed whole', () => {
         );
     });
 
-    it('takes an environment and its cookies, or neither', async () => {
+    it('never takes an environment away, though a plan says it goes', async () => {
         const env = of(
             { place: 'environment', route: 'prod', name: 'Prod', fields: { variables: [] } },
             'x',
         );
-        const jar = join(root, '.mandor', 'cookies', 'shop', 'prod.json');
 
         await brought(await planOf([env]));
-        await cp(join(root, 'mandor.yaml'), jar);
 
-        await brought({
+        const before = await treeOf(root);
+        const settled = await brought({
             identity: null,
             entries: [
                 {
@@ -229,10 +218,9 @@ describe('a document staged apart and landed whole', () => {
             ],
         });
 
-        const files = Object.keys(await treeOf(root));
-
-        expect(files).not.toContain('workspaces/shop/environments/prod.yaml');
-        await expect(cp(jar, `${jar}.copy`)).rejects.toThrow();
+        expect(settled.refused).toMatchObject({ place: 'environment', route: 'prod', ok: false });
+        expect(settled.places).toEqual([]);
+        expect(await treeOf(root)).toEqual(before);
     });
 
     it('takes a document with nothing in it, and writes nothing', async () => {

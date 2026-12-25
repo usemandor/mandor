@@ -104,12 +104,7 @@ export function websocketConnectionOf(
         origin: {
             kind: where.kind,
             sourceId: where.sourceId,
-            fingerprint: connectionClaimFingerprint({
-                name: source.name,
-                url: source.url,
-                transport: 'websocket',
-                headers,
-            }),
+            fingerprint: connectionClaimFingerprint(source.name, fields),
         },
         degradations: [...source.degradations, ...urlProblems(source.url)],
     };

@@ -1,3 +1,4 @@
+import { degradation, type Degradation } from '../resource/degradation.js';
 import type { InteropServer, InteropServerVariable } from './interop-document.js';
 import { isRecord } from './is-record.js';
 
@@ -16,6 +17,20 @@ export function writtenServerVariables(variables: InteropServer['variables']): {
     variables?: Record<string, InteropServerVariable>;
 } {
     return Object.keys(variables).length === 0 ? {} : { variables };
+}
+
+/**
+ * What to say of an address written with the values its document gives: which they were. Where no
+ * environment enters with it, the address is the only place a person finds them again.
+ */
+export function filledInNotes({ name, url, variables }: InteropServer): Degradation[] {
+    const filled = Object.entries(variables)
+        .filter(([key, { default: value }]) => value !== '' && url.includes(`{${key}}`))
+        .map(([key, { default: value }]) => `${key} = ${value}`);
+
+    return filled.length === 0
+        ? []
+        : [degradation('serverVariablesFilled', { server: name, values: filled.join(', ') })];
 }
 
 function variableOf(written: Record<string, unknown>): InteropServerVariable {

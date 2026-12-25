@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { commitPaths } from '@mandor/git';
 import {
     collectionFingerprint,
+    environmentFingerprint,
     fingerprintOf,
     type ImportResource,
     type InteropFormat,
@@ -59,14 +60,23 @@ function request(sourceId: string, name: string, url: unknown): ImportResource {
     );
 }
 
-/** An environment a document brings besides its collection. */
-export function environment(sourceId: string, route: string): ImportResource {
-    const fields = { variables: [] };
+/** An environment a document brings besides its collection, with the values of its variables. */
+export function environment(
+    sourceId: string,
+    name: string,
+    values: Readonly<Record<string, string>> = {},
+): ImportResource {
+    const variables = Object.entries(values).map(([key, value]) => ({
+        name: key,
+        value,
+        enabled: true,
+        secret: false,
+    }));
 
     return resource(
         sourceId,
-        { place: 'environment', route, name: route, fields },
-        fingerprintOf(fields),
+        { place: 'environment', route: name.toLowerCase(), name, fields: { name, variables } },
+        environmentFingerprint({ name, variables }),
     );
 }
 

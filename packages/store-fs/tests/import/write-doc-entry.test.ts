@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createWorkspace, docFile, writeRepoTree } from '../../src/index.js';
-import { removeDocEntry, writeDocEntry } from '../../src/import/write-doc-entry.js';
+import { writeDocEntry } from '../../src/import/write-doc-entry.js';
 import type { WritableEntry } from '../../src/import/writable-entry.js';
 
 const origin = { kind: 'openapi', sourceId: 'shop' } as const;
@@ -53,9 +53,5 @@ describe('writing a doc of an import', () => {
 
     it('refuses a note that carries no text instead of writing an empty one', async () => {
         await expect(writeDocEntry(root, 'shop', entryOf({}))).rejects.toThrow(/carries no text/u);
-    });
-
-    it('never removes a note: it names no origin, so no import wrote it', async () => {
-        await expect(removeDocEntry(root, 'shop', 'guia.md')).rejects.toThrow(/never removes/u);
     });
 });

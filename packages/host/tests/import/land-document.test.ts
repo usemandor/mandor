@@ -240,6 +240,26 @@ describe('writing the documents of the list', () => {
         await expect(collections(row?.landed?.workspaceId)).resolves.toEqual(['Whole']);
     });
 
+    it('puts a new collection and a whole workspace together while a save has the turn', async () => {
+        const saving = Promise.withResolvers<undefined>();
+        const saved = inTurn(repo.root(), () => saving.promise);
+
+        desk = deskOf(repo.root(), { ...fixtureFormat, ownWorkspace: true });
+        await desk.add({ 'one.json': documentText('Whole', ['https://a.test']) }, SHOP_DOOR);
+
+        const landing = desk.start();
+
+        await vi.waitFor(() => {
+            expect(desk.imports.tray.rows()).toMatchObject([
+                { state: 'running', written: { done: 2, total: 2 } },
+            ]);
+        });
+        saving.resolve(undefined);
+        await saved;
+
+        await expect(landing).resolves.toMatchObject([{ state: 'done' }]);
+    });
+
     it('does not bring back a workspace or an origin that is gone', async () => {
         await desk.add({ 'one.json': documentText('Orders') });
         await rm(join(repo.root(), 'workspaces', 'shop'), { recursive: true });

@@ -73,7 +73,7 @@ function connectionOf(connection: Connection, sourceId: string): ImportResource 
         name: connection.name,
         // The origin of a file is not the connection's own: this import is the one that claims it.
         fields: Object.fromEntries(Object.entries(connection).filter(([key]) => key !== 'origin')),
-        origin: mandorOrigin(sourceId, connectionClaimFingerprint(connection)),
+        origin: mandorOrigin(sourceId, connectionClaimFingerprint(connection.name, connection)),
         degradations: [],
     };
 }

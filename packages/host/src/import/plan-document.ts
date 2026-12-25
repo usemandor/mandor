@@ -1,36 +1,31 @@
 import {
     asCopy,
     replacing,
-    withFreeRoutes,
+    type ImportHalf,
     type ImportPlan,
+    type ImportResource,
     type ImportWay,
     type InteropRead,
     type InteropScope,
 } from '@mandor/interop-core';
 import { newId } from '@mandor/schema';
-import {
-    buildImportPlan,
-    type BuildImportArrange,
-    type HeldSecrets,
-    type ImportKeeps,
-} from '@mandor/store-fs';
+import { buildImportPlan, type HeldSecrets, type ImportKeeps } from '@mandor/store-fs';
 
 import type { CopyName } from './copy-names.js';
 
 /** What each way of bringing a document in does to it. */
 type Way = {
-    arrange: (copyName: CopyName) => BuildImportArrange;
+    as?: (copyName: CopyName) => (resources: readonly ImportResource[]) => ImportResource[];
     settle: (plan: ImportPlan) => ImportPlan;
     /** Writes over what a person set, which only replacing asks for. */
     overEdits: boolean;
 };
 
 const WAYS: Record<ImportWay, Way> = {
-    update: { arrange: () => withFreeRoutes, settle: (plan) => plan, overEdits: false },
-    replace: { arrange: () => withFreeRoutes, settle: replacing, overEdits: true },
+    update: { settle: (plan) => plan, overEdits: false },
+    replace: { settle: replacing, overEdits: true },
     copy: {
-        arrange: (copyName) => (resources, existing) =>
-            withFreeRoutes(asCopy(resources, { name: copyName, mint: newId }), existing),
+        as: (name) => (resources) => asCopy(resources, { name, mint: newId }),
         settle: (plan) => plan,
         overEdits: false,
     },
@@ -39,6 +34,8 @@ const WAYS: Record<ImportWay, Way> = {
 export type DocumentPlanAsk = ImportKeeps & {
     way: ImportWay;
     scope: InteropScope;
+    /** One half of the document alone, for the halves that land apart; all of it without. */
+    half?: ImportHalf | undefined;
     /** The workspace compared with; none for one that is not there yet. */
     workspaceId?: string | undefined;
     /** The standing collections this document writes over. */
@@ -58,18 +55,15 @@ export type DocumentPlan = {
 export async function planDocument(
     root: string,
     read: InteropRead,
-    { way, scope, workspaceId, homes, copyName, stores, folderSettings }: DocumentPlanAsk,
+    { way, homes, copyName, ...ask }: DocumentPlanAsk,
 ): Promise<DocumentPlan> {
-    const { arrange, settle, overEdits } = WAYS[way];
+    const { as, settle, overEdits } = WAYS[way];
     const held: HeldSecrets = new Map();
     const { name, plan } = await buildImportPlan(root, read, {
-        scope,
-        workspaceId,
-        stores,
-        folderSettings,
+        ...ask,
         held,
         collections: homes,
-        arrange: arrange(copyName),
+        as: as?.(copyName),
     });
 
     return { name, plan: settle(plan), held, overEdits };

@@ -1,7 +1,7 @@
 import { collectionHomes, type ImportWay, type InteropScope } from '@mandor/interop-core';
 import type { Language } from '@mandor/i18n';
 import { newId } from '@mandor/schema';
-import { listEnvironments, standingCollections } from '@mandor/store-fs';
+import { standingCollections } from '@mandor/store-fs';
 
 import { createCopyNames, type CopyName } from './copy-names.js';
 import type { TrayEntry } from './import-tray.js';
@@ -66,10 +66,7 @@ async function namesIn(
         return new Set();
     }
 
-    const collections = await standingCollections(root, workspaceId);
-    const { environments } = await listEnvironments(root, workspaceId);
-
-    return new Set([...collections, ...environments].map(({ name }) => name));
+    return new Set((await standingCollections(root, workspaceId)).map(({ name }) => name));
 }
 
 /** The folder that was picked, or else the first document, names the workspace of a batch. */

@@ -3,9 +3,12 @@ import {
     importPlan,
     leaveOutUnstored,
     resourcesInScope,
+    sourceKey,
+    withNamesApart,
     type ArrivingCollection,
     type Degradation,
     type ImportPlan,
+    type ImportResource,
     type InteropFormat,
     type InteropRead,
     type InteropScope,
@@ -13,7 +16,7 @@ import {
 } from '@mandor/interop-core';
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
 import { newId } from '@mandor/schema';
-import { listEnvironments, reachOf, standingCollections, type ImportKeeps } from '@mandor/store-fs';
+import { existingResourcesOf, standingCollections, type ImportKeeps } from '@mandor/store-fs';
 
 import { scriptsBrought } from './scripts-brought.js';
 
@@ -80,7 +83,7 @@ export function notesOf(
     scope: InteropScope,
     { stores, folderSettings }: ImportKeeps,
 ): Degradation[] {
-    const brought = resourcesInScope(read.resources, reachOf(read, scope));
+    const brought = resourcesInScope(read.resources, scope);
     const plan = leaveOutUnstored(importPlan(brought, [], newId), stores, folderSettings);
     const notes = [
         ...scriptsNotes(plan.entries),
@@ -101,25 +104,30 @@ function scriptsNotes(entries: ImportPlan['entries']): Degradation[] {
     return count === 0 ? [] : [{ code: 'scriptsNotApproved', values: { count: String(count) } }];
 }
 
-/** What a document brings that a workspace may already hold, kept to compare it later. */
+/**
+ * What says that a workspace already holds a document, kept to compare it later: its collections,
+ * or its environments when it brings no collection.
+ */
 export type Arrivals = {
     collections: Omit<ArrivingCollection, 'document'>[];
-    environments: string[];
+    environments: ImportResource[];
 };
 
 export function arrivalsOf({ resources }: InteropRead): Arrivals {
     const of = (place: ResourcePlace) => resources.filter((resource) => resource.place === place);
+    const collections = of('collection').map(({ route, name, origin }) => ({
+        route,
+        name,
+        origin,
+    }));
 
-    return {
-        collections: of('collection').map(({ route, name, origin }) => ({ route, name, origin })),
-        environments: of('environment').map((resource) => resource.route),
-    };
+    return { collections, environments: collections.length === 0 ? of('environment') : [] };
 }
 
 /**
- * Whether the workspace of the door already holds something this document brings: a collection
- * an earlier import of it wrote, or an environment of the same route. A new workspace holds
- * nothing, and one that cannot be read is said to hold nothing.
+ * Whether the workspace of the door already holds this document: a collection an earlier import
+ * of it wrote, or an environment of it. A new workspace holds nothing, and one that cannot be
+ * read is said to hold nothing.
  */
 export async function isHere(root: string, door: ImportDoor, arrivals: Arrivals): Promise<boolean> {
     if (door.scope === 'workspace') {
@@ -127,18 +135,42 @@ export async function isHere(root: string, door: ImportDoor, arrivals: Arrivals)
     }
 
     try {
-        const standing = await standingCollections(root, door.workspaceId);
-        const arriving = arrivals.collections.map((each) => ({ ...each, document: '' }));
-
-        if (collectionHomes(arriving, standing).size > 0) {
-            return true;
-        }
-
-        const { environments } = await listEnvironments(root, door.workspaceId);
-        const routes = new Set(environments.map((environment) => environment.id));
-
-        return arrivals.environments.some((route) => routes.has(route));
+        return (
+            (await holdsCollections(root, door.workspaceId, arrivals)) ||
+            (await holdsEnvironments(root, door.workspaceId, arrivals))
+        );
     } catch {
         return false;
     }
+}
+
+async function holdsCollections(
+    root: string,
+    workspaceId: string,
+    { collections }: Arrivals,
+): Promise<boolean> {
+    const arriving = collections.map((each) => ({ ...each, document: '' }));
+
+    return collectionHomes(arriving, await standingCollections(root, workspaceId)).size > 0;
+}
+
+/** One an earlier import of it wrote, or one that already says all it brings, whoever wrote it. */
+async function holdsEnvironments(
+    root: string,
+    workspaceId: string,
+    { environments }: Arrivals,
+): Promise<boolean> {
+    if (environments.length === 0) {
+        return false;
+    }
+
+    const standing = await existingResourcesOf(root, workspaceId, {
+        places: new Set(['environment']),
+    });
+    const sources = new Set(environments.map(({ origin }) => sourceKey(origin)));
+
+    return (
+        standing.some(({ origin }) => origin !== undefined && sources.has(sourceKey(origin))) ||
+        withNamesApart(environments, standing, '').length < environments.length
+    );
 }

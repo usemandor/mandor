@@ -5,15 +5,11 @@ import { segmentsOf } from '@mandor/schema';
 
 import { collectionsFile, folderDir } from '../collection/collection-path.js';
 import { connectionFile } from '../connection/connection-path.js';
-import { cookieJarFile } from '../cookies/cookie-jar-path.js';
 import { docFile } from '../doc/doc-path.js';
 import { environmentFile } from '../environment/environment-path.js';
 import { globalsFile } from '../repo/repo-path.js';
 import { savedGraphqlSchemaFiles } from '../saved-graphql-schema/saved-graphql-schema-path.js';
 import { workspaceFile } from '../workspace/workspace-path.js';
-
-/** Paths from the root: the ones worked on in the stage, and the ones that only go. */
-export type StagedPlaces = { copied: string[]; dropped: string[] };
 
 type PathsOf = (root: string, workspaceId: string, route: string) => string[];
 
@@ -38,33 +34,20 @@ const WRITTEN: Record<ResourcePlace, PathsOf> = {
     workspace: (root, ws) => [workspaceFile(root, ws)],
 };
 
-/** What leaves with a removal besides its own file. It is moved aside, never copied: it holds values. */
-const DROPPED_WITH: Partial<Record<ResourcePlace, PathsOf>> = {
-    environment: (root, ws, route) => [cookieJarFile(root, ws, route)],
-};
-
-/** The places applying these entries changes. */
+/** The places applying these entries changes, as paths from the root. */
 export function placesOf(
     root: string,
     workspaceId: string,
     entries: readonly ImportPlanEntry[],
-): StagedPlaces {
-    const changing = entries.filter(changes);
-    const copied = changing.flatMap((entry) =>
-        WRITTEN[entry.place](root, workspaceId, entry.route),
-    );
-    const dropped = changing
-        .filter((entry) => entry.class === 'removal')
-        .flatMap((entry) => DROPPED_WITH[entry.place]?.(root, workspaceId, entry.route) ?? []);
+): string[] {
+    const paths = entries
+        .filter(changes)
+        .flatMap((entry) => WRITTEN[entry.place](root, workspaceId, entry.route));
 
-    return { copied: fromRoot(root, copied), dropped: fromRoot(root, dropped) };
+    return [...new Set(paths.map((path) => relative(root, path)))];
 }
 
 /** Whether applying an entry writes or removes something. */
-export function changes(entry: ImportPlanEntry): boolean {
+function changes(entry: ImportPlanEntry): boolean {
     return entry.selected && entry.class !== 'conflict' && entry.unchanged !== true;
-}
-
-function fromRoot(root: string, paths: readonly string[]): string[] {
-    return [...new Set(paths.map((path) => relative(root, path)))];
 }

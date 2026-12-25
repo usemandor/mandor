@@ -212,11 +212,24 @@ test falla si pierde algo sin declararlo.
   que cambiaron. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al detener
   vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace propio de
   una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer documento.
+- **Lo que entra con una colección.** Todo lo que trae el documento: sus colecciones y, en el
+  workspace, sus entornos, sus conexiones y sus variables globales. Un entorno o una conexión que
+  ya está, con el mismo nombre y todo lo que dice el documento, no entra otra vez; si el nombre lo
+  tiene otro con otro contenido, el que llega se llama `Nombre (Documento)`. Actualizar no pisa lo
+  que una persona cambió de lo que dice el documento, y deja lo que añadió: la huella de una
+  conexión cubre todo lo que el documento dice de ella. Un entorno nunca se quita, ni al reemplazar
+  ni con `--prune`: guarda valores que no están en ningún documento. Un OpenAPI no trae entornos por
+  esta puerta, porque su `baseUrl` chocaría con el que esté puesto: sus requests llevan la dirección
+  del primer servidor, y la fila dice cuántos había. La conexión de un AsyncAPI entra lista para
+  abrirse: la dirección con los valores que trae el documento (`serverVariablesFilled` los nombra)
+  y la primera de sus formas de autenticarse que Mandor tiene, por rellenar. Un AsyncAPI es el mismo
+  de una versión a otra por su `id` o, si no lo trae, por su título, como un OpenAPI.
 - **La cola** prepara tres documentos a la vez, cada uno aparte del árbol, y coloca uno entero o
   nada cuando ya entraron los de delante: las colecciones quedan en el orden de la lista, pese lo
-  que pese cada documento. El historial los recoge cuando no queda ninguno por escribir, un commit
-  por documento: git tarda más en guardar uno que en entrar el siguiente. Un cierre antes de eso no
-  pierde nada; la próxima apertura los recoge.
+  que pese cada documento. Uno de más de 64 MiB se lee y se escribe solo, sin otro a la vez, para
+  que varios enormes no sumen su memoria. El historial los recoge cuando no queda ninguno por
+  escribir, un commit por documento: git tarda más en guardar uno que en entrar el siguiente. Un
+  cierre antes de eso no pierde nada; la próxima apertura los recoge.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.
@@ -442,8 +455,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   app, qué formatos valen. Un formato que solo crea workspaces sale 2 con la app que lo importa.
   Entran las altas y las actualizaciones; lo editado a mano desde el último import, lo que choca
   con algo ajeno y lo que el documento ya no trae quedan fuera, y el reporte dice por qué.
-  `--prune` quita lo último, salvo lo que una persona editó desde que se importó: eso nunca se
-  poda y el reporte lo dice como `edited`; `--dry-run` cuenta sin escribir; `--json`, un documento. Un
+  `--prune` quita lo último, salvo lo que una persona editó desde que se importó, que el reporte
+  dice como `edited`, y los entornos; `--dry-run` cuenta sin escribir; `--json`, un documento. Un
   secreto importado queda con nombre y sin valor. Sale 1 si una entrada no se escribió.
 - **`export <dirección> --format <formato>`**: lo que la app exporta, sacado de un workspace de
   la máquina (`workspaceDataOf` de `store-fs` y los códecs de `interop-formats`), con la misma

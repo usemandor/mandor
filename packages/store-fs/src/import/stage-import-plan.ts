@@ -1,11 +1,11 @@
 import { cp, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
-import type {
-    AppliedResource,
-    ImportPlan,
-    ImportPlanEntry,
-    ResourcePlace,
+import {
+    halfOf,
+    type AppliedResource,
+    type ImportPlan,
+    type ImportPlanEntry,
 } from '@mandor/interop-core';
 
 import { folderDir } from '../collection/collection-path.js';
@@ -16,7 +16,7 @@ import { applyImportPlan, inApplyOrder, type ApplyImportOptions } from './apply-
 import { arrangeAdded } from './arrange-added.js';
 import type { ImportStage } from './import-stage.js';
 import { isThere } from './recover-stages.js';
-import { changes, placesOf } from './staged-places.js';
+import { placesOf } from './staged-places.js';
 import { WorkspaceGoneError } from './workspace-gone-error.js';
 
 /** A plan to put together, and how to apply it. */
@@ -41,9 +41,6 @@ type Answers = Map<ImportPlanEntry, AppliedResource>;
 /** A refusal that leaves the rest of the document standing; any other fails it whole. */
 const SPARED: ReadonlySet<string | undefined> = new Set(['excluded', 'unchanged', 'folder-taken']);
 
-/** The places that hang under a collection; the route of any other is a name of its own. */
-const IN_A_COLLECTION: ReadonlySet<ResourcePlace> = new Set(['collection', 'folder', 'item']);
-
 /** What a plan adds that nobody else knows of yet, and what it has already answered. */
 type Apart = { collections: Set<string>; entries: ImportPlanEntry[]; answers: Answers };
 
@@ -59,16 +56,6 @@ export async function stageImportPlan(stage: ImportStage, ask: StageAsk): Promis
     return { settle: () => settle(stage, ask, { collections, entries, answers }) };
 }
 
-/**
- * Whether all a plan writes hangs from collections it adds: nothing that stands takes part, so it
- * can be put together before the turn of the repo.
- */
-export function staysOutside(plan: ImportPlan): boolean {
-    const added = addedIn(plan);
-
-    return plan.entries.every((entry) => !changes(entry) || hangsFrom(added, entry));
-}
-
 function addedIn(plan: ImportPlan): Set<string> {
     return new Set(
         plan.entries
@@ -81,8 +68,9 @@ function collectionOf(entry: ImportPlanEntry): string {
     return entry.route.split('/', 1).join('');
 }
 
+/** The route of what goes beside the collections is a name of its own, though it reads as one. */
 function hangsFrom(collections: ReadonlySet<string>, entry: ImportPlanEntry): boolean {
-    return IN_A_COLLECTION.has(entry.place) && collections.has(collectionOf(entry));
+    return halfOf(entry.place) === 'inside' && collections.has(collectionOf(entry));
 }
 
 async function answered(
@@ -115,7 +103,7 @@ async function settle(stage: ImportStage, ask: StageAsk, apart: Apart): Promise<
     const places = placesOf(root, workspaceId, plan.entries);
     const rest = plan.entries.filter((entry) => !hangsFrom(apart.collections, entry));
 
-    await copyStanding(root, stage, places.copied);
+    await copyStanding(root, stage, places);
 
     const answers = new Map([...apart.answers, ...(await answered(stage, ask, rest))]);
 
@@ -128,7 +116,7 @@ async function settle(stage: ImportStage, ask: StageAsk, apart: Apart): Promise<
     }
 
     return {
-        places: [...places.copied, ...places.dropped],
+        places,
         added: landing(apart, answers).map(({ route }) =>
             relative(root, folderDir(root, workspaceId, route)),
         ),

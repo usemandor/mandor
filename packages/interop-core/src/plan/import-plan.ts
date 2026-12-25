@@ -7,6 +7,7 @@ import type { ResourcePlace } from '../resource/resource-place.js';
 import { placeCollection } from './place-collection.js';
 import { currentItemResource } from './current-item-resource.js';
 import { alignedByKey } from './aligned-by-key.js';
+import { asReadBy } from './as-read-by.js';
 import { isUnchanged } from './is-unchanged.js';
 import { placeGraphqlSchemas } from './place-graphql-schemas.js';
 import { sourceKey } from './source-key.js';
@@ -73,12 +74,14 @@ export type ImportPlan = {
  *
  * Each resource is compared against its own origin: the files of one drop may come from several
  * sources, a collection and an environment each with theirs, and none of them stands in the way
- * of the others. The first origin names the import.
+ * of the others. The first origin names the import. Where the resources are a part of a document,
+ * `sources` names all it speaks for, so what the part no longer carries is a removal too.
  */
 export function importPlan(
     resources: readonly ImportResource[],
     existing: readonly ExistingResource[],
     mint: () => string,
+    sources: ReadonlySet<string> = new Set(),
 ): ImportPlan {
     const identity = resources[0]?.origin ?? null;
     const current = resources.map(currentItemResource);
@@ -86,8 +89,9 @@ export function importPlan(
     const aligned = alignedByKey(placed, existing);
     const standing = bySpot(existing);
     const planned = aligned.map((resource) => entryOf(resource, standing.get(spotOf(resource))));
+    const speaksFor = new Set([...sources, ...aligned.map((each) => sourceKey(each.origin))]);
 
-    return { identity, entries: [...planned, ...removalsOf(aligned, existing)] };
+    return { identity, entries: [...planned, ...removalsOf(aligned, existing, speaksFor)] };
 }
 
 /** What stands on each spot; the first, when two do. */
@@ -117,19 +121,23 @@ function entryOf(resource: ImportResource, current: ExistingResource | undefined
 }
 
 /** An update, and whether it would write what the workspace already holds. */
-function updateOf(current: ExistingResource, resource: ImportResource): ImportPlanEntry {
+function updateOf(standing: ExistingResource, resource: ImportResource): ImportPlanEntry {
+    const current = asReadBy(standing, resource);
     const update = entry('update', resource, !drifted(current));
 
     return isUnchanged(current, resource) ? { ...update, unchanged: true } : update;
 }
 
+/** An environment holds the values a person filled in: no document takes it away with it. */
 function removalsOf(
     resources: readonly ImportResource[],
     existing: readonly ExistingResource[],
+    sources: ReadonlySet<string>,
 ): ImportPlanEntry[] {
     const claimed = new Set(resources.map(spotOf));
-    const sources = new Set(resources.map((each) => sourceKey(each.origin)));
-    const unclaimed = existing.filter((current) => !claimed.has(spotOf(current)));
+    const unclaimed = existing.filter(
+        (current) => current.place !== 'environment' && !claimed.has(spotOf(current)),
+    );
 
     return unclaimed
         .filter(({ origin }) => origin !== undefined && sources.has(sourceKey(origin)))

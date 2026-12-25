@@ -17,7 +17,7 @@ function entry(
 const ROOT = join('repo');
 
 function paths(entries: ImportPlanEntry[]): string[] {
-    return placesOf(ROOT, 'ws', entries).copied;
+    return placesOf(ROOT, 'ws', entries);
 }
 
 describe('the places a plan changes', () => {
@@ -54,13 +54,6 @@ describe('the places a plan changes', () => {
             join(folder, 'shop.yaml'),
             join(folder, 'shop.graphql'),
         ]);
-    });
-
-    it('takes the cookies of an environment that goes, and never copies them', () => {
-        const places = placesOf(ROOT, 'ws', [entry('environment', 'old', 'removal')]);
-
-        expect(places.copied).toEqual([join('workspaces', 'ws', 'environments', 'old.yaml')]);
-        expect(places.dropped).toEqual([join('.mandor', 'cookies', 'ws', 'old.json')]);
     });
 
     it('takes nothing for what the plan leaves alone', () => {

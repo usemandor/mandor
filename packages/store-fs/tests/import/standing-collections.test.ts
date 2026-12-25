@@ -50,7 +50,7 @@ describe('standingCollections', () => {
 
 describe('the collections a plan looks at', () => {
     it('reads only the ones named, and none that is not there', async () => {
-        const seen = await existingResourcesOf(root, 'shop', ['mine', 'gone']);
+        const seen = await existingResourcesOf(root, 'shop', { collections: ['mine', 'gone'] });
 
         expect(seen.map((each) => each.route)).toEqual(['mine']);
     });

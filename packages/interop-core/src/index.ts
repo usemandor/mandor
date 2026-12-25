@@ -24,6 +24,7 @@ export {
     type InteropVariable,
 } from './ir/interop-document.js';
 export { chooseByKey, type KeyHandlers } from './choose/choose-by-key.js';
+export { authNamed, type AuthMapping } from './import/auth-of-scheme.js';
 export { binaryBodyOf, fileRowOf } from './import/file-body-of.js';
 export { formBodyOf, type BodyMapping, type FormRow } from './import/form-body-of.js';
 export { type VariablePlace, variablesOf } from './import/variables-of.js';
@@ -64,7 +65,11 @@ export {
     nameOr,
     textOf,
 } from './import/resource-parts.js';
-export { readServerVariables, writtenServerVariables } from './ir/server-variables.js';
+export {
+    filledInNotes,
+    readServerVariables,
+    writtenServerVariables,
+} from './ir/server-variables.js';
 export { urlProtocolOf } from './ir/url-protocol.js';
 export { listDocuments } from './document/list-documents.js';
 export type { ListedDocument, ListedFile } from './document/list-documents.js';
@@ -90,7 +95,8 @@ export type {
     InteropRead,
 } from './format/interop-format.js';
 export { INTEROP_SCOPES, type InteropScope } from './scope/interop-scope.js';
-export { resourcesInScope } from './scope/resources-in-scope.js';
+export { halfOf, type ImportHalf } from './scope/import-half.js';
+export { placesInScope, resourcesInScope } from './scope/resources-in-scope.js';
 export { INTEROP_INPUTS, type InteropInput } from './format/interop-input.js';
 export { readSoleDocument } from './format/read-sole-document.js';
 export { soleFileOf, sniffSoleFile } from './format/sole-file.js';
@@ -131,12 +137,8 @@ export { withDocumentNotes } from './resource/with-document-notes.js';
 
 export { fingerprintOf } from './plan/fingerprint-of.js';
 export { collectionFingerprint, folderFingerprint } from './resource/collection-fingerprint.js';
-export {
-    connectionClaimFingerprint,
-    type ConnectionClaimParts,
-} from './resource/connection-claim-fingerprint.js';
+export { connectionClaimFingerprint } from './resource/connection-claim-fingerprint.js';
 export { connectionWrittenOf } from './resource/connection-written.js';
-export { connectionWrittenFingerprint } from './resource/connection-written-fingerprint.js';
 export { environmentFingerprint } from './resource/environment-fingerprint.js';
 export { workspaceFingerprint } from './resource/workspace-fingerprint.js';
 export {
@@ -152,5 +154,7 @@ export {
 } from './plan/collection-homes.js';
 export { asCopy, IMPORT_WAYS, replacing, type ImportWay } from './plan/import-way.js';
 export { withFreeRoutes } from './plan/with-free-routes.js';
+export { withNamesApart } from './plan/with-names-apart.js';
+export { sourceKey } from './plan/source-key.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';
 export { IMPORT_FILE_BYTES } from './document/import-file-bytes.js';

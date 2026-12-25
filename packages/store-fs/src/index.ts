@@ -179,7 +179,6 @@ export type { ApplyImportOptions, KeepSecretsOf } from './import/apply-import-pl
 export { openStage, dropStage, type ImportStage } from './import/import-stage.js';
 export {
     stageImportPlan,
-    staysOutside,
     type SettledImport,
     type StageAsk,
     type StagedImport,
@@ -188,8 +187,8 @@ export { landStage } from './import/land-stage.js';
 export { recoverStages } from './import/recover-stages.js';
 export { WorkspaceGoneError } from './import/workspace-gone-error.js';
 export { standingCollections } from './import/standing-collections.js';
-export { buildImportPlan, reachOf, type ImportKeeps } from './import/build-import-plan.js';
-export type { BuildImportArrange } from './import/build-import-plan.js';
+export { existingResourcesOf } from './import/import-existing.js';
+export { buildImportPlan, type ImportKeeps } from './import/build-import-plan.js';
 export { heldOf, holdSecrets, type HeldSecrets } from './import/held-secrets.js';
 export { listPicked } from './import/list-picked.js';
 export type { ListFolder, PickedFile } from './import/list-picked.js';

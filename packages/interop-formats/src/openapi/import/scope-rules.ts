@@ -1,6 +1,7 @@
 import {
     degradation,
     type Degradation,
+    filledInNotes,
     type ImportResource,
     type InteropDocument,
     type InteropScope,
@@ -43,12 +44,16 @@ function noServerNotesOf({ servers }: InteropDocument): Degradation[] {
     return servers.length === 0 ? [degradation('noServer')] : [];
 }
 
-/** The requests of a collection know one address, so the others the document names are told. */
-function otherServersNotesOf(document: InteropDocument): Degradation[] {
+/**
+ * The requests of a collection know one address: the others the document names are told, and so are
+ * the values it was written with.
+ */
+function firstServerNotesOf(document: InteropDocument): Degradation[] {
     const { length } = document.servers;
     const values = { servers: String(length), address: firstServerOf(document) };
+    const others = length > 1 ? [degradation('onlyFirstServer', values)] : [];
 
-    return length > 1 ? [degradation('onlyFirstServer', values)] : [];
+    return [...others, ...document.servers.slice(0, 1).flatMap(filledInNotes)];
 }
 
 /**
@@ -71,7 +76,7 @@ const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
         base: firstServerOf,
         inheritedScheme: () => undefined,
         above: () => [],
-        notes: (document) => [...noServerNotesOf(document), ...otherServersNotesOf(document)],
+        notes: (document) => [...noServerNotesOf(document), ...firstServerNotesOf(document)],
     },
 };
 

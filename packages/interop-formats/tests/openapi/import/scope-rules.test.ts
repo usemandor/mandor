@@ -88,6 +88,17 @@ describe('what an OpenAPI import leans on above its requests (scopeRulesOf)', ()
         );
     });
 
+    it('says of a collection the values its address was written with', () => {
+        const document = documentOf({
+            servers: [server('https://{region}.api.test', { region: { default: 'eu' } })],
+        });
+
+        expect(scopeRulesOf('collection').notes(document)).toEqual([
+            degradation('serverVariablesFilled', { server: 'default', values: 'region = eu' }),
+        ]);
+        expect(scopeRulesOf('workspace').notes(document)).toEqual([]);
+    });
+
     it('says that there is no server to point at, and of a workspace the auth it cannot hold', () => {
         const document = documentOf({
             security: { digest: { type: 'http', extras: { scheme: 'digest' } } },

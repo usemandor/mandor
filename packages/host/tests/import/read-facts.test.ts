@@ -34,6 +34,19 @@ function placed(place: ImportResource['place'], route: string): ImportResource {
     return { ...collection, place, route, name: route, fields: {} };
 }
 
+function variablesOf(value: string) {
+    return [{ name: 'base', value, enabled: true, secret: false }];
+}
+
+function environment(name: string, value: string): ImportResource {
+    return {
+        ...placed('environment', name.toLowerCase()),
+        name,
+        fields: { name, variables: variablesOf(value) },
+        origin: { kind: 'postman', sourceId: 'prod-of-orders' },
+    };
+}
+
 const door = { scope: 'collection', workspaceId: 'shop' } as const;
 
 describe('what a read says of its document', () => {
@@ -61,6 +74,15 @@ describe('what a read says of its document', () => {
             'circularSchema',
             'collectionKeepsNoDescription',
         ]);
+    });
+
+    it('says of a collection the connections that the app has no place for', () => {
+        const connection = { ...placed('connection', 'live'), fields: { url: 'wss://a.test' } };
+        const codes = notesOf(readOf(collection, connection), 'collection', KEEPS).map(
+            (note) => note.code,
+        );
+
+        expect(codes).toContain('leftOutConnections');
     });
 
     it('says a workspace holds nothing of a document it never took', async () => {
@@ -94,13 +116,29 @@ describe('what a read says of its document', () => {
         await expect(isHere(root, door, arrivalsOf(read))).resolves.toBe(true);
     });
 
-    it('finds an environment of the same route', async () => {
+    it('finds the environment of a document that brings no collection, by who wrote it', async () => {
         const root = await repo();
+        const arriving = arrivalsOf(readOf(environment('Prod', 'mine')));
+        const { origin } = environment('Prod', 'mine');
+        const written = createEnvironment({ id: 'k3j2', name: 'Renamed' });
 
         await writeEnvironment(root, 'shop', createEnvironment({ id: 'prod', name: 'Prod' }));
+        await expect(isHere(root, door, arriving)).resolves.toBe(false);
 
+        await writeEnvironment(root, 'shop', { ...written, origin });
+        await expect(isHere(root, door, arriving)).resolves.toBe(true);
+    });
+
+    it('finds one that already says all the document brings, whoever wrote it', async () => {
+        const root = await repo();
+        const read = readOf(environment('Prod', 'mine'));
+        const same = createEnvironment({ id: 'k3j2', name: 'Prod' });
+
+        await writeEnvironment(root, 'shop', { ...same, variables: variablesOf('mine') });
+
+        await expect(isHere(root, door, arrivalsOf(read))).resolves.toBe(true);
         await expect(
-            isHere(root, door, arrivalsOf(readOf(placed('environment', 'prod')))),
-        ).resolves.toBe(true);
+            isHere(root, door, arrivalsOf(readOf(collection, ...read.resources))),
+        ).resolves.toBe(false);
     });
 });
