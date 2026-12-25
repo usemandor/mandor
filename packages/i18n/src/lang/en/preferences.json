@@ -145,6 +145,7 @@
     "noticePositionSample": "Notices show up here",
     "editorFontFamily": "Font family",
     "editorFontFamilyHelp": "The font the editors write in. Empty uses the font of Mandor.",
+    "editorFontFamilyPlaceholder": "Mandor's font",
     "editorFontSize": "Font size",
     "editorFontSizeHelp": "The size the editors open at; zooming the text still scales it.",
     "unitPixels_one": "{{count, number}} px",
