@@ -1,18 +1,11 @@
 import { SlidersIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
-import {
-    Badge,
-    Button,
-    Checkbox,
-    IconButton,
-    TableLeadCell,
-    TableRowActions,
-    Tooltip,
-} from '@mandor/ui';
+import { Badge, Checkbox, IconButton, TableLeadCell, TableRowActions, Tooltip } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { useKeyValueTable } from './key-value-context.js';
 import type { KeyValueLine } from './key-value-line.js';
+import { KeyValueCommand } from './KeyValueCommand.js';
 import { KeyValueDescriptionCell } from './KeyValueDescriptionCell.js';
 import { KeyValueDragHandle } from './KeyValueDragHandle.js';
 import { KeyValueKeyInput } from './KeyValueKeyInput.js';
@@ -153,14 +146,15 @@ function KeyValueTypeAction({ line }: KeyValueLineProps) {
                 table.editLine(line.id, { meta });
             }}
         >
-            <Button
-                className="gap-gap-icon-text px-gap-tight text-sm text-text-secondary enabled:hover:text-text-primary"
-                size="sm"
-                variant="ghost"
+            <KeyValueCommand
+                className="gap-gap-icon-text px-gap-tight text-sm text-text-secondary @max-md:w-control-sm @max-md:px-0 enabled:hover:text-text-primary"
+                label={messages('keyValueType')}
             >
                 <SlidersIcon size="md" />
-                {messages('keyValueType')}
-            </Button>
+                <span className="@max-md:sr-only" data-part="key-value-word">
+                    {messages('keyValueType')}
+                </span>
+            </KeyValueCommand>
         </TypePopover>
     );
 }
