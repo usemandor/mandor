@@ -14,8 +14,6 @@ import { useKeyValueTable } from './key-value-context.js';
 import { useKeySuggestions, type KeySuggestions } from './useKeySuggestions.js';
 
 type KeyValueKeyInputProps = {
-    /** Receives the editable span, so the caller can hear the focus the line lives by. */
-    editableRef?: RefObject<HTMLSpanElement | null> | undefined;
     /** A key its list cannot be kept under: the cell wears the error line until it is fixed. */
     invalid?: boolean | undefined;
     label: string;
@@ -33,7 +31,6 @@ type KeyValueKeyInputProps = {
  * Without names to suggest it is a plain field that speaks variables.
  */
 export function KeyValueKeyInput({
-    editableRef,
     invalid,
     label,
     onValueChange,
@@ -41,8 +38,7 @@ export function KeyValueKeyInput({
     value,
 }: KeyValueKeyInputProps): ReactNode {
     const table = useKeyValueTable();
-    const mine = useRef<HTMLSpanElement>(null);
-    const editable = editableRef ?? mine;
+    const editable = useRef<HTMLSpanElement>(null);
     const anchor = useRef<HTMLDivElement>(null);
     const [focused, setFocused] = useState(false);
 
@@ -68,7 +64,7 @@ export function KeyValueKeyInput({
             node.removeEventListener('focus', gain);
             node.removeEventListener('blur', lose);
         };
-    }, [editable]);
+    }, []);
 
     const suggest = useKeySuggestions({
         complete: (name) => {

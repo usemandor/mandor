@@ -17,26 +17,32 @@ import { walkGrid } from './key-value-walk.js';
 export function KeyValueGhostRow(): ReactNode {
     const messages = useMessages('environment');
     const table = useKeyValueTable();
-    const editable = useRef<HTMLSpanElement>(null);
+    const row = useRef<HTMLTableRowElement>(null);
     const delivered = useRef(false);
 
     useEffect(() => {
-        const node = editable.current;
+        const node = row.current;
 
         if (node === null) {
             return;
         }
 
-        // The blur of the row the focus just left delivers the ghost's leftover text again:
-        // one delivery per visit, reset when the ghost is written into once more.
-        const gain = (): void => {
+        // The blur of the cell the focus just left delivers the ghost's leftover text again:
+        // one delivery per visit, and a visit to any cell of the row accepts anew. What a cell
+        // still shows was delivered already, so it goes as the cell is entered.
+        const gain = (event: FocusEvent): void => {
             delivered.current = false;
+
+            if (event.target instanceof HTMLElement && event.target.matches('[contenteditable]')) {
+                event.target.textContent = '';
+            }
         };
 
-        node.addEventListener('focus', gain);
+        // Capture: focus does not bubble, and what a cell opens in a portal is not in the row.
+        node.addEventListener('focus', gain, true);
 
         return () => {
-            node.removeEventListener('focus', gain);
+            node.removeEventListener('focus', gain, true);
         };
     }, []);
 
@@ -50,12 +56,11 @@ export function KeyValueGhostRow(): ReactNode {
     };
 
     return (
-        <tr data-ghost="true" data-kv-row="ghost" data-part="key-value-row">
+        <tr data-ghost="true" data-kv-row="ghost" data-part="key-value-row" ref={row}>
             <TableLeadCell />
             <GhostSwitch />
             <td data-kv-cell="key" data-part="key-value-cell">
                 <KeyValueKeyInput
-                    editableRef={editable}
                     label={messages('keyValueColumnKey')}
                     onValueChange={(value) => {
                         spawn('key', value);
