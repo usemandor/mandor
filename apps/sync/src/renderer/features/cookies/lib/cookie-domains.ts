@@ -49,7 +49,9 @@ export function domainsMatching(
     domains: readonly CookieDomain[],
     text: string,
 ): readonly CookieDomain[] {
-    const term = domainOf(text) ?? text.trim().toLowerCase();
+    const typed = text.trim().toLowerCase();
+    // Only an address pasted whole names a host: `URL` reads a part typed, `127` or `10.`, as an IP.
+    const term = typed.includes('/') ? (domainOf(typed) ?? typed) : typed.replace(/^\.+/u, '');
 
     return term === '' ? domains : domains.filter(({ domain }) => domain.includes(term));
 }
