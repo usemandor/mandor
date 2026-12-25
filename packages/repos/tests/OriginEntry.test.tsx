@@ -104,7 +104,14 @@ describe('one origin of the page (OriginEntry)', () => {
         entry();
 
         expect(document.querySelector('[data-part="entry-narrow-note"]')).toBeNull();
-        expect(screen.getByRole('img', { name: 'Reachable' })).toBeVisible();
+        expect(byPart('entry-datum')).toHaveTextContent('Reachable');
+    });
+
+    it('says its state once, in words, and not again in the dot beside them', () => {
+        entry();
+
+        expect(byPart('status-dot')).toHaveAttribute('data-state', 'connected');
+        expect(screen.queryByRole('img', { name: 'Reachable' })).toBeNull();
     });
 
     it.each([

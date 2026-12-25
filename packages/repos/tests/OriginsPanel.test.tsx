@@ -136,7 +136,7 @@ describe('the origins panel', () => {
 
         await vi.waitFor(() => {
             expect(check).toHaveBeenCalledWith({ id: 'team' });
-            expect(screen.getByRole('img', { name: 'Reachable' })).toBeVisible();
+            expect(screen.getByText('Reachable')).toBeVisible();
         });
     });
 
@@ -149,7 +149,7 @@ describe('the origins panel', () => {
 
         await vi.waitFor(() => {
             // Twice in the row: the column of the state and the line a narrow panel shows instead.
-            expect(screen.getAllByRole('img', { name: 'No response' })).toHaveLength(2);
+            expect(screen.getAllByText('No response')).toHaveLength(2);
         });
     });
 

@@ -164,7 +164,7 @@ function OriginState({ standing }: { standing: OriginStanding }) {
 
     return (
         <>
-            <StatusDot label={messages(standing.key)} state={standing.dot} />
+            <StatusDot state={standing.dot} />
             <span className={`min-w-0 truncate ${STATE_TONES[standing.dot]}`}>
                 {messages(standing.key)}
             </span>

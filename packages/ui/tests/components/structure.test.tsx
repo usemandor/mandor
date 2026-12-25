@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import { byPart } from '../../src/testing/by-part.js';
 import { ConnectionIcon, FolderIcon } from '@mandor/icons';
 
 import {
@@ -47,6 +49,18 @@ describe('the structural primitives', () => {
             'data-state',
             'warning',
         );
+    });
+
+    it('is only an ornament beside the word that says the state', () => {
+        render(
+            <p>
+                <StatusDot state="connected" />
+                Conectada
+            </p>,
+        );
+
+        expect(byPart('status-dot')).toHaveAttribute('data-state', 'connected');
+        expect(screen.queryByRole('img')).toBeNull();
     });
 
     /**
