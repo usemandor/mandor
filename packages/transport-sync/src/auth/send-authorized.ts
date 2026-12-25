@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 import type { SyncAuth, SyncDigestAuth, SyncRequest } from '../request/sync-request.js';
 import type { SyncResponse } from '../response/sync-response.js';
+import { headerBytesOf } from '../send/response-handler.js';
 import { digestAuthorization } from './digest-authorization.js';
 import { digestChallengesOf } from './digest-challenge.js';
 import { signAwsV4 } from './sign-aws-v4.js';
@@ -44,7 +45,7 @@ async function sendWithDigest(
     clock: AuthClock,
 ): Promise<SyncResponse> {
     const first = await send(request);
-    const challenges = first.status === 401 ? digestChallengesOf(first.headers) : [];
+    const challenges = first.status === 401 ? digestChallengesOf(headerBytesOf(first.headers)) : [];
 
     if (challenges.length === 0) {
         return first;
