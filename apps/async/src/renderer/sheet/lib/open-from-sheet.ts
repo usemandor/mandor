@@ -5,6 +5,7 @@ import { fireAndForget, selectGroupOfTab, shellStore } from '@mandor/shell';
 import type { ComposedKind } from '../../composer/composed-kind.js';
 import { COMPOSERS } from '../../composer/composers.js';
 import { mountItem } from '../../composer/mount-item.js';
+import { showTab } from '../../composer/show-tab.js';
 import { deliverToNewConnection } from '../../outbound/deliver-to-new-connection.js';
 import { outboundPort } from '../../outbound/outbound-registry.js';
 import { settleSheetWrite } from './sheet-write-failures.js';
@@ -61,9 +62,11 @@ export async function openInNew(from: FromSheet, connection: NewConnection): Pro
     }
 }
 
-/** A mount the reader turned down, or one that failed, leaves the sheet where it was. */
+/** A mount the reader turned down, or one that failed, puts the sheet back in front. */
 function closeSheet({ kind, resource, tabId }: FromSheet, connectionId: string): void {
     if (COMPOSERS[kind].held(connectionId) !== resource) {
+        showTab(tabId);
+
         return;
     }
 

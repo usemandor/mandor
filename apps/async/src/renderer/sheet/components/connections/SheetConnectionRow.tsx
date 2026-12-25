@@ -26,7 +26,7 @@ export function SheetConnectionRow({ kind, name, primary, target }: SheetConnect
             data-part="sheet-target"
         >
             <TransportLogo transport={target.transport} />
-            <span className="min-w-0 shrink-0 truncate text-sm font-medium text-text-primary">
+            <span className="min-w-0 truncate text-sm font-medium text-text-primary">
                 {target.name}
             </span>
             <span

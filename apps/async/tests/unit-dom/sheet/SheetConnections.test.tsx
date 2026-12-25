@@ -1,7 +1,13 @@
 import { collectionStore } from '@mandor/collections';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import type { ConnectionTransport } from '@mandor/schema';
-import { selectGroupOfTab, shellStore, tabPreferences, UnsavedChangesDialog } from '@mandor/shell';
+import {
+    selectActiveTabId,
+    selectGroupOfTab,
+    shellStore,
+    tabPreferences,
+    UnsavedChangesDialog,
+} from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -146,6 +152,8 @@ describe('the connections a sheet offers (SheetConnectionRow, useServingConnecti
         expect(rows[0]).toHaveTextContent('up');
         expect(rows[0]).toHaveTextContent('ws://up');
         expect(rows[0]).toHaveTextContent('Connected');
+        // The address takes what is left over, so a long name is cut before it pushes the button.
+        expect(screen.getByText('up')).not.toHaveClass('shrink-0');
         expect(rows[1]).toHaveTextContent('Disconnected');
     });
 
@@ -180,6 +188,8 @@ describe('the connections a sheet offers (SheetConnectionRow, useServingConnecti
 
         expect(held('up')).toBe(after);
         expect(sheetTab() === null).toBe(leaves);
+        // Turned down, the reader is back on the sheet and not on the connection.
+        expect(selectActiveTabId(shellStore.getState()) === RESOURCE).toBe(!leaves);
     });
 
     it('makes a connection more from the heading', async () => {

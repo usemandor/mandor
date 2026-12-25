@@ -1,7 +1,7 @@
 import type { CollectionItemFields } from '@mandor/schema';
 
 import { asyncBridge } from '../app/async-bridge.js';
-import { showConnection } from './show-connection.js';
+import { showTab } from './show-tab.js';
 
 /** The item of the collection a connection's composer is asked to hold, and where it goes. */
 export type ItemForTab = {
@@ -27,7 +27,7 @@ export async function readItemIntoTab(
         workspaceId: input.workspaceId,
     });
 
-    if (!showConnection(input.connectionId)) {
+    if (!showTab(input.connectionId)) {
         return;
     }
 

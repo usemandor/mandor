@@ -3,7 +3,7 @@ import { askBeforeLosing, settlePendingWrites } from '@mandor/shell';
 import type { ComposedKind } from './composed-kind.js';
 import { COMPOSERS } from './composers.js';
 import { type ItemForTab, readItemIntoTab } from './read-item-into-tab.js';
-import { showConnection } from './show-connection.js';
+import { showTab } from './show-tab.js';
 
 /**
  * Puts an item of the collection on a connection and brings the connection to the front. One it
@@ -15,7 +15,7 @@ export async function mountItem(kind: ComposedKind, item: ItemForTab): Promise<v
     const composer = COMPOSERS[kind];
 
     if (composer.held(item.connectionId) === item.resource) {
-        showConnection(item.connectionId);
+        showTab(item.connectionId);
 
         return;
     }
@@ -24,7 +24,7 @@ export async function mountItem(kind: ComposedKind, item: ItemForTab): Promise<v
 
     if (ask !== null) {
         // The question is about what is on screen.
-        showConnection(item.connectionId);
+        showTab(item.connectionId);
 
         if (!(await askBeforeLosing(ask))) {
             return;
