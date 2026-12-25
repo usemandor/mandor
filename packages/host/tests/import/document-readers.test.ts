@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocumentReaders, type DocumentReaders } from '../../src/import/document-readers.js';
 import { ImportCancelledError } from '../../src/import/import-cancelled-error.js';
 import type { DocumentRead } from '../../src/import/serve-document-reads.js';
+import { holdMain } from '../support/hold-main.js';
 
 const SCRIPT = fileURLToPath(new URL('./fixtures/scripted-document-worker.mjs', import.meta.url));
 
@@ -60,6 +61,21 @@ describe('the workers that read documents', () => {
         const answers = await Promise.all(names.map((name) => read(pool, name)));
 
         expect(answers.map(({ kind }) => kind)).toEqual(['read', 'read', 'read', 'read']);
+    });
+
+    /** A thread that is gone answers nobody: the next document would wait for it until the clock. */
+    it('gives no document to a thread whose end was heard before its answer', async () => {
+        const pool = readers(1);
+        const answers = Promise.all([read(pool, 'leaves'), read(pool, 'next')]);
+
+        // The first thread starts once its document has its turn.
+        await new Promise((resolve) => process.once('worker', resolve));
+        holdMain();
+
+        await expect(answers).resolves.toMatchObject([
+            { kind: 'read', format: 'leaves' },
+            { kind: 'read', format: 'next' },
+        ]);
     });
 
     it('gives no document to a thread that ended while it waited', async () => {

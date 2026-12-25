@@ -1,3 +1,4 @@
+import { getHeapStatistics } from 'node:v8';
 import { threadId, workerData } from 'node:worker_threads';
 
 /**
@@ -11,6 +12,11 @@ function answer(reply) {
 }
 
 const SCRIPTS = {
+    ceiling: (name) => {
+        const mebibytes = getHeapStatistics().heap_size_limit / (1024 * 1024);
+
+        answer({ kind: 'read', format: name, read: { name: String(mebibytes), resources: [] } });
+    },
     faulty: () => {
         answer({
             kind: 'unreadable',

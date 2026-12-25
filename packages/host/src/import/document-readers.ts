@@ -220,7 +220,10 @@ async function answerOf(
     try {
         const reply = await reader.ask(request, signal);
 
-        pool.idle.add(reader);
+        // One whose end was heard before its answer waits for no other document.
+        if (pool.live.has(reader)) {
+            pool.idle.add(reader);
+        }
 
         return reply;
     } catch (error) {

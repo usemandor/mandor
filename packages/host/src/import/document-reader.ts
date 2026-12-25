@@ -1,4 +1,9 @@
-import { MessageChannel, Worker, type MessagePort } from 'node:worker_threads';
+import {
+    MessageChannel,
+    receiveMessageOnPort,
+    Worker,
+    type MessagePort,
+} from 'node:worker_threads';
 
 import { ImportCancelledError } from './import-cancelled-error.js';
 import type { WorkerLimits } from './read-in-worker.js';
@@ -50,12 +55,25 @@ async function ask(
         reject(signal.aborted ? new ImportCancelledError() : until.reason);
     }
 
+    /** With main busy, Node tells the end of a thread before the answer it left in the port. */
+    function ended(reason: unknown): void {
+        const last: { message: DocumentReadReply } | undefined = receiveMessageOnPort(port);
+
+        if (last === undefined) {
+            reject(reason);
+
+            return;
+        }
+
+        resolve(last.message);
+    }
+
     function gone(): void {
-        reject(new Error('the reader stopped'));
+        ended(new Error('the reader stopped'));
     }
 
     port.once('message', resolve);
-    worker.once('error', reject);
+    worker.once('error', ended);
     worker.once('exit', gone);
     until.addEventListener('abort', stopped, { once: true });
 
@@ -66,7 +84,7 @@ async function ask(
     } finally {
         until.removeEventListener('abort', stopped);
         port.off('message', resolve);
-        worker.off('error', reject);
+        worker.off('error', ended);
         worker.off('exit', gone);
     }
 }

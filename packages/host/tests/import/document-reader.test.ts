@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { startDocumentReader, type DocumentReader } from '../../src/import/document-reader.js';
 import type { DocumentReadReply } from '../../src/import/serve-document-reads.js';
+import { holdMain } from '../support/hold-main.js';
 
 const SCRIPT = fileURLToPath(new URL('./fixtures/scripted-document-worker.mjs', import.meta.url));
 
@@ -16,6 +17,10 @@ function ask(reader: DocumentReader, name: string): Promise<DocumentReadReply> {
     return reader.ask(request, new AbortController().signal);
 }
 
+function nameIn(answer: DocumentReadReply): string | undefined {
+    return answer.kind === 'read' ? answer.read.name : undefined;
+}
+
 describe('one thread that reads documents', () => {
     it('answers one document after another until it is ended', async () => {
         const ended = vi.fn();
@@ -24,13 +29,38 @@ describe('one thread that reads documents', () => {
 
         await expect(ask(reader, 'b')).resolves.toMatchObject({
             kind: 'read',
-            read: { name: first.kind === 'read' ? first.read.name : 'nobody' },
+            read: { name: nameIn(first) },
         });
         expect(ended).not.toHaveBeenCalled();
 
         await reader.end();
         expect(ended).toHaveBeenCalledOnce();
     });
+
+    /** V8 adds room for what was just made, so the ceiling is a little above what was asked. */
+    it('holds its thread to the memory it was given', async () => {
+        const reader = startDocumentReader(SCRIPT, LIMITS, () => undefined);
+        const mebibytes = Number(nameIn(await ask(reader, 'ceiling')));
+
+        await reader.end();
+
+        expect(mebibytes).toBeGreaterThanOrEqual(LIMITS.memoryMb);
+        expect(mebibytes).toBeLessThan(5 * LIMITS.memoryMb);
+    });
+
+    it.each(['leaves', 'breaks later'])(
+        'keeps what a thread that %s said, though its end is heard first',
+        async (name) => {
+            const answer = ask(
+                startDocumentReader(SCRIPT, LIMITS, () => undefined),
+                name,
+            );
+
+            holdMain();
+
+            await expect(answer).resolves.toMatchObject({ kind: 'read' });
+        },
+    );
 
     it('says that it ended, when nobody asked it to', async () => {
         const { promise: ended, resolve: end } = Promise.withResolvers<string>();
