@@ -4,6 +4,7 @@ import {
     type Degradation,
     type InteropDocument,
     type InteropGroup,
+    type InteropOperation,
     type InteropPayloadSchema,
     isRecord,
     nameOr,
@@ -59,10 +60,22 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         operations,
         defaultSecurity: [],
         payloadSchemas,
-        notes: namespaceNotesOf({ channels, operations }),
+        notes: [...incomingNotesOf(operations), ...namespaceNotesOf({ channels, operations })],
         extras: extrasOf(raw),
         ...(groups.length === 0 ? {} : { groups }),
     };
+}
+
+/**
+ * How many messages stay out because the server is who sends them: a collection holds what the
+ * client sends, and a document that only listens to its server would enter empty without a word.
+ */
+function incomingNotesOf(operations: readonly InteropOperation[]): Degradation[] {
+    const incoming = operations.filter(({ direction }) => direction === 'incoming');
+
+    return incoming.length === 0
+        ? []
+        : [degradation('incomingLeftOut', { count: String(incoming.length) })];
 }
 
 /**

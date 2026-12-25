@@ -57,6 +57,8 @@
         "harResponseBinary": "The response \"{{name}}\" has a binary body and its example is kept empty",
         "harResponsesCapped_one": "Only the first {{max}} responses are kept as examples; {{count, number}} more is left out",
         "harResponsesCapped_other": "Only the first {{max}} responses are kept as examples; {{count, number}} more are left out",
+        "incomingLeftOut_one": "{{count, number}} message the server sends is left out: a collection keeps the ones you send",
+        "incomingLeftOut_other": "{{count, number}} messages the server sends are left out: a collection keeps the ones you send",
         "kindLeftOut": "The {{kind}} \"{{name}}\" has no equivalent in Mandor and is left out",
         "leftOutConnections": "WebSocket connections have no place in this app and are not imported",
         "leftOutMessages": "Saved messages have no place in this app and are not imported",

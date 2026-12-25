@@ -156,6 +156,27 @@ function socketIoDocument(address: string): string {
     });
 }
 
+describe('a document of a server that also talks', () => {
+    it('counts the messages the server sends, which no collection holds', async () => {
+        const channel = { $ref: '#/channels/pedidos' };
+        const document = (operations: object): string =>
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                info: { title: 'Pedidos', version: '1' },
+                channels: { pedidos: { address: 'pedidos', messages: { creado: {}, roto: {} } } },
+                operations,
+            });
+        const asks = { action: 'receive', channel };
+        const talking = await documentToInterop(
+            document({ asks, tells: { ...asks, action: 'send' } }),
+        );
+        const listening = await documentToInterop(document({ asks }));
+
+        expect(talking.notes).toEqual([{ code: 'incomingLeftOut', values: { count: '2' } }]);
+        expect(listening.notes).toEqual([]);
+    });
+});
+
 describe('a document of Socket.IO', () => {
     it('says each event by the message of its namespace, and names the namespace to join', async () => {
         const ir = await documentToInterop(socketIoDocument('/chat'));
