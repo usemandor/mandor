@@ -38,18 +38,33 @@ export function serversOf(
         .map((server) => {
             const rawServer = rawNamed(raw, 'servers', server.id());
             const description = rawServer?.['description'];
-            const address = rawServer?.[ADDRESS_BESIDE];
 
             return {
                 name: server.id(),
                 ...(typeof description === 'string' ? { description } : {}),
-                url: typeof address === 'string' ? address : server.url(),
+                url: addressOf(server.url(), rawServer),
                 protocol: server.protocol(),
                 security: securityNamesOf(rawServer?.['security'], schemes),
                 variables: readServerVariables(rawServer?.['variables']),
                 extras: rawServer === undefined ? {} : unknownKeys(rawServer, KNOWN),
             };
         });
+}
+
+/**
+ * The address of a server as its document says it: the whole one beside its parts when there is
+ * one, or the one the parser reads. That one puts a `/` nobody wrote after a host with no path.
+ */
+function addressOf(read: string, raw: Record<string, unknown> = {}): string {
+    const { [ADDRESS_BESIDE]: beside, host, pathname = '' } = raw;
+
+    if (typeof beside === 'string') {
+        return beside;
+    }
+
+    const endsInHost = typeof host === 'string' && !host.endsWith('/') && pathname === '';
+
+    return endsInHost ? read.replace(/\/$/u, '') : read;
 }
 
 /** The raw form of a named thing — servers and channels keep their document spelling there. */

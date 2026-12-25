@@ -32,10 +32,10 @@ const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin']);
 /**
  * The whole document as the resources a workspace holds: one connection per server, one folder
  * per group the document tags its traffic with, and one item per operation the client can send —
- * the collection is a palette of things to emit, not a list of things to expect. The item is named
- * as the wire calls it, and carries its payload schema embedded, copied whole — a schema shared
- * by three operations is written three times, and the copy is the price of an item that reads
- * alone.
+ * the collection is a palette of things to emit, not a list of things to expect. An operation
+ * nothing tags sits at the top of the collection. The item is named as the wire calls it, and
+ * carries its payload schema embedded, copied whole — a schema shared by three operations is
+ * written three times, and the copy is the price of an item that reads alone.
  */
 export function importResourcesOf(document: InteropDocument): ImportResource[] {
     const collection = collectionResourceOf({
@@ -44,30 +44,35 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
         origin: { kind: 'asyncapi', sourceId: document.sourceId },
     });
     const sendable = document.operations.filter((operation) => operation.direction === 'outgoing');
-    const claims: Claims = {
-        folders: new Map(),
-        taken: new Map(),
+    // The folders claim first, so what sits loose beside them never takes the segment of one.
+    const taken: TakenRoutes = new Map();
+    const folders = foldersOf(sendable, document, (name) =>
+        claimRoute(taken, collection.route, name, 'folder'),
+    );
+    const placing: Placing = {
+        collection: collection.route,
+        folders,
+        taken,
         crowded: crowdedChannelsOf(sendable),
     };
-
-    const items = sendable.map((operation) =>
-        itemResourceOf(operation, document, claims, collection.route),
-    );
+    const items = sendable.map((operation) => itemResourceOf(operation, document, placing));
 
     return [
         ...socketResources(
             [{ sourceId: document.sourceId, sockets: document.servers }],
-            connectionResourceOf,
+            (server, sourceId, route) =>
+                connectionResourceOf(server, { sourceId, route, security: document.security }),
         ),
         collection,
-        ...claims.folders.values(),
+        ...folders.values(),
         ...items,
     ];
 }
 
-/** What an import keeps while it writes: the folders it opened and the ids taken in each one. */
-type Claims = {
-    folders: Map<string, ImportResource>;
+/** Where the items of a document go: its folders by the group they hold, and the ids taken in each. */
+type Placing = {
+    collection: string;
+    folders: ReadonlyMap<string, ImportResource>;
     taken: TakenRoutes;
     /** The channels more than one item travels: an address cannot tell those items apart. */
     crowded: ReadonlySet<string>;
@@ -86,13 +91,12 @@ function crowdedChannelsOf(operations: readonly InteropOperation[]): Set<string>
 function itemResourceOf(
     operation: InteropOperation,
     document: InteropDocument,
-    claims: Claims,
-    collection: string,
+    { collection, crowded, folders, taken }: Placing,
 ): ImportResource {
-    const group = operationGroupOf(operation, document);
-    const folder = folderRouteOf(group, document, claims, collection);
+    const group = operationGroupOf(operation);
+    const folder = group === undefined ? undefined : folders.get(group);
     const tags = tagsBesideGroup(operation, group);
-    const name = nameOf(operation, document, claims.crowded);
+    const name = nameOf(operation, document, crowded);
     const itemKind = itemKindOfOperation(operation);
     const fields = {
         ...fieldsOf(
@@ -106,7 +110,7 @@ function itemResourceOf(
     return {
         place: 'item',
         itemKind,
-        route: claimRoute(claims.taken, folder, name, 'message'),
+        route: claimRoute(taken, folder?.route ?? collection, name, 'message'),
         name,
         fields,
         origin: originOf(document.sourceId, { name, ...fields }),
@@ -115,27 +119,27 @@ function itemResourceOf(
 }
 
 /**
- * Where the folder a group of traffic travels under is, written once and shared by its items. The
- * group name is the key: two operations of one group land in the same folder even when the
- * folder's route had to take a suffix to stay apart from another group's. Its doc is what the tags
- * of the document say of the group.
+ * One folder per group of traffic, in the order the operations come. The group name is the key: two
+ * operations of one group land in the same folder even when the folder's route had to take a
+ * suffix to stay apart from another group's.
  */
-function folderRouteOf(
-    name: string,
+function foldersOf(
+    operations: readonly InteropOperation[],
     document: InteropDocument,
-    claims: Claims,
-    collection: string,
-): string {
-    const standing = claims.folders.get(name);
+    routeOf: (name: string) => string,
+): Map<string, ImportResource> {
+    const groups = new Set(operations.map(operationGroupOf).filter((group) => group !== undefined));
 
-    if (standing !== undefined) {
-        return standing.route;
-    }
+    return new Map(
+        [...groups].map((name) => [name, folderResourceOf(name, routeOf(name), document)]),
+    );
+}
 
-    const route = claimRoute(claims.taken, collection, name, 'folder');
+/** The folder of a group: its doc is what the tags of the document say of it. */
+function folderResourceOf(name: string, route: string, document: InteropDocument): ImportResource {
     const description = document.groups?.find((group) => group.path[0] === name)?.description;
 
-    claims.folders.set(name, {
+    return {
         place: 'folder',
         itemKind: null,
         route,
@@ -143,9 +147,7 @@ function folderRouteOf(
         fields: { name, ...(description === undefined ? {} : { description }) },
         origin: { kind: 'asyncapi', sourceId: document.sourceId },
         degradations: [],
-    });
-
-    return route;
+    };
 }
 
 /**

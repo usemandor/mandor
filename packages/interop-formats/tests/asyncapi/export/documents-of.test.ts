@@ -1,4 +1,4 @@
-import type { CollectionItem } from '@mandor/schema';
+import type { CollectionItem, Connection } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { documentsOf } from '../../../src/asyncapi/export/documents-of.js';
@@ -10,7 +10,33 @@ const MESSAGE: CollectionItem = {
     body: { channel: 'pedidos', direction: 'incoming', payload: '', payloadType: 'json' },
 };
 
+function connectionOf(name: string, transport: Connection['transport']): Connection {
+    return {
+        id: name,
+        name,
+        url: `wss://${name}.test`,
+        transport,
+        environmentId: null,
+        headers: [],
+    };
+}
+
 describe('the AsyncAPI document of a workspace', () => {
+    it('has a server for each connection but the GraphQL ones, which it has no word for', () => {
+        const [file] = documentsOf({
+            name: 'Pasarela',
+            connections: [connectionOf('eventos', 'websocket'), connectionOf('datos', 'graphql')],
+            environments: [],
+            globals: [],
+            docs: [],
+            collections: [],
+        });
+
+        expect(file?.document).toHaveProperty('servers', {
+            eventos: { host: 'eventos.test', protocol: 'wss' },
+        });
+    });
+
     it('is one AsyncAPI 3 document, in a YAML file named after the workspace', () => {
         const files = documentsOf({
             name: 'Pasarela de Pedidos',

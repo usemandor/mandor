@@ -6,11 +6,22 @@ import { row, type LossRow } from '../support/loss-path.js';
  * difference between the sample and what is read back, and each is a loss the format declares,
  * in an outline note before the export or in a degradation when it is read. A document has no
  * levels: its folders are tags, only the first one stays, and what a level decides is not
- * written at all. It opens on one collection and takes along the connections and the docs of the
- * workspace, which a collection import does not read back.
+ * written at all. It opens on one collection and takes along the connections of the workspace,
+ * each as a server, and its docs, which are read back in the description of the collection.
  */
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
-    row('connections', { note: 'connectionAsServer' }),
+    row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
+    row('connections[].auth', { note: 'connectionAsServer' }),
+    row('connections[].autoConnect', { note: 'connectionAsServer' }),
+    row('connections[].environmentId', { note: 'connectionAsServer' }),
+    row('connections[].handshake', { note: 'connectionAsServer' }),
+    row('connections[].headers', { note: 'connectionAsServer' }),
+    row('connections[].keepalive', { note: 'connectionAsServer' }),
+    row('connections[].params', { note: 'connectionAsServer' }),
+    row('connections[].retry', { note: 'connectionAsServer' }),
+    row('connections[].scripts', { note: 'connectionAsServer' }),
+    row('connections[].socketio', { note: 'connectionAsServer' }),
+    row('connections[].websocket', { note: 'connectionAsServer' }),
     row('docs', { note: 'docInDescription' }),
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),

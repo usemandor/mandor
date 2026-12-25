@@ -29,15 +29,25 @@ function irOf(fixture: string): ReturnType<typeof documentToInterop> {
 }
 
 describe('documentToInterop', () => {
-    it('names the document after the service and keeps the identity stable per text', async () => {
+    it('names the document after the service, which is who it is whatever its text says', async () => {
         for (const fixture of ['pasarela-2.yaml', 'pasarela-3.yaml']) {
-            const text = textOf(fixture);
-            const ir = await documentToInterop(text);
+            const ir = await irOf(fixture);
 
             expect(ir.name).toBe('Pasarela');
-            expect(ir.sourceId).toBe(documentSourceId(text));
-            expect(ir.sourceId).toBe(await documentToInterop(text).then((again) => again.sourceId));
+            expect(ir.sourceId).toBe(documentSourceId(undefined, 'Pasarela'));
         }
+    });
+
+    it('takes the id the document gives its service for who it is', async () => {
+        const ir = await documentToInterop(
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                id: 'urn:example:pasarela',
+                info: { title: 'Pasarela', version: '2' },
+            }),
+        );
+
+        expect(ir.sourceId).toBe('urn:example:pasarela');
     });
 
     it('keeps what the document says of itself, in both format versions', async () => {

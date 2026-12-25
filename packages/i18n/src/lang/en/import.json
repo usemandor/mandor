@@ -90,6 +90,7 @@
         "securityHttpUnsupported": "The security \"{{name}}\" is not imported: the http scheme \"{{scheme}}\" has no auth in Mandor",
         "securityNotDeclared": "The security \"{{name}}\" is not imported: it is not declared in the document",
         "securityTypeUnsupported": "The security \"{{name}}\" is not imported: the security type \"{{type}}\" has no auth in Mandor",
+        "serverVariablesFilled": "The address of \"{{server}}\" enters with the values the document gives: {{values}}",
         "settingNoEquivalent": "The setting \"{{key}}\" has no equivalent in Mandor",
         "templateUnsupported": "The template \"{{template}}\" of Insomnia is not supported; it stays as text",
         "urlFragmentNotKept": "The URL fragment \"#{{fragment}}\" is not kept",

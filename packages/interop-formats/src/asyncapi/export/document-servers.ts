@@ -64,9 +64,7 @@ function serverOf(server: InteropServer): Record<string, unknown> {
 function partsOf(url: string): AddressParts {
     const { host = '', pathname = '', scheme } = ADDRESS.exec(url)?.groups ?? {};
 
-    return host === ''
-        ? { host: url, pathname: '' }
-        : { host, pathname: pathname.replace(/^\/$/u, ''), scheme };
+    return host === '' ? { host: url, pathname: '' } : { host, pathname, scheme };
 }
 
 /** Only what the address names here: the document has no query to use the others in. */

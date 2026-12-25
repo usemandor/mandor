@@ -90,6 +90,7 @@
         "securityHttpUnsupported": "La seguridad \"{{name}}\" no se importa: el esquema http \"{{scheme}}\" no tiene auth en Mandor",
         "securityNotDeclared": "La seguridad \"{{name}}\" no se importa: el documento no la declara",
         "securityTypeUnsupported": "La seguridad \"{{name}}\" no se importa: el tipo de seguridad \"{{type}}\" no tiene auth en Mandor",
+        "serverVariablesFilled": "La dirección de \"{{server}}\" entra con los valores que trae el documento: {{values}}",
         "settingNoEquivalent": "El ajuste \"{{key}}\" no tiene equivalente en Mandor",
         "templateUnsupported": "La plantilla \"{{template}}\" de Insomnia no tiene soporte; queda como texto",
         "urlFragmentNotKept": "El fragmento de URL \"#{{fragment}}\" no se conserva",

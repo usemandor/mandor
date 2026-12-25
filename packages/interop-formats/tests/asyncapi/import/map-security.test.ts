@@ -22,6 +22,30 @@ describe('securitySchemesOf', () => {
         expect(securitySchemesOf({})).toEqual({});
     });
 
+    it('names after its type a scheme a server or an operation writes in place, once', () => {
+        const user = { type: 'userPassword' };
+        const key = { type: 'http', scheme: 'bearer' };
+        const basic = { type: 'http', scheme: 'basic' };
+        const raw = {
+            components: { securitySchemes: { token: key } },
+            servers: { one: { security: [key, user] }, two: { security: [user, basic] } },
+            operations: { send: { security: [{ type: 'http', scheme: 'digest' }] }, get: {} },
+        };
+
+        expect(securitySchemesOf(raw)).toEqual({
+            token: { type: 'http', extras: { scheme: 'bearer' } },
+            userPassword: { type: 'userPassword', extras: {} },
+            http: { type: 'http', extras: { scheme: 'basic' } },
+            'http (2)': { type: 'http', extras: { scheme: 'digest' } },
+        });
+    });
+
+    it('takes a requirement of 2.x for a name, not for a scheme', () => {
+        const raw = { servers: { one: { security: [{ token: [] }, null] }, two: 'mudo' } };
+
+        expect(securitySchemesOf(raw)).toEqual({});
+    });
+
     it('skips a scheme that is not an object or says no type', () => {
         const raw = {
             components: { securitySchemes: { plano: 'http', mudo: { scheme: 'bearer' } } },
