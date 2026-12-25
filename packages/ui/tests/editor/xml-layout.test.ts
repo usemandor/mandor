@@ -70,6 +70,12 @@ describe('laying out xml', () => {
         expect(xmlLayout(open, UNIT)).toBe(open);
     });
 
+    it.each(['<!--a-->', '<?a?>'])('gives up at once after a run of %s inside it', (piece) => {
+        const open = `<!DOCTYPE a [${piece.repeat(500)}"><a><b/></a>`;
+
+        expect(xmlLayout(open, UNIT)).toBe(open);
+    });
+
     it('leaves a text nested past its ceiling as it came', () => {
         const deep = '<a>'.repeat(3000) + '</a>'.repeat(3000);
 

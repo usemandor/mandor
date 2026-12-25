@@ -1,5 +1,5 @@
-const COMMENT = /<!--[\s\S]*?-->/.source;
-const INSTRUCTION = /<\?[\s\S]*?\?>/.source;
+const COMMENT = /<!--[^-]*(?:-(?!->)[^-]*)*-->/.source;
+const INSTRUCTION = /<\?[^?]*(?:\?(?!>)[^?]*)*\?>/.source;
 const QUOTED = /"[^"]*"|'[^']*'/.source;
 
 /*
