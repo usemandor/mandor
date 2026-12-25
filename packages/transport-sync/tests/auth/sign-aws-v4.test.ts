@@ -82,6 +82,22 @@ describe('signing a request with AWS Signature Version 4', () => {
         );
     });
 
+    /** The written `Host` is what goes on the wire: the url's beside it would not match. */
+    it('signs a Host written by hand in place of the one of the url', () => {
+        const auth = { accessKeyId: 'AK', secretAccessKey: 'SK', region: 'r', service: 's3' };
+        const now = new Date('2026-10-15T08:00:00Z');
+        const written = signAwsV4(
+            request('http://127.0.0.1:9000/a', { headers: [['Host', 'bucket.test']] }),
+            auth,
+            now,
+        );
+        const named = signAwsV4(request('http://bucket.test/a'), auth, now);
+        const signatureOf = (sent: typeof named) =>
+            headerOf(sent, 'authorization')?.split('Signature=')[1];
+
+        expect(signatureOf(written)).toBe(signatureOf(named));
+    });
+
     it('signs the payload hash written by hand instead of hashing the body', () => {
         const body = new TextEncoder().encode('hello');
         const hashed = signAwsV4(
