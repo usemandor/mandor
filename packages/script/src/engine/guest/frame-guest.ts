@@ -24,11 +24,12 @@ const DESCRIBE_WITH = String.raw`(toText, encode) => (thrown) => {
 export const DESCRIBE_THROWN = `(${DESCRIBE_WITH})(String, JSON.stringify)`;
 
 /**
- * The guest that ends the run: it reads a thrown value with the intrinsics it kept, and builds the
- * one JSON text the host reads. `run` is what the frame calls with the script. Needs `I`, `OUT`,
- * `ARGS`, `RESCUE`, `PENDING_MESSAGE` and `reportUnattended`.
+ * The guest that ends the run: it reads a thrown value as `show` writes any other, so a throw of
+ * what is no error reads as a case says it, and builds the one JSON text the host reads. `run` is
+ * what the frame calls with the script. Needs `I`, `OUT`, `ARGS`, `RESCUE`, `PENDING_MESSAGE`,
+ * `show` and `reportUnattended`.
  */
-export const FRAME_GUEST = `const describe = (${DESCRIBE_WITH})(I.toText, I.stringify);
+export const FRAME_GUEST = `const describe = (${DESCRIBE_WITH})(show, I.stringify);
 function finish(failed, thrown) {
     const result = { effects: OUT.effects, logs: OUT.logs, tests: OUT.tests };
 
