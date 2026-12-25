@@ -41,7 +41,7 @@ export function ExampleDiffBar({
             <div className="ms-auto flex items-center gap-gap-tight">
                 <IconButton
                     active={wrap}
-                    icon={wrap ? 'wrap-text' : 'wrap-text-off'}
+                    icon="wrap-text"
                     label={labels('wrapLines')}
                     onClick={() => {
                         onWrap(!wrap);

@@ -169,16 +169,6 @@
                 "license": "CC-BY-4.0"
             }
         },
-        "corner-radius": {
-            "state": "approved",
-            "source": {
-                "origin": "derived",
-                "file": "authoring/corner-radius.svg",
-                "base": "codicons:square",
-                "sha256": "f01ebb7958c6bab6269bf61e2ec559c25681fdf6c87a62cecac2361eebf9676c",
-                "license": "CC-BY-4.0"
-            }
-        },
         "dash": {
             "state": "approved",
             "source": {
@@ -438,15 +428,6 @@
                 "origin": "codicons",
                 "id": "ellipsis",
                 "sha256": "e993dba6f9d71feb33e85400ce881822559b435f002abe0254358923a8cf1cf3",
-                "license": "CC-BY-4.0"
-            }
-        },
-        "more-vertical": {
-            "state": "approved",
-            "source": {
-                "origin": "codicons",
-                "id": "kebab-vertical",
-                "sha256": "d777a4c672f3cf55b390a3c1a13f8ea5452dce25a5e883a5238923ce52a89627",
                 "license": "CC-BY-4.0"
             }
         },
@@ -729,17 +710,6 @@
                 "origin": "codicons",
                 "id": "word-wrap",
                 "sha256": "00e7fe55f15a814cb0682964d5a984cddf5b8e6ceaaee0ef5161c5ffe357747b",
-                "license": "CC-BY-4.0"
-            }
-        },
-        "wrap-text-off": {
-            "state": "approved",
-            "mirrored": true,
-            "source": {
-                "origin": "derived",
-                "file": "authoring/wrap-text-off.svg",
-                "base": "codicons:word-wrap",
-                "sha256": "b37e983cb431b03ff3e1a3f34b5235c42fc3ecac4af228e6f175fd779eb9be80",
                 "license": "CC-BY-4.0"
             }
         },

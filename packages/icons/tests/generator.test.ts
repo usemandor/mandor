@@ -137,7 +137,7 @@ describe('read-icon-sources', () => {
         const { provider: pinned, intentions } = await readIconSources();
 
         expect(pinned).toEqual(provider);
-        expect(Object.keys(intentions)).toHaveLength(112);
+        expect(Object.keys(intentions)).toHaveLength(109);
         expect(intentions['add']?.svg).toContain('<path');
         expect(intentions['origin-bitbucket']?.svg).toContain('<path');
     });
@@ -172,7 +172,7 @@ describe('read-icon-sources', () => {
         const derived = await tempManifest({
             provider,
             intentions: {
-                'wrap-text-off': {
+                console: {
                     state: 'candidate',
                     source: {
                         origin: 'derived',

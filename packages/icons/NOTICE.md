@@ -1,6 +1,6 @@
 # NOTICE — @mandor/icons
 
-Las geometrías de 86 de las 112 intenciones del registro se toman de
+Las geometrías de 85 de las 109 intenciones del registro se toman de
 [`@vscode/codicons`](https://github.com/microsoft/vscode-codicons) 0.0.46-24, obra de Microsoft,
 con licencia [CC-BY-4.0](licenses/codicons.txt). La geometría se usa verbatim desde el paquete
 fijado; este paquete no redistribuye los SVG del proveedor ni su fuente tipográfica.
@@ -24,8 +24,6 @@ Intenciones con otra fuente (no provienen de Codicons):
 | `transport-sse`       | propia                  | SSE no tiene logo: sus letras y una flecha de una vía                  |
 | `transport-stomp`     | propia                  | de la bota del logo de STOMP                                           |
 | `transport-websocket` | propia                  | a partir del símbolo de WebSocket                                      |
-| `corner-radius`       | derivada de `square`    | esquina con radio; Codicons no ofrece el radio de esquina              |
-| `wrap-text-off`       | derivada de `word-wrap` | variante «apagado»; Codicons no la ofrece                              |
 | `console`             | derivada de `terminal`  | el `terminal` de Codicons, de su rejilla de 24 a la de 16              |
 | `docs`                | propia                  | libro abierto con una hoja que se mueve; Codicons no lo ofrece         |
 | `form`                | propia                  | campos de formulario; Codicons no lo ofrece                            |

@@ -23,7 +23,6 @@ export const ICON_NAMES = [
     'connection',
     'console',
     'copy',
-    'corner-radius',
     'dash',
     'delete',
     'discard',
@@ -65,7 +64,6 @@ export const ICON_NAMES = [
     'markdown',
     'menu',
     'more-horizontal',
-    'more-vertical',
     'none',
     'origin-azure',
     'origin-bitbucket',
@@ -109,7 +107,6 @@ export const ICON_NAMES = [
     'window-restore',
     'workspace',
     'wrap-text',
-    'wrap-text-off',
     'zoom-in',
     'zoom-out',
 ] as const;

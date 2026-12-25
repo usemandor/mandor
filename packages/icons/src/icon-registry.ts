@@ -24,7 +24,6 @@ import { ConnectIcon } from './connect.js';
 import { ConnectionIcon } from './connection.js';
 import { ConsoleIcon } from './console.js';
 import { CopyIcon } from './copy.js';
-import { CornerRadiusIcon } from './corner-radius.js';
 import { DashIcon } from './dash.js';
 import { DeleteIcon } from './delete.js';
 import { DiscardIcon } from './discard.js';
@@ -66,7 +65,6 @@ import { LoadingIcon } from './loading.js';
 import { MarkdownIcon } from './markdown.js';
 import { MenuIcon } from './menu.js';
 import { MoreHorizontalIcon } from './more-horizontal.js';
-import { MoreVerticalIcon } from './more-vertical.js';
 import { NoneIcon } from './none.js';
 import { OriginAzureIcon } from './origin-azure.js';
 import { OriginBitbucketIcon } from './origin-bitbucket.js';
@@ -110,7 +108,6 @@ import { WindowMinimizeIcon } from './window-minimize.js';
 import { WindowRestoreIcon } from './window-restore.js';
 import { WorkspaceIcon } from './workspace.js';
 import { WrapTextIcon } from './wrap-text.js';
-import { WrapTextOffIcon } from './wrap-text-off.js';
 import { ZoomInIcon } from './zoom-in.js';
 import { ZoomOutIcon } from './zoom-out.js';
 
@@ -140,7 +137,6 @@ export const ICONS = {
     connection: ConnectionIcon,
     console: ConsoleIcon,
     copy: CopyIcon,
-    'corner-radius': CornerRadiusIcon,
     dash: DashIcon,
     delete: DeleteIcon,
     discard: DiscardIcon,
@@ -182,7 +178,6 @@ export const ICONS = {
     markdown: MarkdownIcon,
     menu: MenuIcon,
     'more-horizontal': MoreHorizontalIcon,
-    'more-vertical': MoreVerticalIcon,
     none: NoneIcon,
     'origin-azure': OriginAzureIcon,
     'origin-bitbucket': OriginBitbucketIcon,
@@ -226,7 +221,6 @@ export const ICONS = {
     'window-restore': WindowRestoreIcon,
     workspace: WorkspaceIcon,
     'wrap-text': WrapTextIcon,
-    'wrap-text-off': WrapTextOffIcon,
     'zoom-in': ZoomInIcon,
     'zoom-out': ZoomOutIcon,
 } satisfies Record<IconName, IconComponent>;
