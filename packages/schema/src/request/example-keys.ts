@@ -12,13 +12,18 @@ const FORBIDDEN_EVERYWHERE = new RegExp(FORBIDDEN_IN_PATH.source, 'gu');
 export function exampleKey(name: string): string {
     const key = name.replaceAll(FORBIDDEN_EVERYWHERE, '-').trim();
 
-    return DOTS.has(key) ? FALLBACK_KEY : key.slice(0, MAX_SEGMENT_LENGTH).trim();
+    return DOTS.has(key) ? FALLBACK_KEY : cut(key, MAX_SEGMENT_LENGTH).trim();
+}
+
+/** The first `length` units, less the half of a character the cut would leave behind. */
+function cut(text: string, length: number): string {
+    return text.slice(0, length).replace(/[\uD800-\uDBFF]$/u, '');
 }
 
 function numbered(key: string, count: number): string {
     const suffix = ` (${String(count)})`;
 
-    return `${key.slice(0, MAX_SEGMENT_LENGTH - suffix.length).trim()}${suffix}`;
+    return `${cut(key, MAX_SEGMENT_LENGTH - suffix.length).trim()}${suffix}`;
 }
 
 /**
@@ -68,7 +73,10 @@ export function uniqueExampleName(examples: Named, wanted: string): string {
     let name = wanted;
 
     for (let count = 2; taken.has(exampleKey(name)); count += 1) {
-        name = `${wanted} (${String(count)})`;
+        const suffix = ` (${String(count)})`;
+
+        // A number past the end of a key is no number: the name makes room for it.
+        name = `${cut(wanted, MAX_SEGMENT_LENGTH - suffix.length)}${suffix}`;
     }
 
     return name;
