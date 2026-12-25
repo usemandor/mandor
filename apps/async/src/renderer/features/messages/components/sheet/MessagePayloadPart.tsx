@@ -1,13 +1,13 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
-import type { MessageItem } from '@mandor/schema';
 import { schemaLintOf, type CodeEditorHandle, type EditorOptions } from '@mandor/ui';
 import { useMemo, type Ref } from 'react';
 
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { SheetCode } from '../../../../sheet/components/parts/SheetCode.js';
+import type { HeldMessage } from '../../lib/held-message.js';
 
 type MessagePayloadPartProps = {
-    message: MessageItem;
+    message: HeldMessage;
     onChange: (payload: string) => void;
     ref: Ref<CodeEditorHandle>;
     resource: string;

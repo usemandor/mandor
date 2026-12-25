@@ -3,7 +3,8 @@ import type { ChangedEntity, CollectionItemFields } from '@mandor/schema';
 import { settlePendingWrites } from '@mandor/shell';
 
 import { asyncBridge } from '../app/async-bridge.js';
-import { COMPOSERS } from './composers.js';
+import { composedKindNamed } from './composed-kind.js';
+import { type Composer, COMPOSERS } from './composers.js';
 
 /** The items the connections have mounted, one per composer holding a file of the collection. */
 function mountedResources(): string[] {
@@ -12,17 +13,27 @@ function mountedResources(): string[] {
     );
 }
 
-/** Puts the file back on every connection that holds it with nothing to lose. */
-function replaceClean(resource: string, fields: CollectionItemFields): void {
-    for (const composer of Object.values(COMPOSERS)) {
-        const clean = composer
-            .mounted()
-            .filter((held) => held.resource === resource)
-            .filter((held) => composer.ask(held.connectionId) === null);
+/**
+ * Puts the file back on every connection of a composer that holds it with nothing to lose. A file
+ * that became another type leaves those that no longer send it: they have nothing to show it with.
+ */
+function bringUp(composer: Composer, resource: string, fields: CollectionItemFields): void {
+    const clean = composer
+        .mounted()
+        .filter((held) => held.resource === resource)
+        .filter((held) => composer.ask(held.connectionId) === null);
+    const kind = composedKindNamed(fields.kind);
 
-        for (const { connectionId, name } of clean) {
-            composer.place(connectionId, { name: itemNameOf(resource, name), resource }, fields);
-        }
+    if (kind !== undefined && COMPOSERS[kind] !== composer) {
+        clean.forEach(({ connectionId }) => {
+            composer.clear(connectionId);
+        });
+
+        return;
+    }
+
+    for (const { connectionId, name } of clean) {
+        composer.place(connectionId, { name: itemNameOf(resource, name), resource }, fields);
     }
 }
 
@@ -50,7 +61,9 @@ export async function followItem(resource: string): Promise<void> {
     });
 
     if (result.ok) {
-        replaceClean(resource, result.value);
+        for (const composer of Object.values(COMPOSERS)) {
+            bringUp(composer, resource, result.value);
+        }
     }
 }
 

@@ -171,6 +171,7 @@ export { withinBytes } from './id/within-bytes.js';
 
 export { createMessageItem } from './message/create-message-item.js';
 export { createSocketIoMessageItem } from './message/create-socketio-message-item.js';
+export { keysLeftByRetype } from './message/keys-left-by-retype.js';
 export { eventOfMessage, ownEventOf } from './message/event-of-message.js';
 export { messageItemBody } from './message/message-item-body.js';
 export { messageItemSchema } from './message/message-item-schema.js';

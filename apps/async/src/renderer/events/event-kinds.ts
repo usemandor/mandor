@@ -30,7 +30,7 @@ type EventKind = {
 
 const PLAIN: Held = { event: '', payload: '', payloadType: 'json', schema: '' };
 
-const NO_WAIT = { enabled: false, timeoutMs: 10_000 };
+export const NO_WAIT = { enabled: false, timeoutMs: 10_000 };
 
 function readMessage(item: CollectionItem): Held {
     const message = parseMessageItem(item);

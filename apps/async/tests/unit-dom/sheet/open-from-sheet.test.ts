@@ -65,7 +65,7 @@ describe('leaving a sheet for a connection', () => {
             .mockResolvedValue(failure('fs-write', 'refused'));
         const message = createMessageItem({ name: 'Saludo', payload: 'hi', payloadType: 'text' });
 
-        scheduleMessageWrite(RESOURCE, message, () => {
+        scheduleMessageWrite(RESOURCE, { ...message, kind: 'message' }, () => {
             noteFailedWrite(RESOURCE);
         });
         await openHere(FROM, 'gone');

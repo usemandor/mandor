@@ -1,7 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import type { ConnectionTransport } from '@mandor/schema';
 import { isApplePlatform, shortcutLabel } from '@mandor/shell';
-import { EditorRailButton, EditorRailRule, EditorRailSend } from '@mandor/ui';
+import { EditorRailRule, EditorRailSend } from '@mandor/ui';
+
+import { WaitForAck } from '../../../../editor/WaitForAck.js';
 
 type ConnectionRailLeadProps = {
     /** Whether an emission of this event waits for the ack of the server. */
@@ -39,31 +41,5 @@ export function ConnectionRailLead({
             />
             <EditorRailRule />
         </>
-    );
-}
-
-type WaitForAckProps = {
-    enabled: boolean;
-    onChange: (enabled: boolean) => void;
-    transport: ConnectionTransport;
-};
-
-/** Only a transport that names its events has an answer to wait for. */
-function WaitForAck({ enabled, onChange, transport }: WaitForAckProps) {
-    const messages = useMessages('connections');
-
-    if (transport !== 'socketio') {
-        return null;
-    }
-
-    return (
-        <EditorRailButton
-            active={enabled}
-            icon="check-all"
-            label={messages('ackSetting')}
-            onClick={() => {
-                onChange(!enabled);
-            }}
-        />
     );
 }

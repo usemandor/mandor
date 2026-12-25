@@ -2,6 +2,7 @@ import {
     type CollectionItem,
     collectionItemFields,
     droppedKeysOf,
+    keysLeftByRetype,
     parseCollectionItem,
 } from '@mandor/schema';
 
@@ -17,7 +18,8 @@ import { parsedDocument } from '../disk/parsed-document.js';
  *
  * A text that is not an item is a refusal: writing over it would destroy what it says. An item
  * whose file still says the kind it was read out of (an old request with a GraphQL body) takes out
- * the keys its current kind no longer has; every other key stays where it was.
+ * the keys its current kind no longer has, and so does a message that changed its type; every
+ * other key stays where it was.
  */
 export function itemTextWith(text: string | null, item: CollectionItem): string {
     const fields = collectionItemFields(parseCollectionItem(collectionItemFields(item)));
@@ -29,7 +31,13 @@ export function itemTextWith(text: string | null, item: CollectionItem): string 
     const document = parsedDocument(text);
 
     const written = parseCollectionItem(document.toJS());
-    const dropped = item.kind === written.kind ? [] : droppedKeysOf(written.kind, written.body);
+    const dropped =
+        item.kind === written.kind
+            ? []
+            : [
+                  ...droppedKeysOf(written.kind, written.body),
+                  ...keysLeftByRetype(written.kind, item.kind),
+              ];
 
     return documentTextWith(document, {
         ...Object.fromEntries(dropped.map((key) => [key, undefined])),

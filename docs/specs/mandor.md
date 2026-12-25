@@ -106,7 +106,9 @@ transporte al cambiar de uno a otro. Abrir un ítem desde Colecciones lo monta e
 pestaña de delante si la sirve; si no, en su pestaña propia cuando ya está abierta, en otra
 conexión abierta que la sirva o, sin ninguna, en una pestaña propia. Esa pestaña es su ficha: el
 nombre, la descripción, el schema o las variables y el texto, que se leen y se editan en el mismo
-sitio y se guardan solos. Desde ella no se envía: «Abrir aquí» lo monta en una de las conexiones
+sitio y se guardan solos. La de un mensaje cambia además su tipo: la dirección escrita pasa de
+canal a evento o al revés, el archivo pierde las claves del tipo anterior y la conexión que lo tenía
+montado sin cambios propios se vacía. Desde ella no se envía: «Abrir aquí» lo monta en una de las conexiones
 que sirven, las que tienen pestaña primero, o en una nueva, y la ficha se cierra. Montar otro ítem
 encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la pestaña, con el nombre
 del ítem; una operación suelta solo se puede descartar o conservar. Sin cambios propios, lo montado

@@ -1,6 +1,5 @@
 import { useItem, useItemName } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import type { MessageItem } from '@mandor/schema';
 import { useResourceSection } from '@mandor/shell';
 import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui';
 import { schemaFields, type SchemaField } from '@mandor/validate';
@@ -8,10 +7,8 @@ import { useRef } from 'react';
 
 import { SheetConnections } from '../../../../sheet/components/connections/SheetConnections.js';
 import { Sheet } from '../../../../sheet/components/page/Sheet.js';
-import { SheetHeader } from '../../../../sheet/components/page/SheetHeader.js';
 import { SheetLead } from '../../../../sheet/components/page/SheetLead.js';
 import { SheetPage } from '../../../../sheet/components/page/SheetPage.js';
-import { SheetTitle } from '../../../../sheet/components/page/SheetTitle.js';
 import { DescriptionPart } from '../../../../sheet/components/parts/DescriptionPart.js';
 import { DescriptionTab } from '../../../../sheet/components/parts/DescriptionTab.js';
 import { SheetParts } from '../../../../sheet/components/parts/SheetParts.js';
@@ -23,7 +20,10 @@ import { linesOf } from '../../../../sheet/lib/lines-of.js';
 import { splitDescription } from '../../../../sheet/lib/split-description.js';
 import { useMessage } from '../../hooks/useMessage.js';
 import { useMessageEdit } from '../../hooks/useMessageEdit.js';
+import { useMessageRetype } from '../../hooks/useMessageRetype.js';
 import { usePayloadBreaks } from '../../hooks/usePayloadBreaks.js';
+import type { HeldMessage } from '../../lib/held-message.js';
+import { MessageHeader } from './MessageHeader.js';
 import { MessagePayloadPart } from './MessagePayloadPart.js';
 import { MessageRail } from './MessageRail.js';
 import { MessageSchemaPart } from './MessageSchemaPart.js';
@@ -42,10 +42,11 @@ export function MessageSheet() {
 }
 
 /** The message as a document: read, or written in the same places. */
-function Page({ message, resource }: { message: MessageItem; resource: string }) {
+function Page({ message, resource }: { message: HeldMessage; resource: string }) {
     const name = useItemName(resource) ?? message.name;
     const { writing, keep, toggle } = useSheetMode(resource, message.payload.trim() === '');
     const edit = useMessageEdit(resource, message, keep);
+    const retype = useMessageRetype(resource, { ...message, name }, edit);
     const editor = useRef<CodeEditorHandle>(null);
     const broken = usePayloadBreaks(message, resource);
     const description = message.description ?? '';
@@ -69,9 +70,12 @@ function Page({ message, resource }: { message: MessageItem; resource: string })
     return (
         <Sheet name={name}>
             <SheetPage>
-                <SheetHeader channel={message.channel} kind="message">
-                    <SheetTitle name={name} resource={resource} writing={writing} />
-                </SheetHeader>
+                <MessageHeader
+                    message={{ ...message, name }}
+                    onRetype={retype}
+                    resource={resource}
+                    writing={writing}
+                />
                 <SheetLead text={lead} />
                 <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
                     <SheetStrip>
@@ -82,11 +86,8 @@ function Page({ message, resource }: { message: MessageItem; resource: string })
                             typed={typed}
                         />
                         <MessageStripEnd
-                            message={message}
-                            onChannelChange={(channel) => {
-                                // Blank is not a channel: the field leaves the file.
-                                edit({ channel: channel.trim() === '' ? undefined : channel });
-                            }}
+                            message={{ ...message, name }}
+                            onEdit={edit}
                             shown={section === 'payload'}
                             writing={writing}
                         />
@@ -128,7 +129,7 @@ function Page({ message, resource }: { message: MessageItem; resource: string })
                         />
                     </TabsPanel>
                 </SheetParts>
-                <SheetConnections kind="message" name={name} />
+                <SheetConnections kind={message.kind} name={name} />
             </SheetPage>
             <SheetRail onToggle={toggle} writing={writing}>
                 <MessageRail

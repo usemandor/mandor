@@ -31,4 +31,22 @@ describe('what each kind of message does its own way', () => {
         expect(changed('chat:hello')).toEqual({ event: 'chat:hello' });
         expect(changed('')).toEqual({ event: undefined });
     });
+
+    it('says in the line under the name only an address of its own', () => {
+        const socketio: HeldMessage = { ...MESSAGE, channel: undefined, kind: 'socketio' };
+
+        expect(MESSAGE_KINDS.message.said(MESSAGE)).toBe('pedidos');
+        expect(MESSAGE_KINDS.socketio.said({ ...socketio, event: 'Saludo' })).toBe('');
+        expect(MESSAGE_KINDS.socketio.said({ ...socketio, event: 'chat:hello' })).toBe(
+            'chat:hello',
+        );
+    });
+
+    it('waits for an answer only where the transport names its events', () => {
+        const message: HeldMessage = { ...MESSAGE, expectAck: { enabled: true, timeoutMs: 1000 } };
+
+        expect(MESSAGE_KINDS.message.awaits(message)).toBe(false);
+        expect(MESSAGE_KINDS.socketio.awaits(message)).toBe(true);
+        expect(MESSAGE_KINDS.socketio.awaits(MESSAGE)).toBe(false);
+    });
 });

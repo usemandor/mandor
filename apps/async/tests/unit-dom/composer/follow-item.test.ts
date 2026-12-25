@@ -48,6 +48,18 @@ describe('a mounted item that follows its file', () => {
         expect(payloadOf('gamma')).toBe('a medias');
     });
 
+    it('empties the clean connections of a message that became another type', async () => {
+        readItem.mockResolvedValue(success({ kind: 'socketio', name: 'saludo', payload: 'hola' }));
+        mount('alpha');
+        mount('beta');
+        composerEventsStore.getState().setPayload('beta', 'a medias');
+
+        await followItem(SALUDO);
+
+        expect(composerEventsStore.getState().byConnection['alpha']).toBeUndefined();
+        expect(payloadOf('beta')).toBe('a medias');
+    });
+
     it('keeps what it shows when the file cannot be read, as when it was deleted', async () => {
         readItem.mockResolvedValue(failure('fs-read', 'gone'));
         mount('alpha');

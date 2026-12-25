@@ -18,6 +18,12 @@ export const SHEET_KINDS: Readonly<Record<ComposedKind, SheetKind>> = {
         transport: 'websocket',
         typeName: 'messageType',
     },
+    socketio: {
+        emptyHint: 'noConnectionMessage',
+        openHeading: 'openMessage',
+        transport: 'socketio',
+        typeName: 'messageType',
+    },
     operation: {
         emptyHint: 'noConnectionOperation',
         openHeading: 'openOperation',

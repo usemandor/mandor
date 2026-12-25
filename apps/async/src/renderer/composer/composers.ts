@@ -20,7 +20,7 @@ import type { ComposedKind, MessageKind } from './composed-kind.js';
 type Mounted = { connectionId: string; name: string; resource: string };
 
 /** What a connection does with one kind of item of the collection. */
-type Composer = {
+export type Composer = {
     /** What to ask before what is mounted goes; nothing when nothing would be lost. */
     ask: (connectionId: string) => UnsavedAsk | null;
     clear: (connectionId: string) => void;

@@ -1,5 +1,4 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
-import type { MessageItem } from '@mandor/schema';
 import {
     EditorRailButton,
     EditorRailRule,
@@ -20,12 +19,16 @@ import type { ComponentType, RefObject } from 'react';
 
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
+import { WaitForAck } from '../../../../editor/WaitForAck.js';
+import { NO_WAIT } from '../../../../events/event-kinds.js';
 import { FormatButton } from '../../../../sheet/components/rail/FormatButton.js';
+import { SHEET_KINDS } from '../../../../sheet/sheet-kinds.js';
+import type { HeldMessage } from '../../lib/held-message.js';
 
 type ToolsProps = {
     editor: RefObject<CodeEditorHandle | null>;
-    message: MessageItem;
-    onEdit: (changes: Partial<MessageItem>) => void;
+    message: HeldMessage;
+    onEdit: (changes: Partial<HeldMessage>) => void;
     resource: string;
 };
 
@@ -48,13 +51,23 @@ export function MessageRail({ section, writing, ...tools }: MessageRailProps) {
     return <Tools {...tools} />;
 }
 
-/** How the body is read, its layout and one made from the schema: only a json one has either. */
+/**
+ * Whether it waits for an answer, how the body is read, its layout and one made from the schema:
+ * only a json body has the last two.
+ */
 function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
     const messages = useMessages('messages');
 
     return (
         <>
             <EditorRailRule />
+            <WaitForAck
+                enabled={message.expectAck?.enabled === true}
+                onChange={(enabled) => {
+                    onEdit({ expectAck: { ...(message.expectAck ?? NO_WAIT), enabled } });
+                }}
+                transport={SHEET_KINDS[message.kind].transport}
+            />
             <PayloadTypePalette
                 label={messages('payloadTypeLabel')}
                 names={{

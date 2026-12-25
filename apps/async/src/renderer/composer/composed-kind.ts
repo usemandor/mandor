@@ -35,6 +35,11 @@ export function serves(transport: ConnectionTransport, kind: ComposedKind): bool
     return ADMITTED[kind].includes(transport);
 }
 
+/** What takes an item of this kind of the collection; none for one no connection takes. */
+export function composedKindNamed(itemKind: string): ComposedKind | undefined {
+    return KINDS.find((kind) => kind === itemKind);
+}
+
 /** The message a kind of item of the collection is; none for an item that is not a message. */
 export function messageKindNamed(itemKind: string): MessageKind | undefined {
     return Object.values(MESSAGE_KINDS).find((kind) => kind === itemKind);

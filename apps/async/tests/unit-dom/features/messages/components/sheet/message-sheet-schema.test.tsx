@@ -1,11 +1,12 @@
 import { success } from '@mandor/ipc';
-import { createMessageItem, type MessageItem } from '@mandor/schema';
+import { createMessageItem } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MessageSheet } from '../../../../../../src/renderer/features/messages/components/sheet/MessageSheet.js';
+import type { HeldMessage } from '../../../../../../src/renderer/features/messages/lib/held-message.js';
 import { messagesStore } from '../../../../../../src/renderer/features/messages/messages-store.js';
 import { drawItem } from '../../../../sheet/draw-item.js';
 
@@ -14,13 +15,12 @@ const RESOURCE = 'mandor://local/events/item/pedido-creado';
 /** Longer than the pause the writer waits for. */
 const AFTER_THE_PAUSE = 2000;
 
-const MESSAGE: MessageItem = createMessageItem({
-    name: 'Pedido creado',
-    payload: '{"id": 1}',
-    payloadType: 'json',
-});
+const MESSAGE: HeldMessage = {
+    ...createMessageItem({ name: 'Pedido creado', payload: '{"id": 1}', payloadType: 'json' }),
+    kind: 'message',
+};
 
-async function draw(changes: Partial<MessageItem> = {}): Promise<void> {
+async function draw(changes: Partial<HeldMessage> = {}): Promise<void> {
     messagesStore.getState().setMessage(RESOURCE, { ...MESSAGE, ...changes });
     drawItem(RESOURCE, <MessageSheet />);
     await editorAt(0);
@@ -98,7 +98,7 @@ describe('the schema on the sheet of a message', () => {
 
         const write = spyOnWrite();
 
-        await draw({ payload: '{"id": {{pedidoId}}}' });
+        await draw({ payload: '{"id": ' });
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
         fireEvent.click(button('Generate from body'));
         await pause();

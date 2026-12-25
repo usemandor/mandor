@@ -1,13 +1,13 @@
-import type { MessageItem } from '@mandor/schema';
 import { useSchemaChecker, useSettledValue } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
 import { useMemo } from 'react';
 
 import { payloadLanguage } from '../../../editor/payload-language.js';
 import { schemaVerdict } from '../../../outbound/schema-verdict.js';
+import type { HeldMessage } from '../lib/held-message.js';
 
 /** What the body breaks of its schema, read once the typing pauses. */
-export function usePayloadBreaks(message: MessageItem, resource: string): TemplateIssue[] {
+export function usePayloadBreaks(message: HeldMessage, resource: string): TemplateIssue[] {
     const checked = useSchemaChecker();
     const { payload, payloadType } = message;
     const schema = message.schema ?? '';

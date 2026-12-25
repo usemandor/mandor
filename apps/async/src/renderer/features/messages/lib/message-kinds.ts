@@ -3,6 +3,7 @@ import {
     eventOfMessage,
     type MessageItem,
     messageItemBody,
+    ownEventOf,
     parseMessageItem,
     parseSocketIoMessageItem,
     type SocketIoMessageItem,
@@ -12,17 +13,24 @@ import {
 import type { MessageKind } from '../../../composer/composed-kind.js';
 import type { HeldMessage } from './held-message.js';
 
-/** What one kind of message does its own way. */
+/** What one type of message does its own way. */
 type MessageRules = {
     /** What a frame coming in is recognised by. */
     address: (message: HeldMessage) => string | undefined;
+    /** Whether an emission of it waits for the server to answer. */
+    awaits: (message: HeldMessage) => boolean;
     body: (message: HeldMessage) => Record<string, unknown>;
-    /** What the field over the strip takes from what is typed in it: blank writes nothing. */
+    /** What the field of the address takes from what is typed in it: blank writes nothing. */
     changed: (value: string) => Partial<HeldMessage>;
     /** What that field says while empty; null stands for the name of the message. */
-    empty: 'noChannel' | null;
-    label: 'channelLabel' | 'eventLabel';
+    empty: 'none' | null;
+    label: 'channel' | 'event';
+    /** The line under the name that says the address. */
+    line: 'channelOf' | 'eventOf';
     read: (item: CollectionItem) => MessageItem | SocketIoMessageItem;
+    /** The address the message has of its own, the one worth saying; empty when it has none. */
+    said: (message: HeldMessage) => string;
+    /** The address as the field holds it. */
     written: (message: HeldMessage) => string;
 };
 
@@ -33,20 +41,26 @@ function unlessBlank(value: string): string | undefined {
 export const MESSAGE_KINDS: Readonly<Record<MessageKind, MessageRules>> = {
     message: {
         address: (message) => message.channel,
+        awaits: () => false,
         body: messageItemBody,
         changed: (value) => ({ channel: unlessBlank(value) }),
-        empty: 'noChannel',
-        label: 'channelLabel',
+        empty: 'none',
+        label: 'channel',
+        line: 'channelOf',
         read: parseMessageItem,
+        said: (message) => message.channel ?? '',
         written: (message) => message.channel ?? '',
     },
     socketio: {
         address: eventOfMessage,
+        awaits: (message) => message.expectAck?.enabled === true,
         body: socketIoMessageItemBody,
         changed: (value) => ({ event: unlessBlank(value) }),
         empty: null,
-        label: 'eventLabel',
+        label: 'event',
+        line: 'eventOf',
         read: parseSocketIoMessageItem,
+        said: (message) => ownEventOf(message) ?? '',
         written: (message) => message.event ?? '',
     },
 };

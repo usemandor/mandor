@@ -1,5 +1,5 @@
 import { collectionStore } from '@mandor/collections';
-import { createMessageItem, type MessageItem } from '@mandor/schema';
+import { createMessageItem } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
@@ -7,6 +7,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MessageSheet } from '../../../../../../src/renderer/features/messages/components/sheet/MessageSheet.js';
+import type { HeldMessage } from '../../../../../../src/renderer/features/messages/lib/held-message.js';
 import { messagesStore } from '../../../../../../src/renderer/features/messages/messages-store.js';
 import { drawItem } from '../../../../sheet/draw-item.js';
 
@@ -20,20 +21,19 @@ const SCHEMA = JSON.stringify({
     required: ['id'],
 });
 
-const PLAIN = createMessageItem({
-    name: 'Pedido creado',
-    payload: '{ "id": 1 }',
-    payloadType: 'json',
-});
+const PLAIN: HeldMessage = {
+    ...createMessageItem({ name: 'Pedido creado', payload: '{ "id": 1 }', payloadType: 'json' }),
+    kind: 'message',
+};
 
-const FULL: MessageItem = {
+const FULL: HeldMessage = {
     ...PLAIN,
     channel: 'pedidos',
     description: 'Sale al **confirmar** un pedido.\n\n## Detalle\n\nSe repite si falla.',
     schema: SCHEMA,
 };
 
-function draw(message: MessageItem): void {
+function draw(message: HeldMessage): void {
     messagesStore.getState().setMessage(RESOURCE, message);
     drawItem(RESOURCE, <MessageSheet />);
 }

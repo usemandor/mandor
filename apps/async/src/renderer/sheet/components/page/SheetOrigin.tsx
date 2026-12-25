@@ -1,15 +1,14 @@
-import { useMessages } from '@mandor/i18n';
 import { CollectionIcon } from '@mandor/icons';
 
 type SheetOriginProps = {
-    /** The channel a message names; empty when it names none. */
-    channel?: string | undefined;
     collection: string;
+    /** Where a message goes; empty when it names nothing of its own. */
+    detail?: string | undefined;
     typeName: string;
 };
 
 /** What the item is and where it is kept, in one line under its name. */
-export function SheetOrigin({ channel = '', collection, typeName }: SheetOriginProps) {
+export function SheetOrigin({ collection, detail = '', typeName }: SheetOriginProps) {
     return (
         <p
             className="flex min-w-0 items-center gap-gap-icon-text text-sm text-text-secondary"
@@ -21,7 +20,7 @@ export function SheetOrigin({ channel = '', collection, typeName }: SheetOriginP
                 <CollectionIcon />
             </span>
             <span className="truncate">{collection}</span>
-            <Channel channel={channel} />
+            <Detail detail={detail} />
         </p>
     );
 }
@@ -34,17 +33,15 @@ function Dot() {
     );
 }
 
-function Channel({ channel }: { channel: string }) {
-    const sheet = useMessages('sheet');
-
-    if (channel === '') {
+function Detail({ detail }: { detail: string }) {
+    if (detail === '') {
         return null;
     }
 
     return (
         <>
             <Dot />
-            <span className="truncate">{sheet('channelOf', { channel })}</span>
+            <span className="truncate">{detail}</span>
         </>
     );
 }

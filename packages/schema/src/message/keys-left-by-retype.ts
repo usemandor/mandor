@@ -1,0 +1,16 @@
+import { MESSAGE_ITEM_KIND } from './message-item-kind.js';
+import { SOCKETIO_MESSAGE_ITEM_KIND } from './socketio-message-item-kind.js';
+
+/** The keys each type of message says beyond what both say. */
+const OWN_KEYS: Readonly<Record<string, readonly string[] | undefined>> = {
+    [MESSAGE_ITEM_KIND]: ['channel'],
+    [SOCKETIO_MESSAGE_ITEM_KIND]: ['event', 'expectAck'],
+};
+
+/**
+ * The keys a message leaves behind when its type changes. None for any other change of kind: only
+ * between two types of message is it known what stops meaning anything.
+ */
+export function keysLeftByRetype(from: string, to: string): readonly string[] {
+    return from === to || OWN_KEYS[to] === undefined ? [] : (OWN_KEYS[from] ?? []);
+}

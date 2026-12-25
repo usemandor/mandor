@@ -82,6 +82,22 @@ describe('the text of an item with its fields written in', () => {
         );
     });
 
+    it('takes the channel out of a message that became a Socket.IO one, and nothing else', () => {
+        const before = '# precios\nkind: message\nname: Precios\nchannel: prices\nretries: 3\n';
+        const item = parseCollectionItem({ kind: 'socketio', name: 'Precios', event: 'prices' });
+
+        expect(itemTextWith(before, item)).toBe(
+            '# precios\nkind: socketio\nname: Precios\nretries: 3\nevent: prices\n',
+        );
+    });
+
+    it('takes the event and the wait out of one that stopped being Socket.IO', () => {
+        const before = 'kind: socketio\nname: Alta\nevent: user:add\nexpectAck:\n  enabled: true\n';
+        const item = parseCollectionItem({ kind: 'message', name: 'Alta', channel: 'users' });
+
+        expect(itemTextWith(before, item)).toBe('kind: message\nname: Alta\nchannel: users\n');
+    });
+
     it('refuses a text that is not YAML', () => {
         expect(() => itemTextWith('kind: [\n', created)).toThrow();
     });

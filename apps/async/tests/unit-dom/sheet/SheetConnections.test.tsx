@@ -129,7 +129,7 @@ describe('a sheet with no connection that serves it (SheetNoConnection)', () => 
 describe('the connections a sheet offers (SheetConnectionRow, useServingConnections, useSheetActions)', () => {
     beforeEach(() => {
         targets = [
-            target('up', true, 'socketio'),
+            target('up', true, 'websocket'),
             target('shut', false, 'websocket'),
             target('graph', true, 'graphql'),
         ];
@@ -165,6 +165,7 @@ describe('the connections a sheet offers (SheetConnectionRow, useServingConnecti
     ])('asks before it takes the place of unsaved work: %s', async (answer, after, leaves) => {
         openTab('up');
         composerEventsStore.getState().select('up', {
+            event: '',
             eventName: 'otro',
             eventResource: 'mandor://local/events/item/otro',
             payload: 'hola',

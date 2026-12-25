@@ -1,6 +1,6 @@
 import { collectionStore } from '@mandor/collections';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
-import { createMessageItem, type MessageItem } from '@mandor/schema';
+import { createMessageItem } from '@mandor/schema';
 import { originName, shellStore } from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
@@ -8,6 +8,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MessageSheet } from '../../../../../../src/renderer/features/messages/components/sheet/MessageSheet.js';
+import type { HeldMessage } from '../../../../../../src/renderer/features/messages/lib/held-message.js';
 import { messagesStore } from '../../../../../../src/renderer/features/messages/messages-store.js';
 import { drawItem } from '../../../../sheet/draw-item.js';
 import { flush } from '../../../../support/flush.js';
@@ -17,14 +18,17 @@ const RESOURCE = 'mandor://local/events/item/pedido-creado';
 /** Longer than the pause the writer waits for. */
 const AFTER_THE_PAUSE = 2000;
 
-const MESSAGE: MessageItem = createMessageItem({
-    channel: 'pedidos',
-    name: 'Pedido creado',
-    payload: '{ "id": 1 }',
-    payloadType: 'json',
-});
+const MESSAGE: HeldMessage = {
+    ...createMessageItem({
+        channel: 'pedidos',
+        name: 'Pedido creado',
+        payload: '{ "id": 1 }',
+        payloadType: 'json',
+    }),
+    kind: 'message',
+};
 
-async function draw(message: MessageItem = MESSAGE): Promise<void> {
+async function draw(message: HeldMessage = MESSAGE): Promise<void> {
     messagesStore.getState().setMessage(RESOURCE, message);
     drawItem(RESOURCE, <MessageSheet />);
     await editorAt(0);
