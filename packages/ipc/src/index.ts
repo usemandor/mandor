@@ -317,6 +317,7 @@ export {
 export {
     noticeListResultSchema,
     noticePushSchema,
+    noticeHeardRequestSchema,
     type NoticeCode,
     type NoticeParam,
     type NoticePush,

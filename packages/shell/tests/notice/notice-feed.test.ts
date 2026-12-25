@@ -92,6 +92,19 @@ describe('the feed of notices', () => {
         expect(shown).toHaveLength(1);
     });
 
+    /** A window loaded again starts from nothing: main has to know what this one heard. */
+    it('tells main each notice it heard, by the list and by the push', async () => {
+        const heard = vi.spyOn(windowBridge().notice, 'heard');
+
+        answerList([FILES]);
+        listen();
+        windowBridge().emitNotice({ ...FILES, id: 2 });
+
+        await vi.waitFor(() => {
+            expect(heard.mock.calls).toEqual([[2], [1]]);
+        });
+    });
+
     it('does not tell again what an earlier listener told', () => {
         const told = new Set<number>();
         const first = listen(told);

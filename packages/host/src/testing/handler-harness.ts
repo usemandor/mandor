@@ -82,7 +82,7 @@ export function spyWindow(): WindowSpy {
 
 /** The outbox of an app handler under test that has nothing to say: it raises nowhere. */
 export function silentNotices(): NoticeOutbox {
-    return { raise: () => undefined, list: () => [] };
+    return { raise: () => undefined, heard: () => undefined, list: () => [] };
 }
 
 /** What a handler that reports unreadable files gets in a test that does not look at them. */

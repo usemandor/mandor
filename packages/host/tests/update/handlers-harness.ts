@@ -55,7 +55,7 @@ export function start(
     };
     const ipc = spyIpc();
     const window = spyWindow();
-    const outbox = { raise: vi.fn(), list: () => [] } satisfies NoticeOutbox;
+    const outbox = { raise: vi.fn(), heard: vi.fn(), list: () => [] } satisfies NoticeOutbox;
     const openExternal = vi.fn(() => Promise.resolve());
     const settle = vi.fn<() => Promise<void>>(() => Promise.resolve());
     const schedule = {
