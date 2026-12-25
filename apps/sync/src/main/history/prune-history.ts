@@ -13,6 +13,7 @@ import { removeUnheldBodies } from '@mandor/runner';
 
 import { historyElsewhere } from './history-elsewhere.js';
 import { DEFAULT_PRUNE_LIMITS, type PruneLimits } from './history-limits.js';
+import { bodiesFit } from './known-bodies.js';
 
 /**
  * The entries that may still name a body of what goes: the kept ones of this workspace and every
@@ -61,6 +62,8 @@ async function pruneByNames(
 /**
  * Takes out the oldest sends whose stored bodies pass the budget. The store is measured first by
  * listing it: while all of it fits, so do the bodies of this workspace, and no entry is opened.
+ * The store is shared, so past the budget the workspace is asked about on its own, opening only
+ * the sends not counted before.
  */
 async function pruneByBytes(
     root: string,
@@ -68,7 +71,10 @@ async function pruneByBytes(
     names: readonly string[],
     budget: number,
 ): Promise<string[]> {
-    if ((await bodiesBytes(root)) <= budget) {
+    if (
+        (await bodiesBytes(root)) <= budget ||
+        (await bodiesFit(root, workspaceId, names, budget))
+    ) {
         return [];
     }
 

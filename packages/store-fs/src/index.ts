@@ -150,7 +150,9 @@ export {
     historyOverBudget,
     historyToPrune,
     orphanBodies,
+    storedBodiesOf,
     storedRefsOf,
+    type StoredBody,
 } from './history/history-to-prune.js';
 export {
     historyFileNames,

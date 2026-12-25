@@ -40,7 +40,7 @@ function bodiesOf(entry: HistoryEntry): (ResponseBody | null)[] {
 }
 
 /** A body the app spilled to disk: the file it lives in and the bytes it holds. */
-type StoredBody = { ref: string; bytes: number };
+export type StoredBody = { ref: string; bytes: number };
 
 function storedOf(body: ResponseBody | null): StoredBody[] {
     if (body?.kind !== 'stored') {
@@ -50,11 +50,14 @@ function storedOf(body: ResponseBody | null): StoredBody[] {
     return [{ ref: body.ref, bytes: body.bytes }];
 }
 
+/** The bodies kept on disk that an entry names, with what each one weighs. */
+export function storedBodiesOf(entry: HistoryEntry): StoredBody[] {
+    return bodiesOf(entry).flatMap(storedOf);
+}
+
 /** The bodies kept on disk that an entry names. */
 export function storedRefsOf(entry: HistoryEntry): string[] {
-    return bodiesOf(entry)
-        .flatMap(storedOf)
-        .map((body) => body.ref);
+    return storedBodiesOf(entry).map((body) => body.ref);
 }
 
 /** The bytes of the stored bodies of an entry that no newer entry already counted. */
