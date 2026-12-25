@@ -58,6 +58,26 @@ describe('reading back the tree the view arranged', () => {
         expect(grid).toMatchObject({ kind: 'branch', axis: 'row', sizes: [75, 25] });
     });
 
+    /** The session keeps only positive shares: a sliver rounded to none would stop every save. */
+    it.each([
+        ['a sliver among wide groups', [500, 498, 2]],
+        ['a sliver last but one', [998, 2, 0.5]],
+        ['a group the view squeezed to nothing', [600, 400, 0]],
+    ])('gives every group a share with %s', (_, pixels) => {
+        const grid = gridFrom(
+            layoutOf({
+                type: 'branch',
+                size: 800,
+                data: pixels.map((size, at) => group(`group-${String(at)}`, [], size)),
+            }),
+            TABS,
+        );
+        const shares = grid.kind === 'branch' ? grid.sizes : [];
+
+        expect(Math.min(...shares)).toBeGreaterThan(0);
+        expect(shares.reduce((sum, share) => sum + share, 0)).toBe(100);
+    });
+
     /** The view has no pixels to give before it is on screen, and neither group deserves more. */
     it('shares the axis out evenly when the view has not been measured', () => {
         const grid = gridFrom(
