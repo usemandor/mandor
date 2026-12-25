@@ -5,9 +5,10 @@ import { type Document, isScalar, parseDocument, visit, type YAMLMap, YAMLParseE
  * own check compares each key with every key before it: a map of forty thousand keys, a few
  * hundred kilobytes that come down from an origin like any file, held main for half a minute. A
  * key met twice is the same error the parser gives, so whoever reads the errors sees no change.
+ * What the parser only warns of stays out of the console, where nobody would read it.
  */
 export function parseYaml(text: string): Document {
-    const document = parseDocument(text, { uniqueKeys: false });
+    const document = parseDocument(text, { logLevel: 'error', uniqueKeys: false });
 
     visit(document, {
         Map: (_key, map) => {

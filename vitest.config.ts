@@ -8,6 +8,7 @@ import { timeBudget } from './tools/workspace/coverage-clock.mjs';
 import { packageThresholds } from './tools/workspace/coverage-thresholds.mjs';
 import { isolatedTests } from './tools/workspace/isolated-tests.mjs';
 import { LAZY_LOADS, trackLazyForm } from './tools/workspace/lazy-form.mjs';
+import { libraryFiles } from './tools/workspace/library-files.mjs';
 import { testGlobs } from './tools/workspace/test-globs.mjs';
 import { workspacePackages } from './tools/workspace/workspace-packages.mjs';
 
@@ -244,7 +245,7 @@ export default defineConfig({
             ...(['node', 'node-core'] as const).flatMap((name) =>
                 shareModules(
                     {
-                        resolve: { alias: [...GRAPHQL_COPY, ...NO_ELECTRON] },
+                        resolve: { alias: [...GRAPHQL_COPY, ...NO_ELECTRON, ...libraryFiles] },
                         test: {
                             name,
                             environment: 'node',

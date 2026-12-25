@@ -27,6 +27,11 @@ describe('reading a YAML text, its keys told apart (parse-yaml)', () => {
         expect(parseYaml('? [a]\n: 1\n? [a]\n: 2\n').errors).toEqual([]);
     });
 
+    /** A console somebody writes to fails the test: a key that is a list is one the parser warns of. */
+    it('keeps to itself what the parser only warns of', () => {
+        expect(parseYaml('? [a, b]\n: 1\n').toJS()).toEqual({ '[ a, b ]': 1 });
+    });
+
     /** A file comes down from an origin like any other: its size must not stop main. */
     it('reads a map of a hundred thousand keys in a few seconds at most', () => {
         const lines = Array.from({ length: 100_000 }, (_, index) => `  k${String(index)}: 1`);

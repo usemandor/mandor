@@ -124,7 +124,7 @@ function apiDocumentOf(value: unknown): APIDocument {
 
 function parseText(text: string): unknown {
     try {
-        return parse(text);
+        return parse(text, { logLevel: 'error' });
     } catch (error) {
         throw new OpenapiParseError([firstLine(String(error))]);
     }
