@@ -41,12 +41,75 @@ describe('splitOriginUrl', () => {
     });
 
     /** The token goes to the system store; what stays on disk is the URL without it. */
-    it('separates the credentials an https url carries', () => {
-        expect(splitOriginUrl('https://ci:tok3n@github.com/equipo/api.git')).toEqual({
+    it('separates the password of an https url and keeps the user it belongs to', () => {
+        expect(splitOriginUrl('https://ana:CLAVE@git.example.com/equipo/api.git')).toEqual({
+            url: 'https://ana@git.example.com/equipo/api.git',
+            host: 'generic',
+            token: 'CLAVE',
+        });
+    });
+
+    /** It names the account for the credentials of the system: it is no secret. */
+    it('keeps a user that came alone', () => {
+        expect(splitOriginUrl('https://ana@git.example.com/equipo/api.git')).toEqual({
+            url: 'https://ana@git.example.com/equipo/api.git',
+            host: 'generic',
+        });
+    });
+
+    it.each([
+        'ghp_abc123',
+        'gho_abc123',
+        'ghu_abc123',
+        'ghs_abc123',
+        'ghr_abc123',
+        'github_pat_abc123',
+        'glpat-abc123',
+        'gloas-abc123',
+        'gldt-abc123',
+        'glcbt-abc123',
+        'ATBBabc123',
+        'ATATTabc123',
+        'ATCTTabc123',
+    ])('takes %s written as the user for the token it is', (token) => {
+        expect(splitOriginUrl(`https://${token}@github.com/equipo/api.git`)).toEqual({
             url: 'https://github.com/equipo/api.git',
             host: 'github',
-            token: 'tok3n',
+            token,
         });
+    });
+
+    /** The documented form of the hosts that take a token as the name. */
+    it.each(['ghp_abc123:x-oauth-basic', 'ghp_abc123:'])(
+        'takes the token of %s from the user',
+        (credentials) => {
+            expect(splitOriginUrl(`https://${credentials}@github.com/equipo/api.git`)).toEqual({
+                url: 'https://github.com/equipo/api.git',
+                host: 'github',
+                token: 'ghp_abc123',
+            });
+        },
+    );
+
+    it('never leaves a user that is a token in the url, whatever its password', () => {
+        expect(splitOriginUrl('https://ghp_abc123:CLAVE@github.com/equipo/api.git')).toEqual({
+            url: 'https://github.com/equipo/api.git',
+            host: 'github',
+            token: 'CLAVE',
+        });
+    });
+
+    /** The message reaches the window and the log. */
+    it.each([
+        'http://ana:CLAVE@git.example.com/api.git',
+        'https://ana:CLAVE/VE@git.example.com/api.git',
+        'https://ana:CL@VE@git example.com/api.git',
+        'ana:CLAVE@git.example.com:equipo/api.git',
+    ])('refuses %s without repeating its credentials', (raw) => {
+        const failure = (): unknown => splitOriginUrl(raw);
+
+        expect(failure).toThrow(OriginUrlError);
+        expect(failure).not.toThrow(/CLAVE|CL@VE|ana/);
     });
 
     it('decodes the escapes of the token, as git reads them', () => {
@@ -56,7 +119,7 @@ describe('splitOriginUrl', () => {
     /** A `%` that starts no escape is one more character of the token, not a broken url. */
     it('keeps a token whose percent sign starts no escape as it was written', () => {
         expect(splitOriginUrl('https://ci:50%zz@github.com/equipo/api.git')).toEqual({
-            url: 'https://github.com/equipo/api.git',
+            url: 'https://ci@github.com/equipo/api.git',
             host: 'github',
             token: '50%zz',
         });
