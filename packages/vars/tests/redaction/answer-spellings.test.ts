@@ -48,6 +48,13 @@ describe('the spellings a secret takes in what a server answers', () => {
         expect(answerSpellings([''])).toEqual([]);
     });
 
+    /** A key file or a token of many claims is a secret too. */
+    it('spells in base64 a value of any size', () => {
+        const secret = 'é'.repeat(1_000_000);
+
+        expect(answerSpellings([secret])).toContain(Buffer.from(secret, 'utf8').toString('base64'));
+    });
+
     it('takes a character outside the latin alphabet whole', () => {
         expect(hidden('clave ñandú', ['ñandú'])).toBe(`clave ${REDACTED}`);
         expect(hidden('w7FhbmTDug==', ['ñandú'])).toBe(REDACTED);
