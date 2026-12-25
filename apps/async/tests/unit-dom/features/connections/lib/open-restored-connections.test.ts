@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import { ROOT_GROUP_ID } from '@mandor/ipc';
 import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +23,8 @@ function showTab(id: string): void {
 beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
+    envStore.getState().reset();
+    envStore.setState({ readWorkspaceId: 'events' });
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
@@ -74,6 +77,24 @@ describe('dialling the connections a window came back with', () => {
         const off = openRestoredConnections([dialling('alpha')]);
 
         expect(open).not.toHaveBeenCalled();
+        off();
+    });
+
+    /** A connection that pinned none dials with the choice of the window: that has to be known. */
+    it('waits for the environments of the workspace, and dials with the choice of the window', async () => {
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+
+        envStore.setState({ readWorkspaceId: null });
+        showTab('alpha');
+        const off = openRestoredConnections([dialling('alpha')]);
+
+        expect(open).not.toHaveBeenCalled();
+
+        envStore.setState({ activeEnvironmentIds: { events: 'dev' }, readWorkspaceId: 'events' });
+
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledWith(expect.objectContaining({ environmentId: 'dev' }));
+        });
         off();
     });
 

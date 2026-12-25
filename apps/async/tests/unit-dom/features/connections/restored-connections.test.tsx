@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import { MessagesProvider } from '@mandor/i18n';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { shellStore } from '@mandor/shell';
@@ -55,6 +56,8 @@ function restoreTabs(): void {
 beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
+    // The title bar reads the choice of the window; nothing dials before it is known.
+    envStore.setState({ readWorkspaceId: WORKSPACE_ID });
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: WORKSPACE_ID });

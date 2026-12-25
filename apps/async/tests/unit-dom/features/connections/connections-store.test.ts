@@ -240,7 +240,7 @@ describe('the recordings of the connections store', () => {
     /** The bar compares against it for as long as there is a socket to be wrong about. */
     it('keeps what the socket was dialed with until it is closed, and through its retries', () => {
         const store = createConnectionsStore();
-        const target = dialedTargetOf(connection('alpha'));
+        const target = dialedTargetOf(connection('alpha'), null);
 
         store.getState().setDialed('alpha', target);
 
@@ -260,7 +260,7 @@ describe('the recordings of the connections store', () => {
         (state) => {
             const store = createConnectionsStore();
 
-            store.getState().setDialed('alpha', dialedTargetOf(connection('alpha')));
+            store.getState().setDialed('alpha', dialedTargetOf(connection('alpha'), null));
             store.getState().setConnectionState('alpha', state);
 
             expect(store.getState().dialed).toEqual({});
@@ -270,8 +270,8 @@ describe('the recordings of the connections store', () => {
     it('forgets the target of a connection that is deleted, and one that is set to none', () => {
         const store = createConnectionsStore();
 
-        store.getState().setDialed('alpha', dialedTargetOf(connection('alpha')));
-        store.getState().setDialed('beta', dialedTargetOf(connection('beta')));
+        store.getState().setDialed('alpha', dialedTargetOf(connection('alpha'), null));
+        store.getState().setDialed('beta', dialedTargetOf(connection('beta'), null));
         store.getState().setDialed('beta', undefined);
         store.getState().removeConnection('alpha');
 

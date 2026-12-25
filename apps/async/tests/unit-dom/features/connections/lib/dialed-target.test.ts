@@ -16,8 +16,13 @@ const BASE: Connection = {
     url: 'wss://{{host}}/socket',
 };
 
+/** A dial of the connection with its own environment ruling it, as it is when it pinned one. */
+function dialOf(connection: Connection) {
+    return dialedTargetOf(connection, connection.environmentId);
+}
+
 function elsewhere(other: Connection) {
-    return elsewhereOf(dialedTargetOf(BASE), other);
+    return elsewhereOf(dialOf(BASE), other, other.environmentId);
 }
 
 function changed(change: Partial<Connection>): Connection {
@@ -26,7 +31,7 @@ function changed(change: Partial<Connection>): Connection {
 
 describe('what a socket was dialed with', () => {
     it('keeps the templates as written, never what they resolve to', () => {
-        expect(dialedTargetOf(BASE)).toEqual({
+        expect(dialOf(BASE)).toEqual({
             auth: '{"socketio":{"token":"{{token}}"}}',
             environmentId: BASE.environmentId,
             headers: '[]',
@@ -40,7 +45,7 @@ describe('what a socket was dialed with', () => {
     });
 
     it('has no namespace and no path when the connection names none', () => {
-        const { namespace, path } = dialedTargetOf(fakeConnection('beta', 'Plain'));
+        const { namespace, path } = dialOf(fakeConnection('beta', 'Plain'));
 
         expect(namespace).toBe('');
         expect(path).toBe('');
@@ -136,17 +141,25 @@ describe('what a socket was dialed with', () => {
     it('says the headers are another when only their order changed', () => {
         const first = { enabled: true, key: 'A', value: '1' };
         const second = { enabled: true, key: 'B', value: '2' };
-        const dialed = dialedTargetOf(changed({ headers: [first, second] }));
+        const dialed = dialOf(changed({ headers: [first, second] }));
+        const now = changed({ headers: [second, first] });
 
-        expect(elsewhereOf(dialed, changed({ headers: [second, first] }))?.changes).toEqual([
-            'headers',
-        ]);
+        expect(elsewhereOf(dialed, now, now.environmentId)?.changes).toEqual(['headers']);
     });
 
     it('reads the auth entries of Socket.IO the same whatever order they were written in', () => {
         const left = changed({ socketio: { ...BASE.socketio, auth: { a: '1', b: '2' } } });
         const right = changed({ socketio: { ...BASE.socketio, auth: { b: '2', a: '1' } } });
 
-        expect(elsewhereOf(dialedTargetOf(left), right)).toBeUndefined();
+        expect(elsewhereOf(dialOf(left), right, right.environmentId)).toBeUndefined();
+    });
+
+    /** The connection pinned none: the window moved, and nothing in its document did. */
+    it('says the address is another when another environment rules the connection now', () => {
+        const dialed = dialedTargetOf(BASE, 'dev');
+
+        expect(elsewhereOf(dialed, BASE, 'prod')?.changes).toEqual(['address']);
+        expect(elsewhereOf(dialed, BASE, null)?.changes).toEqual(['address']);
+        expect(elsewhereOf(dialed, BASE, 'dev')).toBeUndefined();
     });
 });

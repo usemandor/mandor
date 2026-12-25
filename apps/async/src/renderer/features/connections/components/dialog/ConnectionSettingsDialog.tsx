@@ -14,6 +14,7 @@ import {
     type ConnectionWrite,
 } from '../../lib/pending-connection-write.js';
 import { selectConnectionStateFor } from '../../selectors.js';
+import { useConnectionEnvironmentId } from '../../hooks/useConnectionEnvironmentId.js';
 import type { WorkspaceScope } from '../../lib/workspace-scope.js';
 import { ConnectionAuthSection } from './ConnectionAuthSection.js';
 import { SettingsAuthSection } from './SettingsAuthSection.js';
@@ -163,7 +164,8 @@ export function ConnectionSettingsDialog({
     const [chosen, setSection] = useState<SettingsSection>('connection');
     // The transport moved under the reader's feet: a section it does not carry reads as the first.
     const section = sections.some((entry) => entry.id === chosen) ? chosen : 'connection';
-    const environment = environments.find((entry) => entry.id === connection.environmentId);
+    const environmentId = useConnectionEnvironmentId(connection);
+    const environment = environments.find((entry) => entry.id === environmentId);
     const title = messages(
         sections.find((entry) => entry.id === section)?.labelKey ?? 'settingsTitle',
     );

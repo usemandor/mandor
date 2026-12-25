@@ -118,18 +118,19 @@ function actionsFor(
             }
 
             if (!listed.ok) {
-                set({ error: listed.error.code });
+                set({ error: listed.error.code, readWorkspaceId: workspaceId });
 
                 return;
             }
 
             if (!active.ok) {
-                set({ error: active.error.code });
+                set({ error: active.error.code, readWorkspaceId: workspaceId });
 
                 return;
             }
 
             set({
+                readWorkspaceId: workspaceId,
                 environments: listed.value,
                 activeEnvironmentIds: active.value,
                 defaultEnvironmentIds: changedActive(

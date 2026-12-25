@@ -1,6 +1,6 @@
 import { envStore } from '@mandor/env';
 import { createEnvironment, type FolderChainLevel } from '@mandor/schema';
-import { bridge, TabProvider } from '@mandor/shell';
+import { bridge, shellStore, TabProvider } from '@mandor/shell';
 import { success } from '@mandor/ipc';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -44,6 +44,8 @@ async function show(): Promise<void> {
 beforeEach(() => {
     envStore.getState().reset();
     connectionsStore.getState().reset();
+    shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
+    shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     envStore.setState({
         environments: [environment('local', 'Local'), environment('staging', 'Staging')],
         activeEnvironmentIds: { events: 'local' },
@@ -69,7 +71,7 @@ describe('the variables of a folder in Realtime', () => {
         expect(screen.queryByText(/Overrides Local/)).toBeNull();
     });
 
-    it('weigh them against the default of the workspace when the connection names none', async () => {
+    it('weigh them against the environment of the window when the connection pinned none', async () => {
         envStore.setState({ activeEnvironmentIds: { events: 'staging' } });
         connectionsStore.setState({
             connections: [fakeConnection('eco', 'Eco')],
@@ -77,6 +79,6 @@ describe('the variables of a folder in Realtime', () => {
         });
         await show();
 
-        expect(screen.getByText(/Overrides Local/)).toBeInTheDocument();
+        expect(screen.getByText(/Overrides Staging/)).toBeInTheDocument();
     });
 });

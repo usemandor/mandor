@@ -108,6 +108,25 @@ describe('the environment store', () => {
         expect(store.getState().activeEnvironmentIds[WORKSPACE_ID]).toBe('local');
     });
 
+    /** Whoever acts on the choice of the window waits for this before reading it. */
+    it('says whose choice it holds once read, a refused read included', async () => {
+        const store = createEnvStore(bridge());
+
+        await store.getState().load(WORKSPACE_ID);
+
+        expect(store.getState().readWorkspaceId).toBe(WORKSPACE_ID);
+
+        const refused = createEnvStore(
+            createFakeBridge({
+                environment: { list: () => Promise.resolve(failure('fs-read', 'busy')) },
+            }),
+        );
+
+        await refused.getState().load(WORKSPACE_ID);
+
+        expect(refused.getState().readWorkspaceId).toBe(WORKSPACE_ID);
+    });
+
     it('keeps on screen the workspace asked for last, whichever read answers last', async () => {
         const answers = new Map<string, (listed: Environment[]) => void>();
         const store = createEnvStore(

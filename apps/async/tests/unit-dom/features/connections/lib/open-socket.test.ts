@@ -1,9 +1,13 @@
+import { envStore } from '@mandor/env';
 import { failure, success } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../../../src/renderer/features/connections/index.js';
-import { dialedTargetOf } from '../../../../../src/renderer/features/connections/lib/dialed-target.js';
+import {
+    dialedTargetOf,
+    elsewhereOf,
+} from '../../../../../src/renderer/features/connections/lib/dialed-target.js';
 import { openSocket } from '../../../../../src/renderer/features/connections/lib/open-socket.js';
 
 import { fakeConnection } from '../support/fake-connections.js';
@@ -14,11 +18,18 @@ const SCRIPTS = { onBeforeConnect: { source: 'mandor.variables.set("t", "1");' }
 beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
+    envStore.getState().reset();
 });
 
 afterEach(() => {
     connectionsStore.getState().reset();
+    envStore.getState().reset();
 });
+
+/** The window chose one for the workspace of the connections. */
+function windowChose(environmentId: string): void {
+    envStore.setState({ activeEnvironmentIds: { events: environmentId } });
+}
 
 describe('asking main to open a socket', () => {
     /** The person asked for it: the network returning must not ask a second time. */
@@ -105,8 +116,10 @@ describe('asking main to open a socket', () => {
         });
         await openSocket(connection, SCOPE);
 
-        await expect(seen.promise).resolves.toEqual(dialedTargetOf(connection));
-        expect(connectionsStore.getState().dialed['alpha']).toEqual(dialedTargetOf(connection));
+        await expect(seen.promise).resolves.toEqual(dialedTargetOf(connection, null));
+        expect(connectionsStore.getState().dialed['alpha']).toEqual(
+            dialedTargetOf(connection, null),
+        );
     });
 
     it('forgets it when the open failed, and keeps it when the open was cancelled', async () => {
@@ -116,11 +129,43 @@ describe('asking main to open a socket', () => {
         open.mockResolvedValueOnce(failure('ws-open-cancelled', 'cancelled'));
         await openSocket(connection, SCOPE);
 
-        expect(connectionsStore.getState().dialed['alpha']).toEqual(dialedTargetOf(connection));
+        expect(connectionsStore.getState().dialed['alpha']).toEqual(
+            dialedTargetOf(connection, null),
+        );
 
         open.mockResolvedValueOnce(failure('ws-open-failed', 'refused'));
         await openSocket(connection, SCOPE);
 
         expect(connectionsStore.getState().dialed).toEqual({});
+    });
+});
+
+describe('the environment a socket is opened with', () => {
+    it('is the one of the window for a connection that pinned none', async () => {
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+
+        windowChose('dev');
+        await openSocket(fakeConnection('alpha', 'Gateway'), SCOPE);
+        await openSocket({ ...fakeConnection('beta', 'Billing'), environmentId: 'prod' }, SCOPE);
+
+        expect(open.mock.calls[0]?.[0]).toMatchObject({ environmentId: 'dev' });
+        expect(open.mock.calls[1]?.[0]).toMatchObject({ environmentId: 'prod' });
+        expect(connectionsStore.getState().dialed['alpha']?.environmentId).toBe('dev');
+    });
+
+    /** Changing the window never cuts a socket: the bar says where it was dialed, and offers. */
+    it('stays the dialed one while the window moves, and the connection is said to be elsewhere', async () => {
+        const close = vi.spyOn(asyncBridge.ws, 'close');
+        const connection = fakeConnection('alpha', 'Gateway');
+
+        windowChose('dev');
+        await openSocket(connection, SCOPE);
+        windowChose('prod');
+
+        const dialed = connectionsStore.getState().dialed['alpha'];
+
+        expect(dialed?.environmentId).toBe('dev');
+        expect(dialed && elsewhereOf(dialed, connection, 'prod')?.changes).toEqual(['address']);
+        expect(close).not.toHaveBeenCalled();
     });
 });

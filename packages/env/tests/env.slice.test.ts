@@ -12,6 +12,7 @@ describe('the environment state a window starts with', () => {
             folderChains: {},
             defaultEnvironmentIds: {},
             globals: [],
+            readWorkspaceId: null,
             scriptVariables: {},
             typedChains: {},
         });

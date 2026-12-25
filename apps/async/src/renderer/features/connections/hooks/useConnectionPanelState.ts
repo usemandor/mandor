@@ -6,6 +6,7 @@ import { selectConnectionStateFor, selectFaultFor, selectOpenedAtFor } from '../
 import { elsewhereOf } from '../lib/dialed-target.js';
 import { isLive } from '../lib/live-state.js';
 import { timelineWithFault } from '../lib/timeline-with-fault.js';
+import { useConnectionEnvironmentId } from './useConnectionEnvironmentId.js';
 import { useConnectionsStore } from './useConnectionsStore.js';
 
 /**
@@ -23,9 +24,10 @@ export function useConnectionPanelState(connectionId: string, resource: Resource
     const fault = useConnectionsStore((state) => selectFaultFor(connectionId)(state));
     const openedAt = useConnectionsStore((state) => selectOpenedAtFor(connectionId)(state));
     const dialed = useConnectionsStore((state) => state.dialed[connectionId]);
+    const environmentId = useConnectionEnvironmentId(connection);
     const dialedElsewhere =
         connection !== undefined && dialed !== undefined && isLive(wsState)
-            ? elsewhereOf(dialed, connection)
+            ? elsewhereOf(dialed, connection, environmentId)
             : undefined;
 
     // The timeline is what the panel shows of both stores: the buffer plus the fault standing

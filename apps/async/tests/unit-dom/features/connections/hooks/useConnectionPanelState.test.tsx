@@ -94,7 +94,9 @@ describe('what a connection panel reads of the window', () => {
         const connection = fakeConnection('echo', 'Echo');
 
         connectionsStore.getState().upsertConnection(connection);
-        connectionsStore.getState().setDialed('echo', dialedTargetOf(connection));
+        connectionsStore
+            .getState()
+            .setDialed('echo', dialedTargetOf(connection, connection.environmentId));
 
         const { result } = renderHook(() => useConnectionPanelState('echo', RESOURCE));
 

@@ -73,11 +73,14 @@ function optionsOf(connection: Connection): string {
     });
 }
 
-/** The target the document says today; the params and headers are the rows switched on, in order. */
-export function dialedTargetOf(connection: Connection): DialedTarget {
+/**
+ * The target a dial takes today: what the document says, against the environment that rules the
+ * connection now. The params and headers are the rows switched on, in order.
+ */
+export function dialedTargetOf(connection: Connection, environmentId: string | null): DialedTarget {
     return {
         auth: canonical({ connection: connection.auth, socketio: connection.socketio?.auth }),
-        environmentId: connection.environmentId,
+        environmentId,
         headers: canonical(sentHeaders(connection)),
         namespace: connection.socketio?.namespace ?? '',
         options: optionsOf(connection),
@@ -96,15 +99,16 @@ export type DialedElsewhere = {
 };
 
 /**
- * What differs between the dial and the document, field by field: nothing when the document is
- * what the socket was dialed with. The address is the part that says where it goes; the rest is
+ * What differs between the dial and a dial made now, field by field: nothing when the document and
+ * the environment that rules it are what the socket was dialed with. The address is the part that says where it goes; the rest is
  * what it goes with.
  */
 export function elsewhereOf(
     dialed: DialedTarget,
     connection: Connection,
+    environmentId: string | null,
 ): DialedElsewhere | undefined {
-    const now = dialedTargetOf(connection);
+    const now = dialedTargetOf(connection, environmentId);
     const changes = TARGET_CHANGES.filter((change) =>
         FIELDS_OF[change].some((field) => dialed[field] !== now[field]),
     );
