@@ -35,4 +35,17 @@ describe('the NumberInput primitive', () => {
         expect(field).toBeInvalid();
         expect(onNumber).not.toHaveBeenCalled();
     });
+
+    it('tells nobody of a count that is already the one it holds', () => {
+        const onNumber = vi.fn();
+
+        render(<NumberInput label="Intentos" onNumber={onNumber} value={3} />);
+
+        const field = screen.getByRole('textbox', { name: 'Intentos' });
+
+        fireEvent.focus(field);
+        fireEvent.blur(field);
+
+        expect(onNumber).not.toHaveBeenCalled();
+    });
 });

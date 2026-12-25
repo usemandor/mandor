@@ -25,7 +25,8 @@ export function NumberInput({ label, min = 0, onNumber, unit, value }: NumberInp
     function change(next: string): void {
         setDraft(next);
 
-        if (isWholeCount(next, min)) {
+        // Passing through the field hands back what is already there: that is no choice made.
+        if (isWholeCount(next, min) && Number(next) !== value) {
             onNumber(Number(next));
         }
     }
