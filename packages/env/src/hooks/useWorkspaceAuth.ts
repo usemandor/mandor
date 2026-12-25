@@ -43,26 +43,36 @@ type HeldAuth = { auth: AuthConfig | null; workspaceId: string };
 export function useWorkspaceAuth(workspaceId: string | null): WorkspaceAuth {
     const [held, setHeld] = useState<HeldAuth | null>(null);
     const written = useRef<AuthConfig | null>(null);
+    /** The edits made here, to tell whether one was made while a read travelled. */
+    const edits = useRef(0);
     const auth = held?.workspaceId === workspaceId ? held.auth : null;
 
     useEffect(() => {
         let live = true;
+        const asked = edits.current;
 
         if (workspaceId === null) {
             return undefined;
         }
 
+        // What still waits for this workspace lands first, or the read gives back the old file.
         fireAndForget(
-            bridge.auth.read({ workspaceId }).then((result) => {
-                if (!live) {
-                    return;
-                }
+            PENDING.flush(workspaceId)
+                .then(() => bridge.auth.read({ workspaceId }))
+                .then((result) => {
+                    if (!live) {
+                        return;
+                    }
 
-                const fromDisk = result.ok ? result.value.auth : null;
+                    const fromDisk = result.ok ? result.value.auth : null;
 
-                written.current = fromDisk;
-                setHeld({ auth: fromDisk, workspaceId });
-            }),
+                    written.current = fromDisk;
+
+                    // What was typed meanwhile is newer than what was read.
+                    if (edits.current === asked) {
+                        setHeld({ auth: fromDisk, workspaceId });
+                    }
+                }),
         );
 
         return () => {
@@ -77,6 +87,7 @@ export function useWorkspaceAuth(workspaceId: string | null): WorkspaceAuth {
 
         const before = written.current;
 
+        edits.current += 1;
         setHeld({ auth: next, workspaceId });
         // A refusal puts the workspace back as it is on disk and hands the code over for a toast.
         PENDING.schedule(workspaceId, {
