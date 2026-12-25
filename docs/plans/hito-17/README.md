@@ -70,7 +70,7 @@ Obliga a quien escribe y a quien revisa.
 - Cada fase cierra con sus pruebas (`npm run ci:test -- <rutas>`), prettier, eslint y tsc de lo
   tocado, su marca puesta con `npm run plans` en verde, y lo que diga su **Cierre**. La última del
   plan añade `npm run unused`, `npm run depcruise` y `npm run duplicates`. Lo visible se mira con la
-  app abierta, en claro y en oscuro, a 1280×800 y a 900×620.
+  app abierta, en claro y en oscuro, a 1280×800 y a 1024×640, la ventana más chica.
 - Los nombres de archivo de los bloques `check` son contrato; los que el texto propone, no.
 
 ## Quien revisa

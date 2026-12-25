@@ -20,10 +20,13 @@
 - **Importar cierra el diálogo.** Lo que sigue lo cuenta una tarjeta sobre la barra de estado, que se puede
   ocultar. La app no se bloquea en ningún momento.
 - **Las filas son de la ventana, no del diálogo ni del workspace.** Cerrar el diálogo sin importar las
-  olvida; una vez en la cola, siguen aunque se cambie de workspace u origen.
+  olvida; una vez en la cola, siguen aunque se cambie de workspace u origen. `reading`, `ready` y
+  `unreadable` son del diálogo; `waiting`, `running`, `done` y `failed`, de la tarjeta. Lo que «Detener»
+  quita de la espera vuelve al diálogo y se ve al reabrirlo.
 - **Lo que falla se queda.** La tarjeta se va sola cuando todo entró. Si algo no entró, queda solo eso, con
   su motivo y «Reintentar». No hay informe, ni aviso al terminar.
-- **Nada se apaga.** «Importar» sin nada marcado cierra: no había nada que hacer.
+- **Nada se apaga.** «Importar» sin nada marcado cierra: no había nada que hacer. Con filas que todavía
+  se leen, el botón lleva el anillo y empieza todo junto cuando termina la última; cerrar lo cancela.
 - **Las pérdidas van en su fila.** Un botón de nota que abre un globo con cada una. Los scripts que esperan
   aprobación son una nota más y el aviso de hoy desaparece.
 
@@ -93,6 +96,10 @@ Textos nuevos (es), sin rutas ni palabras de git:
 | `workspace-gone`  | El workspace ya no está                                    |
 | `failed`          | No se pudo guardar                                         |
 
+El tope de una tanda (1 GB en total) no es de una fila: `add` contesta el fallo `import-too-large` y se
+dice en la hoja, donde estaba la zona de soltar o sobre la lista: «Pasa de 1 GB en total: añade menos a la
+vez».
+
 **No hacer.** Pintar nada todavía ni borrar el flujo viejo.
 
 **Cierre.** Pruebas del store con empujes fuera de orden, filas que se van y una ventana que se recarga.
@@ -122,6 +129,8 @@ primario, «Importar». La × es la última parada de Tab.
 - Vacío: en Request el campo «Pega un curl» arriba y con el foco; debajo, la zona «Suelta archivos o una
   carpeta», los formatos de la app en una línea y dos botones: «Elegir archivos», «Elegir carpeta». Al
   arrastrar encima, borde y glifo en acento.
+- Buscando: desde que se elige o se suelta hasta que `add` contesta, el anillo está en la zona de soltar;
+  con la lista ya llena, en el botón que se pulsó. Una carpeta enorme tarda en listarse.
 - Leyendo: la fila lleva el anillo en el sitio de la casilla y el nombre del archivo. Cuando termina toma el
   nombre del documento sin moverse.
 - Ya estaba (`here`): a la derecha, un selector sin borde: «Actualizar» (abierto: «Actualizar y conservar lo
@@ -129,6 +138,8 @@ primario, «Importar». La × es la última parada de Tab.
 - Con pérdidas: un botón de nota de 24×24 cuyo globo las lista, también con el teclado.
 - Filtro sin resultados: «Nada con ese nombre». El filtro no desmarca lo que esconde.
 - Soltar otra cosa con el diálogo abierto, sobre cualquier parte de la hoja, suma filas.
+- Cerrar el diálogo, o importar con filas sin marcar, es `forget({ ids: 'unstarted' })`: lo que aún se
+  lista también se corta, y `add` contesta `null`.
 
 **Teclado.** Una parada de Tab para la lista. Flechas, Inicio y Fin recorren; Espacio y Enter marcan;
 derecha e izquierda pasan de la fila a su selector y su nota. Esc limpia el filtro y, limpio, cierra. Al
@@ -163,7 +174,7 @@ Debajo, un avance de 2 px. La lista mide como mucho 268, relleno 6, filas de 30.
 | --------- | ------------------------------------------------------------------------------------- |
 | en espera | nombre en secundario                                                                  |
 | corriendo | anillo y nombre                                                                       |
-| hecha     | ✓ y nombre; pulsarla abre la colección en el lateral                                  |
+| hecha     | ✓ y nombre; pulsarla abre la colección en el lateral. Sin `landed` no es un botón     |
 | falló     | el motivo a la derecha y «Reintentar» al pasar o con el foco; el detalle, en su globo |
 
 **Reglas.**

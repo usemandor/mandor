@@ -108,24 +108,24 @@ type ImportProblem =
               | 'locked'
               | 'missing'
               | 'no-room'
+              | 'too-big'
               | 'workspace-gone';
       }
-    | { code: 'too-big'; megabytes: number }
     | { code: 'refused'; format: string; detail: string }
     | { code: 'newer'; format: string }
     | { code: 'other-app'; app: WorkspaceKind }
     | { code: 'failed'; detail: string };
 ```
 
-| Canal                 | Pide                                                                    | Contesta                                           |
-| --------------------- | ----------------------------------------------------------------------- | -------------------------------------------------- |
-| `import:add`          | `{ door, from }`                                                        | `{ added }`: cuántas filas, o `null` si se cerró   |
-| `import:start`        | `{ documents: { id, way }[] }`                                          | `{}`                                               |
-| `import:stop`         | —                                                                       | `{}`                                               |
-| `import:retry`        | `{ id }`                                                                | `{}`                                               |
-| `import:forget`       | `{ ids }`                                                               | `{}`                                               |
-| `import:rows`         | —                                                                       | `{ rows }`: todas, para una ventana que se recarga |
-| `import:rows-changed` | main empuja `{ rows, gone }`: las que cambiaron y los ids que se fueron |                                                    |
+| Canal                 | Pide                                                                    | Contesta                                                   |
+| --------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `import:add`          | `{ door, from }`                                                        | `{ added }`: cuántas filas, o `null` si se cerró o se dejó |
+| `import:start`        | `{ documents: { id, way }[] }`                                          | `{}`                                                       |
+| `import:stop`         | —                                                                       | `{}`                                                       |
+| `import:retry`        | `{ id }`                                                                | `{}`                                                       |
+| `import:forget`       | `{ ids }`: los que se nombran, o `'unstarted'`                          | `{}`                                                       |
+| `import:rows`         | —                                                                       | `{ rows }`: todas, para una ventana que se recarga         |
+| `import:rows-changed` | main empuja `{ rows, gone }`: las que cambiaron y los ids que se fueron |                                                            |
 
 `door` es `{ scope: 'collection', workspaceId }` o `{ scope: 'workspace' }`. `from` es `'files'`,
 `'folder'` o lo soltado.
@@ -180,7 +180,8 @@ type DocumentReaders = {
   app y lee con el primero que lo reconoce. Al soltar un documento no queda nada de él en el hilo.
 - El reloj empieza cuando un worker toma el documento, no mientras espera turno.
 - Vencido el tope, sin memoria o caído el hilo: ese documento recibe su motivo y otro worker toma el
-  sitio. Los que esperaban no lo notan.
+  sitio. Los que esperaban no lo notan. Si el hilo ya había leído otros, la culpa puede ser de ellos: se
+  lee una vez más en uno nuevo antes de darlo por malo.
 - Un archivo roto dentro de una carpeta tiene fila si algún `marks` está en sus primeros 4 KiB; si no,
   es `unknown`. Elegido a mano, siempre dice qué le pasa.
 - Los workers se apagan cuando no queda nada por leer.
@@ -213,8 +214,10 @@ contains packages/host/src/runtime/register-handlers.ts "registerImportTrayHandl
   ya contestó y la ventana lo ve: cero filas.
 - `here` se calcula al leer contra el workspace de la puerta, y otra vez al empezar.
 - Las filas se empujan juntas, como mucho cada 50 ms, y solo las que cambiaron.
-- `forget` corta la lectura de las que estaban leyendo y suelta su memoria. Cerrar la ventana olvida
-  todo lo que no está corriendo.
+- `forget` corta la lectura de las que estaban leyendo y suelta su memoria. `'unstarted'` quita las que
+  nadie mandó escribir y corta también lo que todavía se lista: cerrar el diálogo no deja filas que
+  aparecen después. Cerrar la ventana olvida todo lo que no está corriendo.
+- Terminado un documento se suelta su texto y lo leído: la fila queda, su memoria no.
 - `read-memory.ts` mide por bytes de origen y olvida lo usado hace más tiempo.
 
 **No hacer.** Empujar por cada archivo leído. Mandar a la ventana una ruta, un plan o un texto.
@@ -237,13 +240,17 @@ tested packages/host/src/import/problem-of.ts
 **Reglas.**
 
 - Al empezar se reparten los sitios con todos los documentos de la tanda (`collectionHomes`); los que van
-  como copia no reparten. Después cada uno sigue por su cuenta.
+  como copia no reparten. Después cada uno sigue por su cuenta. Una tanda detrás de otra espera a lo que
+  la primera está escribiendo antes de mirar: la misma carpeta dos veces actualiza, no duplica.
 - Orden de un documento: leído (de memoria o del disco), secretos aparte, plan, armado, turno
   (`settle`, valores al almacén del sistema, `landStage`, `rememberDisk`, deber al historial), aviso.
   El armado se borra siempre.
 - Un workspace nuevo se hace dentro del armado del primer documento que aterriza: si ninguno entra, no
   queda un workspace vacío. Se llama como la carpeta elegida o, sin carpeta, como el primer documento;
-  `freeWorkspaceName` lo aparta de los que hay. Un formato con `ownWorkspace` hace el suyo.
+  `freeWorkspaceName` lo aparta de los que hay. Un formato con `ownWorkspace` hace el suyo, entre por la
+  puerta que entre. Lo que solo trae globals no hace ninguno. Detener y seguir mete el resto en el mismo,
+  y lo vuelve a hacer si lo borraron.
+- El turno de un aterrizaje va detrás de lo que pida la persona: un guardado espera como mucho a uno.
 - «(copia)» y «(copia 2)» salen de `i18n` en main, en el idioma de la ventana.
 - `stop` quita las que esperan y deja terminar las que corren. `retry` vuelve a leer el origen: si el
   archivo ya no está, lo dice.
