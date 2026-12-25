@@ -10,6 +10,7 @@ describe('the colour of the code of an example', () => {
         expect(exampleTone('201')).toBe('text-text-success');
         expect(exampleTone('404')).toBe('text-text-error');
         expect(exampleTone('503')).toBe('text-text-error');
+        expect(exampleTone('999')).toBe('text-text-error');
     });
 
     it('is the quiet one for a code that is not a number a status can be', () => {

@@ -306,6 +306,7 @@ export {
     type HttpResponse,
     type ResponseCookie,
 } from './response/http-response.js';
+export { httpStatusSchema } from './response/http-status.js';
 export { type ResponseBody } from './response/response-body.js';
 
 export { type FoldPlace, foldImportedScripts } from './script/fold-imported-scripts.js';

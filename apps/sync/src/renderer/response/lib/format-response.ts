@@ -12,7 +12,7 @@ export function httpVersionLabel(version: '1.1' | '2'): string {
 export type StatusFamily =
     'client-error' | 'informational' | 'redirect' | 'server-error' | 'success';
 
-/** Which of the five hundreds a status belongs to; the schema keeps it between 100 and 599. */
+/** Which of the five hundreds a status belongs to; one past them reads as a server error. */
 export function statusFamilyOf(status: number): StatusFamily {
     if (status >= 500) {
         return 'server-error';
