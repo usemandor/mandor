@@ -1,5 +1,5 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { createLocalOrigin, createOrigin } from '@mandor/schema';
 import { bridge, pageViewStore, setPageShape, shellStore } from '@mandor/shell';
@@ -166,6 +166,27 @@ describe('the origins panel', () => {
             // Twice in the row: the column of the state and the line a narrow panel shows instead.
             expect(screen.getAllByText('No response')).toHaveLength(2);
         });
+    });
+
+    /** A check that the channel itself failed is an origin nobody reached, never one still asked. */
+    it('paints as not answering an origin whose check failed, telling only who asked', async () => {
+        vi.spyOn(fakeBridge.origin, 'check').mockResolvedValue(failure('unknown', 'boom'));
+
+        await panel();
+
+        await vi.waitFor(() => {
+            expect(screen.getAllByText('No response')).toHaveLength(2);
+        });
+        expect(screen.queryByText('Mandor could not complete the operation.')).toBeNull();
+
+        rowMenuOf('Team');
+        await act(() => {
+            fireEvent.click(screen.getByRole('menuitem', { name: 'Check connection' }));
+
+            return Promise.resolve();
+        });
+
+        expect(screen.getByText('Mandor could not complete the operation.')).toBeVisible();
     });
 
     it('renames a remote origin in place', async () => {

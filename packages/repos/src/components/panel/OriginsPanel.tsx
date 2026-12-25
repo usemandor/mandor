@@ -1,5 +1,11 @@
 import type { Origin } from '@mandor/schema';
-import { fireAndForget, selectConflicts, shellStore, useShellStore } from '@mandor/shell';
+import {
+    fireAndForget,
+    selectConflicts,
+    shellStore,
+    useFailureToast,
+    useShellStore,
+} from '@mandor/shell';
 import { Page } from '@mandor/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -28,24 +34,33 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
     const origins = useShellStore((state) => state.origins);
     const activeOriginId = useShellStore((state) => state.activeOriginId);
     const conflicts = useShellStore(selectConflicts);
+    const notifyFailure = useFailureToast();
     const [checks, setChecks] = useState<Record<string, OriginCheckState>>({});
     // Each remote origin is asked once as it appears; asking again is a menu action, not a habit.
     const asked = useRef<Set<string>>(new Set());
 
-    const check = useCallback((origin: Origin, attended: boolean): void => {
-        if (origin.kind === 'local') {
-            return;
-        }
+    const check = useCallback(
+        (origin: Origin, attended: boolean): void => {
+            if (origin.kind === 'local') {
+                return;
+            }
 
-        setChecks((before) => ({ ...before, [origin.id]: 'checking' }));
-        fireAndForget(
-            checkOrigin(origin.id, attended).then((result) => {
-                if (result.ok) {
-                    setChecks((before) => ({ ...before, [origin.id]: result.value.reachable }));
-                }
-            }),
-        );
-    }, []);
+            setChecks((before) => ({ ...before, [origin.id]: 'checking' }));
+            fireAndForget(
+                checkOrigin(origin.id, attended).then((result) => {
+                    // A check that failed on the way reached nobody: the row never stays asking.
+                    const reachable = result.ok && result.value.reachable;
+
+                    setChecks((before) => ({ ...before, [origin.id]: reachable }));
+
+                    if (!result.ok && attended) {
+                        notifyFailure(result.error.code);
+                    }
+                }),
+            );
+        },
+        [notifyFailure],
+    );
 
     const refresh = useCallback((): void => {
         fireAndForget(
