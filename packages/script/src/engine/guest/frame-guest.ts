@@ -26,7 +26,7 @@ export const DESCRIBE_THROWN = `(${DESCRIBE_WITH})(String, JSON.stringify)`;
 /**
  * The guest that ends the run: it reads a thrown value with the intrinsics it kept, and builds the
  * one JSON text the host reads. `run` is what the frame calls with the script. Needs `I`, `OUT`,
- * `ARGS`, `RESCUE`, `PENDING_MESSAGE` and `casesDone`.
+ * `ARGS`, `RESCUE`, `PENDING_MESSAGE` and `reportUnattended`.
  */
 export const FRAME_GUEST = `const describe = (${DESCRIBE_WITH})(I.toText, I.stringify);
 function finish(failed, thrown) {
@@ -36,30 +36,31 @@ function finish(failed, thrown) {
         result.error = describe(thrown);
     }
 
+    reportUnattended();
+
     return I.stringify(result);
 }
 
 let ended = null;
 
-// The run is over for the host when the script is, and every case it declared has ended too. When
-// nothing can move and a case still waits, the host asks for this: the output as it stands, with
-// that case marked as not finished, and the error of the script if the script itself is stuck.
-function stuck() {
+// The promise of the run never settles: the host asks for the output once nothing can move, with no
+// job left and no send unanswered, so what hangs from a send or a case nobody awaited is in it. A
+// case that still waits then stays as not finished, and a script that still waits is its error.
+function conclude() {
     return ended === null
         ? finish(true, { name: 'ScriptPending', message: PENDING_MESSAGE, stack: '' })
         : finish(ended.failed, ended.thrown);
 }
 
-I.define(globalThis, RESCUE, { value: stuck });
+I.define(globalThis, RESCUE, { value: conclude });
 
 return function run(user) {
-    return new I.Promise((resolve) => {
-        const end = (failed, thrown) => {
-            ended = { failed, thrown };
-            I.then(casesDone(), () => resolve(finish(failed, thrown)));
-        };
+    const end = (failed, thrown) => {
+        ended = { failed, thrown };
+    };
 
-        I.then(user(...ARGS), () => end(false), (thrown) => end(true, thrown));
-    });
+    I.then(user(...ARGS), () => end(false), (thrown) => end(true, thrown));
+
+    return new I.Promise(() => {});
 };
 `;

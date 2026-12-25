@@ -17,6 +17,10 @@ const I = {
     keys: Object.keys,
     isArray: Array.isArray,
     define: Object.defineProperty,
+    setPrototypeOf: Object.setPrototypeOf,
+    construct: Reflect.construct,
+    species: Symbol.species,
+    WeakMap,
     toObject: Object,
     Promise,
     resolve: Promise.resolve.bind(Promise),
@@ -36,5 +40,7 @@ const I = {
     tag: uncurry(Object.prototype.toString),
     toLower: uncurry(String.prototype.toLowerCase),
     then: uncurry(Promise.prototype.then),
+    mapGet: uncurry(WeakMap.prototype.get),
+    mapSet: uncurry(WeakMap.prototype.set),
 };
 `;

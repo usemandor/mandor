@@ -17,6 +17,7 @@ import { FRAME_GUEST } from './guest/frame-guest.js';
 import { INTRINSICS_GUEST } from './guest/intrinsics-guest.js';
 import { LINES_GUEST } from './guest/lines-guest.js';
 import { LISTS_GUEST } from './guest/lists-guest.js';
+import { PROMISE_GUEST } from './guest/promise-guest.js';
 import { REQUEST_GUEST } from './guest/request-guest.js';
 import { RESPONSE_ASSERTION_GUEST } from './guest/response-assertion-guest.js';
 import { RESPONSE_BODY_GUEST } from './guest/response-body-guest.js';
@@ -81,6 +82,7 @@ function guestOf(input: ScriptRunInput): string {
         `const PENDING_MESSAGE = ${JSON.stringify(PENDING_MESSAGE)};`,
         'const OUT = { effects: [], logs: [], tests: [] };',
         CONSOLE_GUEST,
+        PROMISE_GUEST,
         LISTS_GUEST,
         EFFECTS_GUEST,
         VARIABLES_GUEST,

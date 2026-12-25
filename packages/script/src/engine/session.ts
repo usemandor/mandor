@@ -169,11 +169,26 @@ const SETTLED: {
     },
 };
 
-/** Runs the jobs that are ready; a script that throws in one of them ends the run. */
-export function drainJobs(session: Session): RunResult | undefined {
-    const jobs = session.clock.measure(() => session.runtime.executePendingJobs());
+/** How many jobs run before the clock is asked again. */
+const JOB_BATCH = 1_000;
 
-    return jobs.error ? failure(session, jobs.error) : undefined;
+/**
+ * Runs the jobs that are ready; a script that throws in one of them ends the run. They go in
+ * batches: the stop of the clock can land in a job that has already queued the next one, and then
+ * that job alone fails and the chain goes on. Asking between batches ends it.
+ */
+export function drainJobs(session: Session): RunResult | undefined {
+    const { clock, runtime } = session;
+
+    while (!clock.interrupt() && runtime.hasPendingJob()) {
+        const jobs = clock.measure(() => runtime.executePendingJobs(JOB_BATCH));
+
+        if (jobs.error) {
+            return failure(session, jobs.error);
+        }
+    }
+
+    return undefined;
 }
 
 /** What a promise, or a plain value, ends on once every job that could settle it has run. */
