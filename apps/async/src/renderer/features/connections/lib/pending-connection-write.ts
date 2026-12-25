@@ -14,8 +14,8 @@ type Waiting = { scope: WorkspaceScope; changes: ConnectionWrite };
 
 const PENDING = createPendingWrites<string, Waiting>(writeNow);
 
-/** The last write of each connection that main has not answered yet. */
-const SENT = new Map<string, Promise<boolean>>();
+/** The connections whose last write was turned down. */
+const REFUSED = new Set<string>();
 
 /**
  * Saves a connection on its own: the edit lands in the record at once and travels to disk the
@@ -48,35 +48,14 @@ export function settlePendingConnectionWrites(): Promise<void> {
  * Sends what waits of one connection now and answers once its file has it, or false when the
  * write was turned down: whatever is written over the connection next cannot land before it.
  */
-export function settlePendingConnectionWrite(connectionId: string): Promise<boolean> {
-    const waiting = PENDING.waiting(connectionId);
+export async function settlePendingConnectionWrite(connectionId: string): Promise<boolean> {
+    REFUSED.delete(connectionId);
+    await PENDING.flush(connectionId);
 
-    if (waiting === undefined) {
-        return SENT.get(connectionId) ?? Promise.resolve(true);
-    }
-
-    PENDING.cancel(connectionId);
-
-    return send(connectionId, waiting);
+    return !REFUSED.has(connectionId);
 }
 
-async function writeNow(connectionId: string, waiting: Waiting): Promise<void> {
-    await send(connectionId, waiting);
-}
-
-function send(connectionId: string, waiting: Waiting): Promise<boolean> {
-    const sent = write(connectionId, waiting).finally(() => {
-        if (SENT.get(connectionId) === sent) {
-            SENT.delete(connectionId);
-        }
-    });
-
-    SENT.set(connectionId, sent);
-
-    return sent;
-}
-
-async function write(connectionId: string, { scope, changes }: Waiting): Promise<boolean> {
+async function writeNow(connectionId: string, { scope, changes }: Waiting): Promise<void> {
     const result = await asyncBridge.connection.update({
         ...scope,
         changes: onTheWire(changes),
@@ -84,10 +63,9 @@ async function write(connectionId: string, { scope, changes }: Waiting): Promise
     });
 
     if (!result.ok) {
+        REFUSED.add(connectionId);
         connectionsStore.getState().setConnectionError(connectionId, result.error.code);
     }
-
-    return result.ok;
 }
 
 /**
