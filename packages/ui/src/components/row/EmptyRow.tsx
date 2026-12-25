@@ -7,9 +7,10 @@ type EmptyRowProps = {
 };
 
 /**
- * An empty section of the lateral, said in up to two lines: cut at one, what it says is lost at the size the lateral opens with. It carries no way
- * out: the lateral is narrow, the section header already holds the button that fills it, and a
- * second one here would be the same action twice.
+ * An empty section of the lateral, said in up to two lines: cut at one, what it says is lost at
+ * the size the lateral opens with. It carries no way out: the lateral is narrow, the section
+ * header already holds the button that fills it, and a second one here would be the same action
+ * twice.
  */
 export function EmptyRow({ description, icon, title }: EmptyRowProps) {
     return (
