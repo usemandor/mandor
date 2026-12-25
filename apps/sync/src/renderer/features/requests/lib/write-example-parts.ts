@@ -28,6 +28,42 @@ function patchWindow(itemResource: string, parts: ExampleParts): void {
     }
 }
 
+/** When the last change asked of each request is over, well or badly. */
+const TURNS = new Map<string, Promise<unknown>>();
+
+/** Writes the examples of a request from inside a turn that already holds it. */
+export type ExampleWriter = (
+    itemResource: string,
+    change: (parts: ExampleParts) => ExampleParts,
+) => Promise<ErrorCode | null>;
+
+/**
+ * Runs `work` once every change asked before it on any of those requests is over: a change reads
+ * the file and writes it whole, so two at once would keep only the later one. The place in line
+ * is taken as it is asked, so changes land in the order they were made, and one that is refused
+ * or fails gives its turn back all the same.
+ */
+export async function inExampleTurn<T>(
+    items: readonly string[],
+    work: (write: ExampleWriter) => Promise<T>,
+): Promise<T> {
+    const before = items.flatMap((item) => TURNS.get(item) ?? []);
+    const turn = Promise.allSettled(before).then(() => work(writeInTurn));
+    const over = Promise.allSettled([turn]);
+
+    for (const item of items) {
+        TURNS.set(item, over);
+    }
+
+    try {
+        return await turn;
+    } finally {
+        for (const item of items.filter((each) => TURNS.get(each) === over)) {
+            TURNS.delete(item);
+        }
+    }
+}
+
 /**
  * The one place that writes the examples of a request, each with the schema of its answer. It
  * reads the file fresh, so what another view saved a moment ago is not stepped on, hands the
@@ -37,7 +73,14 @@ function patchWindow(itemResource: string, parts: ExampleParts): void {
  * examples under the request are the ones now on disk. Answers the code of the refusal, or
  * nothing once it is written.
  */
-export async function writeExampleParts(
+export function writeExampleParts(
+    itemResource: string,
+    change: (parts: ExampleParts) => ExampleParts,
+): Promise<ErrorCode | null> {
+    return inExampleTurn([itemResource], (write) => write(itemResource, change));
+}
+
+async function writeInTurn(
     itemResource: string,
     change: (parts: ExampleParts) => ExampleParts | null,
 ): Promise<ErrorCode | null> {
