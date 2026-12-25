@@ -1,18 +1,24 @@
+const COMMENT = /<!--[\s\S]*?-->/.source;
+const INSTRUCTION = /<\?[\s\S]*?\?>/.source;
+const QUOTED = /"[^"]*"|'[^']*'/.source;
+
+/*
+ * The rules that hold others are written as a run of plain characters and then, over and over,
+ * one thing that is not plain and another run: no stretch can be split two ways, so a text that
+ * fits none fails at once instead of trying every split.
+ */
+const SUBSET = `\\[[^\\]"'<]*(?:(?:${COMMENT}|${INSTRUCTION}|${QUOTED}|<(?!!--|\\?))[^\\]"'<]*)*\\]`;
+const DOCTYPE = `<!DOCTYPE[^["'>]*(?:(?:${QUOTED}|${SUBSET})[^["'>]*)*>`;
+const TAG = `<(?![!?])[^"'<>]*(?:(?:${QUOTED})[^"'<>]*)*>`;
+
 /**
  * One piece of a well-formed XML text: a comment, a data section, an instruction, the document
  * type with its own subset, a tag, or the text between two of them.
  */
 const PIECE = new RegExp(
-    [
-        /<!--[\s\S]*?-->/,
-        /<!\[CDATA\[[\s\S]*?\]\]>/,
-        /<\?[\s\S]*?\?>/,
-        /<!DOCTYPE(?:"[^"]*"|'[^']*'|\[(?:<!--[\s\S]*?-->|"[^"]*"|'[^']*'|[^\]"'<]+|<)*\]|[^["'>]+)*>/,
-        /<(?:"[^"]*"|'[^']*'|[^"'<>]+)*>/,
-        /[^<]+/,
-    ]
-        .map((rule) => rule.source)
-        .join('|'),
+    [COMMENT, /<!\[CDATA\[[\s\S]*?\]\]>/.source, INSTRUCTION, DOCTYPE, TAG, /[^<]+/.source].join(
+        '|',
+    ),
     'g',
 );
 
@@ -101,16 +107,30 @@ function laidOut(node: XmlNode, depth: number, unit: string, source: string): st
     return [pad + node.open, ...inner, pad + node.close].join('\n');
 }
 
-/**
- * A well-formed XML text level by level, moving only the space between tags: what an element
- * holds as data is never touched. `unit` is what one level steps in by.
- */
-export function xmlLayout(source: string, unit: string): string {
+/** The pieces put where they belong. */
+function treeOf(pieces: readonly RegExpExecArray[]): XmlElement {
     const document = elementAt('', 0);
     const stack = [document];
 
-    for (const match of source.matchAll(PIECE)) {
+    for (const match of pieces) {
         read(stack, match[0], match.index);
+    }
+
+    return document;
+}
+
+/**
+ * A well-formed XML text level by level, moving only the space between tags: what an element
+ * holds as data is never touched. `unit` is what one level steps in by. A text with a stretch no
+ * piece reads comes back as it was: laying it out would lose some of it.
+ */
+export function xmlLayout(source: string, unit: string): string {
+    const pieces = [...source.matchAll(PIECE)];
+    const covered = pieces.reduce((length, match) => length + match[0].length, 0);
+    const document = covered === source.length ? treeOf(pieces) : null;
+
+    if (document === null) {
+        return source;
     }
 
     return document.children.map((node) => laidOut(node, 0, unit, source)).join('\n');

@@ -51,6 +51,25 @@ describe('laying out xml', () => {
         );
     });
 
+    it('reads an instruction inside the document type, quotes and all', () => {
+        const doctype = "<!DOCTYPE a [<?x don't do ?> <!ELEMENT a ANY>]>";
+
+        expect(xmlLayout(`${doctype}<a><b/></a>`, UNIT)).toBe(`${doctype}\n<a>\n  <b/>\n</a>`);
+    });
+
+    it('leaves a text with a stretch it cannot read as it came', () => {
+        const unread = '<a><b/></a> <';
+
+        expect(xmlLayout(unread, UNIT)).toBe(unread);
+    });
+
+    /** A rule that can split a run two ways would try every split before giving up. */
+    it('gives up at once on a document type that never closes', () => {
+        const open = `<!DOCTYPE a [ ' ${'palabra '.repeat(500)}`;
+
+        expect(xmlLayout(open, UNIT)).toBe(open);
+    });
+
     it('lays out its own answer the same way', () => {
         const once = xmlLayout('<a><b><c>1  2</c></b></a>', '\t');
 
