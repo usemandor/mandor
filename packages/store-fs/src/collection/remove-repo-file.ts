@@ -6,25 +6,18 @@ import { isMissing } from '../disk/is-missing.js';
 /** `workspaces/<id>/collections`: what hangs below it are folders of the tree; it is not one. */
 const COLLECTIONS_DEPTH = 3;
 
-const NOT_EMPTY: ReadonlySet<unknown> = new Set(['ENOTEMPTY', 'EEXIST']);
-
-/** Whether the folder is gone: one that holds something is left where it is. */
+/**
+ * Whether the folder is gone. One that holds something stays, and so does one the system will not
+ * give up because another program holds it: the file is out already, and that is what was asked.
+ */
 async function goneIfEmpty(folder: string): Promise<boolean> {
     try {
         await rmdir(folder);
+
+        return true;
     } catch (error) {
-        if (isMissing(error)) {
-            return true;
-        }
-
-        if (error instanceof Error && 'code' in error && NOT_EMPTY.has(error.code)) {
-            return false;
-        }
-
-        throw error;
+        return isMissing(error);
     }
-
-    return true;
 }
 
 /**
