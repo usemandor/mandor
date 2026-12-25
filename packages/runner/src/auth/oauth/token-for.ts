@@ -90,25 +90,11 @@ async function refreshedOrGranted(
     stale: StoredToken | undefined,
 ): Promise<StoredToken> {
     const refreshed =
-        stale?.refreshToken === undefined ? null : await refreshOrNull(input, stale.refreshToken);
+        stale?.refreshToken === undefined
+            ? null
+            : await requestRefresh(input.auth, stale.refreshToken, input.signal, input.fetch);
 
     return refreshed ?? grant(input);
-}
-
-/** Nothing when the refresh token is refused; a cancellation is not a refusal and goes on up. */
-async function refreshOrNull(
-    input: TokenForInput,
-    refreshToken: string,
-): Promise<StoredToken | null> {
-    try {
-        return await requestRefresh(input.auth, refreshToken, input.signal, input.fetch);
-    } catch (error) {
-        if (error instanceof AuthTokenError && error.code === 'auth-cancelled') {
-            throw error;
-        }
-
-        return null;
-    }
 }
 
 function grant(input: TokenForInput): Promise<StoredToken> {

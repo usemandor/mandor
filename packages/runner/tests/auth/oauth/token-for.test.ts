@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { tokenKey } from '../../../src/auth/oauth/token-key.js';
+import { tokenKey, tokenKeyOfAuth } from '../../../src/auth/oauth/token-key.js';
 import { tokenFor, type SignIn } from '../../../src/auth/oauth/token-for.js';
 import { memoryTokenStore, type TokenStore } from '../../../src/auth/oauth/token-store.js';
 import { forgetSessionSecrets, sessionSecrets } from '../../../src/secret/session-secrets.js';
@@ -207,6 +207,21 @@ describe('tokenFor with the authorization code flow', () => {
             code: 'auth-interactive',
         });
         expect(server.requests).toHaveLength(0);
+    });
+
+    /** A network that is down says nothing of the permission: no browser is opened over it. */
+    it('fails when the renewal cannot reach the server, without asking to sign in', async () => {
+        const signIn = vi.fn<SignIn>();
+        const key = tokenKeyOfAuth(pkce(), WORKSPACE, 'staging');
+        const stale = { accessToken: 'stale', refreshToken: 'the-refresh', expiresAt: 0 };
+        const request = { ...input(), auth: pkce(), oauth: { store, signIn } };
+
+        await store.write(ROOT, key, stale);
+        await server.close();
+
+        await expect(tokenFor(request)).rejects.toMatchObject({ code: 'auth-token-failed' });
+        expect(signIn).not.toHaveBeenCalled();
+        expect(await store.read(ROOT, key)).toEqual(stale);
     });
 
     it('signs in once, with the resolved level, and serves the store afterwards', async () => {
