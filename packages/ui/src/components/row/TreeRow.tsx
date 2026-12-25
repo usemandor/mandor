@@ -27,8 +27,8 @@ type TreeRowProps = PropsWithChildren<{
  * `chevrons` has each folder draw its mark there, turned by whether the folder is open; the
  * mark is pressed to fold the line and never to open it, and the side arrows do it from the
  * keyboard. Where it is off, folding is the click on the folder itself: the owner decides what
- * activating a line means, and for a folder it means folding. Without `chevrons` the gutter stays empty, as in the lateral, where the header
- * of the section above carries the only chevron.
+ * activating a line means, and for a folder it means folding. Without `chevrons` the gutter stays
+ * empty, as in the lateral, where the header of the section above carries the only chevron.
  *
  * Everything after the gutter is written by the caller: the glyph of the node, its `RowLabel` or
  * the field that renames it, the menu that acts on it. What the row is called comes from that

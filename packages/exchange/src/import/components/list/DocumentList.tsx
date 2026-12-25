@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Tree } from '@mandor/ui';
+import { StatusText, Tree } from '@mandor/ui';
 import { useMemo, type ComponentType } from 'react';
 import { useStore } from 'zustand';
 
@@ -30,10 +30,8 @@ type DocumentListProps = {
  * it, the arrows walk it, space and Enter mark, and only the lines on screen are drawn.
  */
 export function DocumentList({ filter, formats }: DocumentListProps) {
-    const messages = useMessages('import');
     const rows = useListedRows();
     const byId = useStore(importRowsStore, (state) => state.byId);
-    const toggle = useStore(importRowsStore, (state) => state.toggle);
     const lines = useMemo(
         () => documentLines(documentGroups(rows, formats), byId, filter),
         [byId, filter, formats, rows],
@@ -44,41 +42,48 @@ export function DocumentList({ filter, formats }: DocumentListProps) {
             className="flex min-h-0 flex-1 flex-col rounded-panel border border-border-subtle p-1.5 in-data-dropping:border-solid-accent in-data-dropping:bg-surface-accent-tint"
             data-part="import-list"
         >
-            <NothingNamed shown={lines.length === 0} />
-            <Tree
-                flat
-                label={messages('tree')}
-                lines={lines}
-                onActivate={(id) => {
-                    toggle(lines.find((line) => line.id === id)?.documents ?? []);
-                }}
-                onExpandedChange={() => undefined}
-            >
-                {lines.map((line) => {
-                    const Line = LINES[line.kind];
-
-                    return (
-                        <Line
-                            documents={line.documents}
-                            id={line.id}
-                            key={line.id}
-                            kind={line.kind}
-                            level={line.level}
-                            name={line.name}
-                        />
-                    );
-                })}
-            </Tree>
+            <DocumentLines lines={lines} />
         </div>
     );
 }
 
-function NothingNamed({ shown }: { shown: boolean }) {
+/** The lines, or that nothing goes by what was typed: there is always one or the other. */
+function DocumentLines({ lines }: { lines: readonly DocumentLine[] }) {
     const messages = useMessages('import');
+    const toggle = useStore(importRowsStore, (state) => state.toggle);
 
-    if (!shown) {
-        return null;
+    if (lines.length === 0) {
+        return (
+            <StatusText className="m-auto text-text-secondary">
+                {messages('nothingNamed')}
+            </StatusText>
+        );
     }
 
-    return <p className="m-auto text-text-secondary">{messages('nothingNamed')}</p>;
+    return (
+        <Tree
+            flat
+            label={messages('tree')}
+            lines={lines}
+            onActivate={(id) => {
+                toggle(lines.find((line) => line.id === id)?.documents ?? []);
+            }}
+            onExpandedChange={() => undefined}
+        >
+            {lines.map((line) => {
+                const Line = LINES[line.kind];
+
+                return (
+                    <Line
+                        documents={line.documents}
+                        id={line.id}
+                        key={line.id}
+                        kind={line.kind}
+                        level={line.level}
+                        name={line.name}
+                    />
+                );
+            })}
+        </Tree>
+    );
 }

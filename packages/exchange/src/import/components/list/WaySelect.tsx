@@ -38,7 +38,7 @@ export function WaySelect({ id }: WaySelectProps) {
                         name: row.name,
                         way: messages(WAYS[way].short),
                     })}
-                    className="text-xs text-text-secondary"
+                    className="pe-1 text-xs text-text-secondary"
                     data-part="way-select"
                     onClick={(event) => {
                         event.stopPropagation();

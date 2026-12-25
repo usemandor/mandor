@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { CircleSlashIcon } from '@mandor/icons';
-import { RowLabel, TreeRow } from '@mandor/ui';
+import { RowLabel, Tooltip, TreeRow } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { importRowsStore } from '../../import-rows-store.js';
@@ -20,13 +20,15 @@ export function TornRow({ id, name }: DocumentLine) {
                 <CircleSlashIcon size="sm" />
             </LineMark>
             <RowLabel className="text-text-secondary">{name}</RowLabel>
-            <span
-                aria-hidden
-                className="ms-auto max-w-3/5 min-w-0 truncate ps-2 text-xs text-text-secondary"
-                data-part="line-reason"
-            >
-                {reason}
-            </span>
+            <Tooltip content={reason} whenCut>
+                <span
+                    aria-hidden
+                    className="ms-auto max-w-3/5 min-w-0 truncate ps-2 text-xs text-text-secondary"
+                    data-part="line-reason"
+                >
+                    {reason}
+                </span>
+            </Tooltip>
         </TreeRow>
     );
 }
