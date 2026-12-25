@@ -1,6 +1,6 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { Origin } from '@mandor/schema';
-import { fireAndForget, shellStore, useFailureToast } from '@mandor/shell';
+import { fireAndForget, useFailureToast } from '@mandor/shell';
 import { useState } from 'react';
 
 import { emptyOrigin } from '../lib/empty-origin.js';
@@ -59,12 +59,9 @@ export function useOriginActions({ activeOriginId, onSwitch, refresh }: OriginAc
         setEmptying(null);
         fireAndForget(
             emptyOrigin(origin.id).then((result) => {
+                // The window hears from main what was emptied, and reads it again.
                 if (result.ok) {
                     refresh();
-
-                    if (origin.id === activeOriginId) {
-                        fireAndForget(shellStore.getState().loadSession(origin.id));
-                    }
                 } else {
                     reportFailure(result.error.code);
                 }

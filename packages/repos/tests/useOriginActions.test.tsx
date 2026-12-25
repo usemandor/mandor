@@ -86,6 +86,23 @@ describe('useOriginActions', () => {
         expect(empty).toHaveBeenCalledWith({ id: TEAM.id });
     });
 
+    /** Its saved session still names the workspaces just emptied: main tells the window instead. */
+    it('does not restore the saved session over the origin it just emptied', async () => {
+        const refresh = vi.fn();
+        const load = vi.spyOn(fakeBridge.session, 'load');
+        const hook = hookOf(TEAM.id, vi.fn(), refresh);
+
+        vi.spyOn(fakeBridge.origin, 'empty').mockResolvedValue(success({}));
+        act(() => {
+            hook.result.current.actions.confirmEmpty(TEAM);
+        });
+
+        await waitFor(() => {
+            expect(refresh).toHaveBeenCalled();
+        });
+        expect(load).not.toHaveBeenCalled();
+    });
+
     it('goes back to the local origin when the one in use is removed', async () => {
         const onSwitch = vi.fn();
         const remove = vi.spyOn(fakeBridge.origin, 'remove').mockResolvedValue(success({}));

@@ -104,7 +104,7 @@ function pushChanges(changes: ChangedEntity[]): void {
     }
 }
 
-/** Tells the window what an import wrote, when it wrote into the origin on screen. */
+/** Tells the window what main itself wrote, an import or an emptying, in the origin on screen. */
 export function announceImport(root: string, changes: ChangedEntity[]): void {
     if (running?.root === root) {
         pushChanges(changes);
