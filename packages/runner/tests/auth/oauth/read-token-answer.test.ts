@@ -15,6 +15,8 @@ const AUTH = {
     clientAuth: 'basic' as const,
 };
 
+const TOKEN = '{"access_token":"tok","token_type":"Bearer","expires_in":60}';
+
 function answering(status: number, body: string, type = 'application/json') {
     return () => Promise.resolve(new Response(body, { status, headers: { 'content-type': type } }));
 }
@@ -27,8 +29,23 @@ afterEach(() => {
     forgetSessionSecrets();
 });
 
+describe('a token that comes another way', () => {
+    it.each([201, 202])('is kept when it arrives with a %i', async (status) => {
+        await expect(granted(status, TOKEN)).resolves.toMatchObject({ accessToken: 'tok' });
+    });
+
+    it('is kept when it arrives as a form, as GitHub writes it', async () => {
+        const form = 'access_token=tok&token_type=bearer&scope=';
+
+        await expect(
+            granted(200, form, 'application/x-www-form-urlencoded; charset=utf-8'),
+        ).resolves.toMatchObject({ accessToken: 'tok' });
+    });
+});
+
 describe('a token the server refuses', () => {
     const REASON = '{"error":"invalid_client","error_description":"Unknown client"}';
+    const FORM = 'error=bad_verification_code&error_description=The+code+is+old';
 
     it.each([
         ['a 400', 400, REASON, 'HTTP 400: invalid_client, Unknown client'],
@@ -41,6 +58,14 @@ describe('a token the server refuses', () => {
             code: 'auth-token-failed',
             message: said,
         });
+    });
+
+    it('says why when the refusal is a form', async () => {
+        await expect(granted(200, FORM, 'application/x-www-form-urlencoded')).rejects.toMatchObject(
+            {
+                message: 'HTTP 200: bad_verification_code, The code is old',
+            },
+        );
     });
 
     it('says why when the 401 also names a challenge', async () => {

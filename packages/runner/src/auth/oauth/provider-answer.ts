@@ -21,10 +21,11 @@ const grantedSchema = z.object({
 
 /**
  * A token endpoint answer as the standard writes it: the token, its life and its renewal, always
- * sent as a bearer. Refusals, and an answer with no token to keep, pass as they came.
+ * sent as a bearer, whether it came with a 200 or a 201, in JSON or as a form. Refusals, and an
+ * answer with no token to keep, pass as they came.
  */
 export async function tokenAnswerOf(response: Response): Promise<Response> {
-    if (response.status !== 200) {
+    if (!response.ok) {
         return response;
     }
 
@@ -46,10 +47,18 @@ export function redirectAnswerOf(parameters: URLSearchParams): URLSearchParams {
     return answer;
 }
 
-/** The body as JSON, leaving it unread for whoever judges an answer that is not one. */
+/**
+ * The object a body writes, in JSON or as a form, leaving it unread for whoever judges an answer
+ * that writes none.
+ */
 export async function bodyOf(response: Response): Promise<unknown> {
+    const type = response.headers.get('content-type') ?? '';
+    const copy = response.clone();
+
     try {
-        return await response.clone().json();
+        return type.includes('application/x-www-form-urlencoded')
+            ? Object.fromEntries(new URLSearchParams(await copy.text()))
+            : await copy.json();
     } catch {
         return null;
     }
