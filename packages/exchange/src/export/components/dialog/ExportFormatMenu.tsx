@@ -46,7 +46,7 @@ export function ExportFormatMenu({ formats, onChange, value }: ExportFormatMenuP
                     <ChevronDownIcon size="sm" />
                 </Button>
             </MenuTrigger>
-            <MenuContent fitTrigger>
+            <MenuContent fitTrigger="start">
                 {formats.map(({ id, label }) => (
                     <MenuItem
                         checked={id === value}

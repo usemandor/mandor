@@ -96,13 +96,13 @@ describe('a menu written as a tree of parts', () => {
     });
 
     /** The width itself is the stylesheet's: it reads the trigger's measure from the library. */
-    it('asks to be as wide as its trigger only when told to', async () => {
+    it.each(['start', 'end'] as const)('lines up with the %s of its trigger', async (edge) => {
         render(
             <Menu>
                 <MenuTrigger>
                     <Button>Formato</Button>
                 </MenuTrigger>
-                <MenuContent fitTrigger>
+                <MenuContent fitTrigger={edge}>
                     <MenuItem onSelect={vi.fn()}>OpenAPI</MenuItem>
                 </MenuContent>
             </Menu>,
@@ -112,7 +112,8 @@ describe('a menu written as a tree of parts', () => {
 
         await screen.findByRole('menuitem', { name: 'OpenAPI' });
 
-        expect(byPart('menu-content')).toHaveAttribute('data-fit-trigger', '');
+        expect(byPart('menu-content')).toHaveAttribute('data-fit-trigger', edge);
+        expect(byPart('menu-content')).toHaveAttribute('data-align', edge);
     });
 
     it('opens context menu items over the surface it wraps', async () => {

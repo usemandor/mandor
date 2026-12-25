@@ -41,7 +41,7 @@ export function FrameViewMenu({ onChange, value }: FrameViewMenuProps) {
                     <ChevronDownIcon size="sm" />
                 </Button>
             </MenuTrigger>
-            <MenuContent fitTrigger>
+            <MenuContent fitTrigger="start">
                 {[TEXT_VIEWS, BYTE_VIEWS].map((group, index) => (
                     <Fragment key={group[0]}>
                         <GroupRule first={index === 0} />

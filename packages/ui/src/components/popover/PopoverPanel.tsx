@@ -17,6 +17,8 @@ const SHAPES = {
 } as const;
 
 type PopoverPanelProps = PropsWithChildren<{
+    /** The edge of the trigger it lines up with. A trigger at the end of its row takes `end`. */
+    align?: 'end' | 'start' | undefined;
     /**
      * Whether the panel takes the focus when it opens. A panel the user asked for takes it;
      * a panel the pointer opened leaves it where it was — the field under it is still being
@@ -31,6 +33,7 @@ type PopoverPanelProps = PropsWithChildren<{
 
 /** What the popover opens: a small form, named so it can be reached without seeing it. */
 export function PopoverPanel({
+    align = 'start',
     autofocus = true,
     children,
     label,
@@ -40,7 +43,7 @@ export function PopoverPanel({
     return (
         <PopoverPrimitive.Portal>
             <PopoverPrimitive.Content
-                align="start"
+                align={align}
                 aria-label={label}
                 className={cn(
                     'z-popover',

@@ -67,6 +67,26 @@ describe('the floating surface primitives', () => {
         );
     });
 
+    it('lines up with the end of a trigger that stands at the end of its row', async () => {
+        render(
+            <Popover>
+                <PopoverTrigger>
+                    <Button>Detalle</Button>
+                </PopoverTrigger>
+                <PopoverPanel align="end" label="Lo que se pierde">
+                    <div>Cookies</div>
+                </PopoverPanel>
+            </Popover>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Detalle' }));
+
+        expect(await screen.findByRole('dialog', { name: 'Lo que se pierde' })).toHaveAttribute(
+            'data-align',
+            'end',
+        );
+    });
+
     it('is as wide as a floating notice when it holds the record of them', async () => {
         render(
             <Popover open>

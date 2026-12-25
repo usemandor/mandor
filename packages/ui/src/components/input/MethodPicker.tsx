@@ -88,7 +88,7 @@ export function MethodPicker({
                     <ChevronDownIcon size="sm" />
                 </Button>
             </MenuTrigger>
-            <MenuContent fitTrigger>
+            <MenuContent fitTrigger="start">
                 {listed.map((method) => (
                     <MenuItem
                         checked={method === value}

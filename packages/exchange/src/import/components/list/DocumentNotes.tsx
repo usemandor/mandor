@@ -36,7 +36,7 @@ export function DocumentNotes({ id }: DocumentNotesProps) {
                     tabIndex={-1}
                 />
             </PopoverTrigger>
-            <PopoverPanel label={label}>
+            <PopoverPanel align="end" label={label}>
                 <ul className="flex flex-col gap-gap-control leading-normal">
                     {notes.map((note) => (
                         <li key={JSON.stringify(note)}>

@@ -51,7 +51,7 @@ export function WaySelect({ id }: WaySelectProps) {
                     <ChevronDownIcon size="xs" />
                 </Button>
             </MenuTrigger>
-            <MenuContent>
+            <MenuContent fitTrigger="end">
                 {ORDER.map((each) => (
                     <MenuItem
                         checked={each === way}
