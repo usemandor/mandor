@@ -11,6 +11,26 @@ const STEPS = /"[^"\\\n]*(?:\\.[^"\\\n]*)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\/|[[\]{}]/
 
 const DEPTH_STEP: Partial<Record<string, number>> = { '[': 1, '{': 1, ']': -1, '}': -1 };
 
+/** The values that hold others, out of a list of them. */
+function containersIn(values: readonly unknown[]): object[] {
+    return values.filter((value): value is object => typeof value === 'object' && value !== null);
+}
+
+/** The same ceiling for a value already parsed, walked level by level so nothing overflows. */
+export function valueNestsTooDeep(value: unknown): boolean {
+    let level = containersIn([value]);
+
+    for (let depth = 0; level.length > 0; depth += 1) {
+        if (depth === MAX_NESTING) {
+            return true;
+        }
+
+        level = containersIn(level.flatMap((container): unknown[] => Object.values(container)));
+    }
+
+    return false;
+}
+
 /** Whether a text opens more levels than `MAX_NESTING`, read without parsing it. */
 export function nestsTooDeep(text: string): boolean {
     let depth = 0;

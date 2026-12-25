@@ -66,6 +66,14 @@ describe('judging the frames that arrive', () => {
         expect(await judgeInbound({ id: 'c' }, recordOf(RIGHT))).toEqual([]);
     });
 
+    it('judges nothing of a frame nested past what a document is read at', async () => {
+        provide(SCHEMA);
+
+        const deep = `{"event": "pedidos", "id": ${'['.repeat(3_000)}${']'.repeat(3_000)}}`;
+
+        expect(await judgeInbound({ id: 'deep' }, recordOf(deep))).toEqual([]);
+    });
+
     /** Silence, never an invented warning: nobody to ask means nothing to refuse. */
     it('judges nothing while no one registered schemas', async () => {
         expect(await judgeInbound({ id: 'd' }, recordOf(WRONG))).toEqual([]);

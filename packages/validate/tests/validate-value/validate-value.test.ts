@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { MAX_NESTING } from '../../src/json-nesting/json-nesting.js';
 import { validateValue } from '../../src/validate-value/validate-value.js';
 import { issuesOf } from '../support/issues-of.js';
 
@@ -89,5 +90,27 @@ describe('validateValue', () => {
 
     it('accepts a value its format describes', () => {
         expect(issuesOf({ format: 'date-time' }, '2026-10-23T10:00:00Z')).toEqual([]);
+    });
+});
+
+/** Arrays all the way down: the schema follows the value however deep it goes. */
+const RECURSIVE = {
+    $defs: { list: { items: { $ref: '#/$defs/list' }, type: 'array' } },
+    $ref: '#/$defs/list',
+};
+
+/** A number at the bottom of `depth` arrays, which the schema refuses when it gets there. */
+function buried(depth: number): unknown {
+    return JSON.parse(`${'['.repeat(depth)}1${']'.repeat(depth)}`);
+}
+
+describe('validateValue of a value nested past what a document is read at', () => {
+    it('judges one that reaches the ceiling', () => {
+        expect(issuesOf(RECURSIVE, buried(MAX_NESTING))).toHaveLength(1);
+    });
+
+    it('says nothing of one that passes it, however far, instead of overflowing', () => {
+        expect(issuesOf(RECURSIVE, buried(MAX_NESTING + 1))).toEqual([]);
+        expect(issuesOf(RECURSIVE, buried(20_000))).toEqual([]);
     });
 });
