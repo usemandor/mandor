@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ClientTls } from '../../src/client/client-network.js';
+import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import { watchWsClient } from '../support/ws-client-watch.js';
 import { startEchoServer } from '../support/echo-server.js';
 import {
@@ -168,5 +169,22 @@ describe('the network a websocket dials through', () => {
             expect(await silent.held()).toBe(0);
         });
         watched.client.dispose();
+    });
+
+    /** As real servers fail them: neither error names its cause the way a system call does. */
+    it('says why for TLS at a plain port and for a SOCKS proxy nobody listens at', async () => {
+        const server = await started(startEchoServer());
+        const plain = watchWsClient(server.url.replace('ws://', 'wss://'));
+        const proxied = watchWsClient(server.url, { proxy: { url: 'socks5://127.0.0.1:1' } });
+
+        plain.client.open();
+        proxied.client.open();
+
+        await vi.waitFor(() => {
+            expect(plain.errors.map(socketFailureReasonOf)).toEqual(['tls']);
+            expect(proxied.errors.map(socketFailureReasonOf)).toEqual(['refused']);
+        });
+        plain.client.dispose();
+        proxied.client.dispose();
     });
 });
