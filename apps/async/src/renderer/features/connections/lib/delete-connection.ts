@@ -3,6 +3,7 @@ import { selectGroupOfTab, shellStore } from '@mandor/shell';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { forgetConnectionWrites } from './pending-connection-write.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /**
@@ -18,6 +19,8 @@ export async function deleteConnection(scope: WorkspaceScope, connectionId: stri
 
         return;
     }
+
+    forgetConnectionWrites(scope, connectionId);
 
     const group = selectGroupOfTab(shellStore.getState(), connectionId);
 

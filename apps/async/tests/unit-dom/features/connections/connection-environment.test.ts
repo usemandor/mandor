@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
-import { scheduleConnectionWrite } from '../../../../src/renderer/features/connections/lib/pending-connection-write.js';
+import {
+    scheduleConnectionWrite,
+    settlePendingConnectionWrites,
+} from '../../../../src/renderer/features/connections/lib/pending-connection-write.js';
 import { updateConnectionEnvironment } from '../../../../src/renderer/features/connections/lib/update-connection-environment.js';
 
 import { fakeConnection } from './support/fake-connections.js';
@@ -23,6 +26,12 @@ beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
     envStore.getState().reset();
+});
+
+/** A write a test left refused goes out to the double, so no other test carries it. */
+afterEach(async () => {
+    vi.restoreAllMocks();
+    await settlePendingConnectionWrites();
 });
 
 /** A live connection that pinned `own`, with the window on `dev`; what saving `next` does. */

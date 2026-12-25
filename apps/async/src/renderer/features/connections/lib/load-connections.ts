@@ -5,6 +5,7 @@ import { createLatestRead } from '@mandor/shell';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { forgetConnectionWrites, owedConnectionChanges } from './pending-connection-write.js';
 import { releaseNamesakes } from './release-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
@@ -25,19 +26,27 @@ export async function loadConnections(
 
     if (result.ok && latest()) {
         releaseNamesakes(scope.workspaceId, result.value);
-        showNewer(result.value, shown);
+        showNewer(scope, result.value, shown);
     }
 
     return result;
 }
 
-function showNewer(read: readonly Connection[], shown: readonly Connection[]): void {
+function showNewer(
+    scope: WorkspaceScope,
+    read: readonly Connection[],
+    shown: readonly Connection[],
+): void {
     const store = connectionsStore.getState();
     const held = store.connections;
     const born = held.filter((now) => !holds(shown, now) && !holds(read, now));
     const kept = read.filter((each) => !holds(shown, each) || holds(held, each));
 
-    store.setConnections(kept.map((each) => newerOf(each, shown, held)));
+    for (const gone of shown.filter((each) => !holds(read, each) && !holds(born, each))) {
+        forgetConnectionWrites(scope, gone.id);
+    }
+
+    store.setConnections(kept.map((each) => owedOver(scope, newerOf(each, shown, held))));
 
     for (const connection of born) {
         store.upsertConnection(connection);
@@ -56,4 +65,11 @@ function newerOf(
     const now = held.find(({ id }) => id === read.id);
 
     return now === undefined || shown.includes(now) ? read : now;
+}
+
+/** What the file has not taken yet was typed all the same: the read does not undo it. */
+function owedOver(scope: WorkspaceScope, connection: Connection): Connection {
+    const owed = owedConnectionChanges(scope, connection.id);
+
+    return Object.keys(owed).length === 0 ? connection : { ...connection, ...owed };
 }

@@ -7,7 +7,7 @@ import { connectionsStore } from '../connections-store.js';
 import { connectionEnvironmentId } from './connection-environment-id.js';
 import { isLive } from './live-state.js';
 import { openSocket } from './open-socket.js';
-import { settlePendingConnectionWrite } from './pending-connection-write.js';
+import { owedConnectionChanges, settlePendingConnectionWrite } from './pending-connection-write.js';
 import { toggleConnection } from './toggle-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
@@ -27,7 +27,7 @@ export async function updateConnectionEnvironment(
     connection: Connection,
     environmentId: string | null,
 ): Promise<void> {
-    if (!(await settlePendingConnectionWrite(connection.id))) {
+    if (!(await settlePendingConnectionWrite(scope, connection.id))) {
         return;
     }
 
@@ -47,9 +47,12 @@ export async function updateConnectionEnvironment(
         return;
     }
 
-    store.upsertConnection(result.value);
+    // What main turned down is still on screen: the record of the file does not have it.
+    const saved = { ...result.value, ...owedConnectionChanges(scope, connection.id) };
 
-    const rules = connectionEnvironmentId(envStore.getState(), scope.workspaceId, result.value);
+    store.upsertConnection(saved);
+
+    const rules = connectionEnvironmentId(envStore.getState(), scope.workspaceId, saved);
 
     if (!live || rules === ruled) {
         return;
@@ -57,6 +60,6 @@ export async function updateConnectionEnvironment(
 
     // The close asked for here is a close, not a fault: the manager tells them apart to decide
     // whether to reconnect on its own, and this one already has its reopening.
-    await toggleConnection(result.value, true, scope);
-    await openSocket(result.value, scope);
+    await toggleConnection(saved, true, scope);
+    await openSocket(saved, scope);
 }

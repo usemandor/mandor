@@ -54,6 +54,24 @@ describe('the edits on their way to disk', () => {
         expect(written).toEqual([['notes', 'two']]);
     });
 
+    /** What main turned down stays for the next edit or the next flush, and never retries alone. */
+    it('holds what it is told to with no timer, until a flush sends it', async () => {
+        const written: Written[] = [];
+        const writes = writingTo(written);
+
+        writes.schedule('notes', 'one');
+        writes.hold('notes', 'kept');
+        vi.advanceTimersByTime(10 * AFTER_THE_PAUSE);
+
+        expect(written).toEqual([]);
+        expect(writes.waiting('notes')).toBe('kept');
+
+        await writes.flush('notes');
+
+        expect(written).toEqual([['notes', 'kept']]);
+        expect(writes.waiting('notes')).toBeUndefined();
+    });
+
     it('waits the pause it was given, when one keystroke is not the end of the typing', () => {
         const written: string[] = [];
         const writes = createPendingWrites<string, string>((_key, text) => {

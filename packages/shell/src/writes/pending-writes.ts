@@ -7,12 +7,15 @@ const QUIET = 400;
 /** Every kind of edit on its way to disk, so the window can send them all out at once. */
 const KINDS = new Set<() => Promise<void>>();
 
-type Waiting<Value> = { timer: ReturnType<typeof setTimeout>; value: Value };
+/** With no timer, what waits is held: only a flush or the next edit of its key sends it. */
+type Waiting<Value> = { timer: ReturnType<typeof setTimeout> | undefined; value: Value };
 
 /** The edits of one kind of file on their way to disk, one per key. */
 export type PendingWrites<Key extends string, Value> = {
     /** Waits for the typing to stop: a new edit of the key replaces the one waiting. */
     schedule: (key: Key, value: Value) => void;
+    /** Keeps what could not be written, with no timer of its own: it leaves with what comes next. */
+    hold: (key: Key, value: Value) => void;
     /** What the key waits to write, so a new edit can build on it. */
     waiting: (key: Key) => Value | undefined;
     /** Drops what the key waits to write, so a revert is not undone a moment after it lands. */
@@ -94,6 +97,10 @@ export function createPendingWrites<Key extends string, Value>(
             }, quiet);
 
             pending.set(key, { timer, value });
+        },
+        hold: (key, value) => {
+            cancel(key);
+            pending.set(key, { timer: undefined, value });
         },
         waiting: (key) => pending.get(key)?.value,
         cancel,
