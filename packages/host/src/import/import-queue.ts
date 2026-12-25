@@ -6,7 +6,7 @@ import { batchJobs, type ImportJob, type Starting } from './import-batch.js';
 import type { ImportTray, TrayEntry } from './import-tray.js';
 import type { LandResult } from './land-document.js';
 import { askedAgain } from './new-workspace.js';
-import { faultOf, problemOf } from './problem-of.js';
+import { faultOf, problemOfLanding } from './problem-of.js';
 import { doorOf, isHere } from './read-facts.js';
 
 /** How many documents are written at a time. */
@@ -201,12 +201,13 @@ async function landed(queue: Queue, entry: TrayEntry, job: ImportJob): Promise<L
     try {
         return await queue.land(entry, job);
     } catch (error) {
-        const fault = faultOf(error);
+        const problem = problemOfLanding(error);
+        const fault = faultOf(error, problem);
 
         if (fault !== undefined) {
             queue.logger.log('error', `a document could not be imported: ${fault}`);
         }
 
-        return { problem: problemOf(error) };
+        return { problem };
     }
 }

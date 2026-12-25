@@ -206,13 +206,14 @@ function start(tray: Tray, entry: TrayEntry): void {
             return;
         }
 
-        const fault = faultOf(error);
+        const problem = problemOf(error);
+        const fault = faultOf(error, problem);
 
         if (fault !== undefined) {
             tray.logger.log('error', `a document could not be read: ${fault}`);
         }
 
-        update(tray, entry.row.id, { state: 'unreadable', problem: problemOf(error) });
+        update(tray, entry.row.id, { state: 'unreadable', problem });
     });
 }
 

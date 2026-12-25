@@ -3,14 +3,19 @@ import type { ImportProblem } from '@mandor/ipc';
 import { FormatVersionError } from '@mandor/schema';
 import { PickTooLargeError, WorkspaceGoneError } from '@mandor/store-fs';
 
-/** What the system answers when it will not let a file be read or written, by its code. */
-const BY_CODE: ReadonlyMap<string, 'locked' | 'missing' | 'no-room'> = new Map([
+/** What a code of the system says of a file. */
+type FileProblems = ReadonlyMap<string, 'locked' | 'missing' | 'no-room'>;
+
+/** What the system answers when it will not let a file be written, by its code. */
+const WRITING: FileProblems = new Map([
     ['EBUSY', 'locked'],
     ['EPERM', 'locked'],
     ['EACCES', 'locked'],
-    ['ENOENT', 'missing'],
     ['ENOSPC', 'no-room'],
 ]);
+
+/** While a document is read, what is not there is the file that was picked. */
+const READING: FileProblems = new Map([...WRITING, ['ENOENT', 'missing']]);
 
 /** A token that names a place: a full path, one from here, or one that ends in a file. */
 const PLACE =
@@ -45,10 +50,22 @@ const REFUSALS: readonly ((error: unknown, at: ProblemContext) => ImportProblem 
 ];
 
 /**
- * Why a document did not get in, from what was thrown. A message of the system carries the path
+ * Why a document could not be read, from what was thrown. A message of the system carries the path
  * it failed on, so nothing of it is copied: what has no row in a table is named by its code.
  */
 export function problemOf(error: unknown, at: ProblemContext = {}): ImportProblem {
+    return problemBy(READING, error, at);
+}
+
+/**
+ * Why a document that was read did not land. The file it came from has nothing to do with it any
+ * more: what is not there is something of the origin, which its owner took away meanwhile.
+ */
+export function problemOfLanding(error: unknown): ImportProblem {
+    return problemBy(WRITING, error, {});
+}
+
+function problemBy(codes: FileProblems, error: unknown, at: ProblemContext): ImportProblem {
     const refusal = REFUSALS.map((of) => of(error, at)).find((found) => found !== undefined);
 
     if (refusal !== undefined) {
@@ -56,7 +73,7 @@ export function problemOf(error: unknown, at: ProblemContext = {}): ImportProble
     }
 
     const code = codeOf(error);
-    const known = BY_CODE.get(code ?? '');
+    const known = codes.get(code ?? '');
 
     if (known !== undefined) {
         return { code: known };
@@ -67,7 +84,7 @@ export function problemOf(error: unknown, at: ProblemContext = {}): ImportProble
 
 /** Why the write of an entry did not land: by its code, or else by the name of what was thrown. */
 export function problemOfRefused({ code, reason = '' }: AppliedResource): ImportProblem {
-    const known = BY_CODE.get(code ?? '');
+    const known = WRITING.get(code ?? '');
 
     return known === undefined
         ? { code: 'failed', detail: code ?? reason.split(':', 1).join('') }
@@ -78,8 +95,11 @@ export function problemOfRefused({ code, reason = '' }: AppliedResource): Import
  * What the log keeps of a fault nobody expected: where it was thrown, and never its message,
  * which may quote the document.
  */
-export function faultOf(error: unknown): string | undefined {
-    if (problemOf(error).code !== 'failed' || !(error instanceof Error)) {
+export function faultOf(
+    error: unknown,
+    { code }: ImportProblem = problemOf(error),
+): string | undefined {
+    if (code !== 'failed' || !(error instanceof Error)) {
         return undefined;
     }
 

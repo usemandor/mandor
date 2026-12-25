@@ -3,7 +3,12 @@ import { FormatVersionError } from '@mandor/schema';
 import { PickTooLargeError, WorkspaceGoneError } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
-import { faultOf, problemOf, problemOfRefused } from '../../src/import/problem-of.js';
+import {
+    faultOf,
+    problemOf,
+    problemOfLanding,
+    problemOfRefused,
+} from '../../src/import/problem-of.js';
 
 function systemError(code: string): Error {
     return Object.assign(new Error(`${code}: open 'C:\\Users\\ana\\api.json'`), { code });
@@ -70,6 +75,17 @@ describe('why a document did not get in', () => {
         expect(fault).not.toContain('token=abc');
         expect(faultOf(systemError('ENOENT'))).toBeUndefined();
     });
+
+    it('does not blame the file it came from for what is missing where it lands', () => {
+        const problem = problemOfLanding(systemError('ENOENT'));
+
+        expect(problem).toEqual({ code: 'failed', detail: 'ENOENT' });
+        expect(faultOf(systemError('ENOENT'), problem)).toContain('Error\n');
+        expect(problemOfLanding(systemError('EBUSY'))).toEqual({ code: 'locked' });
+        expect(problemOfLanding(new WorkspaceGoneError('shop'))).toEqual({
+            code: 'workspace-gone',
+        });
+    });
 });
 
 describe('why an entry of a document could not be written', () => {
@@ -77,9 +93,9 @@ describe('why an entry of a document could not be written', () => {
 
     it('goes by the code of the system, or else by the name of what was thrown', () => {
         expect(problemOfRefused({ ...entry, code: 'EBUSY' })).toEqual({ code: 'locked' });
-        expect(problemOfRefused({ ...entry, code: 'EISDIR' })).toEqual({
+        expect(problemOfRefused({ ...entry, code: 'ENOENT' })).toEqual({
             code: 'failed',
-            detail: 'EISDIR',
+            detail: 'ENOENT',
         });
         expect(problemOfRefused({ ...entry, reason: 'TypeError: token=abc' })).toEqual({
             code: 'failed',
