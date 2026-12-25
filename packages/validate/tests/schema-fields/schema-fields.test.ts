@@ -56,4 +56,12 @@ describe('the fields a schema declares at its first level', () => {
         expect(schemaFields('{ "properties": {} }')).toBeNull();
         expect(schemaFields('{ "properties": { "a": {} ')).toBeNull();
     });
+
+    it('says each type of a choice once, and nothing for one that says none', () => {
+        const text = `{ "properties": { "id": { "anyOf": [
+            {}, { "type": "string" }, { "type": "string" }, { "type": "null" }
+        ] } } }`;
+
+        expect(schemaFields(text)?.[0]?.type).toBe('string | null');
+    });
 });

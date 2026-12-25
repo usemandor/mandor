@@ -86,5 +86,10 @@ function namedTypes(type: unknown): string | undefined {
 }
 
 function choiceOf(choices: unknown): string {
-    return Array.isArray(choices) ? choices.map(typeOf).join(' | ') : '';
+    if (!Array.isArray(choices)) {
+        return '';
+    }
+
+    // A choice that says no type adds nothing, and two that say the same one say it once.
+    return [...new Set(choices.map(typeOf).filter((type) => type !== ''))].join(' | ');
 }
