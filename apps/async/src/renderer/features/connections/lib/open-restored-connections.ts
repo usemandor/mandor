@@ -3,6 +3,7 @@ import { leavesOf } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { fireAndForget, shellStore } from '@mandor/shell';
 
+import { connectionsStore } from '../connections-store.js';
 import { connectionIdOf } from './connection-resource.js';
 import { toggleConnection } from './toggle-connection.js';
 
@@ -23,8 +24,8 @@ import { toggleConnection } from './toggle-connection.js';
  * takes the choice of the window, and dialled earlier it would go out with another one.
  */
 export function openRestoredConnections(connections: readonly Connection[]): () => void {
-    const waiting = new Map(
-        connections.filter((each) => each.autoConnect === true).map((each) => [each.id, each]),
+    const waiting = new Set(
+        connections.filter((each) => each.autoConnect === true).map((each) => each.id),
     );
 
     const attempt = (): void => {
@@ -36,13 +37,13 @@ export function openRestoredConnections(connections: readonly Connection[]): () 
 
         const shown = shownConnectionIds();
 
-        for (const [id, connection] of waiting) {
+        for (const id of waiting) {
             if (!shown.has(id)) {
                 continue;
             }
 
             waiting.delete(id);
-            fireAndForget(toggleConnection(connection, false, { workspaceId }));
+            dial(id, workspaceId);
         }
 
         if (waiting.size === 0) {
@@ -61,6 +62,15 @@ export function openRestoredConnections(connections: readonly Connection[]): () 
     attempt();
 
     return stop;
+}
+
+/** Dials a connection as it stands now: it may have been edited or removed since it was read. */
+function dial(id: string, workspaceId: string): void {
+    const connection = connectionsStore.getState().connections.find((each) => each.id === id);
+
+    if (connection?.autoConnect === true) {
+        fireAndForget(toggleConnection(connection, false, { workspaceId }));
+    }
 }
 
 /** Which connections the grid is showing, whichever group each of their tabs ended up in. */
