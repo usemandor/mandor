@@ -25,7 +25,7 @@ describe('what each kind of message takes from its file', () => {
             }),
         ).toEqual({
             event: 'chat:hello',
-            expectAck: { enabled: false, timeoutMs: 10_000 },
+            expectAck: undefined,
             payload: 'hola',
             payloadType: 'text',
             schema: '',

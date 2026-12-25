@@ -44,7 +44,7 @@ function readSocketIoMessage(item: CollectionItem): Held {
 
     return {
         event: ownEventOf(message) ?? '',
-        expectAck: message.expectAck ?? NO_WAIT,
+        expectAck: message.expectAck,
         payload: message.payload,
         payloadType: message.payloadType,
         schema: message.schema ?? '',

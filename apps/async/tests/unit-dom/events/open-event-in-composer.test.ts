@@ -145,7 +145,7 @@ describe('opening an event in the composer', () => {
         await vi.waitFor(() => {
             expect(socketIoComposerStore.getState().byConnection['gamma']).toMatchObject({
                 eventResource: RESOURCE,
-                expectAck: { enabled: false, timeoutMs: 10_000 },
+                expectAck: undefined,
             });
         });
         expect(composerEventsStore.getState().byConnection).toEqual({});
