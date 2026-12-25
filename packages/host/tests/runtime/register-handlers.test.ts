@@ -1,8 +1,10 @@
 import { CHANNELS } from '@mandor/ipc';
 import { describe, expect, it, vi } from 'vitest';
 
+import { openImports } from '../../src/import/open-imports.js';
 import { createAppMenuHolder } from '../../src/menu/app-menu-holder.js';
-import { registerHandlers, type AppHandlers } from '../../src/runtime/register-handlers.js';
+import type { AppHandlers } from '../../src/runtime/handler-deps.js';
+import { registerHandlers } from '../../src/runtime/register-handlers.js';
 import { createStartupTimeline } from '../../src/runtime/startup-timeline.js';
 import { noScripts, silentNotices, spyIpc, spyWindow } from '../../src/testing/handler-harness.js';
 import { inertUpdatePort } from '../../src/update/update-port.js';
@@ -62,6 +64,13 @@ function depsWith(handlers: readonly AppHandlers[]) {
         stores: [],
         folderSettings: [],
         importWorker: 'import-worker.js',
+        importTray: openImports({
+            formats: [],
+            stores: [],
+            folderSettings: [],
+            importWorker: 'import-worker.js',
+            logger: { log: () => undefined, flush: () => Promise.resolve() },
+        }).tray,
         scripts: { ...scripts, variables: { ...variables, opened: Promise.resolve() } },
     };
 }

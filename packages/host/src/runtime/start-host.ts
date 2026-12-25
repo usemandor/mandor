@@ -7,18 +7,20 @@ import type { WorkspaceKind } from '@mandor/schema';
 import { electronAboutDeps } from '../about/electron-about-deps.js';
 import { electronAppearanceDeps } from '../window/electron-appearance-deps.js';
 import { trustedSenderIpc } from '../ipc/trusted-sender-ipc.js';
-import { createLogger, type Logger } from '../log/create-logger.js';
+import { createLogger } from '../log/create-logger.js';
 import { logLevelOf } from '../log/log-level.js';
 import { createNoticeOutbox } from '../notice/raise-notice.js';
 import { openLocalOrigin } from '../origin/open-local-origin.js';
 import { bindRuntimeWindow, closeOriginRuntime, requestSync } from '../origin/origin-runtime.js';
 import { noticeMissingKeychain } from '../origin/system-keychain.js';
 import { openScripts } from '../script/scripts.handlers.js';
+import { openImports } from '../import/open-imports.js';
 import { appLayout, type AppLayout } from './app-layout.js';
-import { holdQuitForSession } from './hold-quit-for-session.js';
 import { once } from './once.js';
-import { createOneSession, type OneSession } from './one-session.js';
-import { registerHandlers, type HandlerDeps } from './register-handlers.js';
+import { createOneSession } from './one-session.js';
+import type { HandlerDeps } from './handler-deps.js';
+import { followTheApp } from './follow-the-app.js';
+import { registerHandlers } from './register-handlers.js';
 import { registerRendererProtocol } from './register-renderer-protocol.js';
 import { installDevTools } from '../devtools/install-devtools.js';
 import { bindDialogParent } from '../dialogs/modal-dialog.js';
@@ -33,7 +35,6 @@ import {
     type CreateWindowOptions,
 } from '../window/create-window.js';
 import { watchFocusEvents } from '../window/focus-events.js';
-import { focusWindow } from '../window/focus-window.js';
 import { nativeAsk } from '../window/native-ask.js';
 import { createRendererProtocol, registerRendererScheme } from '../window/renderer-protocol.js';
 import { watchWindowFaults } from '../window/window-faults.js';
@@ -127,7 +128,10 @@ async function run(
     const appearance = electronAppearanceDeps();
     // The workers of scripts outlive a window, like the approvals: they close when the run ends.
     const scripts = await openScripts(userDataDir, layout.scriptWorker, logger);
-    const deps = { ...started, about, appearance, cspNonce, logger, scripts, update, userDataDir };
+    // The list of documents outlives a window too: what is being written goes on without one.
+    const imports = openImports({ ...config, importWorker: layout.importWorker, logger });
+    const owned = { about, appearance, cspNonce, logger, scripts, update, userDataDir };
+    const deps = { ...started, ...owned, importTray: imports.tray };
     const options = { ...config, ...layout, entryUrl: renderer.entryUrl };
     const session = createOneSession(
         () => openSession(options, deps),
@@ -136,59 +140,17 @@ async function run(
         },
     );
 
-    followTheApp(session, { logger, disposeRenderer, scripts, update });
+    followTheApp(session, { logger, disposeRenderer, scripts, update, imports });
     await session.open();
 }
 
 type OpenDeps = Pick<
     HandlerDeps,
     'about' | 'appearance' | 'holder' | 'logger' | 'scripts' | 'timeline' | 'update' | 'userDataDir'
-> & {
-    cspNonce: string;
-};
-
-type RunDeps = {
-    logger: Logger;
-    /** What only the end of the run undoes: the protocol serves every window the run opens. */
-    disposeRenderer: () => void;
-    /** Ends the parked workers of scripts and refuses the chains that wait for one. */
-    scripts: { close: () => void };
-    update: { installOnQuit: () => void };
-};
-
-/**
- * What the app does with its one window as the system asks: a second copy brings it forward,
- * the last window closing ends it (and the run, but on macOS), the dock icon opens one again,
- * and quitting ends both the window and the run.
- */
-function followTheApp(session: OneSession<CreatedWindow>, deps: RunDeps): void {
-    app.on('second-instance', () => {
-        const opened = session.current();
-
-        if (opened !== null) {
-            focusWindow(opened.window);
-        }
-    });
-    app.on('window-all-closed', () => {
-        session.close();
-        quitUnlessMac();
-    });
-    // Only macOS sends it: a click on the dock icon of an app with no window asks for one.
-    app.on('activate', () => {
-        void session.open().catch((error: unknown) => {
-            deps.logger.log('error', `the window could not open again: ${String(error)}`);
-        });
-    });
-    app.on(
-        'will-quit',
-        once(() => {
-            session.close();
-            deps.scripts.close();
-            deps.disposeRenderer();
-        }),
-    );
-    holdQuitForSession(deps.update.installOnQuit);
-}
+> &
+    Pick<HandlerDeps, 'importTray'> & {
+        cspNonce: string;
+    };
 
 /** The local origin and then the window: a window that comes back finds its origin open again. */
 async function openSession(config: OpenConfig, deps: OpenDeps): Promise<CreatedWindow> {
@@ -259,13 +221,4 @@ function open(config: OpenConfig, deps: OpenDeps): CreatedWindow {
             logger.log('info', 'the host released its window, its handlers and its sockets');
         }),
     };
-}
-
-/** macOS is the only platform where an app with no windows is still a running app. */
-function quitUnlessMac(): void {
-    if (process.platform === 'darwin') {
-        return;
-    }
-
-    app.quit();
 }

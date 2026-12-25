@@ -22,6 +22,6 @@ export { systemNetworkFor } from './network/system-network-for.js';
 export { systemOAuthAccess } from './auth/oauth/system-oauth-access.js';
 
 export { reportUnreadable, type UnreadableDeps } from './notice/unreadable-files.js';
-export type { AppHandlerContext, AppHandlers } from './runtime/register-handlers.js';
+export type { AppHandlerContext, AppHandlers } from './runtime/handler-deps.js';
 export { failToStart } from './runtime/fail-to-start.js';
 export { startHost, type StartHostConfig } from './runtime/start-host.js';

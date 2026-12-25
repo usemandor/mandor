@@ -190,7 +190,7 @@ por formato.
 
 **Cierre.** Prueba con un documento que cuelga su lector en medio de otros diez.
 
-### [ ] Fase 3: La lista de documentos se llena mientras se lee
+### [x] Fase 3: La lista de documentos se llena mientras se lee
 
 **Objetivo.** Soltar una carpeta contesta al momento con sus filas, y cada una se completa cuando le toca.
 
