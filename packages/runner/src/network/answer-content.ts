@@ -8,6 +8,8 @@ import {
     zstdDecompress,
 } from 'node:zlib';
 
+import { charsetOf } from '@mandor/schema';
+
 import { BODY_LIMIT, bodyTooLarge } from './bounded-body.js';
 
 /** A body that stops before its end still gives what it carried, and none unpacks past the limit. */
@@ -84,16 +86,7 @@ export async function unpacked(bytes: Uint8Array, encoding: string | null): Prom
     return content;
 }
 
-/** The charset a `content-type` declares, quoted or not, whatever its case. */
-const DECLARED_CHARSET = /;\s*charset\s*=\s*"?([^";\s]+)/iu;
-
 /** The bytes as text in the charset their type declares; none, or one nobody knows, is UTF-8. */
 export function textOfAnswer(bytes: Uint8Array, contentType: string | null): string {
-    const label = DECLARED_CHARSET.exec(contentType ?? '')?.[1] ?? 'utf-8';
-
-    try {
-        return new TextDecoder(label).decode(bytes);
-    } catch {
-        return new TextDecoder().decode(bytes);
-    }
+    return new TextDecoder(charsetOf(contentType ?? '')).decode(bytes);
 }

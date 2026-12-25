@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import type { HttpResponse, ResponseBody } from '@mandor/schema';
+import { charsetOf, type HttpResponse, type ResponseBody } from '@mandor/schema';
 import { SCRIPT_LIMITS } from '@mandor/script';
 import { bodyFile } from '@mandor/store-fs';
 
@@ -13,29 +13,34 @@ import { decodedBytes } from './response-of.js';
 import { runSendChain, varsOf, type ScriptsOutput, type SendRun } from './send-chain.js';
 import type { SentRequest } from './send-event.js';
 
-const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
-
 type Hide = (text: string) => string;
 
 type Line = { name: string; value: string };
 
-/** What a script may read of some bytes: nothing when they are too many or are not text. */
-function textOf(bytes: Uint8Array): string | undefined {
+/**
+ * What a script may read of some bytes: nothing when they are too many, or are not text in the
+ * charset their type declares, UTF-8 when it declares none.
+ */
+function textOf(bytes: Uint8Array, declaredType = ''): string | undefined {
     if (bytes.byteLength > SCRIPT_LIMITS.payloadBytes) {
         return undefined;
     }
 
     try {
-        return STRICT_UTF8.decode(bytes);
+        return new TextDecoder(charsetOf(declaredType), { fatal: true }).decode(bytes);
     } catch {
         return undefined;
     }
 }
 
 /** A body that cannot be read is one a script cannot read: the answer that came stays. */
-async function storedText(root: string, ref: string): Promise<string | undefined> {
+async function storedText(
+    root: string,
+    ref: string,
+    declaredType: string,
+): Promise<string | undefined> {
     try {
-        return textOf(await readFile(bodyFile(root, ref)));
+        return textOf(await readFile(bodyFile(root, ref)), declaredType);
     } catch {
         return undefined;
     }
@@ -46,7 +51,11 @@ async function storedText(root: string, ref: string): Promise<string | undefined
  * script may read or is not text. Read while the send still holds a stored body, so no removal
  * takes the file first.
  */
-export function responseText(root: string, body: ResponseBody | null): Promise<string | undefined> {
+export function responseText(
+    root: string,
+    body: ResponseBody | null,
+    declaredType = '',
+): Promise<string | undefined> {
     if (body === null) {
         return Promise.resolve('');
     }
@@ -54,10 +63,10 @@ export function responseText(root: string, body: ResponseBody | null): Promise<s
     if (body.kind === 'stored') {
         return body.bytes > SCRIPT_LIMITS.payloadBytes
             ? Promise.resolve(undefined)
-            : storedText(root, body.ref);
+            : storedText(root, body.ref, declaredType);
     }
 
-    return Promise.resolve(textOf(decodedBytes(body)));
+    return Promise.resolve(textOf(decodedBytes(body), declaredType));
 }
 
 function linesOf(pairs: readonly (readonly [string, string])[], hide: Hide): Line[] {

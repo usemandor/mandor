@@ -62,4 +62,18 @@ describe('responseText', () => {
         expect(await responseText(root, stored(4))).toBeUndefined();
         expect(await responseText(root, { ...stored(4), ref: '../x' })).toBeUndefined();
     });
+
+    it('reads a body in the charset its type declares, as the screen does', async () => {
+        const data = Buffer.from('año é', 'latin1').toString('base64');
+        const latin = { kind: 'inline' as const, encoding: 'base64' as const, data };
+        const declared = 'text/plain; charset=iso-8859-1';
+
+        expect(await responseText(root, latin, declared)).toBe('año é');
+
+        await writeFile(bodyFile(root, REF), Buffer.from('año é', 'latin1'));
+
+        expect(await responseText(root, stored(5), declared)).toBe('año é');
+        expect(await responseText(root, stored(5), 'text/plain')).toBeUndefined();
+        expect(await responseText(root, stored(5), 'text/plain; charset=nobody')).toBeUndefined();
+    });
 });

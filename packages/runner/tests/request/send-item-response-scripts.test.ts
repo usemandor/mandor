@@ -243,4 +243,31 @@ describe('a send whose scripts read its answer', () => {
         expect(await waiting).toMatchObject({ ok: false, error: { code: 'request-aborted' } });
         expect(fixture.received.filter(({ headers }) => headers['x-b'] !== undefined)).toEqual([]);
     });
+
+    it('gives a script the text of an answer in the charset it declares', async () => {
+        await fixture.stop();
+        fixture = await startSendFixture(approvedScripts(), {
+            route: ({ url }, response) => {
+                if (url !== '/latin') {
+                    return false;
+                }
+
+                response.writeHead(200, { 'content-type': 'text/plain; charset=iso-8859-1' });
+                response.end(Buffer.from('año', 'latin1'));
+
+                return true;
+            },
+        });
+        await fixture.send({
+            url: '{{baseUrl}}/latin',
+            ...scripts(`mandor.test('reads it', () => {
+                if (mandor.response.text() !== 'año') throw new Error(mandor.response.text());
+            });`),
+        });
+        await settle();
+
+        expect(fixture.told.find((push) => push.phase === 'response')?.tests).toEqual([
+            { name: 'reads it', passed: true },
+        ]);
+    });
 });

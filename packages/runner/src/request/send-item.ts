@@ -1,5 +1,5 @@
 import { type RequestSendRequest, type Result, success } from '@mandor/ipc';
-import { httpSendOf, type HttpResponse } from '@mandor/schema';
+import { declaredTypeOf, httpSendOf, type HttpResponse } from '@mandor/schema';
 
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
 import type { CookieJars } from '../cookies/cookie-jars.js';
@@ -143,7 +143,7 @@ async function launchOnResponse(
         guard,
         sent: trace.sent,
         response: trace.response,
-        text: await responseText(trace.bodies, trace.response.body),
+        text: await responseText(trace.bodies, trace.response.body, declaredTypeOf(trace.response)),
     };
     const running = scriptsOnResponse(deps, run, answered).then(
         (output) => {

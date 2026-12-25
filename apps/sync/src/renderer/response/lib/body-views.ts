@@ -1,4 +1,4 @@
-import type { HttpResponse } from '@mandor/schema';
+import { declaredTypeOf, type HttpResponse } from '@mandor/schema';
 import { detectedFormat } from '@mandor/ui';
 
 /** What the body is, read off the `content-type` the server gave and, failing that, the bytes. */
@@ -7,15 +7,6 @@ export type BodyKind =
 
 /** Types that say nothing about the body: the bytes decide. */
 const SAYS_NOTHING = new Set(['', 'application/octet-stream']);
-
-/** The type as given, parameters included: kept with a body written to disk, read off the headers otherwise. */
-export function declaredTypeOf(response: HttpResponse): string {
-    if (response.body?.kind === 'stored') {
-        return response.body.contentType;
-    }
-
-    return response.headers.find(([name]) => name.toLowerCase() === 'content-type')?.[1] ?? '';
-}
 
 /** The media type of the response, lower-case and without its parameters. */
 export function contentTypeOf(response: HttpResponse): string {

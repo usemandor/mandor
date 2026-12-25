@@ -37,28 +37,6 @@ export function joinedBytes(head: Uint8Array, tail: Uint8Array, whole: number): 
     return joined;
 }
 
-/** The charset a `content-type` declares, quoted or not, whatever its case. */
-const DECLARED_CHARSET = /;\s*charset\s*=\s*"?([^";\s]+)/iu;
-
-/**
- * The decoder for the charset a `content-type` declares, by the name the platform gives it:
- * `iso-8859-1` reads as `windows-1252`, as a browser reads it. A type that declares none, or one
- * nobody knows, reads as UTF-8. Only what is shown changes: the bytes stay as they came.
- */
-export function charsetOf(declaredType: string): string {
-    const label = DECLARED_CHARSET.exec(declaredType)?.[1];
-
-    if (label === undefined) {
-        return 'utf-8';
-    }
-
-    try {
-        return new TextDecoder(label).encoding;
-    } catch {
-        return 'utf-8';
-    }
-}
-
 /** The text of some bytes, with `U+FFFD` where a window cut a character the next one finishes. */
 export function textOfBytes(bytes: Uint8Array, charset = 'utf-8'): string {
     return new TextDecoder(charset).decode(bytes);

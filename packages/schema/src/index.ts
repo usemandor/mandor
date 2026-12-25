@@ -307,6 +307,7 @@ export {
     type HttpResponse,
     type ResponseCookie,
 } from './response/http-response.js';
+export { charsetOf, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
 export { type ResponseBody } from './response/response-body.js';
 
