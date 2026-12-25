@@ -16,9 +16,10 @@ import {
 } from '@mandor/interop-core';
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
 import { newId } from '@mandor/schema';
-import { existingResourcesOf, standingCollections, type ImportKeeps } from '@mandor/store-fs';
+import type { ImportKeeps } from '@mandor/store-fs';
 
 import { scriptsBrought } from './scripts-brought.js';
+import type { Standing, Standings } from './standings.js';
 
 /** How many distinct notes a row keeps: past these it says no more. */
 const NOTES_KEPT = 50;
@@ -49,14 +50,19 @@ export function doorOf(holds: ImportRow['holds'], door: ImportDoor): ImportDoor 
     return door;
 }
 
-/** Where a document was let in, and what the app keeps of one. */
-type LetIn = { door: ImportDoor; origin: { root: string }; keeps: ImportKeeps };
+/** Where a document was let in, what stands there, and what the app keeps of one. */
+type LetIn = {
+    door: ImportDoor;
+    origin: { root: string };
+    standings: Standings;
+    keeps: ImportKeeps;
+};
 
 /** What the row of a document says once it is read. */
 export async function factsOf(
     { format: id, read }: { format: string; read: InteropRead },
     formats: readonly InteropFormat[],
-    { door: letIn, origin, keeps }: LetIn,
+    { door: letIn, origin, standings, keeps }: LetIn,
 ): Promise<Partial<ImportRow>> {
     const format = formats.find((listed) => listed.id === id);
 
@@ -72,7 +78,7 @@ export async function factsOf(
         name: read.name,
         format: format.label,
         holds,
-        here: await isHere(origin.root, door, arrivalsOf(read)),
+        here: await isHere(origin.root, door, arrivalsOf(read), standings),
         notes: notesOf(read, door.scope, keeps),
     };
 }
@@ -129,44 +135,44 @@ export function arrivalsOf({ resources }: InteropRead): Arrivals {
  * of it wrote, or an environment of it. A new workspace holds nothing, and one that cannot be
  * read is said to hold nothing.
  */
-export async function isHere(root: string, door: ImportDoor, arrivals: Arrivals): Promise<boolean> {
+export async function isHere(
+    root: string,
+    door: ImportDoor,
+    arrivals: Arrivals,
+    standings: Standings,
+): Promise<boolean> {
     if (door.scope === 'workspace') {
         return false;
     }
 
+    const standing = standings(root, door.workspaceId);
+
     try {
         return (
-            (await holdsCollections(root, door.workspaceId, arrivals)) ||
-            (await holdsEnvironments(root, door.workspaceId, arrivals))
+            (await holdsCollections(standing, arrivals)) ||
+            (await holdsEnvironments(standing, arrivals))
         );
     } catch {
         return false;
     }
 }
 
-async function holdsCollections(
-    root: string,
-    workspaceId: string,
-    { collections }: Arrivals,
-): Promise<boolean> {
+async function holdsCollections(standing: Standing, { collections }: Arrivals): Promise<boolean> {
     const arriving = collections.map((each) => ({ ...each, document: '' }));
 
-    return collectionHomes(arriving, await standingCollections(root, workspaceId)).size > 0;
+    return collectionHomes(arriving, await standing.collections()).size > 0;
 }
 
 /** One an earlier import of it wrote, or one that already says all it brings, whoever wrote it. */
 async function holdsEnvironments(
-    root: string,
-    workspaceId: string,
+    { environments: read }: Standing,
     { environments }: Arrivals,
 ): Promise<boolean> {
     if (environments.length === 0) {
         return false;
     }
 
-    const standing = await existingResourcesOf(root, workspaceId, {
-        places: new Set(['environment']),
-    });
+    const standing = await read();
     const sources = new Set(environments.map(({ origin }) => sourceKey(origin)));
 
     return (

@@ -9,6 +9,7 @@ import type { LandResult } from './land-document.js';
 import { askedAgain } from './new-workspace.js';
 import { faultOf, problemOfLanding } from './problem-of.js';
 import { doorOf, isHere } from './read-facts.js';
+import { createStandings, type Standings } from './standings.js';
 
 /** How many documents are written at a time. */
 const AT_ONCE = 3;
@@ -87,10 +88,6 @@ function start(queue: Queue, documents: ImportStartRequest['documents']): void {
         enqueue(queue, id);
     }
 
-    for (const { entry } of starting) {
-        void lookAgain(queue, entry);
-    }
-
     pump(queue);
 }
 
@@ -119,26 +116,43 @@ function readyOf({ tray }: Queue, id: string, way: Starting['way']): Starting[] 
     return [{ entry, way }];
 }
 
-/** What the workspace holds may have changed since the document was read. */
-async function lookAgain(
-    { tray }: Queue,
-    { arrivals, door, origin, row }: TrayEntry,
-): Promise<void> {
-    if (arrivals !== undefined) {
-        tray.update(row.id, {
-            here: await isHere(origin.root, doorOf(row.holds, door), arrivals),
-        });
-    }
-}
-
 function enqueue(queue: Queue, id: string): void {
     queue.tray.update(id, { state: 'waiting', problem: null, written: null });
     queue.waiting.push(id);
 }
 
 function stop(queue: Queue): void {
-    for (const id of queue.waiting.splice(0)) {
+    const back = queue.waiting.splice(0);
+
+    for (const id of back) {
         queue.tray.update(id, { state: 'ready' });
+    }
+
+    if (!queue.closed) {
+        void lookAgain(queue, back);
+    }
+}
+
+/**
+ * Documents back in the list say again whether the workspace has them, as it may since they were
+ * read: what was being written when they were stopped counts too.
+ */
+async function lookAgain(queue: Queue, ids: readonly string[]): Promise<void> {
+    const standings = createStandings();
+
+    await written(queue, [...queue.writing.keys()]);
+    await Promise.all(ids.map((id) => lookFor(queue, id, standings)));
+}
+
+async function lookFor({ tray }: Queue, id: string, standings: Standings): Promise<void> {
+    const entry = tray.entry(id);
+
+    if (entry?.arrivals !== undefined) {
+        const { arrivals, door, origin, row } = entry;
+
+        tray.update(id, {
+            here: await isHere(origin.root, doorOf(row.holds, door), arrivals, standings),
+        });
     }
 }
 

@@ -1,4 +1,5 @@
 import { collectionResourceOf, type ImportResource, type InteropRead } from '@mandor/interop-core';
+import type { ImportDoor } from '@mandor/ipc';
 import { createEnvironment } from '@mandor/schema';
 import {
     applyImportPlan,
@@ -10,6 +11,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { arrivalsOf, holdsOf, isHere, notesOf } from '../../src/import/read-facts.js';
+import { createStandings } from '../../src/import/standings.js';
 import { fixtureFormat } from '../interop/fixture-format.js';
 import { copiedRepo } from '../support/copied-repo.js';
 
@@ -47,7 +49,14 @@ function environment(name: string, value: string): ImportResource {
     };
 }
 
-const door = { scope: 'collection', workspaceId: 'shop' } as const;
+/** Whether what stands there now has what is read. */
+function isIn(
+    root: string,
+    read: InteropRead,
+    door: ImportDoor = { scope: 'collection', workspaceId: 'shop' },
+): Promise<boolean> {
+    return isHere(root, door, arrivalsOf(read), createStandings());
+}
 
 describe('what a read says of its document', () => {
     it('says what it holds, a whole workspace before anything', () => {
@@ -87,18 +96,13 @@ describe('what a read says of its document', () => {
 
     it('says a workspace holds nothing of a document it never took', async () => {
         const root = await repo();
+        const read = readOf(collection);
 
-        await expect(isHere(root, door, arrivalsOf(readOf(collection)))).resolves.toBe(false);
-        await expect(
-            isHere(root, { scope: 'workspace' }, arrivalsOf(readOf(collection))),
-        ).resolves.toBe(false);
-        await expect(
-            isHere(
-                root,
-                { scope: 'collection', workspaceId: 'gone' },
-                arrivalsOf(readOf(collection)),
-            ),
-        ).resolves.toBe(false);
+        await expect(isIn(root, read)).resolves.toBe(false);
+        await expect(isIn(root, read, { scope: 'workspace' })).resolves.toBe(false);
+        await expect(isIn(root, read, { scope: 'collection', workspaceId: 'gone' })).resolves.toBe(
+            false,
+        );
     });
 
     it('finds the collection an earlier import of the document wrote', async () => {
@@ -113,20 +117,20 @@ describe('what a read says of its document', () => {
 
         await applyImportPlan(root, 'shop', plan);
 
-        await expect(isHere(root, door, arrivalsOf(read))).resolves.toBe(true);
+        await expect(isIn(root, read)).resolves.toBe(true);
     });
 
     it('finds the environment of a document that brings no collection, by who wrote it', async () => {
         const root = await repo();
-        const arriving = arrivalsOf(readOf(environment('Prod', 'mine')));
+        const read = readOf(environment('Prod', 'mine'));
         const { origin } = environment('Prod', 'mine');
         const written = createEnvironment({ id: 'k3j2', name: 'Renamed' });
 
         await writeEnvironment(root, 'shop', createEnvironment({ id: 'prod', name: 'Prod' }));
-        await expect(isHere(root, door, arriving)).resolves.toBe(false);
+        await expect(isIn(root, read)).resolves.toBe(false);
 
         await writeEnvironment(root, 'shop', { ...written, origin });
-        await expect(isHere(root, door, arriving)).resolves.toBe(true);
+        await expect(isIn(root, read)).resolves.toBe(true);
     });
 
     it('finds one that already says all the document brings, whoever wrote it', async () => {
@@ -136,9 +140,7 @@ describe('what a read says of its document', () => {
 
         await writeEnvironment(root, 'shop', { ...same, variables: variablesOf('mine') });
 
-        await expect(isHere(root, door, arrivalsOf(read))).resolves.toBe(true);
-        await expect(
-            isHere(root, door, arrivalsOf(readOf(collection, ...read.resources))),
-        ).resolves.toBe(false);
+        await expect(isIn(root, read)).resolves.toBe(true);
+        await expect(isIn(root, readOf(collection, ...read.resources))).resolves.toBe(false);
     });
 });
