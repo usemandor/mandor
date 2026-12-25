@@ -113,19 +113,26 @@ describe('switching origin', () => {
     it('goes back to where it was if the other origin refuses to open', async () => {
         const { switchAsyncOriginTo } = await import('../../../src/renderer/app/switch-origin.js');
 
-        vi.spyOn(window.mandor.origin, 'switch').mockImplementation(() => {
-            events.push('origin.switch');
+        vi.spyOn(window.mandor.origin, 'switch').mockImplementation(({ id }) => {
+            events.push(`origin.switch ${id}`);
 
-            return Promise.resolve({
-                ok: false,
-                error: { code: 'origin-unreachable', message: 'no contesta' },
-            });
+            return Promise.resolve(
+                id === TEAM.id
+                    ? { ok: false, error: { code: 'origin-unreachable', message: 'no contesta' } }
+                    : success({ repo: null, workspaces: [] }),
+            );
         });
 
         await switchAsyncOriginTo(TEAM.id);
 
         expect(shellStore.getState().activeOriginId).toBe(LOCAL.id);
-        expect(events).toEqual(['session.save', 'origin.switch', 'session.load']);
+        // Main may have followed the one that refused, so it is asked for the one left again.
+        expect(events).toEqual([
+            'session.save',
+            `origin.switch ${TEAM.id}`,
+            `origin.switch ${LOCAL.id}`,
+            'session.load',
+        ]);
     });
 
     it('leaves subscriptions, tabs and buffers where they started after ten round trips', async () => {
