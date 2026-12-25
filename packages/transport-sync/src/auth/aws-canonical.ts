@@ -1,8 +1,8 @@
 /** The characters `encodeURIComponent` spares that AWS still wants encoded. */
 const SPARED = /[!'()*]/g;
 
-/** The services whose path is signed encoded once: S3 alone, as the AWS SDKs say. */
-const ENCODED_ONCE: ReadonlySet<string> = new Set(['s3']);
+/** The services that sign the object's name, not the path as it travels: S3 alone. */
+const SIGNS_THE_NAME: ReadonlySet<string> = new Set(['s3']);
 
 /** Text encoded as AWS signs it: every byte but `A-Z a-z 0-9 - _ . ~` as `%XX`, in upper case. */
 export function awsEncode(text: string): string {
@@ -21,25 +21,23 @@ function decodedSegment(segment: string): string {
     }
 }
 
+function encodedName(segment: string): string {
+    return awsEncode(decodedSegment(segment));
+}
+
 /**
- * The path of the canonical request. Each segment is decoded from the url and encoded the AWS
- * way; every service but S3 encodes it once more, as the signature of those services asks.
+ * The path of the canonical request. Every service but S3 signs each segment as it travels,
+ * encoded once more and never decoded before: a `:` sent raw is signed `%3A`, not `%253A`. S3
+ * signs the segment decoded and encoded the AWS way.
  */
 export function canonicalPath(pathname: string, service: string): string {
     if (pathname === '') {
         return '/';
     }
 
-    const twice = !ENCODED_ONCE.has(service);
+    const encoded = SIGNS_THE_NAME.has(service) ? encodedName : awsEncode;
 
-    return pathname
-        .split('/')
-        .map((segment) => {
-            const once = awsEncode(decodedSegment(segment));
-
-            return twice ? awsEncode(once) : once;
-        })
-        .join('/');
+    return pathname.split('/').map(encoded).join('/');
 }
 
 /** The query of the canonical request: every pair encoded, sorted by key and then by value. */
