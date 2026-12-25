@@ -1,6 +1,6 @@
 {
     "awaits": "{{format}}, espera respuesta",
-    "binary": "Binario",
+    "binary": "Binary",
     "channel": "Canal",
     "channelOf": "canal {{address}}",
     "connections": "Conexiones",
