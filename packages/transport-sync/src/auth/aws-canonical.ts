@@ -12,6 +12,15 @@ export function awsEncode(text: string): string {
     );
 }
 
+/** A segment with a `%` that starts no byte, as `100%`, decodes to nothing: it stays as written. */
+function decodedSegment(segment: string): string {
+    try {
+        return decodeURIComponent(segment);
+    } catch {
+        return segment;
+    }
+}
+
 /**
  * The path of the canonical request. Each segment is decoded from the url and encoded the AWS
  * way; every service but S3 encodes it once more, as the signature of those services asks.
@@ -26,7 +35,7 @@ export function canonicalPath(pathname: string, service: string): string {
     return pathname
         .split('/')
         .map((segment) => {
-            const once = awsEncode(decodeURIComponent(segment));
+            const once = awsEncode(decodedSegment(segment));
 
             return twice ? awsEncode(once) : once;
         })

@@ -13,6 +13,11 @@ describe('the canonical parts of an AWS signature', () => {
         expect(canonicalPath('', 's3')).toBe('/');
     });
 
+    it('signs a segment that decodes to nothing as it is written', () => {
+        expect(canonicalPath('/100%/a%20b', 's3')).toBe('/100%25/a%20b');
+        expect(canonicalPath('/100%', 'execute-api')).toBe('/100%2525');
+    });
+
     it('sorts the query by key and then by value, every pair encoded', () => {
         expect(canonicalQuery(new URLSearchParams('b=2&a=z&a=y&c=x+y&d'))).toBe(
             'a=y&a=z&b=2&c=x%20y&d=',
