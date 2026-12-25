@@ -109,7 +109,6 @@ export {
     environmentDefaultResultSchema,
     type EnvironmentDefaultSaveRequest,
     environmentDefaultSaveRequestSchema,
-    environmentDefaultSaveResultSchema,
 } from './environment/environment-default.js';
 export {
     environmentCreateRequestSchema,

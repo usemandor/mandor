@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    admittedBy,
     composedKindOf,
     messageKindNamed,
     messageKindOf,
@@ -16,7 +15,6 @@ describe('what each transport takes from the collection', () => {
     ] as const)('gives %s the items of kind %s', (transport, kind, message) => {
         expect(composedKindOf(transport)).toBe(kind);
         expect(messageKindOf(transport)).toBe(message);
-        expect(admittedBy(kind)).toEqual([transport]);
     });
 
     it('keeps each kind off the transports that cannot send it', () => {

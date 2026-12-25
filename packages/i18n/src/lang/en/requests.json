@@ -187,7 +187,6 @@
     "responseSections": "Sections of the response",
     "saveBody": "Save…",
     "openConsole": "View in console",
-    "scriptEditor": "Script",
     "scriptErrorLine": "line {{line}}",
     "scriptEventBefore": "Before the request",
     "scriptEventResponse": "After the response",

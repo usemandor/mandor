@@ -145,7 +145,6 @@
     "noticePositionSample": "Los avisos aparecen aquí",
     "editorFontFamily": "Fuente",
     "editorFontFamilyHelp": "La fuente en que escriben los editores. Vacío usa la de Mandor.",
-    "editorFontFamilyPlaceholder": "La de Mandor",
     "editorFontSize": "Tamaño de fuente",
     "editorFontSizeHelp": "El tamaño con que abren los editores; el zoom del texto lo sigue escalando.",
     "unitPixels_one": "{{count, number}} px",

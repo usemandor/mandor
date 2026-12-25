@@ -23,7 +23,6 @@ export {
     SCRIPT_API,
     STANDARD_NAMES,
     isStandardName,
-    scriptPathOf,
     type ApiEntry,
     type ApiParameter,
     type EventApi,

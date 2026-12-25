@@ -15,7 +15,7 @@ export type ThemeChoice = {
 };
 
 /** The two colour schemes a theme belongs to, which is all the system knows how to be. */
-export type ThemeFamily = 'dark' | 'light';
+type ThemeFamily = 'dark' | 'light';
 
 const FAMILIES: Record<ThemeId, ThemeFamily> = {
     dark: 'dark',
@@ -33,11 +33,6 @@ const SOURCES: Record<ThemeMode, (choice: ThemeChoice) => AppearanceSource> = {
     manual: (choice) => FAMILIES[choice.manual],
     system: () => 'system',
 };
-
-/** The colour scheme a theme is drawn in: what the system is told to be while the theme is up. */
-export function themeFamily(id: ThemeId): ThemeFamily {
-    return FAMILIES[id];
-}
 
 /**
  * What the window asks the system to be. Only a held theme fixes it: while the system picks the

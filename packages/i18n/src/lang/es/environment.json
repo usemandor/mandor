@@ -94,8 +94,5 @@
     "variableValue": "Valor de variable",
     "variables": "Variables",
     "windowChoice": "El de la ventana: {{name}}",
-    "windowChoiceNone": "El de la ventana: ninguno",
-    "workspaceVariables": "Variables del workspace",
-    "workspaceVariablesAction": "Variables",
-    "workspaceVariablesHint": "Valen en todos los entornos; si el entorno activo declara el mismo nombre, gana el entorno. Las ve cualquiera que use este workspace: nada secreto aquí."
+    "windowChoiceNone": "El de la ventana: ninguno"
 }

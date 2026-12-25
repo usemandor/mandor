@@ -26,7 +26,7 @@ flowchart LR
 
 `KeyValueTable` es la tabla de pares de las dos apps: líneas con clave, valor y si se envían, columnas opcionales, filas que la app añade sola (`KeyValueAutoLine`) y grupos con nombre (`KeyValuePreset`). `keyValueLinesOf` y `requestLinesOf` traducen entre las líneas de una petición y las de la tabla; una línea a medio escribir se queda en pantalla y el archivo recibe solo las que tienen nombre. `KEY_HEADER_NAMES` son las cabeceras del estándar que sugiere la celda de clave.
 
-`AuthEditor` edita la autenticación de cualquier nivel en una columna: tipo, qué hace con la petición, sus campos. `WorkspaceAuthAction` y `WorkspaceVariablesAction` son las puertas del panel de espacios a la autenticación y a las variables que todo lo de abajo hereda; las dos apps las registran. `useWorkspaceAuth` lee y escribe la del espacio por el bridge y, si main rechaza, vuelve al valor anterior.
+`AuthEditor` edita la autenticación de cualquier nivel en una columna: tipo, qué hace con la petición, sus campos. `useWorkspaceAuth` lee y escribe la del espacio por el bridge y, si main rechaza, vuelve al valor anterior.
 
 Archivos clave: [`src/env-store.ts`](src/env-store.ts), [`src/components/dialog/EnvironmentsDialog.tsx`](src/components/dialog/EnvironmentsDialog.tsx), [`src/components/field/VariableInput.tsx`](src/components/field/VariableInput.tsx) y [`src/lib/field-segments.ts`](src/lib/field-segments.ts).
 
@@ -61,9 +61,9 @@ El diálogo mantiene un borrador mientras se escribe. [`scheduleValidEnvironment
 | `useEditorVariables({ environment, onVariablesChange })`                                 | Las variables de un editor de código: lo que lee el editor y el panel para leer, editar o crear una.                                         |
 | `KeyValueTable`, `KeyValueLine`, `KeyValueColumns`, `KeyValueAutoLine`, `KeyValuePreset` | Tabla de pares y los tipos de sus líneas, columnas, filas automáticas y grupos.                                                              |
 | `keyValueLinesOf(lines)`, `requestLinesOf(lines)`, `KEY_HEADER_NAMES`                    | De líneas de petición a líneas de tabla y vuelta; cabeceras estándar que sugiere la clave.                                                   |
-| `EntryLine`, `EntryLineRow`, `withNewLine(lines)`                                        | Una línea encendida o apagada, su fila, y la lista con una línea nueva de identidad propia.                                                  |
+| `EntryLine`, `EntryLineRow`                                                              | Una línea encendida o apagada y su fila.                                                                                                     |
 | `AuthEditor`                                                                             | Editor de autenticación de cualquier nivel.                                                                                                  |
-| `WorkspaceAuthAction`, `WorkspaceVariablesAction`, `useWorkspaceAuth(workspaceId)`       | Puertas del panel de espacios a su autenticación y sus variables; lectura y escritura de la autenticación del espacio.                       |
+| `useWorkspaceAuth(workspaceId)`                                                          | Lectura y escritura de la autenticación del espacio.                                                                                         |
 | `workspaceEnvironmentEntries`                                                            | Aporta entornos y nombres de variables a la búsqueda del espacio. Nunca incluye valores.                                                     |
 
 Ejemplo: `await envStore.getState().load(workspaceId);`. El store habla con main por el bridge del renderer, que cumple el contrato `CoreBridge` de `@mandor/ipc`.

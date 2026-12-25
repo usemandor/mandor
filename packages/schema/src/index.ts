@@ -15,7 +15,6 @@ export type {
 } from './auth/auth-config.js';
 export type { AuthChainLevel } from './auth/auth-chain-level.js';
 export { authChainOf } from './auth/auth-chain-of.js';
-export { authChainLevelSchema } from './auth/auth-chain-level-schema.js';
 export {
     agentAuthConfigSchema,
     authConfigSchema,
