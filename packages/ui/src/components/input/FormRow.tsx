@@ -33,7 +33,6 @@ export function FormRow({ children, help, hint, label }: FormRowProps) {
             value={{
                 describedBy: describedBy === '' ? undefined : describedBy,
                 id,
-                invalid: false,
             }}
         >
             <div

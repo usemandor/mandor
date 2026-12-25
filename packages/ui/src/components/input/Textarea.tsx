@@ -1,6 +1,5 @@
 type TextareaProps = {
     className?: string | undefined;
-    disabled?: boolean | undefined;
     /** Whether the text is code: the mono face of the theme, fixed and even. */
     mono?: boolean | undefined;
     label: string;
@@ -16,7 +15,6 @@ type TextareaProps = {
  */
 export function Textarea({
     className,
-    disabled = false,
     mono = false,
     label,
     onValueChange,
@@ -30,13 +28,11 @@ export function Textarea({
                 'w-full resize-none rounded-md border border-border-strong bg-transparent ' +
                 'p-pad-control font-ui text-sm text-text-primary transition-colors duration-fast ' +
                 'enabled:hover:border-border-hover ' +
-                'disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-surface-control disabled:text-text-disabled ' +
                 (mono ? 'font-mono text-code ' : '') +
                 (className ?? '')
             }
             data-focus-frame=""
             data-part="textarea"
-            disabled={disabled}
             onChange={(event) => {
                 onValueChange(event.target.value);
             }}

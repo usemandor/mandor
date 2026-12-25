@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LogLines, type LogLine } from '../../../src/components/log/LogLines.js';
+import { ConsoleEntries } from '../../../src/components/console/ConsoleEntries.js';
+import type { ConsoleEntry } from '../../../src/components/console/console-entry.js';
 import { scaleTokenValues } from '../../../src/styles/token-scale-values.js';
 
 const ROW = Number.parseFloat(scaleTokenValues['mandor-height-row']);
@@ -12,15 +13,15 @@ const SHOWN = ROW * 20;
 /** How tall a drawn line measures: one row of the scale, unless a test wraps them onto two. */
 let lineHeight = ROW;
 
-/** The log as tall as the window says the whole of it stands. */
+/** The console as tall as the window says the whole of it stands. */
 function heightOf(box: Element): number {
-    const lines = box.querySelector('[data-part="log-lines-viewport"]');
+    const lines = box.querySelector('[data-part="console-entries-viewport"]');
 
     return Number.parseFloat(lines?.getAttribute('data-total-size') ?? '0');
 }
 
 /**
- * jsdom lays nothing out: the scroll lands where it is asked to, inside the log, and says so
+ * jsdom lays nothing out: the scroll lands where it is asked to, inside the console, and says so
  * after the frame that asked, as a browser does.
  */
 function scrollBoxTo(this: Element, options?: ScrollToOptions | number): void {
@@ -45,7 +46,7 @@ beforeEach(() => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
         this: Element,
     ) {
-        const height = this.matches('[data-part="log-line"]') ? lineHeight : 0;
+        const height = this.matches('[data-part="console-entry"]') ? lineHeight : 0;
 
         return DOMRect.fromRect({ height, width: 0 });
     });
@@ -57,78 +58,72 @@ afterEach(() => {
     Reflect.deleteProperty(Element.prototype, 'scrollTo');
 });
 
-function linesOf(count: number): LogLine[] {
+function entriesOf(count: number): ConsoleEntry[] {
     return Array.from({ length: count }, (_, index) => ({
-        key: `log-${String(index)}`,
-        tone: 'log',
+        key: `entry-${String(index)}`,
+        at: 0,
+        level: 'log',
         text: `line ${String(index)}`,
     }));
 }
 
-function log(count: number, followsEnd: boolean) {
+function consoleOf(count: number) {
     return (
-        <LogLines
+        <ConsoleEntries
             empty="Nothing here."
-            followsEnd={followsEnd}
+            entries={entriesOf(count)}
             label="Lines"
-            lines={linesOf(count)}
+            showTimestamps={false}
         />
     );
 }
 
-/** The reader moves the log to `top`, as a wheel or the scrollbar would. */
+/** The reader moves the console to `top`, as a wheel or the scrollbar would. */
 function readerScrollsTo(top: number): void {
-    const box = document.querySelector('[data-part="log-lines"]');
+    const box = document.querySelector('[data-part="console-entries"]');
 
     if (box === null) {
-        throw new Error('the log is not drawn');
+        throw new Error('the console is not drawn');
     }
 
     box.scrollTop = top;
     fireEvent.scroll(box);
 }
 
-describe('a log that keeps to its last line, as a console does (LogLines)', () => {
+describe('a console keeps to its last line (ConsoleEntries)', () => {
     it('opens on its last line, with the first ones out of the DOM', async () => {
-        render(log(60, true));
+        render(consoleOf(60));
 
         expect(await screen.findByText('line 59')).toBeInTheDocument();
         expect(screen.queryByText('line 0')).toBeNull();
     });
 
     it('follows the lines that arrive while the reader stays at the end', async () => {
-        const { rerender } = render(log(60, true));
+        const { rerender } = render(consoleOf(60));
 
         await screen.findByText('line 59');
-        rerender(log(61, true));
+        rerender(consoleOf(61));
 
         expect(await screen.findByText('line 60')).toBeInTheDocument();
     });
 
     it('stays where the reader scrolled up to when lines arrive', async () => {
-        const { rerender } = render(log(60, true));
+        const { rerender } = render(consoleOf(60));
 
         await screen.findByText('line 59');
         readerScrollsTo(0);
-        rerender(log(61, true));
+        rerender(consoleOf(61));
 
         expect(await screen.findByText('line 0')).toBeInTheDocument();
         expect(screen.queryByText('line 60')).toBeNull();
     });
 
-    /** Each line is counted one row tall and measured once drawn: a wrapped one grows the log. */
+    /** Each line is counted one row tall and measured once drawn: a wrapped one grows the console. */
     it('keeps to the last line when the lines it drew stand taller than counted', async () => {
         lineHeight = ROW * 2;
 
-        render(log(60, true));
+        render(consoleOf(60));
 
         expect(await screen.findByText('line 59')).toBeInTheDocument();
-    });
-
-    it('reads from the top when it does not follow the end', async () => {
-        render(log(60, false));
-
-        expect(await screen.findByText('line 0')).toBeInTheDocument();
-        expect(screen.queryByText('line 59')).toBeNull();
     });
 });

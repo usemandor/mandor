@@ -4,7 +4,6 @@ import { Button, Input, SettingRow, useToast } from '@mandor/ui';
 import { useState } from 'react';
 
 type SecretRowProps = {
-    help?: string | undefined;
     /** Whether the keychain already keeps a value; the value itself never reaches the window. */
     kept: boolean;
     label: string;
@@ -18,7 +17,7 @@ type SecretRowProps = {
  * refuses, the text stays, the field is marked and a toast says so. A kept value can be
  * forgotten. Nothing is greyed out: the way to keep appears with something to keep.
  */
-export function SecretRow({ help, kept, label, onKeep }: SecretRowProps) {
+export function SecretRow({ kept, label, onKeep }: SecretRowProps) {
     const translate = useTranslator();
     const { notify } = useToast();
     const [draft, setDraft] = useState('');
@@ -49,7 +48,7 @@ export function SecretRow({ help, kept, label, onKeep }: SecretRowProps) {
     };
 
     return (
-        <SettingRow help={help} label={label}>
+        <SettingRow label={label}>
             <Input
                 invalid={refused}
                 label={label}

@@ -64,15 +64,13 @@ describe('the structural primitives', () => {
     });
 
     /**
-     * The empty regions of the lateral are one line tall and sit at the depth of the rows that
-     * are missing: a block with title and description makes an empty sidebar look emptier still.
+     * The empty regions of the lateral are one line tall: a block with title and description makes an empty sidebar look emptier still.
      */
     it('draws the empty region of a section as a single line that says and hints', () => {
         render(
             <EmptyRow
                 description="Crea una para seguir"
                 icon="connection"
-                level={1}
                 title="Sin conexiones"
             />,
         );
@@ -80,7 +78,6 @@ describe('the structural primitives', () => {
         const region = screen.getByRole('status');
 
         expect(region).toHaveAttribute('data-part', 'empty-row');
-        expect(region).toHaveAttribute('data-level', '1');
         expect(region).toHaveTextContent('Sin conexiones');
         expect(region).toHaveTextContent('Crea una para seguir');
         expect(region.querySelector('h2')).toBeNull();

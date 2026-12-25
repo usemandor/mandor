@@ -28,7 +28,7 @@ export function SettingRow({ children, help, inherits, label, stacked = false }:
     const helpId = help === undefined ? undefined : `${id}-help`;
 
     return (
-        <FieldWiringProvider value={{ describedBy: helpId, id, invalid: false }}>
+        <FieldWiringProvider value={{ describedBy: helpId, id }}>
             <div
                 className={cn(
                     'grid min-w-0 items-start gap-gap-control px-pad-control',

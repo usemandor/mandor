@@ -27,8 +27,6 @@ type PopoverPanelProps = PropsWithChildren<{
     autofocus?: boolean | undefined;
     label: string;
     shape?: keyof typeof SHAPES | undefined;
-    /** The edge of the trigger it opens on; a trigger beside an editor opens toward it. */
-    side?: 'bottom' | 'left' | 'right' | 'top' | undefined;
 }>;
 
 /** What the popover opens: a small form, named so it can be reached without seeing it. */
@@ -38,7 +36,6 @@ export function PopoverPanel({
     children,
     label,
     shape = 'form',
-    side,
 }: PopoverPanelProps) {
     return (
         <PopoverPrimitive.Portal>
@@ -59,7 +56,6 @@ export function PopoverPanel({
                     }
                 }}
                 role="dialog"
-                side={side}
                 sideOffset={SHAPES[shape].offset}
             >
                 <HeaderActionsContext value={false}>{children}</HeaderActionsContext>
