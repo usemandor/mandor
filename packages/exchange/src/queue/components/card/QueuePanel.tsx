@@ -10,7 +10,7 @@ import { QueueList } from './QueueList.js';
 
 const TITLES = {
     broken: 'queue.broken',
-    finished: 'queue.working',
+    finished: 'queue.done',
     idle: 'queue.working',
     working: 'queue.working',
 } as const satisfies Record<QueueStage, string>;
@@ -31,7 +31,7 @@ type QueuePanelProps = {
 export function QueuePanel({ view }: QueuePanelProps) {
     const messages = useMessages('import');
     const hidden = useStore(queueStore, (state) => state.hidden);
-    const { card, leaving } = useQueueLeave(view.stage === 'finished');
+    const { card, leaving } = useQueueLeave(view.stage);
     const title = messages(TITLES[view.stage]);
 
     if (hidden || view.stage === 'idle') {

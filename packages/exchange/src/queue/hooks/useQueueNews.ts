@@ -8,8 +8,8 @@ import { problemDetail, problemWords } from '../../import/lib/problem-words.js';
 import { queueStore } from '../queue-store.js';
 
 /**
- * What a row that changes state asks of the window: a workspace of its own opens when it lands,
- * and what main adds about a failure is written to the console.
+ * What a row that changes state asks of the window: what was sent to a workspace of its own opens
+ * it as the first document lands, and what main adds about a failure is written to the console.
  */
 export function useQueueNews(onWorkspaceLanded: (workspaceId: string) => Promise<void>): void {
     const messages = useMessages('import');
@@ -17,7 +17,7 @@ export function useQueueNews(onWorkspaceLanded: (workspaceId: string) => Promise
     function open(row: ImportRow): void {
         const { opened, opening } = queueStore.getState();
 
-        if (opening.has(row.id) && row.landed !== null) {
+        if (row.landed !== null && opening.some((ids) => ids.has(row.id))) {
             opened(row.id);
             fireAndForget(onWorkspaceLanded(row.landed.workspaceId));
         }

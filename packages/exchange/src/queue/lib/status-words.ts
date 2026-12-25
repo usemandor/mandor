@@ -14,7 +14,7 @@ export const STATUS_WORDS: Readonly<
     Record<QueueStage, (messages: Words, view: QueueView, hidden: boolean) => string>
 > = {
     broken: (messages, { failed }) => messages('queue.failedCount', { count: failed }),
-    finished: working,
+    finished: (messages) => messages('queue.done'),
     idle: working,
     working,
 };

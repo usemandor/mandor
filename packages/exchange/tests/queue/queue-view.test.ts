@@ -73,12 +73,12 @@ describe('the queue store of the window', () => {
         queueStore.getState().setLine('a');
         queueStore.getState().started(['a'], false);
 
-        expect(queueStore.getState()).toMatchObject({ hidden: false, line: null });
-        expect(queueStore.getState().opening.size).toBe(0);
+        expect(queueStore.getState()).toMatchObject({ hidden: false, line: null, opening: [] });
 
         queueStore.getState().started(['b', 'c'], true);
+        queueStore.getState().started(['d'], true);
         queueStore.getState().opened('b');
 
-        expect([...queueStore.getState().opening]).toEqual(['c']);
+        expect(queueStore.getState().opening).toEqual([new Set(['d'])]);
     });
 });

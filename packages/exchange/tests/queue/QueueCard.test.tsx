@@ -156,6 +156,8 @@ describe('the card of the import queue (QueueCard)', () => {
         expect(allByPart('queue-row')[0]?.textContent).toContain('Gone');
         expect(byPart('queue-status').textContent).toBe('1 not imported');
         expect(news()).toBe('1 not imported');
+        // What did get in is counted no more by whatever is imported next.
+        expect(forget).toHaveBeenCalledExactlyOnceWith({ ids: ['a'] });
 
         await act(async () => {
             press('Retry Gone');
@@ -199,9 +201,7 @@ describe('the card of the import queue (QueueCard)', () => {
 
     it('takes the person to where a document went in, the arrows walking the rows', async () => {
         vi.spyOn(bridge.workspace, 'list').mockResolvedValue(
-            success([
-                { id: 'shop', name: 'Shop', kind: 'sync', modifiedAt: '2026-01-01T00:00:00.000Z' },
-            ]),
+            success([{ id: 'shop', kind: 'sync', name: 'Shop', contents: null, modifiedAt: null }]),
         );
         await open([
             importRow('a', { name: 'Orders', state: 'done', landed: IN_SHOP }),
@@ -251,11 +251,12 @@ describe('the card of the import queue (QueueCard)', () => {
         );
     });
 
-    it('opens a workspace of its own when it lands', async () => {
-        queueStore.getState().started(['a'], true);
-        await open([importRow('a', { state: 'running' })]);
+    it('opens once the workspace many documents make, with the first that lands', async () => {
+        queueStore.getState().started(['a', 'b'], true);
+        await open([importRow('a', { state: 'running' }), importRow('b', { state: 'waiting' })]);
 
-        told([importRow('a', { state: 'done', holds: 'workspace', landed: IN_SHOP })]);
+        told([importRow('a', { state: 'done', landed: IN_SHOP })]);
+        told([importRow('b', { state: 'done', landed: IN_SHOP })]);
 
         expect(openWorkspace).toHaveBeenCalledExactlyOnceWith('shop');
     });
@@ -294,6 +295,8 @@ describe('the card of the import queue (QueueCard)', () => {
         });
 
         expect(card()?.dataset['state']).toBe('open');
+        expect(byPart('queue-header').textContent).toContain('Imported1 of 1');
+        expect(byPart('queue-status').textContent).toBe('Imported');
         expect(news()).toBe('Import finished');
 
         act(() => {

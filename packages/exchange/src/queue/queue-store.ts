@@ -5,15 +5,16 @@ type QueueState = {
     hidden: boolean;
     /** The row of the card the keyboard was left on. */
     line: string | null;
-    /** Documents sent as a workspace of their own, which opens when each lands. */
-    opening: ReadonlySet<string>;
+    /** The documents of each start that lands away: the first to land opens its workspace. */
+    opening: readonly ReadonlySet<string>[];
 };
 
 type QueueActions = {
     flip: () => void;
     setLine: (id: string) => void;
     /** A new start brings the card out again. */
-    started: (ids: readonly string[], intoWorkspace: boolean) => void;
+    started: (ids: readonly string[], landsElsewhere: boolean) => void;
+    /** The workspace of a document was opened, once for all that were sent with it. */
     opened: (id: string) => void;
 };
 
@@ -21,21 +22,21 @@ type QueueActions = {
 export const queueStore = createStore<QueueActions & QueueState>()((set) => ({
     hidden: false,
     line: null,
-    opening: new Set<string>(),
+    opening: [],
     flip: () => {
         set((state) => ({ hidden: !state.hidden }));
     },
     setLine: (line) => {
         set({ line });
     },
-    started: (ids, intoWorkspace) => {
+    started: (ids, landsElsewhere) => {
         set((state) => ({
             hidden: false,
             line: null,
-            opening: new Set([...state.opening, ...(intoWorkspace ? ids : [])]),
+            opening: landsElsewhere ? [...state.opening, new Set(ids)] : state.opening,
         }));
     },
     opened: (id) => {
-        set((state) => ({ opening: new Set([...state.opening].filter((each) => each !== id)) }));
+        set((state) => ({ opening: state.opening.filter((ids) => !ids.has(id)) }));
     },
 }));
