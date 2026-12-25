@@ -92,7 +92,8 @@ async function boundedBody(body: AsyncIterable<Uint8Array>): Promise<Uint8Array<
 /**
  * A fetch that reaches each url the way the requests of the apps do: through the proxy of this
  * machine, with the authorities it adds and the client certificate of the host. The answer is
- * read whole before the dispatcher closes, so no socket outlives the request.
+ * read whole before the dispatcher goes, so no socket outlives the request. It is destroyed, not
+ * closed: closing waits for a dial still under way, and a cancel would wait with it.
  */
 export function fetchThrough(
     networkFor: NetworkFor,
@@ -113,7 +114,7 @@ export function fetchThrough(
                 statusText: answer.statusText,
             });
         } finally {
-            await dispatcher.close();
+            await dispatcher.destroy();
         }
     };
 }
