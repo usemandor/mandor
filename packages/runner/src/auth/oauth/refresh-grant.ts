@@ -12,6 +12,7 @@ import {
     type TokenFetch,
 } from './authorization-server-of.js';
 import { clientAuthenticationOf } from './client-authentication.js';
+import { tokenAnswerOf } from './provider-answer.js';
 import { storedTokenOf, type StoredToken } from './stored-token.js';
 import { tokenFailure } from './token-failure.js';
 
@@ -36,7 +37,11 @@ export async function requestRefresh(
             refreshToken,
             requestOptionsOf(endpoint, signal, fetch),
         );
-        const result = await processRefreshTokenResponse(endpoint.server, client, response);
+        const result = await processRefreshTokenResponse(
+            endpoint.server,
+            client,
+            await tokenAnswerOf(response),
+        );
 
         return storedTokenOf(result, Date.now(), refreshToken);
     } catch (error) {

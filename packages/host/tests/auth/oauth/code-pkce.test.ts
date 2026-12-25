@@ -36,7 +36,7 @@ function auth(over: Record<string, unknown> = {}) {
 }
 
 /** The browser of a person who accepts: the provider sends them back to the loopback. */
-function approving(overrides: { state?: string; code?: string } = {}) {
+function approving(overrides: { state?: string; code?: string; issuer?: string } = {}) {
     return async (raw: string): Promise<void> => {
         const url = new URL(raw);
         const back = new URL(url.searchParams.get('redirect_uri') ?? '');
@@ -45,8 +45,23 @@ function approving(overrides: { state?: string; code?: string } = {}) {
         back.searchParams.set('code', overrides.code ?? 'the-code');
         back.searchParams.set('state', overrides.state ?? url.searchParams.get('state') ?? '');
 
+        if (overrides.issuer !== undefined) {
+            back.searchParams.set('iss', overrides.issuer);
+        }
+
         await fetch(back);
     };
+}
+
+/** An identity token of an issuer the app never heard of. */
+function identityOf(issuer: string): string {
+    const now = Math.floor(Date.now() / 1000);
+    const claims = { iss: issuer, aud: 'client', sub: 'someone', iat: now, exp: now + 600 };
+    const encoded = [{ alg: 'RS256' }, claims].map((part) =>
+        Buffer.from(JSON.stringify(part)).toString('base64url'),
+    );
+
+    return [...encoded, Buffer.from('signature').toString('base64url')].join('.');
 }
 
 // Below the range the system hands out for port 0: a test running beside this one, asking for any
@@ -102,6 +117,33 @@ describe('requestCodePkce', () => {
         await expect(
             requestCodePkce(auth(), {
                 openExternal: approving({ state: 'forged' }),
+                timeoutMs: 200,
+            }),
+        ).rejects.toMatchObject({ code: 'auth-cancelled' });
+        expect(server.requests).toHaveLength(0);
+    });
+
+    it('takes a provider whose issuer is not the origin of its token url', async () => {
+        await server.close();
+        server = await startTokenServer(() => ({
+            body: {
+                access_token: 'granted',
+                token_type: 'Bearer',
+                id_token: identityOf('https://accounts.google.com'),
+            },
+        }));
+
+        await expect(
+            requestCodePkce(auth({ scope: 'openid' }), {
+                openExternal: approving({ issuer: 'https://accounts.google.com' }),
+            }),
+        ).resolves.toMatchObject({ accessToken: 'granted' });
+    });
+
+    it('still turns away another state, whatever issuer the callback names', async () => {
+        await expect(
+            requestCodePkce(auth(), {
+                openExternal: approving({ state: 'forged', issuer: server.origin }),
                 timeoutMs: 200,
             }),
         ).rejects.toMatchObject({ code: 'auth-cancelled' });

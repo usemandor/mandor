@@ -73,6 +73,7 @@ export {
     type TokenFetch,
 } from './auth/oauth/authorization-server-of.js';
 export { clientAuthenticationOf } from './auth/oauth/client-authentication.js';
+export { redirectAnswerOf, tokenAnswerOf } from './auth/oauth/provider-answer.js';
 export { resolvedOAuth } from './auth/oauth/resolved-oauth.js';
 export { storedTokenOf, type StoredToken } from './auth/oauth/stored-token.js';
 export { tokenFailure } from './auth/oauth/token-failure.js';
