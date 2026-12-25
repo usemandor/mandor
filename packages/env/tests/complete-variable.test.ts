@@ -60,4 +60,21 @@ describe('closing the variable being written', () => {
         expect(node.textContent).toBe('{{deviceType}}');
         expect(caretOffsetIn(node)).toBe(14);
     });
+
+    it('swaps the whole variable when the caret stands inside a written one', () => {
+        const node = field('{{abase_url}}/path');
+
+        completeVariable(node, 'api', 3);
+
+        expect(node.textContent).toBe('{{api}}/path');
+        expect(caretOffsetIn(node)).toBe(7);
+    });
+
+    it('keeps what follows when the nearest close belongs to something else', () => {
+        const node = field('{{a and {{host}}');
+
+        completeVariable(node, 'api', 3);
+
+        expect(node.textContent).toBe('{{api}} and {{host}}');
+    });
 });
