@@ -41,6 +41,24 @@ describe('the control a menu hangs from', () => {
         await expect(screen.findByRole('menuitem', { name: 'Recargar' })).resolves.toBeVisible();
     });
 
+    /** The list hangs where the text would: the press that opens it closes the text. */
+    it('lets go of its tooltip when it opens the menu, and says nothing while it is open', async () => {
+        const control = draw('Tipo de conexión: WebSocket');
+
+        act(() => {
+            control.focus();
+        });
+        await screen.findByRole('tooltip');
+        fireEvent.pointerDown(control, { button: 0, ctrlKey: false });
+        await screen.findByRole('menuitem', { name: 'Recargar' });
+
+        expect(screen.queryByRole('tooltip')).toBeNull();
+
+        fireEvent.pointerMove(control);
+
+        expect(screen.queryByRole('tooltip')).toBeNull();
+    });
+
     it('says nothing of its own without one', () => {
         const control = draw();
 

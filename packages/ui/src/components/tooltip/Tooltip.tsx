@@ -3,6 +3,9 @@ import { useRef, useState, type ReactElement } from 'react';
 
 import { onlyWhereFocusShows } from './focus-that-shows.js';
 
+/** A control whose list is open: the list says what it is, and the text would lie over it. */
+const OPENED = '[aria-haspopup][aria-expanded="true"]';
+
 type TooltipProps = {
     children: ReactElement;
     content: string;
@@ -20,6 +23,8 @@ type TooltipProps = {
  * The focus opens it where the focus shows, for whoever walks the window with the keyboard. A
  * dialog closed with the pointer gives the focus back to the button that opened it, and nobody
  * asked that button what it does: the pointer is somewhere else.
+ *
+ * A press closes it, also one the control keeps to itself, as the trigger of a menu does.
  */
 export function Tooltip({ children, content, whenCut = false }: TooltipProps) {
     const trigger = useRef<HTMLButtonElement>(null);
@@ -28,13 +33,21 @@ export function Tooltip({ children, content, whenCut = false }: TooltipProps) {
     function onOpenChange(next: boolean): void {
         const node = trigger.current;
         const cut = node !== null && node.scrollWidth > node.clientWidth;
+        const opened = node?.matches(OPENED) === true;
 
-        setOpen(next && (!whenCut || cut));
+        setOpen(next && !opened && (!whenCut || cut));
     }
 
     return (
         <TooltipPrimitive.Root onOpenChange={onOpenChange} open={open}>
-            <TooltipPrimitive.Trigger asChild onFocus={onlyWhereFocusShows} ref={trigger}>
+            <TooltipPrimitive.Trigger
+                asChild
+                onFocus={onlyWhereFocusShows}
+                onPointerDown={() => {
+                    setOpen(false);
+                }}
+                ref={trigger}
+            >
                 {children}
             </TooltipPrimitive.Trigger>
             <TooltipPrimitive.Portal>
