@@ -86,7 +86,6 @@ import { SaveIcon } from './save.js';
 import { SchemaIcon } from './schema.js';
 import { SearchIcon } from './search.js';
 import { SendIcon } from './send.js';
-import { SendFilledIcon } from './send-filled.js';
 import { SettingsIcon } from './settings.js';
 import { SidebarLeftIcon } from './sidebar-left.js';
 import { SlidersIcon } from './sliders.js';
@@ -199,7 +198,6 @@ export const ICONS = {
     schema: SchemaIcon,
     search: SearchIcon,
     send: SendIcon,
-    'send-filled': SendFilledIcon,
     settings: SettingsIcon,
     'sidebar-left': SidebarLeftIcon,
     sliders: SlidersIcon,

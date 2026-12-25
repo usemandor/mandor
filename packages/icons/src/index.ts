@@ -85,7 +85,6 @@ export { SaveIcon } from './save.js';
 export { SchemaIcon } from './schema.js';
 export { SearchIcon } from './search.js';
 export { SendIcon } from './send.js';
-export { SendFilledIcon } from './send-filled.js';
 export { SettingsIcon } from './settings.js';
 export { SidebarLeftIcon } from './sidebar-left.js';
 export { SlidersIcon } from './sliders.js';

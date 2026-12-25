@@ -85,7 +85,6 @@ export const ICON_NAMES = [
     'schema',
     'search',
     'send',
-    'send-filled',
     'settings',
     'sidebar-left',
     'sliders',

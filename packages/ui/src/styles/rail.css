@@ -219,15 +219,16 @@
     width: calc(var(--rail-icon) - 2px);
 }
 
-/* The plane edges forward under the pointer. On a click it flies off and the next one comes in
-   from the other corner. Sending with the keys does not click, so it does not move. */
+/* The plane edges forward under the pointer. On a click it flies off to the right, where it
+   points, and the next one comes in from the left. Sending with the keys does not click, so it
+   does not move. */
 [data-part='editor-rail-send-icon'] {
     display: inline-flex;
     transition: translate calc(200ms * var(--rail-motion)) var(--mandor-ease-out);
 }
 
 [data-part='editor-rail-send']:hover [data-part='editor-rail-send-icon'] {
-    translate: calc(1px * var(--rail-motion)) calc(-1px * var(--rail-motion));
+    translate: calc(1px * var(--rail-motion));
 }
 
 [data-part='editor-rail-send-icon'][data-flying] {
@@ -243,13 +244,13 @@
 
     45% {
         opacity: 0;
-        transform: translate(calc(18px * var(--rail-motion)), calc(-18px * var(--rail-motion)));
+        transform: translate(calc(18px * var(--rail-motion)), 0);
     }
 
     46% {
         animation-timing-function: var(--mandor-ease-out);
         opacity: 0;
-        transform: translate(calc(-14px * var(--rail-motion)), calc(14px * var(--rail-motion)));
+        transform: translate(calc(-14px * var(--rail-motion)), 0);
     }
 
     100% {

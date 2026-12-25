@@ -434,10 +434,10 @@
         "origin-azure": {
             "state": "approved",
             "source": {
-                "origin": "simple-icons",
-                "file": "authoring/origin-azure.svg",
-                "sha256": "d4b73d83b61c30d38f815363a8153852944ef43a160e0da53c93353b84fff203",
-                "license": "CC0-1.0"
+                "origin": "codicons",
+                "id": "azure-devops",
+                "sha256": "362f05a896d528e06f74b815964033dfc197049de375a296b092026cf6f98733",
+                "license": "CC-BY-4.0"
             }
         },
         "origin-bitbucket": {
@@ -941,10 +941,10 @@
         "text": {
             "state": "approved",
             "source": {
-                "origin": "own",
-                "file": "authoring/text.svg",
-                "sha256": "9a8036334cbfc13a9ad271ed10588ecdb2ec1f413d4facdb7b2c68ff08ce0400",
-                "license": "Mandor (MIT)"
+                "origin": "codicons",
+                "id": "symbol-key",
+                "sha256": "75774cceadbbb17425ae68a6b56443d0c1f8fc9709252cbb59eef4a67909e3a1",
+                "license": "CC-BY-4.0"
             }
         },
         "form": {
@@ -977,20 +977,10 @@
         "generate": {
             "state": "approved",
             "source": {
-                "origin": "own",
-                "file": "authoring/generate.svg",
-                "sha256": "dd7cb6f5bd998bd0d8fa5a9d39a1b5cf22ae8d07df0369b839e349b97318b748",
-                "license": "Mandor (MIT)"
-            }
-        },
-        "send-filled": {
-            "state": "approved",
-            "mirrored": true,
-            "source": {
-                "origin": "own",
-                "file": "authoring/send-filled.svg",
-                "sha256": "2c61fd44379cac6781c7131c22809fb8251e8a8a810c0e31d49c9bdae9738582",
-                "license": "Mandor (MIT)"
+                "origin": "codicons",
+                "id": "insert",
+                "sha256": "20b4c4e5c670b92bb2aacc169d9409ea6cf6e3c1e87bfb0e9e8373df041fa716",
+                "license": "CC-BY-4.0"
             }
         }
     }
