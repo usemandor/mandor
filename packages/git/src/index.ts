@@ -16,6 +16,7 @@ export { fastForward } from './repo/fast-forward.js';
 export { fetchRemote } from './repo/fetch-remote.js';
 export { hasCommits } from './repo/has-commits.js';
 export { initRepo } from './repo/init-repo.js';
+export { isPrivateEntry } from './repo/private-dir.js';
 export { restorePrivate, setPrivateAside, untrackPrivate } from './repo/keep-private.js';
 export { lastChange } from './repo/last-change.js';
 export { mergeRemote } from './repo/merge-remote.js';
