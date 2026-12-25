@@ -2,6 +2,9 @@ import { formatNumber } from './format-number.js';
 
 const UNITS = ['kB', 'MB', 'GB'];
 
+/** From here on one decimal writes a thousand, which is one of the next unit. */
+const READS_AS_THOUSAND = 999.95;
+
 /**
  * A size in thousands, as a network speaks of it, so 3100 bytes read `3.1 kB`. The number is
  * written the way the language writes it; the unit is the symbol every language reads.
@@ -14,7 +17,7 @@ export function formatBytes(bytes: number, language: string): string {
         return `${formatNumber(bytes, language)} B`;
     }
 
-    while (value >= 1000 && unit < UNITS.length - 1) {
+    while (value >= READS_AS_THOUSAND && unit < UNITS.length - 1) {
         value /= 1000;
         unit += 1;
     }
