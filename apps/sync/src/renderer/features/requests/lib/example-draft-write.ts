@@ -58,7 +58,7 @@ export function editExample(resource: string, example: RequestExample): void {
 }
 
 /** The example as the window has it: its draft, else what its request was read with. */
-function exampleShown(resource: string): RequestExample | undefined {
+export function exampleShown(resource: string): RequestExample | undefined {
     const state = requestsStore.getState();
     const item = exampleItemOf(resource);
     const parts = examplePartsOf(resource);

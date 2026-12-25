@@ -7,7 +7,7 @@ import { withSchemaChecker } from '@mandor/validate';
 import { syncBridge } from '../../../app/sync-bridge.js';
 import { acceptedExample } from '../lib/compare/accept-received.js';
 import { firstViolation } from '../lib/compare/first-violation.js';
-import { editExample } from '../lib/example-draft-write.js';
+import { editExample, exampleShown } from '../lib/example-draft-write.js';
 import type { SendEntry } from '../responses.slice.js';
 
 type ReviewOptions = {
@@ -29,7 +29,6 @@ export type ExampleReview = {
  */
 export function useExampleReview(
     resource: string,
-    example: RequestExample | undefined,
     entry: SendEntry,
     options: ReviewOptions = {},
 ): ExampleReview {
@@ -40,13 +39,16 @@ export function useExampleReview(
     const keep = useKeepTab();
 
     function edit(next: (current: RequestExample) => RequestExample): void {
-        if (example === undefined) {
+        // Read now, not at render: main answers later, and the person kept typing meanwhile.
+        const current = exampleShown(resource);
+
+        if (current === undefined) {
             return;
         }
 
         // An edited example is no longer a look the next click replaces.
         keep();
-        editExample(resource, next(example));
+        editExample(resource, next(current));
     }
 
     async function take(received: HttpResponse): Promise<void> {
