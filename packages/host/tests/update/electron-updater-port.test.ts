@@ -76,6 +76,32 @@ beforeEach(() => {
     logged.length = 0;
 });
 
+describe('a look under way when the channel changes', () => {
+    /** The library hands a second look the one already running, which answers for the old channel. */
+    it('is followed by another, of the channel now chosen', async () => {
+        const { port } = await loadedPort();
+        let answer: (found: null) => void = () => undefined;
+
+        updater.checkForUpdates.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    answer = resolve;
+                }),
+        );
+
+        const look = port.checkForUpdates();
+
+        await vi.waitFor(() => {
+            expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
+        });
+        port.setChannel('beta');
+        answer(null);
+        await look;
+
+        expect(updater.checkForUpdates).toHaveBeenCalledTimes(2);
+    });
+});
+
 describe('the port over electron-updater', () => {
     it('leaves the library unloaded until the first look, and loads it once', async () => {
         const { port } = portWithListener();

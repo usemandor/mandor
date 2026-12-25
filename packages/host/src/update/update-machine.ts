@@ -20,6 +20,23 @@ function whileIdle(state: UpdateState, change: Partial<UpdateState>): UpdateStat
     return stateWith(state, change);
 }
 
+/** What a phase that told of a version found becomes once that version is gone. */
+const PHASE_WITHOUT_FOUND: Partial<Record<UpdateState['phase'], UpdateState['phase']>> = {
+    available: 'idle',
+};
+
+/**
+ * The state once another channel is chosen: the version the last one offered is not offered any
+ * more. One being downloaded, or already downloaded, is here and stays.
+ */
+export function withoutFound(state: UpdateState): UpdateState {
+    if (state.phase === 'downloading' || state.phase === 'ready' || state.next === undefined) {
+        return state;
+    }
+
+    return { ...state, phase: PHASE_WITHOUT_FOUND[state.phase] ?? state.phase, next: undefined };
+}
+
 type EventOf<T extends UpdatePortEvent['type']> = Extract<UpdatePortEvent, { type: T }>;
 
 /** The state each event of the updater leads to. */
