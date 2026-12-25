@@ -50,12 +50,16 @@ function opened(node: ChoiceNode): ChoiceNode {
     return { ...node, children: node.children.map(opened), open: true };
 }
 
-/** A collection is its own top line: what it takes along first, then what it holds, all open. */
+/**
+ * A collection is its own top line: what it takes along first, then what it holds, all open. An
+ * empty one is chosen by itself: what it takes along does not say whether the collection leaves.
+ */
 function collectionTop({ branches, drawn, name, rest }: Parts): ChoiceNode {
     const [collection] = drawn(rest.filter(({ kind }) => kind === 'collection'));
     const others = drawn(rest.filter(({ kind }) => kind !== 'collection'));
     const held = collection?.children.map(opened) ?? [];
     const children = [...branches, ...others, ...held];
+    const self = collection !== undefined && collection.reason === undefined && held.length === 0;
 
     return {
         icon: 'collection',
@@ -63,7 +67,8 @@ function collectionTop({ branches, drawn, name, rest }: Parts): ChoiceNode {
         label: name,
         ...collection,
         children,
-        reason: topReason(children, collection?.reason),
+        reason: self ? undefined : topReason(children, collection?.reason),
+        self,
     };
 }
 
@@ -97,7 +102,11 @@ export function exportTree(
         exportChoiceNodes(nodes, { settings: words.settings }, lossWords);
     const rest = outline.filter(({ kind }) => besideKindOf(kind) === undefined);
     const branches = besideBranches(outline, scope, words, drawn);
-    const { ids, top } = byNamePath(TOPS[scope]({ branches, drawn, name, rest }));
+    const said = [...rest.filter(({ kind }) => kind === 'settings'), ...branches];
+    const { ids, top } = byNamePath(
+        TOPS[scope]({ branches, drawn, name, rest }),
+        new Set(said.map(({ id }) => id)),
+    );
     const out = startsOutIds(outline, scope);
     const startsOut = [...ids].filter(([, id]) => out.has(id)).map(([path]) => path);
 

@@ -25,20 +25,25 @@ export type ChoiceNode = {
      * its place. The words go in a tooltip; empty, there is nothing to say and no tooltip.
      */
     reason?: string | undefined;
+    /** It is chosen by itself as well as by what hangs from it: nothing under it speaks for it. */
+    self?: boolean | undefined;
 };
 
 export type ChoiceState = 'checked' | 'mixed' | 'unchecked';
 
 /**
- * What a node is chosen by: the leaves under it that nobody has barred. A node with a reason bars
- * everything it holds, and a folder with nothing in it is a leaf of its own.
+ * What a node is chosen by: the leaves under it that nobody has barred, and itself when it says
+ * so. A node with a reason bars everything it holds, and a folder with nothing in it is a leaf of
+ * its own.
  */
 export function pickableIds(node: ChoiceNode): string[] {
     if (node.reason !== undefined) {
         return [];
     }
 
-    return node.children.length === 0 ? [node.id] : node.children.flatMap(pickableIds);
+    const below = node.children.flatMap(pickableIds);
+
+    return node.children.length === 0 || node.self === true ? [node.id, ...below] : below;
 }
 
 /** How many of the leaves a node is chosen by are in `chosen`, out of how many there are. */

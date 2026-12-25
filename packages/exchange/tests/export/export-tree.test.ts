@@ -1,7 +1,7 @@
 import type { InteropScope, OutlineNode } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
-import { pickableIds, type ChoiceNode } from '../../src/choice/lib/choice-state.js';
+import { pickableIds, stateOf, type ChoiceNode } from '../../src/choice/lib/choice-state.js';
 import { exportTree } from '../../src/export/lib/export-tree.js';
 
 const WORDS = {
@@ -77,6 +77,24 @@ describe('the tree of an export', () => {
         const { ids, startsOut } = offer('collection');
 
         expect(startsOut.map((key) => ids.get(key))).toEqual(['doc/d.md']);
+    });
+
+    it('chooses an empty collection by itself, whatever else it could take along', () => {
+        const { ids, startsOut, top } = offer('collection', [{ ...COLLECTION, children: [] }, DOC]);
+        const chosen = pickableIds(top).filter((key) => !startsOut.includes(key));
+
+        expect(chosen.map((key) => ids.get(key))).toEqual(['collection/0']);
+        expect([top.reason, stateOf(top, new Set(chosen))]).toEqual([undefined, 'mixed']);
+    });
+
+    it('never takes a folder for the branch that goes by its name', () => {
+        const folder = node('folder', 'collection/0/folder/0', { label: 'Docs' });
+        const shop = { ...COLLECTION, children: [folder] };
+        const without = offer('collection', [shop]);
+        const beside = offer('collection', [shop, DOC]);
+
+        expect(without.top.children[0]?.id).toBe(beside.top.children[1]?.id);
+        expect(beside.top.children[0]?.id).not.toBe(beside.top.children[1]?.id);
     });
 
     it('bars the top of an empty workspace and of an empty collection', () => {

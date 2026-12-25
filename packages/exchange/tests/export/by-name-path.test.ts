@@ -35,6 +35,17 @@ describe('a tree known by the names that lead to each node', () => {
         ]);
     });
 
+    it('knows a line the window names by its id, whatever else goes by that name', () => {
+        const branch = node('beside/docs', 'Docs', [node('doc/a', 'guide')]);
+        const folder = node('folder/0', 'Docs', [node('item/0', 'guide')]);
+        const said = new Set(['beside/docs']);
+        const alone = byNamePath(node('', 'Shop', [folder]), said);
+        const both = byNamePath(node('', 'Shop', [branch, folder]), said);
+
+        expect(alone.top.children[0]?.id).toBe(both.top.children[1]?.id);
+        expect(new Set(idsOf(both.top)).size).toBe(5);
+    });
+
     it('does not take a name with a slash for a way down', () => {
         const { top } = byNamePath(
             node('', 'Shop', [node('a', 'x"0/"y'), node('b', 'x', [node('c', 'y')])]),
