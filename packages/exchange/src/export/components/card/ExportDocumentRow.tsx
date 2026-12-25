@@ -16,10 +16,14 @@ type ExportDocumentRowProps = {
     index: number;
 };
 
-/** One document of the export, by its name; one with none is the global variables. */
+/**
+ * One document of the export, by its name; one with none is the global variables. Of an export
+ * that was stopped nothing stays on disk, whatever it had written.
+ */
 export function ExportDocumentRow({ index }: ExportDocumentRowProps) {
     const messages = useMessages('export');
     const document = useStore(exportRunStore, (state) => state.run?.documents[index]);
+    const isStopped = useStore(exportRunStore, (state) => state.run?.stage === 'stopped');
 
     if (document === undefined) {
         return null;
@@ -29,7 +33,7 @@ export function ExportDocumentRow({ index }: ExportDocumentRowProps) {
         <CardRow state={document.state}>
             <CardStateLine
                 name={document.name ?? messages('run.globals')}
-                said={messages(SAID[document.state])}
+                said={messages(isStopped ? 'run.failed' : SAID[document.state])}
                 state={document.state}
             />
         </CardRow>

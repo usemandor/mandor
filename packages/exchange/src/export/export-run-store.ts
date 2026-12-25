@@ -45,7 +45,7 @@ function allIn(documents: Documents): Documents {
     return documents.map((document) => ({ ...document, state: 'done' }));
 }
 
-/** Nothing of a write that starts over is in yet. */
+/** Nothing is in: the write starts over, or it was stopped and what it had written is gone. */
 function allWaiting(documents: Documents): Documents {
     return documents.map((document) => ({ ...document, state: 'waiting' }));
 }
@@ -53,7 +53,7 @@ function allWaiting(documents: Documents): Documents {
 const AT_END: Readonly<Record<RunStage, (documents: Documents) => Documents>> = {
     failed: asTold,
     finished: allIn,
-    stopped: asTold,
+    stopped: allWaiting,
     working: asTold,
 };
 

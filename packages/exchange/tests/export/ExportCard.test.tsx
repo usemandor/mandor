@@ -91,6 +91,10 @@ describe('an export of several documents, in the card of the corner (ExportCard)
         await startExporting();
         push(TWO);
         await settle();
+        push([
+            { name: 'Pedidos', state: 'done' },
+            { name: null, state: 'running' },
+        ]);
         await press('Stop');
 
         expect(bridge.export.stop).toHaveBeenCalledOnce();
@@ -99,6 +103,9 @@ describe('an export of several documents, in the card of the corner (ExportCard)
 
         expect(screen.getByRole('region', { name: 'Stopped' })).toBeDefined();
         expect(said()).toBe('Stopped');
+        // What it had written went with it: no row may say that it is out.
+        expect(states()).toEqual(['waiting', 'waiting']);
+        expect(allByPart('card-row')[0]?.textContent).toBe('PedidosNot exported');
 
         await wait(900);
         await wait(200);
