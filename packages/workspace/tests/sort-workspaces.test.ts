@@ -23,6 +23,19 @@ describe('the order of the workspaces', () => {
         expect(names('recent')).toEqual(['ñandú', 'nube', 'zeta', 'Never', 'oso']);
     });
 
+    it('compares moments, whatever the time zone each one was written in', () => {
+        const [first] = sortWorkspaces(
+            [
+                workspace('Tokio', '2026-03-02T01:00:00+09:00'),
+                workspace('Lima', '2026-03-01T18:00:00-05:00'),
+            ],
+            'recent',
+            'es',
+        );
+
+        expect(first?.name).toBe('Lima');
+    });
+
     it('compares names as the language of the window does', () => {
         expect(names('name')).toEqual(['Never', 'nube', 'ñandú', 'oso', 'zeta']);
     });

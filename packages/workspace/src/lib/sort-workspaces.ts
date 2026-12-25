@@ -6,11 +6,17 @@ type Compare = (one: ListedWorkspace, other: ListedWorkspace) => number;
 
 /** How each order compares two, given how two names compare in the language of the window. */
 const ORDERS: Record<WorkspaceOrder, (byName: Compare) => Compare> = {
-    // A date is written so that it sorts as text, and a workspace with none goes last.
-    recent: (byName) => (one, other) =>
-        (other.modifiedAt ?? '').localeCompare(one.modifiedAt ?? '') || byName(one, other),
+    recent: (byName) => (one, other) => changedAt(other) - changedAt(one) || byName(one, other),
     name: (byName) => byName,
 };
+
+/**
+ * The moment and not its text: a date carries the time zone of whoever made the change, and two
+ * of different zones do not sort as they are written. A workspace with none goes last.
+ */
+function changedAt({ modifiedAt }: ListedWorkspace): number {
+    return modifiedAt === null ? 0 : Date.parse(modifiedAt);
+}
 
 export function sortWorkspaces(
     workspaces: readonly ListedWorkspace[],
