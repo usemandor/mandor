@@ -432,7 +432,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   de cortarse o escaparse, y otra vez en la última mano, la salida estándar y el archivo de
   reporte. `--var` y `MANDOR_VAR_*` son de la persona (nivel `handed` de `vars`): sobre todo lo
   que dan los archivos y bajo lo que fija un script. Un secreto suyo no lo lee ningún script ni
-  viaja a un destino que un script movió; el destino que mueve `--var` conserva su auth.
+  viaja a un destino que un script movió; el destino que mueve `--var` conserva su auth. Bajo un
+  nombre marcado como secreto en el entorno o en los globales, lo que entrega `--var` es secreto.
 - **Red**: proxy de `HTTP(S)_PROXY` y `NO_PROXY`; autoridades del runtime más
   `NODE_EXTRA_CA_CERTS`. `--cacert` suma las suyas a las incluidas y, como en la app, deja fuera
   `NODE_EXTRA_CA_CERTS` en esa corrida. `--cacert` e `--insecure` valen para todo envío: los

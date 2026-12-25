@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { createEnvironment } from '@mandor/schema';
-import { writeEnvironment } from '@mandor/store-fs';
+import { writeEnvironment, writeGlobals } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { CliIo } from '../../../src/cli/cli-io.js';
@@ -117,6 +117,29 @@ describe('a secret handed to a run, beside a script that moves the request', () 
 });
 
 describe('a destination the person hands a run', () => {
+    /** A secret global of the same name must not send the request back where the files point. */
+    it('wins over a plain value of the environment whose name is a secret global', async () => {
+        const elsewhere = await startStranger();
+
+        try {
+            const secret = { name: 'baseUrl', value: '', enabled: true, secret: true };
+
+            await writeGlobals(fixture.root, { variables: [secret] });
+            await fixture.request('orders/me', {
+                name: 'Me',
+                url: '{{baseUrl}}/me',
+                ...onResponse("mandor.test('answers', () => {});"),
+            });
+
+            await expect(
+                runMandor(orders(['--var', `baseUrl=${elsewhere.origin}`]).io),
+            ).resolves.toBe(0);
+            expect(elsewhere.taken.map(({ url }) => url)).toEqual(['/me']);
+        } finally {
+            await elsewhere.stop();
+        }
+    });
+
     /** Pointing a collection at another server on the command line is the person's choice. */
     it('keeps the secrets and the auth of the request, its token included', async () => {
         const environment = createEnvironment({

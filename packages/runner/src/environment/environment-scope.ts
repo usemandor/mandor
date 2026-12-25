@@ -33,8 +33,8 @@ export type EnvironmentPlace = {
     readSecret: ReadSecretValue;
     /**
      * What the person handed the work from outside its files, as a run's `--var`: above every
-     * level on disk, under what scripts set. A secret is never here: its value answers through
-     * `readSecret`, so it stays marked wherever it resolves.
+     * level on disk, under what scripts set. Under a name marked secret it is a secret, as what
+     * a script sets under it.
      */
     handed?: Readonly<Record<string, string>> | undefined;
 };
@@ -98,17 +98,22 @@ export async function environmentScope(
  * environment with the values this machine keeps for it, the collection, the globals of the origin
  * and the dynamic values, in the order `composeScope` alone knows. The kept names are marked secret, so what a
  * template builds from them — through a folder's value too — is hidden wherever it is shown.
- * What scripts set goes on top of everything, when the caller has it; under a name marked secret it
- * is a secret the session has to know before anything of this resolution leaves the process.
+ * What scripts set goes on top of everything, when the caller has it. Under a name marked secret,
+ * what they set and what the person handed are secrets the session has to know before anything of
+ * this resolution leaves the process.
  */
 export function variableScopeOf(
     scope: EnvironmentScope,
     script?: Readonly<Record<string, string>>,
 ): VariableScope {
-    rememberSessionSecrets(markedSecretValues(scope.secretNames, script ?? {}));
+    rememberSessionSecrets([
+        ...markedSecretValues(scope.secretNames, scope.handed ?? {}),
+        ...markedSecretValues(scope.secretNames, script ?? {}),
+    ]);
 
     return composeScope({
-        ...(script === undefined ? {} : { script, scriptSecret: scope.secretNames }),
+        markedSecret: scope.secretNames,
+        ...(script === undefined ? {} : { script }),
         ...(scope.handed === undefined ? {} : { handed: scope.handed }),
         chain: chainValues(scope.chain),
         dynamic: computeDynamicValues(),

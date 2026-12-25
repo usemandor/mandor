@@ -1,8 +1,13 @@
 import { writeFile } from 'node:fs/promises';
 
-import { environmentSecretKey, redactedText } from '@mandor/runner';
+import {
+    environmentScope,
+    environmentSecretKey,
+    redactedText,
+    variableScopeOf,
+} from '@mandor/runner';
 import { globalsFile, writeGlobals } from '@mandor/store-fs';
-import { globalsSecretKey } from '@mandor/vars';
+import { globalsSecretKey, resolveText } from '@mandor/vars';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { repoWorkspaces } from '../../../src/repos/repo-workspaces.js';
@@ -34,6 +39,34 @@ async function ask(fields: Partial<ValuesAsk>): Promise<ValuesAsk> {
     return { found, environment, vars: [], env: {}, ...fields };
 }
 
+/** What `{{name}}` resolves to for an item of `parentPath`, in a run started with these values. */
+async function resolvedIn(
+    fields: Partial<ValuesAsk>,
+    name: string,
+    parentPath: string | null = null,
+): Promise<{ text: string; secret: boolean | undefined }> {
+    const values = await runValues(await ask(fields));
+    const { readSecret, handed } = values;
+    const place = { root: fixture.root, repo: 'local', readSecret, handed };
+    const scope = await environmentScope(place, WORKSPACE, 'local', parentPath);
+    const { text, used } = resolveText(`{{${name}}}`, variableScopeOf(scope, values.variables));
+
+    return { text, secret: used[0]?.secret };
+}
+
+async function declareGlobal(name: string, value: string, secret: boolean): Promise<void> {
+    await writeGlobals(fixture.root, { variables: [{ name, value, enabled: true, secret }] });
+}
+
+/** A folder `orders/own` whose variables name what the environment names too. */
+async function declareFolder(name: string): Promise<void> {
+    await fixture.file('orders/collection.yaml', 'name: Orders\n');
+    await fixture.file(
+        'orders/own/folder.yaml',
+        `name: Own\nvariables:\n  - name: ${name}\n    value: from-folder\n    enabled: true\n    secret: false\n`,
+    );
+}
+
 beforeEach(async () => {
     fixture = await startCliFixture();
 });
@@ -61,7 +94,7 @@ describe('the values a run starts with', () => {
         );
 
         expect(values.handed).toEqual({ region: 'eu', tier: 'gold' });
-        expect(values.variables).toEqual({ region: 'us' });
+        expect(values.variables).toEqual({ region: 'us', token: SECRET });
         await expect(values.readSecret(TOKEN_KEY)).resolves.toBe(SECRET);
     });
 
@@ -70,8 +103,41 @@ describe('the values a run starts with', () => {
         const values = await runValues(await ask({ vars: [`token=${SECRET}`] }));
 
         await expect(values.readSecret(TOKEN_KEY)).resolves.toBe(SECRET);
-        expect(values.handed).toEqual({});
         expect(redactedText(`Bearer ${SECRET}`)).toBe('Bearer [redacted]');
+    });
+
+    /** The mark is of the name: a global secret does not take back what overrides a plain one. */
+    it.each<['handed' | 'agent', Partial<ValuesAsk>]>([
+        ['handed', { vars: ['baseUrl=http://mio.test'] }],
+        ['agent', { agent: { baseUrl: 'http://mio.test' } }],
+    ])('resolve a %s name plain here and secret in the globals', async (_who, fields) => {
+        await declareGlobal('baseUrl', '', true);
+
+        await expect(resolvedIn(fields, 'baseUrl')).resolves.toEqual({
+            text: 'http://mio.test',
+            secret: true,
+        });
+    });
+
+    it.each<['handed' | 'agent', Partial<ValuesAsk>]>([
+        ['handed', { vars: [`token=${SECRET}`] }],
+        ['agent', { agent: { token: SECRET } }],
+    ])('keep a %s secret secret above a folder that names it plain', async (_who, fields) => {
+        await declareFolder('token');
+
+        await expect(resolvedIn(fields, 'token', 'orders/own')).resolves.toEqual({
+            text: SECRET,
+            secret: true,
+        });
+    });
+
+    it('keep a secret of the environment secret when the globals declare it plain', async () => {
+        await declareGlobal('token', 'from-globals', false);
+
+        await expect(resolvedIn({ vars: [`token=${SECRET}`] }, 'token')).resolves.toEqual({
+            text: SECRET,
+            secret: true,
+        });
     });
 
     it('read no value for a secret the run was not handed', async () => {
@@ -89,7 +155,6 @@ describe('the values a run starts with', () => {
         const values = await runValues(await ask({ env: { MANDOR_VAR_APIKEY: SECRET } }));
 
         await expect(values.readSecret(globalsSecretKey('local', 'apiKey'))).resolves.toBe(SECRET);
-        expect(values.handed).toEqual({});
         expect(redactedText(SECRET)).toBe('[redacted]');
     });
 
