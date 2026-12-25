@@ -75,6 +75,7 @@ import { OriginGitlabIcon } from './origin-gitlab.js';
 import { OriginLocalIcon } from './origin-local.js';
 import { OriginRemoteIcon } from './origin-remote.js';
 import { PanelMaximizeIcon } from './panel-maximize.js';
+import { ParamsIcon } from './params.js';
 import { PinIcon } from './pin.js';
 import { PinnedIcon } from './pinned.js';
 import { PreviewIcon } from './preview.js';
@@ -190,6 +191,7 @@ export const ICONS = {
     'origin-local': OriginLocalIcon,
     'origin-remote': OriginRemoteIcon,
     'panel-maximize': PanelMaximizeIcon,
+    params: ParamsIcon,
     pin: PinIcon,
     pinned: PinnedIcon,
     preview: PreviewIcon,

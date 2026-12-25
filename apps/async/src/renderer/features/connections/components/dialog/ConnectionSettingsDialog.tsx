@@ -71,7 +71,7 @@ const FORMS: Record<SettingsSection, ComponentType<SettingsFormProps>> = {
 
 /** The sections every transport answers by, in the order they are read. */
 const SHARED_SECTIONS: readonly SettingsSectionSpec[] = [
-    { icon: 'braces', id: 'params', labelKey: 'sectionParams' },
+    { icon: 'params', id: 'params', labelKey: 'sectionParams' },
     { icon: 'headers', id: 'headers', labelKey: 'sectionHeaders' },
     { icon: 'refresh', id: 'retry', labelKey: 'sectionRetry' },
     { icon: 'keepalive', id: 'keepalive', labelKey: 'sectionKeepalive' },

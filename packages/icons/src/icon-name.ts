@@ -74,6 +74,7 @@ export const ICON_NAMES = [
     'origin-local',
     'origin-remote',
     'panel-maximize',
+    'params',
     'pin',
     'pinned',
     'preview',

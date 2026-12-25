@@ -137,6 +137,28 @@ describe('the icon-sources manifest', () => {
         expect(['candidate', 'approved']).toContain(states[0]);
     });
 
+    /** A pair of braces says one thing in the whole window: a variable. */
+    it('draws a pair of braces for the variables alone', async () => {
+        const { intentions } = await readManifest();
+        const braces = new Set(['json', 'symbol-namespace']);
+        const drawn = Object.entries(intentions).filter(
+            ([, { source }]) => source.origin === 'codicons' && braces.has(source.id),
+        );
+
+        expect(drawn.map(([name]) => name)).toEqual(['braces']);
+    });
+
+    it('counts in the NOTICE as many codicons as the manifest cites', async () => {
+        const { intentions } = await readManifest();
+        const notice = await readFile(join(packageRoot, 'NOTICE.md'), 'utf8');
+        const sources = Object.values(intentions).map(({ source }) => source.origin);
+        const codicons = sources.filter((origin) => origin === 'codicons');
+
+        expect(notice).toContain(
+            `${String(codicons.length)} de las ${String(sources.length)} intenciones`,
+        );
+    });
+
     /** What the NOTICE distributes as attribution is what the manifest cites: one story, two files. */
     it('keeps the manifest provenance honest with the NOTICE attribution', async () => {
         const manifest = await readManifest();

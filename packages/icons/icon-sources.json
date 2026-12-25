@@ -245,10 +245,10 @@
         "environment": {
             "state": "approved",
             "source": {
-                "origin": "codicons",
-                "id": "beaker",
-                "sha256": "15fe1a57223ae657eaa6455ab27e19b8ac0580e9ef6095e8f563903b316c3131",
-                "license": "CC-BY-4.0"
+                "origin": "own",
+                "file": "authoring/environment.svg",
+                "sha256": "b52a7f38888a3a7391c9ea435314e6d226342200c2c93bb59dd20323ce934c3e",
+                "license": "Mandor (MIT)"
             }
         },
         "bell": {
@@ -544,8 +544,8 @@
             "state": "approved",
             "source": {
                 "origin": "codicons",
-                "id": "json",
-                "sha256": "599119a929d894146c16ad07bda6ed053b53deef86825b368ba6f863ceee2f92",
+                "id": "symbol-structure",
+                "sha256": "97e059cefa538e176632b9bb5d938754becd3e83110d600e8bd4977f2a3029a6",
                 "license": "CC-BY-4.0"
             }
         },
@@ -926,10 +926,10 @@
         "json": {
             "state": "approved",
             "source": {
-                "origin": "codicons",
-                "id": "json",
-                "sha256": "599119a929d894146c16ad07bda6ed053b53deef86825b368ba6f863ceee2f92",
-                "license": "CC-BY-4.0"
+                "origin": "own",
+                "file": "authoring/json.svg",
+                "sha256": "55efb91f980b5bb534c20bc0842aa26856d8b13de2b3764ad1b9ffefaf64f40d",
+                "license": "Mandor (MIT)"
             }
         },
         "binary": {
@@ -987,6 +987,15 @@
             }
         },
         "urlencoded": {
+            "state": "approved",
+            "source": {
+                "origin": "own",
+                "file": "authoring/urlencoded.svg",
+                "sha256": "782cdb43747f93fd1c92eeb184e082b2dafe8dab6f37c8ffb57f3fa15ef8a0ae",
+                "license": "Mandor (MIT)"
+            }
+        },
+        "params": {
             "state": "approved",
             "source": {
                 "origin": "own",

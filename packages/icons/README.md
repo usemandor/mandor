@@ -7,12 +7,12 @@ paquete no conoce pantallas ni productos concretos.
 ## Arquitectura
 
 La fuente de verdad es [`icon-sources.json`](icon-sources.json): una entrada por intención con su
-fuente (de `@vscode/codicons` 0.0.46-24, de simple-icons, propia o derivada), su hash y su estado. Las fuentes
-propias viven en [`authoring/`](authoring/). [`tools/build-icons.mjs`](tools/build-icons.mjs)
-lee el manifiesto con [`tools/read-icon-sources.mjs`](tools/read-icon-sources.mjs), normaliza
-cada SVG con [`tools/normalize-icon-svg.mjs`](tools/normalize-icon-svg.mjs) y genera los
-componentes `src/<name>.tsx`, `icon-name.ts`, `icon-registry.ts`, `resolve-icon.ts`, el barril y
-su test.
+fuente (de `@vscode/codicons` 0.0.46-24, de simple-icons, propia o derivada), su hash y su
+estado. Las fuentes propias viven en [`authoring/`](authoring/).
+[`tools/build-icons.mjs`](tools/build-icons.mjs) lee el manifiesto con
+[`tools/read-icon-sources.mjs`](tools/read-icon-sources.mjs), normaliza cada SVG con
+[`tools/normalize-icon-svg.mjs`](tools/normalize-icon-svg.mjs) y genera los componentes
+`src/<name>.tsx`, `icon-name.ts`, `icon-registry.ts`, `resolve-icon.ts`, el barril y su test.
 
 ```mermaid
 flowchart TB
@@ -47,9 +47,11 @@ Cada fuente de [`authoring/`](authoring/) declara en el manifiesto su origen, ha
 modificaciones y motivo. Al elegir un Codicon o dibujar una fuente propia, comprobarla a las
 tres escalas y sobre claro y oscuro: el detalle que se pierde a 14 o el peso que molesta a 24
 son motivo de descarte. Las marcas de proveedor y de transporte llevan su trazo oficial,
-también relleno; nunca una aproximación dibujada aquí. gRPC,
-SSE, MQTT y STOMP ya tienen la suya: el transporte que llegue solo añade su fila en la tabla de
-`TransportLogo`.
+también relleno; nunca una aproximación dibujada aquí. gRPC, SSE, MQTT y STOMP ya tienen la
+suya: el transporte que llegue solo añade su fila en la tabla de `TransportLogo`.
+
+Unas llaves solas dicen **variable**: `braces` es una y `environment`, con un igual dentro, el
+entorno que les da valor. Ninguna otra intención se dibuja con ellas: JSON lleva su nombre.
 
 ## Uso
 

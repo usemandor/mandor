@@ -74,6 +74,7 @@ export { OriginGitlabIcon } from './origin-gitlab.js';
 export { OriginLocalIcon } from './origin-local.js';
 export { OriginRemoteIcon } from './origin-remote.js';
 export { PanelMaximizeIcon } from './panel-maximize.js';
+export { ParamsIcon } from './params.js';
 export { PinIcon } from './pin.js';
 export { PinnedIcon } from './pinned.js';
 export { PreviewIcon } from './preview.js';
