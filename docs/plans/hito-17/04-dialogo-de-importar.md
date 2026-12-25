@@ -168,14 +168,14 @@ contains apps/async/src/renderer/app/AsyncApp.tsx "QueueCard"
 
 **Forma.** Tarjeta de 380 sobre la barra de estado, del lado derecho, con la superficie, el borde, el radio y
 la sombra de los avisos. Cabecera de 44: «Importando 4 de 16», «Detener» y «Ocultar» como `IconButton`.
-Debajo, un avance de 2 px. La lista mide como mucho 268, relleno 6, filas de 30.
+Debajo, un avance de 2 px en gris, nunca en acento. La lista mide como mucho 268, relleno 6, filas de 30.
 
-| Fila      | Se ve                                                                                 |
-| --------- | ------------------------------------------------------------------------------------- |
-| en espera | nombre en secundario                                                                  |
-| corriendo | anillo y nombre                                                                       |
-| hecha     | ✓ y nombre; pulsarla abre la colección en el lateral. Sin `landed` no es un botón     |
-| falló     | el motivo a la derecha y «Reintentar» al pasar o con el foco; el detalle, en su globo |
+| Fila      | Se ve                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------- |
+| en espera | un círculo vacío y el nombre, en secundario                                                 |
+| corriendo | anillo y nombre                                                                             |
+| hecha     | ✓ y nombre en secundario; pulsarla abre la colección en el lateral. Sin `landed`, no abre   |
+| falló     | dos renglones: el nombre y debajo el motivo; «Reintentar» siempre visible; detalle en globo |
 
 **Reglas.**
 
@@ -183,7 +183,8 @@ Debajo, un avance de 2 px. La lista mide como mucho 268, relleno 6, filas de 30.
 - «Detener» quita lo que espera y deja terminar lo que corre.
 - Todo dentro: la tarjeta se va a los 900 ms; con el ratón o el foco encima, espera.
 - Algo no entró: el título pasa a «Sin importar», quedan solo esas filas, «Reintentar» y «Descartar».
-- «Ocultar» la lleva a la barra de estado: «Importando 4 de 16» o «2 sin importar»; pulsarlo la abre.
+- La barra de estado lleva un botón mientras haya cola: abre y oculta la tarjeta. Con la tarjeta abierta dice
+  «Importando»; oculta, «Importando 4 de 16» o «2 sin importar». «Ocultar» hace lo mismo desde la cabecera.
 - Los avisos que salen por ese rincón se apilan encima de la tarjeta, a 8 px.
 - `role="region"` con nombre y un `aria-live="polite"` que dice cuándo empieza, cuándo falla algo y cuándo
   termina; nunca cada documento.
