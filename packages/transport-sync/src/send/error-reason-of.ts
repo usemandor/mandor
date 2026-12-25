@@ -66,7 +66,11 @@ function codeOf(error: unknown): string | undefined {
 }
 
 function namesTls(code: string | undefined, message: string): boolean {
-    return (code !== undefined && /CERT|TLS/.test(code)) || /certificate|tls\/ssl/i.test(message);
+    // `SSL` is a plain port answering https; `VERIFY` a chain no authority vouches for.
+    return (
+        (code !== undefined && /CERT|TLS|SSL|VERIFY/.test(code)) ||
+        /certificate|tls\/ssl/i.test(message)
+    );
 }
 
 function reasonOfError(error: unknown): SyncSendReason {
