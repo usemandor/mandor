@@ -35,6 +35,10 @@ const AMBIENT = [
  * signature or to read a hook: a signature the person set up for their own commits would ask at
  * every save, and a signer or a hook that fails would keep every commit out for good. Its
  * commits are never signed and run no hook; the person's own commits keep their settings.
+ *
+ * The same goes for what the person ignores in their own repos. With no file of excludes,
+ * neither theirs nor the default one in their config folder, a doc or a `.bak` they ignore
+ * elsewhere still travels.
  */
 const CONFIG = [
     'core.symlinks=false',
@@ -42,6 +46,7 @@ const CONFIG = [
     'core.hooksPath=/dev/null',
     'commit.gpgSign=false',
     'push.gpgSign=false',
+    'core.excludesFile=',
 ];
 
 /** The keys of those settings: simple-git lets through only the ones it is told about. */
