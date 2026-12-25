@@ -70,6 +70,12 @@ describe('laying out xml', () => {
         expect(xmlLayout(open, UNIT)).toBe(open);
     });
 
+    it('leaves a text nested past its ceiling as it came', () => {
+        const deep = '<a>'.repeat(3000) + '</a>'.repeat(3000);
+
+        expect(xmlLayout(deep, UNIT)).toBe(deep);
+    });
+
     it('lays out its own answer the same way', () => {
         const once = xmlLayout('<a><b><c>1  2</c></b></a>', '\t');
 

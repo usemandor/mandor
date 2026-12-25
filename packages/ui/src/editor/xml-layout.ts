@@ -25,6 +25,12 @@ const PIECE = new RegExp(
 /** What XML counts as space; anything else between two tags is part of the data. */
 const SPACE = /^[ \t\r\n]*$/;
 
+/**
+ * Past this many elements one inside another the text is left as it came: each level is a level
+ * of recursion here, and pads every line under it.
+ */
+const DEEPEST = 256;
+
 /** The attribute by which a document says the space of an element is its own. */
 const PRESERVE = /\sxml:space\s*=\s*(?:"preserve"|'preserve')/;
 
@@ -107,13 +113,17 @@ function laidOut(node: XmlNode, depth: number, unit: string, source: string): st
     return [pad + node.open, ...inner, pad + node.close].join('\n');
 }
 
-/** The pieces put where they belong. */
-function treeOf(pieces: readonly RegExpExecArray[]): XmlElement {
+/** The pieces put where they belong, or nothing when they nest past the ceiling. */
+function treeOf(pieces: readonly RegExpExecArray[]): XmlElement | null {
     const document = elementAt('', 0);
     const stack = [document];
 
     for (const match of pieces) {
         read(stack, match[0], match.index);
+
+        if (stack.length > DEEPEST) {
+            return null;
+        }
     }
 
     return document;
@@ -122,7 +132,7 @@ function treeOf(pieces: readonly RegExpExecArray[]): XmlElement {
 /**
  * A well-formed XML text level by level, moving only the space between tags: what an element
  * holds as data is never touched. `unit` is what one level steps in by. A text with a stretch no
- * piece reads comes back as it was: laying it out would lose some of it.
+ * piece reads, or nested too deep, comes back as it was: laying it out would lose some of it.
  */
 export function xmlLayout(source: string, unit: string): string {
     const pieces = [...source.matchAll(PIECE)];
