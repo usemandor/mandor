@@ -40,6 +40,9 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ERR_HTTP2_STREAM_ERROR', 'closed'],
     ['ERR_HTTP2_SESSION_ERROR', 'closed'],
     ['ERR_HTTP2_ERROR', 'closed'],
+    ['UND_ERR_RES_CONTENT_LENGTH_MISMATCH', 'closed'],
+    // The answer came and HTTP cannot make it out.
+    ['UND_ERR_HEADERS_OVERFLOW', 'unreadable'],
     // Undici refuses to write the request: a header or a method HTTP does not let through.
     ['UND_ERR_INVALID_ARG', 'invalid'],
     ['UND_ERR_NOT_SUPPORTED', 'invalid'],
@@ -80,13 +83,27 @@ function namesTls(code: string | undefined, message: string): boolean {
     );
 }
 
+/** What the parser of undici says when the connection ends in the middle of an answer. */
+const CUT_ANSWER = 'Invalid EOF state';
+
+/** The parser names its refusals by class alone: an answer cut short, or one that is no HTTP. */
+function parsedReasonOf(error: unknown): SyncSendReason | undefined {
+    if (!(error instanceof Error) || error.name !== 'HTTPParserError') {
+        return undefined;
+    }
+
+    return error.message.includes(CUT_ANSWER) ? 'closed' : 'unreadable';
+}
+
 function reasonOfError(error: unknown): SyncSendReason {
     const code = codeOf(error);
     const mapped = code === undefined ? undefined : REASON_OF_CODE.get(code);
     const message = error instanceof Error ? error.message : String(error);
 
-    if (mapped !== undefined) {
-        return mapped;
+    const named = mapped ?? parsedReasonOf(error);
+
+    if (named !== undefined) {
+        return named;
     }
 
     if (message.startsWith(CUT_STREAM)) {

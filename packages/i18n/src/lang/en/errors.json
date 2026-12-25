@@ -69,6 +69,7 @@
     "request-too-large": "The response is larger than the limit this request allows.",
     "request-closed": "The server closed the connection before it answered.",
     "request-closed-unsure": "The connection closed before the answer came. The server may have applied the change: check before you send again.",
+    "request-unreadable": "The server answered, but the response cannot be read.",
     "request-timeout-unsure": "The request ran out of time before the answer came. The server may have applied the change: check before you send again.",
     "request-invalid": "The request carries something HTTP does not allow. The detail says what.",
     "request-no-url": "Write the URL of the request.",

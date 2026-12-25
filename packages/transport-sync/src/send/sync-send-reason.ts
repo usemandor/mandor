@@ -22,6 +22,8 @@ export type SyncSendReason =
     | 'unreachable'
     /** The other side ended the connection before the answer came whole. */
     | 'closed'
+    /** The server answered with something that is no HTTP, or a body its encoding cannot undo. */
+    | 'unreadable'
     /** The request carries something HTTP does not let through, a header or a method. */
     | 'invalid'
     | 'unknown';
