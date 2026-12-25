@@ -4,12 +4,17 @@ import { dirname, join } from 'node:path';
 import { blobText, indexAsDisk } from '@mandor/git';
 import { mergeFile } from '@mandor/merge';
 import type { ConflictRecord } from '@mandor/schema';
-import { atomicWrite, removeRepoFile } from '@mandor/store-fs';
+import { atomicWrite, entityOfPath, removeRepoFile } from '@mandor/store-fs';
 
 import type { Held, MergeCase } from './merge-cases.js';
 
-/** A path of the workspaces is the user's work; what lives outside them is the repo's own file. */
-const WORKSPACES = 'workspaces/';
+/**
+ * The workspaces and the globals are the person's work, and a clash there is asked about. What
+ * else lives at the root is the repo's own file.
+ */
+function isWork(path: string): boolean {
+    return path.startsWith('workspaces/') || entityOfPath(path)?.area === 'globals';
+}
 
 /** What one file of the merge becomes: its text, what it leaves behind and what stays to ask. */
 export type Answer = {
@@ -42,7 +47,7 @@ export async function answerCase(root: string, each: MergeCase): Promise<Answer>
         return { ...answer, ask: null };
     }
 
-    if (!path.startsWith(WORKSPACES)) {
+    if (!isWork(path)) {
         return { ...answer, ask: 'own' };
     }
 
