@@ -170,6 +170,13 @@ describe('the auth an agent sends (agentAuthConfigSchema)', () => {
         expect(JSON.stringify(sent.error?.issues)).toContain('prefx');
     });
 
+    it('names a misspelt field even though the right one is then missing', () => {
+        const sent = agentAuthConfigSchema.safeParse({ type: 'bearer', tokn: 't' });
+
+        expect(sent.error?.issues[0]?.message).toContain('token: ');
+        expect(sent.error?.issues[0]?.message).toContain('"tokn"');
+    });
+
     it('refuses an inherit that says more than that', () => {
         expect(
             agentAuthConfigSchema.safeParse({ inherit: true, type: 'bearer', token: 't' }).success,

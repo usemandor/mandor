@@ -137,7 +137,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             title: 'Create a collection',
             description:
                 'A collection at the top of a workspace, where folders and items go. Answers its id.',
-            inputSchema: z.object({
+            inputSchema: z.strictObject({
                 workspace: z.string().describe('The workspace, by its name or its id.'),
                 name: NAME,
             }),
@@ -150,7 +150,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
         {
             title: 'Create a folder',
             description: 'A folder inside a collection or another folder. Answers its id.',
-            inputSchema: z.object({ parent: ID, name: NAME }),
+            inputSchema: z.strictObject({ parent: ID, name: NAME }),
             annotations: TOOL_HINTS.write,
         },
         ({ parent, name }) => folder(context, parent, name),
@@ -161,7 +161,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             title: 'Delete an empty folder',
             description:
                 'Deletes a collection or folder that holds nothing. One that still holds items is refused: delete them with delete_items first.',
-            inputSchema: z.object({ id: ID }),
+            inputSchema: z.strictObject({ id: ID }),
             annotations: TOOL_HINTS.remove,
         },
         ({ id }) => emptyFolder(context, id),

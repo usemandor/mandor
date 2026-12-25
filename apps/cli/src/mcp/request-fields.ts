@@ -1,7 +1,8 @@
-import { agentAuthConfigSchema, requestScriptsSchema } from '@mandor/schema';
+import { agentAuthConfigSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { LINES } from './line-schema.js';
+import { REQUEST_SCRIPTS } from './script-schemas.js';
 
 /**
  * What every request that leaves over HTTP may say, whatever its kind, every field optional: a
@@ -18,11 +19,9 @@ export const SENDABLE_FIELDS = {
         .describe(
             'Absent inherits from the folders and the workspace; {inherit: true} goes back to that.',
         ),
-    scripts: requestScriptsSchema
-        .optional()
-        .describe(
-            'JavaScript run before the request and on its response. Mandor runs a script only once the person approves it.',
-        ),
+    scripts: REQUEST_SCRIPTS.optional().describe(
+        'JavaScript run before the request and on its response. Mandor runs a script only once the person approves it.',
+    ),
     description: z.string().optional().describe('What the request is for, in markdown.'),
     tags: z
         .array(z.string())
