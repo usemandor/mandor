@@ -92,13 +92,36 @@ describe('the list of documents', () => {
         const answer = vi.fn(readNamed);
         const tray = trayOf(answer);
 
-        add(tray, { ...document('a'), problem: { code: 'too-big', megabytes: 300 } });
+        add(tray, { ...document('a'), problem: { code: 'too-big' } });
 
         expect(tray.rows()[0]).toMatchObject({
             state: 'unreadable',
-            problem: { code: 'too-big', megabytes: 300 },
+            problem: { code: 'too-big' },
         });
         expect(answer).not.toHaveBeenCalled();
+    });
+
+    it('measures again a file that weighed too much, and not a text that never crossed', async () => {
+        const tray = trayOf(readNamed);
+        const problem = { code: 'too-big' } as const;
+        const file = { path: 'a', absolute: 'a', bytes: 1, chosen: true };
+        const ids = add(
+            tray,
+            { ...document('a'), source: { files: [file] }, problem },
+            { ...document('b'), problem },
+        );
+
+        for (const id of ids) {
+            tray.reread(id);
+        }
+
+        expect(tray.rows()).toMatchObject([
+            { state: 'reading', problem: null },
+            { state: 'unreadable', problem },
+        ]);
+        await vi.waitFor(() => {
+            expect(statesOf(tray)).toEqual(['ready', 'unreadable']);
+        });
     });
 
     it('keeps the reason of one that cannot be read, and reads it again when asked', async () => {
@@ -123,18 +146,19 @@ describe('the list of documents', () => {
         });
     });
 
-    it('says a fault of a reader as a failure, and logs it', async () => {
+    it('says a fault of a reader as a failure, and logs it without what it said', async () => {
         const tray = trayOf(() => {
-            throw new TypeError('broke');
+            throw new TypeError('a secret of the document');
         });
 
         add(tray, document('a'));
 
         await vi.waitFor(() => {
-            expect(tray.rows()[0]?.problem).toEqual({ code: 'failed', detail: 'Error' });
+            expect(tray.rows()[0]?.problem).toEqual({ code: 'failed', detail: 'TypeError' });
         });
 
-        expect(logged.at(-1)).toContain('broke');
+        expect(logged.at(-1)).toContain('TypeError');
+        expect(logged.at(-1)).not.toContain('a secret of the document');
     });
 
     it('answers from memory what it read, and reads again what it forgot', async () => {
@@ -172,5 +196,49 @@ describe('the list of documents', () => {
         tray.forgetIdle();
 
         expect(tray.rows().map((row) => row.name)).toEqual(['b']);
+    });
+
+    it('takes out what was never started, and leaves what is in the queue', async () => {
+        const tray = trayOf((name) =>
+            name === 'b' ? { kind: 'unreadable', problem: { code: 'locked' } } : readNamed(name),
+        );
+        const names = ['a', 'b', 'waiting', 'running', 'done', 'failed'];
+        const ids = add(tray, ...names.map((name) => document(name)));
+
+        await vi.waitFor(() => {
+            expect(statesOf(tray)).not.toContain('reading');
+        });
+
+        for (const [index, state] of (
+            ['waiting', 'running', 'done', 'failed'] as const
+        ).entries()) {
+            tray.update(ids[index + 2] ?? '', { state });
+        }
+
+        tray.forgetUnstarted();
+
+        expect(tray.rows().map((row) => row.name)).toEqual(names.slice(2));
+    });
+
+    it('lets go of a document once it is written', async () => {
+        const answer = vi.fn(readNamed);
+        const tray = trayOf(answer);
+        const [id = ''] = add(tray, document('a'));
+
+        await vi.waitFor(() => {
+            expect(statesOf(tray)).toEqual(['ready']);
+        });
+
+        const entry = tray.entry(id) ?? expect.fail();
+
+        tray.finish(id, null);
+        tray.finish('gone', null);
+
+        expect(entry).toMatchObject({
+            source: { files: [] },
+            row: { state: 'done', landed: null },
+        });
+        await tray.read(entry);
+        expect(answer).toHaveBeenCalledTimes(2);
     });
 });

@@ -1,12 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ImportJob } from '../../src/import/import-batch.js';
 import { createImportQueue, type ImportQueue } from '../../src/import/import-queue.js';
 import { createImportTray, type ImportTray } from '../../src/import/import-tray.js';
 import type { LandResult } from '../../src/import/land-document.js';
 import { fixtureFormat } from '../interop/fixture-format.js';
 import { readNamed, stubReaders } from './support/stub-readers.js';
 
-type Landing = { name: string; end: (result: LandResult) => void; fail: (error: Error) => void };
+type Landing = {
+    name: string;
+    job: ImportJob;
+    end: (result: LandResult) => void;
+    fail: (error: Error) => void;
+};
 
 type Line = { queue: ImportQueue; tray: ImportTray; landing: Landing[]; logged: string[] };
 
@@ -31,9 +37,9 @@ async function lineOf(names: readonly string[]): Promise<Line> {
         tray,
         logger,
         language: () => 'en',
-        land: (entry) =>
+        land: (entry, job) =>
             new Promise((end, fail) => {
-                landing.push({ name: entry.row.file, end, fail });
+                landing.push({ name: entry.row.file, job, end, fail });
             }),
     });
 
@@ -129,6 +135,27 @@ describe('the line of documents to write', () => {
         });
         line.queue.retry(id);
         expect(line.landing).toHaveLength(2);
+    });
+
+    it('asks for the same workspace again, made anew if it was deleted', async () => {
+        const line = await lineOf(['a']);
+        const [id = ''] = line.tray.rows().map((row) => row.id);
+
+        line.queue.start(asked(line));
+
+        const target = line.landing[0]?.job.target;
+
+        Object.assign(target?.creating ?? {}, { made: true });
+        line.landing[0]?.end({ problem: { code: 'workspace-gone' } });
+        await vi.waitFor(() => {
+            expect(states(line)).toEqual(['failed']);
+        });
+        line.queue.retry(id);
+
+        expect(line.landing[1]?.job.target).toEqual({
+            workspaceId: target?.workspaceId,
+            creating: { name: 'a', made: false },
+        });
     });
 
     it('writes nothing more once closed', async () => {

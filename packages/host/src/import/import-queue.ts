@@ -5,8 +5,9 @@ import type { Logger } from '../log/create-logger.js';
 import { batchJobs, type ImportJob, type Starting } from './import-batch.js';
 import type { ImportTray, TrayEntry } from './import-tray.js';
 import type { LandResult } from './land-document.js';
+import { askedAgain } from './new-workspace.js';
 import { faultOf, problemOf } from './problem-of.js';
-import { isHere } from './read-facts.js';
+import { doorOf, isHere } from './read-facts.js';
 
 /** How many documents are written at a time. */
 const AT_ONCE = 3;
@@ -30,14 +31,22 @@ export type ImportQueueDeps = {
 };
 
 type Queue = ImportQueueDeps & {
+    /** How each document that was started and has not landed comes in. */
     jobs: Map<string, ImportJob>;
     waiting: string[];
-    running: number;
+    /** The documents being written, each until it ends. */
+    writing: Map<string, Promise<void>>;
     closed: boolean;
 };
 
 export function createImportQueue(deps: ImportQueueDeps): ImportQueue {
-    const queue: Queue = { ...deps, jobs: new Map(), waiting: [], running: 0, closed: false };
+    const queue: Queue = {
+        ...deps,
+        jobs: new Map(),
+        waiting: [],
+        writing: new Map(),
+        closed: false,
+    };
 
     return {
         start: (documents) => {
@@ -59,10 +68,16 @@ export function createImportQueue(deps: ImportQueueDeps): ImportQueue {
 function start(queue: Queue, documents: ImportStartRequest['documents']): void {
     forgetGone(queue);
 
+    const ahead = [...queue.waiting, ...queue.writing.keys()];
     const asked = new Map(documents.map(({ id, way }) => [id, way]));
     const starting = [...asked].flatMap(([id, way]) => readyOf(queue, id, way));
+    const jobs = batchJobs(starting, {
+        language: queue.language,
+        earlier: (id) => queue.jobs.get(id)?.target,
+        settled: () => written(queue, ahead),
+    });
 
-    for (const [id, job] of batchJobs(starting, queue.language)) {
+    for (const [id, job] of jobs) {
         queue.jobs.set(id, job);
         enqueue(queue, id);
     }
@@ -72,6 +87,11 @@ function start(queue: Queue, documents: ImportStartRequest['documents']): void {
     }
 
     pump(queue);
+}
+
+/** Resolves once those of these documents that are being written have ended. */
+async function written({ writing }: Queue, ids: readonly string[]): Promise<void> {
+    await Promise.all(ids.flatMap((id) => writing.get(id) ?? []));
 }
 
 /** A failed document taken out of the list will not be asked for again. */
@@ -100,7 +120,9 @@ async function lookAgain(
     { arrivals, door, origin, row }: TrayEntry,
 ): Promise<void> {
     if (arrivals !== undefined) {
-        tray.update(row.id, { here: await isHere(origin.root, door, arrivals) });
+        tray.update(row.id, {
+            here: await isHere(origin.root, doorOf(row.holds, door), arrivals),
+        });
     }
 }
 
@@ -121,7 +143,10 @@ const AGAIN: Partial<Record<ImportRowState, (queue: Queue, id: string) => void>>
         tray.reread(id);
     },
     failed: (queue, id) => {
-        if (queue.jobs.has(id)) {
+        const job = queue.jobs.get(id);
+
+        if (job !== undefined) {
+            queue.jobs.set(id, { ...job, target: askedAgain(job.target) });
             queue.tray.unread(id);
             enqueue(queue, id);
             pump(queue);
@@ -138,14 +163,14 @@ function retry(queue: Queue, id: string): void {
 }
 
 function pump(queue: Queue): void {
-    while (!queue.closed && queue.running < AT_ONCE && queue.waiting.length > 0) {
+    while (!queue.closed && queue.writing.size < AT_ONCE && queue.waiting.length > 0) {
         const id = queue.waiting.shift() ?? '';
-
-        queue.running += 1;
-        void run(queue, id).finally(() => {
-            queue.running -= 1;
+        const ended = run(queue, id).finally(() => {
+            queue.writing.delete(id);
             pump(queue);
         });
+
+        queue.writing.set(id, ended);
     }
 }
 
@@ -169,7 +194,7 @@ async function run(queue: Queue, id: string): Promise<void> {
     }
 
     queue.jobs.delete(id);
-    queue.tray.update(id, { state: 'done', landed: result.landed });
+    queue.tray.finish(id, result.landed);
 }
 
 async function landed(queue: Queue, entry: TrayEntry, job: ImportJob): Promise<LandResult> {

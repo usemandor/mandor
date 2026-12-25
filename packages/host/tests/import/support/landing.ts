@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { commitPaths } from '@mandor/git';
 import {
     collectionFingerprint,
     fingerprintOf,
@@ -9,6 +10,7 @@ import {
     type InteropFormat,
 } from '@mandor/interop-core';
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
+import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
 import { vi } from 'vitest';
 
 import { arrivingDocuments } from '../../../src/import/arriving-documents.js';
@@ -17,6 +19,13 @@ import { answerDocument } from '../../../src/import/serve-document-reads.js';
 import { fixtureFormat } from '../../interop/fixture-format.js';
 
 export const SHOP_DOOR = { scope: 'collection', workspaceId: 'shop' } as const;
+
+/** A repo with one workspace, all of it committed. */
+export async function seedShop(root: string): Promise<void> {
+    await writeRepoTree(root, 'Demo');
+    await createWorkspace(root, { id: 'shop', name: 'Shop', kind: 'sync' });
+    await commitPaths(root, ['.'], 'seed');
+}
 
 type Brought = Pick<ImportResource, 'place' | 'route' | 'name' | 'fields'>;
 
@@ -73,6 +82,18 @@ export function documentText(
         document: { name },
         resources: [collectionOf(name), ...requests, ...more],
     });
+}
+
+/** The text of a document that brings one variable of the origin and nothing else. */
+export function globalsText(name: string): string {
+    const fields = { variables: [{ name, value: 'us', enabled: true, secret: false }] };
+    const globals = resource(
+        'globals',
+        { place: 'globals', route: '.', name: 'Globals', fields },
+        fingerprintOf(fields),
+    );
+
+    return JSON.stringify({ document: { name: 'Globals' }, resources: [globals] });
 }
 
 export type Desk = {

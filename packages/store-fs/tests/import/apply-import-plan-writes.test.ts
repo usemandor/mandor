@@ -67,6 +67,26 @@ function many(count: number, under: string): ImportResource[] {
     );
 }
 
+describe('what applying a plan tells of itself', () => {
+    it('counts an entry once it is on disk, and never one that could not be written', async () => {
+        const { plan } = await applied([collection(), ...many(3, 'api')]);
+        const written: number[] = [];
+
+        vi.mocked(atomicWrite).mockClear();
+        vi.mocked(atomicWrite).mockRejectedValueOnce(new Error('disk full'));
+
+        const answers = await applyImportPlan(root, 'shop', plan, {
+            wrote: () => {
+                written.push(vi.mocked(atomicWrite).mock.settledResults.length);
+            },
+        });
+
+        expect(answers.filter((each) => each.ok)).toHaveLength(3);
+        expect(written).toHaveLength(3);
+        expect(written[0]).toBeGreaterThanOrEqual(1);
+    });
+});
+
 describe('what applying a plan writes', () => {
     it('writes each item once and each order once, however many there are', async () => {
         await applied([collection(), ...many(84, 'api')]);

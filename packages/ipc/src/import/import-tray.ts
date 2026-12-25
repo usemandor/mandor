@@ -56,6 +56,9 @@ export const importRetryRequestSchema = z.strictObject({ id });
 
 export type ImportRetryRequest = z.infer<typeof importRetryRequestSchema>;
 
-export const importForgetRequestSchema = z.strictObject({ ids: z.array(id) });
+/** By id, or whatever nobody has asked to write: what is still being listed is part of it. */
+export const importForgetRequestSchema = z.strictObject({
+    ids: z.union([z.literal('unstarted'), z.array(id)]),
+});
 
 export type ImportForgetRequest = z.infer<typeof importForgetRequestSchema>;

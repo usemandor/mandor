@@ -34,6 +34,43 @@ export function holdsOf(format: InteropFormat, read: InteropRead): ImportRow['ho
     return HELD.find(([place]) => places.has(place))?.[1] ?? null;
 }
 
+/** The door a document goes in through: a whole workspace makes its own, whatever it was let in by. */
+export function doorOf(holds: ImportRow['holds'], door: ImportDoor): ImportDoor {
+    if (holds === 'workspace') {
+        return { scope: 'workspace' };
+    }
+
+    return door;
+}
+
+/** Where a document was let in, and what the app keeps of one. */
+type LetIn = { door: ImportDoor; origin: { root: string }; keeps: ImportKeeps };
+
+/** What the row of a document says once it is read. */
+export async function factsOf(
+    { format: id, read }: { format: string; read: InteropRead },
+    formats: readonly InteropFormat[],
+    { door: letIn, origin, keeps }: LetIn,
+): Promise<Partial<ImportRow>> {
+    const format = formats.find((listed) => listed.id === id);
+
+    if (format === undefined) {
+        return { state: 'unreadable', problem: { code: 'unknown' } };
+    }
+
+    const holds = holdsOf(format, read);
+    const door = doorOf(holds, letIn);
+
+    return {
+        state: 'ready',
+        name: read.name,
+        format: format.label,
+        holds,
+        here: await isHere(origin.root, door, arrivalsOf(read)),
+        notes: notesOf(read, door.scope, keeps),
+    };
+}
+
 /** What of the document the app will not keep as it came, each thing said once. */
 export function notesOf(
     read: InteropRead,

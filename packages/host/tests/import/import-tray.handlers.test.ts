@@ -26,7 +26,7 @@ let dispose: () => void;
 let window: ReturnType<typeof spyWindow>;
 const queue = { start: vi.fn(), stop: vi.fn(), retry: vi.fn(), close: vi.fn() };
 /** What the dialog answers. */
-let answer: readonly string[] | null;
+let answer: readonly string[] | null | Promise<readonly string[]>;
 
 beforeEach(async () => {
     root = await repo();
@@ -44,7 +44,7 @@ beforeEach(async () => {
         tray,
         queue,
         formats: [fixtureFormat],
-        chooseDocument: () => Promise.resolve(answer),
+        chooseDocument: async () => answer,
         target: window,
     });
     setActiveOrigin({ id: 'local', name: 'Local', kind: 'local', root });
@@ -92,6 +92,22 @@ describe('the channels of the list of documents', () => {
         expect(tray.rows()).toEqual([]);
     });
 
+    it('stops listing what was chosen when the window lets go of it', async () => {
+        const { promise, resolve: choose } = Promise.withResolvers<readonly string[]>();
+
+        await writeFile(join(root, 'a.json'), '{}', 'utf8');
+        await ipc.call(CHANNELS.importAdd, { door, from: [{ name: 'b.json', text: '{}' }] });
+        answer = promise;
+
+        const adding = ipc.call(CHANNELS.importAdd, { door, from: 'folder' });
+
+        await ipc.call(CHANNELS.importForget, { ids: 'unstarted' });
+        choose([root]);
+
+        await expect(adding).resolves.toEqual({ ok: true, value: { added: null } });
+        expect(tray.rows()).toEqual([]);
+    });
+
     it('refuses a batch past the limit whole, before reading it', async () => {
         const paths = await Promise.all(
             [1, 2, 3, 4, 5].map(async (index) => {
@@ -131,7 +147,15 @@ describe('the channels of the list of documents', () => {
     it('forgets what waits when its window goes', async () => {
         await ipc.call(CHANNELS.importAdd, { door, from: [{ name: 'b.json', text: '{}' }] });
 
+        const { promise, resolve: choose } = Promise.withResolvers<readonly string[]>();
+
+        answer = promise;
+
+        const adding = ipc.call(CHANNELS.importAdd, { door, from: 'folder' });
+
         dispose();
+        choose([root]);
+        await adding;
 
         expect(tray.rows()).toEqual([]);
         expect(ipc.registered()).toEqual([]);

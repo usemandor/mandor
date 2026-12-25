@@ -8,7 +8,6 @@ import {
     fileExists,
     inTurn,
     landStage,
-    NameTakenError,
     openStage,
     repoFile,
     stageImportPlan,
@@ -26,7 +25,7 @@ import { trackWrite } from '../runtime/write-drain.js';
 import type { TrayEntry } from './import-tray.js';
 import type { ImportJob, Prepared } from './import-batch.js';
 import { importedSecretsKeeper } from './keep-imported-secrets.js';
-import { isStanding, stageWorkspace } from './new-workspace.js';
+import { isStanding, landsInside, stageWorkspace, type LandingTarget } from './new-workspace.js';
 import { planDocument, type DocumentPlan } from './plan-document.js';
 import { problemOfRefused } from './problem-of.js';
 import type { DocumentRead } from './serve-document-reads.js';
@@ -55,9 +54,6 @@ type Landing = {
     prepared: Prepared;
 };
 
-/** A collection it adds appeared meanwhile: the places are shared out again. */
-const TAKEN = 'taken';
-
 /**
  * Writes one document of the list into the origin it was added in, whole or not at all: it is put
  * together apart, and only the landing and its commit happen in the turn of the repo.
@@ -77,16 +73,26 @@ export async function landDocument(
         return { problem: { code: 'unknown' } };
     }
 
+    const { root } = entry.origin;
+
+    await assertRepo(root, job.target.workspaceId);
+
     const landing = { entry, job, deps, read: read.read, prepared: await job.prepare() };
-    const first = await attempt(landing);
+    const stage = await openStage(root);
 
-    if (first !== TAKEN) {
-        return first;
+    try {
+        const ready = await readyApart(landing, stage);
+
+        // Behind whatever a person saves meanwhile: nobody waits looking at this one.
+        return await trackWrite(
+            inTurn(root, () => settleAndLand(landing, stage, ready), { behind: true }),
+        );
+    } finally {
+        // Past the landing this only clears the stage: a document in is never one that failed.
+        await dropStage(stage).catch((error: unknown) => {
+            deps.logger.log('warn', `an import stage was left behind: ${String(error)}`);
+        });
     }
-
-    const second = await attempt({ ...landing, prepared: await job.reshare(landing.read) });
-
-    return second === TAKEN ? { problem: { code: 'failed', detail: NameTakenError.name } } : second;
 }
 
 async function assertRepo(root: string, workspaceId: string): Promise<void> {
@@ -96,15 +102,16 @@ async function assertRepo(root: string, workspaceId: string): Promise<void> {
 }
 
 /** The plan against what stands now: a workspace the import has not made yet holds nothing. */
-async function planNow(landing: Landing, there: boolean): Promise<DocumentPlan> {
+async function planNow(landing: Landing): Promise<DocumentPlan> {
     const { entry, job, deps, read, prepared } = landing;
+    const { root } = entry.origin;
 
-    return planDocument(entry.origin.root, read, {
+    return planDocument(root, read, {
         ...deps,
         ...prepared,
         way: job.way,
         scope: job.scope,
-        workspaceId: there ? job.target.workspaceId : undefined,
+        workspaceId: (await isStanding(root, job.target)) ? job.target.workspaceId : undefined,
     });
 }
 
@@ -130,48 +137,16 @@ async function staged(
         workspaceId,
         plan,
         overEdits,
-        keep: async (each) => {
-            deps.progress(entry.row.id, { done, total });
+        keep,
+        wrote: () => {
             done += 1;
-            await keep(each);
+            deps.progress(entry.row.id, { done, total });
         },
     });
 }
 
 function writesOf(plan: ImportPlan): number {
     return plan.entries.filter((each) => each.selected && each.unchanged !== true).length;
-}
-
-async function attempt(landing: Landing): Promise<LandResult | typeof TAKEN> {
-    const { entry, job, deps } = landing;
-    const { root } = entry.origin;
-
-    await assertRepo(root, job.target.workspaceId);
-
-    const there = await isStanding(root, job.target);
-    const early = await planNow(landing, there);
-    const stage = await openStage(root);
-
-    try {
-        // What only adds collections is put together here, where no save waits for it. One that
-        // makes its workspace is put together in the turn, after the workspace is.
-        const apart =
-            there && staysOutside(early.plan) ? await staged(landing, stage, early) : undefined;
-
-        return await trackWrite(
-            inTurn(root, () => settleAndLand(landing, stage, apart && { ...early, apart })),
-        );
-    } finally {
-        // Past the landing this only clears the stage: a document in is never one that failed.
-        await dropStage(stage).catch((error: unknown) => {
-            deps.logger.log('warn', `an import stage was left behind: ${String(error)}`);
-        });
-    }
-}
-
-/** Whether what failed the document is a collection that appeared where it adds one. */
-function isTaken({ route, reason }: AppliedResource): boolean {
-    return reason === String(new NameTakenError(route.split('/', 1).join('')));
 }
 
 /** The log keeps what failed by its code or its name: the message may quote the document. */
@@ -185,11 +160,36 @@ function refusal(logger: Logger, refused: AppliedResource): LandResult {
 
 type ReadyStage = DocumentPlan & { apart: StagedImport };
 
+/**
+ * What only adds collections is put together here, where no save waits for it. The rest is left
+ * for the turn: what has a place in what stands, and what makes its workspace.
+ */
+async function readyApart(landing: Landing, stage: ImportStage): Promise<ReadyStage | undefined> {
+    const { entry, job } = landing;
+
+    if (!(await isStanding(entry.origin.root, job.target))) {
+        return undefined;
+    }
+
+    const planned = await planNow(landing);
+
+    return staysOutside(planned.plan)
+        ? { ...planned, apart: await staged(landing, stage, planned) }
+        : undefined;
+}
+
+/** What has a place in what stands is compared, put together and landed in one turn. */
+async function readyInTurn(landing: Landing, stage: ImportStage): Promise<ReadyStage> {
+    const planned = await planNow(landing);
+
+    return { ...planned, apart: await staged(landing, stage, planned) };
+}
+
 async function settleAndLand(
     landing: Landing,
     stage: ImportStage,
     ready: ReadyStage | undefined,
-): Promise<LandResult | typeof TAKEN> {
+): Promise<LandResult> {
     const { entry, job, deps } = landing;
     const { root } = entry.origin;
     const { target } = job;
@@ -201,31 +201,32 @@ async function settleAndLand(
     const { places, refused } = await apart.settle();
 
     if (refused !== undefined) {
-        return isTaken(refused) ? TAKEN : refusal(deps.logger, refused);
+        return refusal(deps.logger, refused);
     }
 
-    const landed = places.length === 0 ? [] : [...places, ...made];
+    const inside = landsInside(root, target, places);
+    const landed = inside ? [...places, ...made] : places;
+    const total = writesOf(plan);
 
     await landStage(root, stage, landed);
-    markMade(target, made, landed);
-    deps.progress(entry.row.id, { done: writesOf(plan), total: writesOf(plan) });
+    markMade(target, inside);
+    deps.progress(entry.row.id, { done: total, total });
     await record(deps, entry, landed, name);
 
-    return { landed: { workspaceId: target.workspaceId, collection: collectionOf(plan) } };
+    return { landed: whereOf(job, plan) };
 }
 
-/** What has a place in what stands is compared, put together and landed in one turn. */
-async function readyInTurn(landing: Landing, stage: ImportStage): Promise<ReadyStage> {
-    const { entry, job } = landing;
-    const planned = await planNow(landing, await isStanding(entry.origin.root, job.target));
-
-    return { ...planned, apart: await staged(landing, stage, planned) };
-}
-
-function markMade({ creating }: ImportJob['target'], made: string[], landed: string[]): void {
-    if (creating !== undefined && made.length > 0 && landed.length > 0) {
+function markMade({ creating }: LandingTarget, inside: boolean): void {
+    if (creating !== undefined && inside) {
         creating.made = true;
     }
+}
+
+/** A workspace nothing landed in was not made, so there is nowhere to go to. */
+function whereOf({ target }: ImportJob, plan: ImportPlan): ImportRow['landed'] {
+    const { workspaceId, creating } = target;
+
+    return creating?.made === false ? null : { workspaceId, collection: collectionOf(plan) };
 }
 
 function collectionOf(plan: ImportPlan): string | null {

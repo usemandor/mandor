@@ -1,4 +1,5 @@
 import { cp } from 'node:fs/promises';
+import { join, sep } from 'node:path';
 
 import type { WorkspaceKind } from '@mandor/schema';
 import {
@@ -7,6 +8,7 @@ import {
     loadRepo,
     repoFile,
     repoRelative,
+    workspaceDir,
     workspaceFile,
     WorkspaceGoneError,
     type ImportStage,
@@ -20,6 +22,24 @@ export type LandingTarget = {
     /** A workspace the import makes: it is there from the first document that lands in it. */
     creating?: { name: string; made: boolean } | undefined;
 };
+
+/** Asked for once more, the workspace an import makes is made even if it was deleted meanwhile. */
+export function askedAgain(target: LandingTarget): LandingTarget {
+    const { creating } = target;
+
+    return creating === undefined ? target : { ...target, creating: { ...creating, made: false } };
+}
+
+/** Whether some of these places are inside the workspace, and not only of the origin. */
+export function landsInside(
+    root: string,
+    { workspaceId }: LandingTarget,
+    places: readonly string[],
+): boolean {
+    const folder = `${workspaceDir(root, workspaceId)}${sep}`;
+
+    return places.some((place) => join(root, place).startsWith(folder));
+}
 
 /** A workspace the import has not made yet is not there to compare with or to write into. */
 export async function isStanding(

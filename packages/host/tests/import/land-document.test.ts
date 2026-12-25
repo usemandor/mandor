@@ -1,20 +1,19 @@
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { commitPaths } from '@mandor/git';
-import {
-    createWorkspace,
-    inTurn,
-    readItem,
-    standingCollections,
-    writeItem,
-    writeRepoTree,
-} from '@mandor/store-fs';
+import { inTurn, readItem, standingCollections, writeItem } from '@mandor/store-fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureFormat } from '../interop/fixture-format.js';
 import { tempRepo } from '../repo/support/temp-repo.js';
-import { deskOf, documentText, environment, SHOP_DOOR, type Desk } from './support/landing.js';
+import {
+    deskOf,
+    documentText,
+    environment,
+    seedShop,
+    SHOP_DOOR,
+    type Desk,
+} from './support/landing.js';
 
 vi.mock('electron', async () => ({
     safeStorage: (await import('../support/safe-storage-double.js')).safeStorageDouble(),
@@ -25,9 +24,7 @@ const repo = tempRepo();
 let desk: Desk;
 
 beforeEach(async () => {
-    await writeRepoTree(repo.root(), 'Demo');
-    await createWorkspace(repo.root(), { id: 'shop', name: 'Shop', kind: 'sync' });
-    await commitPaths(repo.root(), ['.'], 'seed');
+    await seedShop(repo.root());
     desk = deskOf(repo.root());
 });
 

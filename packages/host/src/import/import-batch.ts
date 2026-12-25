@@ -1,17 +1,11 @@
-import {
-    collectionHomes,
-    type ImportWay,
-    type InteropRead,
-    type InteropScope,
-} from '@mandor/interop-core';
+import { collectionHomes, type ImportWay, type InteropScope } from '@mandor/interop-core';
 import type { Language } from '@mandor/i18n';
 import { newId } from '@mandor/schema';
 import { listEnvironments, standingCollections } from '@mandor/store-fs';
 
 import { createCopyNames, type CopyName } from './copy-names.js';
 import type { TrayEntry } from './import-tray.js';
-import type { LandingTarget } from './new-workspace.js';
-import { arrivalsOf } from './read-facts.js';
+import { askedAgain, type LandingTarget } from './new-workspace.js';
 
 /** What a document is planned with: the collections it writes over and the names of its copies. */
 export type Prepared = { homes: readonly string[]; copyName: CopyName };
@@ -23,11 +17,21 @@ export type ImportJob = {
     target: LandingTarget;
     /** Its places as the batch shared them out when it started. */
     prepare: () => Promise<Prepared>;
-    /** Its places shared out again, when one it took for free was taken meanwhile. */
-    reshare: (read: InteropRead) => Promise<Prepared>;
 };
 
 export type Starting = { entry: TrayEntry; way: ImportWay };
+
+/** What a batch is told besides its documents. */
+export type BatchAsk = {
+    /** The language of the window, which names the copies. */
+    language: () => Language;
+    /** Where an earlier start was to put a document that has not landed. */
+    earlier: (id: string) => LandingTarget | undefined;
+    /** Resolves once what was being written when this batch started has ended. */
+    settled: () => Promise<void>;
+};
+
+type Placed = Starting & { target: LandingTarget };
 
 type Homes = ReadonlyMap<string, readonly string[]>;
 
@@ -38,11 +42,19 @@ type Group = {
     taken: () => Promise<Set<string>>;
 };
 
-/** Made once, when first asked for: before anything of its batch has landed. */
+/** Made once, when first asked for. What could not be made is made again the next time. */
 function lazy<T>(make: () => Promise<T>): () => Promise<T> {
     let made: Promise<T> | undefined;
 
-    return () => (made ??= make());
+    return () => {
+        made ??= make().catch((error: unknown) => {
+            made = undefined;
+
+            throw error;
+        });
+
+        return made;
+    };
 }
 
 /** A workspace that is not there yet, or cannot be read, holds no name. */
@@ -68,28 +80,48 @@ function batchName({ source, row }: TrayEntry): string {
     return rest.length > 0 ? folder : row.name;
 }
 
+/** Whether a document goes into the one workspace its batch makes in an origin. */
+function sharesNew({ door, row }: TrayEntry): boolean {
+    return door.scope === 'workspace' && row.holds !== 'workspace';
+}
+
+function madeFor(name: string): LandingTarget {
+    return { workspaceId: newId(), creating: { name, made: false } };
+}
+
 /** The workspace each document lands in: the one of its door, or one the import makes. */
-function targetsOf(starting: readonly Starting[]): (entry: TrayEntry) => LandingTarget {
+function targetsOf(
+    starting: readonly Starting[],
+    earlier: BatchAsk['earlier'],
+): (entry: TrayEntry) => LandingTarget {
     const shared = new Map<string, LandingTarget>();
+    // Those that shared a workspace share it again, so one of them makes it and the rest know.
+    const again = new Map<LandingTarget, LandingTarget>();
 
     return (entry) => {
         const { door, origin, row } = entry;
+        const before = earlier(row.id);
 
-        if (row.holds === 'workspace') {
-            return { workspaceId: newId(), creating: { name: row.name, made: false } };
+        if (before !== undefined) {
+            const target = again.get(before) ?? askedAgain(before);
+
+            again.set(before, target);
+
+            return target;
         }
 
-        if (door.scope === 'collection') {
+        if (door.scope === 'collection' && row.holds !== 'workspace') {
             return { workspaceId: door.workspaceId };
         }
 
-        const [first = { entry }] = starting.filter(
-            (each) => each.entry.origin.root === origin.root,
+        if (!sharesNew(entry)) {
+            return madeFor(row.name);
+        }
+
+        const first = starting.find(
+            (each) => each.entry.origin.root === origin.root && sharesNew(each.entry),
         );
-        const target = shared.get(origin.root) ?? {
-            workspaceId: newId(),
-            creating: { name: batchName(first.entry), made: false },
-        };
+        const target = shared.get(origin.root) ?? madeFor(batchName(first?.entry ?? entry));
 
         shared.set(origin.root, target);
 
@@ -98,17 +130,24 @@ function targetsOf(starting: readonly Starting[]): (entry: TrayEntry) => Landing
 }
 
 /** A copy writes over nothing, and neither does what goes into a workspace of its own. */
-function sharesPlaces({ way }: Starting, { creating }: LandingTarget): boolean {
-    return way !== 'copy' && creating === undefined;
+function sharesPlaces({ way, target }: Placed): boolean {
+    return way !== 'copy' && target.creating === undefined;
 }
 
+/** The standing collection of each one these documents bring, shared out among all of them. */
 async function homesOf(
     root: string,
     workspaceId: string,
-    arriving: readonly (readonly [string, NonNullable<TrayEntry['arrivals']>])[],
+    placed: readonly Placed[],
 ): Promise<Homes> {
-    const collections = arriving.flatMap(([document, { collections: brought }]) =>
-        brought.map((each) => ({ ...each, document })),
+    const arriving = placed.filter(
+        (each) =>
+            each.entry.origin.root === root &&
+            each.target.workspaceId === workspaceId &&
+            sharesPlaces(each),
+    );
+    const collections = arriving.flatMap(({ entry }) =>
+        (entry.arrivals?.collections ?? []).map((each) => ({ ...each, document: entry.row.id })),
     );
 
     return collectionHomes(collections, await standingCollections(root, workspaceId));
@@ -116,28 +155,31 @@ async function homesOf(
 
 /**
  * The jobs of the documents started together: the places of a workspace are shared out among all
- * of them at once, so two of one source never write over the same collection.
+ * of them at once, so two of one source never write over the same collection. A batch behind
+ * another waits for it before looking, or it would add again what the first is still writing.
  */
 export function batchJobs(
     starting: readonly Starting[],
-    language: () => Language,
+    { language, earlier, settled }: BatchAsk,
 ): [string, ImportJob][] {
-    const targetOf = targetsOf(starting);
+    const targetOf = targetsOf(starting, earlier);
     const placed = starting.map((each) => ({ ...each, target: targetOf(each.entry) }));
     const groups = new Map<string, Group>();
 
-    function groupOf(root: string, target: LandingTarget): Group {
+    function groupOf({ entry, target }: Placed): Group {
+        const { root } = entry.origin;
         const key = JSON.stringify([root, target.workspaceId]);
-        const arriving = () =>
-            placed
-                .filter((each) => each.entry.origin.root === root && sharesPlaces(each, target))
-                .filter((each) => each.target.workspaceId === target.workspaceId)
-                .flatMap(({ entry }) =>
-                    entry.arrivals === undefined ? [] : [[entry.row.id, entry.arrivals] as const],
-                );
         const group = groups.get(key) ?? {
-            homes: lazy(() => homesOf(root, target.workspaceId, arriving())),
-            taken: lazy(() => namesIn(root, target)),
+            homes: lazy(async () => {
+                await settled();
+
+                return homesOf(root, target.workspaceId, placed);
+            }),
+            taken: lazy(async () => {
+                await settled();
+
+                return namesIn(root, target);
+            }),
         };
 
         groups.set(key, group);
@@ -145,37 +187,19 @@ export function batchJobs(
         return group;
     }
 
-    return placed.map((each) => [
-        each.entry.row.id,
-        jobOf(each, groupOf(each.entry.origin.root, each.target), language),
-    ]);
+    return placed.map((each) => [each.entry.row.id, jobOf(each, groupOf(each), language)]);
 }
 
-function jobOf(
-    starting: Starting & { target: LandingTarget },
-    group: Group,
-    language: () => Language,
-): ImportJob {
-    const { entry, way, target } = starting;
-    const { id } = entry.row;
-    const shares = sharesPlaces(starting, target);
+function jobOf(placed: Placed, group: Group, language: () => Language): ImportJob {
+    const { entry, way, target } = placed;
     const copyName = lazy(async () => createCopyNames(await group.taken(), language()));
-    const scope = target.creating === undefined ? 'collection' : 'workspace';
 
     return {
         way,
-        scope,
+        scope: target.creating === undefined ? 'collection' : 'workspace',
         target,
         prepare: async () => ({
-            homes: shares ? ((await group.homes()).get(id) ?? []) : [],
-            copyName: await copyName(),
-        }),
-        reshare: async (read) => ({
-            homes: shares
-                ? ((
-                      await homesOf(entry.origin.root, target.workspaceId, [[id, arrivalsOf(read)]])
-                  ).get(id) ?? [])
-                : [],
+            homes: sharesPlaces(placed) ? ((await group.homes()).get(entry.row.id) ?? []) : [],
             copyName: await copyName(),
         }),
     };

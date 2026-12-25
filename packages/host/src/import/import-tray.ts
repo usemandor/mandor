@@ -8,7 +8,8 @@ import type { ActiveRepo } from '../origin/active-repo.js';
 import type { ArrivingDocument } from './arriving-documents.js';
 import type { DocumentReaders } from './document-readers.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
-import { arrivalsOf, holdsOf, isHere, notesOf, type Arrivals } from './read-facts.js';
+import { faultOf, problemOf } from './problem-of.js';
+import { arrivalsOf, factsOf, type Arrivals } from './read-facts.js';
 import { createReadMemory, type ReadMemory } from './read-memory.js';
 import { createRowPushes, type RowPushes } from './row-pushes.js';
 import type { DocumentRead } from './serve-document-reads.js';
@@ -35,8 +36,12 @@ export type ImportTray = {
     unread: (id: string) => void;
     /** Reads again a row that could not be read. */
     reread: (id: string) => void;
+    /** Marks a document as written, and lets go of all that was kept to write it. */
+    finish: (id: string, landed: ImportRow['landed']) => void;
     /** Takes documents out of the list; one being written stays. */
     forget: (ids: readonly string[]) => void;
+    /** Takes out what nobody has asked to write, as a closed dialog does. */
+    forgetUnstarted: () => void;
     /** Takes out all but what is being written, as a closed window does. */
     forgetIdle: () => void;
     subscribe: RowPushes['subscribe'];
@@ -53,6 +58,9 @@ type Tray = ImportTrayDeps & {
     memory: ReadMemory<DocumentRead>;
     pushes: RowPushes;
 };
+
+/** Where a document stands before it is asked to be written. */
+const UNSTARTED: ReadonlySet<ImportRow['state']> = new Set(['reading', 'ready', 'unreadable']);
 
 function blankRow({ file, problem }: ArrivingDocument): ImportRow {
     return {
@@ -103,16 +111,16 @@ export function createImportTray(deps: ImportTrayDeps): ImportTray {
         read: (entry) => readEntry(tray, entry),
         unread: tray.memory.drop,
         reread: (id) => {
-            const entry = entries.get(id);
-
-            if (entry !== undefined) {
-                update(tray, id, { state: 'reading', problem: null });
-                tray.memory.drop(id);
-                start(tray, entry);
-            }
+            reread(tray, id);
+        },
+        finish: (id, landed) => {
+            finish(tray, id, landed);
         },
         forget: (ids) => {
             forget(tray, ids);
+        },
+        forgetUnstarted: () => {
+            forget(tray, unstarted(tray));
         },
         forgetIdle: () => {
             forget(tray, [...entries.keys()]);
@@ -128,6 +136,36 @@ function update(tray: Tray, id: string, patch: Partial<ImportRow>): void {
         entry.row = { ...entry.row, ...patch };
         tray.pushes.changed(id);
     }
+}
+
+/** Its reader measures a file again; a text too large to have crossed is not here to be read. */
+function reread(tray: Tray, id: string): void {
+    const entry = tray.entries.get(id);
+
+    if (entry === undefined || (entry.problem !== undefined && 'text' in entry.source)) {
+        return;
+    }
+
+    entry.problem = undefined;
+    tray.memory.drop(id);
+    update(tray, id, { state: 'reading', problem: null });
+    start(tray, entry);
+}
+
+function finish(tray: Tray, id: string, landed: ImportRow['landed']): void {
+    const entry = tray.entries.get(id);
+
+    if (entry !== undefined) {
+        entry.source = { files: [] };
+        tray.memory.drop(id);
+        update(tray, id, { state: 'done', landed });
+    }
+}
+
+function unstarted({ entries }: Tray): string[] {
+    return [...entries.values()]
+        .map(({ row }) => row)
+        .flatMap(({ id, state }) => (UNSTARTED.has(state) ? [id] : []));
 }
 
 function drop(tray: Tray, entry: TrayEntry): void {
@@ -164,13 +202,17 @@ function start(tray: Tray, entry: TrayEntry): void {
     }
 
     void settleRead(tray, entry).catch((error: unknown) => {
-        if (!(error instanceof ImportCancelledError)) {
-            tray.logger.log('error', `a document could not be read: ${String(error)}`);
-            update(tray, entry.row.id, {
-                state: 'unreadable',
-                problem: { code: 'failed', detail: 'Error' },
-            });
+        if (error instanceof ImportCancelledError) {
+            return;
         }
+
+        const fault = faultOf(error);
+
+        if (fault !== undefined) {
+            tray.logger.log('error', `a document could not be read: ${fault}`);
+        }
+
+        update(tray, entry.row.id, { state: 'unreadable', problem: problemOf(error) });
     });
 }
 
@@ -192,7 +234,7 @@ async function settleRead(tray: Tray, entry: TrayEntry): Promise<void> {
     if (read.kind === 'read') {
         tray.memory.keep(id, read, entry.bytes);
         entry.arrivals = arrivalsOf(read.read);
-        update(tray, id, await factsOf(tray, entry, read));
+        update(tray, id, await factsOf(read, tray.formats, { ...entry, keeps: tray }));
 
         return;
     }
@@ -209,25 +251,4 @@ function answerUnknown(tray: Tray, entry: TrayEntry): void {
     }
 
     drop(tray, entry);
-}
-
-async function factsOf(
-    tray: Tray,
-    entry: TrayEntry,
-    { format: id, read }: Extract<DocumentRead, { kind: 'read' }>,
-): Promise<Partial<ImportRow>> {
-    const format = tray.formats.find((listed) => listed.id === id);
-
-    if (format === undefined) {
-        return { state: 'unreadable', problem: { code: 'unknown' } };
-    }
-
-    return {
-        state: 'ready',
-        name: read.name,
-        format: format.label,
-        holds: holdsOf(format, read),
-        here: await isHere(entry.origin.root, entry.door, arrivalsOf(read)),
-        notes: notesOf(read, entry.door.scope, tray),
-    };
 }

@@ -8,6 +8,7 @@ import {
     success,
     type ImportAddRequest,
     type ImportAdded,
+    type ImportForgetRequest,
     type Result,
 } from '@mandor/ipc';
 
@@ -32,23 +33,27 @@ export type ImportTrayHandlerDeps = {
 
 /**
  * The channels of the list of documents: add to it from a dialog or from what was dropped, ask it
- * again, take documents out, and start, stop and retry the writing of them. Rows that change are pushed for as long as the window is there.
+ * again, take documents out, and start, stop and retry the writing of them. Rows that change are
+ * pushed for as long as the window is there.
  */
 export function registerImportTrayHandlers(
     ipc: HandlerIpc,
     deps: ImportTrayHandlerDeps,
 ): () => void {
+    const listings = createListings();
     const unsubscribe = deps.tray.subscribe((push) => {
         pushToWindow(deps.target, CHANNELS.importRowsChanged, push);
     });
 
-    ipc.handle(CHANNELS.importAdd, (_event, raw) => addDocuments(raw, deps));
+    ipc.handle(CHANNELS.importAdd, (_event, raw) =>
+        listings.run((signal) => addDocuments(raw, deps, signal)),
+    );
     ipc.handle(CHANNELS.importRows, () => Promise.resolve(success({ rows: deps.tray.rows() })));
     ipc.handle(CHANNELS.importForget, (_event, raw) => {
         const request = checkedRequest(importForgetRequestSchema, raw);
 
         if (request.ok) {
-            deps.tray.forget(request.value.ids);
+            forget(request.value, deps.tray, listings);
         }
 
         return Promise.resolve(request.ok ? success({}) : request);
@@ -64,7 +69,49 @@ export function registerImportTrayHandlers(
         ipc.removeHandler(CHANNELS.importRows);
         ipc.removeHandler(CHANNELS.importForget);
         unsubscribe();
+        listings.stop();
         deps.tray.forgetIdle();
+    };
+}
+
+/** What was not started includes what is still being listed, which has no row to go by. */
+function forget({ ids }: ImportForgetRequest, tray: ImportTray, listings: Listings): void {
+    if (Array.isArray(ids)) {
+        tray.forget(ids);
+
+        return;
+    }
+
+    listings.stop();
+    tray.forgetUnstarted();
+}
+
+/** The adds that are still looking at the disk, which whoever closes the dialog does not wait for. */
+type Listings = {
+    run: <T>(list: (signal: AbortSignal) => Promise<T>) => Promise<T>;
+    stop: () => void;
+};
+
+function createListings(): Listings {
+    const running = new Set<AbortController>();
+
+    return {
+        run: async (list) => {
+            const listing = new AbortController();
+
+            running.add(listing);
+
+            try {
+                return await list(listing.signal);
+            } finally {
+                running.delete(listing);
+            }
+        },
+        stop: () => {
+            for (const listing of running) {
+                listing.abort();
+            }
+        },
     };
 }
 
@@ -114,6 +161,7 @@ async function arrivalOf(
 async function addDocuments(
     raw: unknown,
     { tray, formats, chooseDocument }: ImportTrayHandlerDeps,
+    signal: AbortSignal,
 ): Promise<Result<ImportAdded>> {
     const request = checkedRequest(importAddRequestSchema, raw);
 
@@ -134,12 +182,13 @@ async function addDocuments(
             return success({ added: null });
         }
 
-        const documents = await arrivingDocuments(arrival, formats, new AbortController().signal);
+        const documents = await arrivingDocuments(arrival, formats, signal);
 
+        signal.throwIfAborted();
         tray.add(documents, request.value.door, repo.value);
 
         return success({ added: documents.length });
     } catch (error) {
-        return failureOf(error);
+        return signal.aborted ? success({ added: null }) : failureOf(error);
     }
 }

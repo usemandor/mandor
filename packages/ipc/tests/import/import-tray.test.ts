@@ -64,6 +64,13 @@ describe('the requests over rows', () => {
         expect(importForgetRequestSchema.parse({ ids: ['r1'] })).toEqual({ ids: ['r1'] });
     });
 
+    it('may let go of all that was not started, and of nothing else by a word', () => {
+        const unstarted = { ids: 'unstarted' };
+
+        expect(importForgetRequestSchema.parse(unstarted)).toEqual(unstarted);
+        expect(importForgetRequestSchema.safeParse({ ids: 'all' }).success).toBe(false);
+    });
+
     it('refuses a way nobody offers', () => {
         const start = { documents: [{ id: 'r1', way: 'merge' }] };
 

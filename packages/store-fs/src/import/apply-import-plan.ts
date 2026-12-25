@@ -17,6 +17,8 @@ export type KeepSecretsOf = (entry: ImportPlanEntry) => Promise<void>;
 /** How a plan is applied, besides what it says. */
 export type ApplyImportOptions = {
     keep?: KeepSecretsOf;
+    /** Called each time an entry is on disk, or off it. */
+    wrote?: () => void;
     /** Writes over the settings and the values a person set, which replacing asks for. */
     overEdits?: boolean;
 };
@@ -27,6 +29,10 @@ type Answers = Map<ImportPlanEntry, AppliedResource>;
 
 function keepNothing(): Promise<void> {
     return Promise.resolve();
+}
+
+function tellNobody(): void {
+    // Whoever counts what is written says so with `wrote`.
 }
 
 /**
@@ -42,9 +48,9 @@ export async function applyImportPlan(
     root: string,
     workspaceId: string,
     plan: ImportPlan,
-    { keep = keepNothing, overEdits = false }: ApplyImportOptions = {},
+    { keep = keepNothing, wrote = tellNobody, overEdits = false }: ApplyImportOptions = {},
 ): Promise<AppliedResource[]> {
-    const applying: Applying = { root, workspaceId, keep: oneAtATime(keep), overEdits };
+    const applying: Applying = { root, workspaceId, keep: oneAtATime(keep), wrote, overEdits };
     const entries = inApplyOrder(plan);
     const tree = entries.filter((entry) => turnOf(entry) <= TREE_TURN);
     const rest = entries.filter((entry) => turnOf(entry) > TREE_TURN);
@@ -175,14 +181,14 @@ async function applyEntry(applying: Applying, entry: ImportPlanEntry): Promise<A
     }
 
     if (entry.class === 'removal') {
-        return answered(entry, () => removeEntry(root, workspaceId, entry));
+        return answered(applying, entry, () => removeEntry(root, workspaceId, entry));
     }
 
     if (!isWritable(entry)) {
         return refused(entry, 'conflict');
     }
 
-    return answered(entry, () => written(applying, entry));
+    return answered(applying, entry, () => written(applying, entry));
 }
 
 /** An update the plan marked as changing nothing: only an update carries the mark. */
@@ -199,11 +205,13 @@ function refused(entry: ImportPlanEntry, reason: string): AppliedResource {
  * with no commit.
  */
 async function answered(
+    { wrote }: Applying,
     entry: ImportPlanEntry,
     carryOut: () => Promise<void>,
 ): Promise<AppliedResource> {
     try {
         await carryOut();
+        wrote();
 
         return { place: entry.place, route: entry.route, ok: true };
     } catch (error) {
