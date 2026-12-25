@@ -1,4 +1,4 @@
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { abortMerge, commitMessage, concludeMerge, mergeRemote, stageTexts } from '@mandor/git';
@@ -8,6 +8,7 @@ import {
     atomicWrite,
     conflictId,
     removeConflict,
+    removeRepoFile,
     type StoredOrigin,
     writeConflict,
 } from '@mandor/store-fs';
@@ -15,6 +16,7 @@ import {
 import { announceConflictRecorded } from '../repo/conflict-events.js';
 import { entitiesOfPaths } from '../repo/entities-of-paths.js';
 import { rememberDisk } from '../repo/remember-disk.js';
+import { keepFolders } from './keep-folders.js';
 
 /** What a merge needs from the outside: the window to tell, and the log to leave a trace in. */
 export type MergeDivergenceDeps = {
@@ -42,7 +44,7 @@ async function answerPath(
     const file = join(root, path);
 
     if (merged.text === null) {
-        await rm(file, { force: true });
+        await removeRepoFile(root, path);
     } else {
         await mkdir(dirname(file), { recursive: true });
         await atomicWrite(file, merged.text);
@@ -85,16 +87,21 @@ async function mergeAndRecord(
 ): Promise<{ changed: string[]; records: ConflictRecord[] }> {
     const { root } = origin;
     const { conflicted } = await mergeRemote(root);
-    const records: ConflictRecord[] = [];
+    const asked: ConflictRecord[] = [];
 
     for (const path of conflicted) {
         const record = await answerPath(root, path, deps.warn);
 
         if (record !== null) {
-            await writeConflict(root, record);
-            kept.push(path);
-            records.push(record);
+            asked.push(record);
         }
+    }
+
+    const { records } = await keepFolders(root, asked);
+
+    for (const record of records) {
+        await writeConflict(root, record);
+        kept.push(record.path);
     }
 
     const message = commitMessage({ kind: 'merge-origin', name: origin.name });

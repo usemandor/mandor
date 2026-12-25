@@ -40,6 +40,9 @@ export {
     writeFolderSettings,
 } from './collection/write-folder-settings.js';
 export { removeCollectionNode } from './collection/remove-collection-node.js';
+export { removeRepoFile } from './collection/remove-repo-file.js';
+export { folderHoldsWork } from './collection/folder-holds-work.js';
+export { COLLECTION_DEFINITION_FILE, FOLDER_FILE } from './collection/collection-path.js';
 export { readCollectionTree } from './collection/read-collection-tree.js';
 export { readItem } from './collection/read-item.js';
 export { editItem, type ItemEdit } from './collection/edit-item.js';

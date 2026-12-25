@@ -12,6 +12,7 @@ export { commitAll } from './repo/commit-all.js';
 export { commitMessage, type RepoChange } from './repo/commit-message.js';
 export { commitPaths } from './repo/commit-paths.js';
 export { concludeMerge } from './repo/conclude-merge.js';
+export { deletedBySide } from './repo/deleted-by-side.js';
 export { fastForward } from './repo/fast-forward.js';
 export { fetchRemote } from './repo/fetch-remote.js';
 export { hasCommits } from './repo/has-commits.js';

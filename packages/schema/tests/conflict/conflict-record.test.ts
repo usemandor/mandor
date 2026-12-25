@@ -44,6 +44,15 @@ describe('conflictRecordSchema', () => {
         expect(conflictRecordSchema.safeParse({ ...record, path }).success).toBe(false);
     });
 
+    it('keeps the folder files of a clash, and refuses one outside the work', () => {
+        const kept = { ...record, folders: { 'workspaces/pagos/folder.yaml': 'name: a\n' } };
+
+        expect(conflictRecordSchema.parse(kept)).toEqual(kept);
+        expect(
+            conflictRecordSchema.safeParse({ ...record, folders: { '.git/config': 'x' } }).success,
+        ).toBe(false);
+    });
+
     it('refuses a source it does not know', () => {
         expect(conflictRecordSchema.safeParse({ ...record, source: 'pull' }).success).toBe(false);
     });
