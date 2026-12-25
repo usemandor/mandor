@@ -1191,11 +1191,17 @@ textarea,
     [data-part='tooltip']
 )[data-state='closed'] {
     animation: mandor-layer-out var(--mandor-duration-fast) var(--mandor-ease-in);
-    /*
-     * A layer fading out still stands under the pointer, and a menu line the pointer crosses
-     * takes the focus: the name a Rename line just opened would lose it and end at once.
-     */
+    /* A layer fading out still stands under the pointer, over what is behind it. */
     pointer-events: none;
+}
+
+/*
+ * A menu fading out takes the focus from nothing: neither a line the pointer crosses, nor the one
+ * an arrow pressed right before was moving to. The name a Rename line just opened would lose it
+ * and end at once, and a dialog would be left behind.
+ */
+:is([data-part='menu-content'], [data-part='context-menu-content'])[data-state='closed'] {
+    interactivity: inert;
 }
 
 /*
