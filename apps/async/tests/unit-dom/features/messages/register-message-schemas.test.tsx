@@ -174,6 +174,29 @@ describe('the inbound schemas of the messages feature', () => {
         off();
     });
 
+    /** What was read in one workspace stays held, and says nothing about another. */
+    it('answers only with the messages of the workspace in front', async () => {
+        const off = register();
+        const provider = inboundSchemas();
+
+        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+            '{"type": "object"}',
+        );
+
+        shellStore.setState({ activeWorkspaceId: 'compras' });
+        collectionStore.getState().setNodes([]);
+
+        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBeUndefined();
+
+        shellStore.setState({ activeWorkspaceId: 'events' });
+
+        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+            '{"type": "object"}',
+        );
+
+        off();
+    });
+
     /** A sync or the command line rewrites a file the window only read to judge what arrives. */
     it.each([
         ['a new schema for its channel', 'pedidos.creado', '{"type": "string"}'],

@@ -20,7 +20,8 @@ import { reloadMessage } from './reload-message.js';
 /**
  * Teaches the activity timeline which message owns a channel or an event, and what schema it
  * carries. An event the transport named is looked for among the Socket.IO messages, and a
- * channel the payload names among the others. The messages of the workspace are read on demand —
+ * channel the payload names among the others. Only the messages of the workspace in front
+ * answer, those of another stay held and say nothing here. They are read on demand —
  * the first inbound frame of a channel pays one read per message until the channel answers — and
  * what was read stays in the store, so the second frame of the same channel asks nothing. One no
  * message declares is remembered as silence until the tree changes, an item is written or a file
@@ -53,8 +54,9 @@ export function registerMessageSchemas(): () => void {
         registerInboundSchemas({
             schemaForChannel: async (channel, named) => {
                 const kind: MessageKind = named ? 'socketio' : 'message';
-                const asked = `${kind}:${channel}`;
-                const loaded = answering(kind, channel);
+                const workspaceId = shellStore.getState().activeWorkspaceId ?? '';
+                const asked = `${workspaceId}:${kind}:${channel}`;
+                const loaded = answering(workspaceId, kind, channel);
 
                 if (loaded !== undefined) {
                     return loaded.schema;
@@ -65,7 +67,7 @@ export function registerMessageSchemas(): () => void {
                 }
 
                 const before = changes;
-                const read = await readUntil(kind, channel);
+                const read = await readUntil(workspaceId, kind, channel);
 
                 if (read === undefined && changes === before) {
                     missing.add(asked);
@@ -121,17 +123,28 @@ function answers(message: HeldMessage | undefined, kind: MessageKind, channel: s
     return message?.kind === kind && MESSAGE_KINDS[kind].address(message) === channel;
 }
 
-/** The message already read that owns the channel. */
-function answering(kind: MessageKind, channel: string): HeldMessage | undefined {
-    return Object.values(messagesStore.getState().messages).find((message) =>
-        answers(message, kind, channel),
+/** The message of the workspace already read that owns the channel. */
+function answering(
+    workspaceId: string,
+    kind: MessageKind,
+    channel: string,
+): HeldMessage | undefined {
+    const held = Object.entries(messagesStore.getState().messages).find(
+        ([resource, message]) =>
+            itemPartsOf(resource)?.workspaceId === workspaceId && answers(message, kind, channel),
     );
+
+    return held?.[1];
 }
 
 /** Reads the messages of the kind one by one until one owns the channel. */
-async function readUntil(kind: MessageKind, channel: string): Promise<HeldMessage | undefined> {
+async function readUntil(
+    workspaceId: string,
+    kind: MessageKind,
+    channel: string,
+): Promise<HeldMessage | undefined> {
     for (const path of pathsOf(collectionStore.getState().nodes, kind)) {
-        const resource = resourceOf(path);
+        const resource = itemResource(originName(), workspaceId, path);
 
         await loadMessage(resource);
 
@@ -153,10 +166,4 @@ function pathsOf(nodes: readonly CollectionNode[], kind: MessageKind): string[] 
 
         return node.itemKind === kind ? [node.path] : [];
     });
-}
-
-function resourceOf(path: string): string {
-    const workspaceId = shellStore.getState().activeWorkspaceId ?? '';
-
-    return itemResource(originName(), workspaceId, path);
 }
