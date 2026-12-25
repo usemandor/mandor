@@ -63,13 +63,13 @@ Este plan no toca main ni la ventana: deja en los paquetes puros lo que el plan 
 
 ## Librerías antes que código
 
-| Pieza                          | Candidata                       | Decisión                                                                              |
-| ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------- |
+| Pieza                          | Candidata                       | Decisión                                                                                                              |
+| ------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Línea donde se rompe un JSON   | `jsonc-parser`                  | Sí: 3.3.1, MIT, publicada 2026-07-16, la que ya usan `ui`, `graphql` y `validate`. Da el desplazamiento de cada error |
-| Línea donde se rompe un YAML   | `yaml`                          | Ya está. `parseDocument` da `errors[].linePos`                                        |
-| Limitar escrituras en paralelo | `p-limit`                       | No: `open-file-slot.ts` ya reparte los 32 archivos abiertos de la app                 |
-| Copiar una colección           | `fs.cp`                         | Sí, de Node                                                                           |
-| Transacción de archivos        | `write-file-atomic` y similares | No: cubren un archivo, no un conjunto de carpetas                                     |
+| Línea donde se rompe un YAML   | `yaml`                          | Ya está. `parseDocument` da `errors[].linePos`                                                                        |
+| Limitar escrituras en paralelo | `p-limit`                       | No: `open-file-slot.ts` ya reparte los 32 archivos abiertos de la app                                                 |
+| Copiar una colección           | `fs.cp`                         | Sí, de Node                                                                                                           |
+| Transacción de archivos        | `write-file-atomic` y similares | No: cubren un archivo, no un conjunto de carpetas                                                                     |
 
 ## Las dos apps
 
