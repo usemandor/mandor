@@ -53,6 +53,31 @@ async function readManifest(): Promise<Manifest> {
     return JSON.parse(await readFile(manifestPath, 'utf8')) as Manifest;
 }
 
+/** What a row of the NOTICE says of a source is what the manifest has to cite for it. */
+function expectAsNoticed(name: string, origin: string, source: Source): void {
+    if (source.origin === 'codicons') {
+        throw new Error(`${name}: el NOTICE declara fuente propia y el manifiesto cita codicons`);
+    }
+
+    if (origin === 'propia') {
+        expect(source.origin, `${name}: origen`).toBe('own');
+
+        return;
+    }
+
+    if (origin === 'simple-icons') {
+        expect(source.origin, `${name}: origen`).toBe('simple-icons');
+        expect(source.license, `${name}: licencia`).toBe('CC0-1.0');
+
+        return;
+    }
+
+    const base = origin.replace('derivada de `', 'codicons:').replaceAll('`', '');
+
+    expect(source.origin, `${name}: origen`).toBe('derived');
+    expect(source.base, `${name}: base`).toBe(base);
+}
+
 describe('the icon-sources manifest', () => {
     it('covers exactly the intentions the current registry draws', async () => {
         const { intentions } = await readManifest();
@@ -141,29 +166,7 @@ describe('the icon-sources manifest', () => {
                 throw new Error(`${name}: el NOTICE lo atribuye y el manifiesto no lo cita`);
             }
 
-            expect(source.origin, `${name}: origen`).not.toBe('codicons');
-
-            if (source.origin === 'codicons') {
-                throw new Error(
-                    `${name}: el NOTICE declara fuente propia y el manifiesto cita codicons`,
-                );
-            }
-
-            if (origin === 'propia') {
-                expect(source.origin, `${name}: origen`).toBe('own');
-                continue;
-            }
-
-            if (origin === 'simple-icons') {
-                expect(source.origin, `${name}: origen`).toBe('simple-icons');
-                expect(source.license, `${name}: licencia`).toBe('CC0-1.0');
-                continue;
-            }
-
-            const base = origin.replace('derivada de `', 'codicons:').replaceAll('`', '');
-
-            expect(source.origin, `${name}: origen`).toBe('derived');
-            expect(source.base, `${name}: base`).toBe(base);
+            expectAsNoticed(name, origin, source);
         }
     });
 });
