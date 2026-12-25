@@ -52,4 +52,38 @@ describe('the connections the window keeps', () => {
         expect(connectionsStore.getState().states['echo']).toBe('open');
         expect(asyncBridge.connection.list).toHaveBeenCalledTimes(1);
     });
+
+    /** Changing workspace neither closes a socket nor forgets what the window knows of it. */
+    it('keeps a live connection through a change of workspace and back', async () => {
+        const close = vi.spyOn(asyncBridge.ws, 'close');
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
+        await vi.waitFor(() => {
+            expect(connectionsStore.getState().connections).toHaveLength(1);
+        });
+        act(() => {
+            connectionsStore.getState().setConnectionState('echo', 'open');
+        });
+        act(() => {
+            shellStore.getState().setActiveWorkspace('orders');
+        });
+        await vi.waitFor(() => {
+            expect(connectionsStore.getState().connections).toHaveLength(1);
+        });
+
+        expect(connectionsStore.getState().states['echo']).toBe('open');
+
+        act(() => {
+            shellStore.getState().setActiveWorkspace('events');
+        });
+        await vi.waitFor(() => {
+            expect(connectionsStore.getState().connections).toHaveLength(1);
+        });
+
+        expect(connectionsStore.getState().states['echo']).toBe('open');
+        expect(connectionsStore.getState().openedAt['echo']).toBeDefined();
+        expect(close).not.toHaveBeenCalled();
+        expect(open).not.toHaveBeenCalled();
+    });
 });

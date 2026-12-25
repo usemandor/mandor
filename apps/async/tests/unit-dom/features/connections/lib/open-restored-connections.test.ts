@@ -51,6 +51,28 @@ describe('dialling the connections a window came back with', () => {
         off();
     });
 
+    /** Coming back to a workspace reads its connections again: what is up is not dialled over. */
+    it('does not dial again a connection this window already dialled', async () => {
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+
+        connectionsStore.getState().setConnectionState('alpha', 'open');
+        connectionsStore.getState().setConnectionState('beta', 'closed');
+        connectionsStore.getState().setConnectionError('gamma', 'ws-open-failed');
+        showTab('alpha');
+        showTab('beta');
+        showTab('gamma');
+        showTab('delta');
+
+        // `delta` was never dialled: once it goes out, the ones before it would have too.
+        const off = load(['alpha', 'beta', 'gamma', 'delta'].map(dialling));
+
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledWith(expect.objectContaining({ connectionId: 'delta' }));
+        });
+        expect(open).toHaveBeenCalledTimes(1);
+        off();
+    });
+
     it('leaves closed the connection whose file did not ask to be dialled', () => {
         const open = vi.spyOn(asyncBridge.ws, 'open');
 

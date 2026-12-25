@@ -9,6 +9,8 @@ import { initialConnectionsSlice, type ConnectionsSlice } from './connections.sl
 import type { DialedTarget } from './lib/dialed-target.js';
 
 type ConnectionsActions = {
+    /** Lets go of the list on screen, keeping what each connection is doing. */
+    dropList: () => void;
     removeConnection: (connectionId: string) => void;
     reset: () => void;
     setActiveConnection: (connectionId: string | null) => void;
@@ -99,6 +101,9 @@ function updatedFaults(
 
 function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
     const actions: ConnectionsActions = {
+        dropList: () => {
+            set({ activeConnectionId: null, connections: [], renaming: null });
+        },
         /** What is gone from disk is gone from memory, live state included. */
         removeConnection: (connectionId) => {
             set((state) => ({

@@ -20,6 +20,9 @@ import { toggleConnection } from './toggle-connection.js';
  * window until nothing is left waiting: a connection whose tab shows up later is dialled then.
  * Each one is dialled once, and the returned cleanup lets go of whatever never matched.
  *
+ * A connection this window already dialled is left as it is: coming back to a workspace reads its
+ * connections again, and dialling one over would cut the socket it kept.
+ *
  * Nothing dials before the environments of the workspace were read: a connection that pinned none
  * takes the choice of the window, and dialled earlier it would go out with another one.
  */
@@ -68,9 +71,16 @@ export function openRestoredConnections(connections: readonly Connection[]): () 
 function dial(id: string, workspaceId: string): void {
     const connection = connectionsStore.getState().connections.find((each) => each.id === id);
 
-    if (connection?.autoConnect === true) {
+    if (connection?.autoConnect === true && !dialledBefore(id)) {
         fireAndForget(toggleConnection(connection, false, { workspaceId }));
     }
+}
+
+/** Whether this window has anything to say of a dial of this connection. */
+function dialledBefore(id: string): boolean {
+    const { dialed, faults, states } = connectionsStore.getState();
+
+    return states[id] !== undefined || dialed[id] !== undefined || faults[id] !== undefined;
 }
 
 /** Which connections the grid is showing, whichever group each of their tabs ended up in. */
