@@ -16,6 +16,8 @@ export type RawEngineServer = {
     url: string;
     /** Sends a packet to the client, as it is. */
     say: (packet: string) => void;
+    /** Every packet the client wrote, as it wrote it. */
+    heard: () => string[];
     close: () => Promise<void>;
 };
 
@@ -23,6 +25,7 @@ export type RawEngineServer = {
 export async function startRawEngineServer(script: RawEngineScript = {}): Promise<RawEngineServer> {
     const server = new WebSocketServer({ host: '127.0.0.1', port: 0 });
     const lines = new Set<WebSocket>();
+    const heard: string[] = [];
 
     server.on('connection', (line) => {
         lines.add(line);
@@ -33,6 +36,8 @@ export async function startRawEngineServer(script: RawEngineScript = {}): Promis
         }
 
         line.on('message', (data) => {
+            heard.push((data as Buffer).toString());
+
             if ((data as Buffer).toString() === '40' && script.joined !== undefined) {
                 line.send(script.joined);
             }
@@ -46,6 +51,7 @@ export async function startRawEngineServer(script: RawEngineScript = {}): Promis
 
     return {
         url: `http://127.0.0.1:${String(port)}`,
+        heard: () => heard,
         say: (packet) => {
             for (const line of lines) {
                 line.send(packet);
