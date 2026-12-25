@@ -104,12 +104,13 @@ no guarda ninguno, con el nombre del item: el archivo solo escribe `event` cuand
 nombre, y lo recibido se reconoce con la misma regla. Cada conexión conserva lo montado en cada
 transporte al cambiar de uno a otro. Abrir un ítem desde Colecciones lo monta en la conexión de la
 pestaña de delante si la sirve; si no, en su pestaña propia cuando ya está abierta, en otra
-conexión abierta que la sirva o, sin ninguna, en una pestaña propia. «Enviar» desde esa pestaña
-ofrece solo las conexiones que sirven, las vivas primero, y siempre deja crear una. Montar otro
-ítem encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la pestaña, con el
-nombre del ítem; una operación suelta solo se puede descartar o conservar. Sin cambios propios, lo
-montado sigue al archivo del ítem; con cambios, gana el borrador. Borrado el ítem, lo montado se
-queda.
+conexión abierta que la sirva o, sin ninguna, en una pestaña propia. Esa pestaña es su ficha: el
+nombre, la descripción, el schema o las variables y el texto, que se leen y se editan en el mismo
+sitio y se guardan solos. Desde ella no se envía: «Abrir aquí» lo monta en una de las conexiones
+que sirven, las que tienen pestaña primero, o en una nueva, y la ficha se cierra. Montar otro ítem
+encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la pestaña, con el nombre
+del ítem; una operación suelta solo se puede descartar o conservar. Sin cambios propios, lo montado
+sigue al archivo del ítem; con cambios, gana el borrador. Borrado el ítem, lo montado se queda.
 
 El editor de GraphQL se escribe una vez para las dos apps: revisa las variables contra la operación
 que corre, que es la que eligió el cursor o la primera con nombre, y nombra la operación junto a
