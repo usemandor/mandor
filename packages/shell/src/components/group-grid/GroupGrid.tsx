@@ -163,7 +163,7 @@ export function GroupGrid() {
         const moved = api?.onDidMovePanel((event) => {
             const arranged = gridFrom(api.toJSON(), tabsByName(grid));
 
-            rearrangeGrid(arranged, event.to.id);
+            rearrangeGrid(arranged, event.to.id, maximizedGroupId);
             shellStore.getState().keepTab(event.panel.id);
 
             if (pinnedFirstGrid(arranged) !== arranged) {
@@ -174,7 +174,7 @@ export function GroupGrid() {
         return () => {
             moved?.dispose();
         };
-    }, [api, grid, rearrangeGrid]);
+    }, [api, grid, maximizedGroupId, rearrangeGrid]);
 
     useEffect(
         () => sashKeysAttached(root.current, sashesOf(shown), resizeGrid, label),

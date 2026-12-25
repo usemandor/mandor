@@ -1,5 +1,6 @@
 import { leavesOf, type GridAxis, type GridNode } from '@mandor/ipc';
 
+import { placedArrangement } from './grid-arranged-alone.js';
 import { groupClosed, groupSplit, laidOut, tabOpened, type Layout } from './grid-changes.js';
 import { groupBeside } from './group-beside.js';
 import { leafOf } from './grid-leaf.js';
@@ -14,7 +15,7 @@ export type GroupActions = {
     focusGroup: (groupId: string) => void;
     focusGroupAt: (index: number) => void;
     openTabAside: (tab: Tab) => void;
-    rearrangeGrid: (grid: GridNode, focused: string) => void;
+    rearrangeGrid: (grid: GridNode, focused: string, alone: string | null) => void;
     splitGroup: (groupId: string, axis: GridAxis) => string;
     toggleMaximized: () => void;
 };
@@ -88,8 +89,12 @@ export function groupActionsFor(
          * the ones the window already had, the index is rebuilt from them, and the session is
          * saved, so a window that is drawn again after it is the one that was let go of.
          */
-        rearrangeGrid: (grid, focused) => {
-            relaid((layout) => laidOut(layout, grid, focused));
+        rearrangeGrid: (grid, focused, alone) => {
+            relaid((layout) => {
+                const placed = placedArrangement(layout.grid, alone, grid, focused);
+
+                return laidOut(layout, placed.grid, placed.focused);
+            });
         },
         /** Answers with the id of the group it made, so the caller can open something in it. */
         splitGroup: (groupId, axis) => {

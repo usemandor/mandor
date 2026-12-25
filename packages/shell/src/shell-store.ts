@@ -4,8 +4,8 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { bridge } from './bridge.js';
 import { createSessionSaver, type SessionSaver } from './session/debounced-session-save.js';
 import { groupActionsFor, type GroupActions } from './grid/group-actions.js';
-import { stillOpen } from './grid/grid-leaf.js';
 import { gridResized, resourceFound, resourceRemoved, type Layout } from './grid/grid-changes.js';
+import { stillMaximized } from './grid/grid-maximize.js';
 import { tabActionsFor, type TabActions } from './grid/tab-actions.js';
 import { closeRequestsFor, type CloseRequests } from './tab/close-requests.js';
 import { closedAfter, closedMoved, closedWithout } from './tab/closed-tabs.js';
@@ -76,7 +76,7 @@ function actionsFor(
             return {
                 ...layout,
                 closedTabs: closedAfter(state.closedTabs, state.grid, state.resources, layout.grid),
-                maximizedGroupId: stillOpen(layout.grid, state.maximizedGroupId),
+                maximizedGroupId: stillMaximized(state.grid, layout, state.maximizedGroupId),
                 recentTabs: walking ? state.recentTabs : recencyOf(state.recentTabs, layout.grid),
             };
         });

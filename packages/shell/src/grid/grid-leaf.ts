@@ -4,11 +4,6 @@ export function leafOf(grid: GridNode, groupId: string): GridLeaf | undefined {
     return leavesOf(grid).find((leaf) => leaf.id === groupId);
 }
 
-/** A group that left the window cannot be the one the window is showing on its own. */
-export function stillOpen(grid: GridNode, groupId: string | null): string | null {
-    return groupId !== null && leafOf(grid, groupId) !== undefined ? groupId : null;
-}
-
 export function groupOfTab(grid: GridNode, tabId: string): GridLeaf | undefined {
     return leavesOf(grid).find((leaf) => leaf.tabs.some((tab) => tab.id === tabId));
 }
@@ -20,7 +15,7 @@ export function groupOfTab(grid: GridNode, tabId: string): GridLeaf | undefined 
 export function mapLeaf(
     node: GridNode,
     groupId: string,
-    change: (leaf: GridLeaf) => GridLeaf,
+    change: (leaf: GridLeaf) => GridNode,
 ): GridNode {
     if (node.kind === 'leaf') {
         return node.id === groupId ? change(node) : node;
