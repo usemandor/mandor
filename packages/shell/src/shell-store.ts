@@ -108,10 +108,12 @@ function actionsFor(
          * replaced: a workspace created in that gap lands in the old origin and disappears
          * from view.
          *
-         * It does not schedule a save. The window is not being left in this state; it is
-         * passing through it.
+         * It schedules no save and drops the one waiting. The window is not being left in this
+         * state; it is passing through it, and emptying the stores of the origin just scheduled
+         * one that would land in the next.
          */
         closeOrigin: () => {
+            saver.cancel();
             set({
                 activeOriginId: null,
                 activeWorkspaceId: null,

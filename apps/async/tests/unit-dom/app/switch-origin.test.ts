@@ -1,4 +1,4 @@
-import { EMPTY_UI_SESSION, success } from '@mandor/ipc';
+import { EMPTY_UI_SESSION, ROOT_GROUP_ID, success, type UiSession } from '@mandor/ipc';
 import { createLocalOrigin, createOrigin, type Connection } from '@mandor/schema';
 import { selectTabs, shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { activityStore } from '../../../src/renderer/activity/activity-store.js';
 import { selectActivityFor } from '../../../src/renderer/activity/select-activity-for.js';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
+import { registerComposerDrafts } from '../../../src/renderer/events/composer-drafts.js';
+import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
 import { connectionsStore } from '../../../src/renderer/features/connections/index.js';
 
 // The orchestration is of the repos package and reaches main through the same window bridge
@@ -157,4 +159,73 @@ describe('switching origin', () => {
         expect(onState).not.toHaveBeenCalled();
         expect(onActivity).not.toHaveBeenCalled();
     });
+});
+
+/**
+ * Dropping the composers of the origin being left lays an empty bag, which schedules a save of
+ * the window as it was. Main writes a save into whatever origin is open when it arrives.
+ */
+describe('switching origin with a draft in a composer', () => {
+    const DRAFT = {
+        dirty: true,
+        event: '',
+        eventName: 'saludo',
+        eventResource: 'mandor://local/events/item/message/saludo',
+        payload: 'hola',
+        payloadType: 'json' as const,
+        schema: '',
+    };
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it.each([
+        ['shorter', 30],
+        ['longer', 600],
+    ])(
+        'saves nothing of it after leaving, with an opening %s than the pause',
+        async (_, opening) => {
+            const { switchAsyncOriginTo } =
+                await import('../../../src/renderer/app/switch-origin.js');
+            const saved: { into: string; session: UiSession }[] = [];
+            let open = LOCAL.id;
+
+            vi.spyOn(window.mandor.session, 'save').mockImplementation(({ session }) => {
+                saved.push({ into: open, session });
+
+                return Promise.resolve(success({}));
+            });
+            vi.spyOn(window.mandor.origin, 'switch').mockImplementation(async ({ id }) => {
+                // timing-policy: how long the origin takes to open is the case tested, on a faked clock.
+                await new Promise((done) => setTimeout(done, opening));
+                open = id;
+
+                return success({ repo: null, workspaces: [] });
+            });
+
+            const stop = registerComposerDrafts();
+
+            shellStore.getState().openTab(ROOT_GROUP_ID, {
+                id: 'echo',
+                kind: 'connection',
+                resource: ECHO_RESOURCE,
+            });
+            composerEventsStore.getState().restore('echo', DRAFT);
+            saved.length = 0;
+
+            const switching = switchAsyncOriginTo(TEAM.id);
+
+            await vi.advanceTimersByTimeAsync(1000);
+            await switching;
+            stop();
+
+            expect(saved.map((save) => save.into)).toEqual([LOCAL.id]);
+            expect(saved[0]?.session.tabState).toMatchObject({ echo: { payload: 'hola' } });
+        },
+    );
 });
