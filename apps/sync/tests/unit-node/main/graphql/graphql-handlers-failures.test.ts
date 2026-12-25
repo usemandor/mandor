@@ -41,17 +41,24 @@ describe('the channels of the schema of a server, when they cannot answer', () =
     it('stops reading a schema past the most it takes, and leaves nothing of it on disk', async () => {
         expect(
             await world.ipc.call(CHANNELS.graphqlIntrospect, payload('{{baseUrl}}/huge')),
-        ).toMatchObject({ ok: false, error: { code: 'request-too-large' } });
+        ).toMatchObject({ ok: false, error: { code: 'graphql-schema-too-large' } });
         expect(await readdir(join(world.root, '.mandor', 'bodies')).catch(() => [])).toEqual([]);
     });
 
-    it('reads an answer past the shipped size once the limit is raised', async () => {
-        setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
+    /** The largest answer the request takes is smaller, and it is not about its schema. */
+    it.each([{}, { settings: { maxResponseSizeMiB: 1 } }])(
+        'reads an answer past the shipped size once the limit is raised (%j)',
+        async (request) => {
+            setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
 
-        expect(
-            await world.ipc.call(CHANNELS.graphqlIntrospect, payload('{{baseUrl}}/huge')),
-        ).toMatchObject({ ok: false, error: { code: 'graphql-introspection' } });
-    });
+            expect(
+                await world.ipc.call(
+                    CHANNELS.graphqlIntrospect,
+                    payload('{{baseUrl}}/huge', request),
+                ),
+            ).toMatchObject({ ok: false, error: { code: 'graphql-introspection' } });
+        },
+    );
 
     /**
      * Port 1 has nobody listening. A port of the test closed a moment ago does not do: another
