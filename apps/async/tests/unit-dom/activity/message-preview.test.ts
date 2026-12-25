@@ -11,8 +11,15 @@ describe('the head of a frame as a row shows it', () => {
         expect(messagePreview(text('{"ok":true}'))).toBe('{"ok":true}');
     });
 
-    it('stops at the first line break', () => {
-        expect(messagePreview(text('first\nsecond'))).toBe('first');
+    it('joins the lines of a payload into one, so indented JSON shows what it holds', () => {
+        expect(messagePreview(text('{\n    "ok": true,\r\n\t"id": 7\n}'))).toBe(
+            '{ "ok": true, "id": 7 }',
+        );
+        expect(messagePreview(text('\n\nfirst\nsecond\n'))).toBe('first second');
+    });
+
+    it('says it was cut when the payload goes on past the lines it joined', () => {
+        expect(messagePreview(text(`[\n${' '.repeat(300)}1\n]`))).toBe('[…');
     });
 
     it('cuts a long line down and says it was cut', () => {
