@@ -1,6 +1,6 @@
 ---
 name: iconography
-description: Estándar para elegir, construir y revisar glifos outlined de 16×16 con la norma de Codicons — primero la biblioteca base, dibujo propio solo si ninguno sirve, margen, centrado, rejilla, trazo de 1 px y puntas redondas. Usar al añadir, sustituir, dibujar, adaptar o revisar un icono.
+description: Estándar para elegir, construir y revisar glifos outlined de 16×16 con la norma de Codicons — primero Codicons, dibujo propio solo si ninguno sirve, margen, centrado, rejilla, trazo de 1 px y puntas redondas. Usar al añadir, sustituir, dibujar, adaptar o revisar un icono.
 metadata:
     internal: true
 ---
@@ -11,20 +11,26 @@ Una familia outlined: interior abierto, poco detalle, puntas redondas y un únic
 dibujo por icono, en lienzo 16×16, que se escala a los tamaños del producto. El objetivo es que
 todos parezcan de la misma mano a tamaño real, no que cada uno luzca ampliado.
 
-## Primero la biblioteca base
+## Reglas obligatorias
 
-**La primera opción es siempre un icono que la biblioteca base del proyecto ya tiene.** Dibujar
-es el último recurso, para lo que ninguno de ellos dice.
+La biblioteca base es Codicons. Estas cinco no tienen excepción:
 
-1. Buscar por la intención y por sus sinónimos, no solo por el nombre que se tenía en la cabeza.
-   Recorrer la lista entera de la biblioteca si la búsqueda no da nada.
-2. Si uno satisface, o se parece lo bastante para entenderse en su contexto, se usa ese, tal
-   cual. Un gusto distinto, un detalle de más o una proporción que se habría hecho de otra forma
-   no justifican un dibujo propio.
-3. Si ninguno sirve, anotar junto a la procedencia qué se buscó y por qué se descartó cada
-   candidato. Después, adaptar uno cercano antes que dibujar desde cero.
-4. Al actualizar la biblioteca, revisar los propios: el que ya tenga equivalente se sustituye y
-   su dibujo se borra.
+1. Busca primero en Codicons, siempre, por intención y por sinónimos; si uno sirve o se parece, úsalo tal cual: solo el usuario decide quedarse con un dibujo propio habiendo un Codicon parecido, y el motivo queda escrito.
+2. Dibuja solo cuando ninguno sirva, y di en el manifiesto cuáles miraste (`considered`) y por qué no (`reason`).
+3. Haz que todo dibujo nuestro cumpla la norma de Codicons entera.
+4. No metas tal como viene nada traído de la web (logo, otra biblioteca, SVG suelto): redibújalo sobre el lienzo hasta cumplir la misma norma, y si su licencia no deja adaptarlo, no lo uses.
+5. Al subir la versión de Codicons, vuelve a buscar cada dibujo propio; el que ya tenga equivalente se sustituye y se borra.
+
+## Buscar en Codicons
+
+`npm run icons -- --find <palabras>` lista los Codicons cuyo nombre, alias, etiqueta o descripción
+contiene alguna, con lo que dice cada uno.
+
+- Buscar la intención y sus sinónimos, no solo el nombre que se tenía en la cabeza. Si no sale
+  nada, recorrer la lista entera.
+- Se parece lo bastante si se entiende en su contexto. Un gusto distinto, un detalle de más o
+  una proporción que se habría hecho de otra forma no justifican un dibujo propio.
+- Cuando ninguno sirve, adaptar uno cercano antes que dibujar desde cero, y declararlo derivado.
 
 Las marcas son el caso aparte: llevan su logotipo oficial, nunca una aproximación. Si no lo hay,
 un símbolo genérico con el nombre escrito al lado.
@@ -39,7 +45,7 @@ un símbolo genérico con el nombre escrito al lado.
 
 ## La norma
 
-Es la que cumplen los Codicons de 16×16. Un dibujo propio tiene que poder pasar por uno de ellos.
+Es la que cumplen los Codicons de 16×16. Un dibujo nuestro tiene que poder pasar por uno de ellos.
 
 | Qué     | Regla                                                                                 |
 | ------- | ------------------------------------------------------------------------------------- |
@@ -58,13 +64,20 @@ Es la que cumplen los Codicons de 16×16. Un dibujo propio tiene que poder pasar
 **Peso propio.** Una marca o un dibujo relleno a propósito no es un trazo: solo debe margen,
 centro y archivo. Se declara dibujo a dibujo; nada más se exime.
 
-Los iconos de la biblioteca base van tal cual y no se corrigen, aunque alguno salga del margen.
+Los Codicons van tal cual y no se corrigen, aunque alguno salga del margen.
 
-### Qué mide una comprobación y qué no
+### Qué comprueba el generador y qué se mira
 
-Margen, centro, rejilla, puntas, grosor y archivo se pueden medir leyendo el dibujo, y conviene
-que una comprobación los rechace antes de que entre. Radios de marco, separación entre piezas,
-metáfora y peso percibido se miran.
+`npm run icons` rechaza un dibujo que no es de Codicons, nombrando el icono, si:
+
+- le falta `considered` o `reason`, o un id de `considered` no existe en el paquete;
+- el nombre o un alias de un Codicon lleva una palabra de la intención y no está en
+  `considered` (`origin` y `transport` solo agrupan y no cuentan);
+- rompe el archivo, el margen o el centro, y, salvo peso propio (`ownWeight`), la rejilla, las
+  puntas o el grosor.
+
+Se miran: si un Codicon servía aunque no se llame parecido, radios de marco, separación entre
+piezas, metáfora, peso percibido y lectura a cada tamaño. Que el generador pase no dice ninguna.
 
 ## Componer en el lienzo
 
@@ -110,9 +123,8 @@ Mirar a tamaño real; ampliar solo para diagnosticar:
 
 - Cada icono a todos los tamaños del producto, sobre claro, oscuro y un color ajeno al dibujo
   para revelar falsos huecos.
-- Junto a tres o cuatro iconos de la biblioteca del mismo tema y a texto y controles reales:
+- Junto a tres o cuatro Codicons del mismo tema y a texto y controles reales:
   masa, altura y centro coherentes.
 - A escalas 100 %, 125 % y 150 %.
 
 Los propios y adaptados cumplen el mismo estándar; el origen no autoriza omitir la revisión.
-Que la comprobación pase no dice que la metáfora se entienda.
