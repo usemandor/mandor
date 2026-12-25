@@ -66,6 +66,7 @@ beforeEach(() => {
 
 afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(navigator, 'clipboard');
     messagesStore.getState().reset();
     shellStore.getState().reset();
 });
@@ -139,7 +140,7 @@ describe('the sheet of a message (SheetPage, SheetHeader, SheetName, SheetOrigin
     it('says what the payload is written in and copies it, only beside the message', () => {
         const writeText = vi.fn(() => Promise.resolve());
 
-        Object.assign(navigator, { clipboard: { writeText } });
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
         draw(FULL);
 
         expect(byPart('sheet-format')).toHaveTextContent('JSON');

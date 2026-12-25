@@ -4,7 +4,7 @@ import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ConnectionMessageEntry } from '../../../src/renderer/activity/activity-entry.js';
 import { ConnectionMessageDetail } from '../../../src/renderer/activity/components/dock/ConnectionMessageDetail.js';
@@ -38,6 +38,10 @@ function frameEntry(
 }
 
 const JSON_FRAME = '{"id":7,"ok":true}';
+
+afterEach(() => {
+    Reflect.deleteProperty(navigator, 'clipboard');
+});
 
 /** Opens the menu of views on the band and picks one by its name. */
 async function chooseView(name: string): Promise<void> {
