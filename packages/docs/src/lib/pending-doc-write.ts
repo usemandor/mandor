@@ -45,6 +45,29 @@ export function cancelDocWrite(resource: ResourceUri): void {
     REFUSED.delete(resource);
 }
 
+/**
+ * Drops what is still to be written for a revert that may be refused, and answers how to take it
+ * back. It only comes back while the screen still shows it: what was typed since wins.
+ */
+export function holdDocWrite(resource: ResourceUri): () => void {
+    const waiting = PENDING.waiting(resource);
+    const refused = REFUSED.get(resource);
+
+    cancelDocWrite(resource);
+
+    return () => {
+        const shown = docsStore.getState().texts[resource];
+
+        if (refused !== undefined && refused === shown) {
+            REFUSED.set(resource, refused);
+        }
+
+        if (waiting !== undefined && waiting.text === shown) {
+            PENDING.schedule(resource, waiting);
+        }
+    };
+}
+
 async function writeNow(resource: ResourceUri, { text, onFailure }: DocWrite): Promise<void> {
     const result = await bridge.doc.write({
         workspaceId: docWorkspaceOf(resource),
