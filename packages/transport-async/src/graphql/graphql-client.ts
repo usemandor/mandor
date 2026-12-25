@@ -2,6 +2,7 @@ import { CloseCode, MessageType } from 'graphql-ws/client';
 
 import type { AsyncClient, AsyncClientEvents, OperationsChannel } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
+import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
 import {
     startKeepalive,
     type KeepaliveSettings,
@@ -206,6 +207,7 @@ export class GraphqlClient implements AsyncClient {
         }
 
         this.stopKeepalive = startKeepalive(this.pinger(ping), this.keepalive, () => {
+            this.events.onError(new KeepaliveExpiredError());
             this.ws.drop();
         });
     }
