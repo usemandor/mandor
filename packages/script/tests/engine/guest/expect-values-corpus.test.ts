@@ -59,6 +59,43 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
         });
     });
 
+    describe('what follows a property is about its value', () => {
+        it.each([
+            [
+                'the type of the value',
+                'mandor.expect({ id: "x" }).to.have.property("id").that.is.a("string")',
+                HOLDS,
+            ],
+            [
+                'not the type of the object',
+                'mandor.expect({ id: 5 }).to.have.property("id").that.is.an("object")',
+                fails('expected 5 to be an "object"'),
+            ],
+            [
+                'the value after one given',
+                'mandor.expect({ a: 2 }).to.have.property("a", 2).and.above(1)',
+                HOLDS,
+            ],
+            [
+                'a property of the value',
+                'mandor.expect({ a: { b: 1 } }).to.have.property("a").with.property("b", 2)',
+                fails('expected {"b":1} to have property "b" of 2'),
+            ],
+            [
+                'not after the value',
+                'mandor.expect({ a: 1 }).to.have.property("a").and.not.equal(1)',
+                fails('expected 1 not to equal 1'),
+            ],
+            [
+                'not property stays on the object',
+                'mandor.expect({ a: 1 }).to.not.have.property("b").and.eql({ a: 1 })',
+                fails('expected {"a":1} not to deeply equal {"a":1}'),
+            ],
+        ])('%s', async (_name, statement, answer) => {
+            expect(await answerTo(statement)).toBe(answer);
+        });
+    });
+
     describe('lengthOf, above and below', () => {
         it.each([
             ['the length of an array', 'mandor.expect([1, 2]).to.have.lengthOf(2)', HOLDS],

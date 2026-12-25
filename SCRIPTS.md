@@ -103,6 +103,7 @@ activity line of the scripts (Mandor Realtime).
 - `a(type)`, `an(type)`: the type, by name: `'string'`, `'number'`, `'boolean'`, `'object'`,
   `'array'`, `'null'`, `'undefined'`, `'regexp'`…
 - `property(name)` and `property(name, value)`: the property exists, and has that value (strict).
+  What follows is about the value of the property; after `not`, still about the object.
 - `lengthOf(n)`, `above(n)`, `below(n)`.
 - Flags read as properties: `true`, `false`, `null`, `undefined`, `exist`.
 

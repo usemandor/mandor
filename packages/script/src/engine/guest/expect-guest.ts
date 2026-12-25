@@ -81,7 +81,7 @@ const VERBS = {
     match: { phrase: 'match', check: matches },
     a: { phrase: 'be a', check: isType },
     an: { phrase: 'be an', check: isType },
-    property: { phrase: 'have property', check: hasProperty },
+    property: { phrase: 'have property', check: hasProperty, about: (actual, args) => actual[args[0]] },
     lengthOf: { phrase: 'have length of', check: (actual, args) => exists(actual) && actual.length === args[0] },
     above: { phrase: 'be above', check: (actual, args) => typeof actual === 'number' && actual > args[0] },
     below: { phrase: 'be below', check: (actual, args) => typeof actual === 'number' && actual < args[0] },
@@ -149,7 +149,12 @@ function assertion(actual, negated, self = {}, owner = 'mandor.expect') {
     for (let index = 0; index < verbs.length; index += 1) {
         const spec = VERBS[verbs[index]];
 
-        self[verbs[index]] = (...args) => { assert(spec, actual, args, negated); return word; };
+        self[verbs[index]] = (...args) => {
+            assert(spec, actual, args, negated);
+            const goesOn = !negated && spec.about !== undefined;
+
+            return goesOn ? assertion(spec.about(actual, args), false, {}, owner) : word;
+        };
     }
 
     const flags = I.keys(FLAGS);
