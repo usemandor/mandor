@@ -3,6 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useSavedGraphqlSchema } from '../../src/hooks/useSavedGraphqlSchema.js';
+import { graphqlSchemaViewOf } from '../../src/lib/graphql-schema-view.js';
 
 const ORDERS = { id: 'orders', name: 'Orders', sdl: 'type Query { order: ID }' };
 
@@ -61,7 +62,40 @@ describe('reading the schema of the workspace a request chose', () => {
         });
     });
 
-    /** A rename in another tab reaches this one: the file is read again, as a version of its own. */
+    /** Building a large schema costs memory and time: every tab reading one text holds one. */
+    it('hands every read of one text the same schema, and another text its own', async () => {
+        seed(ORDERS);
+
+        const tabs = renderHook(() => [
+            useSavedGraphqlSchema('w1', 'orders'),
+            useSavedGraphqlSchema('w1', 'orders'),
+        ]);
+
+        function schemas() {
+            return tabs.result.current.map((ask) => graphqlSchemaViewOf(ask.facts).schema);
+        }
+
+        await waitFor(() => {
+            expect(tabs.result.current.every((ask) => !ask.facts.loading)).toBe(true);
+        });
+
+        const [first, second] = schemas();
+
+        expect(first).not.toBeNull();
+        expect(second).toBe(first);
+
+        seed({ ...ORDERS, sdl: 'type Query { order: Int }' });
+        act(() => {
+            tabs.result.current[0]?.refresh();
+        });
+        await waitFor(() => {
+            expect(tabs.result.current.every((ask) => !ask.facts.loading)).toBe(true);
+        });
+
+        expect(schemas()[0]).not.toBe(first);
+    });
+
+    /** A rename in another tab reaches this one: the file is read again. */
     it('reads the schema again when the window changes the schemas', async () => {
         seed(ORDERS);
 
@@ -85,7 +119,8 @@ describe('reading the schema of the workspace a request chose', () => {
         await waitFor(() => {
             expect(result.current.facts).toMatchObject({ saved: { name: 'Pedidos' } });
         });
-        expect(result.current.facts.version).not.toBe(first);
+        // The text did not change, so what was built from it still stands.
+        expect(result.current.facts.version).toBe(first);
     });
 
     /** Changes brought from elsewhere replace the file under the window. */
