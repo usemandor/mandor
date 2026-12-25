@@ -8,7 +8,7 @@ export const workspaceListRequestSchema = z.object({}).strict();
 const count = z.number().int().nonnegative();
 
 /** How many things of each sort a workspace holds. */
-export const workspaceContentsSchema = z.object({
+const workspaceContentsSchema = z.object({
     collections: count,
     connections: count,
     docs: count,
