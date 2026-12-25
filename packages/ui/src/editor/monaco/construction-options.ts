@@ -125,6 +125,32 @@ function suggesting(setup: EditorSetup): CodeOptions {
     return { quickSuggestions: suggests, suggestOnTriggerCharacters: suggests };
 }
 
+/** What a margin other than Monaco's takes away: both set the same keys, so one replaces the other. */
+const MARGINS: Record<NonNullable<EditorOptions['margin']>, CodeOptions> = {
+    bare: {
+        folding: false,
+        guides: { indentation: false },
+        lineDecorationsWidth: 0,
+        lineNumbersMinChars: 2,
+        overviewRulerBorder: false,
+        overviewRulerLanes: 0,
+        renderLineHighlight: 'none',
+    },
+    narrow: {
+        folding: false,
+        guides: { indentation: false },
+        lineDecorationsWidth: 12,
+        lineNumbersMinChars: 2,
+        overviewRulerBorder: false,
+        overviewRulerLanes: 0,
+        renderLineHighlight: 'line',
+    },
+};
+
+function margin(name: EditorOptions['margin']): CodeOptions {
+    return name === undefined ? {} : MARGINS[name];
+}
+
 /**
  * The options one editor is built with, and changed with when its caller or the settings ask
  * otherwise. An editor its caller lets wrap wraps while the person lets lines wrap; a wrapped dump
@@ -144,6 +170,7 @@ export function constructionOptions(setup: EditorSetup): CodeOptions {
         ...suggesting(setup),
         ariaLabel: setup.ariaLabel,
         lineNumbers: setup.options.lineNumbers ?? 'on',
+        ...margin(setup.options.margin),
         ...(setup.options.unicodeHighlight === true ? { unicodeHighlight: TRICKS } : {}),
         wordWrap: wraps ? 'on' : 'off',
     };

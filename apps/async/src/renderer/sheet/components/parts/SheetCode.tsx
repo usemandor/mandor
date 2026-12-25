@@ -6,7 +6,12 @@ import {
 } from '@mandor/ui';
 import { useMemo, type Ref } from 'react';
 
-const READING: EditorOptions = { lineNumbers: 'off', readOnly: true, wordWrap: 'on' };
+const READING: EditorOptions = {
+    lineNumbers: 'off',
+    margin: 'bare',
+    readOnly: true,
+    wordWrap: 'on',
+};
 
 type SheetCodeProps = {
     label: string;
@@ -37,7 +42,8 @@ export function SheetCode({
 }: SheetCodeProps) {
     const writing = onChange !== undefined;
     const shown = useMemo<EditorOptions>(
-        () => (writing ? { ...options, lineNumbers: 'on', wordWrap: 'on' } : READING),
+        () =>
+            writing ? { ...options, lineNumbers: 'on', margin: 'narrow', wordWrap: 'on' } : READING,
         [options, writing],
     );
 

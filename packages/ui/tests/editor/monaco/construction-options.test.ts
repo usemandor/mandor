@@ -22,6 +22,21 @@ describe('what an editor is built with', () => {
         expect(optionsFor({ lineNumbers: 'off' }).lineNumbers).toBe('off');
     });
 
+    /** A box read as a passage, or written small, gives its width to the text and not to a margin. */
+    it('draws less beside the text when its caller asks for a smaller margin', () => {
+        expect(optionsFor({}).folding).toBeUndefined();
+        expect(optionsFor({ margin: 'bare' })).toMatchObject({
+            folding: false,
+            lineDecorationsWidth: 0,
+            renderLineHighlight: 'none',
+        });
+        expect(optionsFor({ margin: 'narrow' })).toMatchObject({
+            folding: false,
+            lineNumbersMinChars: 2,
+            renderLineHighlight: 'line',
+        });
+    });
+
     it('wraps long lines only when asked to', () => {
         expect(optionsFor({}).wordWrap).toBe('off');
         expect(optionsFor({ wordWrap: 'on' }).wordWrap).toBe('on');
