@@ -8,11 +8,10 @@ import { CertificateSettings } from '../network/CertificateSettings.js';
 import { ProxySettings } from '../network/ProxySettings.js';
 import { ThemesSection } from '../themes/ThemesSection.js';
 import { AboutSection } from './AboutSection.js';
-import { ForgetApprovalsRow } from './ForgetApprovalsRow.js';
 import { GeneralSection } from './GeneralSection.js';
 import { LimitsSection } from './LimitsSection.js';
 import { PreferenceRows } from './PreferenceRows.js';
-import { RunScriptsRow } from './RunScriptsRow.js';
+import { ScriptsSection } from './ScriptsSection.js';
 import { ShortcutsList } from './ShortcutsList.js';
 import { UpdatesRow } from './UpdatesRow.js';
 
@@ -52,12 +51,7 @@ const TRAILING: readonly SettingsSectionEntry[] = [
     {
         icon: 'code',
         id: 'scripts',
-        content: (
-            <PreferenceRows section="scripts" titleKey="preferences:scriptsGroup">
-                <RunScriptsRow />
-                <ForgetApprovalsRow />
-            </PreferenceRows>
-        ),
+        content: <ScriptsSection />,
         titleKey: 'preferences:section-scripts',
     },
     {

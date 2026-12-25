@@ -10,6 +10,7 @@ import { useAppliedCodePreferences } from './hooks/useAppliedCodePreferences.js'
 import { useAppliedLimits } from './hooks/useAppliedLimits.js';
 import { useAppliedTabPreferences } from './hooks/useAppliedTabPreferences.js';
 import { useInstallChannel } from './hooks/useInstallChannel.js';
+import { useScriptLimitsInMain } from './hooks/useScriptLimitsInMain.js';
 import { usePreferences } from './preferences-context.js';
 import { readTextZoom, writeTextZoom } from './text-zoom-storage.js';
 import { useAppliedTheme } from './theme/useAppliedTheme.js';
@@ -30,6 +31,7 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
     useAppliedCodePreferences(values);
     useAppliedLimits(values);
     useInstallChannel(writePreference);
+    useScriptLimitsInMain(values);
 
     // The size the reader left the text at comes back with the window, before its first paint, and
     // is kept at every change. It belongs to the window for as long as it is open: deps stay empty.

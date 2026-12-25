@@ -159,6 +159,7 @@ export const CHANNELS = {
     scriptsForget: 'scripts:forget',
     scriptsSwitchRead: 'scripts:switch-read',
     scriptsSwitchWrite: 'scripts:switch-write',
+    scriptsConfigure: 'scripts:configure',
     scriptsClearVariables: 'scripts:clear-variables',
     scriptsReadVariables: 'scripts:read-variables',
     scriptsDropVariable: 'scripts:drop-variable',

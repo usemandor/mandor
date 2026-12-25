@@ -1,6 +1,7 @@
 import {
     CHANNELS,
     scriptsApproveRequestSchema,
+    scriptsConfigureRequestSchema,
     scriptsForgetRequestSchema,
     scriptsStatusRequestSchema,
     scriptsSwitchWriteRequestSchema,
@@ -11,7 +12,7 @@ import {
     type ScriptsStatusRequest,
     type ScriptStatus,
 } from '@mandor/ipc';
-import { SCRIPT_LIMITS } from '@mandor/script';
+import { runLimitsOf, SCRIPT_LIMITS, type RunLimits, type ScriptSettings } from '@mandor/script';
 import { z } from 'zod';
 import {
     approvalKey,
@@ -32,6 +33,8 @@ import { createScriptsSwitch, type ScriptsSwitch } from './scripts-switch.js';
 type ScriptsHandlerDeps = {
     approvals: ApprovedScripts;
     scriptsSwitch: ScriptsSwitch;
+    /** Puts in force the limits the person chose; absent where no worker runs. */
+    chooseLimits?: ((settings: ScriptSettings) => void) | undefined;
 };
 
 /** Forgetting every approval forgets what scripts set, so these handlers hold it too. */
@@ -41,6 +44,8 @@ type HandlerScripts = ScriptsHandlerDeps & { variables: Pick<KeptScriptVariables
 export type RunScripts = ScriptsHandlerDeps & {
     /** A chain of scripts over the workers of the app, which a script cannot stop. */
     startChain: (options: ScriptChainOptions) => ScriptChain;
+    /** The limits in force, those of the factory when absent. */
+    runLimits?: (() => RunLimits) | undefined;
 };
 
 /** The scripts of the run with what they set, which only the host opens and hands around. */
@@ -48,21 +53,29 @@ export type HostScripts = RunScripts & { variables: KeptScriptVariables };
 
 /**
  * One of each for the whole run: the approvals, the switch and what scripts set are what every
- * window asks, and the workers of the bundle at `workerPath` outlive a window. `close` is for the
- * end of the run.
+ * window asks, and the workers of the bundle at `workerPath` outlive a window. The limits the
+ * person chose are held here, in main, so that nothing but their settings changes them. `close` is
+ * for the end of the run.
  */
 export async function openScripts(
     userDataDir: string,
     workerPath: string,
     logger: Pick<Logger, 'log'>,
 ): Promise<HostScripts & { close: () => void }> {
-    const slots = newScriptSlots(workerPath);
+    let limits: RunLimits = SCRIPT_LIMITS;
+    const slots = newScriptSlots(workerPath, { runLimits: () => limits });
 
     return {
         approvals: approvedScripts(userDataDir),
         scriptsSwitch: await createScriptsSwitch(userDataDir),
         variables: keptScriptVariables(userDataDir, logger),
         startChain: (options) => startScriptWorker(slots, options),
+        runLimits: () => limits,
+        chooseLimits: (settings) => {
+            limits = runLimitsOf(settings);
+            // The memory of a worker is set as it starts: the parked ones go.
+            slots.renew();
+        },
         close: () => {
             slots.close();
         },
@@ -172,6 +185,12 @@ async function writeSwitch(deps: ScriptsHandlerDeps, enabled: boolean): Promise<
     return success({});
 }
 
+function configure(deps: ScriptsHandlerDeps, settings: ScriptSettings): Result<Empty> {
+    deps.chooseLimits?.(settings);
+
+    return success({});
+}
+
 /**
  * The only way a script becomes approved. The origin is the one that is open, never one the
  * window says; the text is hashed here, when it is asked, and never read again from disk. Copying,
@@ -205,6 +224,11 @@ export function registerScriptsHandlers(ipc: HandlerIpc, deps: HandlerScripts): 
 
         return request.ok ? writeSwitch(deps, request.value.enabled) : request;
     });
+    ipc.handle(CHANNELS.scriptsConfigure, (_event, raw) => {
+        const request = checkedRequest(scriptsConfigureRequestSchema, raw);
+
+        return Promise.resolve(request.ok ? configure(deps, request.value) : request);
+    });
 
     return () => {
         ipc.removeHandler(CHANNELS.scriptsApprove);
@@ -212,5 +236,6 @@ export function registerScriptsHandlers(ipc: HandlerIpc, deps: HandlerScripts): 
         ipc.removeHandler(CHANNELS.scriptsForget);
         ipc.removeHandler(CHANNELS.scriptsSwitchRead);
         ipc.removeHandler(CHANNELS.scriptsSwitchWrite);
+        ipc.removeHandler(CHANNELS.scriptsConfigure);
     };
 }

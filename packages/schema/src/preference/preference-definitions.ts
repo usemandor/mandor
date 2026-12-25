@@ -4,6 +4,7 @@ import { INTERFACE_PREFERENCES } from './interface-preferences.js';
 import { LIMIT_PREFERENCES } from './limit-preferences.js';
 import type { PreferenceDefinition } from './preference-definition.js';
 import { RETENTION_PREFERENCES } from './retention-preferences.js';
+import { SCRIPT_PREFERENCES } from './script-preferences.js';
 import { THEME_IDS } from './theme-id.js';
 
 export const PREFERENCE_DEFINITIONS = [
@@ -102,4 +103,5 @@ export const PREFERENCE_DEFINITIONS = [
     },
     ...RETENTION_PREFERENCES,
     ...LIMIT_PREFERENCES,
+    ...SCRIPT_PREFERENCES,
 ] as const satisfies readonly PreferenceDefinition[];

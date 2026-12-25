@@ -9,6 +9,7 @@ import { EDITOR_PREFERENCES } from '../../src/preference/editor-preferences.js';
 import { INTERFACE_PREFERENCES } from '../../src/preference/interface-preferences.js';
 import { LIMIT_PREFERENCES } from '../../src/preference/limit-preferences.js';
 import { RETENTION_PREFERENCES } from '../../src/preference/retention-preferences.js';
+import { SCRIPT_PREFERENCES } from '../../src/preference/script-preferences.js';
 import { THEME_IDS } from '../../src/preference/theme-id.js';
 
 /** The defaults of the groups that each have a test of their own, as resolving leaves them. */
@@ -18,6 +19,7 @@ const GROUP_DEFAULTS = Object.fromEntries(
         ...EDITOR_PREFERENCES,
         ...RETENTION_PREFERENCES,
         ...LIMIT_PREFERENCES,
+        ...SCRIPT_PREFERENCES,
     ].map((definition) => [definition.key, definition.defaultValue]),
 );
 
@@ -119,6 +121,7 @@ describe('the preference schema', () => {
             },
             ...RETENTION_PREFERENCES,
             ...LIMIT_PREFERENCES,
+            ...SCRIPT_PREFERENCES,
         ]);
     });
 

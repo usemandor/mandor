@@ -82,8 +82,9 @@ the auth or the subprotocols of a connection.
 
 `mandor.response.status`, `mandor.response.time` (milliseconds),
 `mandor.response.headers.get(name)` and `.has(name)`, `mandor.response.text()` and
-`mandor.response.json()`. A body over 2 MiB gives `undefined` from `text()` and
-`json()`, with a line in the console. It is never cut silently.
+`mandor.response.json()`. A body over the size set in the Scripts settings (2 MiB at first)
+gives `undefined` from `text()` and `json()`, with a line in the console. It is never cut
+silently.
 
 ### `mandor.test` and `mandor.expect`
 
@@ -147,9 +148,16 @@ back an object shaped like `mandor.response`. A failure rejects with the reason.
 | Scripts in one chain                  | 32                                |
 | Memory                                | 64 MiB                            |
 | Size of a script                      | 1 MiB (a longer one does not run) |
-| Body a script reads or writes         | 2 MiB                             |
+| Body a script reads                   | 2 MiB                             |
+| What a script writes, all together    | 1 MiB                             |
 | Script variables                      | 200, 64 KiB each, 2 MiB per scope |
 | Messages waiting for `onMessage`      | 100, or 8 MiB, per connection     |
+
+The running time of a script (5, 10, 30 or 60 s) and the size of a body (2, 5, 10 or 25 MB) are
+settings of Mandor Request and Mandor Realtime, under **Settings → Scripts**. Three of the other
+limits grow with them: a chain gets six times the time of one script, memory 24 bytes for each byte
+of body and never under 64 MiB, and the queue of `onMessage` twice the body and never under 8 MiB.
+The CLI and the MCP server run with the values of the table.
 
 A script that goes past its time or memory is stopped. Messages that arrive while the queue of
 `onMessage` is full are not run, and the activity counts them as dropped.

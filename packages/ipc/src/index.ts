@@ -289,6 +289,10 @@ export {
     type ScriptsSwitchState,
 } from './script/scripts-approval.js';
 export {
+    scriptsConfigureRequestSchema,
+    type ScriptsConfigureRequest,
+} from './script/scripts-configure.js';
+export {
     SCRIPT_PREVIEW_CHARS,
     scriptsClearVariablesRequestSchema,
     scriptsDropVariableRequestSchema,

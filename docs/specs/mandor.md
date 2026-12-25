@@ -372,7 +372,14 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
   que un script fijó queda literal. La fila del entorno, la de globales (por el entorno en uso)
   y el globo dicen que un script puso otro valor, con el botón que vuelve al escrito.
 - Topes en `SCRIPT_LIMITS`: 5 s por script, 30 s y 32 scripts por cadena, 64 MiB, 8 workers,
-  10 `sendRequest` por corrida.
+  10 `sendRequest` por corrida. Dos son ajustes de Configuración → Scripts en las dos apps, con
+  el de fábrica por defecto: el tiempo de un script (5, 10, 30 o 60 s, sin contar esperas de red)
+  y el body que recibe (2, 5, 10 o 25 MB). Lo que escribe cabe en el 1 MiB de su salida, que no
+  cambia. De ellos salen, en `runLimitsOf`: la cadena, seis veces el tiempo; la memoria, 24 veces
+  el body y nunca menos de 64 MiB; la cola de `onMessage`, el doble del body y nunca menos de
+  8 MiB. Los guarda main, que solo los toma de la
+  ventana (`scripts:configure`); la memoria se fija al arrancar un worker, así que al cambiar se
+  cierran los parados. La CLI y el MCP corren con los de fábrica.
 - API `mandor.`: `variables`, `request`, `response`, `test`, `expect`, `sendRequest`; en Realtime,
   `socket` y `message`. Lo que un momento no muestra no existe en sus tipos.
 - `mandor.response.to`: las aserciones de respuesta del chai de Postman, con sus mismos mensajes

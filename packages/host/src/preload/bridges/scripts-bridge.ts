@@ -10,7 +10,7 @@ import {
 
 import type { BridgeCall } from '../bridge-call.js';
 
-/** The scripts of this machine: approve, ask which are approved, forget, the switch, the values. */
+/** The scripts of this machine: approve, ask which are approved, forget, the switch, the limits, the values. */
 export function createScriptsBridge(call: BridgeCall): CoreBridge['scripts'] {
     return {
         approve: (request) => call(CHANNELS.scriptsApprove, scriptsApproveResultSchema, request),
@@ -18,6 +18,7 @@ export function createScriptsBridge(call: BridgeCall): CoreBridge['scripts'] {
         forget: () => call(CHANNELS.scriptsForget, emptyResultSchema),
         readSwitch: () => call(CHANNELS.scriptsSwitchRead, scriptsSwitchReadResultSchema),
         writeSwitch: (enabled) => call(CHANNELS.scriptsSwitchWrite, emptyResultSchema, { enabled }),
+        configure: (request) => call(CHANNELS.scriptsConfigure, emptyResultSchema, request),
         clearVariables: (workspaceId) =>
             call(CHANNELS.scriptsClearVariables, emptyResultSchema, { workspaceId }),
         readVariables: (workspaceId) =>
