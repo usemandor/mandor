@@ -47,6 +47,16 @@ async function itemsOf(workspaceId = 'shop'): Promise<number> {
     );
 }
 
+/** The commits are made behind the landings: they are done once the tree is clean. */
+async function committed(): Promise<void> {
+    await vi.waitFor(
+        async () => {
+            await expect(repo.dirty()).resolves.toBe('');
+        },
+        { timeout: 20_000, interval: 50 },
+    );
+}
+
 async function workspaces(): Promise<string[]> {
     return readdir(join(repo.root(), 'workspaces'));
 }
@@ -77,8 +87,8 @@ describe('writing the documents of the list', () => {
         expect(row?.landed?.workspaceId).toBe('shop');
         await expect(collections()).resolves.toEqual(['Orders']);
         await expect(itemsOf()).resolves.toBe(2);
+        await committed();
         await expect(repo.subjects()).resolves.toContain('import document Orders');
-        await expect(repo.dirty()).resolves.toBe('');
         await expect(readdir(join(repo.root(), '.mandor', 'import'))).resolves.toEqual([]);
     });
 
@@ -177,7 +187,21 @@ describe('writing the documents of the list', () => {
             readFile(join(repo.root(), 'workspaces', id, 'workspace.yaml'), 'utf8'),
         ).resolves.toContain('name: picked');
         await expect(collections(id)).resolves.toEqual(['One', 'Two']);
-        await expect(repo.dirty()).resolves.toBe('');
+        await committed();
+    });
+
+    it('makes the workspace with documents that only bring collections', async () => {
+        await desk.add(
+            { 'one.json': documentText('One'), 'two.json': documentText('Two') },
+            { scope: 'workspace' },
+        );
+
+        await expect(desk.start()).resolves.toMatchObject([{ state: 'done' }, { state: 'done' }]);
+
+        const [id = ''] = (await workspaces()).filter((each) => each !== 'shop');
+
+        await expect(collections(id)).resolves.toEqual(['One', 'Two']);
+        await committed();
     });
 
     it('leaves no workspace when nothing lands in it', async () => {

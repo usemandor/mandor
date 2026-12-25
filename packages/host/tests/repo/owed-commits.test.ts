@@ -1,0 +1,178 @@
+import { mkdir, readdir } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+import { openStage } from '@mandor/store-fs';
+import { describe, expect, it, vi } from 'vitest';
+
+import { createImportHistory } from '../../src/import/import-history.js';
+import { closeOriginRuntime, openOriginRuntime } from '../../src/origin/origin-runtime.js';
+import { importedGroups } from '../../src/repo/imported-leftovers.js';
+import { flushCommits } from '../../src/repo/commit-scheduler.js';
+import {
+    commitLeftovers,
+    commitOwed,
+    oweCommit,
+    sweepLeftovers,
+} from '../../src/repo/leftovers.js';
+import { writeInRepo } from '../../src/repo/write-in-repo.js';
+import { runtimeOrigin, tempRepo } from './support/temp-repo.js';
+
+vi.mock('electron', async () => ({
+    safeStorage: (await import('../support/safe-storage-double.js')).safeStorageDouble(),
+}));
+
+const repo = tempRepo();
+
+const COLLECTIONS = 'workspaces/shop/collections';
+const LISTING = 'workspaces/shop/collections/collections.yaml';
+const logger = { log: vi.fn(), flush: () => Promise.resolve() };
+
+function runtimeHome(): { userDataDir: string; repo: string } {
+    const { userDataDir, id } = runtimeOrigin(repo);
+
+    return { userDataDir, repo: id };
+}
+
+async function seed(path: string, text: string): Promise<void> {
+    await mkdir(join(repo.root(), dirname(path)), { recursive: true });
+    await repo.write(path, text);
+}
+
+/** What an import leaves of one collection: its file, one request and its line of the listing. */
+async function landed(name: string, imported = true): Promise<string[]> {
+    const folder = `${COLLECTIONS}/${name}`;
+    const origin = imported ? 'importOrigin:\n  kind: postman\n  sourceId: a\n  key: api\n' : '';
+
+    await seed(`${folder}/collection.yaml`, `name: ${name}\n${origin}`);
+    await seed(`${folder}/one.yaml`, 'name: One\n');
+    await seed(LISTING, `order:\n  - ${name}\n`);
+
+    return [folder, LISTING];
+}
+
+async function owe(name: string): Promise<void> {
+    oweCommit(repo.root(), {
+        paths: await landed(name),
+        change: { kind: 'import-document', name },
+        home: runtimeHome(),
+    });
+}
+
+describe('what a landed document owes the history', () => {
+    it('is one commit each, and leaves the tree clean', async () => {
+        await owe('a');
+        await owe('b');
+
+        await commitLeftovers(repo.root(), () => false);
+
+        await expect(repo.subjects()).resolves.toEqual([
+            'import document b',
+            'import document a',
+            'init repo',
+        ]);
+        await expect(repo.dirty()).resolves.toBe('');
+    });
+
+    it('lands before an edit of what it holds', async () => {
+        const item = `${COLLECTIONS}/a/one.yaml`;
+
+        await owe('a');
+        await writeInRepo(
+            { root: repo.root(), path: item, change: { kind: 'update-item', name: 'One' } },
+            () => repo.write(item, 'name: Mine\n'),
+        );
+        await flushCommits(repo.root());
+
+        const [, before] = await repo.subjects();
+
+        expect(before).toBe('import document a');
+        await expect(repo.dirty()).resolves.toBe('');
+    });
+
+    it('does not make a change of one collection wait for the others', async () => {
+        await owe('a');
+        await owe('b');
+        await owe('c');
+
+        await commitOwed(repo.root(), [`${COLLECTIONS}/b`, LISTING]);
+
+        await expect(repo.subjects()).resolves.toEqual(['import document b', 'init repo']);
+        await commitLeftovers(repo.root(), () => false);
+        await expect(repo.dirty()).resolves.toBe('');
+    });
+
+    it('is committed behind the landing, until closed', async () => {
+        const history = createImportHistory(logger);
+        const home = runtimeHome();
+
+        history.owe(repo.root(), {
+            paths: await landed('a'),
+            change: { kind: 'import-document', name: 'a' },
+            home,
+        });
+        await vi.waitFor(async () => {
+            await expect(repo.dirty()).resolves.toBe('');
+        });
+
+        history.close();
+        history.owe(repo.root(), {
+            paths: await landed('b'),
+            change: { kind: 'import-document', name: 'b' },
+            home,
+        });
+
+        await expect(repo.subjects()).resolves.toEqual(['import document a', 'init repo']);
+    });
+});
+
+describe('what a cut import left, at the next opening', () => {
+    it('keeps the listing of a workspace with the first of its collections', async () => {
+        await landed('a');
+        await landed('b');
+        const files = [
+            `${COLLECTIONS}/a/collection.yaml`,
+            LISTING,
+            `${COLLECTIONS}/b/collection.yaml`,
+        ];
+
+        const { groups, rest } = await importedGroups(repo.root(), files);
+
+        expect(groups.map((group) => group.paths)).toEqual([[files[0], LISTING], [files[2]]]);
+        expect(rest).toEqual([]);
+    });
+
+    it('goes as one commit for each collection an import brought', async () => {
+        await landed('a');
+        await landed('b', false);
+
+        await sweepLeftovers(repo.root(), runtimeHome());
+        await sweepLeftovers(repo.root(), runtimeHome());
+        await commitLeftovers(repo.root(), () => false);
+
+        const subjects = await repo.subjects();
+
+        expect(subjects).toContain('import document a');
+        expect(subjects).toContain(`update ${COLLECTIONS}/b/collection.yaml`);
+        expect(subjects).toHaveLength(4);
+        await expect(repo.dirty()).resolves.toBe('');
+    });
+
+    it('undoes a half landed stage as the origin opens, and leaves those of this run', async () => {
+        const origin = runtimeOrigin(repo);
+        const stages = join(repo.root(), '.mandor', 'import');
+
+        await openStage(repo.root());
+        openOriginRuntime(origin, logger);
+        await vi.waitFor(async () => {
+            await expect(readdir(stages)).resolves.toEqual([]);
+        });
+        closeOriginRuntime();
+
+        await openStage(repo.root());
+        openOriginRuntime(origin, logger);
+        closeOriginRuntime();
+        await commitLeftovers(repo.root(), () => false);
+
+        await expect(readdir(stages)).resolves.toHaveLength(1);
+    });
+});

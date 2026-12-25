@@ -40,7 +40,7 @@ function collectionOf(name: string): ImportResource {
 }
 
 /** A request of the collection of a document; `url` may be what no request holds. */
-export function request(sourceId: string, name: string, url: unknown): ImportResource {
+function request(sourceId: string, name: string, url: unknown): ImportResource {
     const fields = { method: 'GET', url };
 
     return resource(

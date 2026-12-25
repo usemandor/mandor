@@ -1,4 +1,4 @@
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, normalize, relative, sep } from 'node:path';
 
 import { fileExists } from '../disk/file-exists.js';
 import { workspacesDir } from '../repo/repo-path.js';
@@ -48,7 +48,8 @@ async function movingAmong(
     stage: ImportStage,
     places: readonly string[],
 ): Promise<Moving[]> {
-    const looked = [...new Set(places)].map(async (path) => ({
+    // Given with either separator and compared below with what the platform builds.
+    const looked = [...new Set(places.map((place) => normalize(place)))].map(async (path) => ({
         path,
         existed: await isThere(join(root, path)),
         staged: await isThere(join(stage.new, path)),

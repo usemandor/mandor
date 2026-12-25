@@ -1,4 +1,3 @@
-import { commitMessage, commitPaths, type RepoChange } from '@mandor/git';
 import type { Language } from '@mandor/i18n';
 import type { InteropFormat } from '@mandor/interop-core';
 import type { WorkspaceKind } from '@mandor/schema';
@@ -6,9 +5,9 @@ import type { ImportKeeps } from '@mandor/store-fs';
 
 import type { Logger } from '../log/create-logger.js';
 import { announceImport } from '../origin/origin-runtime.js';
-import { announceCommitFailed, announceCommitted } from '../repo/commit-events.js';
 import { createDocumentReaders, type DocumentReaders } from './document-readers.js';
 import { createImportChanges } from './import-changes.js';
+import { createImportHistory } from './import-history.js';
 import { createImportQueue, type ImportQueue } from './import-queue.js';
 import { createImportTray, type ImportTray } from './import-tray.js';
 import { landDocument, type LandDeps } from './land-document.js';
@@ -31,20 +30,6 @@ export type ImportsConfig = ImportKeeps & {
 /** What lasts the whole run of importing: a window that closes and comes back finds it there. */
 export type Imports = { tray: ImportTray; queue: ImportQueue; close: () => void };
 
-/** A commit git refuses leaves the document in, and is told as any other refused commit. */
-async function commitImport(
-    root: string,
-    { paths, change }: { paths: string[]; change: RepoChange },
-): Promise<void> {
-    try {
-        if (await commitPaths(root, paths, commitMessage(change))) {
-            announceCommitted(root);
-        }
-    } catch (error) {
-        announceCommitFailed(root, error);
-    }
-}
-
 export function openImports({
     formats,
     stores,
@@ -61,6 +46,7 @@ export function openImports({
     }),
 }: ImportsConfig): Imports {
     const tray = createImportTray({ formats, stores, folderSettings, readers, logger });
+    const history = createImportHistory(logger);
     const deps: LandDeps = {
         stores,
         folderSettings,
@@ -71,7 +57,7 @@ export function openImports({
         progress: (id, written) => {
             tray.update(id, { written });
         },
-        owe: commitImport,
+        owe: history.owe,
         changed: createImportChanges(announceImport),
     };
     const queue = createImportQueue({
@@ -86,6 +72,7 @@ export function openImports({
         queue,
         close: () => {
             queue.close();
+            history.close();
             tray.forgetIdle();
             void readers.close();
         },

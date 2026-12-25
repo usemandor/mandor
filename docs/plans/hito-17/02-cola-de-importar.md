@@ -257,7 +257,7 @@ tested packages/host/src/import/problem-of.ts
 un guardado de la persona en medio que no se pierde ni espera a la cola. El número de items en disco es
 el de los documentos.
 
-### [ ] Fase 5: El historial recibe un commit por documento, sin frenar a nadie
+### [x] Fase 5: El historial recibe un commit por documento, sin frenar a nadie
 
 **Objetivo.** Terminada la cola el árbol queda limpio, y un corte a mitad se arregla al abrir con un
 commit por colección.

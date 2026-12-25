@@ -1,41 +1,88 @@
-import { status } from '@mandor/git';
+import { status, type RepoChange } from '@mandor/git';
 import { inTurn, isWriteTemporary } from '@mandor/store-fs';
 import { rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { trackWrite } from '../runtime/write-drain.js';
-import { commitHeld, hasPendingCommit } from './commit-scheduler.js';
+import { commitHeld, hasPendingCommit, type CommitRequest } from './commit-scheduler.js';
+import { importedGroups } from './imported-leftovers.js';
 import { outsideCommit } from './outside-changes.js';
 import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
 
-/** What a repo held when it opened and no commit does yet. */
-type Owed = { home: SecretsHome; paths: Set<string> };
+/** Paths that go to the history together, how it names them and where their secrets would go. */
+export type OwedCommit = { paths: readonly string[]; change: RepoChange; home: SecretsHome };
+
+/** One commit the history is owed. */
+type Owed = CommitRequest & { home: SecretsHome };
+
+/**
+ * The files that list many documents at once: a change that rewrites one is not thereby about
+ * every document whose commit carries it too.
+ */
+const LISTINGS = new Set(['collections.yaml', 'mandor.yaml', 'globals.yaml']);
 
 /**
  * By root, and kept when its origin closes: a change of structure asked of it later commits what
  * is under it before taking it away.
  */
-const owedByRoot = new Map<string, Owed>();
+const owedByRoot = new Map<string, Set<Owed>>();
+
+function owedTo(root: string): Set<Owed> {
+    const owed = owedByRoot.get(root) ?? new Set<Owed>();
+
+    owedByRoot.set(root, owed);
+
+    return owed;
+}
+
+/** Adds a commit of its own, made by whoever next settles what the repo owes. */
+export function oweCommit(root: string, { paths, change, home }: OwedCommit): void {
+    owedTo(root).add({ root, key: `owed:${paths.join('\n')}`, paths: [...paths], change, home });
+}
+
+function isUnder(path: string, place: string): boolean {
+    return path === place || path.startsWith(`${place}/`);
+}
+
+/** Whether a change at `places` is about what this commit holds. */
+function touches({ paths }: Owed, places: readonly string[]): boolean {
+    const own = paths.filter((path) => !LISTINGS.has(basename(path)));
+
+    return (own.length === 0 ? paths : own).some((path) =>
+        places.some((place) => isUnder(path, place) || isUnder(place, path)),
+    );
+}
 
 /**
  * Takes stock of what the tree holds and no commit does: an edit whose commit a crash or a closed
  * app cut short, a file changed while the app was not watching. The temporary of a write that
  * never landed is removed: it was never anyone's file. A value typed into a secret leaves its
- * file here, before anything can commit it. The commits are left owed: reading the repo does not
- * need them.
+ * file here, before anything can commit it. What a half imported collection left goes together.
+ * The commits are left owed: reading the repo does not need them.
  */
 export function sweepLeftovers(root: string, home: SecretsHome): Promise<void> {
     return inTurn(root, async () => {
         const { staged, unstaged, untracked } = await status(root);
-        const paths = new Set<string>();
+        const owedAlready = [...owedTo(root)].flatMap((owed) => owed.paths);
+        const paths: string[] = [];
 
         for (const path of new Set([...staged, ...unstaged, ...untracked])) {
-            if (await takeStockOf(root, path, home)) {
-                paths.add(path);
+            const known = owedAlready.some((owed) => isUnder(path, owed));
+
+            if (!known && (await takeStockOf(root, path, home))) {
+                paths.push(path);
             }
         }
 
-        owedByRoot.set(root, { home, paths });
+        const { groups, rest } = await importedGroups(root, paths);
+
+        for (const group of groups) {
+            oweCommit(root, { ...group, home });
+        }
+
+        for (const path of rest) {
+            owedTo(root).add({ ...outsideCommit(root, path), home });
+        }
     });
 }
 
@@ -51,45 +98,53 @@ async function takeStockOf(root: string, path: string, home: SecretsHome): Promi
 }
 
 /**
- * Commits what the sweep left owed, each path in its own commit and its own turn of the repo, so
- * a save made meanwhile waits for one commit and not for all of them. Stopped, what remains stays
- * on disk, where the next opening finds it. Left there for good, it would keep the tree dirty, and
- * a dirty tree takes nothing from the remote.
+ * Commits what is owed, each in its own commit and its own turn of the repo, so a save made
+ * meanwhile waits for one commit and not for all of them; what is owed while it runs is taken
+ * too. Stopped, what remains stays on disk, where the next opening finds it. Left there for good,
+ * it would keep the tree dirty, and a dirty tree takes nothing from the remote.
  */
 export async function commitLeftovers(root: string, stopped: () => boolean): Promise<void> {
-    for (const path of owedByRoot.get(root)?.paths ?? []) {
+    for (const owed of owedTo(root)) {
         if (stopped()) {
             return;
         }
 
-        await trackWrite(inTurn(root, () => settle(root, path)));
+        await trackWrite(inTurn(root, () => settle(root, owed)));
     }
 }
 
 /**
- * Commits what is owed at or under `places`, in a turn the caller holds: what the tree held there
- * lands under its own message before the change of the caller does.
+ * Commits what is owed about `places`, whole, in a turn the caller holds: what the tree held
+ * there lands under its own message before the change of the caller does.
  */
 export async function commitOwed(root: string, places: readonly string[]): Promise<void> {
-    const covered = [...(owedByRoot.get(root)?.paths ?? [])].filter((path) =>
-        places.some((place) => path === place || path.startsWith(`${place}/`)),
-    );
-
-    for (const path of covered) {
-        await settle(root, path);
+    for (const owed of [...owedTo(root)].filter((each) => touches(each, places))) {
+        await settle(root, owed);
     }
 }
 
-async function settle(root: string, path: string): Promise<void> {
-    const owed = owedByRoot.get(root);
-
-    // An edit of the app waiting for its calm commits the path already, under its own name.
-    if (owed?.paths.delete(path) !== true || hasPendingCommit(root, path)) {
+async function settle(root: string, owed: Owed): Promise<void> {
+    if (!owedTo(root).delete(owed)) {
         return;
     }
 
-    // Looked at again in the turn of its commit: a value may have been typed in since the sweep.
-    if (await takeOutSecretValues(root, path, owed.home)) {
-        await commitHeld(outsideCommit(root, path));
+    const paths = await committable(root, owed);
+
+    if (paths.length > 0) {
+        await commitHeld({ ...owed, paths });
     }
+}
+
+/** Looked at again in the turn of the commit: a value may have been typed in meanwhile. */
+async function committable(root: string, { paths, home }: Owed): Promise<string[]> {
+    const kept: string[] = [];
+
+    for (const path of paths) {
+        // An edit of the app waiting for its calm commits the path already, under its own name.
+        if (!hasPendingCommit(root, path) && (await takeOutSecretValues(root, path, home))) {
+            kept.push(path);
+        }
+    }
+
+    return kept;
 }

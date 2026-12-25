@@ -21,7 +21,7 @@ export type ImportDoor = z.infer<typeof importDoorSchema>;
  * one that is nowhere, dragged out of another program, crosses with its text, or with its size
  * when it is too large to cross.
  */
-export const importDroppedSchema = z.union([
+const importDroppedSchema = z.union([
     z.strictObject({ path: z.string().min(1) }),
     z.strictObject({ name: z.string(), text: z.string() }),
     z.strictObject({ name: z.string(), megabytes: z.number().int().nonnegative() }),

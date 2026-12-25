@@ -1,6 +1,5 @@
 import { sep } from 'node:path';
 
-import type { RepoChange } from '@mandor/git';
 import type { AppliedResource, ImportPlan, InteropRead } from '@mandor/interop-core';
 import type { ImportProblem, ImportRow } from '@mandor/ipc';
 import type { WorkspaceKind } from '@mandor/schema';
@@ -14,7 +13,6 @@ import {
     repoFile,
     stageImportPlan,
     staysOutside,
-    workspaceFile,
     WorkspaceGoneError,
     type ImportKeeps,
     type ImportStage,
@@ -22,12 +20,13 @@ import {
 } from '@mandor/store-fs';
 
 import type { Logger } from '../log/create-logger.js';
+import type { OwedCommit } from '../repo/leftovers.js';
 import { rememberDisk } from '../repo/remember-disk.js';
 import { trackWrite } from '../runtime/write-drain.js';
 import type { TrayEntry } from './import-tray.js';
 import type { ImportJob, Prepared } from './import-batch.js';
 import { importedSecretsKeeper } from './keep-imported-secrets.js';
-import { stageWorkspace } from './new-workspace.js';
+import { isStanding, stageWorkspace } from './new-workspace.js';
 import { planDocument, type DocumentPlan } from './plan-document.js';
 import { problemOfRefused } from './problem-of.js';
 import type { DocumentRead } from './serve-document-reads.js';
@@ -40,7 +39,7 @@ export type LandDeps = ImportKeeps & {
     /** How many of the entries of a document are written so far. */
     progress: (id: string, written: NonNullable<ImportRow['written']>) => void;
     /** Owes the history a commit of what a document wrote. Called in the turn of the repo. */
-    owe: (root: string, owed: { paths: string[]; change: RepoChange }) => Promise<void>;
+    owe: (root: string, owed: OwedCommit) => void;
     /** Tells the window the paths that changed. */
     changed: (root: string, paths: readonly string[]) => void;
 };
@@ -97,17 +96,15 @@ async function assertRepo(root: string, workspaceId: string): Promise<void> {
 }
 
 /** The plan against what stands now: a workspace the import has not made yet holds nothing. */
-async function planNow({ entry, job, deps, read, prepared }: Landing): Promise<DocumentPlan> {
-    const { root } = entry.origin;
-    const { workspaceId, creating } = job.target;
-    const there = creating === undefined || (await fileExists(workspaceFile(root, workspaceId)));
+async function planNow(landing: Landing, there: boolean): Promise<DocumentPlan> {
+    const { entry, job, deps, read, prepared } = landing;
 
-    return planDocument(root, read, {
+    return planDocument(entry.origin.root, read, {
         ...deps,
         ...prepared,
         way: job.way,
         scope: job.scope,
-        workspaceId: there ? workspaceId : undefined,
+        workspaceId: there ? job.target.workspaceId : undefined,
     });
 }
 
@@ -151,12 +148,15 @@ async function attempt(landing: Landing): Promise<LandResult | typeof TAKEN> {
 
     await assertRepo(root, job.target.workspaceId);
 
-    const early = await planNow(landing);
+    const there = await isStanding(root, job.target);
+    const early = await planNow(landing, there);
     const stage = await openStage(root);
 
     try {
-        // What only adds collections is put together here, where no save waits for it.
-        const apart = staysOutside(early.plan) ? await staged(landing, stage, early) : undefined;
+        // What only adds collections is put together here, where no save waits for it. One that
+        // makes its workspace is put together in the turn, after the workspace is.
+        const apart =
+            there && staysOutside(early.plan) ? await staged(landing, stage, early) : undefined;
 
         return await trackWrite(
             inTurn(root, () => settleAndLand(landing, stage, apart && { ...early, apart })),
@@ -209,14 +209,15 @@ async function settleAndLand(
     await landStage(root, stage, landed);
     markMade(target, made, landed);
     deps.progress(entry.row.id, { done: writesOf(plan), total: writesOf(plan) });
-    await record(deps, root, landed, name);
+    await record(deps, entry, landed, name);
 
     return { landed: { workspaceId: target.workspaceId, collection: collectionOf(plan) } };
 }
 
 /** What has a place in what stands is compared, put together and landed in one turn. */
 async function readyInTurn(landing: Landing, stage: ImportStage): Promise<ReadyStage> {
-    const planned = await planNow(landing);
+    const { entry, job } = landing;
+    const planned = await planNow(landing, await isStanding(entry.origin.root, job.target));
 
     return { ...planned, apart: await staged(landing, stage, planned) };
 }
@@ -236,10 +237,12 @@ function collectionOf(plan: ImportPlan): string | null {
 /** Tells the disk watcher, the history and the window of what landed. */
 async function record(
     deps: LandDeps,
-    root: string,
+    { origin }: TrayEntry,
     places: readonly string[],
     name: string,
 ): Promise<void> {
+    const { root } = origin;
+    const home = { userDataDir: deps.userDataDir, repo: origin.id };
     // Git names paths with forward slashes, and what is private is nothing of its history.
     const paths = places
         .map((place) => place.split(sep).join('/'))
@@ -250,6 +253,6 @@ async function record(
     }
 
     await rememberDisk(root, paths);
-    await deps.owe(root, { paths, change: { kind: 'import-document', name } });
+    deps.owe(root, { paths, change: { kind: 'import-document', name }, home });
     deps.changed(root, paths);
 }

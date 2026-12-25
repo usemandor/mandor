@@ -21,6 +21,14 @@ export type LandingTarget = {
     creating?: { name: string; made: boolean } | undefined;
 };
 
+/** A workspace the import has not made yet is not there to compare with or to write into. */
+export async function isStanding(
+    root: string,
+    { workspaceId, creating }: LandingTarget,
+): Promise<boolean> {
+    return creating === undefined || (await fileExists(workspaceFile(root, workspaceId)));
+}
+
 /**
  * Puts the workspace the import makes into the stage of a document, when no earlier one has, and
  * answers the places that land with it. One made and gone again was deleted, and is not brought
@@ -29,10 +37,12 @@ export type LandingTarget = {
 export async function stageWorkspace(
     root: string,
     stage: ImportStage,
-    { workspaceId, creating }: LandingTarget,
+    target: LandingTarget,
     kind: WorkspaceKind,
 ): Promise<string[]> {
-    if (creating === undefined || (await fileExists(workspaceFile(root, workspaceId)))) {
+    const { workspaceId, creating } = target;
+
+    if (creating === undefined || (await isStanding(root, target))) {
         return [];
     }
 

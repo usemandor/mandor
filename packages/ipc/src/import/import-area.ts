@@ -1,4 +1,3 @@
-import type { Unsubscribe } from '../bridge/core-bridge.js';
 import type { Empty, Result } from '../result/result.js';
 import type { ImportApplyRequest, ImportApplied } from './import-apply.js';
 import type { ImportPickRequest, ImportPicked } from './import-pick.js';
@@ -23,7 +22,8 @@ export type ImportArea = {
     retry: (input: ImportRetryRequest) => Promise<Result<Empty>>;
     forget: (input: ImportForgetRequest) => Promise<Result<Empty>>;
     rows: () => Promise<Result<{ rows: ImportRow[] }>>;
-    onRowsChanged: (handler: (push: ImportRowsChanged) => void) => Unsubscribe;
+    /** Answers what stops listening. */
+    onRowsChanged: (handler: (push: ImportRowsChanged) => void) => () => void;
     /** Parses in main and answers the whole difference; the window keeps breathing meanwhile. */
     plan: (input: ImportPlanBuildRequest) => Promise<Result<ImportPlanBuilt>>;
     /** Writes the accepted plan as one commit and answers with what became of each entry. */
@@ -33,5 +33,5 @@ export type ImportArea = {
     /** Stops the read in course: a pick answers no files, a plan answers `import-cancelled`. */
     cancel: () => Promise<Result<Empty>>;
     /** How many files main has read of what was picked; the first push says it began. */
-    onProgress: (handler: (push: ImportProgressPush) => void) => Unsubscribe;
+    onProgress: (handler: (push: ImportProgressPush) => void) => () => void;
 };

@@ -7,7 +7,7 @@ export type StubAnswer = (
     signal: AbortSignal,
 ) => DocumentRead | Promise<DocumentRead>;
 
-export function nameOfSource(source: DocumentSource): string {
+function nameOfSource(source: DocumentSource): string {
     return 'text' in source ? source.name : (source.files[0]?.path ?? '');
 }
 
