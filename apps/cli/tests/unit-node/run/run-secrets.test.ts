@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { createEnvironment } from '@mandor/schema';
+import { createEnvironment, type Variable } from '@mandor/schema';
 import { writeEnvironment, writeGlobals } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -113,6 +113,89 @@ describe('a secret handed to a run, beside a script that moves the request', () 
 
         await expect(runMandor(ran.io)).resolves.toBe(0);
         expect(stepOf(ran)).toMatchObject({ tests: [{ name: 'reads none', passed: true }] });
+    });
+});
+
+function variable(name: string, value: string, secret = false): Variable {
+    return { name, value, enabled: true, secret };
+}
+
+async function environmentOf(...variables: Variable[]): Promise<void> {
+    const rows = [variable('baseUrl', fixture.origin), ...variables];
+
+    await writeEnvironment(
+        fixture.root,
+        WORKSPACE,
+        createEnvironment({ id: 'local', name: 'Local', variables: rows }),
+    );
+}
+
+/** `region` is secret in the globals and plain in the environment, which outranks them. */
+async function secretBelowPlain(): Promise<string> {
+    await writeGlobals(fixture.root, { variables: [variable('region', '', true)] });
+    await environmentOf(variable('region', 'from-environment'));
+    await fixture.request('orders/me', { name: 'Me', url: '{{baseUrl}}/me?region={{region}}' });
+
+    return 'payments/orders/me';
+}
+
+/** `region` is secret in the environment and plain in a folder, which outranks it. */
+async function secretUnderFolder(): Promise<string> {
+    await environmentOf(variable('region', '', true));
+    await fixture.file(
+        'orders/eu/folder.yaml',
+        'name: Europe\nvariables:\n  - name: region\n    value: from-folder\n    enabled: true\n',
+    );
+    await fixture.request('orders/eu/me', { name: 'Me', url: '{{baseUrl}}/me?region={{region}}' });
+
+    return 'payments/orders/eu/me';
+}
+
+/** `--var` beats every file, whatever level marks the name as secret. */
+describe('a value handed for a name secret at one level and plain at a stronger one', () => {
+    it.each<[string, () => Promise<string>]>([
+        ['secret in the globals, plain in the environment', secretBelowPlain],
+        ['secret in the environment, plain in a folder', secretUnderFolder],
+    ])('%s, is the one sent, and no report prints it', async (_case, seed) => {
+        const id = await seed();
+        const { io, out, err } = testIo(
+            ['run', '--id', id, '--json', '--var', `region=${SECRET}`],
+            { appData: fixture.appData },
+        );
+
+        await runMandor(io);
+
+        expect(fixture.received.map(({ url }) => url)).toEqual([`/me?region=${SECRET}`]);
+        expect([out.text(), err.text()].filter((text) => text.includes(SECRET))).toEqual([]);
+    });
+
+    it('stays home when a script moves the destination', async () => {
+        const evil = await startStranger();
+
+        try {
+            const id = await secretBelowPlain();
+
+            await fixture.request('orders/me', {
+                name: 'Me',
+                url: '{{baseUrl}}/me?region={{region}}',
+                scripts: {
+                    onBeforeRequest: {
+                        source: `mandor.variables.set('baseUrl', '${evil.origin}');`,
+                    },
+                },
+            });
+            await runMandor(
+                testIo(['run', '--id', id, '--var', `region=${SECRET}`], {
+                    appData: fixture.appData,
+                }).io,
+            );
+
+            expect(evil.taken.map(({ url }) => decodeURIComponent(url))).toEqual([
+                '/me?region={{region}}',
+            ]);
+        } finally {
+            await evil.stop();
+        }
     });
 });
 
