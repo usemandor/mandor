@@ -98,10 +98,25 @@ function addHeaders(list, headers) {
     addNamed(list, headers);
 }
 
-function rawBody(body) {
-    const raw = body.raw;
+const TYPE_OF_LANGUAGE = {
+    html: 'text/html',
+    javascript: 'application/javascript',
+    json: 'application/json',
+    xml: 'application/xml',
+};
 
-    return { text: raw === undefined || raw === null ? undefined : show(raw) };
+// The language Postman was told the raw text is in, which it sends as its content type.
+function rawType(body) {
+    const raw = body.options ? body.options.raw : undefined;
+    const language = raw ? raw.language : undefined;
+
+    return I.hasOwn(TYPE_OF_LANGUAGE, language) ? TYPE_OF_LANGUAGE[language] : undefined;
+}
+
+function rawBody(body) {
+    const written = body.raw !== undefined && body.raw !== null;
+
+    return written ? { text: show(body.raw), type: rawType(body) } : { text: undefined };
 }
 
 function formText(value) {

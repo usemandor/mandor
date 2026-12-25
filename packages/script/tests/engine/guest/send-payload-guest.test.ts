@@ -71,6 +71,18 @@ describe('sendRequest written the way Postman writes it', () => {
         expect(sent).toEqual([{ url: URL, method: 'POST', headers: [], body: '{"a":1}' }]);
     });
 
+    it.each([
+        ['json', [{ name: TYPE, value: 'application/json' }]],
+        ['text', []],
+        ['toString', []],
+    ])('says a raw body told to be %s is of its type', async (language, headers) => {
+        const { sent } = await sendOf(
+            `{ url: '${URL}', body: { mode: 'raw', raw: '1', options: { raw: { language: '${language}' } } } }`,
+        );
+
+        expect(sent).toMatchObject([{ body: '1', headers }]);
+    });
+
     it('encodes the fields of an urlencoded body and says what they are', async () => {
         const { sent } =
             await sendOf(`{ url: '${URL}', method: 'POST', body: { mode: 'urlencoded', urlencoded: [
