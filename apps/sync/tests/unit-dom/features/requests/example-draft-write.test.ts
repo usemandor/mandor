@@ -210,4 +210,35 @@ describe('the draft of an example', () => {
             );
         });
     });
+
+    describe('typed while the write was running', () => {
+        /** Saves a new status, types into the schema while it is written, then answers the write. */
+        async function typedUnder(answer: unknown): Promise<void> {
+            const write = Promise.withResolvers<never>();
+
+            fileHolds([CREATED, MISSING]);
+            vi.spyOn(window.mandor.collections, 'writeItem').mockReturnValue(write.promise);
+            editExample(RESOURCE, { ...CREATED, status: '200' });
+
+            const saving = saveExample(RESOURCE);
+
+            editExampleSchema(RESOURCE, '{}');
+            write.resolve(answer as never);
+            await saving;
+        }
+
+        const NEWER = { example: { ...CREATED, schema: '{}', status: '200' } };
+
+        it('keeps the newer draft when the write is refused, with all the file lacks', async () => {
+            await typedUnder({ error: { code: 'fs-write', message: 'denied' }, ok: false });
+
+            expect(requestsStore.getState().exampleDrafts[RESOURCE]).toEqual(NEWER);
+        });
+
+        it('keeps it as the draft of the rest when the write goes through', async () => {
+            await typedUnder(success({}));
+
+            expect(requestsStore.getState().exampleDrafts[RESOURCE]).toEqual(NEWER);
+        });
+    });
 });

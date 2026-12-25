@@ -4,6 +4,7 @@ import { sendableItemBody, type SendableItem } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
+import type { PendingRequest } from '../requests.slice.js';
 
 /**
  * Sync keeps the draft in the window and puts it on disk when the person says so: Ctrl+S, the
@@ -35,6 +36,22 @@ export function editRequest(resource: string, request: SendableItem): void {
  */
 function withoutExampleParts(body: Record<string, unknown>): Record<string, unknown> {
     return Object.fromEntries(Object.entries(body).filter(([key]) => key !== 'examples'));
+}
+
+/** The write was refused: what is pending is still all the file lacks, the newer typing included. */
+function keepUnwritten(resource: string, failed: PendingRequest): void {
+    const state = requestsStore.getState();
+    const request = state.requests[resource] ?? failed.request;
+
+    state.setRequest(resource, request);
+
+    if (JSON.stringify(request) === JSON.stringify(failed.before)) {
+        state.clearPending(resource);
+
+        return;
+    }
+
+    state.setPending(resource, { before: failed.before, request });
 }
 
 /**
@@ -72,7 +89,7 @@ export async function saveRequest(resource: string): Promise<ErrorCode | null> {
         return null;
     }
 
-    requestsStore.getState().setPending(resource, pending);
+    keepUnwritten(resource, pending);
 
     return result.error.code;
 }

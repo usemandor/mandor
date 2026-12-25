@@ -3,6 +3,7 @@ import type { ErrorCode } from '@mandor/ipc';
 import { exampleKeys, type RequestExample, type SendableBase } from '@mandor/schema';
 
 import { requestsStore } from '../requests-store.js';
+import type { ExampleDraft } from '../examples.slice.js';
 
 import { withSchemaText } from './example-schema.js';
 import { writeExampleParts } from './write-example-parts.js';
@@ -80,10 +81,27 @@ export function editExampleSchema(resource: string, text: string): void {
     }
 }
 
+/** The file holds what was saved: the draft leaves, unless something was typed on it since. */
+function settleDraft(resource: string, written: ExampleDraft): void {
+    const state = requestsStore.getState();
+    const left = state.exampleDrafts[resource];
+
+    if (left === written) {
+        state.clearExampleDraft(resource);
+
+        return;
+    }
+
+    if (left !== undefined) {
+        editExample(resource, left.example);
+    }
+}
+
 /**
  * Puts the draft of the example on its request's file, and only the example: the request's own
- * draft is not carried along. A refusal keeps the draft and answers its code, for whoever saved
- * to tell it as a toast. An example with no draft has nothing to save.
+ * draft is not carried along. The draft stays while the write runs, so what is typed meanwhile is
+ * kept, and leaves once the file holds it. A refusal keeps it and answers its code, for whoever
+ * saved to tell it as a toast. An example with no draft has nothing to save.
  */
 export async function saveExample(resource: string): Promise<ErrorCode | null> {
     const draft = requestsStore.getState().exampleDrafts[resource];
@@ -94,14 +112,12 @@ export async function saveExample(resource: string): Promise<ErrorCode | null> {
         return null;
     }
 
-    requestsStore.getState().clearExampleDraft(resource);
-
     const code = await writeExampleParts(item, (disk) => ({
         examples: replaced(disk.examples, parts.key, draft.example),
     }));
 
-    if (code !== null) {
-        requestsStore.getState().setExampleDraft(resource, draft);
+    if (code === null) {
+        settleDraft(resource, draft);
     }
 
     return code;
