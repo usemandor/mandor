@@ -193,6 +193,9 @@ workspaces/<id>/
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
   aparta y se restauran los locales. La regla vive también en `.git/info/exclude`, donde ningún
   cambio traído la quita.
+- La sesión guarda la rejilla y las pestañas de cada workspace: cambiar de workspace aparta las del
+  que se deja y devuelve las del que entra, sin cerrar ni conectar nada. Las páginas de la app y
+  los ajustes se quedan en la ventana; una pestaña cerrada se reabre solo en su workspace.
 
 ## Intercambio
 
