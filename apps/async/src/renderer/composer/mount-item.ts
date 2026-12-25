@@ -2,8 +2,12 @@ import { askBeforeLosing, settlePendingWrites } from '@mandor/shell';
 
 import type { ComposedKind } from './composed-kind.js';
 import { COMPOSERS } from './composers.js';
+import { createLatestReadByKey } from './latest-read-by-key.js';
 import { type ItemForTab, readItemIntoTab } from './read-item-into-tab.js';
 import { showTab } from './show-tab.js';
+
+/** A connection takes the item asked for last: an earlier one still on its way is dropped. */
+const turnOf = createLatestReadByKey();
 
 /**
  * Puts an item of the collection on a connection and brings the connection to the front. One it
@@ -13,6 +17,7 @@ import { showTab } from './show-tab.js';
  */
 export async function mountItem(kind: ComposedKind, item: ItemForTab): Promise<void> {
     const composer = COMPOSERS[kind];
+    const latest = turnOf(item.connectionId);
 
     if (composer.held(item.connectionId) === item.resource) {
         showTab(item.connectionId);
@@ -33,6 +38,8 @@ export async function mountItem(kind: ComposedKind, item: ItemForTab): Promise<v
 
     await settlePendingWrites();
     await readItemIntoTab(item, (fields) => {
-        composer.place(item.connectionId, item, fields);
+        if (latest()) {
+            composer.place(item.connectionId, item, fields);
+        }
     });
 }
