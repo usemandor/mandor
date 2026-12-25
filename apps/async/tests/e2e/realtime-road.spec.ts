@@ -7,7 +7,7 @@ import { expect, test, type ElectronApplication, type Locator, type Page } from 
 
 import { startSocketIoServer } from '../../../../packages/transport-async/tests/support/socketio-server.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
-import { createEvent, openEvent } from './support/collection-event.js';
+import { createEvent, NEW_SOCKETIO_MESSAGE, openEvent } from './support/collection-event.js';
 import { chooseSocketIo } from './support/connection-transport.js';
 import { createWorkspace, importDocument, openWorkspacesPanel } from './support/workspace-doc.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
@@ -117,7 +117,7 @@ async function speakThroughTheSocket(page: Page, url: string, repoRoot: string):
 
     await chooseSocketIo(page);
 
-    await createEvent(page, 'Saludo');
+    await createEvent(page, 'Saludo', NEW_SOCKETIO_MESSAGE);
     await openEvent(page, 'Saludo');
 
     await page.getByRole('button', { exact: true, name: 'Connect' }).click();

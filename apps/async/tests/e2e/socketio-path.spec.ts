@@ -5,7 +5,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { startSocketIoServer } from '../../../../packages/transport-async/tests/support/socketio-server.js';
 import { startSocketIoV2Server } from '../../../../packages/transport-async/tests/support/socketio-v2-server.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
-import { createEvent, openEvent } from './support/collection-event.js';
+import { createEvent, NEW_SOCKETIO_MESSAGE, openEvent } from './support/collection-event.js';
 import { chooseSocketIo } from './support/connection-transport.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
@@ -86,7 +86,7 @@ async function composeOver(page: Page, repoRoot: string, port: string): Promise<
     await expectFirstRun(page);
     await createConnection(page, CONNECTION, `ws://127.0.0.1:${port}`, repoRoot);
     await chooseSocketIo(page);
-    await createEvent(page, EVENT);
+    await createEvent(page, EVENT, NEW_SOCKETIO_MESSAGE);
     await openEvent(page, EVENT);
     await connect(page);
 }
@@ -110,7 +110,7 @@ test('dials Socket.IO, emits with an ack and links the pair in the timeline', as
             sandbox.repoRoot,
         );
         await chooseSocketIo(launched.page);
-        await createEvent(launched.page, EVENT);
+        await createEvent(launched.page, EVENT, NEW_SOCKETIO_MESSAGE);
         await openEvent(launched.page, EVENT);
 
         const page: Page = launched.page;
@@ -182,7 +182,7 @@ test('dials a v2 server over its websocket, the query of the address as written'
             sandbox.repoRoot,
         );
         await chooseSocketIo(page);
-        await createEvent(page, EVENT);
+        await createEvent(page, EVENT, NEW_SOCKETIO_MESSAGE);
         await speakV2(page, V2_CONNECTION);
         await openEvent(page, EVENT);
 

@@ -84,7 +84,8 @@ async function expectTimeline(page: Page): Promise<void> {
     await page.getByRole('tab', { name: 'Echo one' }).click();
     await expect(page.locator('[data-part="activity-row"][data-direction="in"]')).toHaveCount(1);
     await row.click();
-    await expect(row).toContainText(ITEM);
+    // The line reads as its payload; which event signed it is what its mark says.
+    await expect(row.locator('[data-part="activity-mark"]')).toHaveAccessibleName(new RegExp(ITEM));
     await expect(page.locator('[data-part="activity-detail"]')).toContainText('p-1');
     await page.getByRole('tab', { name: 'Echo two' }).click();
     await expect(page.locator('[data-part="activity-row"]:visible')).toHaveCount(0);
