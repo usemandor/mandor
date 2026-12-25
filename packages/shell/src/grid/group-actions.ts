@@ -29,8 +29,11 @@ function closeGroupOf(
     pruneSections: () => void,
 ): (groupId: string) => void {
     return (groupId) => {
+        const gone = new Set<string>();
+
         for (const tab of leafOf(get().grid, groupId)?.tabs ?? []) {
-            releaseTab(get().grid, tab.id);
+            releaseTab(get().grid, tab.id, gone);
+            gone.add(tab.id);
         }
 
         relaid((layout) => groupClosed(layout, groupId));

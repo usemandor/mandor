@@ -42,12 +42,18 @@ export function docPreviewTitle(resource: string, translate: Translator): string
 }
 
 /**
- * What a tab lets go of on the way out is how it was showing the file — which side, one pane or
- * two, where the page was scrolled to. The text goes with the last tab on the file, which is the
- * only moment this runs for it, and the next tab reads the file again.
+ * What was the tab's own goes with it: how it was showing the file — which side, one pane or two
+ * — and where the page was scrolled to.
  */
-export function releaseDoc(tabId: string, resource: string): void {
+export function closeDocTab(tabId: string): void {
     docsStore.getState().releaseView(tabId);
-    docsStore.getState().forgetText(resource);
     forgetDocTop(tabId);
+}
+
+/**
+ * The text goes with the last tab on the file, editor or preview, and the next tab reads the
+ * file again.
+ */
+export function releaseDoc(_tabId: string, resource: string): void {
+    docsStore.getState().forgetText(resource);
 }

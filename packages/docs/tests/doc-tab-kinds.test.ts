@@ -2,6 +2,7 @@ import { translatorIn } from '@mandor/shell/testing/tab-kind';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    closeDocTab,
     docPreviewTitle,
     docTabTitle,
     releaseDoc,
@@ -62,6 +63,7 @@ describe('what the shell asks of the tabs of a doc', () => {
         docsStore.getState().setView('doc-1', { mode: 'write' });
         rememberDocTop('doc-1', 120);
 
+        closeDocTab('doc-1');
         releaseDoc('doc-1', README);
 
         expect(docsStore.getState().texts).toEqual({});
