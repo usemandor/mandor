@@ -177,8 +177,8 @@ collections:
 - Secret variable: only in `environments` and `globals`, always with `value: ''`. A secret anywhere
   else is refused.
 - `headers`, `query`, `pathParams`, `fields` and, in a connection, `params` (its query): lists of
-  lines, never maps. Line: `key`,
-  `value`; optional `enabled`, `description`, `required`, `schema`, `meta`. Absent `enabled` is on.
+  lines, never maps. Line: `key`, `value`; optional `enabled`, `description`, `required`, `schema`,
+  `meta`. Absent `enabled` is on.
 - `graphql.variables`, `connectionParams`, `payload`, `content`: text, not YAML objects.
 - `payloadType`: `json`, `text`, or `binary` with the payload in base64.
 - A `message` may say its `channel`. A `socketio` item says its `event` only when it is not its
