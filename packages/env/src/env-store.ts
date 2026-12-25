@@ -8,7 +8,7 @@ import {
 } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import { initialEnvSlice, secretWritesAfter, type EnvSlice } from './env.slice.js';
+import { changedActive, initialEnvSlice, secretWritesAfter, type EnvSlice } from './env.slice.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
@@ -249,18 +249,6 @@ function actionsFor(
     };
 
     return actions;
-}
-
-function changedActive(
-    active: Record<string, string>,
-    workspaceId: string,
-    environmentId: string | null,
-): Record<string, string> {
-    if (environmentId !== null) {
-        return { ...active, [workspaceId]: environmentId };
-    }
-
-    return Object.fromEntries(Object.entries(active).filter(([id]) => id !== workspaceId));
 }
 
 export function createEnvStore(bridge: CoreBridge): EnvStoreApi {

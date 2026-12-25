@@ -72,3 +72,16 @@ export function secretWritesAfter(state: EnvSlice, written: readonly Variable[] 
 
     return brought ? state.secretWrites + 1 : state.secretWrites;
 }
+
+/** The environment chosen for each workspace, with the choice of one changed; null takes it away. */
+export function changedActive(
+    active: Record<string, string>,
+    workspaceId: string,
+    environmentId: string | null,
+): Record<string, string> {
+    if (environmentId !== null) {
+        return { ...active, [workspaceId]: environmentId };
+    }
+
+    return Object.fromEntries(Object.entries(active).filter(([id]) => id !== workspaceId));
+}
