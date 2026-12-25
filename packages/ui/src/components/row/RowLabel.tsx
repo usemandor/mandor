@@ -16,15 +16,15 @@ type RowLabelProps = {
  * It carries the tooltip too, and that is why it exists as a component. The row is a box of
  * variable content; the truncation happens here, so the text that reveals the cut name belongs
  * here as well, and no caller has to remember to repeat the name in two places. A list draws a
- * screen of names at a time and one is under the pointer: only that one mounts a tooltip, inside
- * a node that stays, so a press that begins on the name ends on it.
+ * screen of names at a time: only the ones the pointer has been on mount a tooltip, inside a node
+ * that stays, so a press that begins on the name ends on it.
  *
  * Inside a row it also carries the id the row points at, which is how the row ends up named by
  * what it shows. Outside one there is no id to take, and it is only a name that fits.
  */
 export function RowLabel({ children, className }: RowLabelProps) {
     const id = useRowNameId();
-    const [pointed, setPointed] = useState(false);
+    const [visited, setVisited] = useState(false);
 
     return (
         <span
@@ -32,20 +32,17 @@ export function RowLabel({ children, className }: RowLabelProps) {
             data-part="row-label"
             id={id}
             onPointerEnter={() => {
-                setPointed(true);
-            }}
-            onPointerLeave={() => {
-                setPointed(false);
+                setVisited(true);
             }}
         >
-            <WholeName pointed={pointed}>{children}</WholeName>
+            <WholeName visited={visited}>{children}</WholeName>
         </span>
     );
 }
 
 /** The name, which says itself whole while the pointer is on it and the row cuts it. */
-function WholeName({ children, pointed }: { children: string; pointed: boolean }) {
-    if (!pointed) {
+function WholeName({ children, visited }: { children: string; visited: boolean }) {
+    if (!visited) {
         return children;
     }
 

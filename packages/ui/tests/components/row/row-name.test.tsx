@@ -67,7 +67,10 @@ describe('the name of a row under the pointer', () => {
 
         await expect(screen.findByRole('tooltip')).resolves.toHaveTextContent('pasarela de pagos');
 
-        fireEvent.pointerLeave(byPart('row-label'));
+        fireEvent.pointerLeave(
+            screen.getByText('pasarela de pagos', { selector: '[data-part="row-label"] *' }),
+        );
+        fireEvent.pointerMove(document.body, { clientX: 500, clientY: 500 });
 
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
         expect(byPart('row-label')).toHaveAttribute('id', 'gateway-row');
