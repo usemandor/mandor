@@ -29,4 +29,32 @@ describe('which old row each row of a list is written over', () => {
     it('never gives one old row to two', () => {
         expect(rowSources(['a'], ['a', 'a'])).toEqual([0, undefined]);
     });
+
+    it('shares out the rows of one name in the order they stand', () => {
+        const old = [{ key: 'a', value: '1' }, { key: 'a', value: '2' }, { key: 'b' }];
+        const wanted = [
+            { key: 'a', value: '2' },
+            { key: 'a', value: '3' },
+        ];
+
+        expect(rowSources(old, wanted)).toEqual([1, 0]);
+    });
+
+    it('does not weigh every row against every other', () => {
+        let reads = 0;
+        const counted = (index: number, value: string): object =>
+            Object.defineProperty({ value }, 'name', {
+                enumerable: true,
+                get: () => {
+                    reads += 1;
+
+                    return `v${String(index)}`;
+                },
+            });
+        const rows = (value: string): object[] =>
+            Array.from({ length: 1000 }, (_, index) => counted(index, value));
+
+        expect(rowSources(rows('a'), rows('b'))).toEqual([...rows('a').keys()]);
+        expect(reads).toBeLessThan(20_000);
+    });
 });
