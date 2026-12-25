@@ -20,10 +20,15 @@ export type RedirectedOutcome = {
 
 const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
 
-function locationOf(headers: readonly (readonly [string, string])[]): string | undefined {
-    const found = headers.find(([name]) => name.toLowerCase() === 'location');
+/** Where a redirect goes, or nothing when it names no destination that reads as one. */
+function locationOf(
+    headers: readonly (readonly [string, string])[],
+    base: string,
+): string | undefined {
+    const [, location = ''] = headers.find(([name]) => name.toLowerCase() === 'location') ?? [];
 
-    return found?.[1];
+    // Empty resolves to the very URL that was asked: following it asks it again, to the limit.
+    return location !== '' && URL.canParse(location, base) ? location : undefined;
 }
 
 /**
@@ -31,8 +36,8 @@ function locationOf(headers: readonly (readonly [string, string])[]): string | u
  * build the next request and send it. Each hop of the first origin carries the credentials its
  * scheme works out against it, a Digest retry included. The three security rules (scheme, downgrade,
  * credentials) live in `redirectedRequest`, so no consumer can skip them. Passing the
- * maximum dies with `redirect-limit`; a 3xx without location is answered as-is, because
- * there is nothing to follow. A hop the guard of a send a script shaped holds is answered as-is
+ * maximum dies with `redirect-limit`; a 3xx without a usable location is answered as-is,
+ * because there is nothing to follow. A hop the guard of a send a script shaped holds is answered as-is
  * too, with `heldAt` naming where it stopped.
  */
 export async function followRedirects(
@@ -50,7 +55,10 @@ export async function followRedirects(
             sendWithCookies(one, sendOne),
         );
 
-        if (!REDIRECT_STATUS.has(response.status) || !current.redirects.follow) {
+        const location = locationOf(response.headers, current.url);
+        const redirects = REDIRECT_STATUS.has(response.status) && current.redirects.follow;
+
+        if (!redirects || location === undefined) {
             return { response, hops };
         }
 
@@ -59,12 +67,6 @@ export async function followRedirects(
                 'redirect-limit',
                 `more than ${String(current.redirects.max)} redirects`,
             );
-        }
-
-        const location = locationOf(response.headers);
-
-        if (location === undefined) {
-            return { response, hops };
         }
 
         if (heldByGuard(current, response.status, location)) {
