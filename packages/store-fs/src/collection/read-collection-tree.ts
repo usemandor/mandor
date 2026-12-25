@@ -49,17 +49,16 @@ export async function readCollectionTree(
     return { nodes, warnings: walk.warnings };
 }
 
-/** The same walk for the collections named, those of them that stand. */
+/** The same walk for the collections wanted, of those that stand. */
 export async function readCollectionsOf(
     root: string,
     workspaceId: string,
-    routes: readonly string[],
+    isWanted: (name: string) => boolean,
 ): Promise<ListedPart> {
     const walk: Walk = { root, workspaceId, warnings: [] };
     const standing = await standingIn(walk);
-    const wanted = new Set(routes);
     const nodes = await Promise.all(
-        standing.filter((name) => wanted.has(name)).map((name) => collectionNode(walk, name)),
+        standing.filter((name) => isWanted(name)).map((name) => collectionNode(walk, name)),
     );
 
     return { standing, nodes, warnings: walk.warnings };

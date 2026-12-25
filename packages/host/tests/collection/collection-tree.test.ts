@@ -41,16 +41,16 @@ describe('reading a collection with a file that cannot be read', () => {
 });
 
 describe('reading again what changed in a collection', () => {
-    it('answers the collections asked for and every one that stands', async () => {
+    it('answers the collections the window does not keep and every one that stands', async () => {
         const whole = await tree(WORKSPACE);
-        const asked = await part({ ...WORKSPACE, collections: ['pedidos'] });
-        const none = await part({ ...WORKSPACE, collections: [] });
+        const lacking = await part({ ...WORKSPACE, kept: ['gone'] });
+        const kept = await part({ ...WORKSPACE, kept: ['pedidos'] });
 
-        expect(asked).toEqual({
+        expect(lacking).toEqual({
             ok: true,
             value: { standing: ['pedidos'], nodes: whole.ok ? whole.value : null },
         });
-        expect(none).toEqual({ ok: true, value: { standing: ['pedidos'], nodes: [] } });
+        expect(kept).toEqual({ ok: true, value: { standing: ['pedidos'], nodes: [] } });
     });
 
     it('tells a file it cannot read like the whole tree does', async () => {
@@ -58,7 +58,7 @@ describe('reading again what changed in a collection', () => {
         const file = join(collectionDir(repo(), WORKSPACE.workspaceId), 'pedidos', 'otro.yaml');
 
         await writeFile(file, 'name: Otro roto\nurl: [unclosed\n', 'utf8');
-        await part({ ...WORKSPACE, collections: ['pedidos'] });
+        await part({ ...WORKSPACE, kept: [] });
 
         expect(window.sent).toHaveLength(before + 1);
         expect(logged.join('\n')).toContain(file);

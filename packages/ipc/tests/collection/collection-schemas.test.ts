@@ -28,13 +28,13 @@ describe('the payloads of the collection channels', () => {
         });
     });
 
-    it('collection-part asks for some collections and answers them with the ones that stand', () => {
-        const asked = { workspaceId: 'pagos', collections: ['pedidos'] };
+    it('collection-part says the collections it keeps and brings the rest with the ones that stand', () => {
+        const asked = { workspaceId: 'pagos', kept: ['pedidos'] };
         const answer = { ok: true, value: { standing: ['pedidos', 'envios'], nodes: [] } };
 
         expect(collectionPartRequestSchema.parse(asked)).toEqual(asked);
         expect(() =>
-            collectionPartRequestSchema.parse({ ...asked, collections: ['pedidos/crear'] }),
+            collectionPartRequestSchema.parse({ ...asked, kept: ['pedidos/crear'] }),
         ).toThrow();
         expect(collectionPartResultSchema.parse(answer)).toEqual(answer);
     });

@@ -15,16 +15,17 @@ export function readTree({ notices, logger }: UnreadableDeps) {
     });
 }
 
-/** Some of its collections, for a window that holds the rest: a change in one reads that one. */
+/**
+ * What of it a window does not keep: a change in one collection reads that one, and so does one
+ * the window has not heard of.
+ */
 export function readPart({ notices, logger }: UnreadableDeps) {
-    return rootedHandler(
-        collectionPartRequestSchema,
-        async (root, { collections, workspaceId }) => {
-            const read = await readCollectionsOf(root, workspaceId, collections);
+    return rootedHandler(collectionPartRequestSchema, async (root, { kept, workspaceId }) => {
+        const held = new Set(kept);
+        const read = await readCollectionsOf(root, workspaceId, (name) => !held.has(name));
 
-            reportUnreadable(notices, logger, read.warnings);
+        reportUnreadable(notices, logger, read.warnings);
 
-            return { standing: read.standing, nodes: read.nodes };
-        },
-    );
+        return { standing: read.standing, nodes: read.nodes };
+    });
 }

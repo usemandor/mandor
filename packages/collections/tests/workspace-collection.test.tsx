@@ -61,7 +61,7 @@ describe('the collection the window keeps', () => {
 
         await waitFor(() => {
             expect(part).toHaveBeenCalledExactlyOnceWith({
-                collections: ['pedidos'],
+                kept: ['envios'],
                 workspaceId: 'events',
             });
         });

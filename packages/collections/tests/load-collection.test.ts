@@ -15,7 +15,7 @@ const [ORDERS, SHIPMENTS] = TWO_FOLDERS as [CollectionNode, CollectionNode];
 type Answer = (nodes: CollectionNode[], standing?: string[]) => void;
 
 type HeldMain = {
-    /** What each read asked for, in turn: the whole tree, or some of its collections. */
+    /** What each read asked for, in turn: the whole tree, or all but the collections it keeps. */
     asked: ('whole' | string[])[];
     /** Answers the next read, waiting for it to be asked for. */
     answer: (...answer: Parameters<Answer>) => Promise<void>;
@@ -36,8 +36,8 @@ function heldMain(): HeldMain {
             });
         });
     });
-    vi.spyOn(bridge.collections, 'part').mockImplementation(({ collections }) => {
-        asked.push(collections);
+    vi.spyOn(bridge.collections, 'part').mockImplementation(({ kept }) => {
+        asked.push(kept);
 
         return new Promise((resolve) => {
             answers.push((nodes, standing = []) => {
@@ -96,7 +96,7 @@ describe('loadCollection', () => {
         await main.answer([{ ...ORDERS, name: 'Orders' }], BOTH);
         await done;
 
-        expect(main.asked).toEqual([['pedidos']]);
+        expect(main.asked).toEqual([['envios']]);
         expect(onScreen()).toEqual(['Orders', 'Envios']);
         expect(collectionStore.getState().nodes[1]).toBe(SHIPMENTS);
     });
@@ -114,19 +114,36 @@ describe('loadCollection', () => {
         expect(onScreen()).toEqual(['New', 'Envios']);
     });
 
-    it('reads the whole tree when a collection stands that it was not told of', async () => {
+    it('brings a collection that stands and it was not told of, and only that one', async () => {
         const main = heldMain();
 
         collectionStore.getState().setNodes([ORDERS], WORKSPACE);
 
-        const done = loadCollection(WORKSPACE, ['pedidos']);
+        const done = loadCollection(WORKSPACE, ['gone']);
 
-        await main.answer([ORDERS], BOTH);
-        await main.answer(TWO_FOLDERS);
+        await main.answer([SHIPMENTS], BOTH);
         await done;
 
-        expect(main.asked).toEqual([['pedidos'], 'whole']);
+        expect(main.asked).toEqual([['pedidos']]);
         expect(onScreen()).toEqual(['Pedidos', 'Envios']);
+        expect(collectionStore.getState().nodes[0]).toBe(ORDERS);
+    });
+
+    it('leaves what it keeps as it is on screen when main answers', async () => {
+        const main = heldMain();
+
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+
+        const done = loadCollection(WORKSPACE, ['pedidos']);
+
+        await vi.waitFor(() => {
+            expect(main.asked).toHaveLength(1);
+        });
+        collectionStore.getState().setNodes([{ ...SHIPMENTS, name: 'Dragged' }], WORKSPACE);
+        await main.answer([ORDERS], BOTH);
+        await done;
+
+        expect(onScreen()).toEqual(['Pedidos', 'Dragged']);
     });
 
     it('reads once more, after what is being read, all that changed meanwhile', async () => {
@@ -137,7 +154,7 @@ describe('loadCollection', () => {
         const first = loadCollection(WORKSPACE, ['pedidos']);
 
         await vi.waitFor(() => {
-            expect(main.asked).toEqual([['pedidos']]);
+            expect(main.asked).toEqual([['envios']]);
         });
 
         const rest = [
@@ -152,7 +169,7 @@ describe('loadCollection', () => {
         await main.answer([{ ...ORDERS, name: 'Twice' }, SHIPMENTS], BOTH);
         await Promise.all(rest);
         expect(onScreen()).toEqual(['Twice', 'Envios']);
-        expect(main.asked).toEqual([['pedidos'], ['envios', 'pedidos']]);
+        expect(main.asked).toEqual([['envios'], []]);
     });
 
     it('reads the whole tree next when that is among what was asked meanwhile', async () => {
@@ -176,7 +193,7 @@ describe('loadCollection', () => {
         await main.answer([SHIPMENTS]);
         await Promise.all([first, ...rest]);
 
-        expect(main.asked).toEqual([['pedidos'], 'whole']);
+        expect(main.asked).toEqual([['envios'], 'whole']);
         expect(onScreen()).toEqual(['Envios']);
     });
 
@@ -196,7 +213,7 @@ describe('loadCollection', () => {
         const opened = loadCollection('opened');
 
         await vi.waitFor(() => {
-            expect(main.asked).toEqual([['pedidos'], 'whole']);
+            expect(main.asked).toEqual([['envios'], 'whole']);
         });
         await late([{ ...ORDERS, name: 'Late' }], BOTH);
         await Promise.all([left, waiting]);
@@ -206,7 +223,7 @@ describe('loadCollection', () => {
         await opened;
 
         expect(onScreen()).toEqual(['opened']);
-        expect(main.asked).toEqual([['pedidos'], 'whole']);
+        expect(main.asked).toEqual([['envios'], 'whole']);
     });
 
     it('says why something could not be read, leaves the tree as it was and reads on', async () => {

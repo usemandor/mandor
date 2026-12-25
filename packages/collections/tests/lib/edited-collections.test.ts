@@ -28,33 +28,33 @@ afterEach(() => {
     collectionStore.getState().reset();
 });
 
-/** What each edit made from the tree touches, which is all that is read of it afterwards. */
+/** What each edit made from the tree leaves as it was, which is all that is not read again. */
 const EDITS: [string, () => Promise<void>, string[]][] = [
     [
         'making a folder',
         () => createCollectionNode(WORKSPACE, { parent: 'pedidos', itemKind: null, name: 'Nueva' }),
-        ['pedidos'],
+        ['envios'],
     ],
-    ['renaming an item', () => renameCollectionNode(WORKSPACE, ORDER, 'Otro'), ['pedidos']],
+    ['renaming an item', () => renameCollectionNode(WORKSPACE, ORDER, 'Otro'), ['envios']],
     [
         'moving an item to another collection',
         () => placeCollectionNodes(WORKSPACE, [ORDER], { parent: 'envios', before: null }),
-        ['pedidos', 'envios'],
+        [],
     ],
     [
         'arranging the collections',
         () => placeCollectionNodes(WORKSPACE, [SHIPMENTS], { parent: '', before: 'pedidos' }),
-        ['envios'],
+        ['pedidos'],
     ],
     [
         'deleting items of two collections',
         () => removeCollectionNodes(WORKSPACE, [ORDER, SHIPMENT]),
-        ['pedidos', 'envios'],
+        [],
     ],
 ];
 
 describe('the collections an edit reads again', () => {
-    it.each(EDITS)('%s reads the ones it touched', async (_edit, make, collections) => {
+    it.each(EDITS)('%s reads the ones it touched', async (_edit, make, kept) => {
         const tree = vi.spyOn(bridge.collections, 'tree');
         const part = vi
             .spyOn(bridge.collections, 'part')
@@ -64,7 +64,7 @@ describe('the collections an edit reads again', () => {
 
         await make();
 
-        expect(part).toHaveBeenCalledExactlyOnceWith({ collections, workspaceId: WORKSPACE });
+        expect(part).toHaveBeenCalledExactlyOnceWith({ kept, workspaceId: WORKSPACE });
         expect(tree).not.toHaveBeenCalled();
     });
 });

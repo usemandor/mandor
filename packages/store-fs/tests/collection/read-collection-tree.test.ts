@@ -199,11 +199,11 @@ describe('reading the collection of a workspace', () => {
 });
 
 describe('reading some collections of a workspace', () => {
-    it('reads the ones named, and says which ones stand in their order', async () => {
+    it('reads the ones wanted, and says which ones stand in their order', async () => {
         await mountCollection(root, WORKSPACE, TWO_FOLDERS);
 
         const { nodes: whole } = await readCollectionTree(root, WORKSPACE);
-        const part = await readCollectionsOf(root, WORKSPACE, ['envios', 'gone']);
+        const part = await readCollectionsOf(root, WORKSPACE, (name) => name !== 'pedidos');
 
         expect(part).toEqual({
             standing: ['pedidos', 'envios'],
@@ -221,7 +221,7 @@ describe('reading some collections of a workspace', () => {
             await writeFile(file, 'name: [', 'utf8');
         }
 
-        const { warnings } = await readCollectionsOf(root, WORKSPACE, ['envios']);
+        const { warnings } = await readCollectionsOf(root, WORKSPACE, (name) => name === 'envios');
 
         expect(warnings.map(({ path }) => path)).toEqual([
             join(collectionDir(root, WORKSPACE), 'envios', 'broken.yaml'),

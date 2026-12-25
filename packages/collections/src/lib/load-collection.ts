@@ -1,4 +1,4 @@
-import { type CollectionPart, type Result, success } from '@mandor/ipc';
+import { type Result, success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
 import { bridge, createLatestRead } from '@mandor/shell';
 
@@ -22,8 +22,8 @@ let reads: Reads | null = null;
 
 /**
  * Puts the tree of a workspace on screen as it is on disk now. Told the paths that changed, it
- * reads their collections and leaves the others alone; it reads them all when told none, or when
- * the tree on screen is of another workspace or lacks one that stands.
+ * keeps the collections on screen they are not in and reads the rest, which may be one nobody
+ * told it of; told none, or with the tree of another workspace on screen, it reads them all.
  *
  * A read waits for the one before it, and brings all that was asked for meanwhile: a burst of
  * changes, as an import makes, never has two of them reading the same files.
@@ -67,7 +67,7 @@ async function readWanted(own: Reads): Promise<void> {
     const isWhole = wanted === 'whole' || collectionStore.getState().treeOf !== workspaceId;
     const result = isWhole
         ? await bridge.collections.tree({ workspaceId })
-        : await readPart(workspaceId, [...wanted]);
+        : await readPart(workspaceId, wanted);
 
     if (own.isLatest()) {
         show(workspaceId, result);
@@ -86,29 +86,22 @@ function show(workspaceId: string, result: Result<CollectionNode[]>): void {
     store.setNodes(result.value, workspaceId);
 }
 
+/** What was not told changed stays as it is on screen when main answers, where it now stands. */
 async function readPart(
     workspaceId: string,
-    collections: string[],
+    changed: ReadonlySet<string>,
 ): Promise<Result<CollectionNode[]>> {
-    const part = await bridge.collections.part({ collections, workspaceId });
+    const held = collectionStore.getState().nodes;
+    const kept = held.map(({ path }) => path).filter((path) => !changed.has(path));
+    const part = await bridge.collections.part({ kept, workspaceId });
 
     if (!part.ok) {
         return part;
     }
 
-    const nodes = withPart(collectionStore.getState().nodes, part.value);
+    const { nodes, standing } = part.value;
+    const onScreen = [...held, ...collectionStore.getState().nodes, ...nodes];
+    const known = new Map(onScreen.map((node) => [node.path, node]));
 
-    return nodes.length === part.value.standing.length
-        ? success(nodes)
-        : bridge.collections.tree({ workspaceId });
-}
-
-/** The collections that stand, in order: as just read, or as they were on screen. */
-function withPart(
-    onScreen: readonly CollectionNode[],
-    { nodes, standing }: CollectionPart,
-): CollectionNode[] {
-    const known = new Map([...onScreen, ...nodes].map((node) => [node.path, node]));
-
-    return standing.map((path) => known.get(path)).filter((node) => node !== undefined);
+    return success(standing.map((path) => known.get(path)).filter((node) => node !== undefined));
 }
