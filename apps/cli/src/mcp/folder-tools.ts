@@ -74,6 +74,9 @@ async function folder(context: McpContext, parent: string, name: string): Promis
     );
 }
 
+/** What the system leaves in a folder somebody opened: nothing anyone put there to keep. */
+const SYSTEM_FILES: ReadonlySet<string> = new Set(['.DS_Store', 'Thumbs.db']);
+
 /**
  * How many entries the directory of a group holds besides its own file, which keeps its name and
  * the order of what hangs from it. Disk is asked, not the tree: the tree leaves out a file it
@@ -84,7 +87,7 @@ async function heldBy(place: NodePlace): Promise<number> {
     const own = basename(orderFile(repo.root, workspace.id, place.path));
     const names = await readdir(folderDir(repo.root, workspace.id, place.path));
 
-    return names.filter((name) => name !== own).length;
+    return names.filter((name) => name !== own && !SYSTEM_FILES.has(name)).length;
 }
 
 function things(count: number): string {
