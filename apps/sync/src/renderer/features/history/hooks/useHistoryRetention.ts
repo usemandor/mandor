@@ -12,8 +12,9 @@ import { syncBridge } from '../../../app/sync-bridge.js';
 export function useHistoryRetention(): void {
     const maxEntries = Number(usePreferenceValue('history.maxEntries'));
     const maxAgeDays = Number(usePreferenceValue('history.maxAgeDays'));
+    const maxBodyMb = Number(usePreferenceValue('history.maxBodyMb'));
 
     useEffect(() => {
-        fireAndForget(syncBridge.history.configure({ maxAgeDays, maxEntries }));
-    }, [maxAgeDays, maxEntries]);
+        fireAndForget(syncBridge.history.configure({ maxAgeDays, maxBodyMb, maxEntries }));
+    }, [maxAgeDays, maxBodyMb, maxEntries]);
 }
