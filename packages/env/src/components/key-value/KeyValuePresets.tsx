@@ -26,7 +26,9 @@ export function KeyValuePresets(): ReactNode {
                     label={messages('keyValuePresets')}
                 >
                     <SlidersIcon className="hidden @max-md:block" />
-                    <span className="@max-md:sr-only">{messages('keyValuePresets')}</span>
+                    <span className="@max-md:sr-only" data-part="key-value-word">
+                        {messages('keyValuePresets')}
+                    </span>
                     <ChevronDownIcon className="@max-md:hidden" size="sm" />
                 </KeyValueCommand>
             </MenuTrigger>

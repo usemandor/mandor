@@ -69,7 +69,9 @@ function KeyValueBulkOpen() {
             onClick={table.onToggleBulk}
         >
             <HeadersIcon className="hidden @max-sm:block" />
-            <span className="@max-sm:sr-only">{messages('keyValueBulk')}</span>
+            <span className="@max-sm:sr-only" data-part="key-value-word">
+                {messages('keyValueBulk')}
+            </span>
         </KeyValueCommand>
     );
 }
