@@ -138,7 +138,7 @@ describe('writing on the sheet of a message', () => {
             );
         await draw();
         press('Edit');
-        (await editorAt(0)).typeOver('{ "id": 2 }');
+        (await editorAt(0)).typeOver('{ "id": "{{otroId}}" }');
         const channel = screen.getByRole('textbox', { name: 'Channel' });
 
         channel.textContent = ' ';
@@ -147,7 +147,7 @@ describe('writing on the sheet of a message', () => {
 
         const fields = write.mock.calls.at(-1)?.[0].fields ?? {};
 
-        expect(fields).toMatchObject({ payload: '{ "id": 2 }' });
+        expect(fields).toMatchObject({ payload: '{ "id": "{{otroId}}" }' });
         expect(fields).toHaveProperty('channel', undefined);
         expect(JSON.stringify(shellStore.getState().grid)).not.toContain('preview');
     });

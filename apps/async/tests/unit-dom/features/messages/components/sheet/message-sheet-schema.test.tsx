@@ -93,6 +93,23 @@ describe('the schema on the sheet of a message', () => {
         expect(String(write.mock.calls.at(-1)?.[0].fields['payload'])).not.toContain('siete');
     });
 
+    /** A variable written bare has no type yet; what stands around it still says its own. */
+    it('generates a schema from a body with a variable written bare', async () => {
+        vi.useFakeTimers();
+
+        const write = spyOnWrite();
+
+        await draw({ payload: '{"id": {{pedidoId}}, "total": 4}' });
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
+        fireEvent.click(button('Generate from body'));
+        await pause();
+
+        const schema = String(write.mock.lastCall?.[0].fields['schema']);
+
+        expect(schema).toContain('"total"');
+        expect(schema).toContain('"id"');
+    });
+
     it('leaves the schema alone when the body cannot be read', async () => {
         vi.useFakeTimers();
 
@@ -123,6 +140,18 @@ describe('the schema on the sheet of a message', () => {
         fireEvent.focus(button('Generate from schema'));
 
         expect(button('Generate from schema')).toHaveAttribute('aria-disabled', 'true');
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
+    });
+
+    it.each([
+        ['  ', 'Write a payload first'],
+        ['{ "id": ', 'The payload has errors'],
+    ])('says why no schema comes from the body %j', async (payload, reason) => {
+        await draw({ payload });
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
+        fireEvent.focus(button('Generate from body'));
+
+        expect(button('Generate from body')).toHaveAttribute('aria-disabled', 'true');
         expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
     });
 
