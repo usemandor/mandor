@@ -53,6 +53,7 @@ export { useCopyText } from './hooks/useCopyText.js';
 export { useMarkedCopy } from './hooks/useMarkedCopy.js';
 export { useFailureToast } from './hooks/useFailureToast.js';
 export { useRepoChanged } from './hooks/useRepoChanged.js';
+export { listenRepoChanges } from './repo/repo-change-feed.js';
 export { useShortcuts } from './hooks/useShortcuts.js';
 export { movedResource } from './resource/resource-move.js';
 export { registerResourceMove } from './resource/resource-move-registry.js';

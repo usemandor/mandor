@@ -1,7 +1,8 @@
 import { collectionStore, itemResource } from '@mandor/collections';
-import { success } from '@mandor/ipc';
+import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import type { FakeBridge } from '@mandor/ipc/testing';
 import { MESSAGE_ITEM_KIND, SOCKETIO_MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
-import { originName, shellStore } from '@mandor/shell';
+import { bridge, originName, shellStore } from '@mandor/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { inboundSchemas } from '../../../../src/renderer/activity/inbound-schema.js';
@@ -68,6 +69,13 @@ function held(path: string, message: Partial<HeldMessage> & Pick<HeldMessage, 'k
         payload: '',
         payloadType: 'json',
         ...message,
+    });
+}
+
+/** The file of one message of the workspace in front changed without the window. */
+function changedOnDisk(path: string): void {
+    (bridge as FakeBridge).emitRepoChanged({
+        changes: [{ area: 'collections', workspaceId: 'events', path }],
     });
 }
 
@@ -162,6 +170,55 @@ describe('the inbound schemas of the messages feature', () => {
         const off = register();
 
         await expect(inboundSchemas()?.schemaForChannel(channel, named)).resolves.toBeUndefined();
+
+        off();
+    });
+
+    /** A sync or the command line rewrites a file the window only read to judge what arrives. */
+    it.each([
+        ['a new schema for its channel', 'pedidos.creado', '{"type": "string"}'],
+        ['a channel nobody answered for before', 'pedidos.pagado', '{"type": "string"}'],
+    ])('reads again a message that changed on disk: %s', async (_case, channel, schema) => {
+        const off = register();
+        const provider = inboundSchemas();
+
+        await provider?.schemaForChannel('pedidos.creado', false);
+        await provider?.schemaForChannel('pedidos.pagado', false);
+        vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
+            success({
+                channel,
+                kind: MESSAGE_ITEM_KIND,
+                name: 'Pedido creado',
+                payload: '',
+                schema,
+            }),
+        );
+        changedOnDisk('pedido-creado');
+
+        await expect(provider?.schemaForChannel(channel, false)).resolves.toBe(schema);
+
+        off();
+    });
+
+    /** A tab showing it is not left empty: it is read again in place. */
+    it('reads again in place a message some tab shows', async () => {
+        const off = register();
+        const resource = itemResource(originName(), 'events', 'pedido-creado');
+
+        shellStore.getState().openTab(ROOT_GROUP_ID, { id: 'pedido', kind: 'item', resource });
+        vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
+            success({
+                channel: 'pedidos.creado',
+                kind: MESSAGE_ITEM_KIND,
+                name: 'Pedido creado',
+                payload: 'del disco',
+            }),
+        );
+        changedOnDisk('pedido-creado');
+
+        await vi.waitFor(() => {
+            expect(messagesStore.getState().messages[resource]?.payload).toBe('del disco');
+        });
 
         off();
     });
