@@ -1,0 +1,76 @@
+import { FormatInputError, ImportOtherAppError } from '@mandor/interop-core';
+import { FormatVersionError } from '@mandor/schema';
+import { PickTooLargeError, WorkspaceGoneError } from '@mandor/store-fs';
+import { describe, expect, it } from 'vitest';
+
+import { faultOf, problemOf } from '../../src/import/problem-of.js';
+
+function systemError(code: string): Error {
+    return Object.assign(new Error(`${code}: open 'C:\\Users\\ana\\api.json'`), { code });
+}
+
+describe('why a document did not get in', () => {
+    it.each([
+        ['EBUSY', 'locked'],
+        ['EPERM', 'locked'],
+        ['EACCES', 'locked'],
+        ['ENOENT', 'missing'],
+        ['ENOSPC', 'no-room'],
+    ])('tells %s of the system as %s', (code, told) => {
+        expect(problemOf(systemError(code))).toEqual({ code: told });
+    });
+
+    it('names a fault of no table by its code, and copies none of its message', () => {
+        expect(problemOf(systemError('EISDIR'))).toEqual({ code: 'failed', detail: 'EISDIR' });
+        expect(problemOf(new TypeError('token=abc'))).toEqual({
+            code: 'failed',
+            detail: 'TypeError',
+        });
+        expect(problemOf('broke')).toEqual({ code: 'failed', detail: 'Error' });
+    });
+
+    it('keeps the refusal of each class', () => {
+        expect(problemOf(new ImportOtherAppError('async', 'sync'))).toEqual({
+            code: 'other-app',
+            app: 'async',
+        });
+        expect(
+            problemOf(new FormatVersionError(3, 2, 'workspace-file'), { format: 'Mandor' }),
+        ).toEqual({ code: 'newer', format: 'Mandor' });
+        expect(problemOf(new PickTooLargeError('a.har'), { bytes: 1024 * 1024 + 1 })).toEqual({
+            code: 'too-big',
+            megabytes: 2,
+        });
+        expect(problemOf(new WorkspaceGoneError('shop'))).toEqual({ code: 'workspace-gone' });
+    });
+
+    it('says the first problem of the format without the places it points at', () => {
+        const refusal = new FormatInputError([
+            'C:\\Users\\ana\\api\\get.bru: no method, see /item/0/request and requests/a.bru',
+            'another',
+        ]);
+
+        expect(problemOf(refusal, { format: 'Bruno' })).toEqual({
+            code: 'refused',
+            format: 'Bruno',
+            detail: 'get.bru: no method, see request and a.bru',
+        });
+    });
+
+    it('leaves words with a slash that name no place', () => {
+        const refusal = new FormatInputError(['no openapi/swagger field, not application/json']);
+
+        expect(problemOf(refusal)).toMatchObject({
+            detail: 'no openapi/swagger field, not application/json',
+        });
+    });
+
+    it('logs where a fault nobody expected was thrown, never what it said', () => {
+        const fault = faultOf(new TypeError('token=abc'));
+
+        expect(fault).toContain('TypeError\n');
+        expect(fault).toContain('problem-of.test');
+        expect(fault).not.toContain('token=abc');
+        expect(faultOf(systemError('ENOENT'))).toBeUndefined();
+    });
+});

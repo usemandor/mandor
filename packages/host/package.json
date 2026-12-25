@@ -8,6 +8,7 @@
         "./preload": "./src/preload/expose-bridge.ts",
         "./bridge-kit": "./src/preload/bridge-kit.ts",
         "./import-worker": "./src/import/serve-import-reads.ts",
+        "./document-worker": "./src/import/serve-document-reads.ts",
         "./testing": "./src/testing/handler-harness.ts",
         "./testing/bridge": "./src/testing/spy-bridge-ipc.ts"
     },

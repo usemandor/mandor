@@ -141,7 +141,7 @@ type ImportProblem =
 
 **Cierre.** Prueba de que un `File` hecho por JavaScript no produce ruta y sí texto.
 
-### [ ] Fase 2: Tres lectores leen el disco y se reutilizan
+### [x] Fase 2: Tres lectores leen el disco y se reutilizan
 
 **Objetivo.** Leer 28 documentos arranca como mucho tres workers y uno malo no afecta a los demás.
 

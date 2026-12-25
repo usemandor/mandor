@@ -1,0 +1,116 @@
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { createDocumentReaders, type DocumentReaders } from '../../src/import/document-readers.js';
+import { ImportCancelledError } from '../../src/import/import-cancelled-error.js';
+import type { DocumentRead } from '../../src/import/serve-document-reads.js';
+
+const SCRIPT = fileURLToPath(new URL('./fixtures/scripted-document-worker.mjs', import.meta.url));
+
+/** Short enough for a test to wait it out; long enough for a worker to start and answer. */
+const LIMITS = { timeMs: 3_000, memoryMb: 32 };
+
+const NEVER = new AbortController().signal;
+
+function readers(size = 3, onFault?: (fault: string) => void): DocumentReaders {
+    return createDocumentReaders(SCRIPT, { limits: LIMITS, size, ...(onFault && { onFault }) });
+}
+
+function read(of: DocumentReaders, name: string, signal = NEVER): Promise<DocumentRead> {
+    return of.read({ name, text: '' }, 'workspace', signal);
+}
+
+function threadOf(answer: DocumentRead): string {
+    return answer.kind === 'read' ? answer.read.name : answer.kind;
+}
+
+describe('the workers that read documents', () => {
+    it('reads ten others with three threads while one hangs its reader', async () => {
+        const pool = readers();
+        const names = ['a', 'b', 'c', 'hangs', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+        const answers = await Promise.all(names.map((name) => read(pool, name)));
+        const threads = answers.filter(({ kind }) => kind === 'read').map(threadOf);
+
+        expect(answers[3]).toEqual({ kind: 'unreadable', problem: { code: 'too-slow' } });
+        expect(threads).toHaveLength(10);
+        expect(new Set(threads).size).toBeLessThanOrEqual(3);
+
+        await pool.close();
+    });
+
+    it('gives the place of a worker that stopped to another', async () => {
+        const pool = readers(1);
+        const answers = await Promise.all(
+            ['quits', 'throws', 'after'].map((name) => read(pool, name)),
+        );
+        const stopped = {
+            kind: 'unreadable',
+            problem: { code: 'failed', detail: 'the reader stopped' },
+        };
+
+        expect(answers.slice(0, 2)).toEqual([stopped, stopped]);
+        expect(answers[2]?.kind).toBe('read');
+    });
+
+    it('says a document that swells past the memory of a worker', async () => {
+        const pool = createDocumentReaders(SCRIPT, { limits: { timeMs: 120_000, memoryMb: 32 } });
+
+        await expect(read(pool, 'swells')).resolves.toEqual({
+            kind: 'unreadable',
+            problem: { code: 'too-much-memory' },
+        });
+    }, 120_000);
+
+    it('fails the document of a reader that does not start', async () => {
+        const pool = createDocumentReaders(`${SCRIPT}.gone`, { limits: LIMITS });
+
+        await expect(read(pool, 'a')).resolves.toMatchObject({ problem: { code: 'failed' } });
+    });
+
+    it('ends its workers once there is nothing left to read', async () => {
+        const pool = readers();
+        const first = threadOf(await read(pool, 'a'));
+
+        expect(threadOf(await read(pool, 'b'))).not.toBe(first);
+    });
+
+    it('stops one that reads and one that waits, and reads the rest', async () => {
+        const pool = readers(1);
+        const stop = new AbortController();
+        const running = read(pool, 'hangs', stop.signal);
+        const waiting = read(pool, 'a', stop.signal);
+        const next = read(pool, 'b');
+        const refused = read(pool, 'c', AbortSignal.abort());
+
+        await expect(refused).rejects.toBeInstanceOf(ImportCancelledError);
+
+        stop.abort();
+
+        await expect(running).rejects.toBeInstanceOf(ImportCancelledError);
+        await expect(waiting).rejects.toBeInstanceOf(ImportCancelledError);
+        await expect(next).resolves.toMatchObject({ kind: 'read', format: 'b' });
+    });
+
+    it('stops every read once it is closed', async () => {
+        const pool = readers(1);
+        const running = expect(read(pool, 'hangs')).rejects.toBeInstanceOf(ImportCancelledError);
+        const waiting = expect(read(pool, 'a')).rejects.toBeInstanceOf(ImportCancelledError);
+
+        await pool.close();
+        await running;
+        await waiting;
+        await expect(read(pool, 'b')).rejects.toBeInstanceOf(ImportCancelledError);
+    });
+
+    it('hands the fault of a read to the log, and not to whoever asked', async () => {
+        const faults: string[] = [];
+        const pool = readers(3, (fault) => faults.push(fault));
+
+        await expect(read(pool, 'faulty')).resolves.toEqual({
+            kind: 'unreadable',
+            problem: { code: 'failed', detail: 'TypeError' },
+        });
+        expect(faults).toEqual(['TypeError\n    at parse']);
+    });
+});

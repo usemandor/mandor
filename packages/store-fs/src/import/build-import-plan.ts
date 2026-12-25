@@ -51,7 +51,7 @@ function asBrought(resources: Parameters<BuildImportArrange>[0]) {
  * A document that brings nothing but variables has no other home than the workspace, whatever
  * door it came in through.
  */
-function reachOf({ resources }: InteropRead, scope: InteropScope): InteropScope {
+export function reachOf({ resources }: InteropRead, scope: InteropScope): InteropScope {
     const onlyVariables =
         resources.length > 0 &&
         resources.every(({ place }) => place === 'environment' || place === 'globals');

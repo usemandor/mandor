@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { PickTooLargeError } from '../../src/import/pick-too-large-error.js';
-import { PICK_LIMITS, readPicked } from '../../src/import/read-picked.js';
+import { PICK_LIMITS, readListed, readPicked } from '../../src/import/read-picked.js';
 
 const MIB = 1024 * 1024;
 
@@ -160,5 +160,42 @@ describe('reading what the user picked', () => {
 
     it('fails when a picked path is gone, so the caller can say so', async () => {
         await expect(readPicked([join(dir, 'missing.json')])).rejects.toThrow(/ENOENT/u);
+    });
+});
+
+describe('reading the files of one listed document', () => {
+    async function listed(path: string, text: string) {
+        const absolute = join(dir, path);
+
+        await mkdir(join(absolute, '..'), { recursive: true });
+        await writeFile(absolute, text, 'utf8');
+
+        return { path, absolute };
+    }
+
+    it('names each file by its path under the folder all of them share', async () => {
+        const files = [
+            await listed('work/api/bruno.json', 'root'),
+            await listed('work/api/users/list.bru', 'list'),
+        ];
+
+        await expect(readListed(files)).resolves.toEqual([
+            { path: 'bruno.json', text: 'root' },
+            { path: 'users/list.bru', text: 'list' },
+        ]);
+    });
+
+    it('names a file alone by its own name', async () => {
+        await expect(readListed([await listed('work/a.json', 'a')])).resolves.toEqual([
+            { path: 'a.json', text: 'a' },
+        ]);
+    });
+
+    it('keeps the limits of a pick', async () => {
+        const files = [await listed('a.json', 'four'), await listed('b.json', 'more')];
+
+        await expect(readListed(files, { fileBytes: 4, totalBytes: 7 })).rejects.toBeInstanceOf(
+            PickTooLargeError,
+        );
     });
 });
