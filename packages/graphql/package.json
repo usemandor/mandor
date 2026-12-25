@@ -10,6 +10,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
+        "@mandor/validate": "0.0.0",
         "graphql": "17.1.0",
         "graphql-language-service": "6.0.2",
         "jsonc-parser": "3.3.1"

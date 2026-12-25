@@ -1,3 +1,4 @@
+import { maskedTemplates } from '@mandor/validate';
 import { print } from 'graphql';
 import { findNodeAtLocation, parseTree, type Node } from 'jsonc-parser';
 
@@ -22,7 +23,8 @@ export function declaredVariablesOf(
     chosen: string | undefined,
     variables: string,
 ): DeclaredVariable[] {
-    const written = parseTree(variables, [], { allowTrailingComma: true });
+    // A template written bare is no JSON: masked, it keeps its place and the rest still reads.
+    const written = parseTree(maskedTemplates(variables), [], { allowTrailingComma: true });
     const declared = runningOperation(query, chosen)?.variableDefinitions ?? [];
 
     return declared.map(({ defaultValue, type, variable }) => ({

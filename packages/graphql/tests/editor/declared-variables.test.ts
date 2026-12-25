@@ -21,6 +21,12 @@ describe('the variables the operation that runs declares', () => {
         expect(from?.value).toBe('"{{since}}"');
     });
 
+    it('reads a template written bare, and everything after it', () => {
+        const read = declaredVariablesOf(QUERY, undefined, '{ "from": {{since}}, "take": 4 }');
+
+        expect(read.map((variable) => variable.value)).toEqual(['{{since}}', '4', undefined]);
+    });
+
     it('reads no value from a text that holds none', () => {
         for (const written of ['', '[1]', 'nonsense', '{ "other": 1 }']) {
             expect(declaredVariablesOf(QUERY, undefined, written)[0]?.value).toBeUndefined();
