@@ -106,7 +106,12 @@ function iconOf(node: Node): IconComponent {
 
 ### Añadir o cambiar una intención
 
-Edita [`icon-sources.json`](icon-sources.json): cita el Codicon equivalente o añade la fuente a
+**Codicons primero, siempre.** Se busca en `@vscode/codicons` por la intención y sus sinónimos; si
+alguno satisface o se parece lo bastante para entenderse, se usa ese. Un dibujo propio existe solo
+para lo que Codicons no dice, con su motivo en [`NOTICE.md`](NOTICE.md); cuando una versión nueva
+lo traiga, se sustituye y el propio se borra.
+
+Edita [`icon-sources.json`](icon-sources.json): cita el Codicon o, si no lo hay, añade la fuente a
 [`authoring/`](authoring/) (canvas 16, solo `<path>`, relleno `currentColor`), con hash y
 procedencia. Ejecuta `npm run icons` y revisa lo generado; `npm run icons -- --check` falla si
 las salidas quedaron atrás, faltan o sobran. El registro activo exige toda intención `approved`:

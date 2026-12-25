@@ -1,139 +1,118 @@
 ---
 name: iconography
-description: Estándar para construir y revisar glifos outlined de 16×16, con variantes ópticas de 14 y 18 px y grosor visual constante. Usar al añadir, dibujar o adaptar un icono; cubre metáfora, áreas de trabajo, contornos, familias y exportación del dibujo.
+description: Estándar para elegir, construir y revisar glifos outlined de 16×16 con la norma de Codicons — primero la biblioteca base, dibujo propio solo si ninguno sirve, margen, centrado, rejilla, trazo de 1 px y puntas redondas. Usar al añadir, sustituir, dibujar, adaptar o revisar un icono.
 metadata:
     internal: true
 ---
 
 # Iconography
 
-Construir una familia outlined: interior abierto, poco detalle, terminales redondeados y
-un único peso. Lienzo base 16×16; variantes ópticas 14 y 18. El objetivo es que los iconos
-se entiendan juntos a tamaño real, no que cada dibujo resulte vistoso al ampliarlo.
+Una familia outlined: interior abierto, poco detalle, puntas redondas y un único peso. Un solo
+dibujo por icono, en lienzo 16×16, que se escala a los tamaños del producto. El objetivo es que
+todos parezcan de la misma mano a tamaño real, no que cada uno luzca ampliado.
+
+## Primero la biblioteca base
+
+**La primera opción es siempre un icono que la biblioteca base del proyecto ya tiene.** Dibujar
+es el último recurso, para lo que ninguno de ellos dice.
+
+1. Buscar por la intención y por sus sinónimos, no solo por el nombre que se tenía en la cabeza.
+   Recorrer la lista entera de la biblioteca si la búsqueda no da nada.
+2. Si uno satisface, o se parece lo bastante para entenderse en su contexto, se usa ese, tal
+   cual. Un gusto distinto, un detalle de más o una proporción que se habría hecho de otra forma
+   no justifican un dibujo propio.
+3. Si ninguno sirve, anotar junto a la procedencia qué se buscó y por qué se descartó cada
+   candidato. Después, adaptar uno cercano antes que dibujar desde cero.
+4. Al actualizar la biblioteca, revisar los propios: el que ya tenga equivalente se sustituye y
+   su dibujo se borra.
+
+Las marcas son el caso aparte: llevan su logotipo oficial, nunca una aproximación. Si no lo hay,
+un símbolo genérico con el nombre escrito al lado.
 
 ## Pensar antes de añadir
 
-1. Identificar intención, contexto y texto que acompaña al icono. Buscar una metáfora existente
-   antes de crear otra. Un nombre parecido en una biblioteca no demuestra el mismo significado.
-2. Comparar silueta, ocupación y detalle con su familia. Preferir formas familiares; si requiere
-   explicación para entenderse, simplificar o acompañar con texto.
-3. Dibujar o adaptar solo cuando falte significado, apariencia outlined o variante óptica.
-   Conservar procedencia y modificaciones cuando el dibujo derive de otra fuente.
-4. Separar pictogramas de marcas. No improvisar una versión hueca de un logotipo sólido;
-   proponer símbolo genérico con nombre visible o resolver la excepción antes de dibujar.
+- Identificar intención, contexto y texto que acompaña al icono. Un nombre parecido no demuestra
+  el mismo significado, y un significado no lleva dos dibujos.
+- Preferir formas familiares. Si necesita explicación, simplificar o acompañar con texto.
+- Nombrar la intención con vocabulario estable, sin proveedor ni tamaño, en kebab-case. Las
+  variantes comparten nombre base y calificadores previsibles.
 
-Nombrar intención con vocabulario estable, sin proveedor ni tamaño en el nombre del icono.
-Fuentes en kebab-case. Variantes comparten nombre base y calificadores previsibles.
-No introducir sinónimos que dupliquen el registro.
+## La norma
 
-## Lienzo, plantilla y áreas de trabajo
+Es la que cumplen los Codicons de 16×16. Un dibujo propio tiene que poder pasar por uno de ellos.
 
-Una unidad de diseño equivale a un píxel CSS cuando el master se muestra a su tamaño nativo.
-No confundir esa unidad con un píxel físico de pantalla ni con la resolución de una guía PNG.
+| Qué     | Regla                                                                                 |
+| ------- | ------------------------------------------------------------------------------------- |
+| Lienzo  | 16×16, un solo color (`currentColor`)                                                 |
+| Margen  | toda la tinta entre 1 y 15 en los dos ejes                                            |
+| Centro  | centro de la caja de tinta a 0,5 o menos de (8, 8) en cada eje                        |
+| Rejilla | todo borde recto horizontal o vertical en píxel entero                                |
+| Grosor  | 1 px (mediana del trazo 1 ± 0,1)                                                      |
+| Puntas  | redondas, radio 0,5; ningún trazo acaba en recto                                      |
+| Marcos  | caja grande: esquina 2,5 por fuera y 1,5 por dentro; pequeña: 2/1 o 1,5/0,5           |
+| Archivo | `<svg width="16" height="16" viewBox="0 0 16 16" xmlns=… fill="currentColor">` y solo |
+|         | `<path>`, con `d` y, si hace falta, `fill-rule` y `clip-rule`                         |
 
-| Área       | Coordenadas del master 16    | Uso                                                    |
-| ---------- | ---------------------------- | ------------------------------------------------------ |
-| Lienzo     | x/y 0–16                     | Mesa y exportación cuadradas; centro geométrico (8, 8) |
-| Área viva  | x/y 1–15                     | Margen exterior nominal de 1                           |
-| Cuadrado   | x/y 2–14                     | Referencia 12×12 para siluetas cuadradas               |
-| Círculo    | Centro (8, 8), radio 7       | Diámetro 14; compensa menor masa en las esquinas       |
-| Vertical   | x 3–13, y 1–15               | Referencia 10×14 para formas altas                     |
-| Horizontal | x 1–15, y 3–13               | Referencia 14×10 para formas anchas                    |
-| Ejes       | x = 8, y = 8                 | Alineación inicial                                     |
-| Diagonales | Esquinas opuestas del lienzo | Referencia de 45°                                      |
+Única excepción a la rejilla: un asta de 1 px centrada en el eje (bordes 7,5 y 8,5).
 
-Elegir la keyline de la silueta; no intentar tocar todas. Las cajas miden **borde exterior
-visible**, no eje de trazo. Un círculo necesita más extensión que un cuadrado para parecer
-igual de grande. Ajustar centro óptico cuando la asimetría lo requiera y registrar el motivo.
-No recentrar automáticamente un dibujo que ya está compensado o alineado a píxel.
+**Peso propio.** Una marca o un dibujo relleno a propósito no es un trazo: solo debe margen,
+centro y archivo. Se declara dibujo a dibujo; nada más se exime.
 
-Estas medidas definen este perfil de construcción; no son una norma atribuida a una biblioteca
-externa. Conservar una fuente existente que ya sea coherente aunque su ocupación difiera;
-documentar la excepción concreta. No deformar proporciones para llenar la keyline.
+Los iconos de la biblioteca base van tal cual y no se corrigen, aunque alguno salga del margen.
 
-Al usar una plantilla PNG ampliada, colocarla en una mesa 16×16 con posición (0, 0) y tamaño
-16×16. Bloquearla encima o debajo del dibujo; trabajar en otra capa. Configurar la rejilla del
-editor a 1 unidad, con subdivisión 0.5 si ayuda: la imagen no aporta snapping vectorial.
-Ocultar la guía antes de exportar.
+### Qué mide una comprobación y qué no
 
-## Grosor, terminales y radios
+Margen, centro, rejilla, puntas, grosor y archivo se pueden medir leyendo el dibujo, y conviene
+que una comprobación los rechace antes de que entre. Radios de marco, separación entre piezas,
+metáfora y peso percibido se miran.
 
-**Nominal: 1 px CSS a zoom 100% en 14, 16 y 18.** Un peso para toda la familia. Curvas y
-diagonales admiten compensación óptica; no imponer idéntica distancia a cada punto de una curva.
+## Componer en el lienzo
 
-| Rasgo            | Regla de construcción en la mesa nativa                              |
-| ---------------- | -------------------------------------------------------------------- |
-| Asta ortogonal   | Grosor 1; eje en media unidad y bordes enteros cuando sea posible    |
-| Terminal redondo | Radio 0.5                                                            |
-| Marco grande     | Radio inicial de eje 2; exterior 2.5 e interior 1.5                  |
-| Pieza pequeña    | Radio inicial de eje 1; exterior 1.5 e interior 0.5                  |
-| Espacio negativo | Preferir al menos 2 unidades; mínimo excepcional 1, revisado a 14 px |
-
-Radios son puntos de partida, no una obligación idéntica para carpetas, llaves y chevrones.
-Para grosor `t` y radio del eje `r`: exterior `r+t/2`, interior `r-t/2`. El interior nunca es
-negativo. Si está fijado el borde exterior, calcular el eje desde ese borde.
-
-Medir grosor perpendicular al tramo; la caja de una diagonal no lo mide. Mantener continuidad
-de curvas con pocos nodos. Despejar cruces para evitar manchas o estrangulamientos.
-Comparar masa junto a signos simples, una lupa, una carpeta, un chevron y texto de 13 px.
-Si un dibujo domina, simplificar detalle o ajustar ocupación antes de alterar el grosor.
-Curvas, DPR y zoom fraccional producen antialias; no prometer nitidez perfecta en toda escala.
+- Elegir la caja según la silueta, sin intentar tocar los cuatro lados: marco o círculo hasta
+  14×14; formas anchas como un libro, 14×12; formas altas como un archivo, 12×14.
+- Un círculo necesita más extensión que un cuadrado para parecer igual de grande.
+- Las cajas miden el borde exterior visible, no el eje del trazo. Para grosor `t` y radio de eje
+  `r`: exterior `r+t/2`, interior `r−t/2`, nunca negativo.
+- Un borde recto cae en píxel entero cuando el eje del trazo está en media unidad.
+- Espacio negativo de 2 unidades a poder ser; 1 como mínimo, mirado al tamaño más pequeño.
+- Curvas y diagonales admiten compensación óptica y pocos nodos; despejar los cruces para que no
+  formen manchas.
 
 ## Contornos, huecos y composición
 
-Outlined describe apariencia, no atributo SVG. Un contorno expandido puede usar
-`fill="currentColor"` y conservar un centro transparente. Pintar el centro del color del
-fondo no crea un hueco. Puntos de elipsis y puntuación pueden ser sólidos; cuerpos grandes, no.
+Outlined describe la apariencia, no un atributo SVG: el contorno se entrega expandido y relleno,
+con el centro transparente. Sin `stroke` ni `fill="none"`. Pintar el centro del color del fondo
+no crea un hueco. Puntos de elipsis y puntuación pueden ser sólidos; cuerpos grandes, no.
 
-Dibujar con trazos editables; expandirlos solo en la copia de exportación. Unir superposiciones
-y sustraer huecos. Varios paths son válidos. Conservar `fill-rule` y dirección de subpaths:
-`evenodd` y `nonzero` no son intercambiables sin revisar el resultado. No aplicar `fill="none"`
-ni añadir stroke a contornos ya expandidos.
+Dibujar con trazos editables y expandirlos solo en la copia de exportación. Unir superposiciones
+y sustraer huecos: un contorno por pieza. Conservar `fill-rule` y dirección de los subpaths, que
+`evenodd` y `nonzero` no son intercambiables sin revisar el resultado.
 
-Una metáfora base y como máximo un modificador. Para un badge nuevo, punto inicial en master 16:
-caja x/y 10–15, separación visible preferida de 1.5 respecto a la base. Puede exigir reducir
-o abrir parte del dibujo; si deja de leerse a 14, cambiar metáfora o usar texto.
+Una metáfora base y como máximo un modificador. Un badge nuevo parte de la caja x/y 10–15, con
+1,5 de separación de la base; si deja de leerse al tamaño más pequeño, cambiar de metáfora o
+usar texto.
 
-Familias conservan base, ocupación y posición del modificador. Comparar activado/desactivado,
-conectado/desconectado y sus variantes juntos. Un slash abre el cruce con geometría transparente,
-nunca con pintura del fondo. Flecha indica dirección; chevron, despliegue; triángulo, reproducción.
+Las familias conservan base, ocupación y posición del modificador. Comparar juntos los pares
+activado/desactivado y conectado/desconectado. Un tachado abre el cruce con geometría
+transparente. Flecha indica dirección; chevron, despliegue; triángulo, reproducción.
 
-## Adaptar a 14 y 18 sin cambiar peso
+## Escalas
 
-Escalar un contorno expandido de 1 unidad desde 16 produce grosores 0.875 en 14 y 1.125 en 18.
-Por eso cada tamaño necesita su variante óptica: mesas nativas 14×14, 16×16 y 18×18, todas con
-grosor nominal 1. Ajustar tamaño de formas, huecos, detalle y alineación manteniendo familia.
+El dibujo es uno y su grosor escala con él. No se hacen variantes por tamaño. Si no se lee al
+tamaño más pequeño del producto, se simplifica el dibujo; la norma no se baja.
 
-Para mesa de lado `S`, reconstruir guías: margen 1; círculo de diámetro `S−2`; cuadrado `S−4`;
-rectángulo alto `(S−6)×(S−2)` y ancho inverso; centro `S/2`. No escalar la guía de 16 como
-sustituto: cambiaría sus márgenes. En 14, área viva 1–13; en 18, 1–17.
+## Exportar y revisar
 
-Si existen ejes editables, ajustar posiciones conservando grosor. Si solo hay rellenos
-expandidos, adaptar contornos y huecos. Un offset automático produce un candidato, no un dibujo
-aprobado. No simular grosor con opacidad, sombras, filtros o stroke sobre rellenos.
-`vector-effect="non-scaling-stroke"` no afecta áreas rellenas.
+Guardar la fuente y su procedencia. La copia exportada no lleva guías, fondo, texto, raster,
+filtros, scripts, transformaciones ni recursos externos.
 
-Conservar masters con su viewBox nativo. Si la entrega técnica requiere viewBox común 16,
-transformar toda la geometría por `16/S` y mostrarla a `S`; el grosor final vuelve a 1.
-Cambiar solo el atributo viewBox no transforma geometría. Coordenadas normalizadas fraccionarias
-son correctas; la revisión se hace al tamaño de destino. No sustituir una variante ausente
-por otra escalada sin demostrar que cumple el grosor.
+Mirar a tamaño real; ampliar solo para diagnosticar:
 
-## Exportar y revisar el dibujo
+- Cada icono a todos los tamaños del producto, sobre claro, oscuro y un color ajeno al dibujo
+  para revelar falsos huecos.
+- Junto a tres o cuatro iconos de la biblioteca del mismo tema y a texto y controles reales:
+  masa, altura y centro coherentes.
+- A escalas 100 %, 125 % y 150 %.
 
-Guardar fuente editable. Exportar copia con contornos expandidos y huecos reales, sin guías,
-fondo, texto, raster, filtros, scripts ni recursos externos. Color monocromo `currentColor`;
-no colores fijos ni máscaras del color del fondo. Mesa cuadrada y viewBox coherentes.
-No limitar el SVG a un path, comandos M/L/C/Z o un winding único por comodidad del validador.
-
-Inspección obligatoria a tamaño real; ampliar solo para diagnosticar:
-
-- Cada icono en 14/16/18, sobre claro, oscuro y un color ajeno al dibujo para revelar falsos huecos.
-- Metáfora entendible; contorno abierto, espacios negativos legibles, sin recortes ni manchas.
-- Grosor percibido equivalente entre tamaños; masa, altura y centro coherentes con su familia.
-- Variantes juntas y junto a texto/controles reales. Revisar alineación y significado en contexto.
-- Muestras críticas a escalas 125%, 150% y 200%; DPR 1 y 2 cuando el entorno lo permita.
-
-Registrar excepción por dibujo, tamaño, motivo y evidencia. Iconos propios y adaptados cumplen
-el mismo estándar visual; el origen no autoriza omitir revisión. Un test geométrico no decide
-si la metáfora se entiende ni si el peso parece uniforme.
+Los propios y adaptados cumplen el mismo estándar; el origen no autoriza omitir la revisión.
+Que la comprobación pase no dice que la metáfora se entienda.
