@@ -1,11 +1,11 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { FORMAT_BYTES } from '@mandor/ipc';
-import { TooltipProvider } from '@mandor/ui';
+import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { FramePayloadView } from '../../../src/renderer/activity/components/dock/FramePayloadView.js';
 import { frameFormat, type Frame } from '../../../src/renderer/activity/lib/frame-payload.js';
@@ -20,7 +20,11 @@ const BYTES: Frame = { binary: true, data: 'AAEC/w==' };
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>{children}</TooltipProvider>
+            <TooltipProvider>
+                <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
+                    {children}
+                </ToastProvider>
+            </TooltipProvider>
         </MessagesProvider>
     );
 }
@@ -144,6 +148,17 @@ describe('the payload of the chosen frame', () => {
         fireEvent.click(await screen.findByRole('option', { name: '8' }));
 
         expect((await editorAt(0)).text().split('\n')).toHaveLength(2);
+    });
+
+    it('says it when the clipboard refuses the dump', async () => {
+        const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        draw(BYTES);
+        fireEvent.click(screen.getByRole('button', { name: 'Copiar' }));
+
+        expect(await screen.findByText('Mandor no pudo completar la operación.')).toBeVisible();
+        Reflect.deleteProperty(navigator, 'clipboard');
     });
 
     /** The frame is the evidence: the editor draws it with line numbers and no caret. */

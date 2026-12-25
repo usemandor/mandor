@@ -1,5 +1,6 @@
 import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 import { FORMAT_BYTES } from '@mandor/ipc';
+import { useCopyText } from '@mandor/shell';
 import { CodeEditor, HEX_DUMP_BYTES, HexView, type EditorOptions } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
@@ -159,6 +160,7 @@ function DumpHeadNote({ frame, limit }: { frame: Frame; limit: number }) {
 
 function FrameDumpView({ bytes, modelKey }: { bytes: Uint8Array; modelKey: string }) {
     const messages = useMessages('connections');
+    const copy = useCopyText();
 
     return (
         <HexView
@@ -171,6 +173,7 @@ function FrameDumpView({ bytes, modelKey }: { bytes: Uint8Array; modelKey: strin
                 showText: messages('hexShowText'),
             }}
             modelKey={modelKey}
+            onCopy={copy}
         />
     );
 }

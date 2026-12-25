@@ -1,5 +1,5 @@
 import { HEX_DUMP_BYTES } from '@mandor/ui';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ResponseBodyView } from '../../../src/renderer/response/ResponseBodyView.js';
@@ -44,6 +44,17 @@ describe('ResponseBodyView, one body in the view the reader chose (BodyPreview o
 
         expect(document.querySelector('[data-part="hex-view"]')).toBeInTheDocument();
         expect(screen.queryByText(/Showing the first/)).toBeNull();
+    });
+
+    it('says it when the clipboard refuses the dump', async () => {
+        const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        draw(content(), { format: 'hex' });
+        fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+
+        expect(await screen.findByText('Mandor could not complete the operation.')).toBeVisible();
+        Reflect.deleteProperty(navigator, 'clipboard');
     });
 
     /** The dump stops at its first megabyte, however much was read, and says of how much. */

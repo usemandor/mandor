@@ -26,6 +26,8 @@ type HexViewProps = {
     labels: HexViewLabels;
     /** The document, not the view: the dump of one frame is kept under its own key. */
     modelKey: string;
+    /** Puts the dump on the clipboard. Who mounts the view can tell a refusal; this cannot. */
+    onCopy: (text: string) => void;
 };
 
 const WIDTH_OPTIONS = HEX_ROW_WIDTHS.map((width) => ({
@@ -40,7 +42,7 @@ const WIDTH_OPTIONS = HEX_ROW_WIDTHS.map((width) => ({
  * nobody reads by hand. What the band decides is the view's, not the frame's: the bytes are what
  * arrived, and nothing here writes them. Only the first megabyte of them is dumped.
  */
-export function HexView({ bytes, labels, modelKey }: HexViewProps): ReactNode {
+export function HexView({ bytes, labels, modelKey, onCopy }: HexViewProps): ReactNode {
     const [bytesPerRow, setBytesPerRow] = useState<HexRowWidth>(DEFAULT_HEX_ROW_WIDTH);
     const [text, setText] = useState(true);
     const dump = useMemo(
@@ -75,7 +77,7 @@ export function HexView({ bytes, labels, modelKey }: HexViewProps): ReactNode {
                     icon="copy"
                     label={labels.copy}
                     onClick={() => {
-                        void navigator.clipboard.writeText(dump);
+                        onCopy(dump);
                     }}
                 />
             </div>

@@ -1,4 +1,5 @@
 import { useLanguage, useMessages, formatBytes } from '@mandor/i18n';
+import { useCopyText } from '@mandor/shell';
 import { HEX_DUMP_BYTES, HexView } from '@mandor/ui';
 
 import { BodyPreview } from './BodyPreview.js';
@@ -55,6 +56,7 @@ type BodyDumpProps = { bytes: Uint8Array; modelKey: string; total: number };
 /** The bytes in the dump, and how much of a body larger than the dump it shows. */
 function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
     const labels = useMessages('requests');
+    const copy = useCopyText();
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-body-dump">
@@ -69,6 +71,7 @@ function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
                     showText: labels('hexShowText'),
                 }}
                 modelKey={modelKey}
+                onCopy={copy}
             />
         </div>
     );
