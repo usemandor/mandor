@@ -6,6 +6,7 @@ import type { ChangedEntity, ConflictRecord } from '@mandor/schema';
 import { entityOfPath, nameInText, readTextOrNull } from '@mandor/store-fs';
 
 import { nameOnDisk } from '../repo/name-on-disk.js';
+import { questionStamp } from './question-stamp.js';
 
 /** A clash that still has a question: the entity it belongs to, its name and its questions. */
 export type Clash = {
@@ -53,5 +54,9 @@ export async function clashOfRecord(root: string, record: ConflictRecord): Promi
     // A file out of the shape of a repo is still a clash: it is listed as the repo's own.
     const entity = entityOfPath(record.path) ?? { area: 'repo' as const };
 
-    return { entity, name: await nameOfClash(root, record, ours), conflicts };
+    return {
+        entity,
+        name: await nameOfClash(root, record, ours),
+        conflicts: conflicts.map((each) => ({ ...each, stamp: questionStamp(each) })),
+    };
 }

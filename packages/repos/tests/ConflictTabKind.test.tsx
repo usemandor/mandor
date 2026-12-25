@@ -51,7 +51,7 @@ describe('the clash tab kind (conflict-tab-kind, holds-conflict)', () => {
     });
 
     it('asks before a tab with answers goes, and lets go of them when it does', async () => {
-        conflictDrafts.getState().choose('conflict:a', 'method', { pick: 'ours' });
+        conflictDrafts.getState().choose('conflict:a', 'method', { pick: 'ours' }, 'first');
 
         const answer = tabKindOf('conflict').beforeClose?.('conflict:a');
 

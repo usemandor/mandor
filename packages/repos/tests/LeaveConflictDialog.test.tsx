@@ -26,7 +26,7 @@ describe('the question when a tab with answers is closed (LeaveConflictDialog)',
     it('lets the tab go on «Close without resolving»', async () => {
         render(<LeaveConflictDialog tabId={TAB} />, { wrapper: Wrapper });
         act(() => {
-            conflictDrafts.getState().choose(TAB, 'method', { pick: 'ours' });
+            conflictDrafts.getState().choose(TAB, 'method', { pick: 'ours' }, 'first');
         });
 
         let answer = Promise.resolve(false);
@@ -48,7 +48,7 @@ describe('the question when a tab with answers is closed (LeaveConflictDialog)',
     it('keeps the tab and its draft on «Stay here»', async () => {
         render(<LeaveConflictDialog tabId={TAB} />, { wrapper: Wrapper });
         act(() => {
-            conflictDrafts.getState().choose(TAB, 'method', { pick: 'ours' });
+            conflictDrafts.getState().choose(TAB, 'method', { pick: 'ours' }, 'first');
         });
 
         let answer = Promise.resolve(true);

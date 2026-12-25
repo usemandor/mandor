@@ -15,13 +15,20 @@ describe('closing a clash (conflict-resolve)', () => {
         const request = {
             id: 'abc',
             choices: { 'headers/Accept#1': { pick: 'ours' }, 'body/content': { text: '{}' } },
+            seen: { 'headers/Accept#1': 'a1', 'body/content': 'b2' },
         };
 
         expect(conflictResolveRequestSchema.parse(request)).toEqual(request);
         expect(conflictResolveRequestSchema.safeParse({ ...request, path: '/etc' }).success).toBe(
             false,
         );
-        expect(conflictResolveRequestSchema.safeParse({ id: '', choices: {} }).success).toBe(false);
+        expect(
+            conflictResolveRequestSchema.safeParse({ id: '', choices: {}, seen: {} }).success,
+        ).toBe(false);
+        // Without what each answer was given over, main cannot tell an old answer from a new one.
+        expect(conflictResolveRequestSchema.safeParse({ id: 'abc', choices: {} }).success).toBe(
+            false,
+        );
     });
 
     it('keeps this copy by the id of the clash alone', () => {

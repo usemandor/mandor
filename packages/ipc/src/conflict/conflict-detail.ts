@@ -17,6 +17,8 @@ export type ConflictItem = {
     theirs: ConflictSide;
     /** Only for a text: the merge by lines, with this side in the chunks that clash. */
     proposed?: string | undefined;
+    /** What the question asks, in short: it is another one once any of its sides is another. */
+    stamp: string;
 };
 
 const sideSchema = z.object({ value: z.json() }).strict().nullable();
@@ -30,6 +32,7 @@ export const conflictItemSchema = z
         ours: sideSchema,
         theirs: sideSchema,
         proposed: z.string().optional(),
+        stamp: z.string(),
     })
     .strict() satisfies z.ZodType<ConflictItem>;
 

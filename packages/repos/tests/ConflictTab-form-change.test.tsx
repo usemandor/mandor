@@ -15,6 +15,7 @@ const AUTH_CLASH: ConflictDetail = {
             ours: { value: { type: 'digest', username: 'bea', password: 'b' } },
             path: ['auth'],
             shape: 'value',
+            stamp: 'first',
             theirs: { value: { inherit: true } },
         },
     ],
@@ -60,6 +61,7 @@ describe('a clash about a value both sides turned into another form', () => {
         expect(resolve).toHaveBeenCalledWith({
             choices: { auth: { pick: 'theirs' } },
             id: AUTH_CLASH.id,
+            seen: { auth: 'first' },
         });
     });
 });

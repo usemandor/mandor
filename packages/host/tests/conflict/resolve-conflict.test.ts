@@ -23,6 +23,7 @@ import {
     type TwoMachines,
 } from '../sync/two-machines.js';
 import { clashedRequest } from './clashed-request.js';
+import { stampsOf } from './stamps-of.js';
 
 const { announceImport, requestSync } = vi.hoisted(() => ({
     announceImport: vi.fn(),
@@ -59,6 +60,13 @@ async function clashed(): Promise<string> {
     return conflictId(ITEM);
 }
 
+/** The answers, given over the questions as they are at this moment. */
+async function answer(id: string, choices: Parameters<typeof resolveConflict>[2]): Promise<void> {
+    const { root } = machines.mine;
+
+    await resolveConflict(root, id, choices, await stampsOf(root, id));
+}
+
 async function textOf(path: string): Promise<string> {
     return readFile(join(machines.mine.root, path), 'utf8');
 }
@@ -81,7 +89,7 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         const changed: string[] = [];
         const stop = onConflictsChanged((where) => changed.push(where));
 
-        await resolveConflict(machines.mine.root, id, ANSWERS);
+        await answer(id, ANSWERS);
         stop();
 
         expect(await textOf(ITEM)).toContain('value: text/csv');
@@ -96,7 +104,7 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         const id = await clashed();
 
         await expect(stepOf()).resolves.toBe('conflict');
-        await resolveConflict(machines.mine.root, id, ANSWERS);
+        await answer(id, ANSWERS);
         await expect(stepOf()).resolves.toBe('clean');
 
         expect((await bareLog(machines.bare)).slice(0, 2)).toEqual([
@@ -109,9 +117,9 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         const id = await clashed();
         const before = await textOf(ITEM);
 
-        await expect(
-            resolveConflict(machines.mine.root, id, { 'headers/Accept#1': { pick: 'theirs' } }),
-        ).rejects.toBeInstanceOf(ConflictOpenError);
+        await expect(answer(id, { 'headers/Accept#1': { pick: 'theirs' } })).rejects.toBeInstanceOf(
+            ConflictOpenError,
+        );
 
         expect(await textOf(ITEM)).toBe(before);
         expect((await listConflicts(machines.mine.root)).conflicts).toHaveLength(1);
@@ -122,7 +130,46 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
     it('refuses an id the repo keeps no clash of', async () => {
         await clashed();
 
-        await expect(resolveConflict(machines.mine.root, 'nothing', {})).rejects.toThrow();
+        await expect(answer('nothing', {})).rejects.toThrow();
+    });
+
+    /** The body was answered, and then typed over in its own tab before Resolve. */
+    it('writes nothing with an answer given over a text that changed since', async () => {
+        const id = await clashed();
+        const { root } = machines.mine;
+        const seen = await stampsOf(root, id);
+        const typed = (await textOf(ITEM)).replace('"ana"', '"ana maria"');
+        const changed: string[] = [];
+        const stop = onConflictsChanged((where) => changed.push(where));
+
+        await writeFile(join(root, ITEM), typed, 'utf8');
+        await expect(resolveConflict(root, id, ANSWERS, seen)).rejects.toBeInstanceOf(
+            ConflictOpenError,
+        );
+        stop();
+
+        expect(typed).toContain('"ana maria"');
+        expect(await textOf(ITEM)).toBe(typed);
+        expect((await listConflicts(root)).conflicts).toHaveLength(1);
+        expect(changed).toEqual([root]);
+    });
+
+    it('takes the answers of the parts that did not change with a new one of the changed', async () => {
+        const id = await clashed();
+        const { root } = machines.mine;
+        const seen = await stampsOf(root, id);
+
+        await writeFile(join(root, ITEM), (await textOf(ITEM)).replace('"ana"', '"eva"'), 'utf8');
+
+        const again: Record<string, string> = {
+            ...seen,
+            'body/content': (await stampsOf(root, id))['body/content'] ?? '',
+        };
+
+        await resolveConflict(root, id, ANSWERS, again);
+
+        expect(again['headers/Accept#1']).toBe(seen['headers/Accept#1']);
+        expect(await textOf(ITEM)).toContain('{ "user": "both" }');
     });
 
     /** Read as gone, a file that cannot be read now would be written over or deleted. */
@@ -133,7 +180,7 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         await rm(file);
         await mkdir(file);
 
-        await expect(resolveConflict(machines.mine.root, id, ANSWERS)).rejects.toMatchObject({
+        await expect(answer(id, ANSWERS)).rejects.toMatchObject({
             code: 'EISDIR',
         });
         expect((await listConflicts(machines.mine.root)).conflicts).toHaveLength(1);
@@ -144,9 +191,9 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
     it('refuses a clash that was already resolved', async () => {
         const id = await clashed();
 
-        await resolveConflict(machines.mine.root, id, ANSWERS);
+        await answer(id, ANSWERS);
 
-        await expect(resolveConflict(machines.mine.root, id, ANSWERS)).rejects.toThrow();
+        await expect(answer(id, ANSWERS)).rejects.toThrow();
     });
 
     it('only drops the record of a clash whose questions were answered by hand', async () => {
@@ -154,7 +201,7 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         const theirs = clashedRequest({ accept: 'text/csv', user: 'bea' });
 
         await writeFile(join(machines.mine.root, ITEM), theirs, 'utf8');
-        await resolveConflict(machines.mine.root, id, {});
+        await answer(id, {});
 
         expect(await textOf(ITEM)).toBe(theirs);
         expect((await listConflicts(machines.mine.root)).conflicts).toEqual([]);
@@ -167,7 +214,7 @@ describe('the window after a clash is resolved', () => {
     it('is told which entity changed, so the open tab reads the choice', async () => {
         const id = await clashed();
 
-        await resolveConflict(machines.mine.root, id, ANSWERS);
+        await answer(id, ANSWERS);
 
         expect(announceImport).toHaveBeenCalledWith(machines.mine.root, [
             { area: 'collections', workspaceId: 'pagos', path: 'login' },
@@ -181,7 +228,7 @@ describe('the window after a clash is resolved', () => {
         const typed = (base: string) => base.replace('name: Login', 'name: Login nuevo');
 
         rememberText(root, ITEM, held);
-        await resolveConflict(root, id, ANSWERS);
+        await answer(id, ANSWERS);
 
         await guardedWrite({
             root,

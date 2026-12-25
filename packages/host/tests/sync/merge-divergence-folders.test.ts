@@ -6,6 +6,7 @@ import { createCollectionItem, listConflicts, removeCollectionNode } from '@mand
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { keepMine, resolveConflict } from '../../src/conflict/resolve-conflict.js';
+import { stampsOf } from '../conflict/stamps-of.js';
 import { forgetTexts } from '../../src/repo/known-texts.js';
 import { mergeDivergence } from '../../src/sync/merge-divergence.js';
 import { depsOf, request, WORKSPACE } from './merge-fixtures.js';
@@ -102,8 +103,14 @@ type Answer = (root: string, id: string) => Promise<void>;
 
 const ANSWERS: Record<string, Answer> = {
     keepMine,
-    mine: (root, id) => resolveConflict(root, id, { '': { pick: 'ours' } }),
-    theirs: (root, id) => resolveConflict(root, id, { '': { pick: 'theirs' } }),
+    mine: (root, id) =>
+        stampsOf(root, id).then((seen) =>
+            resolveConflict(root, id, { '': { pick: 'ours' } }, seen),
+        ),
+    theirs: (root, id) =>
+        stampsOf(root, id).then((seen) =>
+            resolveConflict(root, id, { '': { pick: 'theirs' } }, seen),
+        ),
 };
 
 /** Answers the question of one file of the clash. */

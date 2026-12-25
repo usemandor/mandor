@@ -334,6 +334,7 @@ export {
     conflictKeepMineRequestSchema,
     conflictResolveRequestSchema,
     type ConflictChoice,
+    type ConflictResolveRequest,
 } from './conflict/conflict-resolve.js';
 export { conflictListResultSchema, type ConflictSummary } from './conflict/conflict-summary.js';
 export { windowMaximizedPushSchema } from './window/window-maximized.js';
