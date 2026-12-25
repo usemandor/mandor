@@ -28,6 +28,21 @@ function sayBack(request: http2.Http2ServerRequest, response: http2.Http2ServerR
     });
 }
 
+/** The ways a server cuts an answer short, by path. */
+const CUTS: Partial<Record<string, (response: http2.Http2ServerResponse) => void>> = {
+    '/reset': (response) => {
+        response.stream.close(http2.constants.NGHTTP2_INTERNAL_ERROR);
+    },
+    '/cut-mid-body': (response) => {
+        response.write('half', () => {
+            response.stream.close(http2.constants.NGHTTP2_INTERNAL_ERROR);
+        });
+    },
+    '/dropped': (response) => {
+        response.stream.close();
+    },
+};
+
 /** `allowHTTP1` lets a client that offers only `http/1.1` in; by default the server speaks h2 alone. */
 export async function startH2Server({ allowHTTP1 = false } = {}): Promise<H2Server> {
     const server = http2.createSecureServer(
@@ -42,6 +57,14 @@ export async function startH2Server({ allowHTTP1 = false } = {}): Promise<H2Serv
 
             if (request.url === '/said') {
                 sayBack(request, response);
+
+                return;
+            }
+
+            const cut = CUTS[request.url];
+
+            if (cut !== undefined) {
+                cut(response);
 
                 return;
             }

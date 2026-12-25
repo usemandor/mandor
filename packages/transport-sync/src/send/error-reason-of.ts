@@ -36,6 +36,10 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['EPIPE', 'closed'],
     ['UND_ERR_SOCKET', 'closed'],
     ['UND_ERR_CLOSED', 'closed'],
+    // An h2 server that resets the stream or ends the session cuts the answer the same way.
+    ['ERR_HTTP2_STREAM_ERROR', 'closed'],
+    ['ERR_HTTP2_SESSION_ERROR', 'closed'],
+    ['ERR_HTTP2_ERROR', 'closed'],
     // Undici refuses to write the request: a header or a method HTTP does not let through.
     ['UND_ERR_INVALID_ARG', 'invalid'],
     ['UND_ERR_NOT_SUPPORTED', 'invalid'],
@@ -65,6 +69,9 @@ function codeOf(error: unknown): string | undefined {
     );
 }
 
+/** A stream that ends with no error of its own reaches here as undici's words alone. */
+const CUT_STREAM = 'HTTP/2: stream ';
+
 function namesTls(code: string | undefined, message: string): boolean {
     // `SSL` is a plain port answering https; `VERIFY` a chain no authority vouches for.
     return (
@@ -80,6 +87,10 @@ function reasonOfError(error: unknown): SyncSendReason {
 
     if (mapped !== undefined) {
         return mapped;
+    }
+
+    if (message.startsWith(CUT_STREAM)) {
+        return 'closed';
     }
 
     if (namesTls(code, message)) {
