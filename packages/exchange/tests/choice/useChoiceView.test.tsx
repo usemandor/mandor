@@ -44,18 +44,60 @@ describe('the view of a choice tree', () => {
         ]);
     });
 
-    it('says nothing goes by a name, and takes no fold while it filters', () => {
+    it('says nothing goes by a name', () => {
         const { result } = mountView();
 
         act(() => {
             result.current.setNeedle('zzz');
         });
+
+        expect(result.current.empty).toBe(true);
+    });
+
+    it('folds what a filter leaves without touching the folds of the whole tree', () => {
+        const { result } = mountView(WIDER);
+
         act(() => {
-            result.current.fold('node:top', false);
+            result.current.setNeedle('health');
+        });
+
+        expect([ids(result.current), result.current.allFolded]).toEqual([
+            ['top', 'shop', 'health'],
+            false,
+        ]);
+
+        act(() => {
+            result.current.foldAll();
+        });
+
+        expect([ids(result.current), result.current.allFolded]).toEqual([['top', 'shop'], true]);
+
+        act(() => {
+            result.current.fold('node:shop', true);
+        });
+
+        expect(ids(result.current)).toEqual(['top', 'shop', 'health']);
+
+        act(() => {
             result.current.setNeedle('');
         });
 
-        expect(result.current.empty).toBe(false);
-        expect(ids(result.current)).toEqual(['top', 'shop']);
+        expect(ids(result.current)).toEqual(['top', 'shop', 'billing']);
+    });
+
+    it('opens every match again when something else is typed', () => {
+        const { result } = mountView(WIDER);
+
+        act(() => {
+            result.current.setNeedle('h');
+        });
+        act(() => {
+            result.current.fold('node:shop', false);
+        });
+        act(() => {
+            result.current.setNeedle('he');
+        });
+
+        expect(ids(result.current)).toEqual(['top', 'shop', 'health']);
     });
 });

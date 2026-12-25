@@ -15,49 +15,56 @@ export type ChoiceView = {
     /** Something is typed and no node goes by it. */
     empty: boolean;
     fold: (id: string, expanded: boolean) => void;
-    /** Folds every branch under the top line, or opens them all when they are all folded. */
+    /** Folds every branch on screen under the top line, or opens them all when all are folded. */
     foldAll: () => void;
     lines: readonly ChoiceLine[];
     needle: string;
     setNeedle: (needle: string) => void;
 };
 
-/** What a filter shows: every branch open, so a match is never behind a fold. */
-const OPEN: ReadonlySet<string> = new Set();
+/** Which lines somebody folded, or opened, and nothing of the ones nobody touched. */
+type Folds = ReadonlyMap<string, boolean>;
+
+const UNTOUCHED: Folds = new Map();
 
 /**
  * The view of the tree under one top line. It owns what is folded and what is typed in the
  * filter, and nothing of the choice. Both outlive a change of the nodes: a line is found again by
  * its id, and one nobody touched folds as its node asks.
+ *
+ * What a filter leaves starts all open, so a match is never behind a fold. It folds like the rest,
+ * and those folds last as long as what is typed: the ones of the whole tree stand aside meanwhile.
  */
 export function useChoiceView(top: ChoiceNode): ChoiceView {
     const [needle, setNeedle] = useState('');
-    const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map());
+    const [whole, setWhole] = useState(UNTOUCHED);
+    const [sought, setSought] = useState(UNTOUCHED);
     const filtering = needle.trim() !== '';
-    const folded = foldsOf(top.children, changed);
-    const foldable = foldableIds(top.children);
-    const allFolded = foldable.length > 0 && foldable.every((id) => folded.has(id));
     const children = filterNodes(top.children, needle);
+    const folded = filtering ? foldsOf([], sought) : foldsOf(children, whole);
+    const setFolds = filtering ? setSought : setWhole;
+    const foldable = foldableIds(children);
+    const allFolded = foldable.length > 0 && foldable.every((id) => folded.has(id));
     // The top line folds from its own chevron, and «fold all» leaves it as it is.
-    const lines = choiceLines([{ ...top, children }], filtering ? OPEN : folded);
+    const lines = choiceLines([{ ...top, children }], folded);
 
     return {
         allFolded,
         empty: filtering && children.length === 0,
         fold: (id, expanded) => {
-            // While filtering everything is open: there is nothing to fold.
-            if (!filtering) {
-                setChanged((before) => new Map(before).set(id, !expanded));
-            }
+            setFolds((before) => new Map(before).set(id, !expanded));
         },
         foldAll: () => {
-            setChanged(
+            setFolds(
                 (before) =>
                     new Map([...before, ...foldable.map((id) => [id, !allFolded] as const)]),
             );
         },
         lines,
         needle,
-        setNeedle,
+        setNeedle: (next) => {
+            setNeedle(next);
+            setSought(UNTOUCHED);
+        },
     };
 }
