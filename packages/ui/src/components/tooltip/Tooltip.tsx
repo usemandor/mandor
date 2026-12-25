@@ -1,11 +1,13 @@
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
-import type { ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 
 import { onlyWhereFocusShows } from './focus-that-shows.js';
 
 type TooltipProps = {
     children: ReactElement;
     content: string;
+    /** For a text that repeats what the control reads: only while the control cuts it. */
+    whenCut?: boolean | undefined;
 };
 
 /**
@@ -19,10 +21,20 @@ type TooltipProps = {
  * dialog closed with the pointer gives the focus back to the button that opened it, and nobody
  * asked that button what it does: the pointer is somewhere else.
  */
-export function Tooltip({ children, content }: TooltipProps) {
+export function Tooltip({ children, content, whenCut = false }: TooltipProps) {
+    const trigger = useRef<HTMLButtonElement>(null);
+    const [open, setOpen] = useState(false);
+
+    function onOpenChange(next: boolean): void {
+        const node = trigger.current;
+        const cut = node !== null && node.scrollWidth > node.clientWidth;
+
+        setOpen(next && (!whenCut || cut));
+    }
+
     return (
-        <TooltipPrimitive.Root>
-            <TooltipPrimitive.Trigger asChild onFocus={onlyWhereFocusShows}>
+        <TooltipPrimitive.Root onOpenChange={onOpenChange} open={open}>
+            <TooltipPrimitive.Trigger asChild onFocus={onlyWhereFocusShows} ref={trigger}>
                 {children}
             </TooltipPrimitive.Trigger>
             <TooltipPrimitive.Portal>
