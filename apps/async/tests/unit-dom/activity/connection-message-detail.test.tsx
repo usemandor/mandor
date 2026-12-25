@@ -1,4 +1,5 @@
 import { MessagesProvider } from '@mandor/i18n';
+import { PreferencesProvider } from '@mandor/prefs';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
@@ -13,13 +14,15 @@ import { formattedPayload } from '../../../src/renderer/activity/lib/formatted-p
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
-                >
-                    {children}
-                </ToastProvider>
-            </TooltipProvider>
+            <PreferencesProvider>
+                <TooltipProvider>
+                    <ToastProvider
+                        messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
+                    >
+                        {children}
+                    </ToastProvider>
+                </TooltipProvider>
+            </PreferencesProvider>
         </MessagesProvider>
     );
 }

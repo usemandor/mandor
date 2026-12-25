@@ -1,4 +1,3 @@
-import { FORMAT_BYTES } from '@mandor/ipc';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,6 +9,9 @@ import {
 
 const TEXT = { at: 1_700_000_000_000, data: 'hola', direction: 'in' } as const;
 const BYTES = { ...TEXT, binary: true, data: 'AAEC/w==' } as const;
+
+/** The size the settings start at. */
+const LIMIT = 5 * 1_048_576;
 
 describe('what a frame of the timeline carries', () => {
     it('hands a text frame its text, untouched', () => {
@@ -56,8 +58,8 @@ describe('what a frame of the timeline carries', () => {
 
 describe('what a frame turns out to be', () => {
     it('names a frame that parses as JSON, and one that never was text', () => {
-        expect(frameFormat({ data: '{"id":7}' })).toBe('json');
-        expect(frameFormat({ binary: true, data: 'AAEC/w==' })).toBe('binary');
+        expect(frameFormat({ data: '{"id":7}' }, LIMIT)).toBe('json');
+        expect(frameFormat({ binary: true, data: 'AAEC/w==' }, LIMIT)).toBe('binary');
     });
 
     /**
@@ -65,17 +67,23 @@ describe('what a frame turns out to be', () => {
      * it took two seconds and a half at a hundred megabytes, frozen, the moment it was opened.
      */
     it('reads a frame too large to lay out by its start, never the whole of it', () => {
-        const data = `{"rows":[${'1,'.repeat(FORMAT_BYTES)}1]}`;
+        const data = `{"rows":[${'1,'.repeat(LIMIT)}1]}`;
         const parse = vi.spyOn(JSON, 'parse');
-        const format = frameFormat({ data });
-        const whole = parse.mock.calls.some(([text]) => text.length > FORMAT_BYTES);
+        const format = frameFormat({ data }, LIMIT);
+        const whole = parse.mock.calls.some(([text]) => text.length > LIMIT);
 
         parse.mockRestore();
         expect(whole).toBe(false);
         expect(format).toBe('text');
     });
 
+    it('names a frame past the shipped size by its whole once the limit is raised', () => {
+        const data = `{"rows":[${'1,'.repeat(LIMIT)}1]}`;
+
+        expect(frameFormat({ data }, 3 * LIMIT)).toBe('json');
+    });
+
     it('still names bytes no text frame carries at the start of a frame too large to lay out', () => {
-        expect(frameFormat({ data: `\u0000${'a'.repeat(FORMAT_BYTES)}` })).toBe('binary');
+        expect(frameFormat({ data: `\u0000${'a'.repeat(LIMIT)}` }, LIMIT)).toBe('binary');
     });
 });

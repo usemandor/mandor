@@ -14,6 +14,9 @@ function timed(totalMs: number) {
     };
 }
 
+/** The size the settings start at. */
+const LIMIT = 5 * 1_048_576;
+
 describe('comparing two responses', () => {
     it('sets the status, version, time and size side by side', () => {
         const diff = responseDiff(
@@ -24,6 +27,7 @@ describe('comparing two responses', () => {
                 status: 404,
                 timings: timed(250),
             }),
+            LIMIT,
         );
 
         expect(diff.facts).toEqual([
@@ -37,13 +41,14 @@ describe('comparing two responses', () => {
     it('marks each fact that did not move as the same', () => {
         const response = httpResponseWith();
 
-        expect(responseDiff(response, response).facts.every((fact) => fact.same)).toBe(true);
+        expect(responseDiff(response, response, LIMIT).facts.every((fact) => fact.same)).toBe(true);
     });
 
     it('carries the comparison of the headers and of the body', () => {
         const diff = responseDiff(
             httpResponseWith({ headers: [['x-a', '1']] }),
             httpResponseWith({ headers: [['x-a', '2']] }),
+            LIMIT,
         );
 
         expect(diff.headers).toEqual([

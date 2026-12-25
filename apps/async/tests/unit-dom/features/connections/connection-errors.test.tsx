@@ -1,5 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { failure, success } from '@mandor/ipc';
+import { PreferencesProvider } from '@mandor/prefs';
 import { shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { allByPart, byPart } from '@mandor/ui/testing';
@@ -20,11 +21,13 @@ const RESOURCE = 'mandor://demo/payments/connection/alpha';
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>
-                <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
-                    {children}
-                </ToastProvider>
-            </TooltipProvider>
+            <PreferencesProvider>
+                <TooltipProvider>
+                    <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
+                        {children}
+                    </ToastProvider>
+                </TooltipProvider>
+            </PreferencesProvider>
         </MessagesProvider>
     );
 }

@@ -1,5 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import type { ActivityRecord } from '@mandor/ipc';
+import { PreferencesProvider } from '@mandor/prefs';
 import type { ResourceUri } from '@mandor/schema';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { paneLayoutStore, togglePaneLayout } from '@mandor/shell';
@@ -30,20 +31,22 @@ const ENTRIES = [entry('one', 'in'), entry('two', 'out'), entry('three', 'in')];
 function draw(): void {
     render(
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
-                >
-                    <ActivityPanel
-                        entries={ENTRIES}
-                        label="Actividad"
-                        onClear={vi.fn()}
-                        onExport={vi.fn()}
-                        resource={RESOURCE}
-                        resizeLabel="Redimensionar"
-                    />
-                </ToastProvider>
-            </TooltipProvider>
+            <PreferencesProvider>
+                <TooltipProvider>
+                    <ToastProvider
+                        messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
+                    >
+                        <ActivityPanel
+                            entries={ENTRIES}
+                            label="Actividad"
+                            onClear={vi.fn()}
+                            onExport={vi.fn()}
+                            resource={RESOURCE}
+                            resizeLabel="Redimensionar"
+                        />
+                    </ToastProvider>
+                </TooltipProvider>
+            </PreferencesProvider>
         </MessagesProvider>,
     );
 }

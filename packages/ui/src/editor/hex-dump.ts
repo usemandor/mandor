@@ -14,13 +14,6 @@ export type HexDumpLayout = {
     bytesPerRow?: HexRowWidth | undefined;
 };
 
-/**
- * How many bytes a dump shows at most. Dumping twenty megabytes took seconds and hundreds of
- * megabytes, and a hundred nearly reached the longest string the engine holds; past this the
- * owner of the bytes says how much was left out.
- */
-export const HEX_DUMP_BYTES = 1_048_576;
-
 /** The line every hex editor prints, which a dump is read in until the reader picks another. */
 export const DEFAULT_HEX_ROW_WIDTH: HexRowWidth = 16;
 

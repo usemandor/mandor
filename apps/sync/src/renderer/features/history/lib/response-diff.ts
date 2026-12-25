@@ -25,11 +25,16 @@ function fact(key: FactKey, before: number | string, after: number | string): Fa
 /**
  * Two responses set side by side: the four numbers a reader looks at first, the headers that
  * were added, removed or changed, and the body. It is the model of a view of this app, so it
- * lives with the view and carries no text: the words come where the rows are drawn.
+ * lives with the view and carries no text: the words come where the rows are drawn. Bodies are
+ * laid out up to `limit`.
  */
-export function responseDiff(before: HttpResponse, after: HttpResponse): ResponseDiff {
+export function responseDiff(
+    before: HttpResponse,
+    after: HttpResponse,
+    limit: number,
+): ResponseDiff {
     return {
-        body: bodyDiff(before, after),
+        body: bodyDiff(before, after, limit),
         facts: [
             fact('status', before.status, after.status),
             fact('version', before.httpVersion, after.httpVersion),

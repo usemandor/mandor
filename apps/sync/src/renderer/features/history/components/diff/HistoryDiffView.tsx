@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { useLimitBytes } from '@mandor/prefs';
 import type { HistoryEntry } from '@mandor/schema';
 import { EmptyState } from '@mandor/ui';
 import { useMemo } from 'react';
@@ -23,13 +24,14 @@ type HistoryDiffViewProps = {
  */
 export function HistoryDiffView({ entries }: HistoryDiffViewProps) {
     const labels = useMessages('history');
+    const limit = useLimitBytes('limits.formatMb');
     const [earlier, later] = entries;
     const diff = useMemo(() => {
         const before = answerOf(earlier);
         const after = answerOf(later);
 
-        return before === null || after === null ? null : responseDiff(before, after);
-    }, [earlier, later]);
+        return before === null || after === null ? null : responseDiff(before, after, limit);
+    }, [earlier, later, limit]);
 
     if (diff === null) {
         return (

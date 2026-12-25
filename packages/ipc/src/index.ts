@@ -401,7 +401,6 @@ export type { RecordArea } from './record/record-area.js';
 
 export {
     BODY_WINDOW_BYTES,
-    FORMAT_BYTES,
     requestBodyReadRequestSchema,
     requestBodyReadResultSchema,
     type BodyWindow,

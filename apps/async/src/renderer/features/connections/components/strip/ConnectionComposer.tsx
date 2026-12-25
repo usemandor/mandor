@@ -1,5 +1,6 @@
 import { useEditorVariables } from '@mandor/env';
 import { useEditorIssueMessage, useMessages, useOffReasons } from '@mandor/i18n';
+import { useLimitBytes } from '@mandor/prefs';
 import { applyGeneratedPayload, schemaState, withSchemaToValue } from '@mandor/validate';
 import type { Environment, MessagePayloadType, Variable } from '@mandor/schema';
 import { SchemaPane, schemaLintOf, useDraftState, useToast } from '@mandor/ui';
@@ -47,6 +48,7 @@ export function ConnectionComposer({
     // apps, shares the question.
     const replaceWords = useMessages('editor');
     const toast = useToast();
+    const limit = useLimitBytes('limits.formatMb');
     const variables = useEditorVariables({ environment, onVariablesChange });
     // Only a payload declared as JSON has a schema to generate from.
     const json = payloadType === 'json';
@@ -96,7 +98,7 @@ export function ConnectionComposer({
             <SchemaPane
                 editor={{
                     key: documentKey,
-                    language: payloadLanguage(payloadType, payload),
+                    language: payloadLanguage(payloadType, payload, limit),
                     onValueChange: onPayloadChange,
                     value: payload,
                 }}
