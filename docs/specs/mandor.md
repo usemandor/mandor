@@ -108,11 +108,12 @@ conexión abierta que la sirva o, sin ninguna, en una pestaña propia. Esa pesta
 nombre, la descripción, el schema o las variables y el texto, que se leen y se editan en el mismo
 sitio y se guardan solos. La de un mensaje cambia además su tipo: la dirección escrita pasa de
 canal a evento o al revés, el archivo pierde las claves del tipo anterior y la conexión que lo tenía
-montado sin cambios propios se vacía. Desde ella no se envía: «Abrir aquí» lo monta en una de las conexiones
-que sirven, las que tienen pestaña primero, o en una nueva, y la ficha se cierra. Montar otro ítem
-encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la pestaña, con el nombre
-del ítem; una operación suelta solo se puede descartar o conservar. Sin cambios propios, lo montado
-sigue al archivo del ítem; con cambios, gana el borrador. Borrado el ítem, lo montado se queda.
+montado sin cambios propios se vacía. Desde la ficha no se envía: «Abrir aquí» lo monta en una de
+las conexiones que sirven, las que tienen pestaña primero, o en una nueva, y la ficha se cierra.
+Montar otro ítem encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la
+pestaña, con el nombre del ítem; una operación suelta solo se puede descartar o conservar. Sin
+cambios propios, lo montado sigue al archivo del ítem; con cambios, gana el borrador. Borrado el
+ítem, lo montado se queda.
 
 El editor de GraphQL se escribe una vez para las dos apps: revisa las variables contra la operación
 que corre, que es la que eligió el cursor o la primera con nombre, y nombra la operación junto a
