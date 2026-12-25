@@ -17,7 +17,7 @@ describe('when a cookie stops being sent', () => {
     it.each([
         ['a=1', null],
         ['a=1; Max-Age=60', '2026-09-30T10:01:00.000Z'],
-        ['a=1; Max-Age=99999999999999', '+275760-09-13T00:00:00.000Z'],
+        ['a=1; Max-Age=99999999999999', '9999-12-31T23:59:59.000Z'],
         ['a=1; Max-Age=0', '1970-01-01T00:00:00.000Z'],
     ])('reads %s', (line, end) => {
         expect(endOf(line)).toBe(end);

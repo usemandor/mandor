@@ -228,7 +228,7 @@ describe('a cookie that ends outside what a date holds', () => {
     }
 
     it('ends at the last date there is, and the answer arrives', () => {
-        expect(expiresOf('a=1; Max-Age=99999999999999')).toBe('+275760-09-13T00:00:00.000Z');
+        expect(expiresOf('a=1; Max-Age=99999999999999')).toBe('9999-12-31T23:59:59.000Z');
     });
 
     it.each(['0', '-1'])('has ended already with a Max-Age of %s', (age) => {

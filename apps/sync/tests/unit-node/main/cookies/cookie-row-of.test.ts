@@ -37,7 +37,7 @@ describe('a cookie as the window sees it', () => {
 
     it('says the last date there is for a Max-Age past it', () => {
         expect(cookieRowOf(parsed('sid=abc; Max-Age=99999999999999')).expires).toBe(
-            '+275760-09-13T00:00:00.000Z',
+            '9999-12-31T23:59:59.000Z',
         );
     });
 
