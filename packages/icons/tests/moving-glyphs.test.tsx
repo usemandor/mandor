@@ -24,6 +24,6 @@ describe('the glyphs the rail moves by path position', () => {
     });
 
     it('keeps the cover first, the edge with its lines second and the raised leaf last', () => {
-        expect(startsOf(DocsIcon)).toEqual(['M2.4 3.208', 'M2.824 4.114', 'M8.474 5.225']);
+        expect(startsOf(DocsIcon)).toEqual(['M1.9 3.26', 'M2.748 4.393', 'M8.474 5.169']);
     });
 });

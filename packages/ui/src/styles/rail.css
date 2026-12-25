@@ -275,11 +275,12 @@
     transition-duration: calc(80ms * var(--rail-motion)), 80ms;
 }
 
-/* Documentation: an open book with one leaf raised, the 3rd path. Open, the leaf crosses to the
-   other side; pressed, it narrows first. A rail on the left mirrors the whole book. */
+/* Documentation: an open book with one leaf raised, the 3rd path, which turns about the spine in
+   the middle of the canvas. Open, the leaf crosses to the other side; pressed, it narrows first. A
+   rail on the left mirrors the whole book. */
 [data-icon='docs'] [data-part='icon'] path:nth-of-type(3) {
     transform-box: view-box;
-    transform-origin: 12px 12px;
+    transform-origin: 8px 8px;
     transition: transform calc(320ms * var(--rail-motion)) var(--mandor-ease-out);
 }
 

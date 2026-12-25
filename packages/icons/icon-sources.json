@@ -147,7 +147,7 @@
                 "origin": "derived",
                 "file": "authoring/console.svg",
                 "base": "codicons:terminal",
-                "sha256": "8ce89b684fe7818b31e87b97002009ead3abeeef2f84fbfa167305f638f9d248",
+                "sha256": "8d113af409fb361d8c5e23070d6a7918b8758952c80605eb1f082c6422fdf197",
                 "license": "CC-BY-4.0"
             }
         },
@@ -237,7 +237,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/environment.svg",
-                "sha256": "b52a7f38888a3a7391c9ea435314e6d226342200c2c93bb59dd20323ce934c3e",
+                "sha256": "9e91f6398ae4d7e160e87d849563b5ff73338822bf069924e95db128f19820a3",
                 "license": "Mandor (MIT)"
             }
         },
@@ -264,7 +264,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/export.svg",
-                "sha256": "c0e78c4d7de2351bed9e530b69138092c7f435e51cc616ee1c4c1cf8801730f3",
+                "sha256": "693b3a22676856a3405db7ba5fd2a84061737d58cefa676a3a8f6c0422903523",
                 "license": "Mandor (MIT)"
             }
         },
@@ -310,7 +310,7 @@
                 "origin": "derived",
                 "file": "authoring/format.svg",
                 "base": "codicons:wand",
-                "sha256": "37ca1f892e7b88c3b106e56619c66e19e6fdc3b47d8a153b92686e4ec82fe3e1",
+                "sha256": "580602b49a75368e7cf6f312023bbcd98dd4b6ca718e9dd3305409d5a3c8862a",
                 "license": "CC-BY-4.0"
             }
         },
@@ -328,7 +328,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/graphql.svg",
-                "sha256": "8172e9011ff689a8ebb03a94fa08451733cc27e996c66c6c9b70ae4f09b0e957",
+                "sha256": "d4267c5128d200a77afcab5bb21303a4610a8823bad25d9283b92292716a9147",
                 "license": "Mandor (MIT)"
             }
         },
@@ -346,7 +346,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/http.svg",
-                "sha256": "a927f8566067353020ee19dba7877ed5a8ff501392c18a9b9c6b6f87cf5162a8",
+                "sha256": "a60647f46c3cf1ba1adf9dc25dbc0942f3b0848ab480b622574692d7e200f1cd",
                 "license": "Mandor (MIT)"
             }
         },
@@ -355,7 +355,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/import.svg",
-                "sha256": "11992f645c2a0b3622749af5b66c915b54c01dfc661c45662c657fba51a25843",
+                "sha256": "258a18e4425eb313c4c8d073a511fca06d38e2667ef0834f50725774f7939e9e",
                 "license": "Mandor (MIT)"
             }
         },
@@ -445,8 +445,9 @@
             "source": {
                 "origin": "simple-icons",
                 "file": "authoring/origin-bitbucket.svg",
-                "sha256": "a55b8093beb2f22fff9490f0dcc5989e94355c8241515a16645e4c45fdd4c900",
-                "license": "CC0-1.0"
+                "sha256": "f4292708ca8517e1dac92971eaa90c615b85a463b053a2e60718346240a30fca",
+                "license": "CC0-1.0",
+                "ownWeight": true
             }
         },
         "origin-github": {
@@ -463,8 +464,9 @@
             "source": {
                 "origin": "simple-icons",
                 "file": "authoring/origin-gitlab.svg",
-                "sha256": "ef06c3d5d95afad82ffb6f83a6e0688c961655aff7e7e3a3671c512d5ca45b61",
-                "license": "CC0-1.0"
+                "sha256": "10e87e7ba6ad4bbc1221e6f42ff5a6dad07ef6e81a60e58cead75775047a53e5",
+                "license": "CC0-1.0",
+                "ownWeight": true
             }
         },
         "origin-local": {
@@ -600,8 +602,9 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/transport-grpc.svg",
-                "sha256": "46d550c202fdf139898627cba9c8107ba9b3d530b42a5a0c0c664f5b18ce9403",
-                "license": "Mandor (MIT)"
+                "sha256": "5898257439748a03cee8ed4f25c6d4a9580738f0745ecb308fe289e45529c431",
+                "license": "Mandor (MIT)",
+                "ownWeight": true
             }
         },
         "transport-mqtt": {
@@ -609,8 +612,9 @@
             "source": {
                 "origin": "simple-icons",
                 "file": "authoring/transport-mqtt.svg",
-                "sha256": "7cfcc013031bc72981c9c7763718da339114d83a2bc3c50649869416a6304bf3",
-                "license": "CC0-1.0"
+                "sha256": "844cb6c74e17f67412aac42f62b112febd113130ce9283b02e97a8fa71504086",
+                "license": "CC0-1.0",
+                "ownWeight": true
             }
         },
         "transport-socketio": {
@@ -618,8 +622,9 @@
             "source": {
                 "origin": "simple-icons",
                 "file": "authoring/transport-socketio.svg",
-                "sha256": "3466f5a17ef8383c6e344e78ecfe6ee51787b3cf38503426c66f5d7575f5f0f7",
-                "license": "CC0-1.0"
+                "sha256": "82ac8e89850d8fb1db33ab7b2d74772b6c9cfa71414215474f051a050945ff22",
+                "license": "CC0-1.0",
+                "ownWeight": true
             }
         },
         "transport-sse": {
@@ -627,7 +632,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/transport-sse.svg",
-                "sha256": "41b194eb0efd829b19b912a7829e6d749c835674ff47849784e4087c4f07ca15",
+                "sha256": "b715b88dabec9f6ed186cc5655330767dfda5d55baf6aefbd470aa62911bb2a4",
                 "license": "Mandor (MIT)"
             }
         },
@@ -636,8 +641,9 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/transport-stomp.svg",
-                "sha256": "edaec7986c0937adc985fb63d609a0d3e7a5d9101e82002257f13c10d9c25c31",
-                "license": "Mandor (MIT)"
+                "sha256": "39740182675d7d2cdf59c4de20fe956b079e9adf579f31ebc8e911c5652f4783",
+                "license": "Mandor (MIT)",
+                "ownWeight": true
             }
         },
         "transport-websocket": {
@@ -645,8 +651,9 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/transport-websocket.svg",
-                "sha256": "a1e68cb834c38939e6b7dc1e2676fc4b4ab5118fc6d0009f822f871c53af703a",
-                "license": "Mandor (MIT)"
+                "sha256": "cfa0ccfb19b365dc276b1bf35ed4b46f6a28ab3102e339612466c29aa12c05ae",
+                "license": "Mandor (MIT)",
+                "ownWeight": true
             }
         },
         "warning": {
@@ -898,7 +905,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/json.svg",
-                "sha256": "55efb91f980b5bb534c20bc0842aa26856d8b13de2b3764ad1b9ffefaf64f40d",
+                "sha256": "a34fa63578bac00f78e8610169a523f29fd5187cb23770be309f18ca6337e40a",
                 "license": "Mandor (MIT)"
             }
         },
@@ -934,7 +941,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/docs.svg",
-                "sha256": "a22d774a0b129f48c1b241207b2ef2baa5b703486b238580ad04815128a0876d",
+                "sha256": "a84f59cc9fc3dfd01a05aeea673bd2f61cc1c1ce26aaaf5b9119e118e4d9659f",
                 "license": "Mandor (MIT)"
             }
         },
@@ -952,7 +959,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/form.svg",
-                "sha256": "829279b7b761438f38e102fbb073048cd04519d17e539ef914ccb1cc93a5440a",
+                "sha256": "ee1d02caa9d546615d70b5d833c992a6a70d10277520e41a5c2815b0122d9390",
                 "license": "Mandor (MIT)"
             }
         },
@@ -961,7 +968,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/urlencoded.svg",
-                "sha256": "782cdb43747f93fd1c92eeb184e082b2dafe8dab6f37c8ffb57f3fa15ef8a0ae",
+                "sha256": "75d72c1343e565eb24e9eb32205c11a3cd76a308bbce69c2b6dac8c13417693f",
                 "license": "Mandor (MIT)"
             }
         },
@@ -970,7 +977,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/urlencoded.svg",
-                "sha256": "782cdb43747f93fd1c92eeb184e082b2dafe8dab6f37c8ffb57f3fa15ef8a0ae",
+                "sha256": "75d72c1343e565eb24e9eb32205c11a3cd76a308bbce69c2b6dac8c13417693f",
                 "license": "Mandor (MIT)"
             }
         },

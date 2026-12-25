@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { checkIconStandard } from './check-icon-standard.mjs';
+
 const PROVIDER = '@vscode/codicons';
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,13 +34,18 @@ async function readIntention(name, entry, root, providerRoot) {
         throw new Error(`${name}: sha256 does not match the cited source`);
     }
 
+    if (source.origin !== 'codicons') {
+        checkIconStandard(name, svg, { ownWeight: source.ownWeight === true });
+    }
+
     return { ...entry, svg };
 }
 
 /**
  * Reads the manifest and returns each intent with the bytes of its source: the pinned provider
- * must be the installed one, each hash must match what is cited and each derivative must declare
- * its base. Anything that does not add up fails with the name of the intent.
+ * must be the installed one, each hash must match what is cited, each derivative must declare
+ * its base and each drawing that is not a Codicon must keep their standard. Anything that does
+ * not add up fails with the name of the intent.
  */
 export async function readIconSources(options = {}) {
     const root = options.packageRoot ?? packageRoot;
