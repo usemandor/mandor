@@ -1,22 +1,14 @@
-import { mkdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-
-import { abortMerge, commitMessage, concludeMerge, mergeRemote, stageTexts } from '@mandor/git';
-import { mergeFile } from '@mandor/merge';
+import { abortMerge, commitMessage, concludeMerge, mergeRemote, mergeTrees } from '@mandor/git';
 import type { ChangedEntity, ConflictRecord } from '@mandor/schema';
-import {
-    atomicWrite,
-    conflictId,
-    removeConflict,
-    removeRepoFile,
-    type StoredOrigin,
-    writeConflict,
-} from '@mandor/store-fs';
+import { conflictId, removeConflict, type StoredOrigin, writeConflict } from '@mandor/store-fs';
 
 import { announceConflictRecorded } from '../repo/conflict-events.js';
 import { entitiesOfPaths } from '../repo/entities-of-paths.js';
 import { rememberDisk } from '../repo/remember-disk.js';
+import { type Answer, answerCase, writeAnswers } from './answer-case.js';
 import { keepFolders } from './keep-folders.js';
+import { mergeCases } from './merge-cases.js';
+import { movedPlaces } from './moved-places.js';
 
 /** What a merge needs from the outside: the window to tell, and the log to leave a trace in. */
 export type MergeDivergenceDeps = {
@@ -25,49 +17,6 @@ export type MergeDivergenceDeps = {
     /** A clash nobody is asked about still leaves a line: it is where «why this version» is answered. */
     warn: (message: string) => void;
 };
-
-/** A path of the workspaces is the user's work; what lives outside them is the repo's own file. */
-const WORKSPACES = 'workspaces/';
-
-/**
- * What a clashed path becomes: the file written with the provisional text of the merge (ours
- * wherever the two clash) and, when something is left to answer, the record that keeps the two
- * texts it was merged from.
- */
-async function answerPath(
-    root: string,
-    path: string,
-    warn: MergeDivergenceDeps['warn'],
-): Promise<ConflictRecord | null> {
-    const texts = await stageTexts(root, path);
-    const merged = mergeFile({ path, ...texts });
-    const file = join(root, path);
-
-    if (merged.text === null) {
-        await removeRepoFile(root, path);
-    } else {
-        await mkdir(dirname(file), { recursive: true });
-        await atomicWrite(file, merged.text);
-    }
-
-    if (merged.conflicts.length === 0) {
-        return null;
-    }
-
-    if (!path.startsWith(WORKSPACES)) {
-        warn(`a change of ${path} in ${root} clashed and this copy kept its own`);
-
-        return null;
-    }
-
-    return {
-        path,
-        source: 'merge',
-        base: texts.base,
-        theirs: texts.theirs,
-        at: new Date().toISOString(),
-    };
-}
 
 /** The repo is never left half merged: what was written is taken back, and the tree with it. */
 async function undo(root: string, kept: readonly string[]): Promise<void> {
@@ -79,6 +28,19 @@ async function undo(root: string, kept: readonly string[]): Promise<void> {
     await abortMerge(root).catch(() => undefined);
 }
 
+/** The records the answers ask for. A clash nobody is asked about only leaves its line. */
+function asksOf(
+    root: string,
+    answers: readonly Answer[],
+    warn: MergeDivergenceDeps['warn'],
+): ConflictRecord[] {
+    for (const { path } of answers.filter((answer) => answer.ask === 'own')) {
+        warn(`a change of ${path} in ${root} clashed and this copy kept its own`);
+    }
+
+    return answers.flatMap(({ ask }) => (ask === null || ask === 'own' ? [] : [ask]));
+}
+
 /** The merge, written down: every clash kept as a record before the commit that closes it. */
 async function mergeAndRecord(
     origin: Pick<StoredOrigin, 'name' | 'root'>,
@@ -87,17 +49,15 @@ async function mergeAndRecord(
 ): Promise<{ changed: string[]; records: ConflictRecord[] }> {
     const { root } = origin;
     const { conflicted } = await mergeRemote(root);
-    const asked: ConflictRecord[] = [];
+    const trees = await mergeTrees(root);
+    const answers: Answer[] = [];
 
-    for (const path of conflicted) {
-        const record = await answerPath(root, path, deps.warn);
-
-        if (record !== null) {
-            asked.push(record);
-        }
+    for (const each of mergeCases(trees, movedPlaces(trees), conflicted)) {
+        answers.push(await answerCase(root, each));
     }
 
-    const { records } = await keepFolders(root, asked);
+    const touched = await writeAnswers(root, answers);
+    const { records } = await keepFolders(root, asksOf(root, answers, deps.warn));
 
     for (const record of records) {
         await writeConflict(root, record);
@@ -105,13 +65,15 @@ async function mergeAndRecord(
     }
 
     const message = commitMessage({ kind: 'merge-origin', name: origin.name });
+    const paths = [...new Set([...conflicted, ...touched])];
 
-    return { changed: await concludeMerge(root, conflicted, message), records };
+    return { changed: await concludeMerge(root, paths, message), records };
 }
 
 /**
  * Closes a divergence with a commit of merge: what git joins by itself stays joined, and
- * `@mandor/merge` answers what git marks as a clash, file by file. What neither can decide is
+ * `@mandor/merge` answers what git marks as a clash and what one side moved, file by file. Git
+ * only gives the texts: a move is told by the name of what moved. What neither can decide is
  * written provisionally with this side's version and kept as a record for a person. It runs
  * in the turn of the repo and over a clean tree, the way a step of synchronization calls it.
  *

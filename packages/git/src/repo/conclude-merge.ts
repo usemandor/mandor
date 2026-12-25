@@ -1,5 +1,6 @@
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
+import { indexAsDisk } from './index-as-disk.js';
 import { pathsOf } from './paths-of.js';
 
 /**
@@ -16,9 +17,7 @@ export async function concludeMerge(
 ): Promise<string[]> {
     const before = await run(['rev-parse', 'HEAD'], root);
 
-    if (paths.length > 0) {
-        await run(['add', '-A', '--', ...paths], root);
-    }
+    await indexAsDisk(root, paths);
 
     await commitIn(root, ['-m', message]);
 

@@ -55,6 +55,14 @@ describe('closing the merge that is open (conclude-merge)', () => {
         expect(await run(['status', '--porcelain'], pair.mine)).toBe('');
     });
 
+    it('takes a path the merge already took out, the way it took a path on disk', async () => {
+        pair = await diverge({ 'b.txt': 'mine\n' }, { 'a.txt': null });
+        await mergeRemote(pair.mine);
+
+        await expect(concludeMerge(pair.mine, ['a.txt'], MESSAGE)).resolves.toEqual(['a.txt']);
+        expect(await run(['status', '--porcelain'], pair.mine)).toBe('');
+    });
+
     it('closes a merge git joined alone, with no path to answer', async () => {
         pair = await diverge({ 'b.txt': 'mine\n' }, { 'a.txt': 'one\ntwo\nTHREE\n' });
         await mergeRemote(pair.mine);
