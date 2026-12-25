@@ -24,6 +24,8 @@ export type Composer = {
     /** What to ask before what is mounted goes; nothing when nothing would be lost. */
     ask: (connectionId: string) => UnsavedAsk | null;
     clear: (connectionId: string) => void;
+    /** What the connection composes now: another value once anything in it changes. */
+    content: (connectionId: string) => unknown;
     /** The file mounted on the connection; null when nothing of the collection is. */
     held: (connectionId: string) => string | null;
     /** Every connection that holds a file of the collection, the hidden ones included. */
@@ -44,6 +46,7 @@ function eventComposer(kind: MessageKind): Composer {
         clear: (connectionId) => {
             EVENT_KINDS[kind].store.getState().clear(connectionId);
         },
+        content: (connectionId) => EVENT_KINDS[kind].store.getState().byConnection[connectionId],
         held: (connectionId) => composedEvent(kind, connectionId),
         mounted: () => mountedEvents(kind),
         place: (connectionId, item, fields) => placeEvent(kind, connectionId, item, fields),
@@ -60,6 +63,7 @@ export const COMPOSERS: Readonly<Record<ComposedKind, Composer>> = {
         clear: (connectionId) => {
             operationComposerStore.getState().clear(connectionId);
         },
+        content: (connectionId) => operationComposerStore.getState().byConnection[connectionId],
         held: composedOperation,
         mounted: mountedOperations,
         place: placeOperation,

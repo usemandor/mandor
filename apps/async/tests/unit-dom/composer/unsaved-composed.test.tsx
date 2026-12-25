@@ -158,6 +158,40 @@ describe('what a connection holds when something else would take its place', () 
         expect(held()?.eventResource).toBe(OTRO.resource);
     });
 
+    it('asks again for what was typed while the other was being read', async () => {
+        type Read = Awaited<ReturnType<typeof asyncBridge.collections.readItem>>;
+        let answer: (read: Read) => void = () => undefined;
+
+        readItem.mockImplementation(
+            () =>
+                new Promise<Read>((resolve) => {
+                    answer = resolve;
+                }),
+        );
+        edited();
+        markComposerSaved(composerEventsStore, 'alpha');
+
+        const { done } = await mountOver();
+
+        await vi.waitFor(() => {
+            expect(readItem).toHaveBeenCalled();
+        });
+        act(() => {
+            composerEventsStore.getState().setPayload('alpha', 'tecleado');
+        });
+        await settle(() => {
+            answer(success({ kind: 'message', name: 'otro', payload: 'adiós' }));
+        });
+
+        expect(screen.getByText('Save the changes to “Saludo”?')).toBeVisible();
+
+        await press('Cancel');
+        await act(() => done);
+
+        expect(held()?.payload).toBe('tecleado');
+        expect(held()?.eventResource).toBe(SALUDO.resource);
+    });
+
     it('asks before the message is closed, and closes at once with nothing to lose', async () => {
         edited();
         await settle(() => {
