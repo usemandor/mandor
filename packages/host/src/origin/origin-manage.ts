@@ -64,7 +64,11 @@ export async function checkOrigin(
             () => null,
         );
 
-        await remoteReachable(token === null ? split : { ...split, token });
+        await remoteReachable({
+            ...split,
+            ...(token === null ? {} : { token }),
+            attended: request.data.attended,
+        });
 
         return success({ id: origin.id, reachable: true });
     } catch {

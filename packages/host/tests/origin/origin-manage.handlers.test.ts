@@ -44,8 +44,10 @@ function teamOrigin(url: string): StoredOrigin {
     return { id: 'team', kind: 'remote', name: 'Team', root: join(fixture.base, 'team'), url };
 }
 
-function check(payload: unknown): Promise<Result<OriginCheck>> {
-    return fixture.ipc.call(CHANNELS.originCheck, payload) as Promise<Result<OriginCheck>>;
+function check(id: string): Promise<Result<OriginCheck>> {
+    return fixture.ipc.call(CHANNELS.originCheck, { id, attended: false }) as Promise<
+        Result<OriginCheck>
+    >;
 }
 
 function remove(payload: unknown): Promise<Result<object>> {
@@ -73,7 +75,7 @@ describe('checking an origin from the renderer', () => {
         await rememberOrigin(fixture.userData, stored);
         await mkdir(stored.root);
 
-        await expect(check({ id: 'team' })).resolves.toEqual({
+        await expect(check('team')).resolves.toEqual({
             ok: true,
             value: { id: 'team', reachable: true },
         });
@@ -84,14 +86,14 @@ describe('checking an origin from the renderer', () => {
 
         await rememberOrigin(fixture.userData, teamOrigin(missing));
 
-        await expect(check({ id: 'team' })).resolves.toEqual({
+        await expect(check('team')).resolves.toEqual({
             ok: true,
             value: { id: 'team', reachable: false },
         });
     });
 
     it('answers reachable for the local origin without asking anything', async () => {
-        await expect(check({ id: 'local' })).resolves.toEqual({
+        await expect(check('local')).resolves.toEqual({
             ok: true,
             value: { id: 'local', reachable: true },
         });

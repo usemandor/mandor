@@ -32,14 +32,14 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
     // Each remote origin is asked once as it appears; asking again is a menu action, not a habit.
     const asked = useRef<Set<string>>(new Set());
 
-    const check = useCallback((origin: Origin): void => {
+    const check = useCallback((origin: Origin, attended: boolean): void => {
         if (origin.kind === 'local') {
             return;
         }
 
         setChecks((before) => ({ ...before, [origin.id]: 'checking' }));
         fireAndForget(
-            checkOrigin(origin.id).then((result) => {
+            checkOrigin(origin.id, attended).then((result) => {
                 if (result.ok) {
                     setChecks((before) => ({ ...before, [origin.id]: result.value.reachable }));
                 }
@@ -55,7 +55,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                     result.value.forEach((origin) => {
                         if (origin.kind !== 'local' && !asked.current.has(origin.id)) {
                             asked.current.add(origin.id);
-                            check(origin);
+                            check(origin, false);
                         }
                     });
                 }
@@ -78,7 +78,9 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
             <OriginListing
                 actions={{
                     ...actions,
-                    check,
+                    check: (origin) => {
+                        check(origin, true);
+                    },
                     open: (origin) => {
                         onSwitch(origin.id);
                     },

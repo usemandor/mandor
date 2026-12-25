@@ -302,6 +302,9 @@ host ni usuario que empiece con guion.
   registros de conflicto) y se borran los locks de git de más de un minuto. Al salir, y al
   reiniciar para actualizar, se esperan las escrituras, los commits y el turno de cada repo, 15 s
   como mucho.
+- Un origen que pide iniciar sesión solo abre la ventana del sistema si la persona lo pidió: al
+  añadirlo, al abrirlo por primera vez o con «Comprobar conexión». La sincronización y la
+  comprobación al abrir la página no preguntan a nadie: fallan y lo dicen.
 - Un commit que git rechaza se reintenta solo a los 2, 10 y 30 s; después espera al siguiente
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.

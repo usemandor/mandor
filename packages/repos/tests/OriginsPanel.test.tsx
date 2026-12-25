@@ -135,9 +135,24 @@ describe('the origins panel', () => {
         await panel();
 
         await vi.waitFor(() => {
-            expect(check).toHaveBeenCalledWith({ id: 'team' });
+            expect(check).toHaveBeenCalledWith({ id: 'team', attended: false });
             expect(screen.getByText('Reachable')).toBeVisible();
         });
+    });
+
+    /** Opening the page asks nobody to sign in; whoever checks an origin is there to do it. */
+    it('says someone asked when the check comes from the menu of the row', async () => {
+        const check = vi.spyOn(fakeBridge.origin, 'check');
+
+        await panel();
+        rowMenuOf('Team');
+        await act(() => {
+            fireEvent.click(screen.getByRole('menuitem', { name: 'Check connection' }));
+
+            return Promise.resolve();
+        });
+
+        expect(check).toHaveBeenLastCalledWith({ id: 'team', attended: true });
     });
 
     it('paints the origins that do not answer as such', async () => {

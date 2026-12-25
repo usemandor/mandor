@@ -89,7 +89,7 @@ async function add(deps: OriginHandlerDeps, raw: unknown): Promise<Result<Origin
     try {
         const split = splitOriginUrl(request.data.url);
 
-        await remoteReachable(split);
+        await remoteReachable({ ...split, attended: true });
 
         const stored = await addOrigin(deps, request.data);
 
