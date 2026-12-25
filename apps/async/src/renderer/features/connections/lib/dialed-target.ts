@@ -100,8 +100,8 @@ export type DialedElsewhere = {
 
 /**
  * What differs between the dial and a dial made now, field by field: nothing when the document and
- * the environment that rules it are what the socket was dialed with. The address is the part that says where it goes; the rest is
- * what it goes with.
+ * the environment that rules it are what the socket was dialed with. The address is the part that
+ * says where it goes; the rest is what it goes with.
  */
 export function elsewhereOf(
     dialed: DialedTarget,
