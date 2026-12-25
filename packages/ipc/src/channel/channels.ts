@@ -50,6 +50,8 @@ export const CHANNELS = {
     exportWrite: 'export:write',
     exportProgress: 'export:progress',
     exportStop: 'export:stop',
+    exportRelease: 'export:release',
+    exportRetry: 'export:retry',
     docCreate: 'doc:create',
     docDelete: 'doc:delete',
     docList: 'doc:list',

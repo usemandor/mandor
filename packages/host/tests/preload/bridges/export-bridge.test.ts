@@ -58,6 +58,23 @@ describe('the export bridge of the preload', () => {
         expect(ipc.calls).toEqual([[CHANNELS.exportStop, undefined]]);
     });
 
+    it('asks main to let go of what was read, and to write again what failed', async () => {
+        const answer = { ok: true, value: { path: null } };
+        const ipc = spyBridgeIpc({
+            [CHANNELS.exportRelease]: { ok: true, value: {} },
+            [CHANNELS.exportRetry]: answer,
+        });
+        const bridge = createExportBridge(createBridgeCall(ipc), ipc);
+
+        await bridge.release();
+
+        await expect(bridge.retry()).resolves.toEqual(answer);
+        expect(ipc.calls).toEqual([
+            [CHANNELS.exportRelease, undefined],
+            [CHANNELS.exportRetry, undefined],
+        ]);
+    });
+
     it('hands over the progress main pushes, until it is unsubscribed', () => {
         const ipc = spyBridgeIpc();
         const seen: unknown[] = [];

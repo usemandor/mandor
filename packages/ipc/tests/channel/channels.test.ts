@@ -55,6 +55,8 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     exportWrite: (bridge) => bridge.export.write,
     exportProgress: (bridge) => bridge.export.onProgress,
     exportStop: (bridge) => bridge.export.stop,
+    exportRelease: (bridge) => bridge.export.release,
+    exportRetry: (bridge) => bridge.export.retry,
     docCreate: (bridge) => bridge.doc.create,
     docDelete: (bridge) => bridge.doc.delete,
     docList: (bridge) => bridge.doc.list,

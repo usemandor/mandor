@@ -143,8 +143,18 @@ export type CoreBridge = {
          * closed or stopped. One at a time: another while one runs is refused.
          */
         write: (input: ExportWriteRequest) => Promise<Result<ExportedFile>>;
-        /** Cuts the write in progress, which then leaves nothing on disk. */
+        /**
+         * Cuts the write in progress, which then leaves nothing on disk, and lets go of what is
+         * kept to write again.
+         */
         stop: () => Promise<Result<Empty>>;
+        /** Lets go of what was read to show the outline. A write under way is not touched. */
+        release: () => Promise<Result<Empty>>;
+        /**
+         * Writes again, where it was going, the last export of several documents that failed;
+         * `not-found` when nothing is kept of one.
+         */
+        retry: () => Promise<Result<ExportedFile>>;
         /** How far the write in progress is, document by document. */
         onProgress: (handler: (push: ExportProgress) => void) => Unsubscribe;
     };

@@ -16,7 +16,7 @@ export type ProgressTold = {
  * every so often. What changed in between goes with the next push.
  */
 export function tellProgress(
-    names: readonly string[],
+    names: readonly (string | null)[],
     push: (progress: ExportProgress) => void,
 ): ProgressTold {
     const documents: ExportProgress['documents'] = names.map((name) => ({

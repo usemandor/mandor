@@ -21,8 +21,11 @@ export type InteropRead = { name: string; resources: ImportResource[] };
 /** One file of an export, still data: the path it takes inside what the user picked. */
 export type FormatFile = {
     path: string;
-    /** What it carries, by name: a collection, an environment or the globals. */
-    of: string;
+    /**
+     * What it carries, by name: a collection or an environment. Null is what has no name a
+     * person gave it, the global variables: whoever shows it says it in its own language.
+     */
+    of: string | null;
     /**
      * The directory of a document written as several files: the ones that share it are one
      * document. Absent, the file is a whole document.

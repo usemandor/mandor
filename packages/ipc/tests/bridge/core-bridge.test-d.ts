@@ -11,7 +11,7 @@ describe('the core of the bridge contract', () => {
 
     it('exports documents, and leaves the lines of what a window was looking at to its app', () => {
         expectTypeOf<keyof CoreBridge['export']>().toEqualTypeOf<
-            'outline' | 'write' | 'stop' | 'onProgress'
+            'outline' | 'write' | 'stop' | 'release' | 'retry' | 'onProgress'
         >();
     });
 });

@@ -5,7 +5,7 @@ import type { ExportProgress } from '@mandor/ipc';
 import { redactedDocument } from '@mandor/runner';
 
 /** The files of an export that are one document, under the name it goes by. */
-export type ExportDocument = { name: string; files: FormatFile[] };
+export type ExportDocument = { name: string | null; files: FormatFile[] };
 
 /** How the text of a document is made: its format writes it, past the secrets of the machine. */
 export type Serializing = {

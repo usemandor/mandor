@@ -15,7 +15,7 @@ function globalsOf(data: WorkspaceData): FormatFile[] {
 
     const document = globalsFileOf(data.globals);
 
-    return [{ path: 'workspace.postman_globals.json', of: 'Globals', document }];
+    return [{ path: 'workspace.postman_globals.json', of: null, document }];
 }
 
 /**
