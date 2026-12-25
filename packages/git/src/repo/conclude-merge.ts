@@ -21,5 +21,11 @@ export async function concludeMerge(
 
     await commitIn(root, ['-m', message]);
 
-    return pathsOf(await run(['diff', '--name-only', '-z', `${before}..HEAD`], root));
+    // No renames: a moved file is two changes, the path that is gone and the one that arrived.
+    const changed = await run(
+        ['diff', '--name-only', '--no-renames', '-z', `${before}..HEAD`],
+        root,
+    );
+
+    return pathsOf(changed);
 }
