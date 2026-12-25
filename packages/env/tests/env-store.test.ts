@@ -128,6 +128,28 @@ describe('the environment store', () => {
         expect(refused.getState().readWorkspaceId).toBe(WORKSPACE_ID);
     });
 
+    /** A list left on screen under another workspace would be edited as if it were its own. */
+    it.each(['list', 'loadActive'] as const)(
+        'holds no environments of the workspace left when %s of the next one fails',
+        async (step) => {
+            const fake = bridge();
+            const store = createEnvStore(fake);
+
+            environments = [createEnvironment({ id: 'local', name: 'Local' })];
+            await store.getState().load(WORKSPACE_ID);
+            vi.spyOn(fake.environment, step).mockResolvedValue(failure('fs-read', 'busy'));
+
+            await store.getState().load(WORKSPACE_ID);
+
+            expect(store.getState().environments).toHaveLength(1);
+
+            await store.getState().load('other');
+
+            expect(store.getState().readWorkspaceId).toBe('other');
+            expect(store.getState().environments).toEqual([]);
+        },
+    );
+
     it('keeps on screen the workspace asked for last, whichever read answers last', async () => {
         const answers = new Map<string, (listed: Environment[]) => void>();
         const store = createEnvStore(

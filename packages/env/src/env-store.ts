@@ -8,7 +8,13 @@ import {
 } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import { changedActive, initialEnvSlice, secretWritesAfter, type EnvSlice } from './env.slice.js';
+import {
+    changedActive,
+    initialEnvSlice,
+    refusedRead,
+    secretWritesAfter,
+    type EnvSlice,
+} from './env.slice.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
@@ -136,13 +142,13 @@ function actionsFor(
             }
 
             if (!listed.ok) {
-                set({ error: listed.error.code, readWorkspaceId: workspaceId });
+                set(refusedRead(get(), workspaceId, listed.error.code));
 
                 return;
             }
 
             if (!active.ok) {
-                set({ error: active.error.code, readWorkspaceId: workspaceId });
+                set(refusedRead(get(), workspaceId, active.error.code));
 
                 return;
             }

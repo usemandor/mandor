@@ -66,6 +66,20 @@ export function initialEnvSlice(): EnvSlice {
     };
 }
 
+/**
+ * A read that was refused, of the workspace it was for: the list of another one does not stay on
+ * screen under its name, where it would be edited as its own.
+ */
+export function refusedRead(
+    state: EnvSlice,
+    workspaceId: string,
+    error: ErrorCode,
+): Pick<EnvSlice, 'environments' | 'error' | 'readWorkspaceId'> {
+    const environments = state.readWorkspaceId === workspaceId ? state.environments : [];
+
+    return { environments, error, readWorkspaceId: workspaceId };
+}
+
 /** A written list that brings the value of a secret counts as one write more. */
 export function secretWritesAfter(state: EnvSlice, written: readonly Variable[] = []): number {
     const brought = written.some((variable) => variable.secret && variable.value !== '');
