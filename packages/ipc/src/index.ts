@@ -71,6 +71,7 @@ export {
     connectionUpdateRequestSchema,
     type ConnectionChanges,
     connectionUpdateResultSchema,
+    CONNECTION_EDITABLE_FIELDS,
 } from './connection/connection-update.js';
 
 export { docCreateRequestSchema, docCreateResultSchema } from './doc/doc-create.js';
