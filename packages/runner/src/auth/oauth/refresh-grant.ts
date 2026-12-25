@@ -48,8 +48,11 @@ export async function requestRefresh(
     }
 }
 
+/** The 4xx that ask for another try later: a slow request, and too many of them. */
+const TRY_LATER: ReadonlySet<number> = new Set([408, 429]);
+
 /**
- * Whether the server answered and said no, with any 4xx. The library hands over the status on
+ * Whether the server answered and said no, with any other 4xx. The library hands over the status on
  * the error itself, or the whole response as its cause when the body is not an OAuth error.
  */
 function refusedByServer(error: unknown): boolean {
@@ -57,5 +60,5 @@ function refusedByServer(error: unknown): boolean {
     const status =
         typeof answer === 'object' && answer !== null && 'status' in answer ? answer.status : null;
 
-    return typeof status === 'number' && status >= 400 && status < 500;
+    return typeof status === 'number' && status >= 400 && status < 500 && !TRY_LATER.has(status);
 }

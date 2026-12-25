@@ -41,11 +41,14 @@ describe('requestRefresh', () => {
         await expect(requestRefresh(auth(), 'revoked')).resolves.toBeNull();
     });
 
-    it.each([500, 503])('fails when the server breaks with a %s', async (status) => {
-        server = await startTokenServer(() => ({ status, body: { error: 'server_error' } }));
+    it.each([408, 429, 500, 503])(
+        'fails when the server cannot answer now, with a %s',
+        async (status) => {
+            server = await startTokenServer(() => ({ status, body: { error: 'server_error' } }));
 
-        await expect(requestRefresh(auth(), 'the-refresh')).rejects.toMatchObject({
-            code: 'auth-token-failed',
-        });
-    });
+            await expect(requestRefresh(auth(), 'the-refresh')).rejects.toMatchObject({
+                code: 'auth-token-failed',
+            });
+        },
+    );
 });
