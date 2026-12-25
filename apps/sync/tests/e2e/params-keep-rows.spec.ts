@@ -105,8 +105,10 @@ test('what is typed in the bulk text is saved without going back to the table', 
 
     await expect(text).toHaveValue('a:1\n//b:2\nc:3');
     await text.click();
-    await page.keyboard.press('ControlOrMeta+Home');
-    await page.keyboard.press('End');
+    // Behind the first pair. The keys that go to the start of a text are not the same on macOS.
+    await text.evaluate((field: HTMLTextAreaElement) => {
+        field.setSelectionRange('a:1'.length, 'a:1'.length);
+    });
     await page.keyboard.type('0');
     await expect(text).toHaveValue('a:10\n//b:2\nc:3');
     await saveRequest(page);
