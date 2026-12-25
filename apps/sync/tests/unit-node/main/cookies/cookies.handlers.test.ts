@@ -1,9 +1,10 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { closeRepo, openRepo, spyIpc, type IpcSpy } from '@mandor/host/testing';
 import { CHANNELS } from '@mandor/ipc';
+import { cookieJarFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -185,6 +186,30 @@ describe('changing the jar', () => {
         const answer = await ipc.call(CHANNELS.cookiesList, other);
 
         expect(answer).toMatchObject({ ok: true, value: { cookies: [{ name: 'sid' }] } });
+    });
+});
+
+describe('a jar whose file cannot be read', () => {
+    const LOCKED = { ...PLACE, environmentId: 'locked' };
+
+    beforeEach(async () => {
+        await mkdir(cookieJarFile(root, 'payments', 'locked'), { recursive: true });
+    });
+
+    /** Nothing is written over a file that was not read, so the page is not told it was. */
+    it.each([
+        ['writing a cookie', CHANNELS.cookiesSet, { ...LOCKED, domain: 'a.test', line: 'a=1' }],
+        [
+            'deleting a cookie',
+            CHANNELS.cookiesDelete,
+            { ...LOCKED, domain: 'a.test', path: '/', name: 'a' },
+        ],
+        ['emptying the jar', CHANNELS.cookiesClear, LOCKED],
+    ])('answers %s with the failure', async (_case, channel, request) => {
+        await expect(ipc.call(channel, request)).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'fs-write' },
+        });
     });
 });
 
