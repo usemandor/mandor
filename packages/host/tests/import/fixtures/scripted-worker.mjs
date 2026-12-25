@@ -27,9 +27,8 @@ const SCRIPTS = {
             turns += 1;
         }
     },
-    // Blocks of eight megabytes: small objects pass the ceiling too, but V8 collects again and
-    // again near it before it gives up, and on Linux that took half a minute. One block past the
-    // whole ceiling is no faster way: V8 aborts the process that holds the worker.
+    // Blocks of eight megabytes, well under the ceiling: one block past the whole of it is no
+    // faster way, because V8 aborts the process that holds the worker.
     swells: () => {
         const kept = [];
 

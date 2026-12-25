@@ -1,5 +1,4 @@
 # CPU quota approximates a private hosted runner; raise MANDOR_CI_CPUS for a faster local gate.
-# MANDOR_CI_HEAP raises the heap of Node (MB) when the lint of the whole tree outgrows the default.
 x-ci: &ci
     image: ${MANDOR_CI_IMAGE:-mandor-ci-local}
     build:
@@ -14,9 +13,6 @@ x-ci: &ci
     mem_limit: ${MANDOR_CI_MEMORY:-6g}
     memswap_limit: ${MANDOR_CI_MEMORY:-6g}
     shm_size: 1gb
-    environment:
-        # The lint of the whole tree pushes past the heap Node sizes on its own in the container.
-        NODE_OPTIONS: --max-old-space-size=${MANDOR_CI_HEAP:-4096}
     volumes:
         - ./.local-ci:/artifacts
         - ${MANDOR_CI_INPUT:-./.local-ci/input}:/ci-input:ro

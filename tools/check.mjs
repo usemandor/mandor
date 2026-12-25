@@ -21,6 +21,7 @@ import { relative } from 'node:path';
 import { createVitest } from 'vitest/node';
 
 import { sourcesIn } from './check-sources.mjs';
+import { LINT_NODE_FLAGS } from './workspace/lint-heap.mjs';
 
 /**
  * Every step is a node program run by path. The `.cmd` shims npm installs need a shell, and a
@@ -77,7 +78,7 @@ async function relatedTests(sources) {
 console.log(`check: ${String(files.length)} file(s).`);
 
 run([BIN.prettier, '--write', ...files]);
-run([BIN.eslint, ...files]);
+run([...LINT_NODE_FLAGS, BIN.eslint, ...files]);
 run(['tools/design/check-design.mjs']);
 run(['tools/typecheck.mjs']);
 const tests = await relatedTests(sourcesIn(files));

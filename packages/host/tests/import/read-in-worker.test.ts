@@ -66,10 +66,7 @@ describe('reading an import in a worker of its own', () => {
         });
     });
 
-    /**
-     * The clock is out of the way here, so only the ceiling of memory can end the read. Near the
-     * ceiling V8 collects again and again before it gives up: on Linux that takes seconds.
-     */
+    /** The clock is out of the way here, so only the ceiling of memory can end the read. */
     it('refuses a document whose read swells past the memory an import may take', async () => {
         const swollen = readerInWorker(SCRIPT, { timeMs: 120_000, memoryMb: 32 });
 
