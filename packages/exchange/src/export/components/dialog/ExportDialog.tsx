@@ -63,7 +63,12 @@ export function ExportDialog({ flow, formats }: ExportDialogProps): ReactNode {
                 </div>
             </DialogBody>
             <DialogFooter>
-                <Button autoFocus loading={flow.writing} onClick={flow.save} variant="primary">
+                <Button
+                    data-first-focus=""
+                    loading={flow.writing}
+                    onClick={flow.save}
+                    variant="primary"
+                >
                     {messages('export')}
                 </Button>
             </DialogFooter>

@@ -49,7 +49,7 @@ async function close(): Promise<void> {
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
 }
 
-describe('the focus a dialog gives back', () => {
+describe('the focus a dialog gives back (useFocusReturn)', () => {
     it('returns to the control that opened it', async () => {
         render(<Opened />);
 

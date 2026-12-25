@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../../src/components/button/Button.js';
@@ -53,6 +53,35 @@ describe('a dialog', () => {
         const dialog = screen.getByRole('dialog', { name: 'Importar' });
 
         expect(within(dialog).getAllByRole('button').at(-1)).toHaveAccessibleName('Cerrar');
+    });
+
+    /** Behind it a menu is still closing, or an editor opening, and either asks for it late. */
+    it('starts on the control marked for it, and takes the focus back from behind (first-focus)', async () => {
+        render(
+            <TooltipProvider>
+                <button type="button">Detrás</button>
+                <Dialog closeLabel="Cerrar" onOpenChange={vi.fn()} open title="Exportar">
+                    <DialogBody>
+                        <Button>Formato</Button>
+                    </DialogBody>
+                    <DialogFooter>
+                        <Button data-first-focus="">Exportar</Button>
+                    </DialogFooter>
+                </Dialog>
+            </TooltipProvider>,
+        );
+
+        const first = screen.getByRole('button', { name: 'Exportar' });
+
+        await waitFor(() => {
+            expect(first).toHaveFocus();
+        });
+
+        act(() => {
+            screen.getByText('Detrás').focus();
+        });
+
+        expect(first).toHaveFocus();
     });
 
     it('closes from its corner button', () => {

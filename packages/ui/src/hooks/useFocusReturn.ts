@@ -24,15 +24,23 @@ function openerRef(): WeakRef<HTMLElement> | null {
 }
 
 /**
- * Where the focus goes back to when a layer that no trigger opened leaves. It is read while the
- * layer first renders open: a menu line that opened it is gone from the page by the next effect.
+ * What a layer that no trigger opened does with the focus as it leaves: back to what opened it,
+ * unless its closing already gave the focus to something else, which keeps it. What opened it is
+ * read while the layer first renders open: a menu line is gone from the page by the next effect.
  */
-export function useFocusOpener(open: boolean): WeakRef<HTMLElement> | null {
+export function useFocusReturn(open: boolean): (event: Event) => void {
     const [held, setHeld] = useState(() => ({ open, opener: open ? openerRef() : null }));
 
     if (held.open !== open) {
         setHeld({ open, opener: open ? openerRef() : held.opener });
     }
 
-    return held.opener;
+    return (event) => {
+        const focused = document.activeElement;
+
+        if (focused === null || focused === document.body) {
+            event.preventDefault();
+            held.opener?.deref()?.focus();
+        }
+    };
 }

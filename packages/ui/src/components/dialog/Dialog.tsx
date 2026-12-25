@@ -2,12 +2,13 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
 import { useFilesDrop } from '../../hooks/useFilesDrop.js';
-import { useFocusOpener } from '../../hooks/useFocusOpener.js';
+import { useFocusReturn } from '../../hooks/useFocusReturn.js';
 import { hasEditToRestore } from '../../lib/held-text.js';
 import { IconButton } from '../button/IconButton.js';
 import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
 import { DialogHeader } from './DialogHeader.js';
+import { startOnFirstFocus } from './first-focus.js';
 
 type DialogProps = PropsWithChildren<{
     closeLabel: string;
@@ -26,7 +27,8 @@ type DialogProps = PropsWithChildren<{
  * `DialogFooter` with what closes it. Its size follows from those parts, never from the caller.
  *
  * The way out stands in the corner and is written last, so it is the last stop of the tab order:
- * the focus starts on what the dialog holds, which is what whoever opened it came for.
+ * the focus starts on what the dialog holds, which is what whoever opened it came for, or on the
+ * control of it that carries `data-first-focus`.
  *
  * Escape on a line that can still give back what it held does that first; the next one closes.
  *
@@ -41,7 +43,7 @@ export function Dialog({
     open,
     title,
 }: DialogProps) {
-    const opener = useFocusOpener(open);
+    const giveFocusBack = useFocusReturn(open);
     const drop = useFilesDrop(onFilesDrop);
 
     return (
@@ -54,20 +56,13 @@ export function Dialog({
                         className={DIALOG_SURFACE}
                         data-dropping={drop.dropping ? '' : undefined}
                         data-part="dialog"
-                        onCloseAutoFocus={(event) => {
-                            const held = document.activeElement;
-
-                            // Whatever the closing left holding the focus keeps it.
-                            if (held === null || held === document.body) {
-                                event.preventDefault();
-                                opener?.deref()?.focus();
-                            }
-                        }}
+                        onCloseAutoFocus={giveFocusBack}
                         onEscapeKeyDown={(event) => {
                             if (hasEditToRestore(document.activeElement) || onEscape?.() === true) {
                                 event.preventDefault();
                             }
                         }}
+                        onOpenAutoFocus={startOnFirstFocus}
                     >
                         <HeaderActionsContext value={false}>
                             <DialogHeader>
