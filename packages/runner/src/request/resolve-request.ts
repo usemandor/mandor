@@ -19,7 +19,6 @@ import {
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
-    globalValuesOf,
     variableScopeOf,
 } from '../environment/environment-scope.js';
 import type { NetworkFor } from '../network/network-for.js';
@@ -112,12 +111,10 @@ function resolutionOf(
     request: HttpSend,
     guard: SendGuard | undefined,
 ): Resolution {
-    assertSafeAuthority(request.url, scope.environment, scope.secrets, {
-        below: globalValuesOf(scope),
-        ...(guard === undefined ? {} : { script: guard.script }),
-    });
-
     const composed = variableScopeOf(scope, guard?.script);
+
+    assertSafeAuthority(request.url, composed);
+
     const headers = sentHeaders(scope.chain, guard?.applied ?? noEffects(request));
     const templates = requestTemplates({ ...request, headers });
 

@@ -150,11 +150,6 @@ async function hasEnvironment(
     return (await readTextOrNull(environmentFile(root, workspaceId, environmentId))) !== null;
 }
 
-/** What the globals give a url, the secret values included: the level below the environment. */
-export function globalValuesOf(scope: EnvironmentScope): Record<string, string> {
-    return { ...scope.globals.values, ...scope.globals.secrets };
-}
-
 async function environmentOf(
     root: string,
     workspaceId: string,

@@ -47,7 +47,6 @@ export {
 export { environmentSecretKey, type SecretPlace } from './environment/environment-secret-key.js';
 export {
     environmentScope,
-    globalValuesOf,
     type EnvironmentPlace,
     type EnvironmentScope,
     variableScopeOf,

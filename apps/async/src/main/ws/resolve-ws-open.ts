@@ -2,7 +2,6 @@ import {
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
-    globalValuesOf,
     type NetworkFor,
     resolveAuth,
     variableScopeOf,
@@ -172,17 +171,16 @@ export async function resolveWsOpen(
         guard?.scope ?? (await environmentScope(place, input.workspaceId, environmentId, null));
     const template = guard?.applied.template ?? input.template;
 
-    assertSafeAuthority(template.url, scope.environment, scope.secrets, {
-        below: globalValuesOf(scope),
-        ...(guard === undefined ? {} : { script: guard.script }),
-    });
+    const composed = variableScopeOf(scope, guard?.script);
+
+    assertSafeAuthority(template.url, composed);
 
     const templates = templatesOf(template);
     const handshake =
         guard === undefined
             ? {
-                  values: resolveTemplates(templates, variableScopeOf(scope)).values,
-                  composed: variableScopeOf(scope),
+                  values: resolveTemplates(templates, composed).values,
+                  composed,
                   secretsOff: null,
                   withheld: [],
               }
