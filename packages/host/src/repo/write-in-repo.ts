@@ -6,6 +6,7 @@ import { inTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
 import { scheduleCommit } from './commit-scheduler.js';
+import { announceIfClashed } from './conflict-events.js';
 import { commitOwed } from './leftovers.js';
 
 /**
@@ -56,6 +57,7 @@ export async function writeInRepo<T>(
         }),
     );
 
+    await announceIfClashed(request.root, request.path);
     scheduleCommit({
         root: request.root,
         key: request.path,

@@ -2,10 +2,11 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ChangedEntity } from '@mandor/schema';
-import type { DiskChange } from '@mandor/store-fs';
+import { writeConflict, type DiskChange } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
+import { onConflictsChanged } from '../../src/repo/conflict-events.js';
 import { rememberText } from '../../src/repo/known-texts.js';
 import { followOutsideChanges } from '../../src/repo/outside-changes.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
@@ -123,5 +124,23 @@ describe('following what changed on disk without the app', () => {
         await flushCommits(repo.root());
 
         expect(await repo.subjects()).toEqual(['rename workspace pagos', 'init repo']);
+    });
+
+    it('tells the clashes changed when what changed is a file a clash waits on', async () => {
+        const changed: string[] = [];
+        const stop = onConflictsChanged((where) => changed.push(where));
+
+        await seed('name: Pagos\n');
+        await writeConflict(repo.root(), {
+            path: FILE,
+            source: 'merge',
+            base: 'name: Antes\n',
+            theirs: 'name: Suyo\n',
+            at: '2026-10-01T10:00:00.000Z',
+        });
+        await follow([{ kind: 'changed', path: FILE }]);
+        stop();
+
+        expect(changed).toEqual([repo.root()]);
     });
 });

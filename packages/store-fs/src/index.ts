@@ -59,6 +59,7 @@ export { exportFolderName } from './export/export-folder-name.js';
 export { landExport, type ExportPlace } from './export/land-export.js';
 
 export { conflictId } from './conflict/conflict-path.js';
+export { hasConflict } from './conflict/has-conflict.js';
 export { listConflicts } from './conflict/list-conflicts.js';
 export { removeConflict } from './conflict/remove-conflict.js';
 export { writeConflict } from './conflict/write-conflict.js';

@@ -8,6 +8,7 @@ import {
     hasPendingCommit,
     scheduleCommit,
 } from './commit-scheduler.js';
+import { announceIfClashed } from './conflict-events.js';
 import { entitiesOfPaths } from './entities-of-paths.js';
 import { diskText } from './known-texts.js';
 import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
@@ -86,6 +87,7 @@ export function followOutsideChanges(
             if (await isForeign(root, path)) {
                 foreign.push(path);
                 await keepForHistory(root, path, home);
+                await announceIfClashed(root, path);
             }
         }
 
