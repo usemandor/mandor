@@ -182,7 +182,14 @@ export function createElectronUpdaterPort(logger: Logger, currentVersion: string
 
     return {
         currentVersion,
-        checkForUpdates: () => withLibrary((autoUpdater) => autoUpdater.checkForUpdates()),
+        // With auto download the library starts it and hands it over: its failure comes as the
+        // `error` event too, and a rejection nobody awaits would be told as a fault of the app.
+        checkForUpdates: () =>
+            withLibrary(async (autoUpdater) => {
+                const found = await autoUpdater.checkForUpdates();
+
+                await found?.downloadPromise;
+            }),
         downloadUpdate: () => withLibrary((autoUpdater) => autoUpdater.downloadUpdate()),
         hasDownloaded: () => downloaded,
         // Nothing was downloaded while the library was never loaded, so there is nothing to install.
