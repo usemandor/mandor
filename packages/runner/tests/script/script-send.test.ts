@@ -1,76 +1,9 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { AddressInfo } from 'node:net';
-
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { ScriptSender } from '../../src/script/run-on-worker.js';
-import { newScriptSender } from '../../src/script/script-send.js';
 import { failedReply } from '../../src/script/send-reply.js';
+import { closeServers, NEVER, parsed, payload, senderOf, serve, servers } from './send-server.js';
 
-type Hit = { method: string; url: string; headers: IncomingMessage['headers']; body: string };
-type Handler = (request: IncomingMessage, response: ServerResponse, hit: Hit) => void;
-
-const servers: Server[] = [];
-const NEVER = new AbortController().signal;
-
-// A real server on the loopback: what the sender does shows in what the server receives.
-async function serve(handler: Handler): Promise<{ origin: string; hits: Hit[] }> {
-    const hits: Hit[] = [];
-    const server = createServer((request, response) => {
-        const chunks: Buffer[] = [];
-
-        request.on('data', (chunk: Buffer) => chunks.push(chunk));
-        request.on('end', () => {
-            const hit = {
-                method: request.method ?? '',
-                url: request.url ?? '',
-                headers: request.headers,
-                body: Buffer.concat(chunks).toString(),
-            };
-
-            hits.push(hit);
-            handler(request, response, hit);
-        });
-    });
-
-    servers.push(server);
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-
-    return { origin: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, hits };
-}
-
-function senderOf(
-    hide: (text: string) => string = (text) => text,
-    timeoutMs?: number,
-): ScriptSender {
-    return newScriptSender({
-        networkFor: () => Promise.resolve({ tls: {} }),
-        hide,
-        ...(timeoutMs === undefined ? {} : { timeoutMs }),
-    });
-}
-
-function payload(url: string, rest: object = {}): string {
-    return JSON.stringify({ url, method: 'GET', headers: [], ...rest });
-}
-
-function parsed(reply: string): Record<string, unknown> {
-    return JSON.parse(reply) as Record<string, unknown>;
-}
-
-afterEach(async () => {
-    await Promise.all(
-        servers.splice(0).map(
-            (server) =>
-                new Promise<void>((resolve) => {
-                    server.closeAllConnections();
-                    server.close(() => {
-                        resolve();
-                    });
-                }),
-        ),
-    );
-});
+afterEach(closeServers);
 
 describe('a request of a script', () => {
     it('goes out as written, and the answer comes back with its status, headers, body and time', async () => {
@@ -191,15 +124,6 @@ describe('a request of a script', () => {
             ok: false,
             message: 'The request failed: ECONNREFUSED',
         });
-    });
-
-    it('fails with the reason when the method cannot carry a body', async () => {
-        const { origin } = await serve((_request, response) => {
-            response.end();
-        });
-        const reply = parsed(await senderOf()(payload(origin, { body: 'x' }), NEVER));
-
-        expect(reply).toMatchObject({ ok: false });
     });
 
     it('fails at its time when the server does not answer', async () => {

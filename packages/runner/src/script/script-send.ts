@@ -1,8 +1,11 @@
+import { withSendDefaults } from '@mandor/schema';
 import { SCRIPT_LIMITS } from '@mandor/script';
+import { trimHeaderValue } from '@mandor/vars';
 import { z } from 'zod';
 
-import { fetchThrough } from '../network/fetch-through.js';
+import { textOfAnswer } from '../network/answer-content.js';
 import type { NetworkFor } from '../network/network-for.js';
+import { requestThrough, type ThroughAnswer } from '../network/request-through.js';
 import type { ScriptSender } from './run-on-worker.js';
 import { failedReply } from './send-reply.js';
 
@@ -42,7 +45,7 @@ function payloadOf(text: string): SendPayload | undefined {
 }
 
 /** The request read again, or why it cannot go out. */
-function checked(text: string): { payload: SendPayload } | { refusal: string } {
+function checked(text: string): { payload: SendPayload; url: URL } | { refusal: string } {
     const payload = payloadOf(text);
 
     if (payload === undefined) {
@@ -67,26 +70,51 @@ function checked(text: string): { payload: SendPayload } | { refusal: string } {
         return { refusal: `The body of the request is bigger than ${limit} bytes` };
     }
 
-    return { payload };
+    return { payload, url };
 }
 
-/** The code of the network error when there is one: it says more than "fetch failed". */
-function reasonOf(error: unknown): string {
-    const code = (error as { cause?: { code?: unknown } }).cause?.code;
+function unescaped(part: string): string {
+    try {
+        return decodeURIComponent(part);
+    } catch {
+        return part;
+    }
+}
 
-    if (typeof code === 'string') {
+/**
+ * The headers as a send lays them: trimmed, `user:password@` of the url as a Basic authorization
+ * unless one was written, and the defaults of a send beside what the script wrote.
+ */
+function headersOf(url: URL, written: SendPayload['headers']): [string, string][] {
+    const lines = written.map(({ name, value }): [string, string] => [
+        name,
+        trimHeaderValue(value),
+    ]);
+    const authorized = lines.some(([name]) => name.toLowerCase() === 'authorization');
+
+    if ((url.username !== '' || url.password !== '') && !authorized) {
+        const pair = `${unescaped(url.username)}:${unescaped(url.password)}`;
+
+        lines.push(['authorization', `Basic ${Buffer.from(pair).toString('base64')}`]);
+    }
+
+    return withSendDefaults(lines);
+}
+
+/** The code of the network error when there is one; a request refused before going says why. */
+function reasonOf(error: unknown): string {
+    const { code } = error as { code?: unknown };
+
+    if (typeof code === 'string' && code !== 'UND_ERR_INVALID_ARG') {
         return `The request failed: ${code}`;
     }
 
     return error instanceof Error ? error.message : String(error);
 }
 
-function okReply(
-    answer: Response,
-    text: string,
-    startedAt: number,
-    hide: (text: string) => string,
-): string {
+function okReply(answer: ThroughAnswer, startedAt: number, hide: (text: string) => string): string {
+    const text = textOfAnswer(answer.body, answer.headers.get('content-type'));
+
     return JSON.stringify({
         ok: true,
         status: answer.status,
@@ -107,7 +135,7 @@ export function newScriptSender({
     hide,
     timeoutMs = SCRIPT_LIMITS.sendRequestMs,
 }: ScriptSenderDeps): ScriptSender {
-    const through = fetchThrough(networkFor);
+    const through = requestThrough(networkFor);
 
     return async (text, chain) => {
         const request = checked(text);
@@ -116,20 +144,19 @@ export function newScriptSender({
             return failedReply(request.refusal);
         }
 
-        const { payload } = request;
+        const { payload, url } = request;
         const timeout = AbortSignal.timeout(timeoutMs);
         const startedAt = performance.now();
 
         try {
-            const answer = await through(payload.url, {
-                method: payload.method,
-                headers: payload.headers.map(({ name, value }): [string, string] => [name, value]),
-                ...(payload.body === undefined ? {} : { body: payload.body }),
-                redirect: 'manual',
+            const answer = await through(url, {
+                method: payload.method.toUpperCase(),
+                headers: headersOf(url, payload.headers),
+                body: payload.body,
                 signal: AbortSignal.any([chain, timeout]),
             });
 
-            return okReply(answer, await answer.text(), startedAt, hide);
+            return okReply(answer, startedAt, hide);
         } catch (error) {
             return failedReply(
                 timeout.aborted
