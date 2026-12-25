@@ -23,6 +23,7 @@ import { stepDepsOf } from '../sync/step-deps.js';
 import { startSyncLoop, type SyncLoop } from '../sync/sync-loop.js';
 import { onSyncStateChanged, syncStateOf } from '../sync/sync-state.js';
 import { syncStep } from '../sync/sync-step.js';
+import { tracedStep } from '../sync/traced-step.js';
 
 type Running = {
     root: string;
@@ -144,7 +145,7 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
     opened.loop =
         sync === undefined
             ? null
-            : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows);
+            : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows, logger);
 }
 
 /**
@@ -229,11 +230,17 @@ function loopOf(
     origin: Pick<StoredOrigin, 'root' | 'kind' | 'name'>,
     sync: OriginSync,
     follows: Promise<boolean>,
+    logger: Logger,
 ): SyncLoop {
     const deps = stepDepsOf(origin, sync.access, pushChanges);
 
     // Nothing is brought over, or sent from, a tree whose history is half written.
-    return startSyncLoop(origin, async () => ((await follows) ? syncStep(origin, deps) : 'clean'));
+    const step = tracedStep(
+        async () => ((await follows) ? syncStep(origin, deps) : 'clean'),
+        logger,
+    );
+
+    return startSyncLoop(origin, step);
 }
 
 /** Asks the loop of the open origin for a step: the window took the focus, or a clash was answered. */
