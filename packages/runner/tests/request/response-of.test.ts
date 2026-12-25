@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { httpResponseSchema } from '@mandor/schema';
 import type { SyncResponse } from '@mandor/transport-sync';
 
-import { httpResponseOf } from '../../src/request/response-of.js';
+import { decodedBytes, encodingOf, httpResponseOf } from '../../src/request/response-of.js';
 
 const URL_ASKED = 'https://api.test/v1/users';
 const NOW = new Date('2026-09-30T10:00:00.000Z');
@@ -48,6 +48,15 @@ describe('the response that crosses the bridge', () => {
 
         expect(httpResponseOf(syncResponse(), NOW, URL_ASKED).network).toBeUndefined();
         expect(httpResponseOf(syncResponse({ network }), NOW, URL_ASKED).network).toEqual(network);
+    });
+
+    /** A CSV of Excel or an API of .NET starts with it: dropped, the file saved is 3 bytes short. */
+    it('keeps the byte order mark a body starts with', () => {
+        const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0x61, 0x2c, 0x62]);
+        const encoded = encodingOf(bytes);
+
+        expect(encoded).toEqual({ encoding: 'utf8', text: '\uFEFFa,b' });
+        expect([...decodedBytes(encoded)]).toEqual([...bytes]);
     });
 
     it('carries a body that is text as text', () => {

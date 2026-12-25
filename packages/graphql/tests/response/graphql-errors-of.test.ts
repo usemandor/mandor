@@ -35,3 +35,12 @@ describe('graphqlErrorsOf', () => {
         expect(graphqlErrorsOf(text)).toBeNull();
     });
 });
+
+describe('a body that starts with a byte order mark', () => {
+    it('is read past it', () => {
+        expect(graphqlErrorsOf('\uFEFF{"errors":[{"message":"no"}]}')).toEqual({
+            count: 1,
+            messages: ['no'],
+        });
+    });
+});

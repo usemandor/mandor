@@ -4,7 +4,11 @@ import { Cookie, defaultPath } from 'tough-cookie';
 
 import { sameSiteOf } from '../cookies/same-site-of.js';
 
-const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
+/**
+ * The byte order mark a text may start with stays: it is bytes of the body, and whoever saves the
+ * body gets them back.
+ */
+const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 /** How bytes cross the bridge: as text when they are utf-8, as base64 when they are not. */
 export type EncodedBytes =

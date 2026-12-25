@@ -1,12 +1,13 @@
 import type { HttpResponse, RequestExample } from '@mandor/schema';
 
+import { readableText } from '../../../response/lib/body-bytes.js';
 import { contentTypeOf } from '../../../response/lib/body-views.js';
 
 /** The body of a response as text, or nothing when it came as bytes or went to disk. */
 export function textOfResponse(response: HttpResponse): string {
     const { body } = response;
 
-    return body?.kind === 'inline' && body.encoding === 'utf8' ? body.text : '';
+    return body?.kind === 'inline' && body.encoding === 'utf8' ? readableText(body.text) : '';
 }
 
 /**

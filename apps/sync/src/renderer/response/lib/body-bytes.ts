@@ -101,3 +101,11 @@ export function base64OfBytes(bytes: Uint8Array): string {
 
     return btoa(binary);
 }
+
+/**
+ * The text of a body as it is read, not as it is saved: the byte order mark some servers write in
+ * front says nothing, and a parser refuses it.
+ */
+export function readableText(text: string): string {
+    return text.replace(/^\uFEFF/u, '');
+}

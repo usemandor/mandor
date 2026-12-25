@@ -2,6 +2,7 @@ import { FORMAT_BYTES } from '@mandor/ipc';
 import type { HttpResponse, ResponseBody } from '@mandor/schema';
 import { detectedFormat, formattedJsonc, languageOfFormat, type EditorLanguage } from '@mandor/ui';
 
+import { readableText } from '../../../response/lib/body-bytes.js';
 import { bodyKindOf, contentTypeOf } from '../../../response/lib/body-views.js';
 
 export type BodyChange =
@@ -29,7 +30,7 @@ function textOf(body: ResponseBody | null): string | null {
         return '';
     }
 
-    return body.kind === 'inline' && body.encoding === 'utf8' ? body.text : null;
+    return body.kind === 'inline' && body.encoding === 'utf8' ? readableText(body.text) : null;
 }
 
 /** JSON is laid out so only what moved shows; any other text is compared as it came. */

@@ -40,6 +40,14 @@ describe('what the console is told of a send', () => {
         expect(log.answer?.body).toHaveLength(SEND_LOG_BODY_MAX);
     });
 
+    it('tells a body that came with a byte order mark without it', () => {
+        const event = sendOf('/r', 8, {
+            response: responseOf({ kind: 'inline', encoding: 'utf8', text: '\uFEFF{"a":1}' }),
+        });
+
+        expect(sendLogOf(event).answer?.body).toBe('{"a":1}');
+    });
+
     it('tells no body that is not text, nor one written to disk', () => {
         const event = sendOf('/r', 6, {
             bytes: new Uint8Array([0xff, 0xfe, 0x00]),

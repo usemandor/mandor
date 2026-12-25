@@ -92,6 +92,12 @@ describe('responseKindOf', () => {
         expect(responseKindOf(responseWith(text))).toBe('json');
         expect(responseKindOf(responseWith(bytes))).toBe('binary');
     });
+
+    it('guesses past the byte order mark a text starts with', () => {
+        const text = { encoding: 'utf8', kind: 'inline', text: '\uFEFF{"a":1}' };
+
+        expect(responseKindOf(responseWith(text))).toBe('json');
+    });
 });
 
 describe('bodyFileName', () => {
