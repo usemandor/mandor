@@ -31,15 +31,16 @@ export async function importedGroups(
             continue;
         }
 
-        const under = `workspaces/${workspaceId}/collections/${folder}/`;
+        const own = `workspaces/${workspaceId}/collections/${folder}`;
         const listing = `workspaces/${workspaceId}/collections/collections.yaml`;
-        const own = [...left].filter((each) => each.startsWith(under) || each === listing);
+        // Its folder names all of them at once: they may be more than one call of git can name.
+        const places = left.delete(listing) ? [own, listing] : [own];
 
-        for (const each of own) {
+        for (const each of paths.filter((one) => one.startsWith(`${own}/`))) {
             left.delete(each);
         }
 
-        groups.push({ paths: own, change: { kind: 'import-document', name } });
+        groups.push({ paths: places, change: { kind: 'import-document', name } });
     }
 
     return { groups, rest: [...left] };

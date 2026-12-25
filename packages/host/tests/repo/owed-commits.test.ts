@@ -137,7 +137,11 @@ describe('what a cut import left, at the next opening', () => {
 
         const { groups, rest } = await importedGroups(repo.root(), files);
 
-        expect(groups.map((group) => group.paths)).toEqual([[files[0], LISTING], [files[2]]]);
+        // Its folder and not each of its files: they are more than one call of git can name.
+        expect(groups.map((group) => group.paths)).toEqual([
+            [`${COLLECTIONS}/a`, LISTING],
+            [`${COLLECTIONS}/b`],
+        ]);
         expect(rest).toEqual([]);
     });
 

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../../src/git/run.js';
 import { commitAll } from '../../src/repo/commit-all.js';
 import { commitPaths } from '../../src/repo/commit-paths.js';
+import { pathsOf } from '../../src/repo/paths-of.js';
 import { status } from '../../src/repo/status.js';
 import { withoutIdentity } from '../support/git-environment.js';
 import { initializedRepos, removeRepo, type Repo } from '../support/repo.js';
@@ -135,6 +136,23 @@ describe('committing only the paths a write touched', () => {
 
         expect(await commitPaths(root, ['mine.yaml'], 'update item mine')).toBe(false);
         expect(await commitCount()).toBe(before);
+    });
+
+    /** One by one they are more than a command line of Windows holds. */
+    it('commits as many paths as it is given, and nothing else', async () => {
+        const names = Array.from(
+            { length: 300 },
+            (_, at) => `${String(at).padStart(150, '0')}.yaml`,
+        );
+
+        await Promise.all(names.map((name) => write(name, `name: ${name}\n`)));
+        await write('theirs.yaml', 'name: ajeno\n');
+        await run(['add', '--', 'theirs.yaml'], root);
+
+        expect(await commitPaths(root, names, 'import document api')).toBe(true);
+        expect(pathsOf(await run(['show', '--name-only', '--pretty=', '-z'], root))).toEqual(names);
+        expect(await status(root)).toMatchObject({ staged: ['theirs.yaml'], untracked: [] });
+        expect(await commitPaths(root, names, 'import document api')).toBe(false);
     });
 
     it('reads a name that opens with a dash as a path', async () => {

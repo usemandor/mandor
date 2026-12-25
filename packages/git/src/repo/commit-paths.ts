@@ -3,6 +3,9 @@ import { join } from 'node:path';
 
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
+import { pathParts } from './path-parts.js';
+import { stageFiles } from './stage-files.js';
+import { withPathspec } from './with-pathspec.js';
 
 /**
  * Saves only the paths a write touched, in one commit. Whatever else the tree holds stays
@@ -18,23 +21,30 @@ export async function commitPaths(
     paths: string[],
     message: string,
 ): Promise<boolean> {
-    const alive = await livePaths(root, paths);
+    const parts = pathParts(await livePaths(root, paths));
 
-    if (alive.length === 0) {
+    for (const part of parts) {
+        await stageFiles(root, part);
+    }
+
+    if (!(await holdsChanges(root, parts))) {
         return false;
     }
 
-    await run(['add', '-A', '--', ...alive], root);
-
-    const staged = await run(['diff', '--cached', '--name-only', '--', ...alive], root);
-
-    if (staged === '') {
-        return false;
-    }
-
-    await commitIn(root, ['-m', message, '--', ...alive]);
+    await withPathspec(parts, (pathspec) => commitIn(root, ['-m', message, ...pathspec]));
 
     return true;
+}
+
+/** Whether the index holds something of these paths that the last commit does not. */
+async function holdsChanges(root: string, parts: readonly string[][]): Promise<boolean> {
+    for (const part of parts) {
+        if ((await run(['diff', '--cached', '--name-only', '--', ...part], root)) !== '') {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**
