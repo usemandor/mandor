@@ -64,4 +64,13 @@ describe('the personal settings of git and the commits of Mandor', () => {
         await expect(committed({ 'docs/n.md': '# n\n' })).resolves.toBe('docs/n.md');
     });
 
+    it('commits a file with CRLF when the person checks line endings', async () => {
+        await writeFile(
+            join(base, 'gitconfig'),
+            '[core]\n\tautocrlf = input\n\tsafecrlf = true\n',
+            'utf8',
+        );
+
+        await expect(committed({ 'docs/n.md': 'a\r\nb\r\n' })).resolves.toBe('docs/n.md');
+    });
 });

@@ -36,9 +36,10 @@ const AMBIENT = [
  * every save, and a signer or a hook that fails would keep every commit out for good. Its
  * commits are never signed and run no hook; the person's own commits keep their settings.
  *
- * The same goes for what the person ignores in their own repos. With no file of excludes,
- * neither theirs nor the default one in their config folder, a doc or a `.bak` they ignore
- * elsewhere still travels.
+ * The same goes for what the person ignores or checks in their own repos. With no file of
+ * excludes, neither theirs nor the default one in their config folder, a doc or a `.bak` they
+ * ignore elsewhere still travels. With no check of line endings, a file written with CRLF does
+ * not make the commit fail.
  */
 const CONFIG = [
     'core.symlinks=false',
@@ -47,6 +48,7 @@ const CONFIG = [
     'commit.gpgSign=false',
     'push.gpgSign=false',
     'core.excludesFile=',
+    'core.safecrlf=false',
 ];
 
 /** The keys of those settings: simple-git lets through only the ones it is told about. */
