@@ -101,6 +101,12 @@ describe('reading a frame', () => {
         expect(readFrame(LEGACY, '{"type":"ping"}')).toBeUndefined();
     });
 
+    /** The type is the server's word: one that every object has is no frame of the protocol. */
+    it.each(['constructor', 'toString', '__proto__'])('names nothing for the type %s', (type) => {
+        expect(readFrame(MODERN, `{"type":"${type}"}`)).toBeUndefined();
+        expect(readFrame(LEGACY, `{"type":"${type}"}`)).toBeUndefined();
+    });
+
     it('takes a name that is not text as no name', () => {
         expect(readFrame(MODERN, '{"type":"next","id":7}')).toEqual({ kind: 'next' });
     });
