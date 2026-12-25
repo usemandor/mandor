@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach } from 'vitest';
 
+import { flushCommits, forgetCommits } from '../../../src/repo/commit-scheduler.js';
 import { copiedRepo } from '../../support/copied-repo.js';
 
 const exec = promisify(execFile);
@@ -28,12 +29,25 @@ export type TempRepo = {
     filesOf: (commit: string) => Promise<string[]>;
 };
 
+/** The folder beside the repo that is no repo yet. */
+const PLAIN = 'plain';
+
 /** Points git at configuration files that do not exist, beside `dir`. */
 function isolated(dir: string): void {
     // The suite has to see the same git on every machine, whatever the developer keeps in
     // their own configuration files.
     process.env['GIT_CONFIG_GLOBAL'] = join(dir, 'no-global-config');
     process.env['GIT_CONFIG_SYSTEM'] = join(dir, 'no-system-config');
+}
+
+/**
+ * Leaves nothing of a folder about to go in the scheduler: a commit it still waits for, or one
+ * git refused and is tried again, would fail in the middle of the next test file.
+ */
+async function letGoOfCommits(folder: string): Promise<void> {
+    forgetCommits(folder);
+    await flushCommits(folder);
+    forgetCommits(folder);
 }
 
 /**
@@ -68,6 +82,8 @@ export function tempRepo(): TempRepo {
     // On Windows a git that just exited, or the scanner of the system, can still hold the folder
     // for a moment: the removal answers EBUSY and is tried again, as a person would.
     afterEach(async () => {
+        await letGoOfCommits(root);
+        await letGoOfCommits(join(base, PLAIN));
         await rm(base, { recursive: true, force: true, maxRetries: 10 });
     });
 
@@ -92,7 +108,7 @@ export function runtimeOrigin(repo: TempRepo): { root: string; id: string; userD
 
 /** A folder beside the repo that is no repo yet: git refuses a commit that asks for it. */
 export async function plainFolder(repo: TempRepo): Promise<string> {
-    const folder = join(repo.root(), '..', 'plain');
+    const folder = join(repo.root(), '..', PLAIN);
 
     await mkdir(folder);
     await writeFile(join(folder, 'a.yaml'), 'one\n', 'utf8');
