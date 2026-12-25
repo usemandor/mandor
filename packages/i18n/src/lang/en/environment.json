@@ -84,8 +84,6 @@
     "triggerNone": "Environment: none",
     "triggerOwn": "Environment of this connection: {{name}}",
     "triggerWindow": "Environment of the window: {{name}}",
-    "windowChoice": "Same as the window: {{name}}",
-    "windowChoiceNone": "Same as the window: none",
     "useAsDefault": "Use as default",
     "variableCreateIn": "Create it in {{environment}}",
     "variableDynamic": "Mandor computes this value when the message is sent.",
@@ -95,6 +93,8 @@
     "variableUndefined": "It is not defined in {{environment}}.",
     "variableValue": "Variable value",
     "variables": "Variables",
+    "windowChoice": "Same as the window: {{name}}",
+    "windowChoiceNone": "Same as the window: none",
     "workspaceVariables": "Workspace variables",
     "workspaceVariablesAction": "Variables",
     "workspaceVariablesHint": "They apply in every environment; when the active environment declares the same name, the environment wins. Anyone who uses this workspace sees them: nothing secret here."
