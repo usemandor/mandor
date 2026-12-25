@@ -352,6 +352,15 @@ export {
 } from './ws/ws-activity.js';
 export { localEndOf, operationEndOf, type LocalEnd } from './ws/operation-end.js';
 export type { WsArea } from './ws/ws-area.js';
+export {
+    wsActivityConfigureRequestSchema,
+    type WsActivityConfigureRequest,
+} from './ws/ws-activity-configure.js';
+export type { LimitsArea } from './bridge/limits-area.js';
+export {
+    limitsConfigureRequestSchema,
+    type LimitsConfigureRequest,
+} from './limits/limits-configure.js';
 export { wsCloseRequestSchema, type WsCloseRequest } from './ws/ws-close.js';
 export { wsOpenRequestSchema, type WsOpenRequest } from './ws/ws-open.js';
 export { wsRetryNowRequestSchema, type WsRetryNowRequest } from './ws/ws-retry-now.js';

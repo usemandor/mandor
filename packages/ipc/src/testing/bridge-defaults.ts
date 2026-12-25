@@ -168,6 +168,7 @@ export function defaultWs(
         send: () => Promise.resolve(success({})),
         close: () => Promise.resolve(success({})),
         retryNow: () => Promise.resolve(success({})),
+        configureActivity: () => Promise.resolve(success({})),
         operationStart: () => Promise.resolve(success({})),
         operationStop: () => Promise.resolve(success({})),
         readGraphqlSchema: () => Promise.resolve(success(null)),

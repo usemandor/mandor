@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, type PropsWithChildren } from 'react';
 
 import { EditorRailPreferences } from './EditorRailPreferences.js';
 import { useAppliedCodePreferences } from './hooks/useAppliedCodePreferences.js';
+import { useAppliedLimits } from './hooks/useAppliedLimits.js';
 import { useAppliedTabPreferences } from './hooks/useAppliedTabPreferences.js';
 import { useInstallChannel } from './hooks/useInstallChannel.js';
 import { usePreferences } from './preferences-context.js';
@@ -27,6 +28,7 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
 
     useAppliedTabPreferences(values);
     useAppliedCodePreferences(values);
+    useAppliedLimits(values);
     useInstallChannel(writePreference);
 
     // The size the reader left the text at comes back with the window, before its first paint, and

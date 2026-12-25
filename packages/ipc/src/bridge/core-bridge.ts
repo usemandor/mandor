@@ -51,6 +51,7 @@ import type { SecretSetRequest } from '../secret/secret-set.js';
 import type { SessionSaveRequest } from '../session/session-save.js';
 import type { UiSession } from '../session/ui-session.js';
 import type { ConflictArea } from './conflict-area.js';
+import type { LimitsArea } from './limits-area.js';
 import type { LogArea } from '../log/log-write.js';
 import type { NetworkArea } from './network-area.js';
 import type { ScriptsArea } from './scripts-area.js';
@@ -192,5 +193,6 @@ export type CoreBridge = {
     network: NetworkArea;
     scripts: ScriptsArea;
     update: UpdateArea;
+    limits: LimitsArea;
     log: LogArea;
 };
