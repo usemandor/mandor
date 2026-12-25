@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { useStore } from 'zustand';
 
 import { envStore } from '../../env-store.js';
+import { useEnvironmentDrafts } from '../../hooks/useEnvironmentDrafts.js';
 import { GLOBALS_ROW } from '../../lib/globals-row.js';
-import { scheduleRowWrite } from '../../lib/environment-row-write.js';
 import { rulingEnvironmentId } from '../../lib/ruling-environment.js';
 import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import { EnvironmentDetail } from './EnvironmentDetail.js';
@@ -44,7 +44,7 @@ export function EnvironmentsDialog({
         rulingEnvironmentId(state, workspaceId, environmentId ?? undefined),
     );
     const [chosenId, setChosenId] = useState<string | null>(environmentId);
-    const [draft, setDraft] = useState<Environment | null>(null);
+    const drafts = useEnvironmentDrafts(workspaceId);
     const [removingId, setRemovingId] = useState<string | null>(null);
     // The globals read as one more environment here: a list of variables, secrets included.
     const globalsRow = { id: GLOBALS_ROW, name: messages('globals'), variables: globals };
@@ -55,15 +55,7 @@ export function EnvironmentsDialog({
             : (environments.find((environment) => environment.id === chosenId) ?? environments[0]);
     const selectedId = stored?.id ?? null;
     const setIn = selectedId === GLOBALS_ROW ? rulingId : selectedId;
-    const shown = draft?.id === selectedId ? draft : stored;
-
-    const change = (next: Environment): void => {
-        setDraft(next);
-        // Once the file holds it the store says the same, and lets what comes from outside be seen.
-        scheduleRowWrite(workspaceId, next, () => {
-            setDraft((current) => (current === next ? null : current));
-        });
-    };
+    const shown = drafts.shownOf(stored);
 
     // The new one opens at once, empty as it is: making it is the start of filling it.
     const create = (): void => {
@@ -73,7 +65,7 @@ export function EnvironmentsDialog({
                 .create(workspaceId, messages('defaultName'))
                 .then((createdId) => {
                     if (createdId !== null) {
-                        setDraft(null);
+                        drafts.drop(createdId);
                         setChosenId(createdId);
                     }
                 }),
@@ -93,7 +85,6 @@ export function EnvironmentsDialog({
 
         if (environmentId === selectedId) {
             setChosenId(null);
-            setDraft(null);
         }
 
         fireAndForget(envStore.getState().remove(workspaceId, environmentId));
@@ -121,16 +112,13 @@ export function EnvironmentsDialog({
                             );
                         }}
                         onRemove={setRemovingId}
-                        onSelect={(environmentId) => {
-                            setChosenId(environmentId);
-                            setDraft(null);
-                        }}
+                        onSelect={setChosenId}
                         selectedId={selectedId}
                     />
                 </DialogNav>
                 <DialogBody>
                     <EnvironmentBody
-                        onChange={change}
+                        onChange={drafts.change}
                         scriptPlace={{ workspaceId, environmentId: setIn }}
                         shown={shown}
                     />
