@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import ReactMarkdown, { type Options } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 
+import { drawnMarkdownLimit, watchDrawnMarkdownLimit } from './drawn-markdown-limit.js';
 import { isTooHeavyToDraw } from './heavy-markdown.js';
 import { MARKDOWN_DEFAULT_SCHEMA, type MarkdownSchema } from './markdown-schema.js';
 
@@ -33,7 +34,9 @@ const NO_PLUGINS: MarkdownPlugins = [];
  * shown as it is written.
  */
 export function MarkdownTree(props: MarkdownTreeProps): ReactNode {
-    if (isTooHeavyToDraw(props.value)) {
+    const maxLength = useSyncExternalStore(watchDrawnMarkdownLimit, drawnMarkdownLimit);
+
+    if (isTooHeavyToDraw(props.value, maxLength)) {
         return <pre data-part="markdown-plain">{props.value}</pre>;
     }
 

@@ -1,11 +1,13 @@
 import { limitsConfigureRequestSchema } from '@mandor/ipc';
-import type { ResolvedPreferenceValues } from '@mandor/schema';
+import { KIB_BYTES, type ResolvedPreferenceValues } from '@mandor/schema';
 import { bridge, fireAndForget } from '@mandor/shell';
+import { setDrawnMarkdownLimit } from '@mandor/ui';
 import { useEffect } from 'react';
 
 /**
- * Main holds to limits it cannot read, since the settings live in this window: it is told what
- * the person chose once the window is up and at every change.
+ * Hands the limits to who holds to them without reading the settings. Main is told what the
+ * person chose once the window is up and at every change, and `ui`, which knows no preference,
+ * is given how much markdown it draws.
  */
 export function useAppliedLimits(values: ResolvedPreferenceValues): void {
     const importFileMb = values['limits.importFileMb'];
@@ -14,6 +16,11 @@ export function useAppliedLimits(values: ResolvedPreferenceValues): void {
     const schemaMb = values['limits.schemaMb'];
     const searchFileMb = values['limits.searchFileMb'];
     const searchResults = values['limits.searchResults'];
+    const markdownKb = values['limits.markdownKb'];
+
+    useEffect(() => {
+        setDrawnMarkdownLimit(Number(markdownKb) * KIB_BYTES);
+    }, [markdownKb]);
 
     useEffect(() => {
         const choice = limitsConfigureRequestSchema.safeParse({

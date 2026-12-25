@@ -209,6 +209,7 @@ export {
     setCodePreferences,
     type CodePreferences,
 } from './editor/code-preferences.js';
+export { setDrawnMarkdownLimit } from './components/markdown/drawn-markdown-limit.js';
 export { withEscapesShown } from './editor/json-escapes.js';
 export { schemaLintOf } from './editor/schema-lint-of.js';
 export { warmEditorWhenIdle } from './editor/warm-editor.js';
