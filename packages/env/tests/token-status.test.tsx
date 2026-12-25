@@ -1,5 +1,5 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -184,5 +184,23 @@ describe('TokenStatus while a person signs in at the browser', () => {
         fireEvent.click(screen.getByRole('button', { name: /Get token/u }));
 
         expect(fetch).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('TokenStatus when the server refuses the token', () => {
+    it('shows what the server said under the words of the failure', async () => {
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
+            success({ state: 'none', expiresAt: null }),
+        );
+        vi.spyOn(bridge.auth, 'tokenFetch').mockResolvedValue(
+            failure('auth-token-failed', 'HTTP 401: invalid_client'),
+        );
+
+        show();
+        await settle();
+        fireEvent.click(screen.getByRole('button', { name: 'Get token' }));
+        await settle();
+
+        expect(screen.getAllByText('HTTP 401: invalid_client')).not.toHaveLength(0);
     });
 });

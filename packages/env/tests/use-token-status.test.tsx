@@ -91,7 +91,7 @@ describe('useTokenStatus', () => {
             await vi.advanceTimersByTimeAsync(0);
         });
 
-        expect(onError).toHaveBeenCalledWith('auth-cancelled');
+        expect(onError).toHaveBeenCalledWith('auth-cancelled', 'stopped');
         expect(result.current.busy).toBe(false);
         expect(result.current.status).toEqual(VALID);
     });

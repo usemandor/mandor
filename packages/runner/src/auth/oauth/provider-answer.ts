@@ -28,7 +28,7 @@ export async function tokenAnswerOf(response: Response): Promise<Response> {
         return response;
     }
 
-    const granted = grantedSchema.safeParse(await jsonOf(response));
+    const granted = grantedSchema.safeParse(await bodyOf(response));
 
     if (!granted.success) {
         return response;
@@ -47,7 +47,7 @@ export function redirectAnswerOf(parameters: URLSearchParams): URLSearchParams {
 }
 
 /** The body as JSON, leaving it unread for whoever judges an answer that is not one. */
-async function jsonOf(response: Response): Promise<unknown> {
+export async function bodyOf(response: Response): Promise<unknown> {
     try {
         return await response.clone().json();
     } catch {

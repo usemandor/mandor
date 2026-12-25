@@ -203,3 +203,22 @@ describe('requestCodePkce', () => {
         expect(opened).toHaveLength(0);
     });
 });
+
+describe('a sign in the provider turns down', () => {
+    it('says what the provider said', async () => {
+        const openExternal = async (raw: string): Promise<void> => {
+            const url = new URL(raw);
+            const back = new URL(url.searchParams.get('redirect_uri') ?? '');
+
+            back.searchParams.set('error', 'access_denied');
+            back.searchParams.set('error_description', 'Not today');
+            back.searchParams.set('state', url.searchParams.get('state') ?? '');
+            await fetch(back);
+        };
+
+        await expect(requestCodePkce(auth(), { openExternal })).rejects.toMatchObject({
+            code: 'auth-token-failed',
+            message: 'access_denied, Not today',
+        });
+    });
+});

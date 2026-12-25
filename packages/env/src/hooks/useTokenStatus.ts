@@ -23,7 +23,7 @@ export type TokenStatusView = {
  */
 export function useTokenStatus(
     request: AuthTokenRequest,
-    onError: (code: ErrorCode) => void,
+    onError: (code: ErrorCode, message: string) => void,
 ): TokenStatusView {
     const [status, setStatus] = useState<AuthTokenStatus>(NONE);
     const [pending, setPending] = useState<readonly string[]>([]);
@@ -63,7 +63,7 @@ export function useTokenStatus(
         }
 
         if (!result.ok) {
-            onError(result.error.code);
+            onError(result.error.code, result.error.message);
 
             return;
         }

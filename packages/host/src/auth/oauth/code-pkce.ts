@@ -10,10 +10,10 @@ import {
 import {
     authorizationServerOf,
     clientAuthenticationOf,
+    readTokenAnswer,
     redirectAnswerOf,
     requestOptionsOf,
     storedTokenOf,
-    tokenAnswerOf,
     tokenFailure,
     type StoredToken,
     type TokenFetch,
@@ -91,14 +91,11 @@ export async function requestCodePkce(
             requestOptionsOf(endpoint, signal, options.fetch),
         );
 
-        return storedTokenOf(
-            await processAuthorizationCodeResponse(
-                endpoint.server,
-                client,
-                await tokenAnswerOf(response),
-            ),
-            Date.now(),
+        const result = await readTokenAnswer(response, (answer) =>
+            processAuthorizationCodeResponse(endpoint.server, client, answer),
         );
+
+        return storedTokenOf(result, Date.now());
     } catch (error) {
         throw tokenFailure(error);
     } finally {
