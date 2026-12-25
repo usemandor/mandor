@@ -10,6 +10,7 @@ import {
     isLanded,
     rememberLanded,
 } from '../../src/repo/landed-folders.js';
+import { landFiles } from './support/land-files.js';
 import { tempRepo } from './support/temp-repo.js';
 
 const FILE = 'orders/old/one.yaml';
@@ -17,9 +18,7 @@ const FILE = 'orders/old/one.yaml';
 const repo = tempRepo();
 
 beforeEach(async () => {
-    await mkdir(join(repo.root(), 'orders', 'old'), { recursive: true });
-    await repo.write(FILE, 'one\n');
-    await rememberLanded(repo.root(), ['orders']);
+    await landFiles(repo.root(), 'orders', { 'old/one.yaml': 'one\n' });
 });
 
 function isChanged(path = FILE): Promise<boolean> {

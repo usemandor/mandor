@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { rememberText } from '../../src/repo/known-texts.js';
-import { rememberLanded } from '../../src/repo/landed-folders.js';
 import { followOutsideChanges } from '../../src/repo/outside-changes.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
+import { landFiles } from './support/land-files.js';
 import { runtimeOrigin, tempRepo } from './support/temp-repo.js';
 
 const repo = tempRepo();
@@ -69,8 +69,7 @@ describe('following what changed on disk without the app', () => {
     });
 
     it('stays quiet about what an import brought, and tells what happens to it later', async () => {
-        await seed('name: Pagos\n');
-        await rememberLanded(repo.root(), ['workspaces/pagos']);
+        await landFiles(repo.root(), 'workspaces/pagos', { 'workspace.yaml': 'name: Pagos\n' });
 
         expect(await follow([{ kind: 'changed', path: FILE }])).toEqual([]);
 
