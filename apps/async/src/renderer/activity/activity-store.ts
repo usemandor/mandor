@@ -69,6 +69,18 @@ function trimmed(buffer: readonly ActivityEntry[]): Trimmed {
     return { dropped: start, kept: buffer.slice(start) };
 }
 
+/** The narrowings with the operation of a resource let go: what it named is leaving the list. */
+function unheld(
+    narrowings: ActivitySlice['narrowings'],
+    resource: ResourceUri,
+): ActivitySlice['narrowings'] {
+    const narrowing = narrowings[resource];
+
+    return narrowing === undefined
+        ? narrowings
+        : { ...narrowings, [resource]: { ...narrowing, operationId: null } };
+}
+
 /** The counts with one more resource's dropped entries added, the same object when none were. */
 function counted(
     counts: Record<ResourceUri, number>,
@@ -130,6 +142,7 @@ function actionsFor(set: ActivityStoreApi['setState']): ActivityActions {
             set((state) => ({
                 droppedCount: without(state.droppedCount, resource),
                 entries: without(state.entries, resource),
+                narrowings: unheld(state.narrowings, resource),
             }));
         },
         trimActivity: () => {

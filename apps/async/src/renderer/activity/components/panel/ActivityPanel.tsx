@@ -3,15 +3,24 @@ import { usePaneLayout, type PaneLayout } from '@mandor/shell';
 import type { ResourceUri } from '@mandor/schema';
 import { Card, SplitHalf, SplitPane } from '@mandor/ui';
 import { useMemo, useState, type PropsWithChildren } from 'react';
+import { useStore } from 'zustand';
 
 import type { ActivityEntry } from '../../activity-entry.js';
 import { activityStore } from '../../activity-store.js';
 import { DockCloseContext } from '../../dock-close.js';
 import { useActivityStore } from '../../hooks/useActivityStore.js';
 import { useSchemaOffenders } from '../../hooks/useSchemaOffenders.js';
+import {
+    liveOperationsStore,
+    NO_LIVE_OPERATIONS,
+} from '../../../operation-composer/live-operations-store.js';
 import { selectDroppedFor } from '../../select-dropped-for.js';
 import { selectNarrowingFor } from '../../select-narrowing-for.js';
-import { narrowTimeline, SHOW_ALL_NARROWING } from '../../lib/timeline-narrowing.js';
+import {
+    narrowTimeline,
+    SHOW_ALL_NARROWING,
+    standingNarrowing,
+} from '../../lib/timeline-narrowing.js';
 import { ActivityDetail } from '../dock/ActivityDetail.js';
 
 import { ActivityDropped } from './ActivityDropped.js';
@@ -76,7 +85,15 @@ export function ActivityPanel({
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [split, setSplit] = useState(dockShare);
     const layout = usePaneLayout();
-    const narrowing = useActivityStore(selectNarrowingFor(resource));
+    const kept = useActivityStore(selectNarrowingFor(resource));
+    const alive = useStore(
+        liveOperationsStore,
+        (state) => state.byConnection[connectionId ?? ''] ?? NO_LIVE_OPERATIONS,
+    );
+    const narrowing = useMemo(
+        () => standingNarrowing(kept, entries, alive),
+        [kept, entries, alive],
+    );
     const dropped = useActivityStore(selectDroppedFor(resource));
     const offenders = useSchemaOffenders(entries, narrowing.schemaOnly);
     const selected = entries.find((entry) => entry.id === selectedId);
