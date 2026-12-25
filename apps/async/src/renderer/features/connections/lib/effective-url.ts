@@ -1,10 +1,10 @@
-import type { Connection, Environment } from '@mandor/schema';
+import type { Connection } from '@mandor/schema';
 import {
-    composeScope,
     computeDynamicValues,
     resolveTemplates,
     urlWithQuery,
     type QueryPairs,
+    type VariableScope,
 } from '@mandor/vars';
 
 import {
@@ -16,12 +16,12 @@ import {
 /**
  * The url this connection dials, said in full: the template of the url with the enabled
  * params riding after whatever query the url already carries, every `{{var}}` resolved
- * against the environment the connection owns. This is a reading, never a field: the only
- * owners of what goes out are the url and the table.
+ * against the scope of the window: the environment the connection owns and what stands under it.
+ * This is a reading, never a field: the only owners of what goes out are the url and the table.
  */
 export function effectiveUrlOf(
     connection: Connection,
-    environment: Environment | undefined,
+    scope: VariableScope,
     defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
 ): string {
     const templates: Record<string, string> = { url: connection.url };
@@ -33,10 +33,10 @@ export function effectiveUrlOf(
         templates[`param:${at}:value`] = line.value;
     }
 
-    const resolved = resolveTemplates(
-        templates,
-        composeScope({ dynamic: computeDynamicValues(), environment: varsOf(environment) }),
-    );
+    const resolved = resolveTemplates(templates, [
+        ...scope,
+        { name: 'dynamic', values: computeDynamicValues() },
+    ]);
 
     return withParams(resolved.values['url'] ?? '', {
         written: queryOf(connection, resolved.values),
@@ -62,15 +62,6 @@ function queryOf(connection: Connection, values: Record<string, string>): [strin
     }
 
     return pairs;
-}
-
-/** The enabled variables of the environment, by name. Secrets read as themselves on screen. */
-function varsOf(environment: Environment | undefined): Record<string, string> {
-    return Object.fromEntries(
-        (environment?.variables ?? [])
-            .filter((variable) => variable.enabled)
-            .map((variable) => [variable.name, variable.value]),
-    );
 }
 
 /** The query rides the way main appends it, so the bar never promises a different url. */
