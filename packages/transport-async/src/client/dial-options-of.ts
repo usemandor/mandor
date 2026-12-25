@@ -7,6 +7,7 @@ import {
     type ClientTls,
 } from './client-network.js';
 import type { KeepaliveSettings } from './keepalive-watchdog.js';
+import { loopbackLookup } from './loopback-lookup.js';
 import { MAX_HEADER_BYTES } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
 
@@ -41,7 +42,8 @@ export function dialOptionsOf(options: WsClientOptions, signal?: AbortSignal): D
         handshakeTimeout: options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS,
         maxHeaderSize: MAX_HEADER_BYTES,
         ...tlsOptionsOf(options.tls),
-        ...(agent === undefined ? {} : { agent }),
+        // Behind a proxy the name is the proxy's to resolve.
+        ...(agent === undefined ? { lookup: loopbackLookup } : { agent }),
         ...(options.headers === undefined ? {} : { headers: options.headers }),
         ...(options.maximumPayloadBytes === undefined
             ? {}

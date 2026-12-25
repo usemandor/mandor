@@ -12,6 +12,7 @@ import {
     type Closable,
 } from '../support/network-servers.js';
 import { startSocksProxy } from '../support/socks-proxy.js';
+import { knowingNoName } from '../support/unknown-names.js';
 
 const opened: Closable[] = [];
 
@@ -186,5 +187,26 @@ describe('the network a websocket dials through', () => {
         });
         plain.client.dispose();
         proxied.client.dispose();
+    });
+});
+
+describe('a websocket to a name of this machine', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    /** The system of Windows knows no name under `.localhost`: the resolver here knows none. */
+    it('reaches it without asking the system, on the family the server listens on', async () => {
+        const server = await started(startEchoServer());
+
+        knowingNoName();
+
+        const watched = watchWsClient(server.url.replace('127.0.0.1', 'api.localhost'));
+
+        watched.client.open();
+        await watched.opened;
+
+        expect(server.lastHeaders()['host']).toMatch(/^api\.localhost:/u);
+        watched.client.dispose();
     });
 });

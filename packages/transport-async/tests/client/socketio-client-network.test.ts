@@ -9,6 +9,7 @@ import {
 } from '../support/network-servers.js';
 import { startSocketIoServer, startStuckNamespaceServer } from '../support/socketio-server.js';
 import { openedSocketIoClient, watchSocketIoClient } from '../support/socketio-client-watch.js';
+import { knowingNoName } from '../support/unknown-names.js';
 
 const opened: Closable[] = [];
 
@@ -134,4 +135,27 @@ describe('the network a Socket.IO connection dials through', () => {
         expect(seen.errors.at(0)?.message).toBe('timeout');
         client.dispose();
     });
+});
+
+describe('a Socket.IO connection to a name of this machine', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it.each(['websocket-only', 'polling-only'] as const)(
+        'reaches it over %s without asking the system',
+        async (engineTransport) => {
+            const server = await started(startSocketIoServer());
+
+            knowingNoName();
+
+            const { client } = await openedClient(
+                server.url.replace('127.0.0.1', 'api.localhost'),
+                { engineTransport },
+            );
+
+            expect(server.lastHandshake()?.headers['host']).toMatch(/^api\.localhost:/u);
+            client.dispose();
+        },
+    );
 });
