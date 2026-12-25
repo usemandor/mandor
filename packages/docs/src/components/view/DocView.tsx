@@ -28,8 +28,8 @@ export type DocViewProps = {
      */
     onOpenResource?: DocOpen | undefined;
     /**
-     * What to do when a box of a task is pressed: the place of the task in the doc, counted from
-     * the top. Left out, the boxes show what the text says and take no press.
+     * What to do when a box of a task is pressed: the line of the doc its task starts on. Left
+     * out, the boxes show what the text says and take no press.
      */
     onTask?: DocTaskToggle | undefined;
     /** The markdown on disk, as it is. What is rendered is what the repo says, never a copy. */

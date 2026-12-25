@@ -30,8 +30,8 @@ export function DocReadPage({ doc }: DocReadPageProps) {
             onScroll={() => {
                 rememberDocTop(doc.place, pageRef.current?.scrollTop ?? 0);
             }}
-            onTask={(index) => {
-                doc.onChange(toggledTask(doc.value, index));
+            onTask={(line) => {
+                doc.onChange(toggledTask(doc.value, line));
             }}
             pageRef={pageRef}
             value={doc.value}

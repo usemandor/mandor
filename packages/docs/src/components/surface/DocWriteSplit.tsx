@@ -96,8 +96,8 @@ function DocBeside({ doc, onPointerEnter, onScroll, pageRef, preview }: DocBesid
             >
                 <DocPage
                     onScroll={onScroll}
-                    onTask={(index) => {
-                        doc.onChange(toggledTask(doc.value, index));
+                    onTask={(line) => {
+                        doc.onChange(toggledTask(doc.value, line));
                     }}
                     pageRef={pageRef}
                     value={doc.value}
