@@ -119,6 +119,24 @@ describe('what the tree does to the examples of a request', () => {
             expect(requestsStore.getState().exampleDrafts[CREATED]).toBeDefined();
         });
 
+        /** `a/b` and `a:b` are one key: the resource stays, and the draft takes the new name. */
+        it('gives the draft the new name even when the key stays the same', async () => {
+            const slashed = exampleResource('Local', 'local', 'crear-pedido', 'a-b');
+
+            fileWith([{ ...FIRST, name: 'a/b' }]);
+            writes();
+            requestsStore.getState().setExampleDraft(slashed, {
+                example: { ...FIRST, body: '[]', name: 'a/b' },
+            });
+
+            await expect(renameExample(slashed, 'a:b')).resolves.toBeNull();
+
+            expect(requestsStore.getState().exampleDrafts[slashed]?.example).toMatchObject({
+                body: '[]',
+                name: 'a:b',
+            });
+        });
+
         it('writes nothing for an empty name', async () => {
             const writeItem = writes();
 

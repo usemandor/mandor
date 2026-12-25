@@ -33,9 +33,12 @@ export function resourceOf(itemResource: string, key: string): string | null {
  * What a deleted example had left under that resource goes.
  */
 export function followExample(from: string, to: string, name: string): void {
-    shellStore.getState().moveResource(from, to);
-    requestsStore.getState().forget(to);
-    requestsStore.getState().moveExample(from, to);
+    // Two names can be one key, `a/b` and `a:b`: the resource stays and only the name moves.
+    if (from !== to) {
+        shellStore.getState().moveResource(from, to);
+        requestsStore.getState().forget(to);
+        requestsStore.getState().moveExample(from, to);
+    }
 
     const draft = requestsStore.getState().exampleDrafts[to];
 
@@ -81,7 +84,7 @@ export async function renameExample(resource: string, name: string): Promise<Err
     });
     const moved = resourceOf(item, exampleKey(renamed));
 
-    if (code !== null || moved === null || moved === resource) {
+    if (code !== null || moved === null) {
         return code;
     }
 
