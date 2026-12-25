@@ -31,6 +31,13 @@ describe('a script that ends by itself', () => {
         expect(finished.reuse).toBe(false);
     });
 
+    it('takes the output of a spent instance and does not let the worker go on', async () => {
+        expect(await run('spent-done')).toEqual({
+            outcome: { ok: true, output: 'ok' },
+            reuse: false,
+        });
+    });
+
     it('takes the first done and ignores what comes after it', async () => {
         expect((await run('double-done')).outcome).toEqual({ ok: true, output: 'first' });
     });

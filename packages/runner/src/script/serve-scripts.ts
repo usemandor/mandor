@@ -36,6 +36,7 @@ function endOf(runId: string, result: Awaited<ReturnType<Engine['runScript']>>):
     }
 
     const output = JSON.stringify(result.output);
+    const spent = result.fault === undefined ? {} : { fault: result.fault };
 
     if (Buffer.byteLength(output) > SCRIPT_LIMITS.outputBytes) {
         return {
@@ -46,10 +47,11 @@ function endOf(runId: string, result: Awaited<ReturnType<Engine['runScript']>>):
                 errorName: 'OutputTooLarge',
                 limit: SCRIPT_LIMITS.outputBytes,
             },
+            ...spent,
         };
     }
 
-    return { kind: 'done', runId, output };
+    return { kind: 'done', runId, output, ...spent };
 }
 
 /** The input of a run as main wrote it: JSON text of a `ScriptRunInput`, or nothing. */
@@ -115,7 +117,7 @@ export function serveScripts(options: ScriptServerOptions = {}): void {
 
             port?.postMessage(ended);
 
-            if (ended.kind === 'failed' && ended.fault !== undefined) {
+            if (ended.fault !== undefined) {
                 exit();
             }
         } catch (cause) {
