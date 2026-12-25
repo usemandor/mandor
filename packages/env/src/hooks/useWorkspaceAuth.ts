@@ -42,7 +42,8 @@ type HeldAuth = { auth: AuthConfig | null; workspaceId: string };
  */
 export function useWorkspaceAuth(workspaceId: string | null): WorkspaceAuth {
     const [held, setHeld] = useState<HeldAuth | null>(null);
-    const written = useRef<AuthConfig | null>(null);
+    /** What each workspace is known to hold on disk: where a refusal goes back to. */
+    const onDisk = useRef(new Map<string, AuthConfig | null>());
     /** The edits made here, to tell whether one was made while a read travelled. */
     const edits = useRef(0);
     const auth = held?.workspaceId === workspaceId ? held.auth : null;
@@ -66,7 +67,7 @@ export function useWorkspaceAuth(workspaceId: string | null): WorkspaceAuth {
 
                     const fromDisk = result.ok ? result.value.auth : null;
 
-                    written.current = fromDisk;
+                    onDisk.current.set(workspaceId, fromDisk);
 
                     // What was typed meanwhile is newer than what was read.
                     if (edits.current === asked) {
@@ -85,19 +86,18 @@ export function useWorkspaceAuth(workspaceId: string | null): WorkspaceAuth {
             return;
         }
 
-        const before = written.current;
-
         edits.current += 1;
         setHeld({ auth: next, workspaceId });
         // A refusal puts the workspace back as it is on disk and hands the code over for a toast.
         PENDING.schedule(workspaceId, {
             auth: next,
             onWritten: () => {
-                written.current = next;
+                onDisk.current.set(workspaceId, next);
             },
             onRefused: (code) => {
-                written.current = before;
-                setHeld({ auth: before, workspaceId });
+                const auth = onDisk.current.get(workspaceId) ?? null;
+
+                setHeld((now) => (now?.workspaceId === workspaceId ? { auth, workspaceId } : now));
                 onError(code);
             },
         });
