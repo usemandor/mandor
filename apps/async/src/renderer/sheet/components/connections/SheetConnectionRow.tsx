@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button, cn, StatusDot } from '@mandor/ui';
+import { Button, cn, StatusDot, Tooltip } from '@mandor/ui';
 
 import type { ComposedKind } from '../../../composer/composed-kind.js';
 import { TransportLogo } from '../../../features/connections/components/transport/TransportLogo.js';
@@ -26,15 +26,20 @@ export function SheetConnectionRow({ kind, name, primary, target }: SheetConnect
             data-part="sheet-target"
         >
             <TransportLogo transport={target.transport} />
-            <span className="min-w-0 truncate text-sm font-medium text-text-primary">
-                {target.name}
-            </span>
-            <span
-                className="min-w-0 flex-1 truncate text-sm text-text-secondary"
-                data-part="sheet-address"
-            >
-                {target.url}
-            </span>
+            {/* Two connections may share a long name: the address that tells them apart keeps room. */}
+            <Tooltip content={target.name} whenCut>
+                <span className="max-w-2/5 min-w-0 truncate text-sm font-medium text-text-primary">
+                    {target.name}
+                </span>
+            </Tooltip>
+            <Tooltip content={target.url} whenCut>
+                <span
+                    className="min-w-0 flex-1 truncate text-sm text-text-secondary"
+                    data-part="sheet-address"
+                >
+                    {target.url}
+                </span>
+            </Tooltip>
             <State live={target.live} />
             <Button
                 aria-label={sheet('openHereNamed', { name: target.name })}
