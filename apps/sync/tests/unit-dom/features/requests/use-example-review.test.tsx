@@ -169,7 +169,7 @@ describe('what a person does with the differences of an example (useExampleRevie
         expect(await screen.findByText('Values accepted')).toBeInTheDocument();
         expect(onSchemaLeft).toHaveBeenCalledOnce();
         expect(
-            screen.getByText(/^The schema still refuses id: must be string; it is /u),
+            screen.getByText(/^The schema still refuses \$\.id: must be string; it is /u),
         ).toBeInTheDocument();
     });
 });

@@ -210,6 +210,7 @@ export {
 } from './editor/code-preferences.js';
 export { withEscapesShown } from './editor/json-escapes.js';
 export { schemaLintOf } from './editor/schema-lint-of.js';
+export { valuePathOf } from './editor/value-path.js';
 export { warmEditorWhenIdle } from './editor/warm-editor.js';
 export { MARKDOWN_PREVIEW_EVENT } from './editor/markdown-preview.js';
 export { usePointerDrag } from './hooks/usePointerDrag.js';

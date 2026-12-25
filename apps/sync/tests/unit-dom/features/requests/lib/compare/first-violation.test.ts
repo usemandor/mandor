@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { firstViolation } from '../../../../../../src/renderer/features/requests/lib/compare/first-violation.js';
-import { httpResponseWith, textBody } from '../../../../../unit-dom/support/http-response.js';
+import { httpResponseWith, textBody } from '../../../../support/http-response.js';
 
 const SCHEMA = JSON.stringify({
     properties: { data: { properties: { expire: { type: 'number' } }, type: 'object' } },
@@ -13,10 +13,20 @@ function answer(body: string) {
 }
 
 describe('the first rule an answer still breaks (firstViolation)', () => {
-    it('hands the rule over with the dotted path of the value', () => {
+    it('hands the rule over with the path of the value, written as the editor writes it', () => {
         expect(firstViolation(SCHEMA, answer('{"data":{"expire":"soon"}}'))).toMatchObject({
-            path: 'data.expire',
+            path: '$.data.expire',
             rule: { keyword: 'type', path: '/data/expire' },
+        });
+    });
+
+    it('reads back a key that holds a slash, instead of the escapes of its pointer', () => {
+        const paths = JSON.stringify({
+            properties: { paths: { properties: { '/users': { type: 'number' } } } },
+        });
+
+        expect(firstViolation(paths, answer('{"paths":{"/users":"x"}}'))).toMatchObject({
+            path: '$.paths["/users"]',
         });
     });
 
