@@ -4,6 +4,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
+import type { EnvSlice } from '../src/env.slice.js';
 import { useWindowEnvironment } from '../src/hooks/useWindowEnvironment.js';
 
 const local = createEnvironment({ id: 'local', name: 'Local' });
@@ -16,7 +17,7 @@ function ruling() {
     return () => result.current?.id;
 }
 
-function change(state: Parameters<typeof envStore.setState>[0]): void {
+function change(state: Partial<EnvSlice>): void {
     act(() => {
         envStore.setState(state);
     });
