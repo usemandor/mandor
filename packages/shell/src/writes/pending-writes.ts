@@ -17,7 +17,7 @@ export type PendingWrites<Key extends string, Value> = {
     waiting: (key: Key) => Value | undefined;
     /** Drops what the key waits to write, so a revert is not undone a moment after it lands. */
     cancel: (key: Key) => void;
-    /** Writes what the key waits to write now, and answers once main has it. */
+    /** Writes what the key waits to write now, and answers once main has it and what left before. */
     flush: (key: Key) => Promise<void>;
     /** The same, for every key that matches. */
     flushWhere: (match: (key: Key) => boolean) => Promise<void>;
@@ -39,6 +39,20 @@ export function createPendingWrites<Key extends string, Value>(
     quiet = QUIET,
 ): PendingWrites<Key, Value> {
     const pending = new Map<Key, Waiting<Value>>();
+    /** The write of each key that left and has not been answered: a flush waits for it too. */
+    const leaving = new Map<Key, Promise<void>>();
+
+    const send = (key: Key, value: Value): Promise<void> => {
+        const sent: Promise<void> = write(key, value).finally(() => {
+            if (leaving.get(key) === sent) {
+                leaving.delete(key);
+            }
+        });
+
+        leaving.set(key, sent);
+
+        return sent;
+    };
 
     const cancel = (key: Key): void => {
         const waiting = pending.get(key);
@@ -51,13 +65,14 @@ export function createPendingWrites<Key extends string, Value>(
 
     const flushWhere = async (match: (key: Key) => boolean): Promise<void> => {
         const due = [...pending].filter(([key]) => match(key));
+        const gone = [...leaving].filter(([key]) => match(key)).map(([, sent]) => sent);
 
         for (const [key] of due) {
             cancel(key);
         }
 
         // Each write leaves now, in this same turn: the window may be gone before the next one.
-        await Promise.all(due.map(([key, { value }]) => write(key, value)));
+        await Promise.all([...gone, ...due.map(([key, { value }]) => send(key, value))]);
     };
 
     KINDS.add(() => flushWhere(() => true));
@@ -75,7 +90,7 @@ export function createPendingWrites<Key extends string, Value>(
 
             const timer = setTimeout(() => {
                 pending.delete(key);
-                fireAndForget(write(key, value));
+                fireAndForget(send(key, value));
             }, quiet);
 
             pending.set(key, { timer, value });

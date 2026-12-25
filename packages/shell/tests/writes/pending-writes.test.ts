@@ -129,6 +129,32 @@ describe('the edits on their way to disk', () => {
         expect(writes.waiting('other/prod')).toBe('c');
     });
 
+    /** Whoever reads the file next would read it before the write reached it. */
+    it('answers a flush only once the write that already left is answered', async () => {
+        const answered: string[] = [];
+        let answer = (): void => undefined;
+        const writes = createPendingWrites<string, string>(
+            () =>
+                new Promise<void>((resolve) => {
+                    answer = () => {
+                        answered.push('write');
+                        resolve();
+                    };
+                }),
+        );
+
+        writes.schedule('notes', 'one');
+        vi.advanceTimersByTime(AFTER_THE_PAUSE);
+
+        const flushed = writes.flush('notes').then(() => answered.push('flush'));
+
+        await Promise.resolve();
+        answer();
+        await flushed;
+
+        expect(answered).toEqual(['write', 'flush']);
+    });
+
     /** The window is about to close, or to leave its origin: nothing typed may stay behind. */
     it('writes now what every kind of file waits to write', async () => {
         const written: Written[] = [];

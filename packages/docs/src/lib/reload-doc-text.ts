@@ -9,10 +9,13 @@ import { flushPendingDocWrite } from './pending-doc-write.js';
 /**
  * Reads a doc again because its file changed on disk without the window. Whatever was typed and
  * not yet written goes first, so the text that comes back is the file with both changes in it
- * and the typing is never read over. A file that cannot be read leaves the text where it was.
+ * and the typing is never read over. A file that cannot be read, or that did not take what was
+ * typed, leaves the text where it was.
  */
 export async function reloadDocText(resource: ResourceUri): Promise<void> {
-    await flushPendingDocWrite(resource);
+    if ((await flushPendingDocWrite(resource)) !== null) {
+        return;
+    }
 
     const result = await bridge.doc.read({
         workspaceId: docWorkspaceOf(resource),

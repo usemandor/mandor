@@ -78,6 +78,29 @@ describe('the docs of a folder', () => {
 });
 
 describe('the words of a folder in the store', () => {
+    it('are not read over while their write is still waiting', async () => {
+        let disk = 'viejo';
+
+        vi.spyOn(bridge.collections, 'chain').mockImplementation(() =>
+            Promise.resolve(success(levelSaying(disk))),
+        );
+        vi.spyOn(bridge.collections, 'writeSettings').mockImplementation(({ patch }) => {
+            disk = patch.description ?? '';
+
+            return Promise.resolve(success({}));
+        });
+        scheduleFolderDescriptionWrite('events', 'pedidos/altas', 'nuevo');
+
+        function Reader() {
+            return <p>{useFolderDescription('events', 'pedidos/altas')}</p>;
+        }
+
+        render(<Reader />, { wrapper: AppProviders });
+        await act(() => Promise.resolve());
+
+        expect(screen.getByText('nuevo')).toBeVisible();
+    });
+
     it('are read once at a time and kept, and refused reads keep what was there', async () => {
         const chain = vi
             .spyOn(bridge.collections, 'chain')
