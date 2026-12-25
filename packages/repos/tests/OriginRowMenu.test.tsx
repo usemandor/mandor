@@ -22,13 +22,11 @@ function Wrapper({ children }: { children: ReactNode }) {
     );
 }
 
-function open(origin = TEAM, active = false, onOpen = vi.fn()): void {
+function open(origin = TEAM): void {
     render(
         <OriginRowMenu
-            active={active}
             onCheck={vi.fn()}
             onEmpty={vi.fn()}
-            onOpen={onOpen}
             onRemove={vi.fn()}
             onRename={vi.fn()}
             origin={origin}
@@ -42,54 +40,16 @@ function open(origin = TEAM, active = false, onOpen = vi.fn()): void {
     });
 }
 
-describe('the menu of one origin row (OriginRowMenu)', () => {
-    it('offers everything to a remote origin: rename, check, empty, remove', () => {
+describe('the menu of one origin (OriginRowMenu)', () => {
+    it('offers everything to a remote origin, and parts what takes things away', () => {
         open(TEAM);
 
-        expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'Check connection' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'Empty' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'Remove from list' })).toBeVisible();
-    });
-
-    it('offers the local origin no rename, no check and no removal', () => {
-        open(LOCAL);
-
-        expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: 'Check connection' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: 'Remove from list' })).toBeNull();
-        expect(screen.getByRole('menuitem', { name: 'Empty' })).toBeVisible();
-    });
-});
-
-describe('the way into an origin from its row', () => {
-    it('leads the menu of one that is not open, apart from what takes things away', () => {
-        const onOpen = vi.fn();
-
-        open(TEAM, false, onOpen);
-
-        expect(lines()).toEqual([
-            'Open',
-            'Rename',
-            'Check connection',
-            'Empty',
-            'Remove from list',
-        ]);
-        expect(screen.getAllByRole('separator')).toHaveLength(1);
-
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
-
-        expect(onOpen).toHaveBeenCalledTimes(1);
-    });
-
-    it('is not offered on the open one', () => {
-        open(TEAM, true);
-
         expect(lines()).toEqual(['Rename', 'Check connection', 'Empty', 'Remove from list']);
+        expect(screen.getAllByRole('separator')).toHaveLength(1);
     });
 
-    it('parts nothing where the open local origin has only emptying', () => {
-        open(LOCAL, true);
+    it('offers the local origin only emptying, with nothing to part it from', () => {
+        open(LOCAL);
 
         expect(lines()).toEqual(['Empty']);
         expect(screen.queryByRole('separator')).toBeNull();

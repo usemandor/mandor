@@ -769,6 +769,10 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   de 8 y radio de 10. Request y Realtime parten su item en tres tarjetas con nombre (destino,
   request o mensaje, respuesta o actividad); lo que se parte dentro de una tarjeta sigue pegado.
   Las dos de abajo nacen a mitades; la línea arrastrada se recuerda y doble clic la devuelve.
+- Páginas de Workspaces y Orígenes: cabecera, barra (filtro por nombre, orden o estado y vista),
+  y las mismas entradas como lista o como tarjetas, con la cuenta al pie. La vista y el orden se
+  recuerdan por página; el filtro no. Orígenes lleva `Local` primero y el resto por nombre. Bajo
+  640 px de panel las acciones bajan de la descripción y la lista pierde la columna del dato.
 - Barra de botones del editor: una columna de botones a un lado del editor, vertical y de un solo
   `Toolbar` (las flechas la recorren, Tab la cruza de una vez). Va a la derecha o a la izquierda
   según el ajuste `editor.railSide`, el mismo en las dos apps y en todos los editores; sin

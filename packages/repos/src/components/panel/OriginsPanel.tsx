@@ -1,14 +1,6 @@
-import { AddIcon } from '@mandor/icons';
-import { useMessages } from '@mandor/i18n';
 import type { Origin } from '@mandor/schema';
-import {
-    fireAndForget,
-    selectConflicts,
-    shellStore,
-    syncNoticeOf,
-    useShellStore,
-} from '@mandor/shell';
-import { Button, PageActions, PageDescription, PageHeader, PageTitle } from '@mandor/ui';
+import { fireAndForget, selectConflicts, shellStore, useShellStore } from '@mandor/shell';
+import { Page } from '@mandor/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { checkOrigin } from '../../lib/check-origin.js';
@@ -19,7 +11,8 @@ import { AddOriginDialog } from '../dialog/AddOriginDialog.js';
 import { EmptyOriginDialog } from '../dialog/EmptyOriginDialog.js';
 import { RemoveOriginDialog } from '../dialog/RemoveOriginDialog.js';
 import { ConflictList } from './ConflictList.js';
-import { OriginTable } from './OriginTable.js';
+import { OriginHeader } from './OriginHeader.js';
+import { OriginListing } from './OriginListing.js';
 
 type OriginsPanelProps = {
     /** Switching has an order only the app knows, so the panel asks the app to run it. */
@@ -27,17 +20,14 @@ type OriginsPanelProps = {
 };
 
 /**
- * The management page of the origins: a head that says where the work lives, with the action that
- * adds one on it, and the table below — every remote origin asked once as the page opens.
- * All inside the reading width of the app, like every page of the window. Main owns the list;
- * the panel only asks.
+ * The management page of the origins: a head that says where the work lives, what waits for an
+ * answer, and the origins as a list or as cards — every remote one asked once as the page opens.
+ * Main owns the list; the panel only asks.
  */
 export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
-    const messages = useMessages('origins');
     const origins = useShellStore((state) => state.origins);
     const activeOriginId = useShellStore((state) => state.activeOriginId);
     const conflicts = useShellStore(selectConflicts);
-    const notice = useShellStore((state) => syncNoticeOf(state.syncState));
     const [checks, setChecks] = useState<Record<string, OriginCheckState>>({});
     // Each remote origin is asked once as it appears; asking again is a menu action, not a habit.
     const asked = useRef<Set<string>>(new Set());
@@ -82,43 +72,21 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
     });
 
     return (
-        <section
-            aria-labelledby="origins-heading"
-            className="flex h-full min-h-0 min-w-0 flex-col"
-            data-part="origins-panel"
-        >
-            <div
-                className="mx-auto flex h-full w-full max-w-2xl flex-col gap-gap-group overflow-y-auto p-pad-panel pt-gap-section"
-                data-part="origin-list"
-            >
-                <PageHeader>
-                    <PageTitle id="origins-heading">{messages('heading')}</PageTitle>
-                    <PageDescription>{messages('subtitle')}</PageDescription>
-                    <PageActions>
-                        <Button onClick={actions.openAdd} size="sm" variant="secondary">
-                            <AddIcon size="sm" />
-                            {messages('addAction')}
-                        </Button>
-                    </PageActions>
-                </PageHeader>
-                <ConflictList conflicts={conflicts} />
-                <OriginTable
-                    activeOriginId={activeOriginId}
-                    checks={checks}
-                    notice={notice}
-                    onCheck={check}
-                    onEmpty={actions.askEmpty}
-                    onOpen={(origin) => {
+        <Page aria-labelledby="origins-heading">
+            <OriginHeader onAdd={actions.openAdd} />
+            <ConflictList conflicts={conflicts} />
+            <OriginListing
+                actions={{
+                    ...actions,
+                    check,
+                    open: (origin) => {
                         onSwitch(origin.id);
-                    }}
-                    onRemove={actions.askRemove}
-                    onRenameCancel={actions.cancelRename}
-                    onRenameCommit={actions.rename}
-                    onRenameRequest={actions.askRename}
-                    origins={origins}
-                    renamingId={renamingId}
-                />
-            </div>
+                    },
+                }}
+                checks={checks}
+                origins={origins}
+                renamingId={renamingId}
+            />
             <AddOrigin adding={adding} onAdded={refresh} onClose={actions.closeAdd} />
             <EmptyOriginDialog
                 onCancel={actions.cancelEmpty}
@@ -130,7 +98,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                 onConfirm={actions.confirmRemove}
                 origin={removing}
             />
-        </section>
+        </Page>
     );
 }
 

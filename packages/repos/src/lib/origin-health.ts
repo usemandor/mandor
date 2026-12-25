@@ -35,3 +35,18 @@ const DOT_OF_HEALTH = {
 export function healthDotState(health: OriginHealth): (typeof DOT_OF_HEALTH)[OriginHealth] {
     return DOT_OF_HEALTH[health];
 }
+
+/** What the reader narrows the origins by. */
+export type OriginStateFilter = 'all' | 'up' | 'down';
+
+// One still being asked is not one that failed to answer: it stays with the available ones.
+const KEPT: Record<OriginStateFilter, (health: OriginHealth) => boolean> = {
+    all: () => true,
+    up: (health) => health !== 'unreachable',
+    down: (health) => health === 'unreachable',
+};
+
+/** Whether an origin in this health is among the ones the filter asks for. */
+export function keepsHealth(filter: OriginStateFilter, health: OriginHealth): boolean {
+    return KEPT[filter](health);
+}

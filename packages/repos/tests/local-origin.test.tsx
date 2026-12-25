@@ -2,7 +2,7 @@ import { MessagesProvider } from '@mandor/i18n';
 import { createLocalOrigin, createOrigin } from '@mandor/schema';
 import { registerShellCommands, registeredCommands, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -73,13 +73,8 @@ describe('the local origin', () => {
         render(<OriginsPanel onSwitch={vi.fn()} />, { wrapper: Wrapper });
         await act(() => Promise.resolve());
 
-        const rows = screen.getAllByRole('row');
-        const first = rows[1];
+        const [first] = screen.getAllByRole('listitem');
 
-        if (first === undefined) {
-            throw new Error('the table came up empty');
-        }
-
-        expect(within(first).getByText('Local')).toBeVisible();
+        expect(first).toHaveAccessibleName('Local');
     });
 });

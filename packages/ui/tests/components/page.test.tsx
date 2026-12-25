@@ -10,8 +10,10 @@ import {
     EntryIcon,
     EntryMenu,
     EntryName,
+    EntryNarrowNote,
     EntryNote,
     EntryOpen,
+    EntryRename,
     EntryText,
     Page,
     PageBar,
@@ -36,7 +38,8 @@ function Entry({ name, open, onOpen }: { name: string; open: boolean; onOpen: ()
             </EntryIcon>
             <EntryText>
                 <EntryName>{name}</EntryName>
-                <EntryNote>Three things</EntryNote>
+                <EntryNote yields>Three things</EntryNote>
+                <EntryNarrowNote>Not answering</EntryNarrowNote>
             </EntryText>
             <EntryDatum column="date">Today</EntryDatum>
             <EntryOpen onOpen={onOpen} open={open} openedLabel="Opened" openLabel="Open" />
@@ -115,10 +118,37 @@ describe('the entries of a page', () => {
         expect(screen.getByRole('listitem', { name: 'Beta' })).toHaveTextContent('Three things');
     });
 
+    it('says what a narrow row has no column for, and says it in no card', () => {
+        render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });
+
+        expect(screen.getAllByText('Not answering')).toHaveLength(2);
+
+        fireEvent.click(screen.getByRole('button', { name: 'See as grid' }));
+
+        expect(screen.queryByText('Not answering')).toBeNull();
+        expect(screen.getAllByText('Three things')).toHaveLength(2);
+    });
+
     it('announces the count', () => {
         render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });
 
         expect(screen.getByRole('status')).toHaveTextContent('2 things');
+    });
+});
+
+describe('the name of an entry being rewritten', () => {
+    it('hands over what was typed', () => {
+        const onCommit = vi.fn(() => true);
+
+        render(<EntryRename label="Name" onCancel={vi.fn()} onCommit={onCommit} value="Alpha" />);
+
+        const field = screen.getByRole('textbox', { name: 'Name' });
+
+        field.textContent = 'Gamma';
+        fireEvent.input(field);
+        fireEvent.keyDown(field, { key: 'Enter' });
+
+        expect(onCommit).toHaveBeenCalledWith('Gamma');
     });
 });
 

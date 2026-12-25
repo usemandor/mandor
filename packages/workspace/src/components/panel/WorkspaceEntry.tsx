@@ -8,8 +8,8 @@ import {
     EntryName,
     EntryNote,
     EntryOpen,
+    EntryRename,
     EntryText,
-    InlineNameInput,
     PageEntry,
 } from '@mandor/ui';
 
@@ -90,14 +90,12 @@ function WorkspaceName({
 
     if (renaming) {
         return (
-            <span className="flex min-w-0 items-center text-md font-semibold">
-                <InlineNameInput
-                    label={messages('nameLabel')}
-                    onCancel={onRenameCancel}
-                    onCommit={onRenameCommit}
-                    value={workspace.name}
-                />
-            </span>
+            <EntryRename
+                label={messages('nameLabel')}
+                onCancel={onRenameCancel}
+                onCommit={onRenameCommit}
+                value={workspace.name}
+            />
         );
     }
 

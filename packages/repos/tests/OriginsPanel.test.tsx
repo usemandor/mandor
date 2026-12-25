@@ -2,8 +2,9 @@ import { MessagesProvider } from '@mandor/i18n';
 import { success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { createLocalOrigin, createOrigin } from '@mandor/schema';
-import { bridge, shellStore } from '@mandor/shell';
+import { bridge, pageViewStore, setPageShape, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
+import { byPart } from '@mandor/ui/testing';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,17 +36,26 @@ function type(name: string, value: string): void {
 }
 
 function rowMenuOf(name: string): void {
-    const row = screen.getAllByRole('row').find((each) => within(each).queryByText(name) !== null);
-
-    if (row === undefined) {
-        throw new Error(`no row names ${name}`);
-    }
+    const row = screen.getByRole('listitem', { name });
 
     fireEvent.pointerDown(within(row).getByRole('button', { name: 'Origins actions' }), {
         button: 0,
         ctrlKey: false,
         pointerType: 'mouse',
     });
+}
+
+function search(value: string): void {
+    const field = screen.getByRole('searchbox', { name: 'Filter' });
+
+    field.textContent = value;
+    fireEvent.input(field);
+}
+
+function entryNames(): (string | null)[] {
+    return screen
+        .getAllByRole('listitem')
+        .map((entry) => entry.querySelector('[data-part="entry-name"]')?.textContent ?? null);
 }
 
 /** The panel lists and checks as it opens; the flush lets those answers land inside act. */
@@ -63,11 +73,60 @@ beforeEach(async () => {
 });
 
 describe('the origins panel', () => {
-    it('lists every origin in its table, the local one first', async () => {
+    it('lists every origin, the local one first, and counts them', async () => {
         await panel();
 
-        expect(screen.getByRole('cell', { name: /^Local/u })).toBeVisible();
-        expect(screen.getByRole('cell', { name: 'Team' })).toBeVisible();
+        expect(entryNames()).toEqual(['Local', 'Team']);
+        expect(screen.getByText('2 origins')).toHaveAttribute('role', 'status');
+    });
+
+    it('narrows by name or address, says how many are left and offers the way back', async () => {
+        await panel();
+        search('TEAM/API');
+
+        expect(entryNames()).toEqual(['Team']);
+        expect(screen.getByText('1 of 2 origins')).toBeVisible();
+
+        search('nothing like it');
+
+        expect(screen.getByText('No origins match the filter')).toBeVisible();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear the filter' }));
+
+        expect(entryNames()).toEqual(['Local', 'Team']);
+    });
+
+    it('narrows by state to the ones that do not answer', async () => {
+        vi.spyOn(fakeBridge.origin, 'check').mockResolvedValue(
+            success({ id: 'team', reachable: false }),
+        );
+
+        await panel();
+        fireEvent.pointerDown(screen.getByRole('combobox', { name: 'State' }), {
+            button: 0,
+            ctrlKey: false,
+            pointerType: 'mouse',
+        });
+        await act(() => {
+            fireEvent.click(screen.getByRole('option', { name: 'No response' }));
+
+            return Promise.resolve();
+        });
+
+        expect(entryNames()).toEqual(['Team']);
+    });
+
+    it('shows the same origins as cards, and remembers it', async () => {
+        await panel();
+        fireEvent.click(screen.getByRole('button', { name: 'Show as grid' }));
+
+        expect(byPart('page-grid')).toBeVisible();
+        expect(entryNames()).toEqual(['Local', 'Team']);
+        expect(pageViewStore.getState().shapes.origins).toBe('grid');
+
+        act(() => {
+            setPageShape('origins', 'list');
+        });
     });
 
     it('checks every remote origin when the tab opens, and paints the answer', async () => {
@@ -89,7 +148,8 @@ describe('the origins panel', () => {
         await panel();
 
         await vi.waitFor(() => {
-            expect(screen.getByRole('img', { name: 'No response' })).toBeVisible();
+            // Twice in the row: the column of the state and the line a narrow panel shows instead.
+            expect(screen.getAllByRole('img', { name: 'No response' })).toHaveLength(2);
         });
     });
 
@@ -160,15 +220,14 @@ describe('the origins panel', () => {
         });
     });
 
-    it('opens another origin from the menu of its row, through the order of the app', async () => {
+    it('opens another origin from its button, through the order of the app', async () => {
         const onSwitch = vi.fn();
 
         await panel(onSwitch);
 
-        expect(screen.getByRole('cell', { name: /^Local\s*Open$/u })).toBeVisible();
+        expect(screen.getByRole('listitem', { name: 'Local' })).toHaveTextContent('Opened');
 
-        rowMenuOf('Team');
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
         expect(onSwitch).toHaveBeenCalledWith('team');
     });
