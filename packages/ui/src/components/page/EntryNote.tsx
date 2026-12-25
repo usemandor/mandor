@@ -1,4 +1,5 @@
 import { cn } from '../../lib/cn.js';
+import { Tooltip } from '../tooltip/Tooltip.js';
 import { usePageEntry } from './page-shape.js';
 
 type EntryNoteProps = {
@@ -12,15 +13,16 @@ export function EntryNote({ children, yields = false }: EntryNoteProps) {
     const { shape } = usePageEntry();
 
     return (
-        <span
-            className={cn(
-                'truncate text-sm text-text-secondary',
-                yields && shape === 'list' && '@max-page-narrow:hidden',
-            )}
-            data-part="entry-note"
-            title={children}
-        >
-            {children}
-        </span>
+        <Tooltip content={children} whenCut>
+            <span
+                className={cn(
+                    'truncate text-sm text-text-secondary',
+                    yields && shape === 'list' && '@max-page-narrow:hidden',
+                )}
+                data-part="entry-note"
+            >
+                {children}
+            </span>
+        </Tooltip>
     );
 }

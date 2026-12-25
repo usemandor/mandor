@@ -93,12 +93,32 @@ describe('the entries of a page', () => {
         );
     });
 
-    it('says a cut name whole under the pointer', () => {
-        render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });
+    it.each(['Alpha', 'Three things'])(
+        'says «%s» whole under the pointer once its line cuts it',
+        async (text) => {
+            render(
+                <TooltipProvider delayDuration={0}>
+                    <Things onOpen={vi.fn()} />
+                </TooltipProvider>,
+            );
 
-        expect(screen.getByText('Alpha')).toHaveAttribute('title', 'Alpha');
-        expect(screen.getAllByText('Three things')[0]).toHaveAttribute('title', 'Three things');
-    });
+            const [line] = screen.getAllByText(text);
+
+            if (line === undefined) {
+                throw new Error(`no line says ${text}`);
+            }
+
+            fireEvent.pointerMove(line);
+            expect(screen.queryByRole('tooltip')).toBeNull();
+            fireEvent.pointerLeave(line);
+
+            // jsdom lays nothing out: the width of a text that does not fit is written by hand.
+            vi.spyOn(line, 'scrollWidth', 'get').mockReturnValue(200);
+            fireEvent.pointerMove(line);
+
+            await expect(screen.findByRole('tooltip')).resolves.toHaveTextContent(text);
+        },
+    );
 
     it('changes shape from one button that shows only the other one', () => {
         render(<Things onOpen={vi.fn()} />, { wrapper: TooltipProvider });

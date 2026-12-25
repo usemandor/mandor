@@ -1,3 +1,4 @@
+import { Tooltip } from '../tooltip/Tooltip.js';
 import { usePageEntry } from './page-shape.js';
 
 type EntryNameProps = {
@@ -9,13 +10,14 @@ export function EntryName({ children }: EntryNameProps) {
     const { nameId } = usePageEntry();
 
     return (
-        <span
-            className="truncate text-md font-semibold text-text-primary"
-            data-part="entry-name"
-            id={nameId}
-            title={children}
-        >
-            {children}
-        </span>
+        <Tooltip content={children} whenCut>
+            <span
+                className="truncate text-md font-semibold text-text-primary"
+                data-part="entry-name"
+                id={nameId}
+            >
+                {children}
+            </span>
+        </Tooltip>
     );
 }
