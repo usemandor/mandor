@@ -4,6 +4,7 @@ import type { SyncRequest } from '@mandor/transport-sync';
 
 import { dispatchItem } from '../../src/request/dispatch-item.js';
 import type { DialNetwork } from '../../src/network/network-for.js';
+import type { SentRequest } from '../../src/request/send-event.js';
 import { contextOf, inputOf, SIGNAL } from './support/dispatch-fixture.js';
 import { startSendFixture, TRANSPORT, type SendFixture } from './support/send-fixture.js';
 
@@ -108,5 +109,35 @@ describe('the most an answer may bring', () => {
         );
 
         expect(wire.maxResponseBytes).toBe(expected);
+    });
+});
+
+describe('what a send is told to have left with', () => {
+    it('leaves out what only described the connection, and says the length of the body', async () => {
+        const told: SentRequest[] = [];
+        const context = contextOf(fixture, (sent) => told.push(sent));
+
+        await dispatchItem(
+            context,
+            inputOf({
+                method: 'POST',
+                url: '{{baseUrl}}/echo',
+                headers: [
+                    { key: 'Expect', value: '100-continue', enabled: true },
+                    { key: 'Content-Length', value: '9', enabled: true },
+                    { key: 'X-Kept', value: '1', enabled: true },
+                ],
+                body: { type: 'text', content: 'hola' },
+            }),
+            {},
+            SIGNAL,
+        );
+
+        const sent = told.at(-1)?.headers ?? [];
+
+        expect(sent).toContainEqual(['X-Kept', '1']);
+        expect(sent).toContainEqual(['Content-Length', '4']);
+        expect(sent.map(([name]) => name)).not.toContain('Expect');
+        expect(fixture.received[0]).toMatchObject({ body: 'hola' });
     });
 });

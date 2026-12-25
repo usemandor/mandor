@@ -3,6 +3,7 @@ import { sendWithCookies } from '../cookie/send-with-cookies.js';
 import type { RedirectHop } from './redirect-hop.js';
 import { heldByGuard, redirectedRequest } from './redirected-request.js';
 import type { SyncRequest } from '../request/sync-request.js';
+import { headersOnWire } from '../request/wire-headers.js';
 import type { SyncResponse } from '../response/sync-response.js';
 import { SyncSendError } from '../send/sync-send-error.js';
 
@@ -43,7 +44,9 @@ export async function followRedirects(
     let current = request;
 
     for (;;) {
-        const response = await sendAuthorized(current, origin, (one) =>
+        // What a signature covers is what leaves, not what was typed about the connection.
+        const leaving = { ...current, headers: headersOnWire(current.headers, current.body) };
+        const response = await sendAuthorized(leaving, origin, (one) =>
             sendWithCookies(one, sendOne),
         );
 

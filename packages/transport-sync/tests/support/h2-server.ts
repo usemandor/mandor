@@ -14,6 +14,20 @@ function pem(name: string): string {
     return readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), 'tls', name), 'utf8');
 }
 
+/** What the server read of a request: its protocol, its headers and its body. */
+function sayBack(request: http2.Http2ServerRequest, response: http2.Http2ServerResponse): void {
+    const chunks: Buffer[] = [];
+
+    request.on('data', (chunk: Buffer) => chunks.push(chunk));
+    request.on('end', () => {
+        const body = Buffer.concat(chunks).toString();
+
+        response.end(
+            JSON.stringify({ version: request.httpVersion, headers: request.headers, body }),
+        );
+    });
+}
+
 /** `allowHTTP1` lets a client that offers only `http/1.1` in; by default the server speaks h2 alone. */
 export async function startH2Server({ allowHTTP1 = false } = {}): Promise<H2Server> {
     const server = http2.createSecureServer(
@@ -22,6 +36,12 @@ export async function startH2Server({ allowHTTP1 = false } = {}): Promise<H2Serv
             if (request.url === '/gzipped') {
                 response.writeHead(200, { 'content-encoding': 'gzip', 'x-served-by': 'h2' });
                 response.end(gzipSync('gzipped over h2'));
+
+                return;
+            }
+
+            if (request.url === '/said') {
+                sayBack(request, response);
 
                 return;
             }
