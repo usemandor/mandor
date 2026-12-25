@@ -1,52 +1,17 @@
-import {
-    isScalarType,
-    isSpecifiedScalarType,
-    Kind,
-    type GraphQLSchema,
-    type OperationDefinitionNode,
-    type VariableDefinitionNode,
-} from 'graphql';
-import {
-    collectVariables,
-    getVariablesJSONSchema,
-    type JSONSchema6,
-} from 'graphql-language-service';
+import { isInputType, typeFromAST, type GraphQLSchema, type VariableDefinitionNode } from 'graphql';
 
 import { runningOperation } from '../request/running-operation.js';
-
-/** What a custom scalar takes is the server's to decide, so any JSON value may be one. */
-const ANY_VALUE: JSONSchema6 = { type: ['string', 'number', 'boolean', 'object', 'array'] };
-
-/** GraphQL reads an integer written for an ID as its string, so a server takes both. */
-const ID_VALUE: JSONSchema6 = { type: ['string', 'integer'] };
-
-/** The scalars the schema reads more widely than the language service does by default. */
-function scalarSchemasOf(schema: GraphQLSchema): Record<string, JSONSchema6> {
-    const custom = Object.values(schema.getTypeMap()).filter(
-        (type) => isScalarType(type) && !isSpecifiedScalarType(type),
-    );
-
-    return { ID: ID_VALUE, ...Object.fromEntries(custom.map(({ name }) => [name, ANY_VALUE])) };
-}
-
-/** What the schema says of the types the operation declares; nothing while there is no schema. */
-function typesOf(operation: OperationDefinitionNode, schema: GraphQLSchema | null): JSONSchema6 {
-    if (schema === null) {
-        return {};
-    }
-
-    const types = collectVariables(schema, { kind: Kind.DOCUMENT, definitions: [operation] });
-
-    return getVariablesJSONSchema(types, { scalarSchemas: scalarSchemasOf(schema) });
-}
+import { inputSchemaOf, type Definitions, type VariableSchema } from './input-schema-of.js';
 
 /** What one variable must be: its type when the schema knows it, anything when it does not. */
-function propertyOf(types: JSONSchema6, name: string): JSONSchema6 | boolean {
-    const { properties } = types;
-    const known =
-        properties !== undefined && Object.hasOwn(properties, name) ? properties[name] : undefined;
+function propertyOf(
+    definition: VariableDefinitionNode,
+    schema: GraphQLSchema | null,
+    definitions: Definitions,
+): VariableSchema {
+    const type = schema === null ? undefined : typeFromAST(schema, definition.type);
 
-    return known ?? {};
+    return type !== undefined && isInputType(type) ? inputSchemaOf(type, definitions) : {};
 }
 
 function nameOf({ variable }: VariableDefinitionNode): string {
@@ -77,18 +42,19 @@ export function variablesSchemaOf(
         return null;
     }
 
-    const types = typesOf(operation, schema);
+    const definitions: Definitions = {};
+    const properties = Object.fromEntries(
+        declared.map((definition) => [
+            nameOf(definition),
+            propertyOf(definition, schema, definitions),
+        ]),
+    );
 
     return JSON.stringify({
         type: 'object',
-        properties: Object.fromEntries(
-            declared.map((definition) => [
-                nameOf(definition),
-                propertyOf(types, nameOf(definition)),
-            ]),
-        ),
+        properties,
         required: declared.filter(isRequired).map(nameOf),
         additionalProperties: false,
-        ...(types.definitions === undefined ? {} : { definitions: types.definitions }),
+        ...(Object.keys(definitions).length === 0 ? {} : { definitions }),
     });
 }

@@ -54,14 +54,14 @@ describe('the shape the variables of an operation must meet, with the schema of 
                     properties: {
                         name: { type: 'string' },
                         order: { enum: ['ASC', 'DESC', null] },
-                        tags: { items: { type: 'string' }, type: ['array', 'null'] },
+                        tags: { then: { items: { type: 'string' }, type: ['array', 'null'] } },
                     },
                     required: ['name'],
                 },
             },
             properties: {
                 filter: { $ref: '#/definitions/Filter' },
-                tags: { items: { type: 'string' }, type: 'array' },
+                tags: { then: { items: { type: 'string' }, type: 'array' } },
             },
             required: ['tags', 'filter'],
         });
