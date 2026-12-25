@@ -1,5 +1,6 @@
 import { bridge, createPendingWrites } from '@mandor/shell';
 
+import { docsStore } from '../docs-store.js';
 import { folderKey, keepFolderDescription } from './folder-description.js';
 import { takeReadTurn } from './take-read-turn.js';
 
@@ -53,6 +54,7 @@ async function writeNow(
 
     if (!result.ok) {
         REFUSED.add(key);
+        docsStore.getState().setError(result.error.code);
 
         return;
     }

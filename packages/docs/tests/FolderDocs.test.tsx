@@ -78,6 +78,21 @@ describe('the docs of a folder', () => {
 });
 
 describe('the words of a folder in the store', () => {
+    it('say why when disk does not take them, and stay as typed', async () => {
+        vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue({
+            ok: false,
+            error: { code: 'fs-write', message: 'no' },
+        });
+
+        scheduleFolderDescriptionWrite('events', 'pedidos/altas', 'tecleado');
+        await flushFolderDescriptionWrite('events', 'pedidos/altas');
+
+        expect(docsStore.getState().error).toBe('fs-write');
+        expect(docsStore.getState().folderDescriptions[folderKey('events', 'pedidos/altas')]).toBe(
+            'tecleado',
+        );
+    });
+
     it('are not read over while their write is still waiting', async () => {
         let disk = 'viejo';
 
