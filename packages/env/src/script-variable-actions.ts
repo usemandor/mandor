@@ -1,7 +1,7 @@
 import type { CoreBridge, ErrorCode, ScriptVariablePreview } from '@mandor/ipc';
-import { createLatestRead } from '@mandor/shell';
 
 import type { EnvSlice } from './env.slice.js';
+import { createLatestReadPerKey } from './lib/latest-read-per-key.js';
 import {
     droppedScriptVariables,
     readScriptVariables,
@@ -37,11 +37,11 @@ export function scriptVariableActions(
     update: Update,
     get: () => EnvSlice,
 ): ScriptVariableActions {
-    const ask = createLatestRead();
+    const ask = createLatestReadPerKey();
 
     return {
         readScriptVariables: async (workspaceId) => {
-            const latest = ask();
+            const latest = ask(workspaceId);
             const asked = get().scriptVariables;
             const read = await bridge.scripts.readVariables(workspaceId);
 

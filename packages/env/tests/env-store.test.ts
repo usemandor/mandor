@@ -79,6 +79,7 @@ describe('the environment store', () => {
     it('creates, lists, renames and deletes through the complete bridge contract', async () => {
         const store = createEnvStore(bridge());
 
+        await store.getState().load(WORKSPACE_ID);
         await store.getState().create(WORKSPACE_ID, 'Local');
         expect(store.getState().environments.map((entry) => entry.name)).toEqual(['Local']);
 
@@ -155,6 +156,7 @@ describe('the environment store', () => {
     it('writes the whole list of variables of one environment and reads it back', async () => {
         const store = createEnvStore(bridge());
 
+        await store.getState().load(WORKSPACE_ID);
         await store.getState().create(WORKSPACE_ID, 'Local');
         await store.getState().setVariables(WORKSPACE_ID, 'local', [
             { name: 'baseUrl', value: 'http://localhost:81/', enabled: true, secret: false },

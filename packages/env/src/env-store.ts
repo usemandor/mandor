@@ -1,9 +1,10 @@
 import type { CoreBridge, EnvironmentChanges } from '@mandor/ipc';
-import type { Variable } from '@mandor/schema';
+import type { Environment, Variable } from '@mandor/schema';
 import { bridge as rendererBridge, createLatestRead, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialEnvSlice, type EnvSlice } from './env.slice.js';
+import { createLatestReadPerKey } from './lib/latest-read-per-key.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
@@ -44,22 +45,28 @@ function actionsFor(
     const scripted = scriptVariableActions(bridge, set, get);
     // The list, the active ones and the variables on screen are of the workspace asked for last.
     const ask = createLatestRead();
+    const askList = createLatestReadPerKey();
 
-    const reload = async (workspaceId: string): Promise<void> => {
-        const latest = ask();
+    /**
+     * Reads again the list of a workspace after writing to it, and answers it. It reaches the
+     * screen only while that workspace is the one read: a field writes a while after it is typed
+     * in, so its write may land once the window holds another.
+     */
+    const reload = async (workspaceId: string): Promise<Environment[] | null> => {
+        const latest = askList(workspaceId);
         const result = await bridge.environment.list({ workspaceId });
-
-        if (!latest()) {
-            return;
-        }
 
         if (!result.ok) {
             set({ error: result.error.code });
 
-            return;
+            return null;
         }
 
-        set({ environments: result.value, error: null });
+        if (latest() && workspaceId === get().readWorkspaceId) {
+            set({ environments: result.value, error: null });
+        }
+
+        return result.value;
     };
 
     const setActive = async (workspaceId: string, environmentId: string | null): Promise<void> => {
@@ -92,12 +99,11 @@ function actionsFor(
                 return null;
             }
 
-            await reload(workspaceId);
-
+            const listed = await reload(workspaceId);
             const chosen = get().activeEnvironmentIds[workspaceId];
 
             // A choice naming an environment that is gone is no choice: the new one takes it.
-            if (!get().environments.some((each) => each.id === chosen)) {
+            if (listed !== null && !listed.some((each) => each.id === chosen)) {
                 await setActive(workspaceId, result.value.id);
             }
 
@@ -105,6 +111,7 @@ function actionsFor(
         },
         load: async (workspaceId) => {
             const latest = ask();
+            const latestList = askList(workspaceId);
             const [listed, active, preset, globals] = await Promise.all([
                 bridge.environment.list({ workspaceId }),
                 bridge.environment.loadActive(),
@@ -129,9 +136,12 @@ function actionsFor(
                 return;
             }
 
+            // A write of this workspace may have read its list again meanwhile: that one is newer.
+            const outdated = !latestList() && get().readWorkspaceId === workspaceId;
+
             set({
                 readWorkspaceId: workspaceId,
-                environments: listed.value,
+                environments: outdated ? get().environments : listed.value,
                 activeEnvironmentIds: active.value,
                 defaultEnvironmentIds: changedActive(
                     get().defaultEnvironmentIds,
