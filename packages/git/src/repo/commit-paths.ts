@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
 import { pathParts } from './path-parts.js';
+import { pathsOf } from './paths-of.js';
 import { stageFiles } from './stage-files.js';
 import { withPathspec } from './with-pathspec.js';
 
@@ -52,20 +53,42 @@ async function holdsChanges(root: string, parts: readonly string[][]): Promise<b
  * match»: a moved item hands over the path it left, which is gone from both once git has
  * already forgotten it. Those paths have nothing to commit and leave the list.
  */
-async function livePaths(root: string, paths: string[]): Promise<string[]> {
-    const alive: string[] = [];
+async function livePaths(root: string, paths: readonly string[]): Promise<string[]> {
+    const present = await Promise.all(paths.map((path) => onDisk(join(root, path))));
+    const gone = paths.filter((_, index) => present[index] !== true);
+    const tracked = await trackedPlaces(root, gone);
 
-    for (const path of paths) {
-        if ((await onDisk(join(root, path))) || (await isTracked(root, path))) {
-            alive.push(path);
+    return paths.filter((path, index) => present[index] === true || tracked.has(spelled(path)));
+}
+
+/**
+ * The files git holds under these paths and every folder above them. Asked a part of the list at
+ * a time: a process for each path would hold the turn of the repo for seconds after a big delete.
+ */
+async function trackedPlaces(root: string, paths: readonly string[]): Promise<Set<string>> {
+    const places = new Set<string>();
+
+    for (const part of pathParts(paths)) {
+        for (const file of pathsOf(await run(['ls-files', '-z', '--', ...part], root))) {
+            addWithFolders(places, file);
         }
     }
 
-    return alive;
+    return places;
 }
 
-async function isTracked(root: string, path: string): Promise<boolean> {
-    return (await run(['ls-files', '--', path], root)) !== '';
+function addWithFolders(places: Set<string>, file: string): void {
+    let place = file;
+
+    while (place !== '' && !places.has(place)) {
+        places.add(place);
+        place = place.slice(0, Math.max(place.lastIndexOf('/'), 0));
+    }
+}
+
+/** A path as git lists it: forward slashes, whatever the system that wrote it down. */
+function spelled(path: string): string {
+    return path.replaceAll('\\', '/');
 }
 
 function onDisk(path: string): Promise<boolean> {
