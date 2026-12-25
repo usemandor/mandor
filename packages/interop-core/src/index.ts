@@ -75,6 +75,7 @@ export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-
 export { cookieOfSetCookie, saysCookie, setCookieOf } from './format/set-cookie.js';
 export { documentYamlOf } from './format/document-yaml.js';
 export { exactJsonOf } from './format/exact-json.js';
+export { parsedSchema } from './format/parsed-schema.js';
 export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';

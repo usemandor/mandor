@@ -81,6 +81,7 @@ export const OUTLINE_LOSSES = [
     'pathParamDetailsDropped',
     'routeNotWritten',
     'rowsOnWhenRequired',
+    'schemaUnreadable',
     'schemasDropped',
     'scriptsNotCarried',
     'secretMarkDropped',

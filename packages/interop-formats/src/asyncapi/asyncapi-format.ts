@@ -26,7 +26,11 @@ export const asyncapiFormat: InteropFormat = {
             variables: 'noVariables',
             folders: 'foldersFlattened',
         },
-        message: { named: 'messageNamedByAddress', acknowledgement: 'acknowledgementDropped' },
+        message: {
+            named: 'messageNamedByAddress',
+            acknowledgement: 'acknowledgementDropped',
+            schemaUnreadable: 'schemaUnreadable',
+        },
     },
     sniff: sniffSoleFile(sniffAsyncapi),
     load: async () => (await import('./asyncapi-codec.js')).asyncapiCodec,

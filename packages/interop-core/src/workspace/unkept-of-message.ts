@@ -1,6 +1,7 @@
 import { type CollectionItem, eventOfMessage } from '@mandor/schema';
 import { z } from 'zod';
 
+import { isUnreadableSchema } from '../format/parsed-schema.js';
 import type { OutlineLoss } from './outline-kind.js';
 import type { UnkeptLevels } from './unkept-parts.js';
 
@@ -19,19 +20,22 @@ const socketIoPartsSchema = z.object({
     expectAck: z.unknown().optional(),
 });
 
+/** What any message holds that a format may lose, whatever its transport. */
+type HeldByMessage = { addressedApart: boolean; hasDetails: boolean; schema: string };
+
 /**
- * What a format loses of any message: where it ends up, the address it says apart from its name
- * and the details it has no place for.
+ * What a format loses of any message: where it ends up, the address it says apart from its name,
+ * the details it has no place for and a schema that does not read.
  */
 function addressedLossesOf(
-    addressedApart: boolean,
-    hasDetails: boolean,
+    { addressedApart, hasDetails, schema }: HeldByMessage,
     { message }: UnkeptLevels,
 ): (OutlineLoss | undefined)[] {
     return [
         message?.byName,
         ...(addressedApart ? [message?.named] : []),
         ...(hasDetails ? [message?.details] : []),
+        ...(isUnreadableSchema(schema) ? [message?.schemaUnreadable] : []),
     ];
 }
 
@@ -41,9 +45,10 @@ export function messageLossesOf(
     unkept: UnkeptLevels,
 ): (OutlineLoss | undefined)[] {
     const { channel, description, schema } = messagePartsSchema.parse(item.body);
+    const addressedApart = channel !== '' && channel !== item.name;
     const hasDetails = [channel, description, schema].some((part) => part !== '');
 
-    return addressedLossesOf(channel !== '' && channel !== item.name, hasDetails, unkept);
+    return addressedLossesOf({ addressedApart, hasDetails, schema }, unkept);
 }
 
 /** A Socket.IO message is addressed by its event, and may wait for the server to answer. */
@@ -58,7 +63,7 @@ export function socketIoLossesOf(
     const hasDetails = waits || [event, description, schema].some((part) => part !== '');
 
     return [
-        ...addressedLossesOf(addressedApart, hasDetails, unkept),
+        ...addressedLossesOf({ addressedApart, hasDetails, schema }, unkept),
         ...(waits ? [unkept.message?.acknowledgement] : []),
     ];
 }

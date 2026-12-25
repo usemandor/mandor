@@ -139,6 +139,20 @@ describe('what a format loses of an item', () => {
         expect(itemNoteOf(message({ expectAck }), rules)).toEqual({});
     });
 
+    it('says a schema that does not read, of a message of either transport', () => {
+        const rules: UnkeptLevels = {
+            ...NOTHING_KEPT_BACK,
+            message: { schemaUnreadable: 'schemaUnreadable' },
+        };
+
+        for (const each of [message, socketIoMessage]) {
+            expect(itemNoteOf(each({ schema: '{"type":' }), rules).unkept).toEqual([
+                'schemaUnreadable',
+            ]);
+            expect(itemNoteOf(each({ schema: '{"type":"object"}' }), rules)).toEqual({});
+        }
+    });
+
     it('has nothing to say of an item of any other kind', () => {
         const other: CollectionItem = { kind: 'grpc', name: 'Otro', tags: ['a'], body: {} };
 

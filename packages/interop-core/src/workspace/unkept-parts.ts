@@ -96,6 +96,8 @@ type UnkeptOfMessage = {
     named?: OutlineLoss;
     /** Set when the document has no place for the acknowledgement a message waits for. */
     acknowledgement?: OutlineLoss;
+    /** Set when the document writes the schema as it is read, and one that does not read is lost. */
+    schemaUnreadable?: OutlineLoss;
 };
 
 /** What a node of the outline says it loses, when it loses anything. */

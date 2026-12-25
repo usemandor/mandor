@@ -59,6 +59,7 @@
         "pathParamDetailsDropped": "{{format}} does not keep the description or whether the path variables of this request are on",
         "routeNotWritten": "{{format}} writes one operation for each method and address: a request that repeats one, or whose method it has no operation for, does not leave",
         "rowsOnWhenRequired": "{{format}} has no switch on a row: it comes back on when the document requires it, and off when not",
+        "schemaUnreadable": "{{format}} only carries schemas in valid JSON: the one here cannot be read and does not leave",
         "schemasDropped": "{{format}} keeps no schemas: the ones on this request do not leave",
         "scriptsNotCarried": "{{format}} does not take these scripts",
         "secretMarkDropped": "{{format}} has no secret variables: the mark does not leave, and neither does the value",

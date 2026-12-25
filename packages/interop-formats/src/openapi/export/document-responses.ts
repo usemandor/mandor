@@ -1,7 +1,6 @@
-import type { InteropResponseExample } from '@mandor/interop-core';
+import { type InteropResponseExample, parsedSchema } from '@mandor/interop-core';
 
 import { exampleValue } from './example-value.js';
-import { parsedSchema } from './parsed-schema.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
 const UNSAID_KEY = 'default';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsedSchema } from '../../../src/openapi/export/parsed-schema.js';
+import { isUnreadableSchema, parsedSchema } from '../../src/format/parsed-schema.js';
 
-describe('the schema of a status as the document speaks it', () => {
+describe('a schema as the object it is', () => {
     it('reads the text as the object it is', () => {
         expect(parsedSchema('{"type":"object"}')).toEqual({ type: 'object' });
     });
@@ -16,5 +16,15 @@ describe('the schema of a status as the document speaks it', () => {
         expect(parsedSchema('{"type":')).toBeUndefined();
         expect(parsedSchema('[1]')).toBeUndefined();
         expect(parsedSchema('"text"')).toBeUndefined();
+    });
+});
+
+describe('a schema no document can say', () => {
+    it.each(['{"type":', '[1]', '"text"', 'true'])('is one like %s', (schema) => {
+        expect(isUnreadableSchema(schema)).toBe(true);
+    });
+
+    it.each(['', '{}', '{"type":"object"}'])('is not one like %j', (schema) => {
+        expect(isUnreadableSchema(schema)).toBe(false);
     });
 });

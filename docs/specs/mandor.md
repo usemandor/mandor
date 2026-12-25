@@ -225,7 +225,8 @@ test falla si pierde algo sin declararlo.
   `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin
   comillas, un número que no cabe en 53 bits, `10.00`, JSON a medio escribir. Un payload JSON
   compacto vuelve con sangría. Dos conexiones, dos mensajes o dos schemas distintos con el mismo
-  nombre salen numerados (`(2)`); el que dos mensajes comparten sale una vez.
+  nombre salen numerados (`(2)`); el que dos mensajes comparten sale una vez. Un schema que no es
+  JSON válido no sale, y la lista lo dice (`schemaUnreadable`), aquí y en OpenAPI.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona

@@ -59,6 +59,7 @@
         "pathParamDetailsDropped": "{{format}} no guarda la descripción ni si están activas las variables de ruta de este request",
         "routeNotWritten": "{{format}} escribe una operación por método y dirección: un request que repite una, o cuyo método no tiene operación, no sale",
         "rowsOnWhenRequired": "{{format}} no tiene interruptor en las filas: vuelven encendidas si el documento las pide, y apagadas si no",
+        "schemaUnreadable": "{{format}} solo lleva esquemas en JSON válido: el que hay aquí no se puede leer y no sale",
         "schemasDropped": "{{format}} no guarda los esquemas de este request",
         "scriptsNotCarried": "{{format}} no lleva estos scripts",
         "secretMarkDropped": "{{format}} no tiene variables secretas: la marca no sale, ni el valor",

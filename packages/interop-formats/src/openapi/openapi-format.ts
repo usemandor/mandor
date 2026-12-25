@@ -37,6 +37,7 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
         lineMeta: 'lineDetailsDropped',
         pathParamOff: 'rowsOnWhenRequired',
         rowsOnOff: 'rowsOnWhenRequired',
+        schemaUnreadable: 'schemaUnreadable',
     },
 };
 

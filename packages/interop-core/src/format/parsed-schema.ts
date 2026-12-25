@@ -1,4 +1,4 @@
-import { isRecord } from '@mandor/interop-core';
+import { isRecord } from '../ir/is-record.js';
 
 /** The schema as the object it is, when the text it came as is one the document can speak. */
 export function parsedSchema(schema: string | undefined): Record<string, unknown> | undefined {
@@ -13,4 +13,9 @@ export function parsedSchema(schema: string | undefined): Record<string, unknown
     } catch {
         return undefined;
     }
+}
+
+/** Whether there is a schema and no document can say it: half written, or JSON that is no object. */
+export function isUnreadableSchema(schema: string): boolean {
+    return schema !== '' && parsedSchema(schema) === undefined;
 }
