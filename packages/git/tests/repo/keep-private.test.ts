@@ -119,6 +119,23 @@ describe('the private files of this copy, across a move from the origin', () => 
         expect(await run(['ls-files'], mine)).not.toContain('conflicts');
     });
 
+    /** Windows answers to it as the private directory: a new file there is created inside. */
+    it('takes away a private file the origin named by the short name of the directory', async () => {
+        const planted = 'MANDOR~1/conflicts/0123456789abcdef.json';
+
+        await sendAsNamed(planted);
+
+        const aside = await setPrivateAside(mine);
+
+        await fastForward(mine);
+        await restorePrivate(mine, aside);
+
+        expect([...aside.keys()]).toEqual([planted]);
+        await expect(readFile(join(mine, planted))).rejects.toThrow('ENOENT');
+        await expect(untrackPrivate(mine, 'untrack private files')).resolves.toBe(true);
+        expect(await run(['ls-files'], mine)).not.toContain('conflicts');
+    });
+
     it('commits nothing when the index holds no private file', async () => {
         const before = await run(['rev-parse', 'HEAD'], mine);
 
