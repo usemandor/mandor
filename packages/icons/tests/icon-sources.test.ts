@@ -14,6 +14,8 @@ type OwnSource = {
     base?: string | undefined;
     sha256: string;
     license: string;
+    considered: string[];
+    reason: string;
 };
 type Source = CodiconSource | OwnSource;
 type Intention = { state: 'candidate' | 'approved'; mirrored?: true; source: Source };
@@ -165,13 +167,14 @@ describe('the icon-sources manifest', () => {
         const notice = await readFile(join(packageRoot, 'NOTICE.md'), 'utf8');
         const rows = [
             ...notice.matchAll(
-                /^\|\s*`([a-z-]+)`\s*\|\s*(propia|simple-icons|derivada de `[a-z0-9-]+`)\s*\|/gm,
+                /^\|\s*`([a-z-]+)`\s*\|\s*(propia|simple-icons|derivada de `[a-z0-9-]+`)\s*\|(.*)\|$/gm,
             ),
         ].flatMap((match) => {
-            const name = match[1];
-            const origin = match[2];
+            const [, name, origin, reason] = match;
 
-            return name !== undefined && origin !== undefined ? [{ name, origin }] : [];
+            return name !== undefined && origin !== undefined && reason !== undefined
+                ? [{ name, origin, reason: reason.trim() }]
+                : [];
         });
         const nonCodicons = Object.entries(manifest.intentions)
             .filter(([, { source }]) => source.origin !== 'codicons')
@@ -181,7 +184,7 @@ describe('the icon-sources manifest', () => {
             nonCodicons.map(({ name }) => name).sort(),
         );
 
-        for (const { name, origin } of rows) {
+        for (const { name, origin, reason } of rows) {
             const source = nonCodicons.find((each) => each.name === name)?.source;
 
             if (source === undefined) {
@@ -189,6 +192,9 @@ describe('the icon-sources manifest', () => {
             }
 
             expectAsNoticed(name, origin, source);
+            expect(source.origin === 'codicons' ? '' : source.reason, `${name}: motivo`).toBe(
+                reason,
+            );
         }
     });
 });

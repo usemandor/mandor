@@ -148,7 +148,9 @@
                 "file": "authoring/console.svg",
                 "base": "codicons:terminal",
                 "sha256": "8d113af409fb361d8c5e23070d6a7918b8758952c80605eb1f082c6422fdf197",
-                "license": "CC-BY-4.0"
+                "license": "CC-BY-4.0",
+                "considered": ["terminal", "debug-console"],
+                "reason": "es terminal, que el paquete trae en un lienzo de 24; aquí va redibujado en el de 16."
             }
         },
         "connection": {
@@ -238,7 +240,9 @@
                 "origin": "own",
                 "file": "authoring/environment.svg",
                 "sha256": "9e91f6398ae4d7e160e87d849563b5ff73338822bf069924e95db128f19820a3",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["variable-group", "variable", "server-environment"],
+                "reason": "en Mandor una variable se escribe entre llaves, y {=} dice las variables y el valor que toman."
             }
         },
         "bell": {
@@ -265,7 +269,9 @@
                 "origin": "own",
                 "file": "authoring/export.svg",
                 "sha256": "693b3a22676856a3405db7ba5fd2a84061737d58cefa676a3a8f6c0422903523",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["export", "share", "chat-export"],
+                "reason": "export es una flecha suelta y share dice compartir; la bandeja hace pareja con la de importar."
             }
         },
         "external-link": {
@@ -311,7 +317,9 @@
                 "file": "authoring/format.svg",
                 "base": "codicons:wand",
                 "sha256": "580602b49a75368e7cf6f312023bbcd98dd4b6ca718e9dd3305409d5a3c8862a",
-                "license": "CC-BY-4.0"
+                "license": "CC-BY-4.0",
+                "considered": ["wand", "sparkle"],
+                "reason": "es wand con cada chispa en su propio trazo, para que el riel las mueva."
             }
         },
         "grip-vertical": {
@@ -329,7 +337,9 @@
                 "origin": "own",
                 "file": "authoring/graphql.svg",
                 "sha256": "d4267c5128d200a77afcab5bb21303a4610a8823bad25d9283b92292716a9147",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["symbol-structure"],
+                "reason": "es la marca del lenguaje, un hexágono con su triángulo, y ningún Codicon la dibuja."
             }
         },
         "headers": {
@@ -347,7 +357,9 @@
                 "origin": "own",
                 "file": "authoring/http.svg",
                 "sha256": "a60647f46c3cf1ba1adf9dc25dbc0942f3b0848ab480b622574692d7e200f1cd",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["globe"],
+                "reason": "globe dice la red o la web, no el protocolo; el dibujo lleva sus siglas."
             }
         },
         "import": {
@@ -356,7 +368,9 @@
                 "origin": "own",
                 "file": "authoring/import.svg",
                 "sha256": "258a18e4425eb313c4c8d073a511fca06d38e2667ef0834f50725774f7939e9e",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["download", "chat-import"],
+                "reason": "download dice bajar y chat-import es de un chat; la bandeja dice traer un documento."
             }
         },
         "info": {
@@ -447,7 +461,9 @@
                 "file": "authoring/origin-bitbucket.svg",
                 "sha256": "f4292708ca8517e1dac92971eaa90c615b85a463b053a2e60718346240a30fca",
                 "license": "CC0-1.0",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["repo"],
+                "reason": "es la marca del servidor, y repo no dice cuál de ellos."
             }
         },
         "origin-github": {
@@ -466,7 +482,9 @@
                 "file": "authoring/origin-gitlab.svg",
                 "sha256": "10e87e7ba6ad4bbc1221e6f42ff5a6dad07ef6e81a60e58cead75775047a53e5",
                 "license": "CC0-1.0",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["repo"],
+                "reason": "es la marca del servidor, y repo no dice cuál de ellos."
             }
         },
         "origin-local": {
@@ -604,7 +622,9 @@
                 "file": "authoring/transport-grpc.svg",
                 "sha256": "5898257439748a03cee8ed4f25c6d4a9580738f0745ecb308fe289e45529c431",
                 "license": "Mandor (MIT)",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["server-process"],
+                "reason": "es la marca del protocolo; server-process dice un proceso, no gRPC."
             }
         },
         "transport-mqtt": {
@@ -614,7 +634,9 @@
                 "file": "authoring/transport-mqtt.svg",
                 "sha256": "844cb6c74e17f67412aac42f62b112febd113130ce9283b02e97a8fa71504086",
                 "license": "CC0-1.0",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["broadcast"],
+                "reason": "es la marca del protocolo; broadcast dice emitir, no MQTT."
             }
         },
         "transport-socketio": {
@@ -624,7 +646,9 @@
                 "file": "authoring/transport-socketio.svg",
                 "sha256": "82ac8e89850d8fb1db33ab7b2d74772b6c9cfa71414215474f051a050945ff22",
                 "license": "CC0-1.0",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["plug"],
+                "reason": "es la marca de la biblioteca; plug dice conectar, no Socket.IO."
             }
         },
         "transport-sse": {
@@ -633,7 +657,9 @@
                 "origin": "own",
                 "file": "authoring/transport-sse.svg",
                 "sha256": "b715b88dabec9f6ed186cc5655330767dfda5d55baf6aefbd470aa62911bb2a4",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["broadcast"],
+                "reason": "broadcast dice emitir, no SSE, que no tiene logo: van sus siglas y una flecha."
             }
         },
         "transport-stomp": {
@@ -643,7 +669,9 @@
                 "file": "authoring/transport-stomp.svg",
                 "sha256": "39740182675d7d2cdf59c4de20fe956b079e9adf579f31ebc8e911c5652f4783",
                 "license": "Mandor (MIT)",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["server-process"],
+                "reason": "es la marca del protocolo; server-process dice un proceso, no STOMP."
             }
         },
         "transport-websocket": {
@@ -653,7 +681,9 @@
                 "file": "authoring/transport-websocket.svg",
                 "sha256": "cfa0ccfb19b365dc276b1bf35ed4b46f6a28ab3102e339612466c29aa12c05ae",
                 "license": "Mandor (MIT)",
-                "ownWeight": true
+                "ownWeight": true,
+                "considered": ["plug"],
+                "reason": "es la marca del protocolo; plug dice conectar, no WebSocket."
             }
         },
         "warning": {
@@ -906,7 +936,9 @@
                 "origin": "own",
                 "file": "authoring/json.svg",
                 "sha256": "a34fa63578bac00f78e8610169a523f29fd5187cb23770be309f18ca6337e40a",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["json"],
+                "reason": "sus llaves solas dicen variables en Mandor, así que JSON lleva además su nombre."
             }
         },
         "binary": {
@@ -942,7 +974,9 @@
                 "origin": "own",
                 "file": "authoring/docs.svg",
                 "sha256": "a84f59cc9fc3dfd01a05aeea673bd2f61cc1c1ce26aaaf5b9119e118e4d9659f",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["book"],
+                "reason": "book es demasiado simple: ni líneas ni la hoja que el riel pasa."
             }
         },
         "text": {
@@ -960,7 +994,9 @@
                 "origin": "own",
                 "file": "authoring/form.svg",
                 "sha256": "ee1d02caa9d546615d70b5d833c992a6a70d10277520e41a5c2815b0122d9390",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["table"],
+                "reason": "table es una rejilla de datos, no los campos de un formulario."
             }
         },
         "urlencoded": {
@@ -969,7 +1005,9 @@
                 "origin": "own",
                 "file": "authoring/urlencoded.svg",
                 "sha256": "75d72c1343e565eb24e9eb32205c11a3cd76a308bbce69c2b6dac8c13417693f",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["percentage", "symbol-parameter"],
+                "reason": "percentage y symbol-parameter son demasiado simples; el & dice pares clave y valor."
             }
         },
         "params": {
@@ -978,7 +1016,9 @@
                 "origin": "own",
                 "file": "authoring/urlencoded.svg",
                 "sha256": "75d72c1343e565eb24e9eb32205c11a3cd76a308bbce69c2b6dac8c13417693f",
-                "license": "Mandor (MIT)"
+                "license": "Mandor (MIT)",
+                "considered": ["percentage", "symbol-parameter"],
+                "reason": "percentage y symbol-parameter son demasiado simples; el & dice los pares de una dirección."
             }
         },
         "generate": {

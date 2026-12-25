@@ -7,28 +7,31 @@ fijado; este paquete no redistribuye los SVG del proveedor ni su fuente tipográ
 
 Intenciones con otra fuente (no provienen de Codicons):
 
-| Intención             | Origen                 | Motivo                                                                 |
-| --------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| `http`                | propia                 | sello con el texto del protocolo; Codicons no lo ofrece                |
-| `json`                | propia                 | su nombre con la O hecha de llaves; solas, las llaves son variables    |
-| `environment`         | propia                 | llaves con un igual: las variables y el valor que toman                |
-| `import`              | propia                 | bandeja con flecha que entra; el gesto de traer un documento, no bajar |
-| `export`              | propia                 | bandeja con flecha que sale; el gesto de llevar un documento, no subir |
-| `graphql`             | propia                 | hexágono con su triángulo, el gesto del lenguaje; Codicons no lo tiene |
-| `origin-bitbucket`    | simple-icons           | marca oficial del servidor, llevada a 16×16                            |
-| `origin-gitlab`       | simple-icons           | marca oficial del servidor, llevada a 16×16                            |
-| `transport-grpc`      | propia                 | del símbolo de gRPC: dos rombos y la flecha                            |
-| `transport-mqtt`      | simple-icons           | marca oficial del protocolo, llevada a 16×16                           |
-| `transport-socketio`  | simple-icons           | marca oficial del protocolo, llevada a 16×16                           |
-| `transport-sse`       | propia                 | SSE no tiene logo: sus letras y una flecha de una vía                  |
-| `transport-stomp`     | propia                 | de la bota del logo de STOMP                                           |
-| `transport-websocket` | propia                 | a partir del símbolo de WebSocket                                      |
-| `console`             | derivada de `terminal` | el `terminal` de Codicons, de su rejilla de 24 a la de 16              |
-| `docs`                | propia                 | libro abierto con una hoja que se mueve; Codicons no lo ofrece         |
-| `form`                | propia                 | campos de formulario; Codicons no lo ofrece                            |
-| `format`              | derivada de `wand`     | la varita de Codicons con cada chispa en su trazo, para moverlas       |
-| `urlencoded`          | propia                 | pares clave y valor unidos por &; Codicons no los ofrece               |
-| `params`              | propia                 | el mismo &: los pares que lleva una dirección                          |
+Un icono se busca primero en Codicons. El motivo de cada fila es el `reason` del manifiesto, que
+además nombra en `considered` los Codicons que se miraron.
+
+| Intención             | Origen                 | Motivo                                                                                         |
+| --------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `http`                | propia                 | globe dice la red o la web, no el protocolo; el dibujo lleva sus siglas.                       |
+| `json`                | propia                 | sus llaves solas dicen variables en Mandor, así que JSON lleva además su nombre.               |
+| `environment`         | propia                 | en Mandor una variable se escribe entre llaves, y {=} dice las variables y el valor que toman. |
+| `import`              | propia                 | download dice bajar y chat-import es de un chat; la bandeja dice traer un documento.           |
+| `export`              | propia                 | export es una flecha suelta y share dice compartir; la bandeja hace pareja con la de importar. |
+| `graphql`             | propia                 | es la marca del lenguaje, un hexágono con su triángulo, y ningún Codicon la dibuja.            |
+| `origin-bitbucket`    | simple-icons           | es la marca del servidor, y repo no dice cuál de ellos.                                        |
+| `origin-gitlab`       | simple-icons           | es la marca del servidor, y repo no dice cuál de ellos.                                        |
+| `transport-grpc`      | propia                 | es la marca del protocolo; server-process dice un proceso, no gRPC.                            |
+| `transport-mqtt`      | simple-icons           | es la marca del protocolo; broadcast dice emitir, no MQTT.                                     |
+| `transport-socketio`  | simple-icons           | es la marca de la biblioteca; plug dice conectar, no Socket.IO.                                |
+| `transport-sse`       | propia                 | broadcast dice emitir, no SSE, que no tiene logo: van sus siglas y una flecha.                 |
+| `transport-stomp`     | propia                 | es la marca del protocolo; server-process dice un proceso, no STOMP.                           |
+| `transport-websocket` | propia                 | es la marca del protocolo; plug dice conectar, no WebSocket.                                   |
+| `console`             | derivada de `terminal` | es terminal, que el paquete trae en un lienzo de 24; aquí va redibujado en el de 16.           |
+| `docs`                | propia                 | book es demasiado simple: ni líneas ni la hoja que el riel pasa.                               |
+| `form`                | propia                 | table es una rejilla de datos, no los campos de un formulario.                                 |
+| `format`              | derivada de `wand`     | es wand con cada chispa en su propio trazo, para que el riel las mueva.                        |
+| `urlencoded`          | propia                 | percentage y symbol-parameter son demasiado simples; el & dice pares clave y valor.            |
+| `params`              | propia                 | percentage y symbol-parameter son demasiado simples; el & dice los pares de una dirección.     |
 
 Las derivadas son obras derivadas del arte CC-BY-4.0 del proveedor; las de
 [simple-icons](https://github.com/simple-icons/simple-icons) son CC0 1.0; las propias son obra

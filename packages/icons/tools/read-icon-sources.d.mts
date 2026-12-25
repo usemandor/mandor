@@ -6,6 +6,9 @@ export type IconSourceEntry = {
               origin: 'own' | 'derived';
               file: string;
               base?: string | undefined;
+              /** The Codicons looked at before drawing, and why none of them serves. */
+              considered?: string[] | undefined;
+              reason?: string | undefined;
               /** A brand or a filled shape: it owes the box of the standard, not its stroke. */
               ownWeight?: boolean | undefined;
               sha256: string;

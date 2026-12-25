@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { checkCodiconPriority } from './check-codicon-priority.mjs';
 import { checkIconStandard } from './check-icon-standard.mjs';
+import { readCodiconCatalogue } from './read-codicon-catalogue.mjs';
 
 const PROVIDER = '@vscode/codicons';
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,18 +36,24 @@ async function readIntention(name, entry, root, providerRoot) {
         throw new Error(`${name}: sha256 does not match the cited source`);
     }
 
-    if (source.origin !== 'codicons') {
-        checkIconStandard(name, svg, { ownWeight: source.ownWeight === true });
+    return { ...entry, svg };
+}
+
+/** What a drawing that is not a Codicon owes: that none served, and the standard they keep. */
+function checkOwnDrawing(name, { source, svg }, catalogue) {
+    if (source.origin === 'codicons') {
+        return;
     }
 
-    return { ...entry, svg };
+    checkCodiconPriority(name, source, catalogue);
+    checkIconStandard(name, svg, { ownWeight: source.ownWeight === true });
 }
 
 /**
  * Reads the manifest and returns each intent with the bytes of its source: the pinned provider
  * must be the installed one, each hash must match what is cited, each derivative must declare
- * its base and each drawing that is not a Codicon must keep their standard. Anything that does
- * not add up fails with the name of the intent.
+ * its base, and each drawing that is not a Codicon must say why none serves and keep their
+ * standard. Anything that does not add up fails with the name of the intent.
  */
 export async function readIconSources(options = {}) {
     const root = options.packageRoot ?? packageRoot;
@@ -64,10 +72,12 @@ export async function readIconSources(options = {}) {
         );
     }
 
+    const catalogue = await readCodiconCatalogue(providerRoot);
     const intentions = {};
 
     for (const [name, entry] of Object.entries(manifest.intentions)) {
         intentions[name] = await readIntention(name, entry, root, providerRoot);
+        checkOwnDrawing(name, intentions[name], catalogue);
     }
 
     return { provider: manifest.provider, intentions };
