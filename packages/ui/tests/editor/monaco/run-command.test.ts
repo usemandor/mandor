@@ -1,5 +1,5 @@
 import { editor } from 'monaco-editor/editor/editor.api.js';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorLanguage } from '../../../src/editor/editor-language.js';
 import { constructionOptions } from '../../../src/editor/monaco/construction-options.js';
@@ -59,6 +59,45 @@ describe('laying out the text of an editor', () => {
         expect(html.getValue()).toBe(
             '<!doctype html>\n<html>\n    <head>\n        <title>t</title>\n    </head>\n    <body>\n        <p>x</p>\n    </body>\n</html>',
         );
+    });
+
+    /** The library that lays markup out loads on first use: the person keeps typing meanwhile. */
+    it('lays out what was typed while the layout was on its way', async () => {
+        const shown = mounted('<a><b/></a>', 'xml');
+        const running = runCommand(shown, 'format');
+
+        shown.setValue('<a><b/><c/></a>');
+
+        await expect(running).resolves.toBe(true);
+        expect(shown.getValue()).toBe('<a>\n    <b />\n    <c />\n</a>');
+    });
+
+    it('does not touch a text that keeps changing while it is laid out', async () => {
+        const shown = mounted('<a><b/></a>', 'xml');
+        const model = shown.getModel();
+
+        if (model === null) {
+            throw new Error('no document');
+        }
+
+        const read = model.getValue.bind(model);
+        // Whoever reads the text to lay it out finds it changed once more.
+        const typing = vi.spyOn(model, 'getValue').mockImplementation(() => {
+            const text = read();
+
+            queueMicrotask(() => {
+                if (!model.isDisposed()) {
+                    model.setValue(`${text}<!-- more -->`);
+                }
+            });
+
+            return text;
+        });
+
+        await expect(runCommand(shown, 'format')).resolves.toBe(false);
+        typing.mockRestore();
+        // Still on one line: what kept arriving is there, and no layout was written over it.
+        expect(shown.getValue()).toMatch(/^<a><b\/><\/a>(?:<!-- more -->)+$/u);
     });
 
     /** Laying out a broken text would carry the error away from where the person left it. */
