@@ -78,6 +78,7 @@ export {
     selectTabs,
 } from './selectors.js';
 export { shellStore, type ShellStore } from './shell-store.js';
+export { allResources, takenTabIds } from './workspace/parked-layouts.js';
 export { revealInSidebar } from './sidebar/reveal-in-sidebar.js';
 export { DEFAULT_SHORTCUTS } from './shortcut/default-shortcuts.js';
 export { isApplePlatform } from './shortcut/apple-platform.js';
