@@ -263,6 +263,30 @@ describe('the card of the import queue (ExchangeCards)', () => {
         expect(openWorkspace).toHaveBeenCalledExactlyOnceWith('shop');
     });
 
+    it('waits for a pointer that came to it, not for the one it came out under', async () => {
+        await open([importRow('a', { state: 'running' })]);
+        vi.useFakeTimers();
+        told([importRow('a', { state: 'done' })]);
+
+        const shown = byPart('corner-card');
+
+        fireEvent.pointerMove(shown, { movementX: 0, movementY: 0 });
+        fireEvent.pointerMove(shown, { movementX: 2, movementY: 0 });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(3000);
+        });
+
+        expect(shown.dataset['state']).toBe('open');
+
+        fireEvent.pointerLeave(shown);
+        fireEvent.pointerMove(shown, { movementX: 0, movementY: 0 });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(900);
+        });
+
+        expect(shown.dataset['state']).toBe('closed');
+    });
+
     it('leaves by itself once everything is in, and waits while someone is on it', async () => {
         const forget = vi.spyOn(bridge.import, 'forget');
 

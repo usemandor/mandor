@@ -1,5 +1,5 @@
 import { fireAndForget } from '@mandor/shell';
-import { useEffect, type RefObject } from 'react';
+import { useEffect, type RefCallback } from 'react';
 
 import { useCardLeave } from '../../card/hooks/useCardLeave.js';
 import { forgetRows } from '../lib/forget-rows.js';
@@ -13,7 +13,7 @@ const LANDED = new Set(['done'] as const);
  * next import would count it as its own.
  */
 export function useQueueLeave(stage: QueueStage): {
-    card: RefObject<HTMLElement | null>;
+    card: RefCallback<HTMLElement>;
     leaving: boolean;
 } {
     useEffect(() => {
