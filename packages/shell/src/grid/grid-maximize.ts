@@ -17,8 +17,8 @@ export function maximizedGrid(grid: GridNode, groupId: string | null): GridNode 
 }
 
 /**
- * The group that stays maximised once the window changed. It does not when it left the window, nor
- * when a group appeared: what was made has to be seen.
+ * The group that stays maximised once the window changed. It does while the focus is on it and no
+ * group appeared: whatever takes the person to another group, or makes one, has to be seen.
  */
 export function stillMaximized(
     before: GridNode,
@@ -27,8 +27,9 @@ export function stillMaximized(
 ): string | null {
     const had = new Set(leavesOf(before).map((leaf) => leaf.id));
     const now = leavesOf(layout.grid).map((leaf) => leaf.id);
+    const seen = layout.activeGroupId === groupId && now.every((id) => had.has(id));
 
-    if (groupId === null || !now.includes(groupId) || now.some((id) => !had.has(id))) {
+    if (groupId === null || !seen || !now.includes(groupId)) {
         return null;
     }
 

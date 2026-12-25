@@ -2,7 +2,7 @@ import { MessagesProvider } from '@mandor/i18n';
 import { leavesOf, ROOT_GROUP_ID, type GridNode } from '@mandor/ipc';
 import { dragTabOnto, holdDrag } from '@mandor/shell/testing';
 import { TooltipProvider } from '@mandor/ui';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -135,6 +135,21 @@ describe('dragging inside a maximised group', () => {
             ],
         });
         expect(sizesOf(shellStore.getState().grid)).toEqual(sizes);
+        expect(shellStore.getState().maximizedGroupId).toBeNull();
+    });
+});
+
+describe('opening something of another group while one is maximised', () => {
+    it('draws the whole window again, with that group in front', () => {
+        const { right } = maximized();
+        const { container } = draw();
+
+        act(() => {
+            shellStore.getState().openTab(ROOT_GROUP_ID, tabFor('two'));
+        });
+
+        expect(container.querySelectorAll('.dv-groupview')).toHaveLength(2);
+        expect(shellStore.getState().activeGroupId).toBe(right);
         expect(shellStore.getState().maximizedGroupId).toBeNull();
     });
 });
