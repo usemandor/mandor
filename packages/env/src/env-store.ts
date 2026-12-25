@@ -8,6 +8,8 @@ import { createLatestReadPerKey } from './lib/latest-read-per-key.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
+    /** Lets go of the code of the last failure, once it was told. */
+    clearError: () => void;
     /** The id of the environment it made, or null when the bridge refused. */
     create: (workspaceId: string, name: string) => Promise<string | null>;
     load: (workspaceId: string) => Promise<void>;
@@ -90,6 +92,9 @@ function actionsFor(
 
     const actions: EnvActions & ScriptVariableActions = {
         ...scripted,
+        clearError: () => {
+            set({ error: null });
+        },
         create: async (workspaceId, name) => {
             const result = await bridge.environment.create({ workspaceId, name });
 

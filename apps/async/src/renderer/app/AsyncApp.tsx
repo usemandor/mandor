@@ -3,7 +3,7 @@
 // jscpd:ignore-start
 import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
-import { ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
+import { EnvironmentFailures, ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
 import { QueueCard } from '@mandor/exchange';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import { ConflictToasts, openOriginsTab, useOriginBoot } from '@mandor/repos';
@@ -66,6 +66,7 @@ export function AsyncApp() {
                 <DocCommands />
                 <ManagedEnvironments />
                 <ScriptVariableCommands />
+                <EnvironmentFailures />
                 <WorkspaceCollection />
                 <WorkspaceDocs />
                 <WorkspaceConnections />

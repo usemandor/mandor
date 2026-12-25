@@ -6,6 +6,7 @@ export { EnvironmentSelect } from './components/picker/EnvironmentSelect.js';
 export { ForgetScriptVariablesButton } from './components/commands/ForgetScriptVariablesButton.js';
 export { EnvironmentsDialog } from './components/dialog/EnvironmentsDialog.js';
 export { ManagedEnvironments } from './components/dialog/ManagedEnvironments.js';
+export { EnvironmentFailures } from './components/notice/EnvironmentFailures.js';
 export { AddressField } from './components/field/AddressField.js';
 export { EntryLineRow } from './components/entry/EntryLineRow.js';
 export { KeyValueTable } from './components/key-value/KeyValueTable.js';
