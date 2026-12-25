@@ -1,6 +1,6 @@
 import { itemPartsOf, loadCollection } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
-import { REQUEST_ITEM_KIND, type RequestItem } from '@mandor/schema';
+import type { RequestItem } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
@@ -65,7 +65,7 @@ export async function writeExampleParts(
     const written = await bridge.collections.writeItem({
         fields: {
             examples: next.examples.length === 0 ? undefined : next.examples,
-            kind: REQUEST_ITEM_KIND,
+            kind: disk.kind,
             name: disk.name,
             // An old file kept a schema per status here; its examples were read carrying them.
             ...(Object.hasOwn(read.value, 'responseSchemas') && { responseSchemas: undefined }),
