@@ -16,12 +16,15 @@ import { MESSAGE_KINDS } from './message-kinds.js';
  * channel the payload names among the others. The messages of the workspace are read on demand —
  * the first inbound frame of a channel pays one read per message until the channel answers — and
  * what was read stays in the store, so the second frame of the same channel asks nothing. One no
- * message declares is remembered as silence until the tree changes or an item is written.
+ * message declares is remembered as silence until the tree changes or an item is written; a
+ * search that one of those caught halfway looked at the old tree, so it is not remembered.
  */
 export function registerMessageSchemas(): () => void {
     const missing = new Set<string>();
+    let changes = 0;
 
     function forget(): void {
+        changes += 1;
         missing.clear();
     }
 
@@ -46,9 +49,10 @@ export function registerMessageSchemas(): () => void {
                     return undefined;
                 }
 
+                const before = changes;
                 const read = await readUntil(kind, channel);
 
-                if (read === undefined) {
+                if (read === undefined && changes === before) {
                     missing.add(asked);
                 }
 

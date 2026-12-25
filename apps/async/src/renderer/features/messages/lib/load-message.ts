@@ -20,9 +20,15 @@ export function messageOf(fields: unknown): HeldMessage | null {
     }
 }
 
+type ItemParts = NonNullable<ReturnType<typeof itemPartsOf>>;
+
+/** The reads in flight, for whoever asks for an item while another one is bringing it. */
+const READING = new Map<string, Promise<ErrorCode | null>>();
+
 /**
  * Brings one item off disk, once. The guard is taken before the first await, so the second view
- * of the same item finds the read already in flight and waits for the answer of the first.
+ * of the same item finds the read already in flight and waits for it. The fault is answered to
+ * the first one only, so it is told once.
  */
 export async function loadMessage(resource: string): Promise<ErrorCode | null> {
     const parts = itemPartsOf(resource);
@@ -33,10 +39,25 @@ export async function loadMessage(resource: string): Promise<ErrorCode | null> {
     }
 
     if (state.reading.includes(resource)) {
+        await READING.get(resource);
+
         return null;
     }
 
-    state.beginRead(resource);
+    const read = readMessage(resource, parts).finally(() => {
+        // Leaving the origin starts the guard over: a later read may own the place by now.
+        if (READING.get(resource) === read) {
+            READING.delete(resource);
+        }
+    });
+
+    READING.set(resource, read);
+
+    return read;
+}
+
+async function readMessage(resource: string, parts: ItemParts): Promise<ErrorCode | null> {
+    messagesStore.getState().beginRead(resource);
 
     const result = await asyncBridge.collections.readItem({
         path: parts.path,
