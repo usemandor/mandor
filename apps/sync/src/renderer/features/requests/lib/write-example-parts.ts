@@ -31,14 +31,15 @@ function patchWindow(itemResource: string, parts: ExampleParts): void {
 /**
  * The one place that writes the examples of a request, each with the schema of its answer. It
  * reads the file fresh, so what another view saved a moment ago is not stepped on, hands the
- * examples to `change`, and writes back only them. The request draft in the window and the
+ * examples to `change`, and writes back only them. A change that answers `null` found the file
+ * without what it was for: nothing is written, and that is what is answered. The request draft in the window and the
  * file's other keys are not its business. Once it is written the tree is read again, so the
  * examples under the request are the ones now on disk. Answers the code of the refusal, or
  * nothing once it is written.
  */
 export async function writeExampleParts(
     itemResource: string,
-    change: (parts: ExampleParts) => ExampleParts,
+    change: (parts: ExampleParts) => ExampleParts | null,
 ): Promise<ErrorCode | null> {
     const parts = itemPartsOf(itemResource);
 
@@ -61,7 +62,12 @@ export async function writeExampleParts(
         return 'fs-read';
     }
 
-    const next: ExampleParts = change({ examples: disk.examples });
+    const next = change({ examples: disk.examples });
+
+    if (next === null) {
+        return 'not-found';
+    }
+
     const written = await bridge.collections.writeItem({
         fields: {
             examples: next.examples.length === 0 ? undefined : next.examples,

@@ -86,7 +86,7 @@ export async function moveExample(resource: string, target: string): Promise<Err
     }
 
     if (found.example === undefined) {
-        return null;
+        return 'not-found';
     }
 
     const carried = await carry(found.example, { item, key: parts.key }, target);

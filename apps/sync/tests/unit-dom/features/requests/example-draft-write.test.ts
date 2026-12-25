@@ -118,6 +118,25 @@ describe('the draft of an example', () => {
         expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
     });
 
+    /** Deleted here or by another machine while it was being typed into: saving asks to keep it. */
+    it('saving puts back an example the file no longer holds', async () => {
+        fileHolds([MISSING]);
+
+        const writeItem = vi
+            .spyOn(window.mandor.collections, 'writeItem')
+            .mockResolvedValue(success({}));
+
+        editExample(RESOURCE, { ...CREATED, status: '200' });
+
+        await expect(saveExample(RESOURCE)).resolves.toBeNull();
+
+        expect((writeItem.mock.calls[0]?.[0] as WriteCall).fields?.examples).toEqual([
+            MISSING,
+            { ...CREATED, status: '200' },
+        ]);
+        expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
+    });
+
     it('a refusal puts the draft back and answers the code', async () => {
         fileHolds([CREATED, MISSING]);
         vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue({

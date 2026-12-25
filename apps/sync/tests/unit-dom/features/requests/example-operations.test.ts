@@ -127,6 +127,18 @@ describe('what the tree does to the examples of a request', () => {
             expect(writeItem).not.toHaveBeenCalled();
         });
 
+        it('says an example the file lost is not there, and leaves its draft', async () => {
+            const writeItem = writes();
+            const gone = exampleResource('Local', 'local', 'crear-pedido', 'Nada');
+
+            requestsStore.getState().setExampleDraft(gone, { example: FIRST });
+
+            await expect(renameExample(gone, 'Alta')).resolves.toBe('not-found');
+
+            expect(writeItem).not.toHaveBeenCalled();
+            expect(requestsStore.getState().exampleDrafts[gone]).toBeDefined();
+        });
+
         it('answers the refusal and moves nothing', async () => {
             refusing();
             requestsStore.getState().setExampleDraft(CREATED, { example: FIRST });
@@ -156,15 +168,13 @@ describe('what the tree does to the examples of a request', () => {
             expect(shellStore.getState().resources[copy]?.tabs).toHaveLength(1);
         });
 
-        it('copies nothing the file lost', async () => {
+        it('says an example the file lost is not there, and writes nothing', async () => {
             const writeItem = writes();
+            const gone = exampleResource('Local', 'local', 'crear-pedido', 'Nada');
 
-            await duplicateExample(
-                exampleResource('Local', 'local', 'crear-pedido', 'Nada'),
-                'copy',
-            );
+            await expect(duplicateExample(gone, 'copy')).resolves.toBe('not-found');
 
-            expect(namesWritten(writeItem)).toEqual(['Creado', 'Roto', 'Vacio']);
+            expect(writeItem).not.toHaveBeenCalled();
         });
     });
 

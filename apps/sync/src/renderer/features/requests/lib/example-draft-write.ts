@@ -23,12 +23,20 @@ export function exampleAt(
     return index === -1 ? undefined : request.examples[index];
 }
 
+/**
+ * The examples with one in the place of the key's. One the file no longer holds, deleted or
+ * renamed elsewhere, goes back at the end: saving it is asking for it to be kept.
+ */
 function replaced(
     examples: RequestExample[],
     key: string,
     example: RequestExample,
 ): RequestExample[] {
     const index = exampleKeys(examples).indexOf(key);
+
+    if (index === -1) {
+        return [...examples, example];
+    }
 
     return examples.map((each, at) => (at === index ? example : each));
 }

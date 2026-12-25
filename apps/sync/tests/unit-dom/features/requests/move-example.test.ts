@@ -115,12 +115,12 @@ describe('an example carried to another request (moveExample)', () => {
         expect(writeItem).not.toHaveBeenCalled();
     });
 
-    it('does nothing onto its own request, or when it is no longer there', async () => {
+    it('does nothing onto its own request, and says when it is no longer there', async () => {
         files({ crear: [OTHER], listar: [] });
         const writeItem = writes();
 
         await expect(moveExample(CREATED, FROM)).resolves.toBeNull();
-        await expect(moveExample(CREATED, TO)).resolves.toBeNull();
+        await expect(moveExample(CREATED, TO)).resolves.toBe('not-found');
         await expect(moveExample('not a resource', TO)).resolves.toBeNull();
         expect(writeItem).not.toHaveBeenCalled();
     });

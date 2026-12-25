@@ -64,7 +64,7 @@ export async function renameExample(resource: string, name: string): Promise<Err
         const index = exampleKeys(disk.examples).indexOf(parts.key);
 
         if (index === -1) {
-            return disk;
+            return null;
         }
 
         renamed = uniqueExampleName(
@@ -107,7 +107,7 @@ export async function duplicateExample(resource: string, copy: string): Promise<
         const original = disk.examples[index];
 
         if (original === undefined) {
-            return disk;
+            return null;
         }
 
         made = uniqueExampleName(disk.examples, `${original.name} ${copy}`);
