@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { diskText } from '../../src/repo/known-texts.js';
+import { diskText, rememberLeft, rememberText, windowText } from '../../src/repo/known-texts.js';
 import { onCommitted } from '../../src/repo/commit-events.js';
 import { reshapeRepo } from '../../src/repo/reshape-repo.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
@@ -67,6 +67,18 @@ describe('changing the shape of the repo', () => {
 
         expect(await repo.subjects()).toEqual(['delete item a', 'create item a', 'init repo']);
         expect(await repo.dirty()).toBe('');
+    });
+
+    it('forgets the text of a file the origin took away once one is made in its place', async () => {
+        rememberText(repo.root(), 'a.yaml', 'old\n');
+        rememberLeft(repo.root(), 'a.yaml', null);
+
+        await reshapeRepo(
+            { root: repo.root(), paths: ['a.yaml'], change: { kind: 'create-item', name: 'a' } },
+            () => repo.write('a.yaml', 'new\n'),
+        );
+
+        expect(windowText(repo.root(), 'a.yaml')).toBe('new\n');
     });
 
     it('tells the world the commit landed', async () => {

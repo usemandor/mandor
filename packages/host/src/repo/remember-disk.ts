@@ -21,14 +21,17 @@ export async function rememberDisk(root: string, paths: string[]): Promise<void>
     rememberGone(root, gone);
 }
 
-/** The files at `places` that hold something the window has not read. */
+/**
+ * The files at `places` that hold something the window has not read. One that is not there holds
+ * nothing to miss: what a change makes in its place is new, and the window knows all of it.
+ */
 export async function unreadUnder(root: string, places: readonly string[]): Promise<Set<string>> {
     const unread = new Set<string>();
 
     for (const [path, read] of windowTextsUnder(root, places)) {
         const text = await readTextOrNull(join(root, path)).catch(() => undefined);
 
-        if (text !== read) {
+        if (text !== null && text !== read) {
             unread.add(path);
         }
     }
