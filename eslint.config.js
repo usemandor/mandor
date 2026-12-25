@@ -152,6 +152,10 @@ export default tseslint.config(
             '**/release/**',
             '**/coverage/**',
             '**/.turbo/**',
+            // What git ignores and the container of the local CI never sees: its reports, and the
+            // checkouts of other branches.
+            '.local-ci/**',
+            '.claude/**',
         ],
     },
     js.configs.recommended,
