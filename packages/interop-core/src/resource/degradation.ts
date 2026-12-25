@@ -62,6 +62,7 @@ export const DEGRADATION_CODES = [
     'noPlaceFolder',
     'noPlaceRequest',
     'noServer',
+    'onlyFirstServer',
     'pathNotNormalized',
     'pkceAlways',
     'postmanKeyNotImported',

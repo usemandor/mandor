@@ -23,31 +23,34 @@ export function workspaceAuthOf(document: InteropDocument): WorkspaceAuthChoice 
 }
 
 /**
- * The workspace file as an import writes it: its auth, owned by this document. The fingerprint
- * is over the auth alone, the same keys the workspace is read back with.
+ * The workspace file as an import writes it: its auth, owned by this document, or nothing when it
+ * asks for none that Mandor holds. The fingerprint is over the auth alone, the same keys the
+ * workspace is read back with.
  */
-export function workspaceResourceOf(document: InteropDocument): ImportResource | undefined {
+export function workspaceResourceOf(document: InteropDocument): ImportResource[] {
     const chosen = workspaceAuthOf(document);
 
     if (chosen === undefined || !('auth' in chosen.mapping)) {
-        return undefined;
+        return [];
     }
 
     const fields = { auth: chosen.mapping.auth };
 
-    return {
-        place: 'workspace',
-        itemKind: null,
-        route: '.',
-        name: document.name,
-        fields,
-        origin: {
-            kind: 'openapi',
-            sourceId: document.sourceId,
-            fingerprint: workspaceFingerprint(fields),
+    return [
+        {
+            place: 'workspace',
+            itemKind: null,
+            route: '.',
+            name: document.name,
+            fields,
+            origin: {
+                kind: 'openapi',
+                sourceId: document.sourceId,
+                fingerprint: workspaceFingerprint(fields),
+            },
+            degradations: [],
         },
-        degradations: [],
-    };
+    ];
 }
 
 /** The document says it asks for an auth Mandor cannot hold: the person reads it, once. */

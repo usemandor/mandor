@@ -8,24 +8,18 @@ import {
     type TakenRoutes,
 } from '@mandor/interop-core';
 
-import { environmentResourcesOf } from './environment-resources.js';
 import { requestResourceOf } from './request-resource.js';
 import { scopeRulesOf } from './scope-rules.js';
-import { workspaceResourceOf } from './workspace-auth.js';
 
 /**
- * The whole document as the resources a workspace holds: the auth of the workspace file, one
- * environment per server, one folder per tag an operation opens with, in the order the document
- * declares them, and one request per operation. An operation with no tag sits at the top of the
- * collection. The scope says what a
- * request leans on above it: the environment and the auth of the workspace, or the server of the
- * document and its own auth. Cutting what the scope does not cover is the pipeline's, not the format's.
+ * The document as the resources a workspace holds: what the scope puts above the requests for them
+ * to lean on, one folder per tag an operation opens with, in the order the document declares them,
+ * and one request per operation. An operation with no tag sits at the top of the collection.
  */
 export function importResourcesOf(
     document: InteropDocument,
     scope: InteropScope,
 ): ImportResource[] {
-    const workspace = workspaceResourceOf(document);
     const collection = collectionResourceOf({
         name: document.name,
         description: document.description,
@@ -59,13 +53,7 @@ export function importResourcesOf(
               ],
     );
 
-    return [
-        ...(workspace === undefined ? [] : [workspace]),
-        ...environmentResourcesOf(document),
-        collection,
-        ...folders.values(),
-        ...items,
-    ];
+    return [...rules.above(document), collection, ...folders.values(), ...items];
 }
 
 /** The tag a request is filed under: the first one the operation names. */

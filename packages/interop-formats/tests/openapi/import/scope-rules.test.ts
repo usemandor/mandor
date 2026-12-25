@@ -1,4 +1,4 @@
-import type { InteropServer } from '@mandor/interop-core';
+import { degradation, type InteropServer } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import { scopeRulesOf } from '../../../src/openapi/import/scope-rules.js';
@@ -59,5 +59,44 @@ describe('what an OpenAPI import leans on above its requests (scopeRulesOf)', ()
         const document = documentOf({ security: { bearerAuth: BEARER } });
 
         expect(scopeRulesOf('collection').inheritedScheme(document)).toBeUndefined();
+    });
+
+    it('makes above a workspace what its requests lean on, and nothing above a collection', () => {
+        const document = documentOf({
+            servers: [server('https://api.test/v1')],
+            security: { bearerAuth: BEARER },
+        });
+
+        expect(
+            scopeRulesOf('workspace')
+                .above(document)
+                .map(({ place }) => place),
+        ).toEqual(['workspace', 'environment']);
+        expect(scopeRulesOf('collection').above(document)).toEqual([]);
+    });
+
+    it('says of a collection that its requests know only the first of the servers', () => {
+        const [api, staging] = [server('https://api.test/v1'), server('https://staging.test')];
+        const { notes } = scopeRulesOf('collection');
+
+        expect(notes(documentOf({ servers: [api, staging] }))).toEqual([
+            degradation('onlyFirstServer', { servers: '2', address: 'https://api.test/v1' }),
+        ]);
+        expect(notes(documentOf({ servers: [api] }))).toEqual([]);
+        expect(scopeRulesOf('workspace').notes(documentOf({ servers: [api, staging] }))).toEqual(
+            [],
+        );
+    });
+
+    it('says that there is no server to point at, and of a workspace the auth it cannot hold', () => {
+        const document = documentOf({
+            security: { digest: { type: 'http', extras: { scheme: 'digest' } } },
+        });
+
+        expect(scopeRulesOf('collection').notes(document)).toEqual([degradation('noServer')]);
+        expect(scopeRulesOf('workspace').notes(document)).toEqual([
+            degradation('securityHttpUnsupported', { name: 'digest', scheme: 'digest' }),
+            degradation('noServer'),
+        ]);
     });
 });

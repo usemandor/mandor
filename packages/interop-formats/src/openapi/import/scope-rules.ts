@@ -1,6 +1,14 @@
-import type { InteropDocument, InteropScope, InteropServer } from '@mandor/interop-core';
+import {
+    degradation,
+    type Degradation,
+    type ImportResource,
+    type InteropDocument,
+    type InteropScope,
+    type InteropServer,
+} from '@mandor/interop-core';
 
-import { workspaceAuthOf } from './workspace-auth.js';
+import { environmentResourcesOf } from './environment-resources.js';
+import { workspaceAuthNotesOf, workspaceAuthOf, workspaceResourceOf } from './workspace-auth.js';
 
 /** What the import leans on above the requests, which only the workspace has. */
 type ScopeRules = {
@@ -8,6 +16,10 @@ type ScopeRules = {
     base: (document: InteropDocument) => string;
     /** The scheme the requests inherit, by name; without a workspace file each keeps its own. */
     inheritedScheme: (document: InteropDocument) => string | undefined;
+    /** What the import makes above the collection for its requests to lean on. */
+    above: (document: InteropDocument) => ImportResource[];
+    /** What the person has to know of it, said once for the whole document. */
+    notes: (document: InteropDocument) => Degradation[];
 };
 
 /** A server address as a person would type it: each `{name}` takes the value the server defaults it to. */
@@ -27,19 +39,39 @@ function firstServerOf(document: InteropDocument): string {
     return first === undefined ? '' : literalUrlOf(first);
 }
 
+function noServerNotesOf({ servers }: InteropDocument): Degradation[] {
+    return servers.length === 0 ? [degradation('noServer')] : [];
+}
+
+/** The requests of a collection know one address, so the others the document names are told. */
+function otherServersNotesOf(document: InteropDocument): Degradation[] {
+    const { length } = document.servers;
+    const values = { servers: String(length), address: firstServerOf(document) };
+
+    return length > 1 ? [degradation('onlyFirstServer', values)] : [];
+}
+
 /**
  * The workspace has an environment for the servers and a file for the auth, so a request leans on
- * `{{baseUrl}}` and on the scheme the workspace carries. A collection has neither above it: its
- * requests carry the address of the first server and the auth they ask for.
+ * `{{baseUrl}}` and on the scheme the workspace carries. A collection goes where the person already
+ * has an environment of their own, whose `baseUrl` would be another: its requests carry the address
+ * of the first server and the auth they ask for.
  */
 const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
     workspace: {
         base: () => '{{baseUrl}}',
         inheritedScheme: (document) => workspaceAuthOf(document)?.name,
+        above: (document) => [
+            ...workspaceResourceOf(document),
+            ...environmentResourcesOf(document),
+        ],
+        notes: (document) => [...workspaceAuthNotesOf(document), ...noServerNotesOf(document)],
     },
     collection: {
         base: firstServerOf,
         inheritedScheme: () => undefined,
+        above: () => [],
+        notes: (document) => [...noServerNotesOf(document), ...otherServersNotesOf(document)],
     },
 };
 
