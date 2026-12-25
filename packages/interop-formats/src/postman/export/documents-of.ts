@@ -1,4 +1,10 @@
-import { claimStem, type FormatFile, type WorkspaceData } from '@mandor/interop-core';
+import {
+    claimStem,
+    collectionsToWrite,
+    type FormatFile,
+    type WorkspaceCollectionSource,
+    type WorkspaceData,
+} from '@mandor/interop-core';
 
 import { environmentFileOf } from './environment-file.js';
 import { globalsFileOf } from './globals-file.js';
@@ -19,6 +25,16 @@ function globalsOf(data: WorkspaceData): FormatFile[] {
 }
 
 /**
+ * Environments and globals have files of their own. The auth of the workspace has none: it leaves
+ * in a collection, made for it when there is no other, and so does a workspace with nothing else.
+ */
+function collectionsOf(data: WorkspaceData): readonly WorkspaceCollectionSource[] {
+    const filed = data.environments.length > 0 || data.globals.length > 0;
+
+    return filed && data.auth === undefined ? data.collections : collectionsToWrite(data);
+}
+
+/**
  * The workspace as the files Postman takes: one collection per collection and one environment
  * per environment, each in a file named after it with the extension Postman writes, and the
  * variables of the workspace as its globals.
@@ -28,7 +44,7 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
     const environmentStems: string[] = [];
 
     return [
-        ...data.collections.map((collection) => {
+        ...collectionsOf(data).map((collection) => {
             const stem = claimStem(
                 collection.name,
                 collectionStems,
