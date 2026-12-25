@@ -11,6 +11,7 @@ import type { DialedTarget } from './lib/dialed-target.js';
 type ConnectionsActions = {
     /** Lets go of the list on screen, keeping what each connection is doing. */
     dropList: () => void;
+    releaseSocket: (connectionId: string) => void;
     removeConnection: (connectionId: string) => void;
     reset: () => void;
     setActiveConnection: (connectionId: string | null) => void;
@@ -18,6 +19,7 @@ type ConnectionsActions = {
     setConnections: (connections: Connection[]) => void;
     setConnectionState: (connectionId: string, state: WsState, attempt?: number) => void;
     setDialed: (connectionId: string, target: DialedTarget | undefined) => void;
+    setHomes: (workspaceId: string, connections: readonly Connection[]) => void;
     setRecording: (connectionId: string, recording: RecordStatus) => void;
     setRenaming: (connectionId: string | null) => void;
     setRevivable: (connectionId: string, revivable: boolean) => void;
@@ -75,6 +77,19 @@ function updatedOpenings(
     return { ...openings, [connectionId]: Date.now() };
 }
 
+/** A socket that starts connecting is a new one: the mark of the one let go leaves with it. */
+function updatedReleased(
+    released: Record<string, true>,
+    connectionId: string,
+    wsState: WsState,
+): Record<string, true> {
+    if (wsState !== 'connecting') {
+        return released;
+    }
+
+    return without(released, connectionId);
+}
+
 function updatedFaults(
     faults: Record<string, ConnectionFault>,
     connectionId: string,
@@ -99,6 +114,19 @@ function updatedFaults(
     return { ...faults, [connectionId]: { at: Date.now(), code, message } };
 }
 
+/** The window without anything it held of the socket under an id. */
+function withoutLive(state: ConnectionsSlice, connectionId: string) {
+    return {
+        attempts: without(state.attempts, connectionId),
+        dialed: without(state.dialed, connectionId),
+        faults: without(state.faults, connectionId),
+        openedAt: without(state.openedAt, connectionId),
+        recordings: without(state.recordings, connectionId),
+        revivable: without(state.revivable, connectionId),
+        states: without(state.states, connectionId),
+    };
+}
+
 function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
     const actions: ConnectionsActions = {
         dropList: () => {
@@ -107,17 +135,17 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
         /** What is gone from disk is gone from memory, live state included. */
         removeConnection: (connectionId) => {
             set((state) => ({
+                ...withoutLive(state, connectionId),
                 activeConnectionId:
                     state.activeConnectionId === connectionId ? null : state.activeConnectionId,
-                attempts: without(state.attempts, connectionId),
                 connections: state.connections.filter((entry) => entry.id !== connectionId),
-                dialed: without(state.dialed, connectionId),
-                faults: without(state.faults, connectionId),
-                openedAt: without(state.openedAt, connectionId),
-                recordings: without(state.recordings, connectionId),
                 renaming: state.renaming === connectionId ? null : state.renaming,
-                revivable: without(state.revivable, connectionId),
-                states: without(state.states, connectionId),
+            }));
+        },
+        releaseSocket: (connectionId) => {
+            set((state) => ({
+                ...withoutLive(state, connectionId),
+                released: { ...state.released, [connectionId]: true },
             }));
         },
         reset: () => {
@@ -139,6 +167,11 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
                         ? without(state.dialed, connectionId)
                         : { ...state.dialed, [connectionId]: target },
             }));
+        },
+        setHomes: (workspaceId, connections) => {
+            const homes = Object.fromEntries(connections.map(({ id }) => [id, workspaceId]));
+
+            set((state) => ({ homes: { ...state.homes, ...homes } }));
         },
         setRecording: (connectionId, recording) => {
             set((state) => ({
@@ -166,6 +199,7 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
                 states: { ...state.states, [connectionId]: wsState },
                 dialed: updatedDialed(state.dialed, connectionId, wsState),
                 openedAt: updatedOpenings(state.openedAt, connectionId, wsState),
+                released: updatedReleased(state.released, connectionId, wsState),
                 attempts:
                     attempt === undefined
                         ? state.attempts

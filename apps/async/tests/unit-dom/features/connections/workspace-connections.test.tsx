@@ -1,17 +1,27 @@
+import { envStore } from '@mandor/env';
 import { success } from '@mandor/ipc';
+import type { FakeBridge } from '@mandor/ipc/testing';
+import type { Connection } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
-import { cleanup, act, render, screen } from '@testing-library/react';
+import { cleanup, act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { activityStore } from '../../../../src/renderer/activity/activity-store.js';
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
 import {
     ConnectionsSidebar,
     connectionsStore,
     WorkspaceConnections,
 } from '../../../../src/renderer/features/connections/index.js';
+import { useConnectionPushes } from '../../../../src/renderer/features/connections/hooks/useConnectionPushes.js';
+import { connectionOutbound } from '../../../../src/renderer/features/connections/lib/connection-outbound.js';
+import { openConnection } from '../../../../src/renderer/features/connections/lib/open-connection.js';
+import { openConnectionResource } from '../../../../src/renderer/features/connections/lib/open-connection-resource.js';
 
 import { AppProviders } from '../../support/app-providers.js';
 import { fakeConnection } from './support/fake-connections.js';
+
+const fakeBridge = asyncBridge as FakeBridge;
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -30,6 +40,33 @@ afterEach(() => {
 
     shellStore.getState().reset();
 });
+
+/** What each workspace has on disk. */
+function onDisk(byWorkspace: Record<string, Connection[]>): void {
+    vi.spyOn(asyncBridge.connection, 'list').mockImplementation(({ workspaceId }) =>
+        Promise.resolve(success(byWorkspace[workspaceId] ?? [])),
+    );
+}
+
+/** Goes to a workspace and waits for its list, named by its first connection. */
+async function enter(workspaceId: string, name: string): Promise<void> {
+    act(() => {
+        shellStore.getState().setActiveWorkspace(workspaceId);
+    });
+    await listed(name);
+}
+
+async function listed(name: string): Promise<void> {
+    await vi.waitFor(() => {
+        expect(connectionsStore.getState().connections[0]?.name).toBe(name);
+    });
+}
+
+function connect(connectionId: string): void {
+    act(() => {
+        connectionsStore.getState().setConnectionState(connectionId, 'open');
+    });
+}
 
 describe('the connections the window keeps', () => {
     /**
@@ -58,32 +95,108 @@ describe('the connections the window keeps', () => {
         const close = vi.spyOn(asyncBridge.ws, 'close');
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
+        onDisk({
+            events: [fakeConnection('echo', 'Echo')],
+            orders: [fakeConnection('ping', 'Ping')],
+        });
         render(<WorkspaceConnections />, { wrapper: AppProviders });
-        await vi.waitFor(() => {
-            expect(connectionsStore.getState().connections).toHaveLength(1);
-        });
-        act(() => {
-            connectionsStore.getState().setConnectionState('echo', 'open');
-        });
-        act(() => {
-            shellStore.getState().setActiveWorkspace('orders');
-        });
-        await vi.waitFor(() => {
-            expect(connectionsStore.getState().connections).toHaveLength(1);
-        });
+        await listed('Echo');
+        connect('echo');
+        await enter('orders', 'Ping');
 
         expect(connectionsStore.getState().states['echo']).toBe('open');
 
-        act(() => {
-            shellStore.getState().setActiveWorkspace('events');
-        });
-        await vi.waitFor(() => {
-            expect(connectionsStore.getState().connections).toHaveLength(1);
-        });
+        await enter('events', 'Echo');
 
         expect(connectionsStore.getState().states['echo']).toBe('open');
         expect(connectionsStore.getState().openedAt['echo']).toBeDefined();
         expect(close).not.toHaveBeenCalled();
         expect(open).not.toHaveBeenCalled();
+    });
+
+    /** An imported connection takes the name of its server: two workspaces can hold one id. */
+    it('lets go of the socket another workspace holds under an id of the list', async () => {
+        const close = vi.spyOn(asyncBridge.ws, 'close');
+        const stop = vi.spyOn(asyncBridge.record, 'stop');
+
+        onDisk({
+            events: [fakeConnection('production', 'Events production')],
+            orders: [fakeConnection('production', 'Orders production')],
+        });
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
+        await listed('Events production');
+        connect('production');
+        act(() => {
+            connectionsStore.getState().setRecording('production', { active: true, entries: 3 });
+        });
+        await enter('orders', 'Orders production');
+
+        expect(close).toHaveBeenCalledWith({ connectionId: 'production' });
+        expect(stop).toHaveBeenCalledWith({ connectionId: 'production' });
+        expect(connectionsStore.getState().states).toEqual({});
+        expect(connectionsStore.getState().openedAt).toEqual({});
+        expect(connectionsStore.getState().recordings).toEqual({});
+        expect(connectionOutbound().targets()).toMatchObject([{ id: 'production', live: false }]);
+    });
+
+    it('hears nothing more from the socket it let go, until the next dial', async () => {
+        const late = { connectionId: 'production', environmentId: null };
+        const frame = { at: 1700000000000, data: 'late', direction: 'in' as const };
+
+        onDisk({
+            events: [fakeConnection('production', 'Events')],
+            orders: [fakeConnection('production', 'Orders')],
+        });
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
+        renderHook(
+            () => {
+                useConnectionPushes();
+            },
+            { wrapper: AppProviders },
+        );
+        await listed('Events');
+        connect('production');
+        await enter('orders', 'Orders');
+        act(() => {
+            openConnection(fakeConnection('production', 'Orders'), { workspaceId: 'orders' });
+        });
+        /** The one the tab of the workspace entered is filed under. */
+        const resource = openConnectionResource('production') ?? '';
+
+        act(() => {
+            fakeBridge.emitActivity({ ...late, records: [frame] });
+            fakeBridge.emitState({ connectionId: 'production', state: 'closed' });
+        });
+
+        expect(resource).toContain('/orders/');
+        expect(connectionsStore.getState().states).toEqual({});
+        expect(activityStore.getState().entries[resource]).toBeUndefined();
+
+        act(() => {
+            fakeBridge.emitState({ connectionId: 'production', state: 'connecting' });
+            fakeBridge.emitState({ connectionId: 'production', state: 'open' });
+        });
+
+        expect(connectionsStore.getState().states['production']).toBe('open');
+        expect(activityStore.getState().entries[resource]).toHaveLength(1);
+    });
+
+    it('dials the namesake of the workspace entered when it asks to be dialled', async () => {
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+        const orders = { ...fakeConnection('production', 'Orders'), autoConnect: true };
+
+        onDisk({ events: [fakeConnection('production', 'Events')], orders: [orders] });
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
+        await listed('Events');
+        connect('production');
+        act(() => {
+            envStore.setState({ readWorkspaceId: 'orders' });
+            shellStore.getState().setActiveWorkspace('orders');
+            openConnection(orders, { workspaceId: 'orders' });
+        });
+
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: 'orders' }));
+        });
     });
 });

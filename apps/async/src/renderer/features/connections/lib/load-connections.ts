@@ -5,6 +5,7 @@ import { createLatestRead } from '@mandor/shell';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { releaseNamesakes } from './release-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /** The list on screen is the one of the workspace asked for last. */
@@ -23,6 +24,7 @@ export async function loadConnections(
     const result = await asyncBridge.connection.list(scope);
 
     if (result.ok && latest()) {
+        releaseNamesakes(scope.workspaceId, result.value);
         showNewer(result.value, shown);
     }
 
