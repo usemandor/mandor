@@ -44,3 +44,30 @@ describe('the focus of rows and tabs', () => {
         }
     });
 });
+
+/**
+ * Closing a menu with the pointer hands the focus back to the button that opened it, and the
+ * browser would draw it there. The sheet lets go of the border of a control while the pointer is
+ * in use, and never of the one of a field: what is typed goes there.
+ */
+describe('the line while the pointer is in use', () => {
+    it('goes back to what the control wears at rest, and only on what is pressed', async () => {
+        const css = await cssOf('focus.css');
+        const rule =
+            /((?::where\(:root\[data-pointing\]\)[^{]*))\{\s*border-color: revert-layer;/.exec(css);
+
+        expect(rule?.[1]?.split(',\n')).toEqual([
+            expect.stringContaining(":is(button, [role='option'])[data-focus-frame]:focus-visible"),
+            expect.stringContaining(
+                "[data-focus-frame]:has(:is(button, [role='option']):focus-visible)",
+            ),
+        ]);
+    });
+
+    /** Every rule before it weighs the same or less: the last one is the one that holds. */
+    it('is the last word of the sheet', async () => {
+        const css = await cssOf('focus.css');
+
+        expect(css.trimEnd().endsWith('border-color: revert-layer;\n}')).toBe(true);
+    });
+});

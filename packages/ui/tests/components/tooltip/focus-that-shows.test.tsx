@@ -1,7 +1,8 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { onlyWhereFocusShows } from '../../../src/components/tooltip/focus-that-shows.js';
+import { markPointing } from '../../../src/lib/mark-pointing.js';
 
 /** Focuses a control in a window that draws the focus, or in one that does not, and says whether it was refused. */
 function refusedWhere({ drawn }: { drawn: boolean }): boolean {
@@ -39,5 +40,18 @@ describe('the focus that opens the text of a control', () => {
 
     it('is not the one a pointer left behind', () => {
         expect(refusedWhere({ drawn: false })).toBe(true);
+    });
+
+    /** The browser draws it: a script moved it, and nothing had the focus before. */
+    it('is not the one a menu gives back while the pointer is in use', () => {
+        const stop = markPointing();
+
+        fireEvent.pointerDown(document.body);
+
+        const refused = refusedWhere({ drawn: true });
+
+        stop();
+
+        expect(refused).toBe(true);
     });
 });

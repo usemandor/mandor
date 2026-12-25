@@ -175,6 +175,7 @@ export { detectedFormat, type PayloadFormat } from './lib/detected-format.js';
 export { insertPlainText } from './lib/insert-plain-text.js';
 export { runOnEnter } from './lib/run-on-enter.js';
 export { signCreatedStyles } from './lib/style-nonce.js';
+export { markPointing } from './lib/mark-pointing.js';
 export { TREE_INDENT } from './styles/tree-indent.js';
 export type { ToastAction, ToastRequest, ToastTone } from './lib/toast-queue.js';
 export type { ToastPosition } from './lib/toast-position.js';
