@@ -18,6 +18,7 @@ import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
 import { queryAgentOf, withoutQuery } from './query-agent-of.js';
+import { refuseForeignPackets } from './refuse-foreign-packets.js';
 import { dropStalledUpgrade, type EngineHolder } from './stalled-upgrade.js';
 
 /** How the bytes travel underneath the Socket.IO protocol. */
@@ -95,9 +96,18 @@ const DIALS: Record<SocketIoVersion, Dial> = {
             ...(options.auth === undefined ? {} : { auth: options.auth }),
         });
 
+        const connect = socket.connect.bind(socket);
+
         dropStalledUpgrade(socket.io);
 
-        return Object.assign(socket, { abort: dialing.abort });
+        return Object.assign(socket, {
+            abort: dialing.abort,
+            // The engine exists only once the socket dialled, and hears nothing before this.
+            connect: () => {
+                connect();
+                refuseForeignPackets(socket.io.engine);
+            },
+        });
     },
 };
 
@@ -226,7 +236,10 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
             anyListeners.push(listener);
         },
         emit: (event, ...args) => socket.emit(event, ...args),
-        connect: () => socket.connect(),
+        connect: () => {
+            socket.connect();
+            refuseForeignPackets(socket.io.engine);
+        },
         disconnect: () => socket.disconnect(),
         removeAllListeners: () => {
             anyListeners.length = 0;
