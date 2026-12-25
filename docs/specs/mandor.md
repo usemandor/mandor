@@ -374,10 +374,10 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
 - Topes en `SCRIPT_LIMITS`: 5 s por script, 30 s y 32 scripts por cadena, 64 MiB, 8 workers,
   10 `sendRequest` por corrida. Dos son ajustes de Configuración → Scripts en las dos apps, con
   el de fábrica por defecto: el tiempo de un script (5, 10, 30 o 60 s, sin contar esperas de red)
-  y el body que recibe (2, 5, 10 o 25 MB). Lo que escribe cabe en el 1 MiB de su salida, que no
-  cambia. De ellos salen, en `runLimitsOf`: la cadena, seis veces el tiempo; la memoria, 24 veces
-  el body y nunca menos de 64 MiB; la cola de `onMessage`, el doble del body y nunca menos de
-  8 MiB. Los guarda main, que solo los toma de la
+  y el body que lee, escribe o manda y el que un `sendRequest` trae (2, 5, 10 o 25 MB). De ellos
+  salen, en `runLimitsOf`: la cadena, seis veces el tiempo; la memoria, 24 veces el body y nunca
+  menos de 64 MiB; lo que un script entrega, el doble del body y 1 MiB más; la cola de
+  `onMessage`, el doble del body y nunca menos de 8 MiB. Los guarda main, que solo los toma de la
   ventana (`scripts:configure`); la memoria se fija al arrancar un worker, así que al cambiar se
   cierran los parados. La CLI y el MCP corren con los de fábrica.
 - API `mandor.`: `variables`, `request`, `response`, `test`, `expect`, `sendRequest`; en Realtime,
@@ -583,36 +583,36 @@ Un límite que puede parar el trabajo de alguien es un ajuste (sección Límites
 compartida; el del historial y el de la actividad, en la suya) con el valor de la tabla por
 defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son ajustes.
 
-| Límite                                  | Valor                                                                                                                                                  |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Import en worker                        | 60 s por documento (ajuste: 30 s–10 min) y 1024 MB de memoria                                                                                          |
-| Lo elegido para importar                | 256 MiB por archivo (ajuste: 64–500; en la ventana rechaza solo su documento) y 1 GiB por tanda (ajuste: 512 MB–4 GB), medido antes de leer; CLI y MCP |
-| `readFileText`                          | rechaza más de 64 MiB                                                                                                                                  |
-| Archivos abiertos a la vez              | 32                                                                                                                                                     |
-| Respuesta de Request por defecto        | 50 MiB                                                                                                                                                 |
-| Formatear y colorear un body o un marco | hasta 5 MiB (ajuste: 1–50)                                                                                                                             |
-| Volcado hex                             | primer 1 MiB, con aviso (ajuste: 1–10)                                                                                                                 |
-| Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace (ajuste: 256 MB–5 GB); inline hasta 64 KiB                |
-| Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                                                       |
-| Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB (ajuste: 2–50); main entrega hasta 2000 y ese peso                                                 |
-| Operaciones terminadas recordadas       | 50 por conexión, solo id y nombre                                                                                                                      |
-| Grabación de Realtime                   | cola de 64 MiB; pasado, descarta y escribe una línea de hueco                                                                                          |
-| Socket.IO por polling                   | 16 MiB, o el máximo de mensaje de la conexión si es mayor                                                                                              |
-| Keepalive de Realtime                   | encendido por defecto: ping cada 30 s, caída si no hay pong en 10 s                                                                                    |
-| Esquemas GraphQL guardados              | 256 MiB por workspace; al pasarse se borran los menos usados y se vuelven a pedir                                                                      |
-| `errors` de una respuesta GraphQL       | se buscan en un body de hasta 16 MiB, guardado o no; más grande, la respuesta dice que no se leyó                                                      |
-| Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red                                      |
-| `content-encoding` apilados             | 5                                                                                                                                                      |
-| Respuesta de token OAuth                | 1 MiB                                                                                                                                                  |
-| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal                                     |
-| Cabeceras sensibles en historial        | en claro, como Postman                                                                                                                                 |
-| Borrar workspace                        | borra su historial y sus bodies                                                                                                                        |
-| YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza                                                |
-| Markdown dibujado                       | hasta 256 KiB (ajuste: 256 KB–2 MB) y 128 caracteres de sangría, cita o marcador al abrir una línea; pasado, texto plano                               |
-| Schema de GraphQL                       | 16 MiB (ajuste: 16–128), venga de un servidor o de un archivo; la CLI, fijo                                                                            |
-| Búsqueda en el contenido                | archivos de hasta 1 MiB (ajuste: 1–25) y 500 resultados (ajuste: 500–5000); la lista dice si cortó o saltó archivos                                    |
-| Salir y reiniciar para actualizar       | esperan lo pendiente 15 s como mucho                                                                                                                   |
-| Actualizador (Windows y AppImage)       | sha512 del mismo release, sin firma de editor; la confianza es la cuenta de GitHub y la aprobación de `release`                                        |
+| Límite                                  | Valor                                                                                                                                                                                                          |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import en worker                        | 60 s por documento (ajuste: 30 s–10 min) y 1024 MB de memoria, o cinco veces su peso si es más                                                                                                                 |
+| Lo elegido para importar                | 256 MiB por archivo (ajuste: 64–500 MB; en la ventana rechaza solo su documento) y 1 GiB por tanda (ajuste: 512 MB–4 GB), medido antes de leer; la fila o la hoja dice cuál se pasó. CLI y MCP, los de fábrica |
+| `readFileText`                          | rechaza más de 64 MiB                                                                                                                                                                                          |
+| Archivos abiertos a la vez              | 32                                                                                                                                                                                                             |
+| Respuesta de Request por defecto        | 50 MiB                                                                                                                                                                                                         |
+| Formatear y colorear un body o un marco | hasta 5 MiB (ajuste: 1–50)                                                                                                                                                                                     |
+| Volcado hex                             | primer 1 MiB, con aviso (ajuste: 1–10)                                                                                                                                                                         |
+| Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace (ajuste: 256 MB–5 GB); inline hasta 64 KiB                                                                        |
+| Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                                                                                                               |
+| Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB (ajuste: 2–50); main entrega hasta 2000 y ese peso                                                                                                         |
+| Operaciones terminadas recordadas       | 50 por conexión, solo id y nombre                                                                                                                                                                              |
+| Grabación de Realtime                   | cola de 64 MiB; pasado, descarta y escribe una línea de hueco                                                                                                                                                  |
+| Socket.IO por polling                   | 16 MiB, o el máximo de mensaje de la conexión si es mayor                                                                                                                                                      |
+| Keepalive de Realtime                   | encendido por defecto: ping cada 30 s, caída si no hay pong en 10 s                                                                                                                                            |
+| Esquemas GraphQL guardados              | 256 MiB por workspace; al pasarse se borran los menos usados y se vuelven a pedir                                                                                                                              |
+| `errors` de una respuesta GraphQL       | se buscan en un body de hasta 16 MiB, guardado o no; más grande, la respuesta dice que no se leyó                                                                                                              |
+| Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red                                                                                              |
+| `content-encoding` apilados             | 5                                                                                                                                                                                                              |
+| Respuesta de token OAuth                | 1 MiB                                                                                                                                                                                                          |
+| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal                                                                                             |
+| Cabeceras sensibles en historial        | en claro, como Postman                                                                                                                                                                                         |
+| Borrar workspace                        | borra su historial y sus bodies                                                                                                                                                                                |
+| YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza                                                                                                        |
+| Markdown dibujado                       | hasta 256 KiB (ajuste: 256 kB–2 MB) y 128 caracteres de sangría, cita o marcador al abrir una línea; pasado, texto plano                                                                                       |
+| Schema de GraphQL                       | 16 MiB (ajuste: 16–128), venga de un servidor o de un archivo; la CLI, fijo                                                                                                                                    |
+| Búsqueda en el contenido                | archivos de hasta 1 MiB (ajuste: 1–25) y 500 resultados (ajuste: 500–5000); la lista dice si cortó o saltó archivos                                                                                            |
+| Salir y reiniciar para actualizar       | esperan lo pendiente 15 s como mucho                                                                                                                                                                           |
+| Actualizador (Windows y AppImage)       | sha512 del mismo release, sin firma de editor; la confianza es la cuenta de GitHub y la aprobación de `release`                                                                                                |
 
 ## Repetidos a propósito
 

@@ -39,12 +39,18 @@ export const importAddRequestSchema = z.strictObject({
 
 export type ImportAddRequest = z.infer<typeof importAddRequestSchema>;
 
-/** How many rows the add made; null when the dialog was closed. */
+/**
+ * How many rows the add made; null when the dialog was closed, and when all of it together weighs
+ * past `over`, the most bytes that may come at once: then none of it entered.
+ */
 export const importAddResultSchema = resultSchema(
-    z.strictObject({ added: z.number().int().nonnegative().nullable() }),
+    z.strictObject({
+        added: z.number().int().nonnegative().nullable(),
+        over: z.number().int().positive().optional(),
+    }),
 );
 
-export type ImportAdded = { added: number | null };
+export type ImportAdded = { added: number | null; over?: number | undefined };
 
 export const importStartRequestSchema = z.strictObject({
     documents: z.array(z.strictObject({ id, way: z.enum(IMPORT_WAYS) })),

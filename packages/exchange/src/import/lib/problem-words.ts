@@ -18,6 +18,7 @@ export function problemWords(words: Words, problem: ImportProblem): string {
     return words(`problem.${problem.code}`, {
         app: 'app' in problem ? APP_NAMES[problem.app] : '',
         format: 'format' in problem ? problem.format : '',
+        limit: 'limit' in problem ? problem.limit : 0,
         line: 'line' in problem ? problem.line : 0,
         syntax: 'syntax' in problem ? problem.syntax.toUpperCase() : '',
     });

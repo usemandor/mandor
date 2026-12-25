@@ -94,18 +94,18 @@ describe('the list of documents', () => {
         const answer = vi.fn(readNamed);
         const tray = trayOf(answer);
 
-        add(tray, { ...document('a'), problem: { code: 'too-big' } });
+        add(tray, { ...document('a'), problem: { code: 'too-big', limit: 1 } });
 
         expect(tray.rows()[0]).toMatchObject({
             state: 'unreadable',
-            problem: { code: 'too-big' },
+            problem: { code: 'too-big', limit: 1 },
         });
         expect(answer).not.toHaveBeenCalled();
     });
 
     it('measures again a file that weighed too much, and not a text that never crossed', async () => {
         const tray = trayOf(readNamed);
-        const problem = { code: 'too-big' } as const;
+        const problem = { code: 'too-big', limit: 1 } as const;
         const file = { path: 'a', absolute: 'a', bytes: 1, chosen: true };
         const ids = add(
             tray,

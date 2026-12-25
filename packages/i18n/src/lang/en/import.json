@@ -107,8 +107,8 @@
         "newer": "Written by a newer version of Mandor",
         "other-app": "It belongs to {{app}}",
         "refused": "{{format}} does not accept this document",
-        "too-big": "Over 256 MB",
-        "too-slow": "Took too long to read",
+        "too-big": "Over {{limit, size}}, the limit in Settings",
+        "too-slow": "Took longer to read than the limit in Settings",
         "too-much-memory": "Needs more memory than there is",
         "locked": "Another program has the file open",
         "missing": "The file is gone",
@@ -116,6 +116,7 @@
         "workspace-gone": "The workspace is gone",
         "failed": "Could not be saved"
     },
+    "overBatch": "Over {{limit, size}} in total, the limit in Settings: add fewer at a time",
     "title": "Import a document",
     "tree": "What would enter",
     "workspace": "Import a workspace",

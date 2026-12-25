@@ -1,5 +1,6 @@
 import type { LimitsConfigureRequest } from '@mandor/ipc';
 import { MIB_BYTES, resolvePreferenceValues } from '@mandor/schema';
+import type { PickLimits } from '@mandor/store-fs';
 
 // Main keeps one set per process: the window hands its own over when it is up and at each change,
 // and until then the ones Mandor ships hold.
@@ -26,6 +27,18 @@ export function limitsInForce(): LimitsConfigureRequest {
 /** Takes what the window chose; `null` goes back to what Mandor ships. */
 export function setLimitsInForce(limits: LimitsConfigureRequest | null): void {
     chosen = limits;
+}
+
+/** The most an import reads now, in bytes: of one file, and of all that came together. */
+export function importSizesInForce(): PickLimits {
+    const { importFileMb, importBatchMb } = limitsInForce();
+
+    return { fileBytes: importFileMb * MIB_BYTES, totalBytes: importBatchMb * MIB_BYTES };
+}
+
+/** How long one document may take to be read now, in milliseconds. */
+export function importReadMsInForce(): number {
+    return limitsInForce().importReadSeconds * 1000;
 }
 
 /** The most a GraphQL schema may weigh now, in bytes, wherever it comes from. */

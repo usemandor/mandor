@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
+import { PICK_LIMITS } from '@mandor/store-fs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { startDocumentReader, type DocumentReader } from '../../src/import/document-reader.js';
@@ -12,7 +13,7 @@ const MEMORY_MB = 32;
 
 function ask(reader: DocumentReader, name: string): Promise<DocumentReadReply> {
     return reader.ask({
-        request: { source: { name, text: '' }, scope: 'workspace' },
+        request: { source: { name, text: '' }, scope: 'workspace', limits: PICK_LIMITS },
         // Far past what a test waits: none of these documents is late.
         timeMs: 60_000,
         signal: new AbortController().signal,

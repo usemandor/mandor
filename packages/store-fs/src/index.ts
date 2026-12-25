@@ -192,5 +192,5 @@ export { buildImportPlan, type ImportKeeps } from './import/build-import-plan.js
 export { heldOf, holdSecrets, type HeldSecrets } from './import/held-secrets.js';
 export { listPicked } from './import/list-picked.js';
 export type { ListFolder, PickedFile } from './import/list-picked.js';
-export { PICK_LIMITS, readListed, readPicked } from './import/read-picked.js';
+export { PICK_LIMITS, readListed, readPicked, type PickLimits } from './import/read-picked.js';
 export { PickTooLargeError } from './import/pick-too-large-error.js';

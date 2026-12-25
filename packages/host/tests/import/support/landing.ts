@@ -11,7 +11,7 @@ import {
     type InteropFormat,
 } from '@mandor/interop-core';
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
-import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { createWorkspace, PICK_LIMITS, writeRepoTree } from '@mandor/store-fs';
 import { vi } from 'vitest';
 
 import { arrivingDocuments } from '../../../src/import/arriving-documents.js';
@@ -137,7 +137,8 @@ export function deskOf(root: string, format: InteropFormat = fixtureFormat): Des
             flush: () => Promise.resolve(),
         },
         readers: {
-            read: ({ source }, scope) => answerDocument(formats, { source, scope }),
+            read: ({ source }, scope) =>
+                answerDocument(formats, { source, scope, limits: PICK_LIMITS }),
             close: () => Promise.resolve(),
         },
     });
@@ -169,13 +170,16 @@ export function deskOf(root: string, format: InteropFormat = fixtureFormat): Des
                 await writeFile(join(folder, name), text, 'utf8');
             }
 
-            const documents = await arrivingDocuments(
+            const arrived = await arrivingDocuments(
                 { paths: [folder], texts: [] },
                 formats,
                 new AbortController().signal,
             );
 
-            imports.tray.add(documents, door, { id: 'local', root });
+            imports.tray.add('over' in arrived ? [] : arrived.documents, door, {
+                id: 'local',
+                root,
+            });
 
             return settled();
         },

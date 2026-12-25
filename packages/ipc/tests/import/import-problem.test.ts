@@ -12,7 +12,7 @@ const PROBLEMS: ImportProblem[] = [
     { code: 'missing' },
     { code: 'no-room' },
     { code: 'workspace-gone' },
-    { code: 'too-big' },
+    { code: 'too-big', limit: 268_435_456 },
     { code: 'refused', format: 'openapi', detail: 'info is required' },
     { code: 'newer', format: 'insomnia' },
     { code: 'other-app', app: 'async' },
@@ -30,5 +30,6 @@ describe('why a document did not get in', () => {
 
         expect(unknown.success).toBe(false);
         expect(extra.success).toBe(false);
+        expect(importProblemSchema.safeParse({ code: 'too-big' }).success).toBe(false);
     });
 });

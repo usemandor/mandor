@@ -12,7 +12,6 @@
     "git-missing": "A tool Mandor needs is not installed on this machine.",
     "git-not-a-repo": "The chosen folder does not hold a Mandor workspace.",
     "format-newer": "This was saved by a newer version of Mandor. Update the app to open it.",
-    "import-too-large": "Over 1 GB in total: add fewer at a time",
     "graphql-closed-ack-timeout": "The server did not acknowledge the connection in time. Raise the acknowledgement wait or check the server.",
     "graphql-closed-already-subscribed": "The server closed the connection: an operation with the same id was already running.",
     "graphql-closed-bad-request": "The server closed the connection: it took a message of the connection as malformed.",

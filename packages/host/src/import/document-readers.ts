@@ -1,13 +1,11 @@
 import type { InteropScope } from '@mandor/interop-core';
 import type { ImportProblem } from '@mandor/ipc';
 
+import { importReadMsInForce, importSizesInForce } from '../limits/limits-in-force.js';
 import { startDocumentReader, type DocumentAsked, type DocumentReader } from './document-reader.js';
 import { memoryToRead } from './heavy-document.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
 import type { DocumentRead, DocumentReadReply, DocumentSource } from './serve-document-reads.js';
-
-/** How long a read may take, and how much memory a thread that reads any document may hold. */
-export type WorkerLimits = { timeMs: number; memoryMb: number };
 
 export type DocumentReaders = {
     read: (
@@ -19,7 +17,8 @@ export type DocumentReaders = {
 };
 
 export type DocumentReaderOptions = {
-    limits?: WorkerLimits;
+    /** How much memory a thread that reads any document may hold. */
+    memoryMb?: number;
     /** How many documents are read at once. */
     size?: number;
     /** Where a fault nobody expected goes: the stack of it, without its message. */
@@ -28,7 +27,7 @@ export type DocumentReaderOptions = {
 
 type Pool = {
     script: string;
-    limits: WorkerLimits;
+    memoryMb: number;
     size: number;
     /** The ones with nothing to read; one that ends on its own leaves. */
     idle: Set<DocumentReader>;
@@ -47,10 +46,10 @@ type Asked = DocumentAsked & { memoryMb: number };
 const OUT_OF_MEMORY = 'ERR_WORKER_OUT_OF_MEMORY';
 
 /**
- * Generous for a real document: the largest public specifications read in a few seconds and a
- * few hundred megabytes. What passes them is a document built to hang or swell its parser.
+ * Generous for a real document: the largest public specifications read in a few hundred
+ * megabytes. What passes it is a document built to swell its parser.
  */
-export const WORKER_LIMITS: WorkerLimits = { timeMs: 60_000, memoryMb: 1024 };
+const MEMORY_MB = 1024;
 
 /**
  * A few workers that read one document after another, so a folder of them does not start a
@@ -59,11 +58,11 @@ export const WORKER_LIMITS: WorkerLimits = { timeMs: 60_000, memoryMb: 1024 };
  */
 export function createDocumentReaders(
     script: string,
-    { limits = WORKER_LIMITS, size = 3, onFault = () => undefined }: DocumentReaderOptions = {},
+    { memoryMb = MEMORY_MB, size = 3, onFault = () => undefined }: DocumentReaderOptions = {},
 ): DocumentReaders {
     const pool: Pool = {
         script,
-        limits,
+        memoryMb,
         size,
         idle: new Set(),
         live: new Set(),
@@ -75,10 +74,10 @@ export function createDocumentReaders(
     return {
         read: async ({ source, bytes }, scope, signal) => {
             const { fault, ...read } = await readInTurn(pool, {
-                request: { source, scope },
+                request: { source, scope, limits: importSizesInForce() },
                 signal: AbortSignal.any([signal, pool.closed.signal]),
-                timeMs: limits.timeMs,
-                memoryMb: memoryToRead(bytes, limits.memoryMb),
+                timeMs: importReadMsInForce(),
+                memoryMb: memoryToRead(bytes, memoryMb),
             });
 
             if (fault !== undefined) {
@@ -202,7 +201,7 @@ async function readInTurn(pool: Pool, asked: Asked): Promise<DocumentReadReply> 
  * once more by a thread of its own before it is blamed.
  */
 async function readBy(pool: Pool, asked: Asked): Promise<DocumentReadReply> {
-    if (asked.memoryMb > pool.limits.memoryMb) {
+    if (asked.memoryMb > pool.memoryMb) {
         return answerAlone(pool, asked);
     }
 

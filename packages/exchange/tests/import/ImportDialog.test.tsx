@@ -1,4 +1,4 @@
-import { failure } from '@mandor/ipc';
+import { success } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -63,7 +63,7 @@ describe('the import dialog with no documents (ImportEmpty)', () => {
     });
 
     it('says in the place of the formats why what was let go was not taken', async () => {
-        vi.mocked(bridge.import.add).mockResolvedValue(failure('import-too-large', 'too large'));
+        vi.mocked(bridge.import.add).mockResolvedValue(success({ added: null, over: 1024 ** 3 }));
         await openDialog();
 
         await act(async () => {

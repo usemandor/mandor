@@ -12,7 +12,6 @@
     "git-missing": "Una herramienta que Mandor necesita no está instalada en este equipo.",
     "git-not-a-repo": "La carpeta elegida no contiene un espacio de Mandor.",
     "format-newer": "Esto lo guardó una versión más nueva de Mandor. Actualiza la app para abrirlo.",
-    "import-too-large": "Pasa de 1 GB en total: añade menos a la vez",
     "graphql-closed-ack-timeout": "El servidor no confirmó la conexión a tiempo. Sube la espera del ack o revisa el servidor.",
     "graphql-closed-already-subscribed": "El servidor cerró la conexión: ya corría una operación con el mismo id.",
     "graphql-closed-bad-request": "El servidor cerró la conexión: tomó un mensaje de la conexión por mal formado.",

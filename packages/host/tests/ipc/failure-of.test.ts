@@ -1,7 +1,7 @@
 import { GitError } from '@mandor/git';
 import { AuthTokenError, NetworkFileError, UnsupportedProxyError } from '@mandor/runner';
 import { FormatVersionError, IdError } from '@mandor/schema';
-import { FileReadError, PickTooLargeError } from '@mandor/store-fs';
+import { FileReadError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 import { describe, expect, it } from 'vitest';
 
@@ -49,11 +49,6 @@ describe('the refusal a thrown error becomes', () => {
 
         expect(foreign.error.code).toBe('origin-foreign');
         expect(silent.error.code).toBe('origin-unreachable');
-    });
-
-    /** The interface says the limits; the path of the file stays in the log. */
-    it('tells a pick past what an import reads by its own code', () => {
-        expect(failureOf(new PickTooLargeError('capture.har')).error.code).toBe('import-too-large');
     });
 
     it('tells a clash closed with questions left from any other refusal', () => {

@@ -366,6 +366,7 @@ export {
     limitsConfigureRequestSchema,
     type LimitsConfigureRequest,
 } from './limits/limits-configure.js';
+export { largestLimit } from './limits/limit-value.js';
 export { wsCloseRequestSchema, type WsCloseRequest } from './ws/ws-close.js';
 export { wsOpenRequestSchema, type WsOpenRequest } from './ws/ws-open.js';
 export { wsRetryNowRequestSchema, type WsRetryNowRequest } from './ws/ws-retry-now.js';

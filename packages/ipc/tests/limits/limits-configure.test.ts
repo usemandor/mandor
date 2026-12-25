@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { limitsConfigureRequestSchema } from '../../src/index.js';
+import { largestLimit, limitsConfigureRequestSchema } from '../../src/index.js';
 import { limitValueSchema } from '../../src/limits/limit-value.js';
 
 const SHIPPED = {
@@ -29,6 +29,7 @@ describe('the request of limits:configure', () => {
     });
 
     it('takes up to the largest option of each limit and no further', () => {
+        expect(largestLimit('limits.schemaMb')).toBe(128);
         expect(limitValueSchema('limits.schemaMb').safeParse(128).success).toBe(true);
         expect(limitValueSchema('limits.schemaMb').safeParse(129).success).toBe(false);
         expect(takes({ importReadSeconds: 600 })).toBe(true);

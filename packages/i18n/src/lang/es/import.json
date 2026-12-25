@@ -107,8 +107,8 @@
         "newer": "Lo escribió una versión más nueva de Mandor",
         "other-app": "Es de {{app}}",
         "refused": "{{format}} no acepta este documento",
-        "too-big": "Pasa de 256 MB",
-        "too-slow": "Tardó demasiado en leerse",
+        "too-big": "Pasa de {{limit, size}}, el límite de Configuración",
+        "too-slow": "Tardó en leerse más que el límite de Configuración",
         "too-much-memory": "Necesita más memoria de la que hay",
         "locked": "Otro programa tiene abierto el archivo",
         "missing": "El archivo ya no está",
@@ -116,6 +116,7 @@
         "workspace-gone": "El workspace ya no está",
         "failed": "No se pudo guardar"
     },
+    "overBatch": "Pasa de {{limit, size}} en total, el límite de Configuración: añade menos a la vez",
     "title": "Importar un documento",
     "tree": "Lo que va a entrar",
     "workspace": "Importar un workspace",

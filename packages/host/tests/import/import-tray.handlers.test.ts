@@ -124,9 +124,9 @@ describe('the channels of the list of documents', () => {
 
         answer = paths;
 
-        await expect(ipc.call(CHANNELS.importAdd, { door, from: 'files' })).resolves.toMatchObject({
-            ok: false,
-            error: { code: 'import-too-large' },
+        await expect(ipc.call(CHANNELS.importAdd, { door, from: 'files' })).resolves.toEqual({
+            ok: true,
+            value: { added: null, over: 1024 * 1024 * 1024 },
         });
         expect(tray.rows()).toEqual([]);
     });

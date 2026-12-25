@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { MessageChannel } from 'node:worker_threads';
 
 import { FormatInputError, type InteropFormat } from '@mandor/interop-core';
+import { PICK_LIMITS } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -35,8 +36,8 @@ function refusing(error: Error): InteropFormat {
     };
 }
 
-function answer(source: DocumentSource, listed: InteropFormat = format) {
-    return answerDocument([listed], { source, scope: 'workspace' });
+function answer(source: DocumentSource, listed: InteropFormat = format, limits = PICK_LIMITS) {
+    return answerDocument([listed], { source, scope: 'workspace', limits });
 }
 
 async function inFolder(text: string): Promise<DocumentSource> {
@@ -56,6 +57,19 @@ describe('the worker side of one document', () => {
         await expect(
             answer({ name: 'p.json', text: fixtureText('pasarela-3') }),
         ).resolves.toMatchObject({ kind: 'read' });
+    });
+
+    it('measures a file as it opens it, against the limits it was asked with', async () => {
+        const source = await inFolder(fixtureText('pasarela-3'));
+
+        await expect(answer(source, format, { ...PICK_LIMITS, fileBytes: 3 })).resolves.toEqual({
+            kind: 'unreadable',
+            problem: { code: 'too-big', limit: 3 },
+        });
+        await expect(answer(source, format, { ...PICK_LIMITS, totalBytes: 2 })).resolves.toEqual({
+            kind: 'unreadable',
+            problem: { code: 'too-big', limit: 2 },
+        });
     });
 
     it('says nothing of a well written text that is of nobody', async () => {

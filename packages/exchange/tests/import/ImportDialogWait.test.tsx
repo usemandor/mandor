@@ -1,4 +1,4 @@
-import { failure, type ImportAdded, type Result } from '@mandor/ipc';
+import { success, type ImportAdded, type Result } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -88,7 +88,7 @@ describe('an import asked for before its documents are read', () => {
         expect(bridge.import.start).not.toHaveBeenCalled();
 
         await act(async () => {
-            resolve(failure('import-too-large', 'too large'));
+            resolve(success({ added: null, over: 1024 ** 3 }));
             await promise;
         });
 

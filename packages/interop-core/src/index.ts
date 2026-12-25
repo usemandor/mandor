@@ -157,4 +157,3 @@ export { withFreeRoutes } from './plan/with-free-routes.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';
-export { IMPORT_FILE_BYTES } from './document/import-file-bytes.js';

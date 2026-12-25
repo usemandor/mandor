@@ -128,7 +128,11 @@ describe('reading what the user picked', () => {
         await truncate(huge, PICK_LIMITS.fileBytes + 1);
 
         expect(PICK_LIMITS).toEqual({ fileBytes: 256 * MIB, totalBytes: 1024 * MIB });
-        await expect(readPicked([huge])).rejects.toBeInstanceOf(PickTooLargeError);
+        await expect(readPicked([huge])).rejects.toMatchObject({
+            name: 'PickTooLargeError',
+            message: 'capture.har is past the 256 MB an import reads',
+            limit: PICK_LIMITS.fileBytes,
+        });
     });
 
     it('takes a file the size of the limit', async () => {
@@ -154,7 +158,7 @@ describe('reading what the user picked', () => {
                 { ...NOBODY, onRead: (files) => seen.push(files) },
                 { fileBytes: 4, totalBytes: 7 },
             ),
-        ).rejects.toMatchObject({ name: 'PickTooLargeError', path: 'b.json' });
+        ).rejects.toMatchObject({ name: 'PickTooLargeError', path: 'b.json', limit: 7 });
         expect(seen).toEqual([1]);
     });
 
