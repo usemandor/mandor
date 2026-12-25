@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
 import { diskTree, entityNamed, onDisk } from '../../../../tools/workspace/disk-by-name.mjs';
-import { createEnvironment } from './support/environment.js';
+import { createEnvironment, openEnvironments } from './support/environment.js';
 import { defaultWorkspaceDir, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 
@@ -77,10 +77,7 @@ function drawnIndexes(dialog: Locator): Promise<number[]> {
 test('an environment of thousands opens with a screenful of rows, and the arrows walk it', async () => {
     await createEnvironment(page, 'seed', 'seed');
     await growEnvironment();
-    await page
-        .locator('[data-part="titlebar"]')
-        .getByRole('button', { exact: true, name: 'Manage environments' })
-        .click();
+    await openEnvironments(page);
 
     const dialog = page.getByRole('dialog', { name: 'Environments' });
 

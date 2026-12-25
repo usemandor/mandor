@@ -9,7 +9,7 @@ import {
 } from '../../../../packages/transport-async/tests/support/echo-server.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
 import { diskTree, entityNamed, onDisk } from '../../../../tools/workspace/disk-by-name.mjs';
-import { chooseEnvironment, createEnvironment } from './support/environment.js';
+import { chooseEnvironment, createEnvironment, openEnvironments } from './support/environment.js';
 import { createConnection, defaultWorkspaceDir, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 
@@ -75,10 +75,7 @@ function environments() {
 
 /** Reads the dialog of environments, and puts it away again. */
 async function inEnvironments(read: () => Promise<void>): Promise<void> {
-    await page
-        .locator('[data-part="titlebar"]')
-        .getByRole('button', { exact: true, name: 'Manage environments' })
-        .click();
+    await openEnvironments(page);
     // The value written by hand is the one in the field, whatever a script set over it.
     await expect(
         environments().getByRole('textbox', { exact: true, name: 'Value' }).first(),

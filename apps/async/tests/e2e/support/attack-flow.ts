@@ -3,6 +3,7 @@ import { access } from 'node:fs/promises';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { ATTACK_MARK } from '../../../../../tools/workspace/malicious-repo.mjs';
+import { openEnvironments } from './environment.js';
 
 /** The moments a connection hooks, and the band of an unapproved script. */
 export const BEFORE = 'Before connecting';
@@ -120,10 +121,7 @@ export async function markPlanted(): Promise<boolean> {
 
 /** The secret only this machine keeps: the value of the declared variable, written by hand. */
 export async function giveTheSecret(page: Page, secret: string): Promise<void> {
-    await page
-        .locator('[data-part="titlebar"]')
-        .getByRole('button', { exact: true, name: 'Manage environments' })
-        .click();
+    await openEnvironments(page);
 
     const dialog = page.getByRole('dialog', { name: 'Environments' });
 
