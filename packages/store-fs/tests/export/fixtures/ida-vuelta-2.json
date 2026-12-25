@@ -198,6 +198,7 @@
                 "name": "recibos/salientes",
                 "channel": "recibos/salientes",
                 "direction": "outgoing",
+                "transport": "websocket",
                 "message": {
                     "name": "recibo",
                     "payload": "{\"id\":\"2\",\"total\":9.5}",
@@ -213,6 +214,7 @@
                 "name": "avisos/salientes",
                 "channel": "avisos/salientes",
                 "direction": "outgoing",
+                "transport": "websocket",
                 "message": {
                     "name": "recibo",
                     "payload": "{\"id\":\"2\",\"total\":9.5}",
