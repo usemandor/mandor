@@ -292,9 +292,13 @@ activo › colección › globales del origen › dinámicas`. No hay variables 
   100 000 expansiones, 16 MiB), compartido por los campos de una petición o conexión y por las
   variables que ve un script; lo que sobra queda literal.
 - Secreto = variable de entorno marcada. Valor en `safeStorage`, referencia en `.mandor/`, cadena
-  vacía en el YAML. Todo lo que cruza a la ventana, al log, a la grabación o a una exportación
-  pasa por la redacción; una exportación, contra todo secreto que guarda la máquina, se haya usado
-  hoy o no. Un token escrito a mano en una cabecera es texto normal y sincroniza.
+  vacía en el YAML. Todo lo que cruza al log, a la grabación o a una exportación pasa por la
+  redacción; una exportación, contra todo secreto que guarda la máquina, se haya usado hoy o no.
+  Lo que cruza a la ventana también, salvo el trabajo propio que recibe para editar (documentos,
+  colecciones, mensajes, conexiones, entornos, globales, auth, conflictos, schema guardado,
+  cookies, ajustes de red, el curl que se pega y la sesión con sus borradores), que llega como
+  está en disco: tapado, el siguiente guardado escribiría `[redacted]` encima. Un token escrito a mano en una cabecera es texto normal y
+  sincroniza.
   Un valor que alguien escribe a mano en un secreto, fuera de la app, pasa a `safeStorage` y el
   archivo se commitea sin él; si `safeStorage` no lo toma, el archivo no se commitea.
 - Auth: mismos esquemas en las dos apps; cambia dónde se aplican (conexión en Realtime; request,
