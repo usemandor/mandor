@@ -2,6 +2,7 @@ import { encodeQueryName, encodeQueryValue, typedUrlText } from '@mandor/schema'
 
 import { encodePathValue } from '../path/path-value-text.js';
 import { trimHeaderValue } from '../resolution/trim-header-value.js';
+import { longestFirst } from './longest-first.js';
 import { tooShortToHide } from './too-short-to-hide.js';
 
 /** What stands where a secret was. One fixed marker, so a reader knows what happened. */
@@ -34,7 +35,7 @@ export function spellingsOf(secret: string): string[] {
     const asQuery = new URLSearchParams([['', secret]]).toString().slice(1);
     const asName = encodeQueryName(secret);
     const asValue = encodeQueryValue(secret);
-    const spellings = new Set([
+    const spellings = [
         secret,
         trimHeaderValue(secret),
         encodeURIComponent(secret),
@@ -43,22 +44,20 @@ export function spellingsOf(secret: string): string[] {
         asValue,
         encodePathValue(secret),
         ...parsedSpellingsOf(secret),
-    ]);
+    ];
 
     // A value of whitespace alone has nothing left to look for once trimmed.
-    spellings.delete('');
-
-    return [...spellings].sort((first, second) => second.length - first.length);
+    return longestFirst(spellings.filter((spelling) => spelling !== ''));
 }
 
 /**
- * Every text a list of secrets is hidden by: the spellings of each value long enough to hide,
- * the longest of each value first. A value under the threshold is left out: see
- * `tooShortToHide`. Worked out once for a list, so a tree of many texts is searched without
- * spelling every secret again for each one.
+ * Every text a list of secrets is hidden by: the spellings of each value long enough to hide, the
+ * longest of all first, since one value can be the start of another. A value under the threshold
+ * is left out: see `tooShortToHide`. Worked out once for a list, so a tree of many texts is
+ * searched without spelling every secret again for each one.
  */
 export function spellingsToHide(secrets: readonly string[]): string[] {
-    return secrets.filter((secret) => !tooShortToHide(secret)).flatMap(spellingsOf);
+    return longestFirst(secrets.filter((secret) => !tooShortToHide(secret)).flatMap(spellingsOf));
 }
 
 /**

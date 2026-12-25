@@ -56,6 +56,14 @@ describe('the spellings the secrets of a session are hidden by', () => {
         expect(spelled(answerSpellings)).toEqual([FIRST, SECOND]);
     });
 
+    it('hide whole a value that starts with one met before', () => {
+        rememberSessionSecrets([FIRST, `${FIRST}-and-more`]);
+
+        expect(redactMessage({ text: `x ${FIRST}-and-more y` })).toEqual({
+            text: 'x [redacted] y',
+        });
+    });
+
     it('go with the list when the session forgets it', () => {
         rememberSessionSecrets([FIRST]);
         redactMessage({ text: FIRST });

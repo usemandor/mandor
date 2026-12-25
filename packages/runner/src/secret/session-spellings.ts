@@ -18,7 +18,7 @@ function echoedOf([value, known]: [string, Spellings]): readonly string[] {
 export function sessionHidingSpellings(): readonly string[] {
     const { each, all } = sessionSpellingsKept();
 
-    all.hidden ??= [...each].flatMap(hiddenOf);
+    all.hidden ??= longestFirst([...each].flatMap(hiddenOf));
 
     return all.hidden;
 }

@@ -1,3 +1,4 @@
+import { longestFirst } from './longest-first.js';
 import { spellingsOf } from './redact.js';
 
 function base64Of(secret: string): string {
@@ -26,9 +27,4 @@ function echoesOf(secret: string): string[] {
  */
 export function answerSpellings(secrets: readonly string[]): string[] {
     return longestFirst(secrets.filter((secret) => secret !== '').flatMap(echoesOf));
-}
-
-/** Each spelling once, the longest of all first, so a shorter one finds nothing left to eat. */
-export function longestFirst(spellings: readonly string[]): string[] {
-    return [...new Set(spellings)].sort((first, second) => second.length - first.length);
 }

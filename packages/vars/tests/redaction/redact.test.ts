@@ -82,6 +82,12 @@ describe('redacting a text', () => {
 });
 
 describe('spelling a list of secrets once for many texts', () => {
+    it('hides whole a value that starts with another one', () => {
+        expect(
+            redact('x clave-larga-de-produccion y', ['clave-larga', 'clave-larga-de-produccion']),
+        ).toBe(`x ${REDACTED} y`);
+    });
+
     it('leaves out a value too short to hide and spells each other value longest first', () => {
         expect(spellingsToHide(['123', 'tok en/42'])).toEqual([
             'tok%20en%2F42',
