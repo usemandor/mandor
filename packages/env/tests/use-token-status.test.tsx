@@ -112,4 +112,58 @@ describe('useTokenStatus', () => {
         expect(forget).toHaveBeenCalledWith(REQUEST);
         expect(result.current.status).toEqual({ state: 'none', expiresAt: null });
     });
+
+    /** With a code flow the answer takes a person at a browser: the level can change meanwhile. */
+    it('leaves the level shown alone when the token of another one arrives', async () => {
+        const gate = Promise.withResolvers<ReturnType<typeof success<typeof VALID>>>();
+
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
+            success({ state: 'none', expiresAt: null }),
+        );
+        vi.spyOn(bridge.auth, 'tokenFetch').mockReturnValue(gate.promise);
+
+        const { result, rerender } = renderHook(
+            ({ id }) => useTokenStatus({ ...REQUEST, environmentId: id }, vi.fn()),
+            { initialProps: { id: 'a' } },
+        );
+
+        act(() => {
+            result.current.fetch();
+        });
+        rerender({ id: 'b' });
+        await act(() => vi.advanceTimersByTimeAsync(300));
+
+        expect(result.current.busy).toBe(false);
+
+        await act(async () => {
+            gate.resolve(success(VALID));
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        expect(result.current.status.state).toBe('none');
+    });
+
+    it('leaves the level shown alone when another one is forgotten late', async () => {
+        const gate = Promise.withResolvers<ReturnType<typeof success<Record<string, never>>>>();
+
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(success(VALID));
+        vi.spyOn(bridge.auth, 'tokenForget').mockReturnValue(gate.promise);
+
+        const { result, rerender } = renderHook(
+            ({ id }) => useTokenStatus({ ...REQUEST, environmentId: id }, vi.fn()),
+            { initialProps: { id: 'a' } },
+        );
+
+        act(() => {
+            result.current.forget();
+        });
+        rerender({ id: 'b' });
+        await act(() => vi.advanceTimersByTimeAsync(300));
+        await act(async () => {
+            gate.resolve(success({}));
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        expect(result.current.status).toEqual(VALID);
+    });
 });
