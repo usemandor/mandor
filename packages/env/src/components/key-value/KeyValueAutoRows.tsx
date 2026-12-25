@@ -14,7 +14,7 @@ function AutoRow(auto: KeyValueAutoLine): ReactNode {
     return (
         <tr data-part="key-value-auto-row">
             <TableLeadCell />
-            <AutoSwitch auto={auto} />
+            <AutoSwitch />
             <td data-kv-cell="key" data-part="key-value-cell">
                 <span
                     className="min-w-0 truncate ps-pad-control text-xs"
@@ -110,8 +110,8 @@ function AutoFollow({ auto }: { auto: KeyValueAutoLine }) {
 /**
  * The rows the app adds by itself — the header its auth stands for, the content type its
  * body carries, the ones the sender lays down unasked — read but never written: they are
- * what goes out either way. Most may be left out of the request with their checkbox; the
- * locked ones stand. A row a row of the table takes over is said struck through, and a
+ * what goes out either way, so their checkbox is ticked and fixed. A row a row of the table
+ * takes over is said struck through, and a
  * value nobody knows yet is said as the one the request computes when it goes out. They
  * lay in the same grid the edited rows do, under the same head; hidden is where they start.
  */
@@ -132,7 +132,7 @@ export function KeyValueAutoRows(): ReactNode {
     );
 }
 
-function AutoSwitch({ auto }: { auto: KeyValueAutoLine }) {
+function AutoSwitch() {
     const messages = useMessages('environment');
     const table = useKeyValueTable();
 
@@ -143,16 +143,10 @@ function AutoSwitch({ auto }: { auto: KeyValueAutoLine }) {
     return (
         <TableLeadCell>
             <Checkbox
-                checked={!auto.left}
-                disabled={auto.locked}
+                checked
+                disabled
                 label={messages('entrySends')}
-                onCheckedChange={(checked) => {
-                    table.onAutoLinesChange?.(
-                        (table.autoLines ?? []).map((each) =>
-                            each.id === auto.id ? { ...each, left: !checked } : each,
-                        ),
-                    );
-                }}
+                onCheckedChange={() => undefined}
             />
         </TableLeadCell>
     );

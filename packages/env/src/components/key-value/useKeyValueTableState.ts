@@ -7,11 +7,9 @@ import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import {
     moveKeyValueLine,
     patchOf,
-    withKeyValuePreset,
     type KeyValueAutoLine,
     type KeyValueColumns,
     type KeyValueLine,
-    type KeyValuePreset,
 } from './key-value-line.js';
 import type { KeyValueTableContextValue } from './key-value-context.js';
 import { focusCellOf, walkGrid } from './key-value-walk.js';
@@ -42,16 +40,10 @@ export type KeyValueTableOptions = {
     lines: readonly KeyValueLine[];
     /** The owner of the auto rows hears the way in of one of them. */
     onAutoFollow?: ((id: string) => void) | undefined;
-    /** The owner of the auto rows hears their checkboxes; without it they stand. */
-    onAutoLinesChange?: ((lines: readonly KeyValueAutoLine[]) => void) | undefined;
     onColumnsChange: (columns: KeyValueColumns) => void;
     onLinesChange: (lines: readonly KeyValueLine[]) => void;
-    /** Rewrites the book of presets; without it the presets are only a list to take from. */
-    onPresetsChange?: ((presets: readonly KeyValuePreset[]) => void) | undefined;
     /** The variables the fields may declare from their popover; the owner writes them. */
     onVariablesChange: (variables: readonly Variable[]) => void;
-    /** The named groups the table may take in whole. */
-    presets?: readonly KeyValuePreset[] | undefined;
     /** Where scripts set values over these rows, for a table of the variables they may override. */
     scriptPlace?: ScriptValuesPlace | undefined;
     /** Whether the rows may carry a secret value that the row itself unmasks. */
@@ -64,11 +56,11 @@ export type KeyValueTableOptions = {
 
 /**
  * Everything the table keeps while it stands: the lines and the ways they change, the bulk
- * text, the drag, the cell the walk lands on, and the two extras a
- * caller may hand in — rows the app adds and a book of presets. One object the rows read.
+ * text, the drag, the cell the walk lands on, and whether the rows the app adds are being
+ * read. One object the rows read.
  */
 export function useKeyValueTableState(options: KeyValueTableOptions) {
-    const { lines, onLinesChange, presets } = options;
+    const { lines, onLinesChange } = options;
     const rootRef = useRef<HTMLDivElement>(null);
     const rowsRef = useRef<HTMLTableSectionElement>(null);
     const [autoShown, setAutoShown] = useState(false);
@@ -76,7 +68,6 @@ export function useKeyValueTableState(options: KeyValueTableOptions) {
     const [dragId, setDragId] = useState<string | undefined>(undefined);
     /** The cell of a line just spawned or walked to, focused once its row is drawn. */
     const focusCell = useRef<{ cell: string; id: string } | null>(null);
-    const [managing, setManaging] = useState(false);
     const [reachedId, setReachedId] = useState<string | undefined>(undefined);
     const { gridColumns, stacked } = useKeyValueStack(rootRef, options.columns);
 
@@ -120,25 +111,12 @@ export function useKeyValueTableState(options: KeyValueTableOptions) {
         keyInvalid: options.keyInvalid ?? NEVER_INVALID,
         secretable: options.secretable ?? false,
         variables: options.variables ?? true,
-        applyPreset: (id) => {
-            const preset = presets?.find((each) => each.id === id);
-
-            if (preset === undefined) {
-                return;
-            }
-
-            onLinesChange(withKeyValuePreset(lines, preset));
-        },
         autoShown,
         bulk,
-        closePresets: () => {
-            setManaging(false);
-        },
         dragId,
         editLine: (id, part) => {
             onLinesChange(lines.map((line) => (line.id === id ? { ...line, ...part } : line)));
         },
-        managing,
         moveLine: (id, toIndex) => {
             onLinesChange(moveKeyValueLine(lines, id, toIndex));
         },
@@ -146,9 +124,6 @@ export function useKeyValueTableState(options: KeyValueTableOptions) {
             setAutoShown(!autoShown);
         },
         onToggleBulk: toggleBulk,
-        openPresets: () => {
-            setManaging(true);
-        },
         removeLine: (id) => {
             onLinesChange(lines.filter((line) => line.id !== id));
         },
