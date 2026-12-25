@@ -8,23 +8,11 @@ import { reloadEnvironments } from '../lib/reload-environments.js';
 
 /**
  * The environments of the workspace on screen, brought in by whoever is going to show them.
- * The picker stopped loading them when it stopped reading them: a control that draws what it is
- * handed cannot also be the one that fetches it.
- */
-export function useEnvironments(): readonly Environment[] {
-    useEnvironmentsRead();
-
-    return useStore(envStore, (state) => state.environments);
-}
-
-/**
- * Reads the environments of the workspace on screen into the store, and nothing else: whoever
- * only brings them in does not draw again each time they change.
  *
  * They are read again when their files, or the file of the workspace that holds its variables,
  * change on disk without the window; what scripts set in them, when this machine forgets it.
  */
-export function useEnvironmentsRead(): void {
+export function useEnvironments(): readonly Environment[] {
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
 
     useEffect(() => {
@@ -54,4 +42,6 @@ export function useEnvironmentsRead(): void {
             }
         },
     );
+
+    return useStore(envStore, (state) => state.environments);
 }

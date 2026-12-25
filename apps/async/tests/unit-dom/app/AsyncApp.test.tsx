@@ -102,9 +102,9 @@ describe('the async application', () => {
         await renderApp();
 
         expect(screen.getByRole('button', { name: 'Personal' })).toBeVisible();
-        // The environments are managed beside the origin; the strip of tabs holds only tabs.
+        // The environment of the window stands in the title bar; the strip of tabs holds only tabs.
         expect(
-            within(byPart('titlebar')).getByRole('button', { name: 'Administrar entornos' }),
+            within(byPart('titlebar')).getByRole('button', { name: 'Entorno: ninguno' }),
         ).toBeVisible();
         expect(byPart('group-grid')).not.toHaveTextContent('Sin entorno');
         expect(screen.getByRole('button', { name: 'Configuración' })).toBeVisible();

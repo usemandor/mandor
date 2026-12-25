@@ -95,7 +95,7 @@ describe('the top row of Mandor Realtime', () => {
             origin: screen.getByRole('button', { name: 'Orígenes' }),
             workspace: screen.getByRole('button', { name: 'Workspaces' }),
             search: byPart('title-search'),
-            environment: screen.getByRole('button', { name: 'Administrar entornos' }),
+            environment: screen.getByRole('button', { name: 'Entorno: ninguno' }),
             settings: screen.getByRole('button', { name: 'Configuración' }),
             window: byPart('window-controls'),
         });

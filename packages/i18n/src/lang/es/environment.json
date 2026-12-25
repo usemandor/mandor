@@ -1,6 +1,7 @@
 {
     "close": "Cerrar",
     "create": "Crear entorno",
+    "defaultChoice": "Por defecto: {{name}}",
     "defaultName": "Nuevo entorno",
     "defaultNamed": "{{name}} (por defecto)",
     "definedIn": "Definida en {{level}}",
@@ -81,6 +82,7 @@
     "shadows": "Pisa a {{levels}}",
     "suggest": "Sugerencias de variables",
     "title": "Entornos",
+    "triggerNone": "Entorno: ninguno",
     "useAsDefault": "Usar por defecto",
     "variableCreateIn": "Crearla en {{environment}}",
     "variableDynamic": "Mandor calcula este valor al enviar el mensaje.",

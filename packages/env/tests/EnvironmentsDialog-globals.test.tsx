@@ -126,8 +126,12 @@ describe('the default environment of a workspace', () => {
         expect(screen.getByRole('option', { name: 'Local (default)' })).toBeInTheDocument();
 
         cleanup();
-        render(<EnvironmentPicker onChange={vi.fn()} options={[LOCAL]} value={null} />, {
-            wrapper: Wrapper,
+        vi.spyOn(bridge.environment, 'loadDefault').mockResolvedValue(
+            success({ environmentId: 'local' }),
+        );
+        render(<EnvironmentPicker />, { wrapper: Wrapper });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(0);
         });
 
         expect(screen.getByRole('button', { name: /Local \(default\)/ })).toBeInTheDocument();

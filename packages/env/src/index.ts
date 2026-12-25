@@ -4,7 +4,6 @@ export { WorkspaceAuthItem } from './components/auth/WorkspaceAuthItem.js';
 export { EnvironmentPicker } from './components/picker/EnvironmentPicker.js';
 export { EnvironmentSelect } from './components/picker/EnvironmentSelect.js';
 export { ForgetScriptVariablesButton } from './components/commands/ForgetScriptVariablesButton.js';
-export { ManageEnvironmentsButton } from './components/picker/ManageEnvironmentsButton.js';
 export { EnvironmentsDialog } from './components/dialog/EnvironmentsDialog.js';
 export { ManagedEnvironments } from './components/dialog/ManagedEnvironments.js';
 export { AddressField } from './components/field/AddressField.js';

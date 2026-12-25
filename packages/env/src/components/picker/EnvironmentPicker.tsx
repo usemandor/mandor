@@ -1,50 +1,54 @@
-import { AddIcon, SettingsIcon } from '@mandor/icons';
+import { AddIcon, EnvironmentIcon, NoneIcon, SettingsIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import { fireAndForget, shellStore, useShellStore } from '@mandor/shell';
-import { Menu, MenuButton, MenuContent, MenuItem, MenuSeparator } from '@mandor/ui';
-import type { Environment } from '@mandor/schema';
+import {
+    IconButton,
+    Menu,
+    MenuButton,
+    MenuContent,
+    MenuItem,
+    MenuSeparator,
+    MenuTrigger,
+} from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { envStore } from '../../env-store.js';
+import { useEnvironments } from '../../hooks/useEnvironments.js';
 import { openManagedEnvironments } from '../../managed-environments.js';
-import { pickerLabel } from '../../lib/picker-label.js';
 import { EnvironmentChoices } from './EnvironmentChoices.js';
 
-type EnvironmentPickerProps = {
-    disabled?: boolean | undefined;
-    disabledReason?: string | undefined;
-    onChange: (environmentId: string | null) => void;
-    options: readonly Environment[];
-    value: string | null;
-};
-
 /**
- * Names the environment in force and offers the others. It does not know who owns that choice:
- * Mandor Realtime hands it the one of the connection on screen, Mandor Request the one of the
- * workspace. Reading the owner here would mean knowing which window it is standing in, and only
- * `apps/*` gets to know that.
+ * The environment of the window, beside the settings in the title bar of both apps: it names the
+ * one in force, offers the others, takes the choice away and opens the dialog that manages them.
+ * With none in force it is only its icon.
  *
- * Creating one is a different matter: it lands in the workspace the window is on, whoever owns
- * the choice, so the id is read at the moment of the command and never subscribed to.
- *
- * When the owner of the choice is not on screen the picker is handed disabled with the reason
- * why, and stays where it was: the environment is chrome of the window and does not come and go.
+ * It is also what brings them in: it stays in the title bar for as long as the window is on a
+ * workspace, so whatever reads the environments elsewhere — a connection, its settings, the
+ * dialog — finds them read, also right after a restart.
  */
-export function EnvironmentPicker({
-    disabled,
-    disabledReason,
-    onChange,
-    options,
-    value,
-}: EnvironmentPickerProps) {
+export function EnvironmentPicker() {
     const messages = useMessages('environment');
-    const chosen = options.find((environment) => environment.id === value);
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
-    // With none chosen, the default of the workspace rules: the picker names it as such.
-    const fallback = useStore(envStore, (state) =>
+    const options = useEnvironments();
+    const chosenId = useStore(envStore, (state) =>
+        workspaceId === null ? undefined : state.activeEnvironmentIds[workspaceId],
+    );
+    const defaultId = useStore(envStore, (state) =>
         workspaceId === null ? undefined : state.defaultEnvironmentIds[workspaceId],
     );
-    const ruling = options.find((environment) => environment.id === fallback);
+    const chosen = options.find((environment) => environment.id === chosenId);
+    // With none chosen, the default of the workspace rules.
+    const fallback = options.find((environment) => environment.id === defaultId);
+    const ruling = chosen ?? fallback;
+    const defaultNamed = fallback && messages('defaultNamed', { name: fallback.name });
+
+    function choose(environmentId: string | null): void {
+        const workspaceId = shellStore.getState().activeWorkspaceId;
+
+        if (workspaceId !== null) {
+            fireAndForget(envStore.getState().setActive(workspaceId, environmentId));
+        }
+    }
 
     function create(): void {
         const workspaceId = shellStore.getState().activeWorkspaceId;
@@ -70,34 +74,89 @@ export function EnvironmentPicker({
         const workspaceId = shellStore.getState().activeWorkspaceId;
 
         if (workspaceId !== null) {
-            openManagedEnvironments(workspaceId, chosen?.id ?? null);
+            openManagedEnvironments(workspaceId, ruling?.id ?? null);
         }
     }
 
     return (
         <Menu checkable>
-            <MenuButton
-                disabled={disabled}
-                disabledReason={disabledReason}
-                icon="environment"
-                label={pickerLabel(
-                    chosen,
-                    ruling,
-                    (name) => messages('defaultNamed', { name }),
-                    messages('none'),
-                )}
-                variant="chrome"
+            <EnvironmentTrigger
+                disabled={workspaceId === null}
+                label={chosen?.name ?? defaultNamed}
             />
             <MenuContent>
-                <EnvironmentChoices onChange={onChange} options={options} value={value} />
-                <EnvironmentCreate empty={options.length === 0} onCreate={create} />
+                <ClearChoiceLine
+                    checked={chosen === undefined}
+                    fallbackName={fallback?.name}
+                    onClear={() => {
+                        choose(null);
+                    }}
+                />
+                <EnvironmentChoices
+                    onChange={choose}
+                    options={options}
+                    value={chosen?.id ?? null}
+                />
                 <MenuSeparator />
+                <EnvironmentCreate empty={options.length === 0} onCreate={create} />
                 <MenuItem onSelect={manage}>
                     <SettingsIcon />
                     {messages('manage')}
                 </MenuItem>
             </MenuContent>
         </Menu>
+    );
+}
+
+type EnvironmentTriggerProps = {
+    disabled: boolean;
+    /** What rules, as it reads; none leaves only the icon. */
+    label: string | undefined;
+};
+
+function EnvironmentTrigger({ disabled, label }: EnvironmentTriggerProps) {
+    const messages = useMessages('environment');
+
+    if (label === undefined) {
+        return (
+            <MenuTrigger>
+                <IconButton
+                    disabled={disabled}
+                    icon="environment"
+                    label={messages('triggerNone')}
+                />
+            </MenuTrigger>
+        );
+    }
+
+    return <MenuButton icon="environment" label={label} variant="ghost" />;
+}
+
+type ClearChoiceLineProps = {
+    checked: boolean;
+    /** The default of the workspace, which stays ruling once nothing is chosen. */
+    fallbackName: string | undefined;
+    onClear: () => void;
+};
+
+/** The line that takes the choice away, saying what that leaves in force. */
+function ClearChoiceLine({ checked, fallbackName, onClear }: ClearChoiceLineProps) {
+    const messages = useMessages('environment');
+
+    if (fallbackName === undefined) {
+        return (
+            <MenuItem checked={checked} onSelect={onClear}>
+                <NoneIcon />
+                {messages('none')}
+            </MenuItem>
+        );
+    }
+
+    return (
+        <MenuItem checked={checked} onSelect={onClear}>
+            <EnvironmentIcon />
+            {messages('defaultChoice', { name: fallbackName })}
+        </MenuItem>
     );
 }
 

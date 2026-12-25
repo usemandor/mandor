@@ -1,6 +1,7 @@
 {
     "close": "Close",
     "create": "Create environment",
+    "defaultChoice": "Default: {{name}}",
     "defaultName": "New environment",
     "defaultNamed": "{{name}} (default)",
     "definedIn": "Defined in {{level}}",
@@ -81,6 +82,7 @@
     "shadows": "Overrides {{levels}}",
     "suggest": "Variable suggestions",
     "title": "Environments",
+    "triggerNone": "Environment: none",
     "useAsDefault": "Use as default",
     "variableCreateIn": "Create it in {{environment}}",
     "variableDynamic": "Mandor computes this value when the message is sent.",
