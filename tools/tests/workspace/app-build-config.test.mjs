@@ -54,6 +54,19 @@ describe('the build every Electron app shares (appBuildConfig)', () => {
         expect(library.grammar('Greeting { Exp = "hi" }').match('hi').succeeded()).toBe(true);
     });
 
+    /** The text of a program stays in memory, at two bytes a letter if one is out of ASCII. */
+    it('writes main, the window and its threads in ASCII', () => {
+        const { main, renderer } = appBuildConfig({
+            appDir: APP_DIR,
+            mainEntry: 'src/main/start-async.ts',
+        });
+        const namesOf = (plugins) => plugins.flat().map(({ name }) => name);
+
+        expect(namesOf(main.plugins)).toContain('mandor:ascii-bundle');
+        expect(namesOf(renderer.plugins)).toContain('mandor:ascii-bundle');
+        expect(namesOf(renderer.worker.plugins())).toContain('mandor:ascii-bundle');
+    });
+
     it('lays the preload out as one CommonJS file and bundles all it imports', () => {
         const { preload } = appBuildConfig({
             appDir: APP_DIR,

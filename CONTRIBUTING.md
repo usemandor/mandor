@@ -128,6 +128,11 @@ In an app's `package.json`, `dependencies` lists only what main loads from `node
 time, which is all the installer carries. Everything the bundles already hold, the `@mandor/*`
 packages included, goes under `devDependencies`.
 
+What an app runs is written in ASCII, every other character as its escape
+(`tools/workspace/ascii-bundle.mjs`): the engine keeps the text of a file for as long as it runs,
+at two bytes a letter when a single one is out of ASCII. A `String.raw` template takes no escape,
+so one that reaches a bundle has to be ASCII already, or the build stops and names it.
+
 ## Dependencies
 
 Every dependency sits at its latest stable release and `npm audit` stays at zero. This is not
