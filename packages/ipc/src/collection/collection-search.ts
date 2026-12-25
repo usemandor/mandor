@@ -5,7 +5,7 @@ import { errorCodeSchema } from '../result/error-code.js';
 
 export const collectionSearchRequestSchema = z.object({
     workspaceId: slugSchema,
-    query: z.string().min(2).max(200),
+    query: z.string().min(2),
 });
 
 export type CollectionSearchRequest = z.infer<typeof collectionSearchRequestSchema>;

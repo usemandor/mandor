@@ -1,4 +1,4 @@
-import { success, type CollectionSearchHit } from '@mandor/ipc';
+import { failure, success, type CollectionSearchHit } from '@mandor/ipc';
 import { bridge, shellStore, setSidebarSearchQuery } from '@mandor/shell';
 import { SidebarHeader } from '@mandor/shell/testing/sidebar';
 import { declareTabKindSpec } from '@mandor/shell/testing/tab-kind';
@@ -192,6 +192,16 @@ describe('the field of the sidebar search', () => {
         await act(() => vi.advanceTimersByTimeAsync(150));
 
         expect(searchStore.getState().hits).toEqual([{ ...ENTRY, matched: 'content' }]);
+    });
+
+    it('says why a search of the contents failed', async () => {
+        vi.useFakeTimers();
+        vi.spyOn(bridge.collections, 'search').mockResolvedValue(failure('fs-read', 'busy'));
+        renderField();
+        typeQuery('pedido');
+        await act(() => vi.advanceTimersByTimeAsync(150));
+
+        expect(screen.getByText('Mandor could not read the requested file.')).toBeDefined();
     });
 
     /** openSearchHit is the one way a hit opens, and a kind with no tab opens nothing. */

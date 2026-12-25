@@ -21,13 +21,11 @@ describe('collectionSearchRequestSchema', () => {
         expect(result.success).toBe(false);
     });
 
-    it('refuses a query longer than two hundred characters', () => {
-        const result = collectionSearchRequestSchema.safeParse({
-            workspaceId: 'api-pagos',
-            query: 'a'.repeat(201),
-        });
+    /** A pasted address is a search like any other. */
+    it('takes a query of any length', () => {
+        const request = { workspaceId: 'api-pagos', query: 'a'.repeat(5_000) };
 
-        expect(result.success).toBe(false);
+        expect(collectionSearchRequestSchema.parse(request)).toEqual(request);
     });
 });
 
