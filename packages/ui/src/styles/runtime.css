@@ -1164,24 +1164,34 @@ textarea,
  * from the side edge it stands by and fades out; a system asking for less motion takes the travel
  * away and keeps the fade.
  */
+/* What floats in a corner stands inside the card of the panel, clear of the line that closes it:
+   on the line, the two borders ran into one. */
+[data-part='corner-stack'],
+[data-part='toast-viewport'] {
+    --mandor-corner-gap: calc(var(--mandor-gap-gutter) + var(--mandor-gap-control));
+}
+
 [data-part='toast-viewport'] {
     position: fixed;
     display: flex;
     flex-direction: column;
     gap: var(--mandor-gap-control);
     inline-size: var(--mandor-width-toast);
-    max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+    max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
     list-style: none;
     /* A dialog turns the pointer off everywhere else; a notice over it stays pressable. */
     pointer-events: auto;
 }
 
 [data-part='toast-viewport'][data-position^='bottom'] {
-    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
 }
 
+/* Under the strip of the tabs: over it, a notice would cover its buttons. */
 [data-part='toast-viewport'][data-position^='top'] {
-    top: calc(var(--mandor-height-titlebar) + var(--mandor-gap-control));
+    top: calc(
+        var(--mandor-height-titlebar) + var(--mandor-height-strip) + var(--mandor-gap-control)
+    );
     flex-direction: column-reverse;
 }
 
@@ -1197,12 +1207,12 @@ textarea,
    other way round. */
 [data-part='toast-viewport'][data-position$='left'],
 :root[dir='rtl'] [data-part='toast-viewport'][data-position$='right'] {
-    inset-inline: var(--mandor-gap-control) auto;
+    inset-inline: var(--mandor-corner-gap) auto;
 }
 
 [data-part='toast-viewport'][data-position$='right'],
 :root[dir='rtl'] [data-part='toast-viewport'][data-position$='left'] {
-    inset-inline: auto var(--mandor-gap-control);
+    inset-inline: auto var(--mandor-corner-gap);
 }
 
 @keyframes mandor-toast-in {
@@ -1226,17 +1236,17 @@ textarea,
 [data-part='corner-stack'] {
     anchor-name: --mandor-corner-card;
     position: fixed;
-    inset-inline-end: var(--mandor-gap-control);
-    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
+    inset-inline-end: var(--mandor-corner-gap);
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
     z-index: calc(var(--mandor-z-dialog) - 1);
     display: flex;
     flex-direction: column;
     gap: var(--mandor-gap-control);
     max-block-size: calc(
         100vh - var(--mandor-height-titlebar) - var(--mandor-height-statusbar) - 2 *
-            var(--mandor-gap-control)
+            var(--mandor-corner-gap)
     );
-    max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+    max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
 }
 
 /* With no card there is nothing to stand above: an empty stack would push the notices up. */
@@ -1246,7 +1256,11 @@ textarea,
 
 [data-part='toast-viewport'][data-position='bottom-right'] {
     bottom: calc(
-        anchor(--mandor-corner-card top, var(--mandor-height-statusbar)) + var(--mandor-gap-control)
+        anchor(
+                --mandor-corner-card top,
+                calc(var(--mandor-height-statusbar) + var(--mandor-gap-gutter))
+            ) +
+            var(--mandor-gap-control)
     );
 }
 

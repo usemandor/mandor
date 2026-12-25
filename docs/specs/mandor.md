@@ -850,12 +850,15 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Densidad y animaciones son preferencias de apariencia (`data-density`, `data-motion`). Compacta
   pone hueco y radio a 0; el movimiento reducido quita escala y desplazamiento y conserva el
   fundido.
-- Lo que flota es sólido: diálogos de una superficie con radio 12, menús y capas con radio 10, y
-  avisos con radio y sombra de menú. Ajustes es una lista, sin cajas.
+- Lo que flota es sólido: diálogos de una superficie con radio 12 y 24 px de aire por los cuatro
+  lados, menús y capas con radio 10, y avisos con radio y sombra de menú. Ajustes es una lista, sin
+  cajas.
 - Un aviso tiene la misma forma flotando y en la campana: icono del tono, título, detalle en gris,
   `×N`, y en la línea del título la acción y el cierre. Flotan de a tres como mucho, en columna de
   380 px, en la esquina que diga Ajustes (abajo a la derecha si no se toca; al cambiarla sale uno
-  de muestra) y sin tapar las barras de título ni de estado. El cuarto saca al más viejo. El de
+  de muestra), dentro de la tarjeta del panel, a 8 px de su línea, sin tapar las barras de título,
+  de pestañas ni de estado; si en esa esquina hay tarjetas, encima de ellas. El cuarto saca al más
+  viejo. El de
   error no se cierra solo; los demás, a los 4 o 6 s, y el tiempo se detiene con el puntero o el
   foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
   abierta, retira los flotantes y lo nuevo entra en la lista.
