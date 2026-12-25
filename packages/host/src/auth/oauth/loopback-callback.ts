@@ -77,13 +77,16 @@ function answer(
     server: Server,
     state: string,
 ): URLSearchParams | null {
-    const { pathname, searchParams } = new URL(request.url ?? '/', `http://${LOOPBACK_HOST}`);
+    // Any local page writes the target of its call: one that is no url, as `//`, is not found too.
+    const url = URL.parse(request.url ?? '/', `http://${LOOPBACK_HOST}`);
 
-    if (request.method !== 'GET' || pathname !== CALLBACK_PATH) {
+    if (url === null || request.method !== 'GET' || url.pathname !== CALLBACK_PATH) {
         send(response, 404, 'Not found');
 
         return null;
     }
+
+    const { searchParams } = url;
 
     if (searchParams.get('state') !== state) {
         send(response, 400, 'Not the authorization this app asked for');
