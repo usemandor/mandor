@@ -1,5 +1,5 @@
 import { SearchIcon } from '@mandor/icons';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SearchInput } from '../../../src/components/input/SearchInput.js';
@@ -73,6 +73,29 @@ describe('the field a list is narrowed with', () => {
         fireEvent.input(textbox);
 
         expect(onValueChange).toHaveBeenLastCalledWith('gateway');
+    });
+
+    /** The Escape of a dialog empties the filter with the focus in it: the words stayed on screen. */
+    it('shows empty as soon as its owner empties it, with the focus still in it', () => {
+        const field = (value: string) => (
+            <SearchInput label="Filtrar" onValueChange={vi.fn()} value={value} />
+        );
+        const { rerender } = render(field(''));
+        const line = screen.getByRole('searchbox', { name: 'Filtrar' });
+
+        act(() => {
+            line.focus();
+        });
+        line.textContent = 'gateway';
+        fireEvent.input(line);
+        rerender(field('gateway'));
+
+        expect(line).toHaveTextContent('gateway');
+
+        rerender(field(''));
+
+        expect(line).toHaveFocus();
+        expect(line).toBeEmptyDOMElement();
     });
 
     it('hands the editable span to whoever asked to put the caret in it', () => {

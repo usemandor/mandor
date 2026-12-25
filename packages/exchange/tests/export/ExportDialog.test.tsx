@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ExportDialog } from '../../src/export/components/dialog/ExportDialog.js';
@@ -91,6 +91,9 @@ describe('the export dialog', () => {
         const field = () => screen.getByRole('searchbox', { name: 'Filter' });
 
         renderDialog(flow);
+        act(() => {
+            field().focus();
+        });
         field().textContent = 'zzz';
         fireEvent.input(field());
 
@@ -98,6 +101,7 @@ describe('the export dialog', () => {
 
         fireEvent.keyDown(field(), { key: 'Escape' });
 
+        expect(field()).toHaveTextContent('');
         expect(screen.getByRole('treeitem', { name: 'registrarPedido' })).toBeVisible();
         expect(flow.close).not.toHaveBeenCalled();
     });

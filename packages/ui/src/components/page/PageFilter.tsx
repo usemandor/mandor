@@ -18,9 +18,7 @@ export function PageFilter({ label, value, onValueChange }: PageFilterProps) {
                         return;
                     }
 
-                    // The line keeps its own text while it holds the focus: it is emptied here.
                     event.preventDefault();
-                    event.currentTarget.textContent = '';
                     onValueChange('');
                 }}
                 onValueChange={onValueChange}
