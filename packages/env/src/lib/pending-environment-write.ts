@@ -4,22 +4,35 @@ import { createPendingWrites } from '@mandor/shell';
 import { envStore } from '../env-store.js';
 import { writableVariables } from './writable-variables.js';
 
-type EnvironmentWrite = { workspaceId: string; environment: Environment };
+type EnvironmentWrite = {
+    workspaceId: string;
+    environment: Environment;
+    /** Told once the file holds it. */
+    landed?: (() => void) | undefined;
+};
 
-const PENDING = createPendingWrites<string, EnvironmentWrite>((_key, write) =>
-    envStore.getState().update(write.workspaceId, write.environment.id, {
+const PENDING = createPendingWrites<string, EnvironmentWrite>(async (_key, write) => {
+    const written = await envStore.getState().update(write.workspaceId, write.environment.id, {
         name: write.environment.name,
         variables: write.environment.variables,
-    }),
-);
+    });
+
+    if (written) {
+        write.landed?.();
+    }
+});
 
 function keyOf(workspaceId: string, environmentId: string): string {
     return `${workspaceId}/${environmentId}`;
 }
 
 /** Keeps the pending write alive even when its tab closes. */
-export function scheduleEnvironmentWrite(workspaceId: string, environment: Environment): void {
-    PENDING.schedule(keyOf(workspaceId, environment.id), { workspaceId, environment });
+export function scheduleEnvironmentWrite(
+    workspaceId: string,
+    environment: Environment,
+    landed?: () => void,
+): void {
+    PENDING.schedule(keyOf(workspaceId, environment.id), { workspaceId, environment, landed });
 }
 
 /**
@@ -34,7 +47,11 @@ export function flushPendingEnvironmentWrites(workspaceId: string): Promise<void
  * Writes only what could be read back. A variable whose name no interpolation would ever match
  * stays on screen for the typist to finish, and the last good version stays on disk.
  */
-export function scheduleValidEnvironmentWrite(workspaceId: string, environment: Environment): void {
+export function scheduleValidEnvironmentWrite(
+    workspaceId: string,
+    environment: Environment,
+    landed?: () => void,
+): void {
     const variables = writableVariables(environment.variables);
 
     if (variables === null) {
@@ -43,7 +60,7 @@ export function scheduleValidEnvironmentWrite(workspaceId: string, environment: 
         return;
     }
 
-    scheduleEnvironmentWrite(workspaceId, { ...environment, variables });
+    scheduleEnvironmentWrite(workspaceId, { ...environment, variables }, landed);
 }
 
 export function cancelEnvironmentWrite(workspaceId: string, environmentId: string): void {

@@ -25,17 +25,18 @@ type EnvActions = {
         workspaceId: string,
         environmentId: string,
         variables: readonly Variable[],
-    ) => Promise<void>;
+    ) => Promise<boolean>;
+    /** Answers whether the change is written and the list read again. */
     update: (
         workspaceId: string,
         environmentId: string,
         changes: EnvironmentChanges,
-    ) => Promise<void>;
+    ) => Promise<boolean>;
     /**
      * The whole list of the globals of the origin. It is on screen at once; a refusal puts the
-     * previous list back and keeps the code.
+     * previous list back and keeps the code. Answers whether it is written.
      */
-    setGlobals: (variables: readonly Variable[]) => Promise<void>;
+    setGlobals: (variables: readonly Variable[]) => Promise<boolean>;
     /** The environment that rules a workspace when nobody chose one; null takes it away. */
     setDefault: (workspaceId: string, environmentId: string | null) => Promise<void>;
 };
@@ -201,10 +202,12 @@ function actionsFor(
                         : { error: result.error.code },
                 );
 
-                return;
+                return false;
             }
 
             set({ error: null });
+
+            return true;
         },
         setDefault: async (workspaceId, environmentId) => {
             const result = await bridge.environment.saveDefault({ workspaceId, environmentId });
@@ -230,11 +233,16 @@ function actionsFor(
             if (!result.ok) {
                 set({ error: result.error.code });
 
-                return;
+                return false;
             }
 
             // A value written by hand takes the place of what a script set under its name.
-            await Promise.all([reload(workspaceId), scripted.readScriptVariables(workspaceId)]);
+            const [listed] = await Promise.all([
+                reload(workspaceId),
+                scripted.readScriptVariables(workspaceId),
+            ]);
+
+            return listed !== null;
         },
     };
 

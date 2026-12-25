@@ -59,7 +59,10 @@ export function EnvironmentsDialog({
 
     const change = (next: Environment): void => {
         setDraft(next);
-        scheduleRowWrite(workspaceId, next);
+        // Once the file holds it the store says the same, and lets what comes from outside be seen.
+        scheduleRowWrite(workspaceId, next, () => {
+            setDraft((current) => (current === next ? null : current));
+        });
     };
 
     // The new one opens at once, empty as it is: making it is the start of filling it.
