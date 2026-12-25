@@ -24,7 +24,8 @@ export type EngineFault = z.infer<typeof fault>;
  * - `waiting` (from the worker): the guest waits for the answer of a `send` it made.
  * - `send` (from the worker): the guest asks main to send something, and main decides.
  * - `sent` (to the worker): the answer main gives to a `send`.
- * - `done` (from the worker): the run ended with its output.
+ * - `done` (from the worker): the run ended with its output, and the fault of the instance when
+ *   there is one.
  * - `failed` (from the worker): the run ended with the error that ended it, and the fault of the
  *   instance when there is one.
  */
@@ -34,7 +35,12 @@ export const workerMessageSchema = z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('waiting'), runId: id }),
     z.strictObject({ kind: z.literal('send'), runId: id, sendId: id, payload: z.string() }),
     z.strictObject({ kind: z.literal('sent'), runId: id, sendId: id, reply: z.string() }),
-    z.strictObject({ kind: z.literal('done'), runId: id, output: z.string() }),
+    z.strictObject({
+        kind: z.literal('done'),
+        runId: id,
+        output: z.string(),
+        fault: fault.optional(),
+    }),
     z.strictObject({
         kind: z.literal('failed'),
         runId: id,

@@ -33,6 +33,7 @@ const BEHAVIORS = {
         failed(runId, { error: { message: 'boom', errorName: 'Error', line: 1 } }),
     'fault-memory': (runId) =>
         failed(runId, { error: { message: 'full', errorName: 'InternalError' }, fault: 'memory' }),
+    'spent-done': (runId) => done(runId, { output: 'ok', fault: 'trap' }),
     'empty-done': (runId) => done(runId, {}),
     hang: () => {},
     'start-twice': (runId) => parentPort.postMessage({ kind: 'started', runId }),

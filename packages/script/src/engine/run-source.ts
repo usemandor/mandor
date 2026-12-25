@@ -55,6 +55,20 @@ async function evaluate(session: Session, source: string): Promise<RunResult> {
 }
 
 /**
+ * Closes the session of a run that has its result. A close that fails takes nothing back from
+ * what the run read: only the instance is not fit to go on.
+ */
+function closed(session: Session, result: RunResult): RunResult {
+    try {
+        closeSession(session);
+
+        return result;
+    } catch {
+        return { fault: 'trap', ...result };
+    }
+}
+
+/**
  * Runs one script on a runtime and a context of its own, over the WASM instance, and hands back
  * the string it ends on (or the one a promise it ends on is fulfilled with) or the error it threw.
  * `options.lines` places an error in the script and not in what wraps it. With `options.link` the
@@ -62,7 +76,7 @@ async function evaluate(session: Session, source: string): Promise<RunResult> {
  * Nothing of the script survives the call, answered or not.
  *
  * A script that uses up its time or memory, or a WASM that traps, comes back with a `fault`: the
- * instance is not to be used again.
+ * instance is not to be used again. A value can come with one too, when only the close failed.
  */
 export async function runSource(
     wasm: WasmModule,
@@ -72,11 +86,8 @@ export async function runSource(
 ): Promise<RunResult> {
     try {
         const session = newSession(wasm, runMs, options);
-        const result = await evaluate(session, source);
 
-        closeSession(session);
-
-        return result;
+        return closed(session, await evaluate(session, source));
     } catch (cause) {
         return trapped(cause);
     }

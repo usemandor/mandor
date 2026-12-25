@@ -141,6 +141,25 @@ describe('serveScripts', () => {
         expect(exit).toHaveBeenCalledTimes(1);
     });
 
+    it('hands over the output of a run whose instance is spent, and ends the thread', async () => {
+        const { port, posted, receive } = newPort();
+        const exit = vi.fn();
+        const spent = { ok: true, output: EMPTY, fault: 'trap' } as const;
+
+        serveScripts({ port, exit, engine: engineOf(() => Promise.resolve(spent)) });
+        receive(RUN);
+
+        await expect
+            .poll(() => posted)
+            .toContainEqual({
+                kind: 'done',
+                runId: 'r1',
+                output: JSON.stringify(EMPTY),
+                fault: 'trap',
+            });
+        expect(exit).toHaveBeenCalledTimes(1);
+    });
+
     it('answers with an error, and does not send it, when the output passes the limit', async () => {
         const { port, posted, receive } = newPort();
         // 3 bytes per character: fewer characters than the limit, more bytes.

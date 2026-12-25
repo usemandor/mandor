@@ -9,6 +9,7 @@ describe('workerMessageSchema', () => {
         { kind: 'send', runId: 'r1', sendId: 's1', payload: '{}' },
         { kind: 'sent', runId: 'r1', sendId: 's1', reply: '{}' },
         { kind: 'done', runId: 'r1', output: 'text' },
+        { kind: 'done', runId: 'r1', output: 'text', fault: 'trap' },
         {
             kind: 'failed',
             runId: 'r1',

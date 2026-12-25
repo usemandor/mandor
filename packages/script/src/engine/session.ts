@@ -12,7 +12,8 @@ import { newSendBridge, type SendBridge } from './send-bridge.js';
 import type { WasmModule } from './wasm-module.js';
 
 export type RunResult =
-    { ok: true; value: string } | { ok: false; error: ScriptError; fault?: EngineFault };
+    | { ok: true; value: string; fault?: EngineFault }
+    | { ok: false; error: ScriptError; fault?: EngineFault };
 
 export type RunOptions = {
     /** Where the script sits inside the source, so an error is placed in the script. */

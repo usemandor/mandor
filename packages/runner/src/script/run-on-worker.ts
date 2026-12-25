@@ -32,7 +32,7 @@ export type RunSettings = {
     onSend?: ScriptSender | undefined;
 };
 
-/** How a run ended and whether its worker may take another one: only a clean `done` allows it. */
+/** How a run ended and whether its worker may take another one: only one with no fault allows it. */
 export type Finished = { outcome: ScriptOutcome; reuse: boolean };
 
 type Session = {
@@ -79,7 +79,7 @@ function onFailed(session: Session, message: Failed): void {
 
 function onDone(session: Session, message: Done): void {
     if (!oversized(session, 'output', message.output)) {
-        session.finish({ ok: true, output: message.output }, true);
+        session.finish({ ok: true, output: message.output }, message.fault === undefined);
     }
 }
 
