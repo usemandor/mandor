@@ -213,3 +213,25 @@ describe('the response that crosses the bridge', () => {
         ]);
     });
 });
+
+describe('a cookie that ends outside what a date holds', () => {
+    function expiresOf(line: string): string | undefined {
+        const answer = httpResponseOf(
+            syncResponse({ headers: [['set-cookie', line]] }),
+            NOW,
+            URL_ASKED,
+        );
+
+        expect(httpResponseSchema.safeParse(answer).success).toBe(true);
+
+        return answer.cookies[0]?.expires;
+    }
+
+    it('ends at the last date there is, and the answer arrives', () => {
+        expect(expiresOf('a=1; Max-Age=99999999999999')).toBe('+275760-09-13T00:00:00.000Z');
+    });
+
+    it.each(['0', '-1'])('has ended already with a Max-Age of %s', (age) => {
+        expect(expiresOf(`a=1; Max-Age=${age}`)).toBe('1970-01-01T00:00:00.000Z');
+    });
+});

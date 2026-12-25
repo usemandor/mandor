@@ -88,6 +88,7 @@ export { failureOfRun } from './failure/failure-of-run.js';
 /// The cookies: the jar a send carries cookies from, and the port the transport calls on it.
 export type { CookieJars, CookieSession, JarPlace } from './cookies/cookie-jars.js';
 export { jarCookiePort } from './cookies/jar-cookie-port.js';
+export { cookieEndOf } from './cookies/cookie-end-of.js';
 export { sameSiteOf } from './cookies/same-site-of.js';
 export { COOKIES_PER_DOMAIN, trimJar } from './cookies/trim-jar.js';
 

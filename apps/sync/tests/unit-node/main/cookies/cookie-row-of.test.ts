@@ -35,6 +35,16 @@ describe('a cookie as the window sees it', () => {
         expect(end).toBeLessThanOrEqual(Date.now() + 60_000);
     });
 
+    it('says the last date there is for a Max-Age past it', () => {
+        expect(cookieRowOf(parsed('sid=abc; Max-Age=99999999999999')).expires).toBe(
+            '+275760-09-13T00:00:00.000Z',
+        );
+    });
+
+    it('says a cookie with a Max-Age of zero has ended, and is not one of the session', () => {
+        expect(cookieRowOf(parsed('sid=abc; Max-Age=0')).expires).toBe('1970-01-01T00:00:00.000Z');
+    });
+
     it.each(['Strict', 'Lax', 'None'])('says the same-site rule %s in lower case', (rule) => {
         expect(cookieRowOf(parsed(`sid=abc; SameSite=${rule}`)).sameSite).toBe(rule.toLowerCase());
     });
