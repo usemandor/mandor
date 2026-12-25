@@ -203,6 +203,7 @@
     --spacing-gap-tight: var(--mandor-gap-tight);
     --spacing-gap-icon-text: var(--mandor-gap-icon-text);
     --spacing-gap-control: var(--mandor-gap-control);
+    --spacing-gap-bar: var(--mandor-gap-bar);
     --spacing-gap-group: var(--mandor-gap-group);
     --spacing-gap-section: var(--mandor-gap-section);
     --spacing-gap-gutter: var(--mandor-gap-gutter);

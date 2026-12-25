@@ -1,19 +1,10 @@
 {
-    "browse": "Browse",
-    "cancel": "Cancel",
-    "choose": "Choose file",
     "chooseFolder": "Choose folder",
-    "consoleFiles": "Files: {{names}}",
-    "consoleSource": "Import",
     "copyName": "{{name}} (copy)",
     "copyNameNumbered": "{{name}} (copy {{number, number}})",
-    "dropTitle": "Drop the document here",
-    "formatUnknown": "Mandor does not read this file. It takes: {{formats}}.",
+    "dropTitle": "Drop files or a folder",
     "graphqlSchemaName": "GraphQL schema",
-    "scriptsToAdjust_one": "1 script came from another app: it is in the editor of its moment, not approved yet.",
-    "scriptsToAdjust_other": "{{count, number}} scripts came from another app: they are in the editor of their moment, not approved yet.",
     "import": "Import",
-    "loading": "Reading the document…",
     "loss": {
         "audienceNotKept": "the audience \"{{audience}}\" does not apply to the authorization code flow and is not kept",
         "authNoEquivalentCollection": "the auth \"{{type}}\" has no equivalent in Mandor; the collection enters with no auth",
@@ -101,7 +92,9 @@
         "urlFragmentNotKept": "the URL fragment \"#{{fragment}}\" is not kept",
         "urlNotWebsocket": "the url \"{{url}}\" is not a WebSocket address",
         "variableIsObject": "the variable \"{{name}}\" holds an object or a list and is left out",
-        "variableNameUnusable": "the variable \"{{name}}\" has a name Mandor cannot use and is left out"
+        "variableNameUnusable": "the variable \"{{name}}\" has a name Mandor cannot use and is left out",
+        "scriptsNotApproved_one": "{{count, number}} script from another app comes in, not approved.",
+        "scriptsNotApproved_other": "{{count, number}} scripts from another app come in, not approved."
     },
     "problem": {
         "cut": "{{syntax}} cut off at line {{line}}",
@@ -119,11 +112,28 @@
         "workspace-gone": "The workspace is gone",
         "failed": "Could not be saved"
     },
-    "reading": "Reading files… {{files}}",
-    "rowConflict": "Something else already holds this name. Settle that first.",
-    "rowRemoval": "The document no longer carries this, and nothing is deleted from here.",
-    "stopReading": "Stop reading",
     "title": "Import a document",
     "tree": "What would enter",
-    "workspace": "Import a workspace"
+    "workspace": "Import a workspace",
+    "close": "Close",
+    "chooseFiles": "Choose files",
+    "addFiles": "Add files",
+    "addFolder": "Add a folder",
+    "filter": "Filter",
+    "nothingNamed": "Nothing by that name",
+    "unreadable": "Cannot be read",
+    "here": "Already in the workspace",
+    "notes_one": "{{count, number}} note",
+    "notes_other": "{{count, number}} notes",
+    "wayChosen": "{{name}} is already in the workspace: {{way}}",
+    "way": {
+        "update": "Update",
+        "replace": "Replace",
+        "copy": "Copy"
+    },
+    "wayLong": {
+        "update": "Update and keep what was edited",
+        "replace": "Replace everything",
+        "copy": "Import as a copy"
+    }
 }

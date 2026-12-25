@@ -1,6 +1,7 @@
 import { Children, useRef, type PropsWithChildren } from 'react';
 
 import { useRowWindow } from '../../hooks/useRowWindow.js';
+import { scaleTokenValues } from '../../styles/token-scale-values.js';
 
 import type { TreeHandlers } from './tree-actions.js';
 import { tabStopOf, type TreeLine } from './tree-line.js';
@@ -19,6 +20,11 @@ type TreeProps = PropsWithChildren<
          * opens — a list to choose from, the collections of the lateral — turns it on.
          */
         chevrons?: boolean | undefined;
+        /**
+         * Draws the lines as a list of choices: no gutter, guides or inset, each line as tall as
+         * a control of a dialog, and the side arrows walking into the controls a line holds.
+         */
+        flat?: boolean | undefined;
         /**
          * The line that stands for what the window shows: each time it becomes this one, the tree
          * scrolls to it as soon as it is among the lines, and leaves the focus where it was.
@@ -40,6 +46,9 @@ type TreeProps = PropsWithChildren<
 
 const NOTHING: readonly string[] = [];
 
+/** How tall a line of a flat list stands, whatever the density: a control of a dialog. */
+const CHOICE_HEIGHT = Number.parseFloat(scaleTokenValues['mandor-height-control-dialog']);
+
 /**
  * A tree of nodes that someone else owns: it draws the lines it is handed, one `TreeRow` per
  * line and in the same order, and tells back what the user asked for. What is open and what is
@@ -52,6 +61,7 @@ const NOTHING: readonly string[] = [];
 export function Tree({
     children,
     chevrons = false,
+    flat = false,
     followed,
     label,
     lines,
@@ -66,6 +76,7 @@ export function Tree({
         count: lines.length,
         kept: [lines.findIndex((line) => line.id === focus.id)],
         keyOf: (index) => lines[index]?.id ?? index,
+        rowHeight: flat ? CHOICE_HEIGHT : undefined,
         scroller: () => scroller.current,
     });
     const taken = selected ?? NOTHING;
@@ -85,6 +96,7 @@ export function Tree({
     const takenIds = new Set(taken);
     const drawing: TreeDrawing = {
         chevrons,
+        flat,
         commands,
         focus,
         lines,
@@ -102,6 +114,7 @@ export function Tree({
             aria-label={label}
             aria-multiselectable={selected === undefined ? undefined : true}
             className="min-h-0 flex-1 overflow-y-auto"
+            data-flat={flat ? '' : undefined}
             data-part="tree"
             ref={scroller}
             role="tree"

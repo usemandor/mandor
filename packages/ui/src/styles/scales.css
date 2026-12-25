@@ -69,6 +69,7 @@
     --mandor-width-dialog-form: 520px;
     --mandor-width-dialog-sections: 880px;
     --mandor-height-dialog-sections: 700px;
+    --mandor-height-dialog-list: 524px;
     --mandor-margin-dialog-window: 48px;
     --mandor-width-dialog-code: 880px;
     --mandor-height-dialog-code: 680px;
@@ -90,6 +91,7 @@
     --mandor-gap-tight: 4px;
     --mandor-gap-icon-text: 6px;
     --mandor-gap-control: 8px;
+    --mandor-gap-bar: 12px;
     --mandor-gap-group: 16px;
     --mandor-gap-section: 24px;
     --mandor-gap-gutter: 8px;

@@ -1,176 +1,117 @@
 import { useMessages } from '@mandor/i18n';
-import { fireAndForget } from '@mandor/shell';
-import { Dialog, DialogBody, DialogFooter } from '@mandor/ui';
 import type { InteropScope } from '@mandor/interop-core';
-import { useState, type DragEvent, type PropsWithChildren, type ReactNode } from 'react';
+import { bridge, fireAndForget } from '@mandor/shell';
+import { Dialog, DialogBody } from '@mandor/ui';
+import { useEffect, useState, type PropsWithChildren } from 'react';
 
-import { ChoiceTree } from '../../../choice/components/tree/ChoiceTree.js';
-import { useImportFlow } from '../../hooks/useImportFlow.js';
+import { useImportAdd, type Asking, type ImportSource } from '../../hooks/useImportAdd.js';
+import { useImportStart } from '../../hooks/useImportStart.js';
+import { useListedRows } from '../../hooks/useListedRows.js';
 import { ImportDialogContext } from '../../import-dialog-context.js';
-import { picksOf, type ImportChoice, type ImportPick } from '../../lib/import-choice.js';
-import type { ImportedDocument } from '../../lib/imported-document.js';
-import { ImportDropzone } from './ImportDropzone.js';
-import { ImportFooter } from './ImportFooter.js';
-import { ImportSummaryCard } from './ImportSummaryCard.js';
+import { connectImportRows } from '../../import-rows-store.js';
+import { DocumentBar } from '../list/DocumentBar.js';
+import { DocumentList } from '../list/DocumentList.js';
+import { ImportApply } from './ImportApply.js';
+import { ImportEmpty } from './ImportEmpty.js';
 
-type ImportFlow = ReturnType<typeof useImportFlow>;
-
-/** The children are another way in the app offers, above the dropzone. */
+/** The children are another way in the app offers, above the place where documents are dropped. */
 type ImportDialogProps = PropsWithChildren<{
-    /** The formats the app reads: the dropzone names them, and the host tells which one a file is. */
-    formats: readonly ImportChoice[];
+    /** The formats the app reads, by the name it shows for each. */
+    formats: readonly string[];
     onClose: () => void;
-    onImported: (imported: ImportedDocument) => void;
     scope: InteropScope;
 }>;
 
 /**
- * The whole import in one surface, in the shape the reference tools made familiar: the
- * document comes in from the dropzone or the file dialog and shows as one summary line; below,
- * the tree of what would enter, folded to the top level. Every row answers with a checkbox —
- * in, out or, for a folder, a bit of both — and the button writes only what is left marked. When it closes, the refreshed
- * collection is the only confirmation there is. Nobody says what format the document is in: the
- * host reads it and finds out. What the app draws in it — a command to paste, say — stands above
- * the dropzone until a document is read, and does its own work.
+ * The import of as many documents as are wanted: they are dropped or picked, listed by format,
+ * marked, and sent to the queue, which goes on with the dialog gone. Closing it without
+ * importing forgets the documents that were not started.
  */
-export function ImportDialog({ children, formats, onClose, onImported, scope }: ImportDialogProps) {
+export function ImportDialog({ children, formats, onClose, scope }: ImportDialogProps) {
     const messages = useMessages('import');
-    const flow = useImportFlow(onClose, { formats, onImported, scope });
-    const { plan } = flow;
-    // The summary's own button asks again in the way the last pick was made.
-    const [lastPick, setLastPick] = useState<ImportPick>(picksOf(formats)[0] ?? 'files');
+    const rows = useListedRows();
+    const { add, asking } = useImportAdd(scope);
+    const reading = rows.some((row) => row.state === 'reading');
+    const { start, waiting } = useImportStart(onClose, reading);
+    const [filter, setFilter] = useState('');
 
-    const drop = async (event: DragEvent<HTMLDivElement>): Promise<void> => {
-        event.preventDefault();
+    useEffect(() => connectImportRows(), []);
 
-        const files = await flow.drop(event.dataTransfer);
-
-        if (files !== null && files.length > 0) {
-            await flow.build(files);
-        }
-    };
-
-    const pick = async (input: ImportPick): Promise<void> => {
-        setLastPick(input);
-
-        const picked = await flow.pick(input);
-
-        if (picked !== null) {
-            await flow.build(picked);
-        }
-    };
+    function close(): void {
+        fireAndForget(bridge.import.forget({ ids: 'unstarted' }));
+        onClose();
+    }
 
     return (
-        // modal-policy: irreversible-confirmation — the tree on screen is the user's confirmation.
+        // modal-policy: irreversible-confirmation — the list on screen is what gets written.
         <Dialog
-            closeLabel={messages('cancel')}
+            closeLabel={messages('close')}
+            onEscape={() => {
+                setFilter('');
+
+                return filter !== '';
+            }}
+            onFilesDrop={add}
             onOpenChange={(next) => {
                 if (!next) {
-                    // Nobody is left to want what a read under way would bring.
-                    flow.stop();
-                    onClose();
+                    close();
                 }
             }}
             open
-            title={messages('title')}
+            title={messages('import')}
         >
             <DialogBody>
-                <div className="flex min-h-0 flex-col gap-gap-section" data-part="import-dialog">
-                    <ImportOther flow={flow} onClose={onClose}>
-                        {children}
-                    </ImportOther>
-                    <ImportSource
-                        flow={flow}
-                        formats={formats}
-                        onBrowse={() => {
-                            fireAndForget(pick(lastPick));
-                        }}
-                        onDrop={(event) => {
-                            fireAndForget(drop(event));
-                        }}
-                        onPick={(input) => {
-                            fireAndForget(pick(input));
-                        }}
-                    />
-                    <ImportTree flow={flow} />
+                <div className="flex min-h-0 flex-1 flex-col gap-gap-bar" data-part="import-dialog">
+                    <ImportDialogContext value={{ close }}>
+                        <ImportContent
+                            asking={asking}
+                            filter={filter}
+                            formats={formats}
+                            listed={rows.length > 0}
+                            onAdd={add}
+                            onFilter={setFilter}
+                        >
+                            {children}
+                        </ImportContent>
+                    </ImportDialogContext>
                 </div>
             </DialogBody>
-            <DialogFooter>
-                <ImportFooter
-                    applying={flow.busy === 'applying'}
-                    disabled={flow.busy !== null || plan === null || flow.counts.selected === 0}
-                    onApply={() => {
-                        fireAndForget(flow.apply());
-                    }}
-                />
-            </DialogFooter>
+            <ImportApply onApply={start} shown={rows.length > 0} waiting={waiting} />
         </Dialog>
     );
 }
 
-/** What the app offers besides a document, while no document is read. */
-function ImportOther({
+type ImportContentProps = PropsWithChildren<{
+    asking: Asking;
+    filter: string;
+    formats: readonly string[];
+    listed: boolean;
+    onAdd: (from: ImportSource) => void;
+    onFilter: (filter: string) => void;
+}>;
+
+/** The list once there is something to list, and until then the place documents are let in. */
+function ImportContent({
+    asking,
     children,
-    flow,
-    onClose,
-}: {
-    children: ReactNode;
-    flow: ImportFlow;
-    onClose: () => void;
-}) {
-    if (flow.plan !== null) {
-        return null;
-    }
-
-    return <ImportDialogContext value={{ close: onClose }}>{children}</ImportDialogContext>;
-}
-
-function ImportSource({
-    flow,
+    filter,
     formats,
-    onBrowse,
-    onDrop,
-    onPick,
-}: {
-    flow: ImportFlow;
-    formats: ImportDialogProps['formats'];
-    onBrowse: () => void;
-    onDrop: (event: DragEvent<HTMLDivElement>) => void;
-    onPick: (input: ImportPick) => void;
-}) {
-    if (flow.plan === null || flow.reading !== null) {
+    listed,
+    onAdd,
+    onFilter,
+}: ImportContentProps) {
+    if (!listed) {
         return (
-            <ImportDropzone
-                disabled={flow.busy !== null || flow.reading !== null}
-                formats={formats}
-                loading={flow.busy === 'building' || flow.reading !== null}
-                onDrop={onDrop}
-                onPick={onPick}
-                onStop={flow.stop}
-                reading={flow.reading}
-            />
+            <ImportEmpty asking={asking} formats={formats} onAdd={onAdd}>
+                {children}
+            </ImportEmpty>
         );
     }
 
-    return <ImportSummaryCard name={flow.name} onBrowse={onBrowse} />;
-}
-
-function ImportTree({ flow }: { flow: ImportFlow }) {
-    const messages = useMessages('import');
-    const choice = useMessages('choice');
-
-    if (flow.plan === null) {
-        return null;
-    }
-
     return (
-        <ChoiceTree
-            chosen={flow.chosen}
-            key={flow.name}
-            label={messages('tree')}
-            nodes={flow.nodes}
-            onChange={flow.choose}
-            title={choice('all')}
-        />
+        <>
+            <DocumentBar asking={asking} filter={filter} onAdd={onAdd} onFilter={onFilter} />
+            <DocumentList filter={filter} formats={formats} />
+        </>
     );
 }

@@ -5,6 +5,7 @@ import { lineScopeOf, type TreeDrawing } from '../../../src/components/tree/tree
 function drawing(): TreeDrawing {
     return {
         chevrons: true,
+        flat: false,
         commands: { keyDown: vi.fn(), press: vi.fn(), toggle: vi.fn() },
         focus: { claim: vi.fn(), claimed: vi.fn(), id: 'b', pending: true, take: vi.fn() },
         lines: [

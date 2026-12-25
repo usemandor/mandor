@@ -2,6 +2,8 @@
 import type { IconComponent } from './icon-appearance.js';
 
 import { AddIcon } from './add.js';
+import { AddFileIcon } from './add-file.js';
+import { AddFolderIcon } from './add-folder.js';
 import { ArrowInboundIcon } from './arrow-inbound.js';
 import { ArrowOutboundIcon } from './arrow-outbound.js';
 import { BellIcon } from './bell.js';
@@ -13,6 +15,7 @@ import { ChevronDownIcon } from './chevron-down.js';
 import { ChevronLeftIcon } from './chevron-left.js';
 import { ChevronRightIcon } from './chevron-right.js';
 import { ChevronUpIcon } from './chevron-up.js';
+import { CircleSlashIcon } from './circle-slash.js';
 import { ClearAllIcon } from './clear-all.js';
 import { CloseIcon } from './close.js';
 import { CloudIcon } from './cloud.js';
@@ -92,6 +95,7 @@ import { SidebarLeftIcon } from './sidebar-left.js';
 import { SlidersIcon } from './sliders.js';
 import { SplitHorizontalIcon } from './split-horizontal.js';
 import { SplitVerticalIcon } from './split-vertical.js';
+import { StopIcon } from './stop.js';
 import { TextIcon } from './text.js';
 import { TransportGrpcIcon } from './transport-grpc.js';
 import { TransportMqttIcon } from './transport-mqtt.js';
@@ -117,6 +121,8 @@ import type { IconName } from './icon-name.js';
 
 export const ICONS = {
     add: AddIcon,
+    'add-file': AddFileIcon,
+    'add-folder': AddFolderIcon,
     'arrow-inbound': ArrowInboundIcon,
     'arrow-outbound': ArrowOutboundIcon,
     bell: BellIcon,
@@ -128,6 +134,7 @@ export const ICONS = {
     'chevron-left': ChevronLeftIcon,
     'chevron-right': ChevronRightIcon,
     'chevron-up': ChevronUpIcon,
+    'circle-slash': CircleSlashIcon,
     'clear-all': ClearAllIcon,
     close: CloseIcon,
     cloud: CloudIcon,
@@ -207,6 +214,7 @@ export const ICONS = {
     sliders: SlidersIcon,
     'split-horizontal': SplitHorizontalIcon,
     'split-vertical': SplitVerticalIcon,
+    stop: StopIcon,
     text: TextIcon,
     'transport-grpc': TransportGrpcIcon,
     'transport-mqtt': TransportMqttIcon,

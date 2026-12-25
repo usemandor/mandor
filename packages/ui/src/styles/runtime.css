@@ -710,6 +710,26 @@ textarea,
     transform: translateY(attr(data-offset type(<length>), 0px));
 }
 
+/* A flat tree is a list of choices: its lines are as tall as a control of a dialog, stand a
+   control gap from what they hold, and light as rounded boxes with no guides between them. */
+[data-part='tree'][data-flat] {
+    --mandor-height-row: var(--mandor-height-control-dialog);
+    --mandor-gap-icon-text: var(--mandor-gap-control);
+}
+
+[data-part='tree'][data-flat] [data-part='tree-row'][data-level] {
+    border-radius: var(--mandor-radius-xl);
+    padding-inline-start: 0;
+}
+
+[data-part='tree'][data-flat] [data-part='tree-line'][data-level]::before {
+    content: none;
+}
+
+[data-part='tree'][data-flat] [data-part='tree-row']:has([aria-expanded='true']) {
+    background-color: var(--surface-selected);
+}
+
 /**
  * Where a drop would leave the node. A line between two rows when it lands among them, and a
  * tint over the whole row when it goes inside the folder: the mark is drawn over what is
@@ -921,6 +941,14 @@ textarea,
 
 [data-part='popover-panel'] [data-part='setting-text'] > label {
     white-space: nowrap;
+}
+
+/* The list of what comes in keeps one height, empty or full, so nothing under the pointer moves
+   while documents are read. */
+[data-part='dialog']:has([data-part='import-dialog']) {
+    width: var(--mandor-width-form);
+    height: var(--mandor-height-dialog-list);
+    max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));
 }
 
 [data-part='dialog']:has([data-part='code-editor']) {

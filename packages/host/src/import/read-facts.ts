@@ -5,6 +5,7 @@ import {
     resourcesInScope,
     type ArrivingCollection,
     type Degradation,
+    type ImportPlan,
     type InteropFormat,
     type InteropRead,
     type InteropScope,
@@ -13,6 +14,8 @@ import {
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
 import { newId } from '@mandor/schema';
 import { listEnvironments, reachOf, standingCollections, type ImportKeeps } from '@mandor/store-fs';
+
+import { scriptsBrought } from './scripts-brought.js';
 
 /** How many distinct notes a row keeps: past these it says no more. */
 const NOTES_KEPT = 50;
@@ -79,13 +82,23 @@ export function notesOf(
 ): Degradation[] {
     const brought = resourcesInScope(read.resources, reachOf(read, scope));
     const plan = leaveOutUnstored(importPlan(brought, [], newId), stores, folderSettings);
-    const notes = plan.entries.flatMap((entry) => [
-        ...(entry.resource?.degradations ?? []),
-        ...(entry.leftOut === undefined ? [] : [entry.leftOut]),
-    ]);
+    const notes = [
+        ...scriptsNotes(plan.entries),
+        ...plan.entries.flatMap((entry) => [
+            ...(entry.resource?.degradations ?? []),
+            ...(entry.leftOut === undefined ? [] : [entry.leftOut]),
+        ]),
+    ];
     const once = new Map(notes.map((note) => [JSON.stringify(note), note]));
 
     return [...once.values()].slice(0, NOTES_KEPT);
+}
+
+/** The scripts of another app, said as one more thing and first, so a long list keeps it. */
+function scriptsNotes(entries: ImportPlan['entries']): Degradation[] {
+    const count = scriptsBrought(entries);
+
+    return count === 0 ? [] : [{ code: 'scriptsNotApproved', values: { count: String(count) } }];
 }
 
 /** What a document brings that a workspace may already hold, kept to compare it later. */

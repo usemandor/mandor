@@ -1059,6 +1059,42 @@
                 "sha256": "20b4c4e5c670b92bb2aacc169d9409ea6cf6e3c1e87bfb0e9e8373df041fa716",
                 "license": "CC-BY-4.0"
             }
+        },
+        "add-file": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "new-file",
+                "sha256": "8da3c30422a75c76af2838e97a84a12ebc1c252ba847d1b5516fa3661c2be0fa",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "add-folder": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "new-folder",
+                "sha256": "28d86bd05d71b6fe950b4d947ea316789f5d3d1767795eed1011606bb145181a",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "circle-slash": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "circle-slash",
+                "sha256": "d1caa0e0ea6834b579e49e2894dc28b95a08059e9b55ca43892d677d3b32d9cb",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "stop": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "stop-circle",
+                "sha256": "2135cca5f7bbd2eb060c50e55d0d5bd78ac5db53813b11c87c602dc9c7290397",
+                "license": "CC-BY-4.0"
+            }
         }
     }
 }

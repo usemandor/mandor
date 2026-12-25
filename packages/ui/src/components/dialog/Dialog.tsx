@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
+import { useFilesDrop } from '../../hooks/useFilesDrop.js';
 import { useFocusOpener } from '../../hooks/useFocusOpener.js';
 import { hasEditToRestore } from '../../lib/held-text.js';
 import { IconButton } from '../button/IconButton.js';
@@ -9,6 +10,10 @@ import { DialogHeader } from './DialogHeader.js';
 
 type DialogProps = PropsWithChildren<{
     closeLabel: string;
+    /** Takes Escape before the dialog does; true when it used it, and the dialog stays. */
+    onEscape?: (() => boolean) | undefined;
+    /** Lets files be dropped anywhere on the sheet, which says so under `data-dropping`. */
+    onFilesDrop?: ((files: File[]) => void) | undefined;
     onOpenChange: (open: boolean) => void;
     open: boolean;
     title: string;
@@ -26,16 +31,27 @@ type DialogProps = PropsWithChildren<{
  *
  * No trigger opens it, so it remembers who had the focus and gives it back when it leaves.
  */
-export function Dialog({ children, closeLabel, onOpenChange, open, title }: DialogProps) {
+export function Dialog({
+    children,
+    closeLabel,
+    onEscape,
+    onFilesDrop,
+    onOpenChange,
+    open,
+    title,
+}: DialogProps) {
     const opener = useFocusOpener(open);
+    const drop = useFilesDrop(onFilesDrop);
 
     return (
         <DialogPrimitive.Root onOpenChange={onOpenChange} open={open}>
             <DialogPrimitive.Portal>
                 <DialogPrimitive.Overlay className={DIALOG_SCRIM} data-part="dialog-scrim">
                     <DialogPrimitive.Content
+                        {...drop.handlers}
                         aria-describedby={undefined}
                         className={DIALOG_SURFACE}
+                        data-dropping={drop.dropping ? '' : undefined}
                         data-part="dialog"
                         onCloseAutoFocus={(event) => {
                             const held = document.activeElement;
@@ -47,7 +63,7 @@ export function Dialog({ children, closeLabel, onOpenChange, open, title }: Dial
                             }
                         }}
                         onEscapeKeyDown={(event) => {
-                            if (hasEditToRestore(document.activeElement)) {
+                            if (hasEditToRestore(document.activeElement) || onEscape?.() === true) {
                                 event.preventDefault();
                             }
                         }}

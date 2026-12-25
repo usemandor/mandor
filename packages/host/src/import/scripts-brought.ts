@@ -22,10 +22,9 @@ function broughtBy({ selected, resource }: Entry): number {
 }
 
 /**
- * How many scripts of another app the import is about to write: the ones of every marked entry
- * that writes something. Each lands in the editor of its moment, as it came and not yet approved;
- * the window already holds the plan, so counting asks main nothing.
+ * How many scripts of another app the entries of a plan are about to write. Each lands in the
+ * editor of its moment, as it came and not yet approved.
  */
-export function scriptsToAdjustIn(plan: ImportPlan): number {
-    return plan.entries.reduce((total, entry) => total + broughtBy(entry), 0);
+export function scriptsBrought(entries: ImportPlan['entries']): number {
+    return entries.reduce((total, entry) => total + broughtBy(entry), 0);
 }

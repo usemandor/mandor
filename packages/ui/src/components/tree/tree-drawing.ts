@@ -6,6 +6,7 @@ import type { TreeFocus } from './useTreeFocus.js';
 /** What the tree holds while it draws its lines: the same for every line of one drawing. */
 export type TreeDrawing = {
     chevrons: boolean;
+    flat: boolean;
     commands: TreeCommands;
     focus: TreeFocus;
     lines: readonly TreeLine[];
@@ -15,13 +16,14 @@ export type TreeDrawing = {
 
 /** The scope one line of the drawing reads: where it sits, its state, and whom it tells. */
 export function lineScopeOf(drawing: TreeDrawing, index: number): TreeLineScope {
-    const { chevrons, commands, focus, lines, selected } = drawing;
+    const { chevrons, commands, flat, focus, lines, selected } = drawing;
     const line = lines[index] ?? { id: '', level: 1 };
 
     return {
         chevrons,
         claimsFocus: focus.pending && focus.id === line.id,
         expanded: line.expanded,
+        flat,
         level: line.level,
         onClaimed: focus.claimed,
         onFocus: () => {

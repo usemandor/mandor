@@ -1,208 +1,259 @@
-import { failure, success, type ImportPicked, type ImportPlan, type Result } from '@mandor/ipc';
+import { success, type ImportRow, type ImportRowsChanged } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { byPart } from '@mandor/ui/testing';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ImportDialog } from '../../src/import/components/dialog/ImportDialog.js';
+import { importRowsStore } from '../../src/import/import-rows-store.js';
 
+import { importRow } from '../support/import-rows.js';
 import { AppProviders } from '../support/providers.js';
 
-const dropped = { path: 'pasarela.yaml', text: 'asyncapi: 3.0.0' };
-const origin = { kind: 'asyncapi' as const, sourceId: 'abc' };
+const FORMATS = ['OpenAPI', 'Postman'];
 
-function entry(place: 'folder' | 'item', route: string): ImportPlan['entries'][number] {
-    return {
-        class: 'add',
-        place,
-        route,
-        name: route,
-        resource: {
-            place,
-            itemKind: place === 'item' ? 'message' : null,
-            route,
-            name: route,
-            fields: {},
-            origin,
-            degradations: [],
-        },
-        selected: true,
-    };
+let push: (change: ImportRowsChanged) => void = () => undefined;
+
+async function open(rows: ImportRow[] = [], onClose = vi.fn()): Promise<() => void> {
+    vi.spyOn(bridge.import, 'rows').mockResolvedValue(success({ rows }));
+
+    await act(async () => {
+        render(<ImportDialog formats={FORMATS} onClose={onClose} scope="collection" />, {
+            wrapper: AppProviders,
+        });
+        await Promise.resolve();
+    });
+
+    return onClose;
 }
 
-const plan: ImportPlan = {
-    identity: origin,
-    entries: [entry('folder', 'pedidos'), entry('item', 'pedidos/registrar')],
-};
-
-function open(onClose = vi.fn(), onImported = vi.fn()): void {
-    render(
-        <ImportDialog
-            formats={[{ label: 'AsyncAPI', hint: '2.x or 3.x, as JSON or YAML', input: 'files' }]}
-            onClose={onClose}
-            onImported={onImported}
-            scope="collection"
-        />,
-        { wrapper: AppProviders },
-    );
+function told(rows: ImportRow[]): void {
+    act(() => {
+        push({ rows, gone: [] });
+    });
 }
 
-describe('the import dialog', () => {
-    beforeEach(() => {
-        shellStore.getState().setActiveWorkspace('personal');
-        vi.spyOn(bridge.import, 'plan').mockResolvedValue(success({ name: 'Pasarela', plan }));
-        vi.spyOn(bridge.import, 'pick').mockResolvedValue(success({ files: [dropped] }));
-        vi.spyOn(bridge.import, 'apply').mockResolvedValue(
-            success({ applied: 2, workspaceId: 'personal' }),
+function line(name: string): HTMLElement {
+    return screen.getByRole('treeitem', { name });
+}
+
+function names(): (string | null)[] {
+    return screen
+        .getAllByRole('treeitem')
+        .map((item) => document.getElementById(item.getAttribute('aria-labelledby') ?? ''))
+        .map((label) => label?.textContent ?? null);
+}
+
+function typeFilter(value: string): void {
+    const field = screen.getByRole('searchbox', { name: 'Filter' });
+
+    field.textContent = value;
+    fireEvent.input(field);
+}
+
+function importButton(): HTMLElement {
+    return screen.getByRole('button', { name: 'Import' });
+}
+
+beforeEach(() => {
+    importRowsStore.setState(importRowsStore.getInitialState(), true);
+    shellStore.getState().setActiveWorkspace('personal');
+    vi.spyOn(bridge.import, 'onRowsChanged').mockImplementation((handler) => {
+        push = handler;
+
+        return () => undefined;
+    });
+    vi.spyOn(bridge.import, 'add').mockResolvedValue(success({ added: 1 }));
+    vi.spyOn(bridge.import, 'start').mockResolvedValue(success({}));
+    vi.spyOn(bridge.import, 'forget').mockResolvedValue(success({}));
+});
+
+afterEach(() => {
+    cleanup();
+    shellStore.getState().reset();
+});
+
+describe('the import dialog with no documents (ImportEmpty)', () => {
+    it('says what it takes and asks for files or a folder through the door of its scope', async () => {
+        await open();
+
+        expect(screen.getByRole('region', { name: 'Drop files or a folder' })).toHaveTextContent(
+            'OpenAPI · Postman',
         );
-    });
+        expect(screen.queryByRole('button', { name: 'Import' })).toBeNull();
 
-    it('shows the dropzone first, and the tree once the document was read', async () => {
-        open();
-
-        expect(screen.getByRole('region', { name: 'Drop the document here' })).toBeVisible();
-        expect(screen.getByRole('listitem')).toHaveTextContent(
-            'AsyncAPI 2.x or 3.x, as JSON or YAML',
-        );
-        expect(screen.queryByRole('tree')).toBeNull();
-
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
-
-        await waitFor(() => {
-            expect(screen.getByRole('tree', { name: 'What would enter' })).toBeVisible();
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Choose folder' }));
+            await Promise.resolve();
         });
 
-        expect(bridge.import.plan).toHaveBeenCalledWith({
-            workspaceId: 'personal',
-            files: [dropped],
-            scope: 'collection',
+        expect(bridge.import.add).toHaveBeenCalledWith({
+            door: { scope: 'collection', workspaceId: 'personal' },
+            from: 'folder',
         });
     });
 
-    it('asks the dialog of the system for as many files as the format may need', async () => {
-        open();
+    it('takes what is dropped anywhere on the sheet', async () => {
+        await open();
+        const file = new File(['{}'], 'api.json');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
-        await screen.findByRole('tree');
+        await act(async () => {
+            fireEvent.drop(screen.getByRole('dialog'), {
+                dataTransfer: { types: ['Files'], files: [file] },
+            });
+            await Promise.resolve();
+        });
 
-        expect(bridge.import.pick).toHaveBeenCalledWith({ input: 'files' });
+        expect(bridge.import.add).toHaveBeenCalledWith(expect.objectContaining({ from: [file] }));
     });
+});
 
-    it('reads every file that was dropped, not only the first', async () => {
-        open();
-
-        const first = { name: 'a.json', size: 7, text: () => Promise.resolve('{"a":1}') } as File;
-        const second = { name: 'b.json', size: 7, text: () => Promise.resolve('{"b":2}') } as File;
-
-        fireEvent.drop(screen.getByRole('region', { name: 'Drop the document here' }), {
-            dataTransfer: { files: [first, second], items: [] },
-        });
-        await screen.findByRole('tree');
-
-        expect(bridge.import.plan).toHaveBeenCalledWith({
-            workspaceId: 'personal',
-            files: [
-                { path: 'a.json', text: '{"a":1}' },
-                { path: 'b.json', text: '{"b":2}' },
-            ],
-            scope: 'collection',
-        });
-    });
-
-    it('says how the read of a pick goes, and stops it when asked', async () => {
-        let push: (progress: { files: number }) => void = () => undefined;
-        let answer: (picked: Result<ImportPicked>) => void = () => undefined;
-
-        vi.spyOn(bridge.import, 'onProgress').mockImplementation((handler) => {
-            push = handler;
-
-            return () => undefined;
-        });
-        vi.spyOn(bridge.import, 'pick').mockReturnValue(
-            new Promise((resolve) => {
-                answer = resolve;
+describe('the import dialog with documents (DocumentList, DocumentRow, LineMark, ImportApply)', () => {
+    it('groups them by format (FormatRow), what cannot be read first (UnreadableRow, TornRow)', async () => {
+        await open([
+            importRow('Pedidos'),
+            importRow('Catalogo', { format: 'OpenAPI' }),
+            importRow('Roto', {
+                file: 'roto.json',
+                state: 'unreadable',
+                problem: { code: 'unknown' },
             }),
-        );
+            importRow('Cola', { state: 'waiting' }),
+        ]);
 
-        const cancel = vi.spyOn(bridge.import, 'cancel');
-
-        open();
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
-        act(() => {
-            push({ files: 50 });
-        });
-
-        expect(screen.getByText('Reading files… 50')).toBeVisible();
-
-        fireEvent.click(screen.getByRole('button', { name: 'Stop reading' }));
-
-        expect(cancel).toHaveBeenCalledOnce();
-
-        act(() => {
-            answer(success({ files: null }));
-        });
-
-        expect(await screen.findByRole('button', { name: 'Choose file' })).toBeVisible();
-        expect(bridge.import.plan).not.toHaveBeenCalled();
+        expect(names()).toEqual([
+            'Cannot be read',
+            'roto.json',
+            'OpenAPI',
+            'Catalogo',
+            'Postman',
+            'Pedidos',
+        ]);
+        expect(line('roto.json').getAttribute('aria-disabled')).toBe('true');
+        expect(byPart('line-reason', line('roto.json'))).not.toBeNull();
     });
 
-    it('stops the read under way when the dialog closes', async () => {
-        vi.spyOn(bridge.import, 'plan').mockReturnValue(new Promise(() => undefined));
+    it('starts the marked ones with the way chosen for each (WaySelect), closes and forgets the rest', async () => {
+        const onClose = await open([
+            importRow('Pedidos', { here: true }),
+            importRow('Pagos'),
+            importRow('Envios'),
+        ]);
 
-        const cancel = vi.spyOn(bridge.import, 'cancel');
+        fireEvent.click(byPart('checkbox', line('Pagos')));
+        fireEvent.pointerDown(
+            screen.getByRole('button', { name: 'Pedidos is already in the workspace: Update' }),
+            { button: 0, ctrlKey: false },
+        );
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Import as a copy' }));
+        await waitFor(() => {
+            expect(screen.queryByRole('menu')).toBeNull();
+        });
+        await act(async () => {
+            fireEvent.click(importButton());
+            await Promise.resolve();
+        });
 
-        open();
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
-        await screen.findByRole('button', { name: 'Stop reading' });
-        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-        expect(cancel).toHaveBeenCalledOnce();
+        expect(bridge.import.start).toHaveBeenCalledWith({
+            documents: [
+                { id: 'Pedidos', way: 'copy' },
+                { id: 'Envios', way: 'update' },
+            ],
+        });
+        expect(bridge.import.forget).toHaveBeenCalledWith({ ids: 'unstarted' });
+        expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it('says nothing when the person stopped the reading of the document', async () => {
-        vi.spyOn(bridge.import, 'plan').mockResolvedValue(
-            failure('import-cancelled', 'the import was cancelled'),
-        );
+    it('waits for the last document to be read and starts them all together', async () => {
+        await open([importRow('Pedidos'), importRow('Lento', { state: 'reading' })]);
 
-        open();
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
+        fireEvent.click(importButton());
+
+        expect(bridge.import.start).not.toHaveBeenCalled();
+
+        await act(async () => {
+            told([importRow('Lento')]);
+            await Promise.resolve();
+        });
+
+        expect(bridge.import.start).toHaveBeenCalledWith({
+            documents: [
+                { id: 'Pedidos', way: 'update' },
+                { id: 'Lento', way: 'update' },
+            ],
+        });
+    });
+
+    it('only closes when nothing is marked (FormatRow takes its group out)', async () => {
+        const onClose = await open([importRow('Pedidos'), importRow('Pagos')]);
+
+        fireEvent.click(byPart('checkbox', line('Postman')));
+
+        expect(line('Pagos').getAttribute('aria-checked')).toBe('false');
+
+        await act(async () => {
+            fireEvent.click(importButton());
+            await Promise.resolve();
+        });
+
+        expect(bridge.import.start).not.toHaveBeenCalled();
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('marks and unmarks with a press on the line', async () => {
+        await open([importRow('Pedidos')]);
+
+        fireEvent.click(line('Pedidos'));
+
+        expect(line('Pedidos').getAttribute('aria-checked')).toBe('false');
+        expect(line('Postman').getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('narrows by name, and Escape clears the filter before it closes (DocumentBar)', async () => {
+        const onClose = await open([importRow('Catálogo'), importRow('Pagos')]);
+
+        typeFilter('catalogo');
+
+        expect(names()).toEqual(['Postman', 'Catálogo']);
+
+        typeFilter('zzz');
+
+        expect(screen.getByText('Nothing by that name')).toBeVisible();
+
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+        expect(names()).toEqual(['Postman', 'Catálogo', 'Pagos']);
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('forgets what was not started when it is closed', async () => {
+        const onClose = await open([importRow('Pedidos')]);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+        expect(bridge.import.forget).toHaveBeenCalledWith({ ids: 'unstarted' });
+        expect(bridge.import.start).not.toHaveBeenCalled();
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('says what of a document will not come as it was (DocumentNotes)', async () => {
+        await open([
+            importRow('Pedidos', {
+                notes: [{ code: 'scriptsNotApproved', values: { count: '2' } }],
+            }),
+        ]);
+
+        const pedidos = line('Pedidos');
+
+        expect(pedidos.getAttribute('aria-description')).toBe('1 note');
+
+        fireEvent.click(screen.getByRole('button', { name: '1 note' }));
 
         await waitFor(() => {
-            expect(bridge.import.plan).toHaveBeenCalled();
+            expect(
+                screen.getByText('2 scripts from another app come in, not approved.'),
+            ).toBeVisible();
         });
-
-        expect(await screen.findByRole('button', { name: 'Choose file' })).toBeVisible();
-        expect(screen.queryByText('The import was cancelled.')).toBeNull();
-    });
-
-    it('names the document and puts the whole choice on top of the tree', async () => {
-        open();
-
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
-
-        expect(await screen.findByText('Pasarela')).toBeVisible();
-        expect(screen.getByRole('treeitem', { name: 'Everything' })).toBeVisible();
-    });
-
-    it('imports what is left marked, tells the app and then closes', async () => {
-        const onClose = vi.fn();
-        const onImported = vi.fn();
-
-        open(onClose, onImported);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
-        await screen.findByRole('tree');
-
-        const importButton = screen.getByRole('button', { name: 'Import' });
-
-        expect(importButton).toBeEnabled();
-
-        fireEvent.click(importButton);
-
-        await waitFor(() => {
-            expect(onClose).toHaveBeenCalled();
-        });
-
-        expect(bridge.import.apply).toHaveBeenCalledTimes(1);
-        expect(onImported).toHaveBeenCalledWith({ workspaceId: 'personal' });
+        expect(pedidos.getAttribute('aria-checked')).toBe('true');
     });
 });

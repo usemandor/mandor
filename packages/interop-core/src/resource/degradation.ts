@@ -68,6 +68,7 @@ export const DEGRADATION_CODES = [
     'proxyNotImported',
     'redirectNotUsed',
     'requestVariablesNotImported',
+    'scriptsNotApproved',
     'secretCollectionVariableNotImported',
     'secretEntersEmptyEnvironment',
     'secretEntersEmptyGlobals',

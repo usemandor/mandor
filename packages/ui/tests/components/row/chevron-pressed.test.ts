@@ -8,6 +8,7 @@ function scope(overrides: Partial<TreeLineScope>): TreeLineScope {
         chevrons: true,
         claimsFocus: false,
         expanded: true,
+        flat: false,
         level: 1,
         onClaimed: () => undefined,
         onFocus: () => undefined,

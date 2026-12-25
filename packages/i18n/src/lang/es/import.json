@@ -1,19 +1,10 @@
 {
-    "browse": "Elegir otro",
-    "cancel": "Cancelar",
-    "choose": "Elegir archivo",
     "chooseFolder": "Elegir carpeta",
-    "consoleFiles": "Archivos: {{names}}",
-    "consoleSource": "Importación",
     "copyName": "{{name}} (copia)",
     "copyNameNumbered": "{{name}} (copia {{number, number}})",
-    "dropTitle": "Suelta aquí el documento",
-    "formatUnknown": "Mandor no lee este archivo. Acepta: {{formats}}.",
+    "dropTitle": "Suelta archivos o una carpeta",
     "graphqlSchemaName": "Schema GraphQL",
-    "scriptsToAdjust_one": "Llegó 1 script de otra app: está en el editor de su momento, sin aprobar.",
-    "scriptsToAdjust_other": "Llegaron {{count, number}} scripts de otra app: están en el editor de su momento, sin aprobar.",
     "import": "Importar",
-    "loading": "Leyendo el documento…",
     "loss": {
         "audienceNotKept": "el audience \"{{audience}}\" no aplica al flujo de código de autorización y no se conserva",
         "authNoEquivalentCollection": "el auth \"{{type}}\" no tiene equivalente en Mandor; la colección entra sin auth",
@@ -101,7 +92,9 @@
         "urlFragmentNotKept": "el fragmento de URL \"#{{fragment}}\" no se conserva",
         "urlNotWebsocket": "la URL \"{{url}}\" no es una dirección WebSocket",
         "variableIsObject": "la variable \"{{name}}\" guarda un objeto o una lista y queda fuera",
-        "variableNameUnusable": "la variable \"{{name}}\" tiene un nombre que Mandor no puede usar y queda fuera"
+        "variableNameUnusable": "la variable \"{{name}}\" tiene un nombre que Mandor no puede usar y queda fuera",
+        "scriptsNotApproved_one": "Entra {{count, number}} script de otra app, sin aprobar.",
+        "scriptsNotApproved_other": "Entran {{count, number}} scripts de otra app, sin aprobar."
     },
     "problem": {
         "cut": "{{syntax}} cortado en la línea {{line}}",
@@ -119,11 +112,28 @@
         "workspace-gone": "El workspace ya no está",
         "failed": "No se pudo guardar"
     },
-    "reading": "Leyendo archivos… {{files}}",
-    "rowConflict": "Otra cosa ya tiene este nombre. Resuélvelo primero.",
-    "rowRemoval": "El documento ya no lo trae, y desde aquí no se borra nada.",
-    "stopReading": "Detener lectura",
     "title": "Importar un documento",
     "tree": "Lo que va a entrar",
-    "workspace": "Importar un workspace"
+    "workspace": "Importar un workspace",
+    "close": "Cerrar",
+    "chooseFiles": "Elegir archivos",
+    "addFiles": "Añadir archivos",
+    "addFolder": "Añadir una carpeta",
+    "filter": "Filtrar",
+    "nothingNamed": "Nada con ese nombre",
+    "unreadable": "No se puede leer",
+    "here": "Ya está en el workspace",
+    "notes_one": "{{count, number}} aviso",
+    "notes_other": "{{count, number}} avisos",
+    "wayChosen": "{{name}} ya está en el workspace: {{way}}",
+    "way": {
+        "update": "Actualizar",
+        "replace": "Reemplazar",
+        "copy": "Copia"
+    },
+    "wayLong": {
+        "update": "Actualizar y conservar lo editado",
+        "replace": "Reemplazar todo",
+        "copy": "Importar como copia"
+    }
 }

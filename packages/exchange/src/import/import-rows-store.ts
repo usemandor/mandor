@@ -18,6 +18,8 @@ type ImportRowsActions = {
     /** Takes what main holds, except what it has told since it was asked. */
     seed: (rows: readonly ImportRow[], told: ReadonlySet<string>) => void;
     check: (ids: readonly string[], checked: boolean) => void;
+    /** Takes them all in, or all out when every one of them is in already. */
+    toggle: (ids: readonly string[]) => void;
     setWay: (id: string, way: ImportWay) => void;
 };
 
@@ -107,6 +109,15 @@ export const importRowsStore = createStore<ImportRowsActions & ImportRowsState>(
     },
     check: (ids, checked) => {
         set((state) => ({ unchecked: withChecks(state.unchecked, ids, checked) }));
+    },
+    toggle: (ids) => {
+        set((state) => ({
+            unchecked: withChecks(
+                state.unchecked,
+                ids,
+                ids.some((id) => state.unchecked.has(id)),
+            ),
+        }));
     },
     setWay: (id, way) => {
         set((state) => ({ ways: { ...state.ways, [id]: way } }));

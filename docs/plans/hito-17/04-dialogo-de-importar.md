@@ -104,7 +104,7 @@ vez».
 
 **Cierre.** Pruebas del store con empujes fuera de orden, filas que se van y una ventana que se recarga.
 
-### [ ] Fase 2: El diálogo es esa lista
+### [x] Fase 2: El diálogo es esa lista
 
 **Objetivo.** Soltar una carpeta enseña sus documentos en el momento, se marca lo que entra y se importa.
 

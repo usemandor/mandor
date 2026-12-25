@@ -1,7 +1,7 @@
 import { failure, leavesOf, success } from '@mandor/ipc';
 import type { CurlNotice, CurlParse } from '@mandor/schema';
 import { consoleStore, shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SyncImportAction } from '../../../../src/renderer/app/SyncImportAction.js';
@@ -36,15 +36,19 @@ function openRequest() {
 }
 
 function importDialog() {
-    return screen.queryByRole('dialog', { name: 'Import a document' });
+    return screen.queryByRole('dialog', { name: 'Import' });
 }
 
 /** The import open, and the field a curl command goes into. */
-function openImport(): HTMLElement {
+async function openImport(): Promise<HTMLElement> {
     render(<SyncImportAction />, {
         wrapper: ({ children }) => <AppProviders onNotify={notify}>{children}</AppProviders>,
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
+    // The dialog asks main for its documents as it opens: the answer lands inside the act.
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
+        await Promise.resolve();
+    });
 
     return screen.getByRole('textbox', { name: 'Paste a curl command' });
 }
@@ -85,8 +89,8 @@ afterEach(() => {
 });
 
 describe('a curl command brought in by the import (CurlImportField)', () => {
-    it('stands first in the import, with the focus', () => {
-        const field = openImport();
+    it('stands first in the import, with the focus', async () => {
+        const field = await openImport();
 
         expect(document.activeElement).toBe(field);
         expect(field.dataset['placeholder']).toBe('Paste a curl command');
@@ -95,7 +99,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
     it('opens the request as it is pasted, closes the import and says nothing', async () => {
         const fromCurl = answers(PARSED);
 
-        paste(openImport(), CURL);
+        paste(await openImport(), CURL);
         await opened();
 
         expect(fromCurl).toHaveBeenCalledWith({ text: CURL });
@@ -113,7 +117,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
     it('takes a command of several lines whole', async () => {
         const fromCurl = answers(PARSED);
 
-        paste(openImport(), LINES);
+        paste(await openImport(), LINES);
         await opened();
 
         expect(fromCurl).toHaveBeenCalledWith({ text: LINES });
@@ -121,7 +125,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
 
     it('opens a command typed by hand with Enter, and only once for two', async () => {
         const fromCurl = answers(PARSED);
-        const field = openImport();
+        const field = await openImport();
 
         type(field, CURL);
 
@@ -135,9 +139,9 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         expect(importDialog()).toBeNull();
     });
 
-    it('keeps a text that is not a curl command, says why until it is edited', () => {
+    it('keeps a text that is not a curl command, says why until it is edited', async () => {
         const fromCurl = vi.spyOn(syncBridge.codegen, 'fromCurl');
-        const field = openImport();
+        const field = await openImport();
 
         paste(field, 'https://example.test');
 
@@ -158,8 +162,8 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         expect(notify).not.toHaveBeenCalled();
     });
 
-    it('asks nothing of Enter on an empty field', () => {
-        const field = openImport();
+    it('asks nothing of Enter on an empty field', async () => {
+        const field = await openImport();
 
         fireEvent.keyDown(field, { key: 'Enter' });
 
@@ -192,7 +196,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
     ])('keeps the text of %s, with the reason under it', async (_name, answer, reason) => {
         vi.spyOn(syncBridge.codegen, 'fromCurl').mockImplementation(answer);
 
-        const field = openImport();
+        const field = await openImport();
 
         paste(field, CURL);
 
@@ -213,7 +217,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         ];
 
         answers({ ...PARSED, notices });
-        paste(openImport(), CURL);
+        paste(await openImport(), CURL);
         await opened();
 
         expect(consoleStore.getState().entries).toMatchObject([
@@ -233,8 +237,8 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         const gate = Promise.withResolvers<ReturnType<typeof success<CurlParse>>>();
 
         vi.spyOn(syncBridge.codegen, 'fromCurl').mockReturnValue(gate.promise);
-        paste(openImport(), CURL);
-        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        paste(await openImport(), CURL);
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
         gate.resolve(success(PARSED));
         await gate.promise;
 

@@ -43,6 +43,19 @@ function listed(): string[] {
     return ids.map((id) => byId[id]?.name ?? '?');
 }
 
+describe('marking a group of documents', () => {
+    it('takes them all in when any is out, and all out when all are in', () => {
+        importRowsStore.getState().check(['a'], false);
+        importRowsStore.getState().toggle(['a', 'b']);
+
+        expect(importRowsStore.getState().unchecked.size).toBe(0);
+
+        importRowsStore.getState().toggle(['a', 'b']);
+
+        expect([...importRowsStore.getState().unchecked]).toEqual(['a', 'b']);
+    });
+});
+
 describe('the documents of the window', () => {
     beforeEach(() => {
         importRowsStore.setState(importRowsStore.getInitialState(), true);
