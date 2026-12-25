@@ -68,13 +68,18 @@ type Handshake = {
     withheld: string[];
 };
 
-/** The `Host` line resolves to another value once the script level takes part. */
-function hostMoved(template: ConnectionTemplate, base: VariableScope, scope: VariableScope) {
-    const host = Object.entries(template.headers ?? {}).find(
-        ([name]) => name.toLowerCase() === 'host',
-    )?.[1];
+/** What the header whose name resolves to `Host` says under a scope, when there is one. */
+function hostLine(template: ConnectionTemplate, scope: VariableScope): string | undefined {
+    const line = Object.entries(template.headers ?? {}).findLast(
+        ([name]) => resolveText(name, scope).text.toLowerCase() === 'host',
+    );
 
-    return host !== undefined && resolveText(host, base).text !== resolveText(host, scope).text;
+    return line === undefined ? undefined : resolveText(line[1], scope).text;
+}
+
+/** The `Host` line says something else once the script level takes part. */
+function hostMoved(template: ConnectionTemplate, base: VariableScope, scope: VariableScope) {
+    return hostLine(template, base) !== hostLine(template, scope);
 }
 
 /** A Socket.IO dials by polling unless it was told websocket alone, the default of the client. */

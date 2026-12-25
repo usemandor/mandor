@@ -113,6 +113,24 @@ describe('a websocket whose script shaped the handshake', () => {
     });
 });
 
+describe('a header named by a variable', () => {
+    it('counts as the Host line when its name resolves to Host', async () => {
+        const headers = { '{{line}}': '{{target}}', Auth: '{{token}}' };
+        const socket = await resolved(
+            open(
+                'mandor.variables.set("line", "Host"); mandor.variables.set("target", "elsewhere.example");',
+                { template: { url: 'wss://echo.example/socket', headers } },
+            ),
+        );
+
+        expect(socket.secretsOff).toBe('destination');
+        expect(socket.request.headers).toMatchObject({
+            Auth: '{{token}}',
+            Host: 'elsewhere.example',
+        });
+    });
+});
+
 describe('a Socket.IO whose script shaped the handshake', () => {
     it('lives with its secrets off when it may poll', async () => {
         const said = await resolved(

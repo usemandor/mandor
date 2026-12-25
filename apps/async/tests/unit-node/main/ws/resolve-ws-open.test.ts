@@ -64,6 +64,13 @@ afterEach(async () => {
 });
 
 describe('resolveWsOpen', () => {
+    it('resolves the name of a header as it does its value', async () => {
+        const template = { url: 'wss://{{host}}/socket', headers: { 'x-{{host}}': '{{host}}' } };
+        const { request } = await open({ template });
+
+        expect(request.headers).toEqual({ 'x-echo.example': 'echo.example' });
+    });
+
     it('resolves the url and the headers against the environment of the connection', async () => {
         const { environmentId, request } = await open();
 

@@ -116,15 +116,18 @@ export function urlWithAuthQuery(base: string, query: QueryPairs): string {
 }
 
 /**
- * Every template of the handshake by key: `url`, `header:<name>`, `param:<i>:key|value` and
- * `auth:<name>`, the auth a Socket.IO sends.
+ * Every template of the handshake by key: `url`, `headerName:<name>` and `header:<name>`, by the
+ * name as written, `param:<i>:key|value` and `auth:<name>`, the auth a Socket.IO sends.
  */
 export function templatesOf(
     template: ConnectionTemplate,
     auth: Record<string, string> = {},
 ): Record<string, string> {
-    const headers = Object.entries(template.headers ?? {}).map(
-        ([name, value]): [string, string] => [`header:${name}`, value],
+    const headers = Object.entries(template.headers ?? {}).flatMap(
+        ([name, value]): [string, string][] => [
+            [`headerName:${name}`, name],
+            [`header:${name}`, value],
+        ],
     );
     const params = (template.params ?? []).flatMap((line, index): [string, string][] => {
         const at = String(index);
@@ -143,10 +146,15 @@ export function templatesOf(
     return Object.fromEntries<string>([['url', template.url], ...headers, ...params, ...sent]);
 }
 
+/** The headers by their resolved name; two names that resolve alike leave the last one. */
 export function handshakeHeaders(values: Record<string, string>): Record<string, string> {
     return Object.fromEntries(
         Object.entries(values)
-            .filter(([name]) => name.startsWith('header:'))
-            .map(([name, value]) => [name.slice('header:'.length), trimHeaderValue(value)]),
+            .filter(([key]) => key.startsWith('header:'))
+            .map(([key, value]) => {
+                const written = key.slice('header:'.length);
+
+                return [values[`headerName:${written}`] ?? written, trimHeaderValue(value)];
+            }),
     );
 }
