@@ -2,7 +2,7 @@ import { useImportDialog } from '@mandor/exchange';
 import { useMessages } from '@mandor/i18n';
 import { REQUEST_ITEM_KIND } from '@mandor/schema';
 import { fireAndForget, shellStore } from '@mandor/shell';
-import { Input, StatusText, type PasteAround } from '@mandor/ui';
+import { CodeInput, StatusText, type PasteAround } from '@mandor/ui';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -94,8 +94,8 @@ export function CurlImportField() {
 
     return (
         <div className="flex flex-col gap-gap-tight" data-part="curl-import">
-            <Input
-                className="font-mono"
+            <CodeInput
+                className="h-control"
                 label={labels('curlImportLabel')}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter' && text.trim() !== '') {

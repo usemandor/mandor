@@ -52,6 +52,7 @@ export { DialogNavList } from './components/dialog/DialogNavList.js';
 export { SaveChangesDialog } from './components/dialog/SaveChangesDialog.js';
 export { EmptyRow } from './components/row/EmptyRow.js';
 export { EmptyState } from './components/panel/EmptyState.js';
+export { CodeInput } from './components/input/CodeInput.js';
 export { Field } from './components/input/Field.js';
 export type { FieldVariant } from './components/input/FieldBox.js';
 export { FormRow } from './components/input/FormRow.js';

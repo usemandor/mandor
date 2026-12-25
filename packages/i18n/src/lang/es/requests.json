@@ -54,7 +54,7 @@
     "cookiesEmptyTitle": "Sin cookies",
     "copy": "Copiar",
     "copyAll": "Copiar todo",
-    "curlImportLabel": "Pega un comando curl",
+    "curlImportLabel": "Pega un curl",
     "curlInvalid": {
         "notCurl": "El texto pegado no es un comando curl.",
         "noUrl": "El comando curl no tiene URL.",
