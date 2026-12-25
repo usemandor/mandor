@@ -110,7 +110,7 @@ function EntryLine({ children, expanded, onToggle, opens }: EntryLineProps) {
     return (
         <button
             aria-expanded={expanded}
-            className={LINE}
+            className={cn(LINE, 'cursor-pointer hover:veil')}
             data-part="console-entry-line"
             onClick={onToggle}
             type="button"

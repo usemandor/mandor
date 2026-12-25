@@ -14,13 +14,15 @@
 }
 
 /**
- * A row of a list or a tree, a line of a card, a notice and a section tab draw no line for the
- * focus: the keyboard reaches them the way a click does, so the one it rests on wears the grey of
- * the selected line.
+ * A row of a list or a tree, a line of a card or of the console, a notice and a section tab draw
+ * no line for the focus: the keyboard reaches them the way a click does, so the one it rests on
+ * wears the grey of the selected line.
  */
 :is(
     [data-part='list-row'],
     [data-part='card-link'],
+    [data-part='console-entry-line'],
+    [data-part='console-section-title'],
     [data-part='tree-row'],
     [data-part='notice'],
     [data-part='tabs-trigger']:not([data-state='active'])

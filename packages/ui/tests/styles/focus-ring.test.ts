@@ -29,9 +29,9 @@ describe('the ring over filled frames', () => {
 });
 
 /**
- * A row, a line of a card, a notice and a section tab are reached by the keyboard the way a click
- * reaches them: the one the focus rests on wears the grey of the selected line, and none of them
- * draws a line.
+ * A row, a line of a card or of the console, a notice and a section tab are reached by the
+ * keyboard the way a click reaches them: the one the focus rests on wears the grey of the selected
+ * line, and none of them draws a line.
  */
 describe('the focus of rows and tabs', () => {
     it('lays the grey of the selection over them instead of a line', async () => {
@@ -43,6 +43,8 @@ describe('the focus of rows and tabs', () => {
         for (const part of [
             'list-row',
             'card-link',
+            'console-entry-line',
+            'console-section-title',
             'tree-row',
             'notice',
             'tabs-trigger',
