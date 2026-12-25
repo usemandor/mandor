@@ -35,6 +35,13 @@ describe('openStage and dropStage', () => {
         expect((await stat(stage.new)).isDirectory()).toBe(true);
     });
 
+    it('does not make again the folder of a repo that was taken away', async () => {
+        await rm(root, { recursive: true });
+
+        await expect(openStage(root)).rejects.toThrow('ENOENT');
+        await expect(stat(root)).rejects.toThrow('ENOENT');
+    });
+
     it('leaves nothing behind, and can be asked twice', async () => {
         const stage = await openStage(root);
 

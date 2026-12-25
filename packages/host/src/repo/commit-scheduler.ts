@@ -101,6 +101,13 @@ export function cancelCommit(root: string, key: string): void {
     waiting.get(root)?.delete(key);
 }
 
+/** Forgets what every key of a repo was waiting to commit: the repo itself is going. */
+export function forgetCommits(root: string): void {
+    for (const key of [...(waiting.get(root)?.keys() ?? [])]) {
+        cancelCommit(root, key);
+    }
+}
+
 function keysOf(root: string): Map<string, Pending> {
     const existing = waiting.get(root);
 

@@ -6,10 +6,14 @@ import { initRepo as initGitRepo } from '@mandor/git';
 import { CHANNELS, type OriginCheck, type Result } from '@mandor/ipc';
 import type { Origin } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { rememberOrigin, type StoredOrigin } from '@mandor/store-fs';
+import { inTurn, rememberOrigin, turnsAsked, type StoredOrigin } from '@mandor/store-fs';
 
 import { activeOriginRoot, setActiveOrigin } from '../../src/origin/active-origin.js';
 import { openOriginRuntime } from '../../src/origin/origin-runtime.js';
+import { onCommitFailed } from '../../src/repo/commit-events.js';
+import { flushCommits, scheduleCommit } from '../../src/repo/commit-scheduler.js';
+import { commitLeftovers, oweCommit } from '../../src/repo/leftovers.js';
+import { LONG_CALM } from '../repo/support/temp-repo.js';
 import { silentReporting } from '../../src/testing/handler-harness.js';
 
 import {
@@ -103,7 +107,7 @@ describe('removing an origin from the renderer', () => {
 
         await expect(remove({ id: 'team' })).resolves.toEqual({ ok: true, value: {} });
 
-        expect(await fixture.exists('team')).toBe(false);
+        expect(await fixture.exists(stored.root)).toBe(false);
         await expect(list()).resolves.toMatchObject({ ok: true, value: [{ id: 'local' }] });
     });
 
@@ -136,7 +140,49 @@ describe('removing an origin from the renderer', () => {
         await expect(remove({ id: 'team' })).resolves.toEqual({ ok: true, value: {} });
 
         expect(activeOriginRoot()).toBeNull();
-        expect(await fixture.exists('team')).toBe(false);
+        expect(await fixture.exists(stored.root)).toBe(false);
+    });
+
+    it('waits for what is being written in it', async () => {
+        const stored = teamOrigin('https://github.com/org/team.git');
+        const { promise: written, resolve: write } = Promise.withResolvers<undefined>();
+
+        await rememberOrigin(fixture.userData, stored);
+        await mkdir(stored.root, { recursive: true });
+
+        const asked = turnsAsked(stored.root);
+        const writing = inTurn(stored.root, () => written);
+        const removed = remove({ id: 'team' });
+
+        await vi.waitFor(() => {
+            expect(turnsAsked(stored.root)).toBe(asked + 2);
+        });
+        expect(await fixture.exists(stored.root)).toBe(true);
+
+        write(undefined);
+        await writing;
+        await expect(removed).resolves.toEqual({ ok: true, value: {} });
+        expect(await fixture.exists(stored.root)).toBe(false);
+    });
+
+    it('owes nothing to a history that is not there', async () => {
+        const stored = teamOrigin('https://github.com/org/team.git');
+        const change = { kind: 'import-document', name: 'a' } as const;
+        const home = { userDataDir: fixture.userData, repo: 'team' };
+        const failed = vi.fn();
+        const stopHearing = onCommitFailed(failed);
+
+        await rememberOrigin(fixture.userData, stored);
+        await mkdir(stored.root, { recursive: true });
+        oweCommit(stored.root, { paths: ['a.yaml'], change, home });
+        scheduleCommit({ root: stored.root, key: 'b.yaml', paths: ['b.yaml'], change }, LONG_CALM);
+
+        await expect(remove({ id: 'team' })).resolves.toEqual({ ok: true, value: {} });
+        await commitLeftovers(stored.root, () => false);
+        await flushCommits(stored.root);
+        stopHearing();
+
+        expect(failed).not.toHaveBeenCalled();
     });
 
     /** The local origin is the ground the app stands on; it is never the renderer's to remove. */

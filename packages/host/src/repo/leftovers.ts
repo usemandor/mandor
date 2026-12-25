@@ -4,7 +4,12 @@ import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 import { trackWrite } from '../runtime/write-drain.js';
-import { commitHeld, hasPendingCommit, type CommitRequest } from './commit-scheduler.js';
+import {
+    commitHeld,
+    forgetCommits,
+    hasPendingCommit,
+    type CommitRequest,
+} from './commit-scheduler.js';
 import { importedGroups } from './imported-leftovers.js';
 import { outsideCommit } from './outside-changes.js';
 import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
@@ -38,6 +43,12 @@ function owedTo(root: string): Set<Owed> {
 /** Adds a commit of its own, made by whoever next settles what the repo owes. */
 export function oweCommit(root: string, { paths, change, home }: OwedCommit): void {
     owedTo(root).add({ root, key: `owed:${paths.join('\n')}`, paths: [...paths], change, home });
+}
+
+/** Forgets every commit a repo waits for: it is being taken off this machine. */
+export function forgetHistory(root: string): void {
+    owedByRoot.delete(root);
+    forgetCommits(root);
 }
 
 function isUnder(path: string, place: string): boolean {
@@ -98,10 +109,10 @@ async function takeStockOf(root: string, path: string, home: SecretsHome): Promi
 }
 
 /**
- * Commits what is owed, each in its own commit and its own turn of the repo, so a save made
- * meanwhile waits for one commit and not for all of them; what is owed while it runs is taken
- * too. Stopped, what remains stays on disk, where the next opening finds it. Left there for good,
- * it would keep the tree dirty, and a dirty tree takes nothing from the remote.
+ * Commits what is owed, each in its own commit and its own turn of the repo, behind whoever asks
+ * for one: a save made meanwhile waits for one commit and not for all of them. What is owed while
+ * it runs is taken too. Stopped, what remains stays on disk, where the next opening finds it. Left
+ * there for good, it would keep the tree dirty, and a dirty tree takes nothing from the remote.
  */
 export async function commitLeftovers(root: string, stopped: () => boolean): Promise<void> {
     for (const owed of owedTo(root)) {
@@ -109,7 +120,7 @@ export async function commitLeftovers(root: string, stopped: () => boolean): Pro
             return;
         }
 
-        await trackWrite(inTurn(root, () => settle(root, owed)));
+        await trackWrite(inTurn(root, () => settle(root, owed), { behind: true }));
     }
 }
 

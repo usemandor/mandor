@@ -12,9 +12,16 @@ import {
     type Result,
 } from '@mandor/ipc';
 import { LOCAL_ORIGIN_ID, splitOriginUrl, type Origin } from '@mandor/schema';
-import { forgetOrigin, rememberOrigin, type StoredOrigin, toOrigin } from '@mandor/store-fs';
+import {
+    forgetOrigin,
+    inTurn,
+    rememberOrigin,
+    type StoredOrigin,
+    toOrigin,
+} from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
+import { forgetHistory } from '../repo/leftovers.js';
 import { activeOriginRoot } from './active-origin.js';
 import { leaveActiveOrigin } from './leave-active-origin.js';
 import { storedOriginById } from './stored-origin-by-id.js';
@@ -92,8 +99,7 @@ export async function removeOrigin(deps: OriginHandlerDeps, raw: unknown): Promi
             await leaveActiveOrigin();
         }
 
-        // Windows holds the handles of git and of the watcher a moment after they close.
-        await rm(origin.root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+        await takeAway(origin.root);
         await clearSecret(deps.userDataDir, originSecretKey(origin.id));
         await forgetOrigin(deps.userDataDir, origin.id);
         deps.scriptVariables.clear({ origin: origin.id });
@@ -102,6 +108,19 @@ export async function removeOrigin(deps: OriginHandlerDeps, raw: unknown): Promi
     } catch (error) {
         return failureOf(error);
     }
+}
+
+/**
+ * Takes a repo off the disk in its turn, so what an import is landing in it ends first, and what
+ * comes after finds it gone. Nothing is committed to a history that is not there.
+ */
+function takeAway(root: string): Promise<void> {
+    return inTurn(root, async () => {
+        forgetHistory(root);
+
+        // Windows holds the handles of git and of the watcher a moment after they close.
+        await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    });
 }
 
 /** The name moves; the id, the kind and the directory stay as they are. */
