@@ -1,5 +1,5 @@
 import { useMessages, useTranslator } from '@mandor/i18n';
-import { SearchInput } from '@mandor/ui';
+import { isComposing, SearchInput } from '@mandor/ui';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import { nextHighlight } from '../../command/highlight-move.js';
@@ -95,6 +95,10 @@ export function TabListPanel({ groupId, onDone }: TabListPanelProps) {
 
     /** Captured on the way down: the field stops every key it sees. */
     function onKeys(event: KeyboardEvent<HTMLDivElement>): void {
+        if (isComposing(event)) {
+            return;
+        }
+
         if (event.key === 'Enter') {
             event.preventDefault();
             choose(lines[highlight]);

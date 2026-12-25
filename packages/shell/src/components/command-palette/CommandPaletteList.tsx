@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Input } from '@mandor/ui';
+import { Input, isComposing } from '@mandor/ui';
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 
 import { groupedCommands } from '../../command/grouped-commands.js';
@@ -63,6 +63,10 @@ export function CommandPaletteList({ active, onClose, onRun, recent }: CommandPa
             ],
         ]).get(event.key);
         const moved = nextHighlight(event.key, highlight, listed.length);
+
+        if (isComposing(event)) {
+            return;
+        }
 
         if (answer !== undefined) {
             event.preventDefault();

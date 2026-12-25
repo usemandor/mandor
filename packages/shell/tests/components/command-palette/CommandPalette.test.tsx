@@ -212,6 +212,15 @@ describe('the command palette', () => {
         expect(screen.queryByRole('listbox')).toBeNull();
     });
 
+    /** An Escape that drops what an input method proposes is not one that leaves the palette. */
+    it('stays open on the Escape of a composition written elsewhere', () => {
+        render(<Harness />, { wrapper: Wrapper });
+        openPalette();
+        fireEvent.keyDown(document.body, { isComposing: true, key: 'Escape' });
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+
     it('stays open on a press inside it', () => {
         render(<Harness />, { wrapper: Wrapper });
         openPalette();

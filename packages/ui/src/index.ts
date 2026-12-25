@@ -179,6 +179,7 @@ export { caretOffsetIn, caretRectAt, placeCaretAt, rangeOfOffsets } from './lib/
 export { holdText, restoreHeldText } from './lib/held-text.js';
 export { detectedFormat, type PayloadFormat } from './lib/detected-format.js';
 export { insertPlainText } from './lib/insert-plain-text.js';
+export { isComposing } from './lib/is-composing.js';
 export { runOnEnter } from './lib/run-on-enter.js';
 export { signCreatedStyles } from './lib/style-nonce.js';
 export { markPointing } from './lib/mark-pointing.js';

@@ -125,4 +125,12 @@ describe('the list of tabs of a group', () => {
 
         expect(screen.getByRole('searchbox', { name: 'Buscar pestañas' })).toHaveFocus();
     });
+
+    it('leaves the Enter that closes a composition to the input method', () => {
+        draw();
+        openList();
+        fireEvent.keyDown(screen.getByRole('searchbox'), { isComposing: true, key: 'Enter' });
+
+        expect(screen.getByRole('listbox', { name: 'Pestañas abiertas' })).toBeInTheDocument();
+    });
 });

@@ -1,5 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 
+import { isComposing } from '../../lib/is-composing.js';
+
 type TitleInputProps = {
     label: string;
     /** Asked to save what was written; the field shows `value` again once it has answered. */
@@ -50,7 +52,7 @@ export function TitleInput({ label, onCommit, value }: TitleInputProps) {
             ],
         ]).get(event.key);
 
-        if (action === undefined || event.nativeEvent.isComposing) {
+        if (action === undefined || isComposing(event)) {
             return;
         }
 

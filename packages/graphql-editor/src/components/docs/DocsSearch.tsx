@@ -1,6 +1,6 @@
 import { searchSchema } from '@mandor/graphql';
 import { useMessages } from '@mandor/i18n';
-import { SearchInput } from '@mandor/ui';
+import { isComposing, SearchInput } from '@mandor/ui';
 import type { GraphQLSchema } from 'graphql';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
@@ -74,6 +74,10 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
             ],
         ]).get(event.key);
         const moved = stepHighlight(event.key, highlight, rows.length);
+
+        if (isComposing(event)) {
+            return;
+        }
 
         if (answer !== undefined) {
             event.preventDefault();

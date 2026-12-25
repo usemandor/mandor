@@ -9,7 +9,7 @@ import {
     useSidebarSearchField,
     useSidebarSearchQuery,
 } from '@mandor/shell';
-import { SearchInput } from '@mandor/ui';
+import { isComposing, SearchInput } from '@mandor/ui';
 import { useCallback, useEffect, useEffectEvent, type KeyboardEvent } from 'react';
 
 import { contentHits } from '../../search/content-hits.js';
@@ -89,7 +89,7 @@ export function SidebarSearchBar({ entries, onOpenEnvironment }: SidebarSearchBa
     }, [search, workspaceId]);
 
     function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-        if (event.key !== 'Enter') {
+        if (event.key !== 'Enter' || isComposing(event)) {
             return;
         }
 

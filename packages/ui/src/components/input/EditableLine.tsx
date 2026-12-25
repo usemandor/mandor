@@ -11,6 +11,7 @@ import {
 import { useUndoStep } from '../../hooks/useUndoStep.js';
 import { caretOffsetIn, placeCaretAt } from '../../lib/caret-offset.js';
 import { insertPlainText } from '../../lib/insert-plain-text.js';
+import { isComposing } from '../../lib/is-composing.js';
 import { paintSegments, type InputSegment } from '../../lib/paint-segments.js';
 import { textAroundSelection, type PasteAround } from '../../lib/text-around-selection.js';
 import { withoutTrailingBreaks } from '../../lib/without-trailing-breaks.js';
@@ -172,7 +173,8 @@ export function EditableLine({
     function onKeyDownIn(event: KeyboardEvent<HTMLSpanElement>): void {
         event.stopPropagation();
 
-        if (takesUndoKey(event)) {
+        // The keys of an open composition are the input method's: the owner never sees them.
+        if (isComposing(event) || takesUndoKey(event)) {
             return;
         }
 

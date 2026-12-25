@@ -212,4 +212,14 @@ describe('the field of the sidebar search', () => {
 
         expect(onOpenEnvironment).toHaveBeenCalledWith('events', 'local');
     });
+
+    it('opens nothing with the Enter that closes a composition', () => {
+        renderField();
+        const before = shellStore.getState().grid;
+        const field = typeQuery('pedido');
+
+        fireEvent.keyDown(field, { isComposing: true, key: 'Enter' });
+
+        expect(shellStore.getState().grid).toBe(before);
+    });
 });

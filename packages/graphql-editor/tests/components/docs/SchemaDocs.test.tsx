@@ -304,6 +304,19 @@ describe('searching the documentation', () => {
         expect(docs().getByRole('region', { name: 'All schema types' })).toBeVisible();
     });
 
+    it('leaves the keys of an open composition to the input method', async () => {
+        openDocs();
+        type('hero');
+        await settled('hero');
+
+        fireEvent.keyDown(searchField(), { isComposing: true, key: 'Enter' });
+        fireEvent.keyDown(searchField(), { isComposing: true, key: 'Escape' });
+
+        expect(docs().getByRole('region', { name: 'All schema types' })).toBeVisible();
+        expect(searchField()).toHaveFocus();
+        expect(results().getAllByRole('option')).not.toHaveLength(0);
+    });
+
     it('opens a type with a press on its result', async () => {
         openDocs();
         type('Droid');
