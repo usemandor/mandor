@@ -1,7 +1,10 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useStore } from 'zustand';
 
 import type { DocSurfaceDoc } from '../../doc-view-state.js';
+import { docsStore } from '../../docs-store.js';
 import { rememberDocTop, rememberedDocTop } from '../../lib/doc-scroll-memory.js';
+import { goToAnchor } from '../../lib/go-to-anchor.js';
 import { toggledTask } from '../../lib/toggle-task.js';
 import { DocPage } from '../view/DocPage.js';
 
@@ -16,6 +19,9 @@ type DocReadPageProps = { doc: DocSurfaceDoc };
  */
 export function DocReadPage({ doc }: DocReadPageProps) {
     const pageRef = useRef<HTMLDivElement>(null);
+    const section = useStore(docsStore, (state) =>
+        state.sought?.resource === doc.modelKey ? state.sought.section : null,
+    );
 
     useLayoutEffect(() => {
         const page = pageRef.current;
@@ -24,6 +30,16 @@ export function DocReadPage({ doc }: DocReadPageProps) {
             page.scrollTop = rememberedDocTop(doc.place);
         }
     }, [doc.place]);
+
+    // A link to a section of this doc was followed: once, and past where the reader was.
+    useEffect(() => {
+        const page = pageRef.current;
+
+        if (page !== null && section !== null) {
+            goToAnchor(page, `#${encodeURIComponent(section)}`);
+            docsStore.getState().seekSection(doc.modelKey, null);
+        }
+    }, [doc.modelKey, section]);
 
     return (
         <DocPage

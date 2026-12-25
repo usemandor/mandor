@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocRead } from '../src/components/surface/DocRead.js';
+import { docsStore } from '../src/docs-store.js';
 import { forgetDocTop, rememberedDocTop } from '../src/lib/doc-scroll-memory.js';
 
 import { AppProviders } from './support/app-providers.js';
@@ -57,6 +58,24 @@ describe('the doc read as a page', () => {
         first.unmount();
 
         expect(byPart('doc-page', readAt(PLACE).container).scrollTop).toBe(420);
+    });
+
+    it('goes to the section a followed link asked for, once', () => {
+        const scrollIntoView = vi.fn();
+
+        // jsdom lays nothing out, so it has no scrolling into view to offer.
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+            configurable: true,
+            value: scrollIntoView,
+        });
+        docsStore.getState().seekSection(KEY, 'uso-rápido');
+        readAt(PLACE, '## Uso rápido\n');
+
+        expect(scrollIntoView.mock.contexts).toEqual([
+            screen.getByRole('heading', { level: 2, name: 'Uso rápido' }),
+        ]);
+        expect(docsStore.getState().sought).toBeNull();
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
     });
 
     it('opens at the top for a place nobody has scrolled', () => {

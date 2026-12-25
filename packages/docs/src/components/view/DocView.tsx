@@ -10,6 +10,7 @@ import { DocOpenContext, type DocOpen } from '../../hooks/useDocOpen.js';
 import { DocTaskContext, type DocTaskToggle } from '../../hooks/useDocTask.js';
 import { DOC_SANITIZE_SCHEMA } from '../../lib/doc-sanitize-schema.js';
 import { docUrl } from '../../lib/doc-url.js';
+import { rehypeDocAnchors } from '../../lib/rehype-doc-anchors.js';
 import { rehypeDocLines } from '../../lib/rehype-doc-lines.js';
 import { rehypeDocMarks } from '../../lib/rehype-doc-marks.js';
 import { DocHeading } from './DocHeading.js';
@@ -56,7 +57,7 @@ const COMPONENTS: MarkdownComponents = {
     pre: DocPre,
 };
 
-const PLUGINS: MarkdownPlugins = [rehypeDocLines, rehypeDocMarks];
+const PLUGINS: MarkdownPlugins = [rehypeDocLines, rehypeDocMarks, rehypeDocAnchors];
 
 /**
  * The whole of the doc surface: text in, render out. It does not know whether it sits in a tab of

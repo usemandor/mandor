@@ -14,6 +14,8 @@ type DocsActions = {
     /** Lets go of how one tab was showing its doc, once the tab is gone. */
     releaseView: (tabId: string) => void;
     reset: () => void;
+    /** Asks the page of a doc to go to a section of it; none lets go of what was asked. */
+    seekSection: (resource: string, section: string | null) => void;
     setDeleting: (name: string | null) => void;
     setDocs: (docs: ListedDoc[]) => void;
     /** The workspace changed: the list of the last one is not the list of this one. */
@@ -66,6 +68,9 @@ function actionsFor(set: DocsStoreApi['setState'], get: () => DocsStore): DocsAc
         },
         reset: () => {
             set({ ...initialDocsSlice(), ...actions }, true);
+        },
+        seekSection: (resource, section) => {
+            set({ sought: section === null ? null : { resource, section } });
         },
         setDeleting: (name) => {
             set({ deleting: name });
