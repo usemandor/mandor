@@ -20,6 +20,7 @@ import {
     readEnvironment,
     readTextOrNull,
     writeEnvironment,
+    environmentsDir,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
@@ -83,7 +84,7 @@ function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(environmentListRequestSchema, async (root, { workspaceId }) => {
         const { environments, warnings } = await readEnvironments(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings);
+        reportUnreadable(notices, logger, warnings, environmentsDir(root, workspaceId));
 
         for (const { id } of environments) {
             const text = await readTextOrNull(environmentFile(root, workspaceId, id));

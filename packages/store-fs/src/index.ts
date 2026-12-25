@@ -63,7 +63,7 @@ export { listConflicts } from './conflict/list-conflicts.js';
 export { removeConflict } from './conflict/remove-conflict.js';
 export { writeConflict } from './conflict/write-conflict.js';
 
-export { connectionFile } from './connection/connection-path.js';
+export { connectionFile, connectionsDir } from './connection/connection-path.js';
 export { createConnection } from './connection/create-connection.js';
 export { deleteConnection } from './connection/delete-connection.js';
 export { listConnections } from './connection/list-connections.js';
@@ -105,7 +105,7 @@ export { replaceDoc } from './doc/replace-doc.js';
 export { retitleDoc } from './doc/retitle-doc.js';
 export { writeDoc } from './doc/write-doc.js';
 
-export { environmentFile } from './environment/environment-path.js';
+export { environmentFile, environmentsDir } from './environment/environment-path.js';
 export {
     activeEnvironmentsFile,
     readActiveEnvironments,
@@ -127,7 +127,10 @@ export {
 export { readSavedGraphqlSchema } from './saved-graphql-schema/read-saved-graphql-schema.js';
 export { renameSavedGraphqlSchema } from './saved-graphql-schema/rename-saved-graphql-schema.js';
 export { SavedGraphqlSchemaMissingError } from './saved-graphql-schema/saved-graphql-schema-missing-error.js';
-export { savedGraphqlSchemaFiles } from './saved-graphql-schema/saved-graphql-schema-path.js';
+export {
+    savedGraphqlSchemaFiles,
+    savedGraphqlSchemasDir,
+} from './saved-graphql-schema/saved-graphql-schema-path.js';
 export { SavedGraphqlSchemaTooLargeError } from './saved-graphql-schema/saved-graphql-schema-too-large-error.js';
 export {
     writeSavedGraphqlSchema,

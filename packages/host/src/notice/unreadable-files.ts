@@ -1,3 +1,5 @@
+import { dirname } from 'node:path';
+
 import type { LoadWarning } from '@mandor/store-fs';
 
 import type { Logger } from '../log/create-logger.js';
@@ -39,6 +41,21 @@ function knownOf(outbox: NoticeOutbox, origin: string): Map<string, string> {
     return known;
 }
 
+/** Of a folder just read whole, only what failed again stays counted. */
+function forgetReadAgain(
+    known: Map<string, string>,
+    looked: string,
+    warnings: readonly LoadWarning[],
+): void {
+    const failing = new Set(warnings.map((warning) => warning.path));
+
+    for (const path of known.keys()) {
+        if (dirname(path) === looked && !failing.has(path)) {
+            known.delete(path);
+        }
+    }
+}
+
 /** Opening an origin again is asking to be told again: what was told about it is forgotten. */
 export function forgetUnreadable(outbox: NoticeOutbox): void {
     told.delete(outbox);
@@ -52,15 +69,22 @@ export function forgetUnreadable(outbox: NoticeOutbox): void {
  *
  * The lateral reloads the collection often, so a file already told is not told again: only a file
  * not told yet raises a notice, and that notice counts every file told so far, under one key
- * per origin so the window folds it into a single toast.
+ * per origin so the window folds it into a single toast. A caller that read every file of a
+ * folder names it in `looked`, so one put right leaves the count and is told if it breaks again.
  */
 export function reportUnreadable(
     outbox: NoticeOutbox,
     logger: Logger,
     warnings: readonly LoadWarning[],
+    looked?: string,
 ): void {
     const key = `files-unreadable:${activeOrigin()?.id ?? ''}`;
     const known = knownOf(outbox, key);
+
+    if (looked !== undefined) {
+        forgetReadAgain(known, looked, warnings);
+    }
+
     const fresh = warnings.filter((warning) => !known.has(warning.path));
 
     for (const warning of fresh) {

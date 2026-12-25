@@ -19,6 +19,7 @@ import {
     repoRelative,
     savedGraphqlSchemaFiles,
     writeSavedGraphqlSchema,
+    savedGraphqlSchemasDir,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
@@ -124,7 +125,7 @@ function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(savedGraphqlSchemaListRequestSchema, async (root, { workspaceId }) => {
         const { schemas, warnings } = await listSavedGraphqlSchemas(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings);
+        reportUnreadable(notices, logger, warnings, savedGraphqlSchemasDir(root, workspaceId));
 
         return schemas.map(({ id, name }) => ({ id, name }));
     });

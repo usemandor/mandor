@@ -33,6 +33,7 @@ import {
     readTextOrNull,
     updateConnection as editConnection,
     type ConnectionPatch,
+    connectionsDir,
 } from '@mandor/store-fs';
 
 /**
@@ -78,7 +79,7 @@ function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(connectionListRequestSchema, async (root, { workspaceId }) => {
         const { connections, warnings } = await readConnections(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings);
+        reportUnreadable(notices, logger, warnings, connectionsDir(root, workspaceId));
 
         for (const { id } of connections) {
             const text = await readTextOrNull(connectionFile(root, workspaceId, id));
