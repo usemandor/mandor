@@ -11,6 +11,7 @@ type LineProps = Pick<
     | 'editableRef'
     | 'label'
     | 'onKeyDown'
+    | 'onLeave'
     | 'onPasteText'
     | 'onUndo'
     | 'onValueChange'
@@ -55,6 +56,7 @@ export function Input({
     label,
     onValueChange,
     onKeyDown,
+    onLeave,
     onPasteText,
     onUndo,
     placeholder,
@@ -84,6 +86,7 @@ export function Input({
                     label={label}
                     onValueChange={onValueChange}
                     onKeyDown={onKeyDown}
+                    onLeave={onLeave}
                     onPasteText={onPasteText}
                     onUndo={onUndo}
                     placeholder={placeholder}

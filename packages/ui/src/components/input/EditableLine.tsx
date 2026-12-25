@@ -30,6 +30,8 @@ export type EditableLineProps = {
     onValueChange: (value: string) => void;
     /** The keys the line receives, after it has handled its own. */
     onKeyDown?: ((event: KeyboardEvent<HTMLSpanElement>) => void) | undefined;
+    /** The focus left the line, after what it held was handed over. */
+    onLeave?: (() => void) | undefined;
     /** Sees a paste before it lands; `true` means it took the text and nothing is inserted. */
     onPasteText?: ((text: string, around: PasteAround) => boolean) | undefined;
     /** Sees a step back before the field takes it; `true` means the owner took it. */
@@ -69,6 +71,7 @@ export function EditableLine({
     label,
     onValueChange,
     onKeyDown,
+    onLeave,
     onPasteText,
     onUndo,
     placeholder,
@@ -133,19 +136,23 @@ export function EditableLine({
         repaint(node);
     });
 
+    function handOver(node: HTMLSpanElement): void {
+        if (echoedRef.current && value !== reportedRef.current) {
+            paintSegments(node, segments ?? [{ text: value }]);
+
+            return;
+        }
+
+        onValueChange(node.textContent);
+    }
+
     function onBlur(event: FocusEvent<HTMLSpanElement>): void {
         focusedRef.current = false;
         ownerWritesRef.current = false;
         // Typing scrolled the line to the caret; a line at rest shows how its text starts.
         event.currentTarget.scrollLeft = 0;
-
-        if (echoedRef.current && value !== reportedRef.current) {
-            paintSegments(event.currentTarget, segments ?? [{ text: value }]);
-
-            return;
-        }
-
-        onValueChange(event.currentTarget.textContent);
+        handOver(event.currentTarget);
+        onLeave?.();
     }
 
     function onInput(event: SyntheticEvent<HTMLSpanElement>): void {

@@ -48,4 +48,64 @@ describe('the NumberInput primitive', () => {
 
         expect(onNumber).not.toHaveBeenCalled();
     });
+
+    it('lets go of what was typed once the field is left', () => {
+        const onNumber = vi.fn();
+        const { rerender } = render(
+            <NumberInput label="Intentos" onNumber={onNumber} value={30} />,
+        );
+        const field = screen.getByRole('textbox', { name: 'Intentos' });
+
+        fireEvent.focus(field);
+        fireEvent.input(field, { target: { textContent: '50' } });
+        rerender(<NumberInput label="Intentos" onNumber={onNumber} value={50} />);
+        fireEvent.blur(field);
+        rerender(<NumberInput label="Intentos" onNumber={onNumber} value={30} />);
+
+        expect(field).toHaveTextContent('30');
+
+        onNumber.mockClear();
+        fireEvent.focus(field);
+        fireEvent.blur(field);
+
+        expect(onNumber).not.toHaveBeenCalled();
+    });
+
+    it('lets go of what was typed when the value changes from outside', () => {
+        const onNumber = vi.fn();
+        const { rerender } = render(
+            <NumberInput label="Intentos" onNumber={onNumber} value={30} />,
+        );
+        const field = screen.getByRole('textbox', { name: 'Intentos' });
+
+        fireEvent.input(field, { target: { textContent: '50' } });
+        rerender(<NumberInput label="Intentos" onNumber={onNumber} value={50} />);
+        rerender(<NumberInput label="Intentos" onNumber={onNumber} value={30} />);
+
+        expect(field).toHaveTextContent('30');
+    });
+
+    /** 1 and 15 are not counts this field takes, and 150 is: each key builds on the last. */
+    it('lets a count be typed through what it is not yet, and drops the half on leaving', () => {
+        const onNumber = vi.fn();
+
+        render(<NumberInput label="Espera" min={100} onNumber={onNumber} value={500} />);
+
+        const field = screen.getByRole('textbox', { name: 'Espera' });
+
+        fireEvent.focus(field);
+        fireEvent.input(field, { target: { textContent: '1' } });
+        fireEvent.input(field, { target: { textContent: '15' } });
+        fireEvent.input(field, { target: { textContent: '150' } });
+
+        expect(field).toHaveTextContent('150');
+        expect(onNumber).toHaveBeenCalledExactlyOnceWith(150);
+
+        fireEvent.input(field, { target: { textContent: '15' } });
+        fireEvent.blur(field);
+
+        expect(field).toHaveTextContent('500');
+        expect(field).toBeValid();
+        expect(onNumber).toHaveBeenCalledTimes(1);
+    });
 });
