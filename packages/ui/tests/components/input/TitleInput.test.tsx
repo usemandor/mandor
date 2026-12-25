@@ -61,6 +61,25 @@ describe('TitleInput', () => {
         expect(field).toHaveValue('Order paid twice');
     });
 
+    it('asks once for a name written while the one before was being saved', async () => {
+        const first = Promise.withResolvers<undefined>();
+        const second = Promise.withResolvers<undefined>();
+        const answers = [first.promise, second.promise];
+        const { field, onCommit } = draw(() => answers.shift() ?? Promise.resolve());
+
+        write(field, 'Order paid');
+        fireEvent.keyDown(field, { key: 'Enter' });
+        write(field, 'Order paid twice');
+        fireEvent.keyDown(field, { key: 'Enter' });
+        await act(async () => {
+            first.resolve(undefined);
+            await first.promise;
+        });
+        await leave(field);
+
+        expect(onCommit.mock.calls).toEqual([['Order paid'], ['Order paid twice']]);
+    });
+
     it('brings the name back on Escape', async () => {
         const { field, onCommit } = draw();
 

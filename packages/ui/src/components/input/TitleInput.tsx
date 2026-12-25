@@ -33,8 +33,8 @@ export function TitleInput({ label, onCommit, value }: TitleInputProps) {
 
         sent.current = next;
         void onCommit(next).finally(() => {
-            sent.current = null;
-            // What was written since it left is not what was saved, and stays.
+            // A later name may be on its way already, and what was written since is not saved.
+            sent.current = sent.current === next ? null : sent.current;
             setDraft((now) => (now?.trim() === next ? null : now));
         });
     }
