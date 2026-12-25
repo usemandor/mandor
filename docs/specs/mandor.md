@@ -346,6 +346,10 @@ host ni usuario que empiece con guion.
 - Un origen que pide iniciar sesión solo abre la ventana del sistema si la persona lo pidió: al
   añadirlo, al abrirlo por primera vez o con «Comprobar conexión». La sincronización y la
   comprobación al abrir la página no preguntan a nadie: fallan y lo dicen.
+- Lo que alguien escribe por fuera de la app entra en el historial tras 1,5 s de calma, con un
+  commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
+  cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
+  guardar, exportar y sincronizar esperan ese turno.
 - Un commit que git rechaza se reintenta solo a los 2, 10 y 30 s; después espera al siguiente
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.

@@ -26,7 +26,7 @@ vi.mock('electron', async () => ({
 }));
 
 /** Enough files that their commits, one each, cannot all be made while the answer is on its way. */
-const LEFT_OUT = 30;
+const LEFT_OUT = 20;
 
 const exec = promisify(execFile);
 const localRepo = localOriginRepo();

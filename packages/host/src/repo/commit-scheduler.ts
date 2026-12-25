@@ -3,6 +3,7 @@ import { inTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
 import { announceCommitFailed, announceCommitted } from './commit-events.js';
+import { changeOf, landingWith } from './landing-together.js';
 
 /**
  * How long an entity has to stay quiet before its edits become a commit. The renderer writes an
@@ -20,6 +21,7 @@ const RETRY_MS = [2000, 10_000, 30_000];
 
 /** Everything one key has gathered while it waited: its paths, and how it will be named. */
 type Pending = {
+    key: string;
     change: RepoChange;
     paths: Set<string>;
     /** Empty for a key that failed past its tries and waits for the next flush. */
@@ -29,6 +31,8 @@ type Pending = {
 };
 
 const waiting = new Map<string, Map<string, Pending>>();
+/** Their calm is over and they wait for the turn of the repo. */
+const due = new Map<string, Map<string, Pending>>();
 const inFlight = new Map<string, Set<Promise<void>>>();
 
 /** What a write asks the scheduler for: the key it waits under and the paths it will commit. */
@@ -46,7 +50,7 @@ export type CommitRequest = {
  */
 export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS): void {
     const { root, key, paths, change } = request;
-    const keys = keysOf(root);
+    const keys = keysOf(waiting, root);
     const earlier = keys.get(key);
 
     if (earlier?.timer) {
@@ -54,6 +58,7 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
     }
 
     keys.set(key, {
+        key,
         change,
         paths: new Set([...(earlier?.paths ?? []), ...paths]),
         timer: setTimeout(() => {
@@ -64,11 +69,20 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
 }
 
 /**
- * Commits now, in a turn of the repo the caller holds. What git refuses waits under its key and
- * is tried again, like any other commit.
+ * Commits all of them in one now, in a turn of the repo the caller holds. What git refuses waits
+ * under its key and is tried again, like any other commit.
  */
-export function commitHeld({ root, key, paths, change }: CommitRequest): Promise<void> {
-    return land(root, key, { change, paths: new Set(paths), timer: null, tries: 0 });
+export function commitHeld(root: string, requests: readonly CommitRequest[]): Promise<void> {
+    return land(
+        root,
+        requests.map(({ key, paths, change }) => ({
+            key,
+            change,
+            paths: new Set(paths),
+            timer: null,
+            tries: 0,
+        })),
+    );
 }
 
 /** Whether `key` is waiting for its calm: an edit of the app that has not landed yet. */
@@ -99,17 +113,18 @@ export function cancelCommit(root: string, key: string): void {
     }
 
     waiting.get(root)?.delete(key);
+    due.get(root)?.delete(key);
 }
 
 /** Forgets what every key of a repo was waiting to commit: the repo itself is going. */
 export function forgetCommits(root: string): void {
-    for (const key of [...(waiting.get(root)?.keys() ?? [])]) {
+    for (const key of [...keysOf(waiting, root).keys(), ...keysOf(due, root).keys()]) {
         cancelCommit(root, key);
     }
 }
 
-function keysOf(root: string): Map<string, Pending> {
-    const existing = waiting.get(root);
+function keysOf(where: Map<string, Map<string, Pending>>, root: string): Map<string, Pending> {
+    const existing = where.get(root);
 
     if (existing !== undefined) {
         return existing;
@@ -117,7 +132,7 @@ function keysOf(root: string): Map<string, Pending> {
 
     const fresh = new Map<string, Pending>();
 
-    waiting.set(root, fresh);
+    where.set(root, fresh);
 
     return fresh;
 }
@@ -136,21 +151,51 @@ function commitKey(root: string, key: string): Promise<void> {
 
     waiting.get(root)?.delete(key);
 
-    return track(root, commit(root, key, entry));
+    return track(root, commit(root, entry));
 }
 
-function commit(root: string, key: string, entry: Pending): Promise<void> {
-    return inTurn(root, () => land(root, key, entry));
+function commit(root: string, entry: Pending): Promise<void> {
+    const line = keysOf(due, root);
+    const earlier = line.get(entry.key);
+
+    line.set(entry.key, {
+        ...entry,
+        paths: new Set([...(earlier?.paths ?? []), ...entry.paths]),
+    });
+
+    return inTurn(root, () => landDue(root, entry.key));
 }
 
-/** Makes the commit of one entry, in the turn of the repo. */
-async function land(root: string, key: string, entry: Pending): Promise<void> {
+/** Nothing once an earlier turn took it along. */
+async function landDue(root: string, key: string): Promise<void> {
+    const line = keysOf(due, root);
+    const entry = line.get(key);
+
+    if (entry === undefined) {
+        return;
+    }
+
+    const landing = landingWith(entry, line.values());
+
+    for (const each of landing) {
+        line.delete(each.key);
+    }
+
+    await land(root, landing);
+}
+
+/** Makes one commit of all of them, in the turn of the repo. */
+async function land(root: string, landing: readonly Pending[]): Promise<void> {
+    const paths = landing.flatMap((entry) => [...entry.paths]);
+
     try {
-        if (await commitPaths(root, [...entry.paths], commitMessage(entry.change))) {
+        if (await commitPaths(root, paths, commitMessage(changeOf(landing)))) {
             announceCommitted(root);
         }
     } catch (error) {
-        giveBack(root, key, entry);
+        for (const entry of landing) {
+            giveBack(root, entry);
+        }
 
         announceCommitFailed(root, error);
     }
@@ -161,11 +206,14 @@ async function land(root: string, key: string, entry: Pending): Promise<void> {
  * tried again after a while: the origin that keeps a single copy has no synchronization to flush
  * it, and an edit would wait out of every commit until the next one of its key.
  */
-function giveBack(root: string, key: string, entry: Pending): void {
-    const newer = keysOf(root).get(key);
+function giveBack(root: string, entry: Pending): void {
+    const { key } = entry;
+    const keys = keysOf(waiting, root);
+    const newer = keys.get(key);
     const tries = entry.tries + 1;
 
-    keysOf(root).set(key, {
+    keys.set(key, {
+        key,
         change: newer?.change ?? entry.change,
         paths: new Set([...entry.paths, ...(newer?.paths ?? [])]),
         timer: newer?.timer ?? retryTimer(root, key, tries),

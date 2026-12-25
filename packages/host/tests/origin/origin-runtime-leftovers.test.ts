@@ -12,7 +12,8 @@ import { silentReporting } from '../../src/testing/handler-harness.js';
 import { runtimeOrigin, tempRepo } from '../repo/support/temp-repo.js';
 import { leaveOut } from '../support/leave-out.js';
 
-const LEFT_OUT = 30;
+/** As many as still get a commit each. */
+const LEFT_OUT = 20;
 
 const repo = tempRepo();
 

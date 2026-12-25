@@ -105,10 +105,11 @@ describe('naming a commit after the change that caused it', () => {
         expect(commitMessage({ kind: 'update-auth', name: 'login' })).toBe('update auth login');
     });
 
-    it('names an edit made outside the app by the file it touched', () => {
+    it('names an edit made outside the app by the file it touched, and many by their count', () => {
         expect(commitMessage({ kind: 'outside-edit', path: 'workspaces/a/workspace.yaml' })).toBe(
             'update workspaces/a/workspace.yaml',
         );
+        expect(commitMessage({ kind: 'outside-edits', count: 1200 })).toBe('update 1200 files');
     });
 
     it('names the merge of what the origin brought by the origin', () => {

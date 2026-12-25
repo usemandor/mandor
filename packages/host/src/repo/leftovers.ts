@@ -11,6 +11,7 @@ import {
     type CommitRequest,
 } from './commit-scheduler.js';
 import { importedGroups } from './imported-leftovers.js';
+import { landingWith } from './landing-together.js';
 import { outsideCommit } from './outside-changes.js';
 import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
 
@@ -110,7 +111,8 @@ async function takeStockOf(root: string, path: string, home: SecretsHome): Promi
 
 /**
  * Commits what is owed, each in its own commit and its own turn of the repo, behind whoever asks
- * for one: a save made meanwhile waits for one commit and not for all of them. What is owed while
+ * for one: a save made meanwhile waits for one commit and not for all of them. Only what many
+ * edits made outside left goes together. What is owed while
  * it runs is taken too. Stopped, what remains stays on disk, where the next opening finds it. Left
  * there for good, it would keep the tree dirty, and a dirty tree takes nothing from the remote.
  */
@@ -120,7 +122,7 @@ export async function commitLeftovers(root: string, stopped: () => boolean): Pro
             return;
         }
 
-        await inTurnBehind(root, () => settle(root, owed));
+        await inTurnBehind(root, () => settle(root, landingWith(owed, owedTo(root))));
     }
 }
 
@@ -172,20 +174,33 @@ async function stagePart(root: string, owed: Owed, part: readonly string[]): Pro
  * there lands under its own message before the change of the caller does.
  */
 export async function commitOwed(root: string, places: readonly string[]): Promise<void> {
-    for (const owed of [...owedTo(root)].filter((each) => touches(each, places))) {
-        await settle(root, owed);
+    const touched = new Set([...owedTo(root)].filter((each) => touches(each, places)));
+
+    for (const owed of touched) {
+        const landing = landingWith(owed, touched);
+
+        await settle(root, landing);
+
+        for (const each of landing) {
+            touched.delete(each);
+        }
     }
 }
 
-async function settle(root: string, owed: Owed): Promise<void> {
-    if (!owedTo(root).delete(owed)) {
-        return;
+/** One commit of all of them, less what another turn settled first. */
+async function settle(root: string, landing: readonly Owed[]): Promise<void> {
+    const left: Owed[] = [];
+
+    for (const owed of landing.filter((each) => owedTo(root).delete(each))) {
+        const paths = await committable(root, owed);
+
+        if (paths.length > 0) {
+            left.push({ ...owed, paths });
+        }
     }
 
-    const paths = await committable(root, owed);
-
-    if (paths.length > 0) {
-        await commitHeld({ ...owed, paths });
+    if (left.length > 0) {
+        await commitHeld(root, left);
     }
 }
 
