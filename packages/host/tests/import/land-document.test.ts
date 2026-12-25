@@ -1,7 +1,13 @@
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { inTurn, readItem, standingCollections, writeItem } from '@mandor/store-fs';
+import {
+    inTurn,
+    readCollectionTree,
+    readItem,
+    standingCollections,
+    writeItem,
+} from '@mandor/store-fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureFormat } from '../interop/fixture-format.js';
@@ -113,6 +119,22 @@ describe('writing the documents of the list', () => {
         await expect(collections()).resolves.toHaveLength(27);
         await expect(itemsOf()).resolves.toBe(27);
         await expect(readFile(note, 'utf8')).resolves.toBe('mine');
+    });
+
+    it('leaves the collections in the order of the list, whatever each one weighs', async () => {
+        const heavy = Array.from({ length: 200 }, (_, each) => `https://a.test/${String(each)}`);
+
+        await desk.add({
+            'a.json': documentText('First', heavy),
+            'b.json': documentText('Second'),
+            'c.json': documentText('Third'),
+            'd.json': documentText('Fourth'),
+        });
+        await desk.start();
+
+        const { nodes } = await readCollectionTree(repo.root(), 'shop');
+
+        expect(nodes.map((node) => node.name)).toEqual(['First', 'Second', 'Third', 'Fourth']);
     });
 
     it('brings a document in again the way it was asked', async () => {

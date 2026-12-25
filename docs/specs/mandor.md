@@ -206,11 +206,17 @@ test falla si pierde algo sin declararlo.
   qué bajo su nombre y no se marca. Lo que ya está en el workspace lo dice su fila, que elige
   actualizar, reemplazar o copiar. «Importar» cierra el diálogo y la cola, que es de main, sigue
   sola: la tarjeta la cuenta, se puede detener u ocultar en la barra de estado, y lo que falló
-  queda bajo «Sin importar» con Reintentar. No hay informe ni recuento al final; las vistas releen
-  con `repo:changed`. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al
-  detener vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace
-  propio de una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer
-  documento.
+  queda bajo «Sin importar» con Reintentar. Pulsado con documentos por leer, espera a que se lean;
+  si alguno no se pudo leer, la hoja se queda y lo dice, y lo mismo si lo elegido pasa del tope.
+  No hay informe ni recuento al final; las vistas releen con `repo:changed`, y solo las colecciones
+  que cambiaron. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al detener
+  vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace propio de
+  una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer documento.
+- **La cola** prepara tres documentos a la vez, cada uno aparte del árbol, y coloca uno entero o
+  nada cuando ya entraron los de delante: las colecciones quedan en el orden de la lista, pese lo
+  que pese cada documento. El historial los recoge cuando no queda ninguno por escribir, un commit
+  por documento: git tarda más en guardar uno que en entrar el siguiente. Un cierre antes de eso no
+  pierde nada; la próxima apertura los recoge.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.

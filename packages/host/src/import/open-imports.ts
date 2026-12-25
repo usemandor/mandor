@@ -64,7 +64,8 @@ export function openImports({
         tray,
         language,
         logger,
-        land: (entry, job) => landDocument(entry, job, deps),
+        land: (entry, job, ahead) => landDocument(entry, job, deps, ahead),
+        onWriting: history.writing,
     });
 
     return {

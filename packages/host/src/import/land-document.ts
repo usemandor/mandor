@@ -56,12 +56,15 @@ type Landing = {
 
 /**
  * Writes one document of the list into the origin it was added in, whole or not at all: it is put
- * together apart, and only the landing and its commit happen in the turn of the repo.
+ * together apart, and only the landing and its commit happen in the turn of the repo, once those
+ * `ahead` of it have landed: what is there afterwards is in the order of the list, whatever each
+ * document weighs.
  */
 export async function landDocument(
     entry: TrayEntry,
     job: ImportJob,
     deps: LandDeps,
+    ahead: Promise<unknown>,
 ): Promise<LandResult> {
     const read = await deps.read(entry);
 
@@ -82,6 +85,8 @@ export async function landDocument(
 
     try {
         const ready = await readyApart(landing, stage);
+
+        await ahead;
 
         // Behind whatever a person saves meanwhile: nobody waits looking at this one.
         return await trackWrite(

@@ -25,7 +25,10 @@ export type ImportQueue = {
 
 export type ImportQueueDeps = {
     tray: ImportTray;
-    land: (entry: TrayEntry, job: ImportJob) => Promise<LandResult>;
+    /** Writes a document, which lands once those `ahead` of it in the line have ended. */
+    land: (entry: TrayEntry, job: ImportJob, ahead: Promise<unknown>) => Promise<LandResult>;
+    /** Hears whether documents are being written, each time one starts or ends. */
+    onWriting: (isWriting: boolean) => void;
     language: () => Language;
     logger: Logger;
 };
@@ -165,17 +168,20 @@ function retry(queue: Queue, id: string): void {
 function pump(queue: Queue): void {
     while (!queue.closed && queue.writing.size < AT_ONCE && queue.waiting.length > 0) {
         const id = queue.waiting.shift() ?? '';
-        const ended = run(queue, id).finally(() => {
+        const ahead = Promise.all(queue.writing.values());
+        const ended = run(queue, id, ahead).finally(() => {
             queue.writing.delete(id);
             pump(queue);
         });
 
         queue.writing.set(id, ended);
     }
+
+    queue.onWriting(queue.writing.size > 0);
 }
 
 /** A document taken out of the list while it waited is not written. */
-async function run(queue: Queue, id: string): Promise<void> {
+async function run(queue: Queue, id: string, ahead: Promise<unknown>): Promise<void> {
     const entry = queue.tray.entry(id);
     const job = queue.jobs.get(id);
 
@@ -185,7 +191,7 @@ async function run(queue: Queue, id: string): Promise<void> {
 
     queue.tray.update(id, { state: 'running' });
 
-    const result = await landed(queue, entry, job);
+    const result = await landed(queue, () => queue.land(entry, job, ahead));
 
     if ('problem' in result) {
         queue.tray.update(id, { state: 'failed', problem: result.problem, written: null });
@@ -197,15 +203,15 @@ async function run(queue: Queue, id: string): Promise<void> {
     queue.tray.finish(id, result.landed);
 }
 
-async function landed(queue: Queue, entry: TrayEntry, job: ImportJob): Promise<LandResult> {
+async function landed({ logger }: Queue, land: () => Promise<LandResult>): Promise<LandResult> {
     try {
-        return await queue.land(entry, job);
+        return await land();
     } catch (error) {
         const problem = problemOfLanding(error);
         const fault = faultOf(error, problem);
 
         if (fault !== undefined) {
-            queue.logger.log('error', `a document could not be imported: ${fault}`);
+            logger.log('error', `a document could not be imported: ${fault}`);
         }
 
         return { problem };
