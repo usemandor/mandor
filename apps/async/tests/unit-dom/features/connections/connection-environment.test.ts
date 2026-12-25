@@ -1,10 +1,12 @@
 import { envStore } from '@mandor/env';
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Connection } from '@mandor/schema';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
+import { scheduleConnectionWrite } from '../../../../src/renderer/features/connections/lib/pending-connection-write.js';
 import { updateConnectionEnvironment } from '../../../../src/renderer/features/connections/lib/update-connection-environment.js';
 
 import { fakeConnection } from './support/fake-connections.js';
@@ -122,5 +124,100 @@ describe('the environment selected by a connection', () => {
             changes: { environmentId: null },
             connectionId: 'alpha',
         });
+    });
+});
+
+type Update = Parameters<typeof fakeBridge.connection.update>[0];
+
+/** The file of the connection: every update lands on what the last one left. */
+function diskOf(start: Connection) {
+    let disk = start;
+
+    return ({ changes }: Update) => {
+        disk = {
+            ...disk,
+            ...(changes.url === undefined ? {} : { url: changes.url }),
+            ...(changes.environmentId === undefined
+                ? {}
+                : { environmentId: changes.environmentId }),
+        };
+
+        return Promise.resolve(success(disk));
+    };
+}
+
+/** A live connection with a url just typed, still waiting for the typing to stop. */
+function typedOver() {
+    const connection = fakeConnection('alpha', 'Gateway');
+
+    connectionsStore.getState().upsertConnection(connection);
+    connectionsStore.getState().setConnectionState('alpha', 'open');
+    scheduleConnectionWrite(SCOPE, connection, { url: 'ws://nuevo' });
+
+    return { connection, typed: { ...connection, url: 'ws://nuevo' } };
+}
+
+function shown(): Connection | undefined {
+    return connectionsStore.getState().connections[0];
+}
+
+describe('choosing an environment with an edit of the connection still on its way', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('writes the typing first, so the window and the socket keep it', async () => {
+        const open = vi.spyOn(fakeBridge.ws, 'open');
+        const { connection, typed } = typedOver();
+
+        vi.spyOn(fakeBridge.connection, 'update').mockImplementation(diskOf(connection));
+        await updateConnectionEnvironment(SCOPE, typed, 'staging');
+
+        expect(shown()).toMatchObject({ url: 'ws://nuevo', environmentId: 'staging' });
+        expect(open.mock.calls.at(-1)?.[0]).toMatchObject({ template: { url: 'ws://nuevo' } });
+    });
+
+    it('waits for a write already sent to main', async () => {
+        vi.useFakeTimers();
+
+        const { connection, typed } = typedOver();
+        const disk = diskOf(connection);
+        let release: () => void = () => undefined;
+        const update = vi
+            .spyOn(fakeBridge.connection, 'update')
+            .mockImplementation(disk)
+            .mockImplementationOnce(
+                (request) =>
+                    new Promise((resolve) => {
+                        release = () => {
+                            resolve(disk(request));
+                        };
+                    }),
+            );
+
+        await vi.advanceTimersByTimeAsync(400);
+
+        const chosen = updateConnectionEnvironment(SCOPE, typed, 'staging');
+
+        await vi.advanceTimersByTimeAsync(0);
+        expect(update).toHaveBeenCalledTimes(1);
+        release();
+        await chosen;
+
+        expect(shown()).toMatchObject({ url: 'ws://nuevo', environmentId: 'staging' });
+    });
+
+    it('chooses nothing when the typing did not reach the file, and keeps it on screen', async () => {
+        const update = vi
+            .spyOn(fakeBridge.connection, 'update')
+            .mockResolvedValue(failure('fs-write', 'full'));
+        const { typed } = typedOver();
+
+        await updateConnectionEnvironment(SCOPE, typed, 'staging');
+
+        expect(update).toHaveBeenCalledTimes(1);
+        expect(update.mock.calls[0]?.[0].changes).toMatchObject({ url: 'ws://nuevo' });
+        expect(shown()).toMatchObject({ url: 'ws://nuevo', environmentId: null });
+        expect(connectionsStore.getState().faults['alpha']?.code).toBe('fs-write');
     });
 });

@@ -6,6 +6,7 @@ import { connectionsStore } from '../connections-store.js';
 
 import { connectionEnvironmentId } from './connection-environment-id.js';
 import { openSocket } from './open-socket.js';
+import { settlePendingConnectionWrite } from './pending-connection-write.js';
 import { toggleConnection } from './toggle-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
@@ -21,12 +22,20 @@ function isLive(connectionId: string): boolean {
  * and another environment rules it now: the URL and the headers of the handshake were resolved with
  * the one that just stopped ruling, so leaving the socket alone would keep working against exactly
  * what the user changed. Pinning the one that already ruled only saves.
+ *
+ * What was typed in the connection and still waits is written first: main answers with the record
+ * of the file, which would otherwise put the old address back on screen and on the socket. When
+ * that write is turned down nothing else happens, and what was typed stays where it was.
  */
 export async function updateConnectionEnvironment(
     scope: WorkspaceScope,
     connection: Connection,
     environmentId: string | null,
 ): Promise<void> {
+    if (!(await settlePendingConnectionWrite(connection.id))) {
+        return;
+    }
+
     const live = isLive(connection.id);
     const ruled = connectionEnvironmentId(envStore.getState(), scope.workspaceId, connection);
     const result = await asyncBridge.connection.update({
