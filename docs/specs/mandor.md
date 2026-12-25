@@ -230,6 +230,16 @@ test falla si pierde algo sin declararlo.
   que varios enormes no sumen su memoria. El historial los recoge cuando no queda ninguno por
   escribir, un commit por documento: git tarda más en guardar uno que en entrar el siguiente. Un
   cierre antes de eso no pierde nada; la próxima apertura los recoge.
+- **Exportar** (las dos apps). El diálogo es la hoja de importar: selector de formato (solo si hay
+  más de uno), filtro, un botón que pliega o despliega todo y el árbol de lo que sale, marcado de
+  entrada en un workspace y, en una colección, sin docs ni conexiones. Lo que el formato no lleva
+  queda vetado, con el motivo en un tooltip. Cambiar de formato conserva filtro, plegado y lo
+  desmarcado, por ruta de nombres. Un documento solo se escribe con el diálogo esperando. Con dos o
+  más, elegido el sitio, el diálogo se cierra y la tarjeta «Exportando» cuenta, con una fila por
+  documento, se puede detener u ocultar en la barra de estado y al terminar avisa. Detener no deja
+  ni la carpeta; lo que falla queda bajo «Sin exportar» con Reintentar, que escribe lo mismo en el
+  mismo sitio sin preguntar. Repetir en la misma carpeta escribe otra al lado. Un export a la vez,
+  sin informe ni rutas. Las tarjetas de importar y exportar se apilan en la misma esquina.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.

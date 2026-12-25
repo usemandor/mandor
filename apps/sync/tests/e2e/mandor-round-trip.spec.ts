@@ -1,17 +1,16 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { expect, test, type ElectronApplication } from '@playwright/test';
 
 import { FULL_SYNC_WORKSPACE } from '../../../../packages/interop-formats/tests/conformance/full-sync-workspace.js';
 import {
     exportedAgainstSample,
     mandorTextOf,
 } from '../../../../packages/interop-formats/tests/conformance/support/sample-text.js';
-import { diskTree, onDisk, workspaceNamed } from '../../../../tools/workspace/disk-by-name.mjs';
-import { snapshotOf, workspaceFiles } from '../../../../tools/workspace/workspace-snapshot.mjs';
 import { launch, makeSandbox } from './support/launch-app.js';
-import { exportWorkspace, importWorkspace, openWorkspacesPanel } from './support/exchange-flow.js';
+import { exportWorkspace } from './support/exchange-flow.js';
+import { bringIn, snapshotOnDisk } from './support/workspace-trip.js';
 
 const NAME = FULL_SYNC_WORKSPACE.name;
 
@@ -33,21 +32,6 @@ function outOfPlace(files: readonly string[]): string[] {
         ...HOLDS.filter((label) => !files.includes(label)),
         ...files.filter((label) => label.startsWith('connections/')),
     ];
-}
-
-/** A workspace of the disk of the run, every file of it written with the names it goes by. */
-async function snapshotOnDisk(repoRoot: string, name: string): Promise<Record<string, string>> {
-    const tree = diskTree(repoRoot);
-    const directory = onDisk(await workspaceNamed(tree, name), `the workspace ${name}`);
-
-    return snapshotOf(await workspaceFiles(tree, directory));
-}
-
-/** The panel of the workspaces, with the file dropped in: the new workspace is the open one. */
-async function bringIn(page: Page, from: string, text: string, name: string): Promise<void> {
-    await openWorkspacesPanel(page, from);
-    await importWorkspace(page, text);
-    await expect(page.getByRole('button', { exact: true, name })).toBeVisible();
 }
 
 /**

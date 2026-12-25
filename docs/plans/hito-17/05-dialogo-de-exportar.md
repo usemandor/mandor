@@ -89,7 +89,7 @@ matches packages/i18n/src/lang/es/export.json /Exportando/
 
 **Cierre.** App abierta: exportar y detener un workspace grande mientras corre una importación.
 
-### [ ] Fase 3: Un workspace grande sale, se detiene y vuelve a entrar
+### [x] Fase 3: Un workspace grande sale, se detiene y vuelve a entrar
 
 **Objetivo.** Lo exportado en cada formato se importa de vuelta y trae los mismos requests.
 
