@@ -14,7 +14,6 @@ function portAnswering(started: boolean): { port: OutboundPort; start: ReturnTyp
         port: {
             createTarget: () => Promise.resolve(null),
             open: () => undefined,
-            send: () => Promise.resolve(),
             startOperation: start,
             subscribe: () => () => undefined,
             targets: () => [],

@@ -4,7 +4,6 @@ import { selectGroupOfTab, settlePendingWrites, shellStore } from '@mandor/shell
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import type {
-    OutboundFrame,
     OutboundOperation,
     OutboundPort,
     OutboundTarget,
@@ -13,7 +12,6 @@ import { connectionsStore } from '../connections-store.js';
 
 import { openConnection } from './open-connection.js';
 import { openSocket } from './open-socket.js';
-import { sendMessage } from './send-message.js';
 import { startConnection } from './start-connection.js';
 
 /** A socket on its way up is as good as one that is up: what is sent through it will go. */
@@ -23,8 +21,6 @@ function isLive(state: WsState | undefined): boolean {
 
 function targetOf(connection: Connection): OutboundTarget {
     return {
-        // Nobody above the connection: the one that chose none resolves nothing.
-        environmentId: connection.environmentId,
         id: connection.id,
         live: isLive(connectionsStore.getState().states[connection.id]),
         name: connection.name,
@@ -46,7 +42,7 @@ function subscribeTargets(listener: () => void): () => void {
 }
 
 /**
- * The connection a frame is meant for and the workspace it lives in, with its socket up: a
+ * The connection an operation is meant for and the workspace it lives in, with its socket up: a
  * connection that is down is opened first, because choosing it is choosing to open it, and one with
  * no tab gets one in front, so its socket and its traffic are on screen. Nothing when it is not
  * here or the socket refused to come up — the refusal is already on the connection.
@@ -72,25 +68,6 @@ async function liveConnection(
     }
 
     return { connection, workspaceId };
-}
-
-async function sendThrough(targetId: string, frame: OutboundFrame): Promise<void> {
-    const ready = await liveConnection(targetId);
-
-    if (ready === null) {
-        return;
-    }
-
-    await sendMessage({
-        connectionId: targetId,
-        event: frame.event,
-        origin: frame.origin,
-        itemPath: frame.itemPath,
-        template: frame.template,
-        workspaceId: ready.workspaceId,
-        ...(frame.schema === undefined ? {} : { schema: frame.schema }),
-        ...(frame.asJson === true ? { asJson: true } : {}),
-    });
 }
 
 async function startThrough(targetId: string, operation: OutboundOperation): Promise<boolean> {
@@ -145,14 +122,13 @@ function openTarget(targetId: string): void {
 }
 
 /**
- * How a frame written anywhere in this app reaches a socket. The feature that wrote it never
- * learns what a connection is, and this one never learns what wrote the frame.
+ * How what is written anywhere in this app reaches a socket. Whoever wrote it never learns what
+ * a connection is, and this one never learns who wrote it.
  */
 export function connectionOutbound(): OutboundPort {
     return {
         createTarget,
         open: openTarget,
-        send: sendThrough,
         startOperation: startThrough,
         subscribe: subscribeTargets,
         targets: listTargets,

@@ -26,7 +26,6 @@ beforeEach(() => {
         .openTab(ROOT_GROUP_ID, { id: RESOURCE, kind: 'item', resource: RESOURCE });
     offPort = registerOutboundPort({
         ...outboundPortOf({
-            send: () => Promise.resolve(),
             subscribe: () => () => undefined,
             targets: () => [],
         }),

@@ -25,7 +25,7 @@ const opened: string[] = [];
 const created: ConnectionTransport[] = [];
 
 function target(id: string, live: boolean, transport: ConnectionTransport): OutboundTarget {
-    return { environmentId: null, id, live, name: id, transport, url: `ws://${id}` };
+    return { id, live, name: id, transport, url: `ws://${id}` };
 }
 
 function openTab(id: string): void {
@@ -74,7 +74,6 @@ beforeEach(() => {
     readItem.mockReset().mockResolvedValue(success({ kind: 'message', name: 's', payload: 'hi' }));
     offPort = registerOutboundPort({
         ...outboundPortOf({
-            send: () => Promise.resolve(),
             subscribe: () => () => undefined,
             targets: () => targets,
         }),

@@ -34,7 +34,6 @@ const DELIVERY = {
 };
 
 const MADE: OutboundTarget = {
-    environmentId: null,
     id: 'nueva',
     live: false,
     name: 'New connection',
@@ -55,7 +54,6 @@ function portMaking(target: OutboundTarget | null): {
         port: {
             createTarget: create,
             open: () => undefined,
-            send: () => Promise.resolve(),
             startOperation: () => Promise.resolve(true),
             subscribe: () => () => undefined,
             targets: () => (target === null ? [] : [target]),

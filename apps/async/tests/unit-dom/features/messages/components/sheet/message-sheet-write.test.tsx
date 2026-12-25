@@ -186,6 +186,20 @@ describe('writing on the sheet of a message', () => {
         expect(byPart('sheet-lead')).toHaveTextContent('Sale al confirmar.');
     });
 
+    it('keeps the part the reader moved to for the next time it is drawn', async () => {
+        const shaped = { ...MESSAGE, schema: '{ "type": "string" }' };
+
+        await draw(shaped);
+        pick(/Schema/);
+        cleanup();
+        await draw(shaped);
+
+        expect(screen.getByRole('tab', { name: /Schema/ })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+    });
+
     it('renames the item from its title', async () => {
         const rename = vi
             .spyOn(window.mandor.collections, 'renameItem')

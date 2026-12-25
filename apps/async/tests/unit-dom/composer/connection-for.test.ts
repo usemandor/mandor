@@ -29,7 +29,6 @@ type Dialed = Record<string, { live?: boolean; transport?: ConnectionTransport }
 /** Every id is a GraphQL connection, shut, unless it says otherwise. */
 function targets(dialed: Dialed, ids: readonly string[]): ConnectionForInput['targets'] {
     return ids.map((id) => ({
-        environmentId: null,
         id,
         live: dialed[id]?.live ?? false,
         name: id,
