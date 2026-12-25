@@ -1,13 +1,13 @@
 import { itemPartsOf } from '@mandor/collections';
+import { createLatestReadPerKey } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
-import { createLatestReadByKey } from '../../../composer/latest-read-by-key.js';
 import { messagesStore } from '../messages-store.js';
 
 import { messageOf } from './load-message.js';
 import { flushPendingMessageWrite } from './pending-message-write.js';
 
-const turnOf = createLatestReadByKey();
+const turnOf = createLatestReadPerKey();
 
 /**
  * Reads one item again because its file changed on disk without the window. What was typed

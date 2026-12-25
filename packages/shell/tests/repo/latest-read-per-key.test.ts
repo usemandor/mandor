@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { createLatestReadPerKey } from '../src/lib/latest-read-per-key.js';
+import { createLatestReadPerKey } from '../../src/repo/latest-read-per-key.js';
 
-describe('the latest read of each workspace', () => {
+describe('createLatestReadPerKey', () => {
     it('is late once the same one is asked again, not once another is', () => {
         const ask = createLatestReadPerKey();
         const first = ask('a');

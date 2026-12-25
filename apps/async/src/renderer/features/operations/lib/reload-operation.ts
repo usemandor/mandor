@@ -1,13 +1,13 @@
 import { itemPartsOf } from '@mandor/collections';
+import { createLatestReadPerKey } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
-import { createLatestReadByKey } from '../../../composer/latest-read-by-key.js';
 import { operationsStore } from '../operations-store.js';
 
 import { operationOf } from './load-operation.js';
 import { flushPendingOperationWrite } from './pending-operation-write.js';
 
-const turnOf = createLatestReadByKey();
+const turnOf = createLatestReadPerKey();
 
 /**
  * Reads one operation again because its file changed on disk without the window. What was typed

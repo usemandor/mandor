@@ -1,7 +1,7 @@
 import type { CoreBridge, ErrorCode, ScriptVariablePreview } from '@mandor/ipc';
+import { createLatestReadPerKey } from '@mandor/shell';
 
 import type { EnvSlice } from './env.slice.js';
-import { createLatestReadPerKey } from './lib/latest-read-per-key.js';
 import {
     droppedScriptVariables,
     readScriptVariables,

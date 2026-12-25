@@ -1,15 +1,14 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionItemFields } from '@mandor/schema';
-import { askBeforeLosing, settlePendingWrites } from '@mandor/shell';
+import { askBeforeLosing, createLatestReadPerKey, settlePendingWrites } from '@mandor/shell';
 
 import type { ComposedKind } from './composed-kind.js';
 import { type Composer, COMPOSERS } from './composers.js';
-import { createLatestReadByKey } from './latest-read-by-key.js';
 import { type ItemForTab, readItemIntoTab } from './read-item-into-tab.js';
 import { showTab } from './show-tab.js';
 
 /** A connection takes the item asked for last: an earlier one still on its way is dropped. */
-const turnOf = createLatestReadByKey();
+const turnOf = createLatestReadPerKey();
 
 /** What a connection held when the person last agreed to let go of it. */
 type LetGo = { content: unknown };

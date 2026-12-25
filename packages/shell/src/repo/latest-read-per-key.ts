@@ -1,6 +1,9 @@
-import { createLatestRead } from '@mandor/shell';
+import { createLatestRead } from './latest-read.js';
 
-/** A turn of latest read for each key: asking about one workspace does not make another's late. */
+/**
+ * `createLatestRead` for things read each on its own, a workspace, an item, a text: a later read of
+ * one key outdates only the earlier reads of that key.
+ */
 export function createLatestReadPerKey(): (key: string) => () => boolean {
     const asks = new Map<string, ReturnType<typeof createLatestRead>>();
 

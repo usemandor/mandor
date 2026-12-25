@@ -1,10 +1,14 @@
 import type { CoreBridge, EnvironmentChanges } from '@mandor/ipc';
 import type { Environment, Variable } from '@mandor/schema';
-import { bridge as rendererBridge, createLatestRead, scopeToOrigin } from '@mandor/shell';
+import {
+    bridge as rendererBridge,
+    createLatestRead,
+    createLatestReadPerKey,
+    scopeToOrigin,
+} from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialEnvSlice, type EnvSlice } from './env.slice.js';
-import { createLatestReadPerKey } from './lib/latest-read-per-key.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
