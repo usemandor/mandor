@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { createEnvironment, type ConnectionScripts } from '@mandor/schema';
 import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     newSendRate,
@@ -245,5 +245,25 @@ describe('the rate of the sends of a connection', () => {
         now = 1_000;
 
         expect([rate.take(), rate.take(), rate.take()]).toEqual([true, true, false]);
+    });
+});
+
+describe('the second of the rate', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    /** The clock of the machine can be set back; the window must not wait for it to catch up. */
+    it('passes on even when the clock of the machine goes back', () => {
+        const wall = vi.spyOn(Date, 'now').mockReturnValue(10_000_000);
+        const monotonic = vi.spyOn(performance, 'now').mockReturnValue(5_000);
+        const rate = newSendRate(1);
+
+        expect([rate.take(), rate.take()]).toEqual([true, false]);
+
+        wall.mockReturnValue(1_000);
+        monotonic.mockReturnValue(6_000);
+
+        expect(rate.take()).toBe(true);
     });
 });
