@@ -74,6 +74,22 @@ describe('the line over a response that has not come', () => {
 });
 
 describe('the way to the history', () => {
+    it('says what is missing to a request with no url, and nothing under it', () => {
+        render(
+            <SendStatus
+                entry={{
+                    error: 'request-no-url',
+                    message: 'the request has no url',
+                    state: 'failed',
+                }}
+            />,
+            { wrapper: AppProviders },
+        );
+
+        expect(screen.getByText('Write the URL of the request.')).toBeVisible();
+        expect(screen.queryByText('the request has no url')).toBeNull();
+    });
+
     it('asks the window to open the surface of the history in the active workspace', () => {
         const open = vi.fn();
         const unregister = registerSurface({ id: 'history', open });

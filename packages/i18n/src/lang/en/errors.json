@@ -70,5 +70,8 @@
     "request-closed": "The server closed the connection before it answered.",
     "request-closed-unsure": "The connection closed before the answer came. The server may have applied the change: check before you send again.",
     "request-timeout-unsure": "The request ran out of time before the answer came. The server may have applied the change: check before you send again.",
-    "request-invalid": "The request carries something HTTP does not allow. The detail says what."
+    "request-invalid": "The request carries something HTTP does not allow. The detail says what.",
+    "request-no-url": "Write the URL of the request.",
+    "request-url": "The URL of the request is not valid.",
+    "request-path-param": "A path variable has no value."
 }

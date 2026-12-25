@@ -114,7 +114,10 @@ describe('resolving the request the window shows', () => {
 
         expect(await resolveRequest(place(), input({ url }), direct())).toMatchObject({
             ok: false,
-            error: { code: 'bad-request', message: 'the path parameter "petId" has no value' },
+            error: {
+                code: 'request-path-param',
+                message: 'the path parameter "petId" has no value',
+            },
         });
         expect(
             await resolveRequest(
@@ -122,7 +125,7 @@ describe('resolving the request the window shows', () => {
                 input({ url, pathParams: [line('petId', '7', false)] }),
                 direct(),
             ),
-        ).toMatchObject({ ok: false, error: { code: 'bad-request' } });
+        ).toMatchObject({ ok: false, error: { code: 'request-path-param' } });
     });
 
     it('puts a variable nobody defined in a path row as the text it was written', async () => {
@@ -149,7 +152,7 @@ describe('resolving the request the window shows', () => {
     it('refuses a url that is not absolute', async () => {
         const result = await resolveRequest(place(), input({ url: '/orders' }), direct());
 
-        expect(result).toMatchObject({ ok: false, error: { code: 'bad-request' } });
+        expect(result).toMatchObject({ ok: false, error: { code: 'request-url' } });
     });
 
     it('throws when a variable could move the authority of the url', async () => {

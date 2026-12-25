@@ -28,14 +28,24 @@ describe('the url a request is sent to', () => {
     it('refuses a path parameter with no value, by its name', () => {
         expect(sentUrlOf({ url: 'http://api.test/{petId}', path: [], query: NOTHING })).toEqual({
             ok: false,
-            error: { code: 'bad-request', message: 'the path parameter "petId" has no value' },
+            error: {
+                code: 'request-path-param',
+                message: 'the path parameter "petId" has no value',
+            },
         });
     });
 
     it('refuses a url that is not absolute', () => {
         expect(sentUrlOf({ url: 'http://', path: [], query: NOTHING })).toMatchObject({
             ok: false,
-            error: { code: 'bad-request' },
+            error: { code: 'request-url' },
+        });
+    });
+
+    it.each(['', '  '])('asks for a url when none was written: "%s"', (url) => {
+        expect(sentUrlOf({ url, path: [], query: { written: [['q', '1']] } })).toMatchObject({
+            ok: false,
+            error: { code: 'request-no-url' },
         });
     });
 });

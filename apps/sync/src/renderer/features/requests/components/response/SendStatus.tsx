@@ -5,6 +5,7 @@ import { Button, cn } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
 
+import { failureDetail } from '../../../../response/lib/failure-detail.js';
 import { scriptOutputStore } from '../../lib/script-output-store.js';
 import type { SendEntry, SendOutcome } from '../../responses.slice.js';
 import { OpenHistoryButton } from './OpenHistoryButton.js';
@@ -112,7 +113,7 @@ function FailureBand({ entry, onSendWithoutScripts }: SendOutcomeStatusProps) {
                         {errors(entry.error)}
                     </span>
                 </p>
-                <FailureMessage fault={fault} message={entry.message} />
+                <FailureMessage fault={fault} message={failureDetail(entry.error, entry.message)} />
                 <div className="flex min-w-0 items-center gap-gap-control">
                     <SendWithoutScriptsButton
                         broke={entry.error === 'script-failed'}
@@ -144,8 +145,8 @@ function FaultGlyph({ fault }: { fault: boolean }) {
 }
 
 /** What the transport said, selectable and whole: it is what gets copied into a search. */
-function FailureMessage({ fault, message }: { fault: boolean; message: string | undefined }) {
-    if (!fault || message === undefined || message === '') {
+function FailureMessage({ fault, message }: { fault: boolean; message: string }) {
+    if (!fault || message === '') {
         return null;
     }
 
