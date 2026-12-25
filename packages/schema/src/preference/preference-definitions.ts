@@ -15,7 +15,7 @@ export const PREFERENCE_DEFINITIONS = [
         labelKey: 'preferences:language',
         optionNames: Object.fromEntries(INTERFACE_LANGUAGES.map(({ code, name }) => [code, name])),
         scope: 'app',
-        section: 'general',
+        section: 'interface',
         type: 'select',
         values: INTERFACE_LANGUAGES.map(({ code }) => code),
     },

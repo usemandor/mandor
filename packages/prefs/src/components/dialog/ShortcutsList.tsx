@@ -28,25 +28,19 @@ export function ShortcutsList() {
     });
 
     return (
-        <div className="flex min-w-0 flex-col gap-gap-group" data-part="settings-shortcuts">
-            <p className="px-pad-control text-xs text-text-secondary">
-                {translate('preferences:shortcutsHelp')}
-            </p>
-            <ul
-                aria-label={translate('preferences:shortcutsTitle')}
-                className="grid min-w-0 grid-cols-setting-row gap-x-gap-control gap-y-gap-tight px-pad-control"
-            >
-                {shortcuts.map((shortcut) => (
-                    <li className="contents" key={shortcut.command}>
-                        <span className="min-w-0 truncate text-sm text-text-primary">
-                            {shortcut.command}
-                        </span>
-                        <kbd className="font-mono text-xs text-text-secondary">
-                            {shortcut.shortcut}
-                        </kbd>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <ul
+            aria-label={translate('preferences:shortcutsTitle')}
+            className="grid min-w-0 grid-cols-setting-row gap-x-gap-control gap-y-gap-tight px-pad-control"
+            data-part="settings-shortcuts"
+        >
+            {shortcuts.map((shortcut) => (
+                <li className="contents" key={shortcut.command}>
+                    <span className="min-w-0 truncate text-sm text-text-primary">
+                        {shortcut.command}
+                    </span>
+                    <kbd className="font-mono text-xs text-text-secondary">{shortcut.shortcut}</kbd>
+                </li>
+            ))}
+        </ul>
     );
 }

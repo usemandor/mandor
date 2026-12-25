@@ -1,6 +1,6 @@
 import { useTranslator } from '@mandor/i18n';
 import { fireAndForget } from '@mandor/shell';
-import { Button, IconButton, SettingRow, SettingsGroup } from '@mandor/ui';
+import { Button, IconButton, SettingDependents, SettingRow } from '@mandor/ui';
 
 import { fileName } from '../../lib/file-name.js';
 import type { NetworkEditing } from '../../network/useNetworkSettings.js';
@@ -14,47 +14,22 @@ type CertificateAuthoritiesProps = { editing: NetworkEditing };
 export function CertificateAuthorities({ editing }: CertificateAuthoritiesProps) {
     const translate = useTranslator();
     const { settings } = editing.state;
-    const write = (caPaths: string[]): void => {
-        editing.write({ ...settings, caPaths });
-    };
 
     return (
-        <SettingsGroup title={translate('preferences:caFiles')}>
+        <>
             <SettingRow
                 help={translate('preferences:caFilesHelp')}
                 label={translate('preferences:caFiles')}
-                stacked
             >
-                <ul
-                    aria-label={translate('preferences:caFiles')}
-                    className="flex min-w-0 flex-col gap-gap-tight"
-                >
-                    {settings.caPaths.map((path) => (
-                        <li
-                            className="flex min-w-0 items-center justify-between gap-gap-control"
-                            key={path}
-                        >
-                            <span className="truncate text-sm text-text-primary">
-                                {fileName(path)}
-                            </span>
-                            <IconButton
-                                icon="delete"
-                                label={translate('preferences:fileRemove', {
-                                    name: fileName(path),
-                                })}
-                                onClick={() => {
-                                    write(settings.caPaths.filter((kept) => kept !== path));
-                                }}
-                            />
-                        </li>
-                    ))}
-                </ul>
                 <Button
                     onClick={() => {
                         fireAndForget(
                             editing.chooseFile('ca').then((picked) => {
                                 if (picked !== null && !settings.caPaths.includes(picked)) {
-                                    write([...settings.caPaths, picked]);
+                                    editing.write({
+                                        ...settings,
+                                        caPaths: [...settings.caPaths, picked],
+                                    });
                                 }
                             }),
                         );
@@ -64,6 +39,36 @@ export function CertificateAuthorities({ editing }: CertificateAuthoritiesProps)
                     {translate('preferences:caAdd')}
                 </Button>
             </SettingRow>
-        </SettingsGroup>
+            <AuthorityFiles editing={editing} />
+        </>
+    );
+}
+
+/** One line per file, by its name alone, hanging from the row that adds them. */
+function AuthorityFiles({ editing }: CertificateAuthoritiesProps) {
+    const translate = useTranslator();
+    const { settings } = editing.state;
+
+    if (settings.caPaths.length === 0) {
+        return null;
+    }
+
+    return (
+        <SettingDependents>
+            {settings.caPaths.map((path) => (
+                <SettingRow key={path} label={fileName(path)}>
+                    <IconButton
+                        icon="delete"
+                        label={translate('preferences:fileRemove', { name: fileName(path) })}
+                        onClick={() => {
+                            editing.write({
+                                ...settings,
+                                caPaths: settings.caPaths.filter((kept) => kept !== path),
+                            });
+                        }}
+                    />
+                </SettingRow>
+            ))}
+        </SettingDependents>
     );
 }

@@ -33,7 +33,7 @@ describe('the preference schema', () => {
                 labelKey: 'preferences:language',
                 optionNames: { en: 'English', es: 'Español' },
                 scope: 'app',
-                section: 'general',
+                section: 'interface',
                 type: 'select',
                 values: ['en', 'es'],
             },
