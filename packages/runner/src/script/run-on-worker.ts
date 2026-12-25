@@ -258,6 +258,8 @@ export function runOnWorker(
             return;
         }
 
-        worker.postMessage({ kind: 'run', runId: session.runId, input });
+        const { runMs } = settings;
+
+        worker.postMessage({ kind: 'run', runId: session.runId, input, runMs });
     });
 }

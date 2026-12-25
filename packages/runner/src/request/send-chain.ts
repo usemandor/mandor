@@ -12,7 +12,7 @@ import type { ScriptVariables } from '../script/script-variables.js';
 /** What one chain of scripts of a send asks of whoever sends, whichever its phase. */
 export type ChainScripts = {
     /** What this machine approved, whether scripts run at all, and the workers they run in. */
-    scripts: Pick<ChainDeps, 'approvals' | 'scriptsSwitch' | 'startChain'>;
+    scripts: Pick<ChainDeps, 'approvals' | 'scriptsSwitch' | 'startChain' | 'runLimits'>;
     /** What scripts set: the values of the window in the app, those of one run in the CLI. */
     scriptVariables: ScriptVariables;
     logger: ChainDeps['logger'];

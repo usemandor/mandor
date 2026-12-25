@@ -24,15 +24,19 @@ const PAGE_BYTES = 65_536;
  * and the context it then makes up is one nobody disposes, so the runtime aborts on close. The
  * pages a script does not touch take no memory.
  */
-function newWasmMemory(): WebAssembly.Memory {
-    const pages = SCRIPT_LIMITS.memoryBytes / PAGE_BYTES;
+function newWasmMemory(memoryBytes: number): WebAssembly.Memory {
+    const pages = memoryBytes / PAGE_BYTES;
 
     return new WebAssembly.Memory({ initial: pages, maximum: pages });
 }
 
 /** The WASM instance of QuickJS, in a memory of its own with a maximum. It lives as long as its worker. */
-export function newWasmModule(): Promise<QuickJSWASMModule> {
-    const variant = newVariant(unwrapVariant(variantModule), { wasmMemory: newWasmMemory() });
+export function newWasmModule(
+    memoryBytes: number = SCRIPT_LIMITS.memoryBytes,
+): Promise<QuickJSWASMModule> {
+    const variant = newVariant(unwrapVariant(variantModule), {
+        wasmMemory: newWasmMemory(memoryBytes),
+    });
 
     return newQuickJSWASMModuleFromVariant(variant);
 }

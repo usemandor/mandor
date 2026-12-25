@@ -86,7 +86,9 @@ function fromRun(result: RunResult, span: LineWindow): ScriptRunResult {
 export type ScriptRunOptions = {
     /** How main answers a `sendRequest`; without it a `sendRequest` rejects. */
     link?: SendLink | undefined;
-    runMs?: number;
+    runMs?: number | undefined;
+    /** The memory the script may use: that the instance was made with. */
+    memoryBytes?: number | undefined;
 };
 
 /**
@@ -98,10 +100,10 @@ export type ScriptRunOptions = {
 export async function runScript(
     wasm: WasmModule,
     input: ScriptRunInput,
-    { link, runMs = SCRIPT_LIMITS.runMs }: ScriptRunOptions = {},
+    { link, runMs = SCRIPT_LIMITS.runMs, memoryBytes }: ScriptRunOptions = {},
 ): Promise<ScriptRunResult> {
     const lines = spanOf(input);
-    const options = { lines, rescue: `${RESCUE}()`, link };
+    const options = { lines, rescue: `${RESCUE}()`, link, memoryBytes };
 
     // The checker of JSON Schema weighs two megabytes: only a script that names jsonSchema loads it.
     if (input.source.includes('jsonSchema')) {

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { runLimitsOf } from '@mandor/script';
+
 import type { EventNote } from '../../../../src/main/ws/event-note.js';
 import {
     newMessageScriptQueue,
@@ -98,17 +100,17 @@ describe('the frame an onMessage reads', () => {
             binary: false,
             event: 'chat',
             bytes: 4,
-            tooLarge: false,
+            overMb: undefined,
         });
         expect(queuedMessageOf({ data: 'AAEC', binary: true })).toMatchObject({
             text: undefined,
             binary: true,
-            tooLarge: false,
+            overMb: undefined,
         });
         expect(queuedMessageOf({ data: 'ñandú' }, 4)).toMatchObject({
             text: undefined,
             bytes: 7,
-            tooLarge: true,
+            overMb: 4 / (1024 * 1024),
         });
     });
 });
@@ -221,6 +223,29 @@ describe('the queue of a connection', () => {
         queue.close('echo');
 
         expect(lines()).toEqual(['message-too-large', '(no text)']);
+    });
+
+    it('reads the limits chosen at every frame, and names the one a text was over', async () => {
+        const { ran, run, letGo } = heldRuns();
+        const mib = 1024 * 1024;
+        let chosen = runLimitsOf({ maxSeconds: 5, maxBodyMb: 2 });
+        const queue = newMessageScriptQueue({ run, say, runLimits: () => chosen });
+        const data = 'x'.repeat(3 * mib);
+
+        letGo();
+        queue.push('echo', { data });
+        await vi.advanceTimersByTimeAsync(0);
+        chosen = runLimitsOf({ maxSeconds: 5, maxBodyMb: 5 });
+        queue.push('echo', { data });
+        await vi.advanceTimersByTimeAsync(0);
+        queue.close('echo');
+
+        expect(ran.map((message) => message.text?.length)).toEqual([undefined, 3 * mib]);
+        expect(notes.flatMap((note) => note.logs)).toContainEqual({
+            level: 'warn',
+            notice: 'message-too-large',
+            params: { limit: 2 },
+        });
     });
 
     it('lets go of a quiet connection after workerIdleMs, and the next frame runs', async () => {

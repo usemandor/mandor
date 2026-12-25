@@ -45,14 +45,31 @@ describe('useScriptWords', () => {
     it('says an error of main in its words, with the limit when main told it', () => {
         const words = wordsIn('es');
 
-        expect(words.error({ message: 'ran long', errorName: 'Timeout', limit: 300 })).toBe(
-            'El script corrió más de 300 ms',
+        expect(words.error({ message: 'ran long', errorName: 'Timeout', limit: 10_000 })).toBe(
+            'El script corrió más de 10 s. El tiempo se cambia en Configuración → Scripts.',
         );
         expect(words.error({ message: 'ran long', errorName: 'Timeout' })).toBe(
             'Al script se le acabó el tiempo',
         );
         expect(words.error({ message: 'gone', errorName: 'WorkerDied' })).toBe(
             'El worker del script se detuvo',
+        );
+    });
+
+    it('names the size a body went past and where it is changed', () => {
+        expect(
+            wordsIn('es').line({ level: 'warn', notice: 'body-too-large', params: { limit: 5 } }),
+        ).toBe(
+            'Un body pasa de 5 MB y el script corrió sin él. El tamaño se cambia en Configuración → Scripts.',
+        );
+        expect(
+            wordsIn('en').line({
+                level: 'warn',
+                notice: 'message-too-large',
+                params: { limit: 2 },
+            }),
+        ).toBe(
+            'A message is over 2 MB: onMessage ran without its text. Change the size in Settings → Scripts.',
         );
     });
 

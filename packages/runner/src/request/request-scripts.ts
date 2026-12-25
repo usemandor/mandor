@@ -13,13 +13,12 @@ import {
     type RequestScriptEvent,
     type ScriptEntry,
 } from '@mandor/schema';
-import { SCRIPT_LIMITS } from '@mandor/script';
 
 import type { HttpSendRequest } from './http-send.js';
 import type { ChainEntry } from '../script/chain-entries.js';
 import { chainFailure } from '../script/chain-failure.js';
 import type { ChainResult } from '../script/chain-output.js';
-import type { ChainSnapshot } from '../script/run-chain.js';
+import { type ChainSnapshot, limitsOf } from '../script/run-chain.js';
 import {
     type EnvironmentPlace,
     type EnvironmentScope,
@@ -183,7 +182,7 @@ export async function scriptsBeforeSend(
     input: Omit<HttpSendRequest, 'sendId'>,
     run: SendRun,
 ): Promise<BeforeSend> {
-    await deps.inFlight.settled(run.place, SCRIPT_LIMITS.chainMs, run.signal);
+    await deps.inFlight.settled(run.place, limitsOf(deps.scripts).chainMs, run.signal);
 
     if (run.signal.aborted) {
         return { output: undefined, result: failure('request-aborted', 'The send was cancelled.') };

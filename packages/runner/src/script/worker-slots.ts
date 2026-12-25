@@ -17,6 +17,8 @@ export type WorkerSlots<W> = {
     acquire(signal?: AbortSignal): Promise<W>;
     /** Gives a worker back: parked for the next script, or ended if it is not to be reused. */
     release(worker: W, options: { reuse: boolean }): void;
+    /** Retires every worker: a parked one ends now, a busy one once its script is done. */
+    renew(): void;
     /** Ends every parked worker and refuses what comes after. */
     close(): void;
 };
@@ -37,6 +39,8 @@ export function newWorkerSlots<W extends Terminable>(
     const { create, limit, idleMs, isAlive = () => true } = options;
     const parked = new Map<W, NodeJS.Timeout>();
     const waiters: Waiter<W>[] = [];
+    /** The workers made since the last `renew`; only these are kept. */
+    let current = new WeakSet<W>();
     let total = 0;
     let closed = false;
 
@@ -49,6 +53,7 @@ export function newWorkerSlots<W extends Terminable>(
         const worker = create();
 
         total += 1;
+        current.add(worker);
 
         return worker;
     }
@@ -111,6 +116,15 @@ export function newWorkerSlots<W extends Terminable>(
         });
     }
 
+    function endParked(): void {
+        for (const [worker, timer] of parked) {
+            clearTimeout(timer);
+            discard(worker);
+        }
+
+        parked.clear();
+    }
+
     function endAndRefill(worker: W): void {
         discard(worker);
 
@@ -134,7 +148,7 @@ export function newWorkerSlots<W extends Terminable>(
             return worker === undefined ? enqueue(signal) : Promise.resolve(worker);
         },
         release(worker, { reuse }) {
-            if (closed || !reuse || !isAlive(worker)) {
+            if (closed || !reuse || !current.has(worker) || !isAlive(worker)) {
                 endAndRefill(worker);
 
                 return;
@@ -144,6 +158,10 @@ export function newWorkerSlots<W extends Terminable>(
                 park(worker);
             }
         },
+        renew() {
+            current = new WeakSet<W>();
+            endParked();
+        },
         close() {
             closed = true;
 
@@ -151,12 +169,7 @@ export function newWorkerSlots<W extends Terminable>(
                 waiter.reject(new Error('The worker slots are closed'));
             }
 
-            for (const [worker, timer] of parked) {
-                clearTimeout(timer);
-                discard(worker);
-            }
-
-            parked.clear();
+            endParked();
         },
     };
 }

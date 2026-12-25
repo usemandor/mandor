@@ -3,14 +3,20 @@ import type { Worker } from 'node:worker_threads';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { type RunLimits, runLimitsOf, SCRIPT_LIMITS } from '@mandor/script';
+
 import { newScriptSlots, startScriptWorker } from '../../src/script/start-script-worker.js';
 import type { WorkerSlots } from '../../src/script/worker-slots.js';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/scripted-script-worker.mjs', import.meta.url));
 const opened: WorkerSlots<Worker>[] = [];
 
-function slotsOf(limit: number): WorkerSlots<Worker> {
-    const slots = newScriptSlots(FIXTURE, { limit, idleMs: 60_000 });
+function slotsOf(limit: number, runLimits?: () => RunLimits): WorkerSlots<Worker> {
+    const slots = newScriptSlots(FIXTURE, {
+        limit,
+        idleMs: 60_000,
+        ...(runLimits === undefined ? {} : { runLimits }),
+    });
 
     opened.push(slots);
 
@@ -138,6 +144,28 @@ describe('a chain of scripts', () => {
             ok: false,
             error: { message: 'The script workers are closed', errorName: 'Closed' },
         });
+    });
+
+    it('makes each worker with the limits of the moment, and a new one after a renew', async () => {
+        let current: RunLimits = SCRIPT_LIMITS;
+        const slots = slotsOf(1, () => current);
+        const chain = startScriptWorker(slots);
+        const before = JSON.parse(threadOf(await chain.run('made'))) as Record<string, number>;
+
+        current = runLimitsOf({ maxSeconds: 5, maxBodyMb: 25 });
+        slots.renew();
+
+        const after = JSON.parse(threadOf(await chain.run('made'))) as Record<string, number>;
+
+        expect(before).toMatchObject({ memoryBytes: SCRIPT_LIMITS.memoryBytes, heapMb: 32 });
+        expect(after).toMatchObject({ memoryBytes: current.memoryBytes, heapMb: 300 });
+        expect(after['threadId']).not.toBe(before['threadId']);
+    });
+
+    it('tells the worker the time each script has', async () => {
+        const chain = startScriptWorker(slotsOf(1), { runMs: 30_000 });
+
+        expect(await chain.run('run-ms')).toEqual({ ok: true, output: '30000' });
     });
 
     it('cuts a script at the time it is given', async () => {

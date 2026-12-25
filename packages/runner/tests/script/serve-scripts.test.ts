@@ -96,6 +96,32 @@ describe('serveScripts', () => {
         expect(run.mock.calls[0]?.[1]).toBeDefined();
     });
 
+    it('hands the engine the time main gave the run', async () => {
+        const { port, posted, receive } = newPort();
+        const run = vi.fn<Engine['runScript']>(() => Promise.resolve({ ok: true, output: EMPTY }));
+
+        serveScripts({ port, engine: engineOf(run) });
+        receive({ ...RUN, runMs: 30_000 });
+
+        await expect.poll(() => posted).toHaveLength(1);
+        expect(run.mock.calls[0]?.[2]).toBe(30_000);
+    });
+
+    /** Over 64 MiB of strings: what only an engine made with more memory holds. */
+    it.each([
+        ['done', { memoryBytes: 200 * 1024 * 1024 }],
+        ['failed', {}],
+    ])('ends a script that needs more memory as %s with the data %o', async (kind, data) => {
+        const { port, posted, receive } = newPort();
+        const source = `'x'.repeat(1 << 26).length;`;
+
+        serveScripts({ port, data, exit: vi.fn() });
+        receive({ ...RUN, input: JSON.stringify({ ...INPUT, source }) });
+
+        await expect.poll(() => posted, { timeout: 30_000 }).toHaveLength(1);
+        expect(posted[0]?.kind).toBe(kind);
+    });
+
     it.each([
         ['text that is no JSON', 'source'],
         ['JSON that is no input', '{"event":"nope"}'],

@@ -1,13 +1,24 @@
 import { Worker } from 'node:worker_threads';
 
-import { SCRIPT_LIMITS } from '@mandor/script';
+import { megabytesOf, type RunLimits, SCRIPT_LIMITS } from '@mandor/script';
 
 import { runOnWorker, type RunSettings, type ScriptOutcome } from './run-on-worker.js';
 import type { RunWorker } from './worker-events.js';
 import { newWorkerSlots, type WorkerSlots } from './worker-slots.js';
 
+/** The heap a worker needs for each byte of the body that crosses it, as text of several copies. */
+const HEAP_PER_PAYLOAD_BYTE = 12;
+
 /** What a worker may use of the heap. The WASM memory is outside it and has its own maximum. */
-const WORKER_LIMITS = { maxOldGenerationSizeMb: 32, maxYoungGenerationSizeMb: 8, stackSizeMb: 4 };
+function workerLimitsOf({ payloadBytes }: RunLimits) {
+    const needed = Math.ceil(megabytesOf(HEAP_PER_PAYLOAD_BYTE * payloadBytes));
+
+    return {
+        maxOldGenerationSizeMb: Math.max(32, needed),
+        maxYoungGenerationSizeMb: 8,
+        stackSizeMb: 4,
+    };
+}
 
 /** Main waits this long past the time of the script for the worker to hand over its `done`. */
 const RUN_SLACK_MS = 1_000;
@@ -20,6 +31,8 @@ export type ScriptSlotsOptions = {
     limit?: number;
     /** How long a worker waits for a script before it is closed. */
     idleMs?: number;
+    /** The limits a new worker is made with; without it, those of the factory. */
+    runLimits?: () => RunLimits;
 };
 
 /**
@@ -31,13 +44,16 @@ export function newScriptSlots(
     options: ScriptSlotsOptions = {},
 ): WorkerSlots<Worker> {
     const { limit = SCRIPT_LIMITS.workers, idleMs = SCRIPT_LIMITS.workerIdleMs } = options;
+    const { runLimits = () => SCRIPT_LIMITS } = options;
 
     return newWorkerSlots<Worker>({
         create: () => {
+            const limits = runLimits();
             const worker = new Worker(workerPath, {
                 env: {},
                 execArgv: [],
-                resourceLimits: WORKER_LIMITS,
+                resourceLimits: workerLimitsOf(limits),
+                workerData: { memoryBytes: limits.memoryBytes },
             });
 
             // A worker that dies while parked has nobody listening: without this, it would throw in main.

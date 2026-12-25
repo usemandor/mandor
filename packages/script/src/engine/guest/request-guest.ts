@@ -55,6 +55,21 @@ function writeBody(value) {
 }
 
 const requestApi = {};
+let saidOver = false;
+
+// What left is not in the photo when it was over the size a script may read: said once.
+function readBody() {
+    if (current.body.overMb === undefined) {
+        return listHas(BODY_TYPES, current.body.type) ? current.body.text : undefined;
+    }
+
+    if (!saidOver) {
+        saidOver = true;
+        noticeLine('body-too-large', { limit: current.body.overMb });
+    }
+
+    return undefined;
+}
 
 I.define(requestApi, 'url', textField('url'));
 I.define(requestApi, 'method', textField('method'));
@@ -68,7 +83,7 @@ I.define(requestApi, 'query', {
 });
 I.define(requestApi, 'body', {
     enumerable: true,
-    get: () => (listHas(BODY_TYPES, current.body.type) ? current.body.text : undefined),
+    get: readBody,
     set: writeBody,
 });
 `;

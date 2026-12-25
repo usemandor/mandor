@@ -2,6 +2,7 @@ import { scriptNotice, type ScriptError } from '@mandor/schema';
 import {
     SCRIPT_LIMITS,
     clampOutput,
+    type RunLimits,
     type ScriptEffect,
     type ScriptRunInput,
     type ScriptSnapshot,
@@ -45,6 +46,8 @@ export type ChainDeps = {
     startChain: (options: ScriptChainOptions) => ScriptChain;
     logger: ChainLogger;
     limits?: Partial<Record<'chainMs' | 'chainScripts', number>>;
+    /** The limits of this run of the app, as the person set them; without it, those of the factory. */
+    runLimits?: (() => RunLimits) | undefined;
     /** Starts the clock of the chain with its time; without it, the clock of the runtime. */
     clock?: ((ms: number) => AbortSignal) | undefined;
 };
@@ -58,6 +61,8 @@ type Step = {
     chain: ScriptChain;
     signal: AbortSignal;
     timeout: AbortSignal;
+    /** Read once, when the chain starts: a change in the settings is for the next one. */
+    limits: RunLimits;
 };
 
 const CANCELLED: ScriptError = { message: 'The run was cancelled', errorName: 'Cancelled' };
@@ -66,21 +71,20 @@ function isVar(effect: ScriptEffect): effect is Extract<ScriptEffect, { kind: 'v
     return effect.kind === 'var';
 }
 
-function chainMsOf(deps: ChainDeps): number {
-    return deps.limits?.chainMs ?? SCRIPT_LIMITS.chainMs;
+/** The limits that hold now. */
+export function limitsOf(deps: Pick<ChainDeps, 'runLimits'>): RunLimits {
+    return deps.runLimits?.() ?? SCRIPT_LIMITS;
 }
 
 /** The signal that ends the chain once its time is up. */
-function clockOf(deps: ChainDeps): AbortSignal {
-    const ms = chainMsOf(deps);
-
+function clockOf(deps: ChainDeps, ms: number): AbortSignal {
     return deps.clock === undefined ? AbortSignal.timeout(ms) : deps.clock(ms);
 }
 
 /** Why a run ended with nothing to keep: its own error, the clock of the chain, or a cancel. */
 function endOf(step: Step, error: ScriptError | undefined): ScriptError | undefined {
     if (step.timeout.aborted) {
-        const limit = chainMsOf(step.deps);
+        const limit = step.limits.chainMs;
 
         return {
             message: `The scripts ran longer than ${String(limit)} ms`,
@@ -144,12 +148,14 @@ async function runAll(
     { run, deps, generation }: Pick<Step, 'run' | 'deps' | 'generation'>,
     runnable: ChainEntry[],
 ): Promise<Ran> {
-    const timeout = clockOf(deps);
+    const current = limitsOf(deps);
+    const limits = { ...current, chainMs: deps.limits?.chainMs ?? current.chainMs };
+    const timeout = clockOf(deps, limits.chainMs);
     const signal = AbortSignal.any([run.signal, timeout]);
-    const chain = deps.startChain({ onSend: run.send });
+    const chain = deps.startChain({ onSend: run.send, runMs: limits.runMs });
 
     try {
-        return await runEach({ run, deps, generation, chain, signal, timeout }, runnable);
+        return await runEach({ run, deps, generation, chain, signal, timeout, limits }, runnable);
     } finally {
         chain.close();
     }
