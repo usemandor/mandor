@@ -42,6 +42,11 @@ export type EnvSlice = {
      * level of the scope. Main holds the values; each push of a send replaces its list here.
      */
     scriptVariables: Record<string, Record<string, ScriptVariablePreview[]>>;
+    /**
+     * How many times a secret value was written from this window. The window never holds one, so
+     * this is all it can tell what hangs from a secret that it may have changed.
+     */
+    secretWrites: number;
     /** What was typed in a group and is not on file yet, by `chainKey`: it shows over any read. */
     typedChains: Record<string, TypedChainEdit>;
 };
@@ -56,6 +61,14 @@ export function initialEnvSlice(): EnvSlice {
         globals: [],
         readWorkspaceId: null,
         scriptVariables: {},
+        secretWrites: 0,
         typedChains: {},
     };
+}
+
+/** A written list that brings the value of a secret counts as one write more. */
+export function secretWritesAfter(state: EnvSlice, written: readonly Variable[] = []): number {
+    const brought = written.some((variable) => variable.secret && variable.value !== '');
+
+    return brought ? state.secretWrites + 1 : state.secretWrites;
 }

@@ -26,6 +26,7 @@ export { openManagedEnvironments } from './managed-environments.js';
 export { rulingEnvironmentId } from './lib/ruling-environment.js';
 export { useEditorVariables } from './hooks/useEditorVariables.js';
 export { useVariableScope } from './hooks/useVariableScope.js';
+export { useResolvedKey } from './hooks/useResolvedKey.js';
 export { listedVariables, type ListedVariable } from './lib/listed-variables.js';
 export { useFolderChain } from './hooks/useFolderChain.js';
 export { reloadFolderChains } from './lib/folder-chains.js';

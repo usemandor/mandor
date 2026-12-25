@@ -8,7 +8,7 @@ import {
 } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import { initialEnvSlice, type EnvSlice } from './env.slice.js';
+import { initialEnvSlice, secretWritesAfter, type EnvSlice } from './env.slice.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
@@ -205,7 +205,7 @@ function actionsFor(
                 return false;
             }
 
-            set({ error: null });
+            set((state) => ({ error: null, secretWrites: secretWritesAfter(state, shown) }));
 
             return true;
         },
@@ -235,6 +235,8 @@ function actionsFor(
 
                 return false;
             }
+
+            set((state) => ({ secretWrites: secretWritesAfter(state, changes.variables) }));
 
             // A value written by hand takes the place of what a script set under its name.
             const [listed] = await Promise.all([
