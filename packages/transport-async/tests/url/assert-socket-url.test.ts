@@ -1,3 +1,6 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { assertSocketUrl } from '../../src/index.js';
@@ -106,5 +109,21 @@ describe('assertSocketUrl', () => {
         expect(() => {
             assertSocketUrl('socketio', 'not a url');
         }).toThrow(SocketUrlError);
+    });
+});
+
+describe('the transports of a connection', () => {
+    /** Two declarations of the same three names drift apart the day one gets a fourth. */
+    it('are declared in one place', async () => {
+        const source = fileURLToPath(new URL('../../src', import.meta.url));
+        const files = await readdir(source, { recursive: true });
+        const texts = await Promise.all(
+            files
+                .filter((file) => file.endsWith('.ts'))
+                .map((file) => readFile(join(source, file), 'utf8')),
+        );
+        const declaring = texts.filter((text) => /\btype SocketTransport\s*=/u.test(text));
+
+        expect(declaring).toHaveLength(1);
     });
 });

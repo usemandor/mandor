@@ -2,10 +2,8 @@ import type { KeepaliveSettings } from '../client/keepalive-watchdog.js';
 import type { ClientProxy, ClientTls } from '../client/client-network.js';
 import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
+import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
-
-/** The transports the manager holds. Mirrors the union the connection stores. */
-export type SocketTransport = 'websocket' | 'socketio' | 'graphql';
 
 /**
  * What opening a connection needs. Mirrors the `WsOpenRequest` of `@mandor/ipc` field for

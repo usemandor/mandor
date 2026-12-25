@@ -1,6 +1,6 @@
 import type { SocketFailureReason } from '../client/socket-failure-reason.js';
 import type { SocketClosure } from './connection-manager-events.js';
-import type { SocketTransport } from './connection-requests.js';
+import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { LiveConnection } from './live-connection.js';
 import { SocketOpenCancelledError } from './socket-open-cancelled-error.js';
 import { SocketOpenError } from './socket-open-error.js';
