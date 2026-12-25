@@ -32,6 +32,17 @@ describe('the code editor of the app', () => {
         expect(shown.language()).toBe('jsonc');
     });
 
+    it('takes the ground of its box only when it is drawn inside one', () => {
+        const { rerender } = render(editorOf());
+        const group = screen.getByRole('group', { name: 'Payload' });
+
+        expect(group).not.toHaveAttribute('data-ground');
+
+        rerender(editorOf({ options: { margin: 'bare' } }));
+
+        expect(group).toHaveAttribute('data-ground', 'parent');
+    });
+
     it('tells whoever holds it what was typed', async () => {
         const onValueChange = vi.fn();
 

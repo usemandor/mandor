@@ -6,3 +6,12 @@
 .monaco-editor .mandor-variable {
     font-style: italic;
 }
+
+/*
+ * An editor drawn inside a box of its own takes the ground of that box: with the ground of its
+ * theme it would read as a second rectangle inside the first one.
+ */
+[data-ground='parent'] .monaco-editor {
+    --vscode-editor-background: transparent;
+    --vscode-editorGutter-background: transparent;
+}
