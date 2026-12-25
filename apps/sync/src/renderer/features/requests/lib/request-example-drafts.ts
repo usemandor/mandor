@@ -9,7 +9,7 @@ import { saveRequest } from './pending-request-write.js';
 type DraftState = Pick<ReturnType<typeof requestsStore.getState>, 'exampleDrafts' | 'pendings'>;
 
 /** The resources of the examples of a request that hold a draft. */
-function draftedExamplesOf(state: DraftState, itemResource: string): string[] {
+export function draftedExamplesOf(state: DraftState, itemResource: string): string[] {
     return Object.keys(state.exampleDrafts).filter(
         (resource) =>
             state.exampleDrafts[resource] !== undefined && exampleItemOf(resource) === itemResource,
