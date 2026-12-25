@@ -6,6 +6,7 @@ import { requestsStore } from '../requests-store.js';
 import type { ExampleDraft } from '../examples.slice.js';
 
 import { withSchemaText } from './example-schema.js';
+import { sameDraft } from './same-draft.js';
 import { writeExampleParts } from './write-example-parts.js';
 
 /** The example a key names in a request, or nothing for a request not read or a key it lost. */
@@ -48,7 +49,7 @@ export function editExample(resource: string, example: RequestExample): void {
     const state = requestsStore.getState();
     const saved = exampleAt(state.requests[item], parts.key);
 
-    if (JSON.stringify(example) === JSON.stringify(saved)) {
+    if (sameDraft(example, saved)) {
         state.clearExampleDraft(resource);
 
         return;

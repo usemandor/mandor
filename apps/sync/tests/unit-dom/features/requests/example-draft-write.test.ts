@@ -84,6 +84,16 @@ describe('the draft of an example', () => {
         expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
     });
 
+    /** Every key pressed comes through here: a body of megabytes must not be written out each time. */
+    it('tells a draft from the file without writing either out as text', () => {
+        const stringify = vi.spyOn(JSON, 'stringify');
+
+        editExample(RESOURCE, { ...CREATED, status: '200' });
+        editExample(RESOURCE, CREATED);
+
+        expect(stringify).not.toHaveBeenCalled();
+    });
+
     it('an edit of a resource that is no example does nothing', () => {
         editExample(ITEM, CREATED);
 

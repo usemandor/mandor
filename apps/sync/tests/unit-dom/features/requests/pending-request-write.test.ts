@@ -58,6 +58,17 @@ describe('the draft of a request', () => {
         expect(writeItem).not.toHaveBeenCalled();
     });
 
+    /** Every key pressed comes through here: a body of megabytes must not be written out each time. */
+    it('tells a draft from the file without writing either out as text', () => {
+        const stringify = vi.spyOn(JSON, 'stringify');
+
+        editRequest(RESOURCE, { ...REQUEST, url: '/nueva' });
+        editRequest(RESOURCE, { ...REQUEST, headers: [] });
+
+        expect(stringify).not.toHaveBeenCalled();
+        expect(store.getState().pendings[RESOURCE]).toBeUndefined();
+    });
+
     it('saving keeps the name the item took after the draft was read', async () => {
         const writeItem = writesWith();
 

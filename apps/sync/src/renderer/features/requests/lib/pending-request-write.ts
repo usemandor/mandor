@@ -6,6 +6,8 @@ import { bridge } from '@mandor/shell';
 import { requestsStore } from '../requests-store.js';
 import type { PendingRequest } from '../requests.slice.js';
 
+import { sameDraft } from './same-draft.js';
+
 /**
  * Sync keeps the draft in the window and puts it on disk when the person says so: Ctrl+S, the
  * way a request is saved. What was typed and is not on the file yet — the draft — is what the
@@ -20,7 +22,7 @@ export function editRequest(resource: string, request: SendableItem): void {
 
     // An edit that lands back on what the file holds is no edit at all: the draft lets go, and
     // the tab stops saying there is something to save.
-    if (JSON.stringify(request) === JSON.stringify(before)) {
+    if (sameDraft(request, before)) {
         state.clearPending(resource);
 
         return;
@@ -45,7 +47,7 @@ function keepUnwritten(resource: string, failed: PendingRequest): void {
 
     state.setRequest(resource, request);
 
-    if (JSON.stringify(request) === JSON.stringify(failed.before)) {
+    if (sameDraft(request, failed.before)) {
         state.clearPending(resource);
 
         return;
