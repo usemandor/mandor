@@ -125,21 +125,7 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
     // Taken first, so its turns come before any other.
     const ready = readyRepo(root, home, logger);
 
-    const opened: Running = {
-        root,
-        ready,
-        watcher: watchRepo(root, (changes) => {
-            // A batch that could not be followed leaves the window on what it had: worth a line
-            // in the log, not a fault of the process.
-            void followOutsideChanges(root, changes, pushChanges, home).catch((error: unknown) => {
-                logger.log(
-                    'warn',
-                    `an edit made outside the app was not followed: ${String(error)}`,
-                );
-            });
-        }),
-        loop: null,
-    };
+    const opened: Running = { root, ready, watcher: watchOrigin(root, home, logger), loop: null };
 
     running = opened;
 
@@ -159,6 +145,30 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
         sync === undefined
             ? null
             : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows);
+}
+
+/**
+ * The watcher of the files of the origin. A system that refuses it does not keep the origin shut:
+ * what changes outside is then read the next time the window asks for it.
+ */
+function watchOrigin(root: string, home: SecretsHome, logger: Logger): RepoWatcher {
+    return watchRepo(
+        root,
+        (changes) => {
+            // A batch that could not be followed leaves the window on what it had: worth a line
+            // in the log, not a fault of the process.
+            void followOutsideChanges(root, changes, pushChanges, home).catch((error: unknown) => {
+                logger.log(
+                    'warn',
+                    `an edit made outside the app was not followed: ${String(error)}`,
+                );
+            });
+        },
+        undefined,
+        (error) => {
+            logger.log('warn', `changes made outside the app will not be seen: ${String(error)}`);
+        },
+    );
 }
 
 /** The origins whose cut imports were undone: a stage made in one since is of this run. */
