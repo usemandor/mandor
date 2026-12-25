@@ -66,7 +66,8 @@ describe('workspaceDataOf: keeping only the items a question names', () => {
             return item.tags.includes('partner');
         });
 
-        expect(asked).toEqual([
+        // The files are read together, so the first question is about whichever came first.
+        expect(asked.toSorted((one, other) => one.path.localeCompare(other.path))).toEqual([
             { path: 'pagos/ordenes/alta', tags: ['partner'] },
             { path: 'pagos/ordenes/baja', tags: [] },
         ]);
