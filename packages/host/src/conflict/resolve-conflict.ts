@@ -104,8 +104,9 @@ export async function resolveConflict(
         await writeAnswered(root, record, merged.text);
         await removeConflict(root, id);
     });
-    // The window holds the text from before the answers: a tab open on it reads them now.
-    announceImport(root, entitiesOfPaths([record.path]));
+    // The window holds the text from before the answers: a tab open on it reads them now, and the
+    // tree draws the folders that came back or went with them.
+    announceImport(root, entitiesOfPaths(paths));
     announceConflictsChanged(root);
     requestSync();
 }
