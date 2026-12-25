@@ -10,6 +10,9 @@ const BLOCK = /^(#{1,6}(\s|$)|[-*+]\s|\d+[.)]\s|>|```|~~~|\||<|!\[| {4}|\t|([-*_
 /** The line under a heading or a table head, which makes the one above part of it. */
 const UNDER = /^(=+|-+|\|? *:?-+:? *\|[-:| ]*)\s*$/;
 
+/** The address of a link written apart from its text: nothing is painted for it. */
+const ADDRESS = /^ {0,3}\[(?!\^)[^\]]+\]:\s/;
+
 export type SplitDescription = {
     /** The first paragraph; empty when the description opens with something else. */
     lead: string;
@@ -18,21 +21,41 @@ export type SplitDescription = {
 };
 
 export function splitDescription(markdown: string): SplitDescription {
-    // The indentation of the first line is what makes it code, so only blank lines leave the top.
-    const text = markdown
-        .replaceAll('\r\n', '\n')
-        .replace(/^(\s*\n)+/, '')
-        .trimEnd();
+    const text = trimmedOf(markdown.replaceAll('\r\n', '\n'));
     const lines = text.split('\n');
 
-    if (text === '' || BLOCK.test(lines[0] ?? '') || UNDER.test(lines[1] ?? '')) {
-        return { lead: '', rest: text };
+    if (opensApart(lines)) {
+        return { lead: '', rest: paintedOf(lines) };
     }
 
     const end = lines.findIndex((line) => line.trim() === '' || BLOCK.test(line));
     const at = end === -1 ? lines.length : end;
     const lead = lines.slice(0, at).join('\n');
-    const after = lines.slice(at).join('\n').trim();
+    const after = lines.slice(at);
+    // Read apart from the rest, a link of the lead still needs its address.
+    const addresses = after.filter((line) => ADDRESS.test(line));
+    // The text of a footnote goes under the whole description, so that one is read whole too.
+    const isCut = lead.length > LEAD_ROOM || lead.includes('[^');
 
-    return { lead, rest: lead.length > LEAD_ROOM ? text : after };
+    return {
+        lead: [lead, ...addresses].join('\n\n'),
+        rest: isCut ? text : paintedOf(after),
+    };
+}
+
+/** Whether the first thing the description says is something else than a paragraph. */
+function opensApart([first = '', second = '']: readonly string[]): boolean {
+    return [BLOCK, ADDRESS].some((opening) => opening.test(first)) || UNDER.test(second);
+}
+
+/** The text of these lines, and none when all they hold is the addresses of links. */
+function paintedOf(lines: readonly string[]): string {
+    const isPainted = lines.some((line) => line.trim() !== '' && !ADDRESS.test(line));
+
+    return isPainted ? trimmedOf(lines.join('\n')) : '';
+}
+
+/** Without the blank lines around it: the indentation of the first line is what makes it code. */
+function trimmedOf(text: string): string {
+    return text.replace(/^(\s*\n)+/, '').trimEnd();
 }
