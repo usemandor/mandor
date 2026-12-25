@@ -18,7 +18,7 @@ export type EngineFault = z.infer<typeof fault>;
  * the protocol. `input` and `output` are opaque text here; their shape is the one of the script
  * API, which the engine reads and writes.
  *
- * - `run` (to the worker): run this input, for at most `runMs` of work.
+ * - `run` (to the worker): run this input, for at most `runMs` of work and `outputBytes` of output.
  * - `started` (from the worker): the engine is ready and the script begins. The time of the
  *   script counts from here, so the start of a new worker is not time of the script.
  * - `waiting` (from the worker): the guest waits for the answer of a `send` it made.
@@ -35,6 +35,7 @@ export const workerMessageSchema = z.discriminatedUnion('kind', [
         runId: id,
         input: z.string(),
         runMs: z.number().int().positive().optional(),
+        outputBytes: z.number().int().positive().optional(),
     }),
     z.strictObject({ kind: z.literal('started'), runId: id }),
     z.strictObject({ kind: z.literal('waiting'), runId: id }),

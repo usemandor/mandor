@@ -48,7 +48,7 @@ describe('the scripts of the settings', () => {
         const inOrder = [
             run,
             screen.getByRole('combobox', { name: 'Longest time of a script' }),
-            screen.getByRole('combobox', { name: 'Largest body a script receives' }),
+            screen.getByRole('combobox', { name: 'Largest body of a script' }),
             screen.getByRole('button', { name: 'Forget approvals' }),
         ];
 
@@ -78,7 +78,7 @@ describe('the scripts of the settings', () => {
     it('reads the sizes the same in every language', async () => {
         renderRows(<SectionPreferenceRows section="scripts" />);
 
-        expect(await optionsOf('Largest body a script receives')).toEqual([
+        expect(await optionsOf('Largest body of a script')).toEqual([
             '2 MB',
             '5 MB',
             '10 MB',

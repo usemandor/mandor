@@ -8,6 +8,7 @@ describe('SCRIPT_LIMITS', () => {
             [
                 'chainMs',
                 'chainScripts',
+                'consoleBytes',
                 'lineBytes',
                 'memoryBytes',
                 'messageQueue',
@@ -15,7 +16,6 @@ describe('SCRIPT_LIMITS', () => {
                 'outputBytes',
                 'payloadBytes',
                 'runMs',
-                'sendRequestBytes',
                 'sendRequestMs',
                 'sendRequestsPerRun',
                 'socketSendsPerRun',

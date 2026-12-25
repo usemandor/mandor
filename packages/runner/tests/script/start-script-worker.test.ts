@@ -162,10 +162,20 @@ describe('a chain of scripts', () => {
         expect(after['threadId']).not.toBe(before['threadId']);
     });
 
-    it('tells the worker the time each script has', async () => {
-        const chain = startScriptWorker(slotsOf(1), { runMs: 30_000 });
+    it('tells the worker the time and the output each script has', async () => {
+        const allowed = { runMs: 30_000, outputBytes: 7_000_000 };
+        const chain = startScriptWorker(slotsOf(1), allowed);
 
-        expect(await chain.run('run-ms')).toEqual({ ok: true, output: '30000' });
+        expect(await chain.run('allowed')).toEqual({ ok: true, output: JSON.stringify(allowed) });
+    });
+
+    it('gives a script the time and the output of the factory when nobody says others', async () => {
+        const { runMs, outputBytes } = SCRIPT_LIMITS;
+
+        expect(await startScriptWorker(slotsOf(1)).run('allowed')).toEqual({
+            ok: true,
+            output: JSON.stringify({ runMs, outputBytes }),
+        });
     });
 
     it('cuts a script at the time it is given', async () => {

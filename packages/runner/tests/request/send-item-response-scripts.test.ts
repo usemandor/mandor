@@ -235,8 +235,8 @@ describe('a send whose scripts read its answer', () => {
 
         expect(fixture.received.at(-1)?.url).toBe('/echo?undefined-undefined');
         expect(fixture.told.find((push) => push.phase === 'response')?.logs).toEqual([
-            { level: 'warn', notice: 'body-too-large', params: { limit: 2 } },
-            { level: 'warn', notice: 'body-too-large', params: { limit: 2 } },
+            { level: 'warn', notice: 'body-too-large', params: { limit: 2 * 1024 * 1024 } },
+            { level: 'warn', notice: 'body-too-large', params: { limit: 2 * 1024 * 1024 } },
         ]);
 
         maxBodyMb = 5;

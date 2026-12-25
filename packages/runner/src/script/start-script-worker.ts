@@ -1,6 +1,7 @@
 import { Worker } from 'node:worker_threads';
 
-import { megabytesOf, type RunLimits, SCRIPT_LIMITS } from '@mandor/script';
+import { MIB_BYTES } from '@mandor/schema';
+import { type RunLimits, SCRIPT_LIMITS } from '@mandor/script';
 
 import { runOnWorker, type RunSettings, type ScriptOutcome } from './run-on-worker.js';
 import type { RunWorker } from './worker-events.js';
@@ -11,7 +12,7 @@ const HEAP_PER_PAYLOAD_BYTE = 12;
 
 /** What a worker may use of the heap. The WASM memory is outside it and has its own maximum. */
 function workerLimitsOf({ payloadBytes }: RunLimits) {
-    const needed = Math.ceil(megabytesOf(HEAP_PER_PAYLOAD_BYTE * payloadBytes));
+    const needed = Math.ceil((HEAP_PER_PAYLOAD_BYTE * payloadBytes) / MIB_BYTES);
 
     return {
         maxOldGenerationSizeMb: Math.max(32, needed),
@@ -73,6 +74,8 @@ export type ScriptChainOptions = {
     onSend?: RunSettings['onSend'] | undefined;
     /** The time of one script. */
     runMs?: number;
+    /** The most bytes of JSON one script may hand over. */
+    outputBytes?: number;
     /** What main adds to it before it cuts the worker. */
     slackMs?: number;
 };
@@ -106,7 +109,7 @@ export function startScriptWorker<W extends RunWorker>(
         startMs: START_MS,
         runMs: options.runMs ?? SCRIPT_LIMITS.runMs,
         slackMs: options.slackMs ?? RUN_SLACK_MS,
-        outputBytes: SCRIPT_LIMITS.outputBytes,
+        outputBytes: options.outputBytes ?? SCRIPT_LIMITS.outputBytes,
         onSend: options.onSend,
     };
 

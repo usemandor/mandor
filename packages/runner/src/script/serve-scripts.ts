@@ -1,5 +1,6 @@
 import { parentPort, workerData } from 'node:worker_threads';
 
+import { sizeNameOf } from '@mandor/schema';
 import {
     SCRIPT_LIMITS,
     scriptRunInputSchema,
@@ -35,7 +36,11 @@ type Failed = Extract<WorkerMessage, { kind: 'failed' }>;
 
 type RunMessage = Extract<WorkerMessage, { kind: 'run' }>;
 
-function endOf(runId: string, result: Awaited<ReturnType<Engine['runScript']>>): Ended {
+function endOf(
+    runId: string,
+    result: Awaited<ReturnType<Engine['runScript']>>,
+    limit: number = SCRIPT_LIMITS.outputBytes,
+): Ended {
     if (!result.ok) {
         return { kind: 'failed', runId, error: result.error, fault: result.fault };
     }
@@ -43,14 +48,14 @@ function endOf(runId: string, result: Awaited<ReturnType<Engine['runScript']>>):
     const output = JSON.stringify(result.output);
     const spent = result.fault === undefined ? {} : { fault: result.fault };
 
-    if (Buffer.byteLength(output) > SCRIPT_LIMITS.outputBytes) {
+    if (Buffer.byteLength(output) > limit) {
         return {
             kind: 'failed',
             runId,
             error: {
-                message: `The output is bigger than ${String(SCRIPT_LIMITS.outputBytes)} bytes`,
+                message: `The output is bigger than ${sizeNameOf(limit)}`,
                 errorName: 'OutputTooLarge',
-                limit: SCRIPT_LIMITS.outputBytes,
+                limit,
             },
             ...spent,
         };
@@ -113,7 +118,7 @@ export function serveScripts(options: ScriptServerOptions = {}): void {
     // The runs that wait for an answer of main, by the id of the run.
     const links = new Map<string, ScriptLink>();
 
-    async function run({ runId, input, runMs }: RunMessage): Promise<void> {
+    async function run({ runId, input, runMs, outputBytes }: RunMessage): Promise<void> {
         const own = newScriptLink(runId, { postMessage: (message) => port?.postMessage(message) });
 
         links.set(runId, own);
@@ -127,7 +132,7 @@ export function serveScripts(options: ScriptServerOptions = {}): void {
             const ended: Ended =
                 parsed === undefined
                     ? { kind: 'failed', runId, error: NOT_AN_INPUT }
-                    : endOf(runId, await ready.runScript(parsed, own.link, runMs));
+                    : endOf(runId, await ready.runScript(parsed, own.link, runMs), outputBytes);
 
             port?.postMessage(ended);
 

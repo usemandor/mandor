@@ -39,6 +39,9 @@ async function serve(handler: Handler): Promise<{ origin: string; hits: Hit[] }>
     return { origin: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, hits };
 }
 
+/** Three megabytes: neither the size of the factory nor that of a token. */
+const MAX_BYTES = 3 * 1024 * 1024;
+
 function senderOf(
     hide: (text: string) => string = (text) => text,
     timeoutMs?: number,
@@ -46,6 +49,7 @@ function senderOf(
     return newScriptSender({
         networkFor: () => Promise.resolve({ tls: {} }),
         hide,
+        maxBytes: MAX_BYTES,
         ...(timeoutMs === undefined ? {} : { timeoutMs }),
     });
 }
@@ -160,24 +164,36 @@ describe('a request of a script', () => {
         const { origin, hits } = await serve((_request, response) => {
             response.end('x');
         });
-        const body = '€'.repeat(Math.ceil((1024 * 1024) / 3) + 1);
+        const body = '€'.repeat(MAX_BYTES / 3 + 1);
         const reply = parsed(await senderOf()(payload(origin, { method: 'POST', body }), NEVER));
 
         expect(reply).toEqual({
             ok: false,
-            message: 'The body of the request is bigger than 1048576 bytes',
+            message: 'The body of the request is bigger than 3 MB',
         });
         expect(hits).toEqual([]);
     });
 
     it('fails with the reason when the answer is bigger than the limit', async () => {
         const { origin } = await serve((_request, response) => {
-            response.end(Buffer.alloc(1024 * 1024 + 1));
+            response.end(Buffer.alloc(MAX_BYTES + 1));
         });
         const reply = parsed(await senderOf()(payload(origin), NEVER));
 
         expect(reply).toMatchObject({ ok: false });
-        expect(String(reply['message'])).toContain('larger than 1048576 bytes');
+        expect(String(reply['message'])).toContain('larger than 3 MB');
+    });
+
+    it('goes out and comes back with a body as large as the limit, either way', async () => {
+        const { origin, hits } = await serve((_request, response) => {
+            response.end(Buffer.alloc(MAX_BYTES, 'b'));
+        });
+        const body = 'a'.repeat(MAX_BYTES);
+        const reply = parsed(await senderOf()(payload(origin, { method: 'POST', body }), NEVER));
+
+        expect(hits[0]?.body).toHaveLength(MAX_BYTES);
+        expect(reply).toMatchObject({ ok: true, status: 200 });
+        expect(reply['text']).toHaveLength(MAX_BYTES);
     });
 
     it('fails with the code of the network when nobody answers at the address', async () => {

@@ -3,7 +3,7 @@ import { scriptNotice, type ChainLog, type ScriptNotice, type ScriptTest } from 
 import { byteLength, truncateUtf8 } from './utf8.js';
 
 /** What the console and the cases of a run may spend. */
-export type TextLimits = { lineBytes: number; outputBytes: number };
+export type TextLimits = { lineBytes: number; consoleBytes: number };
 
 /** What a cut line ends with, so nothing is ever cut in silence. */
 export const CUT_MARK = '…[cut]';
@@ -95,9 +95,9 @@ function bytesOf(log: ChainLog): number {
 export function clampText(
     logs: readonly ChainLog[],
     tests: readonly ScriptTest[],
-    { lineBytes, outputBytes }: TextLimits,
+    { lineBytes, consoleBytes }: TextLimits,
 ): { logs: ChainLog[]; tests: ScriptTest[]; notes: ScriptNotice[] } {
-    const testsBudget: Budget = { left: outputBytes, closed: false };
+    const testsBudget: Budget = { left: consoleBytes, closed: false };
     const keptTests = fitting(
         tests.map((test) => cutTest(test, lineBytes)),
         ({ name, message }) => byteLength(name) + byteLength(message ?? ''),

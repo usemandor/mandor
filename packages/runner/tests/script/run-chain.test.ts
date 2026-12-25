@@ -1,4 +1,4 @@
-import { SCRIPT_LIMITS } from '@mandor/script';
+import { runLimitsOf, SCRIPT_LIMITS } from '@mandor/script';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { runChain } from '../../src/script/run-chain.js';
@@ -132,6 +132,29 @@ describe('runChain', () => {
             notice: 'variables-full',
         });
         expect(variables.values(PLACE)).toEqual({});
+    });
+
+    /** Three of the megabytes a script writes here: past the factory, within what the person chose. */
+    it('keeps a body as large as the settings let a script take, and refuses it with fewer', async () => {
+        const write = 'mandor.request.body = "x".repeat(3 * 1024 * 1024)';
+        const body = { type: 'text', text: '' };
+        const request = { method: 'POST', url: 'https://a.test', query: [], headers: [], body };
+        const run = { ...runOf([script(write)]), snapshot: { variables: [], request } };
+        const withMb = (maxBodyMb: number) =>
+            runChain(run, depsOf({ runLimits: () => runLimitsOf({ maxSeconds: 5, maxBodyMb }) }));
+        const [kept, refused] = [await withMb(5), await withMb(2)];
+
+        expect(kept.logs).toEqual([]);
+        expect(kept.effects).toHaveLength(1);
+        expect(kept.effects[0]?.value).toHaveLength(3 * 1024 * 1024);
+        expect(refused.effects).toEqual([]);
+        expect(refused.logs).toEqual([
+            {
+                level: 'warn',
+                notice: 'effects-text-too-large',
+                params: { limit: SCRIPT_LIMITS.payloadBytes },
+            },
+        ]);
     });
 
     it('writes down a trap of the engine, and the person sees the error all the same', async () => {

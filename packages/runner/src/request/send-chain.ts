@@ -1,11 +1,10 @@
 import type { ChainLog } from '@mandor/schema';
 
-import { answerRedactor } from '../secret/redact-message.js';
+import { chainSenderOf } from '../script/chain-sender.js';
 import { type ChainDeps, type ChainRun, runChain } from '../script/run-chain.js';
 import type { ChainEntry } from '../script/chain-entries.js';
 import type { ChainResult } from '../script/chain-output.js';
 import type { NetworkFor } from '../network/network-for.js';
-import { newScriptSender } from '../script/script-send.js';
 import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import type { ScriptVariables } from '../script/script-variables.js';
 
@@ -60,11 +59,7 @@ export async function runSendChain(deps: ChainScripts, chain: SendChain): Promis
         {
             ...run,
             entries: list.entries,
-            // The secrets of this moment come out of every answer, a secret learnt half way too.
-            send: newScriptSender({
-                networkFor: deps.networkFor,
-                hide: (text) => answerRedactor()(text),
-            }),
+            send: chainSenderOf(deps),
         },
         { ...deps.scripts, variables: deps.scriptVariables, logger: deps.logger },
     );

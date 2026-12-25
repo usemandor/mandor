@@ -34,7 +34,8 @@ const BEHAVIORS = {
                 heapMb: resourceLimits.maxOldGenerationSizeMb,
             }),
         }),
-    'run-ms': (runId, { runMs }) => done(runId, { output: String(runMs) }),
+    allowed: (runId, { runMs, outputBytes }) =>
+        done(runId, { output: JSON.stringify({ runMs, outputBytes }) }),
     multibyte: (runId) => done(runId, { output: '€'.repeat(MULTIBYTE_CHARS) }),
     'huge-error': (runId) =>
         failed(runId, { error: { message: '€'.repeat(MULTIBYTE_CHARS), errorName: 'Error' } }),

@@ -106,7 +106,10 @@ async function runOne(step: Step, entry: ChainEntry, snapshot: ChainSnapshot): P
         snapshot: { ...snapshot, info },
     };
     const outcome = await step.chain.run(JSON.stringify(input), step.signal);
-    const output = clampOutput(outputOfRun(outcome, entry, deps.logger), entry.event);
+    const output = clampOutput(outputOfRun(outcome, entry, deps.logger), entry.event, {
+        ...SCRIPT_LIMITS,
+        ...step.limits,
+    });
     const error = endOf(step, output.error);
     const { logs, tests } = output;
 
@@ -152,7 +155,8 @@ async function runAll(
     const limits = { ...current, chainMs: deps.limits?.chainMs ?? current.chainMs };
     const timeout = clockOf(deps, limits.chainMs);
     const signal = AbortSignal.any([run.signal, timeout]);
-    const chain = deps.startChain({ onSend: run.send, runMs: limits.runMs });
+    const { runMs, outputBytes } = limits;
+    const chain = deps.startChain({ onSend: run.send, runMs, outputBytes });
 
     try {
         return await runEach({ run, deps, generation, chain, signal, timeout, limits }, runnable);

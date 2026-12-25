@@ -17,12 +17,7 @@ export {
     type ScriptSnapshot,
 } from './contract/script-run.js';
 export { SCRIPT_LIMITS } from './limits/script-limits.js';
-export {
-    megabytesOf,
-    runLimitsOf,
-    type RunLimits,
-    type ScriptSettings,
-} from './limits/run-limits.js';
+export { runLimitsOf, type RunLimits, type ScriptSettings } from './limits/run-limits.js';
 export { hiddenCharactersIn, visibleName } from './trust/hidden-characters.js';
 export {
     API_BY_EVENT,
