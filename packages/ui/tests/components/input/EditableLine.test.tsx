@@ -230,6 +230,16 @@ describe('the line that is edited in place', () => {
         expect(textbox.querySelector('b')).toBeNull();
     });
 
+    /** A value copied from a terminal or a file ends in the line break that closed it. */
+    it('leaves out the line breaks a paste ends with, and keeps the ones inside', () => {
+        const { onValueChange, textbox } = line({ value: '' });
+
+        fireEvent.paste(textbox, { clipboardData: { getData: () => 'Bearer\ntoken\r\n\n' } });
+
+        expect(onValueChange).toHaveBeenLastCalledWith('Bearer\ntoken');
+        expect(textbox.textContent).toBe('Bearer\ntoken');
+    });
+
     it('paints the variable tokens it was given without changing their text', () => {
         const { textbox } = line({
             segments: [

@@ -13,6 +13,7 @@ import { caretOffsetIn, placeCaretAt } from '../../lib/caret-offset.js';
 import { insertPlainText } from '../../lib/insert-plain-text.js';
 import { paintSegments, type InputSegment } from '../../lib/paint-segments.js';
 import { textAroundSelection, type PasteAround } from '../../lib/text-around-selection.js';
+import { withoutTrailingBreaks } from '../../lib/without-trailing-breaks.js';
 import { withEditableRef } from './with-editable-ref.js';
 
 export type EditableLineProps = {
@@ -206,7 +207,7 @@ export function EditableLine({
             onPaste={(event) => {
                 event.preventDefault();
 
-                const text = event.clipboardData.getData('text/plain');
+                const text = withoutTrailingBreaks(event.clipboardData.getData('text/plain'));
 
                 if (onPasteText?.(text, textAroundSelection(event.currentTarget)) === true) {
                     ownerWritesRef.current = true;
