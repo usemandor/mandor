@@ -29,8 +29,9 @@ type MenuButtonProps = {
  *
  * The name takes a share of the window and ends in an ellipsis past it. Three of these stand in
  * the title row, and what is named is written by a person: at the width of the text, one long
- * name would crush the search and three would push the window buttons out of the window. Whole, it
- * is in the list the button opens.
+ * name would crush the search and three would push the window buttons out of the window. Nor does
+ * the button outgrow what it stands in: in the narrow column of a setting it covered the help of
+ * its row. Whole, the name is in the list the button opens.
  *
  * A tone is a dot on the corner of the glyph, not a colour on the name: the name stays the
  * contrast of the row, and the dot only says how what it names is doing.
@@ -50,7 +51,12 @@ export function MenuButton({
 }: MenuButtonProps) {
     return (
         <MenuTrigger>
-            <Button disabled={disabled} disabledReason={disabledReason} variant={variant}>
+            <Button
+                className="max-w-full"
+                disabled={disabled}
+                disabledReason={disabledReason}
+                variant={variant}
+            >
                 <span
                     aria-hidden="true"
                     className="relative flex shrink-0 items-center"

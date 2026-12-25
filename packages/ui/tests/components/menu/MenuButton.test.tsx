@@ -58,6 +58,20 @@ describe('the named button a menu hangs from', () => {
         );
     });
 
+    /** In the column of a setting it lay over the help of its own row. */
+    it('never outgrows what it stands in', () => {
+        render(
+            <Menu>
+                <MenuButton icon="schema" label="El schema de la pasarela de pagos" />
+                <MenuContent>
+                    <MenuItem onSelect={vi.fn()}>Recargar</MenuItem>
+                </MenuContent>
+            </Menu>,
+        );
+
+        expect(screen.getByRole('button')).toHaveClass('max-w-full');
+    });
+
     it('announces itself as the trigger of a menu', () => {
         render(
             <Menu>
