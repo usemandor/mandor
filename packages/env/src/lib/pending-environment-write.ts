@@ -37,6 +37,25 @@ export function flushPendingEnvironmentWrites(workspaceId: string): Promise<void
     return PENDING.flushWhere((key) => key.startsWith(`${workspaceId}/`));
 }
 
+/**
+ * Deletes an environment along with what was still to be written in it: a write that arrived once
+ * the file is gone would only say the environment does not exist. A deletion that is refused puts
+ * the write back.
+ */
+export async function removeEnvironment(workspaceId: string, environmentId: string): Promise<void> {
+    const key = keyOf(workspaceId, environmentId);
+    const held = PENDING.waiting(key);
+
+    PENDING.cancel(key);
+
+    const removed = await envStore.getState().remove(workspaceId, environmentId);
+
+    // What was typed while the deletion was out is newer than what was held back.
+    if (!removed && held !== undefined && PENDING.waiting(key) === undefined) {
+        PENDING.schedule(key, held);
+    }
+}
+
 async function writeNow({ workspaceId, environment, landed }: EnvironmentWrite): Promise<void> {
     const list = fileList(environment.variables);
     // Without a name the environment keeps the one it had, and its variables are still written.

@@ -8,6 +8,7 @@ import { useStore } from 'zustand';
 import { envStore } from '../../env-store.js';
 import { useEnvironmentDrafts } from '../../hooks/useEnvironmentDrafts.js';
 import { GLOBALS_ROW } from '../../lib/globals-row.js';
+import { removeEnvironment } from '../../lib/pending-environment-write.js';
 import { rulingEnvironmentId } from '../../lib/ruling-environment.js';
 import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import { EnvironmentDetail } from './EnvironmentDetail.js';
@@ -87,7 +88,7 @@ export function EnvironmentsDialog({
             setChosenId(null);
         }
 
-        fireAndForget(envStore.getState().remove(workspaceId, environmentId));
+        fireAndForget(removeEnvironment(workspaceId, environmentId));
     };
 
     return (

@@ -17,7 +17,8 @@ type EnvActions = {
     /** The id of the environment it made, or null when the bridge refused. */
     create: (workspaceId: string, name: string) => Promise<string | null>;
     load: (workspaceId: string) => Promise<void>;
-    remove: (workspaceId: string, environmentId: string) => Promise<void>;
+    /** Answers whether the environment is deleted. */
+    remove: (workspaceId: string, environmentId: string) => Promise<boolean>;
     reset: () => void;
     setActive: (workspaceId: string, environmentId: string | null) => Promise<void>;
     /** The whole list of variables of one environment, as a field or a dialog leaves it. */
@@ -169,7 +170,7 @@ function actionsFor(
             if (!result.ok) {
                 set({ error: result.error.code });
 
-                return;
+                return false;
             }
 
             // Main forgot what scripts set in it, and here it would come back with its id.
@@ -178,6 +179,8 @@ function actionsFor(
             if (environmentId === get().activeEnvironmentIds[workspaceId]) {
                 await setActive(workspaceId, null);
             }
+
+            return true;
         },
         reset: () => {
             set({ ...initialEnvSlice(), ...actions }, true);
