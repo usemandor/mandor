@@ -6,7 +6,7 @@ import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { EnvironmentFailures, ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
 import { QueueCard } from '@mandor/exchange';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
-import { ConflictToasts, openOriginsTab, useOriginBoot } from '@mandor/repos';
+import { ConflictToasts, openOriginsTab, OriginFailureToast, useOriginBoot } from '@mandor/repos';
 import {
     CommandPalette,
     ConsoleDock,
@@ -61,6 +61,7 @@ export function AsyncApp() {
                 <AsyncSidebarSections />
                 <AsyncPanelActions />
                 <ConflictToasts />
+                <OriginFailureToast />
                 <NoticeFeed />
                 <NoticeCenterItem />
                 <DocCommands />
