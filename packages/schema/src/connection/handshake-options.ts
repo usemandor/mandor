@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CONNECTION_MAXIMA } from './connection-maxima.js';
+
 /**
  * How a connection opens. Every field stands alone: a file may name one and not the others, and
  * what is absent is the default. A server that takes the connection and never answers the
@@ -13,7 +15,7 @@ export type HandshakeOptions = {
 };
 
 export const handshakeOptionsSchema = z.object({
-    timeoutMs: z.number().int().min(1).max(600_000).optional(),
+    timeoutMs: z.number().int().min(1).max(CONNECTION_MAXIMA.handshake.timeoutMs).optional(),
     encodeUrl: z.boolean().optional(),
 });
 

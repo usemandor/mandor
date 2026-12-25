@@ -1,6 +1,7 @@
 import { useEditorVariables } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import {
+    CONNECTION_MAXIMA,
     GRAPHQL_PROTOCOL_CHOICES,
     type Connection,
     type Environment,
@@ -112,6 +113,7 @@ export function GraphqlSettingsRows({
             >
                 <NumberInput
                     label={messages('graphqlAckTimeout')}
+                    max={CONNECTION_MAXIMA.graphql.ackTimeoutMs}
                     min={1}
                     onNumber={(ackTimeoutMs) => {
                         write({ ackTimeoutMs });

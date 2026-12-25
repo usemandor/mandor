@@ -27,6 +27,8 @@ export const requestLineSchema = z.object({
 /** The validators of the settings, each without its default, for whoever names only some of them. */
 export const timeoutMsSchema = z.number().int().positive();
 export const maxRedirectsSchema = z.number().int().nonnegative();
+/** The largest response a setting may ask to keep, in MiB; the field stops there too. */
+export const MAX_RESPONSE_SIZE_MIB = 1_048_576;
 const httpVersionSchema = z.enum(HTTP_VERSIONS);
 const tlsVersionSchema = z.enum(TLS_VERSIONS);
 
@@ -63,7 +65,7 @@ export const requestSettingsFieldsSchema = z.object({
     httpVersion: httpVersionSchema.optional(),
     useCookieJar: z.boolean().optional(),
     followAuthorizationOnRedirect: z.boolean().optional(),
-    maxResponseSizeMiB: z.number().int().nonnegative().max(1_048_576).optional(),
+    maxResponseSizeMiB: z.number().int().nonnegative().max(MAX_RESPONSE_SIZE_MIB).optional(),
     tlsMinVersion: tlsVersionSchema.optional(),
     tlsMaxVersion: tlsVersionSchema.optional(),
     tlsCiphers: z.string().max(4096).optional(),

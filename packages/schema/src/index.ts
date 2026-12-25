@@ -100,6 +100,7 @@ export {
     urlMatchesTransport,
 } from './connection/connection-url-schema.js';
 export { urlForTransport } from './connection/url-for-transport.js';
+export { CONNECTION_MAXIMA } from './connection/connection-maxima.js';
 export { connectionTransportSchema } from './connection/connection-transport-schema.js';
 export {
     DEFAULT_GRAPHQL_OPTIONS,
@@ -235,6 +236,7 @@ export {
     type SnippetTarget,
 } from './request/snippet-target.js';
 export {
+    MAX_RESPONSE_SIZE_MIB,
     requestItemSchema,
     requestLineSchema,
     requestSettingsSchema,

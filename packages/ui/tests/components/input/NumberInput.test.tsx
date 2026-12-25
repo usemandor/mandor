@@ -108,4 +108,39 @@ describe('the NumberInput primitive', () => {
         expect(field).toBeValid();
         expect(onNumber).toHaveBeenCalledTimes(1);
     });
+
+    it('stays at the ceiling when the count goes past it, and hands back the ceiling', () => {
+        const onNumber = vi.fn();
+        const onLeave = vi.fn();
+        const { rerender } = render(
+            <NumberInput
+                label="Intentos"
+                max={100}
+                onLeave={onLeave}
+                onNumber={onNumber}
+                value={5}
+            />,
+        );
+        const field = screen.getByRole('textbox', { name: 'Intentos' });
+
+        fireEvent.focus(field);
+        fireEvent.input(field, { target: { textContent: '200' } });
+
+        expect(onNumber).toHaveBeenCalledExactlyOnceWith(100);
+        expect(field).toBeValid();
+
+        rerender(
+            <NumberInput
+                label="Intentos"
+                max={100}
+                onLeave={onLeave}
+                onNumber={onNumber}
+                value={100}
+            />,
+        );
+        fireEvent.blur(field);
+
+        expect(field).toHaveTextContent('100');
+        expect(onLeave).toHaveBeenCalledTimes(1);
+    });
 });

@@ -81,4 +81,20 @@ describe('a group of settings over its defaults', () => {
         expect(editing.inheritanceOf('enabled')).toBeUndefined();
         expect(editing.values).toBe(DEFAULTS);
     });
+
+    it('takes a setting written as undefined back to the default', () => {
+        const onOverrides = vi.fn();
+        const onDefaults = vi.fn();
+
+        overridesEditing({
+            defaults: DEFAULTS,
+            onOverrides,
+            overrides: { attempts: 2, enabled: false },
+            words: WORDS,
+        }).change({ attempts: undefined });
+        defaultsEditing(DEFAULTS, onDefaults).change({ attempts: undefined, enabled: false });
+
+        expect(onOverrides).toHaveBeenCalledWith({ enabled: false });
+        expect(onDefaults).toHaveBeenCalledWith({ attempts: 5, enabled: false });
+    });
 });

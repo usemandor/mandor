@@ -1,4 +1,5 @@
 import {
+    CONNECTION_MAXIMA,
     handshakeOptionsSchema,
     keepaliveOptionsSchema,
     retryOptionsSchema,
@@ -40,19 +41,59 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** A group as kept, with each number past its ceiling read as the ceiling. */
+function within(group: unknown, maxima: Readonly<Partial<Record<string, number>>>): unknown {
+    if (!isRecord(group)) {
+        return group;
+    }
+
+    return Object.fromEntries(
+        Object.entries(group).map(([key, value]) => [
+            key,
+            typeof value === 'number' ? Math.min(value, maxima[key] ?? value) : value,
+        ]),
+    );
+}
+
+/** A first wait above the longest one raises it: the two were kept crossed. */
+function uncrossed(retry: unknown): unknown {
+    if (!isRecord(retry)) {
+        return retry;
+    }
+
+    const { initialWaitMs, maximumWaitMs } = retry;
+
+    if (typeof initialWaitMs !== 'number' || typeof maximumWaitMs !== 'number') {
+        return retry;
+    }
+
+    return { ...retry, maximumWaitMs: Math.max(initialWaitMs, maximumWaitMs) };
+}
+
+/** Each group as it was kept, moved inside what the domain takes. */
+function keptGroups(stored: Record<string, unknown>): Record<keyof ConnectionDefaults, unknown> {
+    return {
+        handshake: within(stored['handshake'], CONNECTION_MAXIMA.handshake),
+        keepalive: within(stored['keepalive'], CONNECTION_MAXIMA.keepalive),
+        retry: uncrossed(within(stored['retry'], CONNECTION_MAXIMA.retry)),
+        socketio: within(stored['socketio'], CONNECTION_MAXIMA.socketio),
+        websocket: within(stored['websocket'], CONNECTION_MAXIMA.websocket),
+    };
+}
+
 /**
  * What was kept, group by group, read as a connection that saved those groups: each group the
  * domain no longer reads falls back to the factory alone, and a setting a later version adds
  * takes its factory value.
  */
 function defaultsOf(value: unknown): ConnectionDefaults {
-    const stored = isRecord(value) ? value : {};
+    const stored = keptGroups(isRecord(value) ? value : {});
     const saved = {
-        handshake: groupOf(handshakeOptionsSchema, stored['handshake']),
-        keepalive: groupOf(keepaliveOptionsSchema, stored['keepalive']),
-        retry: groupOf(retryOptionsSchema, stored['retry']),
-        socketio: groupOf(socketIoOptionsSchema, stored['socketio']),
-        websocket: groupOf(websocketOptionsSchema, stored['websocket']),
+        handshake: groupOf(handshakeOptionsSchema, stored.handshake),
+        keepalive: groupOf(keepaliveOptionsSchema, stored.keepalive),
+        retry: groupOf(retryOptionsSchema, stored.retry),
+        socketio: groupOf(socketIoOptionsSchema, stored.socketio),
+        websocket: groupOf(websocketOptionsSchema, stored.websocket),
     };
     const { maximumMessageSizeKiB, verifyCertificate } = resolvedWebsocket(saved);
     const socketio = resolvedSocketio(saved);
