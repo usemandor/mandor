@@ -10,7 +10,7 @@ const DIGEST_START = /(?:^|,)\s*digest\s+/i;
  * One `name=value` of the challenge, quoted or bare, after an optional comma. Sticky: it stops
  * at the name of the next scheme, which no `=` follows.
  */
-const PARAMETER = /\s*,?\s*([\w-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s,"]*))/y;
+const PARAMETER = /\s*(?:,\s*)?([\w-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s,"]*))/y;
 
 function parametersFrom(text: string, from: number): DigestChallenge {
     const parameters: DigestChallenge = {};

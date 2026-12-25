@@ -28,4 +28,35 @@ describe('reading a Digest challenge', () => {
         expect(digestChallengeOf([['WWW-Authenticate', 'Basic realm="x"']])).toBeUndefined();
         expect(digestChallengeOf([])).toBeUndefined();
     });
+
+    /**
+     * A server writes the header, and it may be long. The same characters are read in few long
+     * challenges and in many short ones: reading in line costs both alike, and reading that grows
+     * with the square of the spaces costs the long ones sixteen times as much.
+     */
+    it('reads a run of spaces in time that grows with its length, not with its square', () => {
+        const challenge = (spaces: number): [string, string][] => [
+            ['WWW-Authenticate', `Digest realm="r"${' '.repeat(spaces)}x`],
+        ];
+        const short = challenge(1024);
+        const long = challenge(16 * 1024);
+        const timeOf = (headers: [string, string][], reads: number): number => {
+            const start = performance.now();
+
+            for (let read = 0; read < reads; read += 1) {
+                digestChallengeOf(headers);
+            }
+
+            return performance.now() - start;
+        };
+
+        const best = (headers: [string, string][], reads: number): number =>
+            Math.min(...Array.from({ length: 5 }, () => timeOf(headers, reads)));
+
+        const few = best(long, 4);
+        const many = best(short, 64);
+
+        expect(digestChallengeOf(long)).toEqual({ realm: 'r' });
+        expect(few).toBeLessThan(many * 6);
+    });
 });
