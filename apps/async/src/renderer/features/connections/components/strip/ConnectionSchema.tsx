@@ -42,10 +42,11 @@ export function ConnectionSchema({
     const toast = useToast();
     const payload = event === undefined ? '' : event.payload;
     const schema = event === undefined ? '' : event.schema;
+    const eventResource = event?.eventResource ?? '';
     const documentKey =
-        event === undefined
+        eventResource === ''
             ? `composer-schema-${connectionId}`
-            : `event-schema-${event.eventResource}`;
+            : `event-schema-${connectionId}-${eventResource}`;
     const off = useOffReasons();
     const read = useDraftState(payloadState, payload, documentKey);
 
