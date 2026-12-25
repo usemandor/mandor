@@ -23,18 +23,37 @@ export function knownText(root: string, path: string): string | null | undefined
 }
 
 /**
- * Notes that `path` is gone for the window, and everything that lived under it: a folder taken
- * away takes its files, and the window must not believe in any of them.
+ * Notes that these paths are gone for the window, and everything that lived under them: a folder
+ * taken away takes its files, and the window must not believe in any of them. A batch at once: a
+ * move from the origin can delete thousands of files, and each walk over what the window holds
+ * stops main for as long as it lasts.
  */
-export function rememberGone(root: string, path: string): void {
+export function rememberGone(root: string, paths: readonly string[]): void {
     const texts = known.get(root) ?? new Map<string, string | null>();
+    const gone = new Set(paths);
 
-    for (const each of [...texts.keys()].filter((key) => key.startsWith(`${path}/`))) {
-        texts.set(each, null);
+    for (const key of texts.keys()) {
+        if (liesUnder(key, gone)) {
+            texts.set(key, null);
+        }
     }
 
-    texts.set(path, null);
+    for (const path of gone) {
+        texts.set(path, null);
+    }
+
     known.set(root, texts);
+}
+
+/** Whether a folder above `path` is one of the gone ones. */
+function liesUnder(path: string, gone: ReadonlySet<string>): boolean {
+    for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1)) {
+        if (gone.has(path.slice(0, cut))) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /** Forgets every path of the repo: the origin it belonged to is no longer the window's. */

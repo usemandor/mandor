@@ -13,22 +13,27 @@ import { rememberGone, rememberText } from './known-texts.js';
  * a reload nobody needed.
  */
 export async function rememberDisk(root: string, paths: string[]): Promise<void> {
+    const gone: string[] = [];
+
     for (const path of paths) {
-        await rememberPath(root, path).catch(() => undefined);
+        await rememberPath(root, path, gone).catch(() => undefined);
     }
+
+    rememberGone(root, gone);
 }
 
-async function rememberPath(root: string, path: string): Promise<void> {
+/** Takes one path as it is on disk; one that is not there is added to `gone`, noted together. */
+async function rememberPath(root: string, path: string, gone: string[]): Promise<void> {
     const found = await stat(join(root, path)).catch(() => null);
 
     if (found === null) {
-        rememberGone(root, path);
+        gone.push(path);
 
         return;
     }
 
     if (found.isDirectory()) {
-        await rememberFolder(root, path);
+        await rememberFolder(root, path, gone);
 
         return;
     }
@@ -36,10 +41,10 @@ async function rememberPath(root: string, path: string): Promise<void> {
     rememberText(root, path, await readTextOrNull(join(root, path)));
 }
 
-async function rememberFolder(root: string, path: string): Promise<void> {
+async function rememberFolder(root: string, path: string, gone: string[]): Promise<void> {
     const entries = await readdir(join(root, path), { withFileTypes: true });
 
     for (const entry of entries) {
-        await rememberPath(root, `${path}/${entry.name}`).catch(() => undefined);
+        await rememberPath(root, `${path}/${entry.name}`, gone).catch(() => undefined);
     }
 }

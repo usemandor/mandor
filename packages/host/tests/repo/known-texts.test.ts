@@ -36,7 +36,7 @@ describe('what the window believes a file says', () => {
         rememberText('/r7', 'dir/a.yaml', 'seven\n');
         rememberText('/r7', 'dir-other/b.yaml', 'eight\n');
 
-        rememberGone('/r7', 'dir');
+        rememberGone('/r7', ['dir']);
 
         expect(knownText('/r7', 'dir')).toBeNull();
         expect(knownText('/r7', 'dir/a.yaml')).toBeNull();
@@ -44,7 +44,7 @@ describe('what the window believes a file says', () => {
     });
 
     it('notes a path gone even in a repo it never heard of', () => {
-        rememberGone('/r8', 'a.yaml');
+        rememberGone('/r8', ['a.yaml']);
 
         expect(knownText('/r8', 'a.yaml')).toBeNull();
     });

@@ -1,7 +1,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { knownText, rememberText } from '../../src/repo/known-texts.js';
 import { rememberDisk } from '../../src/repo/remember-disk.js';
@@ -38,5 +38,28 @@ describe('taking the disk as what the window believes', () => {
 
         expect(knownText(repo.root(), 'dir')).toBeNull();
         expect(knownText(repo.root(), 'dir/a.yaml')).toBeNull();
+    });
+
+    /** A move from the origin names every file it deleted: a walk for each one freezes main. */
+    it('walks what the window holds once for all the paths that are gone', async () => {
+        const gone = ['a.yaml', 'b.yaml', 'dir'];
+
+        rememberText(repo.root(), 'dir/c.yaml', 'c\n');
+        rememberText(repo.root(), 'kept.yaml', 'kept\n');
+
+        const walks = vi.spyOn(Map.prototype, 'keys');
+
+        await rememberDisk(repo.root(), gone);
+
+        const ofTexts = walks.mock.contexts.filter(
+            (map) => map instanceof Map && map.has('kept.yaml'),
+        );
+
+        walks.mockRestore();
+
+        expect(ofTexts).toHaveLength(1);
+        expect(gone.map((path) => knownText(repo.root(), path))).toEqual([null, null, null]);
+        expect(knownText(repo.root(), 'dir/c.yaml')).toBeNull();
+        expect(knownText(repo.root(), 'kept.yaml')).toBe('kept\n');
     });
 });
