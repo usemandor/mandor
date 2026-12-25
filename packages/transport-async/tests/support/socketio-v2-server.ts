@@ -42,6 +42,10 @@ const POLLED_GREETING = [GREETING[0]?.replace('[]', '["websocket"]') ?? '', '40'
 /** The packet a poll is let go with once its client moves to a websocket. */
 const NOOP = '1:6';
 
+/** How a client begins to move to a websocket, and how it says it has moved. */
+const PROBE = '2probe';
+const MOVED = '5';
+
 /** An event of the default namespace: `4` of Engine.IO, `2` of Socket.IO, an ack id, the data. */
 const EVENT = /^42(?<ack>\d*)(?<data>\[[\s\S]*\])$/u;
 
@@ -101,12 +105,18 @@ function answer(socket: WebSocket, frame: string, heard: unknown[][]): void {
     socket.send(`42${JSON.stringify([event, ...args])}`);
 }
 
-/** The polls a v2 server holds open, and the two other things a polling client asks of it. */
+/**
+ * The polls a v2 server holds open, and the two other things a polling client asks of it. A
+ * client on the move may poll once more before it hears that its probe was answered: no poll is
+ * held from it, or it would wait for that one and never move.
+ */
 function polling(): {
     serve: (request: IncomingMessage, response: ServerResponse) => void;
-    release: () => void;
+    /** What a websocket says, which lets go of every poll. */
+    hear: (frame: string) => void;
 } {
     const held = new Set<ServerResponse>();
+    let moving = false;
 
     return {
         serve: (request, response) => {
@@ -124,9 +134,17 @@ function polling(): {
                 return;
             }
 
+            if (moving) {
+                response.end(NOOP);
+
+                return;
+            }
+
             held.add(response);
         },
-        release: () => {
+        hear: (frame) => {
+            moving = frame === PROBE || (moving && frame !== MOVED);
+
             for (const response of held) {
                 response.end(NOOP);
             }
@@ -168,7 +186,7 @@ export async function startSocketIoV2Server({ secure = false } = {}): Promise<So
             if (!isBinary) {
                 namespace = admit(socket, data.toString()) ?? namespace;
                 answer(socket, data.toString(), heard);
-                polls.release();
+                polls.hear(data.toString());
             }
         });
 
