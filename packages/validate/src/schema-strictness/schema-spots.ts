@@ -39,6 +39,27 @@ const HOLDER_OF_KEYWORD: Partial<Record<string, { named: boolean; inPlace: boole
     unevaluatedProperties: { named: false, inPlace: false },
 };
 
+/** Keywords whose value is data, not schema: nothing below them is a part of the schema. */
+const DATA_KEYWORDS = new Set(['const', 'default', 'enum', 'examples']);
+
+/**
+ * The keys of one record of a schema text that lead somewhere a schema may sit, each with
+ * whether its record is read by name: there a key is a name, and a property called `default` or
+ * `enum` is a schema like any other. A key no standard knows is followed too, since a `$ref` may
+ * point under it.
+ */
+export function schemaEntriesOf(
+    record: Record<string, unknown>,
+    named: boolean,
+): { key: string; value: unknown; named: boolean; data: boolean }[] {
+    return Object.entries(record).map(([key, value]) => ({
+        key,
+        value,
+        named: !named && HOLDER_OF_KEYWORD[key]?.named === true,
+        data: !named && DATA_KEYWORDS.has(key),
+    }));
+}
+
 /** One schema, or a list of them: `items` is either, as draft 7 wrote a tuple. */
 function spotsOf(value: unknown, path: JSONPath, inPlace: boolean): SchemaSpot[] {
     if (isRecord(value)) {

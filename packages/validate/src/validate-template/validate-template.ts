@@ -33,6 +33,17 @@ const KEY_RULES: ReadonlySet<string> = new Set([
     'unevaluatedProperties',
 ]);
 
+/**
+ * The tree of a text bound for the wire, with every template masked; nothing where the parser
+ * cannot read the text whole.
+ */
+export function templateTree(text: string): Node | undefined {
+    const errors: ParseError[] = [];
+    const root = parseTree(maskedTemplates(text), errors, PARSE_OPTIONS);
+
+    return errors.length > 0 ? undefined : root;
+}
+
 function overlaps(range: TextRange, template: TextRange): boolean {
     return range.from < template.to && template.from < range.to;
 }
@@ -81,10 +92,9 @@ export function validateTemplateText(schemaText: string, text: string): Template
         return [];
     }
 
-    const errors: ParseError[] = [];
-    const root: Node | undefined = parseTree(maskedTemplates(text), errors, PARSE_OPTIONS);
+    const root = templateTree(text);
 
-    if (errors.length > 0 || root === undefined) {
+    if (root === undefined) {
         return [];
     }
 
