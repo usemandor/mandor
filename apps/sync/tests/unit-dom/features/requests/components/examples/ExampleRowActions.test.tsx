@@ -1,7 +1,7 @@
 import { itemResource } from '@mandor/collections';
 import { type CollectionNode, REQUEST_ITEM_KIND, type SendableOf } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ExampleRowActions } from '../../../../../../src/renderer/features/requests/components/examples/ExampleRowActions.js';
@@ -58,11 +58,13 @@ describe('the line of an example that opens it as a request', () => {
         );
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Open as request' }));
 
-        const opened = Object.entries(requestsStore.getState().requests).filter(([resource]) =>
-            resource.includes('/loose/'),
-        );
+        await waitFor(() => {
+            const opened = Object.entries(requestsStore.getState().requests).filter(([resource]) =>
+                resource.includes('/loose/'),
+            );
 
-        expect(opened.map(([, request]) => request.name)).toEqual(['crear pedido — Creado']);
+            expect(opened.map(([, request]) => request.name)).toEqual(['crear pedido — Creado']);
+        });
     });
 
     it('draws nothing in the menu of a row that is no example', () => {

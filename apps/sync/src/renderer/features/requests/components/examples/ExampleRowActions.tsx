@@ -1,7 +1,7 @@
 import { exampleResource, useCollectionRow } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
 import { HttpIcon } from '@mandor/icons';
-import { originName } from '@mandor/shell';
+import { fireAndForget, originName, useFailureToast } from '@mandor/shell';
 import { MenuItem } from '@mandor/ui';
 
 import { openExampleAsRequest } from '../../lib/open-example-as-request.js';
@@ -10,6 +10,7 @@ import { openExampleAsRequest } from '../../lib/open-example-as-request.js';
 export function ExampleRowActions() {
     const labels = useMessages('requests');
     const { example, node, workspaceId } = useCollectionRow();
+    const tell = useFailureToast();
 
     if (example === undefined || node.kind !== 'item') {
         return null;
@@ -20,7 +21,13 @@ export function ExampleRowActions() {
     return (
         <MenuItem
             onSelect={() => {
-                openExampleAsRequest(resource);
+                fireAndForget(
+                    openExampleAsRequest(resource).then((code) => {
+                        if (code !== null) {
+                            tell(code);
+                        }
+                    }),
+                );
             }}
         >
             <HttpIcon />
