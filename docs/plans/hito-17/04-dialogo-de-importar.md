@@ -152,15 +152,15 @@ cerrar, el foco vuelve a la puerta.
 **Cierre.** App abierta: vacío, arrastrando, leyendo, mezclado con uno roto, filtrado y con mil filas; todo el
 recorrido solo con teclado.
 
-### [ ] Fase 3: La cola se ve y se puede dejar atrás
+### [x] Fase 3: La cola se ve y se puede dejar atrás
 
 **Objetivo.** Importar cierra el diálogo y una tarjeta cuenta cómo va; se oculta, se detiene y se reintenta.
 
 ```check
-file packages/exchange/src/queue/components/QueueCard.tsx
-tested packages/exchange/src/queue/components/QueueCard.tsx
-file packages/exchange/src/queue/components/QueueStatus.tsx
-tested packages/exchange/src/queue/components/QueueStatus.tsx
+file packages/exchange/src/queue/components/card/QueueCard.tsx
+tested packages/exchange/src/queue/components/card/QueueCard.tsx
+file packages/exchange/src/queue/components/status-line/QueueStatus.tsx
+tested packages/exchange/src/queue/components/status-line/QueueStatus.tsx
 exports @mandor/exchange QueueCard
 contains apps/sync/src/renderer/app/SyncApp.tsx "QueueCard"
 contains apps/async/src/renderer/app/AsyncApp.tsx "QueueCard"

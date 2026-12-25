@@ -1,6 +1,6 @@
 import { success, type ImportRow, type ImportRowsChanged, type Result } from '@mandor/ipc';
 import { windowBridge } from '@mandor/ipc/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { connectImportRows, importRowsStore } from '../../src/import/import-rows-store.js';
 import { importRow } from '../support/import-rows.js';
@@ -43,6 +43,22 @@ function listed(): string[] {
     return ids.map((id) => byId[id]?.name ?? '?');
 }
 
+const connected: (() => void)[] = [];
+
+function connect(): () => void {
+    const disconnect = connectImportRows();
+
+    connected.push(disconnect);
+
+    return disconnect;
+}
+
+afterEach(() => {
+    for (const disconnect of connected.splice(0)) {
+        disconnect();
+    }
+});
+
 describe('marking a group of documents', () => {
     it('takes them all in when any is out, and all out when all are in', () => {
         importRowsStore.getState().check(['a'], false);
@@ -64,7 +80,7 @@ describe('the documents of the window', () => {
     it('are what main holds when the window loads again', async () => {
         const main = standInMain();
 
-        connectImportRows();
+        connect();
         await main.answer([importRow('a'), importRow('b', { state: 'running' })]);
 
         expect(listed()).toEqual(['a', 'b']);
@@ -74,7 +90,7 @@ describe('the documents of the window', () => {
     it('keep the order of main when a change arrives before the whole list', async () => {
         const main = standInMain();
 
-        connectImportRows();
+        connect();
         main.push({ rows: [importRow('b', { name: 'b read' }), importRow('c')] });
         await main.answer([importRow('a'), importRow('b')]);
 
@@ -84,7 +100,7 @@ describe('the documents of the window', () => {
     it('do not bring back what left while the whole list was on its way', async () => {
         const main = standInMain();
 
-        connectImportRows();
+        connect();
         main.push({ gone: ['a'] });
         await main.answer([importRow('a'), importRow('b')]);
 
@@ -96,7 +112,7 @@ describe('the documents of the window', () => {
 
         const main = standInMain();
 
-        connectImportRows();
+        connect();
         await main.answer([importRow('new')]);
 
         expect(listed()).toEqual(['new']);
@@ -128,11 +144,19 @@ describe('the documents of the window', () => {
         expect(importRowsStore.getState().unchecked.size).toBe(0);
     });
 
-    it('stop being heard when asked', () => {
+    it('stop being heard when the last listener lets go', () => {
         const main = standInMain();
+        const first = connect();
+        const second = connect();
 
-        connectImportRows()();
+        first();
+        first();
+
+        expect(main.unsubscribe).not.toHaveBeenCalled();
+
+        second();
 
         expect(main.unsubscribe).toHaveBeenCalledOnce();
+        expect(windowBridge().import.onRowsChanged).toHaveBeenCalledOnce();
     });
 });

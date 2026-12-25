@@ -135,5 +135,25 @@
         "update": "Update and keep what was edited",
         "replace": "Replace everything",
         "copy": "Import as a copy"
+    },
+    "queue": {
+        "working": "Importing",
+        "broken": "Not imported",
+        "count": "{{done}} of {{total}}",
+        "workingCount": "Importing {{done}} of {{total}}",
+        "failedCount": "{{count, number}} not imported",
+        "stop": "Stop",
+        "hide": "Hide",
+        "discard": "Discard",
+        "retry": "Retry {{name}}",
+        "progress": "Import progress",
+        "started_one": "Importing {{count, number}} document",
+        "started_other": "Importing {{count, number}} documents",
+        "over": "Import finished",
+        "list": "Documents",
+        "gone": "That workspace is not here any more",
+        "waiting": "Waiting",
+        "running": "Importing",
+        "done": "Imported"
     }
 }

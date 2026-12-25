@@ -1196,6 +1196,59 @@ textarea,
     }
 }
 
+/*
+ * The card of the bottom corner: where the notices of that corner stand when there is none, and
+ * under them when there is. It comes up as it appears and fades where it is as it leaves.
+ */
+[data-part='corner-card'] {
+    anchor-name: --mandor-corner-card;
+    position: fixed;
+    inset-inline-end: var(--mandor-gap-control);
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
+    z-index: calc(var(--mandor-z-dialog) - 1);
+    max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+}
+
+[data-part='toast-viewport'][data-position='bottom-right'] {
+    bottom: calc(
+        anchor(--mandor-corner-card top, var(--mandor-height-statusbar)) + var(--mandor-gap-control)
+    );
+}
+
+@keyframes mandor-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--mandor-motion-shift));
+    }
+}
+
+[data-part='corner-card'][data-state='open'] {
+    animation: mandor-card-in var(--mandor-duration-slow) var(--mandor-ease-out);
+}
+
+[data-part='corner-card'][data-state='closed'] {
+    animation: mandor-toast-out var(--mandor-duration-exit) var(--mandor-ease-in) forwards;
+    pointer-events: none;
+}
+
+[data-part='progress-line'] {
+    appearance: none;
+    display: block;
+    flex: none;
+    inline-size: 100%;
+    block-size: 2px;
+    border: 0;
+}
+
+[data-part='progress-line']::-webkit-progress-bar {
+    background-color: var(--color-border-subtle);
+}
+
+[data-part='progress-line']::-webkit-progress-value {
+    background-color: var(--color-text-secondary);
+    transition: inline-size var(--mandor-duration-slow) linear;
+}
+
 [data-part='toast'][data-state='open'] {
     animation: mandor-toast-in var(--mandor-duration-slow) var(--mandor-ease-out);
 }

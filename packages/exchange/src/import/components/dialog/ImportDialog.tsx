@@ -32,7 +32,7 @@ export function ImportDialog({ children, formats, onClose, scope }: ImportDialog
     const rows = useListedRows();
     const { add, asking } = useImportAdd(scope);
     const reading = rows.some((row) => row.state === 'reading');
-    const { start, waiting } = useImportStart(onClose, reading);
+    const { start, waiting } = useImportStart(scope, onClose, reading);
     const [filter, setFilter] = useState('');
 
     useEffect(() => connectImportRows(), []);

@@ -1078,6 +1078,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "circle": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "circle",
+                "sha256": "4ebfc7e0a93edf2cf1cde4dab15f6aa79d85cea1104532769dd073df9cb6f07a",
+                "license": "CC-BY-4.0"
+            }
+        },
         "circle-slash": {
             "state": "approved",
             "source": {

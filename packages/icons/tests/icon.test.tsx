@@ -19,7 +19,7 @@ describe('Icon', () => {
     it('gives every registry name a component', () => {
         const names = Object.keys(ICONS) as IconName[];
 
-        expect(names).toHaveLength(115);
+        expect(names).toHaveLength(116);
 
         for (const name of names) {
             expect(typeof ICONS[name], name).toBe('function');

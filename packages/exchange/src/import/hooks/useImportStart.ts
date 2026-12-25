@@ -1,6 +1,8 @@
+import type { InteropScope } from '@mandor/interop-core';
 import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
 import { useEffect, useRef, useState } from 'react';
 
+import { queueStore } from '../../queue/queue-store.js';
 import { importRowsStore } from '../import-rows-store.js';
 
 /** The documents that are read and still marked, each with the way it comes in. */
@@ -15,9 +17,11 @@ function markedDocuments() {
 /**
  * Starts the import of what is marked: the dialog goes at once and what it did not take is
  * forgotten. With documents still being read it waits, `waiting`, and starts them all together
- * when the last is read; closing the dialog meanwhile starts nothing.
+ * when the last is read; closing the dialog meanwhile starts nothing. The door's `scope` says
+ * whether each document opens a workspace of its own when it lands.
  */
 export function useImportStart(
+    scope: InteropScope,
     onClose: () => void,
     reading: boolean,
 ): { start: () => void; waiting: boolean } {
@@ -32,6 +36,11 @@ export function useImportStart(
         onClose();
 
         if (documents.length > 0) {
+            queueStore.getState().started(
+                documents.map(({ id }) => id),
+                scope === 'workspace',
+            );
+
             const result = await bridge.import.start({ documents });
 
             if (!result.ok) {

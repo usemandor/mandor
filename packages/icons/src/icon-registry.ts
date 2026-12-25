@@ -15,6 +15,7 @@ import { ChevronDownIcon } from './chevron-down.js';
 import { ChevronLeftIcon } from './chevron-left.js';
 import { ChevronRightIcon } from './chevron-right.js';
 import { ChevronUpIcon } from './chevron-up.js';
+import { CircleIcon } from './circle.js';
 import { CircleSlashIcon } from './circle-slash.js';
 import { ClearAllIcon } from './clear-all.js';
 import { CloseIcon } from './close.js';
@@ -134,6 +135,7 @@ export const ICONS = {
     'chevron-left': ChevronLeftIcon,
     'chevron-right': ChevronRightIcon,
     'chevron-up': ChevronUpIcon,
+    circle: CircleIcon,
     'circle-slash': CircleSlashIcon,
     'clear-all': ClearAllIcon,
     close: CloseIcon,

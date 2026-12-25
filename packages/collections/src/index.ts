@@ -20,6 +20,7 @@ export {
 } from './lib/example-resource.js';
 export { itemPartsOf, itemResource } from './lib/item-resource.js';
 export { loadCollection } from './lib/load-collection.js';
+export { revealCollection } from './lib/reveal-collection.js';
 export { openItem } from './lib/open-item.js';
 export { ITEM_TAB_KIND } from './item-tab-kind.js';
 export { siblingNames } from './lib/sibling-names.js';

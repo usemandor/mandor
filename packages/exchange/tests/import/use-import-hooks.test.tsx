@@ -85,7 +85,7 @@ describe('the start of an import (useImportStart)', () => {
         const close = vi.fn();
 
         importRowsStore.getState().apply({ rows: [importRow('a')], gone: [] });
-        const { result } = renderHook(() => useImportStart(close, false), {
+        const { result } = renderHook(() => useImportStart('collection', close, false), {
             wrapper: AppProviders,
         });
 

@@ -124,11 +124,8 @@ export const importRowsStore = createStore<ImportRowsActions & ImportRowsState>(
     },
 }));
 
-/**
- * Keeps the store as main has it: it listens to the changes and asks for the whole list, so a
- * window loaded again finds what was going on. What answers it stops listening.
- */
-export function connectImportRows(): () => void {
+/** Listens to the changes and asks for the whole list; what answers it stops listening. */
+function listen(): () => void {
     const told = new Set<string>();
     const unsubscribe = bridge.import.onRowsChanged((push) => {
         for (const id of [...push.rows.map((row) => row.id), ...push.gone]) {
@@ -149,4 +146,33 @@ export function connectImportRows(): () => void {
     fireAndForget(ask());
 
     return unsubscribe;
+}
+
+/** The card and the dialog both listen, and a change must be taken in once. */
+let listeners = 0;
+let hangUp: (() => void) | null = null;
+
+/**
+ * Keeps the store as main has it, so a window loaded again finds what was going on. Every listener
+ * shares one subscription; what answers it lets this one go.
+ */
+export function connectImportRows(): () => void {
+    let gone = false;
+
+    listeners += 1;
+    hangUp ??= listen();
+
+    return () => {
+        if (gone) {
+            return;
+        }
+
+        gone = true;
+        listeners -= 1;
+
+        if (listeners === 0) {
+            hangUp?.();
+            hangUp = null;
+        }
+    };
 }

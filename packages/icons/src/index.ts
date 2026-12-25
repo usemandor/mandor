@@ -14,6 +14,7 @@ export { ChevronDownIcon } from './chevron-down.js';
 export { ChevronLeftIcon } from './chevron-left.js';
 export { ChevronRightIcon } from './chevron-right.js';
 export { ChevronUpIcon } from './chevron-up.js';
+export { CircleIcon } from './circle.js';
 export { CircleSlashIcon } from './circle-slash.js';
 export { ClearAllIcon } from './clear-all.js';
 export { CloseIcon } from './close.js';

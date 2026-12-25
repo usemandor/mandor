@@ -1,10 +1,10 @@
 // The two windows share a shape and the pieces it is drawn with today, and are free to stop
 // sharing them.
 // jscpd:ignore-start
-import { WorkspaceCollection } from '@mandor/collections';
+import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
-import { onImported } from '@mandor/exchange';
+import { onImported, QueueCard } from '@mandor/exchange';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import { ConflictToasts, openOriginsTab, useOriginBoot } from '@mandor/repos';
 import {
@@ -27,7 +27,7 @@ import {
     useWindowReady,
 } from '@mandor/shell';
 import { AppBody, AppShell, SidePanel, StatusBar, TooltipProvider, Workbench } from '@mandor/ui';
-import { adoptOrigin, openWorkspacesTab } from '@mandor/workspace';
+import { adoptOrigin, openNewWorkspace, openWorkspacesTab } from '@mandor/workspace';
 
 import { WorkspaceConnections } from '../features/connections/index.js';
 import { switchAsyncOriginTo } from './switch-origin.js';
@@ -95,6 +95,7 @@ export function AsyncApp() {
                         <StatusLine />
                     </StatusBar>
                 </AppShell>
+                <QueueCard onReveal={revealCollection} onWorkspaceLanded={openNewWorkspace} />
                 <OriginSwitching />
                 <UnsavedChangesDialog />
                 <CommandPalette />

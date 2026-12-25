@@ -135,5 +135,25 @@
         "update": "Actualizar y conservar lo editado",
         "replace": "Reemplazar todo",
         "copy": "Importar como copia"
+    },
+    "queue": {
+        "working": "Importando",
+        "broken": "Sin importar",
+        "count": "{{done}} de {{total}}",
+        "workingCount": "Importando {{done}} de {{total}}",
+        "failedCount": "{{count, number}} sin importar",
+        "stop": "Detener",
+        "hide": "Ocultar",
+        "discard": "Descartar",
+        "retry": "Reintentar {{name}}",
+        "progress": "Avance de la importación",
+        "started_one": "Importando {{count, number}} documento",
+        "started_other": "Importando {{count, number}} documentos",
+        "over": "Importación terminada",
+        "list": "Documentos",
+        "gone": "Ese workspace ya no está aquí",
+        "waiting": "En espera",
+        "running": "Importando",
+        "done": "Importado"
     }
 }
