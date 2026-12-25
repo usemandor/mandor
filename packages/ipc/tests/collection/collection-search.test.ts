@@ -72,4 +72,11 @@ describe('collectionSearchResultSchema', () => {
         expect(collectionSearchResultSchema.parse(failure)).toEqual(failure);
         expect(collectionSearchResultSchema.safeParse(unknown).success).toBe(false);
     });
+
+    /** The one shape of an answer of the bridge: nothing beside what it declares. */
+    it('refuses an answer that carries anything else', () => {
+        const answer = { ok: true, value: [], extra: 1 };
+
+        expect(collectionSearchResultSchema.safeParse(answer).success).toBe(false);
+    });
 });
