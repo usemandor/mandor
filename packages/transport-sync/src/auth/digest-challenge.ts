@@ -4,7 +4,7 @@ type Header = readonly [string, string];
 export type DigestChallenge = Record<string, string>;
 
 /** Where a Digest challenge starts: the start of the header, or after a comma of another one. */
-const DIGEST_START = /(?:^|,)\s*digest\s+/i;
+const DIGEST_START = /(?:^|,)\s*digest\s+/gi;
 
 /**
  * One `name=value` of the challenge, quoted or bare, after an optional comma. Sticky: it stops
@@ -12,35 +12,46 @@ const DIGEST_START = /(?:^|,)\s*digest\s+/i;
  */
 const PARAMETER = /\s*(?:,\s*)?([\w-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s,"]*))/y;
 
-function parametersFrom(text: string, from: number): DigestChallenge {
-    const parameters: DigestChallenge = {};
+/** The parameters written from `from` on, and where they end. */
+function parametersFrom(text: string, from: number): { challenge: DigestChallenge; end: number } {
+    const challenge: DigestChallenge = {};
+    let end = from;
 
     PARAMETER.lastIndex = from;
 
     for (let match = PARAMETER.exec(text); match !== null; match = PARAMETER.exec(text)) {
         const [, name, quoted, bare] = match;
 
-        parameters[String(name).toLowerCase()] =
+        end = PARAMETER.lastIndex;
+        challenge[String(name).toLowerCase()] =
             quoted === undefined ? String(bare) : quoted.replace(/\\(.)/g, '$1');
     }
 
-    return parameters;
+    return { challenge, end };
+}
+
+/** The Digest challenges of one header line, looking for each past the end of the one before. */
+function challengesIn(value: string): DigestChallenge[] {
+    const challenges: DigestChallenge[] = [];
+
+    DIGEST_START.lastIndex = 0;
+
+    while (DIGEST_START.exec(value) !== null) {
+        const { challenge, end } = parametersFrom(value, DIGEST_START.lastIndex);
+
+        challenges.push(challenge);
+        DIGEST_START.lastIndex = end;
+    }
+
+    return challenges;
 }
 
 /**
- * The Digest challenge a 401 carries in its `WWW-Authenticate`, wherever it sits among the
- * challenges of other schemes; nothing when the server asks for none.
+ * Every Digest challenge a 401 carries in its `WWW-Authenticate`, wherever each sits among the
+ * challenges of other schemes, in the order the server offers them: its order of preference.
  */
-export function digestChallengeOf(headers: readonly Header[]): DigestChallenge | undefined {
-    const challenges = headers.filter(([name]) => name.toLowerCase() === 'www-authenticate');
-
-    for (const [, value] of challenges) {
-        const start = DIGEST_START.exec(value);
-
-        if (start !== null) {
-            return parametersFrom(value, start.index + start[0].length);
-        }
-    }
-
-    return undefined;
+export function digestChallengesOf(headers: readonly Header[]): DigestChallenge[] {
+    return headers
+        .filter(([name]) => name.toLowerCase() === 'www-authenticate')
+        .flatMap(([, value]) => challengesIn(value));
 }

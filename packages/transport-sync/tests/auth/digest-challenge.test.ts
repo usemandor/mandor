@@ -1,32 +1,41 @@
 import { describe, expect, it } from 'vitest';
 
-import { digestChallengeOf } from '../../src/auth/digest-challenge.js';
+import { digestChallengesOf } from '../../src/auth/digest-challenge.js';
 
 describe('reading a Digest challenge', () => {
     it('reads the parameters of the challenge, quoted or bare, by lower-case name', () => {
         expect(
-            digestChallengeOf([
+            digestChallengesOf([
                 ['Content-Type', 'text/plain'],
                 [
                     'WWW-Authenticate',
                     'Digest realm="a \\"b\\"", qop="auth,auth-int", Algorithm=SHA-256, nonce="n"',
                 ],
             ]),
-        ).toEqual({ realm: 'a "b"', qop: 'auth,auth-int', algorithm: 'SHA-256', nonce: 'n' });
+        ).toEqual([{ realm: 'a "b"', qop: 'auth,auth-int', algorithm: 'SHA-256', nonce: 'n' }]);
     });
 
     it('finds the Digest challenge among others, in its own header or after another scheme', () => {
         expect(
-            digestChallengeOf([
+            digestChallengesOf([
                 ['www-authenticate', 'Basic realm="x"'],
                 ['www-authenticate', 'Bearer, digest realm="r", nonce="n", Basic realm="y"'],
             ]),
-        ).toEqual({ realm: 'r', nonce: 'n' });
+        ).toEqual([{ realm: 'r', nonce: 'n' }]);
+    });
+
+    it('reads every Digest challenge, in the order they come', () => {
+        expect(
+            digestChallengesOf([
+                ['WWW-Authenticate', 'Digest realm="a, digest b", nonce="1", Digest nonce="2"'],
+                ['WWW-Authenticate', 'Digest nonce="3"'],
+            ]),
+        ).toEqual([{ realm: 'a, digest b', nonce: '1' }, { nonce: '2' }, { nonce: '3' }]);
     });
 
     it('answers nothing when no challenge is a Digest one', () => {
-        expect(digestChallengeOf([['WWW-Authenticate', 'Basic realm="x"']])).toBeUndefined();
-        expect(digestChallengeOf([])).toBeUndefined();
+        expect(digestChallengesOf([['WWW-Authenticate', 'Basic realm="x"']])).toEqual([]);
+        expect(digestChallengesOf([])).toEqual([]);
     });
 
     /**
@@ -44,7 +53,7 @@ describe('reading a Digest challenge', () => {
             const start = performance.now();
 
             for (let read = 0; read < reads; read += 1) {
-                digestChallengeOf(headers);
+                digestChallengesOf(headers);
             }
 
             return performance.now() - start;
@@ -56,7 +65,7 @@ describe('reading a Digest challenge', () => {
         const few = best(long, 4);
         const many = best(short, 64);
 
-        expect(digestChallengeOf(long)).toEqual({ realm: 'r' });
+        expect(digestChallengesOf(long)).toEqual([{ realm: 'r' }]);
         expect(few).toBeLessThan(many * 6);
     });
 });
