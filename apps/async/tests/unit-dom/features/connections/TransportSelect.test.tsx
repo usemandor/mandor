@@ -51,6 +51,9 @@ describe('the transport of the bar', () => {
             'Socket.IO',
             'GraphQL',
         ]);
+        expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
+            'data-fit-trigger',
+        );
     });
 
     it('hands over the transport that was chosen', () => {

@@ -137,6 +137,9 @@ describe('the environment a connection pinned', () => {
         open('Environment of this connection: Local');
         await screen.findByRole('menuitem', { name: 'Staging' });
 
+        expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
+            'data-fit-trigger',
+        );
         expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
             'Same as the window: Staging',
             'Local',

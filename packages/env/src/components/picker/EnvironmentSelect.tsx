@@ -29,7 +29,7 @@ export function EnvironmentSelect({ onChange, options, value }: EnvironmentSelec
     return (
         <Menu checkable>
             <SelectTrigger ownName={own?.name} windowName={windows?.name} />
-            <MenuContent>
+            <MenuContent fitTrigger>
                 <FollowWindowLine
                     checked={own === undefined}
                     onFollow={() => {

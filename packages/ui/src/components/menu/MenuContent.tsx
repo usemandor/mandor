@@ -1,10 +1,13 @@
 import { DropdownMenu } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
+/** Air a list keeps to the edges of the window: a control gap. */
+const WINDOW_MARGIN = 8;
+
 type MenuContentProps = PropsWithChildren<{
     /**
      * Opens at the start edge of the trigger and no narrower than it: the list of a trigger that
-     * names the current choice, so the chosen line sits under the name that said it.
+     * says the current choice, so the chosen line sits under what said it.
      */
     fitTrigger?: boolean | undefined;
 }>;
@@ -23,6 +26,7 @@ export function MenuContent({ children, fitTrigger = false }: MenuContentProps) 
             <DropdownMenu.Content
                 align={fitTrigger ? 'start' : 'center'}
                 className="z-dropdown rounded-panel border border-border-subtle bg-surface-raised p-1 text-text-primary shadow-popover"
+                collisionPadding={WINDOW_MARGIN}
                 data-fit-trigger={fitTrigger ? '' : undefined}
                 data-part="menu-content"
                 onCloseAutoFocus={(event) => {

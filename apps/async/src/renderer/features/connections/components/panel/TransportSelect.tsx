@@ -34,7 +34,7 @@ export function TransportSelect({ onChange, value }: TransportSelectProps) {
                     <TransportLogo transport={value} />
                 </Button>
             </MenuTrigger>
-            <MenuContent>
+            <MenuContent fitTrigger>
                 {CONNECTION_TRANSPORTS.map((transport) => (
                     <MenuItem
                         checked={transport === value}
