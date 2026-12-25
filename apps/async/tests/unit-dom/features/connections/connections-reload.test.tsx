@@ -64,6 +64,36 @@ describe('reading the connections again because their files changed on disk', ()
         expect(calls).toEqual(['list']);
     });
 
+    it('drops what it read of a connection typed into while it was reading', async () => {
+        const other = fakeConnection('other', 'Other');
+        let release: () => void = () => undefined;
+
+        vi.mocked(asyncBridge.connection.list).mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    calls.push('list');
+                    release = () => {
+                        resolve(success([ECHO, { ...other, url: 'ws://example.test/disk' }]));
+                    };
+                }),
+        );
+        connectionsStore.getState().setConnections([ECHO, other]);
+
+        const reread = reloadConnections(SCOPE);
+
+        await vi.waitFor(() => {
+            expect(calls).toEqual(['list']);
+        });
+        scheduleConnectionWrite(SCOPE, ECHO, { url: 'ws://example.test/typed' });
+        release();
+        await reread;
+
+        expect(connectionsStore.getState().connections.map(({ url }) => url)).toEqual([
+            'ws://example.test/typed',
+            'ws://example.test/disk',
+        ]);
+    });
+
     it('keeps what is live as it was', async () => {
         connectionsStore.getState().setConnections([ECHO]);
         connectionsStore.getState().setConnectionState('echo', 'open');
