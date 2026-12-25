@@ -17,8 +17,9 @@ export const wsSendRequestSchema = z
         /**
          * The schema the payload promises to meet, when it carries one. Main is who
          * checks it, over the frame it resolved: the mark of the timeline is its answer.
+         * No ceiling: the file of the message has none either.
          */
-        schema: z.string().max(65_536).optional(),
+        schema: z.string().optional(),
         origin: entityNameSchema.nullable(),
         /**
          * The collection item the frame was loaded from, whose folders resolve its variables;
