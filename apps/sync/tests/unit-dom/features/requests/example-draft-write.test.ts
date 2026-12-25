@@ -1,6 +1,7 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { success } from '@mandor/ipc';
 import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -119,13 +120,21 @@ describe('the draft of an example', () => {
     });
 
     /** Deleted here or by another machine while it was being typed into: saving asks to keep it. */
-    it('saving puts back an example the file no longer holds', async () => {
+    it('saving puts back an example the file no longer holds, and its tab is there again', async () => {
         fileHolds([MISSING]);
 
         const writeItem = vi
             .spyOn(window.mandor.collections, 'writeItem')
             .mockResolvedValue(success({}));
+        const shell = shellStore.getState();
 
+        shell.reset();
+        shell.openTab(shellStore.getState().activeGroupId, {
+            id: 'creado',
+            kind: 'request-example',
+            resource: RESOURCE,
+        });
+        shellStore.getState().removeResource(RESOURCE);
         editExample(RESOURCE, { ...CREATED, status: '200' });
 
         await expect(saveExample(RESOURCE)).resolves.toBeNull();
@@ -135,6 +144,7 @@ describe('the draft of an example', () => {
             { ...CREATED, status: '200' },
         ]);
         expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
+        expect(shellStore.getState().resources[RESOURCE]?.missing).toBe(false);
     });
 
     it('a refusal puts the draft back and answers the code', async () => {

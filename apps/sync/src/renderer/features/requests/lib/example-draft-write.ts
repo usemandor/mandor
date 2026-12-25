@@ -1,6 +1,7 @@
 import { examplePartsOf, exampleItemOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { exampleKeys, type RequestExample, type SendableBase } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 import type { ExampleDraft } from '../examples.slice.js';
@@ -127,6 +128,8 @@ export async function saveExample(resource: string): Promise<ErrorCode | null> {
 
     if (code === null) {
         settleDraft(resource, draft);
+        // One that was deleted is back on its request.
+        shellStore.getState().restoreResource(resource);
     }
 
     return code;

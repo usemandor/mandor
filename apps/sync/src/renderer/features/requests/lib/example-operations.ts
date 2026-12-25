@@ -17,11 +17,8 @@ import { originName, shellStore } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 
-import { openExample } from './open-example.js';
+import { openNewExample } from './open-example.js';
 import { writeExampleParts } from './write-example-parts.js';
-
-/** An example is kept where the person asked for it, and not only looked at. */
-const KEPT = { beside: false, preview: false };
 
 export function resourceOf(itemResource: string, key: string): string | null {
     const parts = itemPartsOf(itemResource);
@@ -31,9 +28,13 @@ export function resourceOf(itemResource: string, key: string): string | null {
         : exampleResource(originName(), parts.workspaceId, parts.path, key);
 }
 
-/** The tab, the answer and the draft of an example go with it to the resource it now answers to. */
+/**
+ * The tab, the answer and the draft of an example go with it to the resource it now answers to.
+ * What a deleted example had left under that resource goes.
+ */
 export function followExample(from: string, to: string, name: string): void {
     shellStore.getState().moveResource(from, to);
+    requestsStore.getState().forget(to);
     requestsStore.getState().moveExample(from, to);
 
     const draft = requestsStore.getState().exampleDrafts[to];
@@ -123,7 +124,7 @@ export async function duplicateExample(resource: string, copy: string): Promise<
     const opened = made === '' ? null : resourceOf(item, exampleKey(made));
 
     if (code === null && opened !== null) {
-        openExample(opened, KEPT);
+        openNewExample(opened);
     }
 
     return code;
@@ -195,7 +196,7 @@ export async function newExample(itemResource: string, name: string): Promise<Er
     }
 
     collectionStore.getState().openExamples(parts.workspaceId, parts.path, true);
-    openExample(opened, KEPT);
+    openNewExample(opened);
 
     return null;
 }

@@ -169,8 +169,15 @@ export const TAB_COMMANDS: readonly Command[] = [
     onShown(
         { icon: 'duplicate', id: 'tab.openAside', title: 'commands:openTabAside', when: hasShown },
         (state, tab) => {
+            const deleted = state.resources[tab.resource]?.missing === true;
+
             // The view beside is asked for, so it is kept: only a look is provisional.
             state.openTabAside({ ...keptTab(tab), id: nextViewId(takenTabIds(state), tab.id) });
+
+            // Another view of what was deleted brings nothing back.
+            if (deleted) {
+                state.removeResource(tab.resource);
+            }
         },
     ),
     onShown(

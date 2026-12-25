@@ -64,6 +64,19 @@ describe('keeping a response as an example', () => {
         );
     });
 
+    it('opens it without the draft of a deleted example that had its name', async () => {
+        const made = exampleResource('Local', 'local', 'crear-pedido', '200 OK');
+
+        writes();
+        requestsStore.getState().setExampleDraft(made, {
+            example: { body: 'old', contentType: 'text/plain', name: '200 OK', status: '200' },
+        });
+
+        await saveResponseAsExample(ITEM, httpResponseWith());
+
+        expect(requestsStore.getState().exampleDrafts[made]).toBeUndefined();
+    });
+
     it('writes the answer main gave back, with its secrets hidden', async () => {
         const writeItem = writes();
         const hide = vi

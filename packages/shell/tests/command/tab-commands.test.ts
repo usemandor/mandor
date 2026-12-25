@@ -256,4 +256,15 @@ describe('showing the tab in the sidebar', () => {
         expect(api.getState().panels.collapsedSections).toEqual(['other']);
         expect(api.getState().revealing).toBe(tab('a').resource);
     });
+
+    it('opens beside another view of a deleted resource, still marked as deleted', () => {
+        const api = storeWith(tab('a'));
+        const { resource } = tab('a');
+
+        api.getState().removeResource(resource);
+        run(api, 'tab.openAside');
+
+        expect(api.getState().resources[resource]?.tabs).toHaveLength(2);
+        expect(api.getState().resources[resource]?.missing).toBe(true);
+    });
 });

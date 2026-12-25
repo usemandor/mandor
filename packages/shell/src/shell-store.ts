@@ -5,7 +5,7 @@ import { bridge } from './bridge.js';
 import { createSessionSaver, type SessionSaver } from './session/debounced-session-save.js';
 import { groupActionsFor, type GroupActions } from './grid/group-actions.js';
 import { stillOpen } from './grid/grid-leaf.js';
-import { gridResized, resourceRemoved, type Layout } from './grid/grid-changes.js';
+import { gridResized, resourceFound, resourceRemoved, type Layout } from './grid/grid-changes.js';
 import { tabActionsFor, type TabActions } from './grid/tab-actions.js';
 import { closeRequestsFor, type CloseRequests } from './tab/close-requests.js';
 import { closedAfter, closedMoved, closedWithout } from './tab/closed-tabs.js';
@@ -41,6 +41,8 @@ type ShellActions = CloseRequests &
         loadSession: (originId: string) => Promise<Result<UiSession>>;
         moveResource: (from: string, to: string) => void;
         removeResource: (resource: string) => void;
+        /** The app put back what it had marked as deleted. */
+        restoreResource: (resource: string) => void;
         resizeGrid: (path: number[], index: number, delta: number) => void;
         reset: () => void;
         saveSession: () => void;
@@ -154,6 +156,9 @@ function actionsFor(
                 closedTabs: closedWithout(state.closedTabs, resource),
                 parked: parkedRemoved(state.parked, resource),
             }));
+        },
+        restoreResource: (resource) => {
+            relaid((layout) => resourceFound(layout, resource));
         },
         resizeGrid: (path, index, delta) => {
             relaid((layout) => gridResized(layout, path, index, delta));
