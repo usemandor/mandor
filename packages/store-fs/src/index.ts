@@ -87,6 +87,7 @@ export { FileReadError } from './disk/file-read-error.js';
 export type { LoadWarning } from './disk/load-warning.js';
 export { MAX_FILE_BYTES, readFileText } from './disk/read-file-text.js';
 export { readOrThrow } from './disk/read-or-throw.js';
+export { readKept } from './disk/read-kept.js';
 export { readTextOrNull } from './disk/read-text.js';
 export { renameWithRetry } from './disk/rename-with-retry.js';
 export { type RepoWatcher, watchRepo } from './disk/watch-repo.js';

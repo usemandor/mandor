@@ -1,6 +1,9 @@
 import {
     effectiveEnvironment,
     markedSecretNames,
+    parseEnvironment,
+    parseGlobals,
+    parseWorkspace,
     type Environment,
     type FolderChainLevel,
     type Variable,
@@ -8,11 +11,12 @@ import {
 } from '@mandor/schema';
 import {
     environmentFile,
-    readEnvironment,
+    FileReadError,
+    globalsFile,
     readFolderChain,
-    readGlobals,
+    readKept,
     readTextOrNull,
-    readWorkspace,
+    workspaceFile,
 } from '@mandor/store-fs';
 import {
     chainValues,
@@ -164,7 +168,16 @@ async function environmentOf(
         return null;
     }
 
-    return readEnvironment(root, workspaceId, environmentId);
+    const read = await readKept(
+        environmentFile(root, workspaceId, environmentId),
+        parseEnvironment,
+    );
+
+    if (!read.ok) {
+        throw new FileReadError(read.warning);
+    }
+
+    return read.value;
 }
 
 async function secretsOf(
@@ -204,16 +217,16 @@ function valuesOf(environment: Environment | null): Record<string, string> {
 
 /** The workspace file, or nothing when it does not load: it resolves as one that says nothing. */
 async function workspaceOf(root: string, workspaceId: string): Promise<Workspace | null> {
-    const read = await readWorkspace(root, workspaceId);
+    const read = await readKept(workspaceFile(root, workspaceId), parseWorkspace);
 
     return read.ok ? read.value : null;
 }
 
 /** The globals the origin declares; a file that does not load declares none. */
 export async function globalVariables(root: string): Promise<readonly Variable[]> {
-    const { variables } = await readGlobals(root).catch(() => ({ variables: [] }));
+    const read = await readKept(globalsFile(root), parseGlobals);
 
-    return variables;
+    return read.ok ? read.value.variables : [];
 }
 
 /** The globals as a resolution reads them: plain values from the file, kept ones from here. */
