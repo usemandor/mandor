@@ -3,6 +3,7 @@ import { WebSocket, type RawData } from 'ws';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
 import { startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
+import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { WsClientError } from './ws-client-error.js';
@@ -53,11 +54,7 @@ export class WsClient {
 
         this.attempt = attempt;
 
-        const socket = new WebSocket(
-            url,
-            this.options.subprotocols ?? [],
-            dialOptionsOf(this.options, attempt.signal),
-        );
+        const socket = this.dial(url, attempt.signal);
 
         // Pin the default explicitly: `asBuffer` relies on frames arriving as Buffer.
         socket.binaryType = 'nodebuffer';
@@ -77,6 +74,17 @@ export class WsClient {
         socket.on('close', (code: number, reason: Buffer) => {
             this.handleClose(code, reason);
         });
+    }
+
+    /** The socket of one attempt. */
+    private dial(url: URL, signal: AbortSignal): WebSocket {
+        const { headers, subprotocols } = offerOf(this.options.headers, this.options.subprotocols);
+
+        return new WebSocket(
+            url,
+            subprotocols,
+            dialOptionsOf({ ...this.options, headers }, signal),
+        );
     }
 
     /**
@@ -245,12 +253,18 @@ export class WsClient {
     private handleMessage(data: RawData, isBinary: boolean): void {
         if (isBinary) {
             // Copy out of the Buffer: callers get plain bytes, not a view with a Node prototype.
-            this.events.onMessage({ kind: 'binary', data: new Uint8Array(asBuffer(data)) });
+            this.events.onMessage({
+                kind: 'binary',
+                data: new Uint8Array(asBuffer(data)),
+            });
 
             return;
         }
 
-        this.events.onMessage({ kind: 'text', data: asBuffer(data).toString('utf8') });
+        this.events.onMessage({
+            kind: 'text',
+            data: asBuffer(data).toString('utf8'),
+        });
     }
 
     private handleError(error: Error): void {

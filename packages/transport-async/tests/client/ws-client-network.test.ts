@@ -210,3 +210,35 @@ describe('a websocket to a name of this machine', () => {
         watched.client.dispose();
     });
 });
+
+describe('a websocket whose subprotocols are written as a header', () => {
+    /** `ws` refuses the choice of a server as one nobody asked for when only a header asked. */
+    it.each(['Sec-WebSocket-Protocol', 'sec-websocket-protocol'])(
+        'offers those of %s, and opens with the one the server picks',
+        async (name) => {
+            const server = await started(startEchoServer());
+            const watched = watchWsClient(server.url, { headers: { [name]: 'chat, otro' } });
+
+            watched.client.open();
+            await watched.opened;
+
+            expect(watched.client.protocol).toBe('chat');
+            expect(server.lastHeaders()['sec-websocket-protocol']).toBe('chat,otro');
+            watched.client.dispose();
+        },
+    );
+
+    it('joins them to the ones of the connection, each once', async () => {
+        const server = await started(startEchoServer());
+        const watched = watchWsClient(server.url, {
+            headers: { 'Sec-WebSocket-Protocol': 'x, chat' },
+            subprotocols: ['chat', 'chat'],
+        });
+
+        watched.client.open();
+        await watched.opened;
+
+        expect(server.lastHeaders()['sec-websocket-protocol']).toBe('chat,x');
+        watched.client.dispose();
+    });
+});

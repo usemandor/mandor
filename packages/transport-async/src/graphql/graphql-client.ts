@@ -10,6 +10,7 @@ import {
 } from '../client/keepalive-watchdog.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import type { WsMessage } from '../client/ws-message.js';
+import { offerOf } from '../client/offered-subprotocols.js';
 import { WsClient } from '../client/ws-client.js';
 import {
     graphqlFrameText,
@@ -70,7 +71,7 @@ export class GraphqlClient implements AsyncClient {
         private readonly events: AsyncClientEvents,
         private readonly options: GraphqlClientOptions = {},
     ) {
-        const { keepalive, ...dial } = options;
+        const { keepalive, headers, ...dial } = options;
 
         this.keepalive = keepalive;
         this.ws = new WsClient(
@@ -89,7 +90,12 @@ export class GraphqlClient implements AsyncClient {
                     events.onError(error);
                 },
             },
-            { ...dial, subprotocols: OFFERS[options.protocol ?? 'auto'] },
+            // The protocol is what a GraphQL socket offers: one written as a header stays out.
+            {
+                ...dial,
+                headers: offerOf(headers).headers,
+                subprotocols: OFFERS[options.protocol ?? 'auto'],
+            },
         );
     }
 
