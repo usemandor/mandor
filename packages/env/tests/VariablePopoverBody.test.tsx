@@ -94,6 +94,33 @@ describe('the body of the variable popover', () => {
         expect(screen.getByText(`Overrides ${environment.name}`)).toBeInTheDocument();
     });
 
+    /** A `host` for testing and one for production, switched in turns: only one of them is sent. */
+    it('shows and writes only the row that rules among two of one name', () => {
+        const rows = [
+            { name: 'host', value: 'https://testing', enabled: false, secret: false },
+            { name: 'host', value: 'https://production', enabled: true, secret: false },
+        ];
+        const onVariablesChange = vi.fn();
+
+        show(
+            'host',
+            createEnvironment({ id: 'local', name: 'local', variables: rows }),
+            onVariablesChange,
+        );
+
+        const value = screen.getByLabelText('Variable value');
+
+        expect(value).toHaveTextContent('https://production');
+
+        value.textContent = 'https://next';
+        fireEvent.input(value);
+
+        expect(onVariablesChange).toHaveBeenLastCalledWith([
+            rows[0],
+            { ...rows[1], value: 'https://next' },
+        ]);
+    });
+
     it('lets the environment win over the workspace for the same name', () => {
         show('baseUrl', environment, vi.fn(), [
             { name: 'baseUrl', value: 'http://workspace/', enabled: true, secret: false },

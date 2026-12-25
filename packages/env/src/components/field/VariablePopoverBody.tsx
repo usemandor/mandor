@@ -4,6 +4,7 @@ import { DYNAMIC_NAMES, traceVariable, type VariableScope } from '@mandor/vars';
 import { Button, Input } from '@mandor/ui';
 
 import { inheritedTrace } from '../../lib/inherited-trace.js';
+import { rulingRow } from '../../lib/ruling-row.js';
 import { InheritedValue } from './InheritedValue.js';
 import { VariableTrace } from './VariableTrace.js';
 import { useEffect, useRef, useState } from 'react';
@@ -41,7 +42,7 @@ export function VariablePopoverBody({
     const awaitedRef = useRef(false);
 
     const variables = environment?.variables ?? [];
-    const variable = variables.find((candidate) => candidate.name === name);
+    const variable = rulingRow(variables, name);
     const declared = variable !== undefined;
     const trace = traceVariable(scope, name);
     const inherited = inheritedTrace(trace);
@@ -62,7 +63,7 @@ export function VariablePopoverBody({
         setDraft(value);
         onVariablesChange(
             variables.map((candidate) =>
-                candidate.name === name ? { ...candidate, value } : candidate,
+                candidate === variable ? { ...candidate, value } : candidate,
             ),
         );
     }
