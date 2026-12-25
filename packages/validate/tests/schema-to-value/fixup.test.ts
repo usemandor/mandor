@@ -73,4 +73,33 @@ describe('fixedForGeneration', () => {
         expect(fixedForGeneration(null, RNG)).toBeNull();
         expect(fixedForGeneration(7, RNG)).toBe(7);
     });
+
+    /** What a schema holds as data is not a schema, whatever its keys are called. */
+    it('leaves the data of default, const, enum and the examples as written', () => {
+        const data = { items: [1, 2], pattern: 'a+b', total: 3 };
+        const schema = {
+            const: data,
+            default: data,
+            enum: [data],
+            example: data,
+            examples: [data],
+        };
+
+        expect(fixedForGeneration(schema, RNG)).toEqual(schema);
+    });
+
+    it('still reads a property named like a keyword as the schema it is', () => {
+        const tuple = { items: [{ type: 'string' }] };
+        const fixed = fixedForGeneration(
+            { properties: { default: tuple, items: [tuple], pattern: { type: 'string' } } },
+            RNG,
+        ) as { properties: Record<string, unknown> };
+        const written = { items: false, prefixItems: [{ type: 'string' }] };
+
+        expect(fixed.properties).toEqual({
+            default: written,
+            items: [written],
+            pattern: { type: 'string' },
+        });
+    });
 });

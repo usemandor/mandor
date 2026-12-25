@@ -40,7 +40,7 @@ const HOLDER_OF_KEYWORD: Partial<Record<string, { named: boolean; inPlace: boole
 };
 
 /** Keywords whose value is data, not schema: nothing below them is a part of the schema. */
-const DATA_KEYWORDS = new Set(['const', 'default', 'enum', 'examples']);
+const DATA_KEYWORDS = new Set(['const', 'default', 'enum', 'example', 'examples']);
 
 /**
  * The keys of one record of a schema text that lead somewhere a schema may sit, each with

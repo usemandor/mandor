@@ -1,5 +1,8 @@
 import RandExp from 'randexp';
 
+import { schemaEntriesOf } from '../schema-strictness/schema-spots.js';
+import { isRecord } from '../validate-value/schema-issue.js';
+
 /** A regex that draws nothing: it looks ahead or behind, and no inversion of it is attempted. */
 const LOOKAROUND = /\(\?[<!=]/;
 
@@ -10,27 +13,37 @@ const LOOKAROUND = /\(\?[<!=]/;
  * carries — and the tuple form of `items` (draft-07) is written the way the engine reads it
  * (`prefixItems`, 2020-12), generating nothing past what the tuple names.
  *
- * The walk is over data, the way every walk in this package is: the schema arrives parsed, so
- * whatever nests inside (`properties`, `anyOf`, `$defs`…) is reached the same way.
+ * The walk reaches whatever nests inside (`properties`, `anyOf`, `$defs`, a place of its own a
+ * `$ref` points at) and stops at data: what `default`, `const`, `enum` and the examples hold
+ * comes out as it was written.
  */
 export function fixedForGeneration(schema: unknown, rng: () => number): unknown {
-    return fixed(schema, rng);
+    return fixed(schema, false, rng);
 }
 
-function fixed(node: unknown, rng: () => number): unknown {
+/** `named` says the keys of this record are names, a property `items` among them, not keywords. */
+function fixed(node: unknown, named: boolean, rng: () => number): unknown {
     if (Array.isArray(node)) {
-        return node.map((entry) => fixed(entry, rng));
+        return node.map((entry) => fixed(entry, false, rng));
     }
 
-    if (typeof node !== 'object' || node === null) {
+    if (!isRecord(node)) {
         return node;
     }
 
     // Defined, not assigned: a key `__proto__` stays a key instead of becoming a prototype.
     const written: Record<string, unknown> = Object.fromEntries(
-        Object.entries(node).map(([key, value]) => [key, fixed(value, rng)]),
+        schemaEntriesOf(node, named).map((entry) => [
+            entry.key,
+            entry.data ? entry.value : fixed(entry.value, entry.named, rng),
+        ]),
     );
 
+    return named ? written : answered(written, rng);
+}
+
+/** The two fixes, over the keywords of one schema. */
+function answered(written: Record<string, unknown>, rng: () => number): Record<string, unknown> {
     if (typeof written['pattern'] === 'string' && drawsNothing(written, written['pattern'])) {
         const drawn = drawnValue(written['pattern'], rng);
 
