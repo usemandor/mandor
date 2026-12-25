@@ -118,8 +118,8 @@ function FrameTextNote({ frame }: { frame: Frame }) {
 }
 
 /**
- * The dump of a frame, up to the limit of the settings. Its bytes are decoded once per frame: the dock
- * draws again with every frame that crosses, and new bytes on each draw made the dump again.
+ * The dump of a frame, up to the limit of the settings. Its bytes are decoded once per frame: the
+ * dock draws again with every frame that crosses, and new bytes on each draw made the dump again.
  */
 function FrameDump({ frame, modelKey }: { frame: Frame; modelKey: string }) {
     const limit = useLimitBytes('limits.hexMb');
@@ -153,7 +153,7 @@ function DumpHeadNote({ frame, limit }: { frame: Frame; limit: number }) {
         >
             <span className="min-w-0 truncate">
                 {messages('dumpHead', {
-                    shown: formatBytes(limit, language),
+                    limit,
                     total: formatBytes(total, language),
                 })}
             </span>

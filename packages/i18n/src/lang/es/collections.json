@@ -353,7 +353,7 @@
     "skippedClose": "Cerrar",
     "skippedPlace": "{{level}} · {{event}}",
     "skippedApproved": "Aprobado: corre desde el próximo envío",
-    "skippedNotShown": "{{bytes}} bytes, demasiados para mostrarlo aquí. Ábrelo en su editor para revisarlo.",
+    "skippedNotShown": "Pesa {{size}}, demasiado para mostrarlo aquí. Ábrelo en su editor para revisarlo.",
     "scriptLevel-request": "Request",
     "scriptLevel-folder": "Carpeta",
     "scriptLevel-collection": "Colección",

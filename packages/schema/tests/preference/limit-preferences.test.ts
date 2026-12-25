@@ -54,7 +54,7 @@ describe('the limits that can stop somebody', () => {
         };
 
         expect(named('limits.importBatchMb')).toEqual(['512 MB', '1 GB', '2 GB', '4 GB']);
-        expect(named('limits.markdownKb')).toEqual(['256 KB', '512 KB', '1 MB', '2 MB']);
+        expect(named('limits.markdownKb')).toEqual(['256 kB', '512 kB', '1 MB', '2 MB']);
     });
 
     it('reads each wait as seconds or minutes', () => {

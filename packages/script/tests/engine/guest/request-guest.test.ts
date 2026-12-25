@@ -115,13 +115,13 @@ describe('request of the guest: a body that left and was over the size', () => {
                     method: 'POST',
                     headers: [],
                     query: [],
-                    body: { type: 'json', text: '', overMb: 2 },
+                    body: { type: 'json', text: '', overBytes: 2048 },
                 },
             },
         );
 
         expect(output.logs).toEqual([
-            { level: 'warn', notice: 'body-too-large', params: { limit: 2 } },
+            { level: 'warn', notice: 'body-too-large', params: { limit: 2048 } },
             { level: 'log', text: 'undefined undefined' },
         ]);
     });

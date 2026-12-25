@@ -12,7 +12,7 @@ import {
     type WsGraphqlSchemaRequest,
 } from '@mandor/ipc';
 import type { ReadSecretValue } from '@mandor/runner';
-import { graphqlSchemaCacheSchema, type GraphqlSchemaCache } from '@mandor/schema';
+import { graphqlSchemaCacheSchema, type GraphqlSchemaCache, sizeNameOf } from '@mandor/schema';
 import {
     graphqlSchemaKey,
     readGraphqlSchemaCache,
@@ -35,8 +35,6 @@ export type SchemaDeps = {
 };
 
 type Asked = SocketRequest<WsGraphqlSchemaRequest>;
-
-const BYTES_PER_MIB = 1_048_576;
 
 /** The introspection as the cache keeps it: loose, so what the server sent is written back whole. */
 const INTROSPECTION = graphqlSchemaCacheSchema.shape.introspection;
@@ -151,7 +149,7 @@ function introspectionOf(answer: unknown): Result<GraphqlSchemaCache['introspect
     if (Buffer.byteLength(JSON.stringify(answer)) > limit) {
         return failure(
             'graphql-schema-too-large',
-            `The schema is bigger than ${String(limit / BYTES_PER_MIB)} MiB`,
+            `The schema is bigger than ${sizeNameOf(limit)}`,
         );
     }
 

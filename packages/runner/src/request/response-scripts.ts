@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
 import type { HttpResponse, ResponseBody } from '@mandor/schema';
-import { megabytesOf } from '@mandor/script';
 import { bodyFile } from '@mandor/store-fs';
 
 import { answerRedactor } from '../secret/redact-message.js';
@@ -20,16 +19,12 @@ type Hide = (text: string) => string;
 type Line = { name: string; value: string };
 
 /** A body as a script gets it: its text, or the limit it went past. Neither when it is not text. */
-export type ReadBody = { text?: string; overMb?: number };
-
-function tooLarge(maxBytes: number): ReadBody {
-    return { overMb: megabytesOf(maxBytes) };
-}
+export type ReadBody = { text?: string; overBytes?: number };
 
 /** What a script may read of some bytes: nothing when they are too many or are not text. */
 function readBytes(bytes: Uint8Array, maxBytes: number): ReadBody {
     if (bytes.byteLength > maxBytes) {
-        return tooLarge(maxBytes);
+        return { overBytes: maxBytes };
     }
 
     try {
@@ -64,7 +59,7 @@ export function responseBody(
 
     if (body.kind === 'stored') {
         return body.bytes > maxBytes
-            ? Promise.resolve(tooLarge(maxBytes))
+            ? Promise.resolve({ overBytes: maxBytes })
             : storedBody(root, body.ref, maxBytes);
     }
 
@@ -76,8 +71,8 @@ function linesOf(pairs: readonly (readonly [string, string])[], hide: Hide): Lin
 }
 
 /** A body over the size is left empty and says so; one that is not text is left empty. */
-function sentBody(type: string, { text = '', overMb }: ReadBody, hide: Hide) {
-    return { type, text: hide(text), ...(overMb === undefined ? {} : { overMb }) };
+function sentBody(type: string, { text = '', overBytes }: ReadBody, hide: Hide) {
+    return { type, text: hide(text), ...(overBytes === undefined ? {} : { overBytes }) };
 }
 
 /** What left, with every secret of this moment hidden: a script reads the request, never a key. */

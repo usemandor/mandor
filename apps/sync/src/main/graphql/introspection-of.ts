@@ -1,6 +1,6 @@
 import { schemaOfAnswer, type GraphqlAnswer } from '@mandor/graphql';
-import { limitsInForce } from '@mandor/host';
-import { graphqlSchemaCacheSchema, type GraphqlSchemaCache } from '@mandor/schema';
+import { schemaBytesInForce } from '@mandor/host';
+import { graphqlSchemaCacheSchema, type GraphqlSchemaCache, sizeNameOf } from '@mandor/schema';
 import type { SyncResponse } from '@mandor/transport-sync';
 
 export type IntrospectionResult =
@@ -29,7 +29,7 @@ export function introspectionOf(response: SyncResponse): IntrospectionResult {
     if (response.body.kind !== 'inline') {
         return {
             ok: false,
-            message: `The schema is bigger than ${String(limitsInForce().schemaMb)} MiB`,
+            message: `The schema is bigger than ${sizeNameOf(schemaBytesInForce())}`,
         };
     }
 

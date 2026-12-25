@@ -82,7 +82,7 @@ describe('response of the guest', () => {
                 response: {
                     status: 200,
                     headers: [],
-                    overMb: 5,
+                    overBytes: 5120,
                     bodyBytes: 9_000_000,
                     timeMs: 1,
                 },
@@ -90,7 +90,7 @@ describe('response of the guest', () => {
         );
 
         expect(output.logs).toEqual([
-            { level: 'warn', notice: 'body-too-large', params: { limit: 5 } },
+            { level: 'warn', notice: 'body-too-large', params: { limit: 5120 } },
             { level: 'log', text: 'undefined undefined' },
         ]);
     });

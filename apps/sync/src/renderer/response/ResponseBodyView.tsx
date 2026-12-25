@@ -94,7 +94,7 @@ function DumpHeadNote({ shown, total }: { shown: number; total: number }) {
         >
             <span className="min-w-0 truncate">
                 {labels('dumpHead', {
-                    shown: formatBytes(limit, language),
+                    limit,
                     total: formatBytes(total, language),
                 })}
             </span>

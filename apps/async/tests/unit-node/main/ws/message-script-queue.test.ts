@@ -100,17 +100,17 @@ describe('the frame an onMessage reads', () => {
             binary: false,
             event: 'chat',
             bytes: 4,
-            overMb: undefined,
+            overBytes: undefined,
         });
         expect(queuedMessageOf({ data: 'AAEC', binary: true })).toMatchObject({
             text: undefined,
             binary: true,
-            overMb: undefined,
+            overBytes: undefined,
         });
         expect(queuedMessageOf({ data: 'ñandú' }, 4)).toMatchObject({
             text: undefined,
             bytes: 7,
-            overMb: 4 / (1024 * 1024),
+            overBytes: 4,
         });
     });
 });
@@ -244,7 +244,7 @@ describe('the queue of a connection', () => {
         expect(notes.flatMap((note) => note.logs)).toContainEqual({
             level: 'warn',
             notice: 'message-too-large',
-            params: { limit: 2 },
+            params: { limit: 2 * mib },
         });
     });
 

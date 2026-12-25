@@ -34,7 +34,8 @@ export function ResponseBody({ resource, response }: ResponseBodyProps) {
     const charset = charsetOf(declaredTypeOf(response));
     const sample = useMemo(() => textSampleOf(body.bytes, charset), [body.bytes, charset]);
     const kind = bodyKindOf(type, sample);
-    const laidOut = body.total <= useLimitBytes('limits.formatMb');
+    const limit = useLimitBytes('limits.formatMb');
+    const laidOut = body.total <= limit;
     const { format, preview, previewable, setFormat, setPreview, setWrap, wrap } = useBodyShow(
         kind,
         laidOut,

@@ -10,7 +10,7 @@ import {
 
 import type { BridgeCall } from '../bridge-call.js';
 
-/** The scripts of this machine: approve, ask which are approved, forget, the switch, the limits, the values. */
+/** The scripts of this machine: approve them, forget, their switch, their limits, their values. */
 export function createScriptsBridge(call: BridgeCall): CoreBridge['scripts'] {
     return {
         approve: (request) => call(CHANNELS.scriptsApprove, scriptsApproveResultSchema, request),

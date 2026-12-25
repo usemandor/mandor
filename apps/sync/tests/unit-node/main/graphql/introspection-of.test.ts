@@ -80,7 +80,7 @@ describe('reading what a server answered to the introspection query', () => {
 
         expect(introspectionOf(spilled)).toEqual({
             ok: false,
-            message: 'The schema is bigger than 16 MiB',
+            message: 'The schema is bigger than 16 MB',
         });
     });
 
@@ -95,6 +95,6 @@ describe('reading what a server answered to the introspection query', () => {
         const refused = introspectionOf(spilled);
 
         setLimitsInForce(null);
-        expect(refused).toEqual({ ok: false, message: 'The schema is bigger than 32 MiB' });
+        expect(refused).toEqual({ ok: false, message: 'The schema is bigger than 32 MB' });
     });
 });

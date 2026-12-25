@@ -1,6 +1,6 @@
 import type { ActivityRecord } from '@mandor/ipc';
 import { scriptNotice } from '@mandor/schema';
-import { megabytesOf, SCRIPT_LIMITS, type RunLimits } from '@mandor/script';
+import { SCRIPT_LIMITS, type RunLimits } from '@mandor/script';
 
 import type { IncomingFrame } from './connection-scripts.js';
 import { blankNote, mergeNotes, type EventNote } from './event-note.js';
@@ -9,8 +9,8 @@ import { blankNote, mergeNotes, type EventNote } from './event-note.js';
 export type QueuedMessage = IncomingFrame & {
     /** What the frame weighs in the queue, in UTF-8 bytes. */
     bytes: number;
-    /** The megabytes a text was over, when it was: the script does not see that text. */
-    overMb?: number | undefined;
+    /** The limit a text went past, when it did: the script does not see that text. */
+    overBytes?: number | undefined;
 };
 
 type QueueLimits = Record<
@@ -63,10 +63,10 @@ export function queuedMessageOf(
 ): QueuedMessage {
     const bytes = Buffer.byteLength(record.data);
     const binary = record.binary === true;
-    const overMb = !binary && bytes > payloadBytes ? megabytesOf(payloadBytes) : undefined;
-    const text = binary || overMb !== undefined ? undefined : record.data;
+    const overBytes = !binary && bytes > payloadBytes ? payloadBytes : undefined;
+    const text = binary || overBytes !== undefined ? undefined : record.data;
 
-    return { text, binary, event: record.event, bytes, overMb };
+    return { text, binary, event: record.event, bytes, overBytes };
 }
 
 /** What the queue itself has to say beside a run: frames it dropped, a text the script missed. */
@@ -78,8 +78,8 @@ function queueNote(connectionId: string, dropped: number, message?: QueuedMessag
         note.logs.push(scriptNotice('queue-full', { count: dropped }));
     }
 
-    if (message?.overMb !== undefined) {
-        note.logs.push(scriptNotice('message-too-large', { limit: message.overMb }));
+    if (message?.overBytes !== undefined) {
+        note.logs.push(scriptNotice('message-too-large', { limit: message.overBytes }));
     }
 
     return note;
@@ -159,7 +159,7 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
             return;
         }
 
-        if (dropped > 0 || message.overMb !== undefined) {
+        if (dropped > 0 || message.overBytes !== undefined) {
             gather(lane, queueNote(connectionId, dropped, message));
         }
 

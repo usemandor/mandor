@@ -46,8 +46,8 @@ describe('responseBody', () => {
 
         expect(
             await responseBody(root, { kind: 'inline', encoding: 'utf8', text: big }, MAX),
-        ).toEqual({ overMb: 2 });
-        expect(await responseBody(root, stored(MAX + 1), MAX)).toEqual({ overMb: 2 });
+        ).toEqual({ overBytes: MAX });
+        expect(await responseBody(root, stored(MAX + 1), MAX)).toEqual({ overBytes: MAX });
     });
 
     it('gives whole a body under a size the person raised', async () => {

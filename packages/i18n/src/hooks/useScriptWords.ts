@@ -67,7 +67,7 @@ export function useScriptWords(): ScriptWords {
 
                 return key === undefined
                     ? `${error.errorName}: ${error.message}`
-                    : words(key, { seconds: secondsOf(error.limit) });
+                    : words(key, { limit: error.limit, seconds: secondsOf(error.limit) });
             },
             line: (log) =>
                 'text' in log ? log.text : words(`notice-${log.notice}`, { ...log.params }),

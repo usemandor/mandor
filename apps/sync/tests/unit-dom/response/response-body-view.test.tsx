@@ -66,7 +66,7 @@ describe('ResponseBodyView, one body in the view the reader chose (BodyPreview o
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByText('Showing the first 1.0 MB of 10.0 MB.')).toBeVisible();
+        expect(screen.getByText('Showing the first 1 MB of 10.0 MB.')).toBeVisible();
     });
 
     it('dumps the whole of a body past the shipped size once the limit is raised', () => {

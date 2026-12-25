@@ -59,13 +59,13 @@ let saidOver = false;
 
 // What left is not in the photo when it was over the size a script may read: said once.
 function readBody() {
-    if (current.body.overMb === undefined) {
+    if (current.body.overBytes === undefined) {
         return listHas(BODY_TYPES, current.body.type) ? current.body.text : undefined;
     }
 
     if (!saidOver) {
         saidOver = true;
-        noticeLine('body-too-large', { limit: current.body.overMb });
+        noticeLine('body-too-large', { limit: current.body.overBytes });
     }
 
     return undefined;

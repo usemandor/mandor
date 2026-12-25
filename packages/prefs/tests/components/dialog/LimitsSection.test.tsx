@@ -43,7 +43,7 @@ describe('the limits section of the settings', () => {
         renderLimits();
 
         expect(rowsOf('Import')).toEqual(['256 MB', '1 GB', '1 minute']);
-        expect(rowsOf('Bodies and messages')).toEqual(['5 MB', '1 MB', '256 KB']);
+        expect(rowsOf('Bodies and messages')).toEqual(['5 MB', '1 MB', '256 kB']);
         expect(rowsOf('Schemas and search')).toEqual(['16 MB', '1 MB', '500 results']);
     });
 });

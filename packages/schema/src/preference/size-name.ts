@@ -6,10 +6,10 @@ export const MIB_BYTES = 1024 * KIB_BYTES;
 const UNITS = [
     { bytes: 1024 * MIB_BYTES, name: 'GB' },
     { bytes: MIB_BYTES, name: 'MB' },
-    { bytes: KIB_BYTES, name: 'KB' },
+    { bytes: KIB_BYTES, name: 'kB' },
 ] as const;
 
-/** The name of a size, the same in every language: `512 KB`, `64 MB`, `1 GB`. */
+/** The name of a limit, the same in every language: `512 kB`, `64 MB`, `1 GB`. */
 export function sizeNameOf(bytes: number): string {
     const unit = UNITS.find((each) => bytes % each.bytes === 0) ?? UNITS[2];
 
