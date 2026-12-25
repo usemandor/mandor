@@ -1,4 +1,9 @@
-import { collectionPathSchema, entityNameSchema, slugSchema } from '@mandor/schema';
+import {
+    collectionPathSchema,
+    CONNECTION_MAXIMA,
+    entityNameSchema,
+    slugSchema,
+} from '@mandor/schema';
 import { z } from 'zod';
 
 /**
@@ -34,7 +39,9 @@ export const wsSendRequestSchema = z
          */
         asJson: z.boolean().optional(),
         expectAck: z
-            .object({ timeoutMs: z.number().int().positive().max(3_600_000) })
+            .object({
+                timeoutMs: z.number().int().positive().max(CONNECTION_MAXIMA.socketio.ackTimeoutMs),
+            })
             .strict()
             .optional(),
     })
