@@ -186,7 +186,7 @@ collections:
 - Ids of `environments`, `connections`, `graphqlSchemas`: lowercase letters, digits, `-`; each is
   unique in its list, or the file is refused.
 - Connection needs `id`, `name`, `url`, `headers`, `environmentId` (an id of `environments`, or
-  `null`). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`) and each
+  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`) and each
   key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` dials `http:` or
   `https:`.
 - Also carried, all optional: `settings` and `examples` of a request; `retry`, `keepalive`,

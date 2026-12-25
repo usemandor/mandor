@@ -66,7 +66,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Item de colección         | mensaje sin destino, frame entero, de WebSocket o de Socket.IO; se monta en la conexión que lo sirve                                                                                            | request con destino propio                                                                                                          |
 | Botón de enviar           | primero en la barra del editor: el mensaje no tiene destino propio                                                                                                                              | en la barra de la URL, junto al destino                                                                                             |
 | Params y URL              | son dos dueños: la URL dice lo suyo y los params encendidos se le suman al conectar                                                                                                             | la barra muestra la URL con las filas encendidas, y escribir en ella edita esas filas; las apagadas y las vacías siguen en su sitio |
-| `{{var}}` resuelve contra | entorno de la conexión                                                                                                                                                                          | entorno del workspace                                                                                                               |
+| `{{var}}` resuelve contra | el entorno propio de la conexión; sin él, el de la ventana                                                                                                                                      | el entorno de la ventana                                                                                                            |
 | Cancelar                  | desconectar, y se decide si reconecta                                                                                                                                                           | abortar; no hay nada que reconectar                                                                                                 |
 | Fin de la operación       | no hay: ventana de espera y timeout                                                                                                                                                             | la respuesta, o el timeout                                                                                                          |
 | Volumen                   | miles de mensajes por sesión; búfer acotado                                                                                                                                                     | decenas de entradas, cada una completa                                                                                              |
@@ -271,6 +271,11 @@ test falla si pierde algo sin declararlo.
 
 - Precedencia, del más fuerte al más débil: `script › carpeta (la más honda primero) › entorno
 activo › colección › globales del origen › dinámicas`. No hay variables de workspace.
+- Rige un solo entorno: el propio (solo una conexión de Realtime lo tiene), si no el de la ventana
+  (se elige y se quita en la barra de título), si no el por defecto del workspace, si no ninguno; un
+  id que ya no existe cuenta como no elegido. Cambiar el de la ventana no corta sockets: la barra dice
+  «dirección anterior» y ofrece reconectar. Cambiar el de una conexión la reabre solo si cambia el
+  que rige.
 - Una variable sin definir queda como texto literal. Presupuesto por resolución (profundidad 10,
   100 000 expansiones, 16 MiB), compartido por los campos de una petición o conexión y por las
   variables que ve un script; lo que sobra queda literal.
