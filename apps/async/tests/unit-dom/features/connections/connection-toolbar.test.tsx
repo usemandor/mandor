@@ -31,7 +31,7 @@ type DrawOptions = {
     dialedElsewhere?: DialedElsewhere;
     onReconnect?: () => void;
     environment?: typeof ENVIRONMENT;
-    onEnvironmentChange?: (environmentId: string) => void;
+    onEnvironmentChange?: (environmentId: string | null) => void;
     namespace?: string;
     openedAt?: number;
     wsState?: WsState;

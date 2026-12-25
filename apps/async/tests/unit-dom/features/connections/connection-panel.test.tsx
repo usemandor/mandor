@@ -257,8 +257,8 @@ describe('the connection panel', () => {
 
     /** The toolbar is fused: the transport, the environment and the url are one control. No gear. */
     it('offers the transport and the environment beside the url, and no gear', () => {
-        expect(screen.getByRole('button', { name: /Sin entorno/u })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Transporte WebSocket' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Entorno: ninguno' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Tipo de conexión: WebSocket' })).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Ajustes de la conexión' })).toBeNull();
         expect(screen.queryByRole('img', { name: 'Desconectada' })).toBeNull();
     });
