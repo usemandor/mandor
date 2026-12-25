@@ -5,6 +5,7 @@ import { bridge, createPendingWrites } from '@mandor/shell';
 import { docsStore } from '../docs-store.js';
 
 import { docNameOf, docWorkspaceOf } from './doc-resource.js';
+import { takeReadTurn } from './take-read-turn.js';
 
 type DocWrite = { text: string; onFailure: (code: ErrorCode) => void };
 
@@ -23,6 +24,7 @@ export function scheduleDocWrite(
     text: string,
     onFailure: (code: ErrorCode) => void,
 ): void {
+    takeReadTurn(resource);
     docsStore.getState().setText(resource, text);
     PENDING.schedule(resource, { text, onFailure });
 }

@@ -1,6 +1,7 @@
 import { bridge, createPendingWrites } from '@mandor/shell';
 
 import { folderKey, keepFolderDescription } from './folder-description.js';
+import { takeReadTurn } from './take-read-turn.js';
 
 type DescriptionWrite = { workspaceId: string; path: string; description: string };
 
@@ -20,6 +21,7 @@ export function scheduleFolderDescriptionWrite(
 ): void {
     const key = folderKey(workspaceId, path);
 
+    takeReadTurn(key);
     keepFolderDescription(key, description);
     PENDING.schedule(key, { workspaceId, path, description });
 }

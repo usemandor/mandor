@@ -101,6 +101,28 @@ describe('the words of a folder in the store', () => {
         expect(screen.getByText('nuevo')).toBeVisible();
     });
 
+    it('are not read over by an answer that was on its way when they were typed', async () => {
+        const key = folderKey('events', 'pedidos/altas');
+        let answer: () => void = () => undefined;
+
+        vi.spyOn(bridge.collections, 'chain').mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    answer = () => {
+                        resolve(success(levelSaying('traido')));
+                    };
+                }),
+        );
+
+        const reading = loadFolderDescription('events', 'pedidos/altas');
+
+        scheduleFolderDescriptionWrite('events', 'pedidos/altas', 'tecleado');
+        answer();
+        await reading;
+
+        expect(docsStore.getState().folderDescriptions[key]).toBe('tecleado');
+    });
+
     it('are read once at a time and kept, and refused reads keep what was there', async () => {
         const chain = vi
             .spyOn(bridge.collections, 'chain')

@@ -6,6 +6,7 @@ import { docsStore } from '../docs-store.js';
 
 import { docNameOf, docWorkspaceOf } from './doc-resource.js';
 import { cancelDocWrite } from './pending-doc-write.js';
+import { takeReadTurn } from './take-read-turn.js';
 
 /**
  * The second level of undo: the editor takes back keystrokes, this takes back the file. What it
@@ -16,6 +17,7 @@ import { cancelDocWrite } from './pending-doc-write.js';
  */
 export async function revertDoc(resource: ResourceUri): Promise<Result<string>> {
     cancelDocWrite(resource);
+    takeReadTurn(resource);
 
     const result = await bridge.doc.revert({
         workspaceId: docWorkspaceOf(resource),

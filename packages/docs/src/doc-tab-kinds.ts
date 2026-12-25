@@ -3,6 +3,7 @@ import type { Translator } from '@mandor/i18n';
 import { docsStore } from './docs-store.js';
 import { docNameOf } from './lib/doc-resource.js';
 import { forgetDocTop } from './lib/doc-scroll-memory.js';
+import { takeReadTurn } from './lib/take-read-turn.js';
 
 /**
  * It reads the title the doc carries, as the row of the list does, so the tab and the row call
@@ -55,5 +56,7 @@ export function closeDocTab(tabId: string): void {
  * file again.
  */
 export function releaseDoc(_tabId: string, resource: string): void {
+    // A read still on its way would bring the text back for nobody.
+    takeReadTurn(resource);
     docsStore.getState().forgetText(resource);
 }

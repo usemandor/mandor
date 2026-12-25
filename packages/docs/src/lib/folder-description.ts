@@ -2,6 +2,7 @@ import { parseResourceUri } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
+import { takeReadTurn } from './take-read-turn.js';
 
 /** One read in flight per place: a second view of the same folder waits for the first answer. */
 const inFlight = new Set<string>();
@@ -20,7 +21,8 @@ export function keepFolderDescription(key: string, text: string): void {
 
 /**
  * Reads the words of a collection or folder from the first level of its chain: the group itself.
- * A refusal keeps what was there; a group that says nothing reads as empty.
+ * A refusal keeps what was there, and so does typing while the read is on its way; a group that
+ * says nothing reads as empty.
  */
 export async function loadFolderDescription(workspaceId: string, path: string): Promise<void> {
     const key = folderKey(workspaceId, path);
@@ -31,10 +33,12 @@ export async function loadFolderDescription(workspaceId: string, path: string): 
 
     inFlight.add(key);
 
+    const latest = takeReadTurn(key);
+
     try {
         const result = await bridge.collections.chain({ workspaceId, parentPath: path });
 
-        if (result.ok) {
+        if (result.ok && latest()) {
             keepFolderDescription(key, result.value[0]?.settings.description ?? '');
         }
     } finally {
