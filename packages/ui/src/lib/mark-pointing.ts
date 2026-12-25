@@ -1,11 +1,21 @@
 const POINTING = 'data-pointing';
 
-/** Keys that only change what another one does: holding one is not going to the keyboard. */
-const MODIFIERS: ReadonlySet<string> = new Set(['Alt', 'AltGraph', 'Control', 'Meta', 'Shift']);
+/**
+ * Keys that are not going to the keyboard: the ones that only change what another one does, and
+ * the one that puts away what is open, pressed by whoever opened it with the pointer too.
+ */
+const IN_PASSING: ReadonlySet<string> = new Set([
+    'Alt',
+    'AltGraph',
+    'Control',
+    'Escape',
+    'Meta',
+    'Shift',
+]);
 
 /** A command runs from wherever the reader is, and leaves them with what they had in hand. */
 function isCommand(event: KeyboardEvent): boolean {
-    return MODIFIERS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey;
+    return IN_PASSING.has(event.key) || event.altKey || event.ctrlKey || event.metaKey;
 }
 
 /** Whether what the reader has in hand is the pointer. */
