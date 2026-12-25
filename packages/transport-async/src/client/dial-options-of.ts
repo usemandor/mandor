@@ -7,6 +7,7 @@ import {
     type ClientTls,
 } from './client-network.js';
 import type { KeepaliveSettings } from './keepalive-watchdog.js';
+import { MAX_HEADER_BYTES } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
 
 export type WsClientOptions = {
@@ -26,15 +27,19 @@ export type WsClientOptions = {
     proxy?: ClientProxy | undefined;
 };
 
+/** `ws` hands its options to the request of Node; its types leave the header cap out. */
+type DialOptions = ClientOptions & { maxHeaderSize: number };
+
 /**
  * What `ws` dials with for these options: only what they set, over the defaults of `ws`. The
  * signal ends the attempt's tunnel to a proxy.
  */
-export function dialOptionsOf(options: WsClientOptions, signal?: AbortSignal): ClientOptions {
+export function dialOptionsOf(options: WsClientOptions, signal?: AbortSignal): DialOptions {
     const agent = proxyAgentOf(options.proxy, signal);
 
     return {
         handshakeTimeout: options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS,
+        maxHeaderSize: MAX_HEADER_BYTES,
         ...tlsOptionsOf(options.tls),
         ...(agent === undefined ? {} : { agent }),
         ...(options.headers === undefined ? {} : { headers: options.headers }),

@@ -6,7 +6,10 @@ import { dialOptionsOf } from '../../src/client/dial-options-of.js';
 
 describe('the options a websocket dials with', () => {
     it('waits the default of the package and sets nothing it was not asked to', () => {
-        expect(dialOptionsOf({})).toEqual({ handshakeTimeout: DEFAULT_HANDSHAKE_TIMEOUT_MS });
+        expect(dialOptionsOf({})).toEqual({
+            handshakeTimeout: DEFAULT_HANDSHAKE_TIMEOUT_MS,
+            maxHeaderSize: 256 * 1024,
+        });
     });
 
     it('carries every option the client was given', () => {
