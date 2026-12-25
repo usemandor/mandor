@@ -7,9 +7,9 @@ import type { ReplaceAsk } from './apply-generated-schema.js';
 /**
  * Applies the body the schema asks for, or asks before replacing — the symmetric protection of
  * the schema side. A body that is empty, or one the schema already accepts, is nothing to
- * protect (a body nobody could check is not one it accepts): the generation applies without asking, because a body the schema generates is what
- * a redraw of it would be. Anything else is writing of the user's own, and the answer of the
- * question is who does the replacement.
+ * protect (a body nobody could check is not one it accepts): the generation applies without
+ * asking, because a body the schema generates is what a redraw of it would be. Anything else is
+ * writing of the user's own, and the answer of the question is who does the replacement.
  *
  * The caller only reaches here with a schema to generate from and for a json payload — for text
  * and binary there is nothing to infer — so the verdict reads it as the JSONC it is written in,
