@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { isApplePlatform, shortcutLabel } from '@mandor/shell';
 import { EmptyState } from '@mandor/ui';
 
 /**
@@ -7,6 +8,7 @@ import { EmptyState } from '@mandor/ui';
  */
 export function ExampleDiffEmpty() {
     const labels = useMessages('requests');
+    const sendKey = shortcutLabel('$mod+Enter', isApplePlatform());
 
     return (
         <EmptyState
@@ -20,7 +22,7 @@ export function ExampleDiffEmpty() {
             >
                 <li className="flex items-center gap-gap-tight">
                     {labels('exampleStepSend')}
-                    <kbd className="font-mono text-text-secondary">Ctrl+Enter</kbd>
+                    <kbd className="font-mono text-text-secondary">{sendKey}</kbd>
                 </li>
                 <li aria-hidden="true">›</li>
                 <li>{labels('exampleStepReview')}</li>
