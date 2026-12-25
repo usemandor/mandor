@@ -4,8 +4,8 @@ import { bridge } from '@mandor/shell';
 import { docsStore } from '../docs-store.js';
 import { takeReadTurn } from './take-read-turn.js';
 
-/** One read in flight per place: a second view of the same folder waits for the first answer. */
-const inFlight = new Set<string>();
+/** One read in flight per place: a second view of the same folder shares it. */
+const inFlight = new Map<string, Promise<void>>();
 
 /** The key the words of a group are kept under: its workspace and its path. */
 export function folderKey(workspaceId: string, path: string): string {
@@ -24,31 +24,45 @@ export function keepFolderDescription(key: string, text: string): void {
  * A refusal keeps what was there, and so does typing while the read is on its way; a group that
  * says nothing reads as empty.
  */
-export async function loadFolderDescription(workspaceId: string, path: string): Promise<void> {
+export function loadFolderDescription(workspaceId: string, path: string): Promise<void> {
     const key = folderKey(workspaceId, path);
+    const asked = inFlight.get(key);
 
-    if (inFlight.has(key)) {
-        return;
+    if (asked !== undefined) {
+        return asked;
     }
 
-    inFlight.add(key);
-
-    const latest = takeReadTurn(key);
-
-    try {
-        const result = await bridge.collections.chain({ workspaceId, parentPath: path });
-
-        if (result.ok && latest()) {
-            keepFolderDescription(key, result.value[0]?.settings.description ?? '');
-        }
-    } finally {
+    const read = readDescription(key, workspaceId, path).finally(() => {
         inFlight.delete(key);
+    });
+
+    inFlight.set(key, read);
+
+    return read;
+}
+
+/**
+ * Resolves once no read of the group is on its way: one that is may have left the disk before
+ * the change that asks for another.
+ */
+export async function folderReadSettled(workspaceId: string, path: string): Promise<void> {
+    await Promise.allSettled([inFlight.get(folderKey(workspaceId, path))]);
+}
+
+async function readDescription(key: string, workspaceId: string, path: string): Promise<void> {
+    const latest = takeReadTurn(key);
+    const result = await bridge.collections.chain({ workspaceId, parentPath: path });
+
+    if (result.ok && latest()) {
+        keepFolderDescription(key, result.value[0]?.settings.description ?? '');
     }
 }
 
-/** Every group of the workspace read so far, as `[workspaceId, path]`. */
-export function keptFolders(workspaceId: string): string[] {
-    return Object.keys(docsStore.getState().folderDescriptions)
+/** Every group of the workspace read so far or being read. */
+export function knownFolders(workspaceId: string): string[] {
+    const kept = Object.keys(docsStore.getState().folderDescriptions);
+
+    return [...new Set([...kept, ...inFlight.keys()])]
         .filter((key) => key.startsWith(`${workspaceId}\n`))
         .map((key) => key.slice(workspaceId.length + 1));
 }

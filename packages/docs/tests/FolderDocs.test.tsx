@@ -181,4 +181,52 @@ describe('the words of a folder in the store', () => {
         expect(write).toHaveBeenCalledTimes(1);
         expect(chain).toHaveBeenCalledTimes(2);
     });
+
+    it('are read again when they change on disk while the first read is on its way', async () => {
+        let disk = 'viejo';
+        const answers: (() => void)[] = [];
+
+        vi.spyOn(bridge.collections, 'chain').mockImplementation(() => {
+            const read = success(levelSaying(disk));
+
+            return new Promise((resolve) => {
+                answers.push(() => {
+                    resolve(read);
+                });
+            });
+        });
+
+        function Reader() {
+            return <p>{useFolderDescription('events', 'pedidos/altas')}</p>;
+        }
+
+        render(<Reader />, { wrapper: AppProviders });
+        await vi.waitFor(() => {
+            expect(answers).toHaveLength(1);
+        });
+
+        disk = 'nuevo';
+        await act(() => {
+            (bridge as FakeBridge).emitRepoChanged({
+                changes: [{ area: 'collections', workspaceId: 'events', path: 'pedidos/altas' }],
+            });
+
+            return Promise.resolve();
+        });
+        await act(() => {
+            answers[0]?.();
+
+            return Promise.resolve();
+        });
+        await vi.waitFor(() => {
+            expect(answers).toHaveLength(2);
+        });
+        await act(() => {
+            answers[1]?.();
+
+            return Promise.resolve();
+        });
+
+        expect(screen.getByText('nuevo')).toBeVisible();
+    });
 });

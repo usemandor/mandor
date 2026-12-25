@@ -3,7 +3,12 @@ import { useEffect } from 'react';
 import { useStore } from 'zustand';
 
 import { docsStore } from '../docs-store.js';
-import { folderKey, keptFolders, loadFolderDescription } from '../lib/folder-description.js';
+import {
+    folderKey,
+    folderReadSettled,
+    knownFolders,
+    loadFolderDescription,
+} from '../lib/folder-description.js';
 import { flushFolderDescriptionWrite } from '../lib/pending-folder-description-write.js';
 
 /**
@@ -40,5 +45,10 @@ async function readFolder(workspaceId: string, path: string): Promise<void> {
 }
 
 async function reloadFolders(workspaceId: string): Promise<void> {
-    await Promise.all(keptFolders(workspaceId).map((path) => readFolder(workspaceId, path)));
+    await Promise.all(knownFolders(workspaceId).map((path) => reloadFolder(workspaceId, path)));
+}
+
+async function reloadFolder(workspaceId: string, path: string): Promise<void> {
+    await folderReadSettled(workspaceId, path);
+    await readFolder(workspaceId, path);
 }
