@@ -118,12 +118,12 @@ tags:
   - { name: mudo }
 channels:
   pagos:
-    subscribe:
+    publish:
       operationId: pagar
       tags: [{ name: pagos }]
       message: { payload: { type: object } }
   envios:
-    subscribe:
+    publish:
       operationId: enviar
       tags: [{ name: 'domain:envios' }]
       message: { payload: { type: object } }

@@ -44,7 +44,7 @@ describe('documentToInterop', () => {
         for (const fixture of ['pasarela-2.yaml', 'pasarela-3.yaml']) {
             const ir = await irOf(fixture);
 
-            expect(ir.description).toBe('Recibe pedidos y devuelve recibos.');
+            expect(ir.description).toBe('Envía pedidos a la pasarela y recibe sus recibos.');
         }
     });
 

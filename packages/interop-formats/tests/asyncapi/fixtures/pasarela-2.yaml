@@ -2,7 +2,7 @@ asyncapi: 2.6.0
 info:
     title: Pasarela
     version: '1.0.0'
-    description: Recibe pedidos y devuelve recibos.
+    description: Envía pedidos a la pasarela y recibe sus recibos.
 servers:
     produccion:
         url: wss://pasarela.ejemplo.com:443/v1
@@ -18,7 +18,7 @@ x-zona: eu-oeste
 channels:
     pedidos/entrantes:
         description: Pedidos que entran a la pasarela
-        publish:
+        subscribe:
             operationId: registrarPedido
             message:
                 name: pedido
@@ -28,12 +28,12 @@ channels:
                         id:
                             type: string
     recibos/salientes:
-        subscribe:
+        publish:
             operationId: recibirRecibo
             message:
                 $ref: '#/components/messages/reciboEmitido'
     avisos/salientes:
-        subscribe:
+        publish:
             operationId: notificarRecibo
             message:
                 $ref: '#/components/messages/reciboEmitido'
