@@ -3,7 +3,11 @@ import { bridge } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { docsStore } from '../src/docs-store.js';
-import { flushPendingDocWrite, scheduleDocWrite } from '../src/lib/pending-doc-write.js';
+import {
+    cancelDocWrite,
+    flushPendingDocWrite,
+    scheduleDocWrite,
+} from '../src/lib/pending-doc-write.js';
 import { revertDoc } from '../src/lib/revert-doc.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
@@ -18,6 +22,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    cancelDocWrite(README);
     vi.useRealTimers();
 });
 
