@@ -167,4 +167,22 @@ describe('the bytes of a response body', () => {
             });
         });
     });
+
+    /** A file shorter than it said answers an empty window: asked for again, it never ends. */
+    it('asks once for a window that comes back empty', async () => {
+        const read = vi
+            .spyOn(syncBridge.request, 'readBody')
+            .mockImplementation(() =>
+                Promise.resolve(
+                    read.mock.calls.length < 20 ? windowOf(0) : failure('fs-read', 'gone'),
+                ),
+            );
+
+        renderHook(() => useBodyWindow(stored(REF)));
+
+        await act(() => Promise.resolve());
+        await act(() => Promise.resolve());
+
+        expect(read).toHaveBeenCalledTimes(1);
+    });
 });

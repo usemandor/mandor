@@ -56,13 +56,15 @@ export function ResponseBody({ resource, response }: ResponseBodyProps) {
     );
     const save = useSaveBody(response, kind);
     const { loadMore } = body;
-    const wantsAll = preview && !complete;
+    const wantsAll = preview && !complete && body.error === null;
+    /** Each window that arrives asks for the next one, so it is what the effect follows. */
+    const loaded = body.bytes.length;
 
     useEffect(() => {
         if (wantsAll) {
             loadMore();
         }
-    }, [loadMore, wantsAll]);
+    }, [loadMore, wantsAll, loaded]);
 
     if (body.total === 0) {
         return (

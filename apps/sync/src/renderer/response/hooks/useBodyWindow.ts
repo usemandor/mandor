@@ -111,7 +111,8 @@ export function useBodyWindow(body: ResponseBody | null): BodyReading {
     }, [stored?.ref]);
 
     useEffect(() => {
-        if (own.bytes.length === 0 && own.error === null) {
+        // Only a body nothing answered for yet: a window that came back empty is an answer.
+        if (own === NOTHING_READ) {
             loadMore();
         }
     }, [loadMore, own]);
