@@ -1,6 +1,7 @@
 import { useId, type PropsWithChildren } from 'react';
 
 import { FieldWiringProvider } from './field-wiring.js';
+import { FieldLabel } from './FieldLabel.js';
 
 type FieldProps = PropsWithChildren<{
     help?: string | undefined;
@@ -22,9 +23,7 @@ export function Field({ children, help, id, label }: FieldProps) {
     return (
         <FieldWiringProvider value={{ describedBy: helpId, id }}>
             <div className="grid content-start gap-gap-tight" data-part="field">
-                <label className="text-sm text-text-primary" htmlFor={id}>
-                    {label}
-                </label>
+                <FieldLabel className="text-sm text-text-primary" htmlFor={id} label={label} />
                 {children}
                 <FieldHelp help={help} id={helpId} />
             </div>

@@ -3,6 +3,7 @@ import { useId, type PropsWithChildren } from 'react';
 
 import { Tooltip } from '../tooltip/Tooltip.js';
 import { FieldWiringProvider } from './field-wiring.js';
+import { FieldLabel } from './FieldLabel.js';
 
 type FormRowProps = PropsWithChildren<{
     /** What the reader has to see about the value, under the control: a warning, a result. */
@@ -43,9 +44,11 @@ export function FormRow({ children, help, hint, label }: FormRowProps) {
                     className="flex min-h-field min-w-0 items-center gap-gap-icon-text"
                     data-part="form-label"
                 >
-                    <label className="min-w-0 truncate text-sm text-text-primary" htmlFor={id}>
-                        {label}
-                    </label>
+                    <FieldLabel
+                        className="min-w-0 truncate text-sm text-text-primary"
+                        htmlFor={id}
+                        label={label}
+                    />
                     <FormHint hint={hint} id={hintId} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-gap-tight" data-part="form-control">
