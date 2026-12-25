@@ -7,7 +7,7 @@ import { trackWrite } from '../runtime/write-drain.js';
 import type { ChooseSaveFolder } from './choose-save-folder.js';
 import type { ChooseSavePath } from './choose-save-path.js';
 import { documentBuilder, type Built, type ExportBuildDeps } from './export-build.js';
-import { textsOf } from './export-documents.js';
+import { redactedTexts } from './export-documents.js';
 import { tellProgress } from './export-progress.js';
 import { writeFailure } from './write-failure.js';
 
@@ -91,7 +91,7 @@ async function land(
     const progress = tellProgress(names, (push) => {
         pushToWindow(target, CHANNELS.exportProgress, push);
     });
-    const files = textsOf(built.documents, built, progress.mark);
+    const files = redactedTexts(built.documents, built, progress.mark);
 
     try {
         // Disposing cuts the export before the exit waits: what it waits for is the removal of

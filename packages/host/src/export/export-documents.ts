@@ -31,10 +31,10 @@ export function documentsIn(files: readonly FormatFile[]): ExportDocument[] {
 }
 
 /**
- * The files as text, one at a time: each is redacted while it is still data and turned into
- * text only when its turn comes to be written, and main answers whoever is waiting in between.
+ * The files as redacted text, one at a time: each loses its secrets while it is still data and
+ * turns into text only when its turn comes to be written, and main answers whoever waits in between.
  */
-export async function* textsOf(
+export async function* redactedTexts(
     documents: readonly ExportDocument[],
     { textOf, kept }: Serializing,
     mark: (index: number, state: DocumentState) => void,

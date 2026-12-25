@@ -21,7 +21,7 @@
 export const REDACTED_EDGES = {
     'packages/host/src/ipc/push-to-window.ts': 'everything main pushes to the window',
     'packages/host/src/log/create-logger.ts': 'the log file of the host',
-    'packages/host/src/export/export.handlers.ts': 'the exported file, where the user chose',
+    'packages/host/src/export/export-writer.ts': 'the exported files, where the user chose',
     'apps/async/src/main/record/activity-recorder.ts':
         'the recording of a connection, one line per frame',
     'apps/async/src/main/export/jsonl.handlers.ts':

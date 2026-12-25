@@ -1,7 +1,7 @@
 import type { FormatDocument, FormatFile } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
-import { documentsIn, textsOf } from '../../src/export/export-documents.js';
+import { documentsIn, redactedTexts } from '../../src/export/export-documents.js';
 
 function file(path: string, of: string, folder?: string): FormatFile {
     const document = { name: path };
@@ -34,7 +34,7 @@ describe('the documents of an export', () => {
     it('turns each file into text only when it is asked for, and marks its document', async () => {
         const serialized: string[] = [];
         const marks: string[] = [];
-        const texts = textsOf(
+        const texts = redactedTexts(
             documentsIn(FILES),
             {
                 textOf: (document) => {
@@ -69,7 +69,7 @@ describe('the documents of an export', () => {
         ];
         const texts: string[] = [];
 
-        for await (const { text } of textsOf(
+        for await (const { text } of redactedTexts(
             documentsIn(files),
             { textOf, kept: [secret] },
             () => undefined,
@@ -99,7 +99,7 @@ describe('the documents of an export', () => {
 
         setImmediate(tick);
 
-        for await (const { text } of textsOf(
+        for await (const { text } of redactedTexts(
             documentsIn(files),
             { textOf, kept: [] },
             () => undefined,
