@@ -26,6 +26,8 @@ type ExportRunState = {
 
 type ExportRunActions = {
     begin: (name: string, documents: ExportProgress['documents']) => void;
+    /** What failed is written again, in the card it already has. */
+    again: () => void;
     told: (documents: ExportProgress['documents']) => void;
     ended: (stage: RunStage, failure?: ErrorCode) => void;
     clear: () => void;
@@ -41,6 +43,11 @@ function asTold(documents: Documents): Documents {
 /** The last push of a write may never be told: one that finished has every document in. */
 function allIn(documents: Documents): Documents {
     return documents.map((document) => ({ ...document, state: 'done' }));
+}
+
+/** Nothing of a write that starts over is in yet. */
+function allWaiting(documents: Documents): Documents {
+    return documents.map((document) => ({ ...document, state: 'waiting' }));
 }
 
 const AT_END: Readonly<Record<RunStage, (documents: Documents) => Documents>> = {
@@ -61,6 +68,20 @@ export const exportRunStore = createStore<ExportRunActions & ExportRunState>()((
             hidden: false,
             run: { documents, failure: null, name, since, stage: 'working' },
         });
+    },
+    again: () => {
+        set(({ run }) =>
+            run === null
+                ? {}
+                : {
+                      run: {
+                          ...run,
+                          documents: allWaiting(run.documents),
+                          failure: null,
+                          stage: 'working',
+                      },
+                  },
+        );
     },
     told: (documents) => {
         set(({ run }) => (run === null ? {} : { run: { ...run, documents } }));

@@ -1,10 +1,9 @@
-import type { Empty, Result } from '@mandor/ipc';
 import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
 
 import { exportRunStore } from '../export-run-store.js';
 import { retryExport } from '../lib/follow-export.js';
 
-/** What the card of an export asks of main; a refusal is told as a notice. */
+/** What the card of an export asks of main; a refusal to stop is told as a notice. */
 export function useExportRunActions(): {
     discard: () => void;
     retry: () => void;
@@ -12,10 +11,10 @@ export function useExportRunActions(): {
 } {
     const fail = useFailureToast();
 
-    async function told(asked: Promise<Result<Empty | object> | null>): Promise<void> {
-        const result = await asked;
+    async function stop(): Promise<void> {
+        const result = await bridge.export.stop();
 
-        if (result !== null && !result.ok) {
+        if (!result.ok) {
             fail(result.error.code);
         }
     }
@@ -24,13 +23,13 @@ export function useExportRunActions(): {
         discard: () => {
             exportRunStore.getState().clear();
             // Main lets go of what it kept to write it again.
-            fireAndForget(told(bridge.export.stop()));
+            fireAndForget(stop());
         },
         retry: () => {
-            fireAndForget(told(retryExport()));
+            fireAndForget(retryExport());
         },
         stop: () => {
-            fireAndForget(told(bridge.export.stop()));
+            fireAndForget(stop());
         },
     };
 }

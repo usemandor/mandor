@@ -1,142 +1,27 @@
-import type { OutlineNode } from '@mandor/interop-core';
-import { failure, success, type ExportedFile, type ExportProgress, type Result } from '@mandor/ipc';
-import { bridge, shellStore, StatusLine } from '@mandor/shell';
+import { failure, success } from '@mandor/ipc';
+import { bridge } from '@mandor/shell';
 import { allByPart, byPart } from '@mandor/ui/testing';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ExchangeCards } from '../../src/corner/components/card/ExchangeCards.js';
-import { ExportDialogAction } from '../../src/export/components/dialog/ExportDialogAction.js';
-import type { ExportChoices } from '../../src/export/components/dialog/ExportFormatMenu.js';
-import { exportRunStore } from '../../src/export/export-run-store.js';
-import { requestExport } from '../../src/export/lib/export-request.js';
-import { importRowsStore } from '../../src/import/import-rows-store.js';
-import { AppProviders } from '../support/providers.js';
+import {
+    answer,
+    card,
+    closeExportWindow,
+    openExportWindow,
+    press,
+    push,
+    said,
+    settle,
+    startExporting,
+    states,
+    TWO,
+    wait,
+} from '../support/export-window.js';
 
-const FORMATS: ExportChoices = [{ id: 'mandor', label: 'Mandor' }];
+beforeEach(openExportWindow);
 
-const NODES: OutlineNode[] = [
-    {
-        children: [{ children: [], id: 'item/0', kind: 'message', label: 'registrarPedido' }],
-        id: 'collection/0',
-        kind: 'collection',
-        label: 'Pedidos',
-    },
-];
-
-/** Two documents: the second is the global variables, which the format gives no name. */
-const TWO: ExportProgress['documents'] = [
-    { name: 'Pedidos', state: 'running' },
-    { name: null, state: 'waiting' },
-];
-
-let hear: (progress: ExportProgress) => void = () => undefined;
-/** Answers the writes under way, the oldest first. */
-let answers: ((result: Result<ExportedFile>) => void)[] = [];
-let stop: MockInstance;
-let release: MockInstance;
-
-function pending(): Promise<Result<ExportedFile>> {
-    return new Promise((resolve) => {
-        answers.push(resolve);
-    });
-}
-
-async function settle(): Promise<void> {
-    await act(async () => {
-        await vi.advanceTimersByTimeAsync(0);
-    });
-}
-
-async function wait(ms: number): Promise<void> {
-    await act(async () => {
-        await vi.advanceTimersByTimeAsync(ms);
-    });
-}
-
-function push(documents: ExportProgress['documents']): void {
-    act(() => {
-        hear({ documents });
-    });
-}
-
-async function answer(result: Result<ExportedFile>): Promise<void> {
-    await act(async () => {
-        answers.shift()?.(result);
-        await vi.advanceTimersByTimeAsync(0);
-    });
-}
-
-async function press(name: string): Promise<void> {
-    fireEvent.click(screen.getByRole('button', { name }), { detail: 1 });
-    await settle();
-}
-
-async function openWindow(): Promise<void> {
-    render(
-        <>
-            <StatusLine />
-            <ExportDialogAction formats={FORMATS} scope="workspace" />
-            <ExchangeCards onReveal={vi.fn()} onWorkspaceLanded={() => Promise.resolve()} />
-        </>,
-        { wrapper: AppProviders },
-    );
-    await settle();
-}
-
-async function openDialog(): Promise<void> {
-    act(() => {
-        requestExport({ scope: 'workspace' });
-    });
-    await wait(50);
-}
-
-/** The dialog, open, with its one button pressed and the write on its way. */
-async function startExporting(): Promise<void> {
-    await openDialog();
-    await press('Export');
-}
-
-function card(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('[data-part="corner-card"]');
-}
-
-function said(): string {
-    const news = document.querySelector('[data-part="card-news"][data-card="export"]');
-
-    return news?.textContent ?? '';
-}
-
-function states(): (string | undefined)[] {
-    return allByPart('card-row').map((row) => row.dataset['state']);
-}
-
-beforeEach(async () => {
-    vi.useFakeTimers();
-    answers = [];
-    exportRunStore.setState(exportRunStore.getInitialState(), true);
-    importRowsStore.setState(importRowsStore.getInitialState(), true);
-    shellStore.getState().setActiveWorkspace('personal');
-    vi.spyOn(bridge.export, 'outline').mockResolvedValue(
-        success({ name: 'Pasarela', nodes: NODES }),
-    );
-    vi.spyOn(bridge.export, 'write').mockImplementation(pending);
-    vi.spyOn(bridge.export, 'retry').mockImplementation(pending);
-    vi.spyOn(bridge.export, 'onProgress').mockImplementation((heard) => {
-        hear = heard;
-
-        return () => undefined;
-    });
-    stop = vi.spyOn(bridge.export, 'stop');
-    release = vi.spyOn(bridge.export, 'release');
-    await openWindow();
-});
-
-afterEach(() => {
-    cleanup();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-});
+afterEach(closeExportWindow);
 
 /**
  * Mounted whole with the dialog, it runs the card (ExportCard, ExportCardHeader,
@@ -154,8 +39,8 @@ describe('an export of several documents, in the card of the corner (ExportCard)
         await settle();
 
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(release).toHaveBeenCalledOnce();
-        expect(stop).not.toHaveBeenCalled();
+        expect(bridge.export.release).toHaveBeenCalledOnce();
+        expect(bridge.export.stop).not.toHaveBeenCalled();
         expect(screen.getByRole('region', { name: 'Exporting' })).toBeDefined();
         expect(byPart('card-header').textContent).toContain('0 of 2');
         expect(states()).toEqual(['running', 'waiting']);
@@ -208,7 +93,7 @@ describe('an export of several documents, in the card of the corner (ExportCard)
         await settle();
         await press('Stop');
 
-        expect(stop).toHaveBeenCalledOnce();
+        expect(bridge.export.stop).toHaveBeenCalledOnce();
 
         await answer(success({ path: null }));
 
@@ -221,58 +106,6 @@ describe('an export of several documents, in the card of the corner (ExportCard)
         expect(card()).toBeNull();
         expect(screen.queryByText('Document exported')).toBeNull();
     });
-
-    it('stays with why it failed, and writes it again when asked', async () => {
-        await startExporting();
-        push(TWO);
-        await answer(failure('fs-write', 'EPERM'));
-        await wait(2000);
-
-        expect(screen.getByRole('region', { name: 'Not exported' })).toBeDefined();
-        expect(states()).toEqual(['failed']);
-        expect(byPart('card-row').textContent).toContain('Pasarela');
-        expect(byPart('card-row').textContent).toContain('could not save');
-
-        await press('Retry Pasarela');
-        push(TWO);
-
-        expect(bridge.export.retry).toHaveBeenCalledOnce();
-        expect(screen.getByRole('region', { name: 'Exporting' })).toBeDefined();
-
-        await answer(success({ path: '/tmp/out' }));
-
-        expect(states()).toEqual(['done', 'done']);
-    });
-
-    it('tells a refusal to write again, and keeps the card', async () => {
-        await startExporting();
-        push(TWO);
-        await answer(failure('fs-write', 'EPERM'));
-        await press('Retry Pasarela');
-        await answer(failure('not-found', 'nothing kept'));
-
-        expect(screen.getByRole('region', { name: 'Not exported' })).toBeDefined();
-        expect(allByPart('toast')).toHaveLength(1);
-    });
-
-    it('is dropped with its X, and main told to let go of it', async () => {
-        await startExporting();
-        push(TWO);
-        await answer(failure('fs-write', 'EPERM'));
-        await press('Discard');
-
-        expect(card()).toBeNull();
-        expect(stop).toHaveBeenCalledOnce();
-    });
-
-    it('goes when another export starts', async () => {
-        await startExporting();
-        push(TWO);
-        await answer(failure('fs-write', 'EPERM'));
-        await startExporting();
-
-        expect(card()).toBeNull();
-    });
 });
 
 describe('a dialog of export while there is a card or a write of its own', () => {
@@ -284,8 +117,8 @@ describe('a dialog of export while there is a card or a write of its own', () =>
 
         await press('Close');
 
-        expect(stop).toHaveBeenCalledOnce();
-        expect(release).toHaveBeenCalledOnce();
+        expect(bridge.export.stop).toHaveBeenCalledOnce();
+        expect(bridge.export.release).toHaveBeenCalledOnce();
     });
 
     it('with one document waits for it and says so itself', async () => {
@@ -295,7 +128,7 @@ describe('a dialog of export while there is a card or a write of its own', () =>
 
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(screen.getByText('Document exported')).toBeDefined();
-        expect(stop).not.toHaveBeenCalled();
+        expect(bridge.export.stop).not.toHaveBeenCalled();
     });
 
     it("never cuts the card's export, and is told that one is running", async () => {
@@ -303,10 +136,7 @@ describe('a dialog of export while there is a card or a write of its own', () =>
         push(TWO);
         await settle();
         await startExporting();
-        await act(async () => {
-            answers.splice(1, 1)[0]?.(failure('export-running', 'busy'));
-            await vi.advanceTimersByTimeAsync(0);
-        });
+        await answer(failure('export-running', 'busy'), 1);
 
         expect(screen.getByRole('dialog', { name: 'Export' })).toBeDefined();
         expect(screen.getByText(/Another export is still running/u)).toBeDefined();
@@ -314,7 +144,7 @@ describe('a dialog of export while there is a card or a write of its own', () =>
         fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
         await settle();
 
-        expect(stop).not.toHaveBeenCalled();
+        expect(bridge.export.stop).not.toHaveBeenCalled();
         expect(screen.getByRole('region', { name: 'Exporting' })).toBeDefined();
     });
 });

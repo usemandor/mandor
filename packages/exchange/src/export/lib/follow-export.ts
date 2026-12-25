@@ -81,9 +81,26 @@ export function startExport(send: Send, followed: Followed): Promise<Result<Expo
     return follow(send, followed);
 }
 
-/** Writes again what failed; an answer here is a refusal that never reached the card. */
-export function retryExport(): Promise<Result<ExportedFile> | null> {
-    const name = exportRunStore.getState().run?.name ?? '';
+/**
+ * Writes again what failed. The card has it from the press on, so a second one finds it under way
+ * and asks for nothing; however it ends, a refusal included, the card says it.
+ */
+export async function retryExport(): Promise<void> {
+    const { again, run, told } = exportRunStore.getState();
 
-    return follow(bridge.export.retry, { name, onCarded: () => undefined });
+    if (run?.stage !== 'failed') {
+        return;
+    }
+
+    again();
+
+    const hangUp = bridge.export.onProgress(({ documents }) => {
+        told(documents);
+    });
+
+    try {
+        settle(await bridge.export.retry());
+    } finally {
+        hangUp();
+    }
 }
