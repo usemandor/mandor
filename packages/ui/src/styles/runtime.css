@@ -681,6 +681,12 @@ textarea,
         );
 }
 
+/* A part of an address bar that draws nothing leaves its seam beside the next one: two together
+   would read as a line twice as thick. */
+[data-part='address-bar-seam'] + [data-part='address-bar-seam'] {
+    display: none;
+}
+
 /* A menu hung from a trigger that names the current choice is as wide as that trigger at least;
    the width is the library's measure of it, so it can only be said here. */
 [data-part='menu-content'][data-fit-trigger] {
