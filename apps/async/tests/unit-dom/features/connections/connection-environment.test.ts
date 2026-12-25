@@ -79,6 +79,29 @@ describe('the environment selected by a connection', () => {
         expect(order(close)).toBeLessThan(order(open));
     });
 
+    /** One waiting for its next attempt would dial again with what the old environment resolved. */
+    it.each(['open', 'connecting', 'reconnecting'] as const)(
+        'closes and opens again a connection that is %s',
+        async (state) => {
+            const connection = fakeConnection('alpha', 'Gateway');
+            const close = vi.spyOn(fakeBridge.ws, 'close');
+            const open = vi.spyOn(fakeBridge.ws, 'open');
+
+            vi.spyOn(fakeBridge.connection, 'update').mockResolvedValue(
+                success({ ...connection, environmentId: 'staging' }),
+            );
+            connectionsStore.getState().upsertConnection(connection);
+            connectionsStore.getState().setConnectionState('alpha', state);
+            await updateConnectionEnvironment(SCOPE, connection, 'staging');
+
+            expect(close).toHaveBeenCalledWith({ connectionId: 'alpha' });
+            expect(open).toHaveBeenCalledWith(
+                expect.objectContaining({ environmentId: 'staging' }),
+            );
+            expect(order(close)).toBeLessThan(order(open));
+        },
+    );
+
     it.each([
         ['pins the one that already ruled', null, 'dev'],
         ['goes back to the window on the same one', 'dev', null],
