@@ -103,6 +103,22 @@
         "variableIsObject": "la variable \"{{name}}\" guarda un objeto o una lista y queda fuera",
         "variableNameUnusable": "la variable \"{{name}}\" tiene un nombre que Mandor no puede usar y queda fuera"
     },
+    "problem": {
+        "cut": "{{syntax}} cortado en la línea {{line}}",
+        "broken": "{{syntax}} con un error en la línea {{line}}",
+        "unknown": "No es de ningún formato que Mandor lea",
+        "newer": "Lo escribió una versión más nueva de Mandor",
+        "other-app": "Es de {{app}}",
+        "refused": "{{format}} no acepta este documento",
+        "too-big": "Pasa de 256 MB",
+        "too-slow": "Tardó demasiado en leerse",
+        "too-much-memory": "Necesita más memoria de la que hay",
+        "locked": "Otro programa tiene abierto el archivo",
+        "missing": "El archivo ya no está",
+        "no-room": "No queda espacio en el disco",
+        "workspace-gone": "El workspace ya no está",
+        "failed": "No se pudo guardar"
+    },
     "reading": "Leyendo archivos… {{files}}",
     "rowConflict": "Otra cosa ya tiene este nombre. Resuélvelo primero.",
     "rowRemoval": "El documento ya no lo trae, y desde aquí no se borra nada.",

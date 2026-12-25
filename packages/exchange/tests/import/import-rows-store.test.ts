@@ -1,0 +1,125 @@
+import { success, type ImportRow, type ImportRowsChanged, type Result } from '@mandor/ipc';
+import { windowBridge } from '@mandor/ipc/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { connectImportRows, importRowsStore } from '../../src/import/import-rows-store.js';
+import { importRow } from '../support/import-rows.js';
+
+/** Main, with the answer to the question for the whole list held until the test lets it out. */
+function standInMain(): {
+    push: (change: Partial<ImportRowsChanged>) => void;
+    answer: (rows: ImportRow[]) => Promise<void>;
+    unsubscribe: ReturnType<typeof vi.fn>;
+} {
+    let listener: (change: ImportRowsChanged) => void = () => undefined;
+    let reply: (result: Result<{ rows: ImportRow[] }>) => void = () => undefined;
+    const unsubscribe = vi.fn();
+    const asked = new Promise<Result<{ rows: ImportRow[] }>>((resolve) => {
+        reply = resolve;
+    });
+
+    vi.spyOn(windowBridge().import, 'onRowsChanged').mockImplementation((heard) => {
+        listener = heard;
+
+        return unsubscribe;
+    });
+    vi.spyOn(windowBridge().import, 'rows').mockReturnValue(asked);
+
+    return {
+        push: ({ rows = [], gone = [] }) => {
+            listener({ rows, gone });
+        },
+        answer: async (rows) => {
+            reply(success({ rows }));
+            await asked;
+        },
+        unsubscribe,
+    };
+}
+
+function listed(): string[] {
+    const { ids, byId } = importRowsStore.getState();
+
+    return ids.map((id) => byId[id]?.name ?? '?');
+}
+
+describe('the documents of the window', () => {
+    beforeEach(() => {
+        importRowsStore.setState(importRowsStore.getInitialState(), true);
+    });
+
+    it('are what main holds when the window loads again', async () => {
+        const main = standInMain();
+
+        connectImportRows();
+        await main.answer([importRow('a'), importRow('b', { state: 'running' })]);
+
+        expect(listed()).toEqual(['a', 'b']);
+        expect(importRowsStore.getState().byId['b']?.state).toBe('running');
+    });
+
+    it('keep the order of main when a change arrives before the whole list', async () => {
+        const main = standInMain();
+
+        connectImportRows();
+        main.push({ rows: [importRow('b', { name: 'b read' }), importRow('c')] });
+        await main.answer([importRow('a'), importRow('b')]);
+
+        expect(listed()).toEqual(['a', 'b read', 'c']);
+    });
+
+    it('do not bring back what left while the whole list was on its way', async () => {
+        const main = standInMain();
+
+        connectImportRows();
+        main.push({ gone: ['a'] });
+        await main.answer([importRow('a'), importRow('b')]);
+
+        expect(listed()).toEqual(['b']);
+    });
+
+    it('drop, on listening again, what main no longer holds', async () => {
+        importRowsStore.getState().apply({ rows: [importRow('old')], gone: [] });
+
+        const main = standInMain();
+
+        connectImportRows();
+        await main.answer([importRow('new')]);
+
+        expect(listed()).toEqual(['new']);
+    });
+
+    it('change in place, are added at the end and leave', () => {
+        const { apply } = importRowsStore.getState();
+
+        apply({ rows: [importRow('a'), importRow('b')], gone: [] });
+        apply({ rows: [importRow('c'), importRow('a', { name: 'renamed' })], gone: ['b'] });
+
+        expect(listed()).toEqual(['renamed', 'c']);
+    });
+
+    it('keep the check and the way of those that stay, and forget those of the rest', () => {
+        const store = importRowsStore.getState();
+
+        store.apply({ rows: [importRow('a'), importRow('b')], gone: [] });
+        store.check(['a', 'b'], false);
+        store.setWay('a', 'copy');
+        store.setWay('b', 'replace');
+        store.apply({ rows: [importRow('a', { state: 'waiting' })], gone: ['b'] });
+
+        expect([...importRowsStore.getState().unchecked]).toEqual(['a']);
+        expect(importRowsStore.getState().ways).toEqual({ a: 'copy' });
+
+        importRowsStore.getState().check(['a'], true);
+
+        expect(importRowsStore.getState().unchecked.size).toBe(0);
+    });
+
+    it('stop being heard when asked', () => {
+        const main = standInMain();
+
+        connectImportRows()();
+
+        expect(main.unsubscribe).toHaveBeenCalledOnce();
+    });
+});

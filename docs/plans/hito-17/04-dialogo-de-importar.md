@@ -52,7 +52,7 @@ buscador: los de `ui`.
 
 La tarjeta nace en `exchange` y la montan las dos apps en el mismo commit.
 
-### [ ] Fase 1: La ventana sabe qué documentos hay y cómo va cada uno
+### [x] Fase 1: La ventana sabe qué documentos hay y cómo va cada uno
 
 **Objetivo.** Las filas que empuja main se ven en la ventana, ordenadas y con sus palabras.
 

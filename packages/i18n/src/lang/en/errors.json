@@ -15,7 +15,7 @@
     "import-other-app": "This workspace file was written by the other Mandor app. Open it there.",
     "format-newer": "This was saved by a newer version of Mandor. Update the app to open it.",
     "import-cancelled": "The import was cancelled.",
-    "import-too-large": "What you picked is too large to import: up to 256 MiB per file and 1 GiB in all.",
+    "import-too-large": "Over 1 GB in total: add fewer at a time",
     "graphql-closed-ack-timeout": "The server did not acknowledge the connection in time. Raise the acknowledgement wait or check the server.",
     "graphql-closed-already-subscribed": "The server closed the connection: an operation with the same id was already running.",
     "graphql-closed-bad-request": "The server closed the connection: it took a message of the connection as malformed.",

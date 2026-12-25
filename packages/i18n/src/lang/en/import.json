@@ -103,6 +103,22 @@
         "variableIsObject": "the variable \"{{name}}\" holds an object or a list and is left out",
         "variableNameUnusable": "the variable \"{{name}}\" has a name Mandor cannot use and is left out"
     },
+    "problem": {
+        "cut": "{{syntax}} cut off at line {{line}}",
+        "broken": "{{syntax}} has an error at line {{line}}",
+        "unknown": "Not a format Mandor reads",
+        "newer": "Written by a newer version of Mandor",
+        "other-app": "It belongs to {{app}}",
+        "refused": "{{format}} does not accept this document",
+        "too-big": "Over 256 MB",
+        "too-slow": "Took too long to read",
+        "too-much-memory": "Needs more memory than there is",
+        "locked": "Another program has the file open",
+        "missing": "The file is gone",
+        "no-room": "The disk is full",
+        "workspace-gone": "The workspace is gone",
+        "failed": "Could not be saved"
+    },
     "reading": "Reading files… {{files}}",
     "rowConflict": "Something else already holds this name. Settle that first.",
     "rowRemoval": "The document no longer carries this, and nothing is deleted from here.",
