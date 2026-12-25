@@ -11,7 +11,9 @@ import { mergeDivergence } from '../../src/sync/merge-divergence.js';
 import { depsOf, request, WORKSPACE } from './merge-fixtures.js';
 import { machinesOf, pending, removeMachines, type TwoMachines } from './two-machines.js';
 
-vi.mock('../../src/origin/origin-runtime.js', () => ({ requestSync: vi.fn() }));
+const announceImport = vi.hoisted(() => vi.fn());
+
+vi.mock('../../src/origin/origin-runtime.js', () => ({ announceImport, requestSync: vi.fn() }));
 
 const TREE = 'workspaces/pagos/collections';
 const COLLECTION = `${TREE}/c1/collection.yaml`;
@@ -32,6 +34,7 @@ let machines: TwoMachines;
 
 afterEach(async () => {
     forgetTexts(machines.mine.root);
+    announceImport.mockClear();
     vi.unstubAllEnvs();
     await removeMachines(machines);
 });
@@ -150,6 +153,20 @@ describe('what one side keeps under a folder the other deleted (keep-folders, fo
         await answer(ITEM, how);
 
         expect(await shared()).toEqual(expected);
+    });
+
+    it('tells the window of the folders that come back with the answer', async () => {
+        await merged(removes('c1/f2'), EDITED);
+        await answer(ITEM, 'theirs');
+
+        expect(announceImport).toHaveBeenCalledWith(
+            machines.mine.root,
+            ['c1/f2/g/i', 'c1/f2', 'c1/f2/g'].map((path) => ({
+                area: 'collections',
+                workspaceId: 'pagos',
+                path,
+            })),
+        );
     });
 
     it('gives the folders their files back for what they added, and asks nothing', async () => {
