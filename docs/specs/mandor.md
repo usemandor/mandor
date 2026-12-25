@@ -63,7 +63,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Dueño del estado          | `main`: el socket vive fuera del renderer                                                                                                                                                       | efímero; solo el historial persiste                                                                                                 |
 | Iniciativa                | ambos lados hablan cuando quieren                                                                                                                                                               | solo el cliente inicia                                                                                                              |
 | Correlación               | no existe por defecto; hay que fabricarla                                                                                                                                                       | intrínseca: la respuesta es de su request                                                                                           |
-| Item de colección         | mensaje sin destino, frame entero; se monta en una conexión que lo sirve                                                                                                                        | request con destino propio                                                                                                          |
+| Item de colección         | mensaje sin destino, frame entero, de WebSocket o de Socket.IO; se monta en la conexión que lo sirve                                                                                            | request con destino propio                                                                                                          |
 | Botón de enviar           | primero en la barra del editor: el mensaje no tiene destino propio                                                                                                                              | en la barra de la URL, junto al destino                                                                                             |
 | Params y URL              | son dos dueños: la URL dice lo suyo y los params encendidos se le suman al conectar                                                                                                             | la barra muestra la URL con las filas encendidas, y escribir en ella edita esas filas; las apagadas y las vacías siguen en su sitio |
 | `{{var}}` resuelve contra | entorno de la conexión                                                                                                                                                                          | entorno del workspace                                                                                                               |
@@ -97,8 +97,12 @@ request; la suscripción GraphQL es transporte de Realtime; gRPC, cuando entre, 
 aunque sea unary.
 
 En Realtime toda conexión abre vacía y vuelve a quedar vacía al cerrar lo montado. El transporte
-decide qué monta: mensajes en WebSocket y Socket.IO, operaciones en GraphQL, que además deja
-escribir una suelta. Abrir un ítem desde Colecciones lo monta en la conexión de la pestaña de
+decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio`
+por Socket.IO y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
+Colecciones la marca de su conexión. Un mensaje de Socket.IO sale como el evento que guarda o, si
+no guarda ninguno, con el nombre del item: el archivo solo escribe `event` cuando difiere del
+nombre, y lo recibido se reconoce con la misma regla. Cada conexión conserva lo montado en cada
+transporte al cambiar de uno a otro. Abrir un ítem desde Colecciones lo monta en la conexión de la pestaña de
 delante si la sirve; si no, en su pestaña propia cuando ya está abierta, en otra conexión abierta
 que la sirva o, sin ninguna, en una pestaña propia. «Enviar» desde esa pestaña ofrece solo las
 conexiones que sirven, las vivas primero, y siempre deja crear una. Montar otro ítem encima o
