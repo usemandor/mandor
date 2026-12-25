@@ -34,7 +34,7 @@ const TURNS = new Map<string, Promise<unknown>>();
 /** Writes the examples of a request from inside a turn that already holds it. */
 export type ExampleWriter = (
     itemResource: string,
-    change: (parts: ExampleParts) => ExampleParts,
+    change: (parts: ExampleParts) => ExampleParts | null,
 ) => Promise<ErrorCode | null>;
 
 /**
@@ -68,14 +68,14 @@ export async function inExampleTurn<T>(
  * The one place that writes the examples of a request, each with the schema of its answer. It
  * reads the file fresh, so what another view saved a moment ago is not stepped on, hands the
  * examples to `change`, and writes back only them. A change that answers `null` found the file
- * without what it was for: nothing is written, and that is what is answered. The request draft in the window and the
- * file's other keys are not its business. Once it is written the tree is read again, so the
- * examples under the request are the ones now on disk. Answers the code of the refusal, or
- * nothing once it is written.
+ * without what it was for: nothing is written, and that is what is answered. The request draft in
+ * the window and the file's other keys are not its business. Once it is written the tree is read
+ * again, so the examples under the request are the ones now on disk. Answers the code of the
+ * refusal, or nothing once it is written.
  */
 export function writeExampleParts(
     itemResource: string,
-    change: (parts: ExampleParts) => ExampleParts,
+    change: (parts: ExampleParts) => ExampleParts | null,
 ): Promise<ErrorCode | null> {
     return inExampleTurn([itemResource], (write) => write(itemResource, change));
 }
