@@ -59,6 +59,24 @@ export function forgetConnectionWrites(scope: WorkspaceScope, connectionId: stri
 }
 
 /**
+ * Drops what is still to be written of a connection about to be deleted, and answers how to take
+ * it back. What was typed since goes over what was held.
+ */
+export function holdConnectionWrites(scope: WorkspaceScope, connectionId: string): () => void {
+    const held = owedConnectionChanges(scope, connectionId);
+
+    forgetConnectionWrites(scope, connectionId);
+
+    return () => {
+        const changes = { ...held, ...owedConnectionChanges(scope, connectionId) };
+
+        if (Object.keys(changes).length > 0) {
+            PENDING.schedule(keyOf(scope, connectionId), { scope, connectionId, changes });
+        }
+    };
+}
+
+/**
  * Sends every connection write still waiting for the typing to stop now, and answers once main
  * has them: the files changed under the window and are about to be read again.
  */
