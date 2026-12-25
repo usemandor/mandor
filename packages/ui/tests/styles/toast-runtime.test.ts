@@ -117,6 +117,19 @@ describe('where the notices float', () => {
         );
     });
 
+    /** In a low window two cards covered the buttons of the tabs, and a notice over them the title. */
+    it('stops the cards under the strip of the tabs, and lower while their side has notices', async () => {
+        const runtime = await cssOf('runtime.css');
+        const noticed = `body:has(${VIEWPORT}[data-position$='right'] > ${TOAST})\n    [data-part='corner-stack']`;
+        const stack = ruleFor(runtime, "[data-part='corner-stack']").replaceAll(/\s+/gu, ' ');
+
+        expect(stack).toContain('var(--mandor-height-titlebar) - var(--mandor-height-strip)');
+        expect(stack).toContain('var(--mandor-corner-notices, 0px)');
+        expect(ruleFor(runtime, noticed)).toContain(
+            '--mandor-corner-notices: calc(4 * var(--mandor-height-header))',
+        );
+    });
+
     /** A notice of one line is as tall as a header: the air is what a control leaves of it. */
     it('stands a notice of one line as tall as a header', async () => {
         const runtime = await cssOf('runtime.css');

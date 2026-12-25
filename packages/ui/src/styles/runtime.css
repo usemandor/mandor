@@ -1276,10 +1276,18 @@ textarea,
     }
 }
 
+/* The notices of their side are never pushed over the tabs nor over a card: the cards leave them
+   the height of a few. */
+body:has([data-part='toast-viewport'][data-position$='right'] > [data-part='toast'])
+    [data-part='corner-stack'] {
+    --mandor-corner-notices: calc(4 * var(--mandor-height-header));
+}
+
 /*
  * The cards of the bottom corner, one over another with the last one started at the bottom. The
  * notices of that corner stand above them, and where they are when there is none. Too tall for the
- * window, each card gives up height and its list scrolls.
+ * window, each card gives up height and its list scrolls: they stop under the strip of the tabs, as
+ * the notices of the top do.
  */
 [data-part='corner-stack'] {
     anchor-name: --mandor-corner-card;
@@ -1291,8 +1299,9 @@ textarea,
     flex-direction: column;
     gap: var(--mandor-gap-control);
     max-block-size: calc(
-        100vh - var(--mandor-height-titlebar) - var(--mandor-height-statusbar) - 2 *
-            var(--mandor-corner-gap)
+        100vh - var(--mandor-height-titlebar) - var(--mandor-height-strip) -
+            var(--mandor-gap-control) - var(--mandor-corner-notices, 0px) -
+            var(--mandor-height-statusbar) - var(--mandor-corner-gap)
     );
     max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
 }
