@@ -23,6 +23,7 @@ import { RESPONSE_ASSERTION_GUEST } from './guest/response-assertion-guest.js';
 import { RESPONSE_BODY_GUEST } from './guest/response-body-guest.js';
 import { RESPONSE_GUEST } from './guest/response-guest.js';
 import { SEND_GUEST } from './guest/send-guest.js';
+import { SEND_PAYLOAD_GUEST } from './guest/send-payload-guest.js';
 import { SOCKET_GUEST } from './guest/socket-guest.js';
 import { TEST_GUEST } from './guest/test-guest.js';
 import { VARIABLES_GUEST } from './guest/variables-guest.js';
@@ -90,6 +91,7 @@ function guestOf(input: ScriptRunInput): string {
         LINES_GUEST,
         REQUEST_GUEST,
         RESPONSE_GUEST,
+        SEND_PAYLOAD_GUEST,
         SEND_GUEST,
         SOCKET_GUEST,
         TEST_GUEST,

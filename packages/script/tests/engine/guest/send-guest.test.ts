@@ -79,7 +79,7 @@ console.log(String(r.text()), String(r.json()));`,
         ).toEqual(['Error: connection refused']);
     });
 
-    it.each([['undefined'], ['null'], ['"text"'], ['{}'], ['{ url: 5 }']])(
+    it.each([['undefined'], ['null'], ['5'], ['{}'], ['{ url: 5 }'], ['{ url: {} }']])(
         'rejects %s without sending anything',
         async (options) => {
             const link = answeringLink(() => okReply('x'));

@@ -39,6 +39,8 @@ const I = {
     hasOwn: uncurry(Object.prototype.hasOwnProperty),
     tag: uncurry(Object.prototype.toString),
     toLower: uncurry(String.prototype.toLowerCase),
+    split: uncurry(String.prototype.split),
+    trim: uncurry(String.prototype.trim),
     then: uncurry(Promise.prototype.then),
     mapGet: uncurry(WeakMap.prototype.get),
     mapSet: uncurry(WeakMap.prototype.set),

@@ -125,6 +125,9 @@ bar. Each line is cut at 4 KiB, and all the output of a run at 1 MiB, with a mar
 `await mandor.sendRequest({ url, method, headers, body })` makes an HTTP or HTTPS call and gives
 back an object shaped like `mandor.response`. A failure rejects with the reason.
 
+- The shape of Postman is read too: a URL as text or `url.raw`, `header` as an object, a list of
+  `{ key, value, disabled }` or `name: value` lines, and a `body` of mode `raw`, `urlencoded` or
+  `graphql`. `formdata`, `file`, `auth`, `proxy` and `certificate` are refused, and nothing is sent.
 - Main makes the call, with the proxy and the client certificates of this machine. The script does
   not choose them and cannot read them. It reaches what you reach, `localhost` included.
 - No secret is resolved in it, no cookie jar is used, and redirects are not followed.

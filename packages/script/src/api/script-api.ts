@@ -115,7 +115,7 @@ function editLines(part: string): ApiEntry[] {
 }
 
 const SEND_OPTIONS =
-    '{ url: string; method?: string; headers?: Record<string, unknown> | { name: string; value: unknown }[]; body?: unknown }';
+    'string | { url: string | { raw: string }; method?: string; headers?: Record<string, unknown> | { name: string; value: unknown }[]; header?: unknown; body?: unknown }';
 
 /** Every name the guest defines, each under what owns it. */
 export const SCRIPT_API: readonly ApiEntry[] = [
