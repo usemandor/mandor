@@ -68,6 +68,24 @@ describe('a resource that moves or disappears on disk', () => {
         });
     });
 
+    /** The section of each strip is remembered by the address of what it draws. */
+    it('keeps the section of what moved, of each of its strips and of what hangs from it', () => {
+        const api = store();
+
+        api.getState().setSection(IN_FOLDER, 'auth');
+        api.getState().setSection(ITEM, 'headers');
+        api.getState().setSection(`${ITEM} response`, 'cookies');
+        api.getState().setSection(NOTES, 'preview');
+        api.getState().moveResource(IN_FOLDER, IN_ARCHIVE);
+
+        expect(api.getState().sections).toEqual({
+            [IN_ARCHIVE]: 'auth',
+            [ARCHIVED]: 'headers',
+            [`${ARCHIVED} response`]: 'cookies',
+            [NOTES]: 'preview',
+        });
+    });
+
     it('says nothing about a resource no tab of the window is looking at', () => {
         const api = store();
 

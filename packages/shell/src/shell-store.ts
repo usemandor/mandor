@@ -12,7 +12,7 @@ import { closedAfter, closedMoved, closedWithout } from './tab/closed-tabs.js';
 import { recencyOf } from './tab/tab-recency.js';
 import { tabHistoryActionsFor, type TabHistoryActions } from './tab/tab-history-actions.js';
 import { moveResourceFor } from './resource/resource-move-action.js';
-import { openSections } from './sidebar/open-sections.js';
+import { movedSections, openSections } from './sidebar/open-sections.js';
 import { loadSessionInto } from './session/session-load.js';
 import { initialShellData, type ShellData } from './shell-data.js';
 import { conflictsActionsFor, type ConflictsActions } from './conflicts.slice.js';
@@ -130,7 +130,10 @@ function actionsFor(
         loadSession: loadSessionInto(mainBridge, get, set),
         moveResource: (from, to) => {
             moveResource(from, to);
-            set((state) => ({ closedTabs: closedMoved(state.closedTabs, from, to) }));
+            set((state) => ({
+                closedTabs: closedMoved(state.closedTabs, from, to),
+                sections: movedSections(state.sections, from, to),
+            }));
         },
         /** A file deleted under the app leaves its tabs open, marked as looking at nothing. */
         removeResource: (resource) => {
