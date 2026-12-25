@@ -6,7 +6,14 @@ import {
     type Variable,
     type Workspace,
 } from '@mandor/schema';
-import { readEnvironment, readFolderChain, readGlobals, readWorkspace } from '@mandor/store-fs';
+import {
+    environmentFile,
+    readEnvironment,
+    readFolderChain,
+    readGlobals,
+    readTextOrNull,
+    readWorkspace,
+} from '@mandor/store-fs';
 import {
     chainValues,
     composeScope,
@@ -114,14 +121,33 @@ export function variableScopeOf(
 
 /**
  * The environment that rules a resolution: the one chosen and, with none, the default of the
- * workspace, as the window picks it too.
+ * workspace, as the window picks it too. One whose file does not exist was deleted, here or on
+ * another machine, and counts as not chosen; one that exists and cannot be read refuses later.
  */
 export async function rulingEnvironmentId(
     root: string,
     workspaceId: string,
     chosen: string | null,
 ): Promise<string | null> {
-    return chosen ?? effectiveEnvironment(null, await workspaceOf(root, workspaceId));
+    if (chosen !== null && (await hasEnvironment(root, workspaceId, chosen))) {
+        return chosen;
+    }
+
+    const preset = effectiveEnvironment(null, await workspaceOf(root, workspaceId));
+
+    if (preset !== null && (await hasEnvironment(root, workspaceId, preset))) {
+        return preset;
+    }
+
+    return null;
+}
+
+async function hasEnvironment(
+    root: string,
+    workspaceId: string,
+    environmentId: string,
+): Promise<boolean> {
+    return (await readTextOrNull(environmentFile(root, workspaceId, environmentId))) !== null;
 }
 
 /** What the globals give a url, the secret values included: the level below the environment. */

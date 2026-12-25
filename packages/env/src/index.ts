@@ -23,6 +23,7 @@ export { ScriptVariableCommands } from './components/commands/ScriptVariableComm
 export { withNewLine, type EntryLine } from './lib/entry-line.js';
 export { workspaceEnvironmentEntries } from './lib/workspace-environment-entries.js';
 export { openManagedEnvironments } from './managed-environments.js';
+export { rulingEnvironmentId } from './lib/ruling-environment.js';
 export { useEditorVariables } from './hooks/useEditorVariables.js';
 export { useVariableScope } from './hooks/useVariableScope.js';
 export { listedVariables, type ListedVariable } from './lib/listed-variables.js';

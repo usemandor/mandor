@@ -1,4 +1,4 @@
-import { envStore } from '@mandor/env';
+import { envStore, rulingEnvironmentId } from '@mandor/env';
 import { useIntrospectedSchema } from '@mandor/graphql-editor';
 import type { SendableItem } from '@mandor/schema';
 import { useStore } from 'zustand';
@@ -23,7 +23,7 @@ export function useGraphqlSchema(
     // A request saved nowhere has no path in a collection, and it asks and reads all the same.
     const itemPath = parts?.path ?? null;
     const environmentId = useStore(envStore, (state) =>
-        workspaceId === undefined ? null : (state.activeEnvironmentIds[workspaceId] ?? null),
+        workspaceId === undefined ? null : rulingEnvironmentId(state, workspaceId, undefined),
     );
     const place =
         workspaceId === undefined

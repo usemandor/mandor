@@ -12,6 +12,7 @@ import { GLOBALS_ROW } from '../src/lib/globals-row.js';
 
 const AFTER_DEBOUNCE = 1000;
 const LOCAL = createEnvironment({ id: 'local', name: 'Local' });
+const OTHER = createEnvironment({ id: 'other', name: 'Other' });
 const HOST = { name: 'host', value: 'api.local', enabled: true, secret: false };
 
 function Wrapper({ children }: { children: ReactNode }) {
@@ -66,7 +67,10 @@ describe('the globals in the environments dialog', () => {
     });
 
     it('say that a script set another value in the environment in use, and no other', () => {
-        envStore.setState({ activeEnvironmentIds: { payments: 'local' } });
+        envStore.setState({
+            activeEnvironmentIds: { payments: 'local' },
+            environments: [LOCAL, OTHER],
+        });
 
         const { showScriptVariables } = envStore.getState();
 

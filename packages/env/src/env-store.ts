@@ -94,7 +94,10 @@ function actionsFor(
 
             await reload(workspaceId);
 
-            if (get().activeEnvironmentIds[workspaceId] === undefined) {
+            const chosen = get().activeEnvironmentIds[workspaceId];
+
+            // A choice naming an environment that is gone is no choice: the new one takes it.
+            if (!get().environments.some((each) => each.id === chosen)) {
                 await setActive(workspaceId, result.value.id);
             }
 

@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { envStore } from '../../env-store.js';
 import { useEnvironments } from '../../hooks/useEnvironments.js';
 import { useWorkspaceAuth } from '../../hooks/useWorkspaceAuth.js';
+import { rulingEnvironmentId } from '../../lib/ruling-environment.js';
 import { onWorkspaceAuthRequested } from '../../lib/workspace-auth-request.js';
 import { AuthEditor } from './AuthEditor.js';
 
@@ -57,10 +58,10 @@ function OpenAuthDialog({ onClose, placements, schemes }: OpenAuthDialogProps) {
     const notifyFailure = useFailureToast();
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
     const environments = useEnvironments();
-    const activeEnvironmentId = useStore(envStore, (state) =>
-        workspaceId === null ? undefined : state.activeEnvironmentIds[workspaceId],
+    const rulingId = useStore(envStore, (state) =>
+        workspaceId === null ? null : rulingEnvironmentId(state, workspaceId, undefined),
     );
-    const environment = environments.find((entry) => entry.id === activeEnvironmentId);
+    const environment = environments.find((entry) => entry.id === rulingId);
     const { auth, setAuth } = useWorkspaceAuth(workspaceId);
 
     const fail = (code: ErrorCode): void => {
@@ -86,7 +87,7 @@ function OpenAuthDialog({ onClose, placements, schemes }: OpenAuthDialogProps) {
             <DialogBody>
                 <AuthEditor
                     environment={environment}
-                    environmentId={activeEnvironmentId ?? null}
+                    environmentId={rulingId}
                     inheritable={false}
                     onChange={(next) => {
                         setAuth(next ?? null, fail);

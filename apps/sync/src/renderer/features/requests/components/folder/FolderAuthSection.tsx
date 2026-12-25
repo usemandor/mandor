@@ -3,6 +3,7 @@ import {
     AuthEditor,
     envStore,
     folderOfResource,
+    rulingEnvironmentId,
     scheduleFolderSettingsWrite,
     useFolderChain,
 } from '@mandor/env';
@@ -28,7 +29,7 @@ export function FolderAuthSection(): ReactNode {
     const path = place?.path ?? null;
     const chain = useFolderChain(workspaceId, path);
     const environmentId = useStore(envStore, (state) =>
-        workspaceId === null ? null : (state.activeEnvironmentIds[workspaceId] ?? null),
+        workspaceId === null ? null : rulingEnvironmentId(state, workspaceId, undefined),
     );
     const owner = inheritedAuth(authChainOf(chain.slice(1)));
     const ownerLabel = useInheritedAuthLabel(owner);
