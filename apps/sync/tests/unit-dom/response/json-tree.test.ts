@@ -76,4 +76,18 @@ describe('json-tree', () => {
         expect([...openAfter(open, '/a', false)]).toEqual([]);
         expect([...open]).toEqual(['/a']);
     });
+
+    it('shows every number as the document wrote it', () => {
+        const document = parsedJson('[12345678901234567890,9007199254740993,1.10,1e400,-0]');
+        const lines = jsonLines(document?.value, new Set());
+
+        expect(lines.map((line) => scalarText(line.value))).toEqual([
+            '12345678901234567890',
+            '9007199254740993',
+            '1.10',
+            '1e400',
+            '-0',
+        ]);
+        expect(lines.map((line) => scalarKindOf(line.value))).toEqual(Array(5).fill('number'));
+    });
 });

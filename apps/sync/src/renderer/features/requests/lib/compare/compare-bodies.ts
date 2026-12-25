@@ -1,3 +1,5 @@
+import { readJson } from '../../../../response/lib/written-json.js';
+
 import { compareValues } from './compare-values.js';
 
 export type BodyComparison = {
@@ -12,7 +14,7 @@ type Parsed = { ok: true; value: unknown } | { ok: false };
 
 function parsed(text: string): Parsed {
     try {
-        return { ok: true, value: JSON.parse(text) as unknown };
+        return { ok: true, value: readJson(text) };
     } catch {
         return { ok: false };
     }
