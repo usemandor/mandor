@@ -168,7 +168,8 @@ describe('an onMessage on the frame that arrived', () => {
             onMessage('await mandor.sendRequest({ url: "http://127.0.0.1:1" });'),
         );
 
-        expect(note?.error).toBeDefined();
+        // Refused because there is nothing to call, not because the address refused the call.
+        expect(note?.error?.message).toContain('not a function');
     });
 
     it('leaves the socket to the person when the script fails, and says so', async () => {

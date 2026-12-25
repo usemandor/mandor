@@ -8,16 +8,19 @@ import { GRAPHQL_RESPONSE_ACCEPT } from '@mandor/schema';
 import { requestBodyBytes } from '../../src/request/request-body-bytes.js';
 import type { ResolvedBody } from '../../src/request/request-templates.js';
 
+/** Holds the repo and what sits beside it, outside of it. */
+let base: string;
 let root: string;
 
 beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'mandor-body-bytes-'));
-    await mkdir(join(root, 'files'));
+    base = await mkdtemp(join(tmpdir(), 'mandor-body-bytes-'));
+    root = join(base, 'repo');
+    await mkdir(join(root, 'files'), { recursive: true });
     await writeFile(join(root, 'files', 'logo.png'), Buffer.from([137, 80, 78, 71]));
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(base, { recursive: true, force: true });
 });
 
 function send(body: ResolvedBody, headers: [string, string][] = []) {
@@ -110,8 +113,10 @@ describe('the bytes and the content type of a request body', () => {
     });
 
     it('fails when a file of the form is outside the repo', async () => {
+        await writeFile(join(base, 'x'), 'not of the repo', 'utf8');
+
         await expect(
             send({ type: 'form', fields: [{ key: 'f', value: '../x', kind: 'file' }] }),
-        ).rejects.toThrow();
+        ).rejects.toThrow('outside what a request may send');
     });
 });
