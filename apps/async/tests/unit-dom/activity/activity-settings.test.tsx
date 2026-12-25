@@ -41,6 +41,8 @@ describe('how much activity a connection keeps, as the settings say', () => {
 
         const choice = await screen.findByRole('combobox', { name: 'Entries kept per connection' });
 
+        expect(screen.getByRole('combobox', { name: 'Activity memory' })).toHaveTextContent('2 MB');
+
         fireEvent.keyDown(choice, { key: 'ArrowDown' });
         fireEvent.click(await screen.findByRole('option', { name: '200 entries' }));
 
