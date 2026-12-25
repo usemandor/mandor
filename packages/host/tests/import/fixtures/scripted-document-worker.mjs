@@ -48,11 +48,17 @@ const SCRIPTS = {
         read(name);
         process.exit(0);
     },
+    // Breaks when told, not on its own: the answer and the failure travel apart, and one sent
+    // right behind the other could arrive first.
     'breaks later': (name) => {
-        read(name);
-        setImmediate(() => {
+        const told = new BroadcastChannel('scripted-document-worker');
+
+        told.onmessage = () => {
+            told.close();
             throw new Error('late');
-        });
+        };
+
+        read(name);
     },
 };
 

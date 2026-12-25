@@ -69,6 +69,11 @@ describe('one thread that reads documents', () => {
         });
 
         await expect(ask(reader, 'breaks later')).resolves.toMatchObject({ kind: 'read' });
+
+        const tell = new BroadcastChannel('scripted-document-worker');
+
+        tell.postMessage('break');
         await expect(ended).resolves.toBe('ended');
+        tell.close();
     });
 });
