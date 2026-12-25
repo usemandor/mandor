@@ -207,7 +207,7 @@ async function answered(
 
         return { place: entry.place, route: entry.route, ok: true };
     } catch (error) {
-        return refused(entry, reasonOf(error));
+        return { ...refused(entry, reasonOf(error)), ...codeOf(error) };
     }
 }
 
@@ -215,6 +215,12 @@ async function answered(
 async function written(applying: Applying, entry: WritableEntry): Promise<void> {
     await applying.keep(entry);
     await writeEntry(applying.root, applying.workspaceId, entry, applying.overEdits);
+}
+
+function codeOf(error: unknown): { code?: string } {
+    return error instanceof Error && 'code' in error && typeof error.code === 'string'
+        ? { code: error.code }
+        : {};
 }
 
 /** A folder an import may not touch has a code of its own; any other failure says what it said. */

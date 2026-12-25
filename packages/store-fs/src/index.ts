@@ -175,6 +175,7 @@ export type { ApplyImportOptions, KeepSecretsOf } from './import/apply-import-pl
 export { openStage, dropStage, type ImportStage } from './import/import-stage.js';
 export {
     stageImportPlan,
+    staysOutside,
     type SettledImport,
     type StageAsk,
     type StagedImport,

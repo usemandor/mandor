@@ -221,7 +221,7 @@ contains packages/host/src/runtime/register-handlers.ts "registerImportTrayHandl
 
 **Cierre.** Prueba con mil archivos: una respuesta inmediata y menos de cincuenta empujes.
 
-### [ ] Fase 4: La cola escribe, se detiene y reintenta
+### [x] Fase 4: La cola escribe, se detiene y reintenta
 
 **Objetivo.** Empezar con 28 documentos los mete todos, tres a la vez, y lo que falla dice por qué.
 

@@ -3,8 +3,8 @@ import {
     importPlan,
     leaveOutUnstored,
     resourcesInScope,
+    type ArrivingCollection,
     type Degradation,
-    type ImportResource,
     type InteropFormat,
     type InteropRead,
     type InteropScope,
@@ -51,10 +51,19 @@ export function notesOf(
     return [...once.values()].slice(0, NOTES_KEPT);
 }
 
-function arrivingCollections(resources: readonly ImportResource[]) {
-    return resources
-        .filter((resource) => resource.place === 'collection')
-        .map(({ route, name, origin }) => ({ document: '', route, name, origin }));
+/** What a document brings that a workspace may already hold, kept to compare it later. */
+export type Arrivals = {
+    collections: Omit<ArrivingCollection, 'document'>[];
+    environments: string[];
+};
+
+export function arrivalsOf({ resources }: InteropRead): Arrivals {
+    const of = (place: ResourcePlace) => resources.filter((resource) => resource.place === place);
+
+    return {
+        collections: of('collection').map(({ route, name, origin }) => ({ route, name, origin })),
+        environments: of('environment').map((resource) => resource.route),
+    };
 }
 
 /**
@@ -62,24 +71,23 @@ function arrivingCollections(resources: readonly ImportResource[]) {
  * an earlier import of it wrote, or an environment of the same route. A new workspace holds
  * nothing, and one that cannot be read is said to hold nothing.
  */
-export async function isHere(root: string, door: ImportDoor, read: InteropRead): Promise<boolean> {
+export async function isHere(root: string, door: ImportDoor, arrivals: Arrivals): Promise<boolean> {
     if (door.scope === 'workspace') {
         return false;
     }
 
     try {
         const standing = await standingCollections(root, door.workspaceId);
+        const arriving = arrivals.collections.map((each) => ({ ...each, document: '' }));
 
-        if (collectionHomes(arrivingCollections(read.resources), standing).size > 0) {
+        if (collectionHomes(arriving, standing).size > 0) {
             return true;
         }
 
         const { environments } = await listEnvironments(root, door.workspaceId);
         const routes = new Set(environments.map((environment) => environment.id));
 
-        return read.resources.some(
-            (resource) => resource.place === 'environment' && routes.has(resource.route),
-        );
+        return arrivals.environments.some((route) => routes.has(route));
     } catch {
         return false;
     }

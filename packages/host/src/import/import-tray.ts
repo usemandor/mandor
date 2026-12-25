@@ -8,7 +8,7 @@ import type { ActiveRepo } from '../origin/active-repo.js';
 import type { ArrivingDocument } from './arriving-documents.js';
 import type { DocumentReaders } from './document-readers.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
-import { holdsOf, isHere, notesOf } from './read-facts.js';
+import { arrivalsOf, holdsOf, isHere, notesOf, type Arrivals } from './read-facts.js';
 import { createReadMemory, type ReadMemory } from './read-memory.js';
 import { createRowPushes, type RowPushes } from './row-pushes.js';
 import type { DocumentRead } from './serve-document-reads.js';
@@ -20,6 +20,8 @@ export type TrayEntry = ArrivingDocument & {
     origin: ActiveRepo;
     row: ImportRow;
     reading: AbortController;
+    /** What it brings that a workspace may hold, once read. */
+    arrivals?: Arrivals | undefined;
 };
 
 export type ImportTray = {
@@ -29,7 +31,9 @@ export type ImportTray = {
     update: (id: string, patch: Partial<ImportRow>) => void;
     /** What a document holds, from memory or read again; it is not remembered twice. */
     read: (entry: TrayEntry) => Promise<DocumentRead>;
-    /** Reads it again from its source, as a row that failed asks. */
+    /** Forgets what was read of it, so writing it again takes what its source holds now. */
+    unread: (id: string) => void;
+    /** Reads again a row that could not be read. */
     reread: (id: string) => void;
     /** Takes documents out of the list; one being written stays. */
     forget: (ids: readonly string[]) => void;
@@ -97,6 +101,7 @@ export function createImportTray(deps: ImportTrayDeps): ImportTray {
             update(tray, id, patch);
         },
         read: (entry) => readEntry(tray, entry),
+        unread: tray.memory.drop,
         reread: (id) => {
             const entry = entries.get(id);
 
@@ -186,6 +191,7 @@ async function settleRead(tray: Tray, entry: TrayEntry): Promise<void> {
 
     if (read.kind === 'read') {
         tray.memory.keep(id, read, entry.bytes);
+        entry.arrivals = arrivalsOf(read.read);
         update(tray, id, await factsOf(tray, entry, read));
 
         return;
@@ -221,7 +227,7 @@ async function factsOf(
         name: read.name,
         format: format.label,
         holds: holdsOf(format, read),
-        here: await isHere(entry.origin.root, entry.door, read),
+        here: await isHere(entry.origin.root, entry.door, arrivalsOf(read)),
         notes: notesOf(read, entry.door.scope, tray),
     };
 }

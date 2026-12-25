@@ -129,9 +129,15 @@ async function run(
     // The workers of scripts outlive a window, like the approvals: they close when the run ends.
     const scripts = await openScripts(userDataDir, layout.scriptWorker, logger);
     // The list of documents outlives a window too: what is being written goes on without one.
-    const imports = openImports({ ...config, importWorker: layout.importWorker, logger });
+    const imports = openImports({
+        ...config,
+        importWorker: layout.importWorker,
+        userDataDir,
+        language: started.holder.language,
+        logger,
+    });
     const owned = { about, appearance, cspNonce, logger, scripts, update, userDataDir };
-    const deps = { ...started, ...owned, importTray: imports.tray };
+    const deps = { ...started, ...owned, imports };
     const options = { ...config, ...layout, entryUrl: renderer.entryUrl };
     const session = createOneSession(
         () => openSession(options, deps),
@@ -148,7 +154,7 @@ type OpenDeps = Pick<
     HandlerDeps,
     'about' | 'appearance' | 'holder' | 'logger' | 'scripts' | 'timeline' | 'update' | 'userDataDir'
 > &
-    Pick<HandlerDeps, 'importTray'> & {
+    Pick<HandlerDeps, 'imports'> & {
         cspNonce: string;
     };
 

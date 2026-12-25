@@ -5,6 +5,8 @@
     "chooseFolder": "Choose folder",
     "consoleFiles": "Files: {{names}}",
     "consoleSource": "Import",
+    "copyName": "{{name}} (copy)",
+    "copyNameNumbered": "{{name}} (copy {{number, number}})",
     "dropTitle": "Drop the document here",
     "formatUnknown": "Mandor does not read this file. It takes: {{formats}}.",
     "graphqlSchemaName": "GraphQL schema",

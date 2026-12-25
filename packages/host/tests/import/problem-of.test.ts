@@ -3,7 +3,7 @@ import { FormatVersionError } from '@mandor/schema';
 import { PickTooLargeError, WorkspaceGoneError } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
-import { faultOf, problemOf } from '../../src/import/problem-of.js';
+import { faultOf, problemOf, problemOfRefused } from '../../src/import/problem-of.js';
 
 function systemError(code: string): Error {
     return Object.assign(new Error(`${code}: open 'C:\\Users\\ana\\api.json'`), { code });
@@ -72,5 +72,21 @@ describe('why a document did not get in', () => {
         expect(fault).toContain('problem-of.test');
         expect(fault).not.toContain('token=abc');
         expect(faultOf(systemError('ENOENT'))).toBeUndefined();
+    });
+});
+
+describe('why an entry of a document could not be written', () => {
+    const entry = { place: 'item', route: 'api/one', ok: false } as const;
+
+    it('goes by the code of the system, or else by the name of what was thrown', () => {
+        expect(problemOfRefused({ ...entry, code: 'EBUSY' })).toEqual({ code: 'locked' });
+        expect(problemOfRefused({ ...entry, code: 'EISDIR' })).toEqual({
+            code: 'failed',
+            detail: 'EISDIR',
+        });
+        expect(problemOfRefused({ ...entry, reason: 'TypeError: token=abc' })).toEqual({
+            code: 'failed',
+            detail: 'TypeError',
+        });
     });
 });

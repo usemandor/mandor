@@ -20,7 +20,7 @@ import {
 import { readOrder, writeOrder } from '../../src/collection/collection-order.js';
 import { dropStage, openStage } from '../../src/import/import-stage.js';
 import { landStage } from '../../src/import/land-stage.js';
-import { stageImportPlan } from '../../src/import/stage-import-plan.js';
+import { stageImportPlan, staysOutside } from '../../src/import/stage-import-plan.js';
 import { WorkspaceGoneError } from '../../src/import/workspace-gone-error.js';
 import { collection, folder, item, of } from './shop-import.js';
 import { treeOf } from './tree-of.js';
@@ -162,8 +162,19 @@ describe('a document staged apart and landed whole', () => {
         const settled = await brought(await planOf(FIRST).then((plan) => withKind(plan, broken)));
 
         expect(settled.places).toEqual([]);
+        expect(settled.refused).toMatchObject({ place: 'item', ok: false });
         expect(settled.applied.filter((each) => each.ok)).toEqual([]);
         expect(await treeOf(root)).toEqual(before);
+    });
+
+    it('is put together outside the turn only when it just adds', async () => {
+        const first = await planOf(FIRST);
+
+        expect(staysOutside(first)).toBe(true);
+        await brought(first);
+        expect(staysOutside(await planOf([collection(), item('api/a', 'https://two/a')]))).toBe(
+            false,
+        );
     });
 
     it('lands nothing when the collection it adds appeared meanwhile', async () => {

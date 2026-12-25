@@ -10,6 +10,9 @@ describe('what importing keeps for a whole run', () => {
             stores: [],
             folderSettings: [],
             importWorker: 'import-worker.js',
+            kind: 'sync',
+            userDataDir: 'user-data',
+            language: () => 'en',
             logger: { log: () => undefined, flush: () => Promise.resolve() },
         });
 

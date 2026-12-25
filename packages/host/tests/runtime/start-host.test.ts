@@ -58,6 +58,7 @@ vi.mock('../../src/origin/open-local-origin.js', () => ({
     }),
 }));
 vi.mock('../../src/origin/origin-runtime.js', () => ({
+    announceImport: vi.fn(),
     bindRuntimeWindow: vi.fn(() => vi.fn()),
     closeOriginRuntime: vi.fn(),
     requestSync: vi.fn(),

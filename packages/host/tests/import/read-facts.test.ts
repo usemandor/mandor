@@ -9,7 +9,7 @@ import {
 } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
-import { holdsOf, isHere, notesOf } from '../../src/import/read-facts.js';
+import { arrivalsOf, holdsOf, isHere, notesOf } from '../../src/import/read-facts.js';
 import { fixtureFormat } from '../interop/fixture-format.js';
 import { copiedRepo } from '../support/copied-repo.js';
 
@@ -66,10 +66,16 @@ describe('what a read says of its document', () => {
     it('says a workspace holds nothing of a document it never took', async () => {
         const root = await repo();
 
-        await expect(isHere(root, door, readOf(collection))).resolves.toBe(false);
-        await expect(isHere(root, { scope: 'workspace' }, readOf(collection))).resolves.toBe(false);
+        await expect(isHere(root, door, arrivalsOf(readOf(collection)))).resolves.toBe(false);
         await expect(
-            isHere(root, { scope: 'collection', workspaceId: 'gone' }, readOf(collection)),
+            isHere(root, { scope: 'workspace' }, arrivalsOf(readOf(collection))),
+        ).resolves.toBe(false);
+        await expect(
+            isHere(
+                root,
+                { scope: 'collection', workspaceId: 'gone' },
+                arrivalsOf(readOf(collection)),
+            ),
         ).resolves.toBe(false);
     });
 
@@ -85,7 +91,7 @@ describe('what a read says of its document', () => {
 
         await applyImportPlan(root, 'shop', plan);
 
-        await expect(isHere(root, door, read)).resolves.toBe(true);
+        await expect(isHere(root, door, arrivalsOf(read))).resolves.toBe(true);
     });
 
     it('finds an environment of the same route', async () => {
@@ -93,6 +99,8 @@ describe('what a read says of its document', () => {
 
         await writeEnvironment(root, 'shop', createEnvironment({ id: 'prod', name: 'Prod' }));
 
-        await expect(isHere(root, door, readOf(placed('environment', 'prod')))).resolves.toBe(true);
+        await expect(
+            isHere(root, door, arrivalsOf(readOf(placed('environment', 'prod')))),
+        ).resolves.toBe(true);
     });
 });

@@ -16,14 +16,18 @@ import { applyImportPlan, inApplyOrder, type ApplyImportOptions } from './apply-
 import { arrangeAdded } from './arrange-added.js';
 import type { ImportStage } from './import-stage.js';
 import { isThere } from './recover-stages.js';
-import { placesOf } from './staged-places.js';
+import { changes, placesOf } from './staged-places.js';
 import { WorkspaceGoneError } from './workspace-gone-error.js';
 
 /** A plan to put together, and how to apply it. */
 export type StageAsk = { root: string; workspaceId: string; plan: ImportPlan } & ApplyImportOptions;
 
-/** The places to land, and one answer per entry of the plan. */
-export type SettledImport = { places: string[]; applied: AppliedResource[] };
+/** The places to land, one answer per entry of the plan, and what failed the document whole. */
+export type SettledImport = {
+    places: string[];
+    applied: AppliedResource[];
+    refused?: AppliedResource | undefined;
+};
 
 export type StagedImport = {
     /** Writes what depends on what is already there and answers the places that change. In the turn of the repo. */
@@ -46,15 +50,29 @@ type Apart = { collections: Set<string>; entries: ImportPlanEntry[]; answers: An
  * and hands back the rest of the work for the turn of the repo.
  */
 export async function stageImportPlan(stage: ImportStage, ask: StageAsk): Promise<StagedImport> {
-    const collections = new Set(
-        ask.plan.entries
-            .filter((entry) => entry.place === 'collection' && entry.class === 'add')
-            .map((entry) => entry.route),
-    );
+    const collections = addedIn(ask.plan);
     const entries = ask.plan.entries.filter((entry) => hangsFrom(collections, entry));
     const answers = await answered(stage, ask, entries);
 
     return { settle: () => settle(stage, ask, { collections, entries, answers }) };
+}
+
+/**
+ * Whether all a plan writes hangs from collections it adds: nothing that stands takes part, so it
+ * can be put together before the turn of the repo.
+ */
+export function staysOutside(plan: ImportPlan): boolean {
+    const added = addedIn(plan);
+
+    return plan.entries.every((entry) => !changes(entry) || hangsFrom(added, entry));
+}
+
+function addedIn(plan: ImportPlan): Set<string> {
+    return new Set(
+        plan.entries
+            .filter((entry) => entry.place === 'collection' && entry.class === 'add')
+            .map((entry) => entry.route),
+    );
 }
 
 function collectionOf(entry: ImportPlanEntry): string {
@@ -86,8 +104,10 @@ async function settle(stage: ImportStage, ask: StageAsk, apart: Apart): Promise<
     await assertWorkspace(stage, ask);
     await refuseTaken(ask, apart);
 
-    if (failed(apart.answers)) {
-        return nothing(plan, apart.answers);
+    const early = failure(apart.answers);
+
+    if (early !== undefined) {
+        return nothing(plan, apart.answers, early);
     }
 
     const places = placesOf(root, workspaceId, plan.entries);
@@ -99,8 +119,10 @@ async function settle(stage: ImportStage, ask: StageAsk, apart: Apart): Promise<
 
     await listAdded(stage, ask, apart, answers);
 
-    if (failed(answers)) {
-        return nothing(plan, answers);
+    const refused = failure(answers);
+
+    if (refused !== undefined) {
+        return nothing(plan, answers, refused);
     }
 
     return { places: [...places.copied, ...places.dropped], applied: inOrder(plan, answers) };
@@ -175,8 +197,8 @@ async function listAdded(
     }
 }
 
-function failed(answers: Answers): boolean {
-    return [...answers.values()].some((answer) => !answer.ok && !SPARED.has(answer.reason ?? ''));
+function failure(answers: Answers): AppliedResource | undefined {
+    return [...answers.values()].find((answer) => !answer.ok && !SPARED.has(answer.reason ?? ''));
 }
 
 function inOrder(plan: ImportPlan, answers: Answers): AppliedResource[] {
@@ -184,12 +206,12 @@ function inOrder(plan: ImportPlan, answers: Answers): AppliedResource[] {
 }
 
 /** No place changes, so no entry answers that it went in. */
-function nothing(plan: ImportPlan, answers: Answers): SettledImport {
+function nothing(plan: ImportPlan, answers: Answers, refused: AppliedResource): SettledImport {
     for (const entry of plan.entries) {
         if (answers.get(entry)?.ok !== false) {
             refuse(answers, entry, 'not-landed');
         }
     }
 
-    return { places: [], applied: inOrder(plan, answers) };
+    return { places: [], applied: inOrder(plan, answers), refused };
 }

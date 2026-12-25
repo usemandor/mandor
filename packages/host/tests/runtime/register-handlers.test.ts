@@ -64,13 +64,16 @@ function depsWith(handlers: readonly AppHandlers[]) {
         stores: [],
         folderSettings: [],
         importWorker: 'import-worker.js',
-        importTray: openImports({
+        imports: openImports({
             formats: [],
             stores: [],
             folderSettings: [],
             importWorker: 'import-worker.js',
+            kind: 'sync',
+            userDataDir: 'user-data',
+            language: () => 'en',
             logger: { log: () => undefined, flush: () => Promise.resolve() },
-        }).tray,
+        }),
         scripts: { ...scripts, variables: { ...variables, opened: Promise.resolve() } },
     };
 }

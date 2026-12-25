@@ -4,7 +4,7 @@ import type { ScriptVariables } from '@mandor/runner';
 
 import type { AboutHandlerDeps } from '../about/about.handlers.js';
 import type { AppearanceHandlerDeps } from '../window/appearance.handlers.js';
-import type { ImportTray } from '../import/import-tray.js';
+import type { Imports } from '../import/open-imports.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import type { PushTarget } from '../ipc/push-to-window.js';
 import type { Logger } from '../log/create-logger.js';
@@ -52,7 +52,7 @@ export type HandlerDeps = {
     /** The bundle every import reads its files in: a worker that a document cannot stop. */
     importWorker: string;
     /** The list of documents being imported, which outlives the window. */
-    importTray: ImportTray;
+    imports: Pick<Imports, 'tray' | 'queue'>;
     /** What this machine approved, whether scripts run at all, their workers and what they set. */
     scripts: HostScripts;
     /** The kinds of leaf this app keeps; an import leaves out the others with their reason. */

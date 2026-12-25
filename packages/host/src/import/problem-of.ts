@@ -1,4 +1,4 @@
-import { FormatInputError, ImportOtherAppError } from '@mandor/interop-core';
+import { FormatInputError, ImportOtherAppError, type AppliedResource } from '@mandor/interop-core';
 import type { ImportProblem } from '@mandor/ipc';
 import { FormatVersionError } from '@mandor/schema';
 import { PickTooLargeError, WorkspaceGoneError } from '@mandor/store-fs';
@@ -68,6 +68,15 @@ export function problemOf(error: unknown, at: ProblemContext = {}): ImportProble
     }
 
     return { code: 'failed', detail: code ?? (error instanceof Error ? error.name : 'Error') };
+}
+
+/** Why the write of an entry did not land: by its code, or else by the name of what was thrown. */
+export function problemOfRefused({ code, reason = '' }: AppliedResource): ImportProblem {
+    const known = BY_CODE.get(code ?? '');
+
+    return known === undefined
+        ? { code: 'failed', detail: code ?? reason.split(':', 1).join('') }
+        : { code: known };
 }
 
 /**

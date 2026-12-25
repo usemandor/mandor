@@ -97,6 +97,13 @@ function pushChanges(changes: ChangedEntity[]): void {
     }
 }
 
+/** Tells the window what an import wrote, when it wrote into the origin on screen. */
+export function announceImport(root: string, changes: ChangedEntity[]): void {
+    if (running?.root === root) {
+        pushChanges(changes);
+    }
+}
+
 /**
  * Starts what the open origin needs alive while the window works in it: the watcher of its
  * files and, when it is told how to reach its remote, the loop that keeps the two in step. The

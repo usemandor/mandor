@@ -3,6 +3,8 @@ import {
     CHANNELS,
     importAddRequestSchema,
     importForgetRequestSchema,
+    importRetryRequestSchema,
+    importStartRequestSchema,
     success,
     type ImportAddRequest,
     type ImportAdded,
@@ -16,10 +18,12 @@ import { pushToWindow, type PushTarget } from '../ipc/push-to-window.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { arrivingDocuments, type Arrival } from './arriving-documents.js';
 import type { ChooseDocument } from './choose-document.js';
+import type { ImportQueue } from './import-queue.js';
 import type { ImportTray } from './import-tray.js';
 
 export type ImportTrayHandlerDeps = {
     tray: ImportTray;
+    queue: ImportQueue;
     formats: readonly InteropFormat[];
     chooseDocument: ChooseDocument;
     /** The window that hears the rows. */
@@ -28,7 +32,7 @@ export type ImportTrayHandlerDeps = {
 
 /**
  * The channels of the list of documents: add to it from a dialog or from what was dropped, ask it
- * again and take documents out. Rows that change are pushed for as long as the window is there.
+ * again, take documents out, and start, stop and retry the writing of them. Rows that change are pushed for as long as the window is there.
  */
 export function registerImportTrayHandlers(
     ipc: HandlerIpc,
@@ -50,13 +54,44 @@ export function registerImportTrayHandlers(
         return Promise.resolve(request.ok ? success({}) : request);
     });
 
+    registerQueueChannels(ipc, deps.queue);
+
     return () => {
+        ipc.removeHandler(CHANNELS.importStart);
+        ipc.removeHandler(CHANNELS.importStop);
+        ipc.removeHandler(CHANNELS.importRetry);
         ipc.removeHandler(CHANNELS.importAdd);
         ipc.removeHandler(CHANNELS.importRows);
         ipc.removeHandler(CHANNELS.importForget);
         unsubscribe();
         deps.tray.forgetIdle();
     };
+}
+
+function registerQueueChannels(ipc: HandlerIpc, queue: ImportQueue): void {
+    ipc.handle(CHANNELS.importStart, (_event, raw) => {
+        const request = checkedRequest(importStartRequestSchema, raw);
+
+        if (request.ok) {
+            queue.start(request.value.documents);
+        }
+
+        return Promise.resolve(request.ok ? success({}) : request);
+    });
+    ipc.handle(CHANNELS.importStop, () => {
+        queue.stop();
+
+        return Promise.resolve(success({}));
+    });
+    ipc.handle(CHANNELS.importRetry, (_event, raw) => {
+        const request = checkedRequest(importRetryRequestSchema, raw);
+
+        if (request.ok) {
+            queue.retry(request.value.id);
+        }
+
+        return Promise.resolve(request.ok ? success({}) : request);
+    });
 }
 
 /** What a request brings: the paths of its dialog, or what was dropped; none when cancelled. */

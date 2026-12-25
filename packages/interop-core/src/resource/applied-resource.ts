@@ -8,4 +8,6 @@ export type AppliedResource = {
     ok: boolean;
     /** Why the write did not land. Present only when `ok` is false; a held write says why it was held. */
     reason?: string | undefined;
+    /** The code of the system, when a write failed with one. */
+    code?: string | undefined;
 };

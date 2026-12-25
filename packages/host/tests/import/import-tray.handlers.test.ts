@@ -24,6 +24,7 @@ let ipc: IpcSpy;
 let tray: ImportTray;
 let dispose: () => void;
 let window: ReturnType<typeof spyWindow>;
+const queue = { start: vi.fn(), stop: vi.fn(), retry: vi.fn(), close: vi.fn() };
 /** What the dialog answers. */
 let answer: readonly string[] | null;
 
@@ -41,6 +42,7 @@ beforeEach(async () => {
     });
     dispose = registerImportTrayHandlers(ipc, {
         tray,
+        queue,
         formats: [fixtureFormat],
         chooseDocument: () => Promise.resolve(answer),
         target: window,
@@ -133,5 +135,26 @@ describe('the channels of the list of documents', () => {
 
         expect(tray.rows()).toEqual([]);
         expect(ipc.registered()).toEqual([]);
+    });
+});
+
+describe('the channels that write the documents', () => {
+    it('hand the queue what the window asks', async () => {
+        const documents = [{ id: 'one', way: 'update' }];
+
+        await ipc.call(CHANNELS.importStart, { documents });
+        await ipc.call(CHANNELS.importStop);
+        await ipc.call(CHANNELS.importRetry, { id: 'one' });
+
+        expect(queue.start).toHaveBeenCalledWith(documents);
+        expect(queue.stop).toHaveBeenCalledOnce();
+        expect(queue.retry).toHaveBeenCalledWith('one');
+    });
+
+    it('refuse a request of another shape', async () => {
+        await expect(
+            ipc.call(CHANNELS.importStart, { documents: [{ id: 'one', way: 'over' }] }),
+        ).resolves.toMatchObject({ ok: false, error: { code: 'bad-request' } });
+        await expect(ipc.call(CHANNELS.importRetry, {})).resolves.toMatchObject({ ok: false });
     });
 });

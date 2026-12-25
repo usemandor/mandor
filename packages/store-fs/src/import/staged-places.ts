@@ -60,7 +60,8 @@ export function placesOf(
     return { copied: fromRoot(root, copied), dropped: fromRoot(root, dropped) };
 }
 
-function changes(entry: ImportPlanEntry): boolean {
+/** Whether applying an entry writes or removes something. */
+export function changes(entry: ImportPlanEntry): boolean {
     return entry.selected && entry.class !== 'conflict' && entry.unchanged !== true;
 }
 

@@ -99,7 +99,8 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             target: deps.window,
         }),
         registerImportTrayHandlers(ipc, {
-            tray: deps.importTray,
+            tray: deps.imports.tray,
+            queue: deps.imports.queue,
             formats: deps.formats,
             chooseDocument: systemOpenDialog(openFiltersOf(deps.formats)),
             target: deps.window,
