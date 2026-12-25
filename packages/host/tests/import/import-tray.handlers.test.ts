@@ -5,6 +5,7 @@ import { CHANNELS } from '@mandor/ipc';
 import { writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createHeavyTurns } from '../../src/import/heavy-document.js';
 import { createImportTray, type ImportTray } from '../../src/import/import-tray.js';
 import { registerImportTrayHandlers } from '../../src/import/import-tray.handlers.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
@@ -38,6 +39,7 @@ beforeEach(async () => {
         stores: [],
         folderSettings: [],
         readers: stubReaders(readNamed),
+        heavy: createHeavyTurns(),
         logger: { log: () => undefined, flush: () => Promise.resolve() },
     });
     dispose = registerImportTrayHandlers(ipc, {

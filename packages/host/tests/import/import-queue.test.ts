@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { createHeavyTurns } from '../../src/import/heavy-document.js';
 import type { ImportJob } from '../../src/import/import-batch.js';
 import { createImportQueue, type ImportQueue } from '../../src/import/import-queue.js';
 import { createImportTray, type ImportTray } from '../../src/import/import-tray.js';
@@ -27,7 +28,7 @@ type Line = {
 const DONE: LandResult = { landed: { workspaceId: 'shop', collection: null } };
 
 /** Documents that are ready, and a landing that ends when the test says. */
-async function lineOf(names: readonly string[]): Promise<Line> {
+async function lineOf(names: readonly string[], bytes = 1): Promise<Line> {
     const logged: string[] = [];
     const logger = {
         log: (_level: string, message: string) => logged.push(message),
@@ -38,12 +39,14 @@ async function lineOf(names: readonly string[]): Promise<Line> {
         stores: [],
         folderSettings: [],
         readers: stubReaders(readNamed),
+        heavy: createHeavyTurns(),
         logger,
     });
     const landing: Landing[] = [];
     const heard: boolean[] = [];
     const queue = createImportQueue({
         tray,
+        heavy: createHeavyTurns(),
         logger,
         language: () => 'en',
         onWriting: (isWriting) => heard.push(isWriting),
@@ -58,7 +61,7 @@ async function lineOf(names: readonly string[]): Promise<Line> {
             file: name,
             chosen: true,
             source: { name, text: name },
-            bytes: name.length,
+            bytes,
         })),
         { scope: 'workspace' },
         { id: 'local', root: 'nowhere' },
@@ -113,6 +116,20 @@ describe('the line of documents to write', () => {
         line.landing[0]?.fail(new Error('no'));
         await vi.waitFor(() => {
             expect(free).toEqual(['a', 'b', 'c']);
+        });
+    });
+
+    it('holds one heavy document at a time, whatever the order they end in', async () => {
+        const line = await lineOf(['a', 'b'], 65 * 1024 * 1024);
+
+        line.queue.start(asked(line));
+        await vi.waitFor(() => {
+            expect(line.landing.map(({ name }) => name)).toEqual(['a']);
+        });
+
+        line.landing[0]?.fail(new Error('no'));
+        await vi.waitFor(() => {
+            expect(line.landing.map(({ name }) => name)).toEqual(['a', 'b']);
         });
     });
 

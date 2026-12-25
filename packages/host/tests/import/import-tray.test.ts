@@ -2,6 +2,7 @@ import type { ImportRowsChanged } from '@mandor/ipc';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ArrivingDocument } from '../../src/import/arriving-documents.js';
+import { createHeavyTurns } from '../../src/import/heavy-document.js';
 import { ImportCancelledError } from '../../src/import/import-cancelled-error.js';
 import { createImportTray, type ImportTray } from '../../src/import/import-tray.js';
 import { fixtureFormat } from '../interop/fixture-format.js';
@@ -18,6 +19,7 @@ function trayOf(answer: StubAnswer): ImportTray {
         stores: [],
         folderSettings: [],
         readers: stubReaders(answer),
+        heavy: createHeavyTurns(),
         logger: {
             log: (_level, message) => logged.push(message),
             flush: () => Promise.resolve(),
@@ -176,6 +178,31 @@ describe('the list of documents', () => {
         // The second filled the whole memory, so the first is read again.
         await tray.read(entry ?? expect.fail());
         expect(answer).toHaveBeenCalledTimes(3);
+    });
+
+    it('reads the heavy ones one at a time, and the rest without waiting for them', async () => {
+        const reads = new Map<string, () => void>();
+        const tray = trayOf(async (name) => {
+            const { promise, resolve } = Promise.withResolvers<undefined>();
+
+            reads.set(name, () => {
+                resolve(undefined);
+            });
+            await promise;
+
+            return readNamed(name);
+        });
+        const heavy = (name: string) => ({ ...document(name), bytes: 65 * 1024 * 1024 });
+
+        add(tray, heavy('a'), heavy('b'), document('c'));
+        await vi.waitFor(() => {
+            expect([...reads.keys()]).toEqual(['c', 'a']);
+        });
+
+        reads.get('a')?.();
+        await vi.waitFor(() => {
+            expect([...reads.keys()]).toEqual(['c', 'a', 'b']);
+        });
     });
 
     it('stops reading what is forgotten, and keeps what is being written', () => {

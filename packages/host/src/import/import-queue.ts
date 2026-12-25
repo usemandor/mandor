@@ -2,6 +2,7 @@ import type { Language } from '@mandor/i18n';
 import type { ImportRowState, ImportStartRequest } from '@mandor/ipc';
 
 import type { Logger } from '../log/create-logger.js';
+import type { HeavyTurns } from './heavy-document.js';
 import { batchJobs, type ImportJob, type Starting } from './import-batch.js';
 import type { ImportTray, TrayEntry } from './import-tray.js';
 import type { LandResult } from './land-document.js';
@@ -27,6 +28,7 @@ export type ImportQueueDeps = {
     tray: ImportTray;
     /** Writes a document, which lands once those `ahead` of it in the line have ended. */
     land: (entry: TrayEntry, job: ImportJob, ahead: Promise<unknown>) => Promise<LandResult>;
+    heavy: HeavyTurns;
     /** Hears whether documents are being written, each time one starts or ends. */
     onWriting: (isWriting: boolean) => void;
     language: () => Language;
@@ -191,7 +193,9 @@ async function run(queue: Queue, id: string, ahead: Promise<unknown>): Promise<v
 
     queue.tray.update(id, { state: 'running' });
 
-    const result = await landed(queue, () => queue.land(entry, job, ahead));
+    const result = await landed(queue, () =>
+        queue.heavy(entry.bytes, () => queue.land(entry, job, ahead)),
+    );
 
     if ('problem' in result) {
         queue.tray.update(id, { state: 'failed', problem: result.problem, written: null });

@@ -8,26 +8,30 @@ import {
 import { ImportCancelledError } from './import-cancelled-error.js';
 import type { DocumentReadReply, DocumentReadRequest } from './serve-document-reads.js';
 
-/** How long a read may take and how much memory it may hold before main ends it. */
-export type WorkerLimits = { timeMs: number; memoryMb: number };
+/** One document for a thread, and when to stop waiting for its answer. */
+export type DocumentAsked = {
+    request: DocumentReadRequest;
+    timeMs: number;
+    signal: AbortSignal;
+};
 
 /** One thread that reads a document after another. */
 export type DocumentReader = {
-    ask: (request: DocumentReadRequest, signal: AbortSignal) => Promise<DocumentReadReply>;
+    ask: (asked: DocumentAsked) => Promise<DocumentReadReply>;
     end: () => Promise<void>;
 };
 
 /** Starts the thread; `onEnd` hears that it is gone, whoever ended it. */
 export function startDocumentReader(
     script: string,
-    limits: WorkerLimits,
+    memoryMb: number,
     onEnd: () => void,
 ): DocumentReader {
     const { port1: port, port2 } = new MessageChannel();
     const worker = new Worker(script, {
         workerData: { documents: port2 },
         transferList: [port2],
-        resourceLimits: { maxOldGenerationSizeMb: limits.memoryMb },
+        resourceLimits: { maxOldGenerationSizeMb: memoryMb },
     });
 
     // Heard by whoever reads with it: between two documents there is nobody to tell.
@@ -35,7 +39,7 @@ export function startDocumentReader(
     worker.once('exit', onEnd);
 
     return {
-        ask: (request, signal) => ask({ worker, port }, request, limits, signal),
+        ask: (asked) => ask({ worker, port }, asked),
         end: async () => {
             port.close();
             await worker.terminate();
@@ -46,12 +50,10 @@ export function startDocumentReader(
 /** One document to one thread. The clock runs from here, never while it waits for its turn. */
 async function ask(
     { worker, port }: { worker: Worker; port: MessagePort },
-    request: DocumentReadRequest,
-    limits: WorkerLimits,
-    signal: AbortSignal,
+    { request, timeMs, signal }: DocumentAsked,
 ): Promise<DocumentReadReply> {
     const { promise, resolve, reject } = Promise.withResolvers<DocumentReadReply>();
-    const until = AbortSignal.any([signal, AbortSignal.timeout(limits.timeMs)]);
+    const until = AbortSignal.any([signal, AbortSignal.timeout(timeMs)]);
 
     function stopped(): void {
         reject(signal.aborted ? new ImportCancelledError() : until.reason);

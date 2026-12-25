@@ -14,7 +14,7 @@ function nameOfSource(source: DocumentSource): string {
 /** Readers that answer at once with what the test says, and start no thread. */
 export function stubReaders(answer: StubAnswer): DocumentReaders {
     return {
-        read: async (source, _scope, signal) => answer(nameOfSource(source), signal),
+        read: async ({ source }, _scope, signal) => answer(nameOfSource(source), signal),
         close: () => Promise.resolve(),
     };
 }

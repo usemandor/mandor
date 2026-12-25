@@ -1,18 +1,17 @@
 import type { InteropScope } from '@mandor/interop-core';
 import type { ImportProblem } from '@mandor/ipc';
 
-import { startDocumentReader, type DocumentReader, type WorkerLimits } from './document-reader.js';
+import { startDocumentReader, type DocumentAsked, type DocumentReader } from './document-reader.js';
+import { memoryToRead } from './heavy-document.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
-import type {
-    DocumentRead,
-    DocumentReadReply,
-    DocumentReadRequest,
-    DocumentSource,
-} from './serve-document-reads.js';
+import type { DocumentRead, DocumentReadReply, DocumentSource } from './serve-document-reads.js';
+
+/** How long a read may take, and how much memory a thread that reads any document may hold. */
+export type WorkerLimits = { timeMs: number; memoryMb: number };
 
 export type DocumentReaders = {
     read: (
-        source: DocumentSource,
+        document: { source: DocumentSource; bytes: number },
         scope: InteropScope,
         signal: AbortSignal,
     ) => Promise<DocumentRead>;
@@ -41,6 +40,9 @@ type Pool = {
     /** Ends every read, in turn or waiting for one. */
     closed: AbortController;
 };
+
+/** A document as the pool reads it, with the memory its thread has to have. */
+type Asked = DocumentAsked & { memoryMb: number };
 
 const OUT_OF_MEMORY = 'ERR_WORKER_OUT_OF_MEMORY';
 
@@ -71,9 +73,13 @@ export function createDocumentReaders(
     };
 
     return {
-        read: async (source, scope, signal) => {
-            const stopped = AbortSignal.any([signal, pool.closed.signal]);
-            const { fault, ...read } = await readInTurn(pool, { source, scope }, stopped);
+        read: async ({ source, bytes }, scope, signal) => {
+            const { fault, ...read } = await readInTurn(pool, {
+                request: { source, scope },
+                signal: AbortSignal.any([signal, pool.closed.signal]),
+                timeMs: limits.timeMs,
+                memoryMb: memoryToRead(bytes, limits.memoryMb),
+            });
 
             if (fault !== undefined) {
                 onFault(fault);
@@ -133,10 +139,7 @@ function giveBack(pool: Pool): void {
     pool.busy -= 1;
 
     if (pool.busy === 0) {
-        const idle = [...pool.idle];
-
-        pool.idle.clear();
-        void endAll(idle);
+        void endIdle(pool);
     }
 }
 
@@ -154,8 +157,16 @@ async function endAll(readers: Iterable<DocumentReader>): Promise<void> {
     await Promise.all([...readers].map((reader) => reader.end()));
 }
 
-function start({ script, limits, idle, live }: Pool): DocumentReader {
-    const reader = startDocumentReader(script, limits, () => {
+function endIdle({ idle }: Pool): Promise<void> {
+    const readers = [...idle];
+
+    idle.clear();
+
+    return endAll(readers);
+}
+
+function start({ script, idle, live }: Pool, memoryMb: number): DocumentReader {
+    const reader = startDocumentReader(script, memoryMb, () => {
         live.delete(reader);
         idle.delete(reader);
     });
@@ -165,20 +176,16 @@ function start({ script, limits, idle, live }: Pool): DocumentReader {
     return reader;
 }
 
-async function readInTurn(
-    pool: Pool,
-    request: DocumentReadRequest,
-    signal: AbortSignal,
-): Promise<DocumentReadReply> {
-    await turn(pool, signal);
+async function readInTurn(pool: Pool, asked: Asked): Promise<DocumentReadReply> {
+    await turn(pool, asked.signal);
 
     try {
         // It may have been stopped between being given its place and taking it.
-        if (signal.aborted) {
+        if (asked.signal.aborted) {
             throw new ImportCancelledError();
         }
 
-        return await readBy(pool, takeIdle(pool), request, signal);
+        return await readBy(pool, asked);
     } catch (error) {
         if (error instanceof ImportCancelledError) {
             throw error;
@@ -194,24 +201,41 @@ async function readInTurn(
  * What ends a thread that had read others may be what they left in it, so the document is read
  * once more by a thread of its own before it is blamed.
  */
-async function readBy(
-    pool: Pool,
-    used: DocumentReader | undefined,
-    request: DocumentReadRequest,
-    signal: AbortSignal,
-): Promise<DocumentReadReply> {
+async function readBy(pool: Pool, asked: Asked): Promise<DocumentReadReply> {
+    if (asked.memoryMb > pool.limits.memoryMb) {
+        return answerAlone(pool, asked);
+    }
+
+    const used = takeIdle(pool);
+
     if (used === undefined) {
-        return answerOf(pool, start(pool), request, signal);
+        return answerOf(pool, start(pool, asked.memoryMb), asked);
     }
 
     try {
-        return await answerOf(pool, used, request, signal);
+        return await answerOf(pool, used, asked);
     } catch (error) {
-        if (signal.aborted || isLate(error)) {
+        if (asked.signal.aborted || isLate(error)) {
             throw error;
         }
 
-        return answerOf(pool, start(pool), request, signal);
+        return answerOf(pool, start(pool, asked.memoryMb), asked);
+    }
+}
+
+/**
+ * What needs more memory than a thread of the pool has gets one of its own, for it alone. The
+ * threads that wait still hold what they read, so they end first and leave the room to it.
+ */
+async function answerAlone(pool: Pool, asked: Asked): Promise<DocumentReadReply> {
+    await endIdle(pool);
+
+    const reader = start(pool, asked.memoryMb);
+
+    try {
+        return await reader.ask(asked);
+    } finally {
+        void reader.end();
     }
 }
 
@@ -219,11 +243,10 @@ async function readBy(
 async function answerOf(
     pool: Pool,
     reader: DocumentReader,
-    request: DocumentReadRequest,
-    signal: AbortSignal,
+    asked: Asked,
 ): Promise<DocumentReadReply> {
     try {
-        const reply = await reader.ask(request, signal);
+        const reply = await reader.ask(asked);
 
         // One whose end was heard before its answer waits for no other document.
         if (pool.live.has(reader)) {

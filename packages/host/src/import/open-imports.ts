@@ -6,6 +6,7 @@ import type { ImportKeeps } from '@mandor/store-fs';
 import type { Logger } from '../log/create-logger.js';
 import { announceImport } from '../origin/origin-runtime.js';
 import { createDocumentReaders, type DocumentReaders } from './document-readers.js';
+import { createHeavyTurns } from './heavy-document.js';
 import { createImportChanges } from './import-changes.js';
 import { createImportHistory } from './import-history.js';
 import { createImportQueue, type ImportQueue } from './import-queue.js';
@@ -45,7 +46,8 @@ export function openImports({
         },
     }),
 }: ImportsConfig): Imports {
-    const tray = createImportTray({ formats, stores, folderSettings, readers, logger });
+    const heavy = createHeavyTurns();
+    const tray = createImportTray({ formats, stores, folderSettings, readers, heavy, logger });
     const history = createImportHistory(logger);
     const deps: LandDeps = {
         stores,
@@ -62,6 +64,7 @@ export function openImports({
     };
     const queue = createImportQueue({
         tray,
+        heavy,
         language,
         logger,
         land: (entry, job, ahead) => landDocument(entry, job, deps, ahead),

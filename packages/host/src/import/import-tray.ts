@@ -7,6 +7,7 @@ import type { Logger } from '../log/create-logger.js';
 import type { ActiveRepo } from '../origin/active-repo.js';
 import type { ArrivingDocument } from './arriving-documents.js';
 import type { DocumentReaders } from './document-readers.js';
+import type { HeavyTurns } from './heavy-document.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
 import { faultOf, problemOf } from './problem-of.js';
 import { arrivalsOf, factsOf, type Arrivals } from './read-facts.js';
@@ -50,6 +51,7 @@ export type ImportTray = {
 export type ImportTrayDeps = ImportKeeps & {
     formats: readonly InteropFormat[];
     readers: DocumentReaders;
+    heavy: HeavyTurns;
     logger: Logger;
 };
 
@@ -192,7 +194,7 @@ async function readEntry(tray: Tray, entry: TrayEntry): Promise<DocumentRead> {
         return kept;
     }
 
-    return tray.readers.read(entry.source, entry.door.scope, entry.reading.signal);
+    return tray.readers.read(entry, entry.door.scope, entry.reading.signal);
 }
 
 /** A document known to be refused is not read; any other is, when a reader is free. */
@@ -201,7 +203,10 @@ function start(tray: Tray, entry: TrayEntry): void {
         return;
     }
 
-    void settleRead(tray, entry).catch((error: unknown) => {
+    // The whole of it is one turn: main lets go of what was read before another as heavy starts.
+    const settled = tray.heavy(entry.bytes, () => settleRead(tray, entry));
+
+    void settled.catch((error: unknown) => {
         if (error instanceof ImportCancelledError) {
             return;
         }

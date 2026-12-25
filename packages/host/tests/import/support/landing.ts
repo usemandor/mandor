@@ -127,7 +127,7 @@ export function deskOf(root: string, format: InteropFormat = fixtureFormat): Des
             flush: () => Promise.resolve(),
         },
         readers: {
-            read: (source, scope) => answerDocument(formats, { source, scope }),
+            read: ({ source }, scope) => answerDocument(formats, { source, scope }),
             close: () => Promise.resolve(),
         },
     });

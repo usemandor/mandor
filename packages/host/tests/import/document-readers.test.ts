@@ -24,7 +24,7 @@ function readers(size = 3, onFault?: (fault: string) => void): DocumentReaders {
 }
 
 function read(of: DocumentReaders, name: string, signal = NEVER): Promise<DocumentRead> {
-    return of.read({ name, text: '' }, 'workspace', signal);
+    return of.read({ source: { name, text: '' }, bytes: 0 }, 'workspace', signal);
 }
 
 function threadOf(answer: DocumentRead): string {
@@ -113,6 +113,22 @@ describe('the workers that read documents', () => {
             problem: { code: 'too-much-memory' },
         });
     }, 120_000);
+
+    it('reads a heavy document alone, in a thread with memory for its weight', async () => {
+        const pool = readers(1);
+        const heavy = { source: { name: 'ceiling', text: '' }, bytes: 40 * 1024 * 1024 };
+        const [before, alone, after, last] = await Promise.all([
+            read(pool, 'a'),
+            pool.read(heavy, 'workspace', NEVER),
+            read(pool, 'b'),
+            read(pool, 'c'),
+        ]);
+
+        expect(Number(threadOf(alone))).toBeGreaterThanOrEqual(200);
+        // The one that waited gave its memory back, and the next is not read by either.
+        expect(threadOf(after)).not.toBe(threadOf(before));
+        expect(threadOf(last)).toBe(threadOf(after));
+    });
 
     it('fails the document of a reader that does not start', async () => {
         const pool = createDocumentReaders(`${SCRIPT}.gone`, { limits: LIMITS });

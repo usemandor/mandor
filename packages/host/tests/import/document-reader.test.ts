@@ -8,13 +8,15 @@ import { holdMain } from '../support/hold-main.js';
 
 const SCRIPT = fileURLToPath(new URL('./fixtures/scripted-document-worker.mjs', import.meta.url));
 
-/** Far past what a test waits: none of these documents is late. */
-const LIMITS = { timeMs: 60_000, memoryMb: 32 };
+const MEMORY_MB = 32;
 
 function ask(reader: DocumentReader, name: string): Promise<DocumentReadReply> {
-    const request = { source: { name, text: '' }, scope: 'workspace' } as const;
-
-    return reader.ask(request, new AbortController().signal);
+    return reader.ask({
+        request: { source: { name, text: '' }, scope: 'workspace' },
+        // Far past what a test waits: none of these documents is late.
+        timeMs: 60_000,
+        signal: new AbortController().signal,
+    });
 }
 
 function nameIn(answer: DocumentReadReply): string | undefined {
@@ -24,7 +26,7 @@ function nameIn(answer: DocumentReadReply): string | undefined {
 describe('one thread that reads documents', () => {
     it('answers one document after another until it is ended', async () => {
         const ended = vi.fn();
-        const reader = startDocumentReader(SCRIPT, LIMITS, ended);
+        const reader = startDocumentReader(SCRIPT, MEMORY_MB, ended);
         const first = await ask(reader, 'a');
 
         await expect(ask(reader, 'b')).resolves.toMatchObject({
@@ -39,20 +41,20 @@ describe('one thread that reads documents', () => {
 
     /** V8 adds room for what was just made, so the ceiling is a little above what was asked. */
     it('holds its thread to the memory it was given', async () => {
-        const reader = startDocumentReader(SCRIPT, LIMITS, () => undefined);
+        const reader = startDocumentReader(SCRIPT, MEMORY_MB, () => undefined);
         const mebibytes = Number(nameIn(await ask(reader, 'ceiling')));
 
         await reader.end();
 
-        expect(mebibytes).toBeGreaterThanOrEqual(LIMITS.memoryMb);
-        expect(mebibytes).toBeLessThan(5 * LIMITS.memoryMb);
+        expect(mebibytes).toBeGreaterThanOrEqual(MEMORY_MB);
+        expect(mebibytes).toBeLessThan(5 * MEMORY_MB);
     });
 
     it.each(['leaves', 'breaks later'])(
         'keeps what a thread that %s said, though its end is heard first',
         async (name) => {
             const answer = ask(
-                startDocumentReader(SCRIPT, LIMITS, () => undefined),
+                startDocumentReader(SCRIPT, MEMORY_MB, () => undefined),
                 name,
             );
 
@@ -64,7 +66,7 @@ describe('one thread that reads documents', () => {
 
     it('says that it ended, when nobody asked it to', async () => {
         const { promise: ended, resolve: end } = Promise.withResolvers<string>();
-        const reader = startDocumentReader(SCRIPT, LIMITS, () => {
+        const reader = startDocumentReader(SCRIPT, MEMORY_MB, () => {
             end('ended');
         });
 
