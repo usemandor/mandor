@@ -1,5 +1,19 @@
-/** root → repo path → text the window holds, or `null` when the path is not there for it. */
-const known = new Map<string, Map<string, string | null>>();
+/** root → repo path → text, or `null` when the path is not there. */
+type Notes = Map<string, Map<string, string | null>>;
+
+/** What the window read or wrote: the base its next write is merged from. */
+const inWindow: Notes = new Map();
+
+/** What main last left on disk or handed out: the watcher says nothing of it. */
+const onDisk: Notes = new Map();
+
+function textsOf(notes: Notes, root: string): Map<string, string | null> {
+    const texts = notes.get(root) ?? new Map<string, string | null>();
+
+    notes.set(root, texts);
+
+    return texts;
+}
 
 /**
  * Notes what the window believes a file says. Whatever host hands the window — a read, or the
@@ -8,28 +22,39 @@ const known = new Map<string, Map<string, string | null>>();
  * version it edited, and it does not have to.
  */
 export function rememberText(root: string, path: string, text: string | null): void {
-    const texts = known.get(root) ?? new Map<string, string | null>();
+    textsOf(inWindow, root).set(path, text);
+    rememberLeft(root, path, text);
+}
 
-    texts.set(path, text);
-    known.set(root, texts);
+/**
+ * Notes a text main left on disk without the window reading it: a change brought from the origin,
+ * a merge, a migration. The watcher stays quiet about it, and the window keeps the base it had
+ * until it reads the file again.
+ */
+export function rememberLeft(root: string, path: string, text: string | null): void {
+    textsOf(onDisk, root).set(path, text);
 }
 
 /**
  * What the window believes `path` says: its text, `null` when it believes there is no such file,
  * and `undefined` when it never heard of it — the one case where nothing can have been missed.
  */
-export function knownText(root: string, path: string): string | null | undefined {
-    return known.get(root)?.get(path);
+export function windowText(root: string, path: string): string | null | undefined {
+    return inWindow.get(root)?.get(path);
+}
+
+/** What main last noted on disk for `path`, spelled as `windowText` spells it. */
+export function diskText(root: string, path: string): string | null | undefined {
+    return onDisk.get(root)?.get(path);
 }
 
 /**
- * Notes that these paths are gone for the window, and everything that lived under them: a folder
- * taken away takes its files, and the window must not believe in any of them. A batch at once: a
- * move from the origin can delete thousands of files, and each walk over what the window holds
- * stops main for as long as it lasts.
+ * Notes that these paths are gone from disk, and everything that lived under them: a folder
+ * taken away takes its files. A batch at once: a move from the origin can delete thousands of
+ * files, and each walk over the notes stops main for as long as it lasts.
  */
 export function rememberGone(root: string, paths: readonly string[]): void {
-    const texts = known.get(root) ?? new Map<string, string | null>();
+    const texts = textsOf(onDisk, root);
     const gone = new Set(paths);
 
     for (const key of texts.keys()) {
@@ -41,14 +66,41 @@ export function rememberGone(root: string, paths: readonly string[]): void {
     for (const path of gone) {
         texts.set(path, null);
     }
-
-    known.set(root, texts);
 }
 
-/** Whether a folder above `path` is one of the gone ones. */
-function liesUnder(path: string, gone: ReadonlySet<string>): boolean {
+/** What the window believes of every file at or under `places`. */
+export function windowTextsUnder(
+    root: string,
+    places: readonly string[],
+): [string, string | null][] {
+    const at = new Set(places);
+
+    return [...textsOf(inWindow, root)].filter(([path]) => at.has(path) || liesUnder(path, at));
+}
+
+/**
+ * Takes what is on disk at `places` as what the window believes, for a change it asked for
+ * itself. A file of `unread` held something it never read, and keeps the base it had.
+ */
+export function rememberSeen(
+    root: string,
+    places: readonly string[],
+    unread: ReadonlySet<string>,
+): void {
+    const window = textsOf(inWindow, root);
+    const at = new Set(places);
+
+    for (const [path, text] of textsOf(onDisk, root)) {
+        if ((at.has(path) || liesUnder(path, at)) && !unread.has(path)) {
+            window.set(path, text);
+        }
+    }
+}
+
+/** Whether a folder above `path` is one of `folders`. */
+function liesUnder(path: string, folders: ReadonlySet<string>): boolean {
     for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1)) {
-        if (gone.has(path.slice(0, cut))) {
+        if (folders.has(path.slice(0, cut))) {
             return true;
         }
     }
@@ -58,5 +110,6 @@ function liesUnder(path: string, gone: ReadonlySet<string>): boolean {
 
 /** Forgets every path of the repo: the origin it belonged to is no longer the window's. */
 export function forgetTexts(root: string): void {
-    known.delete(root);
+    inWindow.delete(root);
+    onDisk.delete(root);
 }

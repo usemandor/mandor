@@ -6,7 +6,7 @@ import type { ChangedEntity } from '@mandor/schema';
 import { writeConflict } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { forgetTexts, knownText } from '../../src/repo/known-texts.js';
+import { forgetTexts, diskText } from '../../src/repo/known-texts.js';
 import { stepDepsOf } from '../../src/sync/step-deps.js';
 
 let root: string;
@@ -57,7 +57,7 @@ describe('what a step uses in the app', () => {
 
         await depsOf(pushed).followed(['workspaces/pagos/workspace.yaml']);
 
-        expect(knownText(root, 'workspaces/pagos/workspace.yaml')).toBe('name: Pagos\n');
+        expect(diskText(root, 'workspaces/pagos/workspace.yaml')).toBe('name: Pagos\n');
         expect(pushed).toEqual([[{ area: 'workspace', workspaceId: 'pagos' }]]);
     });
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { knownText, rememberText } from '../../src/repo/known-texts.js';
+import { diskText, rememberText } from '../../src/repo/known-texts.js';
 import { rememberDisk } from '../../src/repo/remember-disk.js';
 import { tempRepo } from './support/temp-repo.js';
 
@@ -15,7 +15,7 @@ describe('taking the disk as what the window believes', () => {
 
         await rememberDisk(repo.root(), ['a.yaml']);
 
-        expect(knownText(repo.root(), 'a.yaml')).toBe('one\n');
+        expect(diskText(repo.root(), 'a.yaml')).toBe('one\n');
     });
 
     it('remembers every file of a folder', async () => {
@@ -25,8 +25,8 @@ describe('taking the disk as what the window believes', () => {
 
         await rememberDisk(repo.root(), ['dir']);
 
-        expect(knownText(repo.root(), 'dir/a.yaml')).toBe('a\n');
-        expect(knownText(repo.root(), 'dir/deep/b.yaml')).toBe('b\n');
+        expect(diskText(repo.root(), 'dir/a.yaml')).toBe('a\n');
+        expect(diskText(repo.root(), 'dir/deep/b.yaml')).toBe('b\n');
     });
 
     it('remembers a path that is not there as gone, with what was under it', async () => {
@@ -36,8 +36,8 @@ describe('taking the disk as what the window believes', () => {
         await rm(join(repo.root(), 'dir'), { recursive: true, force: true });
         await rememberDisk(repo.root(), ['dir']);
 
-        expect(knownText(repo.root(), 'dir')).toBeNull();
-        expect(knownText(repo.root(), 'dir/a.yaml')).toBeNull();
+        expect(diskText(repo.root(), 'dir')).toBeNull();
+        expect(diskText(repo.root(), 'dir/a.yaml')).toBeNull();
     });
 
     /** A move from the origin names every file it deleted: a walk for each one freezes main. */
@@ -58,8 +58,8 @@ describe('taking the disk as what the window believes', () => {
         walks.mockRestore();
 
         expect(ofTexts).toHaveLength(1);
-        expect(gone.map((path) => knownText(repo.root(), path))).toEqual([null, null, null]);
-        expect(knownText(repo.root(), 'dir/c.yaml')).toBeNull();
-        expect(knownText(repo.root(), 'kept.yaml')).toBe('kept\n');
+        expect(gone.map((path) => diskText(repo.root(), path))).toEqual([null, null, null]);
+        expect(diskText(repo.root(), 'dir/c.yaml')).toBeNull();
+        expect(diskText(repo.root(), 'kept.yaml')).toBe('kept\n');
     });
 });

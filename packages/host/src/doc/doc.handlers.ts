@@ -147,7 +147,7 @@ const retitleDocHandler = rootedHandler(
         return reshapeRepo(
             { root, paths: [path], change: { kind: 'rename-doc', name: title } },
             async () => {
-                rememberText(root, path, await retitleDoc(root, workspaceId, name, title));
+                await retitleDoc(root, workspaceId, name, title);
 
                 return NOTHING;
             },

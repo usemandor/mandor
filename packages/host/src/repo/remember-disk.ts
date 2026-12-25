@@ -3,14 +3,13 @@ import { join } from 'node:path';
 
 import { readTextOrNull } from '@mandor/store-fs';
 
-import { rememberGone, rememberText } from './known-texts.js';
+import { rememberGone, rememberLeft, windowTextsUnder } from './known-texts.js';
 
 /**
- * Takes the disk as the window's belief for each path a change of structure left behind: a
- * file by its text, a folder by every file in it, a path that is not there as gone. What the
- * app itself did is not news to the window, and this is how the watcher tells it apart from an
- * edit made elsewhere. A path that cannot be read is left as it was: the worst that follows is
- * a reload nobody needed.
+ * Notes what main left on disk at each path it changed: a file by its text, a folder by every
+ * file in it, a path that is not there as gone. What the app itself did is not news, and this is
+ * how the watcher tells it apart from an edit made elsewhere. A path that cannot be read is left
+ * as it was: the worst that follows is a reload nobody needed.
  */
 export async function rememberDisk(root: string, paths: string[]): Promise<void> {
     const gone: string[] = [];
@@ -20,6 +19,21 @@ export async function rememberDisk(root: string, paths: string[]): Promise<void>
     }
 
     rememberGone(root, gone);
+}
+
+/** The files at `places` that hold something the window has not read. */
+export async function unreadUnder(root: string, places: readonly string[]): Promise<Set<string>> {
+    const unread = new Set<string>();
+
+    for (const [path, read] of windowTextsUnder(root, places)) {
+        const text = await readTextOrNull(join(root, path)).catch(() => undefined);
+
+        if (text !== read) {
+            unread.add(path);
+        }
+    }
+
+    return unread;
 }
 
 /** Takes one path as it is on disk; one that is not there is added to `gone`, noted together. */
@@ -38,7 +52,7 @@ async function rememberPath(root: string, path: string, gone: string[]): Promise
         return;
     }
 
-    rememberText(root, path, await readTextOrNull(join(root, path)));
+    rememberLeft(root, path, await readTextOrNull(join(root, path)));
 }
 
 async function rememberFolder(root: string, path: string, gone: string[]): Promise<void> {

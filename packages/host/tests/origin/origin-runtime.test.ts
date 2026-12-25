@@ -16,7 +16,7 @@ import {
     announceConflictRecorded,
     announceConflictsChanged,
 } from '../../src/repo/conflict-events.js';
-import { knownText, rememberText } from '../../src/repo/known-texts.js';
+import { windowText, rememberText } from '../../src/repo/known-texts.js';
 import { silentReporting } from '../../src/testing/handler-harness.js';
 import { runtimeOrigin, tempRepo } from '../repo/support/temp-repo.js';
 
@@ -137,7 +137,7 @@ describe('the runtime of the open origin', () => {
         openOriginRuntime(runtimeOrigin(repo), logger);
         closeOriginRuntime();
 
-        expect(knownText(repo.root(), FILE)).toBeUndefined();
+        expect(windowText(repo.root(), FILE)).toBeUndefined();
     });
 
     it('stops listening when closed, and closing twice is harmless', async () => {
