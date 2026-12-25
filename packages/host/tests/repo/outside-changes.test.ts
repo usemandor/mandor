@@ -109,6 +109,7 @@ describe('following what changed on disk without the app', () => {
     });
 
     it('keeps the name of an edit of the app that is still waiting for its calm', async () => {
+        await mkdir(join(repo.root(), 'workspaces', 'pagos'), { recursive: true });
         await writeInRepo(
             {
                 root: repo.root(),

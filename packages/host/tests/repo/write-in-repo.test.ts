@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { writesSettled } from '../../src/runtime/write-drain.js';
@@ -21,6 +21,20 @@ describe('editing inside the turn of the repo', () => {
         );
 
         expect(answer).toBe('written');
+    });
+
+    /** An edit still waiting for its pause when its workspace was deleted. */
+    it('does not bring back the folder of a workspace that is gone', async () => {
+        const path = 'workspaces/gone/docs/a.md';
+        const work = vi.fn(() => Promise.resolve());
+
+        await expect(
+            writeInRepo(
+                { root: repo.root(), path, change: { kind: 'update-doc', name: 'a' } },
+                work,
+            ),
+        ).rejects.toThrow('ENOENT');
+        expect(work).not.toHaveBeenCalled();
     });
 
     it('holds the exit until the work has landed', async () => {

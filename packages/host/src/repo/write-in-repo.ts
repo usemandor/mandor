@@ -1,3 +1,6 @@
+import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import type { RepoChange } from '@mandor/git';
 import { inTurn } from '@mandor/store-fs';
 
@@ -17,6 +20,18 @@ export type WriteInRepoRequest = {
 };
 
 /**
+ * An edit waits for a pause in the typing and a workspace can be deleted in the meantime; landing
+ * after that, it would make the folder of the workspace again.
+ */
+async function assertWorkspaceStands(root: string, path: string): Promise<void> {
+    const [area, id] = path.split('/');
+
+    if (area === 'workspaces' && id !== undefined) {
+        await stat(join(root, area, id));
+    }
+}
+
+/**
  * The door for editing the content of one entity: the work runs in the turn of the repo and the
  * commit of its path is left for after the calm. A pause in the work is one commit, whatever
  * the number of saves it held, and what the work wrote is the only thing that commit holds.
@@ -33,6 +48,7 @@ export async function writeInRepo<T>(
     // for every commit, restore or merge and refuses a second writer.
     const result = await trackWrite(
         inTurn(request.root, async () => {
+            await assertWorkspaceStands(request.root, request.path);
             // What the tree already held at the path lands first, under its own message.
             await commitOwed(request.root, [request.path]);
 
