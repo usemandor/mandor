@@ -43,7 +43,7 @@ type Group = {
 };
 
 /** Made once, when first asked for. What could not be made is made again the next time. */
-function lazy<T>(make: () => Promise<T>): () => Promise<T> {
+function madeOnce<T>(make: () => Promise<T>): () => Promise<T> {
     let made: Promise<T> | undefined;
 
     return () => {
@@ -170,12 +170,12 @@ export function batchJobs(
         const { root } = entry.origin;
         const key = JSON.stringify([root, target.workspaceId]);
         const group = groups.get(key) ?? {
-            homes: lazy(async () => {
+            homes: madeOnce(async () => {
                 await settled();
 
                 return homesOf(root, target.workspaceId, placed);
             }),
-            taken: lazy(async () => {
+            taken: madeOnce(async () => {
                 await settled();
 
                 return namesIn(root, target);
@@ -192,7 +192,7 @@ export function batchJobs(
 
 function jobOf(placed: Placed, group: Group, language: () => Language): ImportJob {
     const { entry, way, target } = placed;
-    const copyName = lazy(async () => createCopyNames(await group.taken(), language()));
+    const copyName = madeOnce(async () => createCopyNames(await group.taken(), language()));
 
     return {
         way,
