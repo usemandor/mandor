@@ -239,3 +239,56 @@ describe('tokenFor with the authorization code flow', () => {
         expect(asked).toEqual([pkce()]);
     });
 });
+
+/** A sign-in that waits for the person: each attempt is answered when the test says so. */
+function gatedSignIn() {
+    const attempts: { signal: AbortSignal | undefined; grant: (accessToken: string) => void }[] =
+        [];
+    const signIn: SignIn = (_auth, { signal }) =>
+        new Promise((resolve) => {
+            attempts.push({
+                signal,
+                grant: (accessToken) => {
+                    resolve({ accessToken, expiresAt: Date.now() + 3_600_000 });
+                },
+            });
+        });
+
+    return { attempts, signIn };
+}
+
+describe('tokenFor asked to start over', () => {
+    it('leaves the attempt waiting at the browser and never keeps what it grants', async () => {
+        const { attempts, signIn } = gatedSignIn();
+        const place = { ...input(), auth: pkce(), oauth: { store, signIn } };
+        const first = tokenFor(place);
+
+        await vi.waitFor(() => {
+            expect(attempts).toHaveLength(1);
+        });
+
+        const second = tokenFor({ ...place, restart: true });
+
+        await vi.waitFor(() => {
+            expect(attempts).toHaveLength(2);
+        });
+        expect(attempts[0]?.signal?.aborted).toBe(true);
+        attempts[1]?.grant('new');
+        attempts[0]?.grant('left');
+
+        expect((await second).accessToken).toBe('new');
+        expect((await first).accessToken).toBe('new');
+
+        const key = tokenKeyOfAuth(pkce(), WORKSPACE, 'staging');
+
+        expect((await store.read(ROOT, key))?.accessToken).toBe('new');
+    });
+
+    it('asks for a new token although the stored one is valid', async () => {
+        await tokenFor(input());
+
+        const again = await tokenFor({ ...input(), restart: true });
+
+        expect(again.accessToken).toBe('token-2');
+    });
+});

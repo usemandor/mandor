@@ -167,3 +167,40 @@ describe('useTokenStatus', () => {
         expect(result.current.status).toEqual(VALID);
     });
 });
+
+describe('useTokenStatus, asked for a token twice', () => {
+    it('paints the answer of the last request, whatever the older one says later', async () => {
+        const onError = vi.fn();
+        const older = Promise.withResolvers<ReturnType<typeof failure>>();
+        const newer = Promise.withResolvers<ReturnType<typeof success<typeof VALID>>>();
+
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
+            success({ state: 'none', expiresAt: null }),
+        );
+        vi.spyOn(bridge.auth, 'tokenFetch')
+            .mockReturnValueOnce(older.promise)
+            .mockReturnValueOnce(newer.promise);
+
+        const { result } = renderHook(() => useTokenStatus(REQUEST, onError));
+
+        await act(() => vi.advanceTimersByTimeAsync(300));
+        act(() => {
+            result.current.fetch();
+        });
+        act(() => {
+            result.current.fetch();
+        });
+        await act(async () => {
+            newer.resolve(success(VALID));
+            await vi.advanceTimersByTimeAsync(0);
+        });
+        await act(async () => {
+            older.resolve(failure('auth-cancelled', 'left'));
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        expect(result.current.busy).toBe(false);
+        expect(result.current.status).toEqual(VALID);
+        expect(onError).not.toHaveBeenCalled();
+    });
+});

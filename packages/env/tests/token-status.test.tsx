@@ -140,3 +140,49 @@ describe('TokenStatus', () => {
         expect(container.querySelector('[data-part="auth-token-status"]')).toBeNull();
     });
 });
+
+const CODE_FLOW = {
+    type: 'oauth2-code-pkce',
+    authorizationUrl: 'https://idp.example.com/authorize',
+    tokenUrl: 'https://idp.example.com/token',
+    clientId: 'client',
+} as const;
+
+describe('TokenStatus while a person signs in at the browser', () => {
+    /** A closed tab or the wrong account must not cost five minutes of a dead button. */
+    it('lets them ask again, and only then', async () => {
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
+            success({ state: 'none', expiresAt: null }),
+        );
+
+        const fetch = vi
+            .spyOn(bridge.auth, 'tokenFetch')
+            .mockReturnValue(new Promise(() => undefined));
+
+        render(<TokenStatus environmentId="staging" own={CODE_FLOW} parentPath={null} />, {
+            wrapper: Wrapper,
+        });
+        await settle();
+        fireEvent.click(screen.getByRole('button', { name: 'Get token' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Get token' }));
+
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('holds the button of a flow without a person until its answer', async () => {
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
+            success({ state: 'none', expiresAt: null }),
+        );
+
+        const fetch = vi
+            .spyOn(bridge.auth, 'tokenFetch')
+            .mockReturnValue(new Promise(() => undefined));
+
+        show();
+        await settle();
+        fireEvent.click(screen.getByRole('button', { name: 'Get token' }));
+        fireEvent.click(screen.getByRole('button', { name: /Get token/u }));
+
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+});

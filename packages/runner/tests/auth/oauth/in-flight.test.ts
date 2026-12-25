@@ -131,3 +131,51 @@ describe('inFlight', () => {
         expect(runs).toBe(0);
     });
 });
+
+describe('inFlight, told to start over', () => {
+    /** The person asked again: the browser of the first attempt is no longer the one they use. */
+    it('cuts the flow running and hands its waiters the answer of the new one', async () => {
+        let runs = 0;
+        const first = inFlight('over', undefined, (cut) => cutBy(cut)());
+        const waiting = inFlight('over', undefined, () => Promise.resolve(token('never')));
+        const second = inFlight(
+            'over',
+            undefined,
+            () => {
+                runs += 1;
+
+                return Promise.resolve(token('second'));
+            },
+            true,
+        );
+
+        expect(await second).toEqual(token('second'));
+        expect(await first).toEqual(token('second'));
+        expect(await waiting).toEqual(token('second'));
+        expect(runs).toBe(1);
+    });
+
+    it('keeps the new flow as the one to wait for when the cut one ends', async () => {
+        const next = gated();
+        let runs = 0;
+        const first = inFlight('kept', undefined, (cut) => cutBy(cut)());
+        const second = inFlight('kept', undefined, next.start, true);
+
+        await Promise.resolve();
+
+        const third = inFlight('kept', undefined, () => {
+            runs += 1;
+
+            return Promise.resolve(token('third'));
+        });
+
+        next.finish(token('second'));
+
+        expect(await Promise.all([first, second, third])).toEqual([
+            token('second'),
+            token('second'),
+            token('second'),
+        ]);
+        expect(runs).toBe(0);
+    });
+});

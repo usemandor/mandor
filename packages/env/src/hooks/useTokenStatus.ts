@@ -30,6 +30,8 @@ export function useTokenStatus(
     const signature = JSON.stringify(request);
     // The level on screen as an answer arrives; none once the component is gone.
     const shown = useRef<string | null>(null);
+    // The request for a token each level answers to: an older one, asked again, says nothing.
+    const latest = useRef(new Map<string, symbol>());
     // The level as it is when the typing stops, not as it was when the wait began.
     const ask = useEffectEvent(() => bridge.auth.tokenStatus(request));
 
@@ -73,10 +75,16 @@ export function useTokenStatus(
 
     function fetch(): void {
         const asked = signature;
+        const ticket = Symbol();
 
+        latest.current.set(asked, ticket);
         setPending((held) => [...held, asked]);
         fireAndForget(
             bridge.auth.tokenFetch(request).then((result) => {
+                if (latest.current.get(asked) !== ticket) {
+                    return;
+                }
+
                 setPending((held) => held.filter((one) => one !== asked));
                 answered(asked, result, setStatus);
             }),

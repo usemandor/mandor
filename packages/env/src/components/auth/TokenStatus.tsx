@@ -41,6 +41,8 @@ export function TokenStatus({ own, environmentId, parentPath }: TokenStatusProps
     }
 
     const held = status.state !== 'none';
+    // A person at a browser may close it or pick the wrong account: asking again cannot wait.
+    const atBrowser = 'type' in own && own.type === 'oauth2-code-pkce';
 
     return (
         <div
@@ -57,7 +59,7 @@ export function TokenStatus({ own, environmentId, parentPath }: TokenStatusProps
                 <p className="text-sm text-text-secondary" data-part="auth-token-state">
                     {tokenStateText(status, messages, language)}
                 </p>
-                <Button loading={busy} onClick={fetch} variant="secondary">
+                <Button loading={busy && !atBrowser} onClick={fetch} variant="secondary">
                     {messages('getToken')}
                 </Button>
                 <ForgetToken busy={busy} forget={forget} held={held} />
