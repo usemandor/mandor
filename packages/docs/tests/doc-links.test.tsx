@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { DocView } from '../src/index.js';
@@ -24,13 +24,16 @@ describe('what a doc is allowed to link to', () => {
     });
 
     /** The destination is readable before the click, which is the whole point of showing it. */
-    it('shows the destination of an external link before it is followed', () => {
+    it('shows the destination of an external link before it is followed', async () => {
         render(<DocView value={'[la guía](https://ejemplo.test/guia)\n'} />, {
             wrapper: AppProviders,
         });
 
-        expect(screen.getByRole('link', { name: 'la guía' })).toHaveAttribute(
-            'title',
+        act(() => {
+            screen.getByRole('link', { name: 'la guía' }).focus();
+        });
+
+        await expect(screen.findByRole('tooltip')).resolves.toHaveTextContent(
             'https://ejemplo.test/guia',
         );
     });

@@ -2,6 +2,7 @@ import { ChevronRightIcon } from '@mandor/icons';
 import { useRef, type PropsWithChildren, type ReactElement } from 'react';
 
 import { cn } from '../../lib/cn.js';
+import { Tooltip } from '../tooltip/Tooltip.js';
 import { trailShown, type TrailStretch } from './breadcrumbs-trail.js';
 import { useTrailFolds } from './useTrailFolds.js';
 
@@ -129,13 +130,11 @@ function BreadcrumbsFieldStretch({ field }: { field: BreadcrumbsField }) {
 /** The middle of a folded trail: one mark, and the stretches it stands in for on hover. */
 function BreadcrumbsFold({ hidden }: { hidden: readonly string[] }) {
     return (
-        <span
-            className="shrink-0 text-text-secondary"
-            data-part="breadcrumbs-fold"
-            title={hidden.join(' › ')}
-        >
-            …
-        </span>
+        <Tooltip content={hidden.join(' › ')}>
+            <span className="shrink-0 text-text-secondary" data-part="breadcrumbs-fold">
+                …
+            </span>
+        </Tooltip>
     );
 }
 
