@@ -1,8 +1,14 @@
-import { runInNewContext } from 'node:vm';
-
 import { describe, expect, it } from 'vitest';
 
 import { asciiBundle, asciiCode } from '../../workspace/ascii-bundle.mjs';
+
+/** What an expression is worth once it runs, loaded as the module a bundle would be. */
+async function worth(code) {
+    const module = encodeURIComponent(`export default ${code};`);
+    const { default: value } = await import(`data:text/javascript;charset=utf-8,${module}`);
+
+    return value;
+}
 
 describe('a bundle written in ASCII (asciiBundle)', () => {
     it.each([
@@ -11,17 +17,17 @@ describe('a bundle written in ASCII (asciiBundle)', () => {
         ['a template', '`de ${1 + 1} págs. — 中文`'],
         ['an escape before the character', String.raw`'\é \\é \\\é'`],
         ['a comment', "/* C:\\… — así */ 'nada'"],
-    ])('keeps what %s says', (_name, code) => {
+    ])('keeps what %s says', async (_name, code) => {
         const ascii = asciiCode(code);
 
         expect(ascii).toMatch(/^[\0-\x7F]*$/u);
-        expect(runInNewContext(ascii)).toBe(runInNewContext(code));
+        expect(await worth(ascii)).toBe(await worth(code));
     });
 
-    it('keeps what an expression matches, characters of two units included', () => {
+    it('keeps what an expression matches, characters of two units included', async () => {
         const code = "['a…b', 'ñ', '👉', 'n'].map((text) => /^(?:[👉ñ]|a…b)$/u.test(text)).join()";
 
-        expect(runInNewContext(asciiCode(code))).toBe('true,true,true,false');
+        expect(await worth(asciiCode(code))).toBe('true,true,true,false');
     });
 
     it('writes a text in ASCII as it came', () => {
