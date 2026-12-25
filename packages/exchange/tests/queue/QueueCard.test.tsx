@@ -77,7 +77,7 @@ afterEach(() => {
  * Mounted whole, it runs the card (QueuePanel, QueueHeader, QueueList, QueueRow and its
  * QueuePendingLine, QueueDoneLine and QueueFailedLine), the button of the status line
  * (QueueStatus), queue-context, its hooks (useQueue, useQueueActions, useQueueLeave,
- * useQueueNews, useOpenLanded) and what they lean on: forget-rows, walk-queue, status-words.
+ * useQueueNews, useOpenLanded) and what they lean on: forget-rows, status-words.
  */
 describe('the card of the import queue (QueueCard)', () => {
     it('finds what main was doing and counts it, without naming each document aloud', async () => {

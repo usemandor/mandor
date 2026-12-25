@@ -1,10 +1,13 @@
 import { useMessages } from '@mandor/i18n';
+import { walkWithin } from '@mandor/ui';
 import { useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
 
 import { importRowsStore } from '../../../import/import-rows-store.js';
-import { walkQueue } from '../../lib/walk-queue.js';
 import { QueueRow } from './QueueRow.js';
+
+/** Up and down walk what can be pressed in the card: the rows that lead somewhere and retry. */
+const walkQueue = walkWithin('button');
 
 type QueueListProps = {
     ids: readonly string[];
