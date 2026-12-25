@@ -5,12 +5,15 @@ import {
     keepSecrets,
     readEnvironment,
     readGlobals,
+    readTextOrNull,
     writeEnvironment,
     writeGlobals,
 } from '@mandor/store-fs';
 import { globalsSecretKey } from '@mandor/vars';
+import { join } from 'node:path';
 
 import { keepSecretsAt } from '../secret/keep-environment-secrets.js';
+import { marksASecret } from './marks-a-secret.js';
 
 /** Where the values of the secrets of an origin go: the store of this machine, under the origin. */
 export type SecretsHome = { userDataDir: string; repo: string };
@@ -76,12 +79,27 @@ const SPOTS: Partial<Record<ChangedEntity['area'], SpotOf>> = {
 };
 
 /**
+ * Whether a file that does not read may be committed: not one that marks a variable as secret,
+ * nor one the disk does not give, since neither says which of its values must stay here. A path
+ * that is not there holds nothing, and its removal is committed as any other.
+ */
+async function marksNoSecret(root: string, path: string): Promise<boolean> {
+    try {
+        const text = await readTextOrNull(join(root, path));
+
+        return text === null || !marksASecret(text);
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Makes a file written outside the app fit to commit. A value someone typed into a secret of an
  * environment or of the globals goes to the store of the system, and the file is rewritten without
  * it, as a save of the window does: it is the one thing that never reaches the origin, whoever
  * wrote it. Answers whether the path may be committed. A file that does not read as what it claims
- * to be holds no secret this app could name, and goes as it is; a value the store could not take
- * keeps the file out of every commit, where it waits for the next edit.
+ * to be and marks a variable as secret stays out of every commit until it reads, and so does a
+ * value the store could not take: each waits for the next edit.
  *
  * Runs in the turn of the repo, as the commit of the path does.
  */
@@ -99,7 +117,11 @@ export async function takeOutSecretValues(
 
     const spot = await spotOf(root, entity, home).catch(() => null);
 
-    if (spot === null || !holdsSecretValue(spot.variables)) {
+    if (spot === null) {
+        return marksNoSecret(root, path);
+    }
+
+    if (!holdsSecretValue(spot.variables)) {
         return true;
     }
 

@@ -2,7 +2,12 @@ import type { ChangedEntity } from '@mandor/schema';
 import { type DiskChange, inTurn, readTextOrNull } from '@mandor/store-fs';
 import { join } from 'node:path';
 
-import { type CommitRequest, hasPendingCommit, scheduleCommit } from './commit-scheduler.js';
+import {
+    cancelCommit,
+    type CommitRequest,
+    hasPendingCommit,
+    scheduleCommit,
+} from './commit-scheduler.js';
 import { entitiesOfPaths } from './entities-of-paths.js';
 import { knownText } from './known-texts.js';
 import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
@@ -34,14 +39,22 @@ async function isForeign(root: string, path: string): Promise<boolean> {
 
 /**
  * An edit the app made waits for its calm under the path itself: it already names the commit. A
- * value of a secret written into the file goes to the store first, and a file whose value the
- * store refused stays out of every commit.
+ * value of a secret written into the file goes to the store first, and a file that may not be
+ * committed as it is stays out of every commit.
  */
 async function keepForHistory(root: string, path: string, home: SecretsHome): Promise<void> {
     // Taken out first: an edit of the app waiting for its calm commits what the disk holds too.
     const fit = await takeOutSecretValues(root, path, home);
 
-    if (!fit || hasPendingCommit(root, path)) {
+    if (!fit) {
+        // A commit still waiting for its calm would take the file as it is now.
+        cancelCommit(root, path);
+        cancelCommit(root, outsideCommit(root, path).key);
+
+        return;
+    }
+
+    if (hasPendingCommit(root, path)) {
         return;
     }
 
