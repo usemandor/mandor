@@ -16,6 +16,11 @@ export type AckBook = Pick<LiveConnection, 'acks' | 'ackSeq' | 'expiredAcks'> & 
     request: Pick<LiveConnection['request'], 'connectionId'>;
 };
 
+/** The whole milliseconds gone by since a reading of `performance.now()`. */
+function since(at: number): number {
+    return Math.round(performance.now() - at);
+}
+
 /**
  * Names one emission that asks for an answer: the record the timeline gets, and what the client
  * sends. Its wait is armed by `armAck` once the emission left, so one refused before leaving
@@ -60,13 +65,14 @@ export function armAck(connection: AckBook, send: AsyncClientSend): void {
     }
 
     const { id, timeoutMs } = send.ack;
-    const at = Date.now();
+    // The clock that only goes forward: the one of the machine may be set back meanwhile.
+    const at = performance.now();
     const timer = setTimeout(() => {
         connection.acks.delete(id);
         rememberExpired(connection, id, at);
         connection.batcher.record({
             ...recordOf('in', '', undefined, send.event),
-            elapsedMs: Date.now() - at,
+            elapsedMs: since(at),
             replyTo: id,
             timedOut: true,
         });
@@ -129,7 +135,7 @@ function timingOf(
 
     connection.expiredAcks.delete(replyTo);
 
-    return { elapsedMs: Date.now() - expiredAt, lateReply: true };
+    return { elapsedMs: since(expiredAt), lateReply: true };
 }
 
 /** Closes the wait an answer came for, and answers how long it took. */
@@ -143,7 +149,7 @@ export function settleAck(connection: Pick<AckBook, 'acks'>, replyTo: string): n
     clearTimeout(waiting.timer);
     connection.acks.delete(replyTo);
 
-    return Date.now() - waiting.at;
+    return since(waiting.at);
 }
 
 /** Forgets every wait of a connection that is going away or being replaced, and the late ones too. */
