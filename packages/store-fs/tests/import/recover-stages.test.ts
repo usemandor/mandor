@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -59,5 +59,21 @@ describe('recoverStages', () => {
         await recoverStages(root);
 
         expect(await fileExists(dir)).toBe(true);
+    });
+
+    it('undoes the others when one cannot be undone, says so and keeps its copy', async () => {
+        const place = '{"version":1,"places":[{"path":"held/a.yaml","existed":true}]}';
+        const stuck = await leftWith(place);
+        const other = await leftWith('{"version":1,"places":[]}');
+        const copy = join(stuck, 'before', 'held', 'a.yaml');
+
+        await mkdir(dirname(copy));
+        await writeFile(copy, 'the only one', 'utf8');
+        // A file stands where the folder of that place was.
+        await writeFile(join(root, 'held'), '', 'utf8');
+
+        await expect(recoverStages(root)).rejects.toBeInstanceOf(AggregateError);
+        expect(await readFile(copy, 'utf8')).toBe('the only one');
+        expect(await fileExists(other)).toBe(false);
     });
 });

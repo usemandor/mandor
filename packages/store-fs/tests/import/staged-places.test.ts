@@ -34,6 +34,28 @@ describe('the places a plan changes', () => {
         ]);
     });
 
+    it.each([
+        ['connection', 'live', ['connections', 'live.yaml']],
+        ['environment', 'prod', ['environments', 'prod.yaml']],
+        ['doc', 'a.md', ['docs', 'a.md']],
+        ['workspace', 'ws', ['workspace.yaml']],
+    ] as const)('takes the file of a %s', (place, route, file) => {
+        expect(paths([entry(place, route)])).toEqual([join('workspaces', 'ws', ...file)]);
+    });
+
+    it('takes the globals from the origin and not from the workspace', () => {
+        expect(paths([entry('globals', 'globals')])).toEqual(['globals.yaml']);
+    });
+
+    it('takes the two files of a schema', () => {
+        const folder = join('workspaces', 'ws', 'graphql-schemas');
+
+        expect(paths([entry('graphql-schema', 'shop')])).toEqual([
+            join(folder, 'shop.yaml'),
+            join(folder, 'shop.graphql'),
+        ]);
+    });
+
     it('takes the cookies of an environment that goes, and never copies them', () => {
         const places = placesOf(ROOT, 'ws', [entry('environment', 'old', 'removal')]);
 

@@ -135,6 +135,10 @@ describe('what a reader learns of the turns of a key', () => {
         expect(turnsAsked('never')).toBe(0);
     });
 
+    it('is over at once for a key nobody works on', async () => {
+        await expect(turnOver('nobody')).resolves.toBeUndefined();
+    });
+
     it('waits for the turns asked for so far, and not for the ones asked later', async () => {
         const done: string[] = [];
         let release: () => void = () => undefined;

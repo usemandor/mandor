@@ -37,7 +37,7 @@ export type StagedImport = {
 type Answers = Map<ImportPlanEntry, AppliedResource>;
 
 /** A refusal that leaves the rest of the document standing; any other fails it whole. */
-const SPARED = new Set(['excluded', 'unchanged', 'folder-taken']);
+const SPARED: ReadonlySet<string | undefined> = new Set(['excluded', 'unchanged', 'folder-taken']);
 
 /** The places that hang under a collection; the route of any other is a name of its own. */
 const IN_A_COLLECTION: ReadonlySet<ResourcePlace> = new Set(['collection', 'folder', 'item']);
@@ -198,11 +198,13 @@ async function listAdded(
 }
 
 function failure(answers: Answers): AppliedResource | undefined {
-    return [...answers.values()].find((answer) => !answer.ok && !SPARED.has(answer.reason ?? ''));
+    return [...answers.values()].find((answer) => !answer.ok && !SPARED.has(answer.reason));
 }
 
 function inOrder(plan: ImportPlan, answers: Answers): AppliedResource[] {
-    return inApplyOrder(plan).flatMap((entry) => answers.get(entry) ?? []);
+    return inApplyOrder(plan)
+        .map((entry) => answers.get(entry))
+        .filter((answer) => answer !== undefined);
 }
 
 /** No place changes, so no entry answers that it went in. */

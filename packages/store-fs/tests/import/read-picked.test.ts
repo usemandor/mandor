@@ -185,6 +185,20 @@ describe('reading the files of one listed document', () => {
         ]);
     });
 
+    it('names each one from the folder all of them share, however far apart they are', async () => {
+        const files = [
+            await listed('work/api/users/list.bru', 'list'),
+            await listed('work/api/orders/new.bru', 'new'),
+            await listed('work/shared.bru', 'shared'),
+        ];
+
+        await expect(readListed(files)).resolves.toEqual([
+            { path: 'api/users/list.bru', text: 'list' },
+            { path: 'api/orders/new.bru', text: 'new' },
+            { path: 'shared.bru', text: 'shared' },
+        ]);
+    });
+
     it('names a file alone by its own name', async () => {
         await expect(readListed([await listed('work/a.json', 'a')])).resolves.toEqual([
             { path: 'a.json', text: 'a' },

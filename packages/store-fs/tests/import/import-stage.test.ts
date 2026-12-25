@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -33,6 +33,13 @@ describe('openStage and dropStage', () => {
         const stage = await openStage(root);
 
         expect((await stat(stage.new)).isDirectory()).toBe(true);
+    });
+
+    it('fails when the private folder is a file, and leaves it as it was', async () => {
+        await writeFile(join(root, '.mandor'), 'mine', 'utf8');
+
+        await expect(openStage(root)).rejects.toThrow();
+        expect(await readFile(join(root, '.mandor'), 'utf8')).toBe('mine');
     });
 
     it('does not make again the folder of a repo that was taken away', async () => {

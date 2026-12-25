@@ -53,6 +53,21 @@ export function item(route: string, url: string): ImportResource {
     return of({ place: 'item', route, name, fields }, fingerprintOf({ name, ...fields }));
 }
 
+/** A plan that adds these on the routes they name, as one put together by hand. */
+export function adding(...resources: ImportResource[]): ImportPlan {
+    return {
+        identity: null,
+        entries: resources.map((resource) => ({
+            class: 'add',
+            place: resource.place,
+            route: resource.route,
+            name: resource.name,
+            resource,
+            selected: true,
+        })),
+    };
+}
+
 function counter(): () => string {
     let count = 0;
 

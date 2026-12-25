@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -106,6 +106,36 @@ describe('listing what the user picked', () => {
             ['mix/locked', 0, true],
             ['mix/z.json', 1, false],
         ]);
+    });
+
+    it('answers for a file that goes away while the folder is listed', async () => {
+        await put('mix/a.json');
+        await put('mix/z.json');
+
+        const listed = await listPicked([join(dir, 'mix')], NEVER, async (folder) => {
+            const entries = await readdir(folder, { withFileTypes: true });
+
+            await rm(join(folder, 'a.json'));
+
+            return entries;
+        });
+
+        expect(seen(listed)).toEqual([
+            ['mix/a.json', 0, true],
+            ['mix/z.json', 1, false],
+        ]);
+    });
+
+    it('gives a whole drive a name, which its path does not have', async () => {
+        await put('a.json');
+
+        const listed = await listPicked([parse(dir).root], NEVER, () =>
+            readdir(dir, { withFileTypes: true }),
+        );
+
+        // The letter on Windows; elsewhere the root has none to take.
+        expect(listed.map((file) => file.path)).toHaveLength(1);
+        expect(listed[0]?.path).toMatch(/^(?:root|[A-Z])\/a\.json$/u);
     });
 
     it('answers for a picked path that is gone', async () => {

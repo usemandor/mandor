@@ -63,7 +63,7 @@ export async function applyImportPlan(
     await arrange(applying, tree, answers);
     await inTurnEach(applying, rest, answers);
 
-    return entries.flatMap((entry) => answers.get(entry) ?? []);
+    return entries.map((entry) => answers.get(entry)).filter((answer) => answer !== undefined);
 }
 
 /**
