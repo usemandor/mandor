@@ -1,8 +1,7 @@
-import { MessageChannel, Worker, type MessagePort } from 'node:worker_threads';
-
 import type { InteropScope } from '@mandor/interop-core';
 import type { ImportProblem } from '@mandor/ipc';
 
+import { startDocumentReader, type DocumentReader } from './document-reader.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
 import { WORKER_LIMITS, type WorkerLimits } from './read-in-worker.js';
 import type {
@@ -29,15 +28,14 @@ export type DocumentReaderOptions = {
     onFault?: (fault: string) => void;
 };
 
-type Reader = { worker: Worker; port: MessagePort };
-
 type Pool = {
     script: string;
     limits: WorkerLimits;
     size: number;
-    idle: Reader[];
+    /** The ones with nothing to read; one that ends on its own leaves. */
+    idle: Set<DocumentReader>;
     /** Every worker that has not been ended. */
-    live: Set<Reader>;
+    live: Set<DocumentReader>;
     /** Documents a worker has in hand. */
     busy: number;
     waiting: (() => void)[];
@@ -60,7 +58,7 @@ export function createDocumentReaders(
         script,
         limits,
         size,
-        idle: [],
+        idle: new Set(),
         live: new Set(),
         busy: 0,
         waiting: [],
@@ -80,7 +78,7 @@ export function createDocumentReaders(
         },
         close: async () => {
             pool.closed.abort();
-            await endAll([...pool.live]);
+            await endAll(pool.live);
         },
     };
 }
@@ -130,36 +128,34 @@ function giveBack(pool: Pool): void {
     pool.busy -= 1;
 
     if (pool.busy === 0) {
-        void endAll(pool.idle.splice(0));
+        const idle = [...pool.idle];
+
+        pool.idle.clear();
+        void endAll(idle);
     }
 }
 
-async function endAll(readers: readonly Reader[]): Promise<void> {
-    await Promise.all(
-        readers.map(async ({ worker, port }) => {
-            port.close();
-            await worker.terminate();
-        }),
-    );
+function takeIdle({ idle }: Pool): DocumentReader | undefined {
+    const [reader] = idle;
+
+    if (reader !== undefined) {
+        idle.delete(reader);
+    }
+
+    return reader;
 }
 
-function start({ script, limits, live }: Pool): Reader {
-    const { port1, port2 } = new MessageChannel();
-    const worker = new Worker(script, {
-        workerData: { documents: port2 },
-        transferList: [port2],
-        resourceLimits: { maxOldGenerationSizeMb: limits.memoryMb },
+async function endAll(readers: Iterable<DocumentReader>): Promise<void> {
+    await Promise.all([...readers].map((reader) => reader.end()));
+}
+
+function start({ script, limits, idle, live }: Pool): DocumentReader {
+    const reader = startDocumentReader(script, limits, () => {
+        live.delete(reader);
+        idle.delete(reader);
     });
-
-    // Heard only while it reads: a thread that dies between two documents is found by the next.
-    worker.on('error', () => undefined);
-
-    const reader = { worker, port: port1 };
 
     live.add(reader);
-    worker.once('exit', () => {
-        live.delete(reader);
-    });
 
     return reader;
 }
@@ -171,24 +167,14 @@ async function readInTurn(
 ): Promise<DocumentReadReply> {
     await turn(pool, signal);
 
-    let reader: Reader | undefined;
-
     try {
         // It may have been stopped between being given its place and taking it.
         if (signal.aborted) {
             throw new ImportCancelledError();
         }
 
-        reader = pool.idle.pop() ?? start(pool);
-
-        const reply = await ask(reader, request, pool.limits, signal);
-
-        pool.idle.push(reader);
-
-        return reply;
+        return await readBy(pool, takeIdle(pool), request, signal);
     } catch (error) {
-        void endAll(reader === undefined ? [] : [reader]);
-
         if (error instanceof ImportCancelledError) {
             throw error;
         }
@@ -199,9 +185,58 @@ async function readInTurn(
     }
 }
 
+/**
+ * What ends a thread that had read others may be what they left in it, so the document is read
+ * once more by a thread of its own before it is blamed.
+ */
+async function readBy(
+    pool: Pool,
+    used: DocumentReader | undefined,
+    request: DocumentReadRequest,
+    signal: AbortSignal,
+): Promise<DocumentReadReply> {
+    if (used === undefined) {
+        return answerOf(pool, start(pool), request, signal);
+    }
+
+    try {
+        return await answerOf(pool, used, request, signal);
+    } catch (error) {
+        if (signal.aborted || isLate(error)) {
+            throw error;
+        }
+
+        return answerOf(pool, start(pool), request, signal);
+    }
+}
+
+/** One that answered waits for the next document; one that did not is ended. */
+async function answerOf(
+    pool: Pool,
+    reader: DocumentReader,
+    request: DocumentReadRequest,
+    signal: AbortSignal,
+): Promise<DocumentReadReply> {
+    try {
+        const reply = await reader.ask(request, signal);
+
+        pool.idle.add(reader);
+
+        return reply;
+    } catch (error) {
+        void reader.end();
+
+        throw error;
+    }
+}
+
+function isLate(error: unknown): boolean {
+    return error instanceof Error && error.name === 'TimeoutError';
+}
+
 /** Why a reader answered nothing: the clock, the memory, or a thread that stopped. */
 function problemOfReader(error: unknown): ImportProblem {
-    if (error instanceof Error && error.name === 'TimeoutError') {
+    if (isLate(error)) {
         return { code: 'too-slow' };
     }
 
@@ -210,39 +245,4 @@ function problemOfReader(error: unknown): ImportProblem {
     }
 
     return { code: 'failed', detail: 'the reader stopped' };
-}
-
-/** One document to one worker. The clock runs from here, never while it waits for its turn. */
-async function ask(
-    { worker, port }: Reader,
-    request: DocumentReadRequest,
-    limits: WorkerLimits,
-    signal: AbortSignal,
-): Promise<DocumentReadReply> {
-    const { promise, resolve, reject } = Promise.withResolvers<DocumentReadReply>();
-    const until = AbortSignal.any([signal, AbortSignal.timeout(limits.timeMs)]);
-
-    function stopped(): void {
-        reject(signal.aborted ? new ImportCancelledError() : until.reason);
-    }
-
-    function gone(): void {
-        reject(new Error('the reader stopped'));
-    }
-
-    port.once('message', resolve);
-    worker.once('error', reject);
-    worker.once('exit', gone);
-    until.addEventListener('abort', stopped, { once: true });
-
-    try {
-        port.postMessage(request);
-
-        return await promise;
-    } finally {
-        until.removeEventListener('abort', stopped);
-        port.off('message', resolve);
-        worker.off('error', reject);
-        worker.off('exit', gone);
-    }
 }

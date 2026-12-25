@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import type { Worker } from 'node:worker_threads';
 
 import { describe, expect, it } from 'vitest';
 
@@ -51,6 +52,37 @@ describe('the workers that read documents', () => {
 
         expect(answers.slice(0, 2)).toEqual([stopped, stopped]);
         expect(answers[2]?.kind).toBe('read');
+    });
+
+    it('does not blame a document for the end of a thread that had read others', async () => {
+        const pool = readers(1);
+        const names = ['leaves', 'a', 'breaks later', 'b'];
+        const answers = await Promise.all(names.map((name) => read(pool, name)));
+
+        expect(answers.map(({ kind }) => kind)).toEqual(['read', 'read', 'read', 'read']);
+    });
+
+    it('gives no document to a thread that ended while it waited', async () => {
+        const pool = readers(2);
+        const { promise: ended, resolve: end } = Promise.withResolvers<undefined>();
+
+        // The first thread to start is the one of the first document asked for.
+        process.once('worker', (worker: Worker) => {
+            worker.once('exit', () => {
+                end(undefined);
+            });
+        });
+
+        const leaving = read(pool, 'leaves');
+        const running = expect(read(pool, 'hangs')).rejects.toBeInstanceOf(ImportCancelledError);
+
+        await leaving;
+        await ended;
+
+        await expect(read(pool, 'after')).resolves.toMatchObject({ kind: 'read' });
+
+        await pool.close();
+        await running;
     });
 
     it('says a document that swells past the memory of a worker', async () => {

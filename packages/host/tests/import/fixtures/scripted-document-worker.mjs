@@ -38,6 +38,16 @@ const SCRIPTS = {
     throws: () => {
         throw new Error('broke');
     },
+    leaves: (name) => {
+        read(name);
+        process.exit(0);
+    },
+    'breaks later': (name) => {
+        read(name);
+        setImmediate(() => {
+            throw new Error('late');
+        });
+    },
 };
 
 /** Any other name is read, by saying which thread read it. */
