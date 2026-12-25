@@ -90,10 +90,33 @@ export async function readSecret(userDataDir: string, key: string): Promise<stri
     );
 
     if (shouldReEncrypt) {
-        await storeSecret(userDataDir, key, result);
+        await reEncrypt(userDataDir, key, stored, result);
     }
 
     return result;
+}
+
+/**
+ * Writes again, with the key of now, what an old key had encrypted. Only while the file still
+ * holds what was read: a value saved or taken out meanwhile is newer than this one. A failure
+ * costs nothing, since what was read is already in hand and the next read tries again.
+ */
+async function reEncrypt(
+    userDataDir: string,
+    key: string,
+    read: string,
+    value: string,
+): Promise<void> {
+    await inTurn(join(userDataDir, FILE), async () => {
+        const secrets = await readSecrets(userDataDir);
+
+        if (secrets[key] !== read) {
+            return;
+        }
+
+        secrets[key] = (await safeStorage.encryptStringAsync(value)).toString('base64');
+        await write(userDataDir, secrets);
+    }).catch(() => undefined);
 }
 
 /**
