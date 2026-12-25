@@ -7,7 +7,7 @@ import {
 } from '@mandor/interop-core';
 import type { ConnectionTransport } from '@mandor/schema';
 
-import { speaksSocketIo } from './speaks-socketio.js';
+import { speaksSocketIo } from '../document/speaks-socketio.js';
 
 /**
  * The connection one server becomes. The protocol chooses the transport — and the url has to

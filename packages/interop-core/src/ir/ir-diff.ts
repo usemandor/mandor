@@ -138,6 +138,14 @@ function operationDiff(path: string, left: InteropOperation, right: InteropOpera
         differences.push(`${path}.direction`);
     }
 
+    if (left.transport !== right.transport) {
+        differences.push(`${path}.transport`);
+    }
+
+    if (left.event !== right.event) {
+        differences.push(`${path}.event`);
+    }
+
     if (!irEqual(left.security, right.security)) {
         differences.push(`${path}.security`);
     }

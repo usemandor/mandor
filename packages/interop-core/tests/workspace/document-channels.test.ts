@@ -63,6 +63,19 @@ describe('the channels of a document', () => {
         ]);
     });
 
+    it('says both kinds of server for an address both kinds of message travel', () => {
+        const connections = [
+            connection('Crudo', 'websocket'),
+            connection('Eventos', 'socketio'),
+            connection('Consultas', 'graphql'),
+        ];
+        const items = [item('message', 'cobrar', { channel: 'pagos' }), item('socketio', 'pagos')];
+
+        expect(documentChannelsOf(items, connections, []).map(({ servers }) => servers)).toEqual([
+            ['Crudo', 'Eventos'],
+        ]);
+    });
+
     it('adds the channel of each route the requests speak', () => {
         const http = { method: 'GET', path: '/pedidos', tags: [], parameters: [] };
         const operations: InteropOperation[] = [

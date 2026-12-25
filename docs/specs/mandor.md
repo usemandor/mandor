@@ -97,18 +97,19 @@ request; la suscripción GraphQL es transporte de Realtime; gRPC, cuando entre, 
 aunque sea unary.
 
 En Realtime toda conexión abre vacía y vuelve a quedar vacía al cerrar lo montado. El transporte
-decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio`
-por Socket.IO y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
+decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio` por
+Socket.IO y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
 Colecciones la marca de su conexión. Un mensaje de Socket.IO sale como el evento que guarda o, si
 no guarda ninguno, con el nombre del item: el archivo solo escribe `event` cuando difiere del
 nombre, y lo recibido se reconoce con la misma regla. Cada conexión conserva lo montado en cada
-transporte al cambiar de uno a otro. Abrir un ítem desde Colecciones lo monta en la conexión de la pestaña de
-delante si la sirve; si no, en su pestaña propia cuando ya está abierta, en otra conexión abierta
-que la sirva o, sin ninguna, en una pestaña propia. «Enviar» desde esa pestaña ofrece solo las
-conexiones que sirven, las vivas primero, y siempre deja crear una. Montar otro ítem encima o
-cerrar lo montado con cambios hace la misma pregunta que cerrar la pestaña, con el nombre del ítem;
-una operación suelta solo se puede descartar o conservar. Sin cambios propios, lo montado sigue al
-archivo del ítem; con cambios, gana el borrador. Borrado el ítem, lo montado se queda.
+transporte al cambiar de uno a otro. Abrir un ítem desde Colecciones lo monta en la conexión de la
+pestaña de delante si la sirve; si no, en su pestaña propia cuando ya está abierta, en otra
+conexión abierta que la sirva o, sin ninguna, en una pestaña propia. «Enviar» desde esa pestaña
+ofrece solo las conexiones que sirven, las vivas primero, y siempre deja crear una. Montar otro
+ítem encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la pestaña, con el
+nombre del ítem; una operación suelta solo se puede descartar o conservar. Sin cambios propios, lo
+montado sigue al archivo del ítem; con cambios, gana el borrador. Borrado el ítem, lo montado se
+queda.
 
 El editor de GraphQL se escribe una vez para las dos apps: revisa las variables contra la operación
 que corre, que es la que eligió el cursor o la primera con nombre, y nombra la operación junto a
@@ -219,6 +220,12 @@ test falla si pierde algo sin declararlo.
   Lo que esas partes no dicen (un esquema en una variable sin valor, un Socket.IO por `http`) va
   en `x-mandor-url`, y al importar vuelve la misma dirección. Headers, params y auth de la conexión
   no salen.
+- **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
+  Mandor: `x-mandor-transport` si el servidor del canal no deja claro el transporte, y
+  `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin
+  comillas, un número que no cabe en 53 bits, `10.00`, JSON a medio escribir. Un payload JSON
+  compacto vuelve con sangría. Dos conexiones, dos mensajes o dos schemas distintos con el mismo
+  nombre salen numerados (`(2)`); el que dos mensajes comparten sale una vez.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona

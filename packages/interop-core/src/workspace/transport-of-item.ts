@@ -1,0 +1,16 @@
+import {
+    type CollectionItem,
+    type ConnectionTransport,
+    MESSAGE_ITEM_KIND,
+    SOCKETIO_MESSAGE_ITEM_KIND,
+} from '@mandor/schema';
+
+const SENT_BY: ReadonlyMap<string, ConnectionTransport> = new Map([
+    [MESSAGE_ITEM_KIND, 'websocket'],
+    [SOCKETIO_MESSAGE_ITEM_KIND, 'socketio'],
+]);
+
+/** The transport that sends a message, by its kind; an item that is no message has none. */
+export function transportOfItem({ kind }: CollectionItem): ConnectionTransport | undefined {
+    return SENT_BY.get(kind);
+}

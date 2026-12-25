@@ -91,6 +91,21 @@ describe('reading a message item as the operation it is', () => {
         expect(ir.payloadSchemas['pedido']).toEqual({ text: '{"type":"object"}', extras: {} });
     });
 
+    it('says the transport that sends it, by its kind', () => {
+        const operations = operationsOf([item(), item({ kind: 'socketio', name: 'avisar' })]);
+
+        expect(operations.map(({ transport }) => transport)).toEqual(['websocket', 'socketio']);
+    });
+
+    it('numbers the later of two items of one name, and leaves the name of its message alone', () => {
+        const operations = operationsOf([item(), item()]);
+
+        expect(operations.map(({ name, message }) => [name, message?.name])).toEqual([
+            ['registrarPedido', 'registrarPedido'],
+            ['registrarPedido (2)', 'registrarPedido'],
+        ]);
+    });
+
     it('carries the tags of the item', () => {
         expect(operationsOf([item({ tags: ['beta'] })])[0]?.tags).toEqual(['beta']);
     });

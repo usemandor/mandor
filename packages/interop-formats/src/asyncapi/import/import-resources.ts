@@ -93,7 +93,7 @@ function itemResourceOf(
     const folder = folderRouteOf(group, document, claims, collection);
     const tags = tagsBesideGroup(operation, group);
     const name = nameOf(operation, document, claims.crowded);
-    const itemKind = itemKindOfOperation(operation, document);
+    const itemKind = itemKindOfOperation(operation);
     const fields = {
         ...fieldsOf(
             operation,
@@ -163,8 +163,12 @@ function nameOf(
         return operation.name;
     }
 
-    const address = channelOf(document, operation.channel)?.address;
-    const candidates = [address, operation.message?.name, operation.channel, operation.name];
+    const candidates = [
+        addressOf(operation, document),
+        operation.message?.name,
+        operation.channel,
+        operation.name,
+    ];
 
     return (
         candidates.find((value) => typeof value === 'string' && value.trim() !== '') ??
@@ -181,8 +185,9 @@ function originOf(sourceId: string, owned: Record<string, unknown>): ItemOrigin 
     return { kind: 'asyncapi', sourceId, fingerprint: fingerprintOf(owned) };
 }
 
+/** What the message is sent to: the event it says, or the address of its channel. */
 function addressOf(operation: InteropOperation, document: InteropDocument): string {
-    return channelOf(document, operation.channel)?.address ?? operation.channel;
+    return operation.event ?? channelOf(document, operation.channel)?.address ?? operation.channel;
 }
 
 function channelFields(address: string): Record<string, unknown> {

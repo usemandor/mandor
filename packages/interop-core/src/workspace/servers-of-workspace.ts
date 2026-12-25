@@ -1,5 +1,6 @@
 import { type CollectionItem, parseHttpSend } from '@mandor/schema';
 
+import { firstNameThat } from '../import/named-apart.js';
 import type { InteropServer } from '../ir/interop-document.js';
 import { urlProtocolOf } from '../ir/url-protocol.js';
 import { serverOfConnection } from './servers-of-connections.js';
@@ -80,7 +81,7 @@ export function serversOfLiteralUrls(
 
         said.add(origin);
 
-        const name = freeName(hostOf(origin), names);
+        const name = firstNameThat(hostOf(origin), (each) => !names.has(each));
 
         names.add(name);
         servers.push({
@@ -102,16 +103,4 @@ function withoutSlash(url: string): string {
 
 function hostOf(origin: string): string {
     return origin.slice(origin.indexOf('://') + 3);
-}
-
-function freeName(name: string, names: ReadonlySet<string>): string {
-    let count = 1;
-    let candidate = name;
-
-    while (names.has(candidate)) {
-        count += 1;
-        candidate = `${name} ${String(count)}`;
-    }
-
-    return candidate;
 }

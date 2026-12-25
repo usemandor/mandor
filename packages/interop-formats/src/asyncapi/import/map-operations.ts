@@ -8,12 +8,15 @@ import {
     type InteropPayloadSchema,
     type InteropSecurityScheme,
     isRecord,
+    namedApart,
+    nameOr,
 } from '@mandor/interop-core';
 
 import { messageOf } from './map-messages.js';
 import { securityNamesOf } from './map-security.js';
 import { rawNamed } from './map-servers.js';
 import { operationDirection } from './operation-direction.js';
+import { TRANSPORT_BESIDE, transportSaid } from '../document/transport-beside.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 const KNOWN = [
@@ -27,12 +30,14 @@ const KNOWN = [
     'bindings',
     'traits',
     'reply',
+    TRANSPORT_BESIDE,
 ];
 
 /**
- * Every operation, with the arrow already flipped — `operationDirection` answers for that — and
- * its first message carrying the payload schema it promised. Security reads from the raw form:
- * the model's requirement shape changes between versions, the written one does not.
+ * Every operation, with the arrow already flipped — `operationDirection` answers for that —, once
+ * per message it carries: one that offers several is several things a person can send. Security
+ * reads from the raw form: the model's requirement shape changes between versions, the written one
+ * does not.
  */
 export function operationsOf(
     document: AsyncAPIDocumentInterface,
@@ -40,32 +45,64 @@ export function operationsOf(
     schemes: Record<string, InteropSecurityScheme>,
     payloadSchemas: Record<string, InteropPayloadSchema>,
 ): InteropOperation[] {
-    return document
+    const operations = document
         .operations()
         .all()
-        .map((operation, index) => {
-            const rawOperation = rawOperationOf(raw, operation);
-            const fallback = `operacion-${String(index + 1)}`;
-            const first = operation.messages().all()[0];
-            const message =
-                first === undefined
-                    ? undefined
-                    : messageOf(
-                          first,
-                          resolvedMessageOf(first),
-                          operation.id() ?? fallback,
-                          payloadSchemas,
-                      );
-
-            return {
-                name: operation.id() ?? fallback,
-                channel: operation.channels().all()[0]?.id() ?? '',
+        .flatMap((operation, index) => {
+            const written = rawOperationOf(raw, operation);
+            const channel = operation.channels().all()[0]?.id() ?? '';
+            const name = nameOr(idOf(operation) ?? channel, `operacion-${String(index + 1)}`);
+            const shared = {
+                channel,
                 direction: operationDirection(operation),
-                message,
-                security: securityNamesOf(rawOperation?.['security'], schemes),
-                extras: rawOperation === undefined ? {} : unknownKeys(rawOperation, KNOWN),
+                transport: transportSaid(written),
+                security: securityNamesOf(written?.['security'], schemes),
+                extras: written === undefined ? {} : unknownKeys(written, KNOWN),
             };
+
+            return carriedBy(operation, name, payloadSchemas).map((carried) => ({
+                ...shared,
+                ...carried,
+            }));
         });
+
+    return toldApart(operations);
+}
+
+/** What the document calls an operation. One of 2.x with no `operationId` answers to its action, which names nothing. */
+function idOf(operation: OperationInterface): string | undefined {
+    const action = operation.action();
+    const isOfChannel = action === 'publish' || action === 'subscribe';
+
+    return isOfChannel && operation.id() === action ? undefined : operation.id();
+}
+
+/** The one message of an operation under the name of the operation, or each of several under its own. */
+function carriedBy(
+    operation: OperationInterface,
+    name: string,
+    payloadSchemas: Record<string, InteropPayloadSchema>,
+): Pick<InteropOperation, 'message' | 'name'>[] {
+    const messages = operation
+        .messages()
+        .all()
+        .map((message) => messageOf(message, resolvedMessageOf(message), name, payloadSchemas));
+
+    if (messages.length < 2) {
+        return [{ name, message: messages[0] }];
+    }
+
+    return messages.map((message) => ({ name: message.name ?? name, message }));
+}
+
+/** Names that tell the operations apart. The ones the client sends choose first: they become items. */
+function toldApart(operations: readonly InteropOperation[]): InteropOperation[] {
+    const { incoming = [], outgoing = [] } = Object.groupBy(
+        operations,
+        ({ direction }) => direction,
+    );
+
+    return namedApart([...outgoing, ...incoming], '');
 }
 
 /** 3.x keeps operations at the top; 2.x hangs them off the channel under their action. */

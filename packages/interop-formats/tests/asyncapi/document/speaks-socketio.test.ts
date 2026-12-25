@@ -1,7 +1,7 @@
 import type { InteropServer } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
-import { speaksSocketIo } from '../../../src/asyncapi/import/speaks-socketio.js';
+import { speaksSocketIo } from '../../../src/asyncapi/document/speaks-socketio.js';
 
 function server(protocol: string, extras: Record<string, unknown> = {}): InteropServer {
     return { name: 'uno', protocol, url: 'a.test', variables: {}, security: [], extras };

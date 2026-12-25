@@ -1,6 +1,7 @@
 import type { Degradation } from '../resource/degradation.js';
 import type {
     AuthConfig,
+    ConnectionTransport,
     MessagePayloadType,
     RequestScriptEvent,
     ResponseCookie,
@@ -153,6 +154,10 @@ export type InteropOperation = {
     direction: InteropDirection;
     /** The message the operation carries. Absent when the document describes the address alone. */
     message?: InteropMessage | undefined;
+    /** The transport that sends the message, when a workspace or a mark of the document says it. */
+    transport?: ConnectionTransport | undefined;
+    /** The event a Socket.IO message is emitted by, when the address of its channel is a namespace. */
+    event?: string | undefined;
     /** Names of security schemes using this operation asks for. */
     security: string[];
     /** What a request/response operation says beyond a message: method, path, parameters. */

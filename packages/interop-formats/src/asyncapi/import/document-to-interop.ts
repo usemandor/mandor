@@ -1,5 +1,7 @@
 import type { AsyncAPIDocumentInterface } from '@asyncapi/parser';
 import {
+    degradation,
+    type Degradation,
     type InteropDocument,
     type InteropGroup,
     type InteropPayloadSchema,
@@ -15,6 +17,7 @@ import { operationsOf } from './map-operations.js';
 import { serversOf } from './map-servers.js';
 import { parseAsyncapiDocument } from '../document/parse-asyncapi-document.js';
 import { unknownKeys } from '../document/unknown-keys.js';
+import { wireOfOperation } from '../document/wire-of-operation.js';
 
 const TOP_LEVEL_KNOWN = [
     'asyncapi',
@@ -39,21 +42,44 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const payloadSchemas: Record<string, InteropPayloadSchema> = {};
     const groups = groupsOf(document);
     const description = document.info().description();
+    const servers = serversOf(document, raw, schemes);
+    const channels = channelsOf(document, raw);
+    const operations = operationsOf(document, raw, schemes, payloadSchemas).map((operation) => ({
+        ...operation,
+        ...wireOfOperation(operation, { channels, servers }),
+    }));
 
     return {
         name: nameOr(document.info().title(), 'AsyncAPI'),
         ...(description === undefined ? {} : { description }),
         sourceId: documentSourceId(text),
-        servers: serversOf(document, raw, schemes),
+        servers,
         security: schemes,
-        channels: channelsOf(document, raw),
-        operations: operationsOf(document, raw, schemes, payloadSchemas),
+        channels,
+        operations,
         defaultSecurity: [],
         payloadSchemas,
-        notes: [],
+        notes: namespaceNotesOf({ channels, operations }),
         extras: extrasOf(raw),
         ...(groups.length === 0 ? {} : { groups }),
     };
+}
+
+/**
+ * The namespaces the events of the document travel in, one line each. The connection is what joins
+ * one, not the message, so whoever imports has to write it there; the root one needs nothing.
+ */
+function namespaceNotesOf({
+    channels,
+    operations,
+}: Pick<InteropDocument, 'channels' | 'operations'>): Degradation[] {
+    const joined = new Set(
+        operations.filter(({ event }) => event !== undefined).map(({ channel }) => channel),
+    );
+
+    return channels
+        .filter(({ address, name }) => joined.has(name) && address !== '/')
+        .map(({ address }) => degradation('namespaceOnConnection', { namespace: address }));
 }
 
 /**

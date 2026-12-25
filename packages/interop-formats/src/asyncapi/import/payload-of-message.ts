@@ -1,5 +1,6 @@
 import type { InteropDocument, InteropMessage } from '@mandor/interop-core';
 
+import { textOfSample } from '../document/payload-samples.js';
 import { exampleOfSchema } from './example-of-schema.js';
 
 /**
@@ -21,7 +22,7 @@ export function payloadOf(message: InteropMessage | undefined, document: Interop
     }
 
     try {
-        return JSON.stringify(exampleOfSchema(JSON.parse(text)));
+        return textOfSample(exampleOfSchema(JSON.parse(text)), message?.payloadType ?? 'json');
     } catch {
         return '';
     }

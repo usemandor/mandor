@@ -69,6 +69,7 @@
         "leftOutMessages": "saved messages have no place in this app and are not imported",
         "leftOutRequests": "HTTP requests have no place in this app and are not imported",
         "multipartNoFields": "the multipart body has no fields; the request enters with no body",
+        "namespaceOnConnection": "the events of \"{{namespace}}\" travel in that namespace: write it in the settings of the connection",
         "noPlaceCollection": "the {{names}} of the collection have no place in Mandor and are not imported",
         "noPlaceFolder": "the {{names}} of the folder have no place in Mandor and are not imported",
         "noPlaceRequest": "the {{names}} of the request have no place in Mandor and are not imported",

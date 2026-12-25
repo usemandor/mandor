@@ -144,3 +144,43 @@ describe('documentToInterop', () => {
         }
     });
 });
+
+/** A Socket.IO document as its community writes one: a channel per namespace, a message per event. */
+function socketIoDocument(address: string): string {
+    return JSON.stringify({
+        asyncapi: '3.0.0',
+        info: { title: 'Chat', version: '1' },
+        servers: { unico: { host: 'chat.test', protocol: 'socket.io' } },
+        channels: { sala: { address, messages: { unirse: {}, salir: {} } } },
+        operations: { hablar: { action: 'receive', channel: { $ref: '#/channels/sala' } } },
+    });
+}
+
+describe('a document of Socket.IO', () => {
+    it('says each event by the message of its namespace, and names the namespace to join', async () => {
+        const ir = await documentToInterop(socketIoDocument('/chat'));
+
+        expect(ir.operations.map(({ event, transport }) => [event, transport])).toEqual([
+            ['unirse', 'socketio'],
+            ['salir', 'socketio'],
+        ]);
+        expect(ir.notes).toEqual([
+            { code: 'namespaceOnConnection', values: { namespace: '/chat' } },
+        ]);
+        expect(interopDocumentSchema.safeParse(ir).success).toBe(true);
+    });
+
+    it('has nothing to join when its events travel in the root namespace', async () => {
+        const ir = await documentToInterop(socketIoDocument('/'));
+
+        expect(ir.operations.map(({ event }) => event)).toEqual(['unirse', 'salir']);
+        expect(ir.notes).toEqual([]);
+    });
+
+    it('takes the address for the event when it is no path', async () => {
+        const ir = await documentToInterop(socketIoDocument('mensaje'));
+
+        expect(ir.operations.every(({ event }) => event === undefined)).toBe(true);
+        expect(ir.notes).toEqual([]);
+    });
+});

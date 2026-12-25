@@ -109,7 +109,18 @@ describe('the fields an imported item carries', () => {
     it('keeps the sample the document shipped as the body the item opens with', async () => {
         const fields = await fieldsOfFixture('pasarela-3.yaml');
 
-        expect(fields[0]?.['payload']).toBe('{"id":"1234","total":42.5}');
+        expect(fields[0]?.['payload']).toBe('{\n  "id": "1234",\n  "total": 42.5\n}');
+    });
+
+    it('sends a Socket.IO message to its event, written only when the item is called otherwise', () => {
+        const emitted = operationOf({ event: 'emitir', transport: 'socketio' });
+        const another = operationOf({ name: 'otro', event: 'anular', transport: 'socketio' });
+        const alone = fieldsOfDocument(documentOf({ operations: [emitted] }));
+        const crowded = fieldsOfDocument(documentOf({ operations: [emitted, another] }));
+
+        expect(alone).not.toHaveProperty('event');
+        expect(crowded).toMatchObject({ event: 'emitir' });
+        expect(crowded).not.toHaveProperty('channel');
     });
 
     it('leaves the reference out: the content arrived resolved, and where is not content', async () => {

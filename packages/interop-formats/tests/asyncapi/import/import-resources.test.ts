@@ -197,6 +197,6 @@ describe('importResourcesOf', () => {
             }),
         ).filter((resource) => resource.place === 'item');
 
-        expect(items[0]?.fields['payload']).toBe('{"id":""}');
+        expect(items[0]?.fields['payload']).toBe('{\n  "id": ""\n}');
     });
 });

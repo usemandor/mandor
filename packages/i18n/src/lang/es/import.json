@@ -69,6 +69,7 @@
         "leftOutMessages": "Los mensajes guardados no tienen lugar en esta app y no se importan",
         "leftOutRequests": "Los requests HTTP no tienen lugar en esta app y no se importan",
         "multipartNoFields": "el body multipart no tiene campos; el request entra sin body",
+        "namespaceOnConnection": "los eventos de \"{{namespace}}\" van por ese namespace: escríbelo en los ajustes de la conexión",
         "noPlaceCollection": "{{names}} de la colección no tienen lugar en Mandor y no se importan",
         "noPlaceFolder": "{{names}} de la carpeta no tienen lugar en Mandor y no se importan",
         "noPlaceRequest": "{{names}} del request no tienen lugar en Mandor y no se importan",

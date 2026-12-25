@@ -5,6 +5,7 @@ import {
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
+import { firstNameThat } from '../import/named-apart.js';
 import type { InteropChannel, InteropOperation } from '../ir/interop-document.js';
 
 /**
@@ -77,7 +78,10 @@ function addressOf(item: CollectionItem): string | undefined {
     return typeof address === 'string' && address !== '' ? address : undefined;
 }
 
-/** The name an item answers to: its address on the wire, or its own name when it has none. */
+/**
+ * The name an item answers to: its address on the wire, or its own name when it has none, as a
+ * document can hold it.
+ */
 export function channelNameOf(item: CollectionItem): string {
-    return addressOf(item) ?? item.name;
+    return firstNameThat(addressOf(item) ?? item.name);
 }

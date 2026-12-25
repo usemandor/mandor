@@ -1,55 +1,55 @@
-import {
-    type CollectionItem,
-    type Connection,
-    type ConnectionTransport,
-    MESSAGE_ITEM_KIND,
-    SOCKETIO_MESSAGE_ITEM_KIND,
-} from '@mandor/schema';
+import type { CollectionItem, Connection, ConnectionTransport } from '@mandor/schema';
 
 import type { InteropChannel, InteropOperation } from '../ir/interop-document.js';
 import { channelNameOf, channelsOf, requestChannelsOf } from './channels-of-workspace.js';
-
-/** The transport that sends each kind of message a channel can carry. */
-const SENT_BY: ReadonlyMap<string, ConnectionTransport> = new Map([
-    [MESSAGE_ITEM_KIND, 'websocket'],
-    [SOCKETIO_MESSAGE_ITEM_KIND, 'socketio'],
-]);
+import { transportOfItem } from './transport-of-item.js';
 
 /**
  * The channels of the document: those the messages speak, and one per route of the requests. A
- * workspace connected both with Socket.IO and without it says the servers of each channel of a
- * message: a document that says none offers every channel on all of them, and reading it back
- * could not tell which kind of message each channel carried.
+ * channel of messages says the servers it is offered on when not every connection of the
+ * workspace can carry them.
  */
 export function documentChannelsOf(
     items: readonly CollectionItem[],
     connections: readonly Connection[],
     operations: readonly InteropOperation[],
 ): InteropChannel[] {
+    const transports = transportsByChannel(items);
+
     return [
-        ...withServers(channelsOf(items), items, connections),
+        ...channelsOf(items).map((channel) => ({
+            ...channel,
+            ...serversOf(transports.get(channel.name), connections),
+        })),
         ...requestChannelsOf(operations),
     ];
 }
 
-function withServers(
-    channels: InteropChannel[],
+/** The transports that send what each channel carries: a WebSocket message and a Socket.IO event may share an address. */
+function transportsByChannel(
     items: readonly CollectionItem[],
-    connections: readonly Connection[],
-): InteropChannel[] {
-    const socketio = connections.filter(({ transport }) => transport === 'socketio');
+): Map<string, Set<ConnectionTransport | undefined>> {
+    const transports = new Map<string, Set<ConnectionTransport | undefined>>();
 
-    if (socketio.length === 0 || socketio.length === connections.length) {
-        return channels;
+    for (const item of items) {
+        const name = channelNameOf(item);
+        const known = transports.get(name) ?? new Set();
+
+        known.add(transportOfItem(item));
+        transports.set(name, known);
     }
 
-    return channels.map((channel) => {
-        const first = items.find((item) => channelNameOf(item) === channel.name);
-        const transport = first === undefined ? undefined : SENT_BY.get(first.kind);
-        const servers = connections.filter((each) => each.transport === transport);
+    return transports;
+}
 
-        return servers.length === 0
-            ? channel
-            : { ...channel, servers: servers.map(({ name }) => name) };
-    });
+/** The servers that can carry a channel, by name; none said when all can, or when no one can. */
+function serversOf(
+    transports: ReadonlySet<ConnectionTransport | undefined> | undefined,
+    connections: readonly Connection[],
+): Pick<InteropChannel, 'servers'> {
+    const servers = connections.filter(({ transport }) => transports?.has(transport) === true);
+
+    return servers.length === 0 || servers.length === connections.length
+        ? {}
+        : { servers: servers.map(({ name }) => name) };
 }

@@ -54,7 +54,7 @@ export { SUBPROTOCOL_HEADER, websocketHeaderRows } from './export/websocket-head
 export { loopbackRedirectOf } from './export/loopback-redirect-of.js';
 export { withoutEmpty } from './export/without-empty.js';
 export { pathParamsOf } from './import/path-params-of.js';
-export { namedApart } from './import/named-apart.js';
+export { firstNameThat, namedApart } from './import/named-apart.js';
 export { websocketConnectionOf } from './import/websocket-connection.js';
 export {
     definedOnly,
@@ -74,6 +74,8 @@ export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';
 export { cookieOfSetCookie, saysCookie, setCookieOf } from './format/set-cookie.js';
 export { documentYamlOf } from './format/document-yaml.js';
+export { exactJsonOf } from './format/exact-json.js';
+export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';
 export { FormatInputError } from './format/format-input-error.js';

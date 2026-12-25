@@ -89,7 +89,7 @@ describe('the servers the written addresses of the requests say', () => {
                 ['https://api.example.com/a'],
                 [server('https://other', 'api.example.com')],
             ).map(({ name }) => name),
-        ).toEqual(['api.example.com 2']);
+        ).toEqual(['api.example.com (2)']);
     });
 });
 

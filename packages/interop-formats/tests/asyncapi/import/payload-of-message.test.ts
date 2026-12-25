@@ -33,11 +33,27 @@ describe('the body a message opens with', () => {
     });
 
     it('generates one from the schema when the document shipped none', () => {
-        const body = JSON.parse(payloadOf(message({ payloadSchema: 'orden' }), document())) as {
-            id: number;
+        expect(payloadOf(message({ payloadSchema: 'orden' }), document())).toMatch(
+            /^\{\n {2}"id": -?\d+\n\}$/u,
+        );
+    });
+
+    it('generates the string itself where the payload is text', () => {
+        const spoken = {
+            ...document(),
+            payloadSchemas: { saludo: { text: '{"type":"string","const":"hola"}', extras: {} } },
         };
 
-        expect(Number.isFinite(body.id)).toBe(true);
+        expect(payloadOf(message({ payloadSchema: 'saludo', payloadType: 'text' }), spoken)).toBe(
+            'hola',
+        );
+        expect(payloadOf(message({ payloadSchema: 'saludo' }), spoken)).toBe('"hola"');
+    });
+
+    it('opens blank when the text of the schema is no JSON', () => {
+        const broken = { ...document(), payloadSchemas: { roto: { text: '{', extras: {} } } };
+
+        expect(payloadOf(message({ payloadSchema: 'roto' }), broken)).toBe('');
     });
 
     it('opens blank when the message promises neither example nor schema', () => {

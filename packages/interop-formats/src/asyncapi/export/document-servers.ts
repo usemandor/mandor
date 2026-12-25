@@ -1,6 +1,7 @@
 import { type InteropServer, writtenServerVariables } from '@mandor/interop-core';
 
 import { ADDRESS_BESIDE, addressBeside, type AddressParts } from '../document/address-beside.js';
+import { pointerOf } from './pointer-of.js';
 
 /** The person and the query of an address are no part of its place. The scheme may be a variable. */
 const ADDRESS =
@@ -81,9 +82,4 @@ function variablesIn(
 /** In 3.x a security entry is the scheme itself, pointed at — not the named map 2.x used. */
 function securityOf(names: readonly string[]): Record<string, unknown>[] {
     return names.map((name) => ({ $ref: `#/components/securitySchemes/${pointerOf(name)}` }));
-}
-
-/** A JSON pointer says a name with `/` as `~1` and a name with `~` as `~0`. */
-function pointerOf(name: string): string {
-    return name.replace(/~/gu, '~0').replace(/\//gu, '~1');
 }

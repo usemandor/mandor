@@ -56,6 +56,7 @@ export const DEGRADATION_CODES = [
     'leftOutMessages',
     'leftOutRequests',
     'multipartNoFields',
+    'namespaceOnConnection',
     'noPlaceCollection',
     'noPlaceFolder',
     'noPlaceRequest',
