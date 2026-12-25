@@ -3,35 +3,31 @@ import { basename } from 'node:path';
 import { graphqlPayload } from '@mandor/graphql';
 import { bodyAccept, bodyContentType } from '@mandor/schema';
 
+import { type MultipartPart, multipartOf } from './multipart.js';
 import { readRepoFile } from './repo-file.js';
 import type { ResolvedBody, ResolvedBodyOf } from './request-templates.js';
 
 type Header = readonly [string, string];
+
+type FormField = ResolvedBodyOf<'form'>['fields'][number];
 
 /** What goes on the wire for the body, and the headers once the type it implies is added. */
 export type BodyBytes = { bytes: Uint8Array | undefined; headers: Header[] };
 
 type Encoded = { bytes: Uint8Array | undefined; contentType?: string | null };
 
-async function formOf(root: string, body: ResolvedBodyOf<'form'>): Promise<Encoded> {
-    const data = new FormData();
+async function partOf(root: string, field: FormField): Promise<MultipartPart> {
+    if (field.kind === 'file') {
+        const bytes = await readRepoFile(root, field.value);
 
-    for (const field of body.fields) {
-        if (field.kind === 'file') {
-            const bytes = await readRepoFile(root, field.value);
-
-            data.append(field.key, new File([new Uint8Array(bytes)], basename(field.value)));
-        } else {
-            data.append(field.key, field.value);
-        }
+        return { name: field.key, filename: basename(field.value), bytes };
     }
 
-    const response = new Response(data);
+    return { name: field.key, text: field.value };
+}
 
-    return {
-        bytes: new Uint8Array(await response.arrayBuffer()),
-        contentType: response.headers.get('content-type'),
-    };
+async function formOf(root: string, body: ResolvedBodyOf<'form'>): Promise<Encoded> {
+    return multipartOf(await Promise.all(body.fields.map((field) => partOf(root, field))));
 }
 
 /** A body written as text: its utf-8, under the type the body implies. */

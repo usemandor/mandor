@@ -112,6 +112,65 @@ describe('the bytes and the content type of a request body', () => {
         expect(text(sent.bytes)).toContain('Ana');
     });
 
+    it.each([
+        ['files/logo.png', 'image/png'],
+        ['files/PHOTO.JPG', 'image/jpeg'],
+        ['files/a.pdf', 'application/pdf'],
+        ['files/a.json', 'application/json'],
+        ['files/a.weird', 'application/octet-stream'],
+        ['files/constructor', 'application/octet-stream'],
+    ])('sends the file %s of a form as %s', async (file, type) => {
+        await writeFile(join(root, ...file.split('/')), 'x');
+
+        const sent = await send({
+            type: 'form',
+            fields: [{ key: 'f', value: file, kind: 'file' }],
+        });
+
+        expect(text(sent.bytes)).toContain(`Content-Type: ${type}\r\n\r\nx`);
+    });
+
+    it('sends the text of a form field byte for byte, line breaks included', async () => {
+        const sent = await send({
+            type: 'form',
+            fields: [{ key: 'note', value: 'one\ntwo\rthree\r\nfour', kind: 'text' }],
+        });
+        const boundary = sent.headers[0]?.[1].split('boundary=')[1] ?? '';
+
+        expect(text(sent.bytes)).toContain(
+            `name="note"\r\n\r\none\ntwo\rthree\r\nfour\r\n--${boundary}--`,
+        );
+    });
+
+    it('escapes the quotes and line breaks of the names of a form', async () => {
+        await writeFile(join(root, 'files', 'a b.txt'), 'x');
+
+        const sent = await send({
+            type: 'form',
+            fields: [{ key: 'a"b\nc', value: 'files/a b.txt', kind: 'file' }],
+        });
+
+        expect(text(sent.bytes)).toContain('name="a%22b%0D%0Ac"; filename="a b.txt"');
+    });
+
+    it('writes a form the server reads back field by field', async () => {
+        const sent = await send({
+            type: 'form',
+            fields: [
+                { key: 'name', value: 'Añá', kind: 'text' },
+                { key: 'logo', value: 'files/logo.png', kind: 'file' },
+            ],
+        });
+        const read = await new Response(new Uint8Array(sent.bytes ?? []), {
+            headers: sent.headers.map(([name, value]): [string, string] => [name, value]),
+        }).formData();
+        const logo = read.get('logo') as File;
+
+        expect(read.get('name')).toBe('Añá');
+        expect([logo.name, logo.type]).toEqual(['logo.png', 'image/png']);
+        expect([...new Uint8Array(await logo.arrayBuffer())]).toEqual([137, 80, 78, 71]);
+    });
+
     it('fails when a file of the form is outside the repo', async () => {
         await writeFile(join(base, 'x'), 'not of the repo', 'utf8');
 
