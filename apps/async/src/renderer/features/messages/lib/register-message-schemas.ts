@@ -44,10 +44,10 @@ export function registerMessageSchemas(): () => void {
             }
         }),
         onItemWritten(forget),
-        listenRepoChanges((changes) => {
-            if (changes.some(touchesItems)) {
+        listenRepoChanges((touched) => {
+            if (touched.some(touchesItems)) {
                 forget();
-                refreshHeld(changes);
+                refreshHeld(touched);
             }
         }),
         registerInboundSchemas({
