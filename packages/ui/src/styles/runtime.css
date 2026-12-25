@@ -223,6 +223,7 @@ textarea,
 [data-part='sidebar-slot'] {
     flex: none;
     max-height: 40%;
+    min-height: 0;
 }
 
 [data-part='sidebar-slot'][data-fills='true'] {
@@ -920,17 +921,63 @@ textarea,
     max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));
 }
 
+/* A setting is its text and its control, side by side; one with a control as wide as the row has
+   it under the text. The rows of a group stand apart by the air of a group, and so do the ones
+   that hang from another, on their tray. */
+[data-part='settings-group'],
+[data-part='settings-rows'],
+[data-part='setting-dependents'] {
+    gap: var(--mandor-gap-group);
+}
+
+[data-part='setting-dependents'] {
+    padding-block: var(--mandor-pad-inline-panel);
+}
+
+[data-part='settings-title'] {
+    font-size: var(--mandor-text-xs-size);
+    line-height: var(--mandor-text-xs-line);
+}
+
+[data-part='setting-row'] {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) var(--mandor-width-setting-control);
+}
+
+[data-part='setting-row'][data-stacked='true'] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* A name alone stands on the middle of its control. With its help under it, or with something
+   more under the control, the two start at the top. */
+[data-part='setting-row']:has(> [data-part='setting-text'] > label:only-child):not(
+        :has(> [data-part='setting-control'] > :nth-child(2):not(:empty))
+    ) {
+    align-items: center;
+}
+
+/* A line of text is as wide as what it says, so an empty one was a sliver nobody finds: in a
+   setting it takes its whole column. A number keeps the short box it asks for. */
+[data-part='setting-control'] > [data-part='input'] {
+    width: 100%;
+}
+
 /**
  * The settings of the app read as a list: a thin line between rows, and under the title of a
  * group its own, the way the sections of a preferences window are cut. The rows of a request and
  * of a connection are the same rows without the lines, so the lines belong to this dialog.
  */
 [data-part='app-settings'] [data-part='settings-group'],
-[data-part='app-settings'] [data-part='settings-rows'] {
+[data-part='app-settings'] [data-part='settings-rows'],
+[data-part='app-settings'] [data-part='setting-dependents'] {
     gap: 0;
 }
 
-[data-part='app-settings'] [data-part='settings-group'] > h3 {
+[data-part='app-settings'] [data-part='setting-dependents'] {
+    padding-block: 0;
+}
+
+[data-part='app-settings'] [data-part='settings-title'] {
     padding-block-end: var(--mandor-gap-control);
     border-block-end: 1px solid var(--border-subtle);
     font-size: var(--mandor-text-sm-size);
@@ -941,6 +988,7 @@ textarea,
     padding-block: calc(var(--mandor-space-base) * 2.5);
 }
 
+[data-part='app-settings'] [data-part='setting-dependents'] + [data-part='setting-row'],
 [data-part='app-settings'] [data-part='setting-row'] + [data-part='setting-row'] {
     border-block-start: 1px solid var(--border-subtle);
 }

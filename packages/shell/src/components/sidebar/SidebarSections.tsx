@@ -40,7 +40,7 @@ export function SidebarSections({ collapsed, onCollapsedChange }: SidebarSection
 
                 return (
                     <div
-                        className="flex min-h-0 flex-col"
+                        className="flex flex-col"
                         data-fills={String(open && section.fills === true)}
                         data-part="sidebar-slot"
                         key={section.id}

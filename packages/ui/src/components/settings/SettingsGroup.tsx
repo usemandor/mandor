@@ -15,13 +15,17 @@ export function SettingsGroup({ children, title }: SettingsGroupProps) {
     return (
         <section
             aria-labelledby={headingId}
-            className="flex min-w-0 flex-col gap-gap-group"
+            className="flex min-w-0 flex-col"
             data-part="settings-group"
         >
-            <h3 className="px-pad-control text-xs font-semibold text-text-primary" id={headingId}>
+            <h3
+                className="px-pad-control font-semibold text-text-primary"
+                data-part="settings-title"
+                id={headingId}
+            >
                 {title}
             </h3>
-            <div className="flex min-w-0 flex-col gap-gap-group" data-part="settings-rows">
+            <div className="flex min-w-0 flex-col" data-part="settings-rows">
                 {children}
             </div>
         </section>

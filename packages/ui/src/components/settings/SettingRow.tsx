@@ -16,9 +16,9 @@ type SettingRowProps = PropsWithChildren<{
 /**
  * One setting: what it is and what it means on the left, the control that changes it in a
  * column of its own on the right, against the right edge, so every control of a section ends on
- * the same line. Rows
- * are told apart by the air between them; only the settings of the app draw a thin line there,
- * and they draw it themselves.
+ * the same line. Rows are told apart by the air between them; only the settings of the app draw a
+ * thin line there, and they draw it themselves. The columns are in `runtime.css`: a popover has
+ * its own.
  *
  * The control is wired by being written inside, as in a `Field`: the name is its label and the
  * help is its description.
@@ -30,10 +30,7 @@ export function SettingRow({ children, help, inherits, label, stacked = false }:
     return (
         <FieldWiringProvider value={{ describedBy: helpId, id, invalid: false }}>
             <div
-                className={cn(
-                    'grid min-w-0 items-start gap-gap-control px-pad-control',
-                    stacked ? 'grid-cols-1' : 'grid-cols-setting-row',
-                )}
+                className="grid min-w-0 gap-gap-control px-pad-control"
                 data-part="setting-row"
                 data-stacked={stacked}
             >

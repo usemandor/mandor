@@ -62,7 +62,7 @@ export function TreeRow({ checked, children, description, unavailable }: TreeRow
                 'group relative flex min-w-0 cursor-pointer items-center gap-gap-icon-text pe-pad-control',
                 'h-row border border-transparent text-sm text-text-primary',
                 'transition-colors duration-fast hover:veil',
-                line.selected === true ? 'bg-surface-selected' : 'bg-transparent',
+                line.selected === true && 'bg-surface-selected',
             )}
             data-level={String(line.level)}
             data-part="tree-row"
