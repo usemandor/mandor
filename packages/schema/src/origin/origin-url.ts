@@ -49,6 +49,7 @@ export function isOriginUrl(raw: string): boolean {
 /**
  * Splits a raw origin url into what may be persisted and what may not. Credentials embedded as
  * `user:token@` are lifted out: the token is returned apart and the url is given back clean.
+ * The user of an ssh url is no credential and stays: it names the account ssh signs in as.
  */
 export function splitOriginUrl(raw: string): SplitOriginUrl {
     const trimmed = raw.trim();
@@ -71,8 +72,11 @@ export function splitOriginUrl(raw: string): SplitOriginUrl {
 
     const token = parsed.password === '' ? undefined : tokenOf(parsed.password);
 
-    parsed.username = '';
     parsed.password = '';
+
+    if (parsed.protocol !== 'ssh:') {
+        parsed.username = '';
+    }
 
     return { url: parsed.toString(), host: originHostOf(parsed.toString()), token };
 }

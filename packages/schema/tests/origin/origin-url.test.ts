@@ -10,10 +10,19 @@ describe('splitOriginUrl', () => {
         });
     });
 
-    it('accepts an ssh url without treating its user as a secret', () => {
+    /** Without it ssh signs in as the user of this machine, which the server does not know. */
+    it('keeps the user of an ssh url, which is no secret', () => {
         expect(splitOriginUrl('ssh://git@gitlab.com/equipo/api.git')).toEqual({
-            url: 'ssh://gitlab.com/equipo/api.git',
+            url: 'ssh://git@gitlab.com/equipo/api.git',
             host: 'gitlab',
+        });
+    });
+
+    it('takes only the password out of an ssh url', () => {
+        expect(splitOriginUrl('ssh://git:tok3n@gitlab.com/equipo/api.git')).toEqual({
+            url: 'ssh://git@gitlab.com/equipo/api.git',
+            host: 'gitlab',
+            token: 'tok3n',
         });
     });
 
