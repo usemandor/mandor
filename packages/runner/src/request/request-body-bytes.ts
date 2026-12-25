@@ -14,7 +14,8 @@ type FormField = ResolvedBodyOf<'form'>['fields'][number];
 /** What goes on the wire for the body, and the headers once the type it implies is added. */
 export type BodyBytes = { bytes: Uint8Array | undefined; headers: Header[] };
 
-type Encoded = { bytes: Uint8Array | undefined; contentType?: string | null };
+/** `rewrites` says the type replaces the one written by hand, which the bytes no longer match. */
+type Encoded = { bytes: Uint8Array | undefined; contentType?: string | null; rewrites?: boolean };
 
 async function partOf(root: string, field: FormField): Promise<MultipartPart> {
     if (field.kind === 'file') {
@@ -31,10 +32,17 @@ function travels(field: FormField): boolean {
     return field.kind !== 'file' || field.value !== '';
 }
 
-async function formOf(root: string, body: ResolvedBodyOf<'form'>): Promise<Encoded> {
+/** A `multipart/…` type written by hand stays, completed with the boundary of the body. */
+async function formOf(
+    root: string,
+    body: ResolvedBodyOf<'form'>,
+    written: string | undefined,
+): Promise<Encoded> {
     const fields = body.fields.filter(travels);
+    const parts = await Promise.all(fields.map((field) => partOf(root, field)));
+    const multipart = written?.trimStart().toLowerCase().startsWith('multipart/') === true;
 
-    return multipartOf(await Promise.all(fields.map((field) => partOf(root, field))));
+    return multipart ? { ...multipartOf(parts, written), rewrites: true } : multipartOf(parts);
 }
 
 /** A file body with no file chosen is a request with no body. */
@@ -63,6 +71,7 @@ const BYTES_OF_TYPE: {
     [T in ResolvedBody['type']]: (
         root: string,
         body: ResolvedBodyOf<T>,
+        written: string | undefined,
     ) => Encoded | Promise<Encoded>;
 } = {
     binary: binaryOf,
@@ -79,12 +88,9 @@ function bytesIn<T extends ResolvedBody['type']>(
     type: T,
     root: string,
     body: ResolvedBodyOf<T>,
+    written: string | undefined,
 ): Encoded | Promise<Encoded> {
-    return BYTES_OF_TYPE[type](root, body);
-}
-
-function bytesOf(root: string, body: ResolvedBody): Encoded | Promise<Encoded> {
-    return bytesIn(body.type, root, body);
+    return BYTES_OF_TYPE[type](root, body, written);
 }
 
 /** The line, when the body implies one and the user wrote none of that name, whatever its case. */
@@ -102,6 +108,14 @@ function impliedLine(
     return [[name, value]];
 }
 
+function isContentType(name: string): boolean {
+    return name.toLowerCase() === 'content-type';
+}
+
+function retyped(headers: readonly Header[], contentType: string): Header[] {
+    return headers.map(([name, value]) => [name, isContentType(name) ? contentType : value]);
+}
+
 /**
  * The bytes of the body and the headers to send with them. The content type the body implies,
  * and the type of answer it asks back, are added only when the user wrote none: what they typed
@@ -112,11 +126,13 @@ export async function requestBodyBytes(
     body: ResolvedBody,
     headers: readonly Header[],
 ): Promise<BodyBytes> {
-    const { bytes, contentType } = await bytesOf(root, body);
+    const written = headers.find(([key]) => isContentType(key))?.[1];
+    const { bytes, contentType, rewrites } = await bytesIn(body.type, root, body, written);
+    const sent = rewrites === true ? retyped(headers, contentType ?? '') : headers;
     const implied = [
         ...impliedLine(headers, 'content-type', contentType),
         ...impliedLine(headers, 'accept', bodyAccept(body)),
     ];
 
-    return { bytes, headers: [...headers, ...implied] };
+    return { bytes, headers: [...sent, ...implied] };
 }

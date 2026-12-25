@@ -53,23 +53,57 @@ function contentOf(part: MultipartPart): [string, Uint8Array] {
     ];
 }
 
+/** What RFC 2046 §5.1.1 takes for a boundary: up to 70 of these, not ending in a space. */
+const BOUNDARY = /^[\w'()+,./:=? -]{0,69}[\w'()+,./:=?-]$/u;
+
+const BOUNDARY_PARAMETER = /(;\s*boundary=)(?:"([^"]*)"|([^;]*?))(?=\s*(?:;|$))/iu;
+
+function newBoundary(): string {
+    return `----MandorFormBoundary${randomBytes(12).toString('hex')}`;
+}
+
+/** Whether a written boundary can delimit these parts: well formed, and in none of them. */
+function holds(boundary: string, parts: readonly (readonly [string, Uint8Array])[]): boolean {
+    const delimiter = `--${boundary}`;
+
+    return (
+        BOUNDARY.test(boundary) &&
+        !parts.some(([head, content]) =>
+            [Buffer.from(head), Buffer.from(content)].some((bytes) => bytes.includes(delimiter)),
+        )
+    );
+}
+
+/** The written type with this boundary: the one it named is replaced, a missing one is added. */
+function typeWith(written: string, boundary: string): string {
+    if (BOUNDARY_PARAMETER.test(written)) {
+        return written.replace(BOUNDARY_PARAMETER, `$1${boundary}`);
+    }
+
+    return `${written.replace(/[\s;]+$/u, '')}; boundary=${boundary}`;
+}
+
 /**
  * A `multipart/form-data` body, written here and not by `FormData`: that one rewrites the line
  * breaks of a text field and sends every file without a type.
  */
-export function multipartOf(parts: readonly MultipartPart[]): {
-    bytes: Uint8Array;
-    contentType: string;
-} {
-    const boundary = `----MandorFormBoundary${randomBytes(12).toString('hex')}`;
-    const chunks = parts.flatMap((part) => {
-        const [head, content] = contentOf(part);
-
-        return [Buffer.from(`--${boundary}\r\n${head}\r\n\r\n`), content, Buffer.from('\r\n')];
-    });
+export function multipartOf(
+    parts: readonly MultipartPart[],
+    written = 'multipart/form-data',
+): { bytes: Uint8Array; contentType: string } {
+    const contents = parts.map(contentOf);
+    const named = BOUNDARY_PARAMETER.exec(written);
+    const wanted = named?.[2] ?? named?.[3];
+    const kept = wanted !== undefined && holds(wanted, contents);
+    const boundary = kept ? wanted : newBoundary();
+    const chunks = contents.flatMap(([head, content]) => [
+        Buffer.from(`--${boundary}\r\n${head}\r\n\r\n`),
+        content,
+        Buffer.from('\r\n'),
+    ]);
 
     return {
         bytes: new Uint8Array(Buffer.concat([...chunks, Buffer.from(`--${boundary}--\r\n`)])),
-        contentType: `multipart/form-data; boundary=${boundary}`,
+        contentType: kept ? written : typeWith(written, boundary),
     };
 }

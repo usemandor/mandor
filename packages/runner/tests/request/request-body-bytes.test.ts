@@ -203,3 +203,55 @@ describe('the bytes and the content type of a request body', () => {
         ).rejects.toThrow('outside what a request may send');
     });
 });
+
+/** The type that travels and the boundary the body was written with. */
+async function formSent(written: string, value = '1') {
+    const sent = await send({ type: 'form', fields: [{ kind: 'text', key: 'a', value }] }, [
+        ['Content-Type', written],
+    ]);
+    const body = text(sent.bytes);
+
+    return {
+        headers: sent.headers,
+        boundary: body.slice(2, body.indexOf('\r\n')),
+        body,
+    };
+}
+
+describe('a form under a multipart type written by hand', () => {
+    it('completes the boundary the written type lacks, and keeps the rest', async () => {
+        const { headers, boundary } = await formSent('multipart/form-data; charset=utf-8;');
+
+        expect(boundary).toMatch(/^----MandorFormBoundary/);
+        expect(headers).toEqual([
+            ['Content-Type', `multipart/form-data; charset=utf-8; boundary=${boundary}`],
+        ]);
+    });
+
+    it.each([
+        ['bare', 'multipart/form-data; boundary=mio', 'mio'],
+        ['quoted', 'multipart/mixed; Boundary="a b:c"; charset=utf-8', 'a b:c'],
+    ])('writes the body with the boundary it brings, %s', async (_how, written, expected) => {
+        const { headers, boundary } = await formSent(written);
+
+        expect(boundary).toBe(expected);
+        expect(headers).toEqual([['Content-Type', written]]);
+    });
+
+    it.each([
+        ['longer than RFC 2046 allows', `multipart/form-data; boundary=${'x'.repeat(71)}`, '1'],
+        ['made of characters it forbids', 'multipart/form-data; boundary="a{b}"', '1'],
+        ['found inside the body', 'multipart/form-data; boundary=mio', 'x\r\n--mio--\r\ny'],
+    ])('swaps a boundary %s for one that holds', async (_why, written, value) => {
+        const { headers, boundary } = await formSent(written, value);
+
+        expect(boundary).toMatch(/^----MandorFormBoundary/);
+        expect(headers).toEqual([['Content-Type', `multipart/form-data; boundary=${boundary}`]]);
+    });
+
+    it('leaves a type that is no multipart as it was written', async () => {
+        const { headers } = await formSent('application/octet-stream');
+
+        expect(headers).toEqual([['Content-Type', 'application/octet-stream']]);
+    });
+});
