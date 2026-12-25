@@ -11,6 +11,7 @@ import {
     type Scalar,
 } from 'yaml';
 
+import { isBlankText } from './blank-text.js';
 import { rowSources } from './row-sources.js';
 
 /** What a node says, as plain data. */
@@ -56,12 +57,13 @@ function collectionWith(document: Document, old: Node, wanted: Node): Node {
 }
 
 /**
- * A set over a scalar keeps its node, and the node keeps its style. An empty text can only be
- * written in quotes, so those quotes say nothing about the value that replaces it: without this,
- * a field born empty would stay quoted for good. Quotes a person chose for a real value stay.
+ * A set over a scalar keeps its node, and the node keeps its style. A text with nothing visible
+ * is written in quotes, so those quotes say nothing about the value that replaces it: without
+ * this, a field born empty would stay quoted for good. Quotes a person chose for a real value
+ * stay.
  */
 function scalarWith(old: Scalar, value: unknown): Scalar {
-    if (old.value === '') {
+    if (isBlankText(old.value)) {
         delete old.type;
     }
 

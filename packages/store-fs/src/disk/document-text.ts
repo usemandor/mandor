@@ -1,6 +1,7 @@
 import type { Document, ToStringOptions } from 'yaml';
 
 import { withAliasesWrittenOut } from './aliases-written-out.js';
+import { quoteBlankTexts } from './blank-text.js';
 import { nodeWith } from './node-with.js';
 
 /** No wrapping, two spaces. A wrapped value turns one edited field into a multi-line diff. */
@@ -21,6 +22,8 @@ export function documentTextWith(document: Document, changes: Record<string, unk
             writeKey(document, key, value);
         }
     });
+
+    quoteBlankTexts(document);
 
     return document.toString(STRINGIFY);
 }

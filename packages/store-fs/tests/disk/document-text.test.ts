@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDocument } from 'yaml';
+import { Document, parseDocument } from 'yaml';
 
 import { documentTextWith } from '../../src/disk/document-text.js';
 
@@ -136,5 +136,37 @@ describe('writing one field', () => {
         const text = documentTextWith(parseDocument('headers: []\n'), { headers: [rows[1]] });
 
         expect(text).toBe('headers:\n  - key: X-Dos\n    value: "2"\n');
+    });
+});
+
+/** Block style, which a text of several lines is written in, gives its own spaces to the indent. */
+describe('a text with nothing visible in it', () => {
+    const BLANKS = [' \n', '  ', '\n', ' \n\n', '\n ', '\t', '  \n  ', '\t\n\t'];
+    const readBack = (text: string): unknown => parseDocument(text).toJS();
+
+    it.each(BLANKS)('comes back as written under a new key: %j', (blank) => {
+        const text = documentTextWith(parseDocument('name: a\n'), {
+            body: blank,
+            headers: [{ name: 'x', value: blank }],
+        });
+
+        expect(readBack(text)).toEqual({
+            name: 'a',
+            body: blank,
+            headers: [{ name: 'x', value: blank }],
+        });
+    });
+
+    it.each(BLANKS)('comes back as written over a text of several lines: %j', (blank) => {
+        const document = parseDocument('body: |-\n  one\n  two\nrows:\n  - |-\n    a\n    b\n');
+        const text = documentTextWith(document, { body: blank, rows: [blank] });
+
+        expect(readBack(text)).toEqual({ body: blank, rows: [blank] });
+    });
+
+    it.each(BLANKS)('comes back as written in a file made new: %j', (blank) => {
+        const text = documentTextWith(new Document({ body: blank }), {});
+
+        expect(readBack(text)).toEqual({ body: blank });
     });
 });
