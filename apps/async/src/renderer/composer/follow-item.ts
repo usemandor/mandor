@@ -24,7 +24,7 @@ function bringUp(composer: Composer, resource: string, fields: CollectionItemFie
         .filter((held) => composer.ask(held.connectionId) === null);
     const kind = composedKindNamed(fields.kind);
 
-    if (kind !== undefined && COMPOSERS[kind] !== composer) {
+    if (kind === undefined || COMPOSERS[kind] !== composer) {
         clean.forEach(({ connectionId }) => {
             composer.clear(connectionId);
         });

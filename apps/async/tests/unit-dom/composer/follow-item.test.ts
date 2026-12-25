@@ -60,6 +60,15 @@ describe('a mounted item that follows its file', () => {
         expect(payloadOf('beta')).toBe('a medias');
     });
 
+    it('empties them too when no connection sends what the file became', async () => {
+        readItem.mockResolvedValue(success({ kind: 'request', name: 'saludo', method: 'GET' }));
+        mount('alpha');
+
+        await followItem(SALUDO);
+
+        expect(composerEventsStore.getState().byConnection['alpha']).toBeUndefined();
+    });
+
     it('keeps what it shows when the file cannot be read, as when it was deleted', async () => {
         readItem.mockResolvedValue(failure('fs-read', 'gone'));
         mount('alpha');
