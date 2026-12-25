@@ -136,8 +136,18 @@ export {
 export { readGraphqlSchemaCache, writeGraphqlSchemaCache } from './graphql/graphql-schema-cache.js';
 export { graphqlSchemaKey } from './graphql/graphql-schema-key.js';
 export { graphqlSchemaDir, graphqlSchemaFile } from './graphql/graphql-schema-path.js';
-export { historyDir, historyEntryFile, historyFileName } from './history/history-path.js';
-export { historyOverBudget, historyToPrune, orphanBodies } from './history/history-to-prune.js';
+export {
+    historyDir,
+    historyEntryFile,
+    historyFileId,
+    historyFileName,
+} from './history/history-path.js';
+export {
+    historyOverBudget,
+    historyToPrune,
+    orphanBodies,
+    storedRefsOf,
+} from './history/history-to-prune.js';
 export {
     historyFileNames,
     historySpelling,
@@ -145,9 +155,10 @@ export {
     listHistory,
     readHistoryFiles,
     shapeHistory,
+    shapeHistoryFiles,
 } from './history/list-history.js';
 export { readHistoryEntry } from './history/read-history-entry.js';
-export { removeHistoryEntries, removeHistoryFiles } from './history/remove-history-entries.js';
+export { removeHistoryFiles } from './history/remove-history-files.js';
 
 export { entityOfPath } from './repo/entity-of-path.js';
 export { repoRelative } from './repo/repo-relative.js';

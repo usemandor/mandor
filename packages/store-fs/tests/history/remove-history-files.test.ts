@@ -5,11 +5,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { historyDir, historyEntryFile, historyFileName } from '../../src/history/history-path.js';
-import {
-    removeHistoryEntries,
-    removeHistoryFiles,
-} from '../../src/history/remove-history-entries.js';
-import { entryOf, idOf, nameOf } from './history-entry-fixture.js';
+import { removeHistoryFiles } from '../../src/history/remove-history-files.js';
+import { entryOf, nameOf } from './history-entry-fixture.js';
 
 let root: string;
 
@@ -28,33 +25,6 @@ async function put(n: number): Promise<void> {
     await mkdir(historyDir(root, 'pagos'), { recursive: true });
     await writeFile(historyEntryFile(root, 'pagos', name), JSON.stringify(entry), 'utf8');
 }
-
-describe('removing entries of the history', () => {
-    it('deletes the files of the ids and leaves the rest', async () => {
-        await put(1);
-        await put(2);
-        await put(3);
-
-        await removeHistoryEntries(root, 'pagos', [idOf(1), idOf(3)]);
-
-        const left = await readdir(historyDir(root, 'pagos'));
-
-        expect(left).toHaveLength(1);
-        expect(left[0]).toContain(idOf(2));
-    });
-
-    it('does not complain about an id already gone, or a folder that never was', async () => {
-        await removeHistoryEntries(root, 'pagos', [idOf(1)]);
-        await put(1);
-        await removeHistoryEntries(root, 'pagos', [idOf(9)]);
-
-        expect(await readdir(historyDir(root, 'pagos'))).toHaveLength(1);
-    });
-
-    it('refuses an id that is not a uuid', async () => {
-        await expect(removeHistoryEntries(root, 'pagos', ['../x'])).rejects.toThrow();
-    });
-});
 
 describe('removing files of the history', () => {
     /** A file that no longer parses has no id to name it by, and still has to go. */

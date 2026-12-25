@@ -50,7 +50,8 @@ function storedOf(body: ResponseBody | null): StoredBody[] {
     return [{ ref: body.ref, bytes: body.bytes }];
 }
 
-function storedRefsOf(entry: HistoryEntry): string[] {
+/** The bodies kept on disk that an entry names. */
+export function storedRefsOf(entry: HistoryEntry): string[] {
     return bodiesOf(entry)
         .flatMap(storedOf)
         .map((body) => body.ref);
