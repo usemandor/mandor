@@ -11,7 +11,7 @@ const TONE_COLORS: Record<ToastTone, string> = {
     warning: 'text-text-warning',
 };
 
-type NoticeProps = PropsWithChildren<{
+type NoticeShapeProps = PropsWithChildren<{
     tone: ToastTone;
 }>;
 
@@ -19,11 +19,11 @@ type NoticeProps = PropsWithChildren<{
  * The one shape of a notice, floating or listed: the glyph of its tone, the text, then the action
  * and the way out on the line of the title.
  */
-export function Notice({ children, tone }: NoticeProps) {
+export function NoticeShape({ children, tone }: NoticeShapeProps) {
     const Glyph = TOAST_ICONS[tone];
 
     return (
-        <div className="flex w-full items-start gap-gap-control" data-part="notice-form">
+        <div className="flex w-full items-start gap-gap-control" data-part="notice-shape">
             <span
                 className={cn('grid h-control-sm shrink-0 place-items-center', TONE_COLORS[tone])}
                 data-part="notice-icon"

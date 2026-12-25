@@ -2,7 +2,7 @@ import { Toast as ToastPrimitive } from 'radix-ui';
 
 import { durationFor, type ToastSpec, type ToastTone } from '../../lib/toast-queue.js';
 
-import { Notice } from './Notice.js';
+import { NoticeShape } from './NoticeShape.js';
 import { NoticeAction } from './NoticeAction.js';
 import { NoticeClose } from './NoticeClose.js';
 import { NoticeDetail } from './NoticeDetail.js';
@@ -46,7 +46,7 @@ export function ToastItem({ closeLabel, onDismiss, toast }: ToastItemProps) {
             open={toast.open}
             type={TONE_URGENCY[toast.tone]}
         >
-            <Notice tone={toast.tone}>
+            <NoticeShape tone={toast.tone}>
                 <NoticeText>
                     <NoticeTitle count={toast.count}>
                         <ToastPrimitive.Title asChild>
@@ -59,7 +59,7 @@ export function ToastItem({ closeLabel, onDismiss, toast }: ToastItemProps) {
                 <ToastPrimitive.Close asChild>
                     <NoticeClose label={closeLabel} />
                 </ToastPrimitive.Close>
-            </Notice>
+            </NoticeShape>
         </ToastPrimitive.Root>
     );
 }

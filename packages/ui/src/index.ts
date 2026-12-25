@@ -109,7 +109,7 @@ export { Switch } from './components/toggle/Switch.js';
 export { TextDirection } from './components/layout/TextDirection.js';
 export { TitleBar } from './components/layout/TitleBar.js';
 export { ToastProvider } from './components/toast/Toast.js';
-export { Notice } from './components/toast/Notice.js';
+export { NoticeShape } from './components/toast/NoticeShape.js';
 export { NoticeAction } from './components/toast/NoticeAction.js';
 export { NoticeClose } from './components/toast/NoticeClose.js';
 export { NoticeDetail } from './components/toast/NoticeDetail.js';

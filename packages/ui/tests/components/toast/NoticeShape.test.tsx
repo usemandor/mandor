@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Notice } from '../../../src/components/toast/Notice.js';
 import { NoticeAction } from '../../../src/components/toast/NoticeAction.js';
 import { NoticeClose } from '../../../src/components/toast/NoticeClose.js';
 import { NoticeDetail } from '../../../src/components/toast/NoticeDetail.js';
+import { NoticeShape } from '../../../src/components/toast/NoticeShape.js';
 import { NoticeText } from '../../../src/components/toast/NoticeText.js';
 import { NoticeTitle } from '../../../src/components/toast/NoticeTitle.js';
 import { TooltipProvider } from '../../../src/index.js';
@@ -15,14 +15,14 @@ afterEach(cleanup);
 function draw({ count = 1, onSelect = vi.fn(), onClose = vi.fn() } = {}) {
     render(
         <TooltipProvider>
-            <Notice tone="warning">
+            <NoticeShape tone="warning">
                 <NoticeText>
                     <NoticeTitle count={count}>Sin conexión</NoticeTitle>
                     <NoticeDetail>El servidor no respondió</NoticeDetail>
                 </NoticeText>
                 <NoticeAction onClick={onSelect}>Reintentar</NoticeAction>
                 <NoticeClose label="Cerrar" onClick={onClose} />
-            </Notice>
+            </NoticeShape>
         </TooltipProvider>,
     );
 
@@ -38,13 +38,13 @@ describe('the shape of a notice', () => {
         expect(glyph).toHaveClass('text-text-warning');
         expect(glyph.querySelector('svg')).not.toBeNull();
         expect(glyph.className).not.toMatch(/\bbg-|rounded/u);
-        expect(byPart('notice-form').firstElementChild).toBe(glyph);
+        expect(byPart('notice-shape').firstElementChild).toBe(glyph);
     });
 
     /** The action and the way out stand beside the text, never under it. */
     it('keeps the action and the way out on the line of the title, at one height', () => {
         const { onClose, onSelect } = draw();
-        const form = byPart('notice-form');
+        const form = byPart('notice-shape');
         const action = screen.getByRole('button', { name: 'Reintentar' });
         const close = screen.getByRole('button', { name: 'Cerrar' });
 

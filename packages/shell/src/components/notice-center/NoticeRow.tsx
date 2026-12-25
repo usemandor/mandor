@@ -1,9 +1,9 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
 import {
-    Notice as NoticeForm,
     NoticeAction,
     NoticeClose,
     NoticeDetail,
+    NoticeShape,
     NoticeText,
     NoticeTitle,
 } from '@mandor/ui';
@@ -44,7 +44,7 @@ export function NoticeRow({ notice, now, onDismiss }: NoticeRowProps) {
             }}
             tabIndex={0}
         >
-            <NoticeForm tone={tone}>
+            <NoticeShape tone={tone}>
                 <NoticeText>
                     <NoticeTitle count={notice.count}>{notice.title}</NoticeTitle>
                     <RowDetail detail={notice.detail} />
@@ -59,7 +59,7 @@ export function NoticeRow({ notice, now, onDismiss }: NoticeRowProps) {
                         onDismiss(notice.id);
                     }}
                 />
-            </NoticeForm>
+            </NoticeShape>
         </li>
     );
 }
