@@ -31,7 +31,8 @@ const KIND_OF_TYPE: readonly (readonly [(type: string) => boolean, BodyKind])[] 
     [(type) => type.startsWith('image/'), 'image'],
     [(type) => type.includes('json'), 'json'],
     [(type) => type.includes('html'), 'html'],
-    [(type) => type.includes('xml'), 'xml'],
+    // The office formats are zips whose type only mentions XML.
+    [(type) => type === 'text/xml' || type === 'application/xml' || type.endsWith('+xml'), 'xml'],
     [(type) => type.includes('javascript') || type.includes('ecmascript'), 'javascript'],
     [(type) => type.includes('markdown'), 'markdown'],
     [(type) => type.startsWith('text/'), 'text'],
