@@ -1,23 +1,34 @@
-import { type BesideKind, besideKindOf, type OutlineNode } from '@mandor/interop-core';
+import {
+    type BesideKind,
+    besideKindOf,
+    type InteropScope,
+    type OutlineNode,
+} from '@mandor/interop-core';
 
 import type { ChoiceNode } from '../../choice/lib/choice-state.js';
 
-/** What gathers the nodes a collection takes along of its workspace: where it is served, and what to read. */
-type BesideBranch = 'docs' | 'servers';
+/** What gathers the nodes that are not collections: by what they are to whoever chooses. */
+type BesideBranch = 'connections' | 'docs' | 'environments' | 'servers';
 
-const BRANCHES = ['servers', 'docs'] as const satisfies readonly BesideBranch[];
+/** The name of each branch, in the language of the window. */
+export type BranchWords = Readonly<Record<BesideBranch, string>>;
 
-const BRANCH_OF: Readonly<Record<BesideKind, BesideBranch>> = {
-    connection: 'servers',
-    doc: 'docs',
-    environment: 'servers',
+type Grouping = {
+    order: readonly BesideBranch[];
+    of: Readonly<Record<BesideKind, BesideBranch>>;
 };
 
-function branchOf({ kind }: OutlineNode): BesideBranch | undefined {
-    const beside = besideKindOf(kind);
-
-    return beside === undefined ? undefined : BRANCH_OF[beside];
-}
+/** A collection takes along where it is served and what to read; a workspace lists what it has. */
+const GROUPINGS: Readonly<Record<InteropScope, Grouping>> = {
+    collection: {
+        order: ['servers', 'docs'],
+        of: { connection: 'servers', doc: 'docs', environment: 'servers' },
+    },
+    workspace: {
+        order: ['environments', 'connections', 'docs'],
+        of: { connection: 'connections', doc: 'docs', environment: 'environments' },
+    },
+};
 
 /** A branch wears the glyph of what it holds; one of connections wears no protocol's mark. */
 function branchIconOf(first: ChoiceNode | undefined): ChoiceNode['icon'] {
@@ -29,33 +40,36 @@ function branchIconOf(first: ChoiceNode | undefined): ChoiceNode['icon'] {
 }
 
 /**
- * The outline of a collection as the export offers it: what the document takes along of the
- * workspace in a branch each, and below them the collection. The branches come first because a
- * collection runs long, and what is under it would never be seen.
+ * One branch for each sort of thing that stands beside the collections, the empty ones left out.
+ * They come before the collections because a collection runs long, and what is under it would
+ * never be seen.
  */
 export function besideBranches(
     nodes: readonly OutlineNode[],
-    words: Readonly<Record<BesideBranch, string>>,
+    scope: InteropScope,
+    words: BranchWords,
     drawn: (nodes: readonly OutlineNode[]) => ChoiceNode[],
 ): ChoiceNode[] {
-    const branches = BRANCHES.map((branch) => ({
+    const { of, order } = GROUPINGS[scope];
+    const branches = order.map((branch) => ({
         branch,
-        children: drawn(nodes.filter((node) => branchOf(node) === branch)),
-    }));
-    const rest = nodes.filter((node) => branchOf(node) === undefined);
+        children: drawn(
+            nodes.filter(({ kind }) => {
+                const beside = besideKindOf(kind);
 
-    return [
-        ...branches
-            .filter(({ children }) => children.length > 0)
-            .map(({ branch, children }) => ({
-                children,
-                icon: branchIconOf(children[0]),
-                id: `beside/${branch}`,
-                label: words[branch],
-                open: true,
-                // With nothing under it to pick, the branch is barred too, and its nodes say why.
-                reason: children.every(({ reason }) => reason !== undefined) ? '' : undefined,
-            })),
-        ...drawn(rest),
-    ];
+                return beside !== undefined && of[beside] === branch;
+            }),
+        ),
+    }));
+
+    return branches
+        .filter(({ children }) => children.length > 0)
+        .map(({ branch, children }) => ({
+            children,
+            icon: branchIconOf(children[0]),
+            id: `beside/${branch}`,
+            label: words[branch],
+            // With nothing under it to pick, the branch is barred too, and its nodes say why.
+            reason: children.every(({ reason }) => reason !== undefined) ? '' : undefined,
+        }));
 }

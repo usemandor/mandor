@@ -1,61 +1,62 @@
 import { useMessages } from '@mandor/i18n';
 import { fireAndForget } from '@mandor/shell';
-import { Dialog, DialogBody, DialogFooter } from '@mandor/ui';
+import { Button, Dialog, DialogBody, DialogFooter } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { ChoiceTree } from '../../../choice/components/tree/ChoiceTree.js';
+import { useChoiceView } from '../../../choice/hooks/useChoiceView.js';
 import type { ExportFlow } from '../../hooks/useExportFlow.js';
-import { ExportFooter } from './ExportFooter.js';
 import { ExportFormatMenu, type ExportChoices } from './ExportFormatMenu.js';
 
 type ExportDialogProps = {
     flow: ExportFlow;
     /** The formats the app writes: the menu offers them. */
     formats: ExportChoices;
-    onClose: () => void;
 };
 
 /**
- * The whole export in one surface, the import seen in a mirror: the tree of what leaves, with
- * the workspace for its top line, the format at the left of the line above it, and a button that
- * hands what is left marked to the dialog of the system. Nothing is written until the user has
- * seen what leaves.
+ * The whole export in one sheet, the one of the import seen in a mirror: the format and the filter
+ * in a band, the tree of what leaves under it, and the one button that hands what is marked to the
+ * dialog of the system. Escape clears the filter before it closes anything.
  */
-export function ExportDialog({ flow, formats, onClose }: ExportDialogProps): ReactNode {
+export function ExportDialog({ flow, formats }: ExportDialogProps): ReactNode {
     const messages = useMessages('export');
+    const view = useChoiceView(flow.top);
 
     return (
         // modal-policy: short-config-form — named, chosen from, and only where it goes left.
         <Dialog
-            closeLabel={messages('cancel')}
+            closeLabel={messages('close')}
+            onEscape={() => {
+                view.setNeedle('');
+
+                return view.needle !== '';
+            }}
             onOpenChange={(next) => {
                 if (!next) {
-                    onClose();
+                    flow.close();
                 }
             }}
             open
             title={messages('title')}
         >
             <DialogBody>
-                <ChoiceTree
-                    chosen={flow.chosen}
-                    label={messages('tree')}
-                    loading={flow.busy === 'loading'}
-                    nodes={flow.nodes}
-                    onChange={flow.choose}
-                    title={flow.name}
-                >
-                    <ExportFormats flow={flow} formats={formats} />
-                </ChoiceTree>
+                <div className="flex min-h-0 flex-1 flex-col" data-part="export-dialog">
+                    <ChoiceTree
+                        chosen={flow.chosen}
+                        label={messages('tree')}
+                        loading={flow.reading}
+                        onChange={flow.choose}
+                        view={view}
+                    >
+                        <ExportFormats flow={flow} formats={formats} />
+                    </ChoiceTree>
+                </div>
             </DialogBody>
             <DialogFooter>
-                <ExportFooter
-                    saving={flow.busy === 'saving'}
-                    disabled={flow.chosen.size === 0}
-                    onSave={() => {
-                        fireAndForget(flow.save());
-                    }}
-                />
+                <Button autoFocus loading={flow.writing} onClick={flow.save} variant="primary">
+                    {messages('export')}
+                </Button>
             </DialogFooter>
         </Dialog>
     );

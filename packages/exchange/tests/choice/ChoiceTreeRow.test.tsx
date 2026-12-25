@@ -20,8 +20,14 @@ function renderRow(
     const onToggle = vi.fn();
 
     render(
-        <Tree label="Choice" lines={[{ id: choice.id, level: 1 }]} onExpandedChange={vi.fn()}>
-            <ChoiceTreeRow node={choice} onToggle={onToggle} state={state} />
+        <Tree
+            chevrons
+            flat
+            label="Choice"
+            lines={[{ id: choice.id, level: 1 }]}
+            onExpandedChange={vi.fn()}
+        >
+            <ChoiceTreeRow node={choice} onToggle={onToggle} state={state} top={false} />
         </Tree>,
         { wrapper: AppProviders },
     );
@@ -40,7 +46,7 @@ describe('a choice tree row', () => {
         renderRow(node('place', { icon: 'http', mark: 'POST' }), { state: 'unchecked' });
 
         expect(byPart('method-mark')).toHaveTextContent('POST');
-        expect(screen.getByRole('treeitem').querySelector('svg')).toBeNull();
+        expect(screen.getByRole('treeitem').querySelector('[data-part="line-icon"]')).toBeNull();
     });
 
     it('draws the box as checked, empty or indeterminate by the state it is given', () => {
@@ -65,7 +71,7 @@ describe('a choice tree row', () => {
     it('draws the glyph of the node, and none when it has none', () => {
         renderRow(node('orders', { icon: 'folder' }));
 
-        expect(screen.getByRole('treeitem').querySelector('svg')).not.toBeNull();
+        expect(byPart('line-icon').querySelector('svg')).not.toBeNull();
     });
 
     it('marks the node from its checkbox', () => {
@@ -76,61 +82,63 @@ describe('a choice tree row', () => {
         expect(onToggle).toHaveBeenCalledTimes(1);
     });
 
-    it('leaves a node with a reason red, its box out of reach, and explains it in a tooltip', async () => {
+    it('vetoes a node with a reason, in grey, and says it at the end of the line', () => {
         renderRow(node('queues', { reason: 'the protocol "mqtt" has no transport' }), {
             state: 'unchecked',
         });
 
-        expect(byPart('checkbox')).toHaveAttribute('disabled');
-        expect(screen.getByRole('treeitem').querySelector('.text-text-error')).not.toBeNull();
+        const line = screen.getByRole('treeitem');
 
-        fireEvent.focus(screen.getByText('queues'));
-
-        expect(await screen.findByRole('tooltip')).toHaveTextContent(
-            'the protocol "mqtt" has no transport',
-        );
+        expect(line.querySelector('[data-part="checkbox"]')).toBeNull();
+        expect(line).toHaveAttribute('aria-disabled', 'true');
+        expect(line).toHaveAccessibleDescription('the protocol "mqtt" has no transport');
+        expect(line.querySelector('.text-text-error')).toBeNull();
+        expect(screen.getByText('queues')).toHaveClass('text-text-secondary');
+        expect(byPart('row-note')).toBeInTheDocument();
     });
 
     it('bars a node with an empty reason without a word to say about it', () => {
         renderRow(node('clash', { reason: '' }), { state: 'unchecked' });
 
-        fireEvent.focus(screen.getByText('clash'));
+        const line = screen.getByRole('treeitem');
 
-        expect(byPart('checkbox')).toHaveAttribute('disabled');
-        expect(screen.queryByRole('tooltip')).toBeNull();
-        expect(screen.getByRole('treeitem').querySelector('.text-text-error')).toBeNull();
+        expect(line.querySelector('[data-part="checkbox"]')).toBeNull();
+        expect(line.querySelector('[data-part="row-note"]')).toBeNull();
+        expect(line).not.toHaveAttribute('aria-describedby');
     });
 
-    it('puts no tooltip on a node that can be chosen', () => {
+    it('greys the name of a node with nothing marked inside', () => {
+        renderRow(node('health'), { state: 'unchecked' });
+
+        expect(screen.getByText('health')).toHaveClass('text-text-secondary');
+    });
+
+    it('puts no note on a node that loses nothing', () => {
         renderRow(node('health'));
 
-        fireEvent.focus(screen.getByText('health'));
-
-        expect(screen.queryByRole('tooltip')).toBeNull();
         expect(screen.getByRole('treeitem').querySelector('[data-part="row-note"]')).toBeNull();
     });
 
-    it('says what a node lost in a tooltip, with a quiet glyph, and leaves its box open', async () => {
+    it('says what a node lost under the pointer, and leaves its box open', async () => {
         renderRow(node('orders', { note: 'the folder description is not imported' }));
 
         expect(byPart('checkbox')).not.toHaveAttribute('disabled');
-        expect(screen.getByRole('treeitem').querySelector('.text-text-error')).toBeNull();
-        expect(byPart('row-note')).toBeInTheDocument();
+        expect(screen.getByRole('treeitem')).toHaveAccessibleDescription(
+            'the folder description is not imported',
+        );
 
-        fireEvent.focus(screen.getByText('orders'));
+        // The glyph is no stop of the keyboard: the event stands for the pointer resting on it.
+        fireEvent.focus(byPart('row-note'));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(
             'the folder description is not imported',
         );
     });
 
-    it('gives the reason and not the note to a node that has both', async () => {
+    it('gives the reason and not the note to a node that has both', () => {
         renderRow(node('queues', { note: 'a note', reason: 'a reason' }), { state: 'unchecked' });
 
-        fireEvent.focus(screen.getByText('queues'));
-
-        expect(await screen.findByRole('tooltip')).toHaveTextContent('a reason');
+        expect(screen.getByRole('treeitem')).toHaveAccessibleDescription('a reason');
         expect(screen.queryByText('a note')).toBeNull();
-        expect(screen.getByRole('treeitem').querySelector('[data-part="row-note"]')).toBeNull();
     });
 });

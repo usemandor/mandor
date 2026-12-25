@@ -39,6 +39,7 @@ export const ICON_NAMES = [
     'edit-code',
     'environment',
     'error',
+    'expand-all',
     'export',
     'external-link',
     'eye',

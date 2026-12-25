@@ -1,6 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { IconButton, SearchInput } from '@mandor/ui';
 
+import { SheetBar } from '../../../sheet/components/list/SheetBar.js';
 import type { Asking, ImportSource } from '../../hooks/useImportAdd.js';
 
 /** The two ways to add more, with the glyph and the name of each. */
@@ -21,7 +22,7 @@ export function DocumentBar({ asking, filter, onAdd, onFilter }: DocumentBarProp
     const messages = useMessages('import');
 
     return (
-        <div className="flex shrink-0 items-center gap-gap-control" data-part="import-bar">
+        <SheetBar>
             <SearchInput
                 className="h-control flex-1"
                 label={messages('filter')}
@@ -45,6 +46,6 @@ export function DocumentBar({ asking, filter, onAdd, onFilter }: DocumentBarProp
                     />
                 );
             })}
-        </div>
+        </SheetBar>
     );
 }

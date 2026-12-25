@@ -852,6 +852,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "expand-all": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "expand-all",
+                "sha256": "d4e3deb5d70d24ba2ba23bb1ccfe9771c0f915fddacd27e9d7b72e9aa46a4c5f",
+                "license": "CC-BY-4.0"
+            }
+        },
         "collapse-all": {
             "state": "approved",
             "source": {

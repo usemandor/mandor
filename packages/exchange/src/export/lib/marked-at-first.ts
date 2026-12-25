@@ -5,8 +5,6 @@ import {
     type OutlineNode,
 } from '@mandor/interop-core';
 
-import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
-
 /**
  * What an export offers unmarked. A collection was asked for, and its docs and connections were
  * not: they are the workspace's, and leave when somebody says so. Its environments start marked,
@@ -17,15 +15,16 @@ const STARTS_OUT: Readonly<Record<InteropScope, ReadonlySet<BesideKind | undefin
     workspace: new Set(),
 };
 
-/** The ids the dialog opens with marked: everything that can leave, save what starts out. */
-export function markedAtFirst(
-    outline: readonly OutlineNode[],
-    offered: readonly ChoiceNode[],
-    scope: InteropScope,
-): Set<string> {
-    const out = new Set(
-        outline.filter(({ kind }) => STARTS_OUT[scope].has(besideKindOf(kind))).map(({ id }) => id),
-    );
+function idsUnder({ children, id }: OutlineNode): string[] {
+    return [id, ...children.flatMap(idsUnder)];
+}
 
-    return new Set(offered.flatMap(pickableIds).filter((id) => !out.has(id)));
+/** The ids of the outline that the dialog opens unmarked; everything else opens marked. */
+export function startsOutIds(
+    outline: readonly OutlineNode[],
+    scope: InteropScope,
+): ReadonlySet<string> {
+    return new Set(
+        outline.filter(({ kind }) => STARTS_OUT[scope].has(besideKindOf(kind))).flatMap(idsUnder),
+    );
 }

@@ -738,6 +738,14 @@ textarea,
     background-color: var(--surface-selected);
 }
 
+/* A list of choices that has branches: what a line names steps in with its level, and the
+   checkbox before it stays in the column of every other. */
+[data-part='row-indent'][data-level] {
+    padding-inline-start: calc(
+        (attr(data-level type(<number>), 1) - 1) * var(--mandor-indent-choice)
+    );
+}
+
 /**
  * Where a drop would leave the node. A line between two rows when it lands among them, and a
  * tint over the whole row when it goes inside the folder: the mark is drawn over what is
@@ -954,9 +962,9 @@ textarea,
     white-space: nowrap;
 }
 
-/* The list of what comes in keeps one height, empty or full, so nothing under the pointer moves
-   while documents are read. */
-[data-part='dialog']:has([data-part='import-dialog']) {
+/* The list of what comes in or goes out keeps one height, empty or full, so nothing under the
+   pointer moves while it is read. */
+[data-part='dialog']:has([data-part='import-dialog'], [data-part='export-dialog']) {
     width: var(--mandor-width-form);
     height: var(--mandor-height-dialog-list);
     max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));

@@ -38,8 +38,8 @@ const KIND_TRANSPORTS: Partial<Record<OutlineKind, ConnectionTransport>> = {
 export type ExportWords = Readonly<Partial<Record<OutlineKind, string>>>;
 
 /**
- * The outline main sends, as the nodes the choice tree draws. The collections stand open: they
- * are what the user came to cut, and everything below them is one fold away.
+ * The outline main sends, as the nodes the choice tree draws, each with what it has to say in
+ * words: every loss on its own line.
  */
 export function exportChoiceNodes(
     nodes: readonly OutlineNode[],
@@ -53,8 +53,7 @@ export function exportChoiceNodes(
         id: node.id,
         label: words[node.kind] ?? node.label,
         mark: node.mark,
-        note: node.unkept?.map(lossWords).join(' · '),
-        open: node.kind === 'collection' || undefined,
+        note: node.unkept?.map(lossWords).join('\n'),
         reason: node.reason ? lossWords(node.reason) : node.reason,
     }));
 }

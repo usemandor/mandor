@@ -1,7 +1,7 @@
 {
-    "all": "Todo",
     "collapse": "Plegar todo",
     "expand": "Desplegar todo",
-    "filter": "Filtrar por nombre",
-    "loading": "Leyendo…"
+    "filter": "Filtrar",
+    "loading": "Leyendo…",
+    "nothingNamed": "Nada con ese nombre"
 }

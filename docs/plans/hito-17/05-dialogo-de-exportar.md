@@ -38,7 +38,7 @@ Sin dependencias nuevas.
 
 Nada nuevo en `packages/` con una sola app detrás.
 
-### [ ] Fase 1: El diálogo usa la hoja de importar
+### [x] Fase 1: El diálogo usa la hoja de importar
 
 **Objetivo.** Los dos diálogos se leen como uno: misma medida, misma barra, misma lista.
 

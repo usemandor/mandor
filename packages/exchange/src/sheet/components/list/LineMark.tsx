@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
-/** The column of the checkboxes, which every line of the list keeps so that the names line up. */
+/** The first column of a line of a sheet of exchange: its box, or the glyph in its place. */
 export function LineMark({ children }: PropsWithChildren) {
     return (
         <span

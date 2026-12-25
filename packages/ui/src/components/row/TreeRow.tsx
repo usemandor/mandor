@@ -1,10 +1,10 @@
-import { ChevronRightIcon } from '@mandor/icons';
 import { useEffect, useId, useRef, type PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
 import { useTreeLine } from '../tree/tree-scope.js';
 import { chevronPressed } from './chevron-pressed.js';
 import { clickActivation, clickedOnRow } from './row-activation.js';
+import { RowChevron } from './RowChevron.js';
 import { RowNameProvider } from './row-name.js';
 import { walkRow } from './row-walk.js';
 
@@ -109,28 +109,5 @@ function RowGutter() {
         return null;
     }
 
-    return (
-        <span
-            aria-hidden
-            className="flex size-icon-sm shrink-0 items-center justify-center"
-            data-part="row-gutter"
-        >
-            <RowChevron visible={line.chevrons && line.expanded !== undefined} />
-        </span>
-    );
-}
-
-function RowChevron({ visible }: { visible: boolean }) {
-    if (!visible) {
-        return null;
-    }
-
-    return (
-        <span
-            className="flex items-center text-text-secondary transition-transform duration-fast"
-            data-part="tree-chevron"
-        >
-            <ChevronRightIcon size="sm" />
-        </span>
-    );
+    return <RowChevron className="size-icon-sm" />;
 }

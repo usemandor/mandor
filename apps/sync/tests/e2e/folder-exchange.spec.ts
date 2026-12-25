@@ -97,16 +97,17 @@ async function openFolderDocs(name: string): Promise<void> {
     await expect(page.getByRole('tab', { exact: true, name })).toBeVisible();
 }
 
-/** A folder of the first level shows unfolded: its row then says what its format loses. */
+/** With every branch open, the row of a folder says what its format loses. */
 async function expectNoteOn(folder: string, words: string): Promise<void> {
     const tree = page.locator('[data-part="choice-tree"]');
 
+    await tree.getByRole('button', { exact: true, name: 'Expand all' }).click();
     await tree
         .getByRole('treeitem', { exact: true, name: folder })
         .locator('[data-part="row-note"]')
         .hover();
     await expect(page.getByRole('tooltip')).toContainText(words);
-    await page.getByRole('button', { exact: true, name: 'Cancel' }).click();
+    await page.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
 }
 

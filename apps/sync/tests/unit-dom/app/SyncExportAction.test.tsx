@@ -97,6 +97,6 @@ describe('the export of Sync (SyncExportAction, from the line SyncExportLine)', 
     it('is no button of the workspaces page', async () => {
         await renderApp();
 
-        expect(screen.queryByRole('button', { name: 'Export a document' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
     });
 });

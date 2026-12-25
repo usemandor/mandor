@@ -4,8 +4,8 @@ import {
     choiceLines,
     filterNodes,
     foldableIds,
-    foldedAfter,
     foldedByDefault,
+    foldsOf,
 } from '../../src/choice/lib/choice-lines.js';
 import type { ChoiceNode } from '../../src/choice/lib/choice-state.js';
 
@@ -86,14 +86,14 @@ describe('filtering the nodes', () => {
     });
 });
 
-describe('the folds once a line opens or closes', () => {
-    it('drops the line that opened and adds the one that closed, in a new set', () => {
-        const folded = new Set(['node:shop']);
-        const opened = foldedAfter(folded, 'node:shop', true);
-        const closed = foldedAfter(folded, 'node:env', false);
+describe('the folds of a tree somebody has touched', () => {
+    it('keeps what its nodes ask for, save where the user said otherwise', () => {
+        const changed = new Map([
+            ['node:shop', false],
+            ['node:env', true],
+        ]);
 
-        expect([...opened]).toEqual([]);
-        expect([...closed]).toEqual(['node:shop', 'node:env']);
-        expect([...folded]).toEqual(['node:shop']);
+        expect([...foldsOf(NODES, new Map())]).toEqual([...foldedByDefault(NODES)]);
+        expect([...foldsOf(NODES, changed)].sort()).toEqual(['node:env', 'node:orders']);
     });
 });

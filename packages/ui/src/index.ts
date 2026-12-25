@@ -162,6 +162,8 @@ export { TooltipProvider } from './components/tooltip/TooltipProvider.js';
 export { Tree } from './components/tree/Tree.js';
 export type { TreeLine } from './components/tree/tree-line.js';
 export { TreeRow } from './components/row/TreeRow.js';
+export { RowNote } from './components/row/RowNote.js';
+export { TreeRowIndent } from './components/row/TreeRowIndent.js';
 export { walkWithin } from './components/row/walk-options.js';
 export { WindowButton } from './components/button/WindowButton.js';
 export { Workbench } from './components/layout/Workbench.js';

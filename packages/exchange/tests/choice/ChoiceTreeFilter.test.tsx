@@ -34,20 +34,41 @@ describe('the filter and the folds of a choice tree', () => {
         expect(boxOf('Everything')).toHaveAttribute('aria-checked', 'true');
     });
 
-    it('bars the title when the filter leaves nothing to choose', () => {
-        const onChange = renderTree();
+    it('says nothing goes by that name, in place of the tree', () => {
+        renderTree();
 
         typeFilter('zzz');
-        fireEvent.click(row('Everything'));
 
-        expect(boxOf('Everything')).toHaveAttribute('disabled');
-        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getByText('Nothing by that name')).toBeVisible();
+        expect(screen.queryByRole('tree')).toBeNull();
     });
 
-    it('keeps what the owner puts at the left of the line above the tree', () => {
+    it('marks only what the filter leaves in sight', () => {
+        renderTree();
+
+        typeFilter('place');
+        fireEvent.click(boxOf('shop'));
+        typeFilter('');
+        fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+
+        expect(boxOf('place')).toHaveAttribute('aria-checked', 'false');
+        expect(boxOf('cancel')).toHaveAttribute('aria-checked', 'true');
+        expect(boxOf('health')).toHaveAttribute('aria-checked', 'true');
+    });
+
+    it('leaves the top line as it is when everything else folds at once', () => {
+        renderTree();
+
+        fireEvent.keyDown(row('Everything'), { key: 'ArrowLeft' });
+        fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+
+        expect(texts()).toEqual(['Everything']);
+    });
+
+    it('keeps what the owner puts first in the band above the tree', () => {
         renderTree(ALL, { withLeft: true });
 
-        expect(byPart('choice-tree-toolbar')).toHaveTextContent('Format');
+        expect(byPart('sheet-bar')).toHaveTextContent('Format');
     });
 
     it('says it is reading, in place of the tree, while it waits for the nodes', () => {

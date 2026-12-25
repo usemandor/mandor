@@ -5,12 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { boxOf, renderTree, row, texts, unfold } from '../support/choice-tree-harness.js';
 
 describe('the choice tree', () => {
-    it('keeps one height whatever is folded, so the dialog never resizes under the user', () => {
+    it('draws the tree in the box of the sheet, where the list of an import stands', () => {
         renderTree();
 
-        expect(byPart('choice-tree-viewport')).toHaveClass('h-96');
-        // A box of white on the dialog, like every group a dialog holds.
-        expect(byPart('choice-tree-viewport')).toHaveClass('bg-surface-raised');
+        expect(byPart('sheet-list')).toContainElement(row('shop'));
+        expect(byPart('sheet-list')).toHaveClass('rounded-panel');
     });
 
     it('puts the title on top, with the top level under it and the branches folded', () => {
@@ -93,17 +92,29 @@ describe('the choice tree', () => {
         expect(boxOf('health')).toHaveAttribute('aria-checked', 'true');
     });
 
-    it('leaves a node with a reason where it is, red and with its box out of reach', () => {
+    it('leaves a node with a reason where it is, vetoed and with no box to press', () => {
         const onChange = renderTree();
 
-        fireEvent.click(boxOf('queues'));
+        fireEvent.keyDown(row('queues'), { key: ' ' });
         fireEvent.click(row('queues'));
 
-        expect(boxOf('queues')).toHaveAttribute('disabled');
-        expect(boxOf('queues')).toHaveAttribute('aria-checked', 'false');
-        expect(row('queues').querySelector('.text-text-error')).not.toBeNull();
+        expect(row('queues')).toHaveAttribute('aria-disabled', 'true');
+        expect(row('queues')).not.toHaveAttribute('aria-checked');
+        expect(row('queues').querySelector('[data-part="checkbox"]')).toBeNull();
+        expect(row('queues').querySelector('.text-text-error')).toBeNull();
         expect(boxOf('Everything')).toHaveAttribute('aria-checked', 'true');
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    /** A reader of the screen hears the level and the mark from the row itself. */
+    it('says the level and the mark of every row', () => {
+        renderTree(['place', 'health']);
+        unfold('shop');
+
+        expect(row('shop')).toHaveAttribute('aria-level', '2');
+        expect(row('shop')).toHaveAttribute('aria-checked', 'mixed');
+        expect(row('health')).toHaveAttribute('aria-level', '3');
+        expect(row('health')).toHaveAttribute('aria-checked', 'true');
     });
 
     /** The tree is one stop of the tabulator, and its marks are reached through their rows. */
@@ -113,7 +124,15 @@ describe('the choice tree', () => {
 
         const stops = allByPart('checkbox').map((box) => box.getAttribute('tabindex'));
 
-        expect(stops).toHaveLength(5);
+        expect(stops).toHaveLength(4);
         expect(new Set(stops)).toEqual(new Set(['-1']));
+    });
+
+    it('folds the top line from its own arrows', () => {
+        renderTree();
+
+        fireEvent.keyDown(row('Everything'), { key: 'ArrowLeft' });
+
+        expect(texts()).toEqual(['Everything']);
     });
 });

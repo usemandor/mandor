@@ -89,6 +89,7 @@ export const scaleTokenValues = {
     'mandor-pad-inline-panel': '12px',
     'mandor-pad-inline-dialog': '24px',
     'mandor-indent-tree': '12px',
+    'mandor-indent-choice': '18px',
     'mandor-gap-tight': '4px',
     'mandor-gap-icon-text': '6px',
     'mandor-gap-control': '8px',

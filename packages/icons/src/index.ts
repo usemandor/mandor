@@ -39,6 +39,7 @@ export { EditIcon } from './edit.js';
 export { EditCodeIcon } from './edit-code.js';
 export { EnvironmentIcon } from './environment.js';
 export { ErrorIcon } from './error.js';
+export { ExpandAllIcon } from './expand-all.js';
 export { ExportIcon } from './export.js';
 export { ExternalLinkIcon } from './external-link.js';
 export { EyeIcon } from './eye.js';

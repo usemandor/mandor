@@ -6,7 +6,7 @@ import { useStore } from 'zustand';
 import { importRowsStore } from '../../import-rows-store.js';
 import type { DocumentLine } from '../../lib/document-lines.js';
 import { problemWords } from '../../lib/problem-words.js';
-import { LineMark } from './LineMark.js';
+import { LineMark } from '../../../sheet/components/list/LineMark.js';
 
 /** A document that cannot be read: its file, and why, with nothing to mark. */
 export function TornRow({ id, name }: DocumentLine) {

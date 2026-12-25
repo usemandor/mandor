@@ -1,6 +1,6 @@
 # NOTICE — @mandor/icons
 
-Las geometrías de 95 de las 116 intenciones del registro se toman de
+Las geometrías de 96 de las 117 intenciones del registro se toman de
 [`@vscode/codicons`](https://github.com/microsoft/vscode-codicons) 0.0.46-24, obra de Microsoft,
 con licencia [CC-BY-4.0](licenses/codicons.txt). La geometría se usa verbatim desde el paquete
 fijado; este paquete no redistribuye los SVG del proveedor ni su fuente tipográfica.

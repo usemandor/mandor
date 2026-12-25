@@ -69,6 +69,6 @@ describe('the export of Async (AsyncExportAction, from the line AsyncExportLine)
     it('is no button of the workspaces page', async () => {
         await renderApp();
 
-        expect(screen.queryByRole('button', { name: 'Export a document' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
     });
 });

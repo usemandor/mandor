@@ -40,6 +40,7 @@ import { EditIcon } from './edit.js';
 import { EditCodeIcon } from './edit-code.js';
 import { EnvironmentIcon } from './environment.js';
 import { ErrorIcon } from './error.js';
+import { ExpandAllIcon } from './expand-all.js';
 import { ExportIcon } from './export.js';
 import { ExternalLinkIcon } from './external-link.js';
 import { EyeIcon } from './eye.js';
@@ -160,6 +161,7 @@ export const ICONS = {
     'edit-code': EditCodeIcon,
     environment: EnvironmentIcon,
     error: ErrorIcon,
+    'expand-all': ExpandAllIcon,
     export: ExportIcon,
     'external-link': ExternalLinkIcon,
     eye: EyeIcon,

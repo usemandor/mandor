@@ -1,9 +1,11 @@
 {
     "beside": {
+        "connections": "Connections",
         "docs": "Docs",
+        "environments": "Environments",
         "servers": "Servers"
     },
-    "cancel": "Cancel",
+    "close": "Close",
     "collection": "Export…",
     "export": "Export",
     "formatChosen": "Format: {{format}}",
@@ -70,6 +72,6 @@
     },
     "saved": "Document exported",
     "settings": "Settings and variables",
-    "title": "Export a document",
+    "title": "Export",
     "tree": "What would leave"
 }
