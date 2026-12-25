@@ -14,6 +14,7 @@ import { pushToWindow, type PushTarget } from '../ipc/push-to-window.js';
 import type { Logger } from '../log/create-logger.js';
 import { onConflictRecorded, onConflictsChanged } from '../repo/conflict-events.js';
 import { forgetTexts } from '../repo/known-texts.js';
+import { forgetLandings } from '../repo/landed-folders.js';
 import { commitLeftovers, sweepLeftovers } from '../repo/leftovers.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { followOutsideChanges } from '../repo/outside-changes.js';
@@ -245,5 +246,6 @@ export function closeOriginRuntime(): void {
     running.watcher.dispose();
     running.loop?.dispose();
     forgetTexts(running.root);
+    forgetLandings(running.root);
     running = null;
 }

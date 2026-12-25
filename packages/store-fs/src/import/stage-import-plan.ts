@@ -1,5 +1,5 @@
 import { cp, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import type {
     AppliedResource,
@@ -25,6 +25,8 @@ export type StageAsk = { root: string; workspaceId: string; plan: ImportPlan } &
 /** The places to land, one answer per entry of the plan, and what failed the document whole. */
 export type SettledImport = {
     places: string[];
+    /** Those of the places that are a collection nobody had. */
+    added: string[];
     applied: AppliedResource[];
     refused?: AppliedResource | undefined;
 };
@@ -125,7 +127,13 @@ async function settle(stage: ImportStage, ask: StageAsk, apart: Apart): Promise<
         return nothing(plan, answers, refused);
     }
 
-    return { places: [...places.copied, ...places.dropped], applied: inOrder(plan, answers) };
+    return {
+        places: [...places.copied, ...places.dropped],
+        added: landing(apart, answers).map(({ route }) =>
+            relative(root, folderDir(root, workspaceId, route)),
+        ),
+        applied: inOrder(plan, answers),
+    };
 }
 
 /** A workspace being made by this very stage counts as there. */
@@ -182,9 +190,7 @@ async function listAdded(
     apart: Apart,
     answers: Answers,
 ): Promise<void> {
-    const added = apart.entries.filter(
-        (entry) => entry.place === 'collection' && answers.get(entry)?.ok === true,
-    );
+    const added = landing(apart, answers);
     const routes = added.map((entry) => entry.route);
     const refused = await arrangeAdded(stage.new, workspaceId, routes);
 
@@ -195,6 +201,13 @@ async function listAdded(
             refuse(answers, entry, reason);
         }
     }
+}
+
+/** The collections the plan adds that were written. */
+function landing({ entries }: Apart, answers: Answers): ImportPlanEntry[] {
+    return entries.filter(
+        (entry) => entry.place === 'collection' && answers.get(entry)?.ok === true,
+    );
 }
 
 function failure(answers: Answers): AppliedResource | undefined {
@@ -215,5 +228,5 @@ function nothing(plan: ImportPlan, answers: Answers, refused: AppliedResource): 
         }
     }
 
-    return { places: [], applied: inOrder(plan, answers), refused };
+    return { places: [], added: [], applied: inOrder(plan, answers), refused };
 }

@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ChangedEntity } from '@mandor/schema';
@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { rememberText } from '../../src/repo/known-texts.js';
+import { rememberLanded } from '../../src/repo/landed-folders.js';
 import { followOutsideChanges } from '../../src/repo/outside-changes.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
 import { runtimeOrigin, tempRepo } from './support/temp-repo.js';
@@ -65,6 +66,28 @@ describe('following what changed on disk without the app', () => {
 
     it('stays quiet about a file that is not there and nobody read', async () => {
         expect(await follow([{ kind: 'removed', path: FILE }])).toEqual([]);
+    });
+
+    it('stays quiet about what an import brought, and tells what happens to it later', async () => {
+        await seed('name: Pagos\n');
+        await rememberLanded(repo.root(), ['workspaces/pagos']);
+
+        expect(await follow([{ kind: 'changed', path: FILE }])).toEqual([]);
+
+        await rm(join(repo.root(), FILE));
+
+        expect(await follow([{ kind: 'removed', path: FILE }])).toEqual([[ENTITY]]);
+    });
+
+    it('stays quiet about the temporary of a write, which is no file of anyone', async () => {
+        const temporary = 'workspaces/pagos/.0f8e2a6c-1b2d-4c3e-9f4a-5b6c7d8e9f0a.tmp';
+
+        await seed('name: Pagos\n');
+        await repo.write(temporary, 'name: Pa');
+
+        expect(await follow([{ kind: 'changed', path: temporary }])).toEqual([]);
+        await flushCommits(repo.root());
+        expect(await repo.subjects()).toEqual(['init repo']);
     });
 
     it('tells the window about a file removed that it believed was there', async () => {

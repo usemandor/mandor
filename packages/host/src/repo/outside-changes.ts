@@ -1,10 +1,11 @@
 import type { ChangedEntity } from '@mandor/schema';
-import { type DiskChange, inTurn, readTextOrNull } from '@mandor/store-fs';
+import { type DiskChange, inTurn, isWriteTemporary, readTextOrNull } from '@mandor/store-fs';
 import { join } from 'node:path';
 
 import { type CommitRequest, hasPendingCommit, scheduleCommit } from './commit-scheduler.js';
 import { entitiesOfPaths } from './entities-of-paths.js';
 import { knownText } from './known-texts.js';
+import { isChangedSinceLanded, isLanded } from './landed-folders.js';
 import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
 
 /** The paths a batch of the watcher talks about: both ends of a move. */
@@ -18,11 +19,20 @@ function pathsOf(change: DiskChange): string[] {
 
 /**
  * Whether the disk holds something the window does not know. A path nobody has read and that
- * is not there stays quiet — nothing can have been missed — and a path that cannot be read as
- * text (a folder) is left out: its files report themselves.
+ * is not there stays quiet — nothing can have been missed — unless an import brought it, and a
+ * path that cannot be read as text (a folder) is left out: its files report themselves.
  */
 async function isForeign(root: string, path: string): Promise<boolean> {
     const known = knownText(root, path);
+
+    if (isWriteTemporary(path)) {
+        return false;
+    }
+
+    if (known === undefined && isLanded(root, path)) {
+        return isChangedSinceLanded(root, path);
+    }
+
     const text = await readTextOrNull(join(root, path)).catch(() => undefined);
 
     if (text === undefined) {

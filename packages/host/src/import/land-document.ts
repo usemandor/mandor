@@ -1,5 +1,3 @@
-import { sep } from 'node:path';
-
 import type { AppliedResource, ImportPlan, InteropRead } from '@mandor/interop-core';
 import type { ImportProblem, ImportRow } from '@mandor/ipc';
 import type { WorkspaceKind } from '@mandor/schema';
@@ -19,8 +17,6 @@ import {
 } from '@mandor/store-fs';
 
 import type { Logger } from '../log/create-logger.js';
-import type { OwedCommit } from '../repo/leftovers.js';
-import { rememberDisk } from '../repo/remember-disk.js';
 import { trackWrite } from '../runtime/write-drain.js';
 import type { TrayEntry } from './import-tray.js';
 import type { ImportJob, Prepared } from './import-batch.js';
@@ -28,20 +24,17 @@ import { importedSecretsKeeper } from './keep-imported-secrets.js';
 import { isStanding, landsInside, stageWorkspace, type LandingTarget } from './new-workspace.js';
 import { planDocument, type DocumentPlan } from './plan-document.js';
 import { problemOfRefused } from './problem-of.js';
+import { recordLanding, type RecordDeps } from './record-landing.js';
 import type { DocumentRead } from './serve-document-reads.js';
 
-export type LandDeps = ImportKeeps & {
-    userDataDir: string;
-    kind: WorkspaceKind;
-    logger: Logger;
-    read: (entry: TrayEntry) => Promise<DocumentRead>;
-    /** How many of the entries of a document are written so far. */
-    progress: (id: string, written: NonNullable<ImportRow['written']>) => void;
-    /** Owes the history a commit of what a document wrote. Called in the turn of the repo. */
-    owe: (root: string, owed: OwedCommit) => void;
-    /** Tells the window the paths that changed. */
-    changed: (root: string, paths: readonly string[]) => void;
-};
+export type LandDeps = ImportKeeps &
+    RecordDeps & {
+        kind: WorkspaceKind;
+        logger: Logger;
+        read: (entry: TrayEntry) => Promise<DocumentRead>;
+        /** How many of the entries of a document are written so far. */
+        progress: (id: string, written: NonNullable<ImportRow['written']>) => void;
+    };
 
 export type LandResult = { landed: ImportRow['landed'] } | { problem: ImportProblem };
 
@@ -203,7 +196,7 @@ async function settleAndLand(
 
     const made = await stageWorkspace(root, stage, target, deps.kind);
     const { name, plan, apart } = ready ?? (await readyInTurn(landing, stage));
-    const { places, refused } = await apart.settle();
+    const { places, added, refused } = await apart.settle();
 
     if (refused !== undefined) {
         return refusal(deps.logger, refused);
@@ -216,7 +209,7 @@ async function settleAndLand(
     await landStage(root, stage, landed);
     markMade(target, inside);
     deps.progress(entry.row.id, { done: total, total });
-    await record(deps, entry, landed, name);
+    await recordLanding(deps, entry.origin, { places: landed, added, name });
 
     return { landed: whereOf(job, plan) };
 }
@@ -238,27 +231,4 @@ function collectionOf(plan: ImportPlan): string | null {
     const first = plan.entries.find((each) => each.place === 'collection' && each.selected);
 
     return first?.route ?? null;
-}
-
-/** Tells the disk watcher, the history and the window of what landed. */
-async function record(
-    deps: LandDeps,
-    { origin }: TrayEntry,
-    places: readonly string[],
-    name: string,
-): Promise<void> {
-    const { root } = origin;
-    const home = { userDataDir: deps.userDataDir, repo: origin.id };
-    // Git names paths with forward slashes, and what is private is nothing of its history.
-    const paths = places
-        .map((place) => place.split(sep).join('/'))
-        .filter((place) => !place.startsWith('.mandor/'));
-
-    if (paths.length === 0) {
-        return;
-    }
-
-    await rememberDisk(root, paths);
-    deps.owe(root, { paths, change: { kind: 'import-document', name }, home });
-    deps.changed(root, paths);
 }

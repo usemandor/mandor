@@ -107,6 +107,7 @@ describe('a document staged apart and landed whole', () => {
         });
 
         expect(settled.applied).toEqual(direct);
+        expect(settled.added).toEqual([join('workspaces/shop/collections', await firstRoute())]);
         expect(await treeOf(root)).toEqual(await treeOf(other));
 
         await rm(other, { recursive: true, force: true });
@@ -122,11 +123,13 @@ describe('a document staged apart and landed whole', () => {
         const saved = { ...mine, body: { ...mine.body, url: 'https://saved' } };
 
         await createCollection(root, 'shop', { id: 'two', name: 'Two' });
-        await brought(plan, async () => {
+
+        const settled = await brought(plan, async () => {
             await writeItem(root, 'shop', 'two/x', { ...saved, name: 'x' });
             await writeItem(root, 'shop', `${api}/c`, { ...saved, name: 'c' });
         });
 
+        expect(settled.added).toEqual([]);
         expect(await urlOf(`${api}/a`)).toBe('https://two/a');
         expect(await urlOf(`${api}/c`)).toBe('https://saved');
         expect(await urlOf('two/x')).toBe('https://saved');
@@ -236,7 +239,7 @@ describe('a document staged apart and landed whole', () => {
         const before = await treeOf(root);
         const settled = await brought({ identity: null, entries: [] });
 
-        expect(settled).toEqual({ places: [], applied: [] });
+        expect(settled).toEqual({ places: [], added: [], applied: [] });
         expect(await treeOf(root)).toEqual(before);
     });
 
