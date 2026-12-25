@@ -71,6 +71,23 @@ describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () 
         expect(received).toBeLessThanOrEqual(MAX_POLL_RESPONSE_BYTES + 1024 * 1024);
     });
 
+    /** A connection that allows larger messages has to be able to poll one. */
+    it('carries up to the largest message the connection allows, when that is more', async () => {
+        const server = await startEndlessServer();
+        const largest = MAX_POLL_RESPONSE_BYTES * 2;
+
+        opened.push(server);
+
+        const { received, error } = await fetched(
+            server.url,
+            pollingAgentOf(false, undefined, largest),
+        );
+
+        expect(error?.message).toMatch(/poll/u);
+        expect(received).toBeGreaterThan(largest - 1024 * 1024);
+        expect(received).toBeLessThanOrEqual(largest + 1024 * 1024);
+    });
+
     it('hands an answer within the limit through whole', async () => {
         const server = await startShortServer('0{"sid":"a"}');
 
