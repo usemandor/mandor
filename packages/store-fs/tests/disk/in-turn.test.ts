@@ -49,6 +49,49 @@ describe('work in turn by key', () => {
         await held;
     });
 
+    it('lets whoever comes later go before the work that waits behind', async () => {
+        const done: string[] = [];
+        const { promise: opened, resolve: open } = Promise.withResolvers<undefined>();
+
+        function says(name: string): () => Promise<void> {
+            return async () => {
+                await opened;
+                done.push(name);
+            };
+        }
+
+        const all = [
+            inTurn('line', says('first')),
+            inTurn('line', says('behind one'), { behind: true }),
+            inTurn('line', says('behind two'), { behind: true }),
+            inTurn('line', says('save')),
+        ];
+
+        open(undefined);
+        await Promise.all(all);
+
+        expect(done).toEqual(['first', 'save', 'behind one', 'behind two']);
+    });
+
+    it('does not cut the work that waited behind once it has begun', async () => {
+        const done: string[] = [];
+        const { promise: opened, resolve: open } = Promise.withResolvers<undefined>();
+        const begun = inTurn(
+            'line',
+            async () => {
+                await opened;
+                done.push('behind');
+            },
+            { behind: true },
+        );
+        const save = inTurn('line', () => Promise.resolve(done.push('save')));
+
+        open(undefined);
+        await Promise.all([begun, save]);
+
+        expect(done).toEqual(['behind', 'save']);
+    });
+
     it('tells at once when no work holds a turn', async () => {
         await expect(everyTurnOver()).resolves.toBeUndefined();
     });
@@ -125,5 +168,21 @@ describe('what a reader learns of the turns of a key', () => {
         });
         free();
         await later;
+    });
+
+    it('waits for what was asked behind too, whoever goes before it', async () => {
+        const done: string[] = [];
+        const { promise: opened, resolve: open } = Promise.withResolvers<undefined>();
+        const held = inTurn('mixed', () => opened);
+        const behind = inTurn('mixed', () => Promise.resolve(done.push('behind')), {
+            behind: true,
+        });
+        const over = turnOver('mixed').then(() => [...done]);
+        const save = inTurn('mixed', () => Promise.resolve(done.push('save')));
+
+        open(undefined);
+
+        await expect(over).resolves.toEqual(['save', 'behind']);
+        await Promise.all([held, behind, save]);
     });
 });
