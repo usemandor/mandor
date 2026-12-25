@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TitleInput } from '../../../src/components/input/TitleInput.js';
 
-function draw() {
-    const onCommit = vi.fn(() => Promise.resolve());
+function draw(answer: () => Promise<void> = () => Promise.resolve()) {
+    const onCommit = vi.fn(answer);
 
     render(<TitleInput label="Name" onCommit={onCommit} value="Order created" />);
 
@@ -44,6 +44,21 @@ describe('TitleInput', () => {
         await leave(field);
 
         expect(onCommit).toHaveBeenCalledWith('Order paid');
+    });
+
+    it('keeps what was written while the name was being saved', async () => {
+        const saved = Promise.withResolvers<undefined>();
+        const { field } = draw(() => saved.promise);
+
+        write(field, 'Order paid');
+        fireEvent.keyDown(field, { key: 'Enter' });
+        write(field, 'Order paid twice');
+        await act(async () => {
+            saved.resolve(undefined);
+            await saved.promise;
+        });
+
+        expect(field).toHaveValue('Order paid twice');
     });
 
     it('brings the name back on Escape', async () => {
