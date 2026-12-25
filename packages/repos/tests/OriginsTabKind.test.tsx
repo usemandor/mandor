@@ -22,7 +22,7 @@ let unregister: () => void = () => undefined;
 beforeEach(() => {
     vi.restoreAllMocks();
     shellStore.getState().reset();
-    unregister = render(<OriginsTabKind onSwitch={() => undefined} />).unmount;
+    unregister = render(<OriginsTabKind onSwitch={() => Promise.resolve()} />).unmount;
 });
 
 afterEach(() => {

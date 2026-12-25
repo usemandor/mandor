@@ -1,6 +1,6 @@
 import type { ErrorCode } from '@mandor/ipc';
-import type { Origin } from '@mandor/schema';
-import { fireAndForget, useFailureToast } from '@mandor/shell';
+import { LOCAL_ORIGIN_ID, type Origin } from '@mandor/schema';
+import { fireAndForget, shellStore, useFailureToast } from '@mandor/shell';
 import { useState } from 'react';
 
 import { emptyOrigin } from '../lib/empty-origin.js';
@@ -10,7 +10,7 @@ import { renameOrigin } from '../lib/rename-origin.js';
 type OriginActionsOptions = {
     activeOriginId: string | null;
     /** Switching has an order only the app knows, so the actions ask the app to run it. */
-    onSwitch: (id: string) => void;
+    onSwitch: (id: string) => Promise<void>;
     /** Called after anything that changes the list, so the panel reads it again. */
     refresh: () => void;
 };
@@ -69,21 +69,31 @@ export function useOriginActions({ activeOriginId, onSwitch, refresh }: OriginAc
         );
     };
 
+    /**
+     * Main deletes the folder of the origin, so the window leaves it first. A switch that fails
+     * speaks on its own and leaves the window where it was: then nothing is removed.
+     */
+    const leaveAndRemove = async (origin: Origin): Promise<void> => {
+        if (origin.id === activeOriginId) {
+            await onSwitch(LOCAL_ORIGIN_ID);
+
+            if (shellStore.getState().activeOriginId !== LOCAL_ORIGIN_ID) {
+                return;
+            }
+        }
+
+        const result = await removeOrigin(origin.id);
+
+        if (result.ok) {
+            refresh();
+        } else {
+            reportFailure(result.error.code);
+        }
+    };
+
     const confirmRemove = (origin: Origin): void => {
         setRemoving(null);
-        fireAndForget(
-            removeOrigin(origin.id).then((result) => {
-                if (result.ok) {
-                    refresh();
-
-                    if (origin.id === activeOriginId) {
-                        onSwitch('local');
-                    }
-                } else {
-                    reportFailure(result.error.code);
-                }
-            }),
-        );
+        fireAndForget(leaveAndRemove(origin));
     };
 
     return {

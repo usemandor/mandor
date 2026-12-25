@@ -209,7 +209,11 @@ describe('the origins panel', () => {
 
     it('removes a remote origin, and returns to local when it was the one in use', async () => {
         const remove = vi.spyOn(fakeBridge.origin, 'remove');
-        const onSwitch = vi.fn();
+        const onSwitch = vi.fn((id: string) => {
+            shellStore.setState({ activeOriginId: id });
+
+            return Promise.resolve();
+        });
 
         shellStore.setState({ activeOriginId: 'team' });
         await panel(onSwitch);

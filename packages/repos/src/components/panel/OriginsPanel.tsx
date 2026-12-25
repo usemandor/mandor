@@ -22,7 +22,7 @@ import { OriginListing } from './OriginListing.js';
 
 type OriginsPanelProps = {
     /** Switching has an order only the app knows, so the panel asks the app to run it. */
-    onSwitch: (id: string) => void;
+    onSwitch: (id: string) => Promise<void>;
 };
 
 /**
@@ -97,7 +97,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                         check(origin, true);
                     },
                     open: (origin) => {
-                        onSwitch(origin.id);
+                        fireAndForget(onSwitch(origin.id));
                     },
                 }}
                 checks={checks}

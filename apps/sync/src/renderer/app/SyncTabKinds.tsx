@@ -2,7 +2,7 @@ import { FolderTabKind, ItemTabKind } from '@mandor/collections';
 import { DocPreviewTabKind, DocTabKind } from '@mandor/docs';
 import { registerSettingsSurface } from '@mandor/prefs';
 import { ConflictTabKind, OriginsTabKind, switchOriginTo } from '@mandor/repos';
-import { EmptyGroup, fireAndForget } from '@mandor/shell';
+import { EmptyGroup } from '@mandor/shell';
 import { UpdatesStatus } from '@mandor/updates';
 import { adoptOrigin, WorkspacesTabKind } from '@mandor/workspace';
 import { useLayoutEffect } from 'react';
@@ -44,11 +44,7 @@ export function SyncTabKinds() {
             <LooseRequestTabKind />
             <RequestExampleTabKind />
             <HistoryTabKinds />
-            <OriginsTabKind
-                onSwitch={(id) => {
-                    fireAndForget(switchOriginTo(id, { adopt: adoptOrigin }));
-                }}
-            />
+            <OriginsTabKind onSwitch={(id) => switchOriginTo(id, { adopt: adoptOrigin })} />
             <WorkspacesTabKind />
             <RequestDefaultsSettings />
             <HistorySettings />
