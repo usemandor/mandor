@@ -56,6 +56,7 @@ export {
 export {
     collectionSearchRequestSchema,
     collectionSearchResultSchema,
+    type CollectionSearchFound,
     type CollectionSearchHit,
 } from './collection/collection-search.js';
 

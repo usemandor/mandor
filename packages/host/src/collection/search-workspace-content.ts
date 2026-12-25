@@ -1,13 +1,12 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
 
-import type { CollectionSearchHit } from '@mandor/ipc';
-import { formatResourceUri } from '@mandor/schema';
+import type { CollectionSearchFound, CollectionSearchHit } from '@mandor/ipc';
+import { formatResourceUri, MIB_BYTES } from '@mandor/schema';
 import { collectionFilePlace, docParts, workspaceDir } from '@mandor/store-fs';
 
-const MAX_FILE_BYTES = 1024 * 1024;
-/** Lines past this many are not worth the wire: a query that broad is narrowed by typing on. */
-const MAX_HITS = 500;
+import { limitsInForce } from '../limits/limits-in-force.js';
+
 /** Files read at once: enough to keep the disk busy, few enough to hold little in memory. */
 const READ_BATCH = 16;
 const SEARCHED_EXTENSIONS = new Set(['.md', '.yaml', '.yml']);
@@ -25,27 +24,37 @@ const SEARCHED_TEXT: Record<CollectionSearchHit['source'], (text: string) => str
 
 /**
  * The lines of the docs and items of a workspace that hold the query. The files are read a few
- * at a time and the search stops once it has enough lines, so a workspace of thousands of files
- * neither opens them all at once nor sends every line of them to the window.
+ * at a time and the search stops once it has as many lines as the settings list, so a workspace
+ * of thousands of files neither opens them all at once nor sends every line of them to the window.
+ * A file past the size the settings search is left out, and counted.
  */
 export async function searchWorkspaceContent(
     root: string,
     request: { repo: string; workspaceId: string; query: string; signal?: AbortSignal },
-): Promise<CollectionSearchHit[]> {
+): Promise<CollectionSearchFound> {
     const base = workspaceDir(root, request.workspaceId);
     const files = await searchableFiles(base, request.signal);
-    const hits: CollectionSearchHit[] = [];
+    const { searchFileMb, searchResults } = limitsInForce();
+    const maxBytes = searchFileMb * MIB_BYTES;
+    const read: FileHits[] = [];
+    let lines = 0;
 
-    for (let start = 0; start < files.length && hits.length < MAX_HITS; start += READ_BATCH) {
-        const batch = files.slice(start, start + READ_BATCH);
-        const found = await Promise.all(
-            batch.map((file) => hitsInFile({ base, file, ...request })),
+    for (let start = 0; start < files.length && lines < searchResults; start += READ_BATCH) {
+        const batch = await Promise.all(
+            files
+                .slice(start, start + READ_BATCH)
+                .map((file) => hitsInFile({ base, file, maxBytes, ...request })),
         );
 
-        hits.push(...found.flat());
+        read.push(...batch);
+        lines += batch.reduce((sum, hits) => sum + (hits?.length ?? 0), 0);
     }
 
-    return hits.slice(0, MAX_HITS);
+    return {
+        hits: read.flatMap((hits) => hits ?? []).slice(0, searchResults),
+        skipped: read.filter((hits) => hits === null).length,
+        truncated: lines > searchResults || read.length < files.length,
+    };
 }
 
 async function searchableFiles(directory: string, signal?: AbortSignal): Promise<string[]> {
@@ -84,18 +93,26 @@ type SearchFile = {
     repo: string;
     workspaceId: string;
     query: string;
+    maxBytes: number;
     signal?: AbortSignal;
 };
 
-async function hitsInFile(search: SearchFile): Promise<CollectionSearchHit[]> {
+/** The lines one file holds; `null` for a file too heavy to look into. */
+type FileHits = CollectionSearchHit[] | null;
+
+async function hitsInFile(search: SearchFile): Promise<FileHits> {
     const place = resourcePlace(search.base, search.file);
     const query = search.query.toLocaleLowerCase();
 
     search.signal?.throwIfAborted();
 
-    // Only what the window can open is read, and only when it is small enough to be a note.
-    if (place === null || (await stat(search.file)).size > MAX_FILE_BYTES) {
+    // Only what the window can open is read, and only up to the size the settings search.
+    if (place === null) {
         return [];
+    }
+
+    if ((await stat(search.file)).size > search.maxBytes) {
+        return null;
     }
 
     const text = SEARCHED_TEXT[place.source](await readFile(search.file, 'utf8'));

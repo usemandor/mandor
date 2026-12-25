@@ -63,13 +63,11 @@ describe('the collection bridge of the preload', () => {
     it('answers the search with the hits it validated', async () => {
         const answer = {
             ok: true,
-            value: [
-                {
-                    line: 3,
-                    resource: 'mandor://local/ws/doc/guide',
-                    source: 'doc',
-                },
-            ],
+            value: {
+                hits: [{ line: 3, resource: 'mandor://local/ws/doc/guide', source: 'doc' }],
+                skipped: 0,
+                truncated: false,
+            },
         };
         const ipc = spyBridgeIpc({ [CHANNELS.collectionSearch]: answer });
         const bridge = createCollectionsBridge(createBridgeCall(ipc));
@@ -88,13 +86,11 @@ describe('the collection bridge of the preload', () => {
         const ipc = spyBridgeIpc({
             [CHANNELS.collectionSearch]: {
                 ok: true,
-                value: [
-                    {
-                        line: 0,
-                        resource: 'mandor://local/ws/doc/guide',
-                        source: 'doc',
-                    },
-                ],
+                value: {
+                    hits: [{ line: 0, resource: 'mandor://local/ws/doc/guide', source: 'doc' }],
+                    skipped: 0,
+                    truncated: false,
+                },
             },
         });
         const bridge = createCollectionsBridge(createBridgeCall(ipc));

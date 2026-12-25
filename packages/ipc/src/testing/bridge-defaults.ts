@@ -109,7 +109,7 @@ export function defaultCollections(): CoreBridge['collections'] {
         delete: () => Promise.resolve(success({})),
         readItem: (input) => Promise.resolve(success({ kind: 'message', name: input.path })),
         writeItem: () => Promise.resolve(success({})),
-        search: () => Promise.resolve(success([])),
+        search: () => Promise.resolve(success({ hits: [], skipped: 0, truncated: false })),
         chain: () => Promise.resolve(success([])),
         writeSettings: () => Promise.resolve(success({})),
     };

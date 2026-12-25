@@ -1,7 +1,8 @@
-import type { CollectionSearchHit } from '@mandor/ipc';
+import type { CollectionSearchFound, CollectionSearchHit } from '@mandor/ipc';
 import type { SearchEntry } from '@mandor/shell';
 
 import type { SearchHit } from './search-workspace.js';
+import type { SearchLeftOut } from './search.slice.js';
 
 /**
  * The lines main found through the files, read as the entries the window lists. Main answers
@@ -21,4 +22,9 @@ export function contentHits(
 
         return entry === undefined ? [] : [{ ...entry, matched: 'content' as const }];
     });
+}
+
+/** What main left out of an answer, as the list says it. */
+export function leftOutOf({ hits, skipped, truncated }: CollectionSearchFound): SearchLeftOut {
+    return { cutAt: truncated ? hits.length : null, skipped };
 }

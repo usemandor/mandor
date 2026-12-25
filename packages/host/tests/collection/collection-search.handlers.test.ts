@@ -27,7 +27,7 @@ describe('searching workspace contents', () => {
             workspaceId: WORKSPACE.workspaceId,
             query: 'codigo especial',
         });
-        const hit = found.ok ? found.value[0] : undefined;
+        const hit = found.ok ? found.value.hits[0] : undefined;
 
         expect(hit).toMatchObject({ line: 4, source: 'item' });
         expect(hit?.resource.endsWith('/item/pedidos/pedido-creado')).toBe(true);
@@ -41,7 +41,7 @@ describe('searching workspace contents', () => {
 
         await expect(
             search({ workspaceId: WORKSPACE.workspaceId, query: 'needle-private' }),
-        ).resolves.toEqual({ ok: true, value: [] });
+        ).resolves.toEqual({ ok: true, value: { hits: [], skipped: 0, truncated: false } });
     });
 
     it('searches one thousand items below the direct-scan budget', async () => {
@@ -80,7 +80,10 @@ describe('searching workspace contents', () => {
         const first = search({ workspaceId: WORKSPACE.workspaceId, query: 'pedido' });
         const second = search({ workspaceId: WORKSPACE.workspaceId, query: 'pagado' });
 
-        await expect(first).resolves.toEqual({ ok: true, value: [] });
+        await expect(first).resolves.toEqual({
+            ok: true,
+            value: { hits: [], skipped: 0, truncated: false },
+        });
         await expect(second).resolves.toMatchObject({ ok: true });
     });
 });

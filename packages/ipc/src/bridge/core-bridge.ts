@@ -18,7 +18,7 @@ import type { CollectionRenameRequest } from '../collection/collection-rename.js
 import type { CollectionWriteItemRequest } from '../collection/collection-write-item.js';
 import type { CollectionReorderRequest } from '../collection/collection-reorder.js';
 import type {
-    CollectionSearchHit,
+    CollectionSearchFound,
     CollectionSearchRequest,
 } from '../collection/collection-search.js';
 import type {
@@ -104,7 +104,7 @@ export type CoreBridge = {
         readItem: (input: CollectionReadItemRequest) => Promise<Result<CollectionItemFields>>;
         /** Merges into the file, so comments and keys of another window survive the write. */
         writeItem: (input: CollectionWriteItemRequest) => Promise<Result<Empty>>;
-        search: (input: CollectionSearchRequest) => Promise<Result<CollectionSearchHit[]>>;
+        search: (input: CollectionSearchRequest) => Promise<Result<CollectionSearchFound>>;
         /**
          * The chain above a place in one read: every collection and folder, the closest first,
          * and the workspace last. Variables, auth and headers of the window all come from it.

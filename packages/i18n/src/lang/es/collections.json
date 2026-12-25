@@ -366,5 +366,8 @@
     "scriptEvents-send": "Momento del envío",
     "scriptEvents-connection": "Momento de la conexión",
     "scriptEnabled": "Activo",
-    "reviewSkipped": "Revisar"
+    "reviewSkipped": "Revisar",
+    "searchSkipped_one": "{{count, number}} archivo pesa demasiado para buscar en él",
+    "searchSkipped_other": "{{count, number}} archivos pesan demasiado para buscar en ellos",
+    "searchTruncated": "La búsqueda se detuvo en {{count, number}} coincidencias"
 }

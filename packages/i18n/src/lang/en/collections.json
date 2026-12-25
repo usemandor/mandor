@@ -366,5 +366,8 @@
     "scriptEvents-send": "Moment of the send",
     "scriptEvents-connection": "Moment of the connection",
     "scriptEnabled": "Enabled",
-    "reviewSkipped": "Review"
+    "reviewSkipped": "Review",
+    "searchSkipped_one": "{{count, number}} file is too large to search",
+    "searchSkipped_other": "{{count, number}} files are too large to search",
+    "searchTruncated": "The search stopped at {{count, number}} matches"
 }
