@@ -63,13 +63,15 @@ export function bindRuntimeWindow(target: PushTarget): () => void {
     const stopClashes = onConflictRecorded((root, path) => {
         const entity = entityOfPath(path);
 
-        if (entity === null) {
+        // A step of an origin left behind can still be running: what it keeps is not for the
+        // window of the next one, now or once the name has been read.
+        if (entity === null || running?.root !== root) {
             return;
         }
 
         // The name is read as the clash is announced: the window never gets a path to name it by.
         void nameOnDisk(root, path).then((name) => {
-            if (window === target) {
+            if (running?.root === root && window === target) {
                 pushToWindow(target, CHANNELS.conflictRecorded, { entity, name });
             }
         });
@@ -105,7 +107,10 @@ function pushChanges(changes: ChangedEntity[]): void {
     }
 }
 
-/** Tells the window what main itself wrote in the origin on screen: an import, an emptying, an answer. */
+/**
+ * Tells the window that main, or a step, changed entities of the origin on screen: an import, an
+ * emptying, the answer to a clash, what the origin brought. Of another origin it says nothing.
+ */
 export function announceImport(root: string, changes: ChangedEntity[]): void {
     if (running?.root === root) {
         pushChanges(changes);
@@ -158,7 +163,14 @@ function watchOrigin(root: string, home: SecretsHome, logger: Logger): RepoWatch
         (changes) => {
             // A batch that could not be followed leaves the window on what it had: worth a line
             // in the log, not a fault of the process.
-            void followOutsideChanges(root, changes, pushChanges, home).catch((error: unknown) => {
+            void followOutsideChanges(
+                root,
+                changes,
+                (entities) => {
+                    announceImport(root, entities);
+                },
+                home,
+            ).catch((error: unknown) => {
                 logger.log(
                     'warn',
                     `an edit made outside the app was not followed: ${String(error)}`,
@@ -232,7 +244,9 @@ function loopOf(
     follows: Promise<boolean>,
     logger: Logger,
 ): SyncLoop {
-    const deps = stepDepsOf(origin, sync.access, pushChanges);
+    const deps = stepDepsOf(origin, sync.access, (changes) => {
+        announceImport(origin.root, changes);
+    });
 
     // Nothing is brought over, or sent from, a tree whose history is half written.
     const step = tracedStep(

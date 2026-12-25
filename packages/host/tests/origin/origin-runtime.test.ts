@@ -155,6 +155,11 @@ describe('the runtime of the open origin', () => {
     });
 });
 
+/** The clashes among what was sent: the list of them is told on its own channel. */
+function clashes(sent: Sent[]): Sent[] {
+    return sent.filter((each) => each.channel === CHANNELS.conflictRecorded);
+}
+
 describe('the clashes the window hears about', () => {
     it('pushes the entity of the file that holds a clash and the name the file carries', async () => {
         const sent: Sent[] = [];
@@ -165,13 +170,15 @@ describe('the clashes the window hears about', () => {
             'workspaces/pagos/environments/4t8k2m9x1c0d.yaml',
             'id: 4t8k2m9x1c0d\nname: Producción\n',
         );
+        openOriginRuntime(runtimeOrigin(repo), logger);
+        sent.length = 0;
         announceConflictRecorded(repo.root(), 'workspaces/pagos/environments/4t8k2m9x1c0d.yaml');
         await vi.waitFor(() => {
-            expect(sent).toHaveLength(1);
+            expect(clashes(sent)).toHaveLength(1);
         });
         unbind();
 
-        expect(sent).toEqual([
+        expect(clashes(sent)).toEqual([
             {
                 channel: CHANNELS.conflictRecorded,
                 message: {
@@ -186,13 +193,14 @@ describe('the clashes the window hears about', () => {
         const sent: Sent[] = [];
         const unbind = bindRuntimeWindow(target(sent));
 
-        announceConflictRecorded('/r', 'workspaces/pagos/environments/prod.yaml');
+        openOriginRuntime(runtimeOrigin(repo), logger);
+        announceConflictRecorded(repo.root(), 'workspaces/pagos/environments/prod.yaml');
         await vi.waitFor(() => {
-            expect(sent).toHaveLength(1);
+            expect(clashes(sent)).toHaveLength(1);
         });
         unbind();
 
-        expect(sent[0]?.message).toEqual({
+        expect(clashes(sent)[0]?.message).toEqual({
             entity: { area: 'environment', workspaceId: 'pagos', id: 'prod' },
             name: '',
         });
@@ -214,10 +222,11 @@ describe('the clashes the window hears about', () => {
         const sent: Sent[] = [];
         const unbind = bindRuntimeWindow(target(sent));
 
-        announceConflictRecorded('/r', 'notes.txt');
+        openOriginRuntime(runtimeOrigin(repo), logger);
+        announceConflictRecorded(repo.root(), 'notes.txt');
         unbind();
 
-        expect(sent).toEqual([]);
+        expect(clashes(sent)).toEqual([]);
     });
 
     it('stops at the unbind, and a window that was replaced is not spoken to', async () => {
@@ -226,15 +235,16 @@ describe('the clashes the window hears about', () => {
         const unbindOld = bindRuntimeWindow(target(old));
         const unbindFresh = bindRuntimeWindow(target(fresh));
 
-        announceConflictRecorded('/r', 'workspaces/pagos/workspace.yaml');
+        openOriginRuntime(runtimeOrigin(repo), logger);
+        announceConflictRecorded(repo.root(), 'workspaces/pagos/workspace.yaml');
         await vi.waitFor(() => {
-            expect(fresh).toHaveLength(1);
+            expect(clashes(fresh)).toHaveLength(1);
         });
         unbindOld();
         unbindFresh();
-        announceConflictRecorded('/r', 'workspaces/pagos/workspace.yaml');
+        announceConflictRecorded(repo.root(), 'workspaces/pagos/workspace.yaml');
 
-        expect(old).toEqual([]);
-        expect(fresh).toHaveLength(1);
+        expect(clashes(old)).toEqual([]);
+        expect(clashes(fresh)).toHaveLength(1);
     });
 });
