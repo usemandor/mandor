@@ -15,6 +15,21 @@ function tagAt(text: string, from: number): Span {
 }
 
 /**
+ * Where the run that reaches an offset starts, with no space nor tag edge in it. Walked back
+ * once: a pattern anchored at the end is tried from every character, and a long blob in base64
+ * before the error freezes the editor.
+ */
+function runStart(text: string, end: number): number {
+    let start = end;
+
+    while (start > 0 && !/[\s<>]/u.test(text.charAt(start - 1))) {
+        start -= 1;
+    }
+
+    return start;
+}
+
+/**
  * The token the parser had just read when it stopped: it reports the offset of the next
  * character. A `>` belongs to the tag it closes; anything else runs from the last space or tag
  * edge before it to the next one after it, so an attribute or an entity is marked whole.
@@ -26,7 +41,7 @@ function tokenBefore(text: string, position: number): Span {
         return { from: Math.max(text.lastIndexOf('<', last), 0), to: last + 1 };
     }
 
-    const run = text.slice(0, last).search(/[^\s<>]*$/);
+    const run = runStart(text, last);
     const rest = text.slice(last + 1).search(/[\s</>]/);
 
     return {
@@ -53,6 +68,10 @@ function firstError(text: string): XmlError | undefined {
         open.pop();
     });
     parser.on('error', (error) => {
+        if (errors.length > 0) {
+            return;
+        }
+
         const innermost = ended ? open.at(-1) : undefined;
         const span =
             innermost === undefined ? tokenBefore(text, parser.position) : tagAt(text, innermost);
