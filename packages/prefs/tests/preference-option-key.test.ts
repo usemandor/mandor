@@ -49,4 +49,13 @@ describe('the words one option of a preference reads as', () => {
             ),
         ).toBe('Español');
     });
+
+    it('reads an option kept in one unit as the amount of the unit it names', () => {
+        const wait = {
+            key: 'limits.importReadSeconds',
+            optionAmounts: { '180': { count: 3, unitKey: 'preferences:unitMinutes' } },
+        };
+
+        expect(preferenceOptionLabel(wait, '180', said)).toBe('preferences:unitMinutes(3)');
+    });
 });

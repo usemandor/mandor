@@ -30,6 +30,7 @@ import { ConnectionIcon } from './connection.js';
 import { ConsoleIcon } from './console.js';
 import { CopyIcon } from './copy.js';
 import { DashIcon } from './dash.js';
+import { DashboardIcon } from './dashboard.js';
 import { DeleteIcon } from './delete.js';
 import { DiscardIcon } from './discard.js';
 import { DisconnectIcon } from './disconnect.js';
@@ -151,6 +152,7 @@ export const ICONS = {
     console: ConsoleIcon,
     copy: CopyIcon,
     dash: DashIcon,
+    dashboard: DashboardIcon,
     delete: DeleteIcon,
     discard: DiscardIcon,
     disconnect: DisconnectIcon,

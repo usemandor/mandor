@@ -29,6 +29,7 @@ export const ICON_NAMES = [
     'console',
     'copy',
     'dash',
+    'dashboard',
     'delete',
     'discard',
     'disconnect',

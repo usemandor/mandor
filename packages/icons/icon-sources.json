@@ -998,6 +998,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "dashboard": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "dashboard",
+                "sha256": "90838ee15c926272472d00fc464a7218cdb908d2e4a62ccf7fc5f0623e8f4d52",
+                "license": "CC-BY-4.0"
+            }
+        },
         "check-all": {
             "state": "approved",
             "source": {

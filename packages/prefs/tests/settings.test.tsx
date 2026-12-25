@@ -119,6 +119,7 @@ describe('the settings of the app', () => {
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'General',
             'Themes',
+            'Limits',
             'Scripts',
             'Proxy',
             'Certificates',

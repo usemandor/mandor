@@ -1,6 +1,7 @@
 import { EDITOR_PREFERENCES } from './editor-preferences.js';
 import { INTERFACE_LANGUAGES } from './interface-languages.js';
 import { INTERFACE_PREFERENCES } from './interface-preferences.js';
+import { LIMIT_PREFERENCES } from './limit-preferences.js';
 import type { PreferenceDefinition } from './preference-definition.js';
 import { RETENTION_PREFERENCES } from './retention-preferences.js';
 import { THEME_IDS } from './theme-id.js';
@@ -100,4 +101,5 @@ export const PREFERENCE_DEFINITIONS = [
         values: ['stable', 'beta'],
     },
     ...RETENTION_PREFERENCES,
+    ...LIMIT_PREFERENCES,
 ] as const satisfies readonly PreferenceDefinition[];

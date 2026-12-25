@@ -29,6 +29,7 @@ export { ConnectionIcon } from './connection.js';
 export { ConsoleIcon } from './console.js';
 export { CopyIcon } from './copy.js';
 export { DashIcon } from './dash.js';
+export { DashboardIcon } from './dashboard.js';
 export { DeleteIcon } from './delete.js';
 export { DiscardIcon } from './discard.js';
 export { DisconnectIcon } from './disconnect.js';
