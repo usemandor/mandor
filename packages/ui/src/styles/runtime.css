@@ -84,7 +84,8 @@ textarea,
 [data-part='docs-entries-viewport'],
 [data-part='docs-types-viewport'],
 [data-part='example-diff-viewport'],
-[data-part='log-lines-viewport'] {
+[data-part='log-lines-viewport'],
+[data-part='schema-issues-viewport'] {
     height: attr(data-total-size type(<length>), 0px);
 }
 
@@ -93,7 +94,8 @@ textarea,
 [data-part='docs-entries-window'],
 [data-part='docs-types-window'],
 [data-part='example-diff-lines'],
-[data-part='log-lines-window'] {
+[data-part='log-lines-window'],
+[data-part='schema-issues-window'] {
     transform: translateY(attr(data-offset type(<length>), 0px));
 }
 

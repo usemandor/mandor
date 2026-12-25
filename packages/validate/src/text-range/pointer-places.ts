@@ -1,5 +1,6 @@
-import { getNodeValue, parseTree, type ParseError } from 'jsonc-parser';
+import { parseTree, type Node, type ParseError } from 'jsonc-parser';
 
+import { excerptOf } from './node-excerpt.js';
 import { textNodeAt } from './range-of-pointer.js';
 
 /** What a JSON Pointer names in a text: the line it starts on, and the value it holds. */
@@ -12,6 +13,35 @@ export type PointerPlace = {
 
 /** Longer than any line a list shows: what is past it is never seen. */
 const EXCERPT_LIMIT = 200;
+
+/** Where each line of the text starts, in order. */
+function lineStartsOf(text: string): number[] {
+    const starts = [0];
+
+    for (let at = text.indexOf('\n'); at !== -1; at = text.indexOf('\n', at + 1)) {
+        starts.push(at + 1);
+    }
+
+    return starts;
+}
+
+/** The line an offset is on, counted from 1: found by halves, however many lines there are. */
+function lineOf(starts: readonly number[], offset: number): number {
+    let from = 0;
+    let to = starts.length;
+
+    while (to - from > 1) {
+        const half = (from + to) >> 1;
+
+        if ((starts[half] ?? 0) <= offset) {
+            from = half;
+        } else {
+            to = half;
+        }
+    }
+
+    return from + 1;
+}
 
 /**
  * Reads a JSONC text once and answers, for each JSON Pointer asked, where it lands and what it
@@ -26,6 +56,18 @@ export function placesIn(text: string): (pointer: string) => PointerPlace | unde
         return () => undefined;
     }
 
+    const starts = lineStartsOf(text);
+    // Rules broken in many members of one object all ask for that same object.
+    const excerpts = new Map<Node, string>();
+
+    function excerptFor(node: Node): string {
+        const excerpt = excerpts.get(node) ?? excerptOf(node, EXCERPT_LIMIT);
+
+        excerpts.set(node, excerpt);
+
+        return excerpt;
+    }
+
     return (pointer) => {
         const node = textNodeAt(root, pointer);
 
@@ -34,8 +76,8 @@ export function placesIn(text: string): (pointer: string) => PointerPlace | unde
         }
 
         return {
-            excerpt: JSON.stringify(getNodeValue(node)).slice(0, EXCERPT_LIMIT),
-            line: text.slice(0, node.offset).split('\n').length,
+            excerpt: excerptFor(node),
+            line: lineOf(starts, node.offset),
         };
     };
 }
