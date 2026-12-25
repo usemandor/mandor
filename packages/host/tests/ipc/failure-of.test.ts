@@ -5,6 +5,7 @@ import { FileReadError, PickTooLargeError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 import { describe, expect, it } from 'vitest';
 
+import { FolderGoneError } from '../../src/collection/folder-gone-error.js';
 import { ConflictOpenError } from '../../src/conflict/conflict-open-error.js';
 import { failureOf } from '../../src/ipc/failure-of.js';
 import { OriginForeignError } from '../../src/origin/origin-foreign-error.js';
@@ -54,6 +55,10 @@ describe('the refusal a thrown error becomes', () => {
     /** The interface says the limits; the path of the file stays in the log. */
     it('tells a pick past what an import reads by its own code', () => {
         expect(failureOf(new PickTooLargeError('capture.har')).error.code).toBe('import-too-large');
+    });
+
+    it('says a write to a folder that is gone found nothing', () => {
+        expect(failureOf(new FolderGoneError()).error.code).toBe('not-found');
     });
 
     it('tells a clash closed with questions left from any other refusal', () => {

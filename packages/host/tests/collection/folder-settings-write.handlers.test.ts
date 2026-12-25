@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { CHANNELS } from '@mandor/ipc';
-import { createWorkspace, listConflicts, writeRepoTree } from '@mandor/store-fs';
+import { createWorkspace, inTurn, listConflicts, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerFolderSettingsHandlers } from '../../src/collection/folder-settings.handlers.js';
@@ -139,6 +139,15 @@ describe('the write of the settings of a folder from the window', () => {
         await write({ description: 'mía' });
 
         expect((await listConflicts(repo.root())).conflicts).toHaveLength(1);
+    });
+
+    /** A read ahead of the turn lets whatever is sent next go first. */
+    it('asks for the turn of the repo as a write is sent', async () => {
+        const saved = write({ description: 'primera' });
+        const next = inTurn(repo.root(), onDisk);
+
+        await expect(next).resolves.toContain('description: primera');
+        await saved;
     });
 
     it('brings back no folder that is gone', async () => {

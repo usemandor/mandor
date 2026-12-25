@@ -6,7 +6,7 @@ import { initRepo } from '@mandor/git';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import { createScriptVariables } from '@mandor/runner';
 import type { Environment } from '@mandor/schema';
-import { createWorkspace, readEnvironment, writeRepoTree } from '@mandor/store-fs';
+import { createWorkspace, inTurn, readEnvironment, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerEnvironmentHandlers } from '../../src/environment/environment.handlers.js';
@@ -122,6 +122,21 @@ describe('what the environments leave in the history', () => {
             name: 'Staging',
             variables: [{ value: 'last' }],
         });
+    });
+
+    /** A read ahead of the turn lets whatever is sent next go first. */
+    it('asks for the turn of the repo as a save is sent', async () => {
+        const id = await createdId('Prod');
+        const variables = [{ name: 'HOST', value: 'first', enabled: true, secret: false }];
+        const saved = ipc.call(CHANNELS.environmentUpdate, {
+            ...SCOPE,
+            environmentId: id,
+            changes: { variables },
+        });
+        const next = inTurn(root, () => readEnvironment(root, 'pagos', id));
+
+        await expect(next).resolves.toMatchObject({ variables: [{ value: 'first' }] });
+        await saved;
     });
 
     it('commits a deleted environment in the act', async () => {

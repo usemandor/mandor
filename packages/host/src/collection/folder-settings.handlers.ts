@@ -27,6 +27,7 @@ import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { guardedWrite } from '../repo/guarded-write.js';
 import { rememberText } from '../repo/known-texts.js';
+import { FolderGoneError } from './folder-gone-error.js';
 
 /**
  * What the collections and folders of the active origin say about themselves, as the window
@@ -95,19 +96,23 @@ async function writeSettings(raw: unknown): Promise<Result<Empty>> {
         const { root } = repo.value;
         const { workspaceId, path } = request.data;
         const patch = absentWhenEmpty(request.data.patch);
-
-        if (!(await isFolder(root, workspaceId, path))) {
-            return failure('not-found', 'the folder is not there anymore');
-        }
-
-        const { name } = await readFolderSettings(root, workspaceId, path);
+        // Named in the turn of the write, and read by the commit that comes after it: a read
+        // ahead of the turn would let a write sent later go first.
+        const change = { kind: 'update-folder' as const, name: '' };
 
         await guardedWrite({
             root,
             path: orderPlace(root, workspaceId, path),
-            change: { kind: 'update-folder', name },
+            change,
+            beforeWrite: async () => {
+                if (!(await isFolder(root, workspaceId, path))) {
+                    throw new FolderGoneError();
+                }
+
+                ({ name: change.name } = await readFolderSettings(root, workspaceId, path));
+            },
             oursFrom: (base) =>
-                patchFolderSettings(base ?? `name: ${JSON.stringify(name)}\n`, patch),
+                patchFolderSettings(base ?? `name: ${JSON.stringify(change.name)}\n`, patch),
             write: () => writeFolderSettings(root, workspaceId, path, patch),
         });
 

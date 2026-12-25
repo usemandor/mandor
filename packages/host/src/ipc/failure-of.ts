@@ -9,6 +9,7 @@ import {
     SavedGraphqlSchemaTooLargeError,
 } from '@mandor/store-fs';
 
+import { FolderGoneError } from '../collection/folder-gone-error.js';
 import { ConflictOpenError } from '../conflict/conflict-open-error.js';
 import { OriginForeignError } from '../origin/origin-foreign-error.js';
 import { OriginUnreachableError } from '../origin/origin-unreachable-error.js';
@@ -27,6 +28,8 @@ const CODE_OF_CLASS: readonly CodedBy[] = [
     { error: OriginUnreachableError, code: 'origin-unreachable' },
     // A clash was asked to close with questions left: nothing was written, and the tab says so.
     { error: ConflictOpenError, code: 'conflict-open' },
+    // A write reached a folder that is gone: nothing was written.
+    { error: FolderGoneError, code: 'not-found' },
     // The name asked for is somebody else's, and nothing was written. The interface says so.
     { error: NameTakenError, code: 'name-taken' },
     // The pick weighs more than an import reads: nothing was kept, and the interface says the limits.

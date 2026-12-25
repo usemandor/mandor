@@ -113,9 +113,7 @@ async function updateEnvironment(
     try {
         const { workspaceId, environmentId, changes } = request.data;
         const { id: origin, root } = repo.value;
-        const before = await readEnvironment(root, workspaceId, environmentId);
-
-        await saveEnvironment({
+        const before = await saveEnvironment({
             userDataDir: deps.userDataDir,
             repo: repo.value,
             workspaceId,
@@ -126,7 +124,7 @@ async function updateEnvironment(
         if (changes.variables !== undefined) {
             deps.scriptVariables.drop(
                 { origin, workspaceId, environmentId },
-                editedNames(before.variables, changes.variables),
+                editedNames(before, changes.variables),
             );
         }
 

@@ -1,10 +1,12 @@
 import type { RepoChange } from '@mandor/git';
+import type { Environment } from '@mandor/schema';
 import {
     updateEnvironment as editEnvironment,
     type EnvironmentPatch,
     environmentFile,
     environmentTextWith,
     keepSecrets,
+    readEnvironment,
     repoRelative,
 } from '@mandor/store-fs';
 
@@ -30,9 +32,12 @@ export function environmentPath(root: string, workspaceId: string, environmentId
 /**
  * Writes an edit of an environment through the one door: the secret values go to the keychain of
  * the system before a byte of the file moves, the file never holds them, and an edit of the disk
- * that came in meanwhile is merged instead of laid over.
+ * that came in meanwhile is merged instead of laid over. Answers the variables the environment
+ * held before, read in the turn of the write: a read ahead of it would let a later save go first.
  */
-export async function saveEnvironment(request: SaveEnvironmentRequest): Promise<void> {
+export async function saveEnvironment(
+    request: SaveEnvironmentRequest,
+): Promise<Environment['variables']> {
     const { repo, workspaceId, environmentId, changes } = request;
     const { root } = repo;
     const path = environmentPath(root, workspaceId, environmentId);
@@ -41,6 +46,7 @@ export async function saveEnvironment(request: SaveEnvironmentRequest): Promise<
         root,
         place: { repo: repo.id, workspaceId, environmentId },
     });
+    let before: Environment['variables'] = [];
 
     await guardedWrite({
         root,
@@ -50,10 +56,15 @@ export async function saveEnvironment(request: SaveEnvironmentRequest): Promise<
         change: Promise.resolve(changes.name ?? nameOnDisk(root, path)).then(
             (name): RepoChange => ({ kind: 'update-environment', name }),
         ),
-        beforeWrite: () => keepSecrets(keep, { variables: changes.variables ?? [] }),
+        beforeWrite: async () => {
+            ({ variables: before } = await readEnvironment(root, workspaceId, environmentId));
+            await keepSecrets(keep, { variables: changes.variables ?? [] });
+        },
         oursFrom: (base) => environmentTextWith(base ?? '', changes),
         write: async () => {
             await editEnvironment({ root, workspaceId, environmentId, changes });
         },
     });
+
+    return before;
 }
