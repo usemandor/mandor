@@ -19,6 +19,12 @@ describe('the value an example travels as, read the other way', () => {
         expect(exampleValue('sin json', 'application/json')).toBe('sin json');
     });
 
+    it('keeps as text the JSON with a number that would lose digits', () => {
+        const long = '{"id":9223372036854775807}';
+
+        expect(exampleValue(long, 'application/json')).toBe(long);
+    });
+
     it('keeps the plain text of every other content type as written', () => {
         expect(exampleValue('hola', 'text/plain')).toBe('hola');
         expect(exampleValue('{"a":1}', 'text/plain')).toBe('{"a":1}');
