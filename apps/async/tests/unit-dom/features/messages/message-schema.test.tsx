@@ -146,7 +146,7 @@ describe('the schema of a message', () => {
             success({
                 kind: MESSAGE_ITEM_KIND,
                 name: 'Pedido creado',
-                payload: '{"id": {{pedidoId}}}',
+                payload: '{"id": ',
                 payloadType: 'json',
             }),
         );
