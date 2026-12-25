@@ -23,5 +23,7 @@ export { nameFirstBranch } from './repo/name-first-branch.js';
 export { pushBranch } from './repo/push-branch.js';
 export { recoverRepo } from './repo/recover-repo.js';
 export { restoreFile } from './repo/restore-file.js';
+export { stageFiles } from './repo/stage-files.js';
 export { stageTexts } from './repo/stage-texts.js';
 export { status } from './repo/status.js';
+export { unstagedParts } from './repo/unstaged-parts.js';

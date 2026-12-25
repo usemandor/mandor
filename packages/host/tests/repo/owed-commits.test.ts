@@ -1,8 +1,8 @@
 import { mkdir, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { openStage } from '@mandor/store-fs';
-import { describe, expect, it, vi } from 'vitest';
+import { inTurn, openStage } from '@mandor/store-fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createImportHistory } from '../../src/import/import-history.js';
 import { closeOriginRuntime, openOriginRuntime } from '../../src/origin/origin-runtime.js';
@@ -58,6 +58,14 @@ async function owe(name: string): Promise<void> {
     });
 }
 
+async function save(path: string): Promise<void> {
+    await writeInRepo(
+        { root: repo.root(), path, change: { kind: 'update-item', name: 'Mine' } },
+        () => repo.write(path, 'name: Mine\n'),
+    );
+    await flushCommits(repo.root());
+}
+
 describe('what a landed document owes the history', () => {
     it('is one commit each, and leaves the tree clean', async () => {
         await owe('a');
@@ -99,6 +107,72 @@ describe('what a landed document owes the history', () => {
         await expect(repo.subjects()).resolves.toEqual(['import document b', 'init repo']);
         await commitLeftovers(repo.root(), () => false);
         await expect(repo.dirty()).resolves.toBe('');
+    });
+
+    describe('when git takes its files in more than one part', () => {
+        /** Runs `act` in the middle: once the first part is staged and before the next one. */
+        async function commitWith(act: () => boolean): Promise<void> {
+            let asked = 0;
+
+            await commitLeftovers(repo.root(), () => {
+                asked += 1;
+
+                return asked === 3 && act();
+            });
+        }
+
+        beforeEach(async () => {
+            const names = Array.from({ length: 400 }, (_, at) => String(at).padStart(120, '0'));
+
+            await owe('large');
+            await Promise.all(
+                names.map((name) => repo.write(`${COLLECTIONS}/large/${name}.yaml`, 'name: x\n')),
+            );
+        });
+
+        it('lets a save through between two of them', async () => {
+            const saves: Promise<void>[] = [];
+
+            await commitWith(() => {
+                saves.push(save('mine.yaml'));
+
+                return false;
+            });
+            await Promise.all(saves);
+
+            await expect(repo.subjects()).resolves.toEqual([
+                'import document large',
+                'update item Mine',
+                'init repo',
+            ]);
+            await expect(repo.filesOf('HEAD~1')).resolves.toEqual(['mine.yaml']);
+            await expect(repo.dirty()).resolves.toBe('');
+        });
+
+        it('leaves the rest to a change that commits it meanwhile', async () => {
+            const asked: Promise<void>[] = [];
+
+            await commitWith(() => {
+                asked.push(inTurn(repo.root(), () => commitOwed(repo.root(), [COLLECTIONS])));
+
+                return false;
+            });
+            await Promise.all(asked);
+
+            await expect(repo.subjects()).resolves.toEqual(['import document large', 'init repo']);
+            await expect(repo.dirty()).resolves.toBe('');
+        });
+
+        it('stays whole for the next opening when stopped between two of them', async () => {
+            await commitWith(() => true);
+            await expect(repo.subjects()).resolves.toEqual(['init repo']);
+
+            await sweepLeftovers(repo.root(), runtimeHome());
+            await commitLeftovers(repo.root(), () => false);
+
+            await expect(repo.subjects()).resolves.toEqual(['import document large', 'init repo']);
+            await expect(repo.dirty()).resolves.toBe('');
+        });
     });
 
     it('is committed behind the landing, until closed', async () => {

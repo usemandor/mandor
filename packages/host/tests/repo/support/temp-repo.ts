@@ -24,6 +24,8 @@ export type TempRepo = {
     dirty: () => Promise<string>;
     /** Paths the newest commit touched. */
     lastFiles: () => Promise<string[]>;
+    /** Paths one commit touched. */
+    filesOf: (commit: string) => Promise<string[]>;
 };
 
 /** Points git at configuration files that do not exist, beside `dir`. */
@@ -53,6 +55,10 @@ export function tempRepo(): TempRepo {
         return stdout.split('\n').filter((line) => line !== '');
     }
 
+    function filesOf(commit: string): Promise<string[]> {
+        return git(['show', '--name-only', '--pretty=format:', commit]);
+    }
+
     beforeEach(async () => {
         base = await mkdtemp(join(tmpdir(), 'mandor-turn-'));
         root = await freshRepo(join(base, 'work'));
@@ -71,7 +77,8 @@ export function tempRepo(): TempRepo {
         subjects: () => git(['log', '--pretty=%s']),
         // Without a lock: a commit on its way must not be refused because a test was looking.
         dirty: async () => (await git(['--no-optional-locks', 'status', '--porcelain'])).join('\n'),
-        lastFiles: () => git(['show', '--name-only', '--pretty=format:']),
+        lastFiles: () => filesOf('HEAD'),
+        filesOf,
     };
 }
 

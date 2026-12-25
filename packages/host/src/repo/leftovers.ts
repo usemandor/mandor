@@ -1,4 +1,4 @@
-import { status, type RepoChange } from '@mandor/git';
+import { stageFiles, status, unstagedParts, type RepoChange } from '@mandor/git';
 import { inTurn, isWriteTemporary } from '@mandor/store-fs';
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -116,11 +116,54 @@ async function takeStockOf(root: string, path: string, home: SecretsHome): Promi
  */
 export async function commitLeftovers(root: string, stopped: () => boolean): Promise<void> {
     for (const owed of owedTo(root)) {
-        if (stopped()) {
+        if (stopped() || !(await stagedApart(root, owed, stopped))) {
             return;
         }
 
-        await trackWrite(inTurn(root, () => settle(root, owed), { behind: true }));
+        await inTurnBehind(root, () => settle(root, owed));
+    }
+}
+
+function inTurnBehind<T>(root: string, work: () => Promise<T>): Promise<T> {
+    return trackWrite(inTurn(root, work, { behind: true }));
+}
+
+/**
+ * Hands git the files of a large commit in parts, each in a turn of its own: writing them down is
+ * most of what the commit takes, and a save made meanwhile waits for one part. A commit names its
+ * own paths, so what waits here goes under no other message. Answers false when stopped halfway.
+ */
+async function stagedApart(root: string, owed: Owed, stopped: () => boolean): Promise<boolean> {
+    const parts = await inTurnBehind(root, () => partsOf(root, owed));
+
+    // What fits in one part is staged by the commit itself, in the same turn.
+    if (parts.length < 2) {
+        return true;
+    }
+
+    for (const part of parts) {
+        if (stopped()) {
+            return false;
+        }
+
+        await inTurnBehind(root, () => stagePart(root, owed, part));
+    }
+
+    return true;
+}
+
+/** None when git does not answer: the commit asks it again, and says what it refuses. */
+async function partsOf(root: string, owed: Owed): Promise<string[][]> {
+    return unstagedParts(root, await committable(root, owed)).catch(() => []);
+}
+
+/**
+ * Nothing once a change that needed the commit has made it. A part git refuses, for a file gone
+ * meanwhile, is left whole to the commit.
+ */
+async function stagePart(root: string, owed: Owed, part: readonly string[]): Promise<void> {
+    if (owedTo(root).has(owed)) {
+        await stageFiles(root, part).catch(() => undefined);
     }
 }
 

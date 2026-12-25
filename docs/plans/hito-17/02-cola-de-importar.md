@@ -33,9 +33,10 @@ Falta quien los lleve, y lo de hoy no sirve:
 - **Tres documentos a la vez al escribir.** El que es nuevo se arma fuera del turno y solo aterriza
   dentro. El que ya tiene sitio se compara, se arma y aterriza en un mismo turno: así ningún guardado
   cae entre el plan y la escritura.
-- **Un commit por documento, cuando la cola termina.** Medido con 84 archivos cada uno: mediana 0,85 s,
-  peor 1,9 s; un guardado nunca espera más que eso. Quedan debidos, no en la espera de la calma: un
-  cambio de estructura solo salda antes lo que toca.
+- **Un commit por documento, cuando la cola termina.** Los archivos de un documento grande se le dan a git
+  por partes, cada una en su turno: un guardado espera una parte, no el documento. Medido con 28 documentos y
+  2334 requests: lo peor que esperó un guardado son 1,9 s (2,9 s antes de partirlo). Quedan debidos, no en la
+  espera de la calma: un cambio de estructura solo salda antes lo que toca.
 - **La ventana se entera como de cualquier cambio.** Aterrizar empuja `repo:changed` con las entidades
   que cambiaron, y las vistas ya saben releer. Los aterrizajes seguidos van juntos, cada 250 ms.
 
