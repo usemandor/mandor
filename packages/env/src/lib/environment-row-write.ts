@@ -2,8 +2,7 @@ import type { Environment } from '@mandor/schema';
 
 import { GLOBALS_ROW } from './globals-row.js';
 import { scheduleGlobalsWrite } from './pending-globals-write.js';
-import { scheduleValidEnvironmentWrite } from './pending-environment-write.js';
-import { writableVariables } from './writable-variables.js';
+import { scheduleEnvironmentWrite } from './pending-environment-write.js';
 
 /**
  * Writes what a row of the environments dialog holds where it lives: the globals as the one list
@@ -16,14 +15,11 @@ export function scheduleRowWrite(
     next: Environment,
     landed?: () => void,
 ): void {
-    const whole = writableVariables(next.variables)?.length === next.variables.length;
-    const told = whole ? landed : undefined;
-
     if (next.id === GLOBALS_ROW) {
-        scheduleGlobalsWrite(next.variables, told);
+        scheduleGlobalsWrite(next.variables, landed);
 
         return;
     }
 
-    scheduleValidEnvironmentWrite(workspaceId, next, told);
+    scheduleEnvironmentWrite(workspaceId, next, landed);
 }

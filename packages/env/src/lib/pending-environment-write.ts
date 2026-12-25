@@ -1,32 +1,26 @@
-import type { Environment } from '@mandor/schema';
+import { entityNameSchema, type Environment } from '@mandor/schema';
 import { createPendingWrites } from '@mandor/shell';
 
 import { envStore } from '../env-store.js';
-import { writableVariables } from './writable-variables.js';
+import { fileList } from './writable-variables.js';
 
 type EnvironmentWrite = {
     workspaceId: string;
     environment: Environment;
-    /** Told once the file holds it. */
+    /** Told once the file holds all of it. */
     landed?: (() => void) | undefined;
 };
 
-const PENDING = createPendingWrites<string, EnvironmentWrite>(async (_key, write) => {
-    const written = await envStore.getState().update(write.workspaceId, write.environment.id, {
-        name: write.environment.name,
-        variables: write.environment.variables,
-    });
-
-    if (written) {
-        write.landed?.();
-    }
-});
+const PENDING = createPendingWrites<string, EnvironmentWrite>((_key, write) => writeNow(write));
 
 function keyOf(workspaceId: string, environmentId: string): string {
     return `${workspaceId}/${environmentId}`;
 }
 
-/** Keeps the pending write alive even when its tab closes. */
+/**
+ * Writes what the file can hold of an environment a moment after the last key, and keeps the
+ * pending write alive even when its tab closes.
+ */
 export function scheduleEnvironmentWrite(
     workspaceId: string,
     environment: Environment,
@@ -43,26 +37,22 @@ export function flushPendingEnvironmentWrites(workspaceId: string): Promise<void
     return PENDING.flushWhere((key) => key.startsWith(`${workspaceId}/`));
 }
 
-/**
- * Writes only what could be read back. A variable whose name no interpolation would ever match
- * stays on screen for the typist to finish, and the last good version stays on disk.
- */
-export function scheduleValidEnvironmentWrite(
-    workspaceId: string,
-    environment: Environment,
-    landed?: () => void,
-): void {
-    const variables = writableVariables(environment.variables);
+async function writeNow({ workspaceId, environment, landed }: EnvironmentWrite): Promise<void> {
+    const list = fileList(environment.variables);
+    // Without a name the environment keeps the one it had, and its variables are still written.
+    const named = entityNameSchema.safeParse(environment.name).success;
+    const written = await envStore.getState().update(workspaceId, environment.id, {
+        ...(named ? { name: environment.name } : {}),
+        variables: list.variables,
+    });
 
-    if (variables === null) {
-        cancelEnvironmentWrite(workspaceId, environment.id);
-
+    if (!written) {
         return;
     }
 
-    scheduleEnvironmentWrite(workspaceId, { ...environment, variables }, landed);
-}
+    list.landed();
 
-export function cancelEnvironmentWrite(workspaceId: string, environmentId: string): void {
-    PENDING.cancel(keyOf(workspaceId, environmentId));
+    if (named && list.whole) {
+        landed?.();
+    }
 }
