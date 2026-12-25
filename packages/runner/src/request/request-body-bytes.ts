@@ -26,8 +26,24 @@ async function partOf(root: string, field: FormField): Promise<MultipartPart> {
     return { name: field.key, text: field.value };
 }
 
+/** A file row whose file was never chosen carries nothing: it stays behind, as one switched off. */
+function travels(field: FormField): boolean {
+    return field.kind !== 'file' || field.value !== '';
+}
+
 async function formOf(root: string, body: ResolvedBodyOf<'form'>): Promise<Encoded> {
-    return multipartOf(await Promise.all(body.fields.map((field) => partOf(root, field))));
+    const fields = body.fields.filter(travels);
+
+    return multipartOf(await Promise.all(fields.map((field) => partOf(root, field))));
+}
+
+/** A file body with no file chosen is a request with no body. */
+async function binaryOf(root: string, body: ResolvedBodyOf<'binary'>): Promise<Encoded> {
+    if (body.file === '') {
+        return { bytes: undefined };
+    }
+
+    return { bytes: await readRepoFile(root, body.file) };
 }
 
 /** A body written as text: its utf-8, under the type the body implies. */
@@ -49,7 +65,7 @@ const BYTES_OF_TYPE: {
         body: ResolvedBodyOf<T>,
     ) => Encoded | Promise<Encoded>;
 } = {
-    binary: async (root, body) => ({ bytes: await readRepoFile(root, body.file) }),
+    binary: binaryOf,
     form: formOf,
     graphql: (_root, body) => textOf(body, graphqlPayload(body)),
     json: contentOf,

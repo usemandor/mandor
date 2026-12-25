@@ -171,6 +171,30 @@ describe('the bytes and the content type of a request body', () => {
         expect([...new Uint8Array(await logo.arrayBuffer())]).toEqual([137, 80, 78, 71]);
     });
 
+    /** A row whose file was never chosen travels no more than a row switched off. */
+    it('leaves out the file row of a form that has no file, and sends the rest', async () => {
+        const sent = await send({
+            type: 'form',
+            fields: [
+                { key: 'name', value: 'Ana', kind: 'text' },
+                { key: 'logo', value: '', kind: 'file' },
+            ],
+        });
+
+        expect(text(sent.bytes)).toContain('name="name"');
+        expect(text(sent.bytes)).not.toContain('name="logo"');
+    });
+
+    it('sends no bytes for a file body that has no file', async () => {
+        expect(await send({ type: 'binary', file: '' })).toEqual({ bytes: undefined, headers: [] });
+    });
+
+    it('fails when the file a form names does not exist', async () => {
+        await expect(
+            send({ type: 'form', fields: [{ key: 'f', value: 'files/none', kind: 'file' }] }),
+        ).rejects.toThrow();
+    });
+
     it('fails when a file of the form is outside the repo', async () => {
         await writeFile(join(base, 'x'), 'not of the repo', 'utf8');
 
