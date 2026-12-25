@@ -215,6 +215,7 @@ export { usePointerDrag } from './hooks/usePointerDrag.js';
 export { useWritingDirection, type WritingDirection } from './hooks/useWritingDirection.js';
 export { useRowWindow, type RowWindow } from './hooks/useRowWindow.js';
 export { useSchemaChecker } from './hooks/useSchemaChecker.js';
+export { useDelayedFlag } from './hooks/useDelayedFlag.js';
 export { useDraftState } from './hooks/useDraftState.js';
 export { useSettledValue } from './hooks/useSettledValue.js';
 export { useToast } from './hooks/useToast.js';

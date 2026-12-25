@@ -165,11 +165,13 @@ describe('loadCollection', () => {
         await main.answer([{ ...ORDERS, name: 'Once' }], BOTH);
         await first;
         expect(onScreen()).toEqual(['Once', 'Envios']);
+        expect(collectionStore.getState().reading).toBe(true);
 
         await main.answer([{ ...ORDERS, name: 'Twice' }, SHIPMENTS], BOTH);
         await Promise.all(rest);
         expect(onScreen()).toEqual(['Twice', 'Envios']);
         expect(main.asked).toEqual([['envios'], []]);
+        expect(collectionStore.getState().reading).toBe(false);
     });
 
     it('reads the whole tree next when that is among what was asked meanwhile', async () => {
@@ -218,12 +220,14 @@ describe('loadCollection', () => {
         await late([{ ...ORDERS, name: 'Late' }], BOTH);
         await Promise.all([left, waiting]);
         expect(onScreen()).toEqual(['Pedidos', 'Envios']);
+        expect(collectionStore.getState().reading).toBe(true);
 
         await main.answer([item('opened')]);
         await opened;
 
         expect(onScreen()).toEqual(['opened']);
         expect(main.asked).toEqual([['envios'], 'whole']);
+        expect(collectionStore.getState().reading).toBe(false);
     });
 
     it('says why something could not be read, leaves the tree as it was and reads on', async () => {
@@ -255,5 +259,6 @@ describe('loadCollection', () => {
         await next;
 
         expect(onScreen()).toEqual(['Pedidos']);
+        expect(collectionStore.getState().reading).toBe(false);
     });
 });

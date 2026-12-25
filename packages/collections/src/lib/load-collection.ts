@@ -63,14 +63,26 @@ async function readWanted(own: Reads): Promise<void> {
     }
 
     own.wanted = null;
+    collectionStore.getState().setReading(true);
 
-    const isWhole = wanted === 'whole' || collectionStore.getState().treeOf !== workspaceId;
-    const result = isWhole
-        ? await bridge.collections.tree({ workspaceId })
-        : await readPart(workspaceId, wanted);
+    try {
+        const isWhole = wanted === 'whole' || collectionStore.getState().treeOf !== workspaceId;
+        const result = isWhole
+            ? await bridge.collections.tree({ workspaceId })
+            : await readPart(workspaceId, wanted);
 
-    if (own.isLatest()) {
-        show(workspaceId, result);
+        if (own.isLatest()) {
+            show(workspaceId, result);
+        }
+    } finally {
+        restIfDone(own);
+    }
+}
+
+/** Another workspace that is being read by now, or a read asked for meanwhile, goes on. */
+function restIfDone({ isLatest, wanted }: Reads): void {
+    if (isLatest() && wanted === null) {
+        collectionStore.getState().setReading(false);
     }
 }
 
