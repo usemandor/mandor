@@ -9,6 +9,7 @@ describe('the options a websocket dials with', () => {
     it('waits the default of the package and sets nothing it was not asked to', () => {
         expect(dialOptionsOf({})).toEqual({
             handshakeTimeout: DEFAULT_HANDSHAKE_TIMEOUT_MS,
+            closeTimeout: 2_000,
             maxHeaderSize: 256 * 1024,
             lookup: loopbackLookup,
         });

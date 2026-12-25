@@ -28,8 +28,18 @@ export type WsClientOptions = {
     proxy?: ClientProxy | undefined;
 };
 
-/** `ws` hands its options to the request of Node; its types leave the header cap out. */
-type DialOptions = ClientOptions & { maxHeaderSize: number };
+/**
+ * How long the other side has to finish a closing handshake before the line is cut, whoever
+ * asked to close: a server on a dead link answers no closing frame, and one that sent it may
+ * never hang up. `ws` waits half a minute, with the window showing the line as it was.
+ */
+const CLOSE_ANSWER_MS = 2_000;
+
+/**
+ * `ws` hands its options to the request of Node; its types leave the header cap out, and the
+ * deadline of the close.
+ */
+type DialOptions = ClientOptions & { maxHeaderSize: number; closeTimeout: number };
 
 /**
  * What `ws` dials with for these options: only what they set, over the defaults of `ws`. The
@@ -41,6 +51,7 @@ export function dialOptionsOf(options: WsClientOptions, signal?: AbortSignal): D
     return {
         handshakeTimeout: options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS,
         maxHeaderSize: MAX_HEADER_BYTES,
+        closeTimeout: CLOSE_ANSWER_MS,
         ...tlsOptionsOf(options.tls),
         // Behind a proxy the name is the proxy's to resolve.
         ...(agent === undefined ? { lookup: loopbackLookup } : { agent }),
