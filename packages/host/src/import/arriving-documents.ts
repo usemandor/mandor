@@ -20,12 +20,10 @@ export type Arrival = { paths: readonly string[]; texts: readonly ImportDropped[
 
 const MIB = 1024 * 1024;
 
-function tooBig(bytes: number): ImportProblem {
-    return { code: 'too-big', megabytes: Math.ceil(bytes / MIB) };
-}
+const TOO_BIG: ImportProblem = { code: 'too-big' };
 
 function listedDocument(name: string, files: readonly PickedFile[], chosen: boolean) {
-    const large = files.find((file) => file.bytes > IMPORT_FILE_BYTES);
+    const large = files.some((file) => file.bytes > IMPORT_FILE_BYTES);
     const bytes = files.reduce((sum, file) => sum + file.bytes, 0);
 
     return {
@@ -33,7 +31,7 @@ function listedDocument(name: string, files: readonly PickedFile[], chosen: bool
         chosen,
         source: { files },
         bytes,
-        ...(large === undefined ? {} : { problem: tooBig(large.bytes) }),
+        ...(large ? { problem: TOO_BIG } : {}),
     };
 }
 
@@ -44,15 +42,13 @@ function dropped(document: ImportDropped): ArrivingDocument[] {
     }
 
     if ('megabytes' in document) {
-        const bytes = document.megabytes * MIB;
-
         return [
             {
                 file: document.name,
                 chosen: true,
                 source: { name: document.name, text: '' },
-                bytes,
-                problem: tooBig(bytes),
+                bytes: document.megabytes * MIB,
+                problem: TOO_BIG,
             },
         ];
     }

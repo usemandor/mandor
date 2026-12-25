@@ -57,8 +57,8 @@ describe('the documents of what arrived', () => {
         const large = await sparse('large.json', IMPORT_FILE_BYTES + 1);
         const [first, second] = await arriving([large], [{ name: 'huge.har', megabytes: 300 }]);
 
-        expect(first?.problem).toEqual({ code: 'too-big', megabytes: 257 });
-        expect(second?.problem).toEqual({ code: 'too-big', megabytes: 300 });
+        expect(first?.problem).toEqual({ code: 'too-big' });
+        expect(second?.problem).toEqual({ code: 'too-big' });
     });
 
     it('refuses the whole of what weighs more than one import reads', async () => {

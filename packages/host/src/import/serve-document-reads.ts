@@ -43,12 +43,6 @@ async function opened(source: DocumentSource): Promise<Document> {
     };
 }
 
-function bytesOf(source: DocumentSource): number {
-    return 'text' in source
-        ? Buffer.byteLength(source.text)
-        : source.files.reduce((sum, file) => sum + file.bytes, 0);
-}
-
 /** Whether some text carries, near its top, what a document of a listed format carries. */
 function marked(files: readonly InteropFile[], formats: readonly InteropFormat[]): boolean {
     const marks = formats.flatMap((format) => format.marks);
@@ -117,11 +111,7 @@ export async function answerDocument(
                   format.ownWorkspace === true ? 'workspace' : scope,
               );
     } catch (error) {
-        return {
-            kind: 'unreadable',
-            problem: problemOf(error, { bytes: bytesOf(source) }),
-            fault: faultOf(error),
-        };
+        return { kind: 'unreadable', problem: problemOf(error), fault: faultOf(error) };
     }
 }
 

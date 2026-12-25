@@ -12,7 +12,7 @@ const PROBLEMS: ImportProblem[] = [
     { code: 'missing' },
     { code: 'no-room' },
     { code: 'workspace-gone' },
-    { code: 'too-big', megabytes: 1024 },
+    { code: 'too-big' },
     { code: 'refused', format: 'openapi', detail: 'info is required' },
     { code: 'newer', format: 'insomnia' },
     { code: 'other-app', app: 'async' },

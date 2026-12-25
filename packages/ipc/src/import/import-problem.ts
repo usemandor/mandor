@@ -10,6 +10,7 @@ const PLAIN_CODES = [
     'locked',
     'missing',
     'no-room',
+    'too-big',
     'workspace-gone',
 ] as const;
 
@@ -24,7 +25,6 @@ export const importProblemSchema = z.discriminatedUnion('code', [
         line,
     }),
     z.strictObject({ code: z.enum(PLAIN_CODES) }),
-    z.strictObject({ code: z.literal('too-big'), megabytes: z.number().int().nonnegative() }),
     z.strictObject({ code: z.literal('refused'), format: z.string(), detail: z.string() }),
     z.strictObject({ code: z.literal('newer'), format: z.string() }),
     z.strictObject({ code: z.literal('other-app'), app: z.enum(WORKSPACE_KINDS) }),

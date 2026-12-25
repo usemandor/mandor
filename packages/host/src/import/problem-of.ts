@@ -3,8 +3,6 @@ import type { ImportProblem } from '@mandor/ipc';
 import { FormatVersionError } from '@mandor/schema';
 import { PickTooLargeError, WorkspaceGoneError } from '@mandor/store-fs';
 
-const MIB = 1024 * 1024;
-
 /** What the system answers when it will not let a file be read or written, by its code. */
 const BY_CODE: ReadonlyMap<string, 'locked' | 'missing' | 'no-room'> = new Map([
     ['EBUSY', 'locked'],
@@ -18,8 +16,8 @@ const BY_CODE: ReadonlyMap<string, 'locked' | 'missing' | 'no-room'> = new Map([
 const PLACE =
     /(?<![^\s'"`(])(?:\.{0,2}[\\/]|[A-Za-z]:\\)[^\s'"`]*|[^\s'"`]+[\\/][^\s'"`\\/]+\.[A-Za-z0-9]+/gu;
 
-/** What is being read when it fails: the format that was reading, and how much it weighs. */
-export type ProblemContext = { format?: string | undefined; bytes?: number | undefined };
+/** What is being read when it fails: the format that was reading. */
+export type ProblemContext = { format?: string | undefined };
 
 function codeOf(error: unknown): string | undefined {
     return error instanceof Error && 'code' in error && typeof error.code === 'string'
@@ -42,10 +40,7 @@ const REFUSALS: readonly ((error: unknown, at: ProblemContext) => ImportProblem 
         error instanceof FormatVersionError ? { code: 'newer', format } : undefined,
     (error) =>
         error instanceof ImportOtherAppError ? { code: 'other-app', app: error.found } : undefined,
-    (error, { bytes = 0 }) =>
-        error instanceof PickTooLargeError
-            ? { code: 'too-big', megabytes: Math.ceil(bytes / MIB) }
-            : undefined,
+    (error) => (error instanceof PickTooLargeError ? { code: 'too-big' } : undefined),
     (error) => (error instanceof WorkspaceGoneError ? { code: 'workspace-gone' } : undefined),
 ];
 

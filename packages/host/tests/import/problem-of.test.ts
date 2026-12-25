@@ -37,10 +37,7 @@ describe('why a document did not get in', () => {
         expect(
             problemOf(new FormatVersionError(3, 2, 'workspace-file'), { format: 'Mandor' }),
         ).toEqual({ code: 'newer', format: 'Mandor' });
-        expect(problemOf(new PickTooLargeError('a.har'), { bytes: 1024 * 1024 + 1 })).toEqual({
-            code: 'too-big',
-            megabytes: 2,
-        });
+        expect(problemOf(new PickTooLargeError('a.har'))).toEqual({ code: 'too-big' });
         expect(problemOf(new WorkspaceGoneError('shop'))).toEqual({ code: 'workspace-gone' });
     });
 
