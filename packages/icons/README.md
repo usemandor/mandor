@@ -128,6 +128,7 @@ el propio se borra. Las reglas completas están en la skill `iconography`.
 
 Edita [`icon-sources.json`](icon-sources.json): cita el Codicon o, si no lo hay, añade la fuente a
 [`authoring/`](authoring/) (canvas 16, solo `<path>`, relleno `currentColor`), con hash y
-procedencia; el propio, además, con `considered` y `reason`. Ejecuta `npm run icons` y revisa lo generado; `npm run icons -- --check` falla si
-las salidas quedaron atrás, faltan o sobran. El registro activo exige toda intención `approved`:
-el generador se niega a salir con entradas `candidate`.
+procedencia; el propio, además, con `considered` y `reason`. Ejecuta `npm run icons` y revisa lo
+generado; `npm run icons -- --check` falla si las salidas quedaron atrás, faltan o sobran. El
+registro activo exige toda intención `approved`: el generador se niega a salir con entradas
+`candidate`.

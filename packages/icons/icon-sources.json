@@ -973,7 +973,7 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/docs.svg",
-                "sha256": "a84f59cc9fc3dfd01a05aeea673bd2f61cc1c1ce26aaaf5b9119e118e4d9659f",
+                "sha256": "60d35d9b89f07b790510c6baac2d4a6009d7e314dc3d019115792b00fbaa46f0",
                 "license": "Mandor (MIT)",
                 "considered": ["book"],
                 "reason": "book es demasiado simple: ni líneas ni la hoja que el riel pasa."

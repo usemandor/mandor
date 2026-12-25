@@ -276,8 +276,8 @@
 }
 
 /* Documentation: an open book with one leaf raised, the 3rd path, which turns about the spine in
-   the middle of the canvas. Open, the leaf crosses to the other side; pressed, it narrows first. A
-   rail on the left mirrors the whole book. */
+   the middle of the canvas. Open, the leaf crosses to the other side and covers the lines written
+   there, the 4th; pressed, it narrows first. A rail on the left mirrors the whole book. */
 [data-icon='docs'] [data-part='icon'] path:nth-of-type(3) {
     transform-box: view-box;
     transform-origin: 8px 8px;
@@ -286,6 +286,14 @@
 
 [data-icon='docs'][aria-pressed='true'] [data-part='icon'] path:nth-of-type(3) {
     transform: scaleX(-1);
+}
+
+[data-icon='docs'] [data-part='icon'] path:nth-of-type(4) {
+    transition: opacity 160ms var(--mandor-ease-out);
+}
+
+[data-icon='docs'][aria-pressed='true'] [data-part='icon'] path:nth-of-type(4) {
+    opacity: 0;
 }
 
 [data-icon='docs']:active [data-part='icon'] path:nth-of-type(3) {

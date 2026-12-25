@@ -97,6 +97,14 @@ describe('the motion of the rail when a window asks for less', () => {
         );
     });
 
+    it('hides the lines of the page the leaf covers once the book is open', async () => {
+        const css = await cssOf('rail.css');
+
+        expect(css).toMatch(
+            /\[data-icon='docs'\]\[aria-pressed='true'\] \[data-part='icon'\] path:nth-of-type\(4\)\s*\{\s*opacity: 0;/,
+        );
+    });
+
     /** The cards of the kinds a body can take: columns of 104, three at most, cards of 76 by 10. */
     it('draws the cards of a body in columns of 104 pixels, three at most, 76 high', async () => {
         const css = await cssOf('rail.css');
