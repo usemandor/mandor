@@ -64,6 +64,29 @@ describe('saving the event in the composer', () => {
         });
     });
 
+    it('keeps unsaved what was typed while the write was on its way', async () => {
+        composerEventsStore.getState().select('alpha', {
+            event: '',
+            eventName: 'saludo',
+            eventResource: RESOURCE,
+            payload: '',
+            payloadType: 'json',
+            schema: '',
+        });
+        composerEventsStore.getState().setPayload('alpha', 'uno');
+        writeItem.mockImplementationOnce(() => {
+            composerEventsStore.getState().setPayload('alpha', 'uno y dos');
+
+            return Promise.resolve(success({}));
+        });
+
+        expect(await saveEventInComposer('message', 'alpha')).toBeNull();
+        expect(composerEventsStore.getState().byConnection['alpha']).toMatchObject({
+            dirty: true,
+            payload: 'uno y dos',
+        });
+    });
+
     it('does not write when the composer holds free text', async () => {
         composerEventsStore.getState().setPayload('alpha', 'hola');
 

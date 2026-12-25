@@ -18,8 +18,11 @@ export function composerActions<T extends { dirty: boolean }>(set: SetHeld<T>) {
                 byConnection: withComposer(state.byConnection, connectionId, undefined),
             }));
         },
-        markSaved: (connectionId: string): void => {
-            set((state) => ({ byConnection: withComposerSaved(state.byConnection, connectionId) }));
+        /** Says a save ended: `written` is the composer as the save read it. */
+        markSaved: (connectionId: string, written: T): void => {
+            set((state) => ({
+                byConnection: withComposerSaved(state.byConnection, connectionId, written),
+            }));
         },
         reset: (): void => {
             set(() => ({ byConnection: {} }));

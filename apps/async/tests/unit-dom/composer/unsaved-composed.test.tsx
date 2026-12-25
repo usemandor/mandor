@@ -11,6 +11,7 @@ import { composerEventsStore } from '../../../src/renderer/events/composer-event
 import { ConnectionTabKind } from '../../../src/renderer/features/connections/ConnectionTabKind.js';
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
 import { AppProviders } from '../support/app-providers.js';
+import { markComposerSaved } from '../support/mark-composer-saved.js';
 
 function item(name: string) {
     return {
@@ -170,7 +171,7 @@ describe('what a connection holds when something else would take its place', () 
         expect(held()).toBeUndefined();
 
         edited();
-        composerEventsStore.getState().markSaved('alpha');
+        markComposerSaved(composerEventsStore, 'alpha');
         act(() => {
             closeComposed('message', 'alpha');
         });

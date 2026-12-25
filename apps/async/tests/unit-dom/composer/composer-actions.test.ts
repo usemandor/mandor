@@ -26,10 +26,11 @@ describe('what every composer store does the same way', () => {
 
     it('says a draft matches its file again, and ignores a connection with none', () => {
         const store = storeOfDrafts();
+        const draft = { dirty: true, text: 'a' };
 
-        store.getState().restore('alpha', { dirty: true, text: 'a' });
-        store.getState().markSaved('alpha');
-        store.getState().markSaved('beta');
+        store.getState().restore('alpha', draft);
+        store.getState().markSaved('alpha', draft);
+        store.getState().markSaved('beta', draft);
 
         expect(store.getState().byConnection).toEqual({ alpha: { dirty: false, text: 'a' } });
     });

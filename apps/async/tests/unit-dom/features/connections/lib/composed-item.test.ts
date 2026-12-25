@@ -13,6 +13,7 @@ import {
 } from '../../../../../src/renderer/features/connections/lib/composed-item.js';
 import { operationComposerStore } from '../../../../../src/renderer/operation-composer/operation-composer-store.js';
 import { fakeConnection } from '../support/fake-connections.js';
+import { markComposerSaved } from '../../../support/mark-composer-saved.js';
 
 const EVENT = 'mandor://demo/events/item/message/saludo';
 const OPERATION = 'mandor://demo/events/item/operation/tick';
@@ -90,7 +91,7 @@ describe('what a connection tab holds inside, message or operation', () => {
 
         expect(composerHoldsUnsaved('alpha')).toBe(true);
 
-        operationComposerStore.getState().markSaved('alpha');
+        markComposerSaved(operationComposerStore, 'alpha');
         holdEvent();
         composerEventsStore.getState().setPayload('alpha', 'adiós');
 

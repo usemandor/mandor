@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
 import { operationComposerUnsaved } from '../../../src/renderer/operation-composer/operation-composer-unsaved.js';
+import { markComposerSaved } from '../support/mark-composer-saved.js';
 
 const BLOCK = { query: '{ a }', variables: '' };
 
@@ -23,7 +24,7 @@ describe('what closing a connection would lose (operation-composer-unsaved)', ()
 
         expect(operationComposerUnsaved('alpha')).toBe(true);
 
-        operationComposerStore.getState().markSaved('alpha');
+        markComposerSaved(operationComposerStore, 'alpha');
 
         expect(operationComposerUnsaved('alpha')).toBe(false);
     });

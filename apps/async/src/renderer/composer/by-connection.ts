@@ -10,14 +10,16 @@ export function withComposer<T>(
     return { ...held, [connectionId]: composer };
 }
 
-/** The map with a composer no longer differing from its file; as it was when it holds none. */
+/**
+ * The map with what was just written no longer differing from its file. What was typed, or put in
+ * its place, while the write was on its way is not on disk: that map stays as it was.
+ */
 export function withComposerSaved<T extends { dirty: boolean }>(
     held: ByConnection<T>,
     connectionId: string,
+    written: T,
 ): ByConnection<T> {
-    const composer = held[connectionId];
-
-    return composer === undefined
-        ? held
-        : withComposer(held, connectionId, { ...composer, dirty: false });
+    return held[connectionId] === written
+        ? withComposer(held, connectionId, { ...written, dirty: false })
+        : held;
 }

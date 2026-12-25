@@ -4,6 +4,7 @@ import {
     composerEventsStore,
     socketIoComposerStore,
 } from '../../../src/renderer/events/composer-events-store.js';
+import { markComposerSaved } from '../support/mark-composer-saved.js';
 
 beforeEach(() => {
     composerEventsStore.getState().reset();
@@ -45,7 +46,7 @@ describe('the composer events store', () => {
 
         expect(composerEventsStore.getState().byConnection['alpha']?.dirty).toBe(true);
 
-        composerEventsStore.getState().markSaved('alpha');
+        markComposerSaved(composerEventsStore, 'alpha');
 
         expect(composerEventsStore.getState().byConnection['alpha']?.dirty).toBe(false);
         expect(composerEventsStore.getState().byConnection['alpha']?.payload).toBe('{"a":1}');

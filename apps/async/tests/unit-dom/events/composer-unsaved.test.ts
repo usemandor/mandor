@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
 import { composerUnsaved } from '../../../src/renderer/events/composer-unsaved.js';
+import { markComposerSaved } from '../support/mark-composer-saved.js';
 
 function compose(eventResource: string): void {
     composerEventsStore.getState().select('alpha', {
@@ -28,7 +29,7 @@ describe('what closing a connection would lose (composer-unsaved)', () => {
 
         expect(composerUnsaved('message', 'alpha')).toBe(true);
 
-        composerEventsStore.getState().markSaved('alpha');
+        markComposerSaved(composerEventsStore, 'alpha');
 
         expect(composerUnsaved('message', 'alpha')).toBe(false);
     });

@@ -32,7 +32,7 @@ export async function saveEventInComposer(
     }));
 
     if (failure === null) {
-        store.getState().markSaved(connectionId);
+        store.getState().markSaved(connectionId, event);
     }
 
     return failure;

@@ -24,7 +24,7 @@ export type ComposerEvent = {
 type State = {
     byConnection: ByConnection<ComposerEvent>;
     clear: (connectionId: string) => void;
-    markSaved: (connectionId: string) => void;
+    markSaved: (connectionId: string, written: ComposerEvent) => void;
     moveEvent: (from: string, to: string) => void;
     /** Puts back the draft a composer was closed with, dirty flag included. */
     restore: (connectionId: string, event: ComposerEvent) => void;
