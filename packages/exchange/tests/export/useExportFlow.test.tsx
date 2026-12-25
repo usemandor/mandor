@@ -156,6 +156,30 @@ describe('useExportFlow', () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it('keeps nothing of what it read once it goes, by what it wrote or by its X', async () => {
+        vi.spyOn(bridge.export, 'write').mockResolvedValue(success({ path: '/tmp/pasarela.yaml' }));
+        const { result } = mountFlow();
+
+        await act(async () => {
+            await result.current.load();
+        });
+        await press(result);
+
+        expect(result.current.top.children).toEqual([]);
+
+        await act(async () => {
+            await result.current.load();
+        });
+
+        expect(result.current.top.children).toHaveLength(1);
+
+        act(() => {
+            result.current.close();
+        });
+
+        expect(result.current.top.children).toEqual([]);
+    });
+
     it('starts on the first format of the app', () => {
         const { result } = mountFlow();
 

@@ -62,11 +62,18 @@ export function useExportFlow(
         () => new Set(pickableIds(top).filter((id) => !marks.out.has(id))),
         [marks.out, top],
     );
+
+    // However the dialog goes, what was read for it is not kept: it is as long as the workspace.
+    function shut(): void {
+        outline.reset();
+        onClose();
+    }
+
     const start = useExportStart({
         chosen,
         dialog: outline.dialog,
         format: outline.format,
-        onClose,
+        onClose: shut,
         reading: outline.reading,
         scope,
         shown: outline.shown,
@@ -77,20 +84,18 @@ export function useExportFlow(
             marks.mark(top, next);
         },
         chosen,
-        close: () => {
-            outline.reset();
-            onClose();
-        },
+        close: shut,
         format: outline.format,
         leave: start.leave,
         load: async (collection) => {
+            outline.reset();
+            marks.reset();
+            start.reset();
+
             if (activeWorkspaceId === null) {
                 return;
             }
 
-            outline.reset();
-            marks.reset();
-            start.reset();
             await outline.read({
                 collection,
                 format: outline.format,
