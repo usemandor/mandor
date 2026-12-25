@@ -1284,8 +1284,9 @@ textarea,
 
 /* The notices of their side are never pushed over the tabs nor over a card: the cards leave them
    the height of a few. */
-body:has([data-part='toast-viewport'][data-position$='right'] > [data-part='toast'])
-    [data-part='corner-stack'] {
+[data-part='corner-stack']:has(
+    ~ * > [data-part='toast-viewport'][data-position$='right'] > [data-part='toast']
+) {
     --mandor-corner-notices: calc(4 * var(--mandor-height-header));
 }
 
@@ -1329,7 +1330,7 @@ body:has([data-part='toast-viewport'][data-position$='right'] > [data-part='toas
 
 /* A dialog leaves the cards behind its veil, out of reach: the notices take the corner back, where
    they are clear of its buttons. */
-body:has(> [data-part='dialog-scrim']) [data-part='toast-viewport'][data-position='bottom-right'] {
+:root[data-veiled] [data-part='toast-viewport'][data-position='bottom-right'] {
     bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
 }
 

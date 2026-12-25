@@ -2,6 +2,7 @@ import { AlertDialog } from 'radix-ui';
 import { memo, type PropsWithChildren } from 'react';
 
 import { useFocusReturn } from '../../hooks/useFocusReturn.js';
+import { useWindowVeil } from '../../hooks/useWindowVeil.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
 import { DialogHeader } from './DialogHeader.js';
 
@@ -20,6 +21,8 @@ type AlertFrameProps = PropsWithChildren<{
  */
 export function AlertFrame({ children, onOpenChange, open, title }: AlertFrameProps) {
     const giveFocusBack = useFocusReturn(open);
+
+    useWindowVeil(open);
 
     return (
         <AlertDialog.Root onOpenChange={onOpenChange} open={open}>

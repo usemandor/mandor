@@ -110,7 +110,7 @@ describe('where the notices float', () => {
     /** Above the cards, a notice covered the buttons of the dialog that was open. */
     it('gives the corner back to the notices while a dialog keeps the cards behind its veil', async () => {
         const runtime = await cssOf('runtime.css');
-        const covered = `body:has(> [data-part='dialog-scrim']) ${VIEWPORT}[data-position='bottom-right']`;
+        const covered = `:root[data-veiled] ${VIEWPORT}[data-position='bottom-right']`;
 
         expect(ruleFor(runtime, covered)).toContain(
             'bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap))',
@@ -120,7 +120,7 @@ describe('where the notices float', () => {
     /** In a low window two cards covered the buttons of the tabs, and a notice over them the title. */
     it('stops the cards under the strip of the tabs, and lower while their side has notices', async () => {
         const runtime = await cssOf('runtime.css');
-        const noticed = `body:has(${VIEWPORT}[data-position$='right'] > ${TOAST})\n    [data-part='corner-stack']`;
+        const noticed = `[data-part='corner-stack']:has(\n    ~ * > ${VIEWPORT}[data-position$='right'] > ${TOAST}\n)`;
         const stack = ruleFor(runtime, "[data-part='corner-stack']").replaceAll(/\s+/gu, ' ');
 
         expect(stack).toContain('var(--mandor-height-titlebar) - var(--mandor-height-strip)');
