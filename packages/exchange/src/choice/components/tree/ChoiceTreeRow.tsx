@@ -110,7 +110,12 @@ function ChoiceGlyph({ dimmed, node }: { dimmed: boolean; node: ChoiceNode }) {
 
     return (
         <span
-            className="flex shrink-0 items-center text-text-secondary"
+            className={cn(
+                'flex shrink-0 items-center',
+                // The mark of a connection brings its own colour: a class would paint over it.
+                node.transport === undefined && 'text-text-secondary',
+                dimmed && 'opacity-55',
+            )}
             data-part="line-icon"
             data-transport={node.transport}
         >

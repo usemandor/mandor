@@ -61,11 +61,12 @@ describe('a choice tree row', () => {
     it('tints the glyph of a connection or a message with its transport', () => {
         renderRow(node('orders', { icon: 'transport-socketio', transport: 'socketio' }));
 
-        expect(screen.getByRole('treeitem').querySelector('[data-transport] svg')).not.toBeNull();
-        expect(screen.getByRole('treeitem').querySelector('[data-transport]')).toHaveAttribute(
-            'data-transport',
-            'socketio',
-        );
+        const glyph = byPart('line-icon');
+
+        expect(glyph.querySelector('svg')).not.toBeNull();
+        expect(glyph).toHaveAttribute('data-transport', 'socketio');
+        // A class of colour is painted over the rule that reads the attribute.
+        expect(glyph).not.toHaveClass('text-text-secondary');
     });
 
     it('draws the glyph of the node, and none when it has none', () => {
