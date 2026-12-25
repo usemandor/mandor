@@ -175,7 +175,7 @@ export async function resolveWsOpen(
 
     assertSafeAuthority(template.url, composed);
 
-    const templates = templatesOf(template);
+    const templates = templatesOf(template, input.socketio?.auth);
     const handshake =
         guard === undefined
             ? {
@@ -208,7 +208,7 @@ export async function resolveWsOpen(
                 encode: input.encodeUrl,
             }),
             headers: headersWithAuth(handshakeHeaders(handshake.values), parts.headers),
-            ...socketioFieldsOf(input.socketio),
+            ...socketioFieldsOf(input.socketio, handshake.values),
             ...graphqlFieldsOf(input, handshake.composed, handshake.secretsOff !== null),
             ...subprotocolsField(input, parts),
             ...definedOf(input, [

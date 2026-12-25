@@ -4,8 +4,14 @@ import { trimHeaderValue, urlWithQuery, type AuthParts, type QueryPairs } from '
 import type { ConnectionTemplate } from './connection-effects.js';
 import type { SocketOpenRequest } from './socket-manager.js';
 
-/** The Socket.IO dial flattened for the port; the open of a websocket carries none of it. */
-export function socketioFieldsOf(socketio: WsOpenRequest['socketio']): Partial<SocketOpenRequest> {
+/**
+ * The Socket.IO dial flattened for the port; the open of a websocket carries none of it. The
+ * values of its auth go as `templatesOf` had them resolved.
+ */
+export function socketioFieldsOf(
+    socketio: WsOpenRequest['socketio'],
+    values: Record<string, string>,
+): Partial<SocketOpenRequest> {
     if (socketio === undefined) {
         return {};
     }
@@ -16,9 +22,19 @@ export function socketioFieldsOf(socketio: WsOpenRequest['socketio']): Partial<S
         ...(socketio.engineTransport === undefined
             ? {}
             : { engineTransport: socketio.engineTransport }),
-        ...(socketio.auth === undefined ? {} : { auth: socketio.auth }),
+        ...(socketio.auth === undefined ? {} : { auth: resolvedAuth(socketio.auth, values) }),
         ...(socketio.version === undefined ? {} : { socketioVersion: socketio.version }),
     };
+}
+
+/** The names of the auth are the server's: only what each one holds is resolved. */
+function resolvedAuth(
+    auth: Record<string, string>,
+    values: Record<string, string>,
+): Record<string, string> {
+    return Object.fromEntries(
+        Object.entries(auth).map(([name, written]) => [name, values[`auth:${name}`] ?? written]),
+    );
 }
 
 /** The fields of the open that pass through as the renderer resolved them, when it sent them. */
@@ -99,8 +115,14 @@ export function urlWithAuthQuery(base: string, query: QueryPairs): string {
     return urlWithQuery(base, query);
 }
 
-/** Every template of the handshake by key: `url`, `header:<name>`, `param:<i>:key|value`. */
-export function templatesOf(template: ConnectionTemplate): Record<string, string> {
+/**
+ * Every template of the handshake by key: `url`, `header:<name>`, `param:<i>:key|value` and
+ * `auth:<name>`, the auth a Socket.IO sends.
+ */
+export function templatesOf(
+    template: ConnectionTemplate,
+    auth: Record<string, string> = {},
+): Record<string, string> {
     const headers = Object.entries(template.headers ?? {}).map(
         ([name, value]): [string, string] => [`header:${name}`, value],
     );
@@ -113,7 +135,12 @@ export function templatesOf(template: ConnectionTemplate): Record<string, string
         ];
     });
 
-    return Object.fromEntries<string>([['url', template.url], ...headers, ...params]);
+    const sent = Object.entries(auth).map(([name, value]): [string, string] => [
+        `auth:${name}`,
+        value,
+    ]);
+
+    return Object.fromEntries<string>([['url', template.url], ...headers, ...params, ...sent]);
 }
 
 export function handshakeHeaders(values: Record<string, string>): Record<string, string> {

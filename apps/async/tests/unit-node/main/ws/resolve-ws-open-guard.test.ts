@@ -155,3 +155,19 @@ describe('a Socket.IO whose script shaped the handshake', () => {
         expect(socket.request.headers?.['Auth']).toBe('tok_abcdefgh');
     });
 });
+
+describe('the auth of a Socket.IO whose script shaped the handshake', () => {
+    it('stays as its name once a script moved where it goes', async () => {
+        const socket = await resolved(
+            open('mandor.request.url = "https://elsewhere.example";', {
+                transport: 'socketio',
+                template: { url: 'https://echo.example' },
+                socketio: { auth: { token: '{{token}}' } },
+            }),
+        );
+
+        expect(socket.secretsOff).toBe('destination');
+        expect(socket.request.auth).toEqual({ token: '{{token}}' });
+        expect(socket.withheld).toContain('token');
+    });
+});

@@ -108,6 +108,15 @@ describe('resolveWsOpen', () => {
         expect((await open()).request).not.toHaveProperty('namespace');
     });
 
+    it('resolves the values of the auth of a Socket.IO, never its names', async () => {
+        const { request } = await open({
+            transport: 'socketio',
+            socketio: { auth: { '{{host}}': 'at {{host}}', other: '{{nope}}' } },
+        });
+
+        expect(request.auth).toEqual({ '{{host}}': 'at echo.example', other: '{{nope}}' });
+    });
+
     it('offers the subprotocols the connection wrote', async () => {
         expect((await open({ subprotocols: ['v1', 'v2'] })).request.subprotocols).toEqual([
             'v1',
