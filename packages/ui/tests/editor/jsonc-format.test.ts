@@ -43,3 +43,10 @@ describe('laying out a jsonc text', () => {
         expect(laid?.endsWith('        "ok": true\n    }\n]')).toBe(true);
     });
 });
+
+describe('a document nested past what any payload nests', () => {
+    /** Its layout grows with the square of the depth, and reading it overflows the stack. */
+    it.each([2_000, 20_000])('is left as it came at %i levels', (depth) => {
+        expect(formattedJsonc(`${'['.repeat(depth)}${']'.repeat(depth)}`)).toBeNull();
+    });
+});

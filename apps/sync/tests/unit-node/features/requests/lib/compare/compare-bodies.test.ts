@@ -52,3 +52,13 @@ describe('the bodies of a comparison (compare-bodies)', () => {
         expect(result).toEqual({ changes: 0, differences: 0, json: true });
     });
 });
+
+describe('two bodies nested past what any payload nests', () => {
+    /** Walking them, or laying them out side by side, would overflow the stack. */
+    it('are taken as plain text', () => {
+        const deep = `${'['.repeat(20_000)}${']'.repeat(20_000)}`;
+
+        expect(compareBodies(deep, deep)).toEqual({ changes: 0, differences: 0, json: false });
+        expect(compareBodies(deep, '{}')).toEqual({ changes: 1, differences: 0, json: false });
+    });
+});

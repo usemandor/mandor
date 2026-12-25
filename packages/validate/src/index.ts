@@ -12,6 +12,7 @@ export {
 export { validateValue } from './validate-value/validate-value.js';
 export type { SchemaIssue } from './validate-value/schema-issue.js';
 export { comparisonOf, type RuleComparison } from './validate-value/rule-comparison.js';
+export { nestsTooDeep } from './json-nesting/json-nesting.js';
 export { schemaFromValue } from './schema-from-value/schema-from-value.js';
 export { withSchemaToValue } from './schema-to-value/load-schema-to-value.js';
 export { validateTemplateText, type TemplateIssue } from './validate-template/validate-template.js';

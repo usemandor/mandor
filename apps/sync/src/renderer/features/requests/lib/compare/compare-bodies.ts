@@ -1,3 +1,5 @@
+import { nestsTooDeep } from '@mandor/validate';
+
 import { readJson } from '../../../../response/lib/written-json.js';
 
 import { compareValues } from './compare-values.js';
@@ -12,7 +14,12 @@ export type BodyComparison = {
 
 type Parsed = { ok: true; value: unknown } | { ok: false };
 
+/** A text nested past what any payload nests is taken as text: walking it overflows the stack. */
 function parsed(text: string): Parsed {
+    if (nestsTooDeep(text)) {
+        return { ok: false };
+    }
+
     try {
         return { ok: true, value: readJson(text) };
     } catch {
