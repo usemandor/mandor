@@ -10,7 +10,12 @@ import {
     importWorkspace,
     openWorkspacesPanel,
 } from './support/exchange-flow.js';
-import { applyImport, dropTexts, pickerOf, previewOf } from './support/import-flow.js';
+import {
+    applyImport,
+    dropTexts,
+    expectRead,
+} from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { pickerOf } from './support/import-flow.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 
@@ -218,7 +223,7 @@ test('two Postman collections send each its auth, and the environment rules thei
         { content: postmanEnvironment('Prod'), name: 'prod.postman_environment.json' },
         { content: postmanEnvironment('Dev'), name: 'dev.postman_environment.json' },
     ]);
-    await expect(previewOf(page)).toBeVisible();
+    await expectRead(page);
     await applyImport(page);
     await expect(page.getByRole('treeitem', { exact: true, name: 'Alfa' })).toBeVisible();
     await unfold(['Alfa', 'Beta']);

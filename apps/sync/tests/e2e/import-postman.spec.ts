@@ -4,17 +4,10 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
+import { applyImport } from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { environmentText, localRepo } from './support/disk-names.js';
 import { openWorkspacesPanel } from './support/exchange-flow.js';
-import {
-    applyImport,
-    dropFixtures,
-    pickerOf,
-    previewImport,
-    previewOf,
-    typeInto,
-    unfold,
-} from './support/import-flow.js';
+import { dropFixtures, pickerOf, previewImport, typeInto } from './support/import-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { launchSync } from './support/send-flow.js';
 import { variableRow, variableValueField } from './support/variable-row.js';
@@ -84,13 +77,11 @@ async function expectNoReport(): Promise<void> {
 
 test('a collection enters as folders and requests, and opens no report', async () => {
     await previewImport(page, 'Personal', 'postman-collection.json');
-    await unfold(page, 'Users');
-
-    const preview = previewOf(page);
-
-    await expect(preview.getByRole('treeitem', { exact: true, name: 'Admin' })).toBeVisible();
-    await expect(preview.getByRole('treeitem', { name: 'Get user' })).toBeVisible();
     await applyImport(page);
+
+    // What came in shows open: the folder of the document and what is inside it.
+    await expect(page.getByRole('treeitem', { exact: true, name: 'Admin' })).toBeVisible();
+    await expect(page.getByRole('treeitem', { name: 'Get user' })).toBeVisible();
 
     await expectNoReport();
 });

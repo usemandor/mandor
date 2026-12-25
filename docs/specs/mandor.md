@@ -78,7 +78,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
 | Pestaña suelta            | no hay                                                                                                                                                                                          | request suelto con «Guardar en…» y pegado de curl                                                                                   |
 | Ejemplos de respuesta     | no hay: un flujo no tiene una respuesta                                                                                                                                                         | hijos del request en el lateral, con pestaña propia                                                                                 |
-| Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman y HAR entran; OpenAPI y Postman salen                                                                              |
+| Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman, HAR y un curl pegado entran; OpenAPI y Postman salen                                                              |
 | Intercambio de workspace  | Mandor, Insomnia, Bruno, con conexiones WebSocket; Postman no entra                                                                                                                             | Mandor, Postman, Insomnia, Bruno, con requests HTTP                                                                                 |
 | Ajustes de carpeta        | docs y variables; auth y cabeceras viven en la conexión                                                                                                                                         | docs, variables, auth y cabeceras, heredadas por los requests                                                                       |
 | Scripts                   | a nivel conexión, tres eventos; salen como línea de la actividad                                                                                                                                | colección, carpeta y request, dos eventos; salen en Tests y Consola                                                                 |
@@ -199,6 +199,18 @@ workspaces/<id>/
 La ida y vuelta por el formato propio es exacta. Cada formato ajeno declara lo que no guarda; un
 test falla si pierde algo sin declararlo.
 
+- **Importar** (las dos apps). Lo que se arrastra o se elige, archivos o una carpeta, entra en una
+  lista: una fila por documento, leída sola en un worker, marcada. Una carpeta con archivo raíz de
+  un formato (`bruno.json`, `opencollection.yml`) es un documento; fuera de ella, cada archivo que
+  algún formato lee es uno, y el que no es de nadie no aparece. Lo que no se puede leer dice por
+  qué bajo su nombre y no se marca. Lo que ya está en el workspace lo dice su fila, que elige
+  actualizar, reemplazar o copiar. «Importar» cierra el diálogo y la cola, que es de main, sigue
+  sola: la tarjeta la cuenta, se puede detener u ocultar en la barra de estado, y lo que falló
+  queda bajo «Sin importar» con Reintentar. No hay informe ni recuento al final; las vistas releen
+  con `repo:changed`. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al
+  detener vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace
+  propio de una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer
+  documento.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.
@@ -529,8 +541,8 @@ Decididos por el usuario. No se reabren; lo que choque con uno se pregunta.
 
 | Límite                                  | Valor                                                                                                              |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Import en worker                        | 60 s, 1024 MB                                                                                                      |
-| Lo elegido para importar                | 256 MiB por archivo y 1 GiB en total, medido antes de leer; ventana, CLI y MCP                                     |
+| Import en worker                        | 60 s y 1024 MB por documento                                                                                       |
+| Lo elegido para importar                | 256 MiB por archivo (en la ventana rechaza solo su documento) y 1 GiB por tanda, medido antes de leer; CLI y MCP   |
 | `readFileText`                          | rechaza más de 64 MiB                                                                                              |
 | Archivos abiertos a la vez              | 32                                                                                                                 |
 | Respuesta de Request por defecto        | 50 MiB                                                                                                             |

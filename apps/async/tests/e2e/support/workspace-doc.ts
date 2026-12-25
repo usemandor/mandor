@@ -3,6 +3,11 @@ import { join } from 'node:path';
 
 import { expect, type Page } from '@playwright/test';
 
+import {
+    applyImport,
+    dropTexts,
+} from '../../../../../packages/exchange/tests/support/import-dialog.js';
+
 /** The workspace panel, reached the way a user reaches it: from the menu of the title row. */
 export async function openWorkspacesPanel(page: Page, activeWorkspace: string): Promise<void> {
     await page.getByRole('button', { name: activeWorkspace }).click();
@@ -31,26 +36,10 @@ export async function createWorkspace(page: Page, name: string): Promise<void> {
     await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-/** A text dropped on the open import dialog and the import it offers taken: no path is typed. */
-async function dropAndImport(page: Page, fileName: string, text: string): Promise<void> {
-    const dropzone = page.getByRole('region', { name: 'Drop the document here' });
-
-    await expect(dropzone).toBeVisible();
-
-    await dropzone.evaluate(
-        (element, { content, name }) => {
-            const file = new File([content], name, { type: 'text/yaml' });
-            const drop = new DragEvent('drop', { bubbles: true });
-
-            Object.defineProperty(drop, 'dataTransfer', { value: { files: [file], items: [] } });
-            element.dispatchEvent(drop);
-        },
-        { content: text, name: fileName },
-    );
-
-    await expect(page.getByRole('button', { name: 'Import', exact: true })).toBeEnabled();
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
-    await expect(page.getByRole('tree', { name: 'What would enter' })).toBeHidden();
+/** A text dropped on the open import dialog and the import it offers taken. */
+async function dropAndImport(page: Page, name: string, content: string): Promise<void> {
+    await dropTexts(page, [{ content, name }]);
+    await applyImport(page);
 }
 
 /** The import door of the collections, fed by a drop: the way a document comes in without a path. */

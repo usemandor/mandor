@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
+import {
+    applyImport,
+    dropTexts,
+} from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 
@@ -39,21 +43,8 @@ async function createWorkspace(page: Page, name: string): Promise<void> {
 async function importDocument(page: Page, text: string): Promise<void> {
     await page.getByRole('button', { name: 'Import a document' }).click();
 
-    const dropzone = page.getByRole('region', { name: 'Drop the document here' });
-
-    await expect(dropzone).toBeVisible();
-
-    await dropzone.evaluate((element, content) => {
-        const file = new File([content], 'documento.yaml', { type: 'text/yaml' });
-        const drop = new DragEvent('drop', { bubbles: true });
-
-        Object.defineProperty(drop, 'dataTransfer', { value: { files: [file], items: [] } });
-        element.dispatchEvent(drop);
-    }, text);
-
-    await expect(page.getByRole('button', { name: 'Import', exact: true })).toBeEnabled();
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
-    await expect(page.getByRole('tree', { name: 'What would enter' })).toBeHidden();
+    await dropTexts(page, [{ content: text, name: 'documento.yaml' }]);
+    await applyImport(page);
 }
 
 async function expectEvent(page: Page, name: string): Promise<void> {

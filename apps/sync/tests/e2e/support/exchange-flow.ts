@@ -5,6 +5,10 @@ import { join } from 'node:path';
 import { readdir, readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 
+import {
+    applyImport,
+    dropTexts,
+} from '../../../../../packages/exchange/tests/support/import-dialog.js';
 import { previewImport } from './import-flow.js';
 
 /** The workspaces panel, reached the way a user reaches it: from the menu of the title row. */
@@ -33,7 +37,7 @@ export async function chooseOnOpenWorkspace(page: Page, line: string): Promise<v
     await page.getByRole('menuitem', { exact: true, name: line }).click();
 }
 
-/** A workspace of its own, made from the one that is open, with a document read into its preview. */
+/** A workspace of its own, made from the one that is open, with a document read into its list. */
 export async function previewInNewWorkspace(
     page: Page,
     [from, name]: [string, string],
@@ -49,35 +53,22 @@ export async function expectNoReport(page: Page): Promise<void> {
     await expect(page.getByRole('tab', { name: /^Import report/ })).toHaveCount(0);
 }
 
-/** A text dropped on the open import dialog and the import it offers taken: no path is typed. */
-async function dropAndImport(page: Page, document: { name: string; text: string }): Promise<void> {
-    const dropzone = page.getByRole('region', { name: 'Drop the document here' });
-
-    await expect(dropzone).toBeVisible();
-
-    await dropzone.evaluate((element, dropping) => {
-        const file = new File([dropping.text], dropping.name, { type: 'text/yaml' });
-        const drop = new DragEvent('drop', { bubbles: true });
-
-        Object.defineProperty(drop, 'dataTransfer', { value: { files: [file], items: [] } });
-        element.dispatchEvent(drop);
-    }, document);
-
-    await expect(page.getByRole('button', { name: 'Import', exact: true })).toBeEnabled();
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
-    await expect(page.getByRole('tree', { name: 'What would enter' })).toBeHidden();
+/** A text dropped on the open import dialog and the import it offers taken. */
+async function dropAndImport(page: Page, name: string, content: string): Promise<void> {
+    await dropTexts(page, [{ content, name }]);
+    await applyImport(page);
 }
 
 /** The import door of the collections, fed by a drop: the way a document comes in without a path. */
 export async function importDocument(page: Page, text: string): Promise<void> {
     await page.getByRole('button', { name: 'Import a document' }).click();
-    await dropAndImport(page, { name: 'documento.yaml', text });
+    await dropAndImport(page, 'documento.yaml', text);
 }
 
 /** The import door of the list of workspaces: the file becomes a workspace of its own. */
 export async function importWorkspace(page: Page, text: string): Promise<void> {
     await page.getByRole('button', { name: 'Import a workspace' }).click();
-    await dropAndImport(page, { name: 'workspace.mandor.yaml', text });
+    await dropAndImport(page, 'workspace.mandor.yaml', text);
 }
 
 /**

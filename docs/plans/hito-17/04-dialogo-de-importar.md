@@ -220,7 +220,7 @@ esa vista y no se vuelve a poner la señal.
 
 **Cierre.** `npm run unused` limpio y las pruebas de `exchange`, `host`, `ipc` y las dos apps en verde.
 
-### [ ] Fase 5: Una carpeta de verdad, de punta a punta
+### [x] Fase 5: Una carpeta de verdad, de punta a punta
 
 **Objetivo.** Un e2e por app suelta una carpeta mezclada y comprueba lo que quedó en disco y en pantalla.
 
