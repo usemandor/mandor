@@ -1,6 +1,7 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { commitAll, fastForward, fetchRemote, pushBranch } from '@mandor/git';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { forgetTexts } from '../../src/repo/known-texts.js';
@@ -195,5 +196,32 @@ describe('what one side moved and the other deleted (merge-divergence)', () => {
             path: `${TREE}/c1/g/in.yaml`,
             theirs: EDITED,
         });
+    });
+});
+
+/** An item whose headers are rows: moving one rewrites a few lines that git joins by itself. */
+function rows(...names: string[]): string {
+    const headers = names.map((name) => `  - name: ${name}\n    value: ${name}\n    enabled: true`);
+
+    return `name: Entrar\nmethod: POST\nheaders:\n${headers.join('\n')}\n`;
+}
+
+describe('what both sides wrote and git joins by itself (merge-divergence)', () => {
+    it('keeps one of a row both moved, not the two git would leave', async () => {
+        const base = writes({ 'c1/in.yaml': rows('a', 'b', 'c', 'd', 'e') });
+        const mine = writes({ 'c1/in.yaml': rows('b', 'c', 'a', 'd', 'e') });
+        const theirs = writes({ 'c1/in.yaml': rows('b', 'c', 'd', 'e', 'a') });
+
+        machines = await seeded();
+        await base(machines.theirs);
+        await commitAll(machines.theirs, 'rows');
+        await pushBranch(machines.theirs, { url: machines.bare.url });
+        await fetchRemote(machines.mine.root, { url: machines.bare.url });
+        await fastForward(machines.mine.root);
+        await merged(machines, mine, theirs);
+
+        const text = (await shared(machines))['c1/in.yaml'] ?? '';
+
+        expect(text.match(/name: a$/gmu)).toHaveLength(1);
     });
 });

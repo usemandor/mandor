@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import type { MergeTrees, Tree } from '@mandor/git';
+import type { MergeTrees, TreeBlobs } from '@mandor/git';
 
 import { isFolderFile } from '../conflict/folder-files.js';
 
@@ -32,7 +32,7 @@ function identityOf(path: string): string | null {
 }
 
 /** The files `side` has and `base` had not, by what they are. */
-function arrivalsOf(base: Tree, side: Tree): Map<string, string[]> {
+function arrivalsOf(base: TreeBlobs, side: TreeBlobs): Map<string, string[]> {
     const arrivals = new Map<string, string[]>();
 
     for (const path of side.keys()) {
@@ -47,7 +47,7 @@ function arrivalsOf(base: Tree, side: Tree): Map<string, string[]> {
 }
 
 /** What `side` moved: gone from where it was, and in exactly one new place under the same name. */
-function movesOf(base: Tree, side: Tree): Map<string, Move> {
+function movesOf(base: TreeBlobs, side: TreeBlobs): Map<string, Move> {
     const arrivals = arrivalsOf(base, side);
     const moves = new Map<string, Move>();
 

@@ -1,13 +1,13 @@
 import { run } from '../git/run.js';
 
 /** The files a commit holds: each path, relative to the root, with the id of its content. */
-export type Tree = ReadonlyMap<string, string>;
+export type TreeBlobs = ReadonlyMap<string, string>;
 
 /** The three sides of an open merge: what both came from, what this copy did and what arrived. */
-export type MergeTrees = { base: Tree; ours: Tree; theirs: Tree };
+export type MergeTrees = { base: TreeBlobs; ours: TreeBlobs; theirs: TreeBlobs };
 
 /** `<mode> <type> <id>\t<path>`, one entry for each null-terminated record. */
-async function treeOf(root: string, commit: string): Promise<Tree> {
+async function treeOf(root: string, commit: string): Promise<TreeBlobs> {
     const listing = await run(['ls-tree', '-r', '-z', '--full-tree', commit], root);
     const entries = listing.split('\0').filter((entry) => entry !== '');
 

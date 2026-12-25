@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { blobText } from '../../src/repo/blob-text.js';
 import { mergeRemote } from '../../src/repo/merge-remote.js';
-import { mergeTrees, type Tree } from '../../src/repo/merge-trees.js';
+import { mergeTrees, type TreeBlobs } from '../../src/repo/merge-trees.js';
 import { divergences, SEED, type Divergence } from '../support/diverge.js';
 import { withFixedIdentity } from '../support/git-environment.js';
 import { removeRepo } from '../support/repo.js';
@@ -20,7 +20,7 @@ afterEach(async () => {
 });
 
 /** The text of `path` on one side, or `null` when that side has no such file. */
-async function textIn(tree: Tree, path: string): Promise<string | null> {
+async function textIn(tree: TreeBlobs, path: string): Promise<string | null> {
     const id = tree.get(path);
 
     return id === undefined ? null : blobText(pair.mine, id);

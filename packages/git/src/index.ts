@@ -23,7 +23,7 @@ export { isPrivateEntry } from './repo/private-dir.js';
 export { restorePrivate, setPrivateAside, untrackPrivate } from './repo/keep-private.js';
 export { lastChange } from './repo/last-change.js';
 export { mergeRemote } from './repo/merge-remote.js';
-export { mergeTrees, type MergeTrees, type Tree } from './repo/merge-trees.js';
+export { mergeTrees, type MergeTrees, type TreeBlobs } from './repo/merge-trees.js';
 export { nameFirstBranch } from './repo/name-first-branch.js';
 export { pushBranch } from './repo/push-branch.js';
 export { recoverRepo } from './repo/recover-repo.js';

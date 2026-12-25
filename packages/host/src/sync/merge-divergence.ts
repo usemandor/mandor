@@ -71,9 +71,10 @@ async function mergeAndRecord(
 }
 
 /**
- * Closes a divergence with a commit of merge: what git joins by itself stays joined, and
- * `@mandor/merge` answers what git marks as a clash and what one side moved, file by file. Git
- * only gives the texts: a move is told by the name of what moved. What neither can decide is
+ * Closes a divergence with a commit of merge. What one side alone changed is taken as git left
+ * it; `@mandor/merge` decides, file by file, what both sides wrote, what git marks as a clash
+ * and what one side moved. Git only gives the texts: a move is told by the name of what moved.
+ * What neither can decide is
  * written provisionally with this side's version and kept as a record for a person. It runs
  * in the turn of the repo and over a clean tree, the way a step of synchronization calls it.
  *

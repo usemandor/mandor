@@ -20,6 +20,21 @@ describe('which files of a merge are decided by it (merge-cases)', () => {
         expect(mergeCases(trees, stays, [])).toEqual([]);
     });
 
+    it('takes a file of the work both sides wrote, clash or not', () => {
+        const trees = { base: held(ITEM, '1'), ours: held(ITEM, '2'), theirs: held(ITEM, '3') };
+
+        expect(mergeCases(trees, stays, [])).toHaveLength(1);
+    });
+
+    it('leaves to git a file that is no work, and what both wrote alike', () => {
+        const other = 'workspaces/pagos/notes.bin';
+        const trees = { base: held(other, '1'), ours: held(other, '2'), theirs: held(other, '3') };
+        const alike = { base: held(ITEM, '1'), ours: held(ITEM, '2'), theirs: held(ITEM, '2') };
+
+        expect(mergeCases(trees, stays, [])).toEqual([]);
+        expect(mergeCases(alike, stays, [])).toEqual([]);
+    });
+
     it('takes what git marked as a clash', () => {
         const trees = { base: held(ITEM, '1'), ours: held(ITEM, '2'), theirs: held(ITEM, '3') };
 
