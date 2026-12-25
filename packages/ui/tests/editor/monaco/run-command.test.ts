@@ -55,7 +55,7 @@ describe('laying out the text of an editor', () => {
         await runCommand(xml, 'format');
         await runCommand(html, 'format');
 
-        expect(xml.getValue()).toBe('<a>\n    <b x="1">t</b>\n    <c />\n</a>');
+        expect(xml.getValue()).toBe('<a>\n    <b x="1">t</b>\n    <c/>\n</a>');
         expect(html.getValue()).toBe(
             '<!doctype html>\n<html>\n    <head>\n        <title>t</title>\n    </head>\n    <body>\n        <p>x</p>\n    </body>\n</html>',
         );
@@ -69,7 +69,7 @@ describe('laying out the text of an editor', () => {
         shown.setValue('<a><b/><c/></a>');
 
         await expect(running).resolves.toBe(true);
-        expect(shown.getValue()).toBe('<a>\n    <b />\n    <c />\n</a>');
+        expect(shown.getValue()).toBe('<a>\n    <b/>\n    <c/>\n</a>');
     });
 
     it('does not touch a text that keeps changing while it is laid out', async () => {
