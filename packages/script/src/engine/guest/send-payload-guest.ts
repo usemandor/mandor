@@ -114,9 +114,9 @@ function rawType(body) {
 }
 
 function rawBody(body) {
-    const written = body.raw !== undefined && body.raw !== null;
+    const holdsRaw = body.raw !== undefined && body.raw !== null;
 
-    return written ? { text: show(body.raw), type: rawType(body) } : { text: undefined };
+    return holdsRaw ? { text: show(body.raw), type: rawType(body) } : { text: undefined };
 }
 
 function formText(value) {
