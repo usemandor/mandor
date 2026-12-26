@@ -136,9 +136,26 @@ An agent allowed secrets can send them to any url it writes in a request: allow 
 trust the agent with them. Whatever comes back to it reads `[redacted]` in place of a secret,
 however the server echoed it.
 
-The `mandor` skill teaches the agent this CLI and the server: how to find, register, import,
-run and test, and what never to ask for. Install it from [skills.sh](https://skills.sh) like any
-skill, in the project or with `-g` for all of them:
+### Claude Code plugin
+
+The `mandor` plugin brings the server and the skill together. In Claude Code:
+
+```
+/plugin install mandor --marketplace usemandor/mandor
+```
+
+It asks what the agent may do, one of the `--permission` values above; change it later with
+`/plugin configure mandor@usemandor`. Claude Code older than 2.1.275:
+`claude plugin marketplace add usemandor/mandor`, then `claude plugin install mandor@usemandor`.
+
+The server it starts is `npx -y @usemandor/cli mcp`: a `@usemandor/cli` installed in the project
+takes its place.
+
+### The skill alone
+
+The `mandor` skill teaches the agent this CLI and the server: how to build and document an API,
+register, import, run, test and export, and what never to ask for. Install it from
+[skills.sh](https://skills.sh) like any skill, in the project or with `-g` for all of them:
 
 ```sh
 npx skills add usemandor/mandor

@@ -216,8 +216,17 @@ Nothing reaches the network unless you allow it:
 | `--allow-secrets-env` | send secrets, read from `MANDOR_VAR_<NAME>` of the server         |
 | `--allow-scripts`     | run the scripts and tests of what it sends                        |
 
-The value of a secret never reaches the agent. The `mandor` skill teaches the agent to work with
-Mandor; install it from [skills.sh](https://skills.sh), with `-g` for every project:
+Or say it all in one value: `--permission write`, `send`, `test` or `test-secrets`. The value of
+a secret never reaches the agent.
+
+In Claude Code, the `mandor` plugin installs the server and the skill that teaches the agent to
+work with Mandor, and asks what the agent may do:
+
+```
+/plugin install mandor --marketplace usemandor/mandor
+```
+
+Any other agent: install the skill from [skills.sh](https://skills.sh), with `-g` for every project:
 
 ```sh
 npx skills add usemandor/mandor
