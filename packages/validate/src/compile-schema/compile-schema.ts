@@ -4,7 +4,10 @@ import { compiledSchema, type CompiledSchema } from '../compiled-schema/compiled
 import { schemaPlacesOf } from '../schema-places/schema-places.js';
 import { loadedSchemaChecker, loadSchemaChecker } from '../schema-checker/schema-checker.js';
 
+import { isRecord } from '../validate-value/schema-issue.js';
+
 import { withPatternFlags } from './pattern-flags.js';
+import { loopsInPlace } from './self-reference.js';
 
 /**
  * What reading a schema text ends in: either a schema ready to check values, or why the text
@@ -22,6 +25,9 @@ const CACHE_LIMIT = 32;
 const cache = new Map<string, CompiledSchema>();
 
 const WAITING = { ok: false, waiting: true } as const;
+
+const ENDLESS =
+    'the schema refers to itself without moving into the value, so nothing can be checked against it';
 
 export function compileSchema(source: string): CompileSchemaResult {
     const kept = recalled(source);
@@ -53,7 +59,7 @@ export function compileSchema(source: string): CompileSchemaResult {
     // The checker names the part that refused by the object itself: the places are found in the
     // same copy the node is built from, or two parts written alike take each other's place.
     const flagged = withPatternFlags(parsed);
-    const node = checker.nodeOf(flagged);
+    const node = nodeFor(checker, flagged);
 
     if (typeof node === 'string') {
         return { ok: false, message: node };
@@ -64,6 +70,16 @@ export function compileSchema(source: string): CompileSchemaResult {
     remember(source, schema);
 
     return { ok: true, schema };
+}
+
+/** The node that checks values against a schema, or why the schema cannot check any. */
+function nodeFor(checker: NonNullable<ReturnType<typeof loadedSchemaChecker>>, schema: unknown) {
+    const node = checker.nodeOf(schema);
+
+    // The checker takes a schema that loops and runs out of stack on the first value it is given.
+    const endless = typeof node !== 'string' && isRecord(schema) && loopsInPlace(schema);
+
+    return endless ? ENDLESS : node;
 }
 
 /** The schema read before from the same text, made the newest of the cache again. */
