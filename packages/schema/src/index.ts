@@ -263,6 +263,8 @@ export {
     uniqueExampleName,
     withExamplesApart,
 } from './request/example-keys.js';
+export { statusMatches } from './request/status-matches.js';
+export { answeringExamples, type AnsweringExample } from './request/answering-examples.js';
 export { typedRequestLines, type TextMemory } from './request/typed-request-lines.js';
 export { unchangedEdges } from './request/unchanged-edges.js';
 export type { RequestLine } from './request/request-line.js';

@@ -1,6 +1,6 @@
-import type { RequestExample, RequestLine } from '@mandor/schema';
-
-import { statusMatches } from './compare-status.js';
+import type { RequestExample } from './request-example.js';
+import type { RequestLine } from './request-line.js';
+import { statusMatches } from './status-matches.js';
 
 /** An example a response may stand for, with the key that names it among those of its request. */
 export type AnsweringExample = { example: RequestExample; key: string };

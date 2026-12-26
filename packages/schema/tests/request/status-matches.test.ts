@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { statusMatches } from '../../../../../../src/renderer/features/requests/lib/compare/compare-status.js';
+import { statusMatches } from '../../src/request/status-matches.js';
 
-describe('the status of a comparison (compare-status)', () => {
+describe('the statuses an example covers (statusMatches)', () => {
     it('lets default match any status', () => {
         expect(statusMatches('default', 503)).toBe(true);
     });

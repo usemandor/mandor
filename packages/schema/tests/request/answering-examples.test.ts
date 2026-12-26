@@ -1,7 +1,8 @@
-import type { RequestExample, RequestLine } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import { answeringExamples } from '../../../../../../src/renderer/features/requests/lib/compare/answering-examples.js';
+import { answeringExamples } from '../../src/request/answering-examples.js';
+import type { RequestExample } from '../../src/request/request-example.js';
+import type { RequestLine } from '../../src/request/request-line.js';
 
 function line(key: string, value: string, enabled = true): RequestLine {
     return { enabled, key, value };

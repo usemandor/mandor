@@ -1,6 +1,12 @@
 import { exampleResource, itemPartsOf } from '@mandor/collections';
 import { useOffReasons } from '@mandor/i18n';
-import { exampleKeys, type HttpResponse, type SendableBase } from '@mandor/schema';
+import {
+    answeringExamples,
+    type AnsweringExample,
+    exampleKeys,
+    type HttpResponse,
+    type SendableBase,
+} from '@mandor/schema';
 import { originName, useKeepTab, useResourceSection } from '@mandor/shell';
 import { useDraftState, useSchemaChecker } from '@mandor/ui';
 import { keepingStrictness, payloadState } from '@mandor/validate';
@@ -9,7 +15,6 @@ import { useStore } from 'zustand';
 
 import type { AnswerSchema } from '../../../response/ResponseSchema.js';
 import { answerVerdict } from '../lib/compare/answer-verdict.js';
-import { answeringExamples, type AnsweringExample } from '../lib/compare/answering-examples.js';
 import { editExampleSchema } from '../lib/example-draft-write.js';
 import { bodyUnread, textOfResponse } from '../lib/example-of.js';
 import { generatedSchema } from '../lib/example-schema.js';
