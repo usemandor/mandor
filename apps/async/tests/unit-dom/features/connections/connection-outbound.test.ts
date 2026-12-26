@@ -105,6 +105,18 @@ describe('the connections of this app as somewhere an item can go', () => {
         expect(start).toHaveBeenCalledWith(expect.objectContaining({ connectionId: 'beta' }));
     });
 
+    /** Nothing goes through a connection waiting for its next attempt: choosing it dials now. */
+    it('opens a connection that is reconnecting, and lists it as not up', async () => {
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+
+        vi.spyOn(asyncBridge.ws, 'operationStart').mockResolvedValue(success({}));
+        connectionsStore.getState().setConnectionState('alpha', 'reconnecting');
+
+        expect(connectionOutbound().targets()[0]?.live).toBe(false);
+        expect(await connectionOutbound().startOperation('alpha', OPERATION)).toBe(true);
+        expect(open).toHaveBeenCalledWith(expect.objectContaining({ connectionId: 'alpha' }));
+    });
+
     it('starts no operation when the socket refused to come up, or the connection is not here', async () => {
         const start = vi.spyOn(asyncBridge.ws, 'operationStart');
 

@@ -3,14 +3,12 @@ import { WebSocket, type RawData } from 'ws';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
 import { startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
+import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { WsClientError } from './ws-client-error.js';
 import type { AsyncClientEvents } from './async-client.js';
 import type { WsClientState } from './ws-client-state.js';
-
-/** How long a server has to answer the closing frame before the socket is let go. */
-const CLOSE_ANSWER_MS = 5_000;
 
 /**
  * One socket: open, send, close, and a report of everything that happens. The client
@@ -21,7 +19,6 @@ export class WsClient {
     private socket: WebSocket | undefined;
     private current: WsClientState = 'idle';
     private stopKeepalive: (() => void) | undefined;
-    private closeTimer: ReturnType<typeof setTimeout> | undefined;
     /** Ends the tunnel to a proxy of the attempt in flight, which waits on it with no clock. */
     private attempt: AbortController | undefined;
 
@@ -53,11 +50,7 @@ export class WsClient {
 
         this.attempt = attempt;
 
-        const socket = new WebSocket(
-            url,
-            this.options.subprotocols ?? [],
-            dialOptionsOf(this.options, attempt.signal),
-        );
+        const socket = this.dial(url, attempt.signal);
 
         // Pin the default explicitly: `asBuffer` relies on frames arriving as Buffer.
         socket.binaryType = 'nodebuffer';
@@ -77,6 +70,25 @@ export class WsClient {
         socket.on('close', (code: number, reason: Buffer) => {
             this.handleClose(code, reason);
         });
+    }
+
+    /**
+     * The socket of one attempt. `ws` refuses a header or a subprotocol by throwing, so what was
+     * said connecting says here that it ended.
+     */
+    private dial(url: URL, signal: AbortSignal): WebSocket {
+        const { headers, subprotocols } = offerOf(this.options.headers, this.options.subprotocols);
+
+        try {
+            return new WebSocket(
+                url,
+                subprotocols,
+                dialOptionsOf({ ...this.options, headers }, signal),
+            );
+        } catch (error) {
+            this.setState('closed');
+            throw error;
+        }
     }
 
     /**
@@ -112,12 +124,16 @@ export class WsClient {
 
         // A graceful close needs an established socket; an attempt still in flight is aborted.
         if (wasOpen) {
-            this.closeGracefully(code, reason);
+            this.socket?.close(code, reason);
 
             return;
         }
 
-        // The person cancelled: the error the abort raises is not a failure, and would show one.
+        this.cancelAttempt();
+    }
+
+    /** The person cancelled: the error the abort raises is not a failure, and would show one. */
+    private cancelAttempt(): void {
         this.socket?.removeAllListeners('error');
         this.socket?.on('error', () => undefined);
         this.attempt?.abort();
@@ -126,7 +142,6 @@ export class WsClient {
 
     dispose(): void {
         this.stopBeating();
-        clearTimeout(this.closeTimer);
         this.socket?.removeAllListeners();
 
         const socket = this.socket;
@@ -175,23 +190,6 @@ export class WsClient {
         });
         socket.once('close', () => {
             clearTimeout(timer);
-        });
-    }
-
-    /**
-     * A server on a dead link never answers the closing frame, and `ws` waits half a minute for it
-     * while the window shows the line closing. Past a few seconds the socket goes as a dropped
-     * line does, and what watches it sees the close.
-     */
-    private closeGracefully(code: number, reason: string): void {
-        const socket = this.socket;
-
-        socket?.close(code, reason);
-        this.closeTimer = setTimeout(() => {
-            socket?.terminate();
-        }, CLOSE_ANSWER_MS);
-        socket?.once('close', () => {
-            clearTimeout(this.closeTimer);
         });
     }
 

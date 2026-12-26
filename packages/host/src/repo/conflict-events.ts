@@ -1,3 +1,5 @@
+import { hasConflict } from '@mandor/store-fs';
+
 const listeners = new Set<(root: string, path: string) => void>();
 
 /** Hears every clash a write or a merge recorded: the repo and the path of the file. */
@@ -33,6 +35,16 @@ export function onConflictsChanged(listener: (root: string) => void): () => void
 export function announceConflictsChanged(root: string): void {
     for (const listener of changes) {
         listener(root);
+    }
+}
+
+/**
+ * Tells the listeners the clashes changed when the file written is one a clash waits on: its
+ * questions may be other ones now, so whoever shows them reads them again.
+ */
+export async function announceIfClashed(root: string, path: string): Promise<void> {
+    if (await hasConflict(root, path)) {
+        announceConflictsChanged(root);
     }
 }
 

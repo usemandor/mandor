@@ -43,7 +43,7 @@ afterEach(() => {
 describe('leaving a sheet for a connection', () => {
     /** A connection that did not take the item leaves the reader where they were. */
     it('keeps the sheet when the connection ends up without the item', async () => {
-        await openHere(FROM, 'gone');
+        await openHere(FROM, 'gone', vi.fn());
 
         expect(opened).toEqual(['gone']);
         expect(selectGroupOfTab(shellStore.getState(), RESOURCE)).toBe(ROOT_GROUP_ID);
@@ -68,7 +68,7 @@ describe('leaving a sheet for a connection', () => {
         scheduleMessageWrite(RESOURCE, { ...message, kind: 'message' }, () => {
             noteFailedWrite(RESOURCE);
         });
-        await openHere(FROM, 'gone');
+        await openHere(FROM, 'gone', vi.fn());
 
         expect(write).toHaveBeenCalled();
         expect(opened).toEqual([]);

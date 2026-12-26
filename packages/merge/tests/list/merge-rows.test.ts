@@ -169,3 +169,15 @@ describe('the rows as the merge of a list hands them over', () => {
         expect(picked).toEqual({ value: [{ id: 'a', x: 2 }], conflicts: [] });
     });
 });
+
+describe('the order of the rows only one side moved', () => {
+    it('keeps the order theirs gave with the edit of ours', () => {
+        const other = header('Other', '2');
+        const result = merged([ID, other], [header('X-Id', '9'), other], [other, ID]);
+
+        expect(result).toEqual({
+            value: { headers: [other, header('X-Id', '9')] },
+            conflicts: [],
+        });
+    });
+});

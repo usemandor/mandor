@@ -1,5 +1,5 @@
 import { success, type ListedDoc } from '@mandor/ipc';
-import { bridge } from '@mandor/shell';
+import { bridge, shellStore } from '@mandor/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { docsStore } from '../src/docs-store.js';
@@ -8,6 +8,7 @@ import { loadDocs } from '../src/lib/load-docs.js';
 afterEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
+    shellStore.getState().reset();
 });
 
 describe('loadDocs', () => {
@@ -32,5 +33,20 @@ describe('loadDocs', () => {
         await left;
 
         expect(docsStore.getState().docs).toEqual([{ name: 'opened.md', title: 'Opened' }]);
+    });
+
+    /** A write of the workspace left behind lists its docs again, last of all. */
+    it('leaves the open workspace alone when another is read again after it', async () => {
+        vi.spyOn(bridge.doc, 'list').mockImplementation(({ workspaceId }) =>
+            Promise.resolve(success([{ name: `${workspaceId}.md`, title: workspaceId }])),
+        );
+        shellStore.setState({ activeWorkspaceId: 'opened' });
+
+        const opened = loadDocs('opened');
+        const left = loadDocs('left');
+
+        await Promise.all([opened, left]);
+
+        expect(docsStore.getState().docs).toEqual([{ name: 'opened.md', title: 'opened' }]);
     });
 });

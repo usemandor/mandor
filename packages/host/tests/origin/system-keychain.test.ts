@@ -25,6 +25,7 @@ function outbox(): NoticeOutbox & { raised: unknown[][] } {
         raise: (...notice) => {
             raised.push(notice);
         },
+        heard: () => undefined,
         list: () => [],
     };
 }

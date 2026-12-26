@@ -38,6 +38,7 @@ function show({
             environmentId={null}
             inheritable={inheritable}
             inheritedLabel="The workspace carries the auth that applies."
+            level="requests"
             onChange={onChange}
             onVariablesChange={() => undefined}
             parentPath={null}

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
 import {
     DEFAULT_HEX_ROW_WIDTH,
@@ -7,6 +7,7 @@ import {
     HEX_ROW_WIDTHS,
     type HexRowWidth,
 } from '../../editor/hex-dump.js';
+import { useRemembered } from '../../hooks/useRemembered.js';
 import { IconButton } from '../button/IconButton.js';
 import { Select } from '../input/Select.js';
 import { CodeEditor } from './CodeEditor.js';
@@ -27,6 +28,8 @@ type HexViewProps = {
     limit: number;
     /** The document, not the view: the dump of one frame is kept under its own key. */
     modelKey: string;
+    /** Puts the dump on the clipboard. Who mounts the view can tell a refusal; this cannot. */
+    onCopy: (text: string) => void;
 };
 
 const WIDTH_OPTIONS = HEX_ROW_WIDTHS.map((width) => ({
@@ -41,9 +44,12 @@ const WIDTH_OPTIONS = HEX_ROW_WIDTHS.map((width) => ({
  * nobody reads by hand. What the band decides is the view's, not the frame's: the bytes are what
  * arrived, and nothing here writes them.
  */
-export function HexView({ bytes, labels, limit, modelKey }: HexViewProps): ReactNode {
-    const [bytesPerRow, setBytesPerRow] = useState<HexRowWidth>(DEFAULT_HEX_ROW_WIDTH);
-    const [text, setText] = useState(true);
+export function HexView({ bytes, labels, limit, modelKey, onCopy }: HexViewProps): ReactNode {
+    const [bytesPerRow, setBytesPerRow] = useRemembered<HexRowWidth>(
+        `hex-width:${modelKey}`,
+        DEFAULT_HEX_ROW_WIDTH,
+    );
+    const [text, setText] = useRemembered(`hex-text:${modelKey}`, true);
     const dump = useMemo(
         () => hexDump(bytes.subarray(0, limit), { ascii: text, bytesPerRow }),
         [bytes, bytesPerRow, limit, text],
@@ -76,7 +82,7 @@ export function HexView({ bytes, labels, limit, modelKey }: HexViewProps): React
                     icon="copy"
                     label={labels.copy}
                     onClick={() => {
-                        void navigator.clipboard.writeText(dump);
+                        onCopy(dump);
                     }}
                 />
             </div>

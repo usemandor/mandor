@@ -1,5 +1,7 @@
 import type { TreeLine } from '@mandor/ui';
 
+import { isJsonNumber, nameText, numberText, readJsonInOrder } from './written-json.js';
+
 /** One line of a JSON document read as a table: the name or the index, and what it holds. */
 export type JsonEntry = {
     key: string;
@@ -15,7 +17,7 @@ export type JsonScalarKind = 'boolean' | 'null' | 'number' | 'string';
 /** The document a text holds, or `undefined` when the text is not JSON. */
 export function parsedJson(text: string): { value: unknown } | undefined {
     try {
-        return { value: JSON.parse(text) as unknown };
+        return { value: readJsonInOrder(text) };
     } catch {
         return undefined;
     }
@@ -35,7 +37,7 @@ export function entriesOf(value: unknown): JsonEntry[] | null {
         return null;
     }
 
-    return Object.entries(value).map(([key, each]) => ({ key, value: each }));
+    return Object.entries(value).map(([name, each]) => ({ key: nameText(name), value: each }));
 }
 
 /** The step a name adds to the id of a line, escaped so no name reads as two steps. */
@@ -96,15 +98,18 @@ export function containerMark(value: Record<string, unknown> | unknown[]): strin
 
 const KIND_OF_TYPE: Readonly<Record<string, JsonScalarKind>> = {
     boolean: 'boolean',
-    number: 'number',
     string: 'string',
 };
 
 export function scalarKindOf(value: unknown): JsonScalarKind {
-    return KIND_OF_TYPE[typeof value] ?? 'null';
+    return isJsonNumber(value) ? 'number' : (KIND_OF_TYPE[typeof value] ?? 'null');
 }
 
 /** A value that holds nothing else, as it reads: text without its quotes, the rest as JSON. */
 export function scalarText(value: unknown): string {
+    if (isJsonNumber(value)) {
+        return numberText(value);
+    }
+
     return typeof value === 'string' ? value : JSON.stringify(value);
 }

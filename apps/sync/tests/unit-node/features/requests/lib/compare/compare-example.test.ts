@@ -4,7 +4,11 @@ import {
     compareExample,
     violationsAgainst,
 } from '../../../../../../src/renderer/features/requests/lib/compare/compare-example.js';
-import { httpResponseWith, textBody } from '../../../../../unit-dom/support/http-response.js';
+import {
+    httpResponseWith,
+    STORED_BODY,
+    textBody,
+} from '../../../../../unit-dom/support/http-response.js';
 
 const EXAMPLE = {
     body: '{"id":1,"token":"a"}',
@@ -139,5 +143,36 @@ describe('an example against a response (compare-example)', () => {
         expect(violationsAgainst(result, schema)).toHaveLength(1);
         expect(violationsAgainst(result, '{"type": "object"}')).toEqual([]);
         expect(violationsAgainst(undefined, schema)).toEqual([]);
+    });
+});
+
+const BYTES_BODY = { data: 'AAAA', encoding: 'base64', kind: 'inline' } as const;
+
+describe('a body that was not read: it went to disk, or came as bytes', () => {
+    it.each([
+        ['on disk', STORED_BODY],
+        ['as bytes', BYTES_BODY],
+    ])('is neither the expected one nor different from it: %s', (_name, body) => {
+        const response = httpResponseWith({ body, status: 200 });
+        const result = compareExample(EXAMPLE, response, '{"required": ["id"]}');
+
+        expect(result.unread).toBe(true);
+        expect(result.quiet).toBe(false);
+        expect(result.count).toBe(0);
+        expect(result.valuesDiffer).toBe(false);
+        expect(result.violations).toEqual([]);
+    });
+
+    it('still tells the status apart', () => {
+        const response = httpResponseWith({ body: STORED_BODY, status: 404 });
+
+        expect(compareExample(EXAMPLE, response)).toMatchObject({ count: 1, valuesDiffer: true });
+    });
+
+    it('is not so of a text, nor of no body at all', () => {
+        expect(compareExample(EXAMPLE, httpResponseWith({ body: null })).unread).toBe(false);
+        expect(compareExample(EXAMPLE, httpResponseWith({ body: textBody('') })).unread).toBe(
+            false,
+        );
     });
 });

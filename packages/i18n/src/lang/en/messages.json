@@ -1,7 +1,6 @@
 {
     "description": "Description",
     "descriptionEditor": "Description editor",
-    "eventLabel": "Event",
     "keep": "Keep message",
     "kept": "Kept in the collections",
     "nameLabel": "Name of the message",

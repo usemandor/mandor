@@ -1,6 +1,7 @@
 import type { RepoChange } from '@mandor/git';
 import {
     CHANNELS,
+    CONNECTION_EDITABLE_FIELDS,
     connectionCreateRequestSchema,
     connectionDeleteRequestSchema,
     connectionListRequestSchema,
@@ -32,6 +33,7 @@ import {
     readTextOrNull,
     updateConnection as editConnection,
     type ConnectionPatch,
+    connectionsDir,
 } from '@mandor/store-fs';
 
 /**
@@ -77,7 +79,7 @@ function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(connectionListRequestSchema, async (root, { workspaceId }) => {
         const { connections, warnings } = await readConnections(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings);
+        reportUnreadable(notices, logger, warnings, connectionsDir(root, workspaceId));
 
         for (const { id } of connections) {
             const text = await readTextOrNull(connectionFile(root, workspaceId, id));
@@ -154,26 +156,6 @@ const deleteChannel = rootedHandler(
 );
 
 /**
- * The fields of a connection the renderer may edit. The id is opaque and names the file: it is
- * not here, because it is never an edit.
- */
-const EDITABLE_FIELDS = [
-    'name',
-    'transport',
-    'url',
-    'headers',
-    'params',
-    'description',
-    'auth',
-    'environmentId',
-    'websocket',
-    'socketio',
-    'retry',
-    'keepalive',
-    'scripts',
-] as const;
-
-/**
  * Keeps only the fields the renderer actually sent. Zod spells an absent field as `undefined`,
  * and an `undefined` that reaches the store is not the same as an absent one: on an edit it
  * would erase the value on disk, and on a create it would step over the default the domain owns.
@@ -181,7 +163,7 @@ const EDITABLE_FIELDS = [
 function edited(changes: ConnectionChanges): ConnectionPatch {
     const result: ConnectionPatch = {};
 
-    for (const field of EDITABLE_FIELDS) {
+    for (const field of CONNECTION_EDITABLE_FIELDS) {
         const value = changes[field];
 
         if (value !== undefined) {

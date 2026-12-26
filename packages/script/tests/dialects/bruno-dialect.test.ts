@@ -60,6 +60,13 @@ describe('BRUNO_DIALECT', () => {
         );
     });
 
+    it('leaves the loose expect marked when its chain has a word mandor has not', () => {
+        expect(translateScript('expect(a).to.be.empty;')).toMatchObject({
+            text: 'expect(a).to.be.empty;',
+            untranslated: [{ translatable: false }],
+        });
+    });
+
     it('writes the loose test and expect on mandor', () => {
         expect(
             translated('test("ok", function () {\n    expect(res.status).to.equal(200);\n});'),

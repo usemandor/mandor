@@ -118,3 +118,44 @@ test('gives a new message its type, its event and its ack before there is a conn
         await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
     }
 });
+
+/** The box of a part of the sheet, which is on screen by then. */
+async function boxOf(sheet: Locator, part: string) {
+    const box = await sheet.locator(`[data-part="${part}"]`).boundingBox();
+
+    return box ?? { height: 0, y: 0 };
+}
+
+test('keeps the parts of an operation right under its name, whatever room is left', async () => {
+    const sandbox = await makeSandbox();
+    let running: ElectronApplication | undefined;
+
+    try {
+        const launched = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
+        const page = launched.page;
+
+        running = launched.app;
+        await expectFirstRun(page);
+        await createEvent(page, ITEM, 'New GraphQL operation');
+        await page.getByRole('treeitem', { name: ITEM }).click();
+
+        const sheet = page.getByRole('article', { name: ITEM });
+
+        await expect(sheet.locator('[data-part="sheet-code"]')).toBeVisible();
+
+        const header = await boxOf(sheet, 'sheet-header');
+        const parts = await boxOf(sheet, 'sheet-parts');
+        const column = await boxOf(sheet, 'sheet-page');
+
+        expect(parts.y - (header.y + header.height)).toBeLessThan(32);
+        expect(header.height).toBeLessThan(64);
+        // Written parts take half of the column: a taller window gives more room to type in.
+        expect(parts.height).toBeGreaterThan(column.height * 0.45);
+    } finally {
+        if (running !== undefined) {
+            await running.close();
+        }
+
+        await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
+    }
+});

@@ -34,8 +34,11 @@ describe('the check main requires of the workflow that gates a change (gate)', (
         ['a job its condition skipped', { a: 'success', b: 'skipped' }, 0, ''],
         ['a failed job', { a: 'success', 'e2e-windows': 'failure' }, 1, 'e2e-windows: failure'],
         ['a cancelled job', { a: 'cancelled', b: 'success' }, 1, 'a: cancelled'],
+        ['a job no machine took', { a: 'success', b: 'abandoned' }, 1, 'b: abandoned'],
+        ['a result GitHub has yet to invent', { a: 'success', b: 'lost' }, 1, 'b: lost'],
+        ['a job that says nothing', { a: 'success', b: undefined }, 1, 'b: undefined'],
     ])(
-        'passes the gate for %s only when none failed or was cancelled',
+        'answers for %s, and passes only when every job passed or was skipped',
         (_, results, status, named) => {
             const step = workflow.jobs.gate.steps.find((each) => each.run !== undefined);
             const script = step.run.match(/^node -e "([\s\S]+)"\s*$/u)?.[1];

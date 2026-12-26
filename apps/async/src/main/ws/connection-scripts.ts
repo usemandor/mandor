@@ -55,10 +55,13 @@ const SEND_EVENT: Record<ConnectionTransport, { event?: string }> = {
 /** `onMessage` has no `sendRequest`: a frame never starts a request. */
 const SENDS_REQUESTS: Record<ConnectionEvent, boolean> = { onConnect: true, onMessage: false };
 
-/** A window of one second: at most `limit` sends in it, the rest dropped. */
+/**
+ * A window of one second: at most `limit` sends in it, the rest dropped. The second is measured
+ * on a clock nobody sets: with the one of the machine set back, the window would not pass.
+ */
 export function newSendRate(
     limit: number = SCRIPT_LIMITS.socketSendsPerSecond,
-    now: () => number = Date.now,
+    now: () => number = () => performance.now(),
 ): SendRate {
     let start = now();
     let count = 0;

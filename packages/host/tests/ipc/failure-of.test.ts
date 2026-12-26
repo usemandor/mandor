@@ -5,6 +5,7 @@ import { FileReadError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 import { describe, expect, it } from 'vitest';
 
+import { FolderGoneError } from '../../src/collection/folder-gone-error.js';
 import { ConflictOpenError } from '../../src/conflict/conflict-open-error.js';
 import { failureOf } from '../../src/ipc/failure-of.js';
 import { OriginForeignError } from '../../src/origin/origin-foreign-error.js';
@@ -49,6 +50,10 @@ describe('the refusal a thrown error becomes', () => {
 
         expect(foreign.error.code).toBe('origin-foreign');
         expect(silent.error.code).toBe('origin-unreachable');
+    });
+
+    it('says a write to a folder that is gone found nothing', () => {
+        expect(failureOf(new FolderGoneError()).error.code).toBe('not-found');
     });
 
     it('tells a clash closed with questions left from any other refusal', () => {

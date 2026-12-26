@@ -8,6 +8,7 @@ export type NoticeRaisedHandler = (push: NoticePush) => void;
 export function defaultNotice(handlers: Set<NoticeRaisedHandler>): NoticeArea {
     return {
         list: () => Promise.resolve(success([])),
+        heard: () => Promise.resolve(success({})),
         onRaised: (handler) => {
             handlers.add(handler);
 

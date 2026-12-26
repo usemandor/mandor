@@ -1,7 +1,9 @@
 import type { SavedGraphqlSchemaEntry } from '@mandor/schema';
 import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
 import { MenuItem, MenuSeparator } from '@mandor/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+
+import { savedSchemasRevision, subscribeSavedSchemas } from '../../lib/saved-schemas-revision.js';
 
 type SavedSchemaItemsProps = {
     /** The schema the request reads, checked in the list; `undefined`: none of these. */
@@ -20,6 +22,7 @@ const NONE: readonly SavedGraphqlSchemaEntry[] = [];
 export function SavedSchemaItems({ chosen, onChoose, workspaceId }: SavedSchemaItemsProps) {
     const fail = useFailureToast();
     const [entries, setEntries] = useState(NONE);
+    const revision = useSyncExternalStore(subscribeSavedSchemas, savedSchemasRevision);
 
     useEffect(() => {
         let live = true;
@@ -43,7 +46,7 @@ export function SavedSchemaItems({ chosen, onChoose, workspaceId }: SavedSchemaI
         return () => {
             live = false;
         };
-    }, [fail, workspaceId]);
+    }, [fail, revision, workspaceId]);
 
     if (entries.length === 0) {
         return null;

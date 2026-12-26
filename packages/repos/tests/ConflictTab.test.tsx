@@ -1,5 +1,5 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { failure, success } from '@mandor/ipc';
+import { failure, success, type ConflictChoice, type ConflictDetail } from '@mandor/ipc';
 import { bridge, conflictResource, conflictTabId, TabProvider } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { diffEditorAt } from '@mandor/ui/testing/diff-editors-in';
@@ -36,7 +36,22 @@ async function openTab(): Promise<void> {
 }
 
 function choicesOfTab() {
-    return conflictDrafts.getState().choices[TAB];
+    const answers = Object.entries(conflictDrafts.getState().answers[TAB] ?? {});
+
+    return Object.fromEntries(answers.map(([id, each]) => [id, each.choice]));
+}
+
+function answer(itemId: string, choice: ConflictChoice): void {
+    conflictDrafts.getState().choose(TAB, itemId, choice, 'first');
+}
+
+/** The clash read again after the Accept of this copy was typed over. */
+function withAccept(stamp: string): ConflictDetail {
+    const conflicts = REQUEST_CLASH.conflicts.map((each) =>
+        each.id === 'headers/Accept#0' ? { ...each, stamp } : each,
+    );
+
+    return { ...REQUEST_CLASH, conflicts };
 }
 
 describe('the tab of a conflict (ConflictTab)', () => {
@@ -135,9 +150,9 @@ describe('the tab of a conflict (ConflictTab)', () => {
 
         await openTab();
         act(() => {
-            conflictDrafts.getState().choose(TAB, 'headers/Accept#0', { pick: 'ours' });
-            conflictDrafts.getState().choose(TAB, 'headers/X-Trace#0', { pick: 'theirs' });
-            conflictDrafts.getState().choose(TAB, 'body/content', { text: 'mine\n' });
+            answer('headers/Accept#0', { pick: 'ours' });
+            answer('headers/X-Trace#0', { pick: 'theirs' });
+            answer('body/content', { text: 'mine\n' });
         });
         await screen.findByText('All resolved');
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -151,7 +166,53 @@ describe('the tab of a conflict (ConflictTab)', () => {
                 'headers/X-Trace#0': { pick: 'theirs' },
             },
             id: REQUEST_CLASH.id,
+            seen: {
+                'body/content': 'first',
+                'headers/Accept#0': 'first',
+                'headers/X-Trace#0': 'first',
+            },
         });
+    });
+
+    /** The entity was edited in its own tab: the old answer was to another question. */
+    it('asks again about a question that changed, and keeps the answers of the rest', async () => {
+        let changed: Parameters<typeof bridge.conflict.onChanged>[0] = () => undefined;
+        const read = vi.spyOn(bridge.conflict, 'read').mockResolvedValue(success(REQUEST_CLASH));
+        const resolve = vi.spyOn(bridge.conflict, 'resolve').mockResolvedValue(success({}));
+
+        vi.spyOn(bridge.conflict, 'onChanged').mockImplementation((listener) => {
+            changed = listener;
+
+            return () => undefined;
+        });
+        await openTab();
+        act(() => {
+            answer('headers/Accept#0', { pick: 'ours' });
+            answer('headers/X-Trace#0', { pick: 'theirs' });
+            answer('body/content', { pick: 'ours' });
+        });
+        read.mockResolvedValue(success(withAccept('second')));
+        act(() => {
+            changed({});
+        });
+
+        expect(await screen.findByText('1 unresolved')).toBeInTheDocument();
+        expect(screen.getByRole('checkbox', { name: 'Use mine for Accept' })).not.toBeChecked();
+
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Use incoming for Accept' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Resolve' }));
+
+        expect(await screen.findByText('Conflict resolved')).toBeInTheDocument();
+        expect(resolve).toHaveBeenCalledWith(
+            expect.objectContaining({
+                seen: {
+                    'body/content': 'first',
+                    'headers/Accept#0': 'second',
+                    'headers/X-Trace#0': 'first',
+                },
+            }),
+        );
     });
 
     it('keeps this copy when asked, without the answers', async () => {

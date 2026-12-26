@@ -1,19 +1,23 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { startEchoServer, type EchoServer } from '../support/echo-server.js';
 import { startGraphqlServer, type GraphqlServer } from '../support/graphql-server.js';
 import { speakLegacy } from '../support/legacy-graphql-socket.js';
 import { startScriptedServer, type ScriptedServer } from '../support/graphql-scripted-server.js';
 import { watchGraphqlClient, type GraphqlClientWatch } from '../support/graphql-client-watch.js';
 import { waitFor } from '../support/wait-for.js';
 
+let echo: EchoServer | undefined;
 let modern: GraphqlServer | undefined;
 let scripted: ScriptedServer | undefined;
 let watched: GraphqlClientWatch | undefined;
 
 afterEach(async () => {
     watched?.client.dispose();
+    await echo?.close();
     await modern?.close();
     await scripted?.close();
+    echo = undefined;
     modern = undefined;
     scripted = undefined;
     watched = undefined;
@@ -38,6 +42,23 @@ describe('the protocol a GraphQL socket ends up speaking', () => {
             '"type":"subscribe"',
         );
     });
+
+    it.each(['Sec-WebSocket-Protocol', 'sec-websocket-protocol'])(
+        'offers its own protocols when a %s header writes another',
+        async (name) => {
+            echo = await startEchoServer();
+            const watch = watchGraphqlClient(echo.url, { headers: { [name]: 'chat' } });
+
+            watched = watch;
+            watch.client.open();
+
+            await waitFor(() => {
+                expect(echo?.lastHeaders()['sec-websocket-protocol']).toBe(
+                    'graphql-transport-ws,graphql-ws',
+                );
+            });
+        },
+    );
 
     it('speaks the old protocol to a server that only has it, and hears its keepalive', async () => {
         scripted = await startScriptedServer('graphql-ws', speakLegacy);

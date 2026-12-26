@@ -1,4 +1,9 @@
-import { collectionPathSchema, entityNameSchema, slugSchema } from '@mandor/schema';
+import {
+    collectionPathSchema,
+    CONNECTION_MAXIMA,
+    entityNameSchema,
+    slugSchema,
+} from '@mandor/schema';
 import { z } from 'zod';
 
 /**
@@ -17,8 +22,9 @@ export const wsSendRequestSchema = z
         /**
          * The schema the payload promises to meet, when it carries one. Main is who
          * checks it, over the frame it resolved: the mark of the timeline is its answer.
+         * No ceiling: the file of the message has none either.
          */
-        schema: z.string().max(65_536).optional(),
+        schema: z.string().optional(),
         origin: entityNameSchema.nullable(),
         /**
          * The collection item the frame was loaded from, whose folders resolve its variables;
@@ -33,7 +39,9 @@ export const wsSendRequestSchema = z
          */
         asJson: z.boolean().optional(),
         expectAck: z
-            .object({ timeoutMs: z.number().int().positive().max(3_600_000) })
+            .object({
+                timeoutMs: z.number().int().positive().max(CONNECTION_MAXIMA.socketio.ackTimeoutMs),
+            })
             .strict()
             .optional(),
     })

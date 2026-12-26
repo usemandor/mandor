@@ -47,7 +47,7 @@ async function showChanges(root: string) {
 
 ### Sincronizar con el origen
 
-`fetchRemote` trae lo del origen sin tocar el trabajo. `aheadBehind` cuenta lo que tiene cada lado. Si solo avanzó el origen, `fastForward` mueve la rama. Si avanzaron los dos, `mergeRemote` deja la unión abierta: `stageTexts` da los tres textos de cada choque, y quien llama cierra con `concludeMerge` o vuelve atrás con `abortMerge`. `pushBranch` envía la rama con su nombre; un origen que avanzó desde el último fetch lo rechaza el propio origen.
+`fetchRemote` trae lo del origen sin tocar el trabajo. `aheadBehind` cuenta lo que tiene cada lado. Si solo avanzó el origen, `fastForward` mueve la rama. Si avanzaron los dos, `mergeRemote` deja la unión abierta, sin adivinar renombres: `mergeTrees` dice qué hay en cada uno de los tres lados y `blobText` lee cada texto; quien llama cierra con `concludeMerge` o vuelve atrás con `abortMerge`. `pushBranch` envía la rama con su nombre; un origen que avanzó desde el último fetch lo rechaza el propio origen.
 
 ### Añadir una operación
 
@@ -55,13 +55,13 @@ Va en [`src/repo/`](src/repo/), un archivo por operación, y se publica desde [`
 
 ## API pública
 
-| Exportación                                                | Cuándo usarla                                                                         |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `initRepo`, `hasCommits`, `nameFirstBranch`                | Preparar o adoptar un repo; saber si la rama tiene commits y nombrar la primera.      |
-| `status`                                                   | Lo pendiente, con rutas relativas a la raíz y barras `/`.                             |
-| `commitPaths`, `commitAll`, `commitMessage`, `RepoChange`  | Guardar lo que tocó una escritura, o todo; el mensaje sale del cambio, siempre igual. |
-| `lastChange`, `restoreFile`                                | Fecha del último commit de una ruta; devolver un archivo a ese commit.                |
-| `cloneRepo`, `remoteReachable`, `NetworkAccess`            | Traer un repo entero; preguntar si una URL responde; qué presenta una llamada de red. |
-| `fetchRemote`, `aheadBehind`, `fastForward`, `pushBranch`  | Traer, comparar, avanzar y enviar la rama.                                            |
-| `mergeRemote`, `stageTexts`, `concludeMerge`, `abortMerge` | Unir con el origen dejando los choques abiertos, leerlos, cerrar o deshacer la unión. |
-| `GitError`                                                 | El fallo clasificado: `code` para decidir, `detail` para el log.                      |
+| Exportación                                                                           | Cuándo usarla                                                                         |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `initRepo`, `hasCommits`, `nameFirstBranch`                                           | Preparar o adoptar un repo; saber si la rama tiene commits y nombrar la primera.      |
+| `status`                                                                              | Lo pendiente, con rutas relativas a la raíz y barras `/`.                             |
+| `commitPaths`, `commitAll`, `commitMessage`, `RepoChange`                             | Guardar lo que tocó una escritura, o todo; el mensaje sale del cambio, siempre igual. |
+| `lastChange`, `restoreFile`                                                           | Fecha del último commit de una ruta; devolver un archivo a ese commit.                |
+| `cloneRepo`, `remoteReachable`, `NetworkAccess`                                       | Traer un repo entero; preguntar si una URL responde; qué presenta una llamada de red. |
+| `fetchRemote`, `aheadBehind`, `fastForward`, `pushBranch`                             | Traer, comparar, avanzar y enviar la rama.                                            |
+| `mergeRemote`, `mergeTrees`, `blobText`, `indexAsDisk`, `concludeMerge`, `abortMerge` | Unir con el origen dejando los choques abiertos, leerlos, cerrar o deshacer la unión. |
+| `GitError`                                                                            | El fallo clasificado: `code` para decidir, `detail` para el log.                      |

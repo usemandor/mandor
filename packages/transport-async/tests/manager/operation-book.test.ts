@@ -36,6 +36,7 @@ afterEach(() => {
 
 /** A silent operation with its deadline running, the way the manager keeps one. */
 function withDeadline(): LiveOperation {
+    // timing-policy: nothing waits for it: a deadline left running for the book to put down.
     return { ...silent().operation, timer: setTimeout(() => undefined, 30_000) };
 }
 

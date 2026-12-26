@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { isLive } from '../../../../src/renderer/features/connections/lib/live-state.js';
+import {
+    carriesSends,
+    isLive,
+} from '../../../../src/renderer/features/connections/lib/live-state.js';
 
 describe('isLive', () => {
     it('counts an open socket, one still dialling and one waiting to dial again as live', () => {
@@ -14,5 +17,13 @@ describe('isLive', () => {
         expect(isLive('closing')).toBe(false);
         expect(isLive('closed')).toBe(false);
         expect(isLive('error')).toBe(false);
+    });
+});
+
+describe('carriesSends', () => {
+    it('leaves out the socket that only waits to dial again', () => {
+        expect(carriesSends('open')).toBe(true);
+        expect(carriesSends('connecting')).toBe(true);
+        expect(carriesSends('reconnecting')).toBe(false);
     });
 });

@@ -1,5 +1,3 @@
-import type { ActivityRecord } from '@mandor/ipc';
-
 import { isParsablePayload } from './parsable-payload.js';
 
 /**
@@ -26,22 +24,4 @@ export function eventNameOf(data: string): string | null {
     } catch {
         return null;
     }
-}
-
-/**
- * The name of the frame a row stands for: the event that signed it when this window sent it, or
- * the `event` the peer wrote inside the payload. A frame that names nothing shows only its
- * preview — the row does not invent a name for it.
- */
-export function recordNameOf(record: ActivityRecord): string | null {
-    if (record.origin !== undefined) {
-        return record.origin;
-    }
-
-    // Bytes name nothing: what looks like an event inside them is the reader's wishful parsing.
-    if (record.binary === true) {
-        return null;
-    }
-
-    return eventNameOf(record.data);
 }

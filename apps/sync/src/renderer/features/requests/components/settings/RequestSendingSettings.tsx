@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { HTTP_VERSIONS, type RequestSettings } from '@mandor/schema';
+import { HTTP_VERSIONS, MAX_RESPONSE_SIZE_MIB, type RequestSettings } from '@mandor/schema';
 import {
     NumberInput,
     Select,
@@ -45,6 +45,7 @@ export function RequestSendingSettings({ editing }: RequestSendingSettingsProps)
             >
                 <NumberInput
                     label={labels('maxResponseSizeMiB')}
+                    max={MAX_RESPONSE_SIZE_MIB}
                     min={0}
                     onNumber={(maxResponseSizeMiB) => {
                         change({ maxResponseSizeMiB });

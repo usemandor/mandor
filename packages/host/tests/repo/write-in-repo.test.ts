@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+
+import { writeConflict } from '@mandor/store-fs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
+import { onConflictsChanged } from '../../src/repo/conflict-events.js';
 import { writesSettled } from '../../src/runtime/write-drain.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
 import { tempRepo } from './support/temp-repo.js';
@@ -21,6 +24,20 @@ describe('editing inside the turn of the repo', () => {
         );
 
         expect(answer).toBe('written');
+    });
+
+    /** An edit still waiting for its pause when its workspace was deleted. */
+    it('does not bring back the folder of a workspace that is gone', async () => {
+        const path = 'workspaces/gone/docs/a.md';
+        const work = vi.fn(() => Promise.resolve());
+
+        await expect(
+            writeInRepo(
+                { root: repo.root(), path, change: { kind: 'update-doc', name: 'a' } },
+                work,
+            ),
+        ).rejects.toThrow('ENOENT');
+        expect(work).not.toHaveBeenCalled();
     });
 
     it('holds the exit until the work has landed', async () => {
@@ -122,5 +139,32 @@ describe('editing inside the turn of the repo', () => {
         await flushCommits(repo.root());
 
         expect(await repo.subjects()).toEqual(['init repo']);
+    });
+
+    /** A tab of the clash is open: its questions come from the file as it is, so it reads again. */
+    it('tells the clashes changed when the file written is one a clash waits on', async () => {
+        const changed: string[] = [];
+        const stop = onConflictsChanged((where) => changed.push(where));
+        const write = (path: string) =>
+            writeInRepo(
+                { root: repo.root(), path, change: { kind: 'update-item', name: 'a' } },
+                () => repo.write(path, 'mine\n'),
+            );
+
+        await writeConflict(repo.root(), {
+            path: 'a.yaml',
+            source: 'merge',
+            base: 'base\n',
+            theirs: 'theirs\n',
+            at: '2026-10-01T10:00:00.000Z',
+        });
+        await write('b.yaml');
+
+        expect(changed).toEqual([]);
+
+        await write('a.yaml');
+        stop();
+
+        expect(changed).toEqual([repo.root()]);
     });
 });

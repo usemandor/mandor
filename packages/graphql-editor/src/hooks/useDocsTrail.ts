@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useRemembered } from '@mandor/ui';
+import { useMemo } from 'react';
 
 import type { GraphqlSchemaView } from '../lib/graphql-schema-view.js';
 import type { DocsPage } from '../lib/live-pages-of.js';
@@ -34,11 +35,11 @@ function pushed(stack: readonly DocsPage[], page: DocsPage): readonly DocsPage[]
  * The documentation of one editor. It starts the way Postman starts its explorer: open where
  * there is no schema yet, on the ways to one, and folded where there is a schema to write
  * against. The first answer about the schema decides it once; from then on the person does. It
- * is the editor's and dies with it: the pages read belong to the query being written, not to the
- * window.
+ * is the editor's: the pages read belong to the query being written, not to the window, and only
+ * the tab keeps them while another one covers it.
  */
 export function useDocsTrail(view: Pick<GraphqlSchemaView, 'schema' | 'state'>): DocsTrail {
-    const [trail, setTrail] = useState<TrailState>(UNDECIDED);
+    const [trail, setTrail] = useRemembered<TrailState>('docs-trail', UNDECIDED);
 
     if (trail.open === null && view.state !== 'loading') {
         setTrail({ ...trail, open: view.schema === null });
@@ -61,6 +62,6 @@ export function useDocsTrail(view: Pick<GraphqlSchemaView, 'schema' | 'state'>):
                 setTrail((now) => ({ ...now, open: now.open !== true }));
             },
         }),
-        [trail],
+        [setTrail, trail],
     );
 }

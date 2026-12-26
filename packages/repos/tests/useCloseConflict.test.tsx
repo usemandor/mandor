@@ -14,7 +14,7 @@ import { forgetDrafts, Wrapper } from './support/conflict-fixtures.js';
 
 const ID = 'aaaaaaaaaaaaaaaa';
 const TAB = conflictTabId(ID);
-const CHOICES = { method: { pick: 'theirs' } } as const;
+const ANSWERED = { choices: { method: { pick: 'theirs' } }, seen: { method: 'first' } } as const;
 
 beforeEach(() => {
     forgetDrafts();
@@ -39,7 +39,7 @@ function opened(): boolean {
 }
 
 function hook() {
-    return renderHook(() => useCloseConflict(ID, TAB, CHOICES), { wrapper: Wrapper });
+    return renderHook(() => useCloseConflict(ID, TAB, ANSWERED), { wrapper: Wrapper });
 }
 
 describe('the two ways out of a clash (useCloseConflict)', () => {
@@ -52,7 +52,7 @@ describe('the two ways out of a clash (useCloseConflict)', () => {
         });
 
         expect(await screen.findByText('Conflict resolved')).toBeInTheDocument();
-        expect(resolve).toHaveBeenCalledWith({ choices: CHOICES, id: ID });
+        expect(resolve).toHaveBeenCalledWith({ ...ANSWERED, id: ID });
         expect(opened()).toBe(false);
         expect(result.current.busy).toBe(false);
     });

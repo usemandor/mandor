@@ -5,7 +5,7 @@ import { trackWrite } from '../runtime/write-drain.js';
 import { announceCommitted } from './commit-events.js';
 import { flushCommits } from './commit-scheduler.js';
 import { commitOwed } from './leftovers.js';
-import { rememberDisk } from './remember-disk.js';
+import { rememberDisk, rememberSeen, unreadUnder } from './remember-disk.js';
 
 /**
  * Every path the change touches, the ones it leaves as much as the ones it lands on. A change
@@ -17,6 +17,12 @@ export type ReshapeRepoRequest<T = unknown> = {
     paths: string[] | ((result: T) => string[]);
     change: RepoChange;
 };
+
+/** Changes of structure whose result the window has not seen: it keeps the base it had. */
+const UNREAD_BY_WINDOW: ReadonlySet<RepoChange['kind']> = new Set([
+    'resolve-conflict',
+    'migrate-format',
+]);
 
 /** The documents of the repo itself: any change of structure may rewrite them, named or not. */
 function repoDocuments(root: string): string[] {
@@ -41,15 +47,22 @@ async function reshape<T>(request: ReshapeRepoRequest<T>, work: () => Promise<T>
     await flushCommits(root);
 
     return inTurn(root, async () => {
-        // What the tree already held at a place is committed before the work changes it.
-        await commitOwed(root, typeof paths === 'function' ? repoDocuments(root) : paths);
+        const places = typeof paths === 'function' ? repoDocuments(root) : paths;
 
+        // What the tree already held at a place is committed before the work changes it.
+        await commitOwed(root, places);
+
+        const unread = await unreadUnder(root, places);
         const result = await work();
         const touched = typeof paths === 'function' ? paths(result) : paths;
 
         // Places only the work can name: what it left alone there keeps a commit of its own.
         await commitOwed(root, touched);
         await rememberDisk(root, touched);
+
+        if (!UNREAD_BY_WINDOW.has(change.kind)) {
+            await rememberSeen(root, touched, unread);
+        }
 
         if (await commitPaths(root, touched, commitMessage(change))) {
             announceCommitted(root);

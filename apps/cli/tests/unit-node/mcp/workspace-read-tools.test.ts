@@ -31,6 +31,12 @@ afterEach(async () => {
 
 const SENTINEL = 'sentinel-secret-value-7f3a';
 
+const unreadableList = z.object({
+    unreadable: z
+        .array(z.object({ file: z.string(), name: z.string().optional(), reason: z.string() }))
+        .optional(),
+});
+
 /** A secret a person left in a file by hand: the app writes none, the file can still hold one. */
 async function leakyEnvironment(): Promise<void> {
     const file = environmentFile(fixture.root, WORKSPACE, 'leaky');
@@ -118,6 +124,45 @@ describe('reading what a workspace holds beside its collections', () => {
                 },
             ],
         });
+    });
+
+    it('names the environment file it could not read, and why, without quoting it', async () => {
+        const text = `name: Broken\nvariables: [\n  apiKey: "x" ${SENTINEL}\n`;
+
+        await writeFile(environmentFile(fixture.root, WORKSPACE, 'broken'), text);
+
+        const { unreadable } = await session.json(
+            'list_environments',
+            { workspace: 'Payments' },
+            unreadableList,
+        );
+
+        expect(unreadable).toHaveLength(1);
+        expect(unreadable?.[0]?.file).toMatch(/\/broken\.yaml$/u);
+        expect(JSON.stringify(unreadable)).not.toContain(SENTINEL);
+    });
+
+    it('names the connection file it could not read', async () => {
+        await createConnection(fixture.realtimeRoot, 'chat', {
+            id: 'live',
+            name: 'Live',
+            url: 'wss://chat.test/socket',
+        });
+        await writeFile(
+            connectionFile(fixture.realtimeRoot, 'chat', 'broken'),
+            'name: Broken\nurl: 7\n',
+        );
+
+        const { unreadable } = await session.json(
+            'list_connections',
+            { workspace: 'Chat' },
+            unreadableList,
+        );
+
+        expect(unreadable).toHaveLength(1);
+        expect(unreadable?.[0]?.file).toMatch(/\/broken\.yaml$/u);
+        expect(unreadable?.[0]?.name).toBe('Broken');
+        expect(unreadable?.[0]?.reason).toContain('url');
     });
 
     it('refuses connections of a Request workspace, saying what it holds', async () => {

@@ -63,6 +63,24 @@ describe('a test that waits by the clock', () => {
         expect(problemsOf(`await new Promise((r) => ${SLEEP}(r, 100));`)).toHaveLength(1);
     });
 
+    it('is caught whatever is handed to the timer, a name or a function written there', () => {
+        expect(problemsOf(`${SLEEP}(() => done(), 100);`)).toHaveLength(1);
+        expect(problemsOf(`await new Promise((r) => ${SLEEP}(r, SLOW_MS));`)).toHaveLength(1);
+        expect(problemsOf(`window.${SLEEP}(look, 250);`)).toHaveLength(1);
+    });
+
+    it('is caught when the call runs over several lines, at the line it starts on', () => {
+        const text = `server.on('request', () => {\n    ${SLEEP}(() => {\n        end();\n    }, 20);\n});`;
+
+        expect(problemsOf(text)[0]).toMatch(`${PATH}:2: waits by the clock`);
+    });
+
+    /** A budget of the test and a call written inside a string are no timer of the test. */
+    it('leaves alone what only shares the name of the timer', () => {
+        expect(problemsOf(`${TEST}.${SLEEP}(240_000);`)).toEqual([]);
+        expect(problemsOf(`run('${SLEEP}(done, 100)');`)).toEqual([]);
+    });
+
     /** Yielding a turn waits for nothing in particular: it lets what is queued run. */
     it('passes when it only gives up its turn', () => {
         expect(problemsOf(`await new Promise((r) => ${SLEEP}(r, 0));`)).toEqual([]);

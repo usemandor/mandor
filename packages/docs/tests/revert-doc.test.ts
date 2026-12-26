@@ -3,7 +3,11 @@ import { bridge } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { docsStore } from '../src/docs-store.js';
-import { scheduleDocWrite } from '../src/lib/pending-doc-write.js';
+import {
+    cancelDocWrite,
+    flushPendingDocWrite,
+    scheduleDocWrite,
+} from '../src/lib/pending-doc-write.js';
 import { revertDoc } from '../src/lib/revert-doc.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
@@ -18,6 +22,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    cancelDocWrite(README);
     vi.useRealTimers();
 });
 
@@ -63,5 +68,56 @@ describe('taking a doc back to its last commit', () => {
         await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
 
         expect(write).not.toHaveBeenCalled();
+    });
+});
+
+describe('a revert that main refuses', () => {
+    const TYPED = '# Un desastre\n';
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    it('writes what was waiting for its pause after all', async () => {
+        const write = vi.spyOn(bridge.doc, 'write').mockResolvedValue(success({}));
+
+        vi.spyOn(bridge.doc, 'revert').mockResolvedValue(failure('fs-read', 'no history'));
+        scheduleDocWrite(README, TYPED, vi.fn());
+
+        await revertDoc(README);
+        await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
+
+        expect(write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: TYPED }));
+    });
+
+    it('leaves alone what was typed while the answer was awaited', async () => {
+        const write = vi.spyOn(bridge.doc, 'write').mockResolvedValue(success({}));
+        const answer = Promise.withResolvers<Awaited<ReturnType<typeof bridge.doc.revert>>>();
+
+        vi.spyOn(bridge.doc, 'revert').mockReturnValue(answer.promise);
+        scheduleDocWrite(README, TYPED, vi.fn());
+
+        const reverting = revertDoc(README);
+
+        scheduleDocWrite(README, '# Lo nuevo\n', vi.fn());
+        await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
+        answer.resolve(failure('fs-read', 'no history'));
+        await reverting;
+        await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
+
+        expect(write).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ text: '# Lo nuevo\n' }),
+        );
+    });
+
+    it('still knows what disk refused to take', async () => {
+        vi.spyOn(bridge.doc, 'write').mockResolvedValue(failure('fs-write', 'full'));
+        vi.spyOn(bridge.doc, 'revert').mockResolvedValue(failure('fs-read', 'no history'));
+        scheduleDocWrite(README, TYPED, vi.fn());
+        await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
+
+        await revertDoc(README);
+
+        expect(await flushPendingDocWrite(README)).toBe(TYPED);
     });
 });

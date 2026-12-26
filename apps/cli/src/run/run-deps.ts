@@ -7,7 +7,7 @@ import {
     redactedText,
 } from '@mandor/runner';
 import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings } from '@mandor/schema';
-import { sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
+import { headersOnWire, sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
 
 import type { CliIo, Output, Tone } from '../cli/cli-io.js';
 
@@ -84,7 +84,7 @@ export function runDeps(
             proxyPassword: () => Promise.resolve(null),
             passphrase: () => Promise.resolve(null),
         }),
-        transport: { sendRequest, withCookieHeader, sendReasonOf },
+        transport: { sendRequest, withCookieHeader, headersOnWire, sendReasonOf },
         oauth: { store: memoryTokenStore() },
         warn: (message) => {
             note('warn', message);

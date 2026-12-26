@@ -102,6 +102,26 @@ describe('resolveWsOpen against the globals of the origin', () => {
         );
     });
 
+    /** Switched off, the environment gives nothing: the global is what the url is dialed with. */
+    it('measures the global under a variable the environment switched off', async () => {
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({
+                id: 'local',
+                name: 'Local',
+                variables: [{ name: 'edge', value: 'echo', enabled: false, secret: false }],
+            }),
+        );
+        await writeGlobals(root, {
+            variables: [{ name: 'edge', value: 'a@evil.example', enabled: true, secret: false }],
+        });
+
+        await expect(open({ template: { url: 'wss://{{edge}}/socket' } })).rejects.toThrow(
+            'unsafe authority variable: edge',
+        );
+    });
+
     it('leaves the placeholder when nobody declares the name', async () => {
         const { request } = await headerOf({});
 

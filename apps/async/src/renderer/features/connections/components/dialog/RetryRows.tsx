@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { CONNECTION_MAXIMA } from '@mandor/schema';
 import {
     NumberInput,
     SettingDependents,
@@ -8,6 +9,7 @@ import {
 } from '@mandor/ui';
 
 import type { ResolvedRetry } from '../../lib/connection-settings.js';
+import { useRetryWaits } from '../../useRetryWaits.js';
 
 type RetryRowsProps = {
     editing: SettingsEditing<ResolvedRetry>;
@@ -48,6 +50,7 @@ export function RetryRows({ editing }: RetryRowsProps) {
 function RetryDependents({ editing }: RetryRowsProps) {
     const messages = useMessages('connections');
     const { change, inheritanceOf, values } = editing;
+    const waits = useRetryWaits(editing);
 
     if (!values.enabled) {
         return null;
@@ -58,6 +61,7 @@ function RetryDependents({ editing }: RetryRowsProps) {
             <SettingRow inherits={inheritanceOf('attempts')} label={messages('attempts')}>
                 <NumberInput
                     label={messages('attempts')}
+                    max={CONNECTION_MAXIMA.retry.attempts}
                     min={1}
                     onNumber={(attempts) => {
                         change({ attempts });
@@ -72,9 +76,11 @@ function RetryDependents({ editing }: RetryRowsProps) {
             >
                 <NumberInput
                     label={messages('initialWait')}
+                    max={CONNECTION_MAXIMA.retry.initialWaitMs}
                     min={1}
-                    onNumber={(initialWaitMs) => {
-                        change({ initialWaitMs });
+                    onLeave={waits.settle}
+                    onNumber={(wait) => {
+                        waits.write('initialWaitMs', wait);
                     }}
                     unit={messages('unitMs')}
                     value={values.initialWaitMs}
@@ -83,9 +89,11 @@ function RetryDependents({ editing }: RetryRowsProps) {
             <SettingRow inherits={inheritanceOf('maximumWaitMs')} label={messages('maximumWait')}>
                 <NumberInput
                     label={messages('maximumWait')}
+                    max={CONNECTION_MAXIMA.retry.maximumWaitMs}
                     min={1}
-                    onNumber={(maximumWaitMs) => {
-                        change({ maximumWaitMs });
+                    onLeave={waits.settle}
+                    onNumber={(wait) => {
+                        waits.write('maximumWaitMs', wait);
                     }}
                     unit={messages('unitMs')}
                     value={values.maximumWaitMs}
@@ -98,8 +106,9 @@ function RetryDependents({ editing }: RetryRowsProps) {
             >
                 <NumberInput
                     label={messages('spread')}
+                    max={CONNECTION_MAXIMA.retry.spread * PERCENT}
                     onNumber={(percent) => {
-                        change({ spread: Math.min(percent, PERCENT) / PERCENT });
+                        change({ spread: percent / PERCENT });
                     }}
                     unit={messages('unitPercent')}
                     value={Math.round(values.spread * PERCENT)}

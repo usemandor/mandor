@@ -169,3 +169,13 @@ describe('an answer that was not checked', () => {
         expect(await graphqlVerdictOf(root, stored(GRAPHQL_INSPECT_BYTES + 1), 'json')).toEqual({});
     });
 });
+
+describe('a GraphQL answer that starts with a byte order mark', () => {
+    it('tells its errors as any other', async () => {
+        const { body } = httpResponseOf(answer(`\uFEFF${FAILED}`), NOW, URL_ASKED);
+
+        await expect(graphqlVerdictOf(root, body, 'graphql')).resolves.toMatchObject({
+            graphqlErrors: { count: 1, messages: ['no such user'] },
+        });
+    });
+});

@@ -169,7 +169,43 @@ describe('updating a connection from the renderer', () => {
         expect(await readFile(file, 'utf8')).not.toContain('scripts');
     });
 
-    /** A change the domain refuses leaves the file exactly as it was. */
+    /** The settings dialog saves through this channel, and so does going back to the defaults. */
+    it('keeps on disk the handshake and graphql settings of its own, and takes them back', async () => {
+        const file = join(
+            root,
+            'workspaces',
+            WORKSPACE.workspaceId,
+            'connections',
+            `${ecoId}.yaml`,
+        );
+        const graphql = { connectionParams: '{"tenant":"a"}', ackTimeoutMs: 4321 };
+
+        await update({
+            ...WORKSPACE,
+            connectionId: ecoId,
+            changes: {
+                handshake: { timeoutMs: 1234, encodeUrl: false },
+                graphql: { ...graphql, schema: 'tienda' },
+            },
+        });
+
+        const kept = await readFile(file, 'utf8');
+
+        expect(kept).toContain('timeoutMs: 1234');
+        expect(kept).toContain('encodeUrl: false');
+        expect(kept).toContain('ackTimeoutMs: 4321');
+        expect(kept).toContain('schema: tienda');
+
+        await update({ ...WORKSPACE, connectionId: ecoId, changes: { handshake: {}, graphql } });
+
+        const taken = await readFile(file, 'utf8');
+
+        expect(taken).not.toContain('timeoutMs: 1234');
+        expect(taken).not.toContain('encodeUrl');
+        expect(taken).not.toContain('schema: tienda');
+        expect(taken).toContain('ackTimeoutMs: 4321');
+    });
+
     it('refuses a change that would break the connection', async () => {
         await expect(
             update({ ...WORKSPACE, connectionId: ecoId, changes: { url: 'file:///etc/passwd' } }),

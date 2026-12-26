@@ -172,14 +172,8 @@ function SelectTrigger({ children, className, label }: SelectTriggerProps) {
     return (
         <SelectPrimitive.Trigger
             aria-describedby={wiring.describedBy}
-            aria-invalid={wiring.invalid || undefined}
             aria-label={label}
-            className={cn(
-                TRIGGER_BOX,
-                wiring.invalid &&
-                    'border-border-error text-text-error enabled:hover:border-border-error',
-                className,
-            )}
+            className={cn(TRIGGER_BOX, className)}
             data-focus-frame=""
             data-part="select-trigger"
             id={wiring.id}

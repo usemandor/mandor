@@ -1,7 +1,9 @@
-import type { NetworkFilePurpose, NetworkState } from '@mandor/ipc';
-import { HOST_PATTERN, networkSettingsSchema, type NetworkSettings } from '@mandor/schema';
-import { bridge, fireAndForget } from '@mandor/shell';
-import { useCallback, useEffect, useState } from 'react';
+import type { ErrorCode, NetworkFilePurpose, NetworkState } from '@mandor/ipc';
+import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings } from '@mandor/schema';
+import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+
+import { sendableSettings } from './sendable-settings.js';
 
 /** Whose secret a field keeps: the password of the written proxy, or one passphrase. */
 type SecretTarget = { kind: 'proxy' } | { kind: 'certificate'; id: string };
@@ -21,11 +23,27 @@ export type NetworkEditing = {
  */
 let writing: Promise<unknown> = Promise.resolve();
 
-/** A host half typed in the bypass leaves the list; the rest of it still goes. */
-function sendable(settings: NetworkSettings): NetworkSettings {
-    const bypass = settings.proxy.bypass.filter((host) => HOST_PATTERN.test(host));
+/** Sends what can travel of the settings, unless main already has exactly that. */
+async function send(
+    typed: NetworkSettings,
+    saved: RefObject<NetworkSettings>,
+    onFailure: (code: ErrorCode) => void,
+): Promise<void> {
+    const next = sendableSettings(typed, saved.current);
 
-    return { ...settings, proxy: { ...settings.proxy, bypass } };
+    if (JSON.stringify(next) === JSON.stringify(saved.current)) {
+        return;
+    }
+
+    const result = await bridge.network.write(next);
+
+    if (!result.ok) {
+        onFailure(result.error.code);
+
+        return;
+    }
+
+    saved.current = next;
 }
 
 function keptAfter(kept: NetworkState['kept'], target: SecretTarget, value: string) {
@@ -40,22 +58,29 @@ function keptAfter(kept: NetworkState['kept'], target: SecretTarget, value: stri
 
 /**
  * The network settings of this machine as the form edits them. The form keeps what is typed;
- * main gets the settings once they hold their shape, so an address half written never leaves
- * the window and never replaces the one that worked. Nothing is refused on the way: a value
- * that is not yet whole simply waits.
+ * main gets each piece once it holds its shape, so an address half written never leaves the
+ * window and never replaces the one that worked. Nothing is refused on the way: a value that is
+ * not yet whole simply waits, and holds nothing else back.
  */
 export function useNetworkSettings(): NetworkEditing | undefined {
     const [state, setState] = useState<NetworkState | undefined>();
+    /** What main last took: it travels in place of a piece half typed. */
+    const saved = useRef(DEFAULT_NETWORK_SETTINGS);
+    const notifyFailure = useFailureToast();
 
     useEffect(() => {
         let live = true;
 
+        // After the writes still leaving: another section may have just sent one.
         fireAndForget(
-            bridge.network.read().then((result) => {
-                if (live && result.ok) {
-                    setState(result.value);
-                }
-            }),
+            writing
+                .then(() => bridge.network.read())
+                .then((result) => {
+                    if (live && result.ok) {
+                        saved.current = result.value.settings;
+                        setState(result.value);
+                    }
+                }),
         );
 
         return () => {
@@ -63,19 +88,18 @@ export function useNetworkSettings(): NetworkEditing | undefined {
         };
     }, []);
 
-    const write = useCallback((settings: NetworkSettings) => {
-        setState((known) => (known === undefined ? known : { ...known, settings }));
+    const write = useCallback(
+        (settings: NetworkSettings) => {
+            setState((known) => (known === undefined ? known : { ...known, settings }));
 
-        const parsed = networkSettingsSchema.safeParse(sendable(settings));
-
-        if (parsed.success) {
-            const sent = writing.then(() => bridge.network.write(parsed.data));
+            const sent = writing.then(() => send(settings, saved, notifyFailure));
 
             fireAndForget(sent);
             // A write that failed reaches the log and does not hold the next one back.
             writing = sent.catch(() => undefined);
-        }
-    }, []);
+        },
+        [notifyFailure],
+    );
 
     const setSecret = useCallback(async (target: SecretTarget, value: string) => {
         const result = await bridge.network.setSecret({ target, value });

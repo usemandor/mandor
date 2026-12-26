@@ -113,6 +113,24 @@ describe('a websocket whose script shaped the handshake', () => {
     });
 });
 
+describe('a header named by a variable', () => {
+    it('counts as the Host line when its name resolves to Host', async () => {
+        const headers = { '{{line}}': '{{target}}', Auth: '{{token}}' };
+        const socket = await resolved(
+            open(
+                'mandor.variables.set("line", "Host"); mandor.variables.set("target", "elsewhere.example");',
+                { template: { url: 'wss://echo.example/socket', headers } },
+            ),
+        );
+
+        expect(socket.secretsOff).toBe('destination');
+        expect(socket.request.headers).toMatchObject({
+            Auth: '{{token}}',
+            Host: 'elsewhere.example',
+        });
+    });
+});
+
 describe('a Socket.IO whose script shaped the handshake', () => {
     it('lives with its secrets off when it may poll', async () => {
         const said = await resolved(
@@ -153,5 +171,21 @@ describe('a Socket.IO whose script shaped the handshake', () => {
 
         expect(socket.secretsOff).toBeNull();
         expect(socket.request.headers?.['Auth']).toBe('tok_abcdefgh');
+    });
+});
+
+describe('the auth of a Socket.IO whose script shaped the handshake', () => {
+    it('stays as its name once a script moved where it goes', async () => {
+        const socket = await resolved(
+            open('mandor.request.url = "https://elsewhere.example";', {
+                transport: 'socketio',
+                template: { url: 'https://echo.example' },
+                socketio: { auth: { token: '{{token}}' } },
+            }),
+        );
+
+        expect(socket.secretsOff).toBe('destination');
+        expect(socket.request.auth).toEqual({ token: '{{token}}' });
+        expect(socket.withheld).toContain('token');
     });
 });

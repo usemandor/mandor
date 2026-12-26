@@ -66,6 +66,13 @@ export function heldSecretKeys(userDataDir: string): string[] {
         .map((held) => held.slice(prefix.length));
 }
 
+/** Every key with a value kept for it, on disk or only in this process. */
+export async function keptSecretKeys(userDataDir: string): Promise<string[]> {
+    const onDisk = Object.keys(await readSecrets(userDataDir));
+
+    return [...new Set([...heldSecretKeys(userDataDir), ...onDisk])];
+}
+
 /** The value kept under a key, or nothing when this machine keeps none for it. */
 export async function readSecret(userDataDir: string, key: string): Promise<string | null> {
     const held = memory.get(memoryKey(userDataDir, key));
@@ -90,10 +97,33 @@ export async function readSecret(userDataDir: string, key: string): Promise<stri
     );
 
     if (shouldReEncrypt) {
-        await storeSecret(userDataDir, key, result);
+        await reEncrypt(userDataDir, key, stored, result);
     }
 
     return result;
+}
+
+/**
+ * Writes again, with the key of now, what an old key had encrypted. Only while the file still
+ * holds what was read: a value saved or taken out meanwhile is newer than this one. A failure
+ * costs nothing, since what was read is already in hand and the next read tries again.
+ */
+async function reEncrypt(
+    userDataDir: string,
+    key: string,
+    read: string,
+    value: string,
+): Promise<void> {
+    await inTurn(join(userDataDir, FILE), async () => {
+        const secrets = await readSecrets(userDataDir);
+
+        if (secrets[key] !== read) {
+            return;
+        }
+
+        secrets[key] = (await safeStorage.encryptStringAsync(value)).toString('base64');
+        await write(userDataDir, secrets);
+    }).catch(() => undefined);
 }
 
 /**

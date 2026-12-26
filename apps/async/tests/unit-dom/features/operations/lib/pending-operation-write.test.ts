@@ -106,6 +106,40 @@ describe('an operation whose write is refused', () => {
     });
 });
 
+describe('an operation typed on while its write is refused', () => {
+    /** What the file never took is not what a refusal goes back to, and new typing is not undone. */
+    it('keeps the later text on screen, and goes back to the file if that is refused too', async () => {
+        const answers: (() => void)[] = [];
+        const typed = (query: string) => ({ ...ON_DISK, graphql: { query, variables: '' } });
+        const query = () => operationsStore.getState().operations[RESOURCE]?.graphql.query;
+
+        vi.spyOn(asyncBridge.collections, 'writeItem').mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    answers.push(() => {
+                        resolve(failure('fs-write', 'no'));
+                    });
+                }),
+        );
+        scheduleOperationWrite(RESOURCE, typed('{ a'), vi.fn());
+
+        const first = flushPendingOperationWrite(RESOURCE);
+
+        scheduleOperationWrite(RESOURCE, typed('{ a }'), vi.fn());
+        answers[0]?.();
+        await first;
+
+        expect(query()).toBe('{ a }');
+
+        const second = flushPendingOperationWrite(RESOURCE);
+
+        answers[1]?.();
+        await second;
+
+        expect(operationsStore.getState().operations[RESOURCE]).toEqual(ON_DISK);
+    });
+});
+
 describe('who hears of the write', () => {
     it('is told its tab wrote the item, once it is on the file', async () => {
         const heard = vi.fn();

@@ -73,4 +73,18 @@ describe('responseBody', () => {
         expect(await responseBody(root, stored(4), MAX)).toEqual({});
         expect(await responseBody(root, { ...stored(4), ref: '../x' }, MAX)).toEqual({});
     });
+
+    it('reads a body in the charset its type declares, as the screen does', async () => {
+        const data = Buffer.from('año é', 'latin1').toString('base64');
+        const latin = { kind: 'inline' as const, encoding: 'base64' as const, data };
+        const declared = 'text/plain; charset=iso-8859-1';
+
+        expect(await responseBody(root, latin, MAX, declared)).toEqual({ text: 'año é' });
+
+        await writeFile(bodyFile(root, REF), Buffer.from('año é', 'latin1'));
+
+        expect(await responseBody(root, stored(5), MAX, declared)).toEqual({ text: 'año é' });
+        expect(await responseBody(root, stored(5), MAX, 'text/plain')).toEqual({});
+        expect(await responseBody(root, stored(5), MAX, 'text/plain; charset=nobody')).toEqual({});
+    });
 });

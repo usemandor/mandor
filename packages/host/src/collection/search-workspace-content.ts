@@ -1,9 +1,15 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
 
 import type { CollectionSearchFound, CollectionSearchHit } from '@mandor/ipc';
 import { formatResourceUri, MIB_BYTES } from '@mandor/schema';
-import { collectionFilePlace, docParts, workspaceDir } from '@mandor/store-fs';
+import {
+    collectionFilePlace,
+    docParts,
+    entriesOrNone,
+    isMissing,
+    workspaceDir,
+} from '@mandor/store-fs';
 
 import { limitsInForce } from '../limits/limits-in-force.js';
 
@@ -26,7 +32,8 @@ const SEARCHED_TEXT: Record<CollectionSearchHit['source'], (text: string) => str
  * The lines of the docs and items of a workspace that hold the query. The files are read a few
  * at a time and the search stops once it has as many lines as the settings list, so a workspace
  * of thousands of files neither opens them all at once nor sends every line of them to the window.
- * A file past the size the settings search is left out, and counted.
+ * A file past the size the settings search is left out, and counted. A pull or a delete may land
+ * while it runs: what is no longer there contributes no lines.
  */
 export async function searchWorkspaceContent(
     root: string,
@@ -59,7 +66,7 @@ export async function searchWorkspaceContent(
 
 async function searchableFiles(directory: string, signal?: AbortSignal): Promise<string[]> {
     signal?.throwIfAborted();
-    const entries = await readdir(directory, { withFileTypes: true });
+    const entries = await entriesOrNone(directory);
     const files: string[] = [];
 
     for (const entry of entries) {
@@ -97,6 +104,9 @@ type SearchFile = {
     signal?: AbortSignal;
 };
 
+/** A file listed and taken away before it was read. */
+const GONE = Symbol('gone');
+
 /** The lines one file holds; `null` for a file too heavy to look into. */
 type FileHits = CollectionSearchHit[] | null;
 
@@ -111,11 +121,17 @@ async function hitsInFile(search: SearchFile): Promise<FileHits> {
         return [];
     }
 
-    if ((await stat(search.file)).size > search.maxBytes) {
+    const note = await noteText(search.file, search.maxBytes);
+
+    if (note === null) {
         return null;
     }
 
-    const text = SEARCHED_TEXT[place.source](await readFile(search.file, 'utf8'));
+    if (note === GONE) {
+        return [];
+    }
+
+    const text = SEARCHED_TEXT[place.source](note);
 
     return text.split(/\r?\n/u).flatMap((line, index) => {
         if (!line.toLocaleLowerCase().includes(query)) {
@@ -132,6 +148,21 @@ async function hitsInFile(search: SearchFile): Promise<FileHits> {
 
         return [{ line: index + 1, resource, source: place.source }];
     });
+}
+
+/** The text of a file up to that size: `null` when it is bigger, `GONE` when it left meanwhile. */
+async function noteText(file: string, maxBytes: number): Promise<string | null | typeof GONE> {
+    try {
+        const { size } = await stat(file);
+
+        return size > maxBytes ? null : await readFile(file, 'utf8');
+    } catch (error) {
+        if (isMissing(error)) {
+            return GONE;
+        }
+
+        throw error;
+    }
 }
 
 /** Where a file stands in the workspace, for the resource a hit names: its path never travels. */

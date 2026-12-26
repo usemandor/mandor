@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { electronAboutDeps } from '../../src/about/electron-about-deps.js';
 import { openLocalOrigin } from '../../src/origin/open-local-origin.js';
-import { closeOriginRuntime } from '../../src/origin/origin-runtime.js';
+import { bindRuntimeWindow, closeOriginRuntime } from '../../src/origin/origin-runtime.js';
 import { startHost, type StartHostConfig } from '../../src/runtime/start-host.js';
 import { isInstallRun } from '../../src/update/install-update.js';
 import { createWindow } from '../../src/window/create-window.js';
@@ -178,6 +178,7 @@ describe('bringing an app up', () => {
             doubles.logger,
             'en',
         );
+        expect(bindRuntimeWindow).toHaveBeenCalledWith(doubles.created.window, expect.anything());
         expect(createWindow).toHaveBeenCalledWith(
             expect.objectContaining({
                 appId: 'com.mandor.sync',

@@ -1,16 +1,21 @@
 import { failure, success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { docResource } from '../src/lib/doc-resource.js';
 import { docsStore } from '../src/docs-store.js';
 import { loadDocText } from '../src/lib/load-doc-text.js';
+import { cancelDocWrite, scheduleDocWrite } from '../src/lib/pending-doc-write.js';
 
 const NOTAS = docResource('local', 'events', 'notas.md');
 
 beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
+});
+
+afterEach(() => {
+    cancelDocWrite(NOTAS);
 });
 
 describe('bringing the text of a doc into the window', () => {
@@ -20,6 +25,39 @@ describe('bringing the text of a doc into the window', () => {
         await loadDocText(NOTAS);
 
         expect(docsStore.getState().texts[NOTAS]).toBe('# Notas');
+    });
+
+    /** A note closed and opened again before the pause is over still has its write waiting. */
+    it('writes what waits before it reads, so the file holds what was typed', async () => {
+        let disk = 'viejo';
+
+        vi.spyOn(bridge.doc, 'write').mockImplementation(({ text }) => {
+            disk = text;
+
+            return Promise.resolve(success({}));
+        });
+        vi.spyOn(bridge.doc, 'read').mockImplementation(() => Promise.resolve(success(disk)));
+        scheduleDocWrite(NOTAS, 'viejo y nuevo', () => undefined);
+        docsStore.getState().forgetText(NOTAS);
+
+        await loadDocText(NOTAS);
+
+        expect(docsStore.getState().texts[NOTAS]).toBe('viejo y nuevo');
+    });
+
+    it('shows what was typed, not the file, when disk refuses it', async () => {
+        const read = vi.spyOn(bridge.doc, 'read').mockResolvedValue(success('viejo'));
+        const refused = vi.fn();
+
+        vi.spyOn(bridge.doc, 'write').mockResolvedValueOnce(failure('fs-write', 'ENOSPC'));
+        scheduleDocWrite(NOTAS, 'tecleado', refused);
+        docsStore.getState().forgetText(NOTAS);
+
+        await loadDocText(NOTAS);
+
+        expect(docsStore.getState().texts[NOTAS]).toBe('tecleado');
+        expect(refused).toHaveBeenCalledWith('fs-write');
+        expect(read).not.toHaveBeenCalled();
     });
 
     /** A tab that waits for a text that will never come would stay blank without a word. */

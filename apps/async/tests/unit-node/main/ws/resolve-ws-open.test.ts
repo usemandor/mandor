@@ -64,6 +64,13 @@ afterEach(async () => {
 });
 
 describe('resolveWsOpen', () => {
+    it('resolves the name of a header as it does its value', async () => {
+        const template = { url: 'wss://{{host}}/socket', headers: { 'x-{{host}}': '{{host}}' } };
+        const { request } = await open({ template });
+
+        expect(request.headers).toEqual({ 'x-echo.example': 'echo.example' });
+    });
+
     it('resolves the url and the headers against the environment of the connection', async () => {
         const { environmentId, request } = await open();
 
@@ -106,6 +113,15 @@ describe('resolveWsOpen', () => {
             socketioVersion: 'v2',
         });
         expect((await open()).request).not.toHaveProperty('namespace');
+    });
+
+    it('resolves the values of the auth of a Socket.IO, never its names', async () => {
+        const { request } = await open({
+            transport: 'socketio',
+            socketio: { auth: { '{{host}}': 'at {{host}}', other: '{{nope}}' } },
+        });
+
+        expect(request.auth).toEqual({ '{{host}}': 'at echo.example', other: '{{nope}}' });
     });
 
     it('offers the subprotocols the connection wrote', async () => {

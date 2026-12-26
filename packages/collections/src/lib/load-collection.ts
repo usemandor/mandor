@@ -1,6 +1,6 @@
 import { type Result, success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { bridge, createLatestRead } from '@mandor/shell';
+import { bridge, createLatestWorkspaceRead } from '@mandor/shell';
 
 import { collectionStore } from '../collection-store.js';
 
@@ -16,9 +16,11 @@ type Reads = {
     last: Promise<void>;
 };
 
-/** The tree on screen is the one of the workspace asked for last. */
-const ask = createLatestRead();
-let reads: Reads | null = null;
+/** The tree on screen is the one of the open workspace, as it was asked for last. */
+const ask = createLatestWorkspaceRead();
+
+/** Those of each workspace asked for: one that is not on screen takes no turn from the one that is. */
+const reads = new Map<string, Reads>();
 
 /**
  * Puts the tree of a workspace on screen as it is on disk now. Told the paths that changed, it
@@ -29,17 +31,32 @@ let reads: Reads | null = null;
  * changes, as an import makes, never has two of them reading the same files.
  */
 export function loadCollection(workspaceId: string, changed?: readonly string[]): Promise<void> {
-    if (reads?.workspaceId !== workspaceId || !reads.isLatest()) {
-        reads = { workspaceId, isLatest: ask(), wanted: null, last: Promise.resolve() };
-    }
-
-    const own = reads;
+    const own = readsOf(workspaceId);
     const next = (): Promise<void> => readWanted(own);
 
     own.wanted = withChanged(own.wanted, changed);
     own.last = own.last.then(next, next);
 
     return own.last;
+}
+
+function readsOf(workspaceId: string): Reads {
+    const under = reads.get(workspaceId);
+
+    if (under?.isLatest() === true) {
+        return under;
+    }
+
+    const fresh = {
+        workspaceId,
+        isLatest: ask(workspaceId),
+        wanted: null,
+        last: Promise.resolve(),
+    };
+
+    reads.set(workspaceId, fresh);
+
+    return fresh;
 }
 
 function withChanged(wanted: Wanted | null, changed: readonly string[] | undefined): Wanted {

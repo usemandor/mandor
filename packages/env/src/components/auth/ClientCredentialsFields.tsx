@@ -68,7 +68,11 @@ export function ClientCredentialsFields({
                     />
                 </FormRow>
             </div>
-            <Disclosure defaultOpen={auth.audience !== undefined} label={messages('advanced')}>
+            <Disclosure
+                defaultOpen={auth.audience !== undefined}
+                label={messages('advanced')}
+                name="client-credentials"
+            >
                 <SchemeField
                     environment={environment}
                     label="audience"

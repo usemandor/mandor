@@ -1,5 +1,6 @@
 import type { ConnectionCreateRequest, Result } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
+import { otherWorkspaceIsOpen } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
@@ -13,7 +14,7 @@ export async function createConnection(
 ): Promise<Result<Connection>> {
     const result = await asyncBridge.connection.create({ ...scope, ...input });
 
-    if (result.ok) {
+    if (result.ok && !otherWorkspaceIsOpen(scope.workspaceId)) {
         connectionsStore.getState().upsertConnection(result.value);
     }
 

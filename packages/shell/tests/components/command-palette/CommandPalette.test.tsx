@@ -151,6 +151,32 @@ describe('the command palette', () => {
         expect(document.activeElement).toBe(origin);
     });
 
+    it('leaves the focus where the command that ran put it', () => {
+        UNREGISTER.push(
+            registerCommand({
+                icon: 'doc',
+                id: 'search.focus',
+                title: 'commands:searchWorkspace',
+                category: 'commands:categoryGroup',
+                run: () => {
+                    screen.getByRole('textbox', { name: 'Elsewhere' }).focus();
+                },
+            }),
+        );
+        render(
+            <>
+                <input aria-label="Elsewhere" />
+                <Harness />
+            </>,
+            { wrapper: Wrapper },
+        );
+        openPalette();
+        type('Search workspace');
+        press('Enter');
+
+        expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Elsewhere' }));
+    });
+
     it('hangs as a solid panel that says it is open, with lines as tall as a control', () => {
         render(<Harness />, { wrapper: Wrapper });
         openPalette();
@@ -210,6 +236,15 @@ describe('the command palette', () => {
         fireEvent.keyDown(document.body, { key: 'Escape' });
 
         expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
+    /** An Escape that drops what an input method proposes is not one that leaves the palette. */
+    it('stays open on the Escape of a composition written elsewhere', () => {
+        render(<Harness />, { wrapper: Wrapper });
+        openPalette();
+        fireEvent.keyDown(document.body, { isComposing: true, key: 'Escape' });
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
     });
 
     it('stays open on a press inside it', () => {

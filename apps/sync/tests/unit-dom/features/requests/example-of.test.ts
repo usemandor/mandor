@@ -25,6 +25,12 @@ function responseOf(body: unknown, statusText: string) {
 }
 
 describe('exampleOf', () => {
+    it('leaves the byte order mark out of the body it writes down', () => {
+        const body = { kind: 'inline', encoding: 'utf8', text: '\uFEFF{}' };
+
+        expect(exampleOf(responseOf(body, 'Created')).body).toBe('{}');
+    });
+
     it('keeps the status, its text, the type and the body as text', () => {
         const example = exampleOf(
             responseOf({ kind: 'inline', encoding: 'utf8', text: '{}' }, 'Created'),

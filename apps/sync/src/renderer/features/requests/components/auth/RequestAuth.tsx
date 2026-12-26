@@ -48,6 +48,7 @@ export function RequestAuth({
                 environmentId={environment?.id ?? null}
                 inheritable
                 inheritedLabel={inherited}
+                level={resource}
                 onChange={(auth) => {
                     onChange({ auth });
                 }}

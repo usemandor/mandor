@@ -5,11 +5,11 @@ import { clientAuthenticationOf } from '../../../src/auth/oauth/client-authentic
 const SERVER = { issuer: 'https://idp.example', token_endpoint: 'https://idp.example/token' };
 const CLIENT = { client_id: 'client' };
 
-async function apply(auth: Parameters<typeof clientAuthenticationOf>[0]) {
+async function apply(auth: Parameters<typeof clientAuthenticationOf>[0], client = CLIENT) {
     const body = new URLSearchParams();
     const headers = new Headers();
 
-    await clientAuthenticationOf(auth)(SERVER, CLIENT, body, headers);
+    await clientAuthenticationOf(auth)(SERVER, client, body, headers);
 
     return { body, headers };
 }
@@ -62,5 +62,14 @@ describe('clientAuthenticationOf', () => {
         const { headers } = await apply({ ...CODE, clientSecret: 's3cret' });
 
         expect(headers.get('authorization')).toBe(`Basic ${btoa('client:s3cret')}`);
+    });
+
+    /** Postman, Insomnia, Bruno and curl send the two as they are; a server rarely decodes them. */
+    it('sends the id and the secret of the Basic header as they are, in UTF-8', async () => {
+        const client = { client_id: 'mi-app-7f3a' };
+        const { headers } = await apply({ ...CODE, clientSecret: 'aB_c-9.x~Z ñ+:%' }, client);
+        const pair = Buffer.from('mi-app-7f3a:aB_c-9.x~Z ñ+:%').toString('base64');
+
+        expect(headers.get('authorization')).toBe(`Basic ${pair}`);
     });
 });

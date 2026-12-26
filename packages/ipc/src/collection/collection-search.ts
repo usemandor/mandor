@@ -1,11 +1,11 @@
 import { resourceUriSchema, slugSchema, type ResourceUri } from '@mandor/schema';
 import { z } from 'zod';
 
-import { errorCodeSchema } from '../result/error-code.js';
+import { resultSchema } from '../result/result-schema.js';
 
 export const collectionSearchRequestSchema = z.object({
     workspaceId: slugSchema,
-    query: z.string().min(2).max(200),
+    query: z.string().min(2),
 });
 
 export type CollectionSearchRequest = z.infer<typeof collectionSearchRequestSchema>;
@@ -32,17 +32,10 @@ const collectionSearchHitSchema: z.ZodType<CollectionSearchHit> = z.object({
     source: z.enum(['doc', 'folder', 'item']),
 });
 
-export const collectionSearchResultSchema = z.discriminatedUnion('ok', [
+export const collectionSearchResultSchema = resultSchema(
     z.object({
-        ok: z.literal(true),
-        value: z.object({
-            hits: z.array(collectionSearchHitSchema),
-            skipped: z.number().int().nonnegative(),
-            truncated: z.boolean(),
-        }),
+        hits: z.array(collectionSearchHitSchema),
+        skipped: z.number().int().nonnegative(),
+        truncated: z.boolean(),
     }),
-    z.object({
-        ok: z.literal(false),
-        error: z.object({ code: errorCodeSchema, message: z.string() }),
-    }),
-]);
+);

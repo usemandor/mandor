@@ -95,6 +95,24 @@ function drawn(entry: ActivityEntry, narrowing: TimelineNarrowing, query: string
     );
 }
 
+/**
+ * The narrowing that still stands: an operation is held only while the list has a frame of it or
+ * it still runs. Past that the menu no longer offers it, and holding it would hide every new frame.
+ */
+export function standingNarrowing(
+    narrowing: TimelineNarrowing,
+    entries: readonly ActivityEntry[],
+    alive: readonly { operationId: string }[],
+): TimelineNarrowing {
+    const { operationId } = narrowing;
+    const standing =
+        operationId === null ||
+        alive.some((each) => each.operationId === operationId) ||
+        entries.some((entry) => frameOf(entry)?.graphql?.operationId === operationId);
+
+    return standing ? narrowing : { ...narrowing, operationId: null };
+}
+
 function matches(entry: ActivityEntry, query: string): boolean {
     return query === '' || activityText(entry).toLowerCase().includes(query);
 }

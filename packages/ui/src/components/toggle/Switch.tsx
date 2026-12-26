@@ -1,13 +1,10 @@
 import { Switch as SwitchPrimitive } from 'radix-ui';
 import { useId } from 'react';
 
-import { cn } from '../../lib/cn.js';
 import { useFieldWiring } from '../input/field-wiring.js';
 
 type SwitchProps = {
     checked: boolean;
-    className?: string | undefined;
-    disabled?: boolean | undefined;
     label: string;
     onCheckedChange: (checked: boolean) => void;
     /**
@@ -23,14 +20,7 @@ type SwitchProps = {
  * control's name — what is being turned — never a description of the act of turning it. What
  * the state paints lives in `runtime.css`, by the part each half answers to.
  */
-export function Switch({
-    checked,
-    className,
-    disabled = false,
-    label,
-    onCheckedChange,
-    withLabel = false,
-}: SwitchProps) {
+export function Switch({ checked, label, onCheckedChange, withLabel = false }: SwitchProps) {
     // Inside a `Field` the id and the message come from it; on its own, an id of its own, so
     // the name written beside the pill can reach it and turn it.
     const wiring = useFieldWiring({});
@@ -42,14 +32,9 @@ export function Switch({
             aria-describedby={wiring.describedBy}
             aria-label={withLabel ? undefined : label}
             checked={checked}
-            className={cn(
-                'inline-flex h-control-xs w-toggle shrink-0 items-center rounded-full border border-transparent p-pad-toggle',
-                'transition-colors duration-fast disabled:cursor-not-allowed',
-                className,
-            )}
+            className="inline-flex h-control-xs w-toggle shrink-0 items-center rounded-full border border-transparent p-pad-toggle transition-colors duration-fast"
             data-focus-frame=""
             data-part="switch"
-            disabled={disabled}
             id={id}
             onCheckedChange={onCheckedChange}
         >

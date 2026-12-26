@@ -7,6 +7,7 @@ describe('initialRequestsSlice', () => {
         expect(initialRequestsSlice()).toEqual({
             asides: {},
             barMemories: {},
+            bodyAsides: {},
             pendings: {},
             reading: [],
             requests: {},

@@ -1,3 +1,4 @@
+import { AuthorizationResponseError } from 'oauth4webapi';
 import { describe, expect, it } from 'vitest';
 
 import { AuthTokenError } from '../../../src/auth/auth-token-error.js';
@@ -15,6 +16,20 @@ describe('tokenFailure', () => {
 
         expect(tokenFailure(abort).code).toBe('auth-cancelled');
         expect(tokenFailure(new Error('wrapped', { cause: abort })).code).toBe('auth-cancelled');
+    });
+
+    /** The library only says that the redirect refused; the provider's own words say why. */
+    it.each([
+        ['with its description', { error_description: 'no such user' }, ', no such user'],
+        ['alone', {}, ''],
+    ])('says what a redirect refused with, its error %s', (_how, description, said) => {
+        const redirect = new URLSearchParams({ error: 'access_denied', ...description });
+        const failure = tokenFailure(
+            new AuthorizationResponseError('refused', { cause: redirect }),
+        );
+
+        expect(failure.code).toBe('auth-token-failed');
+        expect(failure.message).toBe(`access_denied${said}`);
     });
 
     it('names anything else as a token that did not come, keeping the message for the log', () => {

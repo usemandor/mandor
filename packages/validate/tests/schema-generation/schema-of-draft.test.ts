@@ -24,3 +24,9 @@ describe('the schema a composer draft generates', () => {
         );
     });
 });
+
+describe('the schema of a draft nested past what a document is read at', () => {
+    it.each([101, 20_000])('is none at %i levels, instead of overflowing', (depth) => {
+        expect(schemaOfDraft(`${'['.repeat(depth)}1${']'.repeat(depth)}`)).toBeNull();
+    });
+});

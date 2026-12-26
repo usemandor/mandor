@@ -41,6 +41,7 @@ export function ExampleDiffEditor({ comparison, example, wrap }: ExampleDiffEdit
                 }}
                 language={json ? 'jsonc' : exampleLanguageOf(contentType)}
                 lineNumbers="off"
+                modelKey="example"
                 modified={texts.received}
                 original={texts.expected}
                 readOnly

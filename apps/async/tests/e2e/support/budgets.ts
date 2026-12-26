@@ -1,3 +1,5 @@
+import type { RunningCost } from '../../../../../packages/host/tests/support/running-cost.js';
+
 /** What a start of the app may cost on one platform, and what the window may weigh at rest. */
 export type StartBudget = {
     /** Milliseconds from the start of the process to the window drawing what it restored. */
@@ -56,4 +58,13 @@ export const BUDGETS: Partial<Record<NodeJS.Platform, StartBudget>> = {
 export const HOSTED_WINDOW_READY_MS: Partial<Record<NodeJS.Platform, number>> = {
     linux: 1430,
     win32: 2110,
+};
+
+/** What a window with all its tabs visited may cost, by platform. */
+// linux, measured 2026-12-25 in Docker over the app with only the panel in sight mounted: twenty
+// quiet connections take 1.5 to 3.9 % of a core at rest. A tab kept mounted leaves some 200
+// nodes and up to 2 MB of the window process; the ceilings sit between the two, with room for
+// the noise of the system. A platform without an entry is measured and written down only.
+export const RUNNING_BUDGETS: Partial<Record<NodeJS.Platform, RunningCost>> = {
+    linux: { hiddenTabDomNodes: 40, hiddenTabMb: 1.5, idleCpuPercent: 10 },
 };

@@ -12,6 +12,13 @@ const REASON_OF_CODE = new Map<string, SocketFailureReason>([
     ['ENOTFOUND', 'dns'],
     ['EAI_AGAIN', 'dns'],
     ['ECONNREFUSED', 'refused'],
+    // No route to the address: the connection was never taken, the way a refusal is.
+    ['EHOSTUNREACH', 'refused'],
+    ['ENETUNREACH', 'refused'],
+    ['ENETDOWN', 'refused'],
+    ['EADDRNOTAVAIL', 'refused'],
+    // TLS against a port that speaks none: Node fails the write of the handshake with this.
+    ['EPROTO', 'tls'],
     ['ETIMEDOUT', 'timeout'],
     // `ws` raises this for a message past the limit of the connection, then closes with 1009.
     ['WS_ERR_UNSUPPORTED_MESSAGE_LENGTH', 'too-large'],
@@ -20,11 +27,23 @@ const REASON_OF_CODE = new Map<string, SocketFailureReason>([
 /** Every certificate and handshake code of OpenSSL and of Node's TLS names one of these. */
 const TLS_CODE = /CERT|TLS|SSL|VERIFY/u;
 
-/** What the libraries say when no code does: ws on its handshake, Socket.IO on its own. */
+/**
+ * A SOCKS proxy raises its errors with no code: what its socket failed with is only written in
+ * the message, the way Node words it.
+ */
+const CODE_IN_MESSAGE = /^(?:connect|getaddrinfo) (E[A-Z_]+)\b/u;
+
+/**
+ * What the libraries say when no code does: ws on its handshake, Socket.IO on its own, and the
+ * SOCKS client about its proxy.
+ */
 const REASON_OF_MESSAGE: readonly (readonly [RegExp, SocketFailureReason])[] = [
     [/^Opening handshake has timed out$/u, 'timeout'],
     [/^timeout$/u, 'timeout'],
     [/^Unexpected server response: \d+$/u, 'rejected'],
+    [/^Proxy connection timed out$/u, 'timeout'],
+    [/^Socks[45] [Pp]roxy rejected connection/u, 'refused'],
+    [/^Socks5 Authentication failed$/u, 'rejected'],
 ];
 
 /** The deepest a cause is followed: the libraries wrap twice at most. */
@@ -98,7 +117,10 @@ function reasonOfMessage(message: unknown): SocketFailureReason | undefined {
         return undefined;
     }
 
-    return REASON_OF_MESSAGE.find(([pattern]) => pattern.test(message))?.[1];
+    return (
+        reasonOfCode(CODE_IN_MESSAGE.exec(message)?.[1]) ??
+        REASON_OF_MESSAGE.find(([pattern]) => pattern.test(message))?.[1]
+    );
 }
 
 function listOf(value: unknown): readonly unknown[] {

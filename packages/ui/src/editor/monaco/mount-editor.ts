@@ -3,11 +3,13 @@ import './monaco-setup.js';
 import { editor, type IDisposable } from 'monaco-editor/editor/editor.api.js';
 import type { TextRange } from '@mandor/validate';
 
+import type { ViewMemory } from '../../lib/view-memory.js';
 import { isReadOnly, type EditorOptions } from '../editor-options.js';
 import { measureCodeTypeOnArrival } from './code-type-arrival.js';
 import { constructionOptions, type EditorSetup } from './construction-options.js';
 import { holdOverflowHost } from './overflow-host.js';
 import { extrasOf } from './editor-extras.js';
+import { keepWritten, rememberView, restoreView } from './editor-memory.js';
 import { followCodePreferences } from './follow-code-preferences.js';
 import { followTextZoom } from './follow-text-zoom.js';
 import { overwriteText, replaceText } from './model-text.js';
@@ -95,6 +97,12 @@ function documentFor(
     return model;
 }
 
+/** What the next view of this document finds: where this one stood, and what was written. */
+function leaveBehind(shown: editor.ICodeEditor, mounted: Mounted, memory: ViewMemory): void {
+    rememberView(shown, memory, mounted.applied.modelKey);
+    keepWritten(mounted.model, memory, documentOf(mounted.applied));
+}
+
 function disposeAll(disposables: readonly IDisposable[]): void {
     disposables.forEach((disposable) => {
         disposable.dispose();
@@ -162,11 +170,13 @@ function selectRange(
 /**
  * Mounts one editor in an element. Every change of its text is handed out, whoever made it:
  * two views of one document both hear what is typed in either, and both hold the same text.
+ * With the memory of its tab, one built again stands where it was left and takes no focus.
  */
 export function mountEditor(
     element: HTMLElement,
     target: EditorTarget,
     onChange: (value: string) => void,
+    memory: ViewMemory | null = null,
 ): MountedEditor {
     measureCodeTypeOnArrival();
 
@@ -178,6 +188,7 @@ export function mountEditor(
         overflowWidgetsDomNode: floats.node,
     });
     const mounted: Mounted = { applied: target, extras: extrasOf(shown, model, target), model };
+    const returning = memory !== null && restoreView(shown, memory, target.modelKey);
     const listeners = [
         routeNativeEdits(shown),
         followTextZoom(shown, element),
@@ -187,12 +198,16 @@ export function mountEditor(
         }),
     ];
 
-    if (target.options.focusOnMount === true && !typingElsewhere(element)) {
+    if (!returning && target.options.focusOnMount === true && !typingElsewhere(element)) {
         shown.focus();
     }
 
     return {
         dispose: () => {
+            if (memory !== null) {
+                leaveBehind(shown, mounted, memory);
+            }
+
             disposeAll([...mounted.extras, ...listeners]);
             shown.dispose();
             floats.release();

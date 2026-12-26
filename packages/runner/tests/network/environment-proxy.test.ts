@@ -61,6 +61,40 @@ describe('the proxy the environment of the process names', () => {
         },
     );
 
+    it.each([
+        ['127.0.0.0/8', 'http://127.0.0.1:9000', 'http://128.0.0.1'],
+        ['127.0.0.1/32', 'http://127.0.0.1', 'http://127.0.0.2'],
+        ['10.0.0.0/8', 'https://10.200.3.4', 'https://11.0.0.1'],
+        ['fd00::/8', 'http://[fd12::1]:80', 'http://[fe80::1]'],
+        ['[2001:db8::]/32', 'http://[2001:db8:1::2]', 'http://[2001:db9::1]'],
+    ])('leaves out the addresses of the range %s', (entry, inside, outside) => {
+        const env = { ALL_PROXY: 'proxy.test:1', NO_PROXY: `other.test,${entry}` };
+
+        expect(proxyOf(env, inside)).toBeUndefined();
+        expect(proxyOf(env, outside)).toBe('http://proxy.test:1');
+    });
+
+    /** A range holds addresses: a name is not looked up to find out where it points. */
+    it('keeps a name on the proxy, whatever the range', () => {
+        const env = { ALL_PROXY: 'proxy.test:1', NO_PROXY: '0.0.0.0/0' };
+
+        expect(proxyOf(env, 'http://api.test')).toBe('http://proxy.test:1');
+    });
+
+    it.each([
+        '10.0.0.0/33',
+        '10.0.0.0/',
+        '10.0.0.0/8/8',
+        '10.0.0/8',
+        '/8',
+        'fd00::/129',
+        'api.test/8',
+    ])('leaves nothing out for the malformed range %s', (entry) => {
+        const env = { ALL_PROXY: 'proxy.test:1', NO_PROXY: entry };
+
+        expect(proxyOf(env, 'http://10.0.0.1')).toBe('http://proxy.test:1');
+    });
+
     it('leaves out a host only on the port its entry names', () => {
         const env = { HTTP_PROXY: 'proxy.test:1', NO_PROXY: 'api.test:8080' };
 

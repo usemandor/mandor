@@ -11,6 +11,7 @@ import { globalsFile, repoFile, workspacesDir } from './repo-path.js';
 const SEPARATOR = '/';
 const WORKSPACE_FILE = 'workspace.yaml';
 const YAML = '.yaml';
+const SDL_EXTENSION = /\.graphql$/;
 /** The files that speak for the directory they sit in: a collection's, and a folder's. */
 const DIRECTORY_FILES = [COLLECTION_DEFINITION_FILE, FOLDER_FILE];
 
@@ -64,6 +65,14 @@ function inYamlFolder(
     return id === undefined ? null : { area, workspaceId, id };
 }
 
+/** A saved schema is two files, its name in the yaml and its SDL beside it: either speaks for it. */
+function inSchemas(workspaceId: string, tail: string[]): ChangedEntity | null {
+    const name = tail.length === 1 ? tail[0] : undefined;
+    const id = idOfYaml(name?.replace(SDL_EXTENSION, YAML));
+
+    return id === undefined ? null : { area: 'graphql-schema', workspaceId, id };
+}
+
 type EntityIn = (workspaceId: string, tail: string[]) => ChangedEntity | null;
 
 /**
@@ -79,6 +88,7 @@ const ENTITY_IN_FOLDER: ReadonlyMap<string, EntityIn> = new Map<string, EntityIn
     ['docs', inDocs],
     ['environments', (workspaceId, tail) => inYamlFolder('environment', workspaceId, tail)],
     ['connections', (workspaceId, tail) => inYamlFolder('connection', workspaceId, tail)],
+    ['graphql-schemas', inSchemas],
 ]);
 
 function inWorkspace(workspaceId: string, rest: string[]): ChangedEntity | null {

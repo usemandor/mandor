@@ -30,6 +30,7 @@ function answeringSocket(): FakeSocket {
 
     socket.ping = () => {
         socket.pings += 1;
+        // timing-policy: the pong comes a moment after its ping, on the faked clock of each case.
         setTimeout(() => {
             socket.pongListeners.forEach((listener) => {
                 listener();

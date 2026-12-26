@@ -3,15 +3,25 @@ import { usePaneLayout, type PaneLayout } from '@mandor/shell';
 import type { ResourceUri } from '@mandor/schema';
 import { Card, SplitHalf, SplitPane } from '@mandor/ui';
 import { useMemo, useState, type PropsWithChildren } from 'react';
+import { useStore } from 'zustand';
 
 import type { ActivityEntry } from '../../activity-entry.js';
 import { activityStore } from '../../activity-store.js';
 import { DockCloseContext } from '../../dock-close.js';
 import { useActivityStore } from '../../hooks/useActivityStore.js';
+import { useChosenEntry } from '../../hooks/useChosenEntry.js';
 import { useSchemaOffenders } from '../../hooks/useSchemaOffenders.js';
+import {
+    liveOperationsStore,
+    NO_LIVE_OPERATIONS,
+} from '../../../operation-composer/live-operations-store.js';
 import { selectDroppedFor } from '../../select-dropped-for.js';
 import { selectNarrowingFor } from '../../select-narrowing-for.js';
-import { narrowTimeline, SHOW_ALL_NARROWING } from '../../lib/timeline-narrowing.js';
+import {
+    narrowTimeline,
+    SHOW_ALL_NARROWING,
+    standingNarrowing,
+} from '../../lib/timeline-narrowing.js';
 import { ActivityDetail } from '../dock/ActivityDetail.js';
 
 import { ActivityDropped } from './ActivityDropped.js';
@@ -73,13 +83,20 @@ export function ActivityPanel({
     resource,
     resizeLabel,
 }: ActivityPanelProps) {
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const { selected, select, close } = useChosenEntry(entries, resource);
     const [split, setSplit] = useState(dockShare);
     const layout = usePaneLayout();
-    const narrowing = useActivityStore(selectNarrowingFor(resource));
+    const kept = useActivityStore(selectNarrowingFor(resource));
+    const alive = useStore(
+        liveOperationsStore,
+        (state) => state.byConnection[connectionId ?? ''] ?? NO_LIVE_OPERATIONS,
+    );
+    const narrowing = useMemo(
+        () => standingNarrowing(kept, entries, alive),
+        [kept, entries, alive],
+    );
     const dropped = useActivityStore(selectDroppedFor(resource));
     const offenders = useSchemaOffenders(entries, narrowing.schemaOnly);
-    const selected = entries.find((entry) => entry.id === selectedId);
     // The foot counts what the connection moved, the timeline draws what the head leaves it:
     // one narrowing never rewrites the other.
     const visible = useMemo(
@@ -88,9 +105,10 @@ export function ActivityPanel({
     );
     const hidden = entries.length - visible.length;
 
-    /** Clicking the open entry closes it: the timeline is where the selection is made and unmade. */
-    function onSelect(entryId: string): void {
-        setSelectedId((current) => (current === entryId ? null : entryId));
+    /** Clearing is the reader closing the entry too: nothing it showed stays. */
+    function onCleared(): void {
+        close();
+        onClear();
     }
 
     /** The dock remembers its share past its own closing, so reopening lands where it left. */
@@ -120,7 +138,7 @@ export function ActivityPanel({
                         <ActivityHead
                             entries={entries}
                             narrowing={narrowing}
-                            onClear={onClear}
+                            onClear={onCleared}
                             onNarrowingChange={(next) => {
                                 activityStore.getState().setNarrowing(resource, next);
                             }}
@@ -134,19 +152,14 @@ export function ActivityPanel({
                             <ActivityLog
                                 entries={visible}
                                 label={label}
-                                onSelect={onSelect}
-                                selectedId={selectedId}
+                                onSelect={select}
+                                selectedId={selected?.id ?? null}
                             />
                         </div>
                         <ActivityFoot hidden={hidden} onShowAll={onShowAll} />
                     </Card>
                 </SplitHalf>
-                <DockHalf
-                    entry={selected}
-                    onClose={() => {
-                        setSelectedId(null);
-                    }}
-                />
+                <DockHalf entry={selected} onClose={close} />
             </SplitPane>
         </div>
     );

@@ -1,6 +1,7 @@
 import { getNodeValue, parseTree, type Node, type ParseError } from 'jsonc-parser';
 
 import { compileSchema } from '../compile-schema/compile-schema.js';
+import { nestsTooDeep } from '../json-nesting/json-nesting.js';
 import { maskedTemplates, templateRanges } from '../template-mask/template-mask.js';
 import { closestRangeOf, textNodeAt, type TextRange } from '../text-range/range-of-pointer.js';
 import type { SchemaIssue } from '../validate-value/schema-issue.js';
@@ -32,6 +33,23 @@ const KEY_RULES: ReadonlySet<string> = new Set([
     'required',
     'unevaluatedProperties',
 ]);
+
+/**
+ * The tree of a text bound for the wire, with every template masked; nothing where the parser
+ * cannot read the text whole, or where it nests past what a document is read at.
+ */
+export function templateTree(text: string): Node | undefined {
+    const masked = maskedTemplates(text);
+    const errors: ParseError[] = [];
+
+    if (nestsTooDeep(masked)) {
+        return undefined;
+    }
+
+    const root = parseTree(masked, errors, PARSE_OPTIONS);
+
+    return errors.length > 0 ? undefined : root;
+}
 
 function overlaps(range: TextRange, template: TextRange): boolean {
     return range.from < template.to && template.from < range.to;
@@ -81,10 +99,9 @@ export function validateTemplateText(schemaText: string, text: string): Template
         return [];
     }
 
-    const errors: ParseError[] = [];
-    const root: Node | undefined = parseTree(maskedTemplates(text), errors, PARSE_OPTIONS);
+    const root = templateTree(text);
 
-    if (errors.length > 0 || root === undefined) {
+    if (root === undefined) {
         return [];
     }
 

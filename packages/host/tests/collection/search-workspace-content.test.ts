@@ -1,8 +1,9 @@
+import { mkdirSync, rmSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { searchWorkspaceContent } from '../../src/collection/search-workspace-content.js';
 import { limitsInForce, setLimitsInForce } from '../../src/limits/limits-in-force.js';
@@ -145,5 +146,68 @@ describe('searching the content of a workspace', () => {
         setLimitsInForce({ ...limitsInForce(), searchResults: 16 });
 
         await expect(search('token')).resolves.toMatchObject({ truncated: true });
+    });
+});
+
+/**
+ * The search asks its signal before each entry it lists and each file it opens: the one place a
+ * test can change the disk between a listing and what it listed. The first ask comes before the
+ * workspace is listed, the second once its entries are known.
+ */
+describe('a disk that changes while the search runs', () => {
+    function searchWhile(ask: number, change: () => void) {
+        const { signal } = new AbortController();
+        let asks = 0;
+
+        vi.spyOn(signal, 'throwIfAborted').mockImplementation(() => {
+            asks += 1;
+
+            if (asks === ask) {
+                change();
+            }
+        });
+
+        return searchWorkspaceContent(root, {
+            repo: 'local',
+            workspaceId: 'api',
+            query: 'token',
+            signal,
+        });
+    }
+
+    const KEPT = { line: 1, resource: 'mandor://local/api/doc/kept.md', source: 'doc' };
+
+    it('takes no line from a folder deleted before it was listed', async () => {
+        await write('docs/kept.md', 'token\n');
+        await write('collections/login.yaml', 'url: /token\n');
+
+        const found = searchWhile(2, () => {
+            rmSync(join(root, 'workspaces', 'api', 'collections'), { recursive: true });
+        });
+
+        await expect(found).resolves.toEqual({ ...NOTHING, hits: [KEPT] });
+    });
+
+    // With only docs: the workspace, its `docs`, that folder, and then each of its two files.
+    it('takes no line from a file deleted after it was listed', async () => {
+        await write('docs/kept.md', 'token\n');
+        const gone = await write('docs/gone.md', 'token\n');
+
+        const found = searchWhile(4, () => {
+            rmSync(gone);
+        });
+
+        await expect(found).resolves.toEqual({ ...NOTHING, hits: [KEPT] });
+    });
+
+    it('still fails for any other reason a listed file cannot be read', async () => {
+        const broken = await write('docs/broken.md', 'token\n');
+
+        const found = searchWhile(4, () => {
+            rmSync(broken);
+            mkdirSync(broken);
+        });
+
+        await expect(found).rejects.toThrow('EISDIR');
     });
 });

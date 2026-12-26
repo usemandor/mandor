@@ -98,6 +98,30 @@ describe('changing the kind of a request saved nowhere (change-request-kind)', (
         expect(requestAt(resource)).toEqual(graphql);
     });
 
+    /** What was taken off stays off: a credential that came back would leave with the send. */
+    it('brings back nothing shared that was taken off while it spoke the other kind', () => {
+        const resource = looseWritten();
+
+        changeRequestKind(resource, GRAPHQL_REQUEST_ITEM_KIND, WORDS);
+
+        const graphql = requestAt(resource);
+
+        if (graphql === undefined) {
+            throw new Error('the request is gone');
+        }
+
+        const bare = { ...graphql };
+
+        delete bare.auth;
+        delete bare.description;
+        editRequest(resource, bare);
+        changeRequestKind(resource, REQUEST_ITEM_KIND, WORDS);
+
+        expect(requestAt(resource)).not.toHaveProperty('auth');
+        expect(requestAt(resource)).not.toHaveProperty('description');
+        expect(requestAt(resource)).toMatchObject({ method: 'POST', body: { type: 'json' } });
+    });
+
     /** Volver no es cambiar: a blank one taken to GraphQL and back has nothing to save. */
     it('lets go of the draft when the change lands back on what the request started as', () => {
         openLooseRequest(ROOT_GROUP_ID, REQUEST_ITEM_KIND, 'New request');

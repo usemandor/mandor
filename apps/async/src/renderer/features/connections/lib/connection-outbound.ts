@@ -10,19 +10,20 @@ import type {
 } from '../../../outbound/outbound-port.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { carriesSends } from './live-state.js';
 import { openConnection } from './open-connection.js';
 import { openSocket } from './open-socket.js';
 import { startConnection } from './start-connection.js';
 
-/** A socket on its way up is as good as one that is up: what is sent through it will go. */
-function isLive(state: WsState | undefined): boolean {
-    return state === 'open' || state === 'connecting';
+/** One waiting for its next attempt carries nothing: choosing it dials now. */
+function isUp(state: WsState | undefined): boolean {
+    return state !== undefined && carriesSends(state);
 }
 
 function targetOf(connection: Connection): OutboundTarget {
     return {
         id: connection.id,
-        live: isLive(connectionsStore.getState().states[connection.id]),
+        live: isUp(connectionsStore.getState().states[connection.id]),
         name: connection.name,
         transport: connection.transport,
         url: connection.url,
@@ -57,7 +58,7 @@ async function liveConnection(
         return null;
     }
 
-    const live = isLive(connectionsStore.getState().states[targetId]);
+    const live = isUp(connectionsStore.getState().states[targetId]);
 
     if (selectGroupOfTab(shellStore.getState(), targetId) === null) {
         openConnection(connection, { workspaceId });

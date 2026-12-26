@@ -19,6 +19,19 @@ describe('what the open tabs call a connection', () => {
         expect(openConnectionResource('echo')).toBe('mandor://local-apis/events/connection/echo');
     });
 
+    /** The socket of a connection stays up while the window is in another workspace. */
+    it('names the resource of a tab set aside in another workspace', () => {
+        shellStore.getState().setActiveWorkspace('events');
+        shellStore.getState().openTab(ROOT_GROUP_ID, {
+            id: 'echo',
+            kind: 'connection',
+            resource: 'mandor://local-apis/events/connection/echo',
+        });
+        shellStore.getState().setActiveWorkspace('orders');
+
+        expect(openConnectionResource('echo')).toBe('mandor://local-apis/events/connection/echo');
+    });
+
     it('names nothing for a connection no tab shows', () => {
         shellStore.getState().openTab(ROOT_GROUP_ID, {
             id: 'echo',

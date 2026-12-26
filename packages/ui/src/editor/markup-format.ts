@@ -1,11 +1,12 @@
 import { codePreferences } from './code-preferences.js';
 import { xmlDiagnostics } from './xml-diagnostics.js';
+import { xmlLayout } from './xml-layout.js';
 
-/** The markup the layout knows: HTML by its own rules, XML with no element treated specially. */
+/** The markup the layout knows: HTML by the rules of a browser, XML by its own. */
 type Markup = 'html' | 'xml';
 
 /** One level per nesting, no wrapping and no blank lines of the formatter's own. */
-const LAYOUT = {
+const HTML_LAYOUT = {
     end_with_newline: false,
     extra_liners: [],
     indent_inner_html: true,
@@ -14,39 +15,35 @@ const LAYOUT = {
     wrap_line_length: 0,
 };
 
-/** In XML no tag is inline, void or kept as written: those are HTML's names, not the document's. */
-const XML_LAYOUT = {
-    ...LAYOUT,
-    content_unformatted: [],
-    inline: [],
-    unformatted: [],
-    void_elements: [],
-};
+type Layout = (text: string) => Promise<string | null>;
 
-/** The layout of each markup. */
-const LAYOUT_OF_MARKUP = { html: LAYOUT, xml: XML_LAYOUT } as const satisfies Record<
-    Markup,
-    unknown
->;
-
-/**
- * The markup laid out level by level. The formatter loads the first time something is formatted,
- * not when the editor opens. XML that does not parse is left alone, as JSON is; HTML is never
- * broken, the way a browser reads it.
- */
-export async function formattedMarkup(text: string, markup: Markup): Promise<string | null> {
-    if (markup === 'xml' && xmlDiagnostics(text).length > 0) {
-        return null;
-    }
-
+async function formattedHtml(text: string): Promise<string> {
     const { beautifyMarkup } = await import('./beautify-markup.js');
 
     // A level steps in as the editors type it.
     const { indentSize, indentWithTabs } = codePreferences();
 
     return beautifyMarkup(text, {
-        ...LAYOUT_OF_MARKUP[markup],
+        ...HTML_LAYOUT,
         indent_size: indentSize,
         indent_with_tabs: indentWithTabs,
     });
+}
+
+/** XML that does not parse is left alone, as JSON is. */
+function formattedXml(text: string): Promise<string | null> {
+    const { indentSize, indentWithTabs } = codePreferences();
+    const unit = indentWithTabs ? '\t' : ' '.repeat(indentSize);
+
+    return Promise.resolve(xmlDiagnostics(text).length > 0 ? null : xmlLayout(text, unit));
+}
+
+const LAYOUT_OF_MARKUP: Record<Markup, Layout> = { html: formattedHtml, xml: formattedXml };
+
+/**
+ * The markup laid out level by level. The HTML formatter loads the first time something is
+ * formatted, not when the editor opens. HTML is never broken, the way a browser reads it.
+ */
+export function formattedMarkup(text: string, markup: Markup): Promise<string | null> {
+    return LAYOUT_OF_MARKUP[markup](text);
 }

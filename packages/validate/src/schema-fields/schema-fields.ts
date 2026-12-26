@@ -74,7 +74,11 @@ function typeOf(property: unknown): string {
 function listOf(items: unknown): string {
     const each = typeOf(items);
 
-    return each === '' ? 'array' : `${each}[]`;
+    if (each === '') {
+        return 'array';
+    }
+
+    return each.includes(' | ') ? `(${each})[]` : `${each}[]`;
 }
 
 function namedTypes(type: unknown): string | undefined {

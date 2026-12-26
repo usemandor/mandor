@@ -30,14 +30,17 @@ describe('what a network call of git is given', () => {
         });
     });
 
-    it('uses the name it was given instead of the default one', () => {
+    it.each([
+        ['ana', 'ana'],
+        ['ana%40empresa.com', 'ana@empresa.com'],
+        ['50%zz', '50%zz'],
+    ])('presents the token under the user %s of the address', (written, user) => {
         const env = networkEnv({
-            url: 'https://git.example.test/a.git',
+            url: `https://${written}@git.example.test/a.git`,
             token: TOKEN,
-            username: 'ana',
         });
 
-        expect(env['GIT_CONFIG_VALUE_0']).toBe(basic('ana'));
+        expect(env['GIT_CONFIG_VALUE_0']).toBe(basic(user));
     });
 
     it('scopes the header to the url without whatever the url was signed with', () => {

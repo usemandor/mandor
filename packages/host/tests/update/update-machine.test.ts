@@ -56,6 +56,19 @@ describe('the state after each event of the updater', () => {
         });
     });
 
+    /** A later look that fails, offline say, must leave the version found to be taken. */
+    it('keeps the version found while it looks again, and through a look that fails', () => {
+        const found = after(START, { type: 'update-available', info: NEXT });
+        const looking = after(found, { type: 'checking-for-update' });
+
+        expect(looking).toMatchObject({ phase: 'checking', next: NEXT });
+        expect(after(looking, { type: 'error', code: 'request-unreachable' })).toMatchObject({
+            phase: 'error',
+            next: NEXT,
+        });
+        expect(after(looking, { type: 'update-not-available' })).toEqual(START);
+    });
+
     it('clears the failure the next time it looks', () => {
         const failed = after(START, { type: 'error', code: 'unknown' });
 

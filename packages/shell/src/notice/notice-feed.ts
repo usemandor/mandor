@@ -60,6 +60,7 @@ export function listenNotices(
             title: translate(push.code, paramsOf(push)),
             tone: push.tone,
         });
+        fireAndForget(bridge.notice.heard(push.id));
     };
 
     const stop = bridge.notice.onRaised(tell);

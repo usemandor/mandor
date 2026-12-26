@@ -1,4 +1,6 @@
+import { collectionStore } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
+import type { CollectionNode } from '@mandor/schema';
 import { Button, Select } from '@mandor/ui';
 import { useMemo, useState } from 'react';
 import { useStore } from 'zustand';
@@ -6,7 +8,7 @@ import { useStore } from 'zustand';
 import { historyStore } from '../../history-store.js';
 import type { HistoryDeletion } from '../../lib/removal-of.js';
 import { openComparison } from '../../lib/open-comparison.js';
-import { requestPathsOf } from '../../lib/request-paths.js';
+import { filterChoicesOf } from '../../lib/request-paths.js';
 import { selectHistoryFor } from '../../select-history-for.js';
 import { HistoryDeleteDialog } from '../dialog/HistoryDeleteDialog.js';
 
@@ -17,6 +19,9 @@ type HistoryToolbarProps = {
 /** The value of «all requests» in the filter: a request path never holds a star. */
 const EVERY_REQUEST = '*';
 
+/** While the tree on screen is that of another workspace, no request is found on it. */
+const NO_NODES: readonly CollectionNode[] = [];
+
 const BAND = 'flex h-header min-w-0 shrink-0 items-center gap-gap-control px-pad-panel';
 
 /**
@@ -26,13 +31,16 @@ const BAND = 'flex h-header min-w-0 shrink-0 items-center gap-gap-control px-pad
 export function HistoryToolbar({ workspaceId }: HistoryToolbarProps) {
     const labels = useMessages('history');
     const history = useStore(historyStore, selectHistoryFor(workspaceId));
+    const nodes = useStore(collectionStore, (state) =>
+        state.treeOf === workspaceId ? state.nodes : NO_NODES,
+    );
     const [deleting, setDeleting] = useState<HistoryDeletion | null>(null);
     const options = useMemo(
         () => [
             { label: labels('allRequests'), value: EVERY_REQUEST },
-            ...requestPathsOf(history.summaries).map((path) => ({ label: path, value: path })),
+            ...filterChoicesOf(history.summaries, nodes),
         ],
-        [history.summaries, labels],
+        [history.summaries, labels, nodes],
     );
 
     return (

@@ -4,12 +4,13 @@ import {
     fireAndForget,
     type SearchEntry,
     setSidebarSearchQuery,
+    useFailureToast,
     useShellStore,
     useSidebarSearchField,
     useSidebarSearchQuery,
 } from '@mandor/shell';
-import { SearchInput } from '@mandor/ui';
-import { useCallback, useEffect, type KeyboardEvent } from 'react';
+import { isComposing, SearchInput } from '@mandor/ui';
+import { useCallback, useEffect, useEffectEvent, type KeyboardEvent } from 'react';
 
 import { contentHits, leftOutOf } from '../../search/content-hits.js';
 import { openSearchHit } from '../../search/open-search-hit.js';
@@ -32,6 +33,7 @@ export function SidebarSearchBar({ entries, onOpenEnvironment }: SidebarSearchBa
     const messages = useMessages('collections');
     const query = useSidebarSearchQuery();
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
+    const notifyFailure = useEffectEvent(useFailureToast());
 
     const search = useCallback(
         (value: string): void => {
@@ -51,19 +53,27 @@ export function SidebarSearchBar({ entries, onOpenEnvironment }: SidebarSearchBa
         const timer = window.setTimeout(() => {
             fireAndForget(
                 bridge.collections.search({ query, workspaceId }).then((result) => {
-                    if (result.ok && current) {
-                        const listed = entries();
-
-                        searchStore
-                            .getState()
-                            .setHits(
-                                [
-                                    ...searchWorkspace(listed, query),
-                                    ...contentHits(listed, result.value.hits),
-                                ],
-                                leftOutOf(result.value),
-                            );
+                    if (!current) {
+                        return;
                     }
+
+                    if (!result.ok) {
+                        notifyFailure(result.error.code);
+
+                        return;
+                    }
+
+                    const listed = entries();
+
+                    searchStore
+                        .getState()
+                        .setHits(
+                            [
+                                ...searchWorkspace(listed, query),
+                                ...contentHits(listed, result.value.hits),
+                            ],
+                            leftOutOf(result.value),
+                        );
                 }),
             );
         }, 150);
@@ -82,7 +92,7 @@ export function SidebarSearchBar({ entries, onOpenEnvironment }: SidebarSearchBa
     }, [search, workspaceId]);
 
     function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-        if (event.key !== 'Enter') {
+        if (event.key !== 'Enter' || isComposing(event)) {
             return;
         }
 

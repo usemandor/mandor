@@ -25,8 +25,8 @@ type EnvironmentDetailProps = {
  * shared table — key, value, switch — with the mark of secret as its only extra: the value
  * wears dots until its own eye lifts them. A value here is a literal; this is where the
  * variables are born, not where they are spoken, so the cells suggest nothing. A key the
- * environment cannot be kept under wears the error line: until it is fixed, the last good
- * version is the one on disk.
+ * environment cannot be kept under wears the error line: until it is fixed, its row keeps on
+ * disk what it had there.
  */
 export function EnvironmentDetail({
     environment,

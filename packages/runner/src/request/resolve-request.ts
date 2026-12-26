@@ -19,7 +19,6 @@ import {
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
-    globalValuesOf,
     variableScopeOf,
 } from '../environment/environment-scope.js';
 import type { NetworkFor } from '../network/network-for.js';
@@ -55,27 +54,34 @@ export type WireRequest = WireSettings & {
     guarded?: GuardedRequest | undefined;
 };
 
+function isCookie([name]: [string, string]): boolean {
+    return name.toLowerCase() === 'cookie';
+}
+
 /**
  * The headers of the request with the ones the auth produces beside them. The header written
- * by hand wins over the one the auth would add, whatever the case; the cookies of an API key
- * ride one `Cookie` header, added to the one the user wrote if there is one.
+ * by hand wins over the one the auth would add, whatever the case. Cookies ride one `Cookie`
+ * header, every row the user wrote and the ones of an API key: HTTP/2 joins two of them with a
+ * comma, and the server reads it as part of the first value.
  */
 function headersWithAuth(written: [string, string][], parts: AuthParts): [string, string][] {
     const writtenNames = new Set(written.map(([name]) => name.toLowerCase()));
     const authHeaders = parts.headers.filter(([name]) => !writtenNames.has(name.toLowerCase()));
-    const authCookie = parts.cookies.map(([name, value]) => `${name}=${value}`).join('; ');
-    const writtenCookie = written.find(([name]) => name.toLowerCase() === 'cookie');
+    const authCookies = parts.cookies.map(([name, value]) => `${name}=${value}`);
 
-    if (authCookie === '') {
+    const rows = written.filter(isCookie);
+
+    if (authCookies.length === 0 && rows.length < 2) {
         return [...written, ...authHeaders];
     }
 
-    const cookie: [string, string] =
-        writtenCookie === undefined
-            ? ['Cookie', authCookie]
-            : ['Cookie', `${writtenCookie[1]}; ${authCookie}`];
+    const cookies = [...rows.map(([, value]) => value), ...authCookies];
 
-    return [...written.filter(([name]) => name.toLowerCase() !== 'cookie'), cookie, ...authHeaders];
+    return [
+        ...written.filter((header) => !isCookie(header)),
+        ['Cookie', cookies.filter((value) => value !== '').join('; ')],
+        ...authHeaders,
+    ];
 }
 
 type ResolveOptions = {
@@ -112,12 +118,10 @@ function resolutionOf(
     request: HttpSend,
     guard: SendGuard | undefined,
 ): Resolution {
-    assertSafeAuthority(request.url, scope.environment, scope.secrets, {
-        below: globalValuesOf(scope),
-        ...(guard === undefined ? {} : { script: guard.script }),
-    });
-
     const composed = variableScopeOf(scope, guard?.script);
+
+    assertSafeAuthority(request.url, composed);
+
     const headers = sentHeaders(scope.chain, guard?.applied ?? noEffects(request));
     const templates = requestTemplates({ ...request, headers });
 

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { safeStorage } from 'electron';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -29,6 +30,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    vi.restoreAllMocks();
     await rm(userData, { recursive: true, force: true });
 });
 
@@ -36,6 +38,23 @@ async function stored(): Promise<Record<string, string>> {
     const source = await readFile(join(userData, 'secrets.json'), 'utf8');
 
     return JSON.parse(source) as Record<string, string>;
+}
+
+async function storeRotated(key: string, value: string): Promise<void> {
+    const secrets = { [key]: rotatedCiphertext(value).toString('base64') };
+
+    await writeFile(join(userData, 'secrets.json'), JSON.stringify(secrets), 'utf8');
+}
+
+/** Runs a change between the read of the file and the answer of the keychain. */
+function whileDeciphering(change: () => Promise<unknown>): void {
+    const decipher = safeStorage.decryptStringAsync.bind(safeStorage);
+
+    vi.spyOn(safeStorage, 'decryptStringAsync').mockImplementationOnce(async (bytes) => {
+        await change();
+
+        return decipher(bytes);
+    });
 }
 
 describe('the store of secrets', () => {
@@ -100,6 +119,33 @@ describe('the store of secrets', () => {
         await expect(stored()).resolves.toEqual({
             other: Buffer.from('enc:kept', 'utf8').toString('base64'),
             team: Buffer.from('enc:tok_secret', 'utf8').toString('base64'),
+        });
+    });
+
+    /** Reading has nothing to write back over what was saved while it was deciphering. */
+    it('leaves a value saved while a rotated one was being read', async () => {
+        await storeRotated('team', 'old_token');
+        whileDeciphering(() => storeSecret(userData, 'team', 'new_token'));
+
+        await expect(readSecret(userData, 'team')).resolves.toBe('old_token');
+        await expect(readSecret(userData, 'team')).resolves.toBe('new_token');
+    });
+
+    it('does not bring back a value taken out while it was being read', async () => {
+        await storeRotated('team', 'old_token');
+        whileDeciphering(() => clearSecret(userData, 'team'));
+
+        await expect(readSecret(userData, 'team')).resolves.toBe('old_token');
+        await expect(stored()).resolves.toEqual({});
+    });
+
+    it('hands over what it read when encrypting it again fails', async () => {
+        await storeRotated('team', 'tok_secret');
+        vi.spyOn(safeStorage, 'encryptStringAsync').mockRejectedValueOnce(new Error('locked'));
+
+        await expect(readSecret(userData, 'team')).resolves.toBe('tok_secret');
+        await expect(stored()).resolves.toEqual({
+            team: rotatedCiphertext('tok_secret').toString('base64'),
         });
     });
 

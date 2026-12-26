@@ -1,10 +1,10 @@
+import { charsetOf } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import {
     base64OfBytes,
     bytesOfEncoded,
     joinedBytes,
-    charsetOf,
     textOfBytes,
     textSampleOf,
 } from '../../../src/renderer/response/lib/body-bytes.js';
@@ -104,18 +104,7 @@ describe('base64OfBytes', () => {
     });
 });
 
-describe('charsetOf', () => {
-    it('names the decoder of the charset a type declares, as the platform calls it', () => {
-        expect(charsetOf('text/html; charset=ISO-8859-1')).toBe('windows-1252');
-        expect(charsetOf('text/plain;charset="shift_jis"')).toBe('shift_jis');
-    });
-
-    it('reads utf-8 when the type names no charset, or one nobody knows', () => {
-        expect(charsetOf('text/plain')).toBe('utf-8');
-        expect(charsetOf('text/plain; charset=klingon')).toBe('utf-8');
-        expect(charsetOf('')).toBe('utf-8');
-    });
-
+describe('a body in the charset its type declares', () => {
     it('reads latin-1 bytes as the text they are', () => {
         const charset = charsetOf('text/plain; charset=latin1');
 

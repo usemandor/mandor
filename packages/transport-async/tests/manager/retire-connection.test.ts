@@ -45,10 +45,12 @@ describe('a connection silenced for good (retireConnection)', () => {
         const connection = connectionOf();
         const lost: OperationError[] = [];
 
+        // timing-policy: nothing waits for it: a retry left pending for the retirement to put down.
         connection.reconnectTimer = setTimeout(() => undefined, 60_000);
         connection.acks.set('1', {
             at: 0,
             event: 'ping',
+            // timing-policy: nothing waits for it: an ack deadline left running for the retirement to put down.
             timer: setTimeout(() => undefined, 60_000),
         });
         connection.operations.set('probe', {

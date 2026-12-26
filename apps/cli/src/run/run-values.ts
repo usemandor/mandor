@@ -19,8 +19,9 @@ export type ValuesAsk = {
 /**
  * The values a run starts with, and how it asks for the value of a secret by its key. The
  * person's go above every level on disk and point where the files would; an agent's resolve as
- * if a script had set them. A secret is in neither: its value answers for its key, so it stays
- * marked, hidden from scripts and kept from any destination a script or an agent moves.
+ * if a script had set them. Under a name marked secret they are secrets, and one the files
+ * declare also answers for its key: hidden from scripts and kept from any destination a script
+ * or an agent moves.
  */
 export type RunValues = {
     handed: Record<string, string>;
@@ -49,15 +50,6 @@ function environmentSecrets({ found, environment }: ValuesAsk): Kept[] {
     };
 
     return secretsOf(environment.variables, (name) => environmentSecretKey(place, name));
-}
-
-function withoutSecrets(
-    values: Readonly<Record<string, string>>,
-    kept: readonly Kept[],
-): Record<string, string> {
-    const secret = new Set(kept.map(({ name }) => name));
-
-    return Object.fromEntries(Object.entries(values).filter(([name]) => !secret.has(name)));
 }
 
 /**
@@ -90,8 +82,8 @@ export async function runValues(ask: ValuesAsk): Promise<RunValues> {
     rememberSessionSecrets([...secrets.values()]);
 
     return {
-        handed: withoutSecrets(person, kept),
-        variables: withoutSecrets(agent, kept),
+        handed: person,
+        variables: { ...agent },
         readSecret: (key) => Promise.resolve(secrets.get(key) ?? null),
     };
 }

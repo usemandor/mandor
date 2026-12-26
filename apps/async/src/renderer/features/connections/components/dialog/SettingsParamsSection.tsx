@@ -1,4 +1,10 @@
-import { KeyValueTable, keyValueLinesOf, requestLinesOf, type KeyValueColumns } from '@mandor/env';
+import {
+    KeyValueTable,
+    keyValueLinesOf,
+    requestLinesOf,
+    useVariableScope,
+    type KeyValueColumns,
+} from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import type { Connection, Environment, Variable } from '@mandor/schema';
 import { useState } from 'react';
@@ -35,6 +41,7 @@ export function SettingsParamsSection({
     const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
     const defaults = useStore(connectionDefaultsStore, (state) => state.defaults);
     const params = connection.params ?? [];
+    const scope = useVariableScope(environment);
 
     return (
         <div className="flex min-w-0 flex-col" data-part="connection-params">
@@ -51,7 +58,7 @@ export function SettingsParamsSection({
                     </span>
                 </div>
                 <p className="min-w-0 truncate font-mono text-xs text-text-primary">
-                    {effectiveUrlOf(connection, environment, defaults)}
+                    {effectiveUrlOf(connection, scope, defaults)}
                 </p>
             </div>
             <KeyValueTable

@@ -216,6 +216,48 @@ describe('following a link of a doc', () => {
         });
     });
 
+    /** The section is a place inside the doc: the doc is what the link has to find. */
+    it.each([
+        ['./Gu%C3%ADa.md#uso-r%C3%A1pido', 'uso-rápido'],
+        ['Guía#no-existe', 'no-existe'],
+    ])('opens the doc of a link with a section, %s, and asks for it', async (link, section) => {
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(
+            success([{ name: 'd1a2.md', title: 'Guía' }]),
+        );
+
+        await taking(link, true);
+
+        await waitFor(() => {
+            expect(docsStore.getState().sought).toEqual({
+                resource: 'mandor://local-apis/events/doc/d1a2.md',
+                section,
+            });
+        });
+
+        expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
+            'mandor://local-apis/events/doc/d1a2.md',
+        ]);
+    });
+
+    it('takes a title that holds a # whole before reading a section in it', async () => {
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(
+            success([
+                { name: 'c.md', title: 'C' },
+                { name: 'sharp.md', title: 'C#' },
+            ]),
+        );
+
+        await taking('C#', true);
+
+        await waitFor(() => {
+            expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
+                'mandor://local-apis/events/doc/sharp.md',
+            ]);
+        });
+
+        expect(docsStore.getState().sought).toBeNull();
+    });
+
     it('says so when no doc of the workspace has that title', async () => {
         await taking('<Otra guía>');
 

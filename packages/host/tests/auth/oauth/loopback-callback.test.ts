@@ -1,3 +1,5 @@
+import { request } from 'node:http';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -69,6 +71,26 @@ describe('awaitCallback', () => {
         const origin = new URL(callback.redirectUri).origin;
 
         expect((await get(`${origin}/favicon.ico`)).status).toBe(404);
+
+        await get(`${callback.redirectUri}?code=abc&state=${STATE}`);
+
+        expect((await callback.parameters).get('code')).toBe('abc');
+    });
+
+    /** `//` is a target no url can be built from: it must not escape as an exception. */
+    it('answers 404 to a target that is no url and keeps waiting', async () => {
+        const callback = await waitFor();
+        const { port } = new URL(callback.redirectUri);
+        const status = await new Promise<number | undefined>((resolve, reject) => {
+            request({ host: '127.0.0.1', port, path: '//' }, (answer) => {
+                answer.resume();
+                resolve(answer.statusCode);
+            })
+                .on('error', reject)
+                .end();
+        });
+
+        expect(status).toBe(404);
 
         await get(`${callback.redirectUri}?code=abc&state=${STATE}`);
 

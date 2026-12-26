@@ -1,9 +1,9 @@
-import { commitMessage, commitPaths, type RepoChange } from '@mandor/git';
 import { inTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
-import { announceCommitFailed, announceCommitted } from './commit-events.js';
-import { changeOf, landingWith } from './landing-together.js';
+import { announceCommitFailed } from './commit-events.js';
+import { commitNamed, commitTaken, type CommitName } from './commit-named.js';
+import { stagedApart } from './staged-apart.js';
 
 /**
  * How long an entity has to stay quiet before its edits become a commit. The renderer writes an
@@ -19,10 +19,16 @@ const COMMIT_QUIET_MS = 1500;
  */
 const RETRY_MS = [2000, 10_000, 30_000];
 
+/**
+ * Which of the paths of a commit may still go, asked as it is made. Set for a commit of files that
+ * stand by themselves, which can also be handed to git ahead in parts.
+ */
+type Fit = (paths: readonly string[]) => Promise<readonly string[]>;
+
 /** Everything one key has gathered while it waited: its paths, and how it will be named. */
 type Pending = {
-    key: string;
-    change: RepoChange;
+    change: CommitName;
+    fit?: Fit | undefined;
     paths: Set<string>;
     /** Empty for a key that failed past its tries and waits for the next flush. */
     timer: ReturnType<typeof setTimeout> | null;
@@ -30,9 +36,11 @@ type Pending = {
     tries: number;
 };
 
+type Due = { root: string; key: string; entry: Pending };
+
 const waiting = new Map<string, Map<string, Pending>>();
 /** Their calm is over and they wait for the turn of the repo. */
-const due = new Map<string, Map<string, Pending>>();
+const due = new Set<Due>();
 const inFlight = new Map<string, Set<Promise<void>>>();
 
 /** What a write asks the scheduler for: the key it waits under and the paths it will commit. */
@@ -40,7 +48,8 @@ export type CommitRequest = {
     root: string;
     key: string;
     paths: string[];
-    change: RepoChange;
+    change: CommitName;
+    fit?: Fit | undefined;
 };
 
 /**
@@ -49,8 +58,8 @@ export type CommitRequest = {
  * will name the commit: the last write is the one the history should read.
  */
 export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS): void {
-    const { root, key, paths, change } = request;
-    const keys = keysOf(waiting, root);
+    const { root, key, paths, change, fit } = request;
+    const keys = keysOf(root);
     const earlier = keys.get(key);
 
     if (earlier?.timer) {
@@ -58,8 +67,8 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
     }
 
     keys.set(key, {
-        key,
         change,
+        fit,
         paths: new Set([...(earlier?.paths ?? []), ...paths]),
         timer: setTimeout(() => {
             void commitKey(root, key);
@@ -69,20 +78,11 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
 }
 
 /**
- * Commits all of them in one now, in a turn of the repo the caller holds. What git refuses waits
- * under its key and is tried again, like any other commit.
+ * Commits now, in a turn of the repo the caller holds. What git refuses waits under its key and
+ * is tried again, like any other commit.
  */
-export function commitHeld(root: string, requests: readonly CommitRequest[]): Promise<void> {
-    return land(
-        root,
-        requests.map(({ key, paths, change }) => ({
-            key,
-            change,
-            paths: new Set(paths),
-            timer: null,
-            tries: 0,
-        })),
-    );
+export function commitHeld({ root, key, paths, change, fit }: CommitRequest): Promise<void> {
+    return land(root, key, { change, fit, paths: new Set(paths), timer: null, tries: 0 });
 }
 
 /** Whether `key` is waiting for its calm: an edit of the app that has not landed yet. */
@@ -113,18 +113,26 @@ export function cancelCommit(root: string, key: string): void {
     }
 
     waiting.get(root)?.delete(key);
-    due.get(root)?.delete(key);
+    forgetDue((each) => each.root === root && each.key === key);
+}
+
+function forgetDue(isForgotten: (each: Due) => boolean): void {
+    for (const each of [...due].filter(isForgotten)) {
+        due.delete(each);
+    }
 }
 
 /** Forgets what every key of a repo was waiting to commit: the repo itself is going. */
 export function forgetCommits(root: string): void {
-    for (const key of [...keysOf(waiting, root).keys(), ...keysOf(due, root).keys()]) {
+    for (const key of [...(waiting.get(root)?.keys() ?? [])]) {
         cancelCommit(root, key);
     }
+
+    forgetDue((each) => each.root === root);
 }
 
-function keysOf(where: Map<string, Map<string, Pending>>, root: string): Map<string, Pending> {
-    const existing = where.get(root);
+function keysOf(root: string): Map<string, Pending> {
+    const existing = waiting.get(root);
 
     if (existing !== undefined) {
         return existing;
@@ -132,7 +140,7 @@ function keysOf(where: Map<string, Map<string, Pending>>, root: string): Map<str
 
     const fresh = new Map<string, Pending>();
 
-    where.set(root, fresh);
+    waiting.set(root, fresh);
 
     return fresh;
 }
@@ -151,52 +159,44 @@ function commitKey(root: string, key: string): Promise<void> {
 
     waiting.get(root)?.delete(key);
 
-    return track(root, commit(root, entry));
+    return track(root, commit(root, key, entry));
 }
 
-function commit(root: string, entry: Pending): Promise<void> {
-    const line = keysOf(due, root);
-    const earlier = line.get(entry.key);
+async function commit(root: string, key: string, entry: Pending): Promise<void> {
+    const { fit, paths } = entry;
+    const own = { root, key, entry };
 
-    line.set(entry.key, {
-        ...entry,
-        paths: new Set([...(earlier?.paths ?? []), ...entry.paths]),
+    due.add(own);
+
+    // A commit of many files has git write them down in parts, so a save waits for one of them.
+    if (fit !== undefined && paths.size > 1) {
+        await stagedApart(root, {
+            paths: () => (due.has(own) ? fit([...paths]) : Promise.resolve([])),
+            still: (part) => (due.has(own) ? fit(part) : Promise.resolve([])),
+            stopped: () => !due.has(own),
+        });
+    }
+
+    await inTurn(root, async () => {
+        // Forgotten while it waited: whoever forgot it is taking its files away.
+        if (due.delete(own)) {
+            await land(root, key, entry);
+        }
     });
-
-    return inTurn(root, () => landDue(root, entry.key));
 }
 
-/** Nothing once an earlier turn took it along. */
-async function landDue(root: string, key: string): Promise<void> {
-    const line = keysOf(due, root);
-    const entry = line.get(key);
-
-    if (entry === undefined) {
-        return;
-    }
-
-    const landing = landingWith(entry, line.values());
-
-    for (const each of landing) {
-        line.delete(each.key);
-    }
-
-    await land(root, landing);
-}
-
-/** Makes one commit of all of them, in the turn of the repo. */
-async function land(root: string, landing: readonly Pending[]): Promise<void> {
-    const paths = landing.flatMap((entry) => [...entry.paths]);
+/** Makes the commit of one entry, in the turn of the repo. */
+async function land(root: string, key: string, entry: Pending): Promise<void> {
+    let paths: readonly string[] = [...entry.paths];
 
     try {
-        if (await commitPaths(root, paths, commitMessage(changeOf(landing)))) {
-            announceCommitted(root);
-        }
+        // What may go can have changed since it was asked for.
+        paths = (await entry.fit?.(paths)) ?? paths;
+        await commitNamed(root, paths, entry.change);
     } catch (error) {
-        for (const entry of landing) {
-            giveBack(root, entry);
-        }
+        const left = await commitTaken(root, paths, entry.change);
 
+        giveBack(root, key, { ...entry, paths: new Set(left) });
         announceCommitFailed(root, error);
     }
 }
@@ -206,15 +206,13 @@ async function land(root: string, landing: readonly Pending[]): Promise<void> {
  * tried again after a while: the origin that keeps a single copy has no synchronization to flush
  * it, and an edit would wait out of every commit until the next one of its key.
  */
-function giveBack(root: string, entry: Pending): void {
-    const { key } = entry;
-    const keys = keysOf(waiting, root);
-    const newer = keys.get(key);
+function giveBack(root: string, key: string, entry: Pending): void {
+    const newer = keysOf(root).get(key);
     const tries = entry.tries + 1;
 
-    keys.set(key, {
-        key,
+    keysOf(root).set(key, {
         change: newer?.change ?? entry.change,
+        fit: newer?.fit ?? entry.fit,
         paths: new Set([...entry.paths, ...(newer?.paths ?? [])]),
         timer: newer?.timer ?? retryTimer(root, key, tries),
         tries,

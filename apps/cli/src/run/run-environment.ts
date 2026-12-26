@@ -5,6 +5,7 @@ import { listEnvironments, type LoadWarning } from '@mandor/store-fs';
 
 import { UsageError } from '../cli/usage-error.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
+import { reasonOf } from '../repos/unreadable-files.js';
 
 /** The environment a run resolves against: the one written with `--env`, or none chosen (null). */
 export type RunEnvironment = { chosen: string | null; environment: Environment | null };
@@ -13,13 +14,6 @@ type Listed = { environments: Environment[]; warnings: LoadWarning[] };
 
 function listed(environments: readonly Environment[]): string {
     return environments.length === 0 ? 'none' : environments.map((each) => each.name).join(', ');
-}
-
-/** The first line of why a file cannot be read: a parser follows it with a frame of the text. */
-function reasonOf(message: string): string {
-    const [first = message] = message.split('\n');
-
-    return first.replace(/:$/u, '');
 }
 
 /**

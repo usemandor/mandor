@@ -53,6 +53,26 @@ describe('bringing an operation off disk', () => {
         expect(read).toHaveBeenCalledTimes(1);
     });
 
+    it('keeps the second view waiting for the read in flight', async () => {
+        type Answer = Awaited<ReturnType<typeof asyncBridge.collections.readItem>>;
+
+        const answer = Promise.withResolvers<Answer>();
+
+        vi.spyOn(asyncBridge.collections, 'readItem').mockReturnValue(answer.promise);
+
+        const first = loadOperation(RESOURCE);
+        const second = loadOperation(RESOURCE).then(
+            () => operationsStore.getState().operations[RESOURCE]?.name,
+        );
+
+        // Past the turn the second one would have answered in, had it not waited.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        answer.resolve(success(ON_DISK));
+
+        expect(await second).toBe('tick');
+        await first;
+    });
+
     it('gives back the code of a read that failed, and keeps nothing', async () => {
         vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(failure('fs-read', 'no'));
 

@@ -79,24 +79,11 @@ describe('the ways to work a whole table', () => {
         expect(screen.queryByRole('button', { name: 'Más acciones' })).toBeNull();
     });
 
-    it('offers the book of presets only to a table that was given one', () => {
-        mountInTable(<KeyValueTools />);
-        expect(screen.queryByRole('button', { name: 'Preajustes' })).toBeNull();
-    });
-
-    it('offers the book of presets beside the bulk text, with a tooltip of its own', async () => {
-        mountInTable(<KeyValueTools />, { presets: [] });
-
-        expect(screen.getByRole('button', { name: 'Preajustes' })).toBeVisible();
-        await expect(saidBy('Preajustes')).resolves.toBe('Preajustes');
-    });
-
-    it('puts the presets and the column menu away while the text is bulk', () => {
-        mountInTable(<KeyValueTools />, { columns: VALUE_ONLY, presets: [] });
+    it('puts the column menu away while the text is bulk', () => {
+        mountInTable(<KeyValueTools />, { columns: VALUE_ONLY });
 
         fireEvent.click(screen.getByRole('button', { name: 'Edición masiva' }));
 
-        expect(screen.queryByRole('button', { name: 'Preajustes' })).toBeNull();
         expect(screen.queryByRole('button', { name: 'Más acciones' })).toBeNull();
     });
 });

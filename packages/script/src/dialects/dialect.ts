@@ -18,7 +18,10 @@ export type ForeignMatch = {
     named: AnyNode;
     /** Whether the chain goes on past that name, as `pm.test.skip` goes on past `pm.test`. */
     continued: boolean;
-    /** The names the chain goes on with, in order: `have`, `status` past `pm.response.to`. */
+    /**
+     * The names read past that one, in order and through calls: `have`, `status`, `and` past
+     * `pm.response.to`. One only a run would tell is the empty name.
+     */
     rest: readonly string[];
     /** The call the name is the callee of, when it is called. */
     call: CallExpression | undefined;
@@ -85,7 +88,8 @@ function isKnownChain(rest: readonly string[], words: AssertionWords): boolean {
 
 /**
  * A chain of assertions that `mandor` words the same: it has a match while every name it goes on
- * with is one `mandor` has. Any other, such as `cookie`, keeps the whole use marked.
+ * with, past its calls too, is one `mandor` has. Any other, such as `cookie` or `empty`, keeps
+ * the whole use marked.
  */
 export function assertedAs(text: string, words: AssertionWords): DialectRule {
     return ({ named, rest }) => (isKnownChain(rest, words) ? [edit(named, text)] : undefined);

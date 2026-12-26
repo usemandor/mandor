@@ -182,6 +182,7 @@ export { caretOffsetIn, caretRectAt, placeCaretAt, rangeOfOffsets } from './lib/
 export { holdText, restoreHeldText } from './lib/held-text.js';
 export { detectedFormat, type PayloadFormat } from './lib/detected-format.js';
 export { insertPlainText } from './lib/insert-plain-text.js';
+export { isComposing } from './lib/is-composing.js';
 export { runOnEnter } from './lib/run-on-enter.js';
 export { signCreatedStyles } from './lib/style-nonce.js';
 export { markPointing } from './lib/mark-pointing.js';
@@ -192,7 +193,8 @@ export { CodeEditor, type CodeEditorHandle } from './components/editor/CodeEdito
 export type { EditorView } from './editor/monaco/mount-editor.js';
 export { DiffCodeEditor } from './components/editor/DiffCodeEditor.js';
 export { HexView } from './components/editor/HexView.js';
-export { SchemaIssues, type SchemaIssueRow } from './components/editor/SchemaIssues.js';
+export { SchemaIssues } from './components/editor/SchemaIssues.js';
+export type { SchemaIssueRow } from './editor/schema-issue-list.js';
 export { SchemaPane, type SchemaPaneHandle } from './components/editor/SchemaPane.js';
 export { SchemaSettings, type SchemaSettingsLabels } from './components/editor/SchemaSettings.js';
 export { applyEditStep } from './editor/edit-step.js';
@@ -212,6 +214,7 @@ export {
 export { setDrawnMarkdownLimit } from './components/markdown/drawn-markdown-limit.js';
 export { withEscapesShown } from './editor/json-escapes.js';
 export { schemaLintOf } from './editor/schema-lint-of.js';
+export { valuePathOf } from './editor/value-path.js';
 export { warmEditorWhenIdle } from './editor/warm-editor.js';
 export { MARKDOWN_PREVIEW_EVENT } from './editor/markdown-preview.js';
 export { usePointerDrag } from './hooks/usePointerDrag.js';
@@ -225,6 +228,11 @@ export { useToast } from './hooks/useToast.js';
 export { useTextZoomInput } from './hooks/useTextZoomInput.js';
 export { setTextZoom, watchTextZoom } from './lib/text-zoom.js';
 export { useWindowTheme } from './hooks/useWindowTheme.js';
+export { createViewMemory, type ViewMemory } from './lib/view-memory.js';
+export { ViewMemoryContext } from './lib/view-memory-context.js';
+export { useRemembered } from './hooks/useRemembered.js';
+export { useRememberedRef } from './hooks/useRememberedRef.js';
+export { useViewMemory } from './hooks/useViewMemory.js';
 export { Markdown, type MarkdownProps } from './components/markdown/Markdown.js';
 export {
     MARKDOWN_DEFAULT_SCHEMA,

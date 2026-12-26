@@ -1,5 +1,11 @@
 import { Readable, type Transform } from 'node:stream';
-import { brotliCompressSync, deflateSync, gzipSync, zstdCompressSync } from 'node:zlib';
+import {
+    brotliCompressSync,
+    deflateRawSync,
+    deflateSync,
+    gzipSync,
+    zstdCompressSync,
+} from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 import { decoderOf } from '../../src/body/decoder-of.js';
@@ -57,6 +63,23 @@ describe('decoderOf', () => {
         await expect(through(transforms, deflateSync(Buffer.from('deflated')))).resolves.toEqual(
             Buffer.from('deflated'),
         );
+    });
+
+    /** Servers send `deflate` bare, and bodies without their trailer: curl and browsers read both. */
+    it.each([
+        ['deflate', deflateRawSync(Buffer.from('tolerated'))],
+        ['gzip', gzipSync(Buffer.from('tolerated')).subarray(0, -8)],
+        ['br', brotliCompressSync(Buffer.from('tolerated')).subarray(0, -1)],
+    ])('reads a %s body that is not quite whole or wrapped', async (encoding, wire) => {
+        await expect(through(known(decoderOf([encoding])), wire)).resolves.toEqual(
+            Buffer.from('tolerated'),
+        );
+    });
+
+    it.each(['gzip', 'deflate', 'br'])('still fails on a corrupt %s body', async (encoding) => {
+        const wire = Buffer.from('not compressed at all');
+
+        await expect(through(known(decoderOf([encoding])), wire)).rejects.toThrow();
     });
 
     it('decodes br', async () => {

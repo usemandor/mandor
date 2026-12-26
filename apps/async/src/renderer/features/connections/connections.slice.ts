@@ -15,9 +15,16 @@ export type ConnectionsSlice = {
     /** What each live connection was dialed with, to tell when the address was edited after. */
     dialed: Record<string, DialedTarget>;
     faults: Record<string, ConnectionFault>;
+    /** The workspace each id was last listed in: what the window holds under it is of that one. */
+    homes: Record<string, string>;
     /** When each open socket opened, for the time it has been connected. */
     openedAt: Record<string, number>;
     recordings: Record<string, RecordStatus>;
+    /**
+     * Ids whose socket was let go for a namesake of another workspace: what main still says of
+     * them is of that socket, until the next one dials.
+     */
+    released: Record<string, true>;
     /** The connection whose row is being renamed in place, if any. */
     renaming: string | null;
     /**
@@ -35,8 +42,10 @@ export function initialConnectionsSlice(): ConnectionsSlice {
         connections: [],
         dialed: {},
         faults: {},
+        homes: {},
         openedAt: {},
         recordings: {},
+        released: {},
         renaming: null,
         revivable: {},
         states: {},

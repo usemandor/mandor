@@ -1,7 +1,9 @@
+import dns from 'node:dns';
+import http from 'node:http';
 import net from 'node:net';
 import { once } from 'node:events';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SyncSendError } from '../../src/send/sync-send-error.js';
 import { sendRequest } from '../../src/send/send-request.js';
@@ -155,5 +157,38 @@ describe('sendRequest before the socket is up', () => {
         ).catch((caught: unknown) => caught);
 
         expect(reasonOf(error)).toBe('unreachable');
+    });
+});
+
+describe('sendRequest to a name of this machine', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    /** The system of Windows knows no name under `.localhost`: the resolver here knows none. */
+    it('reaches a server that listens on IPv4 alone, asking no resolver', async () => {
+        const server = http.createServer((incoming, response) => {
+            response.end(incoming.headers.host);
+        });
+
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+        vi.spyOn(dns, 'lookup').mockImplementation(() => {
+            throw new Error('a resolver was asked');
+        });
+
+        const host = `api.localhost:${String((server.address() as net.AddressInfo).port)}`;
+        const response = await sendRequest(
+            request(`http://${host}/`),
+            new AbortController().signal,
+        );
+
+        server.close();
+        server.closeAllConnections();
+
+        expect(response.body).toMatchObject({ kind: 'inline' });
+        expect(response.body.kind === 'inline' && Buffer.from(response.body.bytes).toString()).toBe(
+            host,
+        );
     });
 });

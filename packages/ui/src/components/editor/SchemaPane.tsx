@@ -9,13 +9,14 @@ import {
 
 import type { EditorLanguage } from '../../editor/editor-language.js';
 import type { EditorOptions, SchemaDocsOf } from '../../editor/editor-options.js';
+import type { SchemaIssueList } from '../../editor/schema-issue-list.js';
 import { withSchemaWords } from '../../editor/schema-words.js';
 import { EditorRail } from '../rail/EditorRail.js';
 import { EditorRailButton } from '../rail/EditorRailButton.js';
 import { EditorRailFrame } from '../rail/EditorRailFrame.js';
 import { offWhenBlank } from '../rail/off-when-blank.js';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.js';
-import { SchemaIssues, type SchemaIssueList } from './SchemaIssues.js';
+import { SchemaIssues } from './SchemaIssues.js';
 import { SchemaSettings, type SchemaSettingsLabels } from './SchemaSettings.js';
 
 /** What the pane says about itself and its actions. The words belong to whoever mounts it. */

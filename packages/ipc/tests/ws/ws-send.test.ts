@@ -28,6 +28,20 @@ describe('ws:send payload', () => {
         expect(parsed.origin).toBeNull();
     });
 
+    /** The file of the message has no ceiling, so neither has the schema written in it. */
+    it('accepts a payload schema of any length', () => {
+        const parsed = wsSendRequestSchema.parse({
+            connectionId: 'gateway',
+            workspaceId: 'payments',
+            template: '{}',
+            schema: 'a'.repeat(65_537),
+            origin: null,
+            itemPath: null,
+        });
+
+        expect(parsed.schema).toHaveLength(65_537);
+    });
+
     /** The wire is text: a transport of typed arguments needs to be told what the text spells. */
     it('accepts the mark of a payload that was written as JSON', () => {
         const request = {

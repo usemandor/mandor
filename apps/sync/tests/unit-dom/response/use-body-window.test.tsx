@@ -1,4 +1,5 @@
 import { BODY_WINDOW_BYTES, failure, success } from '@mandor/ipc';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -166,5 +167,62 @@ describe('the bytes of a response body', () => {
                 ref: OTHER,
             });
         });
+    });
+
+    /** A file shorter than it said answers an empty window: asked for again, it never ends. */
+    it('asks once for a window that comes back empty', async () => {
+        const read = vi
+            .spyOn(syncBridge.request, 'readBody')
+            .mockImplementation(() =>
+                Promise.resolve(
+                    read.mock.calls.length < 20 ? windowOf(0) : failure('fs-read', 'gone'),
+                ),
+            );
+
+        renderHook(() => useBodyWindow(stored(REF)));
+
+        await act(() => Promise.resolve());
+        await act(() => Promise.resolve());
+
+        expect(read).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads again as far as it had when its tab comes back, and hands it over at once', async () => {
+        const read = vi
+            .spyOn(syncBridge.request, 'readBody')
+            .mockImplementation((input) => Promise.resolve(windowOf(input.length)));
+        const tab = tabOfTest();
+        const open = () => renderHook(() => useBodyWindow(stored(REF)), { wrapper: tab.Tab });
+        const first = open();
+
+        await waitFor(() => {
+            expect(first.result.current.bytes.length).toBe(BODY_WINDOW_BYTES);
+        });
+        act(() => {
+            first.result.current.loadMore();
+        });
+        await waitFor(() => {
+            expect(first.result.current.bytes.length).toBe(BODY_WINDOW_BYTES * 2);
+        });
+        tab.away(first.unmount);
+
+        const sizes: number[] = [];
+        const { result } = renderHook(
+            () => {
+                const body = useBodyWindow(stored(REF));
+
+                sizes.push(body.bytes.length);
+
+                return body;
+            },
+            { wrapper: tab.Tab },
+        );
+
+        expect(result.current.returning).toBe(true);
+        await waitFor(() => {
+            expect(result.current.returning).toBe(false);
+        });
+        expect(new Set(sizes)).toEqual(new Set([0, BODY_WINDOW_BYTES * 2]));
+        expect(read).toHaveBeenCalledTimes(4);
     });
 });

@@ -114,6 +114,20 @@ describe('opening a socket with a secret variable', () => {
         expect(secretsOfRun()).toContain('tok_abcdefgh');
     });
 
+    it('resolves a secret in the auth of a Socket.IO, and hides it like the rest', async () => {
+        kept['local/payments/local/token'] = 'tok_abcdefgh';
+
+        await call({
+            ...openRequest({}),
+            transport: 'socketio',
+            template: { url: 'https://echo.example', headers: {} },
+            socketio: { auth: { token: '{{token}}' } },
+        });
+
+        expect(opened[0]?.auth).toEqual({ token: 'tok_abcdefgh' });
+        expect(secretsOfRun()).toContain('tok_abcdefgh');
+    });
+
     /** A machine that keeps no value for a declared secret has an empty variable, not a hole. */
     it('leaves the placeholder when this machine keeps no value for the name', async () => {
         await call(openRequest({ Authorization: 'Bearer {{token}}' }));

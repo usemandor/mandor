@@ -1,4 +1,5 @@
 import { success, failure } from '@mandor/ipc';
+import type { AuthConfig } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -110,5 +111,104 @@ describe('useWorkspaceAuth', () => {
 
         expect(result.current.auth).toEqual({ type: 'none' });
         expect(onError).toHaveBeenCalledWith('fs-write');
+    });
+
+    it('keeps what was typed while the first read travelled', async () => {
+        let answer: () => void = () => undefined;
+
+        vi.spyOn(bridge.auth, 'read').mockReturnValue(
+            new Promise((resolve) => {
+                answer = () => {
+                    resolve(success({ auth: { type: 'bearer', token: 'disk' } }));
+                };
+            }),
+        );
+        vi.spyOn(bridge.auth, 'write').mockResolvedValue(success({}));
+
+        const { result } = renderHook(() => useWorkspaceAuth('payments'));
+
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        act(() => {
+            result.current.setAuth({ type: 'bearer', token: 'typed' }, vi.fn());
+        });
+        await act(async () => {
+            answer();
+            await vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE);
+        });
+
+        expect(result.current.auth).toEqual({ type: 'bearer', token: 'typed' });
+    });
+
+    it('goes back to what the disk holds when a write made before the first read is refused', async () => {
+        let answer: () => void = () => undefined;
+
+        vi.spyOn(bridge.auth, 'read').mockReturnValue(
+            new Promise((resolve) => {
+                answer = () => {
+                    resolve(success({ auth: { type: 'bearer', token: 'disk' } }));
+                };
+            }),
+        );
+        vi.spyOn(bridge.auth, 'write').mockResolvedValue(failure('fs-write', 'no'));
+
+        const { result } = renderHook(() => useWorkspaceAuth('payments'));
+
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        act(() => {
+            result.current.setAuth({ type: 'bearer', token: 'typed' }, vi.fn());
+        });
+        await act(async () => {
+            answer();
+            await vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE);
+        });
+
+        expect(result.current.auth).toEqual({ type: 'bearer', token: 'disk' });
+    });
+
+    it('keeps the auth of the workspace on screen when a write of the one before is refused', async () => {
+        vi.spyOn(bridge.auth, 'read').mockImplementation(({ workspaceId }) =>
+            Promise.resolve(success({ auth: { type: 'bearer', token: workspaceId } })),
+        );
+        vi.spyOn(bridge.auth, 'write').mockResolvedValue(failure('fs-write', 'no'));
+
+        const { rerender, result } = renderHook(({ id }) => useWorkspaceAuth(id), {
+            initialProps: { id: 'payments' },
+        });
+
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        act(() => {
+            result.current.setAuth({ type: 'bearer', token: 'typed' }, vi.fn());
+        });
+        rerender({ id: 'orders' });
+        await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
+
+        expect(result.current.auth).toEqual({ type: 'bearer', token: 'orders' });
+    });
+
+    it('writes what still waits before it reads the workspace again', async () => {
+        let onDisk: AuthConfig | null = { type: 'bearer', token: 'disk' };
+
+        vi.spyOn(bridge.auth, 'read').mockImplementation(() =>
+            Promise.resolve(success({ auth: onDisk })),
+        );
+        vi.spyOn(bridge.auth, 'write').mockImplementation(({ auth }) => {
+            onDisk = auth;
+
+            return Promise.resolve(success({}));
+        });
+
+        const first = renderHook(() => useWorkspaceAuth('payments'));
+
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        act(() => {
+            first.result.current.setAuth({ type: 'bearer', token: 'typed' }, vi.fn());
+        });
+        first.unmount();
+
+        const again = renderHook(() => useWorkspaceAuth('payments'));
+
+        await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
+
+        expect(again.result.current.auth).toEqual({ type: 'bearer', token: 'typed' });
     });
 });

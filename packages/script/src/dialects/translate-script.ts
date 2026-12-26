@@ -4,6 +4,7 @@ import {
     type CallExpression,
     type Function,
     type Identifier,
+    type MemberExpression,
     type Program,
 } from 'acorn';
 import { ancestor, full } from 'acorn-walk';
@@ -125,12 +126,29 @@ function readsOn(call: CallExpression, outer: AnyNode | undefined): boolean {
     );
 }
 
-/** The names a chain goes on with past `link`, in order. */
-function restOf(link: Link, end: Link): string[] {
-    return end.path
-        .slice(link.path.length)
-        .split('.')
-        .filter((name) => name !== '');
+/** The name a member reads, or none when only running the script would tell. */
+function wordOf({ computed, property }: MemberExpression): string {
+    if (!computed && property.type === 'Identifier') {
+        return property.name;
+    }
+
+    return property.type === 'Literal' && typeof property.value === 'string' ? property.value : '';
+}
+
+/** The names read past the node at `at`, in order, through what each call on the way gives. */
+function wordsPast(ancestors: readonly AnyNode[], at: number, inner: AnyNode): string[] {
+    const holder = ancestors[at - 1];
+    const call = callOf(inner, holder);
+
+    if (call !== undefined) {
+        return wordsPast(ancestors, at - 1, call);
+    }
+
+    if (holder?.type !== 'MemberExpression' || holder.object !== inner) {
+        return [];
+    }
+
+    return [wordOf(holder), ...wordsPast(ancestors, at - 1, holder)];
 }
 
 function matchAt(ancestors: readonly AnyNode[], link: Link, end: Link): ForeignMatch {
@@ -144,7 +162,7 @@ function matchAt(ancestors: readonly AnyNode[], link: Link, end: Link): ForeignM
         call,
         continued: link !== end,
         named,
-        rest: restOf(link, end),
+        rest: wordsPast(ancestors, at, named),
     };
 }
 

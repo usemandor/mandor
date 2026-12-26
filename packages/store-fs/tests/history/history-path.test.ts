@@ -2,7 +2,12 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { historyDir, historyEntryFile, historyFileName } from '../../src/history/history-path.js';
+import {
+    historyDir,
+    historyEntryFile,
+    historyFileId,
+    historyFileName,
+} from '../../src/history/history-path.js';
 import { idOf } from './history-entry-fixture.js';
 
 describe('where the history of a workspace lives', () => {
@@ -33,6 +38,10 @@ describe('where the history of a workspace lives', () => {
             expect(() => historyFileName('2026-09-23T10:15:30.123Z', id)).toThrow();
         },
     );
+
+    it('reads the id of a send from the name of its file', () => {
+        expect(historyFileId(historyFileName('2026-09-23T10:15:30.123Z', idOf(7)))).toBe(idOf(7));
+    });
 
     it('joins a file name to the folder of the workspace', () => {
         const name = historyFileName('2026-09-23T10:15:30.123Z', idOf(1));

@@ -18,7 +18,5 @@ export const environmentDefaultSaveRequestSchema = z
     .object({ workspaceId: slugSchema, environmentId: slugSchema.nullable() })
     .strict();
 
-export const environmentDefaultSaveResultSchema = resultSchema(z.object({}).strict());
-
 export type EnvironmentDefaultLoadRequest = z.infer<typeof environmentDefaultLoadRequestSchema>;
 export type EnvironmentDefaultSaveRequest = z.infer<typeof environmentDefaultSaveRequestSchema>;

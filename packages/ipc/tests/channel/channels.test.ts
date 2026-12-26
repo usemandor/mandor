@@ -96,6 +96,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     conflictChanged: (bridge) => bridge.conflict.onChanged,
     noticeRaised: (bridge) => bridge.notice.onRaised,
     noticeList: (bridge) => bridge.notice.list,
+    noticeHeard: (bridge) => bridge.notice.heard,
     updateState: (bridge) => bridge.update.state,
     updateChanged: (bridge) => bridge.update.onChanged,
     updateConfigure: (bridge) => bridge.update.configure,

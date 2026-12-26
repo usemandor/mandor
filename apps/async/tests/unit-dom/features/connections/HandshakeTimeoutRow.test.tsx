@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 function editingOf(
-    change: (part: Partial<ResolvedHandshake>) => void,
+    change: SettingsEditing<ResolvedHandshake>['change'],
     inherits = false,
 ): SettingsEditing<ResolvedHandshake> {
     return {

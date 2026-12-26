@@ -74,6 +74,28 @@ describe('moving a separator', () => {
         );
     });
 
+    it.each([
+        ['both children below the share that keeps a group visible', [96, 2, 2], 1, -5],
+        ['both below it, dragged the other way', [96, 2, 2], 1, 5],
+        ['one child far below it', [50, 1, 49], 0, 60],
+    ])('keeps every share positive with %s', (_, sizes, index, delta) => {
+        const grid = branch('row', sizes, [leaf('root'), leaf('group-2'), leaf('group-3')]);
+        const moved = resizedGrid(grid, [], index, delta);
+        const shares = moved.kind === 'branch' ? moved.sizes : [];
+
+        expect(Math.min(...shares)).toBeGreaterThan(0);
+        expect(shares.reduce((sum, share) => sum + share, 0)).toBe(100);
+    });
+
+    it('never moves a small group against the drag to reach the minimum', () => {
+        const grid = branch('row', [2, 98], [leaf('root'), leaf('group-2')]);
+
+        expect(resizedGrid(grid, [], 0, -10)).toEqual(grid);
+        expect(resizedGrid(grid, [], 0, 10)).toEqual(
+            branch('row', [12, 88], [leaf('root'), leaf('group-2')]),
+        );
+    });
+
     it('answers the same grid when the path names no branch', () => {
         expect(resizedGrid(leaf('root'), [], 0, 10)).toEqual(leaf('root'));
     });

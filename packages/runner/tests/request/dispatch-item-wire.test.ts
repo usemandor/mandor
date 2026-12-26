@@ -1,13 +1,25 @@
+import { readFileSync } from 'node:fs';
+import { createSecureServer } from 'node:http2';
+import type { AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { SyncRequest } from '@mandor/transport-sync';
 
 import { dispatchItem } from '../../src/request/dispatch-item.js';
 import type { DialNetwork } from '../../src/network/network-for.js';
+import type { SentRequest } from '../../src/request/send-event.js';
 import { contextOf, inputOf, SIGNAL } from './support/dispatch-fixture.js';
 import { startSendFixture, TRANSPORT, type SendFixture } from './support/send-fixture.js';
 
 const MIB = 1024 * 1024;
+
+/** The self-signed pair of the network tests. */
+const PAIR = {
+    cert: readFileSync(fileURLToPath(new URL('../network/support/tls/cert.pem', import.meta.url))),
+    key: readFileSync(fileURLToPath(new URL('../network/support/tls/key.pem', import.meta.url))),
+};
 
 let fixture: SendFixture;
 
@@ -108,5 +120,69 @@ describe('the most an answer may bring', () => {
         );
 
         expect(wire.maxResponseBytes).toBe(expected);
+    });
+});
+
+describe('what a send is told to have left with', () => {
+    it('leaves out what only described the connection, and says the length of the body', async () => {
+        const told: SentRequest[] = [];
+        const context = contextOf(fixture, (sent) => told.push(sent));
+
+        await dispatchItem(
+            context,
+            inputOf({
+                method: 'POST',
+                url: '{{baseUrl}}/echo',
+                headers: [
+                    { key: 'Expect', value: '100-continue', enabled: true },
+                    { key: 'Content-Length', value: '9', enabled: true },
+                    { key: 'X-Kept', value: '1', enabled: true },
+                ],
+                body: { type: 'text', content: 'hola' },
+            }),
+            {},
+            SIGNAL,
+        );
+
+        const sent = told.at(-1)?.headers ?? [];
+
+        expect(sent).toContainEqual(['X-Kept', '1']);
+        expect(sent).toContainEqual(['Content-Length', '4']);
+        expect(sent.map(([name]) => name)).not.toContain('Expect');
+        expect(fixture.received[0]).toMatchObject({ body: 'hola' });
+    });
+
+    /** The protocol is known only with the answer, and HTTP/2 has no place for some lines. */
+    it('tells again what left once HTTP/2 carried it, without the lines it cannot take', async () => {
+        const told: SentRequest[] = [];
+        const context = {
+            ...contextOf(fixture, (sent) => told.push(sent)),
+            networkFor: () => Promise.resolve({ tls: {}, insecure: true }),
+        };
+        const server = createSecureServer(PAIR, (_request, response) => response.end('ok'));
+
+        await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+        const port = String((server.address() as AddressInfo).port);
+
+        try {
+            await dispatchItem(
+                context,
+                inputOf({
+                    url: `https://127.0.0.1:${port}/`,
+                    headers: [{ key: 'Proxy-Connection', value: 'keep-alive', enabled: true }],
+                }),
+                {},
+                SIGNAL,
+            );
+        } finally {
+            await new Promise((resolve) => server.close(resolve));
+        }
+
+        const names = told.map((sent) => sent.headers.map(([name]) => name));
+
+        expect(names).toHaveLength(2);
+        expect(names[0]).toContain('Proxy-Connection');
+        expect(names[1]).not.toContain('Proxy-Connection');
     });
 });

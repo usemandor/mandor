@@ -15,7 +15,6 @@ export type {
 } from './auth/auth-config.js';
 export type { AuthChainLevel } from './auth/auth-chain-level.js';
 export { authChainOf } from './auth/auth-chain-of.js';
-export { authChainLevelSchema } from './auth/auth-chain-level-schema.js';
 export {
     agentAuthConfigSchema,
     authConfigSchema,
@@ -101,6 +100,7 @@ export {
     urlMatchesTransport,
 } from './connection/connection-url-schema.js';
 export { urlForTransport } from './connection/url-for-transport.js';
+export { CONNECTION_MAXIMA } from './connection/connection-maxima.js';
 export { connectionTransportSchema } from './connection/connection-transport-schema.js';
 export {
     DEFAULT_GRAPHQL_OPTIONS,
@@ -236,6 +236,7 @@ export {
     type SnippetTarget,
 } from './request/snippet-target.js';
 export {
+    MAX_RESPONSE_SIZE_MIB,
     requestItemSchema,
     requestLineSchema,
     requestSettingsSchema,
@@ -306,6 +307,8 @@ export {
     type HttpResponse,
     type ResponseCookie,
 } from './response/http-response.js';
+export { charsetOf, declaredTypeOf } from './response/declared-charset.js';
+export { httpStatusSchema } from './response/http-status.js';
 export { type ResponseBody } from './response/response-body.js';
 
 export { type FoldPlace, foldImportedScripts } from './script/fold-imported-scripts.js';

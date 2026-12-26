@@ -14,6 +14,7 @@ import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { flushAllCommits } from '../../src/repo/commit-scheduler.js';
 import { silentReporting, spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 import { copiedRepo } from '../support/copied-repo.js';
+import { pulled } from '../support/pulled.js';
 
 const SCOPE = { workspaceId: 'pagos' };
 const HOST = { name: 'HOST', value: 'localhost', enabled: true, secret: false };
@@ -107,5 +108,27 @@ describe('updating an environment the window listed before the file changed', ()
 
         expect(await readFile(file, 'utf8')).not.toContain('clear-value');
         expect(JSON.stringify(conflicts)).not.toContain('clear-value');
+    });
+});
+
+describe('updating an environment the origin changed after the window listed it', () => {
+    it('keeps the value the origin brought and the variable the window added', async () => {
+        const port = { name: 'PORT', value: '8080', enabled: true, secret: false };
+        const path = `workspaces/pagos/environments/${prodId}.yaml`;
+
+        await edit({ variables: [HOST] });
+        await ipc.call(CHANNELS.environmentList, SCOPE);
+        await pulled(
+            root,
+            path,
+            (await readFile(file, 'utf8')).replace('localhost', 'theirs.test'),
+        );
+
+        await edit({ variables: [HOST, port] });
+
+        const written = await readFile(file, 'utf8');
+
+        expect(written).toContain('theirs.test');
+        expect(written).toContain('PORT');
     });
 });

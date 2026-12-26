@@ -61,3 +61,11 @@ describe('the schema marks of a payload', () => {
         expect(String(diagnostics[0]?.message)).toContain('required');
     });
 });
+
+describe('the schema marks of a payload nested past what a document is read at', () => {
+    it('are none, and the editor is not thrown at', () => {
+        const deep = `{"id": ${'['.repeat(3_000)}${']'.repeat(3_000)}}`;
+
+        expect(schemaDiagnostics(deep, SCHEMA)).toEqual([]);
+    });
+});

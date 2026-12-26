@@ -88,6 +88,37 @@ describe('applyGeneratedPayload', () => {
         expect(screen.applied).toEqual([GENERATED]);
     });
 
+    /** A body that cannot be read has no verdict: it is writing to protect, not a body that meets. */
+    it('asks before replacing a body it cannot read', () => {
+        const screen = harness();
+
+        applyGeneratedPayload({
+            apply: screen.apply,
+            ask: screen.ask,
+            generated: GENERATED,
+            payload: '{"id": 7, "nota": "mi trabajo" "otra": 2}',
+            schema: '{"type": "object", "properties": {"id": {"type": "number"}}}',
+        });
+
+        expect(screen.applied).toEqual([]);
+        expect(screen.asked()).toBe(1);
+    });
+
+    it('asks before replacing a body that a broken schema cannot judge', () => {
+        const screen = harness();
+
+        applyGeneratedPayload({
+            apply: screen.apply,
+            ask: screen.ask,
+            generated: GENERATED,
+            payload: '{"id": 7}',
+            schema: '{"type": 5}',
+        });
+
+        expect(screen.applied).toEqual([]);
+        expect(screen.asked()).toBe(1);
+    });
+
     it('forgives the templates of the body: they stand for whatever the schema asks for', () => {
         const screen = harness();
 

@@ -25,7 +25,7 @@ describe('what each kind of message takes from its file', () => {
             }),
         ).toEqual({
             event: 'chat:hello',
-            expectAck: { enabled: false, timeoutMs: 10_000 },
+            expectAck: undefined,
             payload: 'hola',
             payloadType: 'text',
             schema: '',
@@ -41,11 +41,8 @@ describe('what each kind of message takes from its file', () => {
         });
     });
 
-    it.each(['message', 'socketio'] as const)('opens empty a %s it cannot read', (kind) => {
-        const empty = EVENT_KINDS[kind].empty;
-
-        expect(heldOf(kind, null)).toEqual(empty);
-        expect(heldOf(kind, { kind: 'request', name: 'Saludo' })).toEqual(empty);
+    it.each(['message', 'socketio'] as const)('takes nothing from what is no %s', (kind) => {
+        expect(heldOf(kind, { kind: 'request', name: 'Saludo' })).toBeNull();
     });
 });
 

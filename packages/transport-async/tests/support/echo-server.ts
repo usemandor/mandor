@@ -1,5 +1,8 @@
+import { createServer } from 'node:http';
+
 import { WebSocketServer, type WebSocket } from 'ws';
 
+import { listenOn } from './listen-on.js';
 import { socketTally } from './socket-tally.js';
 
 export type EchoServer = {
@@ -36,9 +39,11 @@ export type EchoServer = {
  * since a client that already dialed it has no other way to find it again.
  */
 export async function startEchoServer(port = 0): Promise<EchoServer> {
+    const http = createServer();
+    // Listening first: a socket server raises as its own every refusal of the one it sits on.
+    const listening = await listenOn(http, port);
     const server = new WebSocketServer({
-        host: '127.0.0.1',
-        port,
+        server: http,
         // Accept the first subprotocol the client offers, so a test can see the negotiation.
         handleProtocols: (offered) => [...offered][0] ?? false,
     });
@@ -67,18 +72,8 @@ export async function startEchoServer(port = 0): Promise<EchoServer> {
         });
     });
 
-    await new Promise<void>((resolve) => {
-        server.on('listening', resolve);
-    });
-
-    const address = server.address();
-
-    if (address === null || typeof address === 'string') {
-        throw new Error('echo server is not listening on a TCP port');
-    }
-
     return {
-        url: `ws://127.0.0.1:${String(address.port)}`,
+        url: `ws://127.0.0.1:${String(listening)}`,
         lastHeaders: () => headers,
         lastProtocol: () => protocol,
         pingCount: () => pings,
@@ -108,8 +103,9 @@ export async function startEchoServer(port = 0): Promise<EchoServer> {
                 client.terminate();
             }
 
+            server.close();
             await new Promise<void>((resolve, reject) => {
-                server.close((error) => {
+                http.close((error) => {
                     if (error === undefined) {
                         resolve();
 

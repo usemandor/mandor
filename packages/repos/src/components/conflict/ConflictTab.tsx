@@ -1,13 +1,17 @@
 import { useMessages } from '@mandor/i18n';
 import type { ConflictDetail } from '@mandor/ipc';
 import { conflictIdOf, useTab } from '@mandor/shell';
-import { EmptyState } from '@mandor/ui';
-import { useState, type ReactNode } from 'react';
+import { EmptyState, useRemembered } from '@mandor/ui';
+import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 
 import { useCloseConflict } from '../../hooks/useCloseConflict.js';
 import { useConflictDetail } from '../../hooks/useConflictDetail.js';
-import { conflictDrafts, type ConflictChoices } from '../../lib/conflict-drafts.js';
+import {
+    conflictDrafts,
+    standingAnswers,
+    type ConflictAnswers,
+} from '../../lib/conflict-drafts.js';
 import { allAnswered, itemsOf, sectionsOf } from '../../lib/conflict-sections.js';
 import { sectionTitle } from '../../lib/section-title.js';
 import { LeaveConflictDialog } from '../dialog/LeaveConflictDialog.js';
@@ -15,17 +19,18 @@ import { ConflictActions } from './ConflictActions.js';
 import { ConflictHeader } from './ConflictHeader.js';
 import { ConflictStep } from './ConflictStep.js';
 
-const NO_CHOICES: ConflictChoices = {};
+const NO_ANSWERS: ConflictAnswers = {};
 
 type ConflictBoardProps = { detail: ConflictDetail; tabId: string };
 
 /** The clash opened: one part of the entity at a time, with the way between them at the foot. */
 function ConflictBoard({ detail, tabId }: ConflictBoardProps) {
     const messages = useMessages('conflicts');
-    const [position, setPosition] = useState(0);
-    const choices = useStore(conflictDrafts, (state) => state.choices[tabId]) ?? NO_CHOICES;
-    const answered = (id: string): boolean => id in choices;
-    const closing = useCloseConflict(detail.id, tabId, choices);
+    const [position, setPosition] = useRemembered('conflict-position', 0);
+    const answers = useStore(conflictDrafts, (state) => state.answers[tabId]) ?? NO_ANSWERS;
+    const standing = standingAnswers(answers, detail.conflicts);
+    const answered = (id: string): boolean => id in standing.choices;
+    const closing = useCloseConflict(detail.id, tabId, standing);
     const sections = sectionsOf(detail.conflicts);
     const index = Math.max(0, Math.min(position, sections.length - 1));
     const section = sections[index];
@@ -46,11 +51,13 @@ function ConflictBoard({ detail, tabId }: ConflictBoardProps) {
             />
             <div className="min-h-0 flex-1 overflow-y-auto p-pad-panel">
                 <ConflictStep
-                    choices={choices}
+                    choices={standing.choices}
                     items={items}
                     key={section?.key}
                     onChoose={(itemId, choice) => {
-                        conflictDrafts.getState().choose(tabId, itemId, choice);
+                        const over = detail.conflicts.find((each) => each.id === itemId)?.stamp;
+
+                        conflictDrafts.getState().choose(tabId, itemId, choice, over ?? '');
                     }}
                     onClear={(itemId) => {
                         conflictDrafts.getState().clear(tabId, itemId);

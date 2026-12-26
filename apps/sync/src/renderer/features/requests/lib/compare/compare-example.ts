@@ -1,7 +1,7 @@
 import type { HttpResponse, RequestExample } from '@mandor/schema';
 import type { SchemaIssue } from '@mandor/validate';
 
-import { textOfResponse } from '../example-of.js';
+import { bodyUnread, textOfResponse } from '../example-of.js';
 
 import { compareBodies } from './compare-bodies.js';
 import { compareFacts, type FactDifference } from './compare-facts.js';
@@ -24,6 +24,8 @@ export type ExampleComparison = {
     /** Why the schema could not be read, when it could not; the answer was checked against nothing. */
     schemaError?: string;
     statusDiffers: boolean;
+    /** The body of the answer was not read, so nothing is said of it: see `bodyUnread`. */
+    unread: boolean;
     /** Whether the shape, the content or the status differ: accepting the answer mends these, not the schema. */
     valuesDiffer: boolean;
     /** The rules of the schema the answer breaks, which the Schema tab lists under its text. */
@@ -35,6 +37,7 @@ export type ExampleComparison = {
  * headers and cookies it declares, where one that did not come is a difference and one that came
  * otherwise a change. The rules of the schema of that status the body breaks, when there is a
  * schema, ride along for the Schema tab: they are not a difference between example and answer.
+ * A body that was not read is set against neither, and such an answer is never quiet.
  */
 export function compareExample(
     example: RequestExample,
@@ -42,10 +45,13 @@ export function compareExample(
     schemaText?: string,
 ): ExampleComparison {
     const received = textOfResponse(response);
-    const bodies = compareBodies(example.body, received);
+    const unread = bodyUnread(response);
+    const bodies = unread
+        ? { changes: 0, differences: 0, json: false }
+        : compareBodies(example.body, received);
     const statusDiffers = !statusMatches(example.status, response.status);
     const checked = schemaViolations(schemaText, received);
-    const violations = Array.isArray(checked) ? checked : [];
+    const violations = Array.isArray(checked) && !unread ? checked : [];
     const facts = compareFacts(example, response);
     const missing = facts.filter((fact) => fact.received === undefined).length;
     const differences = bodies.differences + missing + (statusDiffers ? 1 : 0);
@@ -56,11 +62,12 @@ export function compareExample(
         count: differences,
         facts,
         json: bodies.json,
-        quiet: differences + changes === 0,
+        quiet: !unread && differences + changes === 0,
         received: response,
         schema: schemaText,
         ...(!Array.isArray(checked) && { schemaError: checked.error }),
         statusDiffers,
+        unread,
         valuesDiffer: differences + changes > 0,
         violations,
     };

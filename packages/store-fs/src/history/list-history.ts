@@ -57,17 +57,15 @@ export async function historySpelling(
 }
 
 /**
- * Every entry of a workspace, newest first, each turned into what `shape` keeps of it as soon as
- * it is read. A list of 500 sends with their bodies in line held them all at once, up to 64 MiB,
- * to show a row of each: here an entry lives only until it is shaped. One that does not parse is
- * left out.
+ * Each of these files turned into what `shape` keeps of it as soon as it is read, so an entry
+ * lives only until it is shaped. One that does not parse is left out.
  */
-export async function shapeHistory<T>(
+export async function shapeHistoryFiles<T>(
     root: string,
     workspaceId: string,
+    names: readonly string[],
     shape: (entry: HistoryEntry) => T,
 ): Promise<T[]> {
-    const names = await historyFileNames(root, workspaceId);
     const shaped = await Promise.all(
         names.map(async (name) => {
             const read = await readHistoryFile(historyEntryFile(root, workspaceId, name));
@@ -77,6 +75,20 @@ export async function shapeHistory<T>(
     );
 
     return shaped.flat();
+}
+
+/**
+ * Every entry of a workspace, newest first, shaped as above. A list of 500 sends with their bodies
+ * in line held them all at once, up to 64 MiB, to show a row of each.
+ */
+export async function shapeHistory<T>(
+    root: string,
+    workspaceId: string,
+    shape: (entry: HistoryEntry) => T,
+): Promise<T[]> {
+    const names = await historyFileNames(root, workspaceId);
+
+    return shapeHistoryFiles(root, workspaceId, names, shape);
 }
 
 /** Reads every entry of a workspace, newest first. */

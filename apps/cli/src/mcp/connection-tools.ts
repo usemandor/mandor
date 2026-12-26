@@ -1,7 +1,6 @@
 import {
     agentAuthConfigSchema,
     CONNECTION_TRANSPORTS,
-    connectionScriptsSchema,
     connectionSchema,
     FormatError,
     graphqlOptionsSchema,
@@ -20,6 +19,7 @@ import { z } from 'zod';
 
 import { asRead } from './as-read.js';
 import { LINES } from './line-schema.js';
+import { CONNECTION_SCRIPTS } from './script-schemas.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { connectionIdPlace, nodeIdOf } from './node-place.js';
 import { findWorkspace } from './served-workspace.js';
@@ -47,6 +47,7 @@ const CONNECTION_FIELDS = {
         .exactOptional()
         .describe('websocket when a new connection names none.'),
     graphql: graphqlOptionsSchema
+        .strict()
         .exactOptional()
         .describe(
             'The settings of a graphql connection: protocol (auto, graphql-transport-ws or graphql-ws), connectionParams (JSON text, may hold {{variables}}), ackTimeoutMs and schema (the id of a schema saved in the workspace). An update sends the group whole.',
@@ -55,20 +56,18 @@ const CONNECTION_FIELDS = {
     params: LINES.describe('The query the connection dials with, after what the url carries.'),
     description: z.string().exactOptional().describe('What the connection is for, in markdown.'),
     auth: agentAuthConfigSchema.exactOptional().describe('Absent inherits from the workspace.'),
-    scripts: connectionScriptsSchema
-        .exactOptional()
-        .describe(
-            'JavaScript run on connect and on each message. Mandor runs a script only once the person approves it.',
-        ),
+    scripts: CONNECTION_SCRIPTS.exactOptional().describe(
+        'JavaScript run on connect and on each message. Mandor runs a script only once the person approves it.',
+    ),
 };
 
-const CREATE_INPUT = z.object({
+const CREATE_INPUT = z.strictObject({
     workspace: z.string().describe('The Realtime workspace, by its name or its id.'),
     name: z.string(),
     ...CONNECTION_FIELDS,
 });
 
-const UPDATE_INPUT = z.object({
+const UPDATE_INPUT = z.strictObject({
     id: z.string().describe('The id list_connections gives.'),
     expectedHash: z.string().describe('The hash list_connections or the last write answered.'),
     name: z.string().exactOptional(),

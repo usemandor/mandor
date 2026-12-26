@@ -28,8 +28,8 @@ function entry(id: string, direction: 'in' | 'out'): ActivityEntry {
 
 const ENTRIES = [entry('one', 'in'), entry('two', 'out'), entry('three', 'in')];
 
-function draw(): void {
-    render(
+function panel(entries: readonly ActivityEntry[], resource: ResourceUri = RESOURCE) {
+    return (
         <MessagesProvider preferences={{ language: 'es' }}>
             <PreferencesProvider>
                 <TooltipProvider>
@@ -37,18 +37,22 @@ function draw(): void {
                         messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
                     >
                         <ActivityPanel
-                            entries={ENTRIES}
+                            entries={entries}
                             label="Actividad"
                             onClear={vi.fn()}
                             onExport={vi.fn()}
-                            resource={RESOURCE}
+                            resource={resource}
                             resizeLabel="Redimensionar"
                         />
                     </ToastProvider>
                 </TooltipProvider>
             </PreferencesProvider>
-        </MessagesProvider>,
+        </MessagesProvider>
     );
+}
+
+function draw() {
+    return render(panel(ENTRIES));
 }
 
 function rows(): HTMLElement[] {
@@ -122,6 +126,39 @@ describe('the dock of the timeline', () => {
         expect(allByPart('activity-dock')).toHaveLength(1);
 
         fireEvent.click(rows()[0] ?? document.body);
+
+        expect(allByPart('activity-dock')).toHaveLength(0);
+    });
+
+    /** The buffer drops its oldest under the reader: what they opened stays to be read. */
+    it('keeps the dock open once the buffer lets go of the line it shows', () => {
+        const view = draw();
+
+        fireEvent.click(rows()[2] ?? document.body);
+        view.rerender(panel(ENTRIES.slice(1)));
+
+        expect(allByPart('activity-dock')).toHaveLength(1);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+
+        expect(allByPart('activity-dock')).toHaveLength(0);
+    });
+
+    it('closes the dock when the reader clears the timeline', () => {
+        const view = draw();
+
+        fireEvent.click(rows()[0] ?? document.body);
+        fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+        view.rerender(panel([]));
+
+        expect(allByPart('activity-dock')).toHaveLength(0);
+    });
+
+    it('shows nothing of one resource in the timeline of another', () => {
+        const view = draw();
+
+        fireEvent.click(rows()[0] ?? document.body);
+        view.rerender(panel([], 'mandor://demo/payments/connection/beta'));
 
         expect(allByPart('activity-dock')).toHaveLength(0);
     });

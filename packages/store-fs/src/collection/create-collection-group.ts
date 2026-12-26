@@ -1,6 +1,6 @@
 import { childPath, slugSchema } from '@mandor/schema';
 
-import { readOrder, writeOrder } from './collection-order.js';
+import { arrangeOrder } from './collection-order.js';
 import { writeFolderSettings } from './write-folder-settings.js';
 import { assertFreeName } from './free-name.js';
 import { orderWith } from './ordered-names.js';
@@ -33,9 +33,7 @@ export async function createCollectionGroup(
     await assertFreeName(root, workspaceId, path);
     await writeFolderSettings(root, workspaceId, path, { name: group.name, order: [] });
 
-    const order = await readOrder(root, workspaceId, parent);
-
-    await writeOrder(root, workspaceId, parent, orderWith(order, id));
+    await arrangeOrder(root, workspaceId, parent, (order) => orderWith(order, id));
 
     return path;
 }

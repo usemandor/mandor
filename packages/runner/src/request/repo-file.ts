@@ -1,5 +1,5 @@
 import { readFile, realpath } from 'node:fs/promises';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { isAbsolute, relative, resolve, sep, win32 } from 'node:path';
 
 import { RepoFileError } from './repo-file-error.js';
 
@@ -30,6 +30,16 @@ function servable(root: string, target: string): boolean {
 }
 
 /**
+ * A refusal that says which file, by its name alone: the person has several, and a path says
+ * where they live. Windows rules split at either separator, whichever system wrote the path.
+ */
+function refused(why: string, path: string): RepoFileError {
+    return new RepoFileError(`the file of the body ${why}: ${win32.basename(path)}`);
+}
+
+const OUTSIDE = 'is outside what a request may send';
+
+/**
  * Reads a file of the repo a request names. The schema already refuses a path that climbs out,
  * but the renderer is what a stranger reaches, so main checks again against the real path: a
  * link inside the repo that leads outside of it is refused too. A collection someone shares can
@@ -40,14 +50,14 @@ export async function readRepoFile(root: string, path: string): Promise<Uint8Arr
     const candidate = resolve(root, path);
 
     if (isAbsolute(path) || !servable(resolve(root), candidate)) {
-        throw new RepoFileError('the file of the body is outside what a request may send');
+        throw refused(OUTSIDE, path);
     }
 
     try {
         const real = await realpath(candidate);
 
         if (!servable(await realpath(root), real)) {
-            throw new RepoFileError('the file of the body is outside what a request may send');
+            throw refused(OUTSIDE, path);
         }
 
         return await readFile(real);
@@ -56,6 +66,6 @@ export async function readRepoFile(root: string, path: string): Promise<Uint8Arr
             throw error;
         }
 
-        throw new RepoFileError('the file of the body cannot be read');
+        throw refused('cannot be read', path);
     }
 }

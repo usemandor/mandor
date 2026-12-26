@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import type { KeyValueAutoLine } from '../src/components/key-value/key-value-line.js';
-import { at, mount } from './support/key-value.js';
+import { mount } from './support/key-value.js';
 
 afterEach(cleanup);
 
@@ -10,7 +10,6 @@ const ANADIDAS: KeyValueAutoLine[] = [
     {
         description: 'La autorización de la pestaña Authorization',
         id: 'auth',
-        locked: true,
         name: 'Authorization',
         value: 'Bearer ••••',
     },
@@ -62,24 +61,19 @@ describe('the rows the app adds by itself', () => {
         ).toHaveLength(1);
     });
 
-    it('the locked ones stand grey, and the rest may be left out of the request', () => {
-        const onAutoLinesChange = vi.fn();
-
-        mount(undefined, { autoLines: ANADIDAS, lines: [], onAutoLinesChange });
+    it('carry a ticked checkbox that stands: none can be left out', () => {
+        mount(undefined, { autoLines: ANADIDAS, lines: [] });
 
         fireEvent.click(screen.getByRole('button', { name: '4 ocultas' }));
 
-        const interruptores = screen.getAllByRole('checkbox', { name: 'Enviar esta entrada' });
+        const boxes = screen.getAllByRole('checkbox', { name: 'Enviar esta entrada' });
 
-        expect(interruptores).toHaveLength(4);
-        expect(interruptores[0]).toBeDisabled();
-        expect(interruptores[1]).not.toBeDisabled();
+        expect(boxes).toHaveLength(4);
 
-        fireEvent.click(at(interruptores, 1));
-
-        expect(onAutoLinesChange).toHaveBeenCalledWith(
-            ANADIDAS.map((each) => (each.id === 'ct' ? { ...each, left: true } : each)),
-        );
+        for (const box of boxes) {
+            expect(box).toBeChecked();
+            expect(box).toBeDisabled();
+        }
     });
 
     it('the row a row of the table takes over is said struck through', () => {

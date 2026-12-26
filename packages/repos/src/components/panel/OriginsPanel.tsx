@@ -1,7 +1,13 @@
 import type { Origin } from '@mandor/schema';
-import { fireAndForget, selectConflicts, shellStore, useShellStore } from '@mandor/shell';
-import { Page } from '@mandor/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+    fireAndForget,
+    selectConflicts,
+    shellStore,
+    useFailureToast,
+    useShellStore,
+} from '@mandor/shell';
+import { Page, useRemembered, useRememberedRef } from '@mandor/ui';
+import { useCallback, useEffect } from 'react';
 
 import { checkOrigin } from '../../lib/check-origin.js';
 import type { OriginCheckState } from '../../lib/origin-health.js';
@@ -16,7 +22,7 @@ import { OriginListing } from './OriginListing.js';
 
 type OriginsPanelProps = {
     /** Switching has an order only the app knows, so the panel asks the app to run it. */
-    onSwitch: (id: string) => void;
+    onSwitch: (id: string) => Promise<void>;
 };
 
 /**
@@ -28,24 +34,36 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
     const origins = useShellStore((state) => state.origins);
     const activeOriginId = useShellStore((state) => state.activeOriginId);
     const conflicts = useShellStore(selectConflicts);
-    const [checks, setChecks] = useState<Record<string, OriginCheckState>>({});
+    const notifyFailure = useFailureToast();
+    const [checks, setChecks] = useRemembered<Record<string, OriginCheckState>>(
+        'origin-checks',
+        {},
+    );
     // Each remote origin is asked once as it appears; asking again is a menu action, not a habit.
-    const asked = useRef<Set<string>>(new Set());
+    const asked = useRememberedRef<Set<string>>('origin-asked', new Set());
 
-    const check = useCallback((origin: Origin, attended: boolean): void => {
-        if (origin.kind === 'local') {
-            return;
-        }
+    const check = useCallback(
+        (origin: Origin, attended: boolean): void => {
+            if (origin.kind === 'local') {
+                return;
+            }
 
-        setChecks((before) => ({ ...before, [origin.id]: 'checking' }));
-        fireAndForget(
-            checkOrigin(origin.id, attended).then((result) => {
-                if (result.ok) {
-                    setChecks((before) => ({ ...before, [origin.id]: result.value.reachable }));
-                }
-            }),
-        );
-    }, []);
+            setChecks((before) => ({ ...before, [origin.id]: 'checking' }));
+            fireAndForget(
+                checkOrigin(origin.id, attended).then((result) => {
+                    // A check that failed on the way reached nobody: the row never stays asking.
+                    const reachable = result.ok && result.value.reachable;
+
+                    setChecks((before) => ({ ...before, [origin.id]: reachable }));
+
+                    if (!result.ok && attended) {
+                        notifyFailure(result.error.code);
+                    }
+                }),
+            );
+        },
+        [notifyFailure, setChecks],
+    );
 
     const refresh = useCallback((): void => {
         fireAndForget(
@@ -61,7 +79,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                 }
             }),
         );
-    }, [check]);
+    }, [asked, check]);
 
     useEffect(refresh, [refresh]);
 
@@ -82,7 +100,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                         check(origin, true);
                     },
                     open: (origin) => {
-                        onSwitch(origin.id);
+                        fireAndForget(onSwitch(origin.id));
                     },
                 }}
                 checks={checks}

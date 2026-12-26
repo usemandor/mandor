@@ -134,3 +134,39 @@ describe('the update handlers', () => {
         expect(live.window.sent).toEqual([]);
     });
 });
+
+describe('the version found when the channel changes', () => {
+    const choose = (channel: 'beta' | 'stable') =>
+        live.ipc.call(CHANNELS.updateConfigure, { mode: 'notify', channel });
+
+    beforeEach(() => {
+        live.schedule.chosen.mockReturnValue({ mode: 'notify', channel: 'beta' });
+    });
+
+    it('is let go, so the other channel is never offered it', async () => {
+        live.emit({ type: 'update-available', info: NEXT });
+        await choose('stable');
+
+        await expect(stateOf(live)).resolves.toEqual({
+            phase: 'idle',
+            support: 'full',
+            current: '0.1.0',
+        });
+        expect(live.window.sent.at(-1)).toEqual([
+            CHANNELS.updateChanged,
+            expect.objectContaining({ phase: 'idle' }),
+        ]);
+    });
+
+    it('stays when the channel is the same, and when it is already downloaded', async () => {
+        live.emit({ type: 'update-available', info: NEXT });
+        await choose('beta');
+
+        await expect(stateOf(live)).resolves.toMatchObject({ phase: 'available', next: NEXT });
+
+        live.emit({ type: 'update-downloaded', info: NEXT });
+        await choose('stable');
+
+        await expect(stateOf(live)).resolves.toMatchObject({ phase: 'ready', next: NEXT });
+    });
+});

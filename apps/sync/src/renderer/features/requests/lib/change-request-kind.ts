@@ -37,6 +37,24 @@ function sharedOfKind<K extends SendableKind>(item: SendableOf<K>): SendableBase
     return SHARED_OF[item.kind](item);
 }
 
+/**
+ * The request set aside for a kind, with everything shared taken from the one on screen, what it
+ * no longer has included: a credential taken off since would otherwise come back and be sent.
+ */
+function withShared(aside: SendableItem, current: SendableItem): SendableItem {
+    const shared = sharedOfKind(current);
+    const request = { ...aside };
+
+    for (const key of Object.keys(sharedOfKind(aside))) {
+        if (!Object.hasOwn(shared, key)) {
+            Reflect.deleteProperty(request, key);
+        }
+    }
+
+    // Over the keys it had, so an untouched request reads as the one the file holds.
+    return { ...request, ...shared };
+}
+
 /** Whether the name is the word itself, or the word numbered the way a new request is. */
 function wears(name: string, word: string): boolean {
     const rest = name.slice(word.length + 1);
@@ -76,9 +94,5 @@ export function changeRequestKind(resource: string, to: SendableKind, words: Kin
         state.asides[resource]?.[to] ?? createSendableItem({ kind: to, name: current.name });
 
     state.setAside(resource, current);
-    editRequest(resource, {
-        ...target,
-        ...sharedOfKind(current),
-        name: nameIn(current, to, words),
-    });
+    editRequest(resource, { ...withShared(target, current), name: nameIn(current, to, words) });
 }

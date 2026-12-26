@@ -1,4 +1,3 @@
-import type { CollectionItemFields } from '@mandor/schema';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
@@ -22,12 +21,17 @@ describe('mounting on a connection the operation read from a file (place-operati
         expect(held()).toMatchObject({ ...TICK, dirty: false, graphql: BLOCK });
     });
 
-    it.each<[string, CollectionItemFields | null]>([
-        ['could not be read', null],
-        ['holds something else', { kind: 'message', name: 'tick', payload: 'hola' }],
-    ])('opens empty under its name when the file %s', (_, fields) => {
-        placeOperation('alpha', TICK, fields);
+    it('keeps what it has when the file holds something else', () => {
+        placeOperation('alpha', TICK, { graphql: BLOCK, kind: 'operation', name: 'tick' });
 
-        expect(held()).toMatchObject({ ...TICK, graphql: { query: '', variables: '' } });
+        const before = held();
+        const placed = placeOperation('alpha', TICK, {
+            kind: 'message',
+            name: 'tick',
+            payload: 'hola',
+        });
+
+        expect(placed).toBe(false);
+        expect(held()).toBe(before);
     });
 });

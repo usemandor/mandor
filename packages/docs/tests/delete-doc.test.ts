@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { docsStore } from '../src/docs-store.js';
 import { deleteDoc } from '../src/lib/delete-doc.js';
+import { scheduleDocWrite } from '../src/lib/pending-doc-write.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
 const BOTH = [
@@ -22,6 +23,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.useRealTimers();
     shellStore.getState().reset();
 });
 
@@ -47,5 +49,47 @@ describe('deleting one doc', () => {
 
         expect(docsStore.getState().error).toBe('fs-write');
         expect(docsStore.getState().docs).toEqual(BOTH);
+    });
+});
+
+describe('deleting a doc with a write still waiting', () => {
+    const AFTER_THE_PAUSE = 1_000;
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([]));
+    });
+
+    /** A write creates the file it does not find: the deleted doc would be back. */
+    it('writes nothing once the file is gone, not even what was typed on the way', async () => {
+        const write = vi.spyOn(bridge.doc, 'write').mockResolvedValue(success({}));
+
+        vi.spyOn(bridge.doc, 'delete').mockImplementation(() => {
+            scheduleDocWrite(README, '# Later\n', vi.fn());
+
+            return Promise.resolve(success({}));
+        });
+        scheduleDocWrite(README, '# Typed\n', vi.fn());
+
+        await deleteDoc('events', 'readme.md');
+        await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
+
+        expect(write).not.toHaveBeenCalled();
+    });
+
+    it('writes what was typed when disk refuses the deletion', async () => {
+        const write = vi.spyOn(bridge.doc, 'write').mockResolvedValue(success({}));
+
+        vi.spyOn(bridge.doc, 'delete').mockResolvedValue(failure('fs-write', 'no'));
+        scheduleDocWrite(README, '# Typed\n', vi.fn());
+
+        await deleteDoc('events', 'readme.md');
+        await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
+
+        expect(write).toHaveBeenCalledExactlyOnceWith({
+            workspaceId: 'events',
+            name: 'readme.md',
+            text: '# Typed\n',
+        });
     });
 });

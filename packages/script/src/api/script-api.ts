@@ -93,11 +93,6 @@ export function isStandardName(owner: ApiEntry['owner']): owner is StandardName 
     return (STANDARD_NAMES as readonly string[]).includes(owner);
 }
 
-/** The path as a script writes it: `mandor.request.headers.set`, `console.log`. */
-export function scriptPathOf(entry: ApiEntry): string {
-    return isStandardName(entry.owner) ? entry.name : `mandor.${entry.name}`;
-}
-
 const TEXT_OR_NOTHING = 'string | undefined';
 
 function readLines(owner: 'request' | 'response', part: string): ApiEntry[] {
@@ -120,7 +115,7 @@ function editLines(part: string): ApiEntry[] {
 }
 
 const SEND_OPTIONS =
-    '{ url: string; method?: string; headers?: Record<string, unknown> | { name: string; value: unknown }[]; body?: unknown }';
+    'string | { url: string | { raw: string }; method?: string; headers?: Record<string, unknown> | { name: string; value: unknown }[]; header?: unknown; body?: unknown }';
 
 /** Every name the guest defines, each under what owns it. */
 export const SCRIPT_API: readonly ApiEntry[] = [

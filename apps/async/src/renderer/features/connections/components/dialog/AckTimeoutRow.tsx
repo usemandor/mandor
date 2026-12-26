@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { CONNECTION_MAXIMA } from '@mandor/schema';
 import { NumberInput, SettingRow, type SettingsEditing } from '@mandor/ui';
 
 import type { SocketioDefaults } from '../../lib/connection-settings.js';
@@ -20,6 +21,7 @@ export function AckTimeoutRow({ editing }: AckTimeoutRowProps) {
         >
             <NumberInput
                 label={messages('ackTimeout')}
+                max={CONNECTION_MAXIMA.socketio.ackTimeoutMs}
                 min={1}
                 onNumber={(ackTimeoutMs) => {
                     change({ ackTimeoutMs });

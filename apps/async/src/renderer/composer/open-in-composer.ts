@@ -1,5 +1,5 @@
 import { collectionStore, nodeAt } from '@mandor/collections';
-import { leavesOf } from '@mandor/ipc';
+import { type ErrorCode, leavesOf } from '@mandor/ipc';
 import { parseResourceUri } from '@mandor/schema';
 import { fireAndForget, shellStore } from '@mandor/shell';
 
@@ -12,9 +12,14 @@ import { mountItem } from './mount-item.js';
 /**
  * Async sends from its connections what the collection holds: opening an item mounts it on the
  * connection that can send it instead of opening a tab of its own. Says no when no open
- * connection takes it, and the caller opens the tab it always did.
+ * connection takes it, and the caller opens the tab it always did. `notify` tells the fault of
+ * a file that cannot be mounted.
  */
-export function openInComposer(kind: ComposedKind, resource: string): boolean {
+export function openInComposer(
+    kind: ComposedKind,
+    resource: string,
+    notify: (code: ErrorCode) => void,
+): boolean {
     const parts = parseResourceUri(resource);
 
     if (parts.scope !== 'workspace') {
@@ -42,15 +47,15 @@ export function openInComposer(kind: ComposedKind, resource: string): boolean {
         return false;
     }
 
-    fireAndForget(
-        mountItem(kind, {
-            connectionId,
-            name: node.name,
-            path: parts.path,
-            resource,
-            workspaceId: parts.workspace,
-        }),
-    );
+    const item = {
+        connectionId,
+        name: node.name,
+        path: parts.path,
+        resource,
+        workspaceId: parts.workspace,
+    };
+
+    fireAndForget(mountItem(kind, item, notify));
 
     return true;
 }

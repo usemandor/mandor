@@ -1,4 +1,5 @@
-import { useState, type PropsWithChildren } from 'react';
+import { useRemembered } from '@mandor/ui';
+import type { PropsWithChildren } from 'react';
 
 import type { DocSurfaceView } from '../../doc-view-state.js';
 import { DocSurface } from './DocSurface.js';
@@ -28,7 +29,7 @@ export function DocDescription({
     value,
 }: DocDescriptionProps) {
     // Kept with the item it was chosen for: the strip stays mounted when the item changes.
-    const [shown, setShown] = useState({ modelKey, view: READING });
+    const [shown, setShown] = useRemembered('doc-view', { modelKey, view: READING });
     const view = shown.modelKey === modelKey ? shown.view : READING;
 
     return (

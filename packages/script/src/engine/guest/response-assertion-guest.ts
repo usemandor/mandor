@@ -1,6 +1,6 @@
 /**
  * `mandor.response.to`: assertions about a response, worded as the chai of Postman words them, so
- * a test brought from there reads and fails the same. The chain words say nothing; `not` flips
+ * a test brought from there reads and fails the same. The chain words say nothing; `not` negates
  * what comes after; a flag asserts when it is read, a verb when it is called. A word that fails
  * throws an `AssertionError` with the message Postman gives. Needs `I`, `repr`, the `CHAIN` and
  * the `assertion` of `EXPECT_GUEST`, and the words of the body, `RESPONSE_BODY_GUEST`.
@@ -114,10 +114,11 @@ function numberWord(actual, negated, said) {
     const call = (...args) => {
         claim(typeof actual === 'number' && (args.length === 0 || actual === args[0]), negated, said(args));
 
-        return call;
+        return word;
     };
+    const word = assertion(actual, negated, call, 'mandor.response.to');
 
-    return assertion(actual, negated, call);
+    return word;
 }
 
 function timeWord(response, negated) {
@@ -157,34 +158,35 @@ const RESPONSE_VERBS = {
 // Each flag that is not a status: what it asserts when it is read.
 const RESPONSE_FLAGS = { error: claimError, json: claimJson, withBody: claimContent };
 
-function defineFlag(self, name, check) {
-    I.define(self, name, { get: () => { check(); return self; } });
+function defineFlag(self, word, name, check) {
+    I.define(self, name, { get: () => { check(); return word; } });
 }
 
-function defineStatusFlags(self, response, negated) {
+function defineStatusFlags(self, word, response, negated) {
     const classes = I.keys(STATUS_CLASSES);
     const names = I.keys(STATUS_NAMES);
 
     for (let index = 0; index < classes.length; index += 1) {
         const digit = STATUS_CLASSES[classes[index]];
 
-        defineFlag(self, classes[index], () => claimClass(response, negated, digit));
+        defineFlag(self, word, classes[index], () => claimClass(response, negated, digit));
     }
 
     for (let index = 0; index < names.length; index += 1) {
         const code = STATUS_NAMES[names[index]];
 
-        defineFlag(self, names[index], () => claimCode(response, negated, code));
+        defineFlag(self, word, names[index], () => claimCode(response, negated, code));
     }
 }
 
 function responseAssertion(response, negated, size) {
     const self = {};
-    const same = { get: () => self };
+    const word = guarded(self, 'mandor.response.to');
+    const same = { get: () => word };
     const flags = I.keys(RESPONSE_FLAGS);
     const verbs = I.keys(RESPONSE_VERBS);
 
-    I.define(self, 'not', { get: () => responseAssertion(response, !negated, size) });
+    I.define(self, 'not', { get: () => responseAssertion(response, true, size) });
     I.define(self, 'responseTime', { get: () => timeWord(response, negated) });
     I.define(self, 'responseSize', { get: () => sizeWord(size, negated) });
 
@@ -192,22 +194,22 @@ function responseAssertion(response, negated, size) {
         I.define(self, CHAIN[index], same);
     }
 
-    defineStatusFlags(self, response, negated);
+    defineStatusFlags(self, word, response, negated);
 
     for (let index = 0; index < flags.length; index += 1) {
         const check = RESPONSE_FLAGS[flags[index]];
 
-        defineFlag(self, flags[index], () => check(response, negated));
+        defineFlag(self, word, flags[index], () => check(response, negated));
     }
 
     for (let index = 0; index < verbs.length; index += 1) {
         const verb = RESPONSE_VERBS[verbs[index]];
 
-        const call = (...args) => { verb(response, negated, args); return self; };
+        const call = (...args) => { verb(response, negated, args); return word; };
 
         I.define(self, verbs[index], { value: call });
     }
 
-    return self;
+    return word;
 }
 `;

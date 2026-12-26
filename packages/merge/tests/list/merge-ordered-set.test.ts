@@ -68,3 +68,18 @@ describe('merging an ordered set of strings', () => {
         ]);
     });
 });
+
+describe('the order of an ordered set only theirs moved', () => {
+    it('stays as theirs left it, with what ours added after its neighbour', () => {
+        expect(mergeOrderedSet(['a', 'b', 'c'], ['a', 'b', 'c', 'new'], ['c', 'a', 'b'])).toEqual([
+            'c',
+            'new',
+            'a',
+            'b',
+        ]);
+    });
+
+    it('stays as theirs left it when ours only took one out', () => {
+        expect(mergeOrderedSet(['a', 'b', 'c'], ['a', 'c'], ['c', 'b', 'a'])).toEqual(['c', 'a']);
+    });
+});

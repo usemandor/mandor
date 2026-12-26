@@ -35,6 +35,8 @@ export type TokenForInput = {
     /** Where the token is kept between sends, and the sign-in a flow with a person needs. */
     oauth: OAuthAccess;
     signal?: AbortSignal | undefined;
+    /** A person asking again: a new token, and the attempt still waiting for them is left. */
+    restart?: boolean | undefined;
     /** The network the token endpoint is reached by: the proxy and certificates of the sends. */
     fetch?: TokenFetch | undefined;
 };
@@ -51,13 +53,18 @@ export async function tokenFor(input: TokenForInput): Promise<StoredToken> {
     authorizationServerOf({ tokenUrl: auth.tokenUrl });
 
     const key = tokenKeyOfAuth(auth, input.workspaceId, input.environmentId);
-    const cached = await input.oauth.store.read(input.root, key);
+    const cached = input.restart === true ? null : await input.oauth.store.read(input.root, key);
     // The store is one per origin: a flow of another origin would file its token there, not here.
     const flow = JSON.stringify([input.root, key]);
     const token =
         cached !== null && isValid(cached)
             ? cached
-            : await inFlight(flow, input.signal, () => renewed(input, key, cached ?? undefined));
+            : await inFlight(
+                  flow,
+                  input.signal,
+                  (cut) => renewed(cutBy(input, cut), key, cached ?? undefined, cut),
+                  input.restart,
+              );
 
     rememberSessionSecrets(
         token.refreshToken === undefined
@@ -72,13 +79,29 @@ function isValid(token: StoredToken): boolean {
     return token.expiresAt - RENEW_MARGIN_MS > Date.now();
 }
 
+/** The same request, which also stops when a newer attempt takes its place. */
+function cutBy(input: TokenForInput, cut: AbortSignal): TokenForInput {
+    const signal = input.signal === undefined ? cut : AbortSignal.any([input.signal, cut]);
+
+    return { ...input, signal };
+}
+
+function assertNotCut(cut: AbortSignal): void {
+    if (cut.aborted) {
+        throw new AuthTokenError('auth-cancelled', 'a newer attempt took its place');
+    }
+}
+
 async function renewed(
     input: TokenForInput,
     key: string,
     stale: StoredToken | undefined,
+    cut: AbortSignal,
 ): Promise<StoredToken> {
-    const token = await refreshedOrGranted(input, stale);
+    const token = await refreshedOrGranted(input, stale, cut);
 
+    // What an attempt left behind was granted is never kept.
+    assertNotCut(cut);
     await input.oauth.store.write(input.root, key, token);
 
     return token;
@@ -88,27 +111,20 @@ async function renewed(
 async function refreshedOrGranted(
     input: TokenForInput,
     stale: StoredToken | undefined,
+    cut: AbortSignal,
 ): Promise<StoredToken> {
     const refreshed =
-        stale?.refreshToken === undefined ? null : await refreshOrNull(input, stale.refreshToken);
+        stale?.refreshToken === undefined
+            ? null
+            : await requestRefresh(input.auth, stale.refreshToken, input.signal, input.fetch);
 
-    return refreshed ?? grant(input);
-}
-
-/** Nothing when the refresh token is refused; a cancellation is not a refusal and goes on up. */
-async function refreshOrNull(
-    input: TokenForInput,
-    refreshToken: string,
-): Promise<StoredToken | null> {
-    try {
-        return await requestRefresh(input.auth, refreshToken, input.signal, input.fetch);
-    } catch (error) {
-        if (error instanceof AuthTokenError && error.code === 'auth-cancelled') {
-            throw error;
-        }
-
-        return null;
+    if (refreshed !== null) {
+        return refreshed;
     }
+
+    assertNotCut(cut);
+
+    return grant(input);
 }
 
 function grant(input: TokenForInput): Promise<StoredToken> {

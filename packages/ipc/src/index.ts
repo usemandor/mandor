@@ -75,6 +75,7 @@ export {
     connectionUpdateRequestSchema,
     type ConnectionChanges,
     connectionUpdateResultSchema,
+    CONNECTION_EDITABLE_FIELDS,
 } from './connection/connection-update.js';
 
 export { docCreateRequestSchema, docCreateResultSchema } from './doc/doc-create.js';
@@ -113,7 +114,6 @@ export {
     environmentDefaultResultSchema,
     type EnvironmentDefaultSaveRequest,
     environmentDefaultSaveRequestSchema,
-    environmentDefaultSaveResultSchema,
 } from './environment/environment-default.js';
 export {
     environmentCreateRequestSchema,
@@ -325,6 +325,7 @@ export {
 export {
     noticeListResultSchema,
     noticePushSchema,
+    noticeHeardRequestSchema,
     type NoticeCode,
     type NoticeParam,
     type NoticePush,
@@ -341,6 +342,7 @@ export {
     conflictKeepMineRequestSchema,
     conflictResolveRequestSchema,
     type ConflictChoice,
+    type ConflictResolveRequest,
 } from './conflict/conflict-resolve.js';
 export { conflictListResultSchema, type ConflictSummary } from './conflict/conflict-summary.js';
 export { windowMaximizedPushSchema } from './window/window-maximized.js';

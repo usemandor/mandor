@@ -13,18 +13,21 @@ import {
     patchFolderSettings,
     readFolderChain,
     readFolderSettings,
+    readTextOrNull,
     workspaceFile,
     writeFolderSettings,
     isFolder,
     orderPlace,
     repoRelative,
 } from '@mandor/store-fs';
+import { join } from 'node:path';
 
 import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { activeRepo } from '../origin/active-repo.js';
-import { rememberDisk } from '../repo/remember-disk.js';
 import { guardedWrite } from '../repo/guarded-write.js';
+import { rememberText } from '../repo/known-texts.js';
+import { FolderGoneError } from './folder-gone-error.js';
 
 /**
  * What the collections and folders of the active origin say about themselves, as the window
@@ -60,10 +63,11 @@ async function chain(raw: unknown): Promise<Result<FolderChainLevel[]>> {
 
         // What the window is handed is what a write of it will be merged against: a change
         // that lands on disk later is told apart from the window's own edit by this text.
-        await rememberDisk(
-            root,
-            levels.map((level) => filePlaceOf(root, workspaceId, level)),
-        );
+        for (const level of levels) {
+            const path = filePlaceOf(root, workspaceId, level);
+
+            rememberText(root, path, await readTextOrNull(join(root, path)));
+        }
 
         return success(levels);
     } catch (error) {
@@ -92,19 +96,23 @@ async function writeSettings(raw: unknown): Promise<Result<Empty>> {
         const { root } = repo.value;
         const { workspaceId, path } = request.data;
         const patch = absentWhenEmpty(request.data.patch);
-
-        if (!(await isFolder(root, workspaceId, path))) {
-            return failure('not-found', 'the folder is not there anymore');
-        }
-
-        const { name } = await readFolderSettings(root, workspaceId, path);
+        // Named in the turn of the write, and read by the commit that comes after it: a read
+        // ahead of the turn would let a write sent later go first.
+        const change = { kind: 'update-folder' as const, name: '' };
 
         await guardedWrite({
             root,
             path: orderPlace(root, workspaceId, path),
-            change: { kind: 'update-folder', name },
+            change,
+            beforeWrite: async () => {
+                if (!(await isFolder(root, workspaceId, path))) {
+                    throw new FolderGoneError();
+                }
+
+                ({ name: change.name } = await readFolderSettings(root, workspaceId, path));
+            },
             oursFrom: (base) =>
-                patchFolderSettings(base ?? `name: ${JSON.stringify(name)}\n`, patch),
+                patchFolderSettings(base ?? `name: ${JSON.stringify(change.name)}\n`, patch),
             write: () => writeFolderSettings(root, workspaceId, path, patch),
         });
 

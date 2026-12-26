@@ -13,12 +13,19 @@ export type ConsoleRecord = ConsoleEntry & {
 };
 
 /**
- * What every entry of the console may weigh together, in bytes of the window's strings. The heap
- * holds about twice that once the objects, keys and section trees around the text are counted:
- * two thousand sends filled 4 MiB of text and grew the window by 9 MB. Two of text keep the
- * console near 4 MB of memory.
+ * What every entry of the console may weigh together, in bytes of the window. The heap holds
+ * about twice what the texts weigh once the keys and section trees around them are counted: two
+ * thousand sends filled 4 MiB of text and grew the window by 9 MB. Two keep the console near
+ * 4 MB of memory.
  */
 export const CONSOLE_BYTES = 2 * 1024 * 1024;
+
+/**
+ * What an entry takes with nothing written in it: the object, its key and its place in the list.
+ * Measured once with `node --expose-gc` over 200 000 empty lines. Counted so that lines with no
+ * text, which a script can print without end, meet the ceiling too.
+ */
+export const ENTRY_BYTES = 144;
 
 /** How a line of a log reads as an entry of the console, by its tone. */
 const TONE_LEVELS: Readonly<Record<LogTone, ConsoleLevel>> = {
@@ -48,13 +55,13 @@ function lengthOf(value: unknown): number {
     }
 }
 
-/** A string of the window holds two bytes a character. */
+/** The entry itself, and its texts: a string of the window holds two bytes a character. */
 function weightOf(write: ConsoleWrite): number {
     const texts = [write.text, write.detail, write.source, write.status?.text, write.time];
     const sections = (write.sections ?? []).map((section) => lengthOf(section.value));
     const characters = [...texts.map((text) => text?.length ?? 0), ...sections];
 
-    return characters.reduce((sum, length) => sum + length, 0) * 2;
+    return ENTRY_BYTES + characters.reduce((sum, length) => sum + length, 0) * 2;
 }
 
 /** The entries as the console keeps them, keyed from `first` on and stamped `at`. */

@@ -1,3 +1,4 @@
+import { httpStatusSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { errorCodeSchema } from '../result/error-code.js';
@@ -32,7 +33,7 @@ export const requestSendLogSchema = z
             .optional(),
         answer: z
             .object({
-                status: z.number().int().min(100).max(599),
+                status: httpStatusSchema,
                 statusText: z.string(),
                 totalMs: z.number().nonnegative(),
                 bodyBytes: z.number().int().nonnegative(),

@@ -1,5 +1,6 @@
-import { type PointerEvent as ReactPointerEvent, type PropsWithChildren, useRef } from 'react';
+import { type PropsWithChildren, useRef } from 'react';
 
+import { usePointerDrag } from '../../hooks/usePointerDrag.js';
 import { useWritingDirection } from '../../hooks/useWritingDirection.js';
 import { splitAxisOf } from '../split/split-axis.js';
 import { resizableColumn } from './table-columns.js';
@@ -37,8 +38,16 @@ export function TableHeaderCell({ children, column }: TableHeaderCellProps) {
  */
 function TableResizeEdge({ column }: { column: string }) {
     const table = useTableContext();
-    const lastX = useRef<number | null>(null);
+    const lastX = useRef(0);
     const axis = splitAxisOf('row', useWritingDirection());
+    const drag = usePointerDrag((event, cell) => {
+        table.resize({
+            deltaX: axis.pointOf(event) - lastX.current,
+            id: column,
+            width: cell.getBoundingClientRect().width,
+        });
+        lastX.current = axis.pointOf(event);
+    });
 
     if (!resizableColumn(table.columns, column)) {
         return null;
@@ -48,27 +57,11 @@ function TableResizeEdge({ column }: { column: string }) {
         <span
             aria-hidden="true"
             data-part="table-resize"
-            onPointerDown={(event: ReactPointerEvent<HTMLSpanElement>) => {
+            {...drag}
+            onPointerDown={(event) => {
                 event.preventDefault();
-                event.currentTarget.setPointerCapture(event.pointerId);
                 lastX.current = axis.pointOf(event);
-            }}
-            onPointerMove={(event: ReactPointerEvent<HTMLSpanElement>) => {
-                const cell = event.currentTarget.parentElement;
-
-                if (lastX.current === null || cell === null) {
-                    return;
-                }
-
-                table.resize({
-                    deltaX: axis.pointOf(event) - lastX.current,
-                    id: column,
-                    width: cell.getBoundingClientRect().width,
-                });
-                lastX.current = axis.pointOf(event);
-            }}
-            onPointerUp={() => {
-                lastX.current = null;
+                drag.onPointerDown(event);
             }}
         />
     );

@@ -1,7 +1,7 @@
 import { REQUEST_ITEM_KIND, type SendableItem, type SendableOf } from '@mandor/schema';
 import { fireAndForget, useKeepTab } from '@mandor/shell';
-import type { PasteAround } from '@mandor/ui';
-import { useCallback, useRef } from 'react';
+import { useRememberedRef, type PasteAround } from '@mandor/ui';
+import { useCallback } from 'react';
 
 import { applyCurl } from '../lib/apply-curl.js';
 import { looksLikeCurl } from '../lib/looks-like-curl.js';
@@ -31,7 +31,7 @@ type CurlPaste = {
 export function useCurlPaste(resource: string): CurlPaste {
     const keep = useKeepTab();
     const { read, tell } = useCurlReader();
-    const pasted = useRef<Pasted | null>(null);
+    const pastedRef = useRememberedRef<Pasted | null>('curl-paste', null);
 
     /** Puts in the request what the paste makes of it, remembering what was there. */
     const replace = useCallback(
@@ -46,9 +46,9 @@ export function useCurlPaste(resource: string): CurlPaste {
 
             keep();
             editRequest(resource, filled);
-            pasted.current = { before, left: JSON.stringify(filled), resource };
+            pastedRef.current = { before, left: JSON.stringify(filled), resource };
         },
-        [keep, resource],
+        [keep, pastedRef, resource],
     );
 
     const paste = useCallback(
@@ -82,18 +82,18 @@ export function useCurlPaste(resource: string): CurlPaste {
     );
 
     const undo = useCallback(() => {
-        const last = pasted.current;
+        const last = pastedRef.current;
         const current = requestsStore.getState().requests[resource];
 
         if (last?.resource !== resource || JSON.stringify(current) !== last.left) {
             return false;
         }
 
-        pasted.current = null;
+        pastedRef.current = null;
         editRequest(resource, last.before);
 
         return true;
-    }, [resource]);
+    }, [pastedRef, resource]);
 
     return { paste, undo };
 }

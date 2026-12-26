@@ -26,12 +26,14 @@ export function MessageHeader({ message, onRetype, resource, writing }: MessageH
 
     return (
         <div className="flex shrink-0 items-start gap-gap-group" data-part="sheet-head">
-            <SheetHeader
-                detail={address === '' ? '' : sheet(rules.line, { address })}
-                kind={message.kind}
-            >
-                <SheetTitle name={message.name} resource={resource} writing={writing} />
-            </SheetHeader>
+            <div className="min-w-0 flex-1" data-part="sheet-head-names">
+                <SheetHeader
+                    detail={address === '' ? '' : sheet(rules.line, { address })}
+                    kind={message.kind}
+                >
+                    <SheetTitle name={message.name} resource={resource} writing={writing} />
+                </SheetHeader>
+            </div>
             <TypeSelect kind={message.kind} onRetype={onRetype} writing={writing} />
         </div>
     );

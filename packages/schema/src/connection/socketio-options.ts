@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CONNECTION_MAXIMA } from './connection-maxima.js';
+
 import {
     DEFAULT_MAXIMUM_MESSAGE_SIZE_KIB,
     maximumMessageSizeKiBSchema,
@@ -59,7 +61,12 @@ export const socketIoOptionsSchema = z.object({
     engineTransport: z.enum(SOCKETIO_ENGINE_TRANSPORTS).optional(),
     auth: z.record(z.string(), z.string()).optional(),
     disabledAuth: z.record(z.string(), z.string()).optional(),
-    ackTimeoutMs: z.number().int().positive().max(3_600_000).optional(),
+    ackTimeoutMs: z
+        .number()
+        .int()
+        .positive()
+        .max(CONNECTION_MAXIMA.socketio.ackTimeoutMs)
+        .optional(),
     version: z.enum(SOCKETIO_VERSIONS).optional(),
     maximumMessageSizeKiB: maximumMessageSizeKiBSchema.optional(),
 });

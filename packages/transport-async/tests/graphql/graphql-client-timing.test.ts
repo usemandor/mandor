@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { KeepaliveExpiredError } from '../../src/client/keepalive-expired-error.js';
 import { startScriptedServer, type ScriptedServer } from '../support/graphql-scripted-server.js';
 import { watchGraphqlClient, type GraphqlClientWatch } from '../support/graphql-client-watch.js';
 import { waitFor } from '../support/wait-for.js';
@@ -181,6 +182,7 @@ describe('the pings of a GraphQL socket', () => {
             expect(watched?.closes).toHaveLength(1);
         });
 
+        expect(watched.errors).toEqual([expect.any(KeepaliveExpiredError)]);
         expect(watched.closes[0]?.code).toBe(1006);
         expect(watched.states.at(-1)).toBe('closed');
     });

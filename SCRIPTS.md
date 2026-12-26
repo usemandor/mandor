@@ -95,25 +95,31 @@ activity line of the scripts (Mandor Realtime).
 `mandor.expect(value)` is a small subset of chai's `expect`, with the same meaning:
 
 - Chain words that say nothing: `to`, `be`, `been`, `is`, `that`, `and`, `have`, `has`, `with`,
-  `of`. `not` flips what follows.
+  `of`. `not` negates what follows, and a second `not` leaves it negated, as in chai.
 - `equal(x)`: strict equality (`===`).
 - `eql(x)`: deep equality of values, arrays and plain objects.
-- `include(x)`: a substring of a string, an item of an array (strict), or every key and value of
-  `x` in an object.
-- `match(regexp)`: a string that matches.
-- `a(type)`, `an(type)`: the type, by name: `'string'`, `'number'`, `'boolean'`, `'object'`,
-  `'array'`, `'null'`, `'undefined'`, `'regexp'`…
+- `include(x)`: a part of a string, an item of an array (strict) or of a `Set`, a value of a
+  `Map`, or every key and value of `x` in an object.
+- `match(regexp)`: the value, read as text, matches.
+- `a(type)`, `an(type)`: the type, by name, in any case: `'string'`, `'number'`, `'boolean'`,
+  `'object'`, `'array'`, `'null'`, `'undefined'`, `'regexp'`…
 - `property(name)` and `property(name, value)`: the property exists, and has that value (strict).
-- `lengthOf(n)`, `above(n)`, `below(n)`.
+  What follows is about the value of the property; after `not`, still about the object.
+- `lengthOf(n)`: the `length`, or the `size` of a `Map` or a `Set`.
+- `above(n)`, `below(n)`: between numbers, or between dates.
 - Flags read as properties: `true`, `false`, `null`, `undefined`, `exist`.
 
 A failed assertion throws an `AssertionError` that says what was expected and what was received.
-Plugins, `should`, `assert` and the rest of chai are not there.
+A value a word cannot judge, such as `include` over `undefined`, fails with `not` or without it.
+Plugins, `should`, `assert` and the rest of chai are not there: a word of theirs, after `expect` or
+`response.to`, throws and says which one.
 
 ### `console`
 
 `console.log`, `info`, `warn` and `error`. Lines go to the console panel, opened from the status
-bar. Each line is cut at 4 KiB, and all the lines of a run at 1 MiB, with a mark.
+bar. Each line is cut at 4 KiB, and all the lines of a run at 1 MiB, with a mark. An object is
+written as JSON; a `Map` as the list of its entries, a `Set` as the list of its items, and a regex
+and a `BigInt` as they read.
 
 ### `atob`, `btoa`, `URLSearchParams`
 
@@ -126,6 +132,9 @@ bar. Each line is cut at 4 KiB, and all the lines of a run at 1 MiB, with a mark
 `await mandor.sendRequest({ url, method, headers, body })` makes an HTTP or HTTPS call and gives
 back an object shaped like `mandor.response`. A failure rejects with the reason.
 
+- The shape of Postman is read too: a URL as text or `url.raw`, `header` as an object, a list of
+  `{ key, value, disabled }` or `name: value` lines, and a `body` of mode `raw`, `urlencoded` or
+  `graphql`. `formdata`, `file`, `auth`, `proxy` and `certificate` are refused, and nothing is sent.
 - Main makes the call, with the proxy and the client certificates of this machine. The script does
   not choose them and cannot read them. It reaches what you reach, `localhost` included.
 - No secret is resolved in it, no cookie jar is used, and redirects are not followed.
@@ -298,8 +307,9 @@ What the bulb converts:
 | `postman.setEnvironmentVariable`, `getEnvironmentVariable`, `setGlobalVariable`, `getGlobalVariable`                  |                                                                               | `mandor.variables.set`, `.get`                  |
 
 Values set this way are script variables: they stay on this machine and are never written to the
-environment. `pm.expect` keeps to the subset of assertions above. A header added as anything
-but an object with `key` and `value` stays as it was.
+environment. A chain of `expect` or `response.to` with a word that Mandor does not have stays
+whole, as it came. A header added as anything but an object with `key` and `value` stays as it
+was.
 
 What the bulb leaves, and how to write it by hand:
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { knownText } from '../../src/repo/known-texts.js';
+import { diskHolds, rememberLeft, rememberText, windowText } from '../../src/repo/known-texts.js';
 import { onCommitted } from '../../src/repo/commit-events.js';
 import { reshapeRepo } from '../../src/repo/reshape-repo.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
@@ -67,6 +67,18 @@ describe('changing the shape of the repo', () => {
 
         expect(await repo.subjects()).toEqual(['delete item a', 'create item a', 'init repo']);
         expect(await repo.dirty()).toBe('');
+    });
+
+    it('forgets the text of a file the origin took away once one is made in its place', async () => {
+        rememberText(repo.root(), 'a.yaml', 'old\n');
+        rememberLeft(repo.root(), 'a.yaml', null);
+
+        await reshapeRepo(
+            { root: repo.root(), paths: ['a.yaml'], change: { kind: 'create-item', name: 'a' } },
+            () => repo.write('a.yaml', 'new\n'),
+        );
+
+        expect(windowText(repo.root(), 'a.yaml')).toBe('new\n');
     });
 
     it('tells the world the commit landed', async () => {
@@ -159,7 +171,7 @@ describe('what the window believes after a change of shape', () => {
             },
         );
 
-        expect(knownText(repo.root(), 'gone.yaml')).toBeNull();
-        expect(knownText(repo.root(), 'new.yaml')).toBe('new\n');
+        expect(diskHolds(repo.root(), 'gone.yaml', null)).toBe(true);
+        expect(diskHolds(repo.root(), 'new.yaml', 'new\n')).toBe(true);
     });
 });

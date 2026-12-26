@@ -2,8 +2,7 @@ import { useItemFromDisk } from '@mandor/collections';
 import type { OperationItem } from '@mandor/schema';
 import { useStore } from 'zustand';
 
-import { loadOperation } from '../lib/load-operation.js';
-import { reloadOperation } from '../lib/reload-operation.js';
+import { loadOperation, reloadOperation } from '../lib/load-operation.js';
 import { operationsStore } from '../operations-store.js';
 
 /**

@@ -9,15 +9,31 @@ export type RawResponseHead = {
 
 type RawHeaders = Dispatcher.DispatchController['rawHeaders'];
 
+type HeaderPairs = readonly (readonly [string, string])[];
+
+/**
+ * An HTTP/1.1 head with one char per byte, kept beside the head read as text: a Digest answer
+ * hashes the bytes the server sent. `node:http2` already hands its values over that way.
+ */
+const bytesOfHead = new WeakMap<HeaderPairs, HeaderPairs>();
+
 /** What the handler reads of the controller undici hands it: the header list as it crossed. */
 type HeadController = Pick<Dispatcher.DispatchController, 'rawHeaders'>;
 
 /** HTTP/1.1 hands the head over as the flat `name, value` list that crossed the socket. */
-function pairsOfList(raw: readonly (Buffer | string)[]): [string, string][] {
+function pairsOfList(
+    raw: readonly (Buffer | string)[],
+    encoding: 'utf8' | 'latin1',
+): [string, string][] {
     const pairs: [string, string][] = [];
 
     for (let index = 0; index + 1 < raw.length; index += 2) {
-        pairs.push([String(raw[index]), String(raw[index + 1])]);
+        const [name, value] = [raw[index], raw[index + 1]];
+
+        pairs.push([
+            String(name),
+            Buffer.isBuffer(value) ? value.toString(encoding) : String(value),
+        ]);
     }
 
     return pairs;
@@ -45,10 +61,19 @@ function pairsOfRecord(raw: object): [string, string][] {
  */
 function pairsOf(raw: RawHeaders): [string, string][] {
     if (Array.isArray(raw)) {
-        return pairsOfList(raw);
+        const pairs = pairsOfList(raw, 'utf8');
+
+        bytesOfHead.set(pairs, pairsOfList(raw, 'latin1'));
+
+        return pairs;
     }
 
     return typeof raw === 'object' && raw !== null ? pairsOfRecord(raw) : [];
+}
+
+/** The headers of a response with one char per byte, when they were read as text. */
+export function headerBytesOf(headers: HeaderPairs): HeaderPairs {
+    return bytesOfHead.get(headers) ?? headers;
 }
 
 /** The head of one response, and the error it died with if it never finished. */

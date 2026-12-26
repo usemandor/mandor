@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import type { Dispatcher } from 'undici';
 
+import { heldSpill } from '../body/held-spill.js';
 import { BodyReader } from '../body/read-body.js';
 import { dispatcherOf } from '../proxy/dispatcher-of.js';
 import { followRedirects } from '../redirect/follow-redirects.js';
@@ -13,6 +14,7 @@ import { errorMessageOf } from './error-message-of.js';
 import { type AbortSource, errorReasonOf } from './error-reason-of.js';
 import { dispatchOptionsOf, encodingsOf } from './hop-response.js';
 import { RawResponseHandler } from './response-handler.js';
+import { sendDroppingRefused } from './send-dropping-refused.js';
 import { type HopOutcome, settleHop } from './settle-hop.js';
 import { SyncSendError } from './sync-send-error.js';
 import { unsentReasonOf } from './unsent-reason.js';
@@ -206,22 +208,27 @@ export async function sendRequest(
     const startedAt = performance.now();
     const watch = watchAborts(signal, request.timeouts.totalMs);
     const wire: Wire = { started: false };
+    const spill = heldSpill(request.spill);
 
     try {
-        const { response, hops, heldAt } = await followRedirects(request, async (one) => {
-            const outcome = await sendOnce(
+        const first = { ...request, spill: spill.port };
+        const { response, hops, heldAt } = await followRedirects(first, async (one) => {
+            // Another hop goes out: what the one before spilled is no part of the answer.
+            await spill.drop();
+
+            const outcome = await sendDroppingRefused(
                 await dialed(request, one, watch.combined),
-                assertHttpUrl(one.url),
-                watch,
-                wire,
+                (hop) => sendOnce(hop, assertHttpUrl(hop.url), watch, wire),
             );
 
             return outcome.response;
         });
 
+        const filed = await spill.file(response);
+
         return {
-            ...response,
-            timings: { ...response.timings, totalMs: performance.now() - startedAt },
+            ...filed,
+            timings: { ...filed.timings, totalMs: performance.now() - startedAt },
             redirects: hops,
             ...(heldAt === undefined ? {} : { heldAt }),
         };
@@ -229,5 +236,6 @@ export async function sendRequest(
         throw failure(error, watch.source, wire);
     } finally {
         watch.stop();
+        await spill.drop();
     }
 }

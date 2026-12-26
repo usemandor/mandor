@@ -88,6 +88,7 @@ export const CHANNELS = {
     conflictChanged: 'conflict:changed',
     noticeRaised: 'notice:raised',
     noticeList: 'notice:list',
+    noticeHeard: 'notice:heard',
     updateState: 'update:state',
     updateChanged: 'update:changed',
     updateConfigure: 'update:configure',

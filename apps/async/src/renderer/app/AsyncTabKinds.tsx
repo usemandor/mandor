@@ -2,7 +2,6 @@ import { FolderTabKind, ItemTabKind } from '@mandor/collections';
 import { DocPreviewTabKind, DocTabKind } from '@mandor/docs';
 import { registerSettingsSurface } from '@mandor/prefs';
 import { ConflictTabKind, OriginsTabKind } from '@mandor/repos';
-import { fireAndForget } from '@mandor/shell';
 import { UpdatesStatus } from '@mandor/updates';
 import { WorkspacesTabKind } from '@mandor/workspace';
 import { useLayoutEffect } from 'react';
@@ -40,11 +39,7 @@ export function AsyncTabKinds() {
             <AsyncFolderSections />
             <MessageItemKinds />
             <OperationItemKind />
-            <OriginsTabKind
-                onSwitch={(id) => {
-                    fireAndForget(switchAsyncOriginTo(id));
-                }}
-            />
+            <OriginsTabKind onSwitch={switchAsyncOriginTo} />
             <WorkspacesTabKind />
             <ConnectionDefaultsSettings />
             <ActivitySettings />

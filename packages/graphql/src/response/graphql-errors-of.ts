@@ -15,7 +15,8 @@ function messageOf(error: unknown): string[] {
 
 function parseBody(text: string): unknown {
     try {
-        return JSON.parse(text);
+        // A server may start its answer with a byte order mark, which JSON refuses.
+        return JSON.parse(text.replace(/^\uFEFF/u, ''));
     } catch {
         return undefined;
     }

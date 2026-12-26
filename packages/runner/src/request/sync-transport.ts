@@ -1,4 +1,9 @@
-import type { sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
+import type {
+    headersOnWire,
+    sendReasonOf,
+    sendRequest,
+    withCookieHeader,
+} from '@mandor/transport-sync';
 
 /**
  * The transport a send is handed. Only an app picks a transport, so runner names the functions of
@@ -7,5 +12,6 @@ import type { sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transp
 export type SyncTransport = {
     sendRequest: typeof sendRequest;
     withCookieHeader: typeof withCookieHeader;
+    headersOnWire: typeof headersOnWire;
     sendReasonOf: typeof sendReasonOf;
 };
