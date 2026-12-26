@@ -1,5 +1,16 @@
-/** Where the longest spelling starting at `from` in the text ends, or -1 when none does. */
-export type Reach = (text: string, from: number) => number;
+/** What a look-up answers of the spellings it holds. */
+export type Reach = {
+    /** Where the longest spelling starting at `from` in the text ends, or -1 when none does. */
+    longest: (text: string, from: number) => number;
+    /** The spellings themselves while they are few: the engine looks for each one faster. */
+    few: readonly string[] | undefined;
+};
+
+/**
+ * Up to how many spellings the engine finds sooner one by one than the index reading the text
+ * place by place, whatever the length of the text: they cost the same at about a hundred.
+ */
+export const FEW_SPELLINGS = 64;
 
 /**
  * The spellings to hide, filed by how they start: looking a text up costs the same however many
@@ -25,6 +36,7 @@ function createNode(): Node {
 
 export function createSpellingIndex(): SpellingIndex {
     const root = createNode();
+    const first: string[] = [];
     let size = 0;
 
     return {
@@ -34,6 +46,10 @@ export function createSpellingIndex(): SpellingIndex {
             if (end.since === Number.POSITIVE_INFINITY) {
                 end.since = size;
                 size += 1;
+
+                if (size <= FEW_SPELLINGS) {
+                    first.push(spelling);
+                }
             }
         },
         get size() {
@@ -42,7 +58,10 @@ export function createSpellingIndex(): SpellingIndex {
         reach: () => {
             const held = size;
 
-            return (text, from) => longestFrom(root, { text, from, held });
+            return {
+                longest: (text, from) => longestFrom(root, { text, from, held }),
+                few: held <= FEW_SPELLINGS ? [...first] : undefined,
+            };
         },
     };
 }

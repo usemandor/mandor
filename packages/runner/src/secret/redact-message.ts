@@ -73,7 +73,13 @@ function hiddenFrom(message: unknown, index: SpellingIndex): unknown {
 }
 
 function either(one: Reach, other: Reach): Reach {
-    return (text, from) => Math.max(one(text, from), other(text, from));
+    return {
+        longest: (text, from) => Math.max(one.longest(text, from), other.longest(text, from)),
+        few:
+            one.few === undefined || other.few === undefined
+                ? undefined
+                : [...one.few, ...other.few],
+    };
 }
 
 function hiddenIn(message: unknown, reach: Reach): unknown {

@@ -26,8 +26,8 @@ export type SyncLoop = {
 /**
  * Keeps one origin in step with its remote while the window works in it. A step runs when the
  * origin opens, after every commit, every `intervalMs` while `seen` says the window can be looked
- * at, and whenever someone asks (the window took the focus). Only one step runs at a time: a request that comes meanwhile makes one more
- * step when the running one ends, never two together. After a failure the loop tries again
+ * at, and whenever someone asks (the window took the focus). Only one step runs at a time: a
+ * request that comes meanwhile makes one more step when the running one ends, never two together. After a failure the loop tries again
  * after `retryStartMs`, doubling up to `retryMaxMs`, and starts over from a step that worked.
  * While it waits to try again, a commit or the interval does not cut the wait short: an edit
  * made offline would otherwise send a step at the remote for every pause of the keyboard. A step

@@ -6,9 +6,13 @@ import type { Reach } from './spelling-index.js';
 type Stretch = [number, number];
 
 /** Whether the text holds a spelling anywhere, read without a copy. */
-export function spellsText(reach: Reach, text: string): boolean {
+export function spellsText({ few, longest }: Reach, text: string): boolean {
+    if (few !== undefined) {
+        return few.some((spelling) => text.includes(spelling));
+    }
+
     for (let at = 0; at < text.length; at += 1) {
-        if (reach(text, at) !== -1) {
+        if (longest(text, at) !== -1) {
             return true;
         }
     }
@@ -21,6 +25,10 @@ export function spellsText(reach: Reach, text: string): boolean {
  * no end of either is left showing; two that only touch keep a marker each.
  */
 export function hideSpellings(reach: Reach, text: string): string {
+    if (!spellsText(reach, text)) {
+        return text;
+    }
+
     const stretches = stretchesOf(reach, text);
     let hidden = '';
     let copied = 0;
@@ -30,14 +38,14 @@ export function hideSpellings(reach: Reach, text: string): string {
         copied = to;
     }
 
-    return stretches.length === 0 ? text : hidden + text.slice(copied);
+    return hidden + text.slice(copied);
 }
 
-function stretchesOf(reach: Reach, text: string): Stretch[] {
+function stretchesOf({ longest }: Reach, text: string): Stretch[] {
     const stretches: Stretch[] = [];
 
     for (let at = 0; at < text.length; at += 1) {
-        const end = reach(text, at);
+        const end = longest(text, at);
 
         if (end !== -1) {
             cover(stretches, [at, end]);

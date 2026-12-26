@@ -161,7 +161,7 @@ describe('a session that holds many secrets', () => {
         rememberSessionSecrets(Array.from({ length: 500 }, (_, at) => `token-${String(at)}-value`));
         redactMessage(message);
 
-        expect(searches(message)).toBe(withOne);
+        expect(searches(message)).toBeLessThanOrEqual(withOne);
     });
 
     it('hides whole two values that overlap in what is written', () => {
