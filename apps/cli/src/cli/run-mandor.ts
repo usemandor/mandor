@@ -14,6 +14,13 @@ import { UsageError } from './usage-error.js';
 
 type Command = (io: CliIo, args: readonly string[]) => Promise<number>;
 
+/** What it takes to speak to the server in this process loads with `tool`, and no other command. */
+async function toolCommand(io: CliIo, args: readonly string[]): Promise<number> {
+    const tool = await import('../tool/tool-command.js');
+
+    return tool.toolCommand(io, args);
+}
+
 function help(io: CliIo): number {
     io.out.write(MAIN_USAGE);
 
@@ -32,6 +39,7 @@ const COMMANDS = new Map<string, Command>([
     ['import', importCommand],
     ['export', exportCommand],
     ['mcp', mcpCommand],
+    ['tool', toolCommand],
     ['validate', validateCommand],
     ['schema', schemaCommand],
 ]);

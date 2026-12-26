@@ -10,7 +10,8 @@ import { TEST_INPUT } from './test-input.js';
 const DESCRIPTION = [
     'Opens a saved WebSocket, Socket.IO or GraphQL connection of Realtime to the url written in it,',
     'sends the saved items in "send", listens and closes.',
-    'Answers `opened` (and `error` with its reason when not), each frame in order with its direction',
+    'Answers `passed` (it opened, everything in "send" left and "waitFor" was met),',
+    '`opened` (and `error` with its reason when not), each frame in order with its direction',
     'and `ms` (acks carry `replyTo`; GraphQL results carry `message` and `operationId`), and why it',
     'stopped (`ended`): `settled` (what was sent got its ack, its result or a first answer; with',
     'nothing sent, as soon as it opened), `condition` ("waitFor" met), `closed` (the server closed',

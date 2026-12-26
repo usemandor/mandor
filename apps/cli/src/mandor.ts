@@ -1,4 +1,6 @@
 import { homedir } from 'node:os';
+import { addAbortSignal } from 'node:stream';
+import { text } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
 
@@ -60,6 +62,17 @@ function drained(stream: NodeJS.WriteStream): Promise<void> {
     });
 }
 
+/** All of stdin; a run cut while it waits for more ends as cut. */
+async function stdinText(signal: AbortSignal): Promise<string> {
+    try {
+        return await text(addAbortSignal(signal, process.stdin));
+    } catch (error) {
+        signal.throwIfAborted();
+
+        throw error;
+    }
+}
+
 /**
  * The program: the only place that touches the process. The first Ctrl+C, the SIGTERM of a
  * cancelled CI job or a stopped container, or the SIGHUP of a closed terminal, cuts the run, which still tells what it ran; a second
@@ -93,6 +106,7 @@ async function main(): Promise<void> {
         signal: controller.signal,
         appData: appDataDir({ platform: process.platform, env: process.env, home: homedir() }),
         startChain: (options) => startScriptWorker(slots, options),
+        stdin: () => stdinText(controller.signal),
         mcpWire: () => new StdioServerTransport(),
         version: manifest.version,
     });

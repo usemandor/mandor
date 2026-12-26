@@ -70,6 +70,28 @@ The main options of `run`:
 `mandor run --help`, `mandor ls --help`, `mandor import --help`, `mandor validate --help` and
 `mandor schema --help` list every option.
 
+## Every tool from the terminal
+
+`mandor tool` runs any tool an agent has over MCP, from a shell or a script: the same tools, the
+same checks and the same answers. A tool takes one JSON object, as an argument, from a file with
+`--input <file>`, or from stdin with `-`, and answers JSON on stdout.
+
+```sh
+mandor tool                              # every tool, one a line
+mandor tool create_request --help        # what a tool does and what it takes
+mandor tool list_items '{"workspace":"Payments"}'
+mandor tool create_request --input request.json
+echo '{"id":"payments/orders"}' | mandor tool run_collection - --allow-execute
+```
+
+`--allow-execute`, `--allow-scripts`, `--allow-secrets-env`, `--repo` and `--origin` mean what
+they mean for [`mandor mcp`](#use-with-agents). `--json` writes the answer on one line even in a
+terminal, and writes the list or the help of a tool as JSON. Ctrl+C cuts what the tool has open:
+the request, the socket or the clone.
+
+The exit code says how it went: `1` when what was sent answers `"passed": false`, `2` when the
+command or its JSON is written wrong, `3` when the tool refuses, with its reason on stderr.
+
 ## Use with agents
 
 `mandor mcp` serves your workspaces to an AI agent over MCP. Add it to the agent once:
@@ -235,6 +257,7 @@ place for `--doc-version`, so leave that option out.
 | `0`   | No request or test failed; a request no test checked passes, and the report counts it as not verified                                                                                                                                                                                                                                                                      |
 | `1`   | A request or a test failed, a file under the address could not be read, an import could not write an entry, or a workspace file has an error; with `--strict`, also a request no test checked that answered 400 or more, with GraphQL errors or with a GraphQL answer too large to check for errors (over 16 MiB), or a key `validate` finds that the format does not list |
 | `2`   | The command is written wrong, the address matches nothing, more than one or no request, the app does not import the document, or a file to import or validate cannot be read                                                                                                                                                                                               |
+| `3`   | A tool run with `mandor tool` refused: its reason is on stderr                                                                                                                                                                                                                                                                                                             |
 | `130` | Ctrl+C, a SIGTERM or a closed terminal cut the run, the import or the check                                                                                                                                                                                                                                                                                                |
 
 ## License
