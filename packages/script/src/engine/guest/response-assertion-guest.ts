@@ -1,6 +1,6 @@
 /**
  * `mandor.response.to`: assertions about a response, worded as the chai of Postman words them, so
- * a test brought from there reads and fails the same. The chain words say nothing; `not` flips
+ * a test brought from there reads and fails the same. The chain words say nothing; `not` negates
  * what comes after; a flag asserts when it is read, a verb when it is called. A word that fails
  * throws an `AssertionError` with the message Postman gives. Needs `I`, `repr`, the `CHAIN` and
  * the `assertion` of `EXPECT_GUEST`, and the words of the body, `RESPONSE_BODY_GUEST`.
@@ -186,7 +186,7 @@ function responseAssertion(response, negated, size) {
     const flags = I.keys(RESPONSE_FLAGS);
     const verbs = I.keys(RESPONSE_VERBS);
 
-    I.define(self, 'not', { get: () => responseAssertion(response, !negated, size) });
+    I.define(self, 'not', { get: () => responseAssertion(response, true, size) });
     I.define(self, 'responseTime', { get: () => timeWord(response, negated) });
     I.define(self, 'responseSize', { get: () => sizeWord(size, negated) });
 

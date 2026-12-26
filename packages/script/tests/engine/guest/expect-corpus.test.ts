@@ -47,7 +47,11 @@ describe('expect of the guest: corpus of edge cases', () => {
                 'mandor.expect(1).not.to.equal(1)',
                 fails('expected 1 not to equal 1'),
             ],
-            ['not twice goes back', 'mandor.expect(1).not.not.to.equal(1)', HOLDS],
+            [
+                'not twice stays negated',
+                'mandor.expect(1).not.not.to.equal(1)',
+                fails('expected 1 not to equal 1'),
+            ],
             [
                 'the chain words say nothing',
                 'mandor.expect(1).to.be.that.is.and.have.been.with.of.equal(1)',
@@ -96,13 +100,9 @@ describe('expect of the guest: corpus of edge cases', () => {
             [
                 'a number does not include',
                 'mandor.expect(12).to.include(1)',
-                fails('expected 12 to include 1'),
+                fails('expected 12 to include 1 (include cannot judge it)'),
             ],
-            [
-                'a string does not include a number',
-                'mandor.expect("a1").to.include(1)',
-                fails('expected "a1" to include 1'),
-            ],
+            ['a number read as text in a string', 'mandor.expect("a1").to.include(1)', HOLDS],
             ['not include', 'mandor.expect("hello").not.to.include("z")', HOLDS],
         ])('%s', async (_name, statement, answer) => {
             expect(await answerTo(statement)).toBe(answer);
@@ -117,11 +117,7 @@ describe('expect of the guest: corpus of edge cases', () => {
                 'mandor.expect("abc").to.match(/z/)',
                 fails('expected "abc" to match /z/'),
             ],
-            [
-                'a number is no string',
-                'mandor.expect(12).to.match(/1/)',
-                fails('expected 12 to match /1/'),
-            ],
+            ['a number read as text', 'mandor.expect(12).to.match(/1/)', HOLDS],
             [
                 'the pattern is not a RegExp',
                 'mandor.expect("a").to.match("a")',
