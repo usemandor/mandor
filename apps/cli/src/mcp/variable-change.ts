@@ -108,7 +108,7 @@ export function assertNoTypedSecret(variables: readonly Variable[]): void {
         const names = typed.map(({ name }) => `"${name}"`).join(', ');
 
         throw new Error(
-            `The file holds a value typed by hand for the secret ${names}: writing it would lose it, so nothing was written. Ask the person to open Mandor, which keeps the value on this machine and takes it out of the file; then call again.`,
+            `The file holds a value typed by hand for the secret ${names}: going on would lose it, so nothing was written. Ask the person to open Mandor, which keeps the value on this machine and takes it out of the file; then try again.`,
         );
     }
 }

@@ -284,7 +284,9 @@ jobs:
     # earlier commit proved it: the rule is in `tools/ci/changed-scope.mjs`. Each part on its own
     # runner: an app whole outlasts any ceiling worth having on a hosted Mac. One Mac takes twice
     # as long as the next, so the ceiling leaves room to retry the longest test on a slow one: a
-    # retry cut short takes with it the reason the first try failed.
+    # retry cut short takes with it the reason the first try failed. Two at a time: GitHub drops a
+    # job no Mac took in fifteen minutes, and on a busy day it hands out two, so the rest wait for
+    # their turn here and not in that line.
     e2e-macos:
         name: e2e ${{ matrix.app }} ${{ matrix.shard }}/2 (macos-latest)
         needs: [build-linux, checks-linux, tests-linux, coverage-linux]
@@ -293,6 +295,7 @@ jobs:
         timeout-minutes: 20
         strategy:
             fail-fast: false
+            max-parallel: 2
             matrix:
                 include: ${{ fromJSON(needs.build-linux.outputs.e2e-macos) }}
         steps:

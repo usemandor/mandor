@@ -210,6 +210,7 @@ export {
     type StagedImport,
 } from './import/stage-import-plan.js';
 export { landStage } from './import/land-stage.js';
+export { placesOf } from './import/staged-places.js';
 export { recoverStages } from './import/recover-stages.js';
 export { WorkspaceGoneError } from './import/workspace-gone-error.js';
 export { standingCollections } from './import/standing-collections.js';

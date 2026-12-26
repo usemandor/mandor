@@ -167,9 +167,14 @@ describe('the environments an agent writes', () => {
     });
 
     it.each([
-        ['a change of name', { name: 'Laptop' }],
-        ['a change of another variable', { set: [{ name: 'baseUrl', value: 'http://b.test' }] }],
-    ])('writes nothing over a secret typed by hand, not even %s', async (_what, change) => {
+        ['a change of name', 'update_environment', { name: 'Laptop' }],
+        [
+            'a change of another variable',
+            'update_environment',
+            { set: [{ name: 'baseUrl', value: 'http://b.test' }] },
+        ],
+        ['taking it away', 'delete_environment', {}],
+    ])('writes nothing over a secret typed by hand, not even %s', async (_what, tool, change) => {
         const file = environmentFile(fixture.root, WORKSPACE, 'local');
         const typed =
             'id: local\nname: Local\nvariables:\n  - name: token\n    value: typed-by-hand\n    enabled: true\n    secret: true\n';
@@ -177,7 +182,7 @@ describe('the environments an agent writes', () => {
         await writeFile(file, typed);
 
         const listed = await session.call('list_environments', { workspace: WORKSPACE });
-        const answer = await session.refusal('update_environment', {
+        const answer = await session.refusal(tool, {
             workspace: WORKSPACE,
             environment: 'local',
             expectedHash: await localHash(),

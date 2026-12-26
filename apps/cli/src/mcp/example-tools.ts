@@ -31,7 +31,7 @@ type Edit = Target & {
  * Writes the examples of a request of either kind, and answers the name of the one written. The
  * request is written as the app writes it, so one an old file kept in an old form leaves it.
  */
-async function editExamples(
+export async function editExamples(
     context: McpContext,
     { id, expectedHash, change }: Edit,
 ): Promise<WrittenItem & { name: string }> {
