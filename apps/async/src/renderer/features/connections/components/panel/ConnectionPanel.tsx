@@ -1,6 +1,6 @@
 import { envStore } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import type { Connection, ResourceUri } from '@mandor/schema';
+import { type Connection, namespaceOf, type ResourceUri } from '@mandor/schema';
 import { useFailureToast, usePaneDirection, useResourceSection, useSplit } from '@mandor/shell';
 import { Card, SplitHalf, SplitPane, useToast } from '@mandor/ui';
 import type { ComponentProps, PropsWithChildren } from 'react';
@@ -13,7 +13,6 @@ import { useConnectionEditing } from '../../hooks/useConnectionEditing.js';
 import { useConnectionPanelState } from '../../hooks/useConnectionPanelState.js';
 import { useConnectionRecording } from '../../hooks/useConnectionRecording.js';
 import { useWorkspaceScope } from '../../hooks/useWorkspaceScope.js';
-import { namespaceOf } from '../../lib/connection-settings.js';
 import { connectionActions } from '../../lib/connection-actions.js';
 import { DEFAULT_CONNECTION_SECTION } from '../../lib/connection-section.js';
 import { isLive } from '../../lib/live-state.js';

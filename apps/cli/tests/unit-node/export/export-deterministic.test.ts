@@ -19,7 +19,7 @@ afterEach(async () => {
 
 /** The files of one export, as `path` and the bytes of its text, in the order they are written. */
 async function bytesOf(address: string, format: string): Promise<[string, string][]> {
-    const files = await exportFiles(await targetOf(fixture, address), { ...EVERY, format });
+    const { files } = await exportFiles(await targetOf(fixture, address), { ...EVERY, format });
 
     return files.map(({ path, text }) => [path, Buffer.from(text, 'utf8').toString('base64')]);
 }

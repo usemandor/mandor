@@ -45,14 +45,18 @@
         "@mandor/graphql": "0.0.0",
         "@mandor/interop-core": "0.0.0",
         "@mandor/interop-formats": "0.0.0",
+        "@mandor/ipc": "0.0.0",
         "@mandor/runner": "0.0.0",
         "@mandor/schema": "0.0.0",
         "@mandor/store-fs": "0.0.0",
+        "@mandor/transport-async": "0.0.0",
         "@mandor/transport-sync": "0.0.0",
+        "@mandor/validate": "0.0.0",
         "@mandor/vars": "0.0.0",
         "@modelcontextprotocol/client": "2.5.0",
         "@modelcontextprotocol/server": "2.5.0",
         "@types/node": "26.6.12",
+        "leven": "4.1.0",
         "vite": "8.4.3",
         "zod": "4.6.7"
     }

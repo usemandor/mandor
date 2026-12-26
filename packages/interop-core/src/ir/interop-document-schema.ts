@@ -12,10 +12,9 @@ import {
     type InteropOperation,
     type InteropPayloadSchema,
     type InteropSecurityScheme,
-    type InteropServer,
-    type InteropServerVariable,
 } from './interop-document.js';
 import { interopHttpOperationSchema } from './interop-http-schema.js';
+import { interopServerSchema } from './interop-server-schema.js';
 import {
     interopEnvironmentSchema,
     interopGroupSchema,
@@ -32,26 +31,6 @@ const interopSecuritySchemeSchema = z
         extras,
     })
     .strict() satisfies z.ZodType<InteropSecurityScheme>;
-
-const interopServerVariableSchema = z
-    .object({
-        default: z.string(),
-        enum: z.array(z.string()).optional(),
-        description: z.string().optional(),
-    })
-    .strict() satisfies z.ZodType<InteropServerVariable>;
-
-const interopServerSchema = z
-    .object({
-        name: line,
-        description: z.string().optional(),
-        url: line,
-        protocol: line,
-        security: z.array(line),
-        variables: z.record(z.string(), interopServerVariableSchema),
-        extras,
-    })
-    .strict() satisfies z.ZodType<InteropServer>;
 
 const interopChannelSchema = z
     .object({

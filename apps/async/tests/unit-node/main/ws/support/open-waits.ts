@@ -2,14 +2,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { NetworkFor, ReadSecretValue } from '@mandor/runner';
+import type { NetworkFor, ReadSecretValue, SocketOpenRequest } from '@mandor/runner';
 import { createEnvironment } from '@mandor/schema';
 import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
 
-import type {
-    SocketManager,
-    SocketOpenRequest,
-} from '../../../../../src/main/ws/socket-manager.js';
+import type { SocketManager } from '../../../../../src/main/ws/socket-manager.js';
 
 /** A wait the open reaches and the test releases: `reached` says the open is parked there. */
 export type Gate = { reached: Promise<void>; release: () => void; park: () => Promise<void> };

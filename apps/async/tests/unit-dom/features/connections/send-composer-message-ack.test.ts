@@ -1,8 +1,7 @@
-import type { Connection } from '@mandor/schema';
+import { type Connection, FACTORY_CONNECTION_DEFAULTS } from '@mandor/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { connectionDefaultsStore } from '../../../../src/renderer/features/connections/connection-defaults-store.js';
-import { FACTORY_CONNECTION_DEFAULTS } from '../../../../src/renderer/features/connections/lib/connection-settings.js';
 import { sendComposerMessage } from '../../../../src/renderer/features/connections/lib/send-composer-message.js';
 
 const sent = vi.fn<(request: unknown) => Promise<void>>(() => Promise.resolve());

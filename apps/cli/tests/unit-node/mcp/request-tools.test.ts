@@ -93,6 +93,95 @@ describe('registering requests from an agent', () => {
         expect(lastCommit(fixture.root)).toBe('update item Create');
     });
 
+    it('keeps the auth the agent sends, and changes it on the next edit', async () => {
+        const made = await session.json(
+            'create_request',
+            {
+                parent: 'payments/orders',
+                name: 'Guarded',
+                auth: { type: 'bearer', token: '{{token}}' },
+            },
+            WRITTEN,
+        );
+
+        expect((await requestAt(made.id)).auth).toEqual({ type: 'bearer', token: '{{token}}' });
+
+        await session.json(
+            'update_request',
+            { id: made.id, expectedHash: made.hash, auth: { type: 'none' } },
+            WRITTEN,
+        );
+
+        expect((await requestAt(made.id)).auth).toEqual({ type: 'none' });
+    });
+
+    it('writes the schema of the body and the settings the request keeps', async () => {
+        const made = await session.json(
+            'create_request',
+            {
+                parent: 'payments/orders',
+                name: 'Strict',
+                bodySchema: '{"type":"object"}',
+                settings: { timeoutMs: 500, followRedirects: false },
+            },
+            WRITTEN,
+        );
+
+        expect(await requestAt(made.id)).toMatchObject({
+            bodySchema: '{"type":"object"}',
+            settings: { timeoutMs: 500, followRedirects: false },
+        });
+    });
+
+    it('takes away what an update sends as null, and keeps what it does not send', async () => {
+        const made = await session.json(
+            'create_request',
+            {
+                parent: 'payments/orders',
+                name: 'Full',
+                url: '{{baseUrl}}/a',
+                description: 'What it is for.',
+                auth: { type: 'none' },
+                bodySchema: '{}',
+                settings: { timeoutMs: 500 },
+                scripts: { onResponse: { source: 'mandor.test("ok", () => {})' } },
+            },
+            WRITTEN,
+        );
+
+        await session.json(
+            'update_request',
+            {
+                id: made.id,
+                expectedHash: made.hash,
+                description: null,
+                auth: null,
+                bodySchema: null,
+                settings: null,
+                scripts: null,
+            },
+            WRITTEN,
+        );
+
+        const text = await fileOf(made.id);
+
+        expect(text).not.toMatch(/description|auth|bodySchema|timeoutMs|onResponse/u);
+        expect((await requestAt(made.id)).url).toBe('{{baseUrl}}/a');
+    });
+
+    it('refuses a setting the app does not have, and writes nothing', async () => {
+        const answer = await session.refusal('create_request', {
+            parent: 'payments/orders',
+            name: 'Typo',
+            settings: { timeout: 1 },
+        });
+
+        expect(answer).toContain('timeout');
+        expect((await session.call('list_items', { under: 'payments/orders' })).text).not.toContain(
+            'Typo',
+        );
+    });
+
     /** The app saved between the read and the edit: its change stays, and the agent reads again. */
     it('writes nothing when the request changed since the agent read it', async () => {
         const { hash } = await session.json(

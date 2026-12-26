@@ -42,7 +42,10 @@ work syncs to with `--repo <dir>`.
   it tells goes to stderr. `--title`, `--doc-version`, `--env`, `--doc`, `--connection` and
   `--without` tailor it for someone else: its title and version, only the environments you name,
   the docs and the connections that go with it, and none of the scripts, examples, docs,
-  environments or variables. The value of a secret is never in it, with any of them.
+  environments or variables. An OpenAPI or AsyncAPI document is JSON into a `.json` file, or on
+  stdout with `--json-document`, and YAML otherwise. A `{{name}}` leaves as written;
+  `--variables resolve` writes the value the environment of `--env`, or the default one, gives it,
+  and names what it left. The value of a secret is never in it, with any of them.
 - `mandor validate <file>` tells whether a workspace file (`.mandor.yaml`) meets the format, as the
   apps read it, with the line and the column of each problem. It reads that one file and nothing
   else. A key the format does not list is a warning, and an error with `--strict`; `--json` prints
@@ -67,6 +70,28 @@ The main options of `run`:
 `mandor run --help`, `mandor ls --help`, `mandor import --help`, `mandor validate --help` and
 `mandor schema --help` list every option.
 
+## Every tool from the terminal
+
+`mandor tool` runs any tool an agent has over MCP, from a shell or a script: the same tools, the
+same checks and the same answers. A tool takes one JSON object, as an argument, from a file with
+`--input <file>`, or from stdin with `-`, and answers JSON on stdout.
+
+```sh
+mandor tool                              # every tool, one a line
+mandor tool create_request --help        # what a tool does and what it takes
+mandor tool list_items '{"workspace":"Payments"}'
+mandor tool create_request --input request.json
+echo '{"id":"payments/orders"}' | mandor tool run_collection - --allow-execute
+```
+
+`--allow-execute`, `--allow-scripts`, `--allow-secrets-env`, `--repo` and `--origin` mean what
+they mean for [`mandor mcp`](#use-with-agents). `--json` writes the answer on one line even in a
+terminal, and writes the list or the help of a tool as JSON. Ctrl+C cuts what the tool has open:
+the request, the socket or the clone.
+
+The exit code says how it went: `1` when what was sent answers `"passed": false`, `2` when the
+command or its JSON is written wrong, `3` when the tool refuses, with its reason on stderr.
+
 ## Use with agents
 
 `mandor mcp` serves your workspaces to an AI agent over MCP. Add it to the agent once:
@@ -81,6 +106,8 @@ delete what it made. Everything it reads carries a hash, and every edit or delet
 hash back: if the file changed since, because you saved it in the app, nothing is written and
 the agent reads it again. The value of a secret variable never reaches it, and the values it hands
 with a send are for that send only: a destination they move gets no secret and no token.
+With `export_document` it writes a collection or a workspace to a file of this machine, as
+`mandor export` does, and answers what the format had no place for.
 `--origin <name>` or `--repo <dir>` limit what it sees. Added before Mandor was ever opened, it
 starts all the same, and each tool asks to open Mandor once.
 
@@ -230,6 +257,7 @@ place for `--doc-version`, so leave that option out.
 | `0`   | No request or test failed; a request no test checked passes, and the report counts it as not verified                                                                                                                                                                                                                                                                      |
 | `1`   | A request or a test failed, a file under the address could not be read, an import could not write an entry, or a workspace file has an error; with `--strict`, also a request no test checked that answered 400 or more, with GraphQL errors or with a GraphQL answer too large to check for errors (over 16 MiB), or a key `validate` finds that the format does not list |
 | `2`   | The command is written wrong, the address matches nothing, more than one or no request, the app does not import the document, or a file to import or validate cannot be read                                                                                                                                                                                               |
+| `3`   | A tool run with `mandor tool` refused: its reason is on stderr                                                                                                                                                                                                                                                                                                             |
 | `130` | Ctrl+C, a SIGTERM or a closed terminal cut the run, the import or the check                                                                                                                                                                                                                                                                                                |
 
 ## License

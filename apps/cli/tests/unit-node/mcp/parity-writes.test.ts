@@ -1,0 +1,253 @@
+import { initRepo } from '@mandor/git';
+import {
+    folderSettingsSchema,
+    graphqlRequestItemSchema,
+    messageItemSchema,
+    operationItemSchema,
+    parseCollectionItem,
+    requestExampleSchema,
+    requestItemSchema,
+    requestSettingsFieldsSchema,
+    socketIoMessageItemSchema,
+} from '@mandor/schema';
+import { itemFile, readFolderSettings, readHashed } from '@mandor/store-fs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
+import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import { type McpSession, startMcpSession } from '../support/mcp-session.js';
+
+/** What the file keeps of a request that no tool is sent: its examples are written by name. */
+const REQUEST_WRITTEN = ['examples', 'responseSchemas'];
+
+const EXAMPLE = requestExampleSchema.shape;
+
+let fixture: CliFixture;
+let session: McpSession;
+
+beforeEach(async () => {
+    fixture = await startCliFixture();
+    session = await startMcpSession(fixture.appData);
+    await initRepo(fixture.root);
+    await initRepo(fixture.realtimeRoot);
+});
+
+afterEach(async () => {
+    await session.close();
+    await fixture.stop();
+});
+
+const LINES = [{ key: 'page', value: '1', enabled: false, description: 'Page.' }];
+
+/** A value for every field of a request the tools write, as far from a default as it goes. */
+const REQUEST = {
+    method: 'PUT',
+    url: '{{baseUrl}}/orders/{id}',
+    query: LINES,
+    headers: [{ key: 'X-Trace', value: '{{trace}}', enabled: true, required: true }],
+    pathParams: [{ key: 'id', value: '7', enabled: true, schema: '{"type":"integer"}' }],
+    body: { type: 'json', content: '{"total": 10}' },
+    bodySchema: '{"type":"object"}',
+    settings: {
+        timeoutMs: 1000,
+        followRedirects: false,
+        maxRedirects: 2,
+        keepMethodOnRedirect: true,
+        encodeUrl: false,
+        validateTls: false,
+        httpVersion: 'http1',
+        useCookieJar: false,
+        followAuthorizationOnRedirect: true,
+        maxResponseSizeMiB: 5,
+        tlsMinVersion: 'TLSv1.2',
+        tlsMaxVersion: 'TLSv1.3',
+        tlsCiphers: 'HIGH',
+    },
+    description: 'Changes an order.',
+    auth: { type: 'bearer', token: '{{token}}' },
+    scripts: {
+        onBeforeRequest: { source: 'console.log(1);', enabled: false },
+        onResponse: { source: 'console.log(2);' },
+    },
+};
+
+const EXAMPLE_SENT = {
+    status: '404',
+    contentType: 'text/plain',
+    body: 'Not found',
+    headers: [['X-Trace', '1']],
+    cookies: [
+        {
+            name: 'session',
+            value: 'a',
+            domain: 'x.test',
+            path: '/',
+            httpOnly: true,
+            secure: false,
+        },
+    ],
+    schema: '{"type":"string"}',
+    request: {
+        query: LINES,
+        headers: [],
+        pathParams: LINES,
+        body: { type: 'text', content: 'none' },
+        auth: { type: 'bearer', token: '{{other}}' },
+        settings: { timeoutMs: 5 },
+        description: 'With an order that is not there.',
+    },
+};
+
+const ID = z.object({ id: z.string() });
+const WRITTEN = z.object({ id: z.string(), hash: z.string() });
+
+/** What the file of an item says, envelope and body as one. */
+async function itemAt(root: string, id: string): Promise<Record<string, unknown>> {
+    const [workspace = '', ...path] = id.split('/');
+    const file = itemFile(root, workspace, path.join('/'));
+    const { value } = await readHashed(file, parseCollectionItem);
+
+    return { name: value.name, tags: value.tags, ...value.body };
+}
+
+/** A new collection of a workspace of either app, where a test puts what it writes. */
+async function group(workspace: string): Promise<string> {
+    const { id } = await session.json('create_collection', { workspace, name: 'Parity' }, ID);
+
+    return id;
+}
+
+/** Makes an item with every field, and reads its file. */
+async function itemWritten(tool: string, workspace: string, sent: object): Promise<object> {
+    const root = workspace === 'Chat' ? fixture.realtimeRoot : fixture.root;
+    const args = { parent: await group(workspace), ...sent };
+    const { id } = await session.json(tool, args, WRITTEN);
+
+    return itemAt(root, id);
+}
+
+const MESSAGE = {
+    name: 'Join',
+    payload: '{"room": "{{room}}"}',
+    payloadType: 'text',
+    schema: '{"type":"object"}',
+    description: 'Enters a room.',
+    tags: ['smoke'],
+};
+
+const GRAPHQL = { query: 'query Me { me { id } }', variables: '{"a":1}', operationName: 'Me' };
+
+/** A kind of file, every field of it as sent, and what the file says afterwards. */
+type Sent = {
+    what: string;
+    keys: string[];
+    /** Keys no tool takes, or that a sibling case writes. */
+    skip: string[];
+    sent: Record<string, unknown>;
+    write: (sent: Record<string, unknown>) => Promise<object>;
+};
+
+const SENT: Sent[] = [
+    {
+        what: 'a request of HTTP',
+        keys: Object.keys(requestItemSchema.in.shape),
+        skip: REQUEST_WRITTEN,
+        sent: { name: 'Change', tags: ['smoke'], ...REQUEST },
+        write: (sent) => itemWritten('create_request', 'Payments', sent),
+    },
+    {
+        what: 'a GraphQL request',
+        keys: Object.keys(graphqlRequestItemSchema.in.shape),
+        skip: REQUEST_WRITTEN,
+        sent: {
+            name: 'Me',
+            ...without(REQUEST, ['method', 'body', 'bodySchema']),
+            graphql: GRAPHQL,
+            schema: 'shop',
+        },
+        write: (sent) => itemWritten('create_graphql_request', 'Payments', sent),
+    },
+    {
+        what: 'a WebSocket message',
+        keys: Object.keys(messageItemSchema.shape),
+        skip: [],
+        sent: { ...MESSAGE, channel: 'rooms' },
+        write: (sent) => itemWritten('create_message', 'Chat', sent),
+    },
+    {
+        what: 'a Socket.IO message',
+        keys: Object.keys(socketIoMessageItemSchema.shape),
+        skip: [],
+        sent: { ...MESSAGE, event: 'room:join', expectAck: { enabled: true, timeoutMs: 500 } },
+        write: (sent) => itemWritten('create_socketio_message', 'Chat', sent),
+    },
+    {
+        what: 'a GraphQL operation',
+        keys: Object.keys(operationItemSchema.shape),
+        skip: [],
+        sent: { name: 'Me', graphql: GRAPHQL, description: 'Who I am.', tags: ['smoke'] },
+        write: (sent) => itemWritten('create_graphql_operation', 'Chat', sent),
+    },
+    {
+        what: 'a collection',
+        keys: Object.keys(folderSettingsSchema.shape),
+        skip: ['order', 'importOrigin'],
+        sent: {
+            name: 'Orders',
+            description: 'Everything about orders.',
+            variables: [{ name: 'version', value: 'v1', enabled: false, secret: false }],
+            auth: REQUEST.auth,
+            headers: LINES,
+            scripts: REQUEST.scripts,
+        },
+        write: async (sent) => {
+            const id = await group('Payments');
+            const { hash } = await session.json(
+                'get_folder',
+                { id },
+                z.object({ hash: z.string() }),
+            );
+
+            await session.json('update_folder', { id, expectedHash: hash, ...sent }, WRITTEN);
+
+            return readFolderSettings(fixture.root, 'payments', id.replace('payments/', ''));
+        },
+    },
+];
+
+function without(fields: Record<string, unknown>, keys: string[]): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => !keys.includes(key)));
+}
+
+describe('what the tools are sent is what the file keeps', () => {
+    it.each(SENT)('keeps every field of $what', async ({ keys, skip, sent, write }) => {
+        expect(keys.filter((key) => !skip.includes(key) && !(key in sent))).toEqual([]);
+        expect(await write(sent)).toMatchObject(sent);
+    });
+
+    it('keeps every field of an example', async () => {
+        const made = await session.json(
+            'create_request',
+            { parent: await group('Payments'), name: 'Change' },
+            WRITTEN,
+        );
+        const sent = { name: 'Missing', ...EXAMPLE_SENT };
+
+        await session.json(
+            'save_example',
+            { id: made.id, expectedHash: made.hash, ...sent },
+            WRITTEN,
+        );
+
+        expect(await itemAt(fixture.root, made.id)).toMatchObject({ examples: [sent] });
+        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual([]);
+        expect(
+            Object.keys(EXAMPLE.request.unwrap().shape).filter(
+                (key) => key !== 'graphql' && !(key in EXAMPLE_SENT.request),
+            ),
+        ).toEqual([]);
+        expect(Object.keys(REQUEST.settings)).toEqual(
+            Object.keys(requestSettingsFieldsSchema.shape),
+        );
+    });
+});

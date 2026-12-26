@@ -19,6 +19,7 @@ export {
     type ResolveOptions,
 } from './resolution/resolve-text.js';
 export { resolveTemplates } from './resolution/resolve-templates.js';
+export { valueWriter, type ValueWriter } from './resolution/value-writer.js';
 export { assertSafeAuthority } from './resolution/assert-safe-authority.js';
 export { sameDestination } from './resolution/same-destination.js';
 export { trimHeaderValue } from './resolution/trim-header-value.js';

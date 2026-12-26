@@ -62,18 +62,22 @@ async function origins(context: McpContext, asked: AppName | undefined): Promise
     return jsonResult({ origins: served });
 }
 
-async function add(context: McpContext, input: z.infer<typeof ADD_INPUT>): Promise<CallToolResult> {
+async function add(
+    context: McpContext,
+    input: z.infer<typeof ADD_INPUT>,
+    called: AbortSignal,
+): Promise<CallToolResult> {
     assertAdds(context);
 
-    const { name, kind, url } = await addOrigin({ appData: context.io.appData, ...input }).catch(
-        (error: unknown) => {
-            if (error instanceof NoOriginError) {
-                throw new Error(NO_ORIGIN_YET, { cause: error });
-            }
+    const signal = AbortSignal.any([context.ended, called]);
+    const ask = { appData: context.io.appData, ...input, signal };
+    const { name, kind, url } = await addOrigin(ask).catch((error: unknown) => {
+        if (error instanceof NoOriginError) {
+            throw new Error(NO_ORIGIN_YET, { cause: error });
+        }
 
-            throw error;
-        },
-    );
+        throw error;
+    });
 
     return jsonResult({ app: input.app, name, kind, url });
 }
@@ -112,6 +116,6 @@ export function registerOriginTools(server: McpServer, context: McpContext): voi
             inputSchema: ADD_INPUT,
             annotations: TOOL_HINTS.connect,
         },
-        (input) => add(context, input),
+        (input, ctx) => add(context, input, ctx.mcpReq.signal),
     );
 }

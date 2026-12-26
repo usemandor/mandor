@@ -44,6 +44,8 @@ export type InteropCodec = {
     read: (files: readonly InteropFile[], scope: InteropScope) => Promise<InteropRead>;
     documentsOf: (data: WorkspaceData) => FormatFile[];
     textOf: (document: FormatDocument) => string;
+    /** The document as JSON, for a format whose documents may be written either way. */
+    jsonOf?: (document: FormatDocument) => string;
 };
 
 /**
@@ -71,6 +73,8 @@ export type InteropFormat = {
     ownWorkspace?: boolean;
     /** The extensions of the files it exports, without the dot. */
     writes: readonly string[];
+    /** Its documents may also be written as JSON, into a `.json` file. */
+    json?: boolean;
     /** What it covers: a format that lists `workspace` can carry the whole workspace. */
     scopes: readonly InteropScope[];
     /**

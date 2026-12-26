@@ -82,6 +82,8 @@ export type WorkspaceData = {
      * Absent: `environments`.
      */
     connectionEnvironments?: readonly Environment[] | undefined;
+    /** Its `{{name}}` were written with their values, so what a document says of them is filled. */
+    valuesWritten?: boolean | undefined;
     /** The workspace's own auth; absent when unset or `{ inherit: true }`. */
     auth?: ConcreteAuth | undefined;
     /**

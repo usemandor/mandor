@@ -16,8 +16,10 @@ function flowOf(overrides: Partial<ExportFlow> = {}): ExportFlow {
         leave: vi.fn(),
         load: vi.fn(),
         reading: false,
+        resolve: false,
         save: vi.fn(),
         setFormat: vi.fn(),
+        setResolve: vi.fn(),
         top: {
             children: [{ children: [], icon: null, id: 'place', label: 'registrarPedido' }],
             icon: 'collection',
@@ -53,6 +55,21 @@ describe('the export dialog', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Export' }));
 
         expect(flow.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the variables as written until its switch asks for their values', () => {
+        const flow = flowOf();
+
+        renderDialog(flow);
+
+        const choice = screen.getByRole('switch', { name: 'Resolve variables' });
+
+        expect(choice).not.toBeChecked();
+        expect(choice).toHaveAccessibleDescription(/Secrets/);
+
+        fireEvent.click(choice);
+
+        expect(flow.setResolve).toHaveBeenCalledWith(true);
     });
 
     it('takes a press on the button while the workspace is still being read', () => {

@@ -1,8 +1,6 @@
 import { useMessages } from '@mandor/i18n';
-import { CONNECTION_MAXIMA } from '@mandor/schema';
+import { CONNECTION_MAXIMA, type SocketioDefaults } from '@mandor/schema';
 import { NumberInput, SettingRow, type SettingsEditing } from '@mandor/ui';
-
-import type { SocketioDefaults } from '../../lib/connection-settings.js';
 
 type AckTimeoutRowProps = {
     editing: SettingsEditing<SocketioDefaults>;

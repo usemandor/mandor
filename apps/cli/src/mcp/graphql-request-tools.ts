@@ -10,6 +10,7 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { NEW_EXAMPLES } from './example-inputs.js';
 import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { CREATE_PARENT, SENDABLE_FIELDS, UPDATE_TARGET } from './request-fields.js';
@@ -30,9 +31,10 @@ const GRAPHQL_FIELDS = {
             '{query, variables, operationName?}: variables is JSON text, operationName picks the operation to run when the query holds several. An update sends it whole.',
         ),
     schema: slugSchema
+        .nullable()
         .optional()
         .describe(
-            'The id of a schema saved in the workspace; without it the schema comes from introspection.',
+            'The id of a schema saved in the workspace; without it, or with null, the schema comes from introspection.',
         ),
 };
 
@@ -40,6 +42,7 @@ const CREATE_INPUT = z.strictObject({
     parent: CREATE_PARENT,
     name: z.string(),
     ...GRAPHQL_FIELDS,
+    examples: NEW_EXAMPLES,
 });
 
 const UPDATE_INPUT = z.strictObject({

@@ -13,6 +13,7 @@ export const asyncapiFormat: InteropFormat = {
     reads: ['yaml', 'yml', 'json'],
     marks: ['asyncapi:', '"asyncapi"'],
     writes: ['yaml', 'yml'],
+    json: true,
     scopes: ['collection'],
     beside: ['connection', 'doc'],
     input: 'file',

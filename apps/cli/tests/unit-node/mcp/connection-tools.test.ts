@@ -179,6 +179,62 @@ describe('registering connections from an agent', () => {
         expect(answer.text).toContain('prefx');
     });
 
+    it('writes everything the dialog of the app edits, and takes it away with null', async () => {
+        const settings = {
+            autoConnect: true,
+            websocket: { subprotocols: ['chat.v1'], verifyCertificate: false },
+            socketio: { namespace: '/chat', version: 'v4', auth: { token: '{{token}}' } },
+            retry: { attempts: 3, initialWaitMs: 100, maximumWaitMs: 1000, spread: 0 },
+            keepalive: { enabled: false },
+            handshake: { timeoutMs: 1000, encodeUrl: false },
+            description: 'The live feed.',
+            auth: { type: 'bearer', token: '{{token}}' },
+        };
+        const { id } = await session.json(
+            'create_environment',
+            { workspace: 'Chat', name: 'Laptop' },
+            z.object({ id: z.string() }),
+        );
+        const made = await session.json(
+            'create_connection',
+            {
+                workspace: 'Chat',
+                name: 'Full',
+                url: 'wss://chat.test/socket',
+                params: [{ key: 'room', value: 'a' }],
+                environment: 'Laptop',
+                ...settings,
+            },
+            WRITTEN,
+        );
+
+        expect(await connectionAt(made.id)).toMatchObject({ ...settings, environmentId: id });
+
+        const removed = Object.fromEntries(Object.keys(settings).map((key) => [key, null]));
+
+        await session.json(
+            'update_connection',
+            { id: made.id, expectedHash: made.hash, environment: null, params: [], ...removed },
+            WRITTEN,
+        );
+
+        const read = await connectionAt(made.id);
+
+        expect(read).toMatchObject({ name: 'Full', environmentId: null });
+        expect(Object.keys(read).filter((key) => key in settings)).toEqual([]);
+    });
+
+    it('refuses a setting it does not have, naming the key', async () => {
+        const refusal = await session.refusal('create_connection', {
+            workspace: 'Chat',
+            name: 'Typo',
+            url: 'wss://chat.test/socket',
+            websocket: { subprotocol: 'chat.v1' },
+        });
+
+        expect(refusal).toContain('subprotocol');
+    });
+
     it('writes nothing when the connection changed since the agent read it', async () => {
         const { id, hash } = await live();
         const file = connectionFile(fixture.realtimeRoot, 'chat', id.replace('chat/', ''));

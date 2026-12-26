@@ -1,7 +1,7 @@
 import type { Environment } from '@mandor/schema';
 
 import type { OutlineLoss } from './outline-kind.js';
-import { serverAddressOf } from './servers-of-environments.js';
+import { tellableValueOf } from './templated-url.js';
 
 /** What a format says of what it writes as a server of the document, which holds an address and little else. */
 export type ServerNotes = {
@@ -11,12 +11,20 @@ export type ServerNotes = {
     noAddress?: OutlineLoss;
 };
 
-/** What the outline says of an environment the format writes as a server: what it keeps, or why it is none. */
+/**
+ * What the outline says of an environment the format writes as a server: what it keeps, or why it
+ * is none. It is one when it gives a value to some variable that stands before the path of a
+ * request, `baseUrl` when no request has one.
+ */
 export function environmentServerNoteOf(
     environment: Environment,
     { environment: kept, noAddress }: ServerNotes = {},
+    names: readonly string[] = [],
 ): { unkept: OutlineLoss[]; reason?: OutlineLoss } {
-    if (serverAddressOf(environment) === undefined && noAddress !== undefined) {
+    const asked = names.length === 0 ? ['baseUrl'] : names;
+    const says = asked.some((name) => (tellableValueOf(name, environment.variables) ?? '') !== '');
+
+    if (!says && noAddress !== undefined) {
         return { unkept: [], reason: noAddress };
     }
 

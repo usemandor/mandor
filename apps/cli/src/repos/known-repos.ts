@@ -83,6 +83,25 @@ function named(origins: readonly StoredOrigin[], name: string | null): StoredOri
 }
 
 /**
+ * Checks what a server of tools was started with before it serves, so a name written wrong says
+ * why at once. A machine with no origin yet is no mistake, and is answered `false`: each tool
+ * says so when it is called.
+ */
+export async function hasOrigin(ask: RepoAsk): Promise<boolean> {
+    try {
+        await knownRepos(ask);
+
+        return true;
+    } catch (error) {
+        if (!(error instanceof NoOriginError)) {
+            throw error;
+        }
+
+        return false;
+    }
+}
+
+/**
  * The repos a command reads: the folders it was handed, or the origins each app of this machine
  * remembers, the same list its window shows.
  */

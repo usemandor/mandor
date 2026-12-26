@@ -36,6 +36,7 @@ export function importResourcesOf(
         workspaceScheme: rules.inheritedScheme(document),
         defaultSecurity: document.defaultSecurity,
         base: rules.base(document),
+        ownBase: rules.ownBase,
     };
     const items = document.operations.flatMap((operation) =>
         operation.http === undefined

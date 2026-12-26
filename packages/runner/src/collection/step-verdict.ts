@@ -7,6 +7,7 @@ export const STEP_FAILURES = [
     'status',
     'graphql-errors',
     'graphql-unread',
+    'contract',
 ] as const;
 
 export type StepFailure = (typeof STEP_FAILURES)[number];
@@ -21,7 +22,12 @@ export type StepVerdictInput = {
     graphqlErrors: HttpResponse['graphqlErrors'];
     /** The answer is GraphQL and was too large to read for its errors: nobody looked. */
     graphqlUninspected: boolean;
-    /** A request no test checked fails on its status and on what its GraphQL answer says. */
+    /** The answer breaks the schema its request documents for that status. */
+    differs: boolean;
+    /**
+     * A request no test checked fails on its status and on what its GraphQL answer says, and any
+     * request on an answer that differs from what it documents.
+     */
     strict: boolean;
 };
 
@@ -46,9 +52,23 @@ function graphqlFailureOf(input: StepVerdictInput): StepFailure | null {
     return input.graphqlUninspected ? 'graphql-unread' : null;
 }
 
+/** What fails a request no test checked: its status, or what its GraphQL answer says. */
+function uncheckedFailureOf(input: StepVerdictInput): StepFailure | null {
+    if (input.tests.length > 0) {
+        return null;
+    }
+
+    if (input.status !== null && input.status >= FIRST_ERROR_STATUS) {
+        return 'status';
+    }
+
+    return graphqlFailureOf(input);
+}
+
 /**
  * Why a request did not pass, or null when it did. A request a test checked is judged by its
- * tests alone; one no test checked is judged by its answer, but only when the run is strict.
+ * tests; one no test checked is judged by its answer, but only when the run is strict, which also
+ * holds every answer to what its request documents.
  */
 function failureOf(input: StepVerdictInput): StepFailure | null {
     if (input.errored) {
@@ -59,15 +79,11 @@ function failureOf(input: StepVerdictInput): StepFailure | null {
         return 'tests';
     }
 
-    if (!input.strict || input.tests.length > 0) {
+    if (!input.strict) {
         return null;
     }
 
-    if (input.status !== null && input.status >= FIRST_ERROR_STATUS) {
-        return 'status';
-    }
-
-    return graphqlFailureOf(input);
+    return uncheckedFailureOf(input) ?? (input.differs ? 'contract' : null);
 }
 
 /**

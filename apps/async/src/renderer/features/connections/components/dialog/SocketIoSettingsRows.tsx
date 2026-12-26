@@ -1,16 +1,16 @@
 import { useMessages } from '@mandor/i18n';
 import { Input, Select, SettingRow } from '@mandor/ui';
 import {
+    type Connection,
+    resolvedSocketio,
     SOCKETIO_ENGINE_TRANSPORTS,
     SOCKETIO_VERSIONS,
-    type Connection,
     type SocketIoEngineTransport,
     type SocketIoVersion,
 } from '@mandor/schema';
 import { useState } from 'react';
 
 import { useConnectionOverrides } from '../../hooks/useConnectionOverrides.js';
-import { resolvedSocketio } from '../../lib/connection-settings.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 import { enginePathWritable, namespaceWritable } from '../../lib/typed-socket-options.js';
 import { AckTimeoutRow } from './AckTimeoutRow.js';

@@ -16,6 +16,8 @@ type ExportStartOptions = {
     onClose: () => void;
     /** A tree is being read: what was asked for waits for it. */
     reading: boolean;
+    /** Ask for the values of the variables instead of their names. */
+    resolve: boolean;
     scope: InteropScope;
     shown: ShownExport | null;
 };
@@ -39,6 +41,7 @@ export function useExportStart({
     format,
     onClose,
     reading,
+    resolve,
     scope,
     shown,
 }: ExportStartOptions): ExportStart {
@@ -66,6 +69,7 @@ export function useExportStart({
             format: ask.format,
             ...coverageOf(scope, ask),
             chosen: marked,
+            ...(resolve ? { variables: 'resolve' as const } : {}),
         };
 
         own.current = !isExportCarded();

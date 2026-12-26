@@ -6,7 +6,8 @@ import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
 
 /**
  * The folders as the document's own tree. The document joins every collection, and a path says
- * one group. The first level is already apart; below it, the first collection to name a path keeps it.
+ * one group. The first level is already apart; below it, the first collection to name a path keeps
+ * it. After them, one for each collection with requests of its own, which are tagged with its name.
  */
 export function groupsOfWorkspace(
     workspace: WorkspaceData,
@@ -22,7 +23,33 @@ export function groupsOfWorkspace(
         }
     }
 
-    return [...groups.values()];
+    return [...groups.values(), ...collectionGroups(workspace, nameOf)];
+}
+
+/**
+ * Where what a collection says of itself is read, so it is not lost. Two of one name are one tag
+ * and say both; what the document already says as its own description is not said twice.
+ */
+function collectionGroups(
+    { collections, description: document }: WorkspaceData,
+    nameOf: RequestSecurity['nameOf'],
+): InteropGroup[] {
+    const tagged = collections.filter(({ items }) => items.length > 0);
+
+    return [...Map.groupBy(tagged, ({ name }) => name)].map(([name, same]) => {
+        const said = new Set(same.map(({ settings }) => settings.description ?? ''));
+
+        said.delete('');
+        said.delete(document ?? '');
+
+        const settings = {
+            variables: [],
+            headers: [],
+            description: said.size === 0 ? undefined : [...said].join('\n\n'),
+        };
+
+        return groupOf({ name, settings, folders: [], items: [] }, [name], nameOf);
+    });
 }
 
 function groupOf(

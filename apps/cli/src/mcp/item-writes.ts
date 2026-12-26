@@ -17,8 +17,11 @@ import type { z } from 'zod';
 
 import type { AppName } from '../repos/app-names.js';
 import { asRead } from './as-read.js';
+import { newExamples } from './example-change.js';
+import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
+import { withoutRemoved } from './removed-fields.js';
 import { validated } from './validated.js';
 import { assertApp } from './workspace-app.js';
 import { type Committed, writtenInRepo } from './written-in-repo.js';
@@ -141,7 +144,7 @@ function itemOf<T extends { name: string }>(
     { tags, ...fields }: Sent,
     base: CollectionItem,
 ): CollectionItem {
-    const value = validated(written.schema, fields, written.kind);
+    const value = validated(written.schema, withoutRemoved(fields), written.kind);
 
     return {
         ...base,
@@ -152,15 +155,20 @@ function itemOf<T extends { name: string }>(
     };
 }
 
+/** What a new item is made of: where it goes, its fields and, for a request, its examples. */
+type Created = Sent & { parent: string; examples?: ExampleSent[] | undefined };
+
 /** Makes an item of a kind from what the agent sent, over a blank one. */
 export async function createOfKind<T extends { name: string }>(
     context: McpContext,
     written: WrittenKind<T>,
-    { parent, ...fields }: Sent & { parent: string },
+    { parent, examples, ...fields }: Created,
 ): Promise<WrittenItem> {
     const blank = { kind: written.kind, name: '', tags: [], body: {} };
+    const made = examples && { examples: newExamples(examples, written.kind) };
+    const item = itemOf(written, { ...fields, ...made }, blank);
 
-    return createItem(context, { app: written.app, parent, item: itemOf(written, fields, blank) });
+    return createItem(context, { app: written.app, parent, item });
 }
 
 /** Changes only the fields the agent sent, over what the item holds now, and of its kind only. */

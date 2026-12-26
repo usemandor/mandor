@@ -19,6 +19,7 @@ describe('AsyncAPI as a format the app lists', () => {
         expect(asyncapiFormat.label).toBe('AsyncAPI');
         expect(asyncapiFormat.reads).toEqual(['yaml', 'yml', 'json']);
         expect(asyncapiFormat.writes).toEqual(['yaml', 'yml']);
+        expect(asyncapiFormat.json).toBe(true);
     });
 
     it('covers a collection and asks the person for one file', () => {

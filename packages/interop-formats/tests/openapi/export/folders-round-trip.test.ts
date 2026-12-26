@@ -91,7 +91,7 @@ describe('the folders of a workspace through an OpenAPI document', () => {
         ]);
     });
 
-    it('writes no tags at all for a workspace with no folders', () => {
+    it('writes only the tag of the collection for a workspace with no folders', () => {
         const bare = {
             ...WORKSPACE,
             collections: [
@@ -99,7 +99,7 @@ describe('the folders of a workspace through an OpenAPI document', () => {
             ],
         };
 
-        expect(documentOf(bare)).not.toHaveProperty('tags');
+        expect(documentOf(bare)).toHaveProperty('tags', [{ name: 'API' }]);
     });
 
     it('comes back with each folder of the first level, its doc and its name', async () => {

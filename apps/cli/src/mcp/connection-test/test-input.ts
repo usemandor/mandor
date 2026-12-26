@@ -1,0 +1,54 @@
+import { z } from 'zod';
+
+import { RUN_INPUT } from '../agent-run.js';
+
+/** How many saved messages one test sends. */
+const MOST_SENDS = 50;
+
+const WAIT_FOR = z.strictObject({
+    messages: z
+        .number()
+        .int()
+        .min(1)
+        .max(100)
+        .optional()
+        .describe('How many incoming messages to wait for; 1 when only "event" is written.'),
+    event: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('socketio only: counts the incoming messages of this event, acks aside.'),
+});
+
+export type WaitFor = z.infer<typeof WAIT_FOR>;
+
+/** What an agent asks a connection test for. */
+export const TEST_INPUT = z.strictObject({
+    id: z.string().describe('The id of a connection, as list_connections gives it.'),
+    environment: z
+        .string()
+        .optional()
+        .describe(
+            'The environment, by its name or its id. Absent takes the one of the connection, else the default one.',
+        ),
+    variables: RUN_INPUT.shape.variables,
+    send: z
+        .array(z.string())
+        .max(MOST_SENDS)
+        .optional()
+        .describe(
+            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, operations for graphql.',
+        ),
+    waitFor: WAIT_FOR.optional().describe(
+        'When to stop listening, checked once everything was sent: incoming messages, or results of operations for graphql.',
+    ),
+    timeoutMs: z
+        .number()
+        .int()
+        .min(100)
+        .max(60_000)
+        .default(10_000)
+        .describe('The most the whole test lasts, from the dial to the last message.'),
+});
+
+export type TestInput = z.infer<typeof TEST_INPUT>;

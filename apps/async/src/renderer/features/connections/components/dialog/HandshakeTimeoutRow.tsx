@@ -1,8 +1,6 @@
 import { useMessages } from '@mandor/i18n';
-import { CONNECTION_MAXIMA } from '@mandor/schema';
+import { CONNECTION_MAXIMA, type ResolvedHandshake } from '@mandor/schema';
 import { NumberInput, SettingRow, type SettingsEditing } from '@mandor/ui';
-
-import type { ResolvedHandshake } from '../../lib/connection-settings.js';
 
 type HandshakeTimeoutRowProps = {
     editing: SettingsEditing<ResolvedHandshake>;

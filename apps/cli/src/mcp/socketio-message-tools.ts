@@ -18,12 +18,14 @@ import { TOOL_HINTS } from './tool-hints.js';
 const INPUT = messageInputs({
     event: z
         .string()
+        .nullable()
         .optional()
         .describe(
             'The event it is emitted as. Leave it out when it is the name of the message. May hold {{variables}}.',
         ),
     expectAck: z
         .strictObject({ enabled: z.boolean(), timeoutMs: z.number() })
+        .nullable()
         .optional()
         .describe('Whether sending it waits for the server to acknowledge it, and how long.'),
 });

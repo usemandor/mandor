@@ -41,7 +41,7 @@ function stepMark(step: CollectionRunStep, output: Output): string {
 }
 
 /**
- * Why a strict run failed a request that no test checked, by how it failed. The other two ways
+ * Why a strict run failed a request its tests did not, by how it failed. The other two ways
  * to fail tell themselves: a test that did not pass, an error that came instead of an answer.
  */
 const FAILURE_REASONS: Record<StepFailure, (step: CollectionRunStep) => string | null> = {
@@ -50,6 +50,7 @@ const FAILURE_REASONS: Record<StepFailure, (step: CollectionRunStep) => string |
     status: (step) => `HTTP ${String(step.status)}, no test checked it`,
     'graphql-errors': () => 'GraphQL errors, no test checked it',
     'graphql-unread': () => 'GraphQL answer too large to check for errors, no test checked it',
+    contract: () => 'The answer differs from the schema the request documents',
 };
 
 /** The reason a request failed with no test and no error to say it; null when those say it. */

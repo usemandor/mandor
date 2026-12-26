@@ -47,3 +47,31 @@ describe('the OpenAPI document of a workspace', () => {
         });
     });
 });
+
+describe('what a collection says of itself', () => {
+    it('leaves with the tag of its own requests when the workspace is exported', () => {
+        const [file] = documentsOf({
+            name: 'Tienda',
+            connections: [],
+            environments: [],
+            globals: [],
+            docs: [],
+            collections: [
+                {
+                    name: 'Pedidos',
+                    settings: {
+                        variables: [],
+                        headers: [],
+                        description: 'Los pedidos de la tienda.',
+                    },
+                    folders: [],
+                    items: [REQUEST],
+                },
+            ],
+        });
+
+        expect(file?.document).toMatchObject({
+            tags: [{ name: 'Pedidos', description: 'Los pedidos de la tienda.' }],
+        });
+    });
+});

@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { fireAndForget } from '@mandor/shell';
-import { Button, Dialog, DialogBody, DialogFooter } from '@mandor/ui';
+import { Button, Dialog, DialogBody, DialogFooter, SettingRow, Switch } from '@mandor/ui';
 import { useEffect, useEffectEvent, type ReactNode } from 'react';
 
 import { ChoiceTree } from '../../../choice/components/tree/ChoiceTree.js';
@@ -60,6 +60,7 @@ export function ExportDialog({ flow, formats }: ExportDialogProps): ReactNode {
                     >
                         <ExportFormats flow={flow} formats={formats} />
                     </ChoiceTree>
+                    <ExportVariables flow={flow} />
                 </div>
             </DialogBody>
             <DialogFooter>
@@ -95,5 +96,22 @@ function ExportFormats({
             }}
             value={flow.format}
         />
+    );
+}
+
+/** The one choice of how the file is written; what may leave is the tree's. */
+function ExportVariables({ flow }: { flow: ExportDialogProps['flow'] }) {
+    const messages = useMessages('export');
+
+    return (
+        <div className="shrink-0 pt-pad-control" data-part="export-variables">
+            <SettingRow help={messages('variablesHelp')} label={messages('variables')}>
+                <Switch
+                    checked={flow.resolve}
+                    label={messages('variables')}
+                    onCheckedChange={flow.setResolve}
+                />
+            </SettingRow>
+        </div>
     );
 }

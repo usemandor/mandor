@@ -1,16 +1,27 @@
-import { type Connection, parseConnection, type Variable } from '@mandor/schema';
+import {
+    type Connection,
+    parseConnection,
+    parseEnvironment,
+    parseWorkspace,
+    type Variable,
+} from '@mandor/schema';
 import {
     connectionFile,
+    contentHashOf,
+    environmentFile,
     listConnections,
     listDocs,
     listEnvironments,
     readDoc,
     readHashed,
+    titleOfDoc,
+    workspaceFile,
 } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { APP_OF_KIND } from '../repos/app-names.js';
+import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { nodeIdOf } from './node-place.js';
@@ -28,33 +39,49 @@ const IN_WORKSPACE = z.object({ workspace: WORKSPACE });
  * A variable as an agent may see it. The value of a secret lives on the machine of each person
  * and never in the repo; a file edited by hand could still hold one, and it is never handed out.
  */
-function listedVariable({ name, value, enabled, secret }: Variable): object {
+export function listedVariable({ name, value, enabled, secret }: Variable): object {
     return secret ? { name, secret, enabled } : { name, value, enabled };
+}
+
+/** A workspace as an agent sees it, with the hash update_workspace asks for. */
+async function listedWorkspace({ workspace, repo }: FoundWorkspace): Promise<object> {
+    const { id, name, kind } = workspace;
+    const file = workspaceFile(repo.root, id);
+    const { value, hash } = await readHashed(file, parseWorkspace);
+    const { auth, defaultEnvironment } = value;
+
+    return {
+        id,
+        hash,
+        name,
+        app: APP_OF_KIND[kind],
+        origin: repo.origin,
+        ...(auth === undefined ? {} : { auth }),
+        ...(defaultEnvironment === undefined ? {} : { defaultEnvironment }),
+    };
 }
 
 async function workspaces(context: McpContext): Promise<CallToolResult> {
     const found = await servedWorkspaces(context);
 
-    return jsonResult({
-        workspaces: found.map(({ workspace, repo }) => ({
-            id: workspace.id,
-            name: workspace.name,
-            app: APP_OF_KIND[workspace.kind],
-            origin: repo.origin,
-        })),
-    });
+    return jsonResult({ workspaces: await Promise.all(found.map(listedWorkspace)) });
 }
 
 async function environments(context: McpContext, written: string): Promise<CallToolResult> {
     const { repo, workspace } = await findWorkspace(context, written);
     const listed = await listEnvironments(repo.root, workspace.id);
 
+    const environments = await Promise.all(
+        listed.environments.map(async ({ id, name, variables }) => {
+            const file = environmentFile(repo.root, workspace.id, id);
+            const { hash } = await readHashed(file, parseEnvironment);
+
+            return { id, hash, name, variables: variables.map(listedVariable) };
+        }),
+    );
+
     return jsonResult({
-        environments: listed.environments.map(({ id, name, variables }) => ({
-            id,
-            name,
-            variables: variables.map(listedVariable),
-        })),
+        environments,
         ...unreadableField(unreadableFiles(repo.root, listed.warnings)),
     });
 }
@@ -85,13 +112,36 @@ async function connections(context: McpContext, written: string): Promise<CallTo
 async function docs(context: McpContext, written: string): Promise<CallToolResult> {
     const { repo, workspace } = await findWorkspace(context, written);
 
-    return jsonResult({ docs: await listDocs(repo.root, workspace.id) });
+    const listed = await listDocs(repo.root, workspace.id);
+    const hashed = await Promise.all(
+        listed.map(async (entry) => ({
+            ...entry,
+            ...(await docHash(repo.root, workspace.id, entry.name)),
+        })),
+    );
+
+    return jsonResult({ docs: hashed });
+}
+
+/** The hash a write of a doc asks for; a doc that cannot be read has none, and stays listed. */
+async function docHash(
+    root: string,
+    workspaceId: string,
+    name: string,
+): Promise<{ hash?: string }> {
+    try {
+        return { hash: contentHashOf(await readDoc(root, workspaceId, name)) };
+    } catch {
+        return {};
+    }
 }
 
 async function doc(context: McpContext, written: string, name: string): Promise<CallToolResult> {
     const { repo, workspace } = await findWorkspace(context, written);
 
-    return jsonResult({ name, text: await readDoc(repo.root, workspace.id, name) });
+    const text = await readDoc(repo.root, workspace.id, name);
+
+    return jsonResult({ name, title: titleOfDoc(text, name), hash: contentHashOf(text), text });
 }
 
 /** The tools that read what a workspace holds beside its collections. */
@@ -101,7 +151,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         {
             title: 'List workspaces',
             description:
-                'The workspaces of Mandor on this machine: id, name, app (request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO messages and connections) and origin.',
+                'The workspaces of Mandor on this machine: id, name, app (request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO messages and connections), origin, auth, default environment and the hash update_workspace asks for.',
             inputSchema: z.object({}),
             annotations: TOOL_HINTS.read,
         },
@@ -112,7 +162,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         {
             title: 'List environments',
             description:
-                'The environments of a workspace and their variables, which {{name}} in a url, header or body resolves against. A secret variable shows its name and secret: true, never a value.',
+                'The environments of a workspace and their variables, which {{name}} in a url, header or body resolves against, with the hash update_environment asks for. A secret variable shows its name and secret: true, never a value.',
             inputSchema: IN_WORKSPACE,
             annotations: TOOL_HINTS.read,
         },
@@ -133,7 +183,8 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         'list_docs',
         {
             title: 'List docs',
-            description: 'The markdown docs of a workspace: the name get_doc takes, and the title.',
+            description:
+                'The markdown docs of a workspace: the name get_doc takes, the title and the hash update_doc asks for.',
             inputSchema: IN_WORKSPACE,
             annotations: TOOL_HINTS.read,
         },
@@ -144,7 +195,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         {
             title: 'Read a doc',
             description:
-                'The markdown text of one doc of a workspace, by the name list_docs gives.',
+                'The markdown text of one doc of a workspace, by the name list_docs gives, with its title and hash.',
             inputSchema: z.object({ workspace: WORKSPACE, name: z.string() }),
             annotations: TOOL_HINTS.read,
         },

@@ -53,6 +53,7 @@ export const openapiFormat: InteropFormat = {
     reads: ['yaml', 'yml', 'json'],
     marks: ['openapi:', '"openapi"', 'swagger:', '"swagger"'],
     writes: ['yaml', 'yml'],
+    json: true,
     scopes: ['collection'],
     beside: ['environment', 'doc'],
     input: 'file',

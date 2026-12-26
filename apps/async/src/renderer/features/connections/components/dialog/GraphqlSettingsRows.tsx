@@ -1,18 +1,18 @@
 import { useEditorVariables } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import {
-    CONNECTION_MAXIMA,
-    GRAPHQL_PROTOCOL_CHOICES,
     type Connection,
+    CONNECTION_MAXIMA,
     type Environment,
+    GRAPHQL_PROTOCOL_CHOICES,
     type GraphqlOptions,
     type GraphqlProtocolChoice,
+    resolvedGraphql,
     type Variable,
 } from '@mandor/schema';
 import { CodeEditor, NumberInput, Select, SettingRow } from '@mandor/ui';
 import { lazy, Suspense, useMemo } from 'react';
 
-import { resolvedGraphql } from '../../lib/connection-settings.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 
 /**

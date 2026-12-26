@@ -106,3 +106,24 @@ describe('the body of a request as the content the document speaks', () => {
         expect(bodyOf({ type: 'none' })).toBeUndefined();
     });
 });
+
+describe('the variables of a query that are JSON only once resolved', () => {
+    it('stay as written rather than leave empty', () => {
+        const written = requestBodyOf({
+            name: 'Q',
+            method: 'POST',
+            url: '/graphql',
+            query: [],
+            headers: [],
+            pathParams: [],
+            body: { type: 'graphql', query: '{a}', variables: '{"n": {{n}}}' },
+            examples: [],
+            settings: {},
+        });
+
+        expect(JSON.parse(written?.value ?? '')).toEqual({
+            query: '{a}',
+            variables: '{"n": {{n}}}',
+        });
+    });
+});

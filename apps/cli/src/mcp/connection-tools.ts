@@ -1,25 +1,19 @@
-import {
-    agentAuthConfigSchema,
-    CONNECTION_TRANSPORTS,
-    connectionSchema,
-    FormatError,
-    graphqlOptionsSchema,
-    newId,
-    parseConnection,
-} from '@mandor/schema';
+import { connectionSchema, FormatError, newId, parseConnection } from '@mandor/schema';
 import {
     connectionFile,
+    type ConnectionPatch,
     createConnection,
     editConnection,
     readHashed,
     repoRelative,
 } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
-import { z } from 'zod';
+import type { z } from 'zod';
 
+import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
-import { LINES } from './line-schema.js';
-import { CONNECTION_SCRIPTS } from './script-schemas.js';
+import { CREATE_CONNECTION_INPUT, UPDATE_CONNECTION_INPUT } from './connection-inputs.js';
+import { namedEnvironment } from './environment-tools.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { connectionIdPlace, nodeIdOf } from './node-place.js';
 import { findWorkspace } from './served-workspace.js';
@@ -29,54 +23,33 @@ import { assertApp } from './workspace-app.js';
 import { writtenInRepo } from './written-in-repo.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
+type CreateInput = z.infer<typeof CREATE_CONNECTION_INPUT>;
+
+type UpdateInput = z.infer<typeof UPDATE_CONNECTION_INPUT>;
+
+type Fields = Omit<UpdateInput, 'id' | 'expectedHash'>;
+
 /**
- * What a connection may say beside its name, every field optional: an update names what changes,
- * and goes to the file as it came. A field the agent did not send is absent, never `undefined`,
- * which would erase the value there: JSON carries no `undefined`, and `exactOptional` tells the
- * types so.
+ * What the fields sent change in the file: the environment goes by its id, and `null` takes a
+ * field away, which the file writes as the key being gone.
  */
-const CONNECTION_FIELDS = {
-    url: z
-        .string()
-        .exactOptional()
-        .describe(
-            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio. May hold {{variables}}.',
-        ),
-    transport: z
-        .enum(CONNECTION_TRANSPORTS)
-        .exactOptional()
-        .describe('websocket when a new connection names none.'),
-    graphql: graphqlOptionsSchema
-        .strict()
-        .exactOptional()
-        .describe(
-            'The settings of a graphql connection: protocol (auto, graphql-transport-ws or graphql-ws), connectionParams (JSON text, may hold {{variables}}), ackTimeoutMs and schema (the id of a schema saved in the workspace). An update sends the group whole.',
-        ),
-    headers: LINES.describe('The headers of the handshake.'),
-    params: LINES.describe('The query the connection dials with, after what the url carries.'),
-    description: z.string().exactOptional().describe('What the connection is for, in markdown.'),
-    auth: agentAuthConfigSchema.exactOptional().describe('Absent inherits from the workspace.'),
-    scripts: CONNECTION_SCRIPTS.exactOptional().describe(
-        'JavaScript run on connect and on each message. Mandor runs a script only once the person approves it.',
-    ),
-};
+async function changesOf(
+    found: FoundWorkspace,
+    { environment, ...fields }: Fields,
+): Promise<ConnectionPatch> {
+    const changes = Object.fromEntries(
+        Object.entries(fields).map(([key, value]) => [key, value ?? undefined]),
+    ) as ConnectionPatch;
 
-const CREATE_INPUT = z.strictObject({
-    workspace: z.string().describe('The Realtime workspace, by its name or its id.'),
-    name: z.string(),
-    ...CONNECTION_FIELDS,
-});
+    if (environment === undefined) {
+        return changes;
+    }
 
-const UPDATE_INPUT = z.strictObject({
-    id: z.string().describe('The id list_connections gives.'),
-    expectedHash: z.string().describe('The hash list_connections or the last write answered.'),
-    name: z.string().exactOptional(),
-    ...CONNECTION_FIELDS,
-});
+    const environmentId =
+        environment === null ? null : (await namedEnvironment(found, environment)).id;
 
-type CreateInput = z.infer<typeof CREATE_INPUT>;
-
-type UpdateInput = z.infer<typeof UPDATE_INPUT>;
+    return { ...changes, environmentId };
+}
 
 /** The rule a url breaks most: the scheme is the transport's, and a field alone does not say so. */
 const SCHEME_RULE =
@@ -92,9 +65,10 @@ async function create(
     assertApp(found, 'realtime');
 
     const id = newId();
+    const changes = await changesOf(found, fields);
     const connection = validated(
         connectionSchema,
-        { ...fields, id, headers: fields.headers ?? [], environmentId: null },
+        { environmentId: null, ...changes, id, headers: changes.headers ?? [] },
         'connection',
         SCHEME_RULE,
     );
@@ -132,10 +106,11 @@ function refusedChange(error: unknown): never {
 
 async function update(
     context: McpContext,
-    { id, expectedHash, ...changes }: UpdateInput,
+    { id, expectedHash, ...fields }: UpdateInput,
 ): Promise<CallToolResult> {
     const place = connectionIdPlace(await servedWorkspaces(context), id);
     const { repo, workspace } = place.found;
+    const changes = await changesOf(place.found, fields);
 
     return jsonResult(
         await writtenInRepo({
@@ -165,7 +140,7 @@ export function registerConnectionTools(server: McpServer, context: McpContext):
             title: 'Create a connection',
             description:
                 'A WebSocket, Socket.IO or GraphQL connection of a Realtime workspace. Answers its id and hash.',
-            inputSchema: CREATE_INPUT,
+            inputSchema: CREATE_CONNECTION_INPUT,
             annotations: TOOL_HINTS.write,
         },
         (input) => create(context, input),
@@ -176,7 +151,7 @@ export function registerConnectionTools(server: McpServer, context: McpContext):
             title: 'Update a connection',
             description:
                 'Changes only the fields sent and keeps the rest. Refused if the connection changed since you read it: list_connections again, and retry with the new hash.',
-            inputSchema: UPDATE_INPUT,
+            inputSchema: UPDATE_CONNECTION_INPUT,
             annotations: TOOL_HINTS.write,
         },
         (input) => update(context, input),

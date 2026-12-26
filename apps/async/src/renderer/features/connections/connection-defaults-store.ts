@@ -1,22 +1,19 @@
 import {
     CONNECTION_MAXIMA,
+    type ConnectionDefaults,
+    FACTORY_CONNECTION_DEFAULTS,
     handshakeOptionsSchema,
     keepaliveOptionsSchema,
-    retryOptionsSchema,
-    socketIoOptionsSchema,
-    websocketOptionsSchema,
-} from '@mandor/schema';
-import { createStore } from 'zustand/vanilla';
-
-import {
-    FACTORY_CONNECTION_DEFAULTS,
     resolvedHandshake,
     resolvedKeepalive,
     resolvedRetry,
     resolvedSocketio,
     resolvedWebsocket,
-    type ConnectionDefaults,
-} from './lib/connection-settings.js';
+    retryOptionsSchema,
+    socketIoOptionsSchema,
+    websocketOptionsSchema,
+} from '@mandor/schema';
+import { createStore } from 'zustand/vanilla';
 
 /** Where the defaults of the connections live: this app's own, beside its preferences. */
 export const CONNECTION_DEFAULTS_STORAGE_KEY = 'mandor.async.connectionDefaults';

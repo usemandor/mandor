@@ -6,6 +6,7 @@ import {
     type InteropHttpOperation,
     type InteropOperation,
     type InteropSecurityScheme,
+    type InteropServer,
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
@@ -27,6 +28,8 @@ export type RequestContext = {
     defaultSecurity: string[];
     /** What the url of the request starts with, before its path. */
     base: string;
+    /** What it starts with for an operation with a server of its own. */
+    ownBase: (server: InteropServer) => string;
 };
 
 /**
@@ -44,10 +47,12 @@ export function requestResourceOf(
     const rows = requestRowsOf(http.parameters);
     const { body, degradations } = requestBodyTypeOf(http.requestBody);
     const security = authOfOperation(http.security, context);
+    const own = http.servers?.[0];
+    const base = own === undefined ? context.base : context.ownBase(own);
     const request: HttpSend = {
         name: operation.name,
         method: http.method,
-        url: `${context.base}${http.path}`,
+        url: `${base}${http.path}`,
         ...rows,
         body,
         bodySchema: http.requestBody?.schema,

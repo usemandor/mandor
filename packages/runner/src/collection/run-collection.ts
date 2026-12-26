@@ -6,9 +6,8 @@ import type { NetworkFor } from '../network/network-for.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { responsesInFlight } from '../request/responses-in-flight.js';
 import { scriptPlaceOf } from '../script/script-place.js';
-import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import type { SendItemDeps } from '../request/send-item.js';
-import { createScriptVariables, type ScriptVariables } from '../script/script-variables.js';
+import { scriptVariablesHolding, type ScriptVariables } from '../script/script-variables.js';
 import { redactMessage } from '../secret/redact-message.js';
 import {
     type CollectionRun,
@@ -47,6 +46,11 @@ export type CollectionRunInput = {
      */
     strict?: boolean | undefined;
     /**
+     * Each answer is checked against what its request documents for that status. Each step tells
+     * it, the totals count the ones that differ and `strict` fails them.
+     */
+    contract?: boolean | undefined;
+    /**
      * Values an agent hands the run: they resolve as if a script had set them, so a destination
      * they move takes no secret and asks no token. The person's go in the place, as `handed`.
      */
@@ -60,22 +64,6 @@ export type CollectionRunInput = {
 type Stopped = CollectionRun['stopped'];
 
 type Steps = { steps: CollectionRunStep[]; stopped: Stopped };
-
-/** The values of one run, starting with those it is handed; none when they are more than it holds. */
-function runVariables(
-    at: ScriptVariablesPlace,
-    values: Readonly<Record<string, string>>,
-): ScriptVariables | null {
-    const variables = createScriptVariables();
-    const sets = Object.entries(values).map(([name, value]) => ({ name, value }));
-    const verdict = variables.apply(at, variables.generation(at), sets);
-
-    if (verdict === 'full') {
-        return null;
-    }
-
-    return variables;
-}
 
 /** Why a run goes no further after `last`: a cut, or a failure it was told to bail on. */
 function stopOf(signal: AbortSignal, bail: boolean, last: CollectionRunStep | undefined): Stopped {
@@ -123,11 +111,15 @@ async function runSteps(
     return { steps, stopped: run.signal.aborted ? 'cancelled' : null };
 }
 
+function differing(steps: readonly CollectionRunStep[]): number {
+    return steps.filter((step) => step.contract?.result === 'differs').length;
+}
+
 /** What the run comes to: its requests, what it could not read, and the totals of both. */
 function runOf(
     { steps, stopped }: Steps,
     unreadable: CollectionRun['unreadable'],
-    started: number,
+    { started, contract }: { started: number; contract: boolean },
 ): CollectionRun {
     const tests = steps.flatMap((step) => step.tests);
     const failed = steps.filter((step) => !step.passed).length;
@@ -141,6 +133,7 @@ function runOf(
             tests: tests.length,
             testsFailed: tests.filter((test) => !test.passed).length,
             unverified: steps.filter((step) => !step.verified).length,
+            ...(contract ? { differs: differing(steps) } : {}),
         },
         durationMs: Math.round(performance.now() - started),
         stopped,
@@ -182,6 +175,7 @@ function requestRun(
         environmentId: input.environmentId,
         skipScripts: input.skipScripts === true,
         strict: input.strict === true,
+        contract: input.contract === true,
         told,
         signal,
     };
@@ -235,7 +229,10 @@ export async function runCollection(
         ...unreadableUnder(warnings, at, input.path),
         ...(await unreadableAbove(at, targets)),
     ];
-    const variables = runVariables(await scriptPlaceOf(place, input), input.variables ?? {});
+    const variables = scriptVariablesHolding(
+        await scriptPlaceOf(place, input),
+        input.variables ?? {},
+    );
 
     const refused = refusalOf({ found, targets }, unreadable, input);
 
@@ -258,7 +255,9 @@ export async function runCollection(
                 ? { steps: [], stopped: 'bail' as const }
                 : await runSteps(run, targets, { bail, onEvent: deps.onEvent, scratch });
 
-        return success(collectionRunSchema.parse(redactMessage(runOf(steps, unreadable, started))));
+        const totalled = runOf(steps, unreadable, { started, contract: run.contract });
+
+        return success(collectionRunSchema.parse(redactMessage(totalled)));
     } finally {
         await scratch.drop();
     }

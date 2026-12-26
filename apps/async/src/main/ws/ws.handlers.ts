@@ -13,19 +13,24 @@ import {
     type PushTarget,
     pushToWindow,
 } from '@mandor/host';
-import type { NetworkFor, ReadSecretValue } from '@mandor/runner';
+import {
+    type AssertSocketUrl,
+    type ConnectionScriptDeps,
+    type EventNote,
+    type NetworkFor,
+    newScriptEvents,
+    type OpenedSocket,
+    type ReadSecretValue,
+    type ScriptEvents,
+    type ScriptEventsDeps,
+} from '@mandor/runner';
 
 import type { ActivityRecorder } from '../record/activity-recorder.js';
 import { registerActivityWeight } from './activity-weight.js';
-import type { ConnectionScriptDeps } from './before-connect.js';
-import type { EventNote } from './event-note.js';
 import { openSocket } from './open-socket.js';
 import type { OpeningEnd } from './opening-slot.js';
-import type { OpenedSocket } from './port-socket.js';
-import type { AssertSocketUrl } from './resolve-ws-open.js';
 import { retryNowSocket } from './retry-now-socket.js';
 import { sendOverSocket } from './send-over-socket.js';
-import { newScriptEvents, type ScriptEvents, type ScriptEventsDeps } from './script-events.js';
 import { socketAttempt } from './socket-attempt.js';
 import type { CreateSocketManager, SocketManager } from './socket-manager.js';
 import { windowBatch } from './window-tail.js';

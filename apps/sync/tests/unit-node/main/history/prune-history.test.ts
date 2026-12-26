@@ -11,9 +11,8 @@ import {
     historyFileName,
     listHistory,
 } from '@mandor/store-fs';
-import { diskBodySpill } from '@mandor/runner';
+import { deleteHistory, diskBodySpill } from '@mandor/runner';
 
-import { deleteHistory } from '../../../../src/main/history/delete-history.js';
 import { historyEntryOf } from '../../../../src/main/history/history-entry-of.js';
 import {
     DEFAULT_PRUNE_LIMITS,

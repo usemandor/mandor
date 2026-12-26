@@ -16,6 +16,7 @@ import { failureOfRun } from '../failure/failure-of-run.js';
 import { SEND_END_CODES } from '../request/request-scripts.js';
 import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
+import { responseContract, type ResponseContract } from '../request/response-contract.js';
 import { sendItem, type SendItemDeps } from '../request/send-item.js';
 import { chainFailure } from '../script/chain-failure.js';
 import { redactAnswer, redactMessage } from '../secret/redact-message.js';
@@ -38,6 +39,8 @@ export type RequestRun = {
     skipScripts: boolean;
     /** A request no test checked fails on its status and its GraphQL errors. */
     strict: boolean;
+    /** Each answer is checked against what its request documents, and its step tells it. */
+    contract: boolean;
     /** What the scripts of each send said, by the id of the send, until its step takes it. */
     told: Map<string, RequestScriptOutput[]>;
     signal: AbortSignal;
@@ -128,6 +131,18 @@ function errorOf(answer: Result<HttpResponse>, outputs: readonly RequestScriptOu
     return chainFailure(ended, SEND_END_CODES).error;
 }
 
+/** The answer against what its request documents, when the run checks it and one came. */
+async function contractOf(
+    run: RequestRun,
+    { answer, item }: Sent,
+): Promise<{ contract?: ResponseContract }> {
+    if (!run.contract || item === null || !answer.ok) {
+        return {};
+    }
+
+    return { contract: await responseContract(item, answer.value) };
+}
+
 /** One request of a run as it ended: its step, told, and what came back beside it. */
 export type RequestRan = { step: CollectionRunStep } & RequestAnswer;
 
@@ -139,7 +154,9 @@ export type RequestRan = { step: CollectionRunStep } & RequestAnswer;
 export async function runRequest(run: RequestRun, target: RunTarget): Promise<RequestRan> {
     const sendId = crypto.randomUUID();
     const started = performance.now();
-    const { answer, item } = await sentOf(run, target, sendId);
+    const ran = await sentOf(run, target, sendId);
+    const { answer, item } = ran;
+    const checked = await contractOf(run, ran);
     const outputs = run.told.get(sendId) ?? [];
     const tests = outputs.flatMap((output) => output.tests);
     const error = errorOf(answer, outputs);
@@ -150,6 +167,7 @@ export async function runRequest(run: RequestRun, target: RunTarget): Promise<Re
         status: answer.ok ? answer.value.status : null,
         graphqlErrors: answer.ok ? answer.value.graphqlErrors : undefined,
         graphqlUninspected: answer.ok && answer.value.graphqlUninspected === true,
+        differs: checked.contract?.result === 'differs',
         strict: run.strict,
     });
 
@@ -168,6 +186,7 @@ export async function runRequest(run: RequestRun, target: RunTarget): Promise<Re
                 : { code: error.code, message: withoutRoot(error.message, place) },
         verified: verdict.verified,
         failure: verdict.failure,
+        ...checked,
         scriptsSkipped: run.skipScripts,
         passed: verdict.failure === null,
     };

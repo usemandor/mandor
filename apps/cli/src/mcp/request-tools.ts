@@ -9,6 +9,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { BODY } from './body-schema.js';
+import { NEW_EXAMPLES } from './example-inputs.js';
 import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { CREATE_PARENT, SENDABLE_FIELDS, UPDATE_TARGET } from './request-fields.js';
@@ -19,15 +20,19 @@ import { TOOL_HINTS } from './tool-hints.js';
 const REQUEST_FIELDS = {
     ...SENDABLE_FIELDS,
     method: z.string().optional().describe('GET when a new request names none.'),
-    body: BODY.optional().describe(
-        'json, text, xml: {type, content}. urlencoded, form: {type, fields: [{key, value}]}. binary: {type, file} (a path in the repo). none: {type}. For a GraphQL operation use create_graphql_request.',
-    ),
+    body: BODY.optional(),
+    bodySchema: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('The JSON Schema of the body, as JSON text. null takes it away.'),
 };
 
 const CREATE_INPUT = z.strictObject({
     parent: CREATE_PARENT,
     name: z.string(),
     ...REQUEST_FIELDS,
+    examples: NEW_EXAMPLES,
 });
 
 const UPDATE_INPUT = z.strictObject({

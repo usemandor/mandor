@@ -1,10 +1,10 @@
 import { basename } from 'node:path';
 
 import { createI18n } from '@mandor/i18n';
+import { forgetWorkspaceHistory } from '@mandor/runner';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SYNC_FORMATS } from '../../../src/main/formats.js';
-import { forgetWorkspaceHistory } from '../../../src/main/history/delete-history.js';
 import { SYNC_HOST_OPTIONS } from '../../../src/main/host-options.js';
 import { SYNC_HANDLERS } from '../../../src/main/sync-handlers.js';
 

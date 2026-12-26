@@ -55,6 +55,8 @@ export function closingBody<B extends SendableBody>(
         settings,
         description,
         scripts: ownScriptsOrNothing(item.scripts),
+        // Last, where an importer that writes its own over these keys has always put it.
+        auth: item.auth,
     };
 }
 

@@ -82,11 +82,11 @@ CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
 
 ## Register
 
-1. `list_workspaces`: take one of the right app. None: the person makes it in the app, or imports a
+1. `list_workspaces`: take one of the right app. None: `create_workspace` makes one, or the person imports a
    [workspace file](references/workspace-file.md) you write.
 2. `list_items`: reuse the collection or folder that fits. None fits: `create_collection`,
-   `create_folder`.
-3. `list_environments`: use the variable names that exist. One is missing: the person adds it.
+   `create_folder`, with the settings `update_folder` takes.
+3. `list_environments`: use the variable names that exist. One is missing: `update_environment` adds it.
 4. Create or update with the tool of that kind. No tool writes another kind.
 
     | Item                       | Create                     | Update                     |
@@ -125,17 +125,28 @@ Shapes:
   `connectionParams` (JSON text), `ackTimeoutMs`, `schema`.
 - **Delete**: `delete_items` takes many ids, each with its hash; one stale hash and nothing is
   deleted. `delete_folder` takes a folder or collection already empty.
+- **Example** of a request: a new request takes all of them in `examples`; `save_example` adds or
+  changes one by name; `delete_example` takes it out.
+- **Collection or folder**: `get_folder` reads its description, variables, auth, headers and
+  scripts; `update_folder` writes them.
+- **Workspace**: `create_workspace` in an origin of one app, `update_workspace` for its name,
+  auth and default environment, `delete_workspace` to take it away.
+- **Environment**: `create_environment`, `update_environment` (some variables by name),
+  `delete_environment`. A secret goes with `secret: true` and no value.
+- **Doc**: `create_doc`, `update_doc`, `delete_doc`: markdown pages of a workspace, such as a
+  getting started.
+- **Globals**: `get_globals` and `update_globals`, the variables every workspace of an origin
+  shares.
+- **GraphQL schema**: `list_graphql_schemas`, `save_graphql_schema`, `delete_graphql_schema`. A
+  saved one goes by its id in `schema` of a GraphQL request or connection.
+- **Move or reorder**: `move_node` takes a collection, folder or item to another place.
 
 ## No tool for these
 
 The person does them in the app: say where and what, with exact names. For a new workspace, a
-[workspace file](references/workspace-file.md) carries the first four, never the value of a secret.
+[workspace file](references/workspace-file.md) never carries the value of a secret.
 
-- Make a workspace, an environment or a variable. Type the value of a secret.
-- Rename, move or reorder a collection or folder. Set its auth, headers, variables or scripts.
-- Write a doc. Save a GraphQL schema.
-- Request: settings (timeout, redirects, TLS) and examples. Connection, in its **Settings**: retry,
-  keepalive, handshake. An update leaves them as they are.
+- Type the value of a secret.
 - Connect, and send a message or GraphQL operation of Realtime.
 - Approve a script.
 
@@ -158,10 +169,22 @@ API document exists: import it. Never retype it request by request.
 
 `prune` deletes what the document no longer has: only when the person asks. What a person edited since is never pruned; it comes back `kept-out` as `edited`.
 
+## Export
+
+Contract out of Mandor: export it. Never write the document by hand.
+
+- MCP `export_document`; CLI `mandor export "Payments" --format openapi --out openapi.json`.
+- `path` absolute. A file there stays unless `overwrite: true`. `.json` writes JSON, else YAML.
+- OpenAPI from Request, AsyncAPI from Realtime.
+- `variables: "keep"` (default) leaves `{{name}}`; `"resolve"` writes the values of the
+  environment. A secret is never written.
+- Report `operations`, and name what is in `notWritten`, `partly` and `leftAsVariables`.
+
 ## Run
 
 - MCP `send_request`: one request, with `response`, its body cut at 32 KB (`truncated`).
   `run_collection`: a collection or folder, in the order of the app, no bodies.
+- MCP `test_connection`: a Realtime connection, the messages in `send`, every frame back.
 - CLI `mandor run "Payments/Orders" --env Staging --json`. Also `--tags`, `--bail`, `--strict`,
   `--no-scripts`, `--var name=value`. Exit 0: nothing failed. 1: something failed. 2: wrong command or
   address. 130: cut.
@@ -202,7 +225,7 @@ again. Without any, tools read and write, and nothing is sent.
 
 | Flag                  | Opens                                                           | Without it                                  |
 | --------------------- | --------------------------------------------------------------- | ------------------------------------------- |
-| `--allow-execute`     | `send_request`, `run_collection`                                | Those two tools do not exist                |
+| `--allow-execute`     | `send_request`, `run_collection`, `test_connection`             | Those tools do not exist                    |
 | `--allow-secrets-env` | Values from `MANDOR_VAR_<NAME>` of the server, secrets included | A secret goes out as the literal `{{name}}` |
 | `--allow-scripts`     | Scripts and tests of what is sent                               | No test runs: everything is unverified      |
 

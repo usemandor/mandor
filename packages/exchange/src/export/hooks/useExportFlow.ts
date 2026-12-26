@@ -1,6 +1,6 @@
 import type { InteropScope } from '@mandor/interop-core';
 import { useShellStore } from '@mandor/shell';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
 import type { ExportChoices } from '../components/dialog/ExportFormatMenu.js';
@@ -27,9 +27,12 @@ export type ExportFlow = {
     /** Reads what would leave; the collection is the route a collection door was opened on. */
     load: (collection?: string) => Promise<void>;
     reading: boolean;
+    /** Whether each `{{name}}` leaves as its value instead of as it is written. */
+    resolve: boolean;
     save: () => void;
     /** Another format leaves other things out, so choosing it reads the outline again. */
     setFormat: (format: string) => Promise<void>;
+    setResolve: (resolve: boolean) => void;
     /** The line that holds everything that may leave. */
     top: ChoiceNode;
     /** The export was asked for and has not ended. */
@@ -49,6 +52,7 @@ export function useExportFlow(
 ): ExportFlow {
     const activeWorkspaceId = useShellStore((state) => state.activeWorkspaceId);
     const marks = useExportMarks();
+    const [resolve, setResolve] = useState(false);
     const outline = useOutlineRead({
         formats,
         onClose,
@@ -75,6 +79,7 @@ export function useExportFlow(
         format: outline.format,
         onClose: shut,
         reading: outline.reading,
+        resolve,
         scope,
         shown: outline.shown,
     });
@@ -91,6 +96,7 @@ export function useExportFlow(
             outline.reset();
             marks.reset();
             start.reset();
+            setResolve(false);
 
             if (activeWorkspaceId === null) {
                 return;
@@ -103,6 +109,7 @@ export function useExportFlow(
             });
         },
         reading: outline.reading,
+        resolve,
         save: start.start,
         setFormat: async (format) => {
             const asked = outline.asked();
@@ -111,6 +118,7 @@ export function useExportFlow(
                 await outline.read({ ...asked, format });
             }
         },
+        setResolve,
         top,
         writing: start.writing,
     };
