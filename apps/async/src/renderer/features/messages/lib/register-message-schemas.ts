@@ -13,9 +13,8 @@ import type { MessageKind } from '../../../composer/composed-kind.js';
 import { onItemWritten } from '../../../composer/item-written.js';
 import { messagesStore } from '../messages-store.js';
 import type { HeldMessage } from './held-message.js';
-import { loadMessage } from './load-message.js';
+import { loadMessage, reloadMessage } from './load-message.js';
 import { MESSAGE_KINDS } from './message-kinds.js';
-import { reloadMessage } from './reload-message.js';
 
 /**
  * Teaches the activity timeline which message owns a channel or an event, and what schema it

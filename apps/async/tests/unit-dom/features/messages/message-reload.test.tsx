@@ -12,7 +12,7 @@ import {
     flushPendingMessageWrite,
     scheduleMessageWrite,
 } from '../../../../src/renderer/features/messages/lib/pending-message-write.js';
-import { reloadMessage } from '../../../../src/renderer/features/messages/lib/reload-message.js';
+import { reloadMessage } from '../../../../src/renderer/features/messages/lib/load-message.js';
 import { messagesStore } from '../../../../src/renderer/features/messages/messages-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 

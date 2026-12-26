@@ -12,7 +12,7 @@ import {
     flushPendingOperationWrite,
     scheduleOperationWrite,
 } from '../../../../src/renderer/features/operations/lib/pending-operation-write.js';
-import { reloadOperation } from '../../../../src/renderer/features/operations/lib/reload-operation.js';
+import { reloadOperation } from '../../../../src/renderer/features/operations/lib/load-operation.js';
 import { operationsStore } from '../../../../src/renderer/features/operations/operations-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 
