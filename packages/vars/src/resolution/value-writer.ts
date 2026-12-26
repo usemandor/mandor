@@ -6,6 +6,7 @@ import {
     type Variable,
 } from '@mandor/schema';
 
+import { DYNAMIC_NAMES } from '../dynamic/dynamic-names.js';
 import { composeScope } from './compose-scope.js';
 import { resolutionBudget, resolveText } from './resolve-text.js';
 
@@ -24,6 +25,8 @@ export type ValueWriter = {
     at: (place: PlaceVariables) => (text: string) => string;
     /** The names left as written so far: secret, switched off or defined nowhere. */
     unwritten: () => string[];
+    /** The names left as written so far since each send makes their value anew, as `$uuid`. */
+    generated: () => string[];
 };
 
 export type ValueWriterInput = {
@@ -50,6 +53,8 @@ export function valueWriter({
     );
     const budget = resolutionBudget();
     const left = new Set<string>();
+    const made = new Set<string>();
+    const anew: ReadonlySet<string> = new Set(DYNAMIC_NAMES);
 
     const told = (variables: readonly PlainVariable[]) =>
         Object.fromEntries(
@@ -85,12 +90,12 @@ export function valueWriter({
             const resolved = resolveText(text, scope, { budget });
 
             resolved.missing.forEach(({ name }) => {
-                left.add(name);
+                (anew.has(name) ? made : left).add(name);
             });
 
             return resolved.text;
         };
     };
 
-    return { at, unwritten: () => [...left].sort() };
+    return { at, unwritten: () => [...left].sort(), generated: () => [...made].sort() };
 }

@@ -81,7 +81,7 @@ async function exportDocument(context: McpContext, input: Input) {
     }
 
     const found = await findWorkspace(context, input.workspace);
-    const { files, unwritten, format, data } = await exportFiles(
+    const { files, unwritten, generated, format, data } = await exportFiles(
         { found, path: null },
         {
             format: input.format,
@@ -113,6 +113,7 @@ async function exportDocument(context: McpContext, input: Input) {
         bytes: written.reduce((total, { text }) => total + Buffer.byteLength(text), 0),
         ...exportReport(data, format),
         ...(unwritten.length === 0 ? {} : { leftAsVariables: unwritten }),
+        ...(generated.length === 0 ? {} : { madeOnEverySend: generated }),
     };
 }
 

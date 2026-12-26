@@ -9,9 +9,15 @@ export type ExportValues = {
     written: (data: WorkspaceData) => WorkspaceData;
     /** The names that stayed as written for want of a value to write, once `written` ran. */
     unwritten: () => string[];
+    /** The names that stayed as written since each send makes their value anew. */
+    generated: () => string[];
 };
 
-const AS_KEPT: ExportValues = { written: (data) => data, unwritten: () => [] };
+const AS_KEPT: ExportValues = {
+    written: (data) => data,
+    unwritten: () => [],
+    generated: () => [],
+};
 
 /**
  * What `--variables` says of the `{{name}}` of a workspace. `resolve` writes the values of the
@@ -39,5 +45,6 @@ export function exportValues(
     return {
         written: (scoped) => workspaceWithValues(scoped, writer.at),
         unwritten: writer.unwritten,
+        generated: writer.generated,
     };
 }

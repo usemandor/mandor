@@ -21,6 +21,7 @@ const ANSWER = z.object({
     notWritten: LEFT_OUT,
     partly: LEFT_OUT,
     leftAsVariables: z.array(z.string()).optional(),
+    madeOnEverySend: z.array(z.string()).optional(),
 });
 
 beforeEach(async () => {
@@ -66,6 +67,22 @@ describe('exporting a document from an agent', () => {
         expect(text).toContain(fixture.origin);
         expect(text).not.toContain(SECRET);
         expect(answer.leftAsVariables).toEqual(['token']);
+    });
+
+    it('names what is made on every send', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            method: 'POST',
+            url: '{{baseUrl}}/size',
+            headers: [{ key: 'X-Id', value: '{{$uuid}}', enabled: true }],
+            body: { type: 'json', content: '{"size": {{pageSize}}}' },
+        });
+
+        const resolved = await exported({ variables: 'resolve' });
+
+        expect(resolved.madeOnEverySend).toEqual(['$uuid']);
+        expect(resolved.leftAsVariables).not.toContain('$uuid');
+        expect(await readFile(path, 'utf8')).toContain('{{$uuid}}');
     });
 
     it('never writes over a file that is there unless asked to', async () => {

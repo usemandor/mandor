@@ -97,3 +97,14 @@ describe('writing the values of variables into texts that leave', () => {
         expect(writer.at(WHOLE)('a \\{{literal}} brace')).toBe('a \\{{literal}} brace');
     });
 });
+
+describe('a value made anew on every send', () => {
+    it('stays written, so a document is the same each time, and is named apart', () => {
+        const writer = valueWriter({ environments: [], environmentId: null, globals: [] });
+        const text = '{{$uuid}} {{$timestamp}} {{$randomInt}} {{gone}}';
+
+        expect(writer.at(WHOLE)(text)).toBe(text);
+        expect(writer.generated()).toEqual(['$randomInt', '$timestamp', '$uuid']);
+        expect(writer.unwritten()).toEqual(['gone']);
+    });
+});

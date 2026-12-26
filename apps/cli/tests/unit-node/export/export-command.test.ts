@@ -42,6 +42,26 @@ describe('mandor export', () => {
         expect(err.text()).toBe('');
     });
 
+    it('tells on stderr what stayed written since each send makes it anew', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            method: 'POST',
+            url: '{{baseUrl}}/size',
+            headers: [{ key: 'X-Id', value: '{{$uuid}}', enabled: true }],
+            body: { type: 'json', content: '{"size": {{pageSize}}}' },
+        });
+
+        const resolved = await run(
+            'Payments/Orders',
+            '--format',
+            'openapi',
+            '--variables',
+            'resolve',
+        );
+
+        expect(resolved.err.text()).toContain('made anew on every send: $uuid');
+    });
+
     it('writes the file --out names, and tells on stderr where it went', async () => {
         const file = join(dir, 'contracts', 'orders.yaml');
         const { code, out, err } = await run(

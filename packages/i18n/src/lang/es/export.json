@@ -95,5 +95,5 @@
     "title": "Exportar",
     "tree": "Lo que va a salir",
     "variables": "Interpretar variables",
-    "variablesHelp": "Con el entorno activo. Los secretos y las variables sin valor se quedan como están escritos."
+    "variablesHelp": "Con el entorno activo. Los secretos, las variables sin valor y las que se generan en cada envío se quedan como están escritos."
 }

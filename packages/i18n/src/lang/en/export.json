@@ -95,5 +95,5 @@
     "title": "Export",
     "tree": "What would leave",
     "variables": "Resolve variables",
-    "variablesHelp": "With the environment in use. Secrets, and variables with no value, stay as written."
+    "variablesHelp": "With the environment in use. Secrets, variables with no value and those made anew on every send stay as written."
 }

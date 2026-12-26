@@ -44,6 +44,8 @@ export type Exported = {
     files: ExportFile[];
     /** The names `--variables resolve` left as written, for want of a value to write. */
     unwritten: string[];
+    /** The names it left as written since each send makes their value anew, as `$uuid`. */
+    generated: string[];
     format: InteropFormat;
     /** What was written: the workspace as it was cut and tailored. */
     data: WorkspaceData;
@@ -156,5 +158,11 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
         text: textOf(redactedDocument(file.document, [])),
     }));
 
-    return { files, unwritten: values.unwritten(), format, data: tailored };
+    return {
+        files,
+        unwritten: values.unwritten(),
+        generated: values.generated(),
+        format,
+        data: tailored,
+    };
 }
