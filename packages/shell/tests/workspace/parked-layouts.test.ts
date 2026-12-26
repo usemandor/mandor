@@ -45,11 +45,12 @@ describe('the arrangements set aside', () => {
         expect(closed['billing']?.closedTabs.map(({ tab }) => tab.resource)).toEqual([MOVED]);
     });
 
-    it('lets go of a resource that is gone, open or closed', () => {
+    it('marks the open tab of a resource that is gone, and forgets the closed one', () => {
         const open = parkedRemoved(payments.parked, AWAY);
         const closed = parkedRemoved(payments.parked, SHUT);
 
-        expect([...openTabIds({ ...payments, parked: open })]).toEqual(['a']);
+        expect([...openTabIds({ ...payments, parked: open })]).toEqual(['a', 'b']);
+        expect(open['billing']?.resources[AWAY]?.missing).toBe(true);
         expect(closed['billing']?.closedTabs).toEqual([]);
     });
 });
