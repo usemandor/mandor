@@ -20,6 +20,7 @@ export type ScriptEventsDeps = {
     /** Where what the scripts said goes. */
     say: (note: EventNote) => void;
     limits?: (MessageQueueDeps['limits'] & { socketSendsPerSecond?: number }) | undefined;
+    noteMs?: MessageQueueDeps['noteMs'];
 };
 
 /** The scripts that run while a socket lives, fed by what the port reports. */
@@ -88,6 +89,7 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
         say: deps.say,
         runLimits: deps.scripts?.scripts.runLimits,
         limits: deps.limits,
+        noteMs: deps.noteMs,
     });
 
     function ended(connectionId: string): void {

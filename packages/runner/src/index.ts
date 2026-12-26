@@ -140,7 +140,12 @@ export {
     type ConnectionScriptDeps,
     scriptsBeforeConnect,
 } from './socket/before-connect.js';
-export { type ConnectionEvent, type EventNote, noteOfChain } from './socket/event-note.js';
+export {
+    type ConnectionEvent,
+    type EventNote,
+    mergeNotes,
+    noteOfChain,
+} from './socket/event-note.js';
 export { GraphqlConnectionParamsError } from './socket/graphql-connection-params-error.js';
 export type { OpenedSocket } from './socket/opened-socket.js';
 export {

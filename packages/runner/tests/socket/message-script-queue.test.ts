@@ -213,6 +213,20 @@ describe('the queue of a connection', () => {
         queue.closeAll();
     });
 
+    it('says each run as it ends when nothing is gathered', async () => {
+        const { run, letGo } = heldRuns();
+        const queue = newMessageScriptQueue({ run, say, noteMs: 0 });
+
+        letGo();
+        queue.push('echo', { data: 'a' });
+        queue.push('echo', { data: 'b' });
+        await queue.idle('echo');
+
+        expect(notes).toHaveLength(2);
+        expect(lines()).toEqual(['a', 'b']);
+        queue.closeAll();
+    });
+
     it('says when a script ran without the text of a frame too large for it', async () => {
         const { run, letGo } = heldRuns();
         const queue = newMessageScriptQueue({ run, say, limits: { payloadBytes: 2 } });

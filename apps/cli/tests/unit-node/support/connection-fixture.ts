@@ -64,6 +64,18 @@ export const REPORT = z.object({
             operationId: z.string().optional(),
         }),
     ),
+    passed: z.boolean(),
+    verified: z.boolean(),
+    failure: z.string().nullable(),
+    tests: z.array(
+        z.object({
+            event: z.string(),
+            name: z.string(),
+            passed: z.boolean(),
+            message: z.string().optional(),
+        }),
+    ),
+    testsOmitted: z.number().optional(),
     ended: z.string().optional(),
     closure: CLOSURE.optional(),
     skippedScripts: z.array(z.string()).optional(),
