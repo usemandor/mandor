@@ -1,7 +1,7 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { failure, success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
-import { createLocalOrigin, createOrigin } from '@mandor/schema';
+import { createOrigin } from '@mandor/schema';
 import { bridge, pageViewStore, setPageShape, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
@@ -11,10 +11,9 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OriginsPanel } from '../src/components/panel/OriginsPanel.js';
+import { entryNames, filterBy, LOCAL, pickState, TEAM } from './support/origins-page.js';
 
 const fakeBridge = bridge as FakeBridge;
-const LOCAL = createLocalOrigin('Local');
-const TEAM = createOrigin({ id: 'team', name: 'Team', url: 'https://github.com/team/api.git' });
 
 function Wrapper({ children }: { children: ReactNode }) {
     return (
@@ -46,19 +45,6 @@ function rowMenuOf(name: string): void {
     });
 }
 
-function search(value: string): void {
-    const field = screen.getByRole('searchbox', { name: 'Filter' });
-
-    field.textContent = value;
-    fireEvent.input(field);
-}
-
-function entryNames(): (string | null)[] {
-    return screen
-        .getAllByRole('listitem')
-        .map((entry) => entry.querySelector('[data-part="entry-name"]')?.textContent ?? null);
-}
-
 /** The panel lists and checks as it opens; the flush lets those answers land inside act. */
 async function panel(onSwitch = vi.fn()): Promise<void> {
     render(<OriginsPanel onSwitch={onSwitch} />, { wrapper: Wrapper });
@@ -83,12 +69,12 @@ describe('the origins panel', () => {
 
     it('narrows by name or address, says how many are left and offers the way back', async () => {
         await panel();
-        search('TEAM/API');
+        filterBy('TEAM/API');
 
         expect(entryNames()).toEqual(['Team']);
         expect(screen.getByText('1 of 2 origins')).toBeVisible();
 
-        search('nothing like it');
+        filterBy('nothing like it');
 
         expect(screen.getByText('No origins match the filter')).toBeVisible();
 
@@ -103,16 +89,7 @@ describe('the origins panel', () => {
         );
 
         await panel();
-        fireEvent.pointerDown(screen.getByRole('combobox', { name: 'State' }), {
-            button: 0,
-            ctrlKey: false,
-            pointerType: 'mouse',
-        });
-        await act(() => {
-            fireEvent.click(screen.getByRole('option', { name: 'No response' }));
-
-            return Promise.resolve();
-        });
+        await pickState('No response');
 
         expect(entryNames()).toEqual(['Team']);
     });
@@ -139,6 +116,17 @@ describe('the origins panel', () => {
             expect(check).toHaveBeenCalledWith({ id: 'team', attended: false });
             expect(screen.getByText('Reachable')).toBeVisible();
         });
+
+        // An agent can add one while the page is open: it is checked as it arrives.
+        const ops = createOrigin({ id: 'ops', name: 'Ops', url: 'https://example.invalid/o.git' });
+
+        await act(() => {
+            shellStore.getState().setOrigins([LOCAL, TEAM, ops]);
+
+            return Promise.resolve();
+        });
+
+        expect(check).toHaveBeenCalledWith({ id: 'ops', attended: false });
     });
 
     /** Opening the page asks nobody to sign in; whoever checks an origin is there to do it. */
@@ -320,7 +308,7 @@ describe('the origins panel of a tab that another one covered', () => {
 
         const first = await open();
 
-        search('TEAM/API');
+        filterBy('TEAM/API');
         tab.away(first.unmount);
         await open();
 

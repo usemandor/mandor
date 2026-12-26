@@ -17,6 +17,7 @@ import {
     rememberOrigin,
     type StoredOrigin,
     toOrigin,
+    watchOrigins,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
@@ -26,6 +27,7 @@ import { setActiveOrigin } from './active-origin.js';
 import {
     announceImport,
     isFollowing,
+    announceOrigins,
     openOriginRuntime,
     openSyncState,
     originReady,
@@ -58,7 +60,13 @@ export function registerOriginHandlers(ipc: HandlerIpc, deps: OriginHandlerDeps)
     );
     ipc.handle(CHANNELS.originSwitch, (_event, raw) => switchTo(deps, raw));
 
+    // An agent adds origins from its own process: the window learns of them as they are written.
+    const listed = watchOrigins(deps.userDataDir, announceOrigins, (error) => {
+        deps.logger.log('warn', `origins added outside the app will not be seen: ${String(error)}`);
+    });
+
     return () => {
+        listed.dispose();
         ipc.removeHandler(CHANNELS.originAdd);
         ipc.removeHandler(CHANNELS.originCheck);
         ipc.removeHandler(CHANNELS.originEmpty);

@@ -5,6 +5,7 @@ import { batchPaths } from './batch-paths.js';
 import type { DiskChange } from './disk-change.js';
 import { diskChangesOf } from './disk-changes-of.js';
 import { repoPathOfEvent } from './repo-path-of-event.js';
+import { watcherOrNone, type Blind } from './watcher-or-none.js';
 
 /** What the app owns and what git owns. A change in there is not a change to the repo. */
 const IGNORED = ['.mandor', '.git'];
@@ -20,9 +21,6 @@ export type RepoWatcher = {
 };
 
 type Report = (event: string, path: string) => void;
-
-/** Told when a watch could not be had or was lost: changes made outside go unseen from then on. */
-type Blind = (error: unknown) => void;
 
 /**
  * Watches a repo for changes made outside the app. It emits what happened to each path, never
@@ -134,17 +132,6 @@ function workspacesWatch(
     reopen();
 
     return { close, reopen };
-}
-
-/** The watcher, or none when the system refuses it. */
-function watcherOrNone(open: () => FSWatcher, onBlind: Blind): FSWatcher | null {
-    try {
-        return open();
-    } catch (error) {
-        onBlind(error);
-
-        return null;
-    }
 }
 
 /**

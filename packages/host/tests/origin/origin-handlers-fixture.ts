@@ -62,15 +62,17 @@ export async function setupOriginHandlers(localRepo: RepoCopy): Promise<OriginHa
 
     const ipc = spyIpc();
     const scriptVariables = createScriptVariables();
+
+    await localRepo(localRoot);
+    // Listed before anybody watches the list, as the app does: the origin is no news later.
+    await rememberOrigin(userData, { id: 'local', name: 'Local', kind: 'local', root: localRoot });
+
     const dispose = registerOriginHandlers(ipc, {
         repoFolder: 'realtime',
         userDataDir: userData,
         scriptVariables,
         ...silentReporting(),
     });
-
-    await localRepo(localRoot);
-    await rememberOrigin(userData, { id: 'local', name: 'Local', kind: 'local', root: localRoot });
 
     const exists = (...segments: string[]): Promise<boolean> =>
         stat(join(...segments)).then(

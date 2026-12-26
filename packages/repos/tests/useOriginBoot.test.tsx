@@ -1,5 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { failure, success, type OpenedOrigin, type Result } from '@mandor/ipc';
+import type { FakeBridge } from '@mandor/ipc/testing';
 import { createLocalOrigin, createOrigin, createRepo, type Origin } from '@mandor/schema';
 import { bridge, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
@@ -76,6 +77,23 @@ describe('opening the origin the window starts in', () => {
 
         expect(open).not.toHaveBeenCalled();
         expect(adopt).not.toHaveBeenCalled();
+    });
+
+    it('lists the origins again when another process adds one', async () => {
+        const list = vi.spyOn(bridge.origin, 'list').mockResolvedValue(success([LOCAL]));
+
+        shellStore.setState({ activeOriginId: LOCAL.id });
+        boot(vi.fn(() => Promise.resolve()));
+        await waitFor(() => {
+            expect(shellStore.getState().origins).toEqual([LOCAL]);
+        });
+
+        list.mockResolvedValue(success([LOCAL, TEAM]));
+        (bridge as FakeBridge).emitRepoChanged({ changes: [{ area: 'origins' }] });
+
+        await waitFor(() => {
+            expect(shellStore.getState().origins).toEqual([LOCAL, TEAM]);
+        });
     });
 
     /** Nothing here blocks the window: it stays as the app settles it, and says why. */

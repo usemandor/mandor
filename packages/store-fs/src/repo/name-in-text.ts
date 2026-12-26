@@ -12,6 +12,8 @@ const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string
     repo: (text) => nameOfYaml(text),
     // The file carries no name of its own: it is the one of its kind in the origin.
     globals: () => 'Globals',
+    // The list of origins is no file of a repo, so no path ever names it.
+    origins: () => '',
     workspace: (text) => nameOfYaml(text),
     collections: (text) => nameOfYaml(text),
     doc: (text, entity) => titleOfDoc(text, entity.name),

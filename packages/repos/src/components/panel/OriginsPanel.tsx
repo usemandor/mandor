@@ -70,18 +70,23 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
             listOrigins().then((result) => {
                 if (result.ok) {
                     shellStore.getState().setOrigins(result.value);
-                    result.value.forEach((origin) => {
-                        if (origin.kind !== 'local' && !asked.current.has(origin.id)) {
-                            asked.current.add(origin.id);
-                            check(origin, false);
-                        }
-                    });
                 }
             }),
         );
-    }, [asked, check]);
+    }, []);
 
     useEffect(refresh, [refresh]);
+
+    useEffect(() => {
+        const unasked = origins.filter(
+            (origin) => origin.kind !== 'local' && !asked.current.has(origin.id),
+        );
+
+        for (const origin of unasked) {
+            asked.current.add(origin.id);
+            check(origin, false);
+        }
+    }, [asked, check, origins]);
 
     const { actions, adding, emptying, removing, renamingId } = useOriginActions({
         activeOriginId,
