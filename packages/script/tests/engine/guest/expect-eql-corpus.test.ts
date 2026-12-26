@@ -116,7 +116,7 @@ describe('eql of the guest: corpus of edge cases', () => {
             [
                 'a Map is equal only to itself',
                 'mandor.expect(new Map()).to.eql(new Map())',
-                fails('expected {} to deeply equal {}'),
+                fails('expected [] to deeply equal []'),
             ],
             ['the same Map', 'const m = new Map(); mandor.expect(m).to.eql(m)', HOLDS],
             [

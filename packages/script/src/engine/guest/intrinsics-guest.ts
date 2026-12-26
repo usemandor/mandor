@@ -28,6 +28,8 @@ const I = {
     fromCharCode: String.fromCharCode,
     fromCodePoint: String.fromCodePoint,
     toText: String,
+    Number,
+    isSafeInteger: Number.isSafeInteger,
     push: uncurry(Array.prototype.push),
     pop: uncurry(Array.prototype.pop),
     join: uncurry(Array.prototype.join),

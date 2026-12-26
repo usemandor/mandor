@@ -116,7 +116,9 @@ Plugins, `should`, `assert` and the rest of chai are not there: a word of theirs
 ### `console`
 
 `console.log`, `info`, `warn` and `error`. Lines go to the console panel, opened from the status
-bar. Each line is cut at 4 KiB, and all the output of a run at 1 MiB, with a mark.
+bar. Each line is cut at 4 KiB, and all the output of a run at 1 MiB, with a mark. An object is
+written as JSON; a `Map` as the list of its entries, a `Set` as the list of its items, and a regex
+and a `BigInt` as they read.
 
 ### `atob`, `btoa`, `URLSearchParams`
 
