@@ -151,6 +151,32 @@ describe('the command palette', () => {
         expect(document.activeElement).toBe(origin);
     });
 
+    it('leaves the focus where the command that ran put it', () => {
+        UNREGISTER.push(
+            registerCommand({
+                icon: 'doc',
+                id: 'search.focus',
+                title: 'commands:searchWorkspace',
+                category: 'commands:categoryGroup',
+                run: () => {
+                    screen.getByRole('textbox', { name: 'Elsewhere' }).focus();
+                },
+            }),
+        );
+        render(
+            <>
+                <input aria-label="Elsewhere" />
+                <Harness />
+            </>,
+            { wrapper: Wrapper },
+        );
+        openPalette();
+        type('Search workspace');
+        press('Enter');
+
+        expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Elsewhere' }));
+    });
+
     it('hangs as a solid panel that says it is open, with lines as tall as a control', () => {
         render(<Harness />, { wrapper: Wrapper });
         openPalette();

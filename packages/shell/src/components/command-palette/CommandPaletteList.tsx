@@ -36,7 +36,7 @@ export function CommandPaletteList({ active, onClose, onRun, recent }: CommandPa
     // The focus never leaves the field: aria-activedescendant names the row the arrows reached.
     const activeRow = activeId === undefined ? undefined : paletteRowId(listId, activeId);
 
-    useFocusReturn(FIELD_ID, active);
+    const giveFocusBack = useFocusReturn(FIELD_ID, active);
 
     function run(command: NamedCommand | undefined): void {
         if (command === undefined) {
@@ -45,6 +45,8 @@ export function CommandPaletteList({ active, onClose, onRun, recent }: CommandPa
 
         onRun(command.id);
         onClose();
+        // Before the command: one that puts the focus somewhere of its own keeps it there.
+        giveFocusBack();
         command.run(shellStore.getState());
     }
 
