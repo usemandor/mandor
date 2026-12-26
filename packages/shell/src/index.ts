@@ -61,6 +61,8 @@ export { syncNoticeOf, type SyncNotice } from './sync-notice.js';
 export { createPendingWrites, settlePendingWrites } from './writes/pending-writes.js';
 export { createLatestRead } from './repo/latest-read.js';
 export { createLatestReadPerKey } from './repo/latest-read-per-key.js';
+export { createLatestWorkspaceRead } from './repo/latest-workspace-read.js';
+export { otherWorkspaceIsOpen } from './workspace/other-workspace-is-open.js';
 export { forgetScripts, onScriptsForgotten } from './script/forget-scripts.js';
 export { saveOnClose } from './writes/save-on-close.js';
 export { selectConflictFor, selectConflicts } from './conflicts.slice.js';

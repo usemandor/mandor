@@ -58,6 +58,17 @@ describe('reading the connections again because their files changed on disk', ()
         expect(calls).toEqual(['update', 'list']);
     });
 
+    /** A write of the workspace left behind lists its connections again, last of all. */
+    it('leaves the open workspace alone when another is read again', async () => {
+        const other = fakeConnection('other', 'Other');
+
+        connectionsStore.getState().setConnections([other]);
+
+        await reloadConnections({ workspaceId: 'left' });
+
+        expect(connectionsStore.getState().connections).toEqual([other]);
+    });
+
     it('only reads when nothing was typed', async () => {
         await reloadConnections(SCOPE);
 

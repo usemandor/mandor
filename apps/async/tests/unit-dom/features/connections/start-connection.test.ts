@@ -97,6 +97,27 @@ describe('starting a connection', () => {
         expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: 'New connection 2' }));
     });
 
+    it('puts nothing on screen once the window moved to another workspace', async () => {
+        const fakeBridge = window.mandor as FakeBridge;
+        const create = fakeBridge.connection.create.bind(fakeBridge.connection);
+
+        vi.spyOn(fakeBridge.connection, 'create').mockImplementation((request) => {
+            shellStore.setState({ activeWorkspaceId: 'other' });
+
+            return create(request);
+        });
+
+        await startConnection({
+            name: 'New connection',
+            notify: () => undefined,
+            scope: SCOPE,
+            transport: 'websocket',
+        });
+
+        expect(connectionsStore.getState().connections).toEqual([]);
+        expect(selectTabs(shellStore.getState())).toEqual([]);
+    });
+
     it('says nothing when there is no workspace to write in', async () => {
         const fakeBridge = window.mandor as FakeBridge;
         const create = vi.spyOn(fakeBridge.connection, 'create');

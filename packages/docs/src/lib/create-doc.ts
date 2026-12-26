@@ -1,6 +1,6 @@
 import { freeName } from '@mandor/schema';
 
-import { bridge } from '@mandor/shell';
+import { bridge, otherWorkspaceIsOpen } from '@mandor/shell';
 import { docsStore } from '../docs-store.js';
 
 import { loadDocs } from './load-docs.js';
@@ -25,6 +25,11 @@ export async function createDoc(workspaceId: string, title: string): Promise<voi
     }
 
     await loadDocs(workspaceId);
+
+    if (otherWorkspaceIsOpen(workspaceId)) {
+        return;
+    }
+
     openDoc(workspaceId, result.value);
     docsStore.getState().nameJustMade(result.value);
 }

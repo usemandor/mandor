@@ -1,6 +1,6 @@
 import { success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
+import { bridge, shellStore } from '@mandor/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
@@ -13,6 +13,7 @@ function item(name: string): CollectionNode {
 afterEach(() => {
     vi.restoreAllMocks();
     collectionStore.getState().reset();
+    shellStore.getState().reset();
 });
 
 describe('loadCollection', () => {
@@ -35,6 +36,21 @@ describe('loadCollection', () => {
         await opened;
         answers.get('left')?.([item('left')]);
         await left;
+
+        expect(collectionStore.getState().nodes.map((node) => node.name)).toEqual(['opened']);
+    });
+
+    /** A write of the workspace left behind reads its tree again, last of all. */
+    it('leaves the open workspace alone when another is read again after it', async () => {
+        vi.spyOn(bridge.collections, 'tree').mockImplementation(({ workspaceId }) =>
+            Promise.resolve(success([item(workspaceId)])),
+        );
+        shellStore.setState({ activeWorkspaceId: 'opened' });
+
+        const opened = loadCollection('opened');
+        const left = loadCollection('left');
+
+        await Promise.all([opened, left]);
 
         expect(collectionStore.getState().nodes.map((node) => node.name)).toEqual(['opened']);
     });

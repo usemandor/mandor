@@ -2,8 +2,8 @@ import type { CoreBridge, EnvironmentChanges } from '@mandor/ipc';
 import type { Environment, Variable } from '@mandor/schema';
 import {
     bridge as rendererBridge,
-    createLatestRead,
     createLatestReadPerKey,
+    createLatestWorkspaceRead,
     scopeToOrigin,
 } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
@@ -57,8 +57,8 @@ function actionsFor(
     get: () => EnvStore,
 ): EnvActions & ScriptVariableActions {
     const scripted = scriptVariableActions(bridge, set, get);
-    // The list, the active ones and the variables on screen are of the workspace asked for last.
-    const ask = createLatestRead();
+    // The list, the active ones and the variables on screen are of the open workspace.
+    const ask = createLatestWorkspaceRead();
     const askList = createLatestReadPerKey();
 
     /**
@@ -127,7 +127,7 @@ function actionsFor(
             return result.value.id;
         },
         load: async (workspaceId) => {
-            const latest = ask();
+            const latest = ask(workspaceId);
             const latestList = askList(workspaceId);
             const [listed, active, preset, globals] = await Promise.all([
                 bridge.environment.list({ workspaceId }),
