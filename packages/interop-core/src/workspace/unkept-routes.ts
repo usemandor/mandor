@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { folderId, itemId } from './outline-ids.js';
 import type { OutlineLoss } from './outline-kind.js';
-import { pathOfUrl } from './path-of-url.js';
+import { splitUrl } from './split-url.js';
 import { sentBodyOf } from './unkept-of-item.js';
 import type { RoutesRule } from './unkept-parts.js';
 import type { WorkspaceFolderNode } from './workspace-data.js';
@@ -33,7 +33,7 @@ function folderEntries(holder: string, level: WorkspaceFolderNode): Entry[] {
 function routeOf(item: CollectionItem): { method: string; key: string } {
     const { method, url } = routeSchema.parse(sentBodyOf(item));
 
-    return { method: method.toLowerCase(), key: `${method.toLowerCase()} ${pathOfUrl(url)}` };
+    return { method: method.toLowerCase(), key: `${method.toLowerCase()} ${splitUrl(url).path}` };
 }
 
 /**

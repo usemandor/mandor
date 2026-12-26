@@ -21,17 +21,21 @@ const NO_SERVER: InteropServer = {
 
 /**
  * One environment per server the document offers: the address as `baseUrl`, a variable for each
- * `{name}` the address takes, and an empty one for each thing the auth will ask for, so the person
- * sees what is left to fill. No variable is secret: the mark is the person's to put.
+ * `{name}` the address takes, what the servers of its operations named after it say, and an empty
+ * one for each thing the auth will ask for, so the person sees what is left to fill. No variable is
+ * secret: the mark is the person's to put.
  */
 export function environmentResourcesOf(document: InteropDocument): ImportResource[] {
     const servers = document.servers.length === 0 ? [NO_SERVER] : document.servers;
     const asked = authVariablesOf(document);
     const routes: string[] = [];
+    const names = new Set(servers.map((server) => server.name));
+    const own = document.operations.flatMap((operation) => operation.http?.servers ?? []);
 
     return servers.map((server) => {
         const route = slugFor(server.name, routes, 'environment');
-        const variables = variablesOf(server, asked);
+        const theirs = own.filter((each) => each.name === server.name || !names.has(each.name));
+        const variables = variablesOf(server, theirs, asked);
 
         routes.push(route);
 
@@ -51,20 +55,47 @@ export function environmentResourcesOf(document: InteropDocument): ImportResourc
     });
 }
 
-function variablesOf(server: InteropServer, asked: readonly string[]): Variable[] {
+function variablesOf(
+    server: InteropServer,
+    own: readonly InteropServer[],
+    asked: readonly string[],
+): Variable[] {
     const entries: [string, string][] = [
-        ['baseUrl', server.url.replace(/\{([^{}]+)\}/gu, '{{$1}}')],
-        ...Object.entries(server.variables).map(([name, variable]): [string, string] => [
-            name,
-            variable.default,
-        ]),
+        ['baseUrl', asVariables(server.url)],
+        ...defaultsOf(server),
+        ...own.flatMap(writtenEntriesOf),
         ...asked.map((name): [string, string] => [name, '']),
     ];
-    const unique = entries.filter(
-        ([name], index) => entries.findIndex(([each]) => each === name) === index,
+    // A variable that says only its own name says nothing, and would answer for itself for ever.
+    const said = entries.filter(([name, value]) => value !== `{{${name}}}`);
+    const unique = said.filter(
+        ([name], index) => said.findIndex(([each]) => each === name) === index,
     );
 
     return unique.map(([name, value]) => ({ name, value, enabled: true, secret: false }));
+}
+
+/** What a server Mandor wrote for one operation gives to the variables its url was written with. */
+function writtenEntriesOf(server: InteropServer): [string, string][] {
+    const written = server.extras['x-mandor-url'];
+
+    if (typeof written !== 'string') {
+        return [];
+    }
+
+    const single = /^\{\{([^\s{}]+)\}\}$/u.exec(written)?.[1];
+    const address: [string, string][] =
+        single === undefined ? [] : [[single, asVariables(server.url)]];
+
+    return [...address, ...defaultsOf(server)];
+}
+
+function defaultsOf(server: InteropServer): [string, string][] {
+    return Object.entries(server.variables).map(([name, variable]) => [name, variable.default]);
+}
+
+function asVariables(url: string): string {
+    return url.replace(/\{([^{}]+)\}/gu, '{{$1}}');
 }
 
 /** What every scheme Mandor can hold asks the person for, the workspace's own scheme first. */

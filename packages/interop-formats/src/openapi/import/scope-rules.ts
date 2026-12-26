@@ -15,6 +15,8 @@ import { workspaceAuthNotesOf, workspaceAuthOf, workspaceResourceOf } from './wo
 type ScopeRules = {
     /** What the url of every request starts with, before its path. */
     base: (document: InteropDocument) => string;
+    /** What it starts with for a request whose operation has servers of its own. */
+    ownBase: (server: InteropServer) => string;
     /** The scheme the requests inherit, by name; without a workspace file each keeps its own. */
     inheritedScheme: (document: InteropDocument) => string | undefined;
     /** What the import makes above the collection for its requests to lean on. */
@@ -31,6 +33,13 @@ function literalUrlOf(server: InteropServer): string {
             (_match, name: string) => server.variables[name]?.default ?? `{{${name}}}`,
         )
         .replace(/\/+$/u, '');
+}
+
+/** The url a request was written with, kept by a server Mandor wrote, else the address said. */
+function writtenUrlOf(server: InteropServer): string {
+    const written = server.extras['x-mandor-url'];
+
+    return typeof written === 'string' ? written : literalUrlOf(server);
 }
 
 /** The address of the first server the document lists, or none when it names no server. */
@@ -65,6 +74,7 @@ function firstServerNotesOf(document: InteropDocument): Degradation[] {
 const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
     workspace: {
         base: () => '{{baseUrl}}',
+        ownBase: writtenUrlOf,
         inheritedScheme: (document) => workspaceAuthOf(document)?.name,
         above: (document) => [
             ...workspaceResourceOf(document),
@@ -74,6 +84,7 @@ const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
     },
     collection: {
         base: firstServerOf,
+        ownBase: literalUrlOf,
         inheritedScheme: () => undefined,
         above: () => [],
         notes: (document) => [...noServerNotesOf(document), ...firstServerNotesOf(document)],

@@ -5,6 +5,7 @@ import { unknownKeys } from '../document/unknown-keys.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOf } from './map-parameters.js';
 import { requestBodyOf } from './map-request-body.js';
+import { serversOf } from './map-servers.js';
 import { responsesOf } from './map-responses.js';
 import { operationSecurityOf } from './map-security.js';
 import { operationName } from './operation-name.js';
@@ -17,6 +18,7 @@ const KNOWN = [
     'requestBody',
     'responses',
     'security',
+    'servers',
 ];
 
 /**
@@ -47,6 +49,8 @@ function operationOf(
     operation: Record<string, unknown>,
     context: { document: Record<string, unknown>; taken: Set<string> },
 ): InteropOperation {
+    const servers = serversOf(operation);
+
     return {
         name: operationName(operation, where, context.taken),
         channel: where.path,
@@ -61,6 +65,7 @@ function operationOf(
             requestBody: requestBodyOf(operation, context.document),
             responses: responsesOf(operation, context.document),
             security: operationSecurityOf(operation),
+            ...(servers.length === 0 ? {} : { servers }),
         },
         extras: unknownKeys(operation, KNOWN),
     };

@@ -1,6 +1,7 @@
-import type { HttpSend } from '@mandor/schema';
+import type { HttpSend, KeyValueMeta } from '@mandor/schema';
 
 import type { InteropParameter } from '../ir/interop-document.js';
+import { schemaOfMeta } from './row-schema.js';
 
 /**
  * The rows of the request as the parameters the document names, in the order the read will
@@ -8,7 +9,10 @@ import type { InteropParameter } from '../ir/interop-document.js';
  * header is many of the document's. A row half typed is not a row, and a row switched off
  * still speaks: it is an optional the person documented.
  */
-export function parametersOf(request: HttpSend): InteropParameter[] {
+export function parametersOf(
+    request: HttpSend,
+    pathVariables: readonly string[] = [],
+): InteropParameter[] {
     const parameters: InteropParameter[] = [];
     const cookies: InteropParameter[] = [];
 
@@ -19,6 +23,8 @@ export function parametersOf(request: HttpSend): InteropParameter[] {
 
         parameters.push(parameterOf(row, 'path'));
     }
+
+    parameters.push(...variableParametersOf(pathVariables, parameters));
 
     for (const row of request.query) {
         if (row.key === '') {
@@ -45,6 +51,19 @@ export function parametersOf(request: HttpSend): InteropParameter[] {
     return parameters;
 }
 
+/**
+ * A `{{name}}` in the path is a parameter of the document like any other, or its path would name
+ * one nobody declares: it takes the variable as its value, so reading it back sends the same.
+ */
+function variableParametersOf(
+    names: readonly string[],
+    declared: readonly InteropParameter[],
+): InteropParameter[] {
+    return names
+        .filter((name) => !declared.some((each) => each.name === name))
+        .map((name) => ({ name, in: 'path' as const, required: true, value: `{{${name}}}` }));
+}
+
 /** The places whose rows are required by nature, whatever the row says. */
 const ALWAYS_REQUIRED: readonly InteropParameter['in'][] = ['path'];
 
@@ -56,15 +75,17 @@ function parameterOf(
         required?: boolean | undefined;
         schema?: string | undefined;
         description?: string | undefined;
+        meta?: KeyValueMeta | undefined;
     },
     place: InteropParameter['in'],
 ): InteropParameter {
-    const schema = schemaOf(row.schema);
+    const schema = schemaOf(row.schema) ?? schemaOfMeta(row.meta);
+    const required = row.required ?? row.meta?.required ?? false;
 
     return {
         name: row.key,
         in: place,
-        required: ALWAYS_REQUIRED.includes(place) || (row.required ?? false),
+        required: ALWAYS_REQUIRED.includes(place) || required,
         value: row.value,
         ...(schema === undefined ? {} : { schema }),
         ...(row.description === undefined || row.description === ''

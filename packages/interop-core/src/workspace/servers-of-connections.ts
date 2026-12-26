@@ -13,6 +13,7 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//iu;
 export function serverOfConnection(
     connection: Connection,
     variables: readonly Variable[],
+    security: string[] = [],
 ): InteropServer {
     const address = addressOf(connection.url, variables);
 
@@ -21,7 +22,7 @@ export function serverOfConnection(
         ...descriptionOf(connection),
         ...templatedUrlOf(address, variables),
         protocol: protocolOf(connection.transport, address),
-        security: [],
+        security,
         extras: {},
     };
 }

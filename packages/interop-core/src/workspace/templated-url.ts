@@ -28,6 +28,15 @@ export function templatedUrlOf(
     return { url, variables: named };
 }
 
+/** The variables a template is written with, once each, in the order they come. */
+export function variableNamesIn(template: string): string[] {
+    const names = scanTemplate(template).flatMap((segment) =>
+        'name' in segment ? [segment.name] : [],
+    );
+
+    return [...new Set(names)];
+}
+
 /**
  * The value a document may tell of a variable: one that is off or secret has none. Of two rows
  * with one name the last is the one that is sent, and a secret in any of them makes it secret.

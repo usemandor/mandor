@@ -11,6 +11,7 @@ import { decodedEscapes, readQueryText } from '@mandor/schema';
 
 import { HTTP_METHODS } from '../http-methods.js';
 import { responsesOf } from './document-responses.js';
+import { serversOfDocument } from './document-servers.js';
 import { exampleValue } from './example-value.js';
 
 /**
@@ -73,6 +74,7 @@ function operationOf(
         ...(http.security === null
             ? {}
             : { security: http.security.map((name) => ({ [name]: [] })) }),
+        ...(http.servers === undefined ? {} : { servers: serversOfDocument(http.servers) }),
     };
 }
 

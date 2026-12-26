@@ -11,6 +11,7 @@ import {
     type OutlineLoss,
     type UnwrittenKinds,
 } from './outline-kind.js';
+import { serverVariableNamesOf } from './requests-of-workspace.js';
 import { environmentServerNoteOf } from './server-notes.js';
 import {
     connectionNoteOf,
@@ -81,8 +82,9 @@ function environmentNode(
     environment: Environment,
     unwritten: UnwrittenKinds,
     unkept: UnkeptLevels,
+    names: readonly string[],
 ): OutlineNode {
-    const server = environmentServerNoteOf(environment, unkept.asServer);
+    const server = environmentServerNoteOf(environment, unkept.asServer, names);
     const losses = [
         ...server.unkept,
         ...(variablesNoteOf(environment.variables, unkept).unkept ?? []),
@@ -108,6 +110,8 @@ function workspaceNodes(
     unwritten: UnwrittenKinds,
     unkept: UnkeptLevels,
 ): OutlineNode[] {
+    const names = serverVariableNamesOf(data);
+
     return [
         ...settingsNodes(data, { unwritten, unkept, left: NOTHING_LEFT }),
         ...data.connections.map((connection) =>
@@ -122,7 +126,9 @@ function workspaceNodes(
                 unwritten,
             ),
         ),
-        ...data.environments.map((environment) => environmentNode(environment, unwritten, unkept)),
+        ...data.environments.map((environment) =>
+            environmentNode(environment, unwritten, unkept, names),
+        ),
         ...data.collections.map((collection, index) =>
             collectionNode(collection, index, { unwritten, unkept, left: NOTHING_LEFT }),
         ),
