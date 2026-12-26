@@ -49,3 +49,27 @@ describe('the schema a row promises through its type details', () => {
         expect(schemaOfMeta({ required: true, enumValues: ' ', default: '' })).toBeUndefined();
     });
 });
+
+describe('a strict bound', () => {
+    it('excludes the number it names', () => {
+        expect(JSON.parse(schemaOfMeta({ type: 'number', min: '>5', max: '< 10' }) ?? '')).toEqual({
+            type: 'number',
+            exclusiveMinimum: 5,
+            exclusiveMaximum: 10,
+        });
+    });
+
+    it('counts a text one character further in, as lengths have no exclusive form', () => {
+        expect(JSON.parse(schemaOfMeta({ type: 'string', min: '>2', max: '<8' }) ?? '')).toEqual({
+            type: 'string',
+            minLength: 3,
+            maxLength: 7,
+        });
+    });
+
+    it('says no length that no text can have', () => {
+        expect(JSON.parse(schemaOfMeta({ type: 'string', min: '1.5', max: '<0' }) ?? '')).toEqual({
+            type: 'string',
+        });
+    });
+});

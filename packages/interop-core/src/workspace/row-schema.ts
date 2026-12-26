@@ -10,12 +10,34 @@ const READ: Readonly<Record<ValueType, (text: string) => unknown>> = {
     string: (text) => text,
 };
 
-/** The bounds a type names: a number by its value, a text by its length. */
-const BOUNDS: Readonly<Partial<Record<ValueType, readonly [string, string]>>> = {
-    integer: ['minimum', 'maximum'],
-    number: ['minimum', 'maximum'],
-    string: ['minLength', 'maxLength'],
+/** How a type says a bound: by the value of a number, by the length of a text. */
+type BoundNames = {
+    keys: readonly [string, string];
+    /** The keys that exclude the number they hold; a type without them steps past it instead. */
+    exclusive?: readonly [string, string];
+    reads: (value: number) => boolean;
 };
+
+const NUMBER: BoundNames = {
+    keys: ['minimum', 'maximum'],
+    exclusive: ['exclusiveMinimum', 'exclusiveMaximum'],
+    reads: Number.isFinite,
+};
+
+const BOUNDS: Readonly<Partial<Record<ValueType, BoundNames>>> = {
+    integer: NUMBER,
+    number: NUMBER,
+    string: {
+        keys: ['minLength', 'maxLength'],
+        reads: (value) => Number.isSafeInteger(value) && value >= 0,
+    },
+};
+
+/** For the lower bound and the upper one: the mark that makes it strict, and which way is inward. */
+const SIDES = [
+    { index: 0, strict: '>', inward: 1 },
+    { index: 1, strict: '<', inward: -1 },
+] as const;
 
 /**
  * The JSON Schema a row promises through the details typed beside it: its type, default, allowed
@@ -52,23 +74,34 @@ function valuesOf({ type, default: fallback = '', enumValues = '' }: KeyValueMet
 
 function boundsOf({ type, min, max }: KeyValueMeta): Record<string, number> {
     const names = type === undefined ? undefined : BOUNDS[type];
-    const bounds: Record<string, number> = {};
 
-    for (const [index, text] of [min, max].entries()) {
-        const value = numberIn(text);
-        const name = names?.[index];
-
-        if (name !== undefined && value !== undefined) {
-            bounds[name] = value;
-        }
+    if (names === undefined) {
+        return {};
     }
 
-    return bounds;
+    const said = SIDES.map((side) => boundOf(names, side, [min, max][side.index]));
+
+    return Object.fromEntries(said.filter((each) => each !== undefined));
 }
 
-/** A bound as a person types it, `5` or `>=5`; none when it names no number. */
-function numberIn(text: string | undefined): number | undefined {
-    const bare = (text ?? '').trim().replace(/^[<>]=?\s*/u, '');
+/** A bound as a person types it, `5`, `>=5` or `>5`; none when it names no number of the type. */
+function boundOf(
+    names: BoundNames,
+    { index, strict, inward }: (typeof SIDES)[number],
+    text = '',
+): [string, number] | undefined {
+    const [, mark = '', bare = ''] = /^([<>]=?)?\s*(.*)$/su.exec(text.trim()) ?? [];
+    const { key, step } = keyOf(names, index, mark === strict ? inward : 0);
+    const value = Number(bare) + step;
 
-    return bare === '' || !Number.isFinite(Number(bare)) ? undefined : Number(bare);
+    return bare === '' || !names.reads(value) ? undefined : [key, value];
+}
+
+/** The key a bound goes under, and how far inward it moves when its type cannot exclude it. */
+function keyOf(names: BoundNames, index: 0 | 1, inward: number): { key: string; step: number } {
+    const exclusive = inward === 0 ? undefined : names.exclusive?.[index];
+
+    return exclusive === undefined
+        ? { key: names.keys[index], step: inward }
+        : { key: exclusive, step: 0 };
 }
