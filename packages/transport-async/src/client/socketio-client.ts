@@ -1,7 +1,7 @@
 import { namespacedUrl } from '../url/namespaced-url.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { socketFailureReasonOf } from './socket-failure-reason.js';
-import { emittedPayload } from './socketio-payload.js';
+import { emittedArguments } from './socketio-payload.js';
 import { SocketIoSendError } from './socketio-send-error.js';
 import type { AsyncClientEvents, AsyncClientSend } from './async-client.js';
 import { dialSocketIo, type DialedSocket, type SocketIoDialOptions } from './socketio-dial.js';
@@ -88,17 +88,17 @@ export class SocketIoClient {
             throw new SocketIoSendError();
         }
 
-        const payload = emittedPayload(data, send);
+        const args = emittedArguments(data, send);
 
         if (send.ack === undefined) {
-            this.socket.emit(send.event, payload);
+            this.socket.emit(send.event, ...args);
 
             return;
         }
 
         const { id } = send.ack;
 
-        this.socket.emit(send.event, payload, (...reply: unknown[]) => {
+        this.socket.emit(send.event, ...args, (...reply: unknown[]) => {
             this.report({ ...messageOf(reply), event: send.event, replyTo: id }, reply);
         });
     }

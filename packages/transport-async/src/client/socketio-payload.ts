@@ -36,3 +36,16 @@ export function emittedPayload(data: string, send: AsyncClientSend): unknown {
         return data;
     }
 }
+
+/**
+ * Whether an emission carries no argument: nothing written, or a JSON payload that is all space.
+ * Spaces written as text are the text, and leave as they are.
+ */
+export function emitsNothing(data: string, send: Pick<AsyncClientSend, 'json'>): boolean {
+    return (send.json === true ? data.trim() : data) === '';
+}
+
+/** The arguments of an emission: none for a blank message, the one payload for any other. */
+export function emittedArguments(data: string, send: AsyncClientSend): unknown[] {
+    return emitsNothing(data, send) ? [] : [emittedPayload(data, send)];
+}

@@ -1,6 +1,7 @@
 import type { AsyncClientSend } from '../client/async-client.js';
+import { emitsNothing } from '../client/socketio-payload.js';
 import type { SendConnectionRequest } from './connection-requests.js';
-import { recordOf, type ActivityRecord } from '../activity/activity-record.js';
+import { recordOf, withArgs, type ActivityRecord } from '../activity/activity-record.js';
 
 import type { LiveConnection } from './live-connection.js';
 
@@ -13,7 +14,7 @@ export const EXPIRED_ACKS_KEPT = 64;
  */
 export type AckBook = Pick<LiveConnection, 'acks' | 'ackSeq' | 'expiredAcks'> & {
     batcher: Pick<LiveConnection['batcher'], 'record'>;
-    request: Pick<LiveConnection['request'], 'connectionId'>;
+    request: Pick<LiveConnection['request'], 'connectionId' | 'transport'>;
 };
 
 /** The whole milliseconds gone by since a reading of `performance.now()`. */
@@ -30,13 +31,17 @@ export function emissionOf(
     connection: AckBook,
     request: SendConnectionRequest,
 ): { record: ActivityRecord; send: AsyncClientSend } {
-    const out: ActivityRecord = {
-        ...recordOf('out', request.data, request.origin, request.event),
-        ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
-    };
-
     // The record stays the text that was written; only the client learns what it spells.
     const mark = request.json === true ? { json: true } : {};
+    // An event that left with no argument reads as one that arrived with none.
+    const bare = connection.request.transport === 'socketio' && emitsNothing(request.data, mark);
+    const out: ActivityRecord = {
+        ...withArgs(
+            recordOf('out', request.data, request.origin, request.event),
+            bare ? 0 : undefined,
+        ),
+        ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
+    };
 
     if (request.expectAck === undefined) {
         return { record: out, send: { event: request.event, ...mark } };
