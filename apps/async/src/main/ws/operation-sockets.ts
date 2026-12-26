@@ -9,7 +9,6 @@ import {
 import type { ReadSecretValue } from '@mandor/runner';
 
 import type { OpenedSocket } from './port-socket.js';
-import { resolveWsOperation } from './resolve-ws-operation.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
@@ -55,6 +54,8 @@ export async function startOperationOverSocket(
     preparing.add(data.operationId);
 
     const started = await socketAttempt('ws-send-failed', async () => {
+        // It carries `graphql`, which loads with the first operation, not with main.
+        const { resolveWsOperation } = await import('./resolve-ws-operation.js');
         const operation = await resolveWsOperation(place, data, socket, deps.scriptVariables);
 
         // An operation resolved for one socket never falls into the one that took its place.

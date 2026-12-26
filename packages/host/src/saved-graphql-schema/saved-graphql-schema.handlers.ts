@@ -28,7 +28,7 @@ import { schemaBytesInForce } from '../limits/limits-in-force.js';
 import { reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { GraphqlSchemaRefusedError } from './graphql-schema-refused-error.js';
-import { readSchemaFile, type SchemaFile } from './read-schema-file.js';
+import type { SchemaFile } from './read-schema-file.js';
 
 /**
  * What the schemas need that main decides: the file the user picks, which only the dialog of the
@@ -109,6 +109,8 @@ function importChannel(deps: SavedGraphqlSchemaHandlerDeps) {
                 return null;
             }
 
+            // It carries `graphql`, which loads with the first schema read, not with main.
+            const { readSchemaFile } = await import('./read-schema-file.js');
             const file = await readSchemaFile(path, deps.untitled());
 
             if (replaceId === undefined) {

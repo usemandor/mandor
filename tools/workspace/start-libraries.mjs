@@ -9,7 +9,8 @@ const NEITHER_MAIN = [
 
 /** What the main of each app must not load as it starts, by the folder of the app. */
 export const OFF_START = {
-    async: [...NEITHER_MAIN, 'tldts', 'tough-cookie', 'undici'],
+    // Realtime asks `graphql` and `undici` for part of what it does, and `tough-cookie` for nothing.
+    async: [...NEITHER_MAIN, 'graphql', 'tldts', 'tough-cookie', 'undici'],
     sync: NEITHER_MAIN,
 };
 
