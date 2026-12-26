@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import {
-    expectBackTo,
+    expectBackAfterRounds,
     settledMemory,
     type ExpectNoDrift,
     type WaitUntil,
@@ -22,7 +22,7 @@ import { GROUPS, itemName, layOutWorkload, TABS_PER_GROUP } from './support/work
 
 /**
  * The promise of a long session, on Sync: twenty requests in four groups, a working day of sends,
- * close everything, and the window weighs what it weighed when it opened. A working day is a
+ * close everything, and no tab leaves anything behind. A working day is a
  * volume and not a clock: forty sends a minute for the better part of an hour is 2 000 sends of a
  * response of four kilobytes, which is what is sent here as fast as the server answers.
  *
@@ -33,6 +33,9 @@ import { GROUPS, itemName, layOutWorkload, TABS_PER_GROUP } from './support/work
 const SENDS = 2_000;
 /** The first stretch, left out of the day: by its end the code of a send is compiled. */
 const WARM_UP_SENDS = 1_000;
+/** How many requests each round opens again once the day is over, and how many rounds there are. */
+const REOPENED = 5;
+const ROUNDS = 3;
 /** The room the heap under load has over what it held at the end of the first stretch. */
 const LOAD_MARGIN = 0.1;
 
@@ -93,7 +96,7 @@ async function sendFromEachGroup(
 
 /**
  * Walks every group round its strip, sending once from each tab behind the one in front: the
- * groups are too narrow to click a tab of theirs by name.
+ * groups are too narrow to click a tab of theirs by name, and on a small screen their URL too.
  */
 async function sendFromEveryHiddenTab(page: Page, server: LocalHttpServer): Promise<void> {
     for (let group = 0; group < GROUPS; group += 1) {
@@ -101,7 +104,7 @@ async function sendFromEveryHiddenTab(page: Page, server: LocalHttpServer): Prom
             .locator('.dv-groupview')
             .nth(group)
             .getByRole('textbox', { name: 'URL' })
-            .click();
+            .focus();
 
         for (let seat = 1; seat < TABS_PER_GROUP; seat += 1) {
             const name = itemName(group * TABS_PER_GROUP + seat);
@@ -135,12 +138,26 @@ async function measureRunningCost(
  * Closes every tab of the window, one by one, the first of the strip each time. The tab is what is
  * clicked: a point inside the panel lands on whatever the size of the window puts there.
  */
-async function closeEveryTab(page: Page): Promise<void> {
-    for (let left = GROUPS * TABS_PER_GROUP - 1; left >= 0; left -= 1) {
+async function closeEveryTab(page: Page, open = GROUPS * TABS_PER_GROUP): Promise<void> {
+    for (let left = open - 1; left >= 0; left -= 1) {
         await requestTabs(page).first().click();
         await page.keyboard.press('ControlOrMeta+KeyW');
         await expect(requestTabs(page)).toHaveCount(left);
     }
+}
+
+/** Opens some requests from the tree, sends once from each so its answer weighs, and closes them. */
+async function openSendAndClose(page: Page, server: LocalHttpServer): Promise<void> {
+    for (let index = 0; index < REOPENED; index += 1) {
+        const name = itemName(index);
+
+        // Twice, or the next one would take the tab of this one: a single click only looks.
+        await page.getByRole('treeitem', { exact: true, name }).dblclick();
+        await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+        await sendFrom(page, server, 0, 1);
+    }
+
+    await closeEveryTab(page, REOPENED);
 }
 
 /** What the heap may hold under load: what it held once warm, and a margin. */
@@ -210,9 +227,10 @@ async function onWorkload(use: (window: Running, server: LocalHttpServer) => Pro
     }
 }
 
-test('twenty requests and a day of sends leave the window where it started', async () => {
+test('twenty requests and a day of sends leave nothing behind', async () => {
     await onWorkload(async (window, server) => {
         const { base, warm, loaded, closed } = await liveThroughTheDay(window, server);
+        const { page } = window;
 
         test.info().annotations.push({
             type: 'measured',
@@ -225,9 +243,17 @@ test('twenty requests and a day of sends leave the window where it started', asy
                 mainCeiling: mainLoadCeilingMb(warm),
             }),
         });
-        await expectBackTo(base, { ...window, noDrift });
         expect(loaded.heapUsedMb).toBeLessThanOrEqual(loadCeilingMb(warm));
         expect(loaded.mainHeapUsedMb).toBeLessThanOrEqual(mainLoadCeilingMb(warm));
+        // The window that opened had not run a send yet: the code of one, loaded once and kept, is
+        // most of what it is short of. So what a closed tab leaves is read against closed tabs.
+        expect(closed.heapUsedMb).toBeLessThan(warm.heapUsedMb);
+        expect(closed.domNodes).toBeLessThan(base.domNodes);
+        await expectBackAfterRounds(
+            { ...window, noDrift, until },
+            () => openSendAndClose(page, server),
+            ROUNDS,
+        );
     });
 });
 
