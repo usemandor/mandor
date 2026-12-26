@@ -56,7 +56,7 @@
    apartarse solo al llegar el puntero los movería justo cuando se va a por ellos. */
 [data-part='table']
     [data-part='key-value-cell']:has(
-        [data-part='key-value-secret'],
+        [data-part='secret-field'],
         [data-part='key-value-override']
     ):has(+ [data-part='table-row-actions']) {
     --table-cell-covered: var(--table-row-actions-width, 0px);
