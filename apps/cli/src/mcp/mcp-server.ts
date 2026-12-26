@@ -4,6 +4,7 @@ import { registerConnectionTools } from './connection-tools.js';
 import { registerDeleteTool } from './delete-tool.js';
 import { registerExampleTools } from './example-tools.js';
 import { registerExecuteTools } from './execute-tools.js';
+import { registerFolderSettingsTools } from './folder-settings-tools.js';
 import { registerFolderTools } from './folder-tools.js';
 import { registerGraphqlRequestTools } from './graphql-request-tools.js';
 import { registerImportTool } from './import-tool.js';
@@ -40,6 +41,11 @@ function instructionsOf({ allow }: McpContext): string {
     return `${INSTRUCTIONS}${SENDING}${SCRIPTS[allow.scripts ? 'run' : 'skip']}`;
 }
 
+/** The tools that write what surrounds the items: groups, workspaces, environments and docs. */
+function registerDesignTools(server: McpServer, context: McpContext): void {
+    registerFolderSettingsTools(server, context);
+}
+
 /**
  * The server an agent talks to: one per connection, every tool it may use registered. The tools
  * read the repos again on each call, so the server holds no state of its own between calls.
@@ -62,6 +68,7 @@ export function mandorMcpServer(context: McpContext): McpServer {
     registerDeleteTool(server, context);
     registerImportTool(server, context);
     registerExampleTools(server, context);
+    registerDesignTools(server, context);
 
     if (context.allow.execute) {
         registerExecuteTools(server, context);

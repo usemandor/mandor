@@ -123,6 +123,8 @@ Shapes:
   deleted. `delete_folder` takes a folder or collection already empty.
 - **Example** of a request: `save_example` adds or changes one by name; `delete_example` takes it
   out.
+- **Collection or folder**: `get_folder` reads its description, variables, auth, headers and
+  scripts; `update_folder` writes them.
 
 ## No tool for these
 
@@ -130,7 +132,7 @@ The person does them in the app: say where and what, with exact names. For a new
 [workspace file](references/workspace-file.md) carries the first four, never the value of a secret.
 
 - Make a workspace, an environment or a variable. Type the value of a secret.
-- Rename, move or reorder a collection or folder. Set its auth, headers, variables or scripts.
+- Move or reorder a collection or folder.
 - Write a doc. Save a GraphQL schema.
 - Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
 - Connect, and send a message or GraphQL operation of Realtime.

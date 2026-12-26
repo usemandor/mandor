@@ -31,6 +31,7 @@ const READS = [
     'list_connections',
     'list_docs',
     'get_doc',
+    'get_folder',
 ];
 
 const DELETES = ['delete_items', 'delete_folder', 'delete_example', 'import_document'];
@@ -51,6 +52,7 @@ const WRITES = [
     'create_connection',
     'update_connection',
     'save_example',
+    'update_folder',
 ];
 
 const SENDS = ['send_request', 'run_collection'];
