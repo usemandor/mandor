@@ -3,6 +3,9 @@ import {
     type FormatFile,
     type InteropFormat,
     type InteropScope,
+    textOfPath,
+    type InteropCodec,
+    type WorkspaceData,
     workspaceDataInScope,
 } from '@mandor/interop-core';
 import { keptBy, redactedDocument, type TagFilter, underTarget } from '@mandor/runner';
@@ -13,6 +16,7 @@ import { UsageError } from '../cli/usage-error.js';
 import { writtenFormats } from '../import/app-imports.js';
 import { APP_LABELS, APP_OF_KIND, type AppName } from '../repos/app-names.js';
 import type { ExportOptions } from './export-options.js';
+import { exportValues } from './export-values.js';
 import { besideNamed, refuseNoPlace, refuseNoPlaceBeside, type NamedParts } from './named-parts.js';
 import { tailorData } from './tailor-data.js';
 
@@ -31,7 +35,19 @@ export type ExportAsk = Pick<
     | 'docs'
     | 'connections'
     | 'without'
+    | 'variables'
+    | 'out'
+    | 'jsonDocument'
 >;
+
+export type Exported = {
+    files: ExportFile[];
+    /** The names `--variables resolve` left as written, for want of a value to write. */
+    unwritten: string[];
+    format: InteropFormat;
+    /** What was written: the workspace as it was cut and tailored. */
+    data: WorkspaceData;
+};
 
 /** The formats with a place for the version of a document: the others have none to write it in. */
 const VERSIONED: ReadonlySet<string> = new Set(['openapi', 'asyncapi']);
@@ -73,11 +89,26 @@ function formatOf(app: AppName, ask: ExportAsk): InteropFormat {
 
     if (ask.docVersion !== null && !VERSIONED.has(format.id)) {
         throw new UsageError(
-            `${ask.format} has no place for a version: --doc-version works with ${[...VERSIONED].join(' and ')}.`,
+            `${ask.format} has no place for a version: only ${[...VERSIONED].join(' and ')} have one.`,
         );
     }
 
     return format;
+}
+
+/** How each document turns into text, and the name its file takes for it. */
+function writingOf(codec: InteropCodec, { format, jsonDocument, out }: ExportAsk) {
+    if (!jsonDocument) {
+        return { textOf: textOfPath(codec, out), pathOf: (path: string) => path };
+    }
+
+    if (codec.jsonOf === undefined) {
+        throw new UsageError(
+            `${format} is not written as JSON on request: --json-document works with openapi and asyncapi.`,
+        );
+    }
+
+    return { textOf: codec.jsonOf, pathOf: (path: string) => path.replace(/\.ya?ml$/u, '.json') };
 }
 
 /**
@@ -85,7 +116,7 @@ function formatOf(app: AppName, ask: ExportAsk): InteropFormat {
  * the address and the tags name and tailored to the delivery, each document already redacted
  * while it is still data.
  */
-export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<ExportFile[]> {
+export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Exported> {
     const { found, path } = target;
     const format = formatOf(APP_OF_KIND[found.workspace.kind], ask);
     const scope: InteropScope = path === null ? 'workspace' : 'collection';
@@ -94,17 +125,20 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
     refuseNoPlaceBeside(format, scope, named);
 
     const codec = await format.load();
+    const { textOf, pathOf } = writingOf(codec, ask);
     const keep = keepOf(path, { include: ask.tags, exclude: ask.excludeTags });
     const data = await workspaceDataOf(found.repo.root, found.workspace.id, {
         schemaBytes: MAX_SCHEMA_BYTES,
         collection: collectionOf(path),
         keep,
     });
+    const values = exportValues(data, ask, found.workspace);
     const tailored = tailorData(workspaceDataInScope(data, scope, besideNamed(format, named)), {
         title: ask.title,
         version: ask.docVersion,
         named,
         without: ask.without,
+        written: values.written,
     });
 
     refuseNoPlace(format, tailored, named);
@@ -117,8 +151,10 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
     }
 
     // The command keeps no secret of its own, and the keychain of the app is not its to open.
-    return documents.map((file) => ({
-        path: file.path,
-        text: codec.textOf(redactedDocument(file.document, [])),
+    const files = documents.map((file) => ({
+        path: pathOf(file.path),
+        text: textOf(redactedDocument(file.document, [])),
     }));
+
+    return { files, unwritten: values.unwritten(), format, data: tailored };
 }

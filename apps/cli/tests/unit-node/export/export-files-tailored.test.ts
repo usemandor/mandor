@@ -61,7 +61,7 @@ describe('an export tailored to a delivery', () => {
 
     it('refuses a version for a format that has no place for it', async () => {
         await expect(textOf('Payments', 'postman', { docVersion: '1.2.3' })).rejects.toThrow(
-            'postman has no place for a version: --doc-version works with openapi and asyncapi.',
+            'postman has no place for a version: only openapi and asyncapi have one.',
         );
         await expect(textOf('Payments', 'mandor', { docVersion: '1.2.3' })).rejects.toBeInstanceOf(
             UsageError,

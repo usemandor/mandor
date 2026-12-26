@@ -33,7 +33,7 @@ const READS = [
     'get_doc',
 ];
 
-const DELETES = ['delete_items', 'delete_folder', 'import_document'];
+const DELETES = ['delete_items', 'delete_folder', 'import_document', 'export_document'];
 
 const WRITES = [
     'create_collection',

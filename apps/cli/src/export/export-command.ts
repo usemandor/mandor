@@ -11,6 +11,17 @@ import { exportFiles } from './export-files.js';
 import { exportOptions } from './export-options.js';
 import { writeExport } from './write-export.js';
 
+/** What `resolve` could not write is said by name: the document holds it as `{{name}}`. */
+function tellUnwritten(io: CliIo, names: readonly string[]): void {
+    if (names.length === 0) {
+        return;
+    }
+
+    io.err.write(
+        `Left as written, being secret, switched off or defined nowhere: ${names.join(', ')}.\n`,
+    );
+}
+
 /**
  * `mandor export`: what the app exports, taken out of a workspace on this machine for a
  * pipeline or a person. The document goes to stdout, or into `--out`; what is told goes to
@@ -35,9 +46,10 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
     const found = await repoWorkspaces(repos, io.err);
     const target = oneTarget(await addressTargets(found, address), address.text);
 
-    const files = await exportFiles(target, options);
+    const { files, unwritten } = await exportFiles(target, options);
 
     io.signal.throwIfAborted();
+    tellUnwritten(io, unwritten);
 
     if (options.check && options.out !== null) {
         return checkExport(io, files, options.out);

@@ -1,0 +1,132 @@
+import { stat } from 'node:fs/promises';
+import { isAbsolute } from 'node:path';
+
+import type { McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+
+import { exportFiles, type ExportFile } from '../export/export-files.js';
+import { exportReport } from '../export/export-report.js';
+import { PARTS } from '../export/tailor-data.js';
+import { targetsOf, writeExport } from '../export/write-export.js';
+import type { McpContext } from './mcp-context.js';
+import { findWorkspace } from './served-workspace.js';
+import { TOOL_HINTS } from './tool-hints.js';
+import { jsonResult } from './tool-result.js';
+
+const INPUT = z.strictObject({
+    workspace: z.string().describe('The workspace to export, by its name or its id.'),
+    format: z
+        .string()
+        .describe(
+            'openapi for Request, asyncapi for Realtime; also mandor, postman, insomnia or bruno, where the app writes them.',
+        ),
+    path: z
+        .string()
+        .describe(
+            'Absolute path of the file to write on this machine, as in the project of the API; a folder for a format that writes several files. An openapi or asyncapi is JSON into a .json file and YAML otherwise.',
+        ),
+    variables: z
+        .enum(['keep', 'resolve'])
+        .optional()
+        .describe(
+            'keep (default) leaves each {{name}} as written and declares it in the servers; resolve writes its value. A secret is never written.',
+        ),
+    environment: z
+        .string()
+        .optional()
+        .describe(
+            'The only environment listed as a server, and whose values resolve writes. Absent: all of them, and the default one for resolve.',
+        ),
+    docs: z
+        .array(z.string())
+        .optional()
+        .describe('The docs that go into the description, by title, in this order. Absent: all.'),
+    title: z
+        .string()
+        .optional()
+        .describe('The title of the document, in place of the workspace name.'),
+    version: z.string().optional().describe('The version of an openapi or asyncapi document.'),
+    without: z.array(z.enum(PARTS)).optional().describe('Parts left out of the document.'),
+    overwrite: z.boolean().optional().describe('Replace the file when one is already at path.'),
+});
+
+type Input = z.infer<typeof INPUT>;
+
+async function isThere(path: string): Promise<boolean> {
+    try {
+        await stat(path);
+
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** A file that is there is somebody's work: it is replaced only when asked. */
+async function refuseReplacing(files: readonly ExportFile[], path: string): Promise<void> {
+    for (const target of await targetsOf(files, path)) {
+        if (await isThere(target.path)) {
+            throw new Error(
+                `There is a file at ${target.path} already. Pass overwrite: true to replace it, or another path.`,
+            );
+        }
+    }
+}
+
+async function exportDocument(context: McpContext, input: Input) {
+    const { path, environment, overwrite } = input;
+
+    if (!isAbsolute(path)) {
+        throw new Error(`path must be absolute, and "${path}" is not.`);
+    }
+
+    const found = await findWorkspace(context, input.workspace);
+    const { files, unwritten, format, data } = await exportFiles(
+        { found, path: null },
+        {
+            format: input.format,
+            tags: [],
+            excludeTags: [],
+            title: input.title ?? null,
+            docVersion: input.version ?? null,
+            envs: environment === undefined ? [] : [environment],
+            docs: input.docs ?? [],
+            connections: [],
+            without: input.without ?? [],
+            variables: input.variables ?? 'keep',
+            out: path,
+            jsonDocument: false,
+        },
+    );
+
+    if (overwrite !== true) {
+        await refuseReplacing(files, path);
+    }
+
+    const written = await targetsOf(files, path);
+
+    context.ended.throwIfAborted();
+    await writeExport(context.io, files, format.id, path);
+
+    return {
+        written: written.map((file) => file.path),
+        bytes: written.reduce((total, { text }) => total + Buffer.byteLength(text), 0),
+        ...exportReport(data, format),
+        ...(unwritten.length === 0 ? {} : { leftAsVariables: unwritten }),
+    };
+}
+
+/** The tool that writes the contract of a workspace, as `mandor export` and the window do. */
+export function registerExportTool(server: McpServer, context: McpContext): void {
+    server.registerTool(
+        'export_document',
+        {
+            title: 'Export a document',
+            description:
+                'Writes what a workspace holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why.',
+            inputSchema: INPUT,
+            annotations: TOOL_HINTS.export,
+        },
+        async (input) => jsonResult(await exportDocument(context, input)),
+    );
+}

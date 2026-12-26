@@ -42,7 +42,10 @@ work syncs to with `--repo <dir>`.
   it tells goes to stderr. `--title`, `--doc-version`, `--env`, `--doc`, `--connection` and
   `--without` tailor it for someone else: its title and version, only the environments you name,
   the docs and the connections that go with it, and none of the scripts, examples, docs,
-  environments or variables. The value of a secret is never in it, with any of them.
+  environments or variables. An OpenAPI or AsyncAPI document is JSON into a `.json` file, or on
+  stdout with `--json-document`, and YAML otherwise. A `{{name}}` leaves as written;
+  `--variables resolve` writes the value the environment of `--env`, or the default one, gives it,
+  and names what it left. The value of a secret is never in it, with any of them.
 - `mandor validate <file>` tells whether a workspace file (`.mandor.yaml`) meets the format, as the
   apps read it, with the line and the column of each problem. It reads that one file and nothing
   else. A key the format does not list is a warning, and an error with `--strict`; `--json` prints
@@ -81,6 +84,8 @@ delete what it made. Everything it reads carries a hash, and every edit or delet
 hash back: if the file changed since, because you saved it in the app, nothing is written and
 the agent reads it again. The value of a secret variable never reaches it, and the values it hands
 with a send are for that send only: a destination they move gets no secret and no token.
+With `export_document` it writes a collection or a workspace to a file of this machine, as
+`mandor export` does, and answers what the format had no place for.
 `--origin <name>` or `--repo <dir>` limit what it sees. Added before Mandor was ever opened, it
 starts all the same, and each tool asks to open Mandor once.
 

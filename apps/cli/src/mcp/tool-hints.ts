@@ -24,6 +24,13 @@ export const TOOL_HINTS = {
         idempotentHint: true,
         openWorldHint: false,
     },
+    /** Writes a document outside the workspaces, over a file that is there only when asked. */
+    export: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+    },
     /** Sends to the destination written in the item: a request can delete as well as read. */
     send: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
 } as const satisfies Record<string, ToolAnnotations>;
