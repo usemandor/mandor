@@ -17,7 +17,7 @@ describe('the responses of an operation, with the schema of each example', () =>
     it('puts the schema of the example in its media type', () => {
         expect(responsesOf([{ ...CREATED, schema: '{"type":"object"}' }])).toEqual({
             '201': {
-                description: '',
+                description: 'Created',
                 content: {
                     'application/json': { schema: { type: 'object' }, example: { id: 1 } },
                 },
@@ -30,11 +30,11 @@ describe('the responses of an operation, with the schema of each example', () =>
 
         expect(responsesOf([CREATED, other])).toEqual({
             '201': {
-                description: '',
+                description: 'Created',
                 content: { 'application/json': { schema: {}, example: { id: 1 } } },
             },
             '404': {
-                description: '',
+                description: 'Not Found',
                 content: { 'application/json': { schema: {}, example: { id: 1 } } },
             },
         });
