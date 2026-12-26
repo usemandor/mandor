@@ -76,6 +76,24 @@ function assertNamed(before: readonly Variable[], set: readonly VariableSent[], 
     if (unknown !== undefined) {
         throw new Error(`No variable is named "${unknown}", so there is none to remove.`);
     }
+
+    assertOneRow(before, set);
+}
+
+/**
+ * Refuses a change by a name that two rows of a file edited by hand hold: a change by name cannot
+ * tell which one it means, and writing both would leave a secret and a value as one.
+ */
+function assertOneRow(before: readonly Variable[], set: readonly VariableSent[]): void {
+    const doubled = set.find(
+        (sent) => before.filter((variable) => variable.name === sent.name).length > 1,
+    );
+
+    if (doubled !== undefined) {
+        throw new Error(
+            `"${doubled.name}" has more than one row in this file, so nothing was written. remove takes every row of that name; set it in a later call.`,
+        );
+    }
 }
 
 /**
