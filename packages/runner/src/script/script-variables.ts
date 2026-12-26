@@ -130,3 +130,22 @@ export function createScriptVariables(
         },
     };
 }
+
+/**
+ * Variables that start with the values a caller hands a run or a socket, at its place: they
+ * resolve as if a script had set them. None when they are more than a place holds.
+ */
+export function scriptVariablesHolding(
+    place: ScriptVariablesPlace,
+    values: Readonly<Record<string, string>>,
+): ScriptVariables | null {
+    const variables = createScriptVariables();
+    const sets = Object.entries(values).map(([name, value]) => ({ name, value }));
+    const verdict = variables.apply(place, variables.generation(place), sets);
+
+    if (verdict === 'full') {
+        return null;
+    }
+
+    return variables;
+}

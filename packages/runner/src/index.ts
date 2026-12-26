@@ -9,6 +9,7 @@ export {
 } from './secret/session-secrets.js';
 export {
     answerRedactor,
+    redactAnswer,
     redactMessage,
     redactedDocument,
     redactedText,
@@ -28,6 +29,7 @@ export {
 } from './script/script-place-key.js';
 export {
     createScriptVariables,
+    scriptVariablesHolding,
     type ScriptVariableSet,
     type ScriptVariables,
 } from './script/script-variables.js';
@@ -105,6 +107,7 @@ export { questionGuard } from './request/question-guard.js';
 export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js';
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
+export { textContract } from './request/response-contract.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
 export { sendItem, type SendItemDeps } from './request/send-item.js';

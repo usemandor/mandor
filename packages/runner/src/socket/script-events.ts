@@ -28,6 +28,8 @@ export type ScriptEvents = {
     connected(connectionId: string): void;
     /** Frames the port reported: each one that arrived goes to the queue of `onMessage`. */
     arrived(connectionId: string, records: readonly ActivityRecord[]): void;
+    /** Resolves once the `onConnect` and every `onMessage` given so far have run. */
+    settled(connectionId: string): Promise<void>;
     /** The socket ended: what runs for it stops, and what it gathered is said. */
     ended(connectionId: string): void;
     dispose(): void;
@@ -47,6 +49,7 @@ function hasScript(socket: OpenedSocket | undefined, event: ConnectionEvent): bo
 export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
     const rates = new Map<string, SendRate>();
     const connecting = new Map<string, AbortController>();
+    const connects = new Map<string, Promise<void>>();
 
     function rateOf(connectionId: string): SendRate {
         const known = rates.get(connectionId);
@@ -90,6 +93,7 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
     function ended(connectionId: string): void {
         connecting.get(connectionId)?.abort();
         connecting.delete(connectionId);
+        connects.delete(connectionId);
         queue.close(connectionId);
         rates.delete(connectionId);
     }
@@ -107,7 +111,7 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
 
             connecting.get(connectionId)?.abort();
             connecting.set(connectionId, controller);
-            void run(connectionId, 'onConnect', controller.signal).then((note) => {
+            const done = run(connectionId, 'onConnect', controller.signal).then((note) => {
                 if (connecting.get(connectionId) === controller) {
                     connecting.delete(connectionId);
                 }
@@ -116,6 +120,8 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
                     deps.say(note);
                 }
             });
+
+            connects.set(connectionId, done);
         },
         arrived(connectionId, records) {
             if (
@@ -130,6 +136,10 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
                     queue.push(connectionId, record);
                 }
             }
+        },
+        async settled(connectionId) {
+            await connects.get(connectionId);
+            await queue.idle(connectionId);
         },
         ended,
         dispose() {

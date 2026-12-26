@@ -136,6 +136,18 @@ async function verdictOf(
         : { result: 'differs', ...note, ...differencesOf(issues, body.value) };
 }
 
+/** A text —a frame on its way out— against the schema written for it. */
+export async function textContract(
+    schema: string,
+    text: string,
+): Promise<Omit<ResponseContract, 'example'>> {
+    const body = judgedText(text);
+
+    return 'unchecked' in body
+        ? { result: 'unchecked', note: body.unchecked }
+        : verdictOf(schema, body);
+}
+
 /**
  * The answer of a send against the example its request documents for that status, judged by the
  * schema of the example with the validator of the app. Headers and content type are not compared:

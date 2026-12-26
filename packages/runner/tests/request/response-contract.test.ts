@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { responseContract } from '../../src/request/response-contract.js';
+import { responseContract, textContract } from '../../src/request/response-contract.js';
 import { answered, example, item } from './support/contract-fixture.js';
 
 describe('an answer against what its request documents', () => {
@@ -159,5 +159,23 @@ describe('an answer that cannot be checked', () => {
 
         expect(contract.result).toBe('unchecked');
         expect(contract.note).toContain('the schema is not JSON');
+    });
+});
+
+describe('a text against a schema', () => {
+    const schema = '{"type":"object","required":["id"],"properties":{"id":{"type":"integer"}}}';
+
+    it('matches it, or differs naming each field', async () => {
+        await expect(textContract(schema, '{"id":1}')).resolves.toEqual({ result: 'matches' });
+        await expect(textContract(schema, '{"id":"1"}')).resolves.toEqual({
+            result: 'differs',
+            differences: [{ field: '/id', expected: 'must be integer', got: '"1"' }],
+        });
+    });
+
+    it('is unchecked when the text cannot be judged', async () => {
+        const deep = `${'['.repeat(5_000)}${']'.repeat(5_000)}`;
+
+        await expect(textContract(schema, deep)).resolves.toMatchObject({ result: 'unchecked' });
     });
 });

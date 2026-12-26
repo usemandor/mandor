@@ -40,6 +40,8 @@ export type MessageScriptQueue = {
     /** Empties the queue of a connection, says what it gathered and lets it go. */
     close(connectionId: string): void;
     closeAll(): void;
+    /** Resolves once no frame of a connection waits or runs. */
+    idle(connectionId: string): Promise<void>;
 };
 
 type Lane = {
@@ -49,6 +51,8 @@ type Lane = {
     dropped: number;
     /** The count the run in flight is to say: a close that cuts it says it instead. */
     telling: number;
+    /** Ends once the lane is empty; settled already while nothing runs. */
+    pumping: Promise<void>;
     running: boolean;
     controller: AbortController;
     gathered: EventNote | undefined;
@@ -198,6 +202,7 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
             bytes: 0,
             dropped: 0,
             telling: 0,
+            pumping: Promise.resolve(),
             running: false,
             controller: new AbortController(),
             gathered: undefined,
@@ -229,7 +234,7 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
             lane.bytes += message.bytes;
 
             if (!lane.running) {
-                void pump(connectionId, lane);
+                lane.pumping = pump(connectionId, lane);
             }
         },
         close(connectionId) {
@@ -244,5 +249,6 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
                 end(connectionId, lane);
             }
         },
+        idle: (connectionId) => lanes.get(connectionId)?.pumping ?? Promise.resolve(),
     };
 }
