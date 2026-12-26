@@ -89,4 +89,23 @@ describe('the globals an agent writes', () => {
         expect(secret).toContain('without a value');
         expect(await readFile(globalsFile(fixture.root), 'utf8')).toBe('variables: []\n');
     });
+
+    it('writes nothing over a secret typed by hand, and never says it', async () => {
+        const typed =
+            'variables:\n  - name: token\n    value: typed-by-hand\n    enabled: true\n    secret: true\n';
+
+        await writeFile(globalsFile(fixture.root), typed);
+
+        const listed = await session.call('get_globals', WHERE);
+        const answer = await session.refusal('update_globals', {
+            ...WHERE,
+            expectedHash: (await read()).hash,
+            set: [{ name: 'region', value: 'eu' }],
+        });
+
+        expect(answer).toContain('"token"');
+        expect(answer).toContain('open Mandor');
+        expect(`${answer}${listed.text}`).not.toContain('typed-by-hand');
+        expect(await readFile(globalsFile(fixture.root), 'utf8')).toBe(typed);
+    });
 });

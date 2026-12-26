@@ -134,6 +134,7 @@ export {
 } from './saved-graphql-schema/saved-graphql-schema-path.js';
 export { SavedGraphqlSchemaTooLargeError } from './saved-graphql-schema/saved-graphql-schema-too-large-error.js';
 export {
+    putSavedGraphqlSchema,
     writeSavedGraphqlSchema,
     type SavedGraphqlSchemaWrite,
 } from './saved-graphql-schema/write-saved-graphql-schema.js';

@@ -1,6 +1,6 @@
-import { agentAuthConfigSchema } from '@mandor/schema';
 import { z } from 'zod';
 
+import { AUTH } from './auth-input.js';
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 
 /** How a tool names an origin: by the name the app shows, and which app it is of. */
@@ -20,8 +20,7 @@ export const UPDATE_INPUT = z.strictObject({
     workspace: WORKSPACE,
     expectedHash: z.string().describe('The hash list_workspaces or the last write answered.'),
     name: z.string().optional(),
-    auth: agentAuthConfigSchema
-        .nullable()
+    auth: AUTH.nullable()
         .optional()
         .describe('Everything in the workspace inherits it. null takes it away.'),
     defaultEnvironment: z

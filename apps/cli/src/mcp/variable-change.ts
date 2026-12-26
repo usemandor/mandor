@@ -76,6 +76,41 @@ function assertNamed(before: readonly Variable[], set: readonly VariableSent[], 
     if (unknown !== undefined) {
         throw new Error(`No variable is named "${unknown}", so there is none to remove.`);
     }
+
+    assertOneRow(before, set);
+}
+
+/**
+ * Refuses a change by a name that two rows of a file edited by hand hold: a change by name cannot
+ * tell which one it means, and writing both would leave a secret and a value as one.
+ */
+function assertOneRow(before: readonly Variable[], set: readonly VariableSent[]): void {
+    const doubled = set.find(
+        (sent) => before.filter((variable) => variable.name === sent.name).length > 1,
+    );
+
+    if (doubled !== undefined) {
+        throw new Error(
+            `"${doubled.name}" has more than one row in this file, so nothing was written. remove takes every row of that name; set it in a later call.`,
+        );
+    }
+}
+
+/**
+ * Refuses to rewrite a file where the value of a secret was typed by hand: every write leaves a
+ * secret empty, so the value would be lost before Mandor took it to this machine. The message
+ * names the variables, never what they hold.
+ */
+export function assertNoTypedSecret(variables: readonly Variable[]): void {
+    const typed = variables.filter((variable) => variable.secret && variable.value !== '');
+
+    if (typed.length > 0) {
+        const names = typed.map(({ name }) => `"${name}"`).join(', ');
+
+        throw new Error(
+            `The file holds a value typed by hand for the secret ${names}: writing it would lose it, so nothing was written. Ask the person to open Mandor, which keeps the value on this machine and takes it out of the file; then call again.`,
+        );
+    }
 }
 
 /**

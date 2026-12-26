@@ -7,6 +7,12 @@ const BEFORE = [
     { name: 'token', value: '', enabled: true, secret: true },
 ];
 
+/** A file edited by hand can hold one name twice, one row secret and the other not. */
+const TWINS = [
+    { name: 'key', value: 'plain', enabled: true, secret: false },
+    { name: 'key', value: '', enabled: true, secret: true },
+];
+
 describe('a change of variables by name', () => {
     it('keeps what it does not name, and adds what is new at the end', () => {
         expect(
@@ -29,5 +35,18 @@ describe('a change of variables by name', () => {
         ['a mark taken off', [{ name: 'token', secret: false }], [], 'only the person'],
     ])('refuses %s', (_what, set, remove, said) => {
         expect(() => changedVariables(BEFORE, set, remove)).toThrow(said);
+    });
+
+    it.each([
+        ['a value', { name: 'key', value: 'next' }],
+        ['a switch', { name: 'key', enabled: false }],
+        ['the mark', { name: 'key', secret: true }],
+    ])('refuses %s set by a name two rows hold', (_what, sent) => {
+        expect(() => changedVariables(TWINS, [sent])).toThrow('more than one row');
+    });
+
+    it('takes every row of a name away, and leaves the twins it was not told about', () => {
+        expect(changedVariables(TWINS, [], ['key'])).toEqual([]);
+        expect(changedVariables(TWINS, [{ name: 'other', value: '1' }])).toHaveLength(3);
     });
 });

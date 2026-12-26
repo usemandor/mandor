@@ -18,6 +18,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { APP_OF_KIND } from '../repos/app-names.js';
+import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { assertStillRead } from './as-read.js';
 import { UPDATE_FOLDER_INPUT } from './folder-inputs.js';
 import type { McpContext } from './mcp-context.js';
@@ -29,6 +30,9 @@ import { type Committed, writtenInRepo } from './written-in-repo.js';
 
 type Held = { settings: FolderSettings; hash: string };
 
+/** Where the file of a group is: a group just made has no id of its own to hand out yet. */
+type GroupFile = Pick<NodePlace, 'found' | 'path'>;
+
 /** What an agent reads of a folder: the order and the import mark are not its to write. */
 const FOLDER_READ = folderSettingsSchema.omit({ order: true, importOrigin: true });
 
@@ -39,7 +43,7 @@ const REQUEST_ONLY = ['auth', 'headers', 'scripts'] as const;
  * The settings of a collection or folder and the hash of its file. A file nobody can read is
  * refused, never answered as an empty one; a group with no file says what an empty one would.
  */
-async function held({ found, path }: NodePlace): Promise<Held> {
+async function held({ found, path }: GroupFile): Promise<Held> {
     const { repo, workspace } = found;
     const file = orderFile(repo.root, workspace.id, path);
 
@@ -66,7 +70,7 @@ async function folderRead(context: McpContext, id: string): Promise<object> {
 }
 
 /** Refuses a setting of Request on a collection of Realtime, saying what one of its own holds. */
-function assertSettingsOfApp({ found }: NodePlace, patch: object): void {
+function assertSettingsOfApp(found: FoundWorkspace, patch: object): void {
     const foreign = REQUEST_ONLY.filter((key) => Object.hasOwn(patch, key));
 
     if (APP_OF_KIND[found.workspace.kind] === 'realtime' && foreign.length > 0) {
@@ -85,6 +89,26 @@ function writtenKeys(patch: Record<string, unknown>): Partial<FolderSettings> {
         : { ...keys, scripts: ownScriptsOrNothing(keys.scripts) };
 }
 
+/** The keys a new collection or folder writes, checked whole before anything is made. */
+export function newSettings(
+    found: FoundWorkspace,
+    name: string,
+    sent: Record<string, unknown>,
+): Partial<FolderSettings> {
+    assertSettingsOfApp(found, sent);
+
+    const keys = writtenKeys(sent);
+
+    validated(folderSettingsSchema, { name, ...keys }, 'folder');
+
+    return keys;
+}
+
+/** The hash the next update of a collection or folder hands back. */
+export async function heldHash(place: GroupFile): Promise<string> {
+    return (await held(place)).hash;
+}
+
 type Update = z.infer<typeof UPDATE_FOLDER_INPUT>;
 
 async function folderUpdated(
@@ -95,7 +119,7 @@ async function folderUpdated(
     const { repo, workspace } = place.found;
     const renamedOnly = Object.keys(patch).join() === 'name';
 
-    assertSettingsOfApp(place, patch);
+    assertSettingsOfApp(place.found, patch);
 
     return writtenInRepo({
         repo,

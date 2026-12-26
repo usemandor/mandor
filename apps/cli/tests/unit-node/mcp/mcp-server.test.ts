@@ -34,6 +34,7 @@ const READS = [
     'list_origins',
     'get_folder',
     'get_globals',
+    'list_graphql_schemas',
 ];
 
 /** Reaches the host it is handed to bring work down. */
@@ -47,6 +48,7 @@ const DELETES = [
     'delete_workspace',
     'delete_environment',
     'delete_doc',
+    'delete_graphql_schema',
 ];
 
 const WRITES = [
@@ -75,6 +77,7 @@ const WRITES = [
     'update_doc',
     'move_node',
     'update_globals',
+    'save_graphql_schema',
 ];
 
 const SENDS = ['send_request', 'run_collection', 'test_connection'];

@@ -10,6 +10,7 @@ import {
     requestExampleSchema,
     requestItemSchema,
     requestSettingsFieldsSchema,
+    savedGraphqlSchemaSchema,
     socketIoMessageItemSchema,
     variableSchema,
     workspaceSchema,
@@ -112,6 +113,11 @@ const PARITY: Parity[] = [
         tools: ['create_connection', 'update_connection'],
         renamed: { environmentId: 'environment' },
         exceptions: { id: DRAWN, origin: IMPORTED },
+    },
+    {
+        what: 'a saved GraphQL schema',
+        keys: Object.keys(savedGraphqlSchemaSchema.shape),
+        tools: ['save_graphql_schema'],
     },
     {
         what: 'an environment',
