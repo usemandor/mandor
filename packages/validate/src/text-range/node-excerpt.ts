@@ -3,14 +3,15 @@ import type { Node, NodeType } from 'jsonc-parser';
 /** One member of a list or an object as it is written: its key, when it has one, and its value. */
 type Member = [key: string | null, value: Node];
 
-function membersOfArray(node: Node): Member[] {
-    return (node.children ?? []).map((child) => [null, child]);
+function membersOfArray(children: Node[]): Member[] {
+    return children.map((child) => [null, child]);
 }
 
 /** Read as the parser reads an object: the last of a repeated key stands, ordered as JSON does. */
-function membersOfObject(node: Node): Member[] {
-    const properties = (node.children ?? []).flatMap((property) => {
-        const [key, value] = property.children ?? [];
+function membersOfObject(children: Node[]): Member[] {
+    const properties = children.flatMap((property) => {
+        const key = property.children?.[0];
+        const value = property.children?.[1];
 
         return value === undefined ? [] : [[String(key?.value), value] as const];
     });
@@ -37,18 +38,12 @@ function listOf(members: Member[], [open, close]: [string, string], room: number
     return `${text}${close}`;
 }
 
-function objectText(node: Node, room: number): string {
-    return listOf(membersOfObject(node), ['{', '}'], room);
-}
-
-function arrayText(node: Node, room: number): string {
-    return listOf(membersOfArray(node), ['[', ']'], room);
-}
+type Holder = { membersOf: (children: Node[]) => Member[]; brackets: [string, string] };
 
 /** How a value that holds others is written; any other is written as it is. */
-const TEXT_OF_TYPE: Partial<Record<NodeType, (node: Node, room: number) => string>> = {
-    object: objectText,
-    array: arrayText,
+const HOLDER_OF_TYPE: Partial<Record<NodeType, Holder>> = {
+    object: { membersOf: membersOfObject, brackets: ['{', '}'] },
+    array: { membersOf: membersOfArray, brackets: ['[', ']'] },
 };
 
 function scalarText(node: Node, room: number): string {
@@ -59,7 +54,14 @@ function scalarText(node: Node, room: number): string {
 
 /** The node as compact JSON, written no further than about `room`. */
 function written(node: Node, room: number): string {
-    return (TEXT_OF_TYPE[node.type] ?? scalarText)(node, room);
+    const holder = HOLDER_OF_TYPE[node.type];
+    const { children } = node;
+
+    if (holder === undefined || children === undefined) {
+        return scalarText(node, room);
+    }
+
+    return listOf(holder.membersOf(children), holder.brackets, room);
 }
 
 /**

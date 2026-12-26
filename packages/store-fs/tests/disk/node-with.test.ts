@@ -22,4 +22,24 @@ describe('the node that says what is wanted', () => {
 
         expect(nodeWith(document, undefined, wanted)).toBe(wanted);
     });
+
+    it('takes a key set by hand for the same key it would have read', () => {
+        const edited = parseDocument('row:\n  a: 1 # uno\n');
+        const row = edited.get('row', true);
+
+        edited.setIn(['row', 'b'], 2);
+
+        expect(nodeWith(edited, row, edited.createNode({ a: 1, b: 3 }))).toBe(row);
+        expect(String(edited)).toBe('row:\n  a: 1 # uno\n  b: 3\n');
+    });
+
+    it('matches a row added by hand, and the others move with their notes', () => {
+        const edited = parseDocument('list:\n  - "a" # primera\n');
+        const list = edited.get('list', true);
+
+        edited.addIn(['list'], 'b');
+
+        expect(nodeWith(edited, list, edited.createNode(['b', 'a']))).toBe(list);
+        expect(String(edited)).toBe('list:\n  - b\n  - "a" # primera\n');
+    });
 });

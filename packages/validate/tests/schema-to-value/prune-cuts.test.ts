@@ -44,6 +44,12 @@ describe('what is taken out where a recursion was cut (prune-cuts)', () => {
         expect(withoutCuts(drawn, refusals)).toBe(drawn);
     });
 
+    it('leaves alone a refusal that points below a value that holds nothing', () => {
+        const drawn = { id: 'a' };
+
+        expect(withoutCuts(drawn, () => ['/id/name'])).toEqual(drawn);
+    });
+
     it('leaves alone a refusal that is no cut', () => {
         const drawn = { id: 'a' };
 

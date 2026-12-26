@@ -31,7 +31,7 @@ function changeHeld(edits: Edits, object: Node, held: Node, value: unknown): voi
     const { offset, length, parent = held } = held;
 
     if (value === undefined) {
-        touchedOf(edits, object).removed.add(object.children?.indexOf(parent) ?? 0);
+        touchedOf(edits, object).removed.add(Number(object.children?.indexOf(parent)));
 
         return;
     }
@@ -61,21 +61,20 @@ function gather(edits: Edits, tree: Node, { path, value }: Change): void {
 }
 
 function endOf(node: Node | undefined): number {
-    return node === undefined ? 0 : node.offset + node.length;
+    return Number(node?.offset) + Number(node?.length);
 }
 
 /** Keys side by side leave as one span, with the comma that held them to what stays. */
 function removalsOf(object: Node, removed: Set<number>): Edit[] {
-    const keys = object.children ?? [];
     const sorted = [...removed].sort((a, b) => a - b);
     const firsts = sorted.filter((index) => !removed.has(index - 1));
     const lasts = sorted.filter((index) => !removed.has(index + 1));
 
     return firsts.map((first, run) => {
-        const last = lasts[run] ?? first;
-        const next = keys[last + 1];
-        const from = first > 0 ? endOf(keys[first - 1]) : object.offset + 1;
-        const to = first === 0 && next !== undefined ? next.offset : endOf(keys[last]);
+        const last = Number(lasts[run]);
+        const next = object.children?.[last + 1];
+        const from = first > 0 ? endOf(object.children?.[first - 1]) : object.offset + 1;
+        const to = first === 0 && next !== undefined ? next.offset : endOf(object.children?.[last]);
 
         return { offset: from, length: to - from, content: '' };
     });

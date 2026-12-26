@@ -52,6 +52,15 @@ describe('writing a body that brings a header of its own', () => {
         expect(docTextWith(stacked, { body: stacked })).toBe(stacked);
     });
 
+    it('tells apart two keys that are lists by what they hold', () => {
+        const text = '---\n? [a, b]\n: uno\n---\nViejo\n';
+        const other = '---\n? [a, c]\n: dos\n---\nhola\n';
+        const same = '---\n? [a, b]\n: dos\n---\nhola\n';
+
+        expect(docTextWith(text, { body: other })).toBe(`---\n? [a, b]\n: uno\n---\n${other}`);
+        expect(docTextWith(text, { body: same })).toBe(same);
+    });
+
     it('keeps the byte order mark of the file over the pasted header', () => {
         expect(docTextWith('\uFEFF---\nautor: eva\n---\nViejo\n', { body: pasted })).toBe(
             `\uFEFF${pasted}`,

@@ -111,6 +111,30 @@ describe('changedText', () => {
         expect(changedText(PRETTY, [set(['missing'], undefined)], FOUR)).toBe(PRETTY);
     });
 
+    it('leaves alone a change whose place is no key of an object of the text', () => {
+        const text = '{ "type": "string", "list": [1] }';
+        const changes = [
+            set(['type', 'x'], false),
+            set(['list', 0], 2),
+            set(['missing', 'x'], 1),
+            set([0], 1),
+        ];
+
+        expect(changedText(text, changes, FOUR)).toBe(text);
+    });
+
+    it('gives back a text with nothing to parse', () => {
+        expect(changedText('', [set(['type'], 'string')], FOUR)).toBe('');
+    });
+
+    it('lays out once a line that a new value and a new key both touch', () => {
+        const changes = [set(['a'], 3), set(['c'], 4)];
+
+        expect(changedText('{ "a": 1, "b": 2 }', changes, FOUR)).toBe(
+            '{\n    "a": 3,\n    "b": 2,\n    "c": 4\n}',
+        );
+    });
+
     it('drops the changes inside a value that another one replaces', () => {
         const next = changedText(
             '{ "unevaluatedProperties": { "properties": { "a": {} } }, "b": 1 }',
