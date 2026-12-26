@@ -4,6 +4,7 @@ import { gitErrorCodeOf } from './git-error-code.js';
 import { isForcingPush } from './forcing-push.js';
 import { GitError } from './git-error.js';
 import { networkEnv, type NetworkAccess } from './network-access.js';
+import { httpStall, isSshUrl, sshStallCommand } from './stall.js';
 import { whileLocked } from './while-locked.js';
 
 // A call to a host ends in a failure instead of hanging: nobody is at the other side to wait.
@@ -52,8 +53,12 @@ const CONFIG = [
     'core.safecrlf=false',
 ];
 
-/** The keys of those settings: simple-git lets through only the ones it is told about. */
-const ALLOWED_CONFIG = CONFIG.map((setting) => setting.slice(0, setting.indexOf('=')));
+/** The key of a setting: simple-git lets through only the ones it is told about. */
+function keyOf(setting: string): string {
+    return setting.slice(0, setting.indexOf('='));
+}
+
+const ALLOWED_CONFIG = CONFIG.map(keyOf);
 
 /** No path of the app rewrites what an origin holds: the call is refused before git is asked. */
 function refuseForcing(args: string[]): void {
@@ -104,6 +109,7 @@ const NETWORK_KEYS = [
     'GIT_CONFIG_COUNT',
     'GIT_CONFIG_KEY_0',
     'GIT_CONFIG_VALUE_0',
+    'GIT_SSH_COMMAND',
 ] as const;
 
 /** The plain names simple-git guards besides the ones that start with `GIT_`. */
@@ -129,6 +135,23 @@ function sessionEnv(): Record<string, string> {
 }
 
 /**
+ * What makes ssh give up a host that went silent. It takes the place of the ssh of git alone:
+ * whoever set a command of their own for it keeps it as it is.
+ */
+async function stallingSsh(url: string, root: string | null): Promise<Record<string, string>> {
+    if (!isSshUrl(url)) {
+        return {};
+    }
+
+    // Git answers a setting nobody made with a failure and nothing to read.
+    const theirs = await run(['config', '--get', 'core.sshCommand'], root ?? process.cwd()).catch(
+        () => '',
+    );
+
+    return theirs === '' ? { GIT_SSH_COMMAND: sshStallCommand() } : {};
+}
+
+/**
  * Runs git against a host. `root` is the working copy, or null for a question that needs none
  * (`ls-remote`, the first `clone`). The access is what the call may present and nothing else
  * crosses: see `networkEnv`.
@@ -139,19 +162,23 @@ export async function runNetwork(
     access: NetworkAccess,
 ): Promise<string> {
     refuseForcing(args);
+
+    const ssh = await stallingSsh(access.url, root);
+    const stall = httpStall();
+
     access.signal?.throwIfAborted();
 
     const git = simpleGit({
         ...(access.signal === undefined ? {} : { abort: access.signal }),
-        allowConfig: ALLOWED_CONFIG,
+        allowConfig: [...ALLOWED_CONFIG, ...stall.map(keyOf)],
         allowEnvironment: [...AMBIENT, ...NETWORK_KEYS],
         ...(root === null ? {} : { baseDir: root }),
-        config: CONFIG,
+        config: [...CONFIG, ...stall],
         timeout: { block: NETWORK_TIMEOUT_MS },
         // The header is built here from the access, and the config paths are the session's own:
         // neither is input from outside, which is what these two guards exist to stop.
         unsafe: { allowUnsafeConfigEnvCount: true, allowUnsafeConfigPaths: true },
-    }).env({ ...sessionEnv(), ...networkEnv(access) });
+    }).env({ ...sessionEnv(), ...networkEnv(access), ...ssh });
 
     try {
         return (await git.raw(args)).trimEnd();

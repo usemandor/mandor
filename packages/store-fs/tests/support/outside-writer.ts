@@ -1,4 +1,5 @@
 import {
+    childPath,
     createMessageItem,
     MESSAGE_ITEM_KIND,
     messageItemBody,
@@ -26,8 +27,38 @@ export type Place = { root: string; workspaceId: string };
 
 export type RequestFields = Omit<z.input<typeof requestItemSchema>, 'name'>;
 
+const CROWD_BODIES = {
+    [REQUEST_ITEM_KIND]: (name: string) =>
+        requestItemBody(requestItemSchema.parse({ name, url: 'http://uno.test/' })),
+    [MESSAGE_ITEM_KIND]: (name: string) =>
+        messageItemBody(createMessageItem({ name, payload: '{}' })),
+};
+
 export function outsideCollection(place: Place, name: string): Promise<string> {
     return createCollection(place.root, place.workspaceId, { id: newId(), name });
+}
+
+/** A collection that already holds many items of a kind, as a big workspace does. */
+export async function outsideCrowd(
+    place: Place,
+    name: string,
+    kind: typeof REQUEST_ITEM_KIND | typeof MESSAGE_ITEM_KIND,
+    count: number,
+): Promise<string> {
+    const collection = await outsideCollection(place, name);
+
+    await Promise.all(
+        Array.from({ length: count }, (_unused, at) =>
+            writeItem(place.root, place.workspaceId, childPath(collection, newId()), {
+                kind,
+                name: `${name} ${String(at + 1)}`,
+                tags: [],
+                body: CROWD_BODIES[kind](`${name} ${String(at + 1)}`),
+            }),
+        ),
+    );
+
+    return collection;
 }
 
 export function outsideFolder(place: Place, parent: string, name: string): Promise<string> {

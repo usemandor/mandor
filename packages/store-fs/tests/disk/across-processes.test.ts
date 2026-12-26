@@ -1,11 +1,11 @@
-import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { acrossProcesses } from '../../src/disk/across-processes.js';
+import { inTurnAcrossProcesses } from '../../src/disk/across-processes.js';
 
 let base: string;
 let path: string;
@@ -25,7 +25,7 @@ describe('work on a file two processes write', () => {
 
         await writeFile(`${path}.lock`, '');
 
-        const done = acrossProcesses(path, () => {
+        const done = inTurnAcrossProcesses(path, () => {
             ran = true;
 
             return Promise.resolve();
@@ -49,18 +49,38 @@ describe('work on a file two processes write', () => {
         await writeFile(`${path}.lock`, '');
         await utimes(`${path}.lock`, longAgo, longAgo);
 
-        await expect(acrossProcesses(path, () => Promise.resolve('ran'))).resolves.toBe('ran');
+        await expect(inTurnAcrossProcesses(path, () => Promise.resolve('ran'))).resolves.toBe(
+            'ran',
+        );
+    });
+
+    /** Another process tells a dead holder from a slow one by how old the claim is. */
+    it('renews its claim for as long as the work goes on', async () => {
+        const age = await inTurnAcrossProcesses(
+            path,
+            async () => {
+                // timing-policy: the claim has to outlive the age at which it counts as dead.
+                await pause(600);
+
+                return Date.now() - (await stat(`${path}.lock`)).mtimeMs;
+            },
+            200,
+        );
+
+        expect(age).toBeLessThan(200);
     });
 
     it('refuses at once a file whose folder is not there', async () => {
         const astray = join(base, 'nowhere', 'list.json');
 
-        await expect(acrossProcesses(astray, () => Promise.resolve())).rejects.toThrow('ENOENT');
+        await expect(inTurnAcrossProcesses(astray, () => Promise.resolve())).rejects.toThrow(
+            'ENOENT',
+        );
     });
 
     it('lets go when the work fails', async () => {
         await expect(
-            acrossProcesses(path, () => Promise.reject(new Error('refused'))),
+            inTurnAcrossProcesses(path, () => Promise.reject(new Error('refused'))),
         ).rejects.toThrow('refused');
         await expect(readdir(base)).resolves.toEqual([]);
     });

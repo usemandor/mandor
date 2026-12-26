@@ -1,9 +1,10 @@
 import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { cloneOrigin, GitError, OriginForeignError } from '@mandor/git';
 import { createOrigin, LOCAL_ORIGIN_ID, newId } from '@mandor/schema';
 import {
-    inTurn,
+    inTurnAcrossProcesses,
     listOrigins,
     originRootBeside,
     rememberOrigin,
@@ -33,27 +34,33 @@ export type OriginAsk = {
 export async function addOrigin(ask: OriginAsk): Promise<StoredOrigin> {
     const url = await originUrlOf(ask.url);
     const userData = userDataOf(ask.appData, ask.app);
-
-    // Two calls at once would otherwise both find the url new.
-    return inTurn(`add-origin:${userData}`, () => land(userData, { ...ask, url }));
-}
-
-async function land(userData: string, ask: OriginAsk): Promise<StoredOrigin> {
-    const listed = await listOrigins(userData);
-    const local = listed.find(({ id }) => id === LOCAL_ORIGIN_ID);
+    const local = (await listOrigins(userData)).find(({ id }) => id === LOCAL_ORIGIN_ID);
 
     // The app writes its local origin the first time it opens, and it says where the others go.
     if (local === undefined) {
         throw new NoOriginError();
     }
 
-    assertNew(listed, ask);
+    // One add at a time, of whatever process: two at once would both find the url new, and both
+    // would start the same empty repository.
+    return inTurnAcrossProcesses(join(userData, 'add-origin'), () =>
+        land(userData, local.root, { ...ask, url }),
+    );
+}
+
+async function land(userData: string, localRoot: string, ask: OriginAsk): Promise<StoredOrigin> {
+    function refuse(listed: readonly StoredOrigin[]): void {
+        assertNew(listed, ask);
+    }
+
+    refuse(await listOrigins(userData));
 
     const origin = createOrigin({ id: newId(), name: ask.name, url: ask.url });
-    const stored: StoredOrigin = { ...origin, root: originRootBeside(local.root, origin.id) };
+    const stored: StoredOrigin = { ...origin, root: originRootBeside(localRoot, origin.id) };
 
     await cloneOrigin(stored, { url: ask.url, signal: ask.signal }).catch(toldWhy);
-    await rememberOrigin(userData, stored).catch(async (error: unknown) => {
+    // The app may have added it while git worked: the list is asked again as it is written.
+    await rememberOrigin(userData, stored, refuse).catch(async (error: unknown) => {
         await rm(stored.root, { force: true, recursive: true });
 
         throw error;

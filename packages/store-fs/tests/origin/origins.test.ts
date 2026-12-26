@@ -63,6 +63,17 @@ describe('the origins the app remembers', () => {
         await expect(listOrigins(userData)).resolves.toEqual([LOCAL]);
     });
 
+    it('leaves the list as it was when what it holds refuses the newcomer', async () => {
+        await rememberOrigin(userData, LOCAL);
+
+        const refused = rememberOrigin(userData, remote('repo'), (listed) => {
+            throw new Error(`${String(listed.length)} already`);
+        });
+
+        await expect(refused).rejects.toThrow('1 already');
+        await expect(listOrigins(userData)).resolves.toEqual([LOCAL]);
+    });
+
     it('starts empty on a machine that never opened one', async () => {
         await expect(listOrigins(userData)).resolves.toEqual([]);
     });
