@@ -251,7 +251,11 @@ describe('the examples a request is made with', () => {
     });
 
     it.each([
-        ['a name given twice', [{ name: 'OK' }, { name: 'OK' }], 'twice'],
+        [
+            'a name given twice',
+            [{ name: 'OK' }, { name: 'OK' }],
+            'already has an example named "OK": use another name',
+        ],
         [
             'an override it lacks',
             [{ name: 'OK', request: { graphql: { query: '{a}' } } }],
