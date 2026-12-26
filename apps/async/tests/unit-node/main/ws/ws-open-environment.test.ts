@@ -13,7 +13,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { closeRepo, type IpcSpy, openRepo, spyIpc, spyWindow } from '@mandor/host/testing';
-import type { SocketManager, SocketOpenRequest } from '../../../../src/main/ws/socket-manager.js';
+import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
+import type { SocketOpenRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
 
 let ipc: IpcSpy;

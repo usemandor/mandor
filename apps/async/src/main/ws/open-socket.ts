@@ -1,4 +1,4 @@
-import type { ToldAt } from '@mandor/host';
+import { systemOAuthAccess, type ToldAt } from '@mandor/host';
 import {
     success,
     wsOpenRequestSchema,
@@ -8,20 +8,27 @@ import {
     type WsStatePush,
 } from '@mandor/ipc';
 
-import type { ChainResult, EnvironmentPlace, NetworkFor, ReadSecretValue } from '@mandor/runner';
-import { URL_UNREADABLE } from '@mandor/schema';
-
 import {
-    beforeConnectEntries,
-    scriptsBeforeConnect,
+    type AssertSocketUrl,
     type BeforeConnect,
+    beforeConnectEntries,
+    type ChainResult,
     type ConnectionGuard,
     type ConnectionScriptDeps,
-} from './before-connect.js';
-import { noteOfChain, type EventNote } from './event-note.js';
-import { resolveWsOpen, type AssertSocketUrl, type SecretsOff } from './resolve-ws-open.js';
+    type EnvironmentPlace,
+    type EventNote,
+    type NetworkFor,
+    noteOfChain,
+    type OpenedSocket,
+    type ReadSecretValue,
+    resolveWsOpen,
+    scriptsBeforeConnect,
+    type SecretsOff,
+} from '@mandor/runner';
+import { URL_UNREADABLE } from '@mandor/schema';
+
 import { beginOpening, cancelledOpen, endOpening, isLatestOpening } from './opening-slot.js';
-import { portSocket, type OpenedSocket } from './port-socket.js';
+import { portSocket } from './port-socket.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
@@ -233,7 +240,8 @@ async function dial(
         return;
     }
 
-    const resolved = await resolveWsOpen(place, open, { assertUrl, networkFor }, guard);
+    const gate = { assertUrl, networkFor, oauth: systemOAuthAccess };
+    const resolved = await resolveWsOpen(place, open, gate, guard);
 
     if (stopped(run)) {
         return;

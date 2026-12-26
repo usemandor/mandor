@@ -7,6 +7,7 @@
     "exports": {
         ".": "./src/index.ts",
         "./script-worker": "./src/script/serve-scripts.ts",
+        "./ws-operation": "./src/socket/resolve-ws-operation.ts",
         "./testing/script-worker": "./src/testing/in-process-script-worker.ts",
         "./testing/token-server": "./src/testing/token-server.ts"
     },

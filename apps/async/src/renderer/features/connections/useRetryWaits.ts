@@ -1,7 +1,7 @@
 import type { SettingsEditing } from '@mandor/ui';
 import { useRef } from 'react';
 
-import type { ResolvedRetry } from './lib/connection-settings.js';
+import type { ResolvedRetry } from '@mandor/schema';
 
 /** The two waits of a retry, which may never cross: the first one and the longest one. */
 type Wait = 'initialWaitMs' | 'maximumWaitMs';

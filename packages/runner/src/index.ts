@@ -9,6 +9,7 @@ export {
 } from './secret/session-secrets.js';
 export {
     answerRedactor,
+    redactAnswer,
     redactMessage,
     redactedDocument,
     redactedText,
@@ -28,6 +29,7 @@ export {
 } from './script/script-place-key.js';
 export {
     createScriptVariables,
+    scriptVariablesHolding,
     type ScriptVariableSet,
     type ScriptVariables,
 } from './script/script-variables.js';
@@ -105,6 +107,7 @@ export { questionGuard } from './request/question-guard.js';
 export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js';
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
+export { textContract } from './request/response-contract.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
 export { sendItem, type SendItemDeps } from './request/send-item.js';
@@ -126,3 +129,33 @@ export {
     type CollectionRunInput,
 } from './collection/run-collection.js';
 export { keptBy, underTarget, type TagFilter } from './collection/run-targets.js';
+export {
+    type BeforeConnect,
+    beforeConnectEntries,
+    type ConnectionGuard,
+    type ConnectionScriptDeps,
+    scriptsBeforeConnect,
+} from './socket/before-connect.js';
+export { type ConnectionEvent, type EventNote, noteOfChain } from './socket/event-note.js';
+export { GraphqlConnectionParamsError } from './socket/graphql-connection-params-error.js';
+export type { OpenedSocket } from './socket/opened-socket.js';
+export {
+    type AssertSocketUrl,
+    type OpenGate,
+    type ResolvedWsOpen,
+    resolveWsOpen,
+    type SecretsOff,
+} from './socket/resolve-ws-open.js';
+export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
+export {
+    newScriptEvents,
+    type ScriptEvents,
+    type ScriptEventsDeps,
+} from './socket/script-events.js';
+export { NO_RECONNECT, networkFieldsOf } from './socket/socket-network.js';
+export type {
+    SocketOpenRequest,
+    SocketSendRequest,
+    SocketStartOperation,
+} from './socket/socket-requests.js';
+export { type SetByScripts, socketScope } from './socket/socket-scope.js';

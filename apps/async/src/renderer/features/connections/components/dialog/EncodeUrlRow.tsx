@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { SettingRow, Switch, type SettingsEditing } from '@mandor/ui';
 
-import type { ResolvedHandshake } from '../../lib/connection-settings.js';
+import type { ResolvedHandshake } from '@mandor/schema';
 
 type EncodeUrlRowProps = {
     editing: SettingsEditing<ResolvedHandshake>;

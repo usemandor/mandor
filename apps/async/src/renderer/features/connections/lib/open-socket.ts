@@ -1,5 +1,5 @@
 import { envStore } from '@mandor/env';
-import type { Connection, RequestLine } from '@mandor/schema';
+import { type Connection, openFieldsOf } from '@mandor/schema';
 import { settlePendingWrites } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
@@ -7,21 +7,8 @@ import { connectionDefaultsStore } from '../connection-defaults-store.js';
 import { connectionsStore } from '../connections-store.js';
 
 import { connectionEnvironmentId } from './connection-environment-id.js';
-import { dialedTargetOf, paramsOf } from './dialed-target.js';
-import { openOptionsOf } from './open-options.js';
+import { dialedTargetOf } from './dialed-target.js';
 import type { WorkspaceScope } from './workspace-scope.js';
-
-/**
- * The headers travel as the handshake sends them: the ones switched on, by name. A name written
- * twice is one header, and the later line is the one it says.
- */
-function headersOf(lines: readonly RequestLine[]): Record<string, string> {
-    return Object.fromEntries(
-        lines
-            .filter((line) => line.enabled && line.key !== '')
-            .map((line) => [line.key, line.value]),
-    );
-}
 
 /** How one open goes: `skipScripts` dials past the scripts, for the way out of a broken one. */
 export type OpenSocketWay = { skipScripts?: boolean };
@@ -57,18 +44,8 @@ export async function openSocket(
         connectionId: connection.id,
         ...scope,
         environmentId,
-        transport: connection.transport,
-        template: {
-            headers: headersOf(connection.headers),
-            url: connection.url,
-            ...(connection.params === undefined ? {} : { params: paramsOf(connection.params) }),
-            ...(connection.auth === undefined ? {} : { auth: connection.auth }),
-        },
-        ...(connection.graphql === undefined ? {} : { graphql: connection.graphql }),
-        ...(connection.socketio === undefined ? {} : { socketio: connection.socketio }),
-        ...(connection.scripts === undefined ? {} : { scripts: connection.scripts }),
+        ...openFieldsOf(connection, connectionDefaultsStore.getState().defaults),
         ...(way.skipScripts === true ? { skipScripts: true } : {}),
-        ...openOptionsOf(connection, connectionDefaultsStore.getState().defaults),
     });
 
     // A cancel is the person's own: they closed it or opened it again, and nothing failed. It may

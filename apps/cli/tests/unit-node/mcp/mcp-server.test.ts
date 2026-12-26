@@ -57,7 +57,7 @@ const WRITES = [
     'add_origin',
 ];
 
-const SENDS = ['send_request', 'run_collection'];
+const SENDS = ['send_request', 'run_collection', 'test_connection'];
 
 async function toolNames(allow: Partial<McpAllow> = {}): Promise<string[]> {
     const { tools } = await (await served(allow)).client.listTools();

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { scriptPlaceKey } from '../../src/script/script-place-key.js';
-import { createScriptVariables } from '../../src/script/script-variables.js';
+import {
+    createScriptVariables,
+    scriptVariablesHolding,
+} from '../../src/script/script-variables.js';
 
 const HERE = { origin: 'local', workspaceId: 'ws', environmentId: 'dev' };
 const LIMITS = { variables: 2, variableBytes: 4, variablesBytes: 10 };
@@ -165,5 +168,14 @@ describe('createScriptVariables', () => {
         variables.restore(scriptPlaceKey(HERE), [['a', 'old']]);
 
         expect(variables.values(HERE)).toEqual({ a: 'old' });
+    });
+});
+
+describe('scriptVariablesHolding', () => {
+    it('starts with the values it is handed at their place, and is none past what one holds', () => {
+        const held = scriptVariablesHolding(HERE, { a: '1' });
+
+        expect(held?.values(HERE)).toEqual({ a: '1' });
+        expect(scriptVariablesHolding(HERE, { a: 'x'.repeat(2_000_000) })).toBeNull();
     });
 });

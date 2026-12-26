@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    portSocket,
-    type OpenedSocket,
-    type PortedOpen,
-} from '../../../../src/main/ws/port-socket.js';
-import type { SocketManager, SocketOpenRequest } from '../../../../src/main/ws/socket-manager.js';
+import { portSocket, type PortedOpen } from '../../../../src/main/ws/port-socket.js';
+import type { OpenedSocket, SocketOpenRequest } from '@mandor/runner';
+import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 
 // Handing a resolved socket to the port, and the slot it keeps in main while the port has it.
 

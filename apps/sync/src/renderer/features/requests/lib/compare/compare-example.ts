@@ -1,11 +1,10 @@
-import type { HttpResponse, RequestExample } from '@mandor/schema';
+import { type HttpResponse, type RequestExample, statusMatches } from '@mandor/schema';
 import type { SchemaIssue } from '@mandor/validate';
 
 import { bodyUnread, textOfResponse } from '../example-of.js';
 
 import { compareBodies } from './compare-bodies.js';
 import { compareFacts, type FactDifference } from './compare-facts.js';
-import { statusMatches } from './compare-status.js';
 import { schemaViolations } from './schema-violations.js';
 
 export type ExampleComparison = {

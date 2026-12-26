@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HandshakeTimeoutRow } from '../../../../src/renderer/features/connections/components/dialog/HandshakeTimeoutRow.js';
-import type { ResolvedHandshake } from '../../../../src/renderer/features/connections/lib/connection-settings.js';
+import type { ResolvedHandshake } from '@mandor/schema';
 
 afterEach(() => {
     cleanup();

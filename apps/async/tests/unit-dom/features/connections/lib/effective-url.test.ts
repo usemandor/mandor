@@ -1,8 +1,7 @@
-import { parseConnection, type Connection } from '@mandor/schema';
+import { type Connection, FACTORY_CONNECTION_DEFAULTS, parseConnection } from '@mandor/schema';
 import type { VariableScope } from '@mandor/vars';
 import { describe, expect, it } from 'vitest';
 
-import { FACTORY_CONNECTION_DEFAULTS } from '../../../../../src/renderer/features/connections/lib/connection-settings.js';
 import { effectiveUrlOf } from '../../../../../src/renderer/features/connections/lib/effective-url.js';
 
 function connectionOf(changes: Record<string, unknown>): Connection {
