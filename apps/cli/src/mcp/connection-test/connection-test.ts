@@ -153,16 +153,25 @@ function scriptsOf({ connection }: Target, notes: readonly EventNote[], allowed:
     return notes.length === 0 ? {} : { scriptNotes: notes.slice(0, MOST_NOTES) };
 }
 
+/** It opened, all that was to be sent left and what was waited for came. */
+function passedOf({ entry, sent = [], ended }: Opening & Partial<Heard>, { waitFor }: TestInput) {
+    const left = sent.every(({ error }) => error === undefined);
+
+    return entry !== undefined && left && (waitFor === undefined || ended === 'condition');
+}
+
 /** The answer of a test, taken before its own close, which is no close of the server. */
 function reportOf(
     opening: Opening & Partial<Heard>,
     { environment }: Target,
     socket: WatchedSocket,
+    input: TestInput,
 ) {
     const { entry, sent = [], secretsOff, withheld = [], ...rest } = opening;
     const closure = entry === undefined ? undefined : socket.closure();
 
     return {
+        passed: passedOf(opening, input),
         opened: entry !== undefined,
         ...rest,
         environment,
@@ -224,7 +233,7 @@ export async function testConnection(
             { target, input, socket, events, opened, say, signal },
             planned,
         );
-        const report = reportOf(opening, target, socket);
+        const report = reportOf(opening, target, socket, input);
 
         events.dispose();
 
