@@ -67,6 +67,7 @@ const WRITES = [
     'update_environment',
     'create_doc',
     'update_doc',
+    'move_node',
 ];
 
 const SENDS = ['send_request', 'run_collection'];

@@ -131,6 +131,7 @@ Shapes:
   `delete_environment`. A secret goes with `secret: true` and no value.
 - **Doc**: `create_doc`, `update_doc`, `delete_doc`: markdown pages of a workspace, such as a
   getting started.
+- **Move or reorder**: `move_node` takes a collection, folder or item to another place.
 
 ## No tool for these
 
@@ -138,7 +139,6 @@ The person does them in the app: say where and what, with exact names. For a new
 [workspace file](references/workspace-file.md) carries the first four, never the value of a secret.
 
 - Type the value of a secret.
-- Move or reorder a collection or folder.
 - Save a GraphQL schema.
 - Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
 - Connect, and send a message or GraphQL operation of Realtime.

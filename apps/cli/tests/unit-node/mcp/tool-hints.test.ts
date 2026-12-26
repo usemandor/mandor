@@ -55,6 +55,7 @@ const KIND_OF: Record<string, keyof typeof TOOL_HINTS> = {
     create_doc: 'write',
     update_doc: 'write',
     delete_doc: 'remove',
+    move_node: 'write',
     import_document: 'import',
     send_request: 'send',
     run_collection: 'send',

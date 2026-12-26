@@ -15,6 +15,7 @@ import { registerOperationTools } from './operation-tools.js';
 import { registerRequestTools } from './request-tools.js';
 import { registerSocketIoMessageTools } from './socketio-message-tools.js';
 import { registerDocTools } from './doc-tools.js';
+import { registerMoveTools } from './move-tools.js';
 import { registerEnvironmentTools } from './environment-tools.js';
 import { registerWorkspaceTools } from './workspace-tools.js';
 import { registerWorkspaceReadTools } from './workspace-read-tools.js';
@@ -50,6 +51,7 @@ function registerDesignTools(server: McpServer, context: McpContext): void {
     registerWorkspaceTools(server, context);
     registerEnvironmentTools(server, context);
     registerDocTools(server, context);
+    registerMoveTools(server, context);
 }
 
 /**
