@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { Socket as Line } from 'node:net';
 import { Server, type Socket } from 'socket.io';
 
+import { listenOn } from './listen-on.js';
 import { requestsOf } from './network-servers.js';
 import { socketTally } from './socket-tally.js';
 
@@ -124,18 +125,10 @@ export async function startSocketIoServer(port?: number): Promise<SocketIoServer
     server.on('connection', wire);
     server.of(/^\/[\w-]+$/u).on('connection', wire);
 
-    await new Promise<void>((resolve) => {
-        void http.listen(port ?? 0, '127.0.0.1', resolve);
-    });
-
-    const address = http.address();
-
-    if (address === null || typeof address === 'string') {
-        throw new Error('socket.io server is not listening on a TCP port');
-    }
+    const listening = await listenOn(http, port ?? 0);
 
     return {
-        url: `http://127.0.0.1:${String(address.port)}`,
+        url: `http://127.0.0.1:${String(listening)}`,
         clientCount: () => clients.size,
         live: tally.live,
         peakLive: tally.peakLive,
