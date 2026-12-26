@@ -43,6 +43,20 @@ describe('the build every Electron app shares (appBuildConfig)', () => {
         },
     );
 
+    /**
+     * A library main leaves out of its bundle is read at start file by file and whole, which costs
+     * several times what the bundle of the part it uses does. Only these stay out: the updater,
+     * and `ws`, which the transport of Realtime requires at run time.
+     */
+    it.each([
+        ['async', ['electron-updater', 'ws']],
+        ['sync', ['electron-updater']],
+    ])('bundles into the main of %s every other library it loads', (app, outside) => {
+        const manifest = JSON.parse(readFileSync(join(ROOT, 'apps', app, 'package.json'), 'utf8'));
+
+        expect(Object.keys(manifest.dependencies)).toEqual(outside);
+    });
+
     it('takes the libraries of main from the files chosen for the programs of node', () => {
         const { main } = appBuildConfig({ appDir: APP_DIR, mainEntry: 'src/main/start-async.ts' });
 
