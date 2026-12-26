@@ -111,6 +111,32 @@ describe('walking the grid', () => {
         expect(document.activeElement).toBe(cell(container, 'a', 'key'));
     });
 
+    it('leaves the arrows to the line while some of its text is selected', () => {
+        const container = draw();
+        const value = cell(container, 'a', 'value');
+
+        value.focus();
+        window.getSelection()?.selectAllChildren(value);
+        fireEvent.keyDown(value, { key: 'ArrowLeft' });
+        fireEvent.keyDown(value, { key: 'ArrowRight' });
+
+        expect(document.activeElement).toBe(value);
+    });
+
+    it.each(['shiftKey', 'ctrlKey', 'altKey', 'metaKey'])(
+        'leaves an arrow held with %s to the line, at its edge too',
+        (modifier) => {
+            const container = draw();
+            const value = cell(container, 'a', 'value');
+
+            value.focus();
+            placeCaretAt(value, 0);
+            fireEvent.keyDown(value, { key: 'ArrowLeft', [modifier]: true });
+
+            expect(document.activeElement).toBe(value);
+        },
+    );
+
     it('takes the tabulator for itself and walks the cells that hold a line', () => {
         const container = draw();
 
