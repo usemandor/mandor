@@ -3,7 +3,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { createPlainI18n, DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language } from '@mandor/i18n';
 import { AuthTokenError } from '@mandor/runner';
 
-const LOOPBACK_HOST = '127.0.0.1';
+import { listenOnLoopback, LOOPBACK_HOST } from './listen-on-loopback.js';
+
 const CALLBACK_PATH = '/callback';
 
 export type CallbackOptions = {
@@ -32,7 +33,7 @@ export type Callback = {
  */
 export async function awaitCallback(options: CallbackOptions): Promise<Callback> {
     const server = createServer();
-    const port = await listen(server, options.port);
+    const port = await listenOnLoopback(server, options.port);
     const parameters = new Promise<URLSearchParams>((resolve, reject) => {
         const settle = (): void => {
             clearTimeout(timer);
@@ -139,23 +140,4 @@ function send(response: ServerResponse, status: number, text: string, done?: () 
         connection: 'close',
     });
     response.end(text, done);
-}
-
-function listen(server: Server, port: number): Promise<number> {
-    return new Promise((resolve, reject) => {
-        server.once('error', (error) => {
-            reject(
-                new AuthTokenError(
-                    'auth-token-failed',
-                    `cannot listen for the authorization on port ${String(port)}: ${error.message}`,
-                ),
-            );
-        });
-        server.listen(port, LOOPBACK_HOST, () => {
-            const address = server.address();
-
-            // A server listening on a TCP port always answers with its address, never a pipe name.
-            resolve(typeof address === 'object' && address !== null ? address.port : port);
-        });
-    });
 }
