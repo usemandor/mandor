@@ -34,7 +34,13 @@ const READS = [
     'get_folder',
 ];
 
-const DELETES = ['delete_items', 'delete_folder', 'delete_example', 'import_document'];
+const DELETES = [
+    'delete_items',
+    'delete_folder',
+    'delete_example',
+    'import_document',
+    'delete_environment',
+];
 
 const WRITES = [
     'create_collection',
@@ -53,6 +59,8 @@ const WRITES = [
     'update_connection',
     'save_example',
     'update_folder',
+    'create_environment',
+    'update_environment',
 ];
 
 const SENDS = ['send_request', 'run_collection'];

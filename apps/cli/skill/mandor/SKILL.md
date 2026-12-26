@@ -82,7 +82,7 @@ CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
    [workspace file](references/workspace-file.md) you write.
 2. `list_items`: reuse the collection or folder that fits. None fits: `create_collection`,
    `create_folder`.
-3. `list_environments`: use the variable names that exist. One is missing: the person adds it.
+3. `list_environments`: use the variable names that exist. One is missing: `update_environment` adds it.
 4. Create or update with the tool of that kind. No tool writes another kind.
 
     | Item                       | Create                     | Update                     |
@@ -125,6 +125,8 @@ Shapes:
   out.
 - **Collection or folder**: `get_folder` reads its description, variables, auth, headers and
   scripts; `update_folder` writes them.
+- **Environment**: `create_environment`, `update_environment` (some variables by name),
+  `delete_environment`. A secret goes with `secret: true` and no value.
 
 ## No tool for these
 
