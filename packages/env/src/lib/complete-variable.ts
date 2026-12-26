@@ -9,9 +9,10 @@ const CLOSING_TAIL = /^[^{}\n]*\}\}/;
  * braces and everything after them are replaced by the closed token, and the caret is left
  * right after it. The edit happens in the DOM, so it composes with the caret the field
  * already holds instead of repainting it from outside. `end` cuts the question at the caret,
- * for fields that drew the closing braces in advance.
+ * for fields that drew the closing braces in advance. Answers whether the browser made the
+ * edit, which the field then hears as typing; otherwise the caller hands the text on.
  */
-export function completeVariable(node: HTMLElement, name: string, end?: number): void {
+export function completeVariable(node: HTMLElement, name: string, end?: number): boolean {
     const text = node.textContent;
     let stop = end ?? text.length;
 
@@ -28,12 +29,13 @@ export function completeVariable(node: HTMLElement, name: string, end?: number):
     }
 
     if (start === -1) {
-        return;
+        return false;
     }
 
     const selection = document.getSelection();
 
     selection?.removeAllRanges();
     selection?.addRange(rangeOfOffsets(node, start, stop));
-    insertPlainText(node, `{{${name}}}`);
+
+    return insertPlainText(node, `{{${name}}}`);
 }

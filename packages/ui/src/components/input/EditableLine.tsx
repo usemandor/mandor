@@ -228,8 +228,10 @@ export function EditableLine({
                     return;
                 }
 
-                insertPlainText(event.currentTarget, text);
-                report(event.currentTarget.textContent);
+                // An edit the browser made was already reported by its `input` event.
+                if (!insertPlainText(event.currentTarget, text)) {
+                    report(event.currentTarget.textContent);
+                }
             }}
             ref={withEditableRef(editable, editableRef)}
             role={role}

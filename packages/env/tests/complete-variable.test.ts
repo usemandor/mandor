@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { caretOffsetIn } from '@mandor/ui';
 
@@ -6,6 +6,7 @@ import { completeVariable } from '../src/lib/complete-variable.js';
 
 afterEach(() => {
     document.body.replaceChildren();
+    Reflect.deleteProperty(document, 'execCommand');
 });
 
 function field(text: string): HTMLSpanElement {
@@ -32,6 +33,18 @@ describe('closing the variable being written', () => {
         completeVariable(node, 'host');
 
         expect(caretOffsetIn(node)).toBe(node.textContent.length);
+    });
+
+    /** Written by the browser, the completion is a step Ctrl+Z takes back. */
+    it('writes the token through the browser, over the open braces', () => {
+        const node = field('wss://{{ho');
+        const execCommand = vi.fn(() => true);
+
+        Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
+
+        expect(completeVariable(node, 'host')).toBe(true);
+        expect(execCommand).toHaveBeenCalledWith('insertText', false, '{{host}}');
+        expect(document.getSelection()?.toString()).toBe('{{ho');
     });
 
     it('does nothing when no opening waits', () => {
