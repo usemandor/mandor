@@ -52,6 +52,7 @@ describe('the list of tools', () => {
     it.each([
         [[], false],
         [['--allow-execute'], true],
+        [['--permission', 'send'], true],
     ])('is the one of the MCP server, with %j', async (flags, execute) => {
         const runnable = (await listed(...flags)).filter(({ requires }) => requires === null);
         const tools = await offered(execute);

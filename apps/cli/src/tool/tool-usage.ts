@@ -18,6 +18,8 @@ Options:
   --origin <name>       Reach only the origin with this name
   --repo <dir>          Reach the repo in this folder instead of the origins of this machine;
                         repeatable. Nothing is committed there
+  --permission <value>  write (the default), send, test (send, with scripts) or test-secrets
+                        (test, with secrets from MANDOR_VAR_*); written without any --allow-*
   --allow-execute       Run the tools that send: send_request, run_collection, test_connection
   --allow-secrets-env   Read MANDOR_VAR_* when sending, secrets included; needs --allow-execute
   --allow-scripts       Run the scripts of what is sent; needs --allow-execute

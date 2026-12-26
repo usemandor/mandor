@@ -84,8 +84,8 @@ mandor tool create_request --input request.json
 echo '{"id":"payments/orders"}' | mandor tool run_collection - --allow-execute
 ```
 
-`--allow-execute`, `--allow-scripts`, `--allow-secrets-env`, `--repo` and `--origin` mean what
-they mean for [`mandor mcp`](#use-with-agents). `--json` writes the answer on one line even in a
+`--permission`, `--allow-execute`, `--allow-scripts`, `--allow-secrets-env`, `--repo` and
+`--origin` mean what they mean for [`mandor mcp`](#use-with-agents). `--json` writes the answer on one line even in a
 terminal, and writes the list or the help of a tool as JSON. Ctrl+C cuts what the tool has open:
 the request, the socket or the clone.
 
@@ -111,15 +111,24 @@ With `export_document` it writes a collection or a workspace to a file of this m
 `--origin <name>` or `--repo <dir>` limit what it sees. Added before Mandor was ever opened, it
 starts all the same, and each tool asks to open Mandor once.
 
-Nothing reaches the network unless you allow it, one flag at a time:
+Nothing reaches the network unless you allow it. One value says how far:
 
 ```sh
-claude mcp add mandor -e MANDOR_VAR_TOKEN=... -- npx -y @usemandor/cli mcp --allow-execute --allow-secrets-env --allow-scripts
+claude mcp add mandor -e MANDOR_VAR_TOKEN=... -- npx -y @usemandor/cli mcp --permission test-secrets
 ```
+
+| `--permission`    | What the agent can do                                                        |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `write` (default) | Read and write what is saved; nothing is sent                                |
+| `send`            | Also send requests, run collections and test connections, to the url written |
+| `test`            | Also run the scripts of what it sends, so their tests check the answers      |
+| `test-secrets`    | Also use `MANDOR_VAR_<NAME>` of the server's environment, secrets included   |
+
+The flags say the same one at a time, and are not mixed with `--permission`:
 
 | Flag                  | What the agent can do                                                     |
 | --------------------- | ------------------------------------------------------------------------- |
-| `--allow-execute`     | Send a request and run a collection, to the url written in each item      |
+| `--allow-execute`     | Send a request, run a collection and test a connection                    |
 | `--allow-secrets-env` | Use `MANDOR_VAR_<NAME>` of the server's environment, secrets included     |
 | `--allow-scripts`     | Run the scripts of what it sends; without it, their tests are not checked |
 
