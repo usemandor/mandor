@@ -20,7 +20,7 @@ export type McpContext = {
 };
 
 /** What an agent is told while the machine has no origin: only the person can open the app. */
-const NO_ORIGIN_YET =
+export const NO_ORIGIN_YET =
     'Mandor has no origin on this machine yet: ask the person to open Mandor once, then call again.';
 
 async function servedRepos(context: McpContext): Promise<KnownRepo[]> {

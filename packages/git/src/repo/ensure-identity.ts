@@ -38,12 +38,14 @@ export async function ensureIdentity(root: string): Promise<boolean> {
  * Commits with `args` once the repo can. A commit git refuses makes this run ask again: a repo
  * made anew where an old one was has no identity of its own, and once it has one the commit is
  * tried again. Refused for anything else, the refusal is the answer.
+ *
+ * Returns what git said. It says on stdout why it saved nothing, and that is no refusal here.
  */
-export async function commitIn(root: string, args: string[]): Promise<void> {
+export async function commitIn(root: string, args: string[]): Promise<string> {
     await ensureIdentity(root);
 
     try {
-        await run(['commit', ...args], root);
+        return await run(['commit', ...args], root);
     } catch (error) {
         READY.delete(root);
 
@@ -51,7 +53,7 @@ export async function commitIn(root: string, args: string[]): Promise<void> {
             throw error;
         }
 
-        await run(['commit', ...args], root);
+        return run(['commit', ...args], root);
     }
 }
 

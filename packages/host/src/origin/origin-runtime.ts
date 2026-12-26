@@ -129,6 +129,11 @@ export function announceImport(root: string, changes: ChangedEntity[]): void {
     }
 }
 
+/** Tells the window that another process changed the list of origins of this machine. */
+export function announceOrigins(): void {
+    pushChanges([{ area: 'origins' }]);
+}
+
 /**
  * Starts what the open origin needs alive while the window works in it: the watcher of its
  * files and, when it is told how to reach its remote, the loop that keeps the two in step. The

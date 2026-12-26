@@ -31,7 +31,11 @@ const READS = [
     'list_connections',
     'list_docs',
     'get_doc',
+    'list_origins',
 ];
+
+/** Reaches the host it is handed to bring work down. */
+const CONNECTS = ['add_origin'];
 
 const DELETES = ['delete_items', 'delete_folder', 'import_document'];
 
@@ -50,6 +54,7 @@ const WRITES = [
     'update_graphql_operation',
     'create_connection',
     'update_connection',
+    'add_origin',
 ];
 
 const SENDS = ['send_request', 'run_collection'];
@@ -88,7 +93,9 @@ describe('the tools the server of mandor mcp offers an agent', () => {
 
             expect(annotations?.readOnlyHint, name).toBe(READS.includes(name));
             expect(annotations?.destructiveHint === true, name).toBe(destroys);
-            expect(annotations?.openWorldHint, name).toBe(SENDS.includes(name));
+            expect(annotations?.openWorldHint, name).toBe(
+                SENDS.includes(name) || CONNECTS.includes(name),
+            );
         }
     });
 

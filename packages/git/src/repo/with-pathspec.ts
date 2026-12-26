@@ -6,14 +6,12 @@ import { join } from 'node:path';
  * Names every path to one call of git: after `--` when a command line holds them, and through a
  * file that goes once git has read it when they came in more than one part.
  */
-export async function withPathspec(
+export async function withPathspec<T>(
     parts: readonly string[][],
-    call: (pathspec: string[]) => Promise<void>,
-): Promise<void> {
+    call: (pathspec: string[]) => Promise<T>,
+): Promise<T> {
     if (parts.length < 2) {
-        await call(['--', ...parts.flat()]);
-
-        return;
+        return call(['--', ...parts.flat()]);
     }
 
     const dir = await mkdtemp(join(tmpdir(), 'mandor-paths-'));
@@ -21,7 +19,8 @@ export async function withPathspec(
 
     try {
         await writeFile(file, parts.flat().join('\0'), 'utf8');
-        await call([`--pathspec-from-file=${file}`, '--pathspec-file-nul']);
+
+        return await call([`--pathspec-from-file=${file}`, '--pathspec-file-nul']);
     } finally {
         await rm(dir, { recursive: true, force: true });
     }

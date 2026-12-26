@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { LOCAL_ORIGIN_ID } from '@mandor/schema';
 
+import { acrossProcesses } from '../disk/across-processes.js';
 import { atomicWrite } from '../disk/atomic-write.js';
 import { inTurn } from '../disk/in-turn.js';
 import { readTextOrNull } from '../disk/read-text.js';
@@ -11,7 +12,7 @@ import { storedOriginListSchema, type StoredOrigin } from './stored-origin.js';
  * The origins this machine knows. It names directories of this machine, so it lives in the
  * directory of the app and never inside a repo: a repo is shared, and these paths are not.
  */
-const FILE = 'origins.json';
+export const ORIGINS_FILE = 'origins.json';
 
 /**
  * Reads the list, most recently used first. It is rebuilt every time an origin is added or
@@ -20,7 +21,7 @@ const FILE = 'origins.json';
  * fails instead, because the next origin remembered would rewrite it without the others.
  */
 export async function listOrigins(userDataDir: string): Promise<StoredOrigin[]> {
-    const source = (await readTextOrNull(join(userDataDir, FILE))) ?? '';
+    const source = (await readTextOrNull(join(userDataDir, ORIGINS_FILE))) ?? '';
     const listed = storedOriginListSchema.safeParse(parsed(source));
 
     if (!listed.success) {
@@ -37,7 +38,7 @@ export async function listOrigins(userDataDir: string): Promise<StoredOrigin[]> 
  * starts from the head. Every other origin is ordered by recency behind it.
  */
 export function rememberOrigin(userDataDir: string, origin: StoredOrigin): Promise<void> {
-    return inTurn(join(userDataDir, FILE), async () => {
+    return changingList(userDataDir, async () => {
         const others = (await listOrigins(userDataDir)).filter((each) => each.id !== origin.id);
         const local = others.find((each) => each.id === LOCAL_ORIGIN_ID);
         const rest = others.filter((each) => each.id !== LOCAL_ORIGIN_ID);
@@ -50,20 +51,27 @@ export function rememberOrigin(userDataDir: string, origin: StoredOrigin): Promi
     });
 }
 
-/**
- * Takes an origin off the list for good; whoever calls it owns what happens to the copy. The list
- * is read and written whole, so each change waits for the one before it to land.
- */
+/** Takes an origin off the list for good; whoever calls it owns what happens to the copy. */
 export function forgetOrigin(userDataDir: string, id: string): Promise<void> {
-    return inTurn(join(userDataDir, FILE), async () => {
+    return changingList(userDataDir, async () => {
         const kept = (await listOrigins(userDataDir)).filter((each) => each.id !== id);
 
         await write(userDataDir, kept);
     });
 }
 
+/**
+ * The list is read and written whole, by the app and by the command line: each change waits for
+ * the one before it to land, whoever made it.
+ */
+function changingList(userDataDir: string, change: () => Promise<void>): Promise<void> {
+    const file = join(userDataDir, ORIGINS_FILE);
+
+    return inTurn(file, () => acrossProcesses(file, change));
+}
+
 async function write(userDataDir: string, origins: readonly StoredOrigin[]): Promise<void> {
-    await atomicWrite(join(userDataDir, FILE), JSON.stringify(origins, null, 4));
+    await atomicWrite(join(userDataDir, ORIGINS_FILE), JSON.stringify(origins, null, 4));
 }
 
 function parsed(source: string): unknown {

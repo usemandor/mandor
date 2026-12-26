@@ -1,23 +1,24 @@
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import {
-    cloneRepo,
-    commitMessage,
-    hasCommits,
-    initRepo as initGitRepo,
-    isPrivateEntry,
-    nameFirstBranch,
-    pushBranch,
-    untrackPrivate,
-    type NetworkAccess,
-} from '@mandor/git';
-import { renameWithRetry, type StoredOrigin, writeRepoTree } from '@mandor/store-fs';
+import { renameWithRetry, writeRepoTree } from '@mandor/store-fs';
 
+import type { NetworkAccess } from '../git/network-access.js';
+import { cloneRepo } from './clone-repo.js';
+import { commitMessage } from './commit-message.js';
+import { hasCommits } from './has-commits.js';
+import { initRepo as initGitRepo } from './init-repo.js';
+import { nameFirstBranch } from './name-first-branch.js';
 import { OriginForeignError } from './origin-foreign-error.js';
+import { pushBranch } from './push-branch.js';
+import { isPrivateEntry } from './private-dir.js';
+import { untrackPrivate } from './keep-private.js';
 
 /** Mandor names the first branch of a repo it starts: what git defaults to varies by machine. */
 const FIRST_BRANCH = 'main';
+
+/** The copy of an origin to bring down: the folder it goes to, and the name of a new repo. */
+export type OriginCopy = { name: string; root: string };
 
 /**
  * Brings the work of a remote origin to this machine. The copy is built beside its final place
@@ -26,7 +27,7 @@ const FIRST_BRANCH = 'main';
  * that holds anything but a Mandor repo is refused, because mixing in somebody else's files
  * would put them under Mandor's commits.
  */
-export async function cloneOrigin(origin: StoredOrigin, access: NetworkAccess): Promise<void> {
+export async function cloneOrigin(origin: OriginCopy, access: NetworkAccess): Promise<void> {
     const partial = `${origin.root}.partial`;
 
     await rm(partial, { force: true, recursive: true });
@@ -43,7 +44,7 @@ export async function cloneOrigin(origin: StoredOrigin, access: NetworkAccess): 
     }
 }
 
-async function settle(origin: StoredOrigin, access: NetworkAccess, dir: string): Promise<void> {
+async function settle(origin: OriginCopy, access: NetworkAccess, dir: string): Promise<void> {
     if (await hasCommits(dir)) {
         await assertMandorRepo(access.url, dir);
         await dropForeignPrivate(dir);
