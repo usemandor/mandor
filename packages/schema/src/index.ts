@@ -237,8 +237,10 @@ export {
 } from './request/snippet-target.js';
 export {
     MAX_RESPONSE_SIZE_MIB,
+    requestExampleSchema,
     requestItemSchema,
     requestLineSchema,
+    requestSettingsFieldsSchema,
     requestSettingsSchema,
 } from './request/request-item-schema.js';
 export type { RequestItem, SendableBase } from './request/request-item.js';

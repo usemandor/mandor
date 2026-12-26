@@ -33,7 +33,7 @@ const READS = [
     'get_doc',
 ];
 
-const DELETES = ['delete_items', 'delete_folder', 'import_document'];
+const DELETES = ['delete_items', 'delete_folder', 'delete_example', 'import_document'];
 
 const WRITES = [
     'create_collection',
@@ -50,6 +50,7 @@ const WRITES = [
     'update_graphql_operation',
     'create_connection',
     'update_connection',
+    'save_example',
 ];
 
 const SENDS = ['send_request', 'run_collection'];

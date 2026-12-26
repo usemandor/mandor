@@ -121,6 +121,8 @@ Shapes:
   `connectionParams` (JSON text), `ackTimeoutMs`, `schema`.
 - **Delete**: `delete_items` takes many ids, each with its hash; one stale hash and nothing is
   deleted. `delete_folder` takes a folder or collection already empty.
+- **Example** of a request: `save_example` adds or changes one by name; `delete_example` takes it
+  out.
 
 ## No tool for these
 
@@ -130,8 +132,7 @@ The person does them in the app: say where and what, with exact names. For a new
 - Make a workspace, an environment or a variable. Type the value of a secret.
 - Rename, move or reorder a collection or folder. Set its auth, headers, variables or scripts.
 - Write a doc. Save a GraphQL schema.
-- Request: settings (timeout, redirects, TLS) and examples. Connection, in its **Settings**: retry,
-  keepalive, handshake. An update leaves them as they are.
+- Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
 - Connect, and send a message or GraphQL operation of Realtime.
 - Approve a script.
 

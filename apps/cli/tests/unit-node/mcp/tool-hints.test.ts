@@ -42,6 +42,8 @@ const KIND_OF: Record<string, keyof typeof TOOL_HINTS> = {
     update_connection: 'write',
     delete_items: 'remove',
     delete_folder: 'remove',
+    save_example: 'write',
+    delete_example: 'remove',
     import_document: 'import',
     send_request: 'send',
     run_collection: 'send',

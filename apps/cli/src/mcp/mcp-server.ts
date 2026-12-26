@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 
 import { registerConnectionTools } from './connection-tools.js';
 import { registerDeleteTool } from './delete-tool.js';
+import { registerExampleTools } from './example-tools.js';
 import { registerExecuteTools } from './execute-tools.js';
 import { registerFolderTools } from './folder-tools.js';
 import { registerGraphqlRequestTools } from './graphql-request-tools.js';
@@ -60,6 +61,7 @@ export function mandorMcpServer(context: McpContext): McpServer {
     registerConnectionTools(server, context);
     registerDeleteTool(server, context);
     registerImportTool(server, context);
+    registerExampleTools(server, context);
 
     if (context.allow.execute) {
         registerExecuteTools(server, context);
