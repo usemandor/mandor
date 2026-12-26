@@ -158,6 +158,8 @@ async function deleted(context: McpContext, input: z.infer<typeof DELETE_INPUT>)
         change: () => ({ kind: 'delete-environment', name }),
         work: async () => {
             await asRead(input.environment, () => unchangedText(file, input.expectedHash));
+            // A value typed into the file is nowhere else: taking the file away loses it.
+            assertNoTypedSecret((await namedEnvironment(found, id)).variables);
             await deleteEnvironment(found.repo.root, found.workspace.id, id);
 
             return { deleted: id, name };
