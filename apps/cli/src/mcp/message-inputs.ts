@@ -8,8 +8,16 @@ const SHARED_FIELDS = {
         .enum(MESSAGE_PAYLOAD_TYPES)
         .optional()
         .describe('json when a new message names none.'),
-    schema: z.string().optional().describe('The JSON Schema the payload promises, as text.'),
-    description: z.string().optional().describe('What the message is for, in markdown.'),
+    schema: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('The JSON Schema the payload promises, as text. null takes it away.'),
+    description: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('What the message is for, in markdown. null takes it away.'),
     tags: z.array(z.string()).optional(),
 };
 

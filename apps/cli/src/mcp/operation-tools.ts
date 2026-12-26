@@ -26,7 +26,11 @@ const OPERATION_FIELDS = {
         .describe(
             '{query, variables, operationName?}: variables is JSON text, operationName picks the operation to run when the query holds several. A query, a mutation or a subscription. An update sends it whole.',
         ),
-    description: z.string().optional().describe('What the operation is for, in markdown.'),
+    description: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('What the operation is for, in markdown. null takes it away.'),
     tags: z.array(z.string()).optional(),
 };
 
