@@ -5,8 +5,7 @@ import { trackWrite } from '../runtime/write-drain.js';
 import { announceCommitted } from './commit-events.js';
 import { flushCommits } from './commit-scheduler.js';
 import { commitOwed } from './leftovers.js';
-import { rememberSeen } from './known-texts.js';
-import { rememberDisk, unreadUnder } from './remember-disk.js';
+import { rememberDisk, rememberSeen, unreadUnder } from './remember-disk.js';
 
 /**
  * Every path the change touches, the ones it leaves as much as the ones it lands on. A change
@@ -62,7 +61,7 @@ async function reshape<T>(request: ReshapeRepoRequest<T>, work: () => Promise<T>
         await rememberDisk(root, touched);
 
         if (!UNREAD_BY_WINDOW.has(change.kind)) {
-            rememberSeen(root, touched, unread);
+            await rememberSeen(root, touched, unread);
         }
 
         if (await commitPaths(root, touched, commitMessage(change))) {

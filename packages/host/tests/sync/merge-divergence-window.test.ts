@@ -5,7 +5,7 @@ import { listConflicts } from '@mandor/store-fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { onConflictRecorded } from '../../src/repo/conflict-events.js';
-import { forgetTexts, diskText } from '../../src/repo/known-texts.js';
+import { forgetTexts, diskHolds } from '../../src/repo/known-texts.js';
 import { mergeDivergence } from '../../src/sync/merge-divergence.js';
 import { depsOf, ITEM, request, SEED, WORKSPACE } from './merge-fixtures.js';
 import { diverged, removeMachines, machinesOf, type TwoMachines } from './two-machines.js';
@@ -61,7 +61,7 @@ describe('what a merge leaves around it (merge-divergence)', () => {
         // The clashed item stays as this side had it: only what the merge brought is pushed.
         expect(pushed).toEqual([[{ area: 'workspace', workspaceId: 'pagos' }]]);
         expect(recorded).toEqual([ITEM]);
-        expect(diskText(machines.mine.root, WORKSPACE)).toBe('name: Cobros\n');
+        expect(diskHolds(machines.mine.root, WORKSPACE, 'name: Cobros\n')).toBe(true);
     });
 
     it('says nothing to the window when the merge changed nothing it shows', async () => {

@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    diskText,
+    diskHolds,
     forgetTexts,
     rememberGone,
     rememberLeft,
-    rememberSeen,
     rememberText,
     windowText,
-    windowTextsUnder,
 } from '../../src/repo/known-texts.js';
 
 describe('what the window believes a file says', () => {
@@ -46,7 +44,8 @@ describe('what the window believes a file says', () => {
         rememberLeft('/r7', 'a.yaml', 'pulled\n');
 
         expect(windowText('/r7', 'a.yaml')).toBe('read\n');
-        expect(diskText('/r7', 'a.yaml')).toBe('pulled\n');
+        expect(diskHolds('/r7', 'a.yaml', 'pulled\n')).toBe(true);
+        expect(diskHolds('/r7', 'a.yaml', 'read\n')).toBe(false);
     });
 
     it('takes a folder away from the disk with the files noted in it', () => {
@@ -55,32 +54,17 @@ describe('what the window believes a file says', () => {
 
         rememberGone('/r8', ['dir']);
 
-        expect(diskText('/r8', 'dir')).toBeNull();
-        expect(diskText('/r8', 'dir/a.yaml')).toBeNull();
-        expect(diskText('/r8', 'dir-other/b.yaml')).toBe('eight\n');
+        expect(diskHolds('/r8', 'dir', null)).toBe(true);
+        expect(diskHolds('/r8', 'dir/a.yaml', null)).toBe(true);
+        expect(diskHolds('/r8', 'dir-other/b.yaml', 'eight\n')).toBe(true);
         expect(windowText('/r8', 'dir/a.yaml')).toBe('seven\n');
     });
 
     it('notes a path gone even in a repo it never heard of', () => {
         rememberGone('/r9', ['a.yaml']);
 
-        expect(diskText('/r9', 'a.yaml')).toBeNull();
+        expect(diskHolds('/r9', 'a.yaml', null)).toBe(true);
+        expect(diskHolds('/r9', 'a.yaml', 'a\n')).toBe(false);
         expect(windowText('/r9', 'a.yaml')).toBeUndefined();
-    });
-
-    it('gives the window the disk of a change it asked for, except what it had not read', () => {
-        rememberText('/r10', 'dir/a.yaml', 'a\n');
-        rememberText('/r10', 'dir/b.yaml', 'b\n');
-        rememberLeft('/r10', 'dir/a.yaml', 'a2\n');
-        rememberLeft('/r10', 'dir/b.yaml', 'b2\n');
-        rememberLeft('/r10', 'apart.yaml', 'apart\n');
-
-        rememberSeen('/r10', ['dir'], new Set(['dir/b.yaml']));
-
-        expect(windowTextsUnder('/r10', ['dir'])).toEqual([
-            ['dir/a.yaml', 'a2\n'],
-            ['dir/b.yaml', 'b\n'],
-        ]);
-        expect(windowText('/r10', 'apart.yaml')).toBeUndefined();
     });
 });

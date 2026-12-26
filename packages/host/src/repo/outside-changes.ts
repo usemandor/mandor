@@ -11,7 +11,7 @@ import {
 } from './commit-scheduler.js';
 import { announceIfClashed } from './conflict-events.js';
 import { entitiesOfPaths } from './entities-of-paths.js';
-import { diskText } from './known-texts.js';
+import { diskHolds } from './known-texts.js';
 import { committable, type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
 
 /** The paths a batch of the watcher talks about: both ends of a move. */
@@ -29,14 +29,9 @@ function pathsOf(change: DiskChange): string[] {
  * text (a folder) is left out: its files report themselves.
  */
 async function isForeign(root: string, path: string): Promise<boolean> {
-    const known = diskText(root, path);
     const text = await readTextOrNull(join(root, path)).catch(() => undefined);
 
-    if (text === undefined) {
-        return false;
-    }
-
-    return known === undefined ? text !== null : known !== text;
+    return text !== undefined && !diskHolds(root, path, text);
 }
 
 /**

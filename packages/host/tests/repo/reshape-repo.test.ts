@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { diskText, rememberLeft, rememberText, windowText } from '../../src/repo/known-texts.js';
+import { diskHolds, rememberLeft, rememberText, windowText } from '../../src/repo/known-texts.js';
 import { onCommitted } from '../../src/repo/commit-events.js';
 import { reshapeRepo } from '../../src/repo/reshape-repo.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
@@ -171,7 +171,7 @@ describe('what the window believes after a change of shape', () => {
             },
         );
 
-        expect(diskText(repo.root(), 'gone.yaml')).toBeNull();
-        expect(diskText(repo.root(), 'new.yaml')).toBe('new\n');
+        expect(diskHolds(repo.root(), 'gone.yaml', null)).toBe(true);
+        expect(diskHolds(repo.root(), 'new.yaml', 'new\n')).toBe(true);
     });
 });

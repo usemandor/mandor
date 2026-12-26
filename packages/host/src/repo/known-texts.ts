@@ -1,11 +1,20 @@
-/** root → repo path → text, or `null` when the path is not there. */
+import { createHash } from 'node:crypto';
+
+/** root → repo path → what is noted of it, or `null` when the path is not there. */
 type Notes = Map<string, Map<string, string | null>>;
 
 /** What the window read or wrote: the base its next write is merged from. */
 const inWindow: Notes = new Map();
 
-/** What main last left on disk or handed out: the watcher says nothing of it. */
+/**
+ * What main last left on disk or handed out, as a mark of its text: the watcher says nothing of
+ * it, and main keeps no copy of every file an origin brings.
+ */
 const onDisk: Notes = new Map();
+
+function markOf(text: string | null): string | null {
+    return text === null ? null : createHash('sha256').update(text).digest('base64');
+}
 
 function textsOf(notes: Notes, root: string): Map<string, string | null> {
     const texts = notes.get(root) ?? new Map<string, string | null>();
@@ -32,7 +41,7 @@ export function rememberText(root: string, path: string, text: string | null): v
  * until it reads the file again.
  */
 export function rememberLeft(root: string, path: string, text: string | null): void {
-    textsOf(onDisk, root).set(path, text);
+    textsOf(onDisk, root).set(path, markOf(text));
 }
 
 /**
@@ -43,9 +52,21 @@ export function windowText(root: string, path: string): string | null | undefine
     return inWindow.get(root)?.get(path);
 }
 
-/** What main last noted on disk for `path`, spelled as `windowText` spells it. */
-export function diskText(root: string, path: string): string | null | undefined {
-    return onDisk.get(root)?.get(path);
+/**
+ * Whether `text` is what main last noted on disk for `path`, `null` standing for no file. A path
+ * it never noted holds nothing as far as it knows.
+ */
+export function diskHolds(root: string, path: string, text: string | null): boolean {
+    const noted = onDisk.get(root)?.get(path);
+
+    return noted === undefined ? text === null : noted === markOf(text);
+}
+
+/** The paths main noted on disk at or under `places`. */
+export function notedUnder(root: string, places: readonly string[]): string[] {
+    const at = new Set(places);
+
+    return [...textsOf(onDisk, root).keys()].filter((path) => at.has(path) || liesUnder(path, at));
 }
 
 /**
@@ -76,25 +97,6 @@ export function windowTextsUnder(
     const at = new Set(places);
 
     return [...textsOf(inWindow, root)].filter(([path]) => at.has(path) || liesUnder(path, at));
-}
-
-/**
- * Takes what is on disk at `places` as what the window believes, for a change it asked for
- * itself. A file of `unread` held something it never read, and keeps the base it had.
- */
-export function rememberSeen(
-    root: string,
-    places: readonly string[],
-    unread: ReadonlySet<string>,
-): void {
-    const window = textsOf(inWindow, root);
-    const at = new Set(places);
-
-    for (const [path, text] of textsOf(onDisk, root)) {
-        if ((at.has(path) || liesUnder(path, at)) && !unread.has(path)) {
-            window.set(path, text);
-        }
-    }
 }
 
 /** Whether a folder above `path` is one of `folders`. */
