@@ -9,7 +9,8 @@
         "./testing": "./src/testing/by-part.ts",
         "./testing/diff-editors-in": "./src/testing/diff-editors-in.ts",
         "./testing/editors-in": "./src/testing/editors-in.ts",
-        "./testing/markdown-runtime": "./src/testing/markdown-runtime.ts"
+        "./testing/markdown-runtime": "./src/testing/markdown-runtime.ts",
+        "./testing/view-memory": "./src/testing/view-memory.tsx"
     },
     "scripts": {
         "tokens": "node tools/build-tokens.mjs",

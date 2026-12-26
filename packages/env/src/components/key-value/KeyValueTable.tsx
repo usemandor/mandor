@@ -39,8 +39,10 @@ export function KeyValueTable({
     /** The name the toolbar carries: what the table is a table of. */
     title: string;
 }): ReactNode {
-    const { bulkDraft, changeBulk, context, gridColumns, rootRef, rowsRef } =
-        useKeyValueTableState(options);
+    const { bulkDraft, changeBulk, context, gridColumns, rootRef, rowsRef } = useKeyValueTableState(
+        options,
+        title,
+    );
 
     return (
         <KeyValueTableContext.Provider value={context}>

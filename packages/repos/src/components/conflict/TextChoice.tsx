@@ -62,6 +62,7 @@ export function TextChoice({ choice, item, label, onChoose }: TextChoiceProps) {
                         original: messages('textIncoming'),
                     }}
                     language={languageOfFormat(detectedFormat(result))}
+                    modelKey={`conflict:${item.id}`}
                     modified={result}
                     onModifiedChange={(text) => {
                         onChoose(item.id, { text });

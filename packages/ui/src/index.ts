@@ -224,6 +224,11 @@ export { useToast } from './hooks/useToast.js';
 export { useTextZoomInput } from './hooks/useTextZoomInput.js';
 export { setTextZoom, watchTextZoom } from './lib/text-zoom.js';
 export { useWindowTheme } from './hooks/useWindowTheme.js';
+export { createViewMemory, type ViewMemory } from './lib/view-memory.js';
+export { ViewMemoryContext } from './lib/view-memory-context.js';
+export { useRemembered } from './hooks/useRemembered.js';
+export { useRememberedRef } from './hooks/useRememberedRef.js';
+export { useViewMemory } from './hooks/useViewMemory.js';
 export { Markdown, type MarkdownProps } from './components/markdown/Markdown.js';
 export {
     MARKDOWN_DEFAULT_SCHEMA,

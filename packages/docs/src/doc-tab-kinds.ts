@@ -2,7 +2,6 @@ import type { Translator } from '@mandor/i18n';
 
 import { docsStore } from './docs-store.js';
 import { docNameOf } from './lib/doc-resource.js';
-import { forgetDocTop } from './lib/doc-scroll-memory.js';
 import { takeReadTurn } from './lib/take-read-turn.js';
 
 /**
@@ -43,12 +42,11 @@ export function docPreviewTitle(resource: string, translate: Translator): string
 }
 
 /**
- * What was the tab's own goes with it: how it was showing the file — which side, one pane or two
- * — and where the page was scrolled to.
+ * What was the tab's own goes with it: how it was showing the file, which side and one pane or
+ * two.
  */
 export function closeDocTab(tabId: string): void {
     docsStore.getState().releaseView(tabId);
-    forgetDocTop(tabId);
 }
 
 /**

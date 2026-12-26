@@ -5,6 +5,7 @@ import { createLocalOrigin, createOrigin } from '@mandor/schema';
 import { bridge, pageViewStore, setPageShape, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -297,5 +298,33 @@ describe('the origins panel', () => {
         await vi.waitFor(() => {
             expect(emptied).toHaveBeenCalledWith({ id: 'team' });
         });
+    });
+});
+
+describe('the origins panel of a tab that another one covered', () => {
+    it('asks no origin again and keeps what the filter said', async () => {
+        const check = vi.spyOn(fakeBridge.origin, 'check');
+        const tab = tabOfTest();
+        const open = async () => {
+            const view = render(
+                <tab.Tab>
+                    <OriginsPanel onSwitch={vi.fn()} />
+                </tab.Tab>,
+                { wrapper: Wrapper },
+            );
+
+            await act(() => Promise.resolve());
+
+            return view;
+        };
+
+        const first = await open();
+
+        search('TEAM/API');
+        tab.away(first.unmount);
+        await open();
+
+        expect(check).toHaveBeenCalledOnce();
+        expect(entryNames()).toEqual(['Team']);
     });
 });

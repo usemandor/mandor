@@ -1,8 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import type { Origin } from '@mandor/schema';
 import { matchesFilter } from '@mandor/shell';
-import { PageNoMatch } from '@mandor/ui';
-import { useState } from 'react';
+import { PageNoMatch, useRemembered } from '@mandor/ui';
 
 import {
     keepsHealth,
@@ -23,8 +22,8 @@ type OriginListingProps = {
 
 /** The origins of the page: the bar that narrows them, the entries and their count. */
 export function OriginListing({ origins, checks, renamingId, actions }: OriginListingProps) {
-    const [query, setQuery] = useState('');
-    const [filter, setFilter] = useState<OriginStateFilter>('all');
+    const [query, setQuery] = useRemembered('origin-query', '');
+    const [filter, setFilter] = useRemembered<OriginStateFilter>('origin-filter', 'all');
 
     // `Local` is always there: an empty list is one that has not been read yet.
     if (origins.length === 0) {

@@ -1,5 +1,6 @@
 import { failure, success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -202,5 +203,39 @@ describe('useTokenStatus, asked for a token twice', () => {
         expect(result.current.busy).toBe(false);
         expect(result.current.status).toEqual(VALID);
         expect(onError).not.toHaveBeenCalled();
+    });
+
+    /** A code flow waits for a person at a browser: they look at another tab meanwhile. */
+    it('keeps a fetch going while another tab covers the level, and shows what it ended in', async () => {
+        const tab = tabOfTest();
+        let finish: (value: ReturnType<typeof success<typeof VALID>>) => void = () => undefined;
+
+        vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
+            success({ state: 'none', expiresAt: null }),
+        );
+        vi.spyOn(bridge.auth, 'tokenFetch').mockReturnValue(
+            new Promise((resolve) => {
+                finish = resolve;
+            }),
+        );
+
+        const open = () => renderHook(() => useTokenStatus(REQUEST, vi.fn()), { wrapper: tab.Tab });
+        const first = open();
+
+        act(() => {
+            first.result.current.fetch();
+        });
+        tab.away(first.unmount);
+
+        const { result } = open();
+
+        expect(result.current.busy).toBe(true);
+
+        await act(async () => {
+            finish(success(VALID));
+            await Promise.resolve();
+        });
+
+        expect([result.current.busy, result.current.status]).toEqual([false, VALID]);
     });
 });

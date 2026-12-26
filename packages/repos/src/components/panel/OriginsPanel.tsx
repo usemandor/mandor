@@ -6,8 +6,8 @@ import {
     useFailureToast,
     useShellStore,
 } from '@mandor/shell';
-import { Page } from '@mandor/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Page, useRemembered, useRememberedRef } from '@mandor/ui';
+import { useCallback, useEffect } from 'react';
 
 import { checkOrigin } from '../../lib/check-origin.js';
 import type { OriginCheckState } from '../../lib/origin-health.js';
@@ -35,9 +35,12 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
     const activeOriginId = useShellStore((state) => state.activeOriginId);
     const conflicts = useShellStore(selectConflicts);
     const notifyFailure = useFailureToast();
-    const [checks, setChecks] = useState<Record<string, OriginCheckState>>({});
+    const [checks, setChecks] = useRemembered<Record<string, OriginCheckState>>(
+        'origin-checks',
+        {},
+    );
     // Each remote origin is asked once as it appears; asking again is a menu action, not a habit.
-    const asked = useRef<Set<string>>(new Set());
+    const asked = useRememberedRef<Set<string>>('origin-asked', new Set());
 
     const check = useCallback(
         (origin: Origin, attended: boolean): void => {
@@ -59,7 +62,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                 }),
             );
         },
-        [notifyFailure],
+        [notifyFailure, setChecks],
     );
 
     const refresh = useCallback((): void => {
@@ -76,7 +79,7 @@ export function OriginsPanel({ onSwitch }: OriginsPanelProps) {
                 }
             }),
         );
-    }, [check]);
+    }, [asked, check]);
 
     useEffect(refresh, [refresh]);
 

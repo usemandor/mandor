@@ -1,5 +1,5 @@
 import type { ApiKeyPlacement, AuthConfig } from '@mandor/schema';
-import { useRef } from 'react';
+import { useRememberedRef } from '@mandor/ui';
 
 import { AUTH_KINDS, kindOf, type AuthKind } from '../lib/auth-kinds.js';
 
@@ -16,10 +16,10 @@ type Input = {
 /**
  * Picking a type of auth, with what was written under each one kept while the editor of the
  * level stays open: coming back to a type finds it as it was left, and one never written starts
- * empty. It lives in the memory of the window alone, never in a file or the session.
+ * empty. It lives in the memory of the window alone, with its tab, never in a file or the session.
  */
 export function useAuthAsides({ level, value, onChange, placements }: Input) {
-    const asides = useRef<Asides>({ level, written: {} });
+    const asidesRef = useRememberedRef<Asides>('auth-asides', { level, written: {} });
 
     return function choose(next: string): void {
         const chosen = AUTH_KINDS.find((entry) => entry.kind === next);
@@ -28,11 +28,11 @@ export function useAuthAsides({ level, value, onChange, placements }: Input) {
             return;
         }
 
-        if (asides.current.level !== level) {
-            asides.current = { level, written: {} };
+        if (asidesRef.current.level !== level) {
+            asidesRef.current = { level, written: {} };
         }
 
-        const { written } = asides.current;
+        const { written } = asidesRef.current;
 
         written[kindOf(value)] = value;
         onChange(written[chosen.kind] ?? chosen.start(placements));

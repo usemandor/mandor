@@ -7,8 +7,8 @@ import {
     type RequestBodyType,
     type Variable,
 } from '@mandor/schema';
-import { EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
-import { useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { EditorRailFrame, schemaLintOf, type CodeEditorHandle, useRemembered } from '@mandor/ui';
+import { useMemo, useRef, type PropsWithChildren } from 'react';
 
 import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
 import { bodyFileOf } from '../../lib/body-file.js';
@@ -63,9 +63,9 @@ export function RequestBodyEditor({
     const editor = useRef<CodeEditorHandle>(null);
     const diskFile = bodyFileOf(body);
     /** The path as typed: it reaches the disk only once it is a path the disk takes. */
-    const [file, setFile] = useState(diskFile);
+    const [file, setFile] = useRemembered(`body-file:${modelKey}`, diskFile);
     /** The path on disk the typed one was last set from. */
-    const [seenFile, setSeenFile] = useState(diskFile);
+    const [seenFile, setSeenFile] = useRemembered(`body-file-seen:${modelKey}`, diskFile);
 
     // The disk wins when another view changed the path behind this one's back. Set while
     // drawing, so no frame shows the stale path.

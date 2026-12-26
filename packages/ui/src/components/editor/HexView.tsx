@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
 import {
     DEFAULT_HEX_ROW_WIDTH,
@@ -8,6 +8,7 @@ import {
     HEX_ROW_WIDTHS,
     type HexRowWidth,
 } from '../../editor/hex-dump.js';
+import { useRemembered } from '../../hooks/useRemembered.js';
 import { IconButton } from '../button/IconButton.js';
 import { Select } from '../input/Select.js';
 import { CodeEditor } from './CodeEditor.js';
@@ -43,8 +44,11 @@ const WIDTH_OPTIONS = HEX_ROW_WIDTHS.map((width) => ({
  * arrived, and nothing here writes them. Only the first megabyte of them is dumped.
  */
 export function HexView({ bytes, labels, modelKey, onCopy }: HexViewProps): ReactNode {
-    const [bytesPerRow, setBytesPerRow] = useState<HexRowWidth>(DEFAULT_HEX_ROW_WIDTH);
-    const [text, setText] = useState(true);
+    const [bytesPerRow, setBytesPerRow] = useRemembered<HexRowWidth>(
+        `hex-width:${modelKey}`,
+        DEFAULT_HEX_ROW_WIDTH,
+    );
+    const [text, setText] = useRemembered(`hex-text:${modelKey}`, true);
     const dump = useMemo(
         () => hexDump(bytes.subarray(0, HEX_DUMP_BYTES), { ascii: text, bytesPerRow }),
         [bytes, bytesPerRow, text],

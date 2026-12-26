@@ -1,4 +1,5 @@
 import { BODY_WINDOW_BYTES, failure, success } from '@mandor/ipc';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -184,5 +185,31 @@ describe('the bytes of a response body', () => {
         await act(() => Promise.resolve());
 
         expect(read).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the windows it read while another tab covers the response', async () => {
+        const read = vi
+            .spyOn(syncBridge.request, 'readBody')
+            .mockImplementation((input) => Promise.resolve(windowOf(input.length)));
+        const tab = tabOfTest();
+        const open = () => renderHook(() => useBodyWindow(stored(REF)), { wrapper: tab.Tab });
+        const first = open();
+
+        await waitFor(() => {
+            expect(first.result.current.bytes.length).toBe(BODY_WINDOW_BYTES);
+        });
+        act(() => {
+            first.result.current.loadMore();
+        });
+        await waitFor(() => {
+            expect(first.result.current.bytes.length).toBe(BODY_WINDOW_BYTES * 2);
+        });
+        tab.away(first.unmount);
+
+        const { result } = open();
+
+        expect(result.current.bytes.length).toBe(BODY_WINDOW_BYTES * 2);
+        await act(() => Promise.resolve());
+        expect(read).toHaveBeenCalledTimes(2);
     });
 });

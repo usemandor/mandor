@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
-import { SplitHalf, SplitPane, type CodeEditorHandle } from '@mandor/ui';
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { SplitHalf, SplitPane, type CodeEditorHandle, useRemembered } from '@mandor/ui';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import type { DocSurfaceDoc } from '../../doc-view-state.js';
 import { useDocScrollSync } from '../../hooks/useDocScrollSync.js';
@@ -26,7 +26,7 @@ export function DocWriteSplit({ doc, preview }: DocWriteSplitProps) {
     const messages = useMessages('docs');
     const editorRef = useRef<CodeEditorHandle>(null);
     const pageRef = useRef<HTMLDivElement>(null);
-    const [split, setSplit] = useState(EVEN);
+    const [split, setSplit] = useRemembered('doc-split', EVEN);
     const sync = useDocScrollSync({ editorRef, pageRef });
     const { align } = sync;
 

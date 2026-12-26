@@ -1,8 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { fireAndForget, useTab } from '@mandor/shell';
 import type { RequestExample } from '@mandor/schema';
-import { EmptyState } from '@mandor/ui';
-import { useState } from 'react';
+import { EmptyState, useRemembered } from '@mandor/ui';
 
 import type { ExampleComparison } from '../../lib/compare/compare-example.js';
 import { sendExampleWithoutScripts } from '../../lib/send-example.js';
@@ -61,7 +60,7 @@ type ComparedProps = Omit<ExampleDiffProps, 'comparison' | 'entry'> & {
 };
 
 function Compared({ comparison, example, onAccept }: ComparedProps) {
-    const [wrap, setWrap] = useState(true);
+    const [wrap, setWrap] = useRemembered('example-wrap', true);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-diff">

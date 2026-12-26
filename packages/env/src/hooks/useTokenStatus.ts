@@ -1,6 +1,7 @@
 import type { AuthTokenRequest, AuthTokenStatus, ErrorCode, Result } from '@mandor/ipc';
 import { bridge, fireAndForget } from '@mandor/shell';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useRemembered, useRememberedRef, useViewMemory } from '@mandor/ui';
+import { useEffect, useEffectEvent } from 'react';
 
 /** How long the typing has to stop before the state of the token is asked again. */
 const QUIET = 250;
@@ -19,19 +20,21 @@ export type TokenStatusView = {
  * The state of the token one level asks for, read through the bridge, with the two things a
  * person can do about it. The window never holds the token: it holds this state and nothing
  * else, and asks again whenever the level it describes changes. An answer that arrives once
- * another level is shown paints nothing: with a code flow it takes a person at a browser.
+ * another level is shown paints nothing: with a code flow it takes a person at a browser. The
+ * tab keeps it all while another covers it, so a fetch under way ends where it was asked.
  */
 export function useTokenStatus(
     request: AuthTokenRequest,
     onError: (code: ErrorCode, message: string) => void,
 ): TokenStatusView {
-    const [status, setStatus] = useState<AuthTokenStatus>(NONE);
-    const [pending, setPending] = useState<readonly string[]>([]);
+    const memory = useViewMemory();
+    const [status, setStatus] = useRemembered<AuthTokenStatus>('token-status', NONE);
+    const [pending, setPending] = useRemembered<readonly string[]>('token-pending', []);
     const signature = JSON.stringify(request);
-    // The level on screen as an answer arrives; none once the component is gone.
-    const shown = useRef<string | null>(null);
+    // The level an answer arrives for; none once the editor of the level is gone.
+    const shownRef = useRememberedRef<string | null>('token-level', null);
     // The request for a token each level answers to: an older one, asked again, says nothing.
-    const latest = useRef(new Map<string, symbol>());
+    const latestRef = useRememberedRef('token-asked', new Map<string, symbol>());
     // The level as it is when the typing stops, not as it was when the wait began.
     const ask = useEffectEvent(() => bridge.auth.tokenStatus(request));
 
@@ -47,18 +50,22 @@ export function useTokenStatus(
             );
         }, QUIET);
 
-        shown.current = signature;
+        shownRef.current = signature;
 
         return () => {
-            shown.current = null;
+            // A tab that covers this one leaves the level as it is, to take what arrives.
+            if (!memory.leaving) {
+                shownRef.current = null;
+            }
+
             live = false;
             clearTimeout(timer);
         };
-    }, [signature]);
+    }, [memory, setStatus, shownRef, signature]);
 
     /** What an action on the level `asked` ends in: said if it failed, painted if still shown. */
     function answered<T>(asked: string, result: Result<T>, paint: (value: T) => void): void {
-        if (shown.current === null) {
+        if (shownRef.current === null) {
             return;
         }
 
@@ -68,7 +75,7 @@ export function useTokenStatus(
             return;
         }
 
-        if (shown.current === asked) {
+        if (shownRef.current === asked) {
             paint(result.value);
         }
     }
@@ -77,11 +84,11 @@ export function useTokenStatus(
         const asked = signature;
         const ticket = Symbol();
 
-        latest.current.set(asked, ticket);
+        latestRef.current.set(asked, ticket);
         setPending((held) => [...held, asked]);
         fireAndForget(
             bridge.auth.tokenFetch(request).then((result) => {
-                if (latest.current.get(asked) !== ticket) {
+                if (latestRef.current.get(asked) !== ticket) {
                     return;
                 }
 

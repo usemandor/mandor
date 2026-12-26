@@ -1,5 +1,5 @@
 import type { ResourceUri } from '@mandor/schema';
-import { useState } from 'react';
+import { useRemembered } from '@mandor/ui';
 
 import type { ActivityEntry } from '../activity-entry.js';
 
@@ -19,7 +19,7 @@ export function useChosenEntry(
     entries: readonly ActivityEntry[],
     resource: ResourceUri,
 ): ChosenEntry {
-    const [chosen, setChosen] = useState<Chosen | null>(null);
+    const [chosen, setChosen] = useRemembered<Chosen | null>('chosen-entry', null);
     const held = chosen?.resource === resource ? chosen.entry : undefined;
 
     return {

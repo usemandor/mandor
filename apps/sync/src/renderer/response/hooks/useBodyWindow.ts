@@ -1,7 +1,8 @@
 import { BODY_WINDOW_BYTES, type ErrorCode } from '@mandor/ipc';
 import type { ResponseBody } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useRemembered } from '@mandor/ui';
 
 import { syncBridge } from '../../app/sync-bridge.js';
 import { bytesOfEncoded, joinedBytes } from '../lib/body-bytes.js';
@@ -68,9 +69,10 @@ function inlineBytesOf(body: ResponseBody | null): Uint8Array {
 export function useBodyWindow(body: ResponseBody | null): BodyReading {
     const stored = storedOf(body);
     const inline = useMemo(() => inlineBytesOf(body), [body]);
-    const [read, setRead] = useState<Read>(NOTHING_READ);
+    // The tab keeps the windows read, so coming back to it reads none again.
+    const [read, setRead] = useRemembered<Read>('body-window', NOTHING_READ);
     /** The settled cursor advances before React commits, so callbacks cannot reread a window. */
-    const settled = useRef<Read>(NOTHING_READ);
+    const settled = useRef<Read>(read);
     /** Identity distinguishes successive reads, including a reference left and opened again. */
     const reading = useRef<{ ref: string } | null>(null);
     const own = read.ref === stored?.ref ? read : NOTHING_READ;
@@ -102,7 +104,7 @@ export function useBodyWindow(body: ResponseBody | null): BodyReading {
                 },
             ),
         );
-    }, [stored]);
+    }, [setRead, stored]);
 
     useEffect(() => {
         return () => {

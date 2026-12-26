@@ -24,18 +24,23 @@ export function allResources(state: EveryLayout): readonly string[] {
     return Object.keys(everyResourceIndex(state));
 }
 
+/** The ids of the open tabs of the window, whether their workspace is in front or not. */
+export function openTabIds({ grid, parked }: EveryLayout): ReadonlySet<string> {
+    const grids = [grid, ...Object.values(parked).map((each) => each.grid)];
+
+    return new Set(grids.flatMap((each) => [...tabsByName(each).keys()]));
+}
+
 /**
  * The ids a new tab cannot take: those of every workspace, open or closed to be reopened. A tab
  * id names what the tab holds, and two workspaces must not share it.
  */
-export function takenTabIds({ grid, parked }: EveryLayout): ReadonlySet<string> {
-    const aside = Object.values(parked);
-    const open = [grid, ...aside.map((each) => each.grid)].flatMap((each) => [
-        ...tabsByName(each).keys(),
-    ]);
-    const closed = aside.flatMap((each) => each.closedTabs.map(({ tab }) => tab.id));
+export function takenTabIds(state: EveryLayout): ReadonlySet<string> {
+    const closed = Object.values(state.parked).flatMap((each) =>
+        each.closedTabs.map(({ tab }) => tab.id),
+    );
 
-    return new Set([...open, ...closed]);
+    return new Set([...openTabIds(state), ...closed]);
 }
 
 export function parkedMoved(parked: Parked, from: string, to: string): Parked {

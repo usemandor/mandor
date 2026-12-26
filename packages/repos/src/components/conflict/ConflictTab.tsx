@@ -1,8 +1,8 @@
 import { useMessages } from '@mandor/i18n';
 import type { ConflictDetail } from '@mandor/ipc';
 import { conflictIdOf, useTab } from '@mandor/shell';
-import { EmptyState } from '@mandor/ui';
-import { useState, type ReactNode } from 'react';
+import { EmptyState, useRemembered } from '@mandor/ui';
+import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 
 import { useCloseConflict } from '../../hooks/useCloseConflict.js';
@@ -26,7 +26,7 @@ type ConflictBoardProps = { detail: ConflictDetail; tabId: string };
 /** The clash opened: one part of the entity at a time, with the way between them at the foot. */
 function ConflictBoard({ detail, tabId }: ConflictBoardProps) {
     const messages = useMessages('conflicts');
-    const [position, setPosition] = useState(0);
+    const [position, setPosition] = useRemembered('conflict-position', 0);
     const answers = useStore(conflictDrafts, (state) => state.answers[tabId]) ?? NO_ANSWERS;
     const standing = standingAnswers(answers, detail.conflicts);
     const answered = (id: string): boolean => id in standing.choices;

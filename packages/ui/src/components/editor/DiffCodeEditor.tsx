@@ -14,6 +14,8 @@ type DiffCodeEditorProps = {
     language: EditorLanguage;
     /** Whether the lines are numbered; they are when it is not said. */
     lineNumbers?: 'off' | 'on' | undefined;
+    /** Names the diff for its tab, which then keeps its place and what was written in it. */
+    modelKey?: string | undefined;
     /** The text of the right pane, which is the result. */
     modified: string;
     /** Heard on every change of the right pane, so the result is whatever it holds. */
@@ -36,6 +38,7 @@ export function DiffCodeEditor({
     labels,
     language,
     lineNumbers = 'on',
+    modelKey,
     modified,
     onModifiedChange,
     original,
@@ -51,6 +54,7 @@ export function DiffCodeEditor({
             inline,
             language,
             lineNumbers,
+            modelKey,
             modified,
             modifiedLabel: labels.modified,
             original,

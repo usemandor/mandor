@@ -1,10 +1,11 @@
 import { byPart } from '@mandor/ui/testing';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PropsWithChildren } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DocRead } from '../src/components/surface/DocRead.js';
 import { docsStore } from '../src/docs-store.js';
-import { forgetDocTop, rememberedDocTop } from '../src/lib/doc-scroll-memory.js';
 
 import { AppProviders } from './support/app-providers.js';
 
@@ -12,7 +13,7 @@ const DOC = '# Guía\n\nEl endpoint responde en JSON.\n';
 const KEY = 'mandor://local-apis/events/doc/guia.md';
 const PLACE = 'doc-read-1';
 
-function readAt(place: string, value = DOC) {
+function readAt(place: string, value = DOC, wrapper = AppProviders) {
     const onChange = vi.fn();
     const onView = vi.fn();
     const { container, unmount } = render(
@@ -21,7 +22,7 @@ function readAt(place: string, value = DOC) {
             onView={onView}
             view={{ mode: 'read', preview: false }}
         />,
-        { wrapper: AppProviders },
+        { wrapper },
     );
 
     return { container, onChange, onView, unmount };
@@ -31,10 +32,6 @@ function scrollTo(page: HTMLElement, top: number): void {
     page.scrollTop = top;
     fireEvent.scroll(page);
 }
-
-beforeEach(() => {
-    forgetDocTop(PLACE);
-});
 
 /** The viewer (DocRead): its page (DocReadPage) or its empty state (DocEmpty). */
 describe('the doc read as a page', () => {
@@ -49,15 +46,22 @@ describe('the doc read as a page', () => {
      * the place of whoever went to look at the markdown of the paragraph they were reading.
      */
     it('comes back where its reader left it', () => {
-        const first = readAt(PLACE);
+        const tab = tabOfTest();
+
+        function inTab({ children }: PropsWithChildren) {
+            return (
+                <AppProviders>
+                    <tab.Tab>{children}</tab.Tab>
+                </AppProviders>
+            );
+        }
+
+        const first = readAt(PLACE, DOC, inTab);
 
         scrollTo(byPart('doc-page', first.container), 420);
+        tab.away(first.unmount);
 
-        expect(rememberedDocTop(PLACE)).toBe(420);
-
-        first.unmount();
-
-        expect(byPart('doc-page', readAt(PLACE).container).scrollTop).toBe(420);
+        expect(byPart('doc-page', readAt(PLACE, DOC, inTab).container).scrollTop).toBe(420);
     });
 
     it('goes to the section a followed link asked for, once', () => {

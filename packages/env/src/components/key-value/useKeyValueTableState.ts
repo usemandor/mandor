@@ -1,4 +1,5 @@
 import type { Environment, Variable } from '@mandor/schema';
+import { useRemembered } from '@mandor/ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { nextLineId } from '../../lib/entry-line.js';
@@ -57,14 +58,19 @@ export type KeyValueTableOptions = {
 /**
  * Everything the table keeps while it stands: the lines and the ways they change, the bulk
  * text, the drag, the cell the walk lands on, and whether the rows the app adds are being
- * read. One object the rows read.
+ * read. One object the rows read. `title` tells its table apart from the others of a tab, which
+ * keeps the bulk text and the rows asked for while another tab covers it.
  */
-export function useKeyValueTableState(options: KeyValueTableOptions) {
+export function useKeyValueTableState(options: KeyValueTableOptions, title = '') {
     const { lines, onLinesChange } = options;
     const rootRef = useRef<HTMLDivElement>(null);
     const rowsRef = useRef<HTMLTableSectionElement>(null);
-    const [autoShown, setAutoShown] = useState(false);
-    const { bulk, bulkDraft, changeBulk, toggleBulk } = useKeyValueBulk(lines, onLinesChange);
+    const [autoShown, setAutoShown] = useRemembered(`auto-rows:${title}`, false);
+    const { bulk, bulkDraft, changeBulk, toggleBulk } = useKeyValueBulk(
+        lines,
+        title,
+        onLinesChange,
+    );
     const [dragId, setDragId] = useState<string | undefined>(undefined);
     /** The cell of a line just spawned or walked to, focused once its row is drawn. */
     const focusCell = useRef<{ cell: string; id: string } | null>(null);

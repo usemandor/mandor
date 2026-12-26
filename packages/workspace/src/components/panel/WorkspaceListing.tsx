@@ -1,7 +1,15 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
 import type { ListedWorkspace } from '@mandor/ipc';
 import { matchesFilter, pageViewStore, useFailureToast, useShellStore } from '@mandor/shell';
-import { Button, EmptyState, PageGrid, PageList, PageNoMatch, type PageShape } from '@mandor/ui';
+import {
+    Button,
+    EmptyState,
+    PageGrid,
+    PageList,
+    PageNoMatch,
+    type PageShape,
+    useRemembered,
+} from '@mandor/ui';
 import { useState, type ComponentType, type PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
 
@@ -31,7 +39,7 @@ export function WorkspaceListing({
     onDelete,
 }: WorkspaceListingProps) {
     const messages = useMessages('workspace');
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useRemembered('workspace-query', '');
 
     if (workspaces.length === 0) {
         return (
