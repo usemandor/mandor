@@ -115,16 +115,30 @@ test('an environment of thousands opens with a screenful of rows, and the arrows
     await expect(dialog).toHaveCount(0);
 });
 
+/**
+ * Pastes as the Edit menu does, all at once. `fill` hands the text over as a keyboard would, line
+ * by line, and each line lays the field out again: half a minute of a slow Mac nobody waits for.
+ */
+async function paste(field: Locator, text: string): Promise<void> {
+    await field.click();
+    await app.evaluate(async ({ BrowserWindow, clipboard }, value) => {
+        await clipboard.writeText(value);
+        BrowserWindow.getAllWindows()[0]?.webContents.paste();
+    }, text);
+}
+
 /** The panel of a request scrolls on its own, not in a dialog: the window finds that box. */
 test('thousands of headers pasted as text come back as a screenful of rows', async () => {
     await createRequest(page);
     await openSection(page, 'Headers');
 
     const panel = page.getByRole('tabpanel', { name: 'Headers' }).first();
+    const bulk = panel.getByRole('textbox', { name: 'Bulk edit of pairs' });
     const text = Array.from({ length: COUNT }, (_, index) => `${nameAt(index)}:${String(index)}`);
 
     await panel.getByRole('button', { exact: true, name: 'Bulk edit' }).click();
-    await panel.getByRole('textbox', { name: 'Bulk edit of pairs' }).fill(text.join('\n'));
+    await paste(bulk, text.join('\n'));
+    await expect(bulk).toHaveValue(new RegExp(`${text.at(-1) ?? ''}$`));
     await panel.getByRole('button', { exact: true, name: 'Key-value edit' }).click();
 
     await expectWindowed(panel);
