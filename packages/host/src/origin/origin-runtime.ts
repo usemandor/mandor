@@ -51,14 +51,24 @@ let running: Running | null = null;
 /** What every origin opened asked of its repo, settled: it never rejects, and outlives a close. */
 let opening: Promise<void> = Promise.resolve();
 let window: PushTarget | null = null;
+/** Whether that window can be looked at; with none bound there is no telling, so it can. */
+let seen = alwaysSeen;
+
+function alwaysSeen(): boolean {
+    return true;
+}
 
 /**
  * Hands the runtime the window it speaks to. Until there is one, what the disk says is heard
  * and dropped; once there is, the window hears the files that changed under it and the clashes
  * that were kept. Answers how to take the window back.
  */
-export function bindRuntimeWindow(target: PushTarget): () => void {
+export function bindRuntimeWindow(
+    target: PushTarget,
+    isSeen: () => boolean = alwaysSeen,
+): () => void {
     window = target;
+    seen = isSeen;
 
     const stopClashes = onConflictRecorded((root, path) => {
         const entity = entityOfPath(path);
@@ -96,6 +106,7 @@ export function bindRuntimeWindow(target: PushTarget): () => void {
 
         if (window === target) {
             window = null;
+            seen = alwaysSeen;
         }
     };
 }
@@ -254,7 +265,7 @@ function loopOf(
         logger,
     );
 
-    return startSyncLoop(origin, step);
+    return startSyncLoop(origin, step, undefined, () => seen());
 }
 
 /** Asks the loop of the open origin for a step: the window took the focus, or a clash was answered. */
