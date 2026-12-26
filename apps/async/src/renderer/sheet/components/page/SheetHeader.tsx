@@ -25,7 +25,10 @@ export function SheetHeader({ children, detail, kind }: SheetHeaderProps) {
     const { transport, typeName } = SHEET_KINDS[kind];
 
     return (
-        <header className="flex min-w-0 flex-1 items-center gap-gap-group" data-part="sheet-header">
+        <header
+            className="flex min-w-0 shrink-0 items-center gap-gap-group"
+            data-part="sheet-header"
+        >
             <TransportLogo transport={transport} />
             <div className="flex min-w-0 flex-1 flex-col gap-gap-tight" data-part="sheet-names">
                 {children}
