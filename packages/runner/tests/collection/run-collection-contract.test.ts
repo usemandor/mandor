@@ -1,0 +1,85 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { type RunFixture, startRunFixture } from './support/run-fixture.js';
+
+let fixture: RunFixture;
+
+/** An example of the 200 the server answers, whose schema asks for `key`. */
+function documented(key: string) {
+    const schema = JSON.stringify({ type: 'object', required: [key] });
+
+    return {
+        url: '{{baseUrl}}/echo',
+        examples: [
+            { name: 'OK', status: '200', contentType: 'application/json', body: '', schema },
+        ],
+    };
+}
+
+beforeEach(async () => {
+    fixture = await startRunFixture();
+    await fixture.file('orders/collection.yaml', 'name: Orders\norder: [kept, broken]\n');
+    await fixture.request('orders/kept', documented('method'));
+    await fixture.request('orders/broken', documented('total'));
+});
+
+afterEach(async () => {
+    await fixture.stop();
+});
+
+describe('a run that checks what each request documents', () => {
+    it('tells the contract of each step and counts the ones that differ, failing none', async () => {
+        const run = await fixture.run({ path: 'orders', contract: true });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [
+                    { contract: { result: 'matches', example: 'OK' }, passed: true },
+                    {
+                        contract: {
+                            result: 'differs',
+                            differences: [{ field: '/total', got: 'missing' }],
+                        },
+                        passed: true,
+                        verified: false,
+                    },
+                ],
+                totals: { requests: 2, failed: 0, differs: 1 },
+                passed: true,
+            },
+        });
+    });
+
+    it('fails the step that differs when it is strict', async () => {
+        const run = await fixture.run({ path: 'orders', contract: true, strict: true });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [{ passed: true }, { failure: 'contract', passed: false }],
+                totals: { failed: 1, differs: 1 },
+                passed: false,
+            },
+        });
+    });
+
+    it('says nothing of a contract unless asked, strict or not', async () => {
+        const run = await fixture.run({ path: 'orders', strict: true });
+        const value = run.ok ? run.value : undefined;
+
+        expect(value?.passed).toBe(true);
+        expect(value?.steps[0]).not.toHaveProperty('contract');
+        expect(value?.totals).not.toHaveProperty('differs');
+    });
+
+    it('has no contract for a request no answer came to', async () => {
+        await fixture.request('orders/kept', { url: 'http://127.0.0.1:1/' });
+
+        const run = await fixture.run({ path: 'orders/kept', contract: true });
+        const value = run.ok ? run.value : undefined;
+
+        expect(value?.steps[0]).not.toHaveProperty('contract');
+        expect(value?.totals).toMatchObject({ differs: 0 });
+    });
+});

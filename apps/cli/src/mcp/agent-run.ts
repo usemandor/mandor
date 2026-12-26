@@ -34,7 +34,7 @@ export const RUN_INPUT = z.object({
         .boolean()
         .optional()
         .describe(
-            'Fails a request no test checked when it answers 400 or more, or with errors of GraphQL. Absent, only a failed test or an error fails a request.',
+            'Fails a request no test checked when it answers 400 or more, or with errors of GraphQL, and any request whose answer differs from the schema it documents. Absent, only a failed test or an error fails a request.',
         ),
 });
 
@@ -108,6 +108,7 @@ export async function agentRun(
             tags: tagsOf(input),
             bail: input.bail,
             strict: input.strict,
+            contract: true,
         },
         AbortSignal.any([context.io.signal, signal]),
     );

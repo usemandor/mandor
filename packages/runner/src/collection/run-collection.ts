@@ -47,6 +47,11 @@ export type CollectionRunInput = {
      */
     strict?: boolean | undefined;
     /**
+     * Each answer is checked against what its request documents for that status. Each step tells
+     * it, the totals count the ones that differ and `strict` fails them.
+     */
+    contract?: boolean | undefined;
+    /**
      * Values an agent hands the run: they resolve as if a script had set them, so a destination
      * they move takes no secret and asks no token. The person's go in the place, as `handed`.
      */
@@ -123,11 +128,15 @@ async function runSteps(
     return { steps, stopped: run.signal.aborted ? 'cancelled' : null };
 }
 
+function differing(steps: readonly CollectionRunStep[]): number {
+    return steps.filter((step) => step.contract?.result === 'differs').length;
+}
+
 /** What the run comes to: its requests, what it could not read, and the totals of both. */
 function runOf(
     { steps, stopped }: Steps,
     unreadable: CollectionRun['unreadable'],
-    started: number,
+    { started, contract }: { started: number; contract: boolean },
 ): CollectionRun {
     const tests = steps.flatMap((step) => step.tests);
     const failed = steps.filter((step) => !step.passed).length;
@@ -141,6 +150,7 @@ function runOf(
             tests: tests.length,
             testsFailed: tests.filter((test) => !test.passed).length,
             unverified: steps.filter((step) => !step.verified).length,
+            ...(contract ? { differs: differing(steps) } : {}),
         },
         durationMs: Math.round(performance.now() - started),
         stopped,
@@ -182,6 +192,7 @@ function requestRun(
         environmentId: input.environmentId,
         skipScripts: input.skipScripts === true,
         strict: input.strict === true,
+        contract: input.contract === true,
         told,
         signal,
     };
@@ -258,7 +269,9 @@ export async function runCollection(
                 ? { steps: [], stopped: 'bail' as const }
                 : await runSteps(run, targets, { bail, onEvent: deps.onEvent, scratch });
 
-        return success(collectionRunSchema.parse(redactMessage(runOf(steps, unreadable, started))));
+        const totalled = runOf(steps, unreadable, { started, contract: run.contract });
+
+        return success(collectionRunSchema.parse(redactMessage(totalled)));
     } finally {
         await scratch.drop();
     }

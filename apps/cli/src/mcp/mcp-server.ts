@@ -23,7 +23,7 @@ A secret variable shows its name, never its value: never ask the person for one.
 
 /** Told only when the person let the agent send: how to test what it registered. */
 const SENDING = `
-To test what you registered: send_request sends one request and answers its status, headers, body and tests; run_collection runs a collection or folder and answers each request's tests. Each goes to the url written in the item, nowhere else. Every secret in what comes back reads [redacted].`;
+To test what you registered: send_request sends one request and answers its status, headers, body and tests; run_collection runs a collection or folder and answers each request's tests. Each goes to the url written in the item, nowhere else. When \`contract\` says \`differs\`, the API and the example of that status disagree: fix whichever is wrong and send again. Every secret in what comes back reads [redacted].`;
 
 /** What the agent is told of the scripts: they ran, or they are listed as skipped, untested. */
 const SCRIPTS: Record<'run' | 'skip', string> = {
