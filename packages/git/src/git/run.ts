@@ -4,6 +4,7 @@ import { gitErrorCodeOf } from './git-error-code.js';
 import { isForcingPush } from './forcing-push.js';
 import { GitError } from './git-error.js';
 import { networkEnv, type NetworkAccess } from './network-access.js';
+import { whileLocked } from './while-locked.js';
 
 // A call to a host ends in a failure instead of hanging: nobody is at the other side to wait.
 const NETWORK_TIMEOUT_MS = 60_000;
@@ -86,7 +87,7 @@ export async function runText(args: string[], root: string): Promise<string> {
     });
 
     try {
-        return await git.raw(args);
+        return await whileLocked(() => Promise.resolve(git.raw(args)));
     } catch (error) {
         throw new GitError(gitErrorCodeOf(error), String(error));
     }

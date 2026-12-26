@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { chmod, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { promisify } from 'node:util';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -168,5 +169,38 @@ describe('committing only the paths a write touched', () => {
         await commitPaths(root, ['mine.yaml'], 'update item mine');
 
         expect(await lastCommit('%an <%ae>')).toBe('Mandor <mandor@localhost>');
+    });
+
+    /** The app, the command line and an agent commit in the same repo, each from its own process. */
+    it('lands every one of the writers that ask at once, each in a commit of its own', async () => {
+        const names = Array.from({ length: 8 }, (_, at) => `${String(at)}.yaml`);
+
+        await write('first.yaml', 'name: uno\n');
+        await commitAll(root, 'first');
+
+        const before = Number(await commitCount());
+
+        await Promise.all(names.map((name) => write(name, `name: ${name}\n`)));
+
+        const landed = await Promise.all(names.map((name) => commitPaths(root, [name], name)));
+
+        expect(landed).toEqual(names.map(() => true));
+        expect(Number(await commitCount())).toBe(before + names.length);
+    });
+
+    it('waits for a writer that holds the index, and then saves', async () => {
+        const lock = join(root, '.git', 'index.lock');
+
+        await write('mine.yaml', 'name: mio\n');
+        await writeFile(lock, '', 'utf8');
+
+        const saving = commitPaths(root, ['mine.yaml'], 'update item mine');
+
+        // timing-policy: how long the other writer holds the index is what is under test.
+        await setTimeout(60);
+        await rm(lock);
+
+        await expect(saving).resolves.toBe(true);
+        expect((await status(root)).clean).toBe(true);
     });
 });
