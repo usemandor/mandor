@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { placeCaretAt, Popover, SuggestList } from '@mandor/ui';
+import { Popover, SuggestList } from '@mandor/ui';
 import {
     type KeyboardEvent,
     type ReactNode,
@@ -9,6 +9,7 @@ import {
     useState,
 } from 'react';
 
+import { completeName } from '../../lib/complete-name.js';
 import { VariableInput } from '../field/VariableInput.js';
 import { useKeyValueTable } from './key-value-context.js';
 import { useKeySuggestions, type KeySuggestions } from './useKeySuggestions.js';
@@ -70,12 +71,10 @@ export function KeyValueKeyInput({
         complete: (name) => {
             const node = editable.current;
 
-            if (node !== null) {
-                node.textContent = name;
-                placeCaretAt(node, name.length);
+            // The field hears by itself the edit the browser made.
+            if (node === null || !completeName(node, name)) {
+                onValueChange(name);
             }
-
-            onValueChange(name);
         },
         focused,
         suggestions: table.keySuggestions,
