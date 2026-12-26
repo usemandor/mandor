@@ -163,16 +163,17 @@ test('the documentation of a large type draws the fields in view, down to the la
     await expect(fields.getByRole('listitem').first()).toContainText('Item 0 of the catalog.');
     expect(await fields.getByRole('listitem').count()).toBeLessThan(100);
 
-    await expect
-        .poll(async () => {
-            await docs.locator('[data-part="docs-page"]').evaluate((scroller) => {
-                scroller.scrollTop = scroller.scrollHeight;
-            });
+    // The rows met on the way are measured as they are drawn, so the end moves until none is left.
+    await expect(async () => {
+        await docs.locator('[data-part="docs-page"]').evaluate((scroller) => {
+            scroller.scrollTop = scroller.scrollHeight;
+        });
 
-            return fields.getByRole('listitem').last().textContent();
-        })
-        .toContain('item599');
-    await expect(fields.getByRole('listitem').last()).toBeInViewport();
+        const last = fields.getByRole('listitem').last();
+
+        expect(await last.textContent()).toContain('item599');
+        await expect(last).toBeInViewport({ timeout: 500 });
+    }).toPass({ timeout: 20_000 });
     expect(await fields.getByRole('listitem').count()).toBeLessThan(100);
 
     await page.getByRole('button', { name: 'Documentation', exact: true }).click();
