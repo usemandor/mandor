@@ -266,6 +266,27 @@ describe('a fetch that goes out by the network of this machine', () => {
         },
     );
 
+    /** What the request goes out through loads with the first one: a cancel meanwhile holds. */
+    it('dials nothing when it is cancelled before what it goes out through has loaded', async () => {
+        const cancel = new AbortController();
+        const asked: string[] = [];
+        const url = await listening(
+            createServer((request, response) => {
+                asked.push(request.url ?? '');
+                response.end();
+            }),
+        );
+        const pending = through({ tls: {} })(`http://${url}/token`, {
+            ...POST,
+            signal: cancel.signal,
+        });
+
+        cancel.abort();
+
+        await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+        expect(asked).toEqual([]);
+    });
+
     it('refuses a proxy it cannot speak instead of going straight', async () => {
         const url = await endpoint();
 

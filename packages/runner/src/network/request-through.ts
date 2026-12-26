@@ -2,7 +2,6 @@ import type { IncomingHttpHeaders } from 'node:http';
 
 import { unpacked } from './answer-content.js';
 import { boundedBody } from './bounded-body.js';
-import { dispatcherFor } from './dispatcher-for.js';
 import type { NetworkFor } from './network-for.js';
 
 export type ThroughRequest = {
@@ -37,6 +36,9 @@ export function requestThrough(
 ): (url: URL, request: ThroughRequest) => Promise<ThroughAnswer> {
     return async (url, { method, headers, body, signal }) => {
         const path = `${url.pathname}${url.search}`;
+        // It carries `undici`, which loads with the first request: see `fetchThrough`. A cancel
+        // that arrives meanwhile is found by the check below, before anything is dialed.
+        const { dispatcherFor } = await import('./dispatcher-for.js');
         const dispatcher = dispatcherFor(await networkFor(`${url.origin}${path}`));
 
         // Until the socket is up only the dispatcher can end a request: it is torn down with it.
