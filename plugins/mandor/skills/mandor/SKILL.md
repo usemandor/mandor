@@ -1,0 +1,171 @@
+---
+name: mandor
+description: Build, test and document an API in Mandor, over its MCP server (`mandor mcp`) or its CLI (`mandor`). Use whenever the person wants to design or build an API and keep its docs in Mandor; add, fix or delete requests, GraphQL operations, messages or connections; write getting started and guides; set environments and secrets; write request tests or run a collection; add a local or remote origin; export OpenAPI or AsyncAPI; import OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI; write a `.mandor.yaml` workspace file; or run Mandor in CI.
+---
+
+# Mandor
+
+API collections, kept as files on the person's machine. Two apps show them live: what you write
+appears on screen while you work. One workspace belongs to one app.
+
+| App      | `app`      | Holds                                                      |
+| -------- | ---------- | ---------------------------------------------------------- |
+| Request  | `request`  | HTTP and GraphQL requests                                  |
+| Realtime | `realtime` | WebSocket, Socket.IO and GraphQL connections, and messages |
+
+Tree: origin → workspace → collection → folder → item. A workspace also holds environments and docs.
+
+## Way in
+
+1. `mandor` MCP tools present: use them.
+2. No tools, shell present: every tool runs as `mandor tool <name> '<json>'`, same input, same
+   answer. `npx -y @usemandor/cli tool` lists them; `... tool <name> --help` shows the input.
+3. Also plain commands: `mandor ls`, `mandor run`, `mandor import`, `mandor export`,
+   `mandor validate`, `mandor schema`.
+4. Person wants the MCP server and has none: they run one of these, with the
+   [permission](#permissions) the job needs.
+
+    ```sh
+    claude plugin install mandor --marketplace usemandor/mandor --config permission=test
+    claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test
+    ```
+
+## Read before the job
+
+| Job                                                           | Read                                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| Build an API and its documentation, from nothing or from code | [references/design-api.md](references/design-api.md)         |
+| Requests: url, params, headers, auth, body, settings, moves   | [references/requests.md](references/requests.md)             |
+| Examples and schemas: the contract of each status             | [references/examples.md](references/examples.md)             |
+| Scripts, tests, chaining requests                             | [references/scripts.md](references/scripts.md)               |
+| Environments, variables, secrets, globals                     | [references/environments.md](references/environments.md)     |
+| Docs and descriptions: getting started, guides                | [references/docs.md](references/docs.md)                     |
+| Realtime: connections, messages, operations, test them        | [references/realtime.md](references/realtime.md)             |
+| Origins: add a local or remote one, create a workspace        | [references/origins.md](references/origins.md)               |
+| Import a document; export OpenAPI or AsyncAPI                 | [references/import-export.md](references/import-export.md)   |
+| Write or fix a `.mandor.yaml` file                            | [references/workspace-file.md](references/workspace-file.md) |
+| Run in CI, parse a saved report                               | [references/ci.md](references/ci.md)                         |
+
+## Rules
+
+Strict. Every job.
+
+1. **Change through tools.** They check each change and save it in the history the app syncs.
+   Hands off the files of workspaces; no git on them. Exception: a `.mandor.yaml` the person handed
+   you or asked for.
+2. **Read, then write.** Reads and writes answer a `hash`. Update and delete take it as
+   `expectedHash`. Refused: the person edited. Read again, redo on what is there now. Same field
+   changed by both: ask.
+3. **A field you send replaces the whole field.** Lists (`headers`, `query`, `pathParams`, `tags`)
+   and groups (`body`, `auth`, `scripts`, `graphql`, `settings`). One header more: send every header
+   you read, plus the new one. A field you leave out stays.
+4. **Copy ids** exactly as a tool gave them.
+5. **Secrets by name.** Create `secret: true` with no value. The person types it in the app. Never
+   ask for it; never write it in an item, variable, script, doc, file or answer. Pasted in chat: do
+   not repeat or store it. Answers show `[redacted]`.
+6. **No host in a url.** `{{baseUrl}}/orders`, with `baseUrl` in each environment.
+7. **Send only where asked.** A send goes to the url written. A host the person did not name: ask.
+8. **Missing permission: say which.** The person decides. No detour through `mandor run` in a shell
+   unless they ask. Never edit your own MCP configuration.
+9. **Say "checked" or "sent".** `passed` only means nothing failed.
+10. **Server wrong: fix the server.** The test and the schema say the contract. Never bend them to
+    make a bug pass.
+11. **Delete only on request,** or your own probes.
+12. **A real answer becomes an example only after its test is green.** Before, you document a
+    failure. `saveExample` hides only what a variable marks as secret: an answer with a token the
+    server made (login, OAuth) gets `save_example` with an invented value instead.
+
+## The cycle
+
+Small steps, so the person watches the work grow in the app and can stop you early. Write one
+request, check it, then the next. Not twenty writes and one run at the end.
+
+1. **Register** the request with its description, its examples with schema, and its test.
+2. **Send** it: `send_request`, or `test_connection`.
+3. **Check**: read `passed`, `verified`, `failure`, `contract` ([Verdict](#verdict)).
+4. **Fix** what is wrong: the request if you wrote it wrong, the server if it breaks the contract.
+   Send again.
+
+Done: every request is `passed` and `verified`, `contract` `matches` (`no-schema` only where no
+body comes back), and every doc and description is written. Anything else: name it and why.
+
+No permission to send: register all, read back with `get_item`, say **nothing was sent**.
+
+## Tools
+
+| Job                 | Tools                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| Origins             | `list_origins`, `add_origin`                                                             |
+| Workspaces          | `list_workspaces`, `create_workspace`, `update_workspace`, `delete_workspace`            |
+| Tree                | `list_items`, `get_item`, `move_node`, `delete_items`                                    |
+| Collections/folders | `create_collection`, `create_folder`, `get_folder`, `update_folder`, `delete_folder`     |
+| HTTP                | `create_request`, `update_request`                                                       |
+| GraphQL over HTTP   | `create_graphql_request`, `update_graphql_request`                                       |
+| GraphQL schemas     | `list_graphql_schemas`, `save_graphql_schema`, `delete_graphql_schema`                   |
+| Examples            | `save_example`, `delete_example`                                                         |
+| Environments        | `list_environments`, `create_environment`, `update_environment`, `delete_environment`    |
+| Globals             | `get_globals`, `update_globals`                                                          |
+| Docs                | `list_docs`, `get_doc`, `create_doc`, `update_doc`, `delete_doc`                         |
+| Connections         | `list_connections`, `create_connection`, `update_connection`                             |
+| Realtime messages   | `create_message`, `update_message`, `create_socketio_message`, `update_socketio_message` |
+| Realtime GraphQL    | `create_graphql_operation`, `update_graphql_operation`                                   |
+| Documents           | `import_document`, `export_document`                                                     |
+| Send                | `send_request`, `run_collection`, `test_connection`                                      |
+
+Missing from your list: the send tools, when permission is `write`. Input of each tool: its schema.
+`auth`, `body`, lines and scripts: the schema says them in one line; the references show each.
+
+Only the person can: type a secret value; approve a script in the app; stay connected in Realtime.
+
+## Read the answer
+
+### Verdict
+
+`send_request` and each request of `run_collection` answer `status`, `passed`, `verified`,
+`failure`, `tests`, `error`, `logs`, `contract`.
+
+| Answer                           | Means                                        | Do                                             |
+| -------------------------------- | -------------------------------------------- | ---------------------------------------------- |
+| `passed`, `verified`             | Tests ran, all passed                        | Say checked                                    |
+| `passed`, not `verified`         | Sent. No test looked, even at a 500          | Read `status`, `graphqlErrors`; add a test     |
+| `failure: "tests"`               | A test failed                                | Read `tests`; fix request or server            |
+| `failure: "error"`               | No answer, or a script broke                 | Read `error.code`, `error.message`, `logs`     |
+| `failure: "status"`              | Strict, no test, 400 or more                 | Read the answer; fix, add a test               |
+| `failure: "graphql-errors"`      | Strict, no test, GraphQL errors inside a 200 | Read the answer; fix, add a test               |
+| `failure: "graphql-unread"`      | Strict, no test, GraphQL too large to read   | Read it yourself; add a test                   |
+| `failure: "contract"`            | Strict, the body differs from its schema     | Read `contract.differences`                    |
+| `contract.result` `matches`      | Body meets the schema of its status example  | Good                                           |
+| `contract.result` `differs`      | Field, expected, got: in `differences`       | Fix the server, or the example if it was wrong |
+| `contract.result` `undocumented` | No example of that status                    | Add one                                        |
+| `contract.result` `no-schema`    | Example of that status has no schema         | Add the schema                                 |
+| `skippedScripts` not empty       | Permission below `test`: tests never ran     | Say so                                         |
+| `unreadable` not empty           | A file did not load; never sent              | Say which                                      |
+
+- `test_connection` gives the same verdict: `passed`, `verified`, `failure`, `tests`. Its `failure`:
+  `error`, `send`, `ack`, `tests` or `wait`. `ended` is no verdict.
+  [references/realtime.md](references/realtime.md).
+- `totals.unverified` counts requests no test looked at; `totals.differs`, contracts that differ.
+  `strict: true` in `run_collection` (`--strict` in the CLI) fails bad ones.
+- `error.code` `auth-interactive`: that OAuth flow needs a browser; only the app sends it.
+
+## Permissions
+
+One value, set by the person: `--permission` of `mandor mcp`, or `permission` of the plugin
+(`/plugin configure mandor@usemandor`).
+
+| `permission`      | Opens                                               | Without it                              |
+| ----------------- | --------------------------------------------------- | --------------------------------------- |
+| `write` (default) | Read and write everything; nothing is sent          |                                         |
+| `send`            | `send_request`, `run_collection`, `test_connection` | Those tools do not exist                |
+| `test`            | Also run scripts, so tests check answers            | Everything is unverified                |
+| `test-secrets`    | Also values from `MANDOR_VAR_<NAME>`                | A secret goes out as literal `{{name}}` |
+
+Same, one flag each: `--allow-execute`, `--allow-scripts`, `--allow-secrets-env`. Not mixed with
+`--permission`.
+
+Permission too low: finish what you can, then tell the person the value the rest needs and why. For
+example: "Registered 6 requests, sent none. To test them, set permission to `test`
+(`/plugin configure mandor@usemandor`, or add the server with `--permission test`)."
+
+Scripts run: in the app once the person approves each one there, yours too; in MCP with
+`test` or more; in the CLI always, unless `--no-scripts`.

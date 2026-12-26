@@ -10,7 +10,9 @@ import { workspaceFileReport } from '../../../src/validate/workspace-file-report
 import { startMcpSession } from '../support/mcp-session.js';
 
 /** The skill as `npx skills add usemandor/mandor` finds it, through `skills.sh.json`. */
-const SKILL_DIR = fileURLToPath(new URL('../../../skill/mandor', import.meta.url));
+const SKILL_DIR = fileURLToPath(
+    new URL('../../../../../plugins/mandor/skills/mandor', import.meta.url),
+);
 
 /** The skill as an agent reads it, and the frontmatter that tells the agent when to read it. */
 async function skill(): Promise<{ name: string; description: string; text: string }> {
@@ -22,6 +24,18 @@ async function skill(): Promise<{ name: string; description: string; text: strin
         description: front?.groups?.['description'] ?? '',
         text,
     };
+}
+
+/** The tools of the server when everything is allowed. */
+async function offered(): Promise<string[]> {
+    const session = await startMcpSession(join(tmpdir(), 'mandor-skill-no-app-data'), {
+        allow: { execute: true, secretsEnv: true, scripts: true },
+    });
+    const { tools } = await session.client.listTools();
+
+    await session.close();
+
+    return tools.map(({ name }) => name);
 }
 
 async function reference(name: string): Promise<string> {
@@ -48,14 +62,23 @@ describe('the skill an agent learns mandor from', () => {
     /** A tool the skill never names is one an agent does not know it has. */
     it('names every tool the server offers when everything is allowed', async () => {
         const { text } = await skill();
-        const session = await startMcpSession(join(tmpdir(), 'mandor-skill-no-app-data'), {
-            allow: { execute: true, secretsEnv: true, scripts: true },
-        });
-        const { tools } = await session.client.listTools();
 
-        await session.close();
+        expect((await offered()).filter((name) => !text.includes(`\`${name}\``))).toEqual([]);
+    });
 
-        expect(tools.map(({ name }) => name).filter((name) => !text.includes(name))).toEqual([]);
+    /** A tool the skill makes up is a call that fails. Every tool has a `_`, as no field does. */
+    it('names no tool the server does not have', async () => {
+        const files = await readdir(join(SKILL_DIR, 'references'));
+        const texts = await Promise.all(files.map(reference));
+        const written = [(await skill()).text, ...texts].join('\n');
+        const named = written.matchAll(/(?:`|```json )(?<name>[a-z]+(?:_[a-z]+)+)\b/gu);
+        const tools = new Set(await offered());
+
+        expect(
+            [...named]
+                .map(({ groups }) => groups?.['name'] ?? '')
+                .filter((name) => !tools.has(name)),
+        ).toEqual([]);
     });
 
     it('teaches the commands of the CLI, and each flag of the server', async () => {

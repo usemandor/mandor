@@ -1,0 +1,173 @@
+# Realtime: WebSocket, Socket.IO, GraphQL
+
+A Realtime workspace holds **connections** (where to dial) and, in collections, **saved items** (what
+to send). One open connection sends the items of its kind.
+
+| `transport` | `url`                 | Sends                             | Create items with          |
+| ----------- | --------------------- | --------------------------------- | -------------------------- |
+| `websocket` | `ws://`, `wss://`     | messages: text, JSON, binary      | `create_message`           |
+| `socketio`  | `http://`, `https://` | events, with ack                  | `create_socketio_message`  |
+| `graphql`   | `ws://`, `wss://`     | queries, mutations, subscriptions | `create_graphql_operation` |
+
+Same cycle as Request: create, `test_connection`, read, fix.
+
+## Set up
+
+```json create_workspace
+{ "origin": "Local", "app": "realtime", "name": "Shop live" }
+```
+
+```json create_environment
+{
+    "workspace": "Shop live",
+    "name": "Local",
+    "variables": [{ "name": "baseUrl", "value": "ws://localhost:3000" }]
+}
+```
+
+```json update_workspace
+{ "workspace": "Shop live", "expectedHash": "<hash of Shop live>", "defaultEnvironment": "Local" }
+```
+
+```json create_collection
+{ "workspace": "Shop live", "name": "Events", "description": "Events of an order, both ways." }
+```
+
+## Messages
+
+`payload` is text. `schema` is the JSON Schema it promises: `test_connection` checks it on send and
+AsyncAPI export carries it.
+
+```json create_message
+{
+    "parent": "<id of Events>",
+    "name": "Ping",
+    "payload": "{ \"type\": \"ping\" }",
+    "schema": "{\"type\":\"object\",\"required\":[\"type\"],\"properties\":{\"type\":{\"const\":\"ping\"}}}",
+    "description": "Keeps the session alive. The server answers it."
+}
+```
+
+Socket.IO: emitted as `event`, or as its name. With `expectAck` it waits for the server's ack, as
+long as the `ackTimeoutMs` of the connection.
+
+```json create_socketio_message
+{
+    "parent": "<id of Events>",
+    "name": "Subscribe to order",
+    "event": "order:subscribe",
+    "payload": "{ \"orderId\": \"{{orderId}}\" }",
+    "expectAck": { "enabled": true, "timeoutMs": 5000 }
+}
+```
+
+GraphQL operation: `graphql` as in a GraphQL request. No url: the connection sends it. After a drop
+only a subscription resumes.
+
+```json create_graphql_operation
+{
+    "parent": "<id of Events>",
+    "name": "Order changed",
+    "graphql": {
+        "query": "subscription OrderChanged { orderChanged { id status } }",
+        "variables": "{}"
+    }
+}
+```
+
+Change them with `update_message`, `update_socketio_message`, `update_graphql_operation`.
+
+## Connections
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Order events",
+    "url": "{{baseUrl}}/events",
+    "description": "Events of the orders. Send `Ping` to check it is alive."
+}
+```
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Order feed",
+    "url": "http://localhost:3000",
+    "transport": "socketio",
+    "socketio": { "namespace": "/orders", "ackTimeoutMs": 5000 }
+}
+```
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Order graph",
+    "url": "{{baseUrl}}/graphql",
+    "transport": "graphql",
+    "graphql": {
+        "protocol": "graphql-transport-ws",
+        "connectionParams": "{ \"token\": \"{{token}}\" }"
+    }
+}
+```
+
+Also `headers`, `params` (query of the dial), `auth`, `websocket`, `retry`, `keepalive`,
+`handshake`. Read with `list_connections`, change with `update_connection`, delete with
+`delete_items` (`connections`).
+
+## Test it
+
+```json list_connections
+{ "workspace": "Shop live" }
+```
+
+`send`: ids of saved items, in order. `waitFor`: keep listening, for answers that come later or a
+subscription.
+
+```json test_connection
+{ "id": "<id of Order events>", "send": ["<id of Ping>"], "waitFor": { "messages": 1 } }
+```
+
+A message goes only through its own transport:
+
+```json test_connection fails
+{ "id": "<id of Order events>", "send": ["<id of Subscribe to order>"] }
+```
+
+```text
+websocket connection sends messages
+```
+
+Tests live in the scripts of the connection, on each message. Same rules as
+[scripts.md](scripts.md).
+
+```json update_connection
+{
+    "id": "<id of Order events>",
+    "expectedHash": "<hash of Order events>",
+    "scripts": {
+        "onMessage": {
+            "source": "if (mandor.message.direction === 'incoming') { mandor.test('answers the ping', () => { mandor.expect(mandor.message.text).to.include('ping'); }); }"
+        }
+    }
+}
+```
+
+```json test_connection
+{ "id": "<id of Order events>", "send": ["<id of Ping>"], "waitFor": { "messages": 1 } }
+```
+
+## Read the report
+
+| Field      | Read                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `passed`   | opened, all sent, `waitFor` met, tests green                               |
+| `verified` | a test looked. Not: judge `frames` yourself                                |
+| `failure`  | `error` (open or script), `send`, `ack` (none came), `tests`, `wait`       |
+| `tests`    | each test, with its event                                                  |
+| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut |
+| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`       |
+| `error`    | why it did not open: `reason`, `message`, `closure`                        |
+
+`send_request` and `run_collection` are for Request only. The connection does not stay open: live use
+is in the app.

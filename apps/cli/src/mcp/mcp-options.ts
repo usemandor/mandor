@@ -11,6 +11,7 @@ export const SERVER_OPTIONS = {
     'allow-execute': { type: 'boolean' },
     'allow-secrets-env': { type: 'boolean' },
     'allow-scripts': { type: 'boolean' },
+    permission: { type: 'string', multiple: true },
     help: { type: 'boolean', short: 'h' },
 } as const;
 
@@ -33,10 +34,25 @@ export type McpOptions = {
 };
 
 /**
- * What is allowed, as written. Secrets and scripts only matter to what sends: written without
+ * What each value of `--permission` allows, from the least. It is the one value a plugin can hand
+ * over, where a choice adds or takes away no flag.
+ */
+const PERMISSIONS = {
+    write: { execute: false, secretsEnv: false, scripts: false },
+    send: { execute: true, secretsEnv: false, scripts: false },
+    test: { execute: true, secretsEnv: false, scripts: true },
+    'test-secrets': { execute: true, secretsEnv: true, scripts: true },
+} as const satisfies Record<string, McpAllow>;
+
+function isPermission(value: string): value is keyof typeof PERMISSIONS {
+    return Object.hasOwn(PERMISSIONS, value);
+}
+
+/**
+ * What the flags allow. Secrets and scripts only matter to what sends: written without
  * `--allow-execute` they would open nothing, and a person who wrote them believes they did.
  */
-function allowOf(execute: boolean, secretsEnv: boolean, scripts: boolean): McpAllow {
+function flagsAllow({ execute, secretsEnv, scripts }: McpAllow): McpAllow {
     if (!execute && (secretsEnv || scripts)) {
         throw new UsageError(
             '--allow-secrets-env and --allow-scripts only apply when sending: add --allow-execute.',
@@ -46,19 +62,48 @@ function allowOf(execute: boolean, secretsEnv: boolean, scripts: boolean): McpAl
     return { execute, secretsEnv, scripts };
 }
 
+/** What `--permission` says, written once and alone: it is never added to what a flag opens. */
+function permissionAllow([level = '', ...more]: readonly string[], flags: McpAllow): McpAllow {
+    if (more.length > 0) {
+        throw new UsageError('--permission is written once.');
+    }
+
+    if (Object.values(flags).includes(true)) {
+        throw new UsageError(
+            '--permission says all that is allowed: write it alone, without --allow-execute, --allow-secrets-env or --allow-scripts.',
+        );
+    }
+
+    if (!isPermission(level)) {
+        throw new UsageError(
+            `--permission takes write, send, test or test-secrets, not "${level}".`,
+        );
+    }
+
+    return { ...PERMISSIONS[level] };
+}
+
 /** What `parseArgs` reads of `SERVER_OPTIONS`. */
 type ServerValues = ReturnType<typeof parseArgs<{ options: typeof SERVER_OPTIONS }>>['values'];
+
+function allowOf(values: ServerValues): McpAllow {
+    const flags = {
+        execute: values['allow-execute'] === true,
+        secretsEnv: values['allow-secrets-env'] === true,
+        scripts: values['allow-scripts'] === true,
+    };
+
+    return values.permission === undefined
+        ? flagsAllow(flags)
+        : permissionAllow(values.permission, flags);
+}
 
 /** What the flags of a server ask for, as written. */
 export function serverAskOf(values: ServerValues): McpOptions {
     return {
         repos: listOf(values.repo),
         origin: textOf(values.origin),
-        allow: allowOf(
-            values['allow-execute'] === true,
-            values['allow-secrets-env'] === true,
-            values['allow-scripts'] === true,
-        ),
+        allow: allowOf(values),
         help: values.help === true,
     };
 }

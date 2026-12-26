@@ -29,5 +29,5 @@ Una skill por pregunta. Cada regla vive en una sola: si dos se tocan, una apunta
 
 Son para trabajar **en** Mandor, no **con** Mandor: cada una lleva `metadata.internal: true`, y
 `npx skills add usemandor/mandor` no las ofrece. La que sí se publica en skills.sh es `mandor`, para
-el agente de quien usa Mandor: vive junto a la CLI que enseña, en `apps/cli/skill/mandor/`, y
+el agente de quien usa Mandor: vive en el plugin de Claude Code, en `plugins/mandor/skills/mandor/`, y
 `skills.sh.json` la señala. Un test de `tools/tests` comprueba que es la única visible.

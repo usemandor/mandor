@@ -1,0 +1,110 @@
+# Examples and schemas
+
+An example is one answer of a request: status, body, headers, schema. It is the contract: each send
+checks the body against the schema of the example with that status, and export writes it into
+OpenAPI.
+
+**Every status the API answers has an example with `schema`.** 201, 400, 401, 404: all of them.
+
+| Field         | What it is                                          |
+| ------------- | --------------------------------------------------- |
+| `name`        | names it; a new name adds, the same name changes    |
+| `status`      | **text**: `"200"`, `"404"`, `"default"`             |
+| `contentType` | `application/json` when none                        |
+| `body`        | the response body, as **text**                      |
+| `headers`     | `[["Location", "/orders/1"]]`                       |
+| `schema`      | JSON Schema, as JSON **text**                       |
+| `request`     | what the request sends otherwise to get this answer |
+
+A new request takes them all in `examples`. Later: `save_example` changes only the fields sent.
+
+```json save_example
+{
+    "id": "<id of Get order>",
+    "expectedHash": "<hash of Get order>",
+    "name": "Not found",
+    "status": "404",
+    "body": "{ \"error\": \"not found\" }",
+    "headers": [["Cache-Control", "no-store"]],
+    "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}",
+    "request": { "pathParams": [{ "key": "orderId", "value": "nope" }] }
+}
+```
+
+`request` only documents how to get that answer; a send does not use it. To check the 404 live, make
+it a request with its own test and example:
+
+```json create_request
+{
+    "parent": "<id of Orders>",
+    "name": "Get unknown order",
+    "url": "{{baseUrl}}/orders/nope",
+    "description": "An id nobody has.",
+    "scripts": {
+        "onResponse": {
+            "source": "mandor.test('says not found', () => { mandor.expect(mandor.response.status).to.equal(404); });"
+        }
+    },
+    "examples": [
+        {
+            "name": "Not found",
+            "status": "404",
+            "body": "{ \"error\": \"not found\" }",
+            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+        }
+    ]
+}
+```
+
+```json send_request
+{ "id": "<id of Get unknown order>" }
+```
+
+## Schema that catches things
+
+- `required` with every field the API always sends.
+- `type` or `enum` per field. Object with nothing required passes anything.
+- Write it from the contract or the code, not copied from one answer.
+
+## Read `contract`
+
+| `result`       | Means                               | Do                                      |
+| -------------- | ----------------------------------- | --------------------------------------- |
+| `matches`      | body meets the schema               | good                                    |
+| `differs`      | `differences`: field, expected, got | fix the server, or the example if wrong |
+| `undocumented` | no example of that status           | add one                                 |
+| `no-schema`    | example has no `schema`             | add it; fine for an empty body          |
+| `unchecked`    | says why                            | tell the person                         |
+
+The example is picked by the status that came. Headers are not compared.
+
+## Keep the real answer
+
+`send_request` with `saveExample: {name, schema?}` saves what came: status, content type, headers
+(no cookies or sessions) and the whole body. One of that name is written over; its schema stays.
+Without `schema` and with none held, one is written from the body.
+
+1. Send, see the test green. Never save before: you would document a failure.
+2. Send again with `saveExample`.
+
+```json send_request
+{
+    "id": "<id of Get order>",
+    "variables": { "orderId": "ord-1" },
+    "saveExample": { "name": "Found" }
+}
+```
+
+3. Read `savedExample`: `saved`, `contract` of the body as kept (hiding a secret can break the
+   schema), or `reason` why not: no answer, not text, over 1 MB, request changed meanwhile.
+4. Look at what it holds: ids and dates of one run are in it.
+
+**Never `saveExample` on a login or OAuth answer.** It hides only what a variable marks as secret. A
+token the server made is kept as it came and travels with the repo. Use `save_example` with an
+invented value.
+
+## Remove
+
+```json delete_example
+{ "id": "<id of Get order>", "expectedHash": "<hash of Get order>", "name": "Not found" }
+```
