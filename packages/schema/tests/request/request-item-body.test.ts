@@ -22,6 +22,7 @@ describe('requestItemBody', () => {
             settings: {},
             description: '# Para qué',
             scripts: undefined,
+            auth: undefined,
         });
     });
 
@@ -40,6 +41,7 @@ describe('requestItemBody', () => {
             'settings',
             'description',
             'scripts',
+            'auth',
         ]);
         expect(body['url']).toBeUndefined();
         expect(body['query']).toBeUndefined();
@@ -59,6 +61,13 @@ describe('requestItemBody', () => {
         expect(requestItemBody(written)['query']).toEqual(written.query);
         expect(requestItemBody(written)['headers']).toEqual(written.headers);
         expect(requestItemBody(written)['body']).toEqual({ type: 'json', content: '{}' });
+    });
+
+    it('writes the auth of the request, which is its own and travels with it', () => {
+        const request = createRequestItem({ name: 'crear pedido' });
+        const auth = { type: 'bearer', token: '{{token}}' } as const;
+
+        expect(requestItemBody({ ...request, auth })['auth']).toEqual(auth);
     });
 
     it('a line half typed travels in the request, but not in the file', () => {

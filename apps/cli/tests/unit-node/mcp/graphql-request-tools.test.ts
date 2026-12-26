@@ -121,6 +121,17 @@ describe('registering GraphQL requests from an agent', () => {
         expect(lastCommit(fixture.root)).toBe('update item Hero');
     });
 
+    it('keeps the auth the agent sends with a GraphQL request', async () => {
+        const auth = { type: 'bearer', token: '{{token}}' };
+        const { id } = await session.json(
+            'create_graphql_request',
+            { parent: 'payments/orders', name: 'Guarded', auth },
+            WRITTEN,
+        );
+
+        expect((await graphqlAt(id)).auth).toEqual(auth);
+    });
+
     it('refuses a GraphQL request the app would not read, and writes nothing', async () => {
         const answer = await session.call('create_graphql_request', {
             parent: 'payments/orders',

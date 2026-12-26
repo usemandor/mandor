@@ -93,6 +93,28 @@ describe('registering requests from an agent', () => {
         expect(lastCommit(fixture.root)).toBe('update item Create');
     });
 
+    it('keeps the auth the agent sends, and changes it on the next edit', async () => {
+        const made = await session.json(
+            'create_request',
+            {
+                parent: 'payments/orders',
+                name: 'Guarded',
+                auth: { type: 'bearer', token: '{{token}}' },
+            },
+            WRITTEN,
+        );
+
+        expect((await requestAt(made.id)).auth).toEqual({ type: 'bearer', token: '{{token}}' });
+
+        await session.json(
+            'update_request',
+            { id: made.id, expectedHash: made.hash, auth: { type: 'none' } },
+            WRITTEN,
+        );
+
+        expect((await requestAt(made.id)).auth).toEqual({ type: 'none' });
+    });
+
     /** The app saved between the read and the edit: its change stays, and the agent reads again. */
     it('writes nothing when the request changed since the agent read it', async () => {
         const { hash } = await session.json(
