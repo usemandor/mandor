@@ -41,6 +41,12 @@ describe('mandor.response.to', () => {
                 fails('expected response to have status reason "Created" but got "OK"'),
                 {},
             ],
+            [
+                'the reason of a less common code',
+                'mandor.response.to.have.statusReason("Multi-Status")',
+                HOLDS,
+                { status: 207 },
+            ],
             ['statusCode', 'mandor.response.to.have.statusCode(404)', HOLDS, { status: 404 }],
             [
                 'statusCodeClass',
