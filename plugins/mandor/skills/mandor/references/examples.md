@@ -78,8 +78,30 @@ it a request with its own test and example:
 
 The example is picked by the status that came. Headers are not compared.
 
-`send_request` can also keep the answer it got: `saveExample: {name}` saves it whole, secrets
-hidden, with `schema` when you give one. Read it after: ids and dates of one run are in it.
+## Keep the real answer
+
+`send_request` with `saveExample: {name, schema?}` saves what came: status, content type, headers
+(no cookies or sessions) and the whole body. One of that name is written over; its schema stays.
+Without `schema` and with none held, one is written from the body.
+
+1. Send, see the test green. Never save before: you would document a failure.
+2. Send again with `saveExample`.
+
+```json send_request
+{
+    "id": "<id of Get order>",
+    "variables": { "orderId": "ord-1" },
+    "saveExample": { "name": "Found" }
+}
+```
+
+3. Read `savedExample`: `saved`, `contract` of the body as kept (hiding a secret can break the
+   schema), or `reason` why not: no answer, not text, over 1 MB, request changed meanwhile.
+4. Look at what it holds: ids and dates of one run are in it.
+
+**Never `saveExample` on a login or OAuth answer.** It hides only what a variable marks as secret. A
+token the server made is kept as it came and travels with the repo. Use `save_example` with an
+invented value.
 
 ## Remove
 

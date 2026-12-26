@@ -133,6 +133,9 @@ Login with password. Login and password live in the environment; the password is
 { "id": "<id of Session>", "strict": true }
 ```
 
+"Logged in" holds an invented token. An answer with a token is documented by hand, never with
+`saveExample` ([examples.md](examples.md)).
+
 ## Before the request
 
 ```js

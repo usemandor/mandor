@@ -71,6 +71,9 @@ Strict. Every job.
 10. **Server wrong: fix the server.** The test and the schema say the contract. Never bend them to
     make a bug pass.
 11. **Delete only on request,** or your own probes.
+12. **A real answer becomes an example only after its test is green.** Before, you document a
+    failure. `saveExample` hides only what a variable marks as secret: an answer with a token the
+    server made (login, OAuth) gets `save_example` with an invented value instead.
 
 ## The cycle
 
@@ -138,7 +141,8 @@ Only the person can: type a secret value; approve a script in the app; stay conn
 | `skippedScripts` not empty       | Permission below `test`: tests never ran     | Say so                                         |
 | `unreadable` not empty           | A file did not load; never sent              | Say which                                      |
 
-- `test_connection` answers `passed`, `verified`, `failure`, `tests` too:
+- `test_connection` gives the same verdict: `passed`, `verified`, `failure`, `tests`. Its `failure`:
+  `error`, `send`, `ack`, `tests` or `wait`. `ended` is no verdict.
   [references/realtime.md](references/realtime.md).
 - `totals.unverified` counts requests no test looked at; `totals.differs`, contracts that differ.
   `strict: true` in `run_collection` (`--strict` in the CLI) fails bad ones.
