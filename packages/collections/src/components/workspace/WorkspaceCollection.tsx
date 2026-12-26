@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { useStore } from 'zustand';
 
 import { collectionStore } from '../../collection-store.js';
+import { followCollection } from '../../lib/follow-collection.js';
 import { loadCollection } from '../../lib/load-collection.js';
 import { CollectionsReading } from './CollectionsReading.js';
 
@@ -38,7 +39,7 @@ export function WorkspaceCollection() {
                 .map(({ path }) => path);
 
             if (workspaceId !== null) {
-                fireAndForget(loadCollection(workspaceId, paths));
+                followCollection(workspaceId, paths);
             }
         },
     );

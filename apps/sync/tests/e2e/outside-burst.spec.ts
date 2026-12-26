@@ -1,76 +1,86 @@
 import { expect, test } from '@playwright/test';
 
+import { burstLine, measureBurst } from '../../../../tools/workspace/burst-probe.mjs';
 import { commitPaths } from '../../../../packages/git/src/index.js';
+import { REQUEST_ITEM_KIND } from '../../../../packages/schema/src/index.js';
 import {
     outsideCollection,
+    outsideCrowd,
     outsideRequest,
 } from '../../../../packages/store-fs/tests/support/outside-writer.js';
-import { git, startOutsideApp, unfold, type OutsideApp } from './support/outside-app.js';
+import { git, startOutsideApp, treeRow, unfold, type OutsideApp } from './support/outside-app.js';
 
 /** An agent writes one thing after another into the app the person is watching. */
 
 const BURST = 60;
+const CROWD = 2_000;
 
 let outside: OutsideApp;
 
 test.beforeAll(async () => {
     outside = await startOutsideApp();
+    // Every row has to be drawn to be counted: the tree draws only what fits.
+    await outside.app.evaluate(({ BrowserWindow }) => {
+        BrowserWindow.getAllWindows()[0]?.webContents.setZoomFactor(0.4);
+    });
 });
 
 test.afterAll(async () => {
     await outside.close();
 });
 
-/** Keeps the longest the window has been unable to answer, in milliseconds. */
-function watchStalls(): Promise<void> {
-    return outside.page.evaluate(() => {
-        const watched: Window & { stall?: number } = window;
-
-        new PerformanceObserver((list) => {
-            const durations = list.getEntries().map(({ duration }) => duration);
-
-            watched.stall = Math.max(watched.stall ?? 0, ...durations);
-        }).observe({ entryTypes: ['longtask'] });
-    });
+function committed(): Promise<void> {
+    return expect
+        .poll(() => git(outside.place.root, 'status', '--porcelain'), { timeout: 60_000 })
+        .toBe('');
 }
 
-function longestStall(): Promise<number> {
-    return outside.page.evaluate(() => (window as Window & { stall?: number }).stall ?? 0);
+async function burstInto(collection: string, label: string): Promise<void> {
+    const { app, page, place } = outside;
+    const rows = page.getByRole('treeitem', { name: /^Nota \d+$/u });
+    const cost = await measureBurst({
+        app,
+        page,
+        count: BURST,
+        write: async (at) => {
+            const name = `Nota ${String(at)}`;
+
+            await outsideRequest(place, collection, name, {
+                url: `http://uno.test/${String(at)}`,
+            });
+            await commitPaths(place.root, ['workspaces'], `agente ${String(at)}`);
+        },
+        first: () => expect(treeRow(page, 'Nota 1')).toBeVisible({ timeout: 60_000 }),
+        all: () => expect(rows).toHaveCount(BURST, { timeout: 60_000 }),
+    });
+
+    process.stdout.write(burstLine(label, BURST, cost));
+    expect(cost.stall).toBeLessThan(1_000);
+    await committed();
+    // A commit with no file under its mark is one that saved nothing.
+    expect(git(place.root, 'log', '--format=@%h', '--name-only')).not.toMatch(/^@\w+\n+@/mu);
 }
 
 test('a burst of writes, each committed as it is made, loses none and does not freeze', async () => {
-    const { app, page, place } = outside;
-    const collection = await outsideCollection(place, 'Rafaga');
+    const collection = await outsideCollection(outside.place, 'Rafaga');
 
-    await unfold(page, 'Rafaga');
-    // Every row has to be drawn to be counted: the tree draws only what fits.
-    await app.evaluate(({ BrowserWindow }) => {
-        BrowserWindow.getAllWindows()[0]?.webContents.setZoomFactor(0.4);
-    });
-    await watchStalls();
+    await unfold(outside.page, 'Rafaga');
+    await burstInto(collection, 'small');
+    await treeRow(outside.page, 'Rafaga').click();
+    await outside.page.keyboard.press('ArrowLeft');
+});
 
-    const started = Date.now();
+test('the same burst into a workspace of thousands of requests', async () => {
+    // timing-policy: thousands of files are written and read before the burst starts.
+    test.setTimeout(240_000);
 
-    for (let at = 1; at <= BURST; at += 1) {
-        const name = `Nota ${String(at)}`;
+    const collection = await outsideCrowd(outside.place, 'Grande', REQUEST_ITEM_KIND, CROWD);
 
-        await outsideRequest(place, collection, name, { url: `http://uno.test/${String(at)}` });
-        await commitPaths(place.root, ['workspaces'], `agente ${String(at)}`);
-    }
-
-    const written = Date.now();
-
-    await expect(page.getByRole('treeitem', { name: /^Nota \d+$/u })).toHaveCount(BURST);
-
-    const shown = Date.now();
-    const stall = await longestStall();
-
-    process.stdout.write(
-        `burst: ${String(BURST)} writes in ${String(written - started)} ms, all on screen ` +
-            `${String(shown - written)} ms after the last, longest stall ${String(Math.round(stall))} ms\n`,
+    await committed();
+    await unfold(outside.page, 'Grande');
+    // The ids are drawn at random, and so is which of them the tree draws first.
+    await expect(outside.page.getByRole('treeitem', { name: /^Grande \d+$/u }).first()).toBeVisible(
+        { timeout: 60_000 },
     );
-    expect(stall).toBeLessThan(1_000);
-    await expect.poll(() => git(place.root, 'status', '--porcelain')).toBe('');
-    // A commit with no file under its mark is one that saved nothing.
-    expect(git(place.root, 'log', '--format=@%h', '--name-only')).not.toMatch(/^@\w+\n+@/mu);
+    await burstInto(collection, `among ${String(CROWD)}`);
 });
