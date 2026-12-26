@@ -172,6 +172,7 @@ API document exists: import it. Never retype it request by request.
 ## Run
 
 - MCP `send_request`: one request, with `response`, its body cut at 32 KB (`truncated`).
+  `saveExample: {name}` keeps that answer, whole and with secrets hidden, as an example.
   `run_collection`: a collection or folder, in the order of the app, no bodies.
 - MCP `test_connection`: a Realtime connection, the messages in `send`, every frame back, and the
   [verdict](#verdict) of the tests of its scripts.
