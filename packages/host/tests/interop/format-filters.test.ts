@@ -33,6 +33,13 @@ describe('the files a dialog offers for the formats the app lists', () => {
         ]);
     });
 
+    it('offers a format that can also be JSON under a filter of its own for each', () => {
+        expect(saveFiltersOf([{ ...other, json: true }], 'pasarela.yaml')).toEqual([
+            { name: 'Other', extensions: ['yaml'] },
+            { name: 'Other JSON', extensions: ['json'] },
+        ]);
+    });
+
     it('offers nothing to open and nothing to save when the app lists no format', () => {
         expect(openFiltersOf([])).toEqual([]);
         expect(saveFiltersOf([], 'pasarela.yaml')).toEqual([]);
