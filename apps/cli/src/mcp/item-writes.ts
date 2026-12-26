@@ -19,6 +19,7 @@ import type { AppName } from '../repos/app-names.js';
 import { asRead } from './as-read.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
+import { withoutRemoved } from './removed-fields.js';
 import { validated } from './validated.js';
 import { assertApp } from './workspace-app.js';
 import { type Committed, writtenInRepo } from './written-in-repo.js';
@@ -141,7 +142,7 @@ function itemOf<T extends { name: string }>(
     { tags, ...fields }: Sent,
     base: CollectionItem,
 ): CollectionItem {
-    const value = validated(written.schema, fields, written.kind);
+    const value = validated(written.schema, withoutRemoved(fields), written.kind);
 
     return {
         ...base,

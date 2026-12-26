@@ -3,13 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { deleteHistory, diskBodySpill, forgetWorkspaceHistory } from '@mandor/runner';
 import { bodiesDir, historyDir, historyFileName } from '@mandor/store-fs';
-import { diskBodySpill } from '@mandor/runner';
 
-import {
-    deleteHistory,
-    forgetWorkspaceHistory,
-} from '../../../../src/main/history/delete-history.js';
 import { historyEntryOf } from '../../../../src/main/history/history-entry-of.js';
 import { recordHistory } from '../../../../src/main/history/history-writer.js';
 import { idOf, responseOf, sendOf } from './history-fixture.js';

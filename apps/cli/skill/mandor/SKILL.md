@@ -82,11 +82,11 @@ CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
 
 ## Register
 
-1. `list_workspaces`: take one of the right app. None: the person makes it in the app, or imports a
+1. `list_workspaces`: take one of the right app. None: `create_workspace` makes one, or the person imports a
    [workspace file](references/workspace-file.md) you write.
 2. `list_items`: reuse the collection or folder that fits. None fits: `create_collection`,
    `create_folder`.
-3. `list_environments`: use the variable names that exist. One is missing: the person adds it.
+3. `list_environments`: use the variable names that exist. One is missing: `update_environment` adds it.
 4. Create or update with the tool of that kind. No tool writes another kind.
 
     | Item                       | Create                     | Update                     |
@@ -125,17 +125,28 @@ Shapes:
   `connectionParams` (JSON text), `ackTimeoutMs`, `schema`.
 - **Delete**: `delete_items` takes many ids, each with its hash; one stale hash and nothing is
   deleted. `delete_folder` takes a folder or collection already empty.
+- **Example** of a request: `save_example` adds or changes one by name; `delete_example` takes it
+  out.
+- **Collection or folder**: `get_folder` reads its description, variables, auth, headers and
+  scripts; `update_folder` writes them.
+- **Workspace**: `create_workspace` in an origin of one app, `update_workspace` for its name,
+  auth and default environment, `delete_workspace` to take it away.
+- **Environment**: `create_environment`, `update_environment` (some variables by name),
+  `delete_environment`. A secret goes with `secret: true` and no value.
+- **Doc**: `create_doc`, `update_doc`, `delete_doc`: markdown pages of a workspace, such as a
+  getting started.
+- **Globals**: `get_globals` and `update_globals`, the variables every workspace of an origin
+  shares.
+- **Move or reorder**: `move_node` takes a collection, folder or item to another place.
 
 ## No tool for these
 
 The person does them in the app: say where and what, with exact names. For a new workspace, a
 [workspace file](references/workspace-file.md) carries the first four, never the value of a secret.
 
-- Make a workspace, an environment or a variable. Type the value of a secret.
-- Rename, move or reorder a collection or folder. Set its auth, headers, variables or scripts.
-- Write a doc. Save a GraphQL schema.
-- Request: settings (timeout, redirects, TLS) and examples. Connection, in its **Settings**: retry,
-  keepalive, handshake. An update leaves them as they are.
+- Type the value of a secret.
+- Save a GraphQL schema.
+- Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
 - Connect, and send a message or GraphQL operation of Realtime.
 - Approve a script.
 

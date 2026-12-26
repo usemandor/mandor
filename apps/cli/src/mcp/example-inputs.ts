@@ -1,0 +1,54 @@
+import { agentAuthConfigSchema, graphqlBlockSchema, responseCookieSchema } from '@mandor/schema';
+import { z } from 'zod';
+
+import { BODY } from './body-schema.js';
+import { LINES } from './line-schema.js';
+import { SETTINGS, UPDATE_TARGET } from './request-fields.js';
+
+/** What an example changes of its request: what it leaves out is the request's. */
+const OVERRIDES = z.strictObject({
+    query: LINES,
+    headers: LINES,
+    pathParams: LINES,
+    body: BODY.optional().describe('Of a request of HTTP only.'),
+    graphql: graphqlBlockSchema.strict().optional().describe('Of a GraphQL request only.'),
+    auth: agentAuthConfigSchema.optional(),
+    settings: SETTINGS.optional(),
+    description: z.string().optional(),
+});
+
+/** The request whose example is written, and the example by its name. */
+export const EXAMPLE_TARGET = {
+    ...UPDATE_TARGET,
+    name: z.string().min(1).describe('The name of the example; a new name adds one.'),
+};
+
+/** What save_example takes: the example by its name, and only the fields it changes. */
+export const SAVE_EXAMPLE_INPUT = z.strictObject({
+    ...EXAMPLE_TARGET,
+    newName: z.string().min(1).optional().describe('Renames the example.'),
+    status: z.string().optional().describe('As text: "200", "404", "default". A new one is 200.'),
+    contentType: z.string().optional().describe('A new one is application/json.'),
+    body: z.string().optional().describe('The response body, as text.'),
+    headers: z
+        .array(z.tuple([z.string(), z.string()]))
+        .nullable()
+        .optional()
+        .describe('The response headers, [name, value] each. null takes them away.'),
+    cookies: z
+        .array(responseCookieSchema.strict())
+        .nullable()
+        .optional()
+        .describe('The cookies the response sets. null takes them away.'),
+    schema: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('The JSON Schema of the response, as JSON text. null takes it away.'),
+    request: OVERRIDES.nullable()
+        .optional()
+        .describe('What the request sends otherwise to get this response. Sent whole.'),
+});
+
+/** An example as save_example was asked for it, its request still out. */
+export type ExampleSent = Omit<z.infer<typeof SAVE_EXAMPLE_INPUT>, 'id' | 'expectedHash'>;

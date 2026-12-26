@@ -1,8 +1,18 @@
-import { agentAuthConfigSchema } from '@mandor/schema';
+import { agentAuthConfigSchema, requestSettingsFieldsSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { LINES } from './line-schema.js';
 import { REQUEST_SCRIPTS } from './script-schemas.js';
+
+/** The settings of a request as an agent sends them: a name the app does not have is refused. */
+export const SETTINGS = requestSettingsFieldsSchema.strict();
+
+/** The description of anything that has one: markdown, or `null` to take it away. */
+export const DESCRIPTION = z
+    .string()
+    .nullable()
+    .optional()
+    .describe('What it is for, in markdown. null takes it away.');
 
 /**
  * What every request that leaves over HTTP may say, whatever its kind, every field optional: a
@@ -15,14 +25,22 @@ export const SENDABLE_FIELDS = {
     headers: LINES,
     pathParams: LINES.describe('The value of each {name} in the path of the url.'),
     auth: agentAuthConfigSchema
+        .nullable()
         .optional()
         .describe(
-            'Absent inherits from the folders and the workspace; {inherit: true} goes back to that.',
+            'Absent inherits from the folders and the workspace; null or {inherit: true} goes back to that.',
         ),
-    scripts: REQUEST_SCRIPTS.optional().describe(
-        'JavaScript run before the request and on its response. Mandor runs a script only once the person approves it.',
-    ),
-    description: z.string().optional().describe('What the request is for, in markdown.'),
+    settings: SETTINGS.nullable()
+        .optional()
+        .describe(
+            'What this request does otherwise than the app: timeoutMs, followRedirects, validateTls and the like. Sent whole; null follows the app again.',
+        ),
+    scripts: REQUEST_SCRIPTS.nullable()
+        .optional()
+        .describe(
+            'JavaScript run before the request and on its response; its tests are written here. Mandor runs a script only once the person approves it.',
+        ),
+    description: DESCRIPTION,
     tags: z
         .array(z.string())
         .optional()

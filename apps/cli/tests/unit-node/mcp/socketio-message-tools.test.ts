@@ -83,4 +83,33 @@ describe('registering Socket.IO messages from an agent', () => {
             await session.refusal('update_message', { id: made.id, expectedHash: made.hash }),
         ).toContain('not a message');
     });
+
+    it('takes away with null what a message said about itself', async () => {
+        const made = await created({
+            name: 'Join',
+            event: 'room:join',
+            expectAck: { enabled: true, timeoutMs: 500 },
+            schema: '{"type":"object"}',
+            description: 'Enters a room.',
+        });
+
+        await session.json(
+            'update_socketio_message',
+            {
+                id: made.id,
+                expectedHash: made.hash,
+                event: null,
+                expectAck: null,
+                schema: null,
+                description: null,
+            },
+            WRITTEN,
+        );
+
+        const item = await itemOf(made.id);
+
+        for (const field of ['event', 'expectAck', 'schema', 'description']) {
+            expect(item).not.toHaveProperty(field);
+        }
+    });
 });

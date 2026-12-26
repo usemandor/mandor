@@ -30,9 +30,10 @@ const GRAPHQL_FIELDS = {
             '{query, variables, operationName?}: variables is JSON text, operationName picks the operation to run when the query holds several. An update sends it whole.',
         ),
     schema: slugSchema
+        .nullable()
         .optional()
         .describe(
-            'The id of a schema saved in the workspace; without it the schema comes from introspection.',
+            'The id of a schema saved in the workspace; without it, or with null, the schema comes from introspection.',
         ),
 };
 

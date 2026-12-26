@@ -18,8 +18,9 @@ import { TOOL_HINTS } from './tool-hints.js';
 const INPUT = messageInputs({
     channel: z
         .string()
+        .nullable()
         .optional()
-        .describe('The channel of the transport. May hold {{variables}}.'),
+        .describe('The channel of the transport. May hold {{variables}}. null takes it away.'),
 });
 
 /** A message as the tools write it: checked and stored as the app keeps its files. */

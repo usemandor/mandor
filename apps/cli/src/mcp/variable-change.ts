@@ -1,0 +1,109 @@
+import type { Variable } from '@mandor/schema';
+import { z } from 'zod';
+
+/** A variable as an agent sends it: its name, and only what changes of the rest. */
+export const VARIABLE_SENT = z.strictObject({
+    name: z.string(),
+    value: z.string().optional().describe('Never for a secret.'),
+    enabled: z.boolean().optional(),
+    secret: z
+        .boolean()
+        .optional()
+        .describe(
+            'A secret is made by its name alone: the person types its value in the app, and nobody reads it back.',
+        ),
+});
+
+export type VariableSent = z.infer<typeof VARIABLE_SENT>;
+
+/** Refuses a value for a secret, and a secret made of a value the history already holds. */
+function assertNoValue(sent: VariableSent, before: Variable | undefined, next: Variable): void {
+    const { name } = next;
+
+    if (next.secret && (sent.value ?? '') !== '') {
+        throw new Error(
+            `"${name}" is secret: send its name without a value. The person types the value in the app.`,
+        );
+    }
+
+    if (next.secret && before?.secret === false && before.value !== '') {
+        throw new Error(
+            `"${name}" already holds a value, which the history keeps: the person makes it secret in the app, with a new value.`,
+        );
+    }
+}
+
+/**
+ * Refuses what only the person may do with a secret. A value marked secret lives on their
+ * machine: an agent neither writes one, nor marks one the history already holds, nor takes the
+ * mark off a name the person will type a value into.
+ */
+function assertSecretRules(sent: VariableSent, before: Variable | undefined, next: Variable): void {
+    assertNoValue(sent, before, next);
+
+    if (before?.secret === true && !next.secret) {
+        throw new Error(
+            `"${next.name}" is secret: only the person takes that mark off, in the app.`,
+        );
+    }
+}
+
+/** The variable a change leaves, over the one there was; a new one starts empty and on. */
+function changed(sent: VariableSent, before: Variable | undefined): Variable {
+    const was = before ?? { name: sent.name, value: '', enabled: true, secret: false };
+    const secret = sent.secret ?? was.secret;
+    const next = {
+        name: sent.name,
+        value: secret ? '' : (sent.value ?? was.value),
+        enabled: sent.enabled ?? was.enabled,
+        secret,
+    };
+
+    assertSecretRules(sent, before, next);
+
+    return next;
+}
+
+function assertNamed(before: readonly Variable[], set: readonly VariableSent[], remove: string[]) {
+    const names = [...set.map(({ name }) => name), ...remove];
+    const twice = names.find((name, at) => names.indexOf(name) !== at);
+    const unknown = remove.find((name) => !before.some((variable) => variable.name === name));
+
+    if (twice !== undefined) {
+        throw new Error(`"${twice}" is named twice: each variable goes once, in set or in remove.`);
+    }
+
+    if (unknown !== undefined) {
+        throw new Error(`No variable is named "${unknown}", so there is none to remove.`);
+    }
+}
+
+/**
+ * The list of variables after a change by name: what is set keeps its place or goes at the end,
+ * what is removed goes, and every other one stays as it was.
+ */
+export function changedVariables(
+    before: readonly Variable[],
+    set: readonly VariableSent[],
+    remove: string[] = [],
+): Variable[] {
+    assertNamed(before, set, remove);
+
+    const written = new Map(
+        set.map((sent) => [
+            sent.name,
+            changed(
+                sent,
+                before.find(({ name }) => name === sent.name),
+            ),
+        ]),
+    );
+    const added = [...written.values()].filter(
+        ({ name }) => !before.some((variable) => variable.name === name),
+    );
+    const kept = before
+        .filter(({ name }) => !remove.includes(name))
+        .map((variable) => written.get(variable.name) ?? variable);
+
+    return [...kept, ...added];
+}

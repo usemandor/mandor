@@ -32,12 +32,22 @@ const READS = [
     'list_docs',
     'get_doc',
     'list_origins',
+    'get_folder',
+    'get_globals',
 ];
 
 /** Reaches the host it is handed to bring work down. */
 const CONNECTS = ['add_origin'];
 
-const DELETES = ['delete_items', 'delete_folder', 'import_document'];
+const DELETES = [
+    'delete_items',
+    'delete_folder',
+    'delete_example',
+    'import_document',
+    'delete_workspace',
+    'delete_environment',
+    'delete_doc',
+];
 
 const WRITES = [
     'create_collection',
@@ -55,6 +65,16 @@ const WRITES = [
     'create_connection',
     'update_connection',
     'add_origin',
+    'save_example',
+    'update_folder',
+    'create_workspace',
+    'update_workspace',
+    'create_environment',
+    'update_environment',
+    'create_doc',
+    'update_doc',
+    'move_node',
+    'update_globals',
 ];
 
 const SENDS = ['send_request', 'run_collection', 'test_connection'];
