@@ -203,4 +203,19 @@ describe('committing only the paths a write touched', () => {
         await expect(saving).resolves.toBe(true);
         expect((await status(root)).clean).toBe(true);
     });
+
+    it('makes one commit of a change two writers ask to save at once', async () => {
+        await write('mine.yaml', 'name: uno\n');
+        await commitAll(root, 'first');
+        await write('mine.yaml', 'name: dos\n');
+
+        const before = Number(await commitCount());
+        const landed = await Promise.all([
+            commitPaths(root, ['mine.yaml'], 'update item mine'),
+            commitPaths(root, ['mine.yaml'], 'update item mine'),
+        ]);
+
+        expect(landed.filter(Boolean)).toHaveLength(1);
+        expect(Number(await commitCount())).toBe(before + 1);
+    });
 });

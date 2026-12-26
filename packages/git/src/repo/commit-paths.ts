@@ -1,12 +1,16 @@
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { GitError } from '../git/git-error.js';
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
 import { pathParts } from './path-parts.js';
 import { pathsOf } from './paths-of.js';
 import { stageFiles } from './stage-files.js';
 import { withPathspec } from './with-pathspec.js';
+
+/** What git starts its word with when it made a commit: `[branch 1a2b3c4] message`. */
+const SAVED = /^\[/mu;
 
 /**
  * Saves only the paths a write touched, in one commit. Whatever else the tree holds stays
@@ -15,7 +19,7 @@ import { withPathspec } from './with-pathspec.js';
  * it did.
  *
  * Git takes `.git/index.lock` for it and refuses a second writer that meets it there: the caller
- * runs the writes of one repo one at a time.
+ * runs the writes of one repo one at a time, and a writer of another process is waited for.
  */
 export async function commitPaths(
     root: string,
@@ -32,9 +36,20 @@ export async function commitPaths(
         return false;
     }
 
-    await withPathspec(parts, (pathspec) => commitIn(root, ['-m', message, ...pathspec]));
+    const said = await withPathspec(parts, (pathspec) =>
+        commitIn(root, ['-m', message, ...pathspec]),
+    );
 
-    return true;
+    if (SAVED.test(said)) {
+        return true;
+    }
+
+    // Another process can have saved the same change between the look above and this commit.
+    if (await holdsChanges(root, parts)) {
+        throw new GitError('git-failed', said);
+    }
+
+    return false;
 }
 
 /** Whether the index holds something of these paths that the last commit does not. */
