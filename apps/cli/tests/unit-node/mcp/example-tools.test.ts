@@ -11,6 +11,7 @@ import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-ses
 
 const WRITTEN = z.object({ id: z.string(), hash: z.string(), committed: z.boolean() });
 const SAVED = WRITTEN.extend({ name: z.string() });
+const ANY = z.unknown();
 const ID = 'payments/orders/create';
 
 let fixture: CliFixture;
@@ -222,5 +223,50 @@ describe('the examples an agent writes', () => {
             body: 'b',
             schema: '{}',
         });
+    });
+});
+
+describe('the examples a request is made with', () => {
+    const EXAMPLES = [
+        { name: 'OK', body: '{"id":1}' },
+        { name: 'Missing', status: '404', body: '{}' },
+    ];
+    const WHOLE = [
+        { name: 'OK', status: '200', contentType: 'application/json', body: '{"id":1}' },
+        { name: 'Missing', status: '404', contentType: 'application/json', body: '{}' },
+    ];
+
+    it.each([
+        ['create_request', { method: 'GET', url: 'https://a.test' }],
+        ['create_graphql_request', { url: 'https://a.test/graphql' }],
+    ])('%s takes them all in one call and one commit', async (tool, args) => {
+        const made = await session.json(
+            tool,
+            { parent: 'payments/orders', name: 'Get', examples: EXAMPLES, ...args },
+            WRITTEN,
+        );
+
+        expect(await examplesAt(made.id)).toEqual(WHOLE);
+        expect(made.hash).toBe(await hashOf(made.id));
+    });
+
+    it.each([
+        ['a name given twice', [{ name: 'OK' }, { name: 'OK' }], 'twice'],
+        [
+            'an override it lacks',
+            [{ name: 'OK', request: { graphql: { query: '{a}' } } }],
+            'graphql',
+        ],
+        ['a field it lacks', [{ name: 'OK', statusCode: 200 }], 'statusCode'],
+    ])('makes no request for %s', async (_what, examples, said) => {
+        const before = await session.json('list_items', { under: 'payments/orders' }, ANY);
+        const answer = await session.refusal('create_request', {
+            parent: 'payments/orders',
+            name: 'Get',
+            examples,
+        });
+
+        expect(answer).toContain(said);
+        expect(await session.json('list_items', { under: 'payments/orders' }, ANY)).toEqual(before);
     });
 });

@@ -1,27 +1,25 @@
 import {
     type CollectionItem,
     effectiveItemKind,
-    GRAPHQL_REQUEST_ITEM_KIND,
     parseSendableItem,
-    REQUEST_ITEM_KIND,
     type RequestExample,
     sendableItemBody,
 } from '@mandor/schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { deletedExample, type ExampleChange, savedExample } from './example-change.js';
-import { EXAMPLE_TARGET, type ExampleSent, SAVE_EXAMPLE_INPUT } from './example-inputs.js';
+import {
+    assertOwnOverride,
+    deletedExample,
+    type ExampleChange,
+    keepsExamples,
+    savedExample,
+} from './example-change.js';
+import { EXAMPLE_TARGET, SAVE_EXAMPLE_INPUT } from './example-inputs.js';
 import { updateItem, type WrittenItem } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
-
-/** The override an example of each kind does not have, and what it has instead. */
-const FOREIGN_OVERRIDE = new Map([
-    [REQUEST_ITEM_KIND, { foreign: 'graphql', own: 'body' }],
-    [GRAPHQL_REQUEST_ITEM_KIND, { foreign: 'body', own: 'graphql' }],
-]);
 
 type Target = { id: string; expectedHash: string };
 
@@ -42,7 +40,7 @@ async function editExamples(
     function changed(item: CollectionItem): CollectionItem {
         const kind = effectiveItemKind(item.kind, item.body);
 
-        if (!FOREIGN_OVERRIDE.has(kind)) {
+        if (!keepsExamples(kind)) {
             throw new Error(`"${id}" keeps no examples: only a request does.`);
         }
 
@@ -70,17 +68,6 @@ async function editExamples(
     });
 
     return { ...written, name };
-}
-
-/** Refuses what an example changes of a request that does not have it. */
-function assertOwnOverride(sent: ExampleSent, kind: string): void {
-    const rule = FOREIGN_OVERRIDE.get(kind);
-
-    if (rule !== undefined && Object.hasOwn(sent.request ?? {}, rule.foreign)) {
-        throw new Error(
-            `An example of a ${kind} request has no ${rule.foreign}: it changes ${rule.own}.`,
-        );
-    }
 }
 
 /** The tools that write the examples of a request: what it is expected to answer with. */

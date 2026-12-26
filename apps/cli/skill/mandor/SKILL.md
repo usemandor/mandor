@@ -81,7 +81,7 @@ CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
 1. `list_workspaces`: take one of the right app. None: `create_workspace` makes one, or the person imports a
    [workspace file](references/workspace-file.md) you write.
 2. `list_items`: reuse the collection or folder that fits. None fits: `create_collection`,
-   `create_folder`.
+   `create_folder`, with the settings `update_folder` takes.
 3. `list_environments`: use the variable names that exist. One is missing: `update_environment` adds it.
 4. Create or update with the tool of that kind. No tool writes another kind.
 
@@ -121,8 +121,8 @@ Shapes:
   `connectionParams` (JSON text), `ackTimeoutMs`, `schema`.
 - **Delete**: `delete_items` takes many ids, each with its hash; one stale hash and nothing is
   deleted. `delete_folder` takes a folder or collection already empty.
-- **Example** of a request: `save_example` adds or changes one by name; `delete_example` takes it
-  out.
+- **Example** of a request: a new request takes all of them in `examples`; `save_example` adds or
+  changes one by name; `delete_example` takes it out.
 - **Collection or folder**: `get_folder` reads its description, variables, auth, headers and
   scripts; `update_folder` writes them.
 - **Workspace**: `create_workspace` in an origin of one app, `update_workspace` for its name,
