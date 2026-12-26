@@ -33,6 +33,7 @@ const READS = [
     'get_doc',
     'get_folder',
     'get_globals',
+    'list_graphql_schemas',
 ];
 
 const DELETES = [
@@ -43,6 +44,7 @@ const DELETES = [
     'delete_workspace',
     'delete_environment',
     'delete_doc',
+    'delete_graphql_schema',
 ];
 
 const WRITES = [
@@ -70,6 +72,7 @@ const WRITES = [
     'update_doc',
     'move_node',
     'update_globals',
+    'save_graphql_schema',
 ];
 
 const SENDS = ['send_request', 'run_collection'];

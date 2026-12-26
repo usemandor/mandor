@@ -133,16 +133,16 @@ Shapes:
   getting started.
 - **Globals**: `get_globals` and `update_globals`, the variables every workspace of an origin
   shares.
+- **GraphQL schema**: `list_graphql_schemas`, `save_graphql_schema`, `delete_graphql_schema`. A
+  saved one goes by its id in `schema` of a GraphQL request or connection.
 - **Move or reorder**: `move_node` takes a collection, folder or item to another place.
 
 ## No tool for these
 
 The person does them in the app: say where and what, with exact names. For a new workspace, a
-[workspace file](references/workspace-file.md) carries the first four, never the value of a secret.
+[workspace file](references/workspace-file.md) never carries the value of a secret.
 
 - Type the value of a secret.
-- Save a GraphQL schema.
-- Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
 - Connect, and send a message or GraphQL operation of Realtime.
 - Approve a script.
 
