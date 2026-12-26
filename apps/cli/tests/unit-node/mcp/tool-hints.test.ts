@@ -45,6 +45,7 @@ const KIND_OF: Record<string, keyof typeof TOOL_HINTS> = {
     import_document: 'import',
     send_request: 'send',
     run_collection: 'send',
+    test_connection: 'send',
 };
 
 describe('what a tool tells a client before it is called', () => {

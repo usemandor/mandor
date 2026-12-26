@@ -158,6 +158,7 @@ API document exists: import it. Never retype it request by request.
 
 - MCP `send_request`: one request, with `response`, its body cut at 32 KB (`truncated`).
   `run_collection`: a collection or folder, in the order of the app, no bodies.
+- MCP `test_connection`: a Realtime connection, the messages in `send`, every frame back.
 - CLI `mandor run "Payments/Orders" --env Staging --json`. Also `--tags`, `--bail`, `--strict`,
   `--no-scripts`, `--var name=value`. Exit 0: nothing failed. 1: something failed. 2: wrong command or
   address. 130: cut.
@@ -198,7 +199,7 @@ again. Without any, tools read and write, and nothing is sent.
 
 | Flag                  | Opens                                                           | Without it                                  |
 | --------------------- | --------------------------------------------------------------- | ------------------------------------------- |
-| `--allow-execute`     | `send_request`, `run_collection`                                | Those two tools do not exist                |
+| `--allow-execute`     | `send_request`, `run_collection`, `test_connection`             | Those tools do not exist                    |
 | `--allow-secrets-env` | Values from `MANDOR_VAR_<NAME>` of the server, secrets included | A secret goes out as the literal `{{name}}` |
 | `--allow-scripts`     | Scripts and tests of what is sent                               | No test runs: everything is unverified      |
 

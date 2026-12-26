@@ -53,7 +53,7 @@ export type Keep = (answer: RequestAnswer) => void;
 export type ExecuteContext = McpContext & { tokens: TokenStore };
 
 /** The deps of `mandor run`, but scripts run only if the person allowed them; else they are told. */
-function executeDeps(context: ExecuteContext, keep: Keep): CollectionRunDeps {
+export function executeDeps(context: ExecuteContext, keep: Keep): CollectionRunDeps {
     const allowed = context.allow.scripts;
     const deps = runDeps(context.io, {
         onEvent: (event) => {

@@ -5,6 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 
 import { agentRun, type ExecuteContext, RUN_INPUT, type RunInput } from './agent-run.js';
 import { answerView } from './answer-view.js';
+import { registerConnectionTestTool } from './connection-test/test-connection-tool.js';
 import type { McpContext } from './mcp-context.js';
 import { findNode, nodeIdOf, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
@@ -145,4 +146,5 @@ export function registerExecuteTools(server: McpServer, served: McpContext): voi
         },
         async (input, ctx) => jsonResult(await collection(context, input, ctx.mcpReq.signal)),
     );
+    registerConnectionTestTool(server, context);
 }
