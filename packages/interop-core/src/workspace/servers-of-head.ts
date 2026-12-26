@@ -1,10 +1,10 @@
-import type { Environment, Variable } from '@mandor/schema';
+import { type Environment, scanTemplate, type Variable } from '@mandor/schema';
 
 import { firstNameThat } from '../import/named-apart.js';
 import type { InteropServer } from '../ir/interop-document.js';
 import { urlProtocolOf } from '../ir/url-protocol.js';
 import type { PlacedRequest } from './requests-of-workspace.js';
-import { tellableValueOf, templatedUrlOf, variableNamesIn } from './templated-url.js';
+import { tellableValueOf, templatedUrlOf, variableNamesIn, writtenWith } from './templated-url.js';
 
 /** Where the values of the variables of a head come from, besides the environment asked. */
 export type HeadSources = {
@@ -16,11 +16,6 @@ export type HeadSources = {
 };
 
 type ValueOf = (name: string) => string | undefined;
-
-/** A head that is one variable and nothing else: its value is the address. */
-const SINGLE = /^\{\{([^\s{}]+)\}\}$/u;
-
-const PLACEHOLDER = /\{\{([^\s{}]+)\}\}/gu;
 
 /** An address with no scheme of its own, as a sender reads it: `http://` goes in front. */
 const UNSCHEMED = /^[^:/]/u;
@@ -94,7 +89,7 @@ type Address = { url: string; variables: InteropServer['variables']; filled: str
 
 /** The head as a document writes it, with what it stands for once the variables are filled. */
 function addressOf(head: string, valueOf: ValueOf, fill = false): Address {
-    const single = SINGLE.exec(head)?.[1];
+    const single = singleNameOf(head);
     const value = single === undefined ? undefined : valueOf(single);
     const template = value === undefined || value === '' ? head : value;
     const written = fill ? filledWhereKnown(template, valueOf) : template;
@@ -119,15 +114,22 @@ function withScheme(url: string, filled: string): Address {
     return { url: `${scheme}${url}`, variables: {}, filled: `${scheme}${filled}` };
 }
 
+/** The name of a head that is one variable and nothing else: its value is the address. */
+function singleNameOf(head: string): string | undefined {
+    const [only, ...rest] = scanTemplate(head);
+
+    return rest.length === 0 && only?.kind === 'variable' ? only.name : undefined;
+}
+
 function filledOf(template: string, valueOf: ValueOf): string {
-    return template.replace(PLACEHOLDER, (_found, name: string) => valueOf(name) ?? '');
+    return writtenWith(template, (name) => valueOf(name) ?? '');
 }
 
 function filledWhereKnown(template: string, valueOf: ValueOf): string {
-    return template.replace(PLACEHOLDER, (found, name: string) => {
+    return writtenWith(template, (name) => {
         const value = valueOf(name) ?? '';
 
-        return value === '' ? found : value;
+        return value === '' ? `{{${name}}}` : value;
     });
 }
 

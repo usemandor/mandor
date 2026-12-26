@@ -12,20 +12,20 @@ export function templatedUrlOf(
     variables: readonly Variable[],
 ): Pick<InteropServer, 'url' | 'variables'> {
     const named: InteropServer['variables'] = {};
-    let url = '';
+    const url = writtenWith(address, (name) => {
+        named[name] = { default: tellableValueOf(name, variables) ?? '' };
 
-    for (const segment of scanTemplate(address)) {
-        if (segment.kind === 'literal') {
-            url += segment.text;
-
-            continue;
-        }
-
-        url += `{${segment.name}}`;
-        named[segment.name] = { default: tellableValueOf(segment.name, variables) ?? '' };
-    }
+        return `{${name}}`;
+    });
 
     return { url, variables: named };
+}
+
+/** A template with each of its placeholders written over; the rest of it stays as it is. */
+export function writtenWith(template: string, write: (name: string) => string): string {
+    return scanTemplate(template)
+        .map((each) => (each.kind === 'literal' ? each.text : write(each.name)))
+        .join('');
 }
 
 /** The variables a template is written with, once each, in the order they come. */

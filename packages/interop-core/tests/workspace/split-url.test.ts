@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { splitUrl } from '../../src/workspace/split-url.js';
+import { variableNamesIn } from '../../src/workspace/templated-url.js';
 
 describe('where a request url splits into its server and its path', () => {
     it.each([
@@ -34,4 +35,30 @@ describe('where a request url splits into its server and its path', () => {
             pathVariables: ['userId', 'kind'],
         });
     });
+});
+
+describe('the braces a url escapes', () => {
+    it('are text of the path and name no variable of it', () => {
+        expect(splitUrl('{{baseUrl}}/a/\\{{literal}}/{{id}}')).toEqual({
+            head: '{{baseUrl}}',
+            path: '/a/{{literal}}/{id}',
+            pathVariables: ['id'],
+        });
+    });
+
+    it('are no variable glued to a word', () => {
+        expect(splitUrl('\\{{x}}word/y').head).toBe('\\{{x}}word');
+    });
+});
+
+/** The url is read with the reader of the house, so a name a send takes is the one a document takes. */
+describe('the placeholders of a url', () => {
+    it.each(['{{ a }}', '{{a b}}', '{{}}', '{{a{b}}', '{{$uuid}}', '{{á.b-c}}', '\\{{a}}', '{{a'])(
+        'are those a send reads in %s',
+        (written) => {
+            expect(splitUrl(`https://a.test/${written}`).pathVariables).toEqual(
+                variableNamesIn(written),
+            );
+        },
+    );
 });
