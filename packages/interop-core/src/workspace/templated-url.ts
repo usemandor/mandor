@@ -24,7 +24,7 @@ export function templatedUrlOf(
 /** A template with each of its placeholders written over; the rest of it stays as it is. */
 export function writtenWith(template: string, write: (name: string) => string): string {
     return scanTemplate(template)
-        .map((each) => (each.kind === 'literal' ? each.text : write(each.name)))
+        .map((each) => ('name' in each ? write(each.name) : each.text))
         .join('');
 }
 

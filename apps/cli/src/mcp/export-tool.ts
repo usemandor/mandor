@@ -4,7 +4,7 @@ import { isAbsolute } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { exportFiles, type ExportFile } from '../export/export-files.js';
+import { type Exported, exportFiles, type ExportFile } from '../export/export-files.js';
 import { exportReport } from '../export/export-report.js';
 import { PARTS } from '../export/tailor-data.js';
 import { targetsOf, writeExport } from '../export/write-export.js';
@@ -76,6 +76,15 @@ async function refuseReplacing(files: readonly ExportFile[], path: string): Prom
     }
 }
 
+/** What the document holds otherwise than asked, by name; nothing to say of what has none. */
+function otherwiseOf({ unwritten, generated, asText }: Exported) {
+    return {
+        ...(unwritten.length === 0 ? {} : { leftAsVariables: unwritten }),
+        ...(generated.length === 0 ? {} : { madeOnEverySend: generated }),
+        ...(asText.length === 0 ? {} : { asText: { names: asText, hint: AS_TEXT_HINT } }),
+    };
+}
+
 async function exportDocument(context: McpContext, input: Input) {
     const { path, environment, overwrite } = input;
 
@@ -84,7 +93,7 @@ async function exportDocument(context: McpContext, input: Input) {
     }
 
     const found = await findWorkspace(context, input.workspace);
-    const { files, unwritten, generated, asText, format, data } = await exportFiles(
+    const exported = await exportFiles(
         { found, path: null },
         {
             format: input.format,
@@ -101,6 +110,7 @@ async function exportDocument(context: McpContext, input: Input) {
             jsonDocument: false,
         },
     );
+    const { files, format } = exported;
 
     if (overwrite !== true) {
         await refuseReplacing(files, path);
@@ -114,10 +124,8 @@ async function exportDocument(context: McpContext, input: Input) {
     return {
         written: written.map((file) => file.path),
         bytes: written.reduce((total, { text }) => total + Buffer.byteLength(text), 0),
-        ...exportReport(data, format),
-        ...(unwritten.length === 0 ? {} : { leftAsVariables: unwritten }),
-        ...(generated.length === 0 ? {} : { madeOnEverySend: generated }),
-        ...(asText.length === 0 ? {} : { asText: { names: asText, hint: AS_TEXT_HINT } }),
+        ...exportReport(exported.data, format),
+        ...otherwiseOf(exported),
     };
 }
 

@@ -24,7 +24,7 @@ export function exampleValue(text: string, contentType: string): unknown {
 }
 
 /** How a schema type reads a typed text: the value it would be, when the type has one that is not a text. */
-const TYPED: Readonly<Record<string, (text: string) => unknown>> = {
+const TYPED: Readonly<Record<string, (text: string) => number | boolean | undefined>> = {
     boolean: (text) => (text === 'true' || text === 'false' ? text === 'true' : undefined),
     integer: (text) => (Number.isSafeInteger(Number(text)) ? Number(text) : undefined),
     number: (text) => (Number.isFinite(Number(text)) ? Number(text) : undefined),

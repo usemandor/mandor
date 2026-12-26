@@ -26,7 +26,7 @@ const JSON_TYPE = /^application\/([^;]*\+)?json\b/iu;
 /** A JSON text only once its variables are written, as `{"size": {{pageSize}}}`. */
 export function isJsonOnlyOnceResolved(text: string): boolean {
     const segments = scanTemplate(text);
-    const filled = segments.map((each) => (each.kind === 'literal' ? each.text : '0')).join('');
+    const filled = segments.map((each) => ('name' in each ? '0' : each.text)).join('');
 
     return (
         segments.some(({ kind }) => kind === 'variable') &&
@@ -35,14 +35,20 @@ export function isJsonOnlyOnceResolved(text: string): boolean {
     );
 }
 
+/** Where each type of body writes its JSON; the rest write none. */
+const BODY_TEXT: Readonly<Record<string, 'content' | 'variables'>> = {
+    json: 'content',
+    graphql: 'variables',
+};
+
 function textsOf(item: CollectionItem): (string | undefined)[] {
     const { body, payload, payloadType } = textsSchema.parse(sentBodyOf(item));
     const { examples } = textsSchema.parse(item.body);
+    const written = BODY_TEXT[body?.type ?? ''];
 
     return [
-        body?.type === 'json' ? body.content : undefined,
-        body?.type === 'graphql' ? body.variables : undefined,
-        payloadType === 'json' ? payload : undefined,
+        written && body?.[written],
+        ...[payload].filter(() => payloadType === 'json'),
         ...examples
             .filter(({ contentType }) => JSON_TYPE.test(contentType))
             .map((example) => example.body),

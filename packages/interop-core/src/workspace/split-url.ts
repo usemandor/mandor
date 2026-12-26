@@ -20,9 +20,7 @@ type Span = { from: number; to: number };
 
 function placeholdersOf(url: string): Span[] {
     return scanTemplate(url).flatMap((each) =>
-        each.kind === 'variable'
-            ? [{ from: each.index, to: each.index + `{{${each.name}}}`.length }]
-            : [],
+        'name' in each ? [{ from: each.index, to: each.index + `{{${each.name}}}`.length }] : [],
     );
 }
 
@@ -51,6 +49,7 @@ export function splitUrl(url: string): SplitUrl {
     const length = headLengthOf(rest, mask.slice(0, end), spans);
     const after = rest.slice(length);
     const path = after.startsWith('/') ? after : `/${after}`;
+
     return {
         head: rest.slice(0, length),
         path: templatedUrlOf(path, []).url,
