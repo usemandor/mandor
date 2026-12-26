@@ -2,8 +2,8 @@ import { join } from 'node:path';
 
 import type { StartHostConfig } from '@mandor/host';
 import { createPlainI18n, DEFAULT_LANGUAGE } from '@mandor/i18n';
+import { forgetWorkspaceHistory } from '@mandor/runner';
 import { SYNC_FORMATS, SYNC_KEEPS } from './formats.js';
-import { forgetWorkspaceHistory } from './history/delete-history.js';
 import { SYNC_HANDLERS } from './sync-handlers.js';
 
 // The names of the product, which read the same in every language.

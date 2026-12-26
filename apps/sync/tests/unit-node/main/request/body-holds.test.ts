@@ -4,9 +4,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { bodiesDir } from '@mandor/store-fs';
-import { bodyHold, removeUnheldBodies, diskBodySpill } from '@mandor/runner';
+import { bodyHold, deleteHistory, diskBodySpill, removeUnheldBodies } from '@mandor/runner';
 
-import { deleteHistory } from '../../../../src/main/history/delete-history.js';
 import { historyEntryOf } from '../../../../src/main/history/history-entry-of.js';
 import { HISTORY_MAX_AGE_DAYS } from '../../../../src/main/history/history-limits.js';
 import { recordHistory } from '../../../../src/main/history/history-writer.js';

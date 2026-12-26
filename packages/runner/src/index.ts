@@ -93,6 +93,10 @@ export { cookieEndOf } from './cookies/cookie-end-of.js';
 export { sameSiteOf } from './cookies/same-site-of.js';
 export { COOKIES_PER_DOMAIN, trimJar } from './cookies/trim-jar.js';
 
+/// The history of sends: letting go of them, and of the bodies only they named.
+export { deleteHistory, forgetWorkspaceHistory } from './history/delete-history.js';
+export { historyElsewhere } from './history/history-elsewhere.js';
+
 /// The send: a request item resolved, sent through the transport it is handed, and its answer.
 export { bodyHold, type BodyHold, removeUnheldBodies } from './request/body-holds.js';
 export { diskBodySpill } from './request/disk-body-spill.js';

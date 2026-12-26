@@ -7,8 +7,8 @@ import {
     shapeHistoryFiles,
     storedRefsOf,
 } from '@mandor/store-fs';
-import { removeUnheldBodies } from '@mandor/runner';
 
+import { removeUnheldBodies } from '../request/body-holds.js';
 import { historyElsewhere } from './history-elsewhere.js';
 
 /** The files a request names, told by their names alone: one that cannot be read has its id too. */
