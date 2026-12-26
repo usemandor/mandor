@@ -8,6 +8,7 @@ import {
     type SyntheticEvent,
 } from 'react';
 
+import { useCaretAtEnd } from '../../hooks/useCaretAtEnd.js';
 import { useUndoStep } from '../../hooks/useUndoStep.js';
 import { caretOffsetIn, placeCaretAt } from '../../lib/caret-offset.js';
 import { insertPlainText } from '../../lib/insert-plain-text.js';
@@ -90,6 +91,7 @@ export function EditableLine({
     const reportedRef = useRef<string | null>(null);
     const echoedRef = useRef(false);
     const ownerWritesRef = useRef(false);
+    const caret = useCaretAtEnd();
 
     const takesUndoKey = useUndoStep(editable, () => {
         const taken = onUndo?.() === true;
@@ -111,12 +113,12 @@ export function EditableLine({
 
     function repaint(node: HTMLSpanElement): void {
         const arrived = ownerWritesRef.current && node.textContent !== value;
-        const caret = focusedRef.current ? caretOffsetIn(node) : null;
+        const at = focusedRef.current ? caretOffsetIn(node) : null;
 
         paintSegments(node, segments ?? [{ text: value }]);
 
-        if (caret !== null) {
-            placeCaretAt(node, arrived ? value.length : caret);
+        if (at !== null) {
+            placeCaretAt(node, arrived ? value.length : at);
         }
 
         if (arrived) {
@@ -162,6 +164,7 @@ export function EditableLine({
     function onBlur(event: FocusEvent<HTMLSpanElement>): void {
         focusedRef.current = false;
         ownerWritesRef.current = false;
+        caret.onBlur(event);
         // Typing scrolled the line to the caret; a line at rest shows how its text starts.
         event.currentTarget.scrollLeft = 0;
         handOver(event.currentTarget);
@@ -212,8 +215,9 @@ export function EditableLine({
             onBlur={onBlur}
             onCompositionEnd={onCompositionEnd}
             onCompositionStart={onCompositionStart}
-            onFocus={() => {
+            onFocus={(event) => {
                 focusedRef.current = true;
+                caret.onFocus(event);
             }}
             onInput={onInput}
             onKeyDown={onKeyDownIn}
@@ -233,6 +237,7 @@ export function EditableLine({
                     report(event.currentTarget.textContent);
                 }
             }}
+            onPointerDown={caret.onPointerDown}
             ref={withEditableRef(editable, editableRef)}
             role={role}
             suppressContentEditableWarning

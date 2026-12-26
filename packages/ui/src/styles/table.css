@@ -57,6 +57,12 @@
     position: relative;
 }
 
+/* La cabecera se separa de las filas con una línea más fuerte que la que ellas llevan entre sí:
+   sin ella se lee como una fila más. */
+[data-part='table'] > thead > tr {
+    border-bottom-color: var(--border-strong);
+}
+
 [data-part='table'] > tbody > tr:last-child {
     border-bottom: 0;
 }

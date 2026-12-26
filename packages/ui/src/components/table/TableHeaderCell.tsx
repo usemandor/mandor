@@ -26,7 +26,7 @@ export function TableHeaderCell({ children, column }: TableHeaderCellProps) {
             data-part="table-header-cell"
             scope="col"
         >
-            <span className="min-w-0 truncate">{children}</span>
+            <span className="min-w-0 truncate font-semibold">{children}</span>
             <TableResizeEdge column={column} />
         </th>
     );
