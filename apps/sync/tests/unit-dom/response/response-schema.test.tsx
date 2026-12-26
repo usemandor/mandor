@@ -65,6 +65,12 @@ describe('the schema an answer answers to (ResponseSchema)', () => {
         expect(screen.queryByRole('region', { name: /^Received/u })).toBeNull();
     });
 
+    it('says the received body was not checked', () => {
+        draw({ judged: '', unread: true });
+
+        expect(screen.getByText('The received body was not checked')).toBeVisible();
+    });
+
     it('is written where it is read, and written again from the response', async () => {
         const { onChange, onGenerate } = draw();
         const editor = await editorAt(0);

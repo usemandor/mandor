@@ -2,6 +2,8 @@ import { useMessages, useSchemaWords } from '@mandor/i18n';
 import type { SchemaIssue } from '@mandor/validate';
 import { EditorRailPalette, SchemaPane, type EditorOptions } from '@mandor/ui';
 
+import { SchemaNote } from './SchemaNote.js';
+
 /**
  * The schema an answer answers to: the one of the example it stands for, among those of the
  * status that came, and the ways to change it in place.
@@ -25,6 +27,8 @@ export type AnswerSchema = {
     onGenerate: () => void;
     /** The schema as text; empty while the example has none. */
     text: string;
+    /** The body of the answer was not read, so no rule was set against it. */
+    unread?: boolean | undefined;
 };
 
 type ResponseSchemaProps = AnswerSchema & {
@@ -86,12 +90,15 @@ export function ResponseSchema({
     onGenerate,
     status,
     text,
+    unread,
 }: ResponseSchemaProps) {
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
+    const unchecked = unread ? labels('exampleBodyUnchecked') : undefined;
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-schema">
+            <SchemaNote>{unchecked}</SchemaNote>
             <SchemaPane
                 editor={{ key: modelKey, language: 'json', onValueChange: onChange, value: text }}
                 issues={schemaWords.issues(

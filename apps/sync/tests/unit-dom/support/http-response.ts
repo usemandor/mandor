@@ -30,6 +30,14 @@ export function textBody(text: string) {
     return { encoding: 'utf8', kind: 'inline', text } as const;
 }
 
+/** A body so big it went to disk: the window never holds its text. */
+export const STORED_BODY = {
+    bytes: 2_000_000,
+    contentType: 'application/json',
+    kind: 'stored',
+    ref: 'a'.repeat(64),
+} as const;
+
 /** Makes the clipboard of the window one the test can read. */
 export function stubClipboard(writeText: (text: string) => Promise<void>): void {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });

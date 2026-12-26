@@ -1,5 +1,7 @@
+import { useMessages } from '@mandor/i18n';
 import { fireAndForget, useTab } from '@mandor/shell';
 import type { RequestExample } from '@mandor/schema';
+import { EmptyState } from '@mandor/ui';
 import { useState } from 'react';
 
 import type { ExampleComparison } from '../../lib/compare/compare-example.js';
@@ -71,7 +73,26 @@ function Compared({ comparison, example, onAccept }: ComparedProps) {
                 wrap={wrap}
             />
             <ExampleDiffFacts facts={comparison.facts} />
-            <ExampleDiffEditor comparison={comparison} example={example} wrap={wrap} />
+            <ComparedBody comparison={comparison} example={example} wrap={wrap} />
         </div>
     );
+}
+
+type ComparedBodyProps = Pick<ComparedProps, 'comparison' | 'example'> & { wrap: boolean };
+
+/** The two bodies line by line, or that the one that came was not read. */
+function ComparedBody({ comparison, example, wrap }: ComparedBodyProps) {
+    const labels = useMessages('requests');
+
+    if (comparison.unread) {
+        return (
+            <EmptyState
+                description={labels('exampleBodyUncheckedHint')}
+                icon="info"
+                title={labels('exampleBodyUnchecked')}
+            />
+        );
+    }
+
+    return <ExampleDiffEditor comparison={comparison} example={example} wrap={wrap} />;
 }

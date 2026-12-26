@@ -8,6 +8,7 @@ import { syncBridge } from '../../../app/sync-bridge.js';
 import { acceptedExample } from '../lib/compare/accept-received.js';
 import { firstViolation } from '../lib/compare/first-violation.js';
 import { editExample, exampleShown } from '../lib/example-draft-write.js';
+import { bodyUnread } from '../lib/example-of.js';
 import type { SendEntry } from '../responses.slice.js';
 
 type ReviewOptions = {
@@ -61,6 +62,16 @@ export function useExampleReview(
         }
 
         edit((current) => acceptedExample(current, hidden.value));
+
+        if (bodyUnread(hidden.value)) {
+            notify({
+                detail: labels('exampleAcceptedUncheckedDetail'),
+                title: labels('exampleAccepted'),
+                tone: 'warning',
+            });
+
+            return;
+        }
 
         withSchemaChecker(() => {
             const left = firstViolation(options.schema, hidden.value);

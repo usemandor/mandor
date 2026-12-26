@@ -10,7 +10,7 @@ import { useExampleReview } from '../../../../src/renderer/features/requests/hoo
 import { editExample } from '../../../../src/renderer/features/requests/lib/example-draft-write.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { AppProviders } from '../../support/app-providers.js';
-import { httpResponseWith, textBody } from '../../support/http-response.js';
+import { httpResponseWith, STORED_BODY, textBody } from '../../support/http-response.js';
 import { httpItemFrom } from '../../support/http-item.js';
 
 const ITEM = itemResource('Local', 'local', 'crear-pedido');
@@ -148,6 +148,22 @@ describe('what a person does with the differences of an example (useExampleRevie
         });
 
         expect(draft()).toBeUndefined();
+    });
+
+    it('keeps the expected body of an answer it did not read, and says so', async () => {
+        const response = httpResponseWith({ body: STORED_BODY, status: 200 });
+        const result = review({ response, state: 'done' });
+
+        act(() => {
+            result.current.accept();
+        });
+
+        expect(
+            await screen.findByText(
+                'The expected body stays: the received one was not checked. Ctrl+S saves it',
+            ),
+        ).toBeInTheDocument();
+        expect(draft()?.example).toMatchObject({ body: '{"id":1}', status: '200' });
     });
 
     it('tells a person which value the schema still refuses once the answer is taken', async () => {
