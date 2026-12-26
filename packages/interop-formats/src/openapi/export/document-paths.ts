@@ -12,7 +12,7 @@ import { decodedEscapes, readQueryText } from '@mandor/schema';
 import { HTTP_METHODS } from '../http-methods.js';
 import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
-import { exampleValue } from './example-value.js';
+import { exampleValue, typedExample } from './example-value.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the
@@ -88,7 +88,8 @@ const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: strin
 function parameterOf(parameter: InteropParameter): Record<string, unknown> {
     const schema = parsedSchema(parameter.schema);
     const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
-    const example = value !== '' || carriesDefault(schema) ? value : undefined;
+    const example =
+        value !== '' || carriesDefault(schema) ? typedExample(value, schema) : undefined;
 
     return {
         name: parameter.name,
