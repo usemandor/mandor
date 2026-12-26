@@ -9,7 +9,7 @@ export type NetworkAccess = {
     attended?: boolean | undefined;
     /**
      * Cuts the call: git is ended and the call fails. The helper git talks to the host through is
-     * not: it goes on until the host answers or hangs up, or with the Ctrl+C that reaches it too.
+     * not ended with it: it gives the host up on its own once nothing moves (see `stall.ts`).
      */
     signal?: AbortSignal | undefined;
 };
