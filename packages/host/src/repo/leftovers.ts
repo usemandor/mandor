@@ -1,18 +1,13 @@
-import { stageFiles, status, unstagedParts, type RepoChange } from '@mandor/git';
+import { status, type RepoChange } from '@mandor/git';
 import { inTurn, isWriteTemporary } from '@mandor/store-fs';
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { trackWrite } from '../runtime/write-drain.js';
-import {
-    commitHeld,
-    forgetCommits,
-    hasPendingCommit,
-    type CommitRequest,
-} from './commit-scheduler.js';
+import { commitHeld, forgetCommits, type CommitRequest } from './commit-scheduler.js';
 import { importedGroups } from './imported-leftovers.js';
 import { outsideCommit } from './outside-changes.js';
-import { type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
+import { committable, type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
+import { inTurnBehind, stagedApart } from './staged-apart.js';
 
 /** Paths that go to the history together, how it names them and where their secrets would go. */
 export type OwedCommit = { paths: readonly string[]; change: RepoChange; home: SecretsHome };
@@ -55,20 +50,24 @@ function isUnder(path: string, place: string): boolean {
     return path === place || path.startsWith(`${place}/`);
 }
 
-/** Whether a change at `places` is about what this commit holds. */
-function touches({ paths }: Owed, places: readonly string[]): boolean {
-    const own = paths.filter((path) => !LISTINGS.has(basename(path)));
+function isNear(path: string, places: readonly string[]): boolean {
+    return places.some((place) => isUnder(path, place) || isUnder(place, path));
+}
 
-    return (own.length === 0 ? paths : own).some((path) =>
-        places.some((place) => isUnder(path, place) || isUnder(place, path)),
-    );
+/** Whether a change at `places` is about what this commit holds. */
+function touches({ paths, fit }: Owed, places: readonly string[]): boolean {
+    // Files that stand by themselves are each about themselves, a list of documents too.
+    const own = fit === undefined ? paths.filter((path) => !LISTINGS.has(basename(path))) : [];
+
+    return (own.length === 0 ? paths : own).some((path) => isNear(path, places));
 }
 
 /**
  * Takes stock of what the tree holds and no commit does: an edit whose commit a crash or a closed
  * app cut short, a file changed while the app was not watching. The temporary of a write that
  * never landed is removed: it was never anyone's file. A value typed into a secret leaves its
- * file here, before anything can commit it. What a half imported collection left goes together.
+ * file here, before anything can commit it. What a half imported collection left goes together,
+ * and everything else in one commit of its own.
  * The commits are left owed: reading the repo does not need them.
  */
 export function sweepLeftovers(root: string, home: SecretsHome): Promise<void> {
@@ -91,8 +90,8 @@ export function sweepLeftovers(root: string, home: SecretsHome): Promise<void> {
             oweCommit(root, { ...group, home });
         }
 
-        for (const path of rest) {
-            owedTo(root).add({ ...outsideCommit(root, path), home });
+        if (rest.length > 0) {
+            owedTo(root).add({ ...outsideCommit(root, rest, home), home });
         }
     });
 }
@@ -109,14 +108,24 @@ async function takeStockOf(root: string, path: string, home: SecretsHome): Promi
 }
 
 /**
- * Commits what is owed, each in its own commit and its own turn of the repo, behind whoever asks
- * for one: a save made meanwhile waits for one commit and not for all of them. What is owed while
- * it runs is taken too. Stopped, what remains stays on disk, where the next opening finds it. Left
- * there for good, it would keep the tree dirty, and a dirty tree takes nothing from the remote.
+ * Commits what is owed, each commit in its own turn of the repo, behind whoever asks for one: a
+ * save made meanwhile waits for one part of it and not for all. What is owed while it runs is
+ * taken too. Stopped, what remains stays on disk, where the next opening finds it. Left there for
+ * good, it would keep the tree dirty, and a dirty tree takes nothing from the remote.
  */
 export async function commitLeftovers(root: string, stopped: () => boolean): Promise<void> {
     for (const owed of owedTo(root)) {
-        if (stopped() || !(await stagedApart(root, owed, stopped))) {
+        const staged =
+            !stopped() &&
+            (await stagedApart(root, {
+                paths: () => committable(root, owed.paths, owed.home),
+                // Nothing once a change that needed the commit has made it.
+                still: async (part) =>
+                    owedTo(root).has(owed) ? committable(root, part, owed.home) : [],
+                stopped,
+            }));
+
+        if (!staged) {
             return;
         }
 
@@ -124,57 +133,33 @@ export async function commitLeftovers(root: string, stopped: () => boolean): Pro
     }
 }
 
-function inTurnBehind<T>(root: string, work: () => Promise<T>): Promise<T> {
-    return trackWrite(inTurn(root, work, { behind: true }));
-}
-
 /**
- * Hands git the files of a large commit in parts, each in a turn of its own: writing them down is
- * most of what the commit takes, and a save made meanwhile waits for one part. A commit names its
- * own paths, so what waits here goes under no other message. Answers false when stopped halfway.
- */
-async function stagedApart(root: string, owed: Owed, stopped: () => boolean): Promise<boolean> {
-    const parts = await inTurnBehind(root, () => partsOf(root, owed));
-
-    // What fits in one part is staged by the commit itself, in the same turn.
-    if (parts.length < 2) {
-        return true;
-    }
-
-    for (const part of parts) {
-        if (stopped()) {
-            return false;
-        }
-
-        await inTurnBehind(root, () => stagePart(root, owed, part));
-    }
-
-    return true;
-}
-
-/** None when git does not answer: the commit asks it again, and says what it refuses. */
-async function partsOf(root: string, owed: Owed): Promise<string[][]> {
-    return unstagedParts(root, await committable(root, owed)).catch(() => []);
-}
-
-/**
- * Nothing once a change that needed the commit has made it. A part git refuses, for a file gone
- * meanwhile, is left whole to the commit.
- */
-async function stagePart(root: string, owed: Owed, part: readonly string[]): Promise<void> {
-    if (owedTo(root).has(owed)) {
-        await stageFiles(root, part).catch(() => undefined);
-    }
-}
-
-/**
- * Commits what is owed about `places`, whole, in a turn the caller holds: what the tree held
- * there lands under its own message before the change of the caller does.
+ * Commits what is owed about `places` in a turn the caller holds: what the tree held there lands
+ * under its own message before the change of the caller does.
  */
 export async function commitOwed(root: string, places: readonly string[]): Promise<void> {
     for (const owed of [...owedTo(root)].filter((each) => touches(each, places))) {
-        await settle(root, owed);
+        await settle(root, aboutPlaces(root, owed, places));
     }
+}
+
+/**
+ * Of files owed together that stand by themselves, a change takes the ones it is about and leaves
+ * the rest owed. A group goes whole.
+ */
+function aboutPlaces(root: string, owed: Owed, places: readonly string[]): Owed {
+    const near = owed.paths.filter((path) => isNear(path, places));
+
+    if (owed.fit === undefined || near.length === owed.paths.length) {
+        return owed;
+    }
+
+    const apart = { ...owed, paths: near };
+
+    owed.paths = owed.paths.filter((path) => !isNear(path, places));
+    owedTo(root).add(apart);
+
+    return apart;
 }
 
 async function settle(root: string, owed: Owed): Promise<void> {
@@ -182,23 +167,10 @@ async function settle(root: string, owed: Owed): Promise<void> {
         return;
     }
 
-    const paths = await committable(root, owed);
+    // Looked at again in the turn of the commit: a value may have been typed in meanwhile.
+    const paths = await committable(root, owed.paths, owed.home);
 
     if (paths.length > 0) {
         await commitHeld({ ...owed, paths });
     }
-}
-
-/** Looked at again in the turn of the commit: a value may have been typed in meanwhile. */
-async function committable(root: string, { paths, home }: Owed): Promise<string[]> {
-    const kept: string[] = [];
-
-    for (const path of paths) {
-        // An edit of the app waiting for its calm commits the path already, under its own name.
-        if (!hasPendingCommit(root, path) && (await takeOutSecretValues(root, path, home))) {
-            kept.push(path);
-        }
-    }
-
-    return kept;
 }

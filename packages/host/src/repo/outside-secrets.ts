@@ -13,6 +13,7 @@ import { globalsSecretKey } from '@mandor/vars';
 import { join } from 'node:path';
 
 import { keepSecretsAt } from '../secret/keep-environment-secrets.js';
+import { hasPendingCommit } from './commit-scheduler.js';
 import { marksASecret } from './marks-a-secret.js';
 
 /** Where the values of the secrets of an origin go: the store of this machine, under the origin. */
@@ -132,4 +133,24 @@ export async function takeOutSecretValues(
     } catch {
         return false;
     }
+}
+
+/**
+ * The ones of `paths` that may be committed now: an edit of the app waiting for its calm commits
+ * its path already, under its own name, and a value typed into a secret leaves its file first.
+ */
+export async function committable(
+    root: string,
+    paths: readonly string[],
+    home: SecretsHome,
+): Promise<string[]> {
+    const kept: string[] = [];
+
+    for (const path of paths) {
+        if (!hasPendingCommit(root, path) && (await takeOutSecretValues(root, path, home))) {
+            kept.push(path);
+        }
+    }
+
+    return kept;
 }

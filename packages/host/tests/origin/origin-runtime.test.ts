@@ -124,7 +124,7 @@ describe('the runtime of the open origin', () => {
         // What is waited for is the edit being heard, which is memory; git runs once it is, outside
         // the wait, where a slow commit cannot use up its time.
         await vi.waitFor(() => {
-            expect(hasPendingCommit(repo.root(), 'outside:notes.txt')).toBe(true);
+            expect(hasPendingCommit(repo.root(), 'outside:')).toBe(true);
         }, HEARD);
         await flushCommits(repo.root());
 

@@ -128,6 +128,40 @@ describe('a value of a secret written into a file outside the app', () => {
         );
     });
 
+    /** The calm is long enough for someone to type a value into a file already waiting. */
+    it('is taken out when it was typed in while its commit waited for the calm', async () => {
+        await mkdir(userData(), { recursive: true });
+        await handEdit(ENVIRONMENT, 'id: prod\nname: Prod\nvariables: []\n');
+        await noticed(ENVIRONMENT);
+        await handEdit(ENVIRONMENT, `id: prod\nname: Prod\n${VARIABLES}`);
+
+        await flushCommits(repo.root());
+
+        await expect(onDisk(ENVIRONMENT)).resolves.not.toContain('tok_1');
+        expect(await repo.dirty()).toBe('');
+        await expect(readSecret(userData(), environmentSecretKey(PLACE, 'TOKEN'))).resolves.toBe(
+            'tok_1',
+        );
+    });
+
+    it('leaves out only its file of a batch that brings others', async () => {
+        await handEdit(ENVIRONMENT, `id: prod\nname: Prod\n${VARIABLES}  - name: [\n`);
+        await repo.write('notes.txt', 'hola\n');
+
+        await followOutsideChanges(
+            repo.root(),
+            [
+                { kind: 'changed', path: ENVIRONMENT },
+                { kind: 'changed', path: 'notes.txt' },
+            ],
+            () => undefined,
+            home(),
+        );
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual(['update notes.txt', 'init repo']);
+    });
+
     it('leaves a file whose secrets hold no value as it was written', async () => {
         const text = `id: prod\nname: Prod\n${VARIABLES.replace('tok_1', '""')}`;
 

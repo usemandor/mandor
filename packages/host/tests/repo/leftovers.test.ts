@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 
 import { inTurn } from '@mandor/store-fs';
 import { describe, expect, it, vi } from 'vitest';
@@ -52,27 +54,62 @@ describe('what the tree held when the origin opened', () => {
         expect(await repo.subjects()).toEqual(['init repo']);
     });
 
-    it('gives each file a commit of its own', async () => {
+    it('gathers what it found in one commit that says how many files it holds', async () => {
         await seed('a.txt', 'a\n');
         await seed('b.txt', 'b\n');
 
         await open();
         await commitLeftovers(repo.root(), () => false);
 
-        expect((await repo.subjects()).sort()).toEqual([
-            'init repo',
-            'update a.txt',
-            'update b.txt',
+        expect(await repo.subjects()).toEqual(['update 2 files', 'init repo']);
+        expect((await repo.lastFiles()).sort()).toEqual(['a.txt', 'b.txt']);
+        expect(await repo.dirty()).toBe('');
+    });
+
+    it('lands only the file a save is about before it, and leaves the others gathered', async () => {
+        await seed(FILE, 'name: Pagos\n');
+        await seed('a.txt', 'a\n');
+        await seed('b.txt', 'b\n');
+        await open();
+
+        await writeInRepo(
+            { root: repo.root(), path: FILE, change: { kind: 'rename-workspace', name: 'cobros' } },
+            () => repo.write(FILE, 'name: Cobros\n'),
+        );
+
+        expect(await repo.subjects()).toEqual([`update ${FILE}`, 'init repo']);
+
+        await commitLeftovers(repo.root(), () => false);
+        await flushCommits(repo.root());
+
+        expect((await repo.subjects()).slice(0, 2).sort()).toEqual([
+            'rename workspace cobros',
+            'update 2 files',
         ]);
+        expect(await repo.dirty()).toBe('');
+    });
+
+    /** A repo of its own with no commit is something git does not take, whatever we ask. */
+    it('leaves out what git will not take and commits the rest', async () => {
+        await seed('a.txt', 'a\n');
+        await seed('b.txt', 'b\n');
+        await promisify(execFile)('git', ['init', '-q', join(repo.root(), 'nested')]);
+        await open();
+
+        await commitLeftovers(repo.root(), () => false);
+
+        expect(await repo.subjects()).toEqual(['update 2 files', 'init repo']);
+        expect(await repo.dirty()).toBe('?? nested/');
     });
 
     it('stops where it is told to and leaves the rest on disk', async () => {
         let asked = 0;
 
         await seed('a.txt', 'a\n');
-        await seed('b.txt', 'b\n');
-
         await open();
+        await seed('b.txt', 'b\n');
+        await open();
+
         await commitLeftovers(repo.root(), () => asked++ > 0);
 
         expect(await repo.subjects()).toHaveLength(2);

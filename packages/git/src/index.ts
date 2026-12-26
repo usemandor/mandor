@@ -27,6 +27,7 @@ export { mergeTrees, type MergeTrees, type TreeBlobs } from './repo/merge-trees.
 export { nameFirstBranch } from './repo/name-first-branch.js';
 export { pushBranch } from './repo/push-branch.js';
 export { recoverRepo } from './repo/recover-repo.js';
+export { refusedPaths } from './repo/refused-paths.js';
 export { restoreFile } from './repo/restore-file.js';
 export { stageFiles } from './repo/stage-files.js';
 export { status } from './repo/status.js';

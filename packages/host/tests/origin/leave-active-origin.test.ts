@@ -63,7 +63,7 @@ describe('leaving the active origin', () => {
         await openingSettled();
 
         expect(await repo.dirty()).toBe('');
-        expect(await repo.subjects()).toHaveLength(LEFT_OUT + 1);
+        expect(await repo.subjects()).toEqual([`update ${String(LEFT_OUT)} files`, 'init repo']);
         closeOriginRuntime();
     });
 

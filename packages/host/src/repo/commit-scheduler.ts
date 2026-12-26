@@ -1,8 +1,9 @@
-import { commitMessage, commitPaths, type RepoChange } from '@mandor/git';
 import { inTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
-import { announceCommitFailed, announceCommitted } from './commit-events.js';
+import { announceCommitFailed } from './commit-events.js';
+import { commitNamed, commitTaken, type CommitName } from './commit-named.js';
+import { stagedApart } from './staged-apart.js';
 
 /**
  * How long an entity has to stay quiet before its edits become a commit. The renderer writes an
@@ -18,9 +19,16 @@ const COMMIT_QUIET_MS = 1500;
  */
 const RETRY_MS = [2000, 10_000, 30_000];
 
+/**
+ * Which of the paths of a commit may still go, asked as it is made. Set for a commit of files that
+ * stand by themselves, which can also be handed to git ahead in parts.
+ */
+type Fit = (paths: readonly string[]) => Promise<readonly string[]>;
+
 /** Everything one key has gathered while it waited: its paths, and how it will be named. */
 type Pending = {
-    change: RepoChange;
+    change: CommitName;
+    fit?: Fit | undefined;
     paths: Set<string>;
     /** Empty for a key that failed past its tries and waits for the next flush. */
     timer: ReturnType<typeof setTimeout> | null;
@@ -36,7 +44,8 @@ export type CommitRequest = {
     root: string;
     key: string;
     paths: string[];
-    change: RepoChange;
+    change: CommitName;
+    fit?: Fit | undefined;
 };
 
 /**
@@ -45,7 +54,7 @@ export type CommitRequest = {
  * will name the commit: the last write is the one the history should read.
  */
 export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS): void {
-    const { root, key, paths, change } = request;
+    const { root, key, paths, change, fit } = request;
     const keys = keysOf(root);
     const earlier = keys.get(key);
 
@@ -55,6 +64,7 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
 
     keys.set(key, {
         change,
+        fit,
         paths: new Set([...(earlier?.paths ?? []), ...paths]),
         timer: setTimeout(() => {
             void commitKey(root, key);
@@ -67,8 +77,8 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
  * Commits now, in a turn of the repo the caller holds. What git refuses waits under its key and
  * is tried again, like any other commit.
  */
-export function commitHeld({ root, key, paths, change }: CommitRequest): Promise<void> {
-    return land(root, key, { change, paths: new Set(paths), timer: null, tries: 0 });
+export function commitHeld({ root, key, paths, change, fit }: CommitRequest): Promise<void> {
+    return land(root, key, { change, fit, paths: new Set(paths), timer: null, tries: 0 });
 }
 
 /** Whether `key` is waiting for its calm: an edit of the app that has not landed yet. */
@@ -139,19 +149,29 @@ function commitKey(root: string, key: string): Promise<void> {
     return track(root, commit(root, key, entry));
 }
 
-function commit(root: string, key: string, entry: Pending): Promise<void> {
-    return inTurn(root, () => land(root, key, entry));
+async function commit(root: string, key: string, entry: Pending): Promise<void> {
+    const { fit, paths } = entry;
+
+    // A commit of many files has git write them down in parts, so a save waits for one of them.
+    if (fit !== undefined && paths.size > 1) {
+        await stagedApart(root, { paths: () => fit([...paths]), still: fit, stopped: () => false });
+    }
+
+    await inTurn(root, () => land(root, key, entry));
 }
 
 /** Makes the commit of one entry, in the turn of the repo. */
 async function land(root: string, key: string, entry: Pending): Promise<void> {
-    try {
-        if (await commitPaths(root, [...entry.paths], commitMessage(entry.change))) {
-            announceCommitted(root);
-        }
-    } catch (error) {
-        giveBack(root, key, entry);
+    let paths: readonly string[] = [...entry.paths];
 
+    try {
+        // What may go can have changed since it was asked for.
+        paths = (await entry.fit?.(paths)) ?? paths;
+        await commitNamed(root, paths, entry.change);
+    } catch (error) {
+        const left = await commitTaken(root, paths, entry.change);
+
+        giveBack(root, key, { ...entry, paths: new Set(left) });
         announceCommitFailed(root, error);
     }
 }
@@ -167,6 +187,7 @@ function giveBack(root: string, key: string, entry: Pending): void {
 
     keysOf(root).set(key, {
         change: newer?.change ?? entry.change,
+        fit: newer?.fit ?? entry.fit,
         paths: new Set([...entry.paths, ...(newer?.paths ?? [])]),
         timer: newer?.timer ?? retryTimer(root, key, tries),
         tries,

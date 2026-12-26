@@ -103,6 +103,35 @@ describe('following what changed on disk without the app', () => {
         expect(await repo.subjects()).toEqual(['update notes.txt', 'init repo']);
     });
 
+    it('commits what one batch brings in one commit', async () => {
+        await repo.write('a.txt', 'a\n');
+        await repo.write('b.txt', 'b\n');
+
+        await follow([
+            { kind: 'changed', path: 'a.txt' },
+            { kind: 'changed', path: 'b.txt' },
+        ]);
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual(['update 2 files', 'init repo']);
+        expect(await repo.dirty()).toBe('');
+    });
+
+    it('joins to the commit still waiting what the next batch brings', async () => {
+        await repo.write('a.txt', 'a\n');
+        await follow([{ kind: 'changed', path: 'a.txt' }]);
+        await repo.write('b.txt', 'b\n');
+        await repo.write('a.txt', 'again\n');
+        await follow([
+            { kind: 'changed', path: 'a.txt' },
+            { kind: 'changed', path: 'b.txt' },
+        ]);
+
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual(['update 2 files', 'init repo']);
+    });
+
     it('leaves a folder alone: its files report themselves', async () => {
         await mkdir(join(repo.root(), 'workspaces', 'pagos'), { recursive: true });
 

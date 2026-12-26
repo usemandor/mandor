@@ -11,7 +11,7 @@ import type { PushTarget } from '../../src/ipc/push-to-window.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { bindRuntimeWindow, openOriginRuntime } from '../../src/origin/origin-runtime.js';
 import { silentReporting } from '../../src/testing/handler-harness.js';
-import { leaveOut } from '../support/leave-out.js';
+import { LONG_STEM, leaveOut } from '../support/leave-out.js';
 import { dirtyFiles } from '../support/repo-history.js';
 import {
     localOriginRepo,
@@ -25,8 +25,8 @@ vi.mock('electron', async () => ({
     safeStorage: (await import('../support/safe-storage-double.js')).safeStorageDouble(),
 }));
 
-/** Enough files that their commits, one each, cannot all be made while the answer is on its way. */
-const LEFT_OUT = 30;
+/** Enough files, with names this long, that git cannot take them all while the answer is on its way. */
+const LEFT_OUT = 800;
 
 const exec = promisify(execFile);
 const localRepo = localOriginRepo();
@@ -80,7 +80,7 @@ async function leaveMergeOpen(root: string): Promise<void> {
 
 describe('the window opening its origin', () => {
     it('answers while what the tree held out of history is still being committed', async () => {
-        await leaveOut(fixture.localRoot, LEFT_OUT);
+        await leaveOut(fixture.localRoot, LEFT_OUT, LONG_STEM);
         openAsMain();
 
         const opened = await switchToLocal();

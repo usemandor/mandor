@@ -42,7 +42,8 @@ export type RepoChange =
     | { kind: 'resolve-conflict'; name: string }
     | { kind: 'migrate-format' }
     | { kind: 'untrack-private' }
-    | { kind: 'outside-edit'; path: string };
+    | { kind: 'outside-edit'; path: string }
+    | { kind: 'outside-edits'; count: number };
 
 /**
  * A name the file does not carry reads as `unnamed`: the subject never goes blank, and never
@@ -100,6 +101,7 @@ const BUILDERS: {
     'migrate-format': () => 'migrate repo format',
     'untrack-private': () => 'untrack private files',
     'outside-edit': (change) => `update ${change.path}`,
+    'outside-edits': (change) => `update ${String(change.count)} files`,
 };
 
 /** The subject the history keeps for one change. */
