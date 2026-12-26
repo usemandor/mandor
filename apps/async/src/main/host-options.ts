@@ -1,11 +1,11 @@
 import { join } from 'node:path';
 
 import type { StartHostConfig } from '@mandor/host';
-import { createI18n } from '@mandor/i18n';
+import { createPlainI18n } from '@mandor/i18n';
 import { ASYNC_HANDLERS } from './async-handlers.js';
 import { ASYNC_FORMATS, ASYNC_KEEPS } from './formats.js';
 
-const messages = createI18n();
+const messages = createPlainI18n();
 // ESM in the main process: the directory comes from the module, and the shim the bundler used
 // to inject is one graph shape away from vanishing.
 const mainDir = import.meta.dirname;

@@ -1,12 +1,12 @@
 import { join } from 'node:path';
 
 import type { StartHostConfig } from '@mandor/host';
-import { createI18n } from '@mandor/i18n';
+import { createPlainI18n } from '@mandor/i18n';
 import { SYNC_FORMATS, SYNC_KEEPS } from './formats.js';
 import { forgetWorkspaceHistory } from './history/delete-history.js';
 import { SYNC_HANDLERS } from './sync-handlers.js';
 
-const messages = createI18n();
+const messages = createPlainI18n();
 // ESM in the main process: the directory comes from the module, not from a bundler shim.
 const mainDir = import.meta.dirname;
 
