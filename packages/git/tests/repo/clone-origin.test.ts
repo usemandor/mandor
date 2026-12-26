@@ -1,4 +1,5 @@
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { createServer, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -51,5 +52,50 @@ describe('bringing an origin down', () => {
         await expect(copy).rejects.toThrow(OriginForeignError);
         await expect(readdir(base)).resolves.not.toContain('copy');
         await expect(readdir(base)).resolves.not.toContain('copy.partial');
+    });
+});
+
+describe('giving an origin up while it comes down', () => {
+    /** A host that takes the connection and never says a word: git waits on it until told to stop. */
+    it('ends the wait for a silent host at once and leaves no folder', async () => {
+        const sockets = new Set<Socket>();
+        let taken = 0;
+        const host = createServer((socket) => {
+            taken += 1;
+            sockets.add(socket);
+            socket.on('data', () => undefined);
+            socket.on('error', () => undefined);
+        });
+
+        await new Promise<void>((resolve) => host.listen(0, '127.0.0.1', resolve));
+
+        const address = host.address();
+        const port = typeof address === 'object' && address !== null ? address.port : 0;
+        const controller = new AbortController();
+        const copy = cloneOrigin(
+            { name: 'Team', root: join(base, 'copy') },
+            { url: `https://127.0.0.1:${String(port)}/team.git`, signal: controller.signal },
+        );
+        const refused = expect(copy).rejects.toThrow();
+
+        await expect.poll(() => taken, { timeout: 15_000 }).toBe(1);
+        controller.abort();
+        await refused;
+        await expect(readdir(base)).resolves.toEqual(['remote.git']);
+
+        // What git started to talk to the host may still hold its end of the connection.
+        for (const socket of sockets) {
+            socket.destroy();
+        }
+
+        await new Promise((resolve) => host.close(resolve));
+    });
+
+    it('brings nothing once given up', async () => {
+        const root = join(base, 'copy');
+        const copy = cloneOrigin({ name: 'Team', root }, { url, signal: AbortSignal.abort() });
+
+        await expect(copy).rejects.toThrow();
+        await expect(readdir(base)).resolves.toEqual(['remote.git']);
     });
 });

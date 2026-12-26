@@ -139,8 +139,10 @@ export async function runNetwork(
     access: NetworkAccess,
 ): Promise<string> {
     refuseForcing(args);
+    access.signal?.throwIfAborted();
 
     const git = simpleGit({
+        ...(access.signal === undefined ? {} : { abort: access.signal }),
         allowConfig: ALLOWED_CONFIG,
         allowEnvironment: [...AMBIENT, ...NETWORK_KEYS],
         ...(root === null ? {} : { baseDir: root }),

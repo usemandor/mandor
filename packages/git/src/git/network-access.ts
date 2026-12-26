@@ -7,6 +7,11 @@ export type NetworkAccess = {
     token?: string | undefined;
     /** Someone asked for this call and is there to sign in: the system may open its window. */
     attended?: boolean | undefined;
+    /**
+     * Cuts the call: git is ended and the call fails. The helper git talks to the host through is
+     * not: it goes on until the host answers or hangs up, or with the Ctrl+C that reaches it too.
+     */
+    signal?: AbortSignal | undefined;
 };
 
 /** The name hosts accept for a token that belongs to no particular user. */

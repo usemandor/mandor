@@ -20,6 +20,8 @@ export type OriginAsk = {
     app: AppName;
     name: string;
     url: string;
+    /** Cut by Ctrl+C or a cancelled call: git is ended and nothing is added. */
+    signal?: AbortSignal | undefined;
 };
 
 /**
@@ -50,7 +52,7 @@ async function land(userData: string, ask: OriginAsk): Promise<StoredOrigin> {
     const origin = createOrigin({ id: newId(), name: ask.name, url: ask.url });
     const stored: StoredOrigin = { ...origin, root: originRootBeside(local.root, origin.id) };
 
-    await cloneOrigin(stored, { url: ask.url }).catch(toldWhy);
+    await cloneOrigin(stored, { url: ask.url, signal: ask.signal }).catch(toldWhy);
     await rememberOrigin(userData, stored).catch(async (error: unknown) => {
         await rm(stored.root, { force: true, recursive: true });
 
