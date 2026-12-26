@@ -61,6 +61,8 @@ describe('a text whose marks cost too much to pair', () => {
     it('draws 64 KB of a table', () => {
         const row = '| **bold** and [a link](http://a.test/x_y) | `code_span` | _em_ text |\n';
 
-        expect(isTooHeavyToDraw(`| a | b | c |\n|---|---|---|\n${filled(row, SIZE)}`, LIMIT)).toBe(false);
+        expect(isTooHeavyToDraw(`| a | b | c |\n|---|---|---|\n${filled(row, SIZE)}`, LIMIT)).toBe(
+            false,
+        );
     });
 });
