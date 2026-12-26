@@ -26,13 +26,15 @@ import { GROUPS, itemName, layOutWorkload, TABS_PER_GROUP } from './support/work
  * volume and not a clock: forty sends a minute for the better part of an hour is 2 000 sends of a
  * response of four kilobytes, which is what is sent here as fast as the server answers.
  *
- * Under load the heap is held to what it held once every group had shown one response: the first
- * answer of a group builds its viewer, which is the price of showing a response and not something
- * the day piles up. Closing every tab gives that price back, and the window weighs what it did.
+ * Under load the heap is held to what it held after a first stretch of sends: they build the viewer
+ * of each group and have V8 compile the code a send runs through, some 8 MB that come once however
+ * long the day is. From there the day adds nothing: 2 000 sends more were measured at 0.4 MB.
  */
 const SENDS = 2_000;
-/** The room the heap under load has over what it held once every group had shown a response. */
-const LOAD_MARGIN = 0.2;
+/** The first stretch, left out of the day: by its end the code of a send is compiled. */
+const WARM_UP_SENDS = 1_000;
+/** The room the heap under load has over what it held at the end of the first stretch. */
+const LOAD_MARGIN = 0.1;
 
 const until: WaitUntil = (ready) => expect.poll(ready, { timeout: 60_000 }).toBe(true);
 const noDrift: ExpectNoDrift = (drift) => expect.poll(drift, { timeout: 60_000 }).toEqual([]);
@@ -141,7 +143,7 @@ async function closeEveryTab(page: Page): Promise<void> {
     }
 }
 
-/** What the heap may hold under load: what it held with a response in every group, and a margin. */
+/** What the heap may hold under load: what it held once warm, and a margin. */
 function loadCeilingMb(warm: MemorySample): number {
     return warm.heapUsedMb * (1 + LOAD_MARGIN);
 }
@@ -159,8 +161,8 @@ type Readings = {
 };
 
 /**
- * Opens the window, has every group show a response, takes the rest of the day's sends and closes
- * every tab: the four readings of the promise.
+ * Opens the window, warms it up, takes the day's sends and closes every tab: the four readings of
+ * the promise.
  */
 async function liveThroughTheDay(
     { app, page }: { app: ElectronApplication; page: Page },
@@ -170,11 +172,11 @@ async function liveThroughTheDay(
 
     const base = await settledMemory(app, page, until);
 
-    await sendFromEachGroup(page, server, 1);
+    await sendFromEachGroup(page, server, WARM_UP_SENDS / GROUPS);
 
     const warm = await settledMemory(app, page, until);
 
-    await sendFromEachGroup(page, server, SENDS / GROUPS - 1);
+    await sendFromEachGroup(page, server, SENDS / GROUPS);
 
     const loaded = await settledMemory(app, page, until);
 
