@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -42,6 +43,24 @@ describe('the origins the app remembers', () => {
         await Promise.all(ids.map((id) => rememberOrigin(userData, remote(id))));
 
         await expect(listOrigins(userData)).resolves.toHaveLength(ids.length);
+    });
+
+    /** The command line writes the same file from its own process, and claims it while it does. */
+    it('waits for the change another process is making', async () => {
+        const claim = join(userData, 'origins.json.lock');
+
+        await writeFile(claim, '');
+
+        const remembered = rememberOrigin(userData, LOCAL);
+
+        // timing-policy: nothing tells that the write is waiting; a few of its tries pass.
+        await pause(80);
+        await expect(listOrigins(userData)).resolves.toEqual([]);
+
+        await rm(claim);
+        await remembered;
+
+        await expect(listOrigins(userData)).resolves.toEqual([LOCAL]);
     });
 
     it('starts empty on a machine that never opened one', async () => {
