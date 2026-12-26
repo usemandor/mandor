@@ -4,6 +4,9 @@ import type { InteropChannel, InteropOperation } from '../ir/interop-document.js
 import { channelNameOf, channelsOf, requestChannelsOf } from './channels-of-workspace.js';
 import { transportOfItem } from './transport-of-item.js';
 
+/** A server that carries messages: its name in the document and how it travels. */
+type Carrier = Pick<Connection, 'name' | 'transport'>;
+
 /**
  * The channels of the document: those the messages speak, and one per route of the requests. A
  * channel of messages says the servers it is offered on when not every connection of the
@@ -11,7 +14,7 @@ import { transportOfItem } from './transport-of-item.js';
  */
 export function documentChannelsOf(
     items: readonly CollectionItem[],
-    connections: readonly Connection[],
+    connections: readonly Carrier[],
     operations: readonly InteropOperation[],
 ): InteropChannel[] {
     const transports = transportsByChannel(items);
@@ -45,7 +48,7 @@ function transportsByChannel(
 /** The servers that can carry a channel, by name; none said when all can, or when no one can. */
 function serversOf(
     transports: ReadonlySet<ConnectionTransport | undefined> | undefined,
-    connections: readonly Connection[],
+    connections: readonly Carrier[],
 ): Pick<InteropChannel, 'servers'> {
     const servers = connections.filter(({ transport }) => transports?.has(transport) === true);
 

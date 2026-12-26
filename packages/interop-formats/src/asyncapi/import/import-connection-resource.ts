@@ -1,6 +1,8 @@
 import {
     type AuthMapping,
     authNamed,
+    CONNECTION_BESIDE,
+    type ConnectionBeside,
     connectionClaimFingerprint,
     degradation,
     type Degradation,
@@ -18,6 +20,10 @@ export type ServerContext = {
     sourceId: string;
     route: string;
     security: InteropDocument['security'];
+    /** What the server says the connection was, when Mandor wrote it. */
+    beside?: ConnectionBeside | undefined;
+    /** The id of the environment that is the connection's own. */
+    environmentId?: string | undefined;
 };
 
 /**
@@ -28,16 +34,20 @@ export type ServerContext = {
  */
 export function connectionResourceOf(
     server: InteropServer,
-    { sourceId, route, security }: ServerContext,
+    { sourceId, route, security, beside, environmentId }: ServerContext,
 ): ImportResource {
     const transport: ConnectionTransport = speaksSocketIo(server) ? 'socketio' : 'websocket';
     const { auth, degradations } = authOf(server.security, security);
+    const extras = Object.fromEntries(
+        Object.entries(server.extras).filter(([key]) => key !== CONNECTION_BESIDE),
+    );
     const fields = {
         // The keys of the document go first: none of them writes over what the connection owns.
-        ...server.extras,
+        ...extras,
         name: server.name,
-        url: ADDRESSES[transport](addressOf(server)),
+        url: beside?.url ?? ADDRESSES[transport](addressOf(server)),
         transport,
+        ...(environmentId === undefined ? {} : { environmentId }),
         ...(server.description === undefined ? {} : { description: server.description }),
         ...(auth === undefined ? {} : { auth }),
     };
@@ -57,7 +67,8 @@ export function connectionResourceOf(
         },
         degradations: [
             ...protocolNotesOf(server, transport),
-            ...filledInNotes(server),
+            // Beside a connection Mandor wrote, the values go to environments: none is filled in.
+            ...(beside === undefined ? filledInNotes(server) : []),
             ...degradations,
         ],
     };

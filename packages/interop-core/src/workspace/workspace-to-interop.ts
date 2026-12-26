@@ -27,6 +27,7 @@ import { requestServersOf, type RequestServers } from './request-servers.js';
 import { placedRequestOf, requestsOfWorkspace } from './requests-of-workspace.js';
 import { authsOfWorkspace, connectionAuthOf } from './auths-of-workspace.js';
 import { defaultSecurityOf, schemesOf } from './security-of-auth.js';
+import { connectionServersOf } from './servers-of-connections.js';
 import { serversOfWorkspace } from './servers-of-workspace.js';
 import { walkedFolders, type WalkedFolder, type WalkedLevel } from './walked-folders.js';
 import { withoutOperations } from './without-operations.js';
@@ -46,17 +47,19 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
     const operations = namedApart(operationsOf(workspace, http, schemas), workspace.name);
     const groups = groupsOfWorkspace(workspace, nameOf(http));
     const description = documentDescriptionOf(workspace);
+    const offered = connectionServersOf(workspace, (connection) =>
+        defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
+    );
+    const carriers = offered.map(({ server, transport }) => ({ name: server.name, transport }));
 
     return {
         name: workspace.name,
         ...(workspace.version === undefined ? {} : { version: workspace.version }),
         ...(description === undefined ? {} : { description }),
         sourceId: '',
-        servers: serversOfWorkspace(workspace, requestsOfWorkspace(workspace), (connection) =>
-            defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
-        ),
+        servers: serversOfWorkspace(workspace, requestsOfWorkspace(workspace), offered),
         security: schemes.security,
-        channels: documentChannelsOf(itemsOf(workspace), workspace.connections, operations),
+        channels: documentChannelsOf(itemsOf(workspace), carriers, operations),
         operations,
         defaultSecurity: http?.defaultSecurity ?? [],
         payloadSchemas: schemas,

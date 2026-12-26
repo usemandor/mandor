@@ -26,7 +26,6 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
         row(`connections[].auth.${name}`, { note: 'connectionAsServer' }),
     ),
     row('connections[].autoConnect', { note: 'connectionAsServer' }),
-    row('connections[].environmentId', { note: 'connectionAsServer' }),
     row('connections[].handshake', { note: 'connectionAsServer' }),
     row('connections[].headers', { note: 'connectionAsServer' }),
     row('connections[].keepalive', { note: 'connectionAsServer' }),
@@ -36,6 +35,8 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[].socketio', { note: 'connectionAsServer' }),
     row('connections[].websocket', { note: 'connectionAsServer' }),
     row('docs', { note: 'docInDescription' }),
+    // The environment a connection names comes back with what its address takes from it.
+    row('environments', { note: 'connectionAsServer' }),
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),
     row('items[]', { note: 'messageNamedByAddress' }, wentWith('kind', 'message')),

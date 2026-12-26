@@ -6,12 +6,11 @@ import {
     type InteropChannel,
     type InteropDocument,
     type InteropOperation,
-    socketResources,
     type TakenRoutes,
 } from '@mandor/interop-core';
 import { type ItemOrigin, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 
-import { connectionResourceOf } from './import-connection-resource.js';
+import { connectionsOfServers } from './connections-of-servers.js';
 import { itemKindOfOperation, type SendableItemKind } from './item-kind-of-operation.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
 import { operationGroupOf, tagsBesideGroup } from './operation-group.js';
@@ -57,16 +56,7 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
     };
     const items = sendable.map((operation) => itemResourceOf(operation, document, placing));
 
-    return [
-        ...socketResources(
-            [{ sourceId: document.sourceId, sockets: document.servers }],
-            (server, sourceId, route) =>
-                connectionResourceOf(server, { sourceId, route, security: document.security }),
-        ),
-        collection,
-        ...folders.values(),
-        ...items,
-    ];
+    return [...connectionsOfServers(document), collection, ...folders.values(), ...items];
 }
 
 /** Where the items of a document go: its folders by the group they hold, and the ids taken in each. */

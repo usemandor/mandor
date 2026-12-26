@@ -71,6 +71,7 @@ export async function workspaceDataOf(
         name: workspace.ok ? workspace.value.name : workspaceId,
         connections: listed.connections,
         environments: environments.environments,
+        defaultEnvironment: workspace.ok ? workspace.value.defaultEnvironment : undefined,
         auth: concreteOf(workspace.ok ? workspace.value.auth : undefined),
         // The globals of the origin, secrets empty on disk: each format carries them at its level.
         globals: (await readGlobals(root).catch(() => ({ variables: [] }))).variables,
