@@ -31,6 +31,8 @@ export type CliIo = {
     appData: string;
     /** Where the scripts of a run go: the worker beside the program, or the engine of a test. */
     startChain: (options: ScriptChainOptions) => ScriptChain;
+    /** All that stdin holds, read to its end; only a command told to read it asks. */
+    stdin: () => Promise<string>;
     /** Where `mandor mcp` talks to its agent: the stdio of the process, or one end of a pair in a test. */
     mcpWire: () => Transport;
     version: string;

@@ -17,6 +17,7 @@ Commands:
   validate <file> Check a workspace file of Mandor against the format
   schema [--out]  Print the JSON Schema of the workspace file, for an editor
   mcp             Serve the workspaces of this machine to an agent, over MCP
+  tool [name]     Run a tool of "mandor mcp" from here, or list them
 
 Options:
   -h, --help      Show this help
