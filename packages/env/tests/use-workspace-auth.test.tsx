@@ -1,4 +1,5 @@
 import { success, failure } from '@mandor/ipc';
+import type { FakeBridge } from '@mandor/ipc/testing';
 import type { AuthConfig } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 import { act, cleanup, renderHook } from '@testing-library/react';
@@ -32,6 +33,31 @@ describe('useWorkspaceAuth', () => {
             workspaceId: 'payments',
         });
         expect(result.current.auth).toEqual({ type: 'none' });
+    });
+
+    /** An agent writes the file of the workspace while the window has its auth on screen. */
+    it('reads it again when the workspace changes on disk, and only then', async () => {
+        const read = vi
+            .spyOn(bridge.auth, 'read')
+            .mockResolvedValueOnce(success({ auth: { type: 'none' } }))
+            .mockResolvedValue(success({ auth: { type: 'bearer', token: 'agent' } }));
+        const { result } = renderHook(() => useWorkspaceAuth('payments'));
+        const changed = (workspaceId: string): Promise<void> =>
+            act(async () => {
+                (bridge as FakeBridge).emitRepoChanged({
+                    changes: [{ area: 'workspace', workspaceId }],
+                });
+                await vi.advanceTimersByTimeAsync(0);
+            });
+
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        await changed('billing');
+
+        expect(read).toHaveBeenCalledTimes(1);
+
+        await changed('payments');
+
+        expect(result.current.auth).toEqual({ type: 'bearer', token: 'agent' });
     });
 
     it('writes once the typing stops, and only the last value', async () => {
