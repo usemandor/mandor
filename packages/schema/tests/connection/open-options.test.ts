@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseConnection, type Connection } from '@mandor/schema';
-
-import { FACTORY_CONNECTION_DEFAULTS } from '../../../../src/renderer/features/connections/lib/connection-settings.js';
-import { openOptionsOf } from '../../../../src/renderer/features/connections/lib/open-options.js';
+import {
+    type Connection,
+    FACTORY_CONNECTION_DEFAULTS,
+    openOptionsOf,
+    parseConnection,
+} from '../../src/index.js';
 
 function connectionOf(changes: Record<string, unknown>): Connection {
     return parseConnection({

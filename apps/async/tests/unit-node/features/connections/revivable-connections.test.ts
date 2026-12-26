@@ -1,10 +1,10 @@
-import type { Connection } from '@mandor/schema';
+import {
+    type Connection,
+    type ConnectionDefaults,
+    FACTORY_CONNECTION_DEFAULTS,
+} from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import {
-    FACTORY_CONNECTION_DEFAULTS,
-    type ConnectionDefaults,
-} from '../../../../src/renderer/features/connections/lib/connection-settings.js';
 import { revivableConnections } from '../../../../src/renderer/features/connections/lib/revivable-connections.js';
 
 function connection(id: string, retry?: Connection['retry']): Connection {

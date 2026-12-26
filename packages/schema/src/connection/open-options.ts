@@ -1,4 +1,5 @@
-import type { Connection, ConnectionTransport } from '@mandor/schema';
+import type { Connection } from './connection.js';
+import type { ConnectionTransport } from './connection-transport.js';
 
 import {
     FACTORY_CONNECTION_DEFAULTS,

@@ -3,7 +3,7 @@ import { overridesEditing, type SettingOverrides, type SettingsEditing } from '@
 import { useStore } from 'zustand';
 
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
-import type { ConnectionDefaults } from '../lib/connection-settings.js';
+import type { ConnectionDefaults } from '@mandor/schema';
 import { CONNECTION_DEFAULTS_SECTION } from '../ConnectionDefaultsSettings.js';
 
 /**

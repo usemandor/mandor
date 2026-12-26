@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseConnection, type Connection } from '@mandor/schema';
-
 import {
+    type Connection,
     FACTORY_CONNECTION_DEFAULTS,
     namespaceOf,
+    parseConnection,
     resolvedGraphql,
     resolvedKeepalive,
     resolvedRetry,
     resolvedSocketio,
     resolvedWebsocket,
-} from '../../../../../src/renderer/features/connections/lib/connection-settings.js';
+} from '@mandor/schema';
 
 function connectionOf(changes: Record<string, unknown>): Connection {
     return parseConnection({

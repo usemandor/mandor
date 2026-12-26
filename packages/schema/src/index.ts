@@ -103,6 +103,27 @@ export { urlForTransport } from './connection/url-for-transport.js';
 export { CONNECTION_MAXIMA } from './connection/connection-maxima.js';
 export { connectionTransportSchema } from './connection/connection-transport-schema.js';
 export {
+    type ConnectionDefaults,
+    FACTORY_CONNECTION_DEFAULTS,
+    namespaceOf,
+    resolvedGraphql,
+    type ResolvedGraphql,
+    resolvedHandshake,
+    type ResolvedHandshake,
+    resolvedKeepalive,
+    type ResolvedKeepalive,
+    resolvedRetry,
+    type ResolvedRetry,
+    resolvedSocketio,
+    type ResolvedSocketio,
+    resolvedWebsocket,
+    type ResolvedWebsocket,
+    type SocketioDefaults,
+    type WebsocketDefaults,
+} from './connection/connection-settings.js';
+export { openFieldsOf, type OpenFields, openParamsOf } from './connection/open-fields.js';
+export { openOptionsOf, type OpenSocketOptions } from './connection/open-options.js';
+export {
     DEFAULT_GRAPHQL_OPTIONS,
     GRAPHQL_PROTOCOL_CHOICES,
     graphqlOptionsSchema,

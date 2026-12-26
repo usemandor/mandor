@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { CONNECTION_MAXIMA } from '@mandor/schema';
+import { CONNECTION_MAXIMA, type ResolvedKeepalive } from '@mandor/schema';
 import {
     NumberInput,
     SettingDependents,
@@ -7,8 +7,6 @@ import {
     Switch,
     type SettingsEditing,
 } from '@mandor/ui';
-
-import type { ResolvedKeepalive } from '../../lib/connection-settings.js';
 
 type KeepaliveRowsProps = {
     editing: SettingsEditing<ResolvedKeepalive>;

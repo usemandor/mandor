@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { SettingRow, Switch, type SettingsEditing } from '@mandor/ui';
 
-import type { WebsocketDefaults } from '../../lib/connection-settings.js';
+import type { WebsocketDefaults } from '@mandor/schema';
 import { MessageSizeRow } from './MessageSizeRow.js';
 
 type WebsocketLimitRowsProps = {

@@ -1,11 +1,10 @@
-import type { Connection, MessagePayloadType } from '@mandor/schema';
+import { type Connection, type MessagePayloadType, resolvedSocketio } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
 import { wirePayload } from '../../../events/wire-payload.js';
 
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
 
-import { resolvedSocketio } from './connection-settings.js';
 import { sendMessage } from './send-message.js';
 
 type WorkspaceScope = { workspaceId: string };

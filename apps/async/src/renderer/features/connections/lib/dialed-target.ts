@@ -1,11 +1,4 @@
-import type { Connection, ConnectionTransport, RequestLine } from '@mandor/schema';
-
-/** The params travel as the wire needs them: what they say, and whether they are on. */
-export function paramsOf(
-    lines: readonly RequestLine[],
-): { enabled: boolean; key: string; value: string }[] {
-    return lines.map((line) => ({ enabled: line.enabled, key: line.key, value: line.value }));
-}
+import { type Connection, type ConnectionTransport, openParamsOf } from '@mandor/schema';
 
 /**
  * What a socket was dialed with, as the document wrote it then: the templates, never the values
@@ -84,7 +77,9 @@ export function dialedTargetOf(connection: Connection, environmentId: string | n
         headers: canonical(sentHeaders(connection)),
         namespace: connection.socketio?.namespace ?? '',
         options: optionsOf(connection),
-        params: JSON.stringify(paramsOf(connection.params ?? []).filter((param) => param.enabled)),
+        params: JSON.stringify(
+            openParamsOf(connection.params ?? []).filter((param) => param.enabled),
+        ),
         path: connection.socketio?.enginePath ?? '',
         transport: connection.transport,
         url: connection.url,

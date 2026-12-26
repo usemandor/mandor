@@ -1,20 +1,19 @@
+import type { Connection } from './connection.js';
+import { DEFAULT_GRAPHQL_OPTIONS, type GraphqlProtocolChoice } from './graphql-options.js';
+import { DEFAULT_HANDSHAKE_OPTIONS } from './handshake-options.js';
+import { DEFAULT_KEEPALIVE_OPTIONS } from './keepalive-options.js';
+import { DEFAULT_RETRY_OPTIONS } from './retry-options.js';
 import {
-    type Connection,
-    DEFAULT_GRAPHQL_OPTIONS,
-    DEFAULT_HANDSHAKE_OPTIONS,
-    DEFAULT_KEEPALIVE_OPTIONS,
-    DEFAULT_RETRY_OPTIONS,
     DEFAULT_SOCKETIO_OPTIONS,
-    DEFAULT_WEBSOCKET_OPTIONS,
-    type GraphqlProtocolChoice,
     type SocketIoEngineTransport,
     type SocketIoVersion,
-} from '@mandor/schema';
+} from './socketio-options.js';
+import { DEFAULT_WEBSOCKET_OPTIONS } from './websocket-options.js';
 
 /**
  * What each group of the connection's settings says once the defaults have filled what the
  * file left out. The defaults are the app's, set in its settings over the ones of the domain;
- * the modal and the open read nothing else: one resolution, in the feature that draws it.
+ * the modal and every open, the window's or not, read nothing else: one resolution.
  */
 
 export type ResolvedWebsocket = {
