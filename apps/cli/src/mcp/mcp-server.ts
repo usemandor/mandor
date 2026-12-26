@@ -15,6 +15,7 @@ import { registerOperationTools } from './operation-tools.js';
 import { registerRequestTools } from './request-tools.js';
 import { registerSocketIoMessageTools } from './socketio-message-tools.js';
 import { registerEnvironmentTools } from './environment-tools.js';
+import { registerWorkspaceTools } from './workspace-tools.js';
 import { registerWorkspaceReadTools } from './workspace-read-tools.js';
 
 /** What the agent is told once, when it connects: how the tools fit together. */
@@ -45,6 +46,7 @@ function instructionsOf({ allow }: McpContext): string {
 /** The tools that write what surrounds the items: groups, workspaces, environments and docs. */
 function registerDesignTools(server: McpServer, context: McpContext): void {
     registerFolderSettingsTools(server, context);
+    registerWorkspaceTools(server, context);
     registerEnvironmentTools(server, context);
 }
 

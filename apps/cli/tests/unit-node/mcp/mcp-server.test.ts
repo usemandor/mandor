@@ -39,6 +39,7 @@ const DELETES = [
     'delete_folder',
     'delete_example',
     'import_document',
+    'delete_workspace',
     'delete_environment',
 ];
 
@@ -59,6 +60,8 @@ const WRITES = [
     'update_connection',
     'save_example',
     'update_folder',
+    'create_workspace',
+    'update_workspace',
     'create_environment',
     'update_environment',
 ];

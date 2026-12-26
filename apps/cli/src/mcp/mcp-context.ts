@@ -1,4 +1,5 @@
 import type { CliIo } from '../cli/cli-io.js';
+import type { AppName } from '../repos/app-names.js';
 import { knownRepos, type KnownRepo } from '../repos/known-repos.js';
 import { NoOriginError } from '../repos/no-origin-error.js';
 import { type FoundWorkspace, repoWorkspaces } from '../repos/repo-workspaces.js';
@@ -23,11 +24,15 @@ export type McpContext = {
 const NO_ORIGIN_YET =
     'Mandor has no origin on this machine yet: ask the person to open Mandor once, then call again.';
 
-async function servedRepos(context: McpContext): Promise<KnownRepo[]> {
+/** The repos served now, of the apps asked for. */
+export async function servedRepos(
+    context: McpContext,
+    apps: readonly AppName[] = ['request', 'realtime'],
+): Promise<KnownRepo[]> {
     try {
         return await knownRepos({
             appData: context.io.appData,
-            apps: ['request', 'realtime'],
+            apps,
             repos: context.repos,
             origin: context.origin,
         });

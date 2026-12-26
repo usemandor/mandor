@@ -78,7 +78,7 @@ CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
 
 ## Register
 
-1. `list_workspaces`: take one of the right app. None: the person makes it in the app, or imports a
+1. `list_workspaces`: take one of the right app. None: `create_workspace` makes one, or the person imports a
    [workspace file](references/workspace-file.md) you write.
 2. `list_items`: reuse the collection or folder that fits. None fits: `create_collection`,
    `create_folder`.
@@ -125,6 +125,8 @@ Shapes:
   out.
 - **Collection or folder**: `get_folder` reads its description, variables, auth, headers and
   scripts; `update_folder` writes them.
+- **Workspace**: `create_workspace` in an origin of one app, `update_workspace` for its name,
+  auth and default environment, `delete_workspace` to take it away.
 - **Environment**: `create_environment`, `update_environment` (some variables by name),
   `delete_environment`. A secret goes with `secret: true` and no value.
 
@@ -133,7 +135,7 @@ Shapes:
 The person does them in the app: say where and what, with exact names. For a new workspace, a
 [workspace file](references/workspace-file.md) carries the first four, never the value of a secret.
 
-- Make a workspace, an environment or a variable. Type the value of a secret.
+- Type the value of a secret.
 - Move or reorder a collection or folder.
 - Write a doc. Save a GraphQL schema.
 - Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
