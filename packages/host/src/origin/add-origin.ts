@@ -1,7 +1,5 @@
-import { dirname, join } from 'node:path';
-
 import { createOrigin, newId, splitOriginUrl } from '@mandor/schema';
-import { rememberOrigin, type StoredOrigin } from '@mandor/store-fs';
+import { originRootBeside, rememberOrigin, type StoredOrigin } from '@mandor/store-fs';
 
 import { defaultRepoRoot } from '../repo/default-repo-root.js';
 
@@ -25,7 +23,8 @@ export type AddOriginInput = {
 export async function addOrigin(deps: AddOriginDeps, input: AddOriginInput): Promise<StoredOrigin> {
     const split = splitOriginUrl(input.url);
     const origin = createOrigin({ id: newId(), name: input.name, url: split.url });
-    const stored: StoredOrigin = { ...origin, root: originDir(deps.repoFolder, origin.id) };
+    const root = originRootBeside(defaultRepoRoot(deps.repoFolder), origin.id);
+    const stored: StoredOrigin = { ...origin, root };
 
     if (split.token !== undefined) {
         await storeSecret(deps.userDataDir, originSecretKey(origin.id), split.token);
@@ -34,12 +33,4 @@ export async function addOrigin(deps: AddOriginDeps, input: AddOriginInput): Pro
     await rememberOrigin(deps.userDataDir, stored);
 
     return stored;
-}
-
-/**
- * The working copy of an origin is a sibling of the local one: the container of the app holds
- * repos, and a copy of an origin is never nested inside another repo.
- */
-function originDir(repoFolder: string, id: string): string {
-    return join(dirname(defaultRepoRoot(repoFolder)), id);
 }

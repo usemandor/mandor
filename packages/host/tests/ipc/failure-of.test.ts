@@ -1,4 +1,4 @@
-import { GitError } from '@mandor/git';
+import { GitError, OriginForeignError } from '@mandor/git';
 import { AuthTokenError, NetworkFileError, UnsupportedProxyError } from '@mandor/runner';
 import { FormatVersionError, IdError } from '@mandor/schema';
 import { FileReadError } from '@mandor/store-fs';
@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { FolderGoneError } from '../../src/collection/folder-gone-error.js';
 import { ConflictOpenError } from '../../src/conflict/conflict-open-error.js';
 import { failureOf } from '../../src/ipc/failure-of.js';
-import { OriginForeignError } from '../../src/origin/origin-foreign-error.js';
 import { OriginUnreachableError } from '../../src/origin/origin-unreachable-error.js';
 
 describe('the refusal a thrown error becomes', () => {

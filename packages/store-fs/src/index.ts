@@ -175,6 +175,7 @@ export { emptyRepo } from './repo/empty-repo.js';
 export { loadRepo } from './repo/load-repo.js';
 export { mandorDir, globalsFile, repoFile } from './repo/repo-path.js';
 export { migrateRepoFormat, needsFormatMigration } from './repo/migrate-repo-format.js';
+export { originRootBeside } from './origin/origin-root.js';
 export { forgetOrigin, listOrigins, rememberOrigin } from './origin/origins.js';
 export { toOrigin, type StoredOrigin } from './origin/stored-origin.js';
 
