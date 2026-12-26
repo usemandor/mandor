@@ -33,6 +33,7 @@ export function createViewMemory(): ViewMemory {
     // Later than the release: the double mount of strict mode claims again in the same turn.
     function forgetUnclaimed(key: string): void {
         if (claims.get(key) === 0) {
+            claims.delete(key);
             values.delete(key);
         }
     }
@@ -91,6 +92,10 @@ export function createViewMemory(): ViewMemory {
 
             return () => {
                 heeding.delete(heard);
+
+                if (heeding.size === 0 && listeners.get(key) === heeding) {
+                    listeners.delete(key);
+                }
             };
         },
         write: (key, value) => {

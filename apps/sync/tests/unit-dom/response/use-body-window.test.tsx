@@ -187,7 +187,7 @@ describe('the bytes of a response body', () => {
         expect(read).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps the windows it read while another tab covers the response', async () => {
+    it('reads again as far as it had when its tab comes back, and hands it over at once', async () => {
         const read = vi
             .spyOn(syncBridge.request, 'readBody')
             .mockImplementation((input) => Promise.resolve(windowOf(input.length)));
@@ -206,10 +206,23 @@ describe('the bytes of a response body', () => {
         });
         tab.away(first.unmount);
 
-        const { result } = open();
+        const sizes: number[] = [];
+        const { result } = renderHook(
+            () => {
+                const body = useBodyWindow(stored(REF));
 
-        expect(result.current.bytes.length).toBe(BODY_WINDOW_BYTES * 2);
-        await act(() => Promise.resolve());
-        expect(read).toHaveBeenCalledTimes(2);
+                sizes.push(body.bytes.length);
+
+                return body;
+            },
+            { wrapper: tab.Tab },
+        );
+
+        expect(result.current.returning).toBe(true);
+        await waitFor(() => {
+            expect(result.current.returning).toBe(false);
+        });
+        expect(new Set(sizes)).toEqual(new Set([0, BODY_WINDOW_BYTES * 2]));
+        expect(read).toHaveBeenCalledTimes(4);
     });
 });

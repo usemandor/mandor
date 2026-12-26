@@ -6,7 +6,7 @@ import { EditorRailFrame, EmptyState } from '@mandor/ui';
 import { useEffect, useMemo } from 'react';
 
 import { useBodyShow } from './hooks/useBodyShow.js';
-import { useBodyWindow } from './hooks/useBodyWindow.js';
+import { useBodyWindow, type BodyReading } from './hooks/useBodyWindow.js';
 import { useSaveBody } from './hooks/useSaveBody.js';
 import { textSampleOf } from './lib/body-bytes.js';
 import { bodyContentOf } from './lib/body-content.js';
@@ -27,9 +27,20 @@ type ResponseBodyProps = {
  * window at a time as the reader gets to the end of what is in, and all of it when it is drawn.
  */
 export function ResponseBody({ resource, response }: ResponseBodyProps) {
+    const body = useBodyWindow(response.body);
+
+    // The editor stands where it was left only over the text it was left in.
+    if (body.returning) {
+        return <div className="h-full min-h-0" data-part="response-body" />;
+    }
+
+    return <ReadBody body={body} resource={resource} response={response} />;
+}
+
+/** What is in of the body, in the format asked for. */
+function ReadBody({ body, resource, response }: ResponseBodyProps & { body: BodyReading }) {
     const labels = useMessages('requests');
     const copy = useCopyText();
-    const body = useBodyWindow(response.body);
     const type = contentTypeOf(response);
     const charset = charsetOf(declaredTypeOf(response));
     const sample = useMemo(() => textSampleOf(body.bytes, charset), [body.bytes, charset]);
@@ -121,7 +132,7 @@ export function ResponseBody({ resource, response }: ResponseBodyProps) {
     );
 }
 
-function BodyError({ error }: { error: ReturnType<typeof useBodyWindow>['error'] }) {
+function BodyError({ error }: Pick<BodyReading, 'error'>) {
     const errors = useMessages('errors');
 
     if (error === null) {
