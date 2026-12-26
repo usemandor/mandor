@@ -7,6 +7,7 @@ describe('the collection of a window before anything is read', () => {
         expect(initialCollectionSlice()).toEqual({
             nodes: [],
             treeOf: null,
+            reading: false,
             folded: {},
             examplesClosed: {},
             renaming: null,

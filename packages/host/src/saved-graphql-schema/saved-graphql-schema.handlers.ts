@@ -1,4 +1,3 @@
-import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
 import {
     CHANNELS,
     failure,
@@ -25,6 +24,7 @@ import {
 import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
+import { schemaBytesInForce } from '../limits/limits-in-force.js';
 import { reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { GraphqlSchemaRefusedError } from './graphql-schema-refused-error.js';
@@ -133,7 +133,8 @@ function listChannel({ notices, logger }: UnreadableDeps) {
 
 const readChannel = rootedHandler(
     savedGraphqlSchemaReadRequestSchema,
-    (root, { workspaceId, id }) => readSavedGraphqlSchema(root, workspaceId, id, MAX_SCHEMA_BYTES),
+    (root, { workspaceId, id }) =>
+        readSavedGraphqlSchema(root, workspaceId, id, schemaBytesInForce()),
 );
 
 const renameChannel = rootedHandler(

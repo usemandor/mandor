@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { HexView } from '../../../src/components/editor/HexView.js';
 import { TooltipProvider } from '../../../src/components/tooltip/TooltipProvider.js';
-import { HEX_DUMP_BYTES } from '../../../src/editor/hex-dump.js';
 import { editorAt } from '../../../src/testing/editors-in.js';
 
 const LABELS = {
@@ -14,12 +13,20 @@ const LABELS = {
     showText: 'Mostrar el texto',
 };
 
+const LIMIT = 1_048_576;
+
 const BYTES = new Uint8Array([0x68, 0x6f, 0x6c, 0x61, 0x00, 0x01, 0x02, 0x03, 0x04]);
 
 function draw(onCopy: (text: string) => void = () => undefined) {
     return render(
         <TooltipProvider>
-            <HexView bytes={BYTES} labels={LABELS} modelKey="frame-1" onCopy={onCopy} />
+            <HexView
+                bytes={BYTES}
+                labels={LABELS}
+                limit={LIMIT}
+                modelKey="frame-1"
+                onCopy={onCopy}
+            />
         </TooltipProvider>,
     );
 }
@@ -47,21 +54,21 @@ describe('the view of a frame that arrived as bytes', () => {
         expect(shown.readOnly()).toBe(true);
     });
 
-    /** A dock is as wide as the person left it, and the columns that fit change with it. */
-    /** Dumping twenty megabytes took seconds and hundreds of megabytes: the dump stops at one. */
-    it('dumps no more than its first megabyte, however many bytes it is handed', async () => {
+    /** Dumping twenty megabytes took seconds and hundreds of megabytes: the dump stops. */
+    it('dumps no more bytes than its limit, however many it is handed', async () => {
         render(
             <TooltipProvider>
                 <HexView
-                    bytes={new Uint8Array(HEX_DUMP_BYTES + 16)}
+                    bytes={new Uint8Array(LIMIT + 16)}
                     labels={LABELS}
+                    limit={LIMIT}
                     modelKey="m"
                     onCopy={() => undefined}
                 />
             </TooltipProvider>,
         );
 
-        expect((await editorAt(0)).text().split('\n')).toHaveLength(HEX_DUMP_BYTES / 16);
+        expect((await editorAt(0)).text().split('\n')).toHaveLength(LIMIT / 16);
     });
 
     it('breaks the dump where the reader asks', async () => {

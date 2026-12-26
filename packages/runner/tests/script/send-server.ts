@@ -36,6 +36,9 @@ export async function serve(handler: Handler): Promise<{ origin: string; hits: H
     return { origin: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, hits };
 }
 
+/** Three megabytes: neither the size of the factory nor that of a token. */
+export const MAX_BYTES = 3 * 1024 * 1024;
+
 export function senderOf(
     hide: (text: string) => string = (text) => text,
     timeoutMs?: number,
@@ -43,6 +46,7 @@ export function senderOf(
     return newScriptSender({
         networkFor: () => Promise.resolve({ tls: {} }),
         hide,
+        maxBytes: MAX_BYTES,
         ...(timeoutMs === undefined ? {} : { timeoutMs }),
     });
 }

@@ -156,6 +156,6 @@ test('the export says what AsyncAPI does not keep of a folder, on the row of tha
     await expect(page.getByRole('tooltip')).toContainText(
         'AsyncAPI has no place for these variables',
     );
-    await page.getByRole('button', { exact: true, name: 'Cancel' }).click();
+    await page.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
 });

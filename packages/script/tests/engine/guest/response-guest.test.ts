@@ -73,6 +73,28 @@ describe('response of the guest', () => {
         ]);
     });
 
+    it('names the size in force when the body went past it, and says so once', async () => {
+        const output = await outputAt(
+            wasm,
+            'onResponse',
+            'console.log(mandor.response.text(), mandor.response.json());',
+            {
+                response: {
+                    status: 200,
+                    headers: [],
+                    overBytes: 5120,
+                    bodyBytes: 9_000_000,
+                    timeMs: 1,
+                },
+            },
+        );
+
+        expect(output.logs).toEqual([
+            { level: 'warn', notice: 'body-too-large', params: { limit: 5120 } },
+            { level: 'log', text: 'undefined undefined' },
+        ]);
+    });
+
     it('is empty when the snapshot has no response', async () => {
         const output = await outputAt(
             wasm,

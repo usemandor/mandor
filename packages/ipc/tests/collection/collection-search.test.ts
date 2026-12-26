@@ -29,40 +29,39 @@ describe('collectionSearchRequestSchema', () => {
     });
 });
 
+/** An answer that found one line and left nothing out. */
+function answered(found: unknown) {
+    return { ok: true, value: { hits: [found], skipped: 0, truncated: false } };
+}
+
 describe('collectionSearchResultSchema', () => {
     const hit = { line: 3, resource: 'mandor://demo/pagos/doc/notas.md', source: 'doc' };
 
     it('answers with the lines that matched, and where each one lives', () => {
-        const answer = { ok: true, value: [hit] };
+        const answer = { ok: true, value: { hits: [hit], skipped: 2, truncated: true } };
 
         expect(collectionSearchResultSchema.parse(answer)).toEqual(answer);
     });
 
     it('refuses a line that is not a positive integer', () => {
+        expect(collectionSearchResultSchema.safeParse(answered({ ...hit, line: 0 })).success).toBe(
+            false,
+        );
         expect(
-            collectionSearchResultSchema.safeParse({ ok: true, value: [{ ...hit, line: 0 }] })
-                .success,
-        ).toBe(false);
-        expect(
-            collectionSearchResultSchema.safeParse({ ok: true, value: [{ ...hit, line: 1.5 }] })
-                .success,
+            collectionSearchResultSchema.safeParse(answered({ ...hit, line: 1.5 })).success,
         ).toBe(false);
     });
 
     it('refuses a hit whose resource names nothing Mandor can open', () => {
         const stray = { ...hit, resource: 'https://example.com' };
 
-        expect(collectionSearchResultSchema.safeParse({ ok: true, value: [stray] }).success).toBe(
-            false,
-        );
+        expect(collectionSearchResultSchema.safeParse(answered(stray)).success).toBe(false);
     });
 
     it('refuses a source that is not a doc, a folder or an item', () => {
         const stray = { ...hit, source: 'connection' };
 
-        expect(collectionSearchResultSchema.safeParse({ ok: true, value: [stray] }).success).toBe(
-            false,
-        );
+        expect(collectionSearchResultSchema.safeParse(answered(stray)).success).toBe(false);
     });
 
     it('answers a failure with its code and its message', () => {

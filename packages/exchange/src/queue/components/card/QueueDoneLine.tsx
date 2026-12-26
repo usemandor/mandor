@@ -1,9 +1,10 @@
-import { CheckIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { ImportRow } from '@mandor/ipc';
 import { CardLink, RowLabel } from '@mandor/ui';
 import { use } from 'react';
 
+import { CardDoneMark } from '../../../card/components/card/CardDoneMark.js';
+import { CardStateLine } from '../../../card/components/card/CardStateLine.js';
 import { queueStop } from '../../lib/queue-stop.js';
 import { leadsSomewhere } from '../../lib/queue-view.js';
 import { QueueContext } from '../../queue-context.js';
@@ -15,19 +16,11 @@ type QueueDoneLineProps = {
 
 /** A document that is in: pressing it goes where it went, when there is somewhere to go. */
 export function QueueDoneLine({ row, stop }: QueueDoneLineProps) {
+    const messages = useMessages('import');
     const { open } = use(QueueContext);
 
     if (!leadsSomewhere(row)) {
-        return (
-            <div
-                className="flex min-h-crumb items-center gap-gap-icon-text border border-transparent ps-2.5 pe-1 text-sm text-text-secondary"
-                data-part="queue-line"
-            >
-                <DoneMark />
-                <RowLabel>{row.name}</RowLabel>
-                <DoneWord />
-            </div>
-        );
+        return <CardStateLine name={row.name} said={messages('queue.done')} state="done" />;
     }
 
     return (
@@ -39,24 +32,9 @@ export function QueueDoneLine({ row, stop }: QueueDoneLineProps) {
             }}
             {...queueStop(row.id, stop)}
         >
-            <DoneMark />
+            <CardDoneMark />
             <RowLabel>{row.name}</RowLabel>
-            <DoneWord />
+            <span className="sr-only">{messages('queue.done')}</span>
         </CardLink>
     );
-}
-
-function DoneMark() {
-    return (
-        <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
-            <CheckIcon size="sm" />
-        </span>
-    );
-}
-
-/** The mark is a glyph, so the state is said for who does not see it. */
-function DoneWord() {
-    const messages = useMessages('import');
-
-    return <span className="sr-only">{messages('queue.done')}</span>;
 }

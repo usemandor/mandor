@@ -8,7 +8,7 @@ import { useStore } from 'zustand';
 import { importRowsStore } from '../../import-rows-store.js';
 import { documentName, type DocumentLine } from '../../lib/document-lines.js';
 import { DocumentNotes } from './DocumentNotes.js';
-import { LineMark } from './LineMark.js';
+import { LineMark } from '../../../sheet/components/list/LineMark.js';
 import { WaySelect } from './WaySelect.js';
 
 /** The glyph of what a document holds. */

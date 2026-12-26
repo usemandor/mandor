@@ -5,6 +5,7 @@ import { INTERFACE_PREFERENCES } from '../../src/preference/interface-preference
 import { acceptsPreferenceValue } from '../../src/preference/preference-definition.js';
 import { PREFERENCE_DEFINITIONS } from '../../src/preference/preference-definitions.js';
 import { RETENTION_PREFERENCES } from '../../src/preference/retention-preferences.js';
+import { SCRIPT_PREFERENCES } from '../../src/preference/script-preferences.js';
 import { THEME_IDS } from '../../src/preference/theme-id.js';
 
 describe('PREFERENCE_DEFINITIONS', () => {
@@ -68,6 +69,18 @@ describe('PREFERENCE_DEFINITIONS', () => {
             type: 'select',
             values: ['system', 'full', 'reduced'],
         });
+    });
+
+    /** What may stop a script starts at the value of the factory, and the person raises it. */
+    it('offers how long a script may take and how big a body it receives', () => {
+        expect(SCRIPT_PREFERENCES).toMatchObject([
+            { key: 'scripts.maxSeconds', defaultValue: '5', values: ['5', '10', '30', '60'] },
+            { key: 'scripts.maxBodyMb', defaultValue: '2', values: ['2', '5', '10', '25'] },
+        ]);
+        expect(PREFERENCE_DEFINITIONS).toEqual(expect.arrayContaining([...SCRIPT_PREFERENCES]));
+        expect(new Set(SCRIPT_PREFERENCES.map(({ section }) => section))).toEqual(
+            new Set(['scripts']),
+        );
     });
 
     it('carries the groups of the interface, the editor and the past, each in a section of its own', () => {

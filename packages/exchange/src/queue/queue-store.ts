@@ -1,5 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 
+import { nextStart } from '../card/lib/next-start.js';
+
 type QueueState = {
     /** The card was put away; the status line brings it back. */
     hidden: boolean;
@@ -7,6 +9,8 @@ type QueueState = {
     line: string | null;
     /** The documents of each start that lands away: the first to land opens its workspace. */
     opening: readonly ReadonlySet<string>[];
+    /** When the last start was, against the other cards of the corner. */
+    since: number;
 };
 
 type QueueActions = {
@@ -23,6 +27,7 @@ export const queueStore = createStore<QueueActions & QueueState>()((set) => ({
     hidden: false,
     line: null,
     opening: [],
+    since: 0,
     flip: () => {
         set((state) => ({ hidden: !state.hidden }));
     },
@@ -33,6 +38,7 @@ export const queueStore = createStore<QueueActions & QueueState>()((set) => ({
         set((state) => ({
             hidden: false,
             line: null,
+            since: nextStart(),
             opening: landsElsewhere ? [...state.opening, new Set(ids)] : state.opening,
         }));
     },

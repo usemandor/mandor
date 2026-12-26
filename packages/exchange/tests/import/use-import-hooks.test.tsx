@@ -116,9 +116,9 @@ describe('the way documents are added (useImportAdd)', () => {
         act(() => {
             result.current.add('files');
         });
-        await answers[0]?.(failure('import-too-large', 'too large'));
+        await answers[0]?.(success({ added: null, over: 1024 }));
 
-        expect(result.current.refused).toBe('import-too-large');
+        expect(result.current.refused).toEqual({ over: 1024 });
         expect(result.current.asking).toEqual([]);
 
         act(() => {
@@ -126,6 +126,10 @@ describe('the way documents are added (useImportAdd)', () => {
         });
 
         expect(result.current.refused).toBeNull();
+
+        await answers[1]?.(failure('unknown', 'broke'));
+
+        expect(result.current.refused).toEqual({ code: 'unknown' });
     });
 
     it('adds nothing to a collection while no workspace is open', () => {

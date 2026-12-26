@@ -8,7 +8,7 @@ import {
     type InteropScope,
 } from '@mandor/interop-core';
 import type { ImportProblem } from '@mandor/ipc';
-import { readListed, type PickedFile } from '@mandor/store-fs';
+import { readListed, type PickedFile, type PickLimits } from '@mandor/store-fs';
 
 import { faultOf, problemOf } from './problem-of.js';
 import { readInThread } from './read-import.js';
@@ -22,7 +22,12 @@ export type DocumentRead =
     | { kind: 'unknown' }
     | { kind: 'unreadable'; problem: ImportProblem };
 
-export type DocumentReadRequest = { source: DocumentSource; scope: InteropScope };
+export type DocumentReadRequest = {
+    source: DocumentSource;
+    scope: InteropScope;
+    /** What a file may weigh as it is opened: it may have grown since it was listed. */
+    limits: PickLimits;
+};
 
 /** What crosses back: the answer, and where a fault nobody expected was thrown, for the log. */
 export type DocumentReadReply = DocumentRead & { fault?: string | undefined };
@@ -32,13 +37,13 @@ const TOP = 4096;
 
 type Document = { files: InteropFile[]; chosen: boolean };
 
-async function opened(source: DocumentSource): Promise<Document> {
+async function opened({ source, limits }: DocumentReadRequest): Promise<Document> {
     if ('text' in source) {
         return { files: [{ path: source.name, text: source.text }], chosen: true };
     }
 
     return {
-        files: await readListed(source.files),
+        files: await readListed(source.files, limits),
         chosen: source.files.some((file) => file.chosen),
     };
 }
@@ -97,10 +102,10 @@ async function readWith(
  */
 export async function answerDocument(
     formats: readonly InteropFormat[],
-    { source, scope }: DocumentReadRequest,
+    request: DocumentReadRequest,
 ): Promise<DocumentReadReply> {
     try {
-        const document = await opened(source);
+        const document = await opened(request);
         const format = formats.find((listed) => listed.sniff(document.files));
 
         return format === undefined
@@ -108,7 +113,7 @@ export async function answerDocument(
             : await readWith(
                   format,
                   document.files,
-                  format.ownWorkspace === true ? 'workspace' : scope,
+                  format.ownWorkspace === true ? 'workspace' : request.scope,
               );
     } catch (error) {
         return { kind: 'unreadable', problem: problemOf(error), fault: faultOf(error) };

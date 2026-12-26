@@ -47,12 +47,16 @@ export { collectionWriteItemRequestSchema } from './collection/collection-write-
 export { collectionRenameRequestSchema } from './collection/collection-rename.js';
 export { collectionReorderRequestSchema } from './collection/collection-reorder.js';
 export {
+    type CollectionPart,
+    collectionPartRequestSchema,
+    collectionPartResultSchema,
     collectionTreeRequestSchema,
     collectionTreeResultSchema,
 } from './collection/collection-tree.js';
 export {
     collectionSearchRequestSchema,
     collectionSearchResultSchema,
+    type CollectionSearchFound,
     type CollectionSearchHit,
 } from './collection/collection-search.js';
 
@@ -285,6 +289,10 @@ export {
     type ScriptsSwitchState,
 } from './script/scripts-approval.js';
 export {
+    scriptsConfigureRequestSchema,
+    type ScriptsConfigureRequest,
+} from './script/scripts-configure.js';
+export {
     SCRIPT_PREVIEW_CHARS,
     scriptsClearVariablesRequestSchema,
     scriptsDropVariableRequestSchema,
@@ -351,6 +359,16 @@ export {
 } from './ws/ws-activity.js';
 export { localEndOf, operationEndOf, type LocalEnd } from './ws/operation-end.js';
 export type { WsArea } from './ws/ws-area.js';
+export {
+    wsActivityConfigureRequestSchema,
+    type WsActivityConfigureRequest,
+} from './ws/ws-activity-configure.js';
+export type { LimitsArea } from './bridge/limits-area.js';
+export {
+    limitsConfigureRequestSchema,
+    type LimitsConfigureRequest,
+} from './limits/limits-configure.js';
+export { largestLimit } from './limits/limit-value.js';
 export { wsCloseRequestSchema, type WsCloseRequest } from './ws/ws-close.js';
 export { wsOpenRequestSchema, type WsOpenRequest } from './ws/ws-open.js';
 export { wsRetryNowRequestSchema, type WsRetryNowRequest } from './ws/ws-retry-now.js';
@@ -391,7 +409,6 @@ export type { RecordArea } from './record/record-area.js';
 
 export {
     BODY_WINDOW_BYTES,
-    FORMAT_BYTES,
     requestBodyReadRequestSchema,
     requestBodyReadResultSchema,
     type BodyWindow,

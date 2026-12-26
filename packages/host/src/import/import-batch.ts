@@ -1,11 +1,12 @@
 import { collectionHomes, type ImportWay, type InteropScope } from '@mandor/interop-core';
 import type { Language } from '@mandor/i18n';
 import { newId } from '@mandor/schema';
-import { listEnvironments, standingCollections } from '@mandor/store-fs';
 
 import { createCopyNames, type CopyName } from './copy-names.js';
 import type { TrayEntry } from './import-tray.js';
+import { madeOnce } from './made-once.js';
 import { askedAgain, type LandingTarget } from './new-workspace.js';
+import { createStandings, type Standings } from './standings.js';
 
 /** What a document is planned with: the collections it writes over and the names of its copies. */
 export type Prepared = { homes: readonly string[]; copyName: CopyName };
@@ -42,34 +43,19 @@ type Group = {
     taken: () => Promise<Set<string>>;
 };
 
-/** Made once, when first asked for. What could not be made is made again the next time. */
-function madeOnce<T>(make: () => Promise<T>): () => Promise<T> {
-    let made: Promise<T> | undefined;
-
-    return () => {
-        made ??= make().catch((error: unknown) => {
-            made = undefined;
-
-            throw error;
-        });
-
-        return made;
-    };
-}
-
 /** A workspace that is not there yet, or cannot be read, holds no name. */
 async function namesIn(
     root: string,
     { workspaceId, creating }: LandingTarget,
+    standings: Standings,
 ): Promise<Set<string>> {
     if (creating !== undefined) {
         return new Set();
     }
 
-    const collections = await standingCollections(root, workspaceId);
-    const { environments } = await listEnvironments(root, workspaceId);
+    const standing = await standings(root, workspaceId).collections();
 
-    return new Set([...collections, ...environments].map(({ name }) => name));
+    return new Set(standing.map(({ name }) => name));
 }
 
 /** The folder that was picked, or else the first document, names the workspace of a batch. */
@@ -139,6 +125,7 @@ async function homesOf(
     root: string,
     workspaceId: string,
     placed: readonly Placed[],
+    standings: Standings,
 ): Promise<Homes> {
     const arriving = placed.filter(
         (each) =>
@@ -150,7 +137,7 @@ async function homesOf(
         (entry.arrivals?.collections ?? []).map((each) => ({ ...each, document: entry.row.id })),
     );
 
-    return collectionHomes(collections, await standingCollections(root, workspaceId));
+    return collectionHomes(collections, await standings(root, workspaceId).collections());
 }
 
 /**
@@ -165,6 +152,7 @@ export function batchJobs(
     const targetOf = targetsOf(starting, earlier);
     const placed = starting.map((each) => ({ ...each, target: targetOf(each.entry) }));
     const groups = new Map<string, Group>();
+    const standings = createStandings();
 
     function groupOf({ entry, target }: Placed): Group {
         const { root } = entry.origin;
@@ -173,12 +161,12 @@ export function batchJobs(
             homes: madeOnce(async () => {
                 await settled();
 
-                return homesOf(root, target.workspaceId, placed);
+                return homesOf(root, target.workspaceId, placed, standings);
             }),
             taken: madeOnce(async () => {
                 await settled();
 
-                return namesIn(root, target);
+                return namesIn(root, target, standings);
             }),
         };
 

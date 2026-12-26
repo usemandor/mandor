@@ -1,7 +1,13 @@
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { inTurn, readItem, standingCollections, writeItem } from '@mandor/store-fs';
+import {
+    inTurn,
+    readCollectionTree,
+    readItem,
+    standingCollections,
+    writeItem,
+} from '@mandor/store-fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureFormat } from '../interop/fixture-format.js';
@@ -115,6 +121,22 @@ describe('writing the documents of the list', () => {
         await expect(readFile(note, 'utf8')).resolves.toBe('mine');
     });
 
+    it('leaves the collections in the order of the list, whatever each one weighs', async () => {
+        const heavy = Array.from({ length: 200 }, (_, each) => `https://a.test/${String(each)}`);
+
+        await desk.add({
+            'a.json': documentText('First', heavy),
+            'b.json': documentText('Second'),
+            'c.json': documentText('Third'),
+            'd.json': documentText('Fourth'),
+        });
+        await desk.start();
+
+        const { nodes } = await readCollectionTree(repo.root(), 'shop');
+
+        expect(nodes.map((node) => node.name)).toEqual(['First', 'Second', 'Third', 'Fourth']);
+    });
+
     it('brings a document in again the way it was asked', async () => {
         const text = documentText('Orders', ['https://a.test']);
 
@@ -216,6 +238,26 @@ describe('writing the documents of the list', () => {
 
         expect(row?.landed?.workspaceId).not.toBe('shop');
         await expect(collections(row?.landed?.workspaceId)).resolves.toEqual(['Whole']);
+    });
+
+    it('puts a new collection and a whole workspace together while a save has the turn', async () => {
+        const saving = Promise.withResolvers<undefined>();
+        const saved = inTurn(repo.root(), () => saving.promise);
+
+        desk = deskOf(repo.root(), { ...fixtureFormat, ownWorkspace: true });
+        await desk.add({ 'one.json': documentText('Whole', ['https://a.test']) }, SHOP_DOOR);
+
+        const landing = desk.start();
+
+        await vi.waitFor(() => {
+            expect(desk.imports.tray.rows()).toMatchObject([
+                { state: 'running', written: { done: 2, total: 2 } },
+            ]);
+        });
+        saving.resolve(undefined);
+        await saved;
+
+        await expect(landing).resolves.toMatchObject([{ state: 'done' }]);
     });
 
     it('does not bring back a workspace or an origin that is gone', async () => {

@@ -38,6 +38,15 @@ function mountFlow(onClose: () => void = vi.fn(), scope: InteropScope = 'workspa
     });
 }
 
+/** The write goes once the dialog has drawn the press, so the act waits a turn. */
+async function press(result: ReturnType<typeof mountFlow>['result']): Promise<void> {
+    await act(() => {
+        result.current.save();
+
+        return Promise.resolve();
+    });
+}
+
 beforeEach(() => {
     shellStore.getState().setActiveWorkspace('personal');
     vi.spyOn(bridge.export, 'outline').mockResolvedValue(
@@ -58,10 +67,10 @@ describe('useExportFlow', () => {
             format: 'asyncapi',
             scope: 'workspace',
         });
-        expect(result.current.name).toBe('Pasarela');
-        expect(result.current.nodes.map((node) => node.id)).toEqual(['collection/0']);
-        expect([...result.current.chosen]).toEqual(['collection/0/item/0']);
-        expect(result.current.busy).toBeNull();
+        expect(result.current.top.label).toBe('Pasarela');
+        expect(result.current.top.children.map((node) => node.label)).toEqual(['Pedidos']);
+        expect(result.current.chosen.size).toBe(1);
+        expect(result.current.reading).toBe(false);
     });
 
     it('saves what was just typed before it asks main for what there is', async () => {
@@ -99,9 +108,7 @@ describe('useExportFlow', () => {
             await result.current.load();
         });
 
-        await act(async () => {
-            await result.current.save();
-        });
+        await press(result);
 
         expect(write).toHaveBeenCalledWith({
             workspaceId: 'personal',
@@ -123,18 +130,17 @@ describe('useExportFlow', () => {
             await result.current.load();
         });
 
-        await act(async () => {
-            await result.current.save();
-        });
+        await press(result);
 
         expect(onClose).not.toHaveBeenCalled();
         expect(result.current.chosen.size).toBe(1);
     });
 
-    it('writes nothing when the user cleared every mark', async () => {
+    it('writes nothing and closes when the user cleared every mark', async () => {
         // The spy outlives the test that made it: what earlier tests wrote is not this one's.
         const write = vi.spyOn(bridge.export, 'write').mockClear();
-        const { result } = mountFlow();
+        const onClose = vi.fn();
+        const { result } = mountFlow(onClose);
 
         await act(async () => {
             await result.current.load();
@@ -144,11 +150,34 @@ describe('useExportFlow', () => {
             result.current.choose(new Set());
         });
 
-        await act(async () => {
-            await result.current.save();
-        });
+        await press(result);
 
         expect(write).not.toHaveBeenCalled();
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps nothing of what it read once it goes, by what it wrote or by its X', async () => {
+        vi.spyOn(bridge.export, 'write').mockResolvedValue(success({ path: '/tmp/pasarela.yaml' }));
+        const { result } = mountFlow();
+
+        await act(async () => {
+            await result.current.load();
+        });
+        await press(result);
+
+        expect(result.current.top.children).toEqual([]);
+
+        await act(async () => {
+            await result.current.load();
+        });
+
+        expect(result.current.top.children).toHaveLength(1);
+
+        act(() => {
+            result.current.close();
+        });
+
+        expect(result.current.top.children).toEqual([]);
     });
 
     it('starts on the first format of the app', () => {
@@ -174,9 +203,7 @@ describe('useExportFlow', () => {
             collection: 'pedidos',
         });
 
-        await act(async () => {
-            await result.current.save();
-        });
+        await press(result);
 
         expect(write).toHaveBeenLastCalledWith({
             workspaceId: 'personal',
@@ -205,12 +232,13 @@ describe('useExportFlow', () => {
             await result.current.load('pedidos');
         });
 
-        expect(result.current.nodes.map(({ label }) => label)).toEqual([
+        expect(result.current.top.children.map(({ label }) => label)).toEqual([
             'Servers',
             'Docs',
-            'Pedidos',
+            'registrarPedido',
+            'consultarPedido',
         ]);
-        expect([...result.current.chosen]).toEqual(['environment/local', 'collection/0/item/0']);
+        expect(result.current.chosen.size).toBe(2);
     });
 
     it('reads the outline again, on the same collection, when another format is chosen', async () => {

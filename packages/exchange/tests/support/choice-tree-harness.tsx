@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { vi } from 'vitest';
 
 import { ChoiceTree } from '../../src/choice/components/tree/ChoiceTree.js';
+import { useChoiceView } from '../../src/choice/hooks/useChoiceView.js';
 import type { ChoiceNode } from '../../src/choice/lib/choice-state.js';
 
 import { AppProviders } from './providers.js';
@@ -12,10 +13,10 @@ function node(id: string, children: ChoiceNode[] = [], reason?: string): ChoiceN
     return { children, icon: null, id, label: id, reason };
 }
 
-const NODES = [
+const TOP = node('Everything', [
     node('queues', [], 'the protocol "mqtt" has no transport'),
     node('shop', [node('orders', [node('place'), node('cancel')]), node('health')]),
-];
+]);
 
 export const ALL = ['place', 'cancel', 'health'];
 
@@ -28,18 +29,18 @@ type HarnessProps = {
 
 function Harness({ initial, loading = false, onChange, withLeft = false }: HarnessProps) {
     const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set(initial));
+    const view = useChoiceView(TOP);
 
     return (
         <ChoiceTree
             chosen={chosen}
             label="What would enter"
             loading={loading}
-            nodes={NODES}
             onChange={(next) => {
                 onChange();
                 setChosen(next);
             }}
-            title="Everything"
+            view={view}
         >
             {withLeft ? <span>Format</span> : null}
         </ChoiceTree>
@@ -74,7 +75,7 @@ export function unfold(name: string): void {
 
 /** The filter is a line of editable text: typing is setting its text and telling it so. */
 export function typeFilter(value: string): void {
-    const field = screen.getByRole('searchbox', { name: 'Filter by name' });
+    const field = screen.getByRole('searchbox', { name: 'Filter' });
 
     field.textContent = value;
     fireEvent.input(field);

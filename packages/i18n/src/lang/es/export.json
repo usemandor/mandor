@@ -1,9 +1,11 @@
 {
     "beside": {
+        "connections": "Conexiones",
         "docs": "Docs",
+        "environments": "Entornos",
         "servers": "Servidores"
     },
-    "cancel": "Cancelar",
+    "close": "Cerrar",
     "collection": "Exportar…",
     "export": "Exportar",
     "formatChosen": "Formato: {{format}}",
@@ -68,8 +70,28 @@
         "tagsDropped": "{{format}} no tiene tags: los de este request no salen",
         "workspaceNameDropped": "{{format}} no tiene sitio para el nombre de un workspace"
     },
+    "run": {
+        "count": "{{done, number}} de {{total, number}}",
+        "discard": "Descartar",
+        "done": "Exportado",
+        "failed": "Sin exportar",
+        "globals": "Globales",
+        "hide": "Ocultar",
+        "list": "Documentos",
+        "progress": "Avance de la exportación",
+        "retry": "Reintentar {{name}}",
+        "rowDone": "Exportado",
+        "rowRunning": "Exportando",
+        "rowWaiting": "En espera",
+        "started_one": "Exportando {{count, number}} documento",
+        "started_other": "Exportando {{count, number}} documentos",
+        "stop": "Detener",
+        "stopped": "Detenido",
+        "working": "Exportando",
+        "workingCount": "Exportando {{done, number}} de {{total, number}}"
+    },
     "saved": "Documento exportado",
     "settings": "Ajustes y variables",
-    "title": "Exportar un documento",
+    "title": "Exportar",
     "tree": "Lo que va a salir"
 }

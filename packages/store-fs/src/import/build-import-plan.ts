@@ -1,14 +1,19 @@
 import {
     importPlan,
     leaveOutUnstored,
+    placesInScope,
     resourcesInScope,
+    sourceKey,
+    withFreeRoutes,
+    withNamesApart,
     type FolderSetting,
+    type ImportHalf,
     type ImportPlan,
     type ImportPlanEntry,
+    type ImportResource,
     type InteropRead,
     type InteropScope,
     type StorableKind,
-    type withFreeRoutes,
 } from '@mandor/interop-core';
 import { newId } from '@mandor/schema';
 
@@ -27,36 +32,28 @@ export type ImportKeeps = {
 /** What a plan is built against, besides the document. */
 export type ImportPlanAsk = ImportKeeps & {
     scope: InteropScope;
+    /** One half of the document alone, for the halves that land apart; all of it without. */
+    half?: ImportHalf | undefined;
     /** The workspace the plan is compared with; none compares with nothing, as a new one. */
     workspaceId?: string | undefined;
     /** Takes the values of the secrets the document brings, which the plan carries blank. */
     held: HeldSecrets;
-    /** The collections of the workspace compared with; without them, all of them. */
+    /** The collections of the workspace compared with; all of them without. */
     collections?: readonly string[] | undefined;
-    /** What is done to the resources once what stands is known, before they are compared. */
-    arrange?: BuildImportArrange | undefined;
+    /** What the document is asked to come in as, such as a copy of itself; as it is without. */
+    as?: ((resources: readonly ImportResource[]) => readonly ImportResource[]) | undefined;
 };
-
-/** Moves or drops resources in the light of what stands, as `withFreeRoutes` does. */
-export type BuildImportArrange = typeof withFreeRoutes;
 
 /** An import ready to be read and accepted: the name the document gave itself, and its plan. */
 export type BuiltImportPlan = { name: string; plan: ImportPlan };
 
-function asBrought(resources: Parameters<BuildImportArrange>[0]) {
+function asItIs(resources: readonly ImportResource[]): readonly ImportResource[] {
     return resources;
 }
 
-/**
- * A document that brings nothing but variables has no other home than the workspace, whatever
- * door it came in through.
- */
-export function reachOf({ resources }: InteropRead, scope: InteropScope): InteropScope {
-    const onlyVariables =
-        resources.length > 0 &&
-        resources.every(({ place }) => place === 'environment' || place === 'globals');
-
-    return onlyVariables ? 'workspace' : scope;
+/** Who a document speaks for: what any of them wrote before and it carries no more is a removal. */
+function sourcesOf(resources: readonly ImportResource[]): ReadonlySet<string> {
+    return new Set(resources.map(({ origin }) => sourceKey(origin)));
 }
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */
@@ -85,32 +82,39 @@ function docsNamedAsStored(plan: ImportPlan): ImportPlan {
 /**
  * The whole difference a document read would make in a workspace, without touching disk. What
  * the document holds that the app keeps no place for stays in the plan, unmarked and with its
- * reason; a global the origin already has with another value says it keeps that value. The plan
- * may travel where a secret may not, so their values stay behind in `held`.
+ * reason; a global the origin already has with another value says it keeps that value. Nothing
+ * that stands is in the way: what meets a name or a route of someone else's takes another. The
+ * plan may travel where a secret may not, so their values stay behind in `held`.
  */
 export async function buildImportPlan(
     root: string,
     read: InteropRead,
     ask: ImportPlanAsk,
 ): Promise<BuiltImportPlan> {
-    const { workspaceId, stores, folderSettings, held, arrange = asBrought } = ask;
-    const existing =
-        workspaceId === undefined
-            ? []
-            : await existingResourcesOf(root, workspaceId, ask.collections);
-    const reach = reachOf(read, ask.scope);
-
+    const { workspaceId, stores, folderSettings, held, as = asItIs } = ask;
     // The scope cuts both sides of the diff: what the document brings beyond it is not written,
     // and what the workspace holds beyond it is not a removal.
-    const standing = resourcesInScope(existing, reach);
-    const brought = resourcesInScope(holdSecrets(read.resources, held), reach);
-    const plan = importPlan(arrange(brought, standing), standing, newId);
+    const standing =
+        workspaceId === undefined
+            ? []
+            : await existingResourcesOf(root, workspaceId, {
+                  places: placesInScope(ask.scope, ask.half),
+                  collections: ask.collections,
+              });
+    const arriving = as(resourcesInScope(read.resources, ask.scope, ask.half));
+    const placed = withFreeRoutes(withNamesApart(arriving, standing, read.name), standing);
+    // Held once each resource is where it will be written, which is how its values are found again.
+    const brought = holdSecrets(placed, held);
+    const plan = importPlan(brought, standing, newId, sourcesOf(read.resources));
+    const globals = brought.some(({ place }) => place === 'globals')
+        ? (await readGlobals(root)).variables
+        : [];
 
     return {
         name: read.name,
         plan: withGlobalClashes(
             docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings)),
-            (await readGlobals(root)).variables,
+            globals,
         ),
     };
 }

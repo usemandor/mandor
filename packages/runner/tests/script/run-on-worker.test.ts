@@ -86,7 +86,7 @@ describe('a worker that breaks the protocol', () => {
         const finished = await run('huge-error');
 
         expect(failure(finished)).toMatchObject({ errorName: 'Violation' });
-        expect(failure(finished).message).toContain('1048576 bytes');
+        expect(failure(finished).message).toContain('bigger than 1 MB');
         expect(finished.reuse).toBe(false);
     });
 
@@ -94,7 +94,7 @@ describe('a worker that breaks the protocol', () => {
         const finished = await run('multibyte');
 
         expect(failure(finished)).toMatchObject({ errorName: 'Violation' });
-        expect(failure(finished).message).toContain('1048576 bytes');
+        expect(failure(finished).message).toContain('bigger than 1 MB');
         expect(finished.reuse).toBe(false);
     });
 });

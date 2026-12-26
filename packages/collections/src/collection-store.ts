@@ -20,6 +20,7 @@ type CollectionActions = {
     setError: (error: ErrorCode | null) => void;
     /** Puts a tree on screen; `treeOf` names its workspace when it is one that was read. */
     setNodes: (nodes: CollectionNode[], treeOf?: string) => void;
+    setReading: (reading: boolean) => void;
     setRenaming: (path: string | null) => void;
     setSelected: (paths: readonly string[]) => void;
 };
@@ -130,6 +131,9 @@ function actionsFor(set: CollectionStoreApi['setState']): CollectionActions {
                 treeOf: treeOf ?? null,
                 selected: state.selected.filter((path) => holdsRow(nodes, path)),
             }));
+        },
+        setReading: (reading) => {
+            set({ reading });
         },
         nameJustMade: (path) => {
             set({ justMade: true, renaming: path });

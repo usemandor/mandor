@@ -1,5 +1,6 @@
 export { PreferenceRows } from './components/dialog/PreferenceRows.js';
 export { SettingsDialog } from './components/dialog/SettingsDialog.js';
+export { useLimitBytes } from './hooks/useLimitBytes.js';
 export { usePreferenceValue } from './hooks/usePreferenceValue.js';
 export { useSettingsInheritance } from './hooks/useSettingsInheritance.js';
 export { PreferencesApplication } from './preferences-application.js';

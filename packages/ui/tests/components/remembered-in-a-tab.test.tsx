@@ -109,6 +109,7 @@ describe('what the reader set, over a tab that covers it and goes', () => {
             <HexView
                 bytes={new Uint8Array([1, 2])}
                 labels={labels}
+                limit={16}
                 modelKey="frame"
                 onCopy={() => undefined}
             />,

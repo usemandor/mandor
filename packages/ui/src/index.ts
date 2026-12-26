@@ -6,6 +6,7 @@ export { Badge } from './components/indicator/Badge.js';
 export { CARD_LINE_HEIGHT } from './components/card/card-line-height.js';
 export { CardLink } from './components/card/CardLink.js';
 export { CornerCard } from './components/card/CornerCard.js';
+export { CornerStack } from './components/card/CornerStack.js';
 export { ProgressLine } from './components/indicator/ProgressLine.js';
 export { Breadcrumbs, type BreadcrumbsField } from './components/panel/Breadcrumbs.js';
 export { Button, type ButtonVariant } from './components/button/Button.js';
@@ -162,6 +163,8 @@ export { TooltipProvider } from './components/tooltip/TooltipProvider.js';
 export { Tree } from './components/tree/Tree.js';
 export type { TreeLine } from './components/tree/tree-line.js';
 export { TreeRow } from './components/row/TreeRow.js';
+export { RowNote } from './components/row/RowNote.js';
+export { TreeRowIndent } from './components/row/TreeRowIndent.js';
 export { walkWithin } from './components/row/walk-options.js';
 export { WindowButton } from './components/button/WindowButton.js';
 export { Workbench } from './components/layout/Workbench.js';
@@ -190,7 +193,6 @@ export { CodeEditor, type CodeEditorHandle } from './components/editor/CodeEdito
 export type { EditorView } from './editor/monaco/mount-editor.js';
 export { DiffCodeEditor } from './components/editor/DiffCodeEditor.js';
 export { HexView } from './components/editor/HexView.js';
-export { HEX_DUMP_BYTES } from './editor/hex-dump.js';
 export { SchemaIssues } from './components/editor/SchemaIssues.js';
 export type { SchemaIssueRow } from './editor/schema-issue-list.js';
 export { SchemaPane, type SchemaPaneHandle } from './components/editor/SchemaPane.js';
@@ -209,6 +211,7 @@ export {
     setCodePreferences,
     type CodePreferences,
 } from './editor/code-preferences.js';
+export { setDrawnMarkdownLimit } from './components/markdown/drawn-markdown-limit.js';
 export { withEscapesShown } from './editor/json-escapes.js';
 export { schemaLintOf } from './editor/schema-lint-of.js';
 export { valuePathOf } from './editor/value-path.js';
@@ -218,6 +221,7 @@ export { usePointerDrag } from './hooks/usePointerDrag.js';
 export { useWritingDirection, type WritingDirection } from './hooks/useWritingDirection.js';
 export { useRowWindow, type RowWindow } from './hooks/useRowWindow.js';
 export { useSchemaChecker } from './hooks/useSchemaChecker.js';
+export { useDelayedFlag } from './hooks/useDelayedFlag.js';
 export { useDraftState } from './hooks/useDraftState.js';
 export { useSettledValue } from './hooks/useSettledValue.js';
 export { useToast } from './hooks/useToast.js';

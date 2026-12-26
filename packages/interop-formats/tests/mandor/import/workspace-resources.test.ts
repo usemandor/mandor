@@ -1,4 +1,8 @@
-import { degradation, environmentFingerprint, fingerprintOf } from '@mandor/interop-core';
+import {
+    connectionClaimFingerprint,
+    degradation,
+    environmentFingerprint,
+} from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import { parseMandorDocument } from '../../../src/mandor/document/parse-mandor-document.js';
@@ -86,12 +90,7 @@ describe('workspaceResourcesOf', () => {
         });
         expect(connection?.fields).not.toHaveProperty('origin');
         expect(connection?.origin.fingerprint).toBe(
-            fingerprintOf({
-                name: 'Pedidos',
-                url: 'wss://api.test/ws',
-                transport: 'websocket',
-                headers: [],
-            }),
+            connectionClaimFingerprint('Pedidos', connection?.fields ?? {}),
         );
     });
 

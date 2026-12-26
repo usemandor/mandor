@@ -1,26 +1,17 @@
 import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.js';
 
 /**
- * The collections a format writes. A workspace that has environments, variables or WebSocket
- * connections but no collection still has to leave them somewhere: a format that keeps them
- * inside a collection gets one empty collection named after the workspace to carry them.
+ * The collections of a format that keeps everything inside one. With none leaving, an empty one
+ * named after the workspace carries its environments, its variables, its auth and its WebSocket
+ * connections; and when nothing of those leaves either, it is what the document has to say.
  */
-export function collectionsToWrite(data: WorkspaceData): readonly WorkspaceCollectionSource[] {
-    const carries =
-        data.environments.length > 0 ||
-        data.globals.length > 0 ||
-        data.connections.some((connection) => connection.transport === 'websocket');
-
-    if (data.collections.length === 0 && carries) {
-        return [
-            {
-                name: data.name,
-                settings: { variables: [], headers: [] },
-                folders: [],
-                items: [],
-            },
-        ];
+export function collectionsToWrite({
+    collections,
+    name,
+}: WorkspaceData): readonly WorkspaceCollectionSource[] {
+    if (collections.length > 0) {
+        return collections;
     }
 
-    return data.collections;
+    return [{ name, settings: { variables: [], headers: [] }, folders: [], items: [] }];
 }

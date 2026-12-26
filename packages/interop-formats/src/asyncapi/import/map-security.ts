@@ -1,23 +1,20 @@
-import { type InteropSecurityScheme, isRecord } from '@mandor/interop-core';
+import { firstNameThat, type InteropSecurityScheme, isRecord } from '@mandor/interop-core';
 
 import { stripParserNotes } from '../document/parser-notes.js';
 
+type Schemes = Record<string, InteropSecurityScheme>;
+
 /**
- * The security the document declares by name. The registry keeps `type` apart because it is what
- * says which kind of credential Mandor is being asked for; everything else rides as written.
+ * The security the document declares by name, and after it the schemes a server or an operation
+ * writes in place, each once. The registry keeps `type` apart because it is what says which kind
+ * of credential Mandor is being asked for; everything else rides as written.
  */
-export function securitySchemesOf(
-    raw: Record<string, unknown>,
-): Record<string, InteropSecurityScheme> {
-    const declared = rawAt(raw, 'components', 'securitySchemes');
+export function securitySchemesOf(raw: Record<string, unknown>): Schemes {
+    const schemes: Schemes = {};
 
-    if (declared === undefined) {
-        return {};
-    }
-
-    const schemes: Record<string, InteropSecurityScheme> = {};
-
-    for (const [name, value] of Object.entries(declared)) {
+    for (const [name, value] of Object.entries(
+        recordAt(recordAt(raw, 'components'), 'securitySchemes'),
+    )) {
         const scheme = schemeOf(value);
 
         if (scheme !== undefined) {
@@ -25,7 +22,22 @@ export function securitySchemesOf(
         }
     }
 
+    for (const scheme of schemesInPlace(raw)) {
+        if (nameOfScheme(scheme, schemes) === undefined) {
+            // The type is the word a person knows it by.
+            schemes[firstNameThat(scheme.type, (name) => !Object.hasOwn(schemes, name))] = scheme;
+        }
+    }
+
     return schemes;
+}
+
+/** What the servers and the operations of 3.x ask for in place. One of 2.x only names a scheme. */
+function schemesInPlace(raw: Record<string, unknown>): InteropSecurityScheme[] {
+    return ['servers', 'operations']
+        .flatMap((kind) => Object.values(recordAt(raw, kind)))
+        .flatMap((asking) => (isRecord(asking) ? asking['security'] : []))
+        .flatMap((requirement) => schemeOf(requirement) ?? []);
 }
 
 function schemeOf(value: unknown): InteropSecurityScheme | undefined {
@@ -80,37 +92,20 @@ function namesOfRequirement(
         return entries.map(([name]) => name);
     }
 
-    const named = Object.entries(schemes).find(([, scheme]) => sameScheme(scheme, requirement));
+    const scheme = schemeOf(requirement);
 
-    return [named === undefined ? anonymous : named[0]];
+    return [(scheme === undefined ? undefined : nameOfScheme(scheme, schemes)) ?? anonymous];
 }
 
-function sameScheme(scheme: InteropSecurityScheme, requirement: object): boolean {
-    const clean = stripParserNotes(requirement);
+/** The name the registry holds a scheme by, whoever wrote it. */
+function nameOfScheme(scheme: InteropSecurityScheme, schemes: Schemes): string | undefined {
+    const written = JSON.stringify(scheme);
 
-    if (!isRecord(clean) || clean['type'] !== scheme.type) {
-        return false;
-    }
-
-    const extras: Record<string, unknown> = { ...clean };
-
-    delete extras['type'];
-
-    return JSON.stringify(extras) === JSON.stringify(scheme.extras);
+    return Object.keys(schemes).find((name) => JSON.stringify(schemes[name]) === written);
 }
 
-function rawAt(
-    raw: Record<string, unknown>,
-    first: string,
-    second: string,
-): Record<string, unknown> | undefined {
-    const nested = raw[first];
+function recordAt(node: Record<string, unknown>, key: string): Record<string, unknown> {
+    const value = node[key];
 
-    if (!isRecord(nested)) {
-        return undefined;
-    }
-
-    const leaf = nested[second];
-
-    return isRecord(leaf) ? leaf : undefined;
+    return isRecord(value) ? value : {};
 }

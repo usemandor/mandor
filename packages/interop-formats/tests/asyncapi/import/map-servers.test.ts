@@ -87,6 +87,27 @@ describe('serversOf', () => {
     });
 });
 
+describe('the address of a server of 3.x', () => {
+    it.each([
+        [{ host: 'a.test' }, 'wss://a.test'],
+        [{ host: 'a.test', pathname: '' }, 'wss://a.test'],
+        [{ host: 'a.test/' }, 'wss://a.test/'],
+        [{ host: 'a.test', pathname: '/' }, 'wss://a.test/'],
+        [{ host: 'a.test:443', pathname: '/v1/' }, 'wss://a.test:443/v1/'],
+    ])('is read of %j as it is written: %s', async (place, url) => {
+        const { document, raw } = await parseAsyncapiDocument(
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                info: { title: 't', version: '1' },
+                servers: { uno: { ...place, protocol: 'wss' } },
+                channels: {},
+            }),
+        );
+
+        expect(serversOf(document, raw, {})[0]?.url).toBe(url);
+    });
+});
+
 describe('rawNamed', () => {
     it('reads a named entry with the spelling of the document', () => {
         expect(rawNamed({ servers: { prod: { host: 'x' } } }, 'servers', 'prod')).toEqual({

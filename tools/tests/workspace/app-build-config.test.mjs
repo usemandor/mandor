@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
 import { appBuildConfig } from '../../workspace/app-build-config.mjs';
+import { libraryFiles } from '../../workspace/library-files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const APP_DIR = join(ROOT, 'apps/async');
@@ -43,15 +43,10 @@ describe('the build every Electron app shares (appBuildConfig)', () => {
         },
     );
 
-    /**
-     * The Bruno library requires `ohm-js`, whose file for bundlers holds a `default` alone: from
-     * there `grammar` is missing and every Bruno document fails, in the built app only.
-     */
-    it('takes the grammar library of Bruno from the file node loads, with its functions', () => {
+    it('takes the libraries of main from the files chosen for the programs of node', () => {
         const { main } = appBuildConfig({ appDir: APP_DIR, mainEntry: 'src/main/start-async.ts' });
-        const library = createRequire(import.meta.url)(main.resolve.alias['ohm-js']);
 
-        expect(library.grammar('Greeting { Exp = "hi" }').match('hi').succeeded()).toBe(true);
+        expect(main.resolve.alias).toBe(libraryFiles);
     });
 
     /** The text of a program stays in memory, at two bytes a letter if one is out of ASCII. */

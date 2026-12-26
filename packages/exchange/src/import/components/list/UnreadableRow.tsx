@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { RowLabel, TreeRow } from '@mandor/ui';
 
-import { LineMark } from './LineMark.js';
+import { LineMark } from '../../../sheet/components/list/LineMark.js';
 
 /** The head of the documents that cannot be read, which has nothing to mark. */
 export function UnreadableRow() {

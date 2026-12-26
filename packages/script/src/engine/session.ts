@@ -22,6 +22,8 @@ export type RunOptions = {
     rescue?: string;
     /** How the guest talks to main to send a request; without it the guest has no way out. */
     link?: SendLink | undefined;
+    /** The memory the script may use; that of the factory when absent. */
+    memoryBytes?: number | undefined;
 };
 
 export type Session = {
@@ -239,7 +241,7 @@ export function newSession(wasm: WasmModule, runMs: number, options: RunOptions)
     const runtime = wasm.newRuntime();
     const clock = newGuestClock(runMs);
 
-    runtime.setMemoryLimit(SCRIPT_LIMITS.memoryBytes);
+    runtime.setMemoryLimit(options.memoryBytes ?? SCRIPT_LIMITS.memoryBytes);
     runtime.setMaxStackSize(SCRIPT_LIMITS.stackBytes);
     runtime.setInterruptHandler(() => clock.interrupt());
 

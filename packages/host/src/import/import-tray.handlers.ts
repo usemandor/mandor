@@ -182,12 +182,17 @@ async function addDocuments(
             return success({ added: null });
         }
 
-        const documents = await arrivingDocuments(arrival, formats, signal);
+        const arrived = await arrivingDocuments(arrival, formats, signal);
 
         signal.throwIfAborted();
-        tray.add(documents, request.value.door, repo.value);
 
-        return success({ added: documents.length });
+        if ('over' in arrived) {
+            return success({ added: null, over: arrived.over });
+        }
+
+        tray.add(arrived.documents, request.value.door, repo.value);
+
+        return success({ added: arrived.documents.length });
     } catch (error) {
         return signal.aborted ? success({ added: null }) : failureOf(error);
     }

@@ -114,7 +114,7 @@ function BreadcrumbsFieldStretch({ field }: { field: BreadcrumbsField }) {
         <input
             aria-current="page"
             aria-label={field.label}
-            className="h-field max-w-full min-w-0 rounded-md border border-transparent bg-transparent px-pad-control text-text-primary outline-none hover:border-border-hover"
+            className="h-field max-w-full rounded-md border border-transparent bg-transparent px-pad-control text-text-primary outline-none hover:border-border-hover"
             data-focus-frame=""
             data-part="breadcrumbs-field"
             onChange={(event) => {

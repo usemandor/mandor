@@ -48,11 +48,12 @@ describe('the request to add documents', () => {
         expect(importAddRequestSchema.safeParse(nowhere).success).toBe(false);
     });
 
-    it('answers how many rows, or null when the dialog was closed', () => {
-        const closed = { ok: true, value: { added: null } };
-
-        expect(importAddResultSchema.parse(closed)).toEqual(closed);
-    });
+    it.each([{ added: 3 }, { added: null }, { added: null, over: 1024 }])(
+        'answers how many rows, or why there is none (%j)',
+        (value) => {
+            expect(importAddResultSchema.parse({ ok: true, value })).toEqual({ ok: true, value });
+        },
+    );
 });
 
 describe('the requests over rows', () => {

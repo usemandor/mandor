@@ -4,7 +4,7 @@ import { clampText, type TextLimits } from '../../src/contract/clamp-text.js';
 import { byteLength } from '../../src/contract/utf8.js';
 import { lineOf, textOf } from '../support/line-of.js';
 
-const LIMITS: TextLimits = { lineBytes: 64, outputBytes: 400 };
+const LIMITS: TextLimits = { lineBytes: 64, consoleBytes: 400 };
 
 function lines(count: number, size: number) {
     return Array.from({ length: count }, () => ({ level: 'log' as const, text: 'x'.repeat(size) }));
@@ -88,7 +88,7 @@ describe('clampText', () => {
     });
 
     it('counts one line and one case as one each', () => {
-        const tight: TextLimits = { lineBytes: 64, outputBytes: 10 };
+        const tight: TextLimits = { lineBytes: 64, consoleBytes: 10 };
         const result = clampText(lines(1, 20), [{ name: 'x'.repeat(20), passed: true }], tight);
 
         expect(result.notes).toEqual([
@@ -98,7 +98,7 @@ describe('clampText', () => {
 
     it('keeps a notice without values as it came, and counts its code against the output', () => {
         const notice = { level: 'warn' as const, notice: 'note-cut' as const };
-        const tight: TextLimits = { lineBytes: 64, outputBytes: byteLength('note-cut') };
+        const tight: TextLimits = { lineBytes: 64, consoleBytes: byteLength('note-cut') };
 
         expect(clampText([notice], [], tight)).toEqual({ logs: [notice], tests: [], notes: [] });
         expect(clampText([notice, notice], [], tight).notes).toEqual([

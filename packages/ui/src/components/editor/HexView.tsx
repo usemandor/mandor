@@ -2,7 +2,6 @@ import { useMemo, type ReactNode } from 'react';
 
 import {
     DEFAULT_HEX_ROW_WIDTH,
-    HEX_DUMP_BYTES,
     hexDump,
     hexRowWidthOf,
     HEX_ROW_WIDTHS,
@@ -25,6 +24,8 @@ type HexViewLabels = {
 type HexViewProps = {
     bytes: Uint8Array;
     labels: HexViewLabels;
+    /** How many bytes are dumped at most; the owner says how much was left out. */
+    limit: number;
     /** The document, not the view: the dump of one frame is kept under its own key. */
     modelKey: string;
     /** Puts the dump on the clipboard. Who mounts the view can tell a refusal; this cannot. */
@@ -41,17 +42,17 @@ const WIDTH_OPTIONS = HEX_ROW_WIDTHS.map((width) => ({
  * bytes a line carries, whether what they spell is printed beside them, and the whole dump on
  * the clipboard — the menu of the editor copies the selection, which is a line of a protocol
  * nobody reads by hand. What the band decides is the view's, not the frame's: the bytes are what
- * arrived, and nothing here writes them. Only the first megabyte of them is dumped.
+ * arrived, and nothing here writes them.
  */
-export function HexView({ bytes, labels, modelKey, onCopy }: HexViewProps): ReactNode {
+export function HexView({ bytes, labels, limit, modelKey, onCopy }: HexViewProps): ReactNode {
     const [bytesPerRow, setBytesPerRow] = useRemembered<HexRowWidth>(
         `hex-width:${modelKey}`,
         DEFAULT_HEX_ROW_WIDTH,
     );
     const [text, setText] = useRemembered(`hex-text:${modelKey}`, true);
     const dump = useMemo(
-        () => hexDump(bytes.subarray(0, HEX_DUMP_BYTES), { ascii: text, bytesPerRow }),
-        [bytes, bytesPerRow, text],
+        () => hexDump(bytes.subarray(0, limit), { ascii: text, bytesPerRow }),
+        [bytes, bytesPerRow, limit, text],
     );
 
     return (

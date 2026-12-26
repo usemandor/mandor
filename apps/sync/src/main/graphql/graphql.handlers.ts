@@ -1,11 +1,12 @@
-import { INTROSPECTION_QUERY, MAX_SCHEMA_BYTES } from '@mandor/graphql';
-import type { HandlerIpc } from '@mandor/host';
+import { INTROSPECTION_QUERY } from '@mandor/graphql';
+import { schemaBytesInForce, type HandlerIpc } from '@mandor/host';
 import {
     CHANNELS,
     failure,
     graphqlSchemaReadRequestSchema,
     success,
     type Channel,
+    type Err,
     type GraphqlIntrospectRequest,
     type GraphqlSchemaKept,
     type Result,
@@ -48,11 +49,28 @@ type Work<T> = (
 /**
  * The request as the question of its schema: a POST of the introspection query to its url. The
  * body on screen is not part of the question, and an undefined variable in it must not refuse it.
+ * Nor is the largest answer the request takes: a schema has a limit of its own.
  */
 function questionOf(input: GraphqlIntrospectRequest): Omit<HttpSendRequest, 'sendId'> {
+    const request = httpSendOf(input.request);
     const body = { type: 'graphql' as const, query: INTROSPECTION_QUERY, variables: '' };
+    const settings = { ...request.settings, maxResponseSizeMiB: 0 };
 
-    return { ...input, request: { ...httpSendOf(input.request), method: 'POST', body } };
+    return { ...input, request: { ...request, method: 'POST', body, settings } };
+}
+
+/**
+ * Why a question failed. Asking a server for its schema is a query: it writes nothing, cut or
+ * not. An answer over the size went past the limit of the schemas, never past one of the request.
+ */
+function failureOfQuestion(error: unknown, { sendReasonOf }: SendDeps['transport']): Err {
+    const failed = failureOfSend(error, sendReasonOf, { writes: false });
+
+    if (failed.error.code !== 'request-too-large') {
+        return failed;
+    }
+
+    return failure('graphql-schema-too-large', failed.error.message);
 }
 
 async function keyOf(
@@ -91,14 +109,15 @@ const introspect: Work<GraphqlSchemaKept> = async (context, input, signal) => {
         return key;
     }
 
+    const limit = schemaBytesInForce();
     const dispatched = await dispatchItem(
         context,
         questionOf(input),
         {
             // Nothing names a schema spilled to disk, so nothing would remove it: past the most
             // main reads, the question dies instead, and no byte of it is kept.
-            spillThresholdBytes: MAX_SCHEMA_BYTES + 1,
-            maxResponseBytes: MAX_SCHEMA_BYTES,
+            spillThresholdBytes: limit + 1,
+            maxResponseBytes: limit,
         },
         signal,
     );
@@ -148,8 +167,7 @@ export function registerGraphqlHandlers(ipc: HandlerIpc, deps: QuestionDeps): ()
 
                 return await work(context, input, controller.signal);
             } catch (error) {
-                // Asking a server for its schema is a query: it writes nothing, cut or not.
-                return failureOfSend(error, deps.transport.sendReasonOf, { writes: false });
+                return failureOfQuestion(error, deps.transport);
             } finally {
                 inflight.delete(controller);
             }

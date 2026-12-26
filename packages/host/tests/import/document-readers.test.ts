@@ -1,35 +1,50 @@
 import { fileURLToPath } from 'node:url';
 import type { Worker } from 'node:worker_threads';
 
-import { describe, expect, it } from 'vitest';
+import { MIB_BYTES } from '@mandor/schema';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-    createDocumentReaders,
-    WORKER_LIMITS,
-    type DocumentReaders,
-} from '../../src/import/document-readers.js';
+import { createDocumentReaders, type DocumentReaders } from '../../src/import/document-readers.js';
 import { ImportCancelledError } from '../../src/import/import-cancelled-error.js';
 import type { DocumentRead } from '../../src/import/serve-document-reads.js';
+import { limitsInForce, setLimitsInForce } from '../../src/limits/limits-in-force.js';
 import { holdMain } from '../support/hold-main.js';
 
 const SCRIPT = fileURLToPath(new URL('./fixtures/scripted-document-worker.mjs', import.meta.url));
 
-/** Short enough for a test to wait it out; long enough for a worker to start and answer. */
-const LIMITS = { timeMs: 3_000, memoryMb: 32 };
+/** Little enough for a document of a test to go past it. */
+const MEMORY_MB = 32;
 
 const NEVER = new AbortController().signal;
 
 function readers(size = 3, onFault?: (fault: string) => void): DocumentReaders {
-    return createDocumentReaders(SCRIPT, { limits: LIMITS, size, ...(onFault && { onFault }) });
+    return createDocumentReaders(SCRIPT, {
+        memoryMb: MEMORY_MB,
+        size,
+        ...(onFault && { onFault }),
+    });
 }
 
 function read(of: DocumentReaders, name: string, signal = NEVER): Promise<DocumentRead> {
-    return of.read({ name, text: '' }, 'workspace', signal);
+    return of.read({ source: { name, text: '' }, bytes: 0 }, 'workspace', signal);
 }
 
 function threadOf(answer: DocumentRead): string {
     return answer.kind === 'read' ? answer.read.name : answer.kind;
 }
+
+function readFor(seconds: number): void {
+    setLimitsInForce({ ...limitsInForce(), importReadSeconds: seconds });
+}
+
+// Short enough for a test to wait it out; long enough for a worker to start and answer.
+beforeEach(() => {
+    readFor(3);
+});
+
+afterEach(() => {
+    setLimitsInForce(null);
+});
 
 describe('the workers that read documents', () => {
     it('reads ten others with three threads while one hangs its reader', async () => {
@@ -106,7 +121,9 @@ describe('the workers that read documents', () => {
     });
 
     it('says a document that swells past the memory of a worker', async () => {
-        const pool = createDocumentReaders(SCRIPT, { limits: { timeMs: 120_000, memoryMb: 32 } });
+        readFor(120);
+
+        const pool = readers();
 
         await expect(read(pool, 'swells')).resolves.toEqual({
             kind: 'unreadable',
@@ -114,8 +131,24 @@ describe('the workers that read documents', () => {
         });
     }, 120_000);
 
+    it('reads a heavy document alone, in a thread with memory for its weight', async () => {
+        const pool = readers(1);
+        const heavy = { source: { name: 'ceiling', text: '' }, bytes: 40 * 1024 * 1024 };
+        const [before, alone, after, last] = await Promise.all([
+            read(pool, 'a'),
+            pool.read(heavy, 'workspace', NEVER),
+            read(pool, 'b'),
+            read(pool, 'c'),
+        ]);
+
+        expect(Number(threadOf(alone))).toBeGreaterThanOrEqual(200);
+        // The one that waited gave its memory back, and the next is not read by either.
+        expect(threadOf(after)).not.toBe(threadOf(before));
+        expect(threadOf(last)).toBe(threadOf(after));
+    });
+
     it('fails the document of a reader that does not start', async () => {
-        const pool = createDocumentReaders(`${SCRIPT}.gone`, { limits: LIMITS });
+        const pool = createDocumentReaders(`${SCRIPT}.gone`);
 
         await expect(read(pool, 'a')).resolves.toMatchObject({ problem: { code: 'failed' } });
     });
@@ -166,7 +199,23 @@ describe('the workers that read documents', () => {
         expect(faults).toEqual(['TypeError\n    at parse']);
     });
 
-    it('gives a real document a minute and a gigabyte by default', () => {
-        expect(WORKER_LIMITS).toEqual({ timeMs: 60_000, memoryMb: 1024 });
+    it('gives a document a gigabyte, and the weight and the time chosen in the settings', async () => {
+        const pool = createDocumentReaders(SCRIPT);
+
+        setLimitsInForce({ ...limitsInForce(), importFileMb: 500 });
+
+        const [ceiling, limits] = await Promise.all([read(pool, 'ceiling'), read(pool, 'limits')]);
+
+        expect(Number(threadOf(ceiling))).toBeGreaterThanOrEqual(1024);
+        expect(threadOf(limits)).toBe(
+            JSON.stringify({ fileBytes: 500 * MIB_BYTES, totalBytes: 1024 * MIB_BYTES }),
+        );
+
+        readFor(1);
+
+        await expect(read(pool, 'hangs')).resolves.toEqual({
+            kind: 'unreadable',
+            problem: { code: 'too-slow' },
+        });
     });
 });

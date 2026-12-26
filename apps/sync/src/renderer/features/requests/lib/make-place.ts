@@ -17,7 +17,7 @@ export async function makePlace(
     const made = await bridge.collections.create({ name, parent, workspaceId });
 
     if (made.ok) {
-        await loadCollection(workspaceId);
+        await loadCollection(workspaceId, [made.value]);
     }
 
     return made;

@@ -1,3 +1,4 @@
+import { useLimitBytes } from '@mandor/prefs';
 import { useSchemaChecker, useSettledValue } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
 import { useMemo } from 'react';
@@ -11,7 +12,8 @@ export function usePayloadBreaks(message: HeldMessage, resource: string): Templa
     const checked = useSchemaChecker();
     const { payload, payloadType } = message;
     const schema = message.schema ?? '';
-    const json = payloadLanguage(payloadType, payload) === 'jsonc';
+    const limit = useLimitBytes('limits.formatMb');
+    const json = payloadLanguage(payloadType, payload, limit) === 'jsonc';
     const written = useMemo(() => ({ payload, schema }), [payload, schema]);
     // Parsing a body of megabytes at every key lagged the typing.
     const settled = useSettledValue(written, resource);

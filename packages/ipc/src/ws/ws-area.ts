@@ -1,6 +1,7 @@
 import type { Unsubscribe } from '../bridge/core-bridge.js';
 import type { GraphqlSchemaKept } from '../graphql/graphql-schema-kept.js';
 import type { Empty, Result } from '../result/result.js';
+import type { WsActivityConfigureRequest } from './ws-activity-configure.js';
 import type { WsActivityPush } from './ws-activity.js';
 import type { WsCloseRequest } from './ws-close.js';
 import type { WsGraphqlSchemaRequest } from './ws-graphql-schema.js';
@@ -17,6 +18,8 @@ import type { WsStatePush } from './ws-state.js';
  * lives. Only Async serves it, so it sits beside its channels and not in the core.
  */
 export type WsArea = {
+    /** Hands over the weight of activity the person chose to keep of each connection. */
+    configureActivity: (input: WsActivityConfigureRequest) => Promise<Result<Empty>>;
     open: (input: WsOpenRequest) => Promise<Result<Empty>>;
     send: (input: WsSendRequest) => Promise<Result<Empty>>;
     close: (input: WsCloseRequest) => Promise<Result<Empty>>;

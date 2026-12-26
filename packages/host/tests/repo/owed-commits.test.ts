@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { inTurn, openStage } from '@mandor/store-fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createImportHistory } from '../../src/import/import-history.js';
+import { createImportHistory, type ImportHistory } from '../../src/import/import-history.js';
 import { closeOriginRuntime, openOriginRuntime } from '../../src/origin/origin-runtime.js';
 import { importedGroups } from '../../src/repo/imported-leftovers.js';
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
@@ -26,6 +26,9 @@ const repo = tempRepo();
 const COLLECTIONS = 'workspaces/shop/collections';
 const LISTING = 'workspaces/shop/collections/collections.yaml';
 const logger = { log: vi.fn(), flush: () => Promise.resolve() };
+
+/** What a commit asks of git, which starts a process for every command. */
+const GIT_DONE = { timeout: 10_000 };
 
 function runtimeHome(): { userDataDir: string; repo: string } {
     const { userDataDir, id } = runtimeOrigin(repo);
@@ -175,27 +178,64 @@ describe('what a landed document owes the history', () => {
         });
     });
 
-    it('is committed behind the landing, until closed', async () => {
-        const history = createImportHistory(logger);
-        const home = runtimeHome();
+    describe('by an import', () => {
+        /** What the history says once whoever asked for the repo before this has had it. */
+        async function subjects(): Promise<string[]> {
+            await inTurn(repo.root(), () => Promise.resolve(), { behind: true });
 
-        history.owe(repo.root(), {
-            paths: await landed('a'),
-            change: { kind: 'import-document', name: 'a' },
-            home,
-        });
-        await vi.waitFor(async () => {
-            await expect(repo.dirty()).resolves.toBe('');
+            return repo.subjects();
+        }
+
+        async function oweTo(history: ImportHistory, name: string): Promise<void> {
+            history.owe(repo.root(), {
+                paths: await landed(name),
+                change: { kind: 'import-document', name },
+                home: runtimeHome(),
+            });
+        }
+
+        it('waits while documents are written: git never holds back the next one', async () => {
+            const history = createImportHistory(logger);
+
+            history.writing(true);
+            await oweTo(history, 'a');
+            await oweTo(history, 'b');
+            await expect(subjects()).resolves.toEqual(['init repo']);
+
+            history.writing(false);
+            await vi.waitFor(async () => {
+                await expect(repo.dirty()).resolves.toBe('');
+            }, GIT_DONE);
+            await expect(subjects()).resolves.toEqual([
+                'import document b',
+                'import document a',
+                'init repo',
+            ]);
         });
 
-        history.close();
-        history.owe(repo.root(), {
-            paths: await landed('b'),
-            change: { kind: 'import-document', name: 'b' },
-            home,
+        it('gives way to documents that come meanwhile, and goes on after them', async () => {
+            const history = createImportHistory(logger);
+
+            await oweTo(history, 'a');
+            history.writing(false);
+            history.writing(true);
+            await expect(subjects()).resolves.toEqual(['init repo']);
+
+            history.writing(false);
+            await vi.waitFor(async () => {
+                await expect(subjects()).resolves.toEqual(['import document a', 'init repo']);
+            }, GIT_DONE);
         });
 
-        await expect(repo.subjects()).resolves.toEqual(['import document a', 'init repo']);
+        it('stays for the next opening once closed', async () => {
+            const history = createImportHistory(logger);
+
+            await oweTo(history, 'a');
+            history.close();
+            history.writing(false);
+
+            await expect(subjects()).resolves.toEqual(['init repo']);
+        });
     });
 });
 

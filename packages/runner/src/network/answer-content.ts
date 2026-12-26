@@ -10,31 +10,38 @@ import {
 
 import { charsetOf } from '@mandor/schema';
 
-import { BODY_LIMIT, bodyTooLarge } from './bounded-body.js';
+import { bodyTooLarge } from './bounded-body.js';
 
-/** A body that stops before its end still gives what it carried, and none unpacks past the limit. */
-const ZLIB = { finishFlush: constants.Z_SYNC_FLUSH, maxOutputLength: BODY_LIMIT };
-const BROTLI = { finishFlush: constants.BROTLI_OPERATION_FLUSH, maxOutputLength: BODY_LIMIT };
+/** A body that stops before its end still gives what it carried. */
+const ZLIB = { finishFlush: constants.Z_SYNC_FLUSH };
+const BROTLI = { finishFlush: constants.BROTLI_OPERATION_FLUSH };
 
 /** The method a zlib header names in the low half of its first byte: deflate. */
 const ZLIB_METHOD = 0x08;
 
+/** None unpacks past the limit. */
+type UnpackLimit = { maxOutputLength: number };
+
 /** `deflate` is the zlib format, and many servers send the bare stream instead. */
-function inflated(bytes: Uint8Array): Promise<Uint8Array> {
+function inflated(bytes: Uint8Array, limit: UnpackLimit): Promise<Uint8Array> {
     const wrapped = ((bytes[0] ?? 0) & 0x0f) === ZLIB_METHOD;
 
-    return promisify(wrapped ? inflate : inflateRaw)(bytes, ZLIB);
+    return promisify(wrapped ? inflate : inflateRaw)(bytes, { ...ZLIB, ...limit });
 }
 
-type Unpack = (bytes: Uint8Array) => Promise<Uint8Array>;
+function gunzipped(bytes: Uint8Array, limit: UnpackLimit): Promise<Uint8Array> {
+    return promisify(gunzip)(bytes, { ...ZLIB, ...limit });
+}
+
+type Unpack = (bytes: Uint8Array, limit: UnpackLimit) => Promise<Uint8Array>;
 
 /** A map, not an object: the names come from the server, and `constructor` is no encoding. */
 const UNPACK_OF = new Map<string, Unpack>([
-    ['gzip', (bytes) => promisify(gunzip)(bytes, ZLIB)],
-    ['x-gzip', (bytes) => promisify(gunzip)(bytes, ZLIB)],
+    ['gzip', gunzipped],
+    ['x-gzip', gunzipped],
     ['deflate', inflated],
-    ['br', (bytes) => promisify(brotliDecompress)(bytes, BROTLI)],
-    ['zstd', (bytes) => promisify(zstdDecompress)(bytes, { maxOutputLength: BODY_LIMIT })],
+    ['br', (bytes, limit) => promisify(brotliDecompress)(bytes, { ...BROTLI, ...limit })],
+    ['zstd', (bytes, limit) => promisify(zstdDecompress)(bytes, limit)],
 ]);
 
 /** The most codings undone for one answer, the bound curl and undici keep. */
@@ -59,18 +66,22 @@ function stepsOf(encoding: string): Unpack[] {
 }
 
 /** Unpacking past the limit reads as any answer past it. */
-function unpackFailure(error: unknown): unknown {
+function unpackFailure(error: unknown, maxBytes: number): unknown {
     const { code } = error as { code?: unknown };
 
     if (code === 'ERR_BUFFER_TOO_LARGE') {
-        return bodyTooLarge();
+        return bodyTooLarge(maxBytes);
     }
 
     return error;
 }
 
 /** The body of an answer with its `content-encoding` undone, under the limit of an answer. */
-export async function unpacked(bytes: Uint8Array, encoding: string | null): Promise<Uint8Array> {
+export async function unpacked(
+    bytes: Uint8Array,
+    encoding: string | null,
+    maxBytes: number,
+): Promise<Uint8Array> {
     let content = bytes;
 
     for (const unpack of stepsOf(encoding ?? '')) {
@@ -78,8 +89,8 @@ export async function unpacked(bytes: Uint8Array, encoding: string | null): Prom
             return content;
         }
 
-        content = await unpack(content).catch((error: unknown) => {
-            throw unpackFailure(error);
+        content = await unpack(content, { maxOutputLength: maxBytes }).catch((error: unknown) => {
+            throw unpackFailure(error, maxBytes);
         });
     }
 

@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { ChevronDownIcon, FileCodeIcon } from '@mandor/icons';
+import { ChevronDownIcon } from '@mandor/icons';
 import { Button, Menu, MenuContent, MenuItem, MenuTrigger } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
@@ -20,9 +20,16 @@ type ExportFormatMenuProps = {
     value: string;
 };
 
+/** A select of the app in the shape of a button: bordered, over the ground of what holds it. */
+const SELECT_BOX = [
+    'h-control w-37 shrink-0 justify-between',
+    'border-border-strong bg-transparent aria-expanded:border-border-hover',
+    'enabled:hover:border-border-hover enabled:hover:bg-transparent enabled:active:bg-transparent',
+].join(' ');
+
 /**
- * The format the document leaves in: a button of one size that says the chosen one and opens the
- * list with it in bold, at the left of the line above the tree. Whoever draws it leaves it out
+ * The format the document leaves in: a box of one width that says the chosen one and opens the
+ * list with it in bold, at the left of the band above the tree. Whoever draws it leaves it out
  * when there is one format only: nothing to ask, and the filter then takes the whole line.
  */
 export function ExportFormatMenu({ formats, onChange, value }: ExportFormatMenuProps): ReactNode {
@@ -34,16 +41,13 @@ export function ExportFormatMenu({ formats, onChange, value }: ExportFormatMenuP
             <MenuTrigger>
                 <Button
                     aria-label={messages('formatChosen', { format: chosen.label })}
-                    className="h-field w-32 justify-between"
+                    className={SELECT_BOX}
                     data-part="export-format"
                     size="sm"
                     variant="secondary"
                 >
-                    <span className="flex min-w-0 items-center gap-gap-icon-text">
-                        <FileCodeIcon size="sm" />
-                        <span className="truncate">{chosen.label}</span>
-                    </span>
-                    <ChevronDownIcon size="sm" />
+                    <span className="truncate">{chosen.label}</span>
+                    <ChevronDownIcon size="xs" />
                 </Button>
             </MenuTrigger>
             <MenuContent fitTrigger="start">

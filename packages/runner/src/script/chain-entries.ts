@@ -49,11 +49,11 @@ async function verdictOf(
     return approved ? 'approved' : 'unapproved';
 }
 
-/** A script nobody approved, with its text while the texts shown so far fit in an output. */
+/** A script nobody approved, with its text while the texts shown so far fit in a console. */
 function skip(sorting: Sorting, entry: ChainEntry): void {
     const { name, level, event, source } = entry;
     const bytes = Buffer.byteLength(source);
-    const fits = sorting.shown + bytes <= SCRIPT_LIMITS.outputBytes;
+    const fits = sorting.shown + bytes <= SCRIPT_LIMITS.consoleBytes;
 
     sorting.shown += fits ? bytes : 0;
     sorting.skipped.push({ name, level, event, bytes, ...(fits ? { source } : {}) });

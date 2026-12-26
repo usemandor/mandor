@@ -1,5 +1,4 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { updateConfigureRequestSchema } from '@mandor/ipc';
 import { textDirectionOf } from '@mandor/schema';
 import { bridge, fireAndForget } from '@mandor/shell';
 import { setTextZoom, TextDirection, watchTextZoom } from '@mandor/ui';
@@ -7,8 +6,11 @@ import { useEffect, useLayoutEffect, type PropsWithChildren } from 'react';
 
 import { EditorRailPreferences } from './EditorRailPreferences.js';
 import { useAppliedCodePreferences } from './hooks/useAppliedCodePreferences.js';
+import { useAppliedLimits } from './hooks/useAppliedLimits.js';
 import { useAppliedTabPreferences } from './hooks/useAppliedTabPreferences.js';
 import { useInstallChannel } from './hooks/useInstallChannel.js';
+import { useScriptLimitsInMain } from './hooks/useScriptLimitsInMain.js';
+import { useUpdatesInMain } from './hooks/useUpdatesInMain.js';
 import { usePreferences } from './preferences-context.js';
 import { readTextZoom, writeTextZoom } from './text-zoom-storage.js';
 import { useAppliedTheme } from './theme/useAppliedTheme.js';
@@ -22,12 +24,13 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
     const density = values['appearance.density'];
     const motion = values['appearance.motion'];
     const { source, theme } = useAppliedTheme();
-    const mode = values['updates.mode'];
-    const channel = values['updates.channel'];
 
     useAppliedTabPreferences(values);
     useAppliedCodePreferences(values);
+    useAppliedLimits(values);
     useInstallChannel(writePreference);
+    useScriptLimitsInMain(values);
+    useUpdatesInMain(values);
 
     // The size the reader left the text at comes back with the window, before its first paint, and
     // is kept at every change. It belongs to the window for as long as it is open: deps stay empty.
@@ -101,16 +104,6 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
             root.removeAttribute('dir');
         };
     }, [language, direction]);
-
-    // Main looks for versions by itself and cannot read the settings, which live in this window:
-    // it is told what the person chose once the window is up and at every change.
-    useEffect(() => {
-        const choice = updateConfigureRequestSchema.safeParse({ mode, channel });
-
-        if (choice.success) {
-            fireAndForget(bridge.update.configure(choice.data));
-        }
-    }, [mode, channel]);
 
     return (
         <MessagesProvider preferences={{ language }}>

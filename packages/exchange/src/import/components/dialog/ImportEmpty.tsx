@@ -1,10 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import { Icon } from '@mandor/icons';
-import type { ErrorCode } from '@mandor/ipc';
 import { Button } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
-import type { Asking, ImportSource } from '../../hooks/useImportAdd.js';
+import type { Asking, ImportRefusal, ImportSource } from '../../hooks/useImportAdd.js';
 import { ImportRefused } from './ImportRefused.js';
 
 type ImportEmptyProps = PropsWithChildren<{
@@ -13,7 +12,7 @@ type ImportEmptyProps = PropsWithChildren<{
     formats: readonly string[];
     onAdd: (from: ImportSource) => void;
     /** Why the last documents let go here were not taken. */
-    refused: ErrorCode | null;
+    refused: ImportRefusal | null;
 }>;
 
 /**
@@ -65,7 +64,7 @@ export function ImportEmpty({ asking, children, formats, onAdd, refused }: Impor
 /** What can be let go here, or why what was let go was not taken: one line for either. */
 function DropFormats({ formats, refused }: Pick<ImportEmptyProps, 'formats' | 'refused'>) {
     if (refused !== null) {
-        return <ImportRefused code={refused} />;
+        return <ImportRefused refused={refused} />;
     }
 
     return (

@@ -30,14 +30,16 @@ function kept(): Record<string, unknown> {
 }
 
 describe('the general section of the settings', () => {
-    it('opens with the language, then the interface, then the editor', () => {
+    it('opens with the interface, the language its first row, and then the editor', () => {
         renderGeneral();
 
+        const group = screen.getByRole('region', { name: 'Interface' });
+
         expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
-            'Language',
             'Interface',
             'Editor',
         ]);
+        expect(within(group).getAllByRole('combobox')[0]).toHaveAccessibleName('Language');
     });
 
     it('keeps a switch turned in the interface group for the next window', () => {

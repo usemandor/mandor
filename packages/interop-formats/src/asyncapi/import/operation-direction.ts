@@ -3,28 +3,12 @@ import type { InteropDirection } from '@mandor/interop-core';
 
 /**
  * The document speaks from the application it describes; the collection speaks from Mandor. What the
- * described application sends is what Mandor receives, and the other way round. The parser hands
- * out the action with its own vocabulary per format version — `publish`/`subscribe` in 2.x,
- * `send`/`receive` in 3.x — so the two vocabularies land in one table and nothing reads a raw key.
+ * described application sends is what Mandor receives, and the other way round. Each version has its
+ * own words for it — an application sends what 2.x calls `subscribe`, the word for whoever listens to
+ * it, and 3.x calls `send` — so the parser is asked what the operation does and never how it is called.
  */
-const AS_THE_APPLICATION_SEES_IT: Record<string, InteropDirection | undefined> = {
-    publish: 'incoming',
-    send: 'incoming',
-    subscribe: 'outgoing',
-    receive: 'outgoing',
-};
-
 export function operationDirection(
-    operation: Pick<OperationInterface, 'action'>,
+    operation: Pick<OperationInterface, 'isSend'>,
 ): InteropDirection {
-    const action = operation.action();
-    const direction = AS_THE_APPLICATION_SEES_IT[action];
-
-    if (direction === undefined) {
-        throw new Error(
-            `the parser handed out the action "${action}" and nobody knows which way it flows`,
-        );
-    }
-
-    return direction;
+    return operation.isSend() ? 'incoming' : 'outgoing';
 }

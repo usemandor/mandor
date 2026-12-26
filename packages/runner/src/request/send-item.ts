@@ -12,9 +12,10 @@ import type { HttpSendRequest } from './http-send.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { scriptsBeforeSend, type SendScripts } from './request-scripts.js';
 import { httpResponseOf } from './response-of.js';
-import { responseText, scriptsOnResponse } from './response-scripts.js';
+import { responseBody, scriptsOnResponse } from './response-scripts.js';
 import { scriptOutputPush, type SendMarks } from './script-output-push.js';
 import type { ScriptsOutput, SendRun } from './send-chain.js';
+import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import type { SendObserver, SentRequest } from './send-event.js';
 import type { SyncTransport } from './sync-transport.js';
@@ -139,11 +140,17 @@ async function launchOnResponse(
     run: SendRun,
     trace: Trace & { response: HttpResponse },
 ): Promise<void> {
+    const { payloadBytes } = limitsOf(deps.scripts);
     const answered = {
         guard,
         sent: trace.sent,
         response: trace.response,
-        text: await responseText(trace.bodies, trace.response.body, declaredTypeOf(trace.response)),
+        body: await responseBody(
+            trace.bodies,
+            trace.response.body,
+            payloadBytes,
+            declaredTypeOf(trace.response),
+        ),
     };
     const running = scriptsOnResponse(deps, run, answered).then(
         (output) => {

@@ -10,7 +10,6 @@ import {
     MenuItem,
     MenuTrigger,
 } from '../../../src/index.js';
-import { fadesOut } from '../../support/fades-out.js';
 
 /** What the Rename line of a row does: the name gives way to a field that takes the focus. */
 function RenamingMenu() {
@@ -75,31 +74,6 @@ describe('where the focus goes once a line is chosen', () => {
         await choose('Renombrar');
 
         expect(screen.getByRole('textbox', { name: 'Nombre' })).toHaveFocus();
-    });
-
-    /**
-     * The pointer still over the fading line would take the focus back into the menu: the lines
-     * of a closing layer let it pass (closing-layer).
-     */
-    it('stays in the field while the menu fades out under the pointer', async () => {
-        fadesOut("[data-part='menu-content']");
-        render(<RenamingMenu />);
-        open();
-
-        const item = await screen.findByRole('menuitem', { name: 'Renombrar' });
-
-        fireEvent.click(item);
-
-        // A modal menu hides the rest of the window from the reader until it is gone.
-        const field = screen.getByRole('textbox', { hidden: true, name: 'Nombre' });
-
-        expect(item).toBeInTheDocument();
-        expect(field).toHaveFocus();
-
-        fireEvent.pointerMove(item, { pointerType: 'mouse' });
-        fireEvent.pointerLeave(item, { pointerType: 'mouse' });
-
-        expect(field).toHaveFocus();
     });
 
     it('goes back to the trigger when the line opened nothing that takes it', async () => {

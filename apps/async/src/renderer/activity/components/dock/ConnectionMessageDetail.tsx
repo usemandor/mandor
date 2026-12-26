@@ -1,5 +1,6 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
 import { useCopyText } from '@mandor/shell';
+import { useLimitBytes } from '@mandor/prefs';
 import { IconButton, useRemembered } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
@@ -29,10 +30,11 @@ type ChosenView = { entryId: string; view: FrameView };
 export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps): ReactNode {
     const record = entry.detail;
     const [chosen, setChosen] = useRemembered<ChosenView | null>('message-view', null);
+    const limit = useLimitBytes('limits.formatMb');
     // The dock draws again with every frame that crosses; reading a large one each time froze it.
     const format = useMemo(
-        () => frameFormat({ binary: record.binary, data: record.data }),
-        [record.binary, record.data],
+        () => frameFormat({ binary: record.binary, data: record.data }, limit),
+        [limit, record.binary, record.data],
     );
     const view = chosen?.entryId === entry.id ? chosen.view : defaultViewOf(format);
     // The row judged the frame when it was painted; the dock reads the same verdict.
@@ -68,6 +70,7 @@ export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps)
 function FrameCopy({ frame, view }: { frame: Frame; view: FrameView }) {
     const messages = useMessages('connections');
     const copy = useCopyText();
+    const limit = useLimitBytes('limits.formatMb');
 
     if (view === 'hex') {
         return null;
@@ -78,7 +81,7 @@ function FrameCopy({ frame, view }: { frame: Frame; view: FrameView }) {
             icon="copy"
             label={messages('editorCopy')}
             onClick={() => {
-                copy(frameText(frame, view));
+                copy(frameText(frame, view, limit));
             }}
             size="sm"
         />

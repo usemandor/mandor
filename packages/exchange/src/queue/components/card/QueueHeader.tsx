@@ -1,7 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import { IconButton } from '@mandor/ui';
-import type { ComponentType, MouseEvent } from 'react';
+import type { ComponentType } from 'react';
 
+import { CardHeader } from '../../../card/components/card/CardHeader.js';
+import { CardHideButton } from '../../../card/components/card/CardHideButton.js';
 import { useQueueActions } from '../../hooks/useQueueActions.js';
 import type { QueueStage, QueueView } from '../../lib/queue-view.js';
 import { queueStore } from '../../queue-store.js';
@@ -22,39 +24,29 @@ type QueueHeaderProps = {
 /** What the card is about, how far it has gone, and what can be done with the whole queue. */
 export function QueueHeader({ title, view }: QueueHeaderProps) {
     const messages = useMessages('import');
-    const { done, stage, total } = view;
+    const { stage } = view;
     const Actions = ACTIONS[stage];
+    const count = COUNTED[stage] ? messages('queue.count', view.count) : null;
 
     return (
-        <header
-            className="flex h-header shrink-0 items-center gap-gap-control ps-gap-group pe-pad-control"
-            data-part="queue-header"
-        >
-            <strong className="text-sm font-semibold">{title}</strong>
-            <span className="text-sm text-text-secondary tabular-nums">
-                {COUNTED[stage] ? messages('queue.count', { done, total }) : null}
-            </span>
-            <span className="ms-auto flex items-center gap-gap-tight">
-                <Actions />
-            </span>
-        </header>
+        <CardHeader count={count} title={title}>
+            <Actions />
+        </CardHeader>
     );
 }
 
-/** Puts the card away; the keyboard goes to the button that brings it back. */
 function HideAction() {
     const messages = useMessages('import');
 
-    function hide({ detail }: MouseEvent): void {
-        queueStore.getState().flip();
-
-        // Pressed with a key, the focus would be left nowhere.
-        if (detail === 0) {
-            document.querySelector<HTMLElement>('[data-part="queue-status"]')?.focus();
-        }
-    }
-
-    return <IconButton icon="chevron-down" label={messages('queue.hide')} onClick={hide} />;
+    return (
+        <CardHideButton
+            card="import"
+            label={messages('queue.hide')}
+            onHide={() => {
+                queueStore.getState().flip();
+            }}
+        />
+    );
 }
 
 function WorkingActions() {

@@ -31,6 +31,20 @@ describe('reading an OpenAPI import', () => {
         expect(urls.some((url) => url.includes('{{baseUrl}}'))).toBe(false);
     });
 
+    it('says on the collection what its scope leaves for the person, after what the document says', async () => {
+        const text = fixtureText('sample-3.1.yaml');
+        const read = await readFiles([{ path: 'shop.yaml', text }], 'collection');
+        const collection = read.resources.find(({ place }) => place === 'collection');
+
+        expect(collection?.degradations.map(({ code }) => code)).toEqual([
+            'circularSchema',
+            'sectionKept',
+            'sectionKept',
+            'onlyFirstServer',
+            'serverVariablesFilled',
+        ]);
+    });
+
     it('refuses what is not an OpenAPI document, saying why', async () => {
         await expect(
             readFiles([{ path: 'a.json', text: '[]' }], 'workspace'),

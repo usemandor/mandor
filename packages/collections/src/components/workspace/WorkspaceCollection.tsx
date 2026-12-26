@@ -4,10 +4,12 @@ import { useStore } from 'zustand';
 
 import { collectionStore } from '../../collection-store.js';
 import { loadCollection } from '../../lib/load-collection.js';
+import { CollectionsReading } from './CollectionsReading.js';
 
 /**
  * The collection of the open workspace, read once per workspace for as long as the window lives,
- * and the voice of what went wrong writing to it. It draws nothing.
+ * and the voice of what went wrong writing to it. All it draws is the word of a read that takes
+ * long, in the status line.
  *
  * The read does not belong to the section: a folded section unmounts its body, and a body that
  * read on mount emptied the tree on each unfold — the rows and every breadcrumb reading the tree
@@ -15,7 +17,7 @@ import { loadCollection } from '../../lib/load-collection.js';
  *
  * A file of the collection that changed on disk without the window is read again, folded or not.
  */
-export function WorkspaceCollection(): null {
+export function WorkspaceCollection() {
     const notifyFailure = useEffectEvent(useFailureToast());
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
     const error = useStore(collectionStore, (state) => state.error);
@@ -30,9 +32,13 @@ export function WorkspaceCollection(): null {
 
     useRepoChanged(
         (entity) => entity.area === 'collections' && entity.workspaceId === workspaceId,
-        () => {
+        (changes) => {
+            const paths = changes
+                .filter((entity) => entity.area === 'collections')
+                .map(({ path }) => path);
+
             if (workspaceId !== null) {
-                fireAndForget(loadCollection(workspaceId));
+                fireAndForget(loadCollection(workspaceId, paths));
             }
         },
     );
@@ -46,5 +52,5 @@ export function WorkspaceCollection(): null {
         collectionStore.getState().setError(null);
     }, [error]);
 
-    return null;
+    return <CollectionsReading />;
 }

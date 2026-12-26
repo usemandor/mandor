@@ -1,8 +1,11 @@
+import { MIB_BYTES } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import { IMPORT_FILE_BYTES } from '@mandor/interop-core';
-
 import { droppedDocuments } from '../../src/preload/dropped-documents.js';
+
+function weighing(name: string, bytes: number): File {
+    return Object.defineProperty(new File(['x'], name), 'size', { value: bytes });
+}
 
 /** Electron answers '' for a file it did not take from the disk. */
 function nowhere(): string {
@@ -28,13 +31,13 @@ describe('what was dropped, as main is told', () => {
         ]);
     });
 
-    it('sends the size of one too large to cross, rounded up', async () => {
-        const huge = new File(['x'], 'huge.har');
+    it('sends the size, rounded up, of one past the most an import can be set to take', async () => {
+        const most = 500 * MIB_BYTES;
+        const files = [weighing('most.har', most), weighing('huge.har', most + 1)];
 
-        Object.defineProperty(huge, 'size', { value: IMPORT_FILE_BYTES + 1 });
-
-        await expect(droppedDocuments([huge], nowhere)).resolves.toEqual([
-            { name: 'huge.har', megabytes: 257 },
+        await expect(droppedDocuments(files, nowhere)).resolves.toEqual([
+            { name: 'most.har', text: 'x' },
+            { name: 'huge.har', megabytes: 501 },
         ]);
     });
 });

@@ -92,7 +92,8 @@ describe('writing the servers of the document', () => {
     });
 
     it.each([
-        ['WS://ana:clave@a.test:8080/', { host: 'a.test:8080' }],
+        ['WS://ana:clave@a.test:8080/', { host: 'a.test:8080', pathname: '/' }],
+        ['ws://a.test', { host: 'a.test' }],
         ['ws://[::1]:8080#top', { host: '[::1]:8080' }],
         ['a.test/live', { host: 'a.test', pathname: '/live' }],
         ['', { host: '' }],

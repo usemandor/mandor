@@ -1,4 +1,5 @@
 import { answerDocument } from '@mandor/host/document-worker';
+import { PICK_LIMITS } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { ASYNC_FORMATS } from '../../../src/main/formats.js';
@@ -11,6 +12,7 @@ describe('the worker every import of Mandor Realtime reads in', () => {
         const reply = await answerDocument(ASYNC_FORMATS, {
             source: { name: 'pasarela.json', text: JSON.stringify(DOCUMENT) },
             scope: 'workspace',
+            limits: PICK_LIMITS,
         });
 
         expect(reply).toMatchObject({

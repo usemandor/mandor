@@ -1,11 +1,15 @@
 import { useMessages } from '@mandor/i18n';
 import type { InteropScope } from '@mandor/interop-core';
-import type { ErrorCode } from '@mandor/ipc';
 import { bridge, fireAndForget } from '@mandor/shell';
 import { Dialog, DialogBody } from '@mandor/ui';
 import { useEffect, useState, type PropsWithChildren } from 'react';
 
-import { useImportAdd, type Asking, type ImportSource } from '../../hooks/useImportAdd.js';
+import {
+    useImportAdd,
+    type Asking,
+    type ImportRefusal,
+    type ImportSource,
+} from '../../hooks/useImportAdd.js';
 import { useImportStart } from '../../hooks/useImportStart.js';
 import { useListedRows } from '../../hooks/useListedRows.js';
 import { ImportDialogContext } from '../../import-dialog-context.js';
@@ -101,7 +105,7 @@ type ImportContentProps = PropsWithChildren<{
     listed: boolean;
     onAdd: (from: ImportSource) => void;
     onFilter: (filter: string) => void;
-    refused: ErrorCode | null;
+    refused: ImportRefusal | null;
 }>;
 
 /** The list once there is something to list, and until then the place documents are let in. */

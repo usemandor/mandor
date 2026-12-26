@@ -5,7 +5,8 @@ export const HISTORY_MAX_ENTRIES = 500;
 export const HISTORY_MAX_AGE_DAYS = 30;
 
 /**
- * Bytes the stored bodies of a workspace's sends may hold. Past it the oldest sends that stored a
+ * Bytes the stored bodies of a workspace's sends may hold until the window says otherwise; the
+ * settings start at the same. Past it the oldest sends that stored a
  * body go, so a download repeated with other bytes each time cannot fill the disk; the sends whose
  * bodies stayed in their file are kept.
  */

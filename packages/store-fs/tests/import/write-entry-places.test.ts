@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { ImportPlanEntry } from '@mandor/interop-core';
+import type { ImportPlanEntry, ResourcePlace } from '@mandor/interop-core';
 
 import {
     createWorkspace,
@@ -52,7 +52,7 @@ function itemOf(itemKind: string | null): WritableEntry {
     };
 }
 
-function removalOf(place: 'environment' | 'workspace', route: string): ImportPlanEntry {
+function removalOf(place: ResourcePlace, route: string): ImportPlanEntry {
     return { class: 'removal', place, route, name: 'Prod', resource: null, selected: true };
 }
 
@@ -71,14 +71,18 @@ describe('writeEntry of a kind other than a message', () => {
     });
 });
 
-describe('removeEntry of an environment and of the workspace file', () => {
-    it('deletes the environment file', async () => {
-        await writeEnvironment(root, 'pasarela', { id: 'prod', name: 'Prod', variables: [] });
+describe('removeEntry of what stands beside the collections', () => {
+    it.each(['doc', 'environment', 'globals'] as const)(
+        'refuses to take away what is not of a document: %s',
+        async (place) => {
+            await writeEnvironment(root, 'pasarela', { id: 'prod', name: 'Prod', variables: [] });
 
-        await removeEntry(root, 'pasarela', removalOf('environment', 'prod'));
-
-        expect((await listEnvironments(root, 'pasarela')).environments).toEqual([]);
-    });
+            await expect(removeEntry(root, 'pasarela', removalOf(place, 'prod'))).rejects.toThrow(
+                /never removes prod/u,
+            );
+            expect((await listEnvironments(root, 'pasarela')).environments).toHaveLength(1);
+        },
+    );
 
     it('takes the auth and its origin out of the workspace file', async () => {
         await writeImportedWorkspace(

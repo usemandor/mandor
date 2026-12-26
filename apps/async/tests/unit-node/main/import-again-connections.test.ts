@@ -10,6 +10,7 @@ import {
     connectionFile,
     createWorkspace,
     listConnections,
+    PICK_LIMITS,
     updateConnection,
     writeRepoTree,
 } from '@mandor/store-fs';
@@ -59,6 +60,7 @@ async function planOf(document: string): Promise<ImportPlan> {
     const reply = await answerDocument(ASYNC_FORMATS, {
         source: { name: 'chat.yaml', text: document },
         scope: 'workspace',
+        limits: PICK_LIMITS,
     });
 
     if (reply.kind !== 'read') {

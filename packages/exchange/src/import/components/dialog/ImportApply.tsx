@@ -1,13 +1,13 @@
 import { useMessages } from '@mandor/i18n';
-import type { ErrorCode } from '@mandor/ipc';
 import { Button, DialogFooter } from '@mandor/ui';
 
+import type { ImportRefusal } from '../../hooks/useImportAdd.js';
 import { ImportRefused } from './ImportRefused.js';
 
 type ImportApplyProps = {
     onApply: () => void;
     /** Why the last documents added did not enter the list. */
-    refused: ErrorCode | null;
+    refused: ImportRefusal | null;
     shown: boolean;
     /** Whether it was pressed and waits for the last document to be read. */
     waiting: boolean;
@@ -27,7 +27,7 @@ export function ImportApply({ onApply, refused, shown, waiting }: ImportApplyPro
     return (
         <DialogFooter>
             <div className="me-auto min-w-0">
-                <ImportRefused code={refused} />
+                <ImportRefused refused={refused} />
             </div>
             <Button autoFocus loading={waiting} onClick={onApply} variant="primary">
                 {messages('import')}

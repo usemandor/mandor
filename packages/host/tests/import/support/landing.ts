@@ -5,12 +5,13 @@ import { dirname, join } from 'node:path';
 import { commitPaths } from '@mandor/git';
 import {
     collectionFingerprint,
+    environmentFingerprint,
     fingerprintOf,
     type ImportResource,
     type InteropFormat,
 } from '@mandor/interop-core';
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
-import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { createWorkspace, PICK_LIMITS, writeRepoTree } from '@mandor/store-fs';
 import { vi } from 'vitest';
 
 import { arrivingDocuments } from '../../../src/import/arriving-documents.js';
@@ -59,14 +60,23 @@ function request(sourceId: string, name: string, url: unknown): ImportResource {
     );
 }
 
-/** An environment a document brings besides its collection. */
-export function environment(sourceId: string, route: string): ImportResource {
-    const fields = { variables: [] };
+/** An environment a document brings besides its collection, with the values of its variables. */
+export function environment(
+    sourceId: string,
+    name: string,
+    values: Readonly<Record<string, string>> = {},
+): ImportResource {
+    const variables = Object.entries(values).map(([key, value]) => ({
+        name: key,
+        value,
+        enabled: true,
+        secret: false,
+    }));
 
     return resource(
         sourceId,
-        { place: 'environment', route, name: route, fields },
-        fingerprintOf(fields),
+        { place: 'environment', route: name.toLowerCase(), name, fields: { name, variables } },
+        environmentFingerprint({ name, variables }),
     );
 }
 
@@ -127,7 +137,8 @@ export function deskOf(root: string, format: InteropFormat = fixtureFormat): Des
             flush: () => Promise.resolve(),
         },
         readers: {
-            read: (source, scope) => answerDocument(formats, { source, scope }),
+            read: ({ source }, scope) =>
+                answerDocument(formats, { source, scope, limits: PICK_LIMITS }),
             close: () => Promise.resolve(),
         },
     });
@@ -159,13 +170,16 @@ export function deskOf(root: string, format: InteropFormat = fixtureFormat): Des
                 await writeFile(join(folder, name), text, 'utf8');
             }
 
-            const documents = await arrivingDocuments(
+            const arrived = await arrivingDocuments(
                 { paths: [folder], texts: [] },
                 formats,
                 new AbortController().signal,
             );
 
-            imports.tray.add(documents, door, { id: 'local', root });
+            imports.tray.add('over' in arrived ? [] : arrived.documents, door, {
+                id: 'local',
+                root,
+            });
 
             return settled();
         },

@@ -94,12 +94,12 @@ afterEach(() => {
     Reflect.deleteProperty(Element.prototype, 'scrollTo');
 });
 
-/** It runs QueueList, useQueueFollow, reach-from and queue-stop with more than a screenful. */
+/** It runs QueueList over CardList, useCardFollow, reach-from and queue-stop with more than a screenful. */
 describe('a queue longer than its card (QueueList)', () => {
     it('draws only the documents on screen, and says how many there are', async () => {
         await openMany([]);
 
-        const rows = allByPart('queue-row');
+        const rows = allByPart('card-row');
 
         expect(rows.length).toBeGreaterThan(8);
         expect(rows.length).toBeLessThan(60);
@@ -116,7 +116,7 @@ describe('a queue longer than its card (QueueList)', () => {
 
         expect(screen.getByText('Document 600')).toBeDefined();
 
-        fireEvent.wheel(byPart('queue-list'));
+        fireEvent.wheel(byPart('card-list'));
         await told([document(600, { state: 'done' }), document(700, { state: 'running' })]);
 
         expect(screen.queryByText('Document 700')).toBeNull();

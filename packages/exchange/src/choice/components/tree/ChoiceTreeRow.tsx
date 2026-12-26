@@ -1,11 +1,15 @@
-import { Icon, InfoIcon } from '@mandor/icons';
-import { Checkbox, MethodMark, RowLabel, Tooltip, TreeRow } from '@mandor/ui';
+import { CircleSlashIcon, Icon } from '@mandor/icons';
+import { Checkbox, cn, MethodMark, RowLabel, RowNote, TreeRow, TreeRowIndent } from '@mandor/ui';
+
+import { LineMark } from '../../../sheet/components/list/LineMark.js';
 import type { ChoiceNode, ChoiceState } from '../../lib/choice-state.js';
 
 type ChoiceTreeRowProps = {
     node: ChoiceNode;
     onToggle: () => void;
     state: ChoiceState;
+    /** The line that holds every other. */
+    top: boolean;
 };
 
 const CHECKED = {
@@ -14,35 +18,76 @@ const CHECKED = {
     unchecked: false,
 } as const satisfies Record<ChoiceState, boolean | 'indeterminate'>;
 
+const HEARD = {
+    checked: true,
+    mixed: 'mixed',
+    unchecked: false,
+} as const satisfies Record<ChoiceState, boolean | 'mixed'>;
+
 /**
  * One node of a choice, drawn as a line of the tree it sits in: the checkbox, the verb or the
- * glyph, and the name. A node that can never be chosen keeps its line, without a box, and says
- * why in a tooltip: the warning goes where the choice is made. A node that loses something on
- * the way in stays open to the choice and says so in the same place, with a quiet glyph.
+ * glyph, and the name. A node that can never be chosen keeps its line, with a vetoed glyph in the
+ * place of the box. Why it cannot, or what it loses on the way in, is said at the end of the line:
+ * the warning goes where the choice is made.
  *
  * Folding, and choosing with the keyboard or a press on a leaf, are the tree's. The checkbox is
  * the same choice under the pointer, and stays out of the tab order: the row is where the
  * tabulator lands, and a stop inside every row would walk the whole tree one box at a time.
  */
-export function ChoiceTreeRow({ node, onToggle, state }: ChoiceTreeRowProps) {
+export function ChoiceTreeRow({ node, onToggle, state, top }: ChoiceTreeRowProps) {
     const barred = node.reason !== undefined;
-    // What a tooltip says of the node: why it is barred, or else what it loses on the way in.
+    // Why a node is barred, or else what it loses on the way in.
     const words = node.reason ?? node.note ?? '';
 
     return (
-        <TreeRow>
-            <Checkbox
-                checked={CHECKED[state]}
-                disabled={barred}
-                label={node.label}
-                onCheckedChange={onToggle}
-                onClick={(event) => {
-                    event.stopPropagation();
-                }}
-            />
-            <ChoiceGlyph node={node} />
-            <ChoiceTreeName barred={barred} node={node} words={words} />
+        <TreeRow
+            checked={barred ? undefined : HEARD[state]}
+            description={words === '' ? undefined : words}
+            unavailable={barred ? true : undefined}
+        >
+            <LineMark>
+                <ChoiceBox barred={barred} label={node.label} onToggle={onToggle} state={state} />
+            </LineMark>
+            <TreeRowIndent>
+                <ChoiceGlyph dimmed={barred} node={node} />
+                <RowLabel
+                    className={cn(
+                        top && 'font-semibold',
+                        (barred || state === 'unchecked') && 'text-text-secondary',
+                    )}
+                >
+                    {node.label}
+                </RowLabel>
+            </TreeRowIndent>
+            <ChoiceNote words={words} />
         </TreeRow>
+    );
+}
+
+function ChoiceBox({
+    barred,
+    label,
+    onToggle,
+    state,
+}: {
+    barred: boolean;
+    label: string;
+    onToggle: () => void;
+    state: ChoiceState;
+}) {
+    if (barred) {
+        return <CircleSlashIcon />;
+    }
+
+    return (
+        <Checkbox
+            checked={CHECKED[state]}
+            label={label}
+            onCheckedChange={onToggle}
+            onClick={(event) => {
+                event.stopPropagation();
+            }}
+        />
     );
 }
 
@@ -50,10 +95,10 @@ export function ChoiceTreeRow({ node, onToggle, state }: ChoiceTreeRowProps) {
  * What says what the node is: the verb of a request, in a slot as wide for every row so the
  * names stay in one column, or the glyph of its kind.
  */
-function ChoiceGlyph({ node }: { node: ChoiceNode }) {
+function ChoiceGlyph({ dimmed, node }: { dimmed: boolean; node: ChoiceNode }) {
     if (node.mark !== undefined) {
         return (
-            <span className="flex w-10 shrink-0 items-center justify-end">
+            <span className={cn('flex w-11 shrink-0 items-center', dimmed && 'opacity-55')}>
                 <MethodMark compact method={node.mark} />
             </span>
         );
@@ -64,49 +109,25 @@ function ChoiceGlyph({ node }: { node: ChoiceNode }) {
     }
 
     return (
-        <span className="flex shrink-0 items-center" data-transport={node.transport}>
-            <Icon name={node.icon} size="sm" />
+        <span
+            className={cn(
+                'flex shrink-0 items-center',
+                // The mark of a connection brings its own colour: a class would paint over it.
+                node.transport === undefined && 'text-text-secondary',
+                dimmed && 'opacity-55',
+            )}
+            data-part="line-icon"
+            data-transport={node.transport}
+        >
+            <Icon name={node.icon} />
         </span>
     );
 }
 
-function ChoiceTreeName({
-    barred,
-    node,
-    words,
-}: {
-    barred: boolean;
-    node: ChoiceTreeRowProps['node'];
-    words: string;
-}) {
-    const label = (
-        <RowLabel className={barred && words !== '' ? 'text-text-error' : undefined}>
-            {node.label}
-        </RowLabel>
-    );
-
+function ChoiceNote({ words }: { words: string }) {
     if (words === '') {
-        return label;
-    }
-
-    return (
-        <Tooltip content={words}>
-            <span className="flex min-w-0 flex-1 items-center gap-gap-control">
-                {label}
-                <ChoiceNote barred={barred} />
-            </span>
-        </Tooltip>
-    );
-}
-
-function ChoiceNote({ barred }: { barred: boolean }) {
-    if (barred) {
         return null;
     }
 
-    return (
-        <span className="shrink-0 text-text-secondary" data-part="row-note">
-            <InfoIcon size="sm" />
-        </span>
-    );
+    return <RowNote words={words} />;
 }

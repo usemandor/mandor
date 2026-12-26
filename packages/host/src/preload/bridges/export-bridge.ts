@@ -20,6 +20,8 @@ export function createExportBridge(call: BridgeCall, ipc: BridgeIpc): CoreBridge
         outline: (input) => call(CHANNELS.exportOutline, exportOutlineResultSchema, input),
         write: (input) => call(CHANNELS.exportWrite, exportWriteResultSchema, input),
         stop: () => call(CHANNELS.exportStop, emptyResultSchema),
+        release: () => call(CHANNELS.exportRelease, emptyResultSchema),
+        retry: () => call(CHANNELS.exportRetry, exportWriteResultSchema),
         onProgress: (handler) =>
             subscribe(ipc, CHANNELS.exportProgress, (push) => {
                 handler(exportProgressPushSchema.parse(push));

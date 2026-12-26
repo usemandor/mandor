@@ -13,7 +13,11 @@ export type ExportHandlerDeps = Omit<ExportWriterDeps, 'reads'>;
  * from; the write takes the leaves left marked, builds the documents in main — the parser lives
  * there — asks the user where they go and writes them redacted, one by one, telling how far it
  * is. The answer carries the path, or the folder made for them when there were several, and
- * never the text. Stopping or disposing cuts a write on its way and lets go of what was read.
+ * never the text.
+ *
+ * What was read is let go of when the dialog that asked for it says so, never by the write:
+ * the dialog may still be open. Stopping cuts a write on its way and forgets a failed one;
+ * disposing does both and lets go of what was read.
  */
 export function registerExportHandlers(ipc: HandlerIpc, deps: ExportHandlerDeps): () => void {
     const reads = createExportReads();
@@ -22,8 +26,13 @@ export function registerExportHandlers(ipc: HandlerIpc, deps: ExportHandlerDeps)
 
     ipc.handle(CHANNELS.exportOutline, (_event, raw) => outline(raw));
     ipc.handle(CHANNELS.exportWrite, (_event, raw) => writer.write(raw));
+    ipc.handle(CHANNELS.exportRetry, () => writer.retry());
     ipc.handle(CHANNELS.exportStop, () => {
         writer.stop();
+
+        return Promise.resolve(success({}));
+    });
+    ipc.handle(CHANNELS.exportRelease, () => {
         reads.release();
 
         return Promise.resolve(success({}));
@@ -35,6 +44,8 @@ export function registerExportHandlers(ipc: HandlerIpc, deps: ExportHandlerDeps)
         ipc.removeHandler(CHANNELS.exportOutline);
         ipc.removeHandler(CHANNELS.exportWrite);
         ipc.removeHandler(CHANNELS.exportStop);
+        ipc.removeHandler(CHANNELS.exportRetry);
+        ipc.removeHandler(CHANNELS.exportRelease);
     };
 }
 

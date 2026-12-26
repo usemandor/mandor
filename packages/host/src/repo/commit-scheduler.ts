@@ -36,7 +36,11 @@ type Pending = {
     tries: number;
 };
 
+type Due = { root: string; key: string; entry: Pending };
+
 const waiting = new Map<string, Map<string, Pending>>();
+/** Their calm is over and they wait for the turn of the repo. */
+const due = new Set<Due>();
 const inFlight = new Map<string, Set<Promise<void>>>();
 
 /** What a write asks the scheduler for: the key it waits under and the paths it will commit. */
@@ -109,6 +113,13 @@ export function cancelCommit(root: string, key: string): void {
     }
 
     waiting.get(root)?.delete(key);
+    forgetDue((each) => each.root === root && each.key === key);
+}
+
+function forgetDue(isForgotten: (each: Due) => boolean): void {
+    for (const each of [...due].filter(isForgotten)) {
+        due.delete(each);
+    }
 }
 
 /** Forgets what every key of a repo was waiting to commit: the repo itself is going. */
@@ -116,6 +127,8 @@ export function forgetCommits(root: string): void {
     for (const key of [...(waiting.get(root)?.keys() ?? [])]) {
         cancelCommit(root, key);
     }
+
+    forgetDue((each) => each.root === root);
 }
 
 function keysOf(root: string): Map<string, Pending> {
@@ -151,13 +164,25 @@ function commitKey(root: string, key: string): Promise<void> {
 
 async function commit(root: string, key: string, entry: Pending): Promise<void> {
     const { fit, paths } = entry;
+    const own = { root, key, entry };
+
+    due.add(own);
 
     // A commit of many files has git write them down in parts, so a save waits for one of them.
     if (fit !== undefined && paths.size > 1) {
-        await stagedApart(root, { paths: () => fit([...paths]), still: fit, stopped: () => false });
+        await stagedApart(root, {
+            paths: () => (due.has(own) ? fit([...paths]) : Promise.resolve([])),
+            still: (part) => (due.has(own) ? fit(part) : Promise.resolve([])),
+            stopped: () => !due.has(own),
+        });
     }
 
-    await inTurn(root, () => land(root, key, entry));
+    await inTurn(root, async () => {
+        // Forgotten while it waited: whoever forgot it is taking its files away.
+        if (due.delete(own)) {
+            await land(root, key, entry);
+        }
+    });
 }
 
 /** Makes the commit of one entry, in the turn of the repo. */

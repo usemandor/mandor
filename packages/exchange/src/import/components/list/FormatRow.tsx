@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { importRowsStore } from '../../import-rows-store.js';
 import type { DocumentLine } from '../../lib/document-lines.js';
 import { groupMark } from '../../lib/group-mark.js';
-import { LineMark } from './LineMark.js';
+import { LineMark } from '../../../sheet/components/list/LineMark.js';
 
 /** How the checkbox of a group and its line say how much of it is in. */
 const MARKS = {

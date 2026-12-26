@@ -5,8 +5,8 @@ import type { QueueStage, QueueView } from './queue-view.js';
 type Words = ReturnType<typeof useMessages<'import'>>;
 
 /** With the card away, the button says how far the queue has gone. */
-function working(messages: Words, { done, total }: QueueView, hidden: boolean): string {
-    return hidden ? messages('queue.workingCount', { done, total }) : messages('queue.working');
+function working(messages: Words, { count }: QueueView, hidden: boolean): string {
+    return hidden ? messages('queue.workingCount', count) : messages('queue.working');
 }
 
 /** What the button of the status line says at each stage of the queue. */

@@ -3,7 +3,7 @@
 
 export { ImportDialogAction } from './import/components/dialog/ImportDialogAction.js';
 export { useImportDialog } from './import/hooks/useImportDialog.js';
-export { QueueCard } from './queue/components/card/QueueCard.js';
+export { ExchangeCards } from './corner/components/card/ExchangeCards.js';
 export { ExportDialogAction } from './export/components/dialog/ExportDialogAction.js';
 export { ExportCollectionItem } from './export/components/menu/ExportCollectionItem.js';
 export { ExportWorkspaceItem } from './export/components/menu/ExportWorkspaceItem.js';

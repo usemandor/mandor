@@ -7,6 +7,9 @@ import { focusShowsOn } from './focus-shows-on.js';
 type TooltipProps = {
     children: ReactElement;
     content: string;
+    /** For a text shown for something other than the pointer or the focus of its control. */
+    onOpenChange?: ((open: boolean) => void) | undefined;
+    open?: boolean | undefined;
     /** For a text that repeats what the control reads: only while the control cuts it. */
     whenCut?: boolean | undefined;
 };
@@ -22,15 +25,19 @@ type TooltipProps = {
  * dialog closed with the pointer gives the focus back to the button that opened it, and nobody
  * asked that button what it does: the pointer is somewhere else.
  */
-export function Tooltip({ children, content, whenCut = false }: TooltipProps) {
+export function Tooltip({ children, content, onOpenChange, open, whenCut = false }: TooltipProps) {
+    // Handed only when the caller holds the text open: without them the library does.
+    const held = open === undefined ? {} : { open };
+    const heard = onOpenChange === undefined ? {} : { onOpenChange };
+
     return (
-        <TooltipPrimitive.Root>
+        <TooltipPrimitive.Root {...held} {...heard}>
             <TooltipPrimitive.Trigger asChild>
                 <HeardControl whenCut={whenCut}>{children}</HeardControl>
             </TooltipPrimitive.Trigger>
             <TooltipPrimitive.Portal>
                 <TooltipPrimitive.Content
-                    className="z-tooltip max-w-70 rounded-md border border-border-subtle bg-surface-raised px-2 py-1 text-xs break-words text-text-primary shadow-popover"
+                    className="z-tooltip max-w-70 rounded-md border border-border-subtle bg-surface-raised px-2 py-1 text-xs break-words whitespace-pre-line text-text-primary shadow-popover"
                     data-part="tooltip"
                     sideOffset={4}
                 >

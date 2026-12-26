@@ -2,11 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
 import type { WorkspaceData } from '@mandor/interop-core';
-import { inTurn } from '@mandor/store-fs';
+import { createWorkspace, inTurn, writeRepoTree, writeSavedGraphqlSchema } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createExportReads, type ExportSource } from '../../src/export/export-reads.js';
+import { limitsInForce, setLimitsInForce } from '../../src/limits/limits-in-force.js';
 
 /** A turn is keyed by its repo: a folder per test keeps their counts apart. */
 let root: string;
@@ -35,6 +37,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    setLimitsInForce(null);
     await rm(root, { recursive: true, force: true });
 });
 
@@ -188,5 +191,21 @@ describe('the read a person chose from', () => {
         await reads.shown({ ...source, collection: 'pagos' });
 
         expect(read).toEqual([source, { ...source, collection: 'pagos' }]);
+    });
+});
+
+describe('the schemas an export reads from disk', () => {
+    it('takes one past the shipped size once the limit is raised', async () => {
+        const sdl = `type Query { a: String }\n# ${'x'.repeat(MAX_SCHEMA_BYTES)}\n`;
+
+        await writeRepoTree(root, 'Demo');
+        await createWorkspace(root, { id: 'demo', name: 'Demo', kind: 'sync' });
+        await writeSavedGraphqlSchema(root, 'demo', { name: 'Big', sdl });
+        await expect(createExportReads().of(source)).rejects.toThrow('past');
+
+        setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
+        const data = await createExportReads().of(source);
+
+        expect(data.graphqlSchemas).toHaveLength(1);
     });
 });

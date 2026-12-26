@@ -4,8 +4,10 @@ import type { ImportRow } from '@mandor/ipc';
 export type QueueStage = 'broken' | 'finished' | 'idle' | 'working';
 
 export type QueueView = {
-    done: number;
+    /** How many documents are in, or how much of the only one there is. */
+    count: { done: number; total: number };
     failed: number;
+    /** How many documents were sent. */
     total: number;
     /** The rows the card lists, in the order main keeps them. */
     ids: readonly string[];
@@ -55,6 +57,15 @@ function isStop(row: ImportRow): boolean {
     return row.state === 'failed' || leadsSomewhere(row);
 }
 
+/** Documents, unless there is only one: «0 of 1» until the end says nothing of a long one. */
+function countOf(rows: readonly ImportRow[]): QueueView['count'] {
+    const inside = (rows.length === 1 ? rows[0]?.written : null) ?? { done: 0, total: 0 };
+
+    return inside.total > 0
+        ? inside
+        : { done: rows.filter(({ state }) => state === 'done').length, total: rows.length };
+}
+
 function stageOf(total: number, over: boolean, failed: number): QueueStage {
     if (total === 0) {
         return 'idle';
@@ -84,7 +95,7 @@ export function queueView(
     const listed = rows.filter(LISTED[stage]);
 
     return {
-        done,
+        count: countOf(rows),
         failed,
         total: rows.length,
         ids: listed.map((row) => row.id),

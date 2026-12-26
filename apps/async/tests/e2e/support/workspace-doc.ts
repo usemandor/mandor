@@ -15,7 +15,7 @@ export async function openWorkspacesPanel(page: Page, activeWorkspace: string): 
 }
 
 /** What acts on the open workspace is a line of the menu of its row. */
-async function chooseOnOpenWorkspace(page: Page, line: string): Promise<void> {
+export async function chooseOnOpenWorkspace(page: Page, line: string): Promise<void> {
     await page
         .locator('[data-part="workspace-row"][data-active="true"]')
         .getByRole('button', { name: 'Workspace options' })

@@ -2,12 +2,14 @@ import type { Language } from '@mandor/i18n';
 import type { ImportRowState, ImportStartRequest } from '@mandor/ipc';
 
 import type { Logger } from '../log/create-logger.js';
+import type { HeavyTurns } from './heavy-document.js';
 import { batchJobs, type ImportJob, type Starting } from './import-batch.js';
 import type { ImportTray, TrayEntry } from './import-tray.js';
 import type { LandResult } from './land-document.js';
 import { askedAgain } from './new-workspace.js';
 import { faultOf, problemOfLanding } from './problem-of.js';
 import { doorOf, isHere } from './read-facts.js';
+import { createStandings, type Standings } from './standings.js';
 
 /** How many documents are written at a time. */
 const AT_ONCE = 3;
@@ -25,7 +27,11 @@ export type ImportQueue = {
 
 export type ImportQueueDeps = {
     tray: ImportTray;
-    land: (entry: TrayEntry, job: ImportJob) => Promise<LandResult>;
+    /** Writes a document, which lands once those `ahead` of it in the line have ended. */
+    land: (entry: TrayEntry, job: ImportJob, ahead: Promise<unknown>) => Promise<LandResult>;
+    heavy: HeavyTurns;
+    /** Hears whether documents are being written, each time one starts or ends. */
+    onWriting: (isWriting: boolean) => void;
     language: () => Language;
     logger: Logger;
 };
@@ -82,10 +88,6 @@ function start(queue: Queue, documents: ImportStartRequest['documents']): void {
         enqueue(queue, id);
     }
 
-    for (const { entry } of starting) {
-        void lookAgain(queue, entry);
-    }
-
     pump(queue);
 }
 
@@ -114,26 +116,43 @@ function readyOf({ tray }: Queue, id: string, way: Starting['way']): Starting[] 
     return [{ entry, way }];
 }
 
-/** What the workspace holds may have changed since the document was read. */
-async function lookAgain(
-    { tray }: Queue,
-    { arrivals, door, origin, row }: TrayEntry,
-): Promise<void> {
-    if (arrivals !== undefined) {
-        tray.update(row.id, {
-            here: await isHere(origin.root, doorOf(row.holds, door), arrivals),
-        });
-    }
-}
-
 function enqueue(queue: Queue, id: string): void {
     queue.tray.update(id, { state: 'waiting', problem: null, written: null });
     queue.waiting.push(id);
 }
 
 function stop(queue: Queue): void {
-    for (const id of queue.waiting.splice(0)) {
+    const back = queue.waiting.splice(0);
+
+    for (const id of back) {
         queue.tray.update(id, { state: 'ready' });
+    }
+
+    if (!queue.closed) {
+        void lookAgain(queue, back);
+    }
+}
+
+/**
+ * Documents back in the list say again whether the workspace has them, as it may since they were
+ * read: what was being written when they were stopped counts too.
+ */
+async function lookAgain(queue: Queue, ids: readonly string[]): Promise<void> {
+    const standings = createStandings();
+
+    await written(queue, [...queue.writing.keys()]);
+    await Promise.all(ids.map((id) => lookFor(queue, id, standings)));
+}
+
+async function lookFor({ tray }: Queue, id: string, standings: Standings): Promise<void> {
+    const entry = tray.entry(id);
+
+    if (entry?.arrivals !== undefined) {
+        const { arrivals, door, origin, row } = entry;
+
+        tray.update(id, {
+            here: await isHere(origin.root, doorOf(row.holds, door), arrivals, standings),
+        });
     }
 }
 
@@ -165,17 +184,20 @@ function retry(queue: Queue, id: string): void {
 function pump(queue: Queue): void {
     while (!queue.closed && queue.writing.size < AT_ONCE && queue.waiting.length > 0) {
         const id = queue.waiting.shift() ?? '';
-        const ended = run(queue, id).finally(() => {
+        const ahead = Promise.all(queue.writing.values());
+        const ended = run(queue, id, ahead).finally(() => {
             queue.writing.delete(id);
             pump(queue);
         });
 
         queue.writing.set(id, ended);
     }
+
+    queue.onWriting(queue.writing.size > 0);
 }
 
 /** A document taken out of the list while it waited is not written. */
-async function run(queue: Queue, id: string): Promise<void> {
+async function run(queue: Queue, id: string, ahead: Promise<unknown>): Promise<void> {
     const entry = queue.tray.entry(id);
     const job = queue.jobs.get(id);
 
@@ -185,7 +207,9 @@ async function run(queue: Queue, id: string): Promise<void> {
 
     queue.tray.update(id, { state: 'running' });
 
-    const result = await landed(queue, entry, job);
+    const result = await landed(queue, () =>
+        queue.heavy(entry.bytes, () => queue.land(entry, job, ahead)),
+    );
 
     if ('problem' in result) {
         queue.tray.update(id, { state: 'failed', problem: result.problem, written: null });
@@ -197,15 +221,15 @@ async function run(queue: Queue, id: string): Promise<void> {
     queue.tray.finish(id, result.landed);
 }
 
-async function landed(queue: Queue, entry: TrayEntry, job: ImportJob): Promise<LandResult> {
+async function landed({ logger }: Queue, land: () => Promise<LandResult>): Promise<LandResult> {
     try {
-        return await queue.land(entry, job);
+        return await land();
     } catch (error) {
         const problem = problemOfLanding(error);
         const fault = faultOf(error, problem);
 
         if (fault !== undefined) {
-            queue.logger.log('error', `a document could not be imported: ${fault}`);
+            logger.log('error', `a document could not be imported: ${fault}`);
         }
 
         return { problem };

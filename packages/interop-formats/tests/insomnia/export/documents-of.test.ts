@@ -72,10 +72,16 @@ describe('documentsOf', () => {
         expect(files[0]?.document).toHaveProperty('environments');
     });
 
-    it('writes nothing for a workspace with no collection, no environment and no variable', () => {
-        expect(
-            documentsOf({ ...SYNC_WORKSPACE, collections: [], environments: [], globals: [] }),
-        ).toEqual([]);
+    it('writes one empty collection for a workspace with nothing Insomnia has a place for', () => {
+        const files = documentsOf({
+            ...SYNC_WORKSPACE,
+            collections: [],
+            environments: [],
+            globals: [],
+        });
+
+        expect(files.map((file) => file.path)).toEqual(['tienda-de-mascotas.insomnia.yaml']);
+        expect(files[0]?.document).toMatchObject({ name: 'Tienda de Mascotas', collection: [] });
     });
 
     it('writes the connections in the first file only, since they belong to no collection', () => {
@@ -115,14 +121,14 @@ describe('documentsOf', () => {
     });
 
     it('does not carry a Socket.IO connection into a file of its own', () => {
-        expect(
-            documentsOf({
-                ...SYNC_WORKSPACE,
-                connections: [EVENTS],
-                collections: [],
-                environments: [],
-                globals: [],
-            }),
-        ).toEqual([]);
+        const files = documentsOf({
+            ...SYNC_WORKSPACE,
+            connections: [EVENTS],
+            collections: [],
+            environments: [],
+            globals: [],
+        });
+
+        expect(files.map((file) => file.document['collection'])).toEqual([[]]);
     });
 });

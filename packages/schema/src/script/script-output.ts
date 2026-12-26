@@ -16,6 +16,7 @@ export type ScriptLog = z.infer<typeof scriptLogSchema>;
  */
 const SCRIPT_NOTICE_CODES = [
     'body-not-writable',
+    'body-too-large',
     'chain-too-long',
     'collection-unreadable',
     'effect-name-forbidden',

@@ -8,14 +8,14 @@ type CornerCardProps = PropsWithChildren<{
 }>;
 
 /**
- * A surface that stands in the bottom corner of the window, over the work and under the dialogs,
- * drawn as a notice is. The notices of that corner stack above it, however tall it gets.
+ * One surface of the bottom corner of the window, drawn as a notice is; `CornerStack` puts it
+ * there.
  */
 export function CornerCard({ children, label, leaving = false, ref }: CornerCardProps) {
     return (
         <section
             aria-label={label}
-            className="flex w-toast flex-col overflow-hidden rounded-panel border border-border-subtle bg-surface-raised text-text-primary shadow-popover"
+            className="flex w-toast min-h-0 flex-col overflow-hidden rounded-panel border border-border-subtle bg-surface-raised text-text-primary shadow-popover"
             data-part="corner-card"
             data-state={leaving ? 'closed' : 'open'}
             ref={ref}

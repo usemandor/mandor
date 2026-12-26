@@ -22,14 +22,20 @@ export type ExportWriterDeps = ExportBuildDeps & {
 
 export type ExportWriter = {
     write: (raw: unknown) => Promise<Result<ExportedFile>>;
-    /** Cuts the export under way, which then leaves nothing behind. */
+    /** Writes again the last export of several documents that failed, where it was going. */
+    retry: () => Promise<Result<ExportedFile>>;
+    /** Cuts the export under way, which then leaves nothing behind, and forgets a failed one. */
     stop: () => void;
 };
+
+/** An export that failed with its place already chosen. */
+type Failed = { built: Built; place: ExportPlace };
 
 /** One export at a time, from the request to its last file. */
 export function createExportWriter(deps: ExportWriterDeps): ExportWriter {
     const build = documentBuilder(deps);
     let running: AbortController | null = null;
+    let failed: Failed | null = null;
 
     async function run(raw: unknown, signal: AbortSignal): Promise<Result<ExportedFile>> {
         const built = await build(raw);
@@ -45,10 +51,25 @@ export function createExportWriter(deps: ExportWriterDeps): ExportWriter {
             return success({ path: null });
         }
 
-        return land(deps, built.value, place, signal);
+        return landKept({ built: built.value, place }, signal);
     }
 
-    async function write(raw: unknown): Promise<Result<ExportedFile>> {
+    /**
+     * Only an export of several documents is kept to write again: the card that shows it is the
+     * one that offers to. A single one is asked for again from its dialog, which is still open.
+     */
+    async function landKept(wanted: Failed, signal: AbortSignal): Promise<Result<ExportedFile>> {
+        const landed = await land(deps, wanted.built, wanted.place, signal);
+        const again = !landed.ok && !signal.aborted && wanted.built.documents.length > 1;
+
+        failed = again ? wanted : null;
+
+        return landed;
+    }
+
+    async function alone(
+        work: (signal: AbortSignal) => Promise<Result<ExportedFile>>,
+    ): Promise<Result<ExportedFile>> {
         if (running !== null) {
             return failure('export-running', 'another export is still running');
         }
@@ -56,13 +77,32 @@ export function createExportWriter(deps: ExportWriterDeps): ExportWriter {
         running = new AbortController();
 
         try {
-            return await run(raw, running.signal);
+            return await work(running.signal);
         } finally {
             running = null;
         }
     }
 
-    return { write, stop: () => running?.abort() };
+    return {
+        write: (raw) =>
+            alone((signal) => {
+                failed = null;
+
+                return run(raw, signal);
+            }),
+        retry: () =>
+            alone((signal) => {
+                const wanted = failed;
+
+                return wanted === null
+                    ? Promise.resolve(failure('not-found', 'no failed export is kept'))
+                    : landKept(wanted, signal);
+            }),
+        stop: () => {
+            failed = null;
+            running?.abort();
+        },
+    };
 }
 
 /**
@@ -82,7 +122,7 @@ async function placeOf(deps: ExportWriterDeps, { name, file }: Built): Promise<E
 }
 
 async function land(
-    { target, reads }: ExportWriterDeps,
+    { target }: ExportWriterDeps,
     built: Built,
     place: ExportPlace,
     signal: AbortSignal,
@@ -96,11 +136,7 @@ async function land(
     try {
         // Disposing cuts the export before the exit waits: what it waits for is the removal of
         // what was staged, not the rest of the export.
-        const path = await trackWrite(landExport(place, files, signal));
-
-        reads.release();
-
-        return success({ path });
+        return success({ path: await trackWrite(landExport(place, files, signal)) });
     } catch (error) {
         return signal.aborted ? success({ path: null }) : failureOfLanding(error);
     } finally {

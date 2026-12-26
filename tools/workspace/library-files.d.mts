@@ -1,1 +1,1 @@
-export const libraryFiles: Readonly<Record<string, string>>;
+export const libraryFiles: { find: RegExp; replacement: string }[];

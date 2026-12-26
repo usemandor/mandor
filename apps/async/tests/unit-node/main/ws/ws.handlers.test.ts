@@ -151,11 +151,27 @@ describe('what the port pushes to the renderer', () => {
         expect(push.records.map((each) => each.at)).toEqual([4, 5]);
         expect(recorded).toHaveLength(6);
     });
+
+    /** The window that keeps more of a connection has to be sent more of it. */
+    it('cuts a batch at the weight the window says it keeps', async () => {
+        const heavy = 'x'.repeat(ACTIVITY_WINDOW_BYTES / 2);
+        const records: ActivityRecord[] = Array.from({ length: 6 }, (_, at) => ({
+            at,
+            data: heavy,
+            direction: 'in',
+        }));
+
+        await call(CHANNELS.wsActivityConfigure, { maxMb: 5 });
+        events.onActivity({ connectionId: 'echo', records });
+
+        expect((window.sent[0]?.[1] as WsActivityPush).records).toHaveLength(5);
+    });
 });
 
 describe('the disposer of the ws handlers', () => {
     it('closes what the port had open and leaves no channel registered', () => {
         expect(ipc.registered()).toEqual([
+            CHANNELS.wsActivityConfigure,
             CHANNELS.wsOpen,
             CHANNELS.wsSend,
             CHANNELS.wsClose,

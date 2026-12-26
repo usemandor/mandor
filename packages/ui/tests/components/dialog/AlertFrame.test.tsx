@@ -3,7 +3,12 @@ import { AlertDialog } from 'radix-ui';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Button } from '../../../src/components/button/Button.js';
 import { AlertFrame } from '../../../src/components/dialog/AlertFrame.js';
+import { Menu } from '../../../src/components/menu/Menu.js';
+import { MenuContent } from '../../../src/components/menu/MenuContent.js';
+import { MenuItem } from '../../../src/components/menu/MenuItem.js';
+import { MenuTrigger } from '../../../src/components/menu/MenuTrigger.js';
 import { byPart } from '../../../src/testing/by-part.js';
 import { fadesOut } from '../../support/fades-out.js';
 
@@ -30,6 +35,34 @@ function Asker() {
             >
                 Borrar
             </button>
+            <AlertFrame onOpenChange={setOpen} open={open} title="¿Borrar «Login»?">
+                <AlertDialog.Description>No se puede deshacer.</AlertDialog.Description>
+                <AlertDialog.Cancel>Cancelar</AlertDialog.Cancel>
+            </AlertFrame>
+        </>
+    );
+}
+
+/** The way a row asks: from a line of its menu, which is gone by the time it is answered. */
+function MenuAsker() {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <>
+            <Menu>
+                <MenuTrigger>
+                    <Button>Opciones</Button>
+                </MenuTrigger>
+                <MenuContent>
+                    <MenuItem
+                        onSelect={() => {
+                            setOpen(true);
+                        }}
+                    >
+                        Borrar
+                    </MenuItem>
+                </MenuContent>
+            </Menu>
             <AlertFrame onOpenChange={setOpen} open={open} title="¿Borrar «Login»?">
                 <AlertDialog.Description>No se puede deshacer.</AlertDialog.Description>
                 <AlertDialog.Cancel>Cancelar</AlertDialog.Cancel>
@@ -88,6 +121,20 @@ describe('the frame of a dialog that asks (AlertFrame)', () => {
 
         await waitFor(() => {
             expect(opener).toHaveFocus();
+        });
+    });
+
+    it('gives it back to the button of the menu whose line asked', async () => {
+        render(<MenuAsker />);
+
+        const options = screen.getByRole('button', { name: 'Opciones' });
+
+        fireEvent.pointerDown(options, { button: 0, ctrlKey: false, pointerType: 'mouse' });
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Borrar' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
+
+        await waitFor(() => {
+            expect(options).toHaveFocus();
         });
     });
 

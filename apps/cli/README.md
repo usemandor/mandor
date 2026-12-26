@@ -28,11 +28,13 @@ work syncs to with `--repo <dir>`.
   app shows with `/`: `"Payments/Orders/Create order"`. A name keeps its own `/`, as in
   `"Payments/Orders/GET /orders/{id}"`. `--id <id>` names it by the id `ls` prints instead.
 - `mandor import <file> --workspace <name>` brings an OpenAPI, Postman, Insomnia, Bruno, HAR or
-  AsyncAPI document into a workspace, as the app does. Run it again and it updates what it
-  wrote, and tells apart what it left as it was (`unchanged`); what you edited since, and what the
-  document no longer has, stay as they are.
+  AsyncAPI document into a workspace, as the app does: its collections, with the environments and
+  the connections it carries. Run it again and it updates what it wrote, and tells apart what it
+  left as it was (`unchanged`); what you edited since, and what the document no longer has, stay
+  as they are.
   `--prune` removes what the document dropped, unless you edited it since: what a person edited is
-  never pruned. `--dry-run` tells what it would do, `--json` prints it for a program.
+  never pruned, and neither is an environment. `--dry-run` tells what it would do, `--json` prints
+  it for a program.
 - `mandor export <address> --format <format>` writes what the app exports: a workspace, a
   collection, a folder or a request, as OpenAPI, AsyncAPI, Postman, Insomnia, Bruno or the
   Mandor file. The address is the one `run` takes, and so are `--id`, `--tags` and

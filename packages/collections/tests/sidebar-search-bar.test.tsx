@@ -1,4 +1,9 @@
-import { failure, success, type CollectionSearchHit } from '@mandor/ipc';
+import {
+    failure,
+    success,
+    type CollectionSearchFound,
+    type CollectionSearchHit,
+} from '@mandor/ipc';
 import { bridge, shellStore, setSidebarSearchQuery } from '@mandor/shell';
 import { SidebarHeader } from '@mandor/shell/testing/sidebar';
 import { declareTabKindSpec } from '@mandor/shell/testing/tab-kind';
@@ -36,6 +41,11 @@ function typeQuery(value: string): HTMLElement {
     fireEvent.input(field);
 
     return field;
+}
+
+/** An answer of main that left nothing out. */
+function found(hits: CollectionSearchHit[]): CollectionSearchFound {
+    return { hits, skipped: 0, truncated: false };
 }
 
 function renderField() {
@@ -162,7 +172,7 @@ describe('the field of the sidebar search', () => {
             () =>
                 new Promise((resolve) => {
                     answers.push((hits) => {
-                        resolve(success(hits));
+                        resolve(success(found(hits)));
                     });
                 }),
         );
@@ -186,7 +196,7 @@ describe('the field of the sidebar search', () => {
         const hit: CollectionSearchHit = { line: 4, resource: ENTRY.resource, source: 'item' };
 
         vi.useFakeTimers();
-        vi.spyOn(bridge.collections, 'search').mockResolvedValue(success([hit]));
+        vi.spyOn(bridge.collections, 'search').mockResolvedValue(success(found([hit])));
         renderField();
         typeQuery('cobrado');
         await act(() => vi.advanceTimersByTimeAsync(150));
@@ -202,6 +212,20 @@ describe('the field of the sidebar search', () => {
         await act(() => vi.advanceTimersByTimeAsync(150));
 
         expect(screen.getByText('Mandor could not read the requested file.')).toBeDefined();
+    });
+
+    it('says with the hits what the search of the files left out', async () => {
+        const hit: CollectionSearchHit = { line: 4, resource: ENTRY.resource, source: 'item' };
+
+        vi.useFakeTimers();
+        vi.spyOn(bridge.collections, 'search').mockResolvedValue(
+            success({ hits: [hit, hit], skipped: 3, truncated: true }),
+        );
+        renderField();
+        typeQuery('cobrado');
+        await act(() => vi.advanceTimersByTimeAsync(150));
+
+        expect(searchStore.getState()).toMatchObject({ cutAt: 2, skipped: 3 });
     });
 
     /** openSearchHit is the one way a hit opens, and a kind with no tab opens nothing. */

@@ -1,13 +1,13 @@
-import { type InteropDocument, type InteropOperation, isRecord } from '@mandor/interop-core';
+import { type InteropOperation, isRecord } from '@mandor/interop-core';
 
 import { domainOfTag } from '../document/group-tag.js';
 
 /**
- * The group an operation belongs to: the domain the document declares, the first plain tag it
- * carries — the operation's own tags first, the message's as a fallback — and the document name
- * when nothing tags it at all. The group is what the import names the folder after.
+ * The group an operation belongs to: the domain the document declares, or the first plain tag it
+ * carries — the operation's own tags first, the message's as a fallback. The group is what the
+ * import names the folder after; with nothing to tag it, the operation belongs to none.
  */
-export function operationGroupOf(operation: InteropOperation, document: InteropDocument): string {
+export function operationGroupOf(operation: InteropOperation): string | undefined {
     const tags = tagsOfOperation(operation);
 
     for (const tag of tags) {
@@ -18,11 +18,11 @@ export function operationGroupOf(operation: InteropOperation, document: InteropD
         }
     }
 
-    return tags.find((tag) => !tag.includes(':') && tag.trim() !== '') ?? document.name;
+    return tags.find((tag) => !tag.includes(':') && tag.trim() !== '');
 }
 
 /** The plain tags left once one opened the folder: the item keeps them. */
-export function tagsBesideGroup(operation: InteropOperation, group: string): string[] {
+export function tagsBesideGroup(operation: InteropOperation, group: string | undefined): string[] {
     return [...new Set(tagsOfOperation(operation))].filter(
         (tag) => tag !== group && !tag.includes(':') && tag.trim() !== '',
     );

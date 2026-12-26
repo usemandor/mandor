@@ -6,13 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { ImportPlan } from '@mandor/interop-core';
 
-import {
-    createWorkspace,
-    writeRepoTree,
-    listEnvironments,
-    readCollectionTree,
-    writeEnvironment,
-} from '../../src/index.js';
+import { createWorkspace, readCollectionTree, writeRepoTree } from '../../src/index.js';
 import { applyImportPlan } from '../../src/import/apply-import-plan.js';
 
 let root: string;
@@ -55,8 +49,8 @@ function environment(): Entry {
     };
 }
 
-function removal(place: Entry['place'], route: string, selected: boolean): Entry {
-    return { class: 'removal', place, route, name: route, resource: null, selected };
+function removal(place: Entry['place'], route: string): Entry {
+    return { class: 'removal', place, route, name: route, resource: null, selected: false };
 }
 
 describe('applyImportPlan with environments', () => {
@@ -80,7 +74,7 @@ describe('applyImportPlan with environments', () => {
         const applied = await applyImportPlan(
             root,
             'pasarela',
-            planOf([removal('connection', 'vieja', false), connection, environment()]),
+            planOf([removal('connection', 'vieja'), connection, environment()]),
         );
 
         expect(applied.map((each) => each.place)).toEqual([
@@ -88,23 +82,6 @@ describe('applyImportPlan with environments', () => {
             'connection',
             'connection',
         ]);
-    });
-
-    it('deletes an environment only when its removal was marked', async () => {
-        await writeEnvironment(root, 'pasarela', {
-            id: 'old',
-            name: 'Old',
-            variables: [],
-            origin: identity,
-        });
-
-        await applyImportPlan(root, 'pasarela', planOf([removal('environment', 'old', false)]));
-
-        expect((await listEnvironments(root, 'pasarela')).environments).toHaveLength(1);
-
-        await applyImportPlan(root, 'pasarela', planOf([removal('environment', 'old', true)]));
-
-        expect((await listEnvironments(root, 'pasarela')).environments).toEqual([]);
     });
 
     it('writes folders and items as the plan lists them, each after its parent', async () => {

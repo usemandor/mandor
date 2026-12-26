@@ -134,7 +134,7 @@ function dialingOf(uri: string, options: SocketIoDialOptions): Dialing {
     const { protocol, search } = new URL(uri);
     const secure = SECURE_SCHEMES.has(protocol);
     const agents: TransportAgents = {
-        polling: queryAgentOf(search, pollingAgentOf(secure, proxy)),
+        polling: queryAgentOf(search, pollingAgentOf(secure, proxy, options.maximumPayloadBytes)),
         websocket: queryAgentOf(search, baseAgentOf(secure, proxy)),
     };
 

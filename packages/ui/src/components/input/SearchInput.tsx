@@ -1,5 +1,5 @@
 import { SearchIcon } from '@mandor/icons';
-import type { KeyboardEvent, RefObject } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 
 import { EditableLine } from './EditableLine.js';
 import { FieldBox } from './FieldBox.js';
@@ -28,6 +28,9 @@ type SearchInputProps = {
  * optional — a search field without it is a search field nobody recognises, and a field that took
  * it as a prop would be two components sharing a name. It draws its line like every field and
  * keeps the ground of whatever holds it.
+ *
+ * A line holds on to what is being typed until the focus leaves it. What narrows a list is no draft:
+ * emptied by its owner, as the Escape of a dialog does, it shows empty with the focus still in it.
  */
 export function SearchInput({
     activeDescendant,
@@ -40,6 +43,15 @@ export function SearchInput({
     placeholder,
     value,
 }: SearchInputProps) {
+    const own = useRef<HTMLSpanElement>(null);
+    const line = editableRef ?? own;
+
+    useLayoutEffect(() => {
+        if (value === '') {
+            line.current?.replaceChildren();
+        }
+    }, [line, value]);
+
     return (
         <FieldBox className={className} disabled={false} invalid={false} variant="search">
             <SearchIcon size="sm" />
@@ -47,7 +59,7 @@ export function SearchInput({
                 activeDescendant={activeDescendant}
                 controls={controls}
                 disabled={false}
-                editableRef={editableRef}
+                editableRef={line}
                 invalid={false}
                 label={label}
                 onKeyDown={onKeyDown}

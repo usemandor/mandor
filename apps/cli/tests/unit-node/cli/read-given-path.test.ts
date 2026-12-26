@@ -51,7 +51,7 @@ describe('readGivenPath', () => {
 
         await expect(readGivenPath('validate', huge, ON)).rejects.toThrow(
             new UsageError(
-                `validate reads up to 256 MiB a file and 1024 MiB in all: "${huge}" holds more.`,
+                `validate reads up to 256 MB a file and 1 GB in all: "${huge}" holds more.`,
             ),
         );
     });

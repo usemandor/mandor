@@ -44,9 +44,11 @@ describe('the export action', () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByText('Pasarela')).toBeVisible();
+            expect(screen.getByRole('treeitem', { name: 'Pasarela' })).toBeVisible();
         });
-        expect(screen.getByRole('treeitem', { name: 'registrarPedido' })).toBeVisible();
+        // A workspace opens with every branch folded.
+        expect(screen.getByRole('treeitem', { name: 'Pedidos' })).toBeVisible();
+        expect(screen.queryByRole('treeitem', { name: 'registrarPedido' })).toBeNull();
         expect(bridge.export.outline).toHaveBeenCalledWith({
             workspaceId: 'personal',
             format: 'asyncapi',
@@ -74,8 +76,9 @@ describe('the export action', () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByText('Orders API')).toBeVisible();
+            expect(screen.getByRole('treeitem', { name: 'Pedidos' })).toBeVisible();
         });
+        expect(screen.getByRole('treeitem', { name: 'registrarPedido' })).toBeVisible();
         expect(bridge.export.outline).toHaveBeenLastCalledWith({
             workspaceId: 'personal',
             format: 'asyncapi',

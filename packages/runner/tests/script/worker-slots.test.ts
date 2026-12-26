@@ -225,6 +225,40 @@ describe('worker slots', () => {
         expect(served).toBe(first);
     });
 
+    it('ends a parked worker on renew, and makes the next one anew', async () => {
+        const { made, slots } = newPool(2);
+        const first = await slots.acquire();
+
+        slots.release(first, { reuse: true });
+        slots.renew();
+
+        expect(first.terminate).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
+        expect(await slots.acquire()).not.toBe(first);
+        expect(made).toHaveLength(2);
+    });
+
+    it('lets a busy worker end its script on renew, and does not take it back', async () => {
+        const { slots } = newPool(1);
+        const first = await slots.acquire();
+        const waiting = slots.acquire();
+
+        slots.renew();
+
+        expect(first.terminate).not.toHaveBeenCalled();
+
+        slots.release(first, { reuse: true });
+
+        const second = await waiting;
+
+        expect(first.terminate).toHaveBeenCalledTimes(1);
+        expect(second).not.toBe(first);
+
+        slots.release(second, { reuse: true });
+
+        expect(await slots.acquire()).toBe(second);
+    });
+
     it('ends the parked workers and the timers on close, and refuses what comes after', async () => {
         const { slots } = newPool(2);
         const first = await slots.acquire();

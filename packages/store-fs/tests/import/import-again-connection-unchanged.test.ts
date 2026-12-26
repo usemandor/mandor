@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-    fingerprintOf,
+    connectionClaimFingerprint,
     type ImportPlan,
     type ImportResource,
     websocketConnectionOf,
@@ -46,13 +46,6 @@ const ASK = {
 const AS_OF_AN_ASYNCAPI = { kind: 'asyncapi', sourceId: 'pasarela@1' } as const;
 const AS_OF_A_WORKSPACE = { kind: 'mandor', sourceId: 'pasarela-file' } as const;
 
-/** What the mappers of both documents hash of a connection: its name, address, transport and headers. */
-function ownedOf(fields: Record<string, unknown>): string {
-    const { name, url, transport, headers } = fields;
-
-    return fingerprintOf({ name, url, transport, headers });
-}
-
 function connection(
     origin: ImportResource['origin'],
     fields: Record<string, unknown>,
@@ -63,18 +56,17 @@ function connection(
         route: 'produccion',
         name: 'produccion',
         fields,
-        origin: { ...origin, fingerprint: ownedOf(fields) },
+        origin: { ...origin, fingerprint: connectionClaimFingerprint('produccion', fields) },
         degradations: [],
     };
 }
 
-/** A server of an AsyncAPI document: the four parts the mapper names, and what rides along unread. */
+/** A server of an AsyncAPI document: its name, address and transport, and what rides along unread. */
 function server(url = 'wss://pasarela.example/v1'): ImportResource {
     return connection(AS_OF_AN_ASYNCAPI, {
         name: 'produccion',
         url,
         transport: 'websocket',
-        headers: [],
         bindings: { ws: { query: { token: '{{token}}' } } },
     });
 }
@@ -99,8 +91,8 @@ function carried(change: Record<string, unknown> = {}): ImportResource {
 }
 
 /**
- * A WebSocket request of a Bruno or Insomnia collection, as its mapper makes it: with the query,
- * notes, auth and subprotocols the workspace keeps beside the four parts it hashes into the claim.
+ * A WebSocket request of a Bruno or Insomnia collection, as its mapper makes it: with its query,
+ * notes, auth and subprotocols.
  */
 function request(): ImportResource {
     return websocketConnectionOf(
@@ -182,7 +174,7 @@ describe.each([
 });
 
 describe('importing a connection again after the document or a person changed it', () => {
-    it('writes what the document changed even where the mapper hashed the same', async () => {
+    it('writes what the document changed, whatever part of the connection it is', async () => {
         await importOf(carried());
 
         const now = carried({ description: 'Otro canal.', retry: { attempts: 9 } });
@@ -219,48 +211,45 @@ describe('importing a connection again after the document or a person changed it
         expect(entry).not.toHaveProperty('unchanged');
     });
 
-    // The hash a mapper keeps says nothing of these: the file is read whole to tell.
     it.each<[string, Partial<Connection>]>([
+        ['headers', { headers: [{ key: 'X-Token', value: 'mio', enabled: true }] }],
         ['query', { params: [{ key: 'sala', value: '2', enabled: true }] }],
         ['notes', { description: 'Mis notas.' }],
         ['auth', { auth: { type: 'bearer', token: 'mio' } }],
         ['settings', { socketio: { namespace: '/mio' } }],
         ['scripts', { scripts: { onConnect: { source: 'log(2)' } } }],
-        ['environment', { environmentId: 'dev' }],
-    ])('writes the document again over a %s a person edited in the file', async (_part, edit) => {
+    ])('leaves the %s as a person changed them, for them to decide', async (_part, edit) => {
         await importOf(carried());
         await updateConnection(root, 'pasarela', 'produccion', edit);
 
-        const [entry] = (await planOf(carried())).entries;
+        const plan = await planOf(carried({ url: 'https://pasarela.example/v2' }));
 
-        await importOf(carried());
+        await applyImportPlan(root, 'pasarela', plan);
 
-        expect(entry).toMatchObject({ class: 'update', selected: true });
-        expect(entry).not.toHaveProperty('unchanged');
+        expect(plan.entries[0]).toMatchObject({ class: 'update', selected: false });
+        expect(plan.entries[0]).not.toHaveProperty('unchanged');
         expect(await connectionHeld()).toMatchObject({
-            params: [{ key: 'sala', value: '1', enabled: true }],
-            description: 'Canal de pedidos.',
-            socketio: { namespace: '/pedidos' },
-            environmentId: null,
+            url: 'https://pasarela.example/v1',
+            ...edit,
         });
     });
 
-    // An update is a patch: the part a document does not say stays as the person left it. It is
-    // still counted as an update, because nothing says the file would be what it is without it.
+    // An update is a patch: the part a document does not say stays as the person left it.
     it.each<[string, Partial<Connection>]>([
-        ['notes', { description: 'Mis notas.' }],
-        ['environment', { environmentId: 'dev' }],
+        ['headers', { headers: [{ key: 'X-Mine', value: '1', enabled: true }] }],
         ['query', { params: [{ key: 'a', value: '1', enabled: true }] }],
-    ])('counts as an update, and keeps, a %s the document does not say', async (_part, edit) => {
+        ['notes', { description: 'Mis notas.' }],
+        ['auth', { auth: { type: 'bearer', token: 'mio' } }],
+        ['environment', { environmentId: 'dev' }],
+    ])('updates the rest around the %s the document does not say', async (_part, edit) => {
         await importOf(server());
         await updateConnection(root, 'pasarela', 'produccion', edit);
 
-        const [entry] = (await planOf(server())).entries;
+        const [same] = (await planOf(server())).entries;
 
-        await importOf(server());
+        await importOf(server('wss://pasarela.example/v2'));
 
-        expect(entry).toMatchObject({ class: 'update', selected: true });
-        expect(entry).not.toHaveProperty('unchanged');
-        expect(await connectionHeld()).toMatchObject(edit);
+        expect(same).toMatchObject({ class: 'update', selected: true, unchanged: true });
+        expect(await connectionHeld()).toMatchObject({ url: 'wss://pasarela.example/v2', ...edit });
     });
 });

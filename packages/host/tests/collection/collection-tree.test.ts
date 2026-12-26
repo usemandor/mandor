@@ -10,7 +10,7 @@ import { mountedWorkspace, WORKSPACE } from './support/mounted-workspace.js';
 
 const window = spyWindow();
 const logged: string[] = [];
-const { repo, tree } = mountedWorkspace({
+const { part, repo, tree } = mountedWorkspace({
     notices: createNoticeOutbox(window),
     logger: {
         log: (_level, message) => {
@@ -37,5 +37,30 @@ describe('reading a collection with a file that cannot be read', () => {
         expect(JSON.stringify(window.sent)).not.toContain(repo());
         expect(JSON.stringify(window.sent)).not.toContain('pedidos/roto');
         expect(logged.join('\n')).toContain(broken);
+    });
+});
+
+describe('reading again what changed in a collection', () => {
+    it('answers the collections the window does not keep and every one that stands', async () => {
+        const whole = await tree(WORKSPACE);
+        const lacking = await part({ ...WORKSPACE, kept: ['gone'] });
+        const kept = await part({ ...WORKSPACE, kept: ['pedidos'] });
+
+        expect(lacking).toEqual({
+            ok: true,
+            value: { standing: ['pedidos'], nodes: whole.ok ? whole.value : null },
+        });
+        expect(kept).toEqual({ ok: true, value: { standing: ['pedidos'], nodes: [] } });
+    });
+
+    it('tells a file it cannot read like the whole tree does', async () => {
+        const before = window.sent.length;
+        const file = join(collectionDir(repo(), WORKSPACE.workspaceId), 'pedidos', 'otro.yaml');
+
+        await writeFile(file, 'name: Otro roto\nurl: [unclosed\n', 'utf8');
+        await part({ ...WORKSPACE, kept: [] });
+
+        expect(window.sent).toHaveLength(before + 1);
+        expect(logged.join('\n')).toContain(file);
     });
 });

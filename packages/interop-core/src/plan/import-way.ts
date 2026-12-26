@@ -8,12 +8,15 @@ export const IMPORT_WAYS = ['update', 'replace', 'copy'] as const;
 
 export type ImportWay = (typeof IMPORT_WAYS)[number];
 
-/** Whether a resource has a name of its own, which tells a copy of it apart. */
+/**
+ * Whether a copy takes a name of its own. An environment and a connection do not: `withNamesApart`
+ * tells them from those that stand, and brings none that the workspace already has.
+ */
 const NAMED: Record<ResourcePlace, boolean> = {
     collection: true,
-    connection: true,
+    connection: false,
     doc: false,
-    environment: true,
+    environment: false,
     folder: false,
     globals: false,
     'graphql-schema': true,
@@ -59,11 +62,8 @@ export function asCopy(resources: readonly ImportResource[], named: CopyNaming):
     });
 }
 
-/**
- * The removals that would take with them what a person keeps there: what they made inside a
- * collection or a folder, and the values they filled in an environment.
- */
-const HOLDS_THEIRS: ReadonlySet<ResourcePlace> = new Set(['collection', 'folder', 'environment']);
+/** The removals that would take with them what a person made inside. */
+const HOLDS_THEIRS: ReadonlySet<ResourcePlace> = new Set(['collection', 'folder']);
 
 /** Written though unchanged: the fingerprint of an environment says nothing of its values. */
 const ALWAYS_WRITTEN: ReadonlySet<ResourcePlace> = new Set(['environment']);

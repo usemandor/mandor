@@ -43,7 +43,7 @@ export { removeCollectionNode } from './collection/remove-collection-node.js';
 export { removeRepoFile } from './collection/remove-repo-file.js';
 export { folderHoldsWork } from './collection/folder-holds-work.js';
 export { COLLECTION_DEFINITION_FILE, FOLDER_FILE } from './collection/collection-path.js';
-export { readCollectionTree } from './collection/read-collection-tree.js';
+export { readCollectionsOf, readCollectionTree } from './collection/read-collection-tree.js';
 export { readItem } from './collection/read-item.js';
 export { editItem, type ItemEdit } from './collection/edit-item.js';
 export { isFolder, itemPlace, nodePlaces, orderPlace } from './collection/collection-places.js';
@@ -202,7 +202,6 @@ export type { ApplyImportOptions, KeepSecretsOf } from './import/apply-import-pl
 export { openStage, dropStage, type ImportStage } from './import/import-stage.js';
 export {
     stageImportPlan,
-    staysOutside,
     type SettledImport,
     type StageAsk,
     type StagedImport,
@@ -211,10 +210,10 @@ export { landStage } from './import/land-stage.js';
 export { recoverStages } from './import/recover-stages.js';
 export { WorkspaceGoneError } from './import/workspace-gone-error.js';
 export { standingCollections } from './import/standing-collections.js';
-export { buildImportPlan, reachOf, type ImportKeeps } from './import/build-import-plan.js';
-export type { BuildImportArrange } from './import/build-import-plan.js';
+export { existingResourcesOf } from './import/import-existing.js';
+export { buildImportPlan, type ImportKeeps } from './import/build-import-plan.js';
 export { heldOf, holdSecrets, type HeldSecrets } from './import/held-secrets.js';
 export { listPicked } from './import/list-picked.js';
 export type { ListFolder, PickedFile } from './import/list-picked.js';
-export { PICK_LIMITS, readListed, readPicked } from './import/read-picked.js';
+export { PICK_LIMITS, readListed, readPicked, type PickLimits } from './import/read-picked.js';
 export { PickTooLargeError } from './import/pick-too-large-error.js';

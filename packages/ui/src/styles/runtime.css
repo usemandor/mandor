@@ -225,6 +225,7 @@ textarea,
 [data-part='sidebar-slot'] {
     flex: none;
     max-height: 40%;
+    min-height: 0;
 }
 
 [data-part='sidebar-slot'][data-fills='true'] {
@@ -705,13 +706,13 @@ textarea,
     height: attr(data-total-size type(<length>), 0px);
 }
 
-[data-part='queue-list']::after {
+[data-part='card-list']::after {
     display: block;
     height: attr(data-total-size type(<length>), 0px);
     content: '';
 }
 
-[data-part='queue-row'],
+[data-part='card-row'],
 [data-part='tree-line'] {
     position: absolute;
     inset-inline: 0;
@@ -737,6 +738,14 @@ textarea,
 
 [data-part='tree'][data-flat] [data-part='tree-row']:has([aria-expanded='true']) {
     background-color: var(--surface-selected);
+}
+
+/* A list of choices that has branches: what a line names steps in with its level, and the
+   checkbox before it stays in the column of every other. */
+[data-part='row-indent'][data-level] {
+    padding-inline-start: calc(
+        (attr(data-level type(<number>), 1) - 1) * var(--mandor-indent-choice)
+    );
 }
 
 /**
@@ -905,17 +914,63 @@ textarea,
     max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));
 }
 
+/* A setting is its text and its control, side by side; one with a control as wide as the row has
+   it under the text. The rows of a group stand apart by the air of a group, and so do the ones
+   that hang from another, on their tray. */
+[data-part='settings-group'],
+[data-part='settings-rows'],
+[data-part='setting-dependents'] {
+    gap: var(--mandor-gap-group);
+}
+
+[data-part='setting-dependents'] {
+    padding-block: var(--mandor-pad-inline-panel);
+}
+
+[data-part='settings-title'] {
+    font-size: var(--mandor-text-xs-size);
+    line-height: var(--mandor-text-xs-line);
+}
+
+[data-part='setting-row'] {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) var(--mandor-width-setting-control);
+}
+
+[data-part='setting-row'][data-stacked='true'] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* A name alone stands on the middle of its control. With its help under it, or with something
+   more under the control, the two start at the top. */
+[data-part='setting-row']:has(> [data-part='setting-text'] > label:only-child):not(
+        :has(> [data-part='setting-control'] > :nth-child(2):not(:empty))
+    ) {
+    align-items: center;
+}
+
+/* A line of text is as wide as what it says, so an empty one was a sliver nobody finds: in a
+   setting it takes its whole column. A number keeps the short box it asks for. */
+[data-part='setting-control'] > [data-part='input'] {
+    width: 100%;
+}
+
 /**
  * The settings of the app read as a list: a thin line between rows, and under the title of a
  * group its own, the way the sections of a preferences window are cut. The rows of a request and
  * of a connection are the same rows without the lines, so the lines belong to this dialog.
  */
 [data-part='app-settings'] [data-part='settings-group'],
-[data-part='app-settings'] [data-part='settings-rows'] {
+[data-part='app-settings'] [data-part='settings-rows'],
+[data-part='app-settings'] [data-part='setting-dependents'] {
     gap: 0;
 }
 
-[data-part='app-settings'] [data-part='settings-group'] > h3 {
+[data-part='app-settings'] [data-part='setting-dependents'] {
+    padding-block: 0;
+}
+
+[data-part='app-settings'] [data-part='settings-title'] {
     padding-block-end: var(--mandor-gap-control);
     border-block-end: 1px solid var(--border-subtle);
     font-size: var(--mandor-text-sm-size);
@@ -926,6 +981,7 @@ textarea,
     padding-block: calc(var(--mandor-space-base) * 2.5);
 }
 
+[data-part='app-settings'] [data-part='setting-dependents'] + [data-part='setting-row'],
 [data-part='app-settings'] [data-part='setting-row'] + [data-part='setting-row'] {
     border-block-start: 1px solid var(--border-subtle);
 }
@@ -947,9 +1003,9 @@ textarea,
     white-space: nowrap;
 }
 
-/* The list of what comes in keeps one height, empty or full, so nothing under the pointer moves
-   while documents are read. */
-[data-part='dialog']:has([data-part='import-dialog']) {
+/* The list of what comes in or goes out keeps one height, empty or full, so nothing under the
+   pointer moves while it is read. */
+[data-part='dialog']:has([data-part='import-dialog'], [data-part='export-dialog']) {
     width: var(--mandor-width-form);
     height: var(--mandor-height-dialog-list);
     max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));
@@ -1128,11 +1184,17 @@ textarea,
     [data-part='tooltip']
 )[data-state='closed'] {
     animation: mandor-layer-out var(--mandor-duration-fast) var(--mandor-ease-in);
-    /*
-     * A layer fading out still stands under the pointer, and a menu line the pointer crosses
-     * takes the focus: the name a Rename line just opened would lose it and end at once.
-     */
+    /* A layer fading out still stands under the pointer, over what is behind it. */
     pointer-events: none;
+}
+
+/*
+ * A menu fading out takes the focus from nothing: neither a line the pointer crosses, nor the one
+ * an arrow pressed right before was moving to. The name a Rename line just opened would lose it
+ * and end at once, and a dialog would be left behind.
+ */
+:is([data-part='menu-content'], [data-part='context-menu-content'])[data-state='closed'] {
+    interactivity: inert;
 }
 
 /*
@@ -1149,24 +1211,34 @@ textarea,
  * from the side edge it stands by and fades out; a system asking for less motion takes the travel
  * away and keeps the fade.
  */
+/* What floats in a corner stands inside the card of the panel, clear of the line that closes it:
+   on the line, the two borders ran into one. */
+[data-part='corner-stack'],
+[data-part='toast-viewport'] {
+    --mandor-corner-gap: calc(var(--mandor-gap-gutter) + var(--mandor-gap-control));
+}
+
 [data-part='toast-viewport'] {
     position: fixed;
     display: flex;
     flex-direction: column;
     gap: var(--mandor-gap-control);
     inline-size: var(--mandor-width-toast);
-    max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+    max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
     list-style: none;
     /* A dialog turns the pointer off everywhere else; a notice over it stays pressable. */
     pointer-events: auto;
 }
 
 [data-part='toast-viewport'][data-position^='bottom'] {
-    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
 }
 
+/* Under the strip of the tabs: over it, a notice would cover its buttons. */
 [data-part='toast-viewport'][data-position^='top'] {
-    top: calc(var(--mandor-height-titlebar) + var(--mandor-gap-control));
+    top: calc(
+        var(--mandor-height-titlebar) + var(--mandor-height-strip) + var(--mandor-gap-control)
+    );
     flex-direction: column-reverse;
 }
 
@@ -1182,12 +1254,12 @@ textarea,
    other way round. */
 [data-part='toast-viewport'][data-position$='left'],
 :root[dir='rtl'] [data-part='toast-viewport'][data-position$='right'] {
-    inset-inline: var(--mandor-gap-control) auto;
+    inset-inline: var(--mandor-corner-gap) auto;
 }
 
 [data-part='toast-viewport'][data-position$='right'],
 :root[dir='rtl'] [data-part='toast-viewport'][data-position$='left'] {
-    inset-inline: auto var(--mandor-gap-control);
+    inset-inline: auto var(--mandor-corner-gap);
 }
 
 @keyframes mandor-toast-in {
@@ -1203,23 +1275,56 @@ textarea,
     }
 }
 
+/* The notices of their side are never pushed over the tabs nor over a card: the cards leave them
+   the height of a few. */
+[data-part='corner-stack']:has(
+    ~ * > [data-part='toast-viewport'][data-position$='right'] > [data-part='toast']
+) {
+    --mandor-corner-notices: calc(4 * var(--mandor-height-header));
+}
+
 /*
- * The card of the bottom corner: where the notices of that corner stand when there is none, and
- * under them when there is. It comes up as it appears and fades where it is as it leaves.
+ * The cards of the bottom corner, one over another with the last one started at the bottom. The
+ * notices of that corner stand above them, and where they are when there is none. Too tall for the
+ * window, each card gives up height and its list scrolls: they stop under the strip of the tabs, as
+ * the notices of the top do.
  */
-[data-part='corner-card'] {
+[data-part='corner-stack'] {
     anchor-name: --mandor-corner-card;
     position: fixed;
-    inset-inline-end: var(--mandor-gap-control);
-    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-gap-control));
+    inset-inline-end: var(--mandor-corner-gap);
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
     z-index: calc(var(--mandor-z-dialog) - 1);
-    max-inline-size: calc(100vw - 2 * var(--mandor-gap-control));
+    display: flex;
+    flex-direction: column;
+    gap: var(--mandor-gap-control);
+    max-block-size: calc(
+        100vh - var(--mandor-height-titlebar) - var(--mandor-height-strip) -
+            var(--mandor-gap-control) - var(--mandor-corner-notices, 0px) -
+            var(--mandor-height-statusbar) - var(--mandor-corner-gap)
+    );
+    max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
+}
+
+/* With no card there is nothing to stand above: an empty stack would push the notices up. */
+[data-part='corner-stack']:empty {
+    display: none;
 }
 
 [data-part='toast-viewport'][data-position='bottom-right'] {
     bottom: calc(
-        anchor(--mandor-corner-card top, var(--mandor-height-statusbar)) + var(--mandor-gap-control)
+        anchor(
+                --mandor-corner-card top,
+                calc(var(--mandor-height-statusbar) + var(--mandor-gap-gutter))
+            ) +
+            var(--mandor-gap-control)
     );
+}
+
+/* A dialog leaves the cards behind its veil, out of reach: the notices take the corner back, where
+   they are clear of its buttons. */
+:root[data-veiled] [data-part='toast-viewport'][data-position='bottom-right'] {
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
 }
 
 @keyframes mandor-card-in {

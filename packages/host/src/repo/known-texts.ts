@@ -62,6 +62,13 @@ export function diskHolds(root: string, path: string, text: string | null): bool
     return noted === undefined ? text === null : noted === markOf(text);
 }
 
+/** Whether main noted `path` on disk as a file, `null` as gone; `undefined` when it never did. */
+export function notedOnDisk(root: string, path: string): true | null | undefined {
+    const noted = onDisk.get(root)?.get(path);
+
+    return typeof noted === 'string' ? true : noted;
+}
+
 /** The paths main noted on disk at or under `places`. */
 export function notedUnder(root: string, places: readonly string[]): string[] {
     const at = new Set(places);

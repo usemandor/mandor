@@ -1,7 +1,6 @@
 import type { ItemOrigin } from '@mandor/schema';
 
 import { collectionFingerprint } from '../resource/collection-fingerprint.js';
-import { connectionWrittenFingerprint } from '../resource/connection-written-fingerprint.js';
 import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
@@ -51,20 +50,6 @@ function itemAsWritten(current: ExistingResource, resource: ImportResource): boo
 }
 
 /**
- * A connection file holds more than the hash of its claim reads: the query, notes, auth, settings
- * and scripts too. The workspace reads the whole of what an import writes into one hash, and the
- * update changes nothing only when that hash is the one this resource would write, on top of the
- * claim being the one written. A file that holds a part the document does not say reads as another.
- */
-function connectionAsWritten(current: ExistingResource, resource: ImportResource): boolean {
-    return (
-        current.written !== undefined &&
-        current.written === connectionWrittenFingerprint(resource.name, resource.fields) &&
-        claimedAsWritten(current, resource)
-    );
-}
-
-/**
  * A folder keeps no claim to drift from: its file holds a name and the settings an import writes
  * there, read as one hash and compared to the one this import would write. A file that already
  * holds exactly that needs no write, whoever wrote it.
@@ -88,7 +73,7 @@ function notComparable(): boolean {
  */
 const COMPARISONS: Record<ResourcePlace, Comparison> = {
     collection: claimedAsWritten,
-    connection: connectionAsWritten,
+    connection: claimedAsWritten,
     doc: notComparable,
     environment: claimedAsWritten,
     folder: folderAsWritten,

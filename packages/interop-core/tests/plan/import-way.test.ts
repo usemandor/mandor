@@ -59,7 +59,7 @@ describe('asCopy', () => {
         ]);
     });
 
-    it('renames what stands on its own, and its name field with it', () => {
+    it('renames the collection, and its name field with it, but not what goes beside it', () => {
         const copies = asCopy(
             [
                 resource('collection', 'shop', 'shop', { name: 'shop' }),
@@ -72,8 +72,8 @@ describe('asCopy', () => {
 
         expect(copies.map((each) => [each.name, each.fields['name']])).toEqual([
             ['shop (copy)', 'shop (copy)'],
-            ['prod (copy)', 'prod (copy)'],
-            ['live (copy)', 'live (copy)'],
+            ['prod', 'prod'],
+            ['live', 'live'],
             ['api (copy)', 'api (copy)'],
         ]);
     });
@@ -142,13 +142,10 @@ describe('replacing', () => {
     });
 
     it('never ticks a removal that takes what a person keeps inside it', () => {
-        expect(
-            selectedIn([
-                entry('removal', 'collection'),
-                entry('removal', 'folder'),
-                entry('removal', 'environment'),
-            ]),
-        ).toEqual([false, false, false]);
+        expect(selectedIn([entry('removal', 'collection'), entry('removal', 'folder')])).toEqual([
+            false,
+            false,
+        ]);
     });
 
     it('writes an environment again, whose fingerprint says nothing of its values', () => {

@@ -33,9 +33,20 @@ describe('what the card says of the rows of the window', () => {
         );
 
         expect(queue.stage).toBe('working');
-        expect([queue.done, queue.failed, queue.total]).toEqual([1, 1, 4]);
+        expect(queue.count).toEqual({ done: 1, total: 4 });
+        expect([queue.failed, queue.total]).toEqual([1, 4]);
         expect(queue.progress).toBe(2.5 / 4);
         expect(queue.ids).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('counts what is inside of a document that goes alone, once that is known', () => {
+        const written = { done: 12, total: 80 };
+
+        expect(view(importRow('a', { state: 'running', written })).count).toEqual(written);
+        expect(view(importRow('a', { state: 'running' })).count).toEqual({ done: 0, total: 1 });
+        expect(
+            view(importRow('a', { state: 'done', written: { done: 0, total: 0 } })).count,
+        ).toEqual({ done: 1, total: 1 });
     });
 
     it('lists only what was left out once nothing else is to be done', () => {

@@ -23,7 +23,7 @@ describe('what importing keeps for a whole run', () => {
                     chosen: true,
                     source: { name: 'a.har', text: '' },
                     bytes: 0,
-                    problem: { code: 'too-big' },
+                    problem: { code: 'too-big', limit: 1 },
                 },
             ],
             { scope: 'workspace' },

@@ -34,7 +34,7 @@ export function ExportDialogAction({ formats, scope }: ExportDialogActionProps):
     return (
         <>
             <ExportRequestDoor onOpen={show} scope={scope} />
-            <OpenExport flow={flow} formats={formats} onClose={close} open={open} />
+            <OpenExport flow={flow} formats={formats} open={open} />
         </>
     );
 }
@@ -42,17 +42,15 @@ export function ExportDialogAction({ formats, scope }: ExportDialogActionProps):
 function OpenExport({
     flow,
     formats,
-    onClose,
     open,
 }: {
     flow: ExportFlow;
     formats: ExportDialogActionProps['formats'];
-    onClose: () => void;
     open: boolean;
 }) {
     if (!open) {
         return null;
     }
 
-    return <ExportDialog flow={flow} formats={formats} onClose={onClose} />;
+    return <ExportDialog flow={flow} formats={formats} />;
 }

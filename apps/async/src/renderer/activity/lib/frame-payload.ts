@@ -1,4 +1,4 @@
-import { FORMAT_BYTES, type ActivityRecord } from '@mandor/ipc';
+import type { ActivityRecord } from '@mandor/ipc';
 import { detectedFormat, type PayloadFormat } from '@mandor/ui';
 
 /** A frame as the window reads it: the text it was written in, or the bytes it arrived as. */
@@ -80,15 +80,15 @@ const SAMPLE_CHARS = 4096;
 /**
  * What the frame turned out to be. A frame that never was text is binary without reading a
  * byte of it: what travelled is an encoding, and reading that encoding would name it text. A
- * frame past the cut is shown as it came, so only its start is read: parsing the whole of one
+ * frame past `limit` is shown as it came, so only its start is read: parsing the whole of one
  * took seconds, frozen, the moment it was opened.
  */
-export function frameFormat(frame: Frame): PayloadFormat {
+export function frameFormat(frame: Frame, limit: number): PayloadFormat {
     if (frame.binary === true) {
         return 'binary';
     }
 
-    if (frame.data.length > FORMAT_BYTES) {
+    if (frame.data.length > limit) {
         return detectedFormat(frame.data.slice(0, SAMPLE_CHARS));
     }
 

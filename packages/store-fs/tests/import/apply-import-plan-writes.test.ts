@@ -110,12 +110,13 @@ describe('what applying a plan writes', () => {
         expect(answers.every((each) => each.ok)).toBe(true);
     });
 
+    // Five thousand files are half a minute of a slow disk: what counts here is their writes.
     it('takes five thousand items into one folder with one write of its order', async () => {
         const { answers } = await applied([collection(), ...many(5000, 'api')]);
 
         expect(answers.filter((each) => !each.ok)).toEqual([]);
         expect(writesOf('collection.yaml')).toBeLessThanOrEqual(3);
-    });
+    }, 120_000);
 
     it('writes two entries of one route one after the other', async () => {
         const { answers } = await applied([

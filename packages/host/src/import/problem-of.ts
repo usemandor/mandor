@@ -45,7 +45,8 @@ const REFUSALS: readonly ((error: unknown, at: ProblemContext) => ImportProblem 
         error instanceof FormatVersionError ? { code: 'newer', format } : undefined,
     (error) =>
         error instanceof ImportOtherAppError ? { code: 'other-app', app: error.found } : undefined,
-    (error) => (error instanceof PickTooLargeError ? { code: 'too-big' } : undefined),
+    (error) =>
+        error instanceof PickTooLargeError ? { code: 'too-big', limit: error.limit } : undefined,
     (error) => (error instanceof WorkspaceGoneError ? { code: 'workspace-gone' } : undefined),
 ];
 

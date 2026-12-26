@@ -36,6 +36,7 @@ describe('the scripts bridge of the preload', () => {
         await bridge.forget();
         await expect(bridge.readSwitch()).resolves.toEqual({ ok: true, value: { enabled: false } });
         await bridge.writeSwitch(true);
+        await bridge.configure({ maxSeconds: 10, maxBodyMb: 5 });
         await bridge.clearVariables('ws');
         await expect(bridge.readVariables('ws')).resolves.toEqual({ ok: true, value: SET });
         await bridge.dropVariable(ONE);
@@ -46,6 +47,7 @@ describe('the scripts bridge of the preload', () => {
             [CHANNELS.scriptsForget, undefined],
             [CHANNELS.scriptsSwitchRead, undefined],
             [CHANNELS.scriptsSwitchWrite, { enabled: true }],
+            [CHANNELS.scriptsConfigure, { maxSeconds: 10, maxBodyMb: 5 }],
             [CHANNELS.scriptsClearVariables, { workspaceId: 'ws' }],
             [CHANNELS.scriptsReadVariables, { workspaceId: 'ws' }],
             [CHANNELS.scriptsDropVariable, ONE],

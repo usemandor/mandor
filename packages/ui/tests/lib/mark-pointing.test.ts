@@ -32,6 +32,7 @@ describe('what the reader has in hand', () => {
         { key: 'Control' },
         { key: 'Meta' },
         { altKey: true, key: 'ArrowLeft' },
+        { key: 'Escape' },
     ])('is still the pointer after the command $key', (command) => {
         fireEvent.pointerDown(document.body);
         fireEvent.keyDown(document.body, command);

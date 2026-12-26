@@ -48,7 +48,7 @@ describe('sortEntries', () => {
     });
 
     it('shows the texts while they fit in an output, and the size alone of the rest', async () => {
-        const half = 'x'.repeat(SCRIPT_LIMITS.outputBytes / 2);
+        const half = 'x'.repeat(SCRIPT_LIMITS.consoleBytes / 2);
         const sorted = await sortEntries(
             [entry('A', half), entry('B', `${half}!`), entry('C', half)],
             PLACE,

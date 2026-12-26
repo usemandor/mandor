@@ -14,6 +14,14 @@ describe('documentRootOf', () => {
         });
     });
 
+    /** A console somebody writes to fails the test: a key that is a list is one the parser warns of. */
+    it('keeps to itself what the parser only warns of', () => {
+        expect(documentRootOf('openapi: 3.1.0\n? [a, b]\n: 1\n')).toEqual({
+            openapi: '3.1.0',
+            '[ a, b ]': 1,
+        });
+    });
+
     it('answers null for a text that holds no object at its root', () => {
         expect(documentRootOf('[1, 2]')).toBeNull();
         expect(documentRootOf('just words')).toBeNull();

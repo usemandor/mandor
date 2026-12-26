@@ -27,12 +27,13 @@ function headersOf(raw: IncomingHttpHeaders): Headers {
 }
 
 /**
- * One request by the same road as `fetchThrough`, without what `fetch` refuses of its own: a
+ * One request by the same road as `fetchThrough`, with a limit of its own and without what `fetch` refuses of its own: a
  * GET with a body, any method, any status. It follows no redirect. The url names the address
  * only; a user or a password written in it is for the headers of whoever asks.
  */
 export function requestThrough(
     networkFor: NetworkFor,
+    maxBytes: number,
 ): (url: URL, request: ThroughRequest) => Promise<ThroughAnswer> {
     return async (url, { method, headers, body, signal }) => {
         const path = `${url.pathname}${url.search}`;
@@ -56,13 +57,13 @@ export function requestThrough(
                 body: body ?? null,
                 signal,
             });
-            const wire = await boundedBody(answer.body);
+            const wire = await boundedBody(answer.body, maxBytes);
             const answered = headersOf(answer.headers);
 
             return {
                 status: answer.statusCode,
                 headers: answered,
-                body: await unpacked(wire, answered.get('content-encoding')),
+                body: await unpacked(wire, answered.get('content-encoding'), maxBytes),
             };
         } finally {
             signal.removeEventListener('abort', cut);

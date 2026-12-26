@@ -27,7 +27,7 @@ export function ThemesSection() {
 
     return (
         <div className="flex flex-col gap-gap-section" data-part="themes-section">
-            <p className="px-pad-control text-sm text-text-secondary">
+            <p className="px-pad-control text-xs text-text-secondary">
                 {translate('preferences:themesIntro')}
             </p>
             <SettingsGroup title={translate('preferences:themesGroup')}>

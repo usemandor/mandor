@@ -8,7 +8,7 @@ servers:
         protocol: ws
 channels:
     pedidos/entrantes:
-        publish:
+        subscribe:
             operationId: registrarPedido
             message:
                 name: pedido
@@ -22,12 +22,12 @@ channels:
                           id: '1'
                 contentType: application/json
     recibos/salientes:
-        subscribe:
+        publish:
             operationId: recibirRecibo
             message:
                 $ref: '#/components/messages/recibo'
     avisos/salientes:
-        subscribe:
+        publish:
             operationId: notificarRecibo
             message:
                 $ref: '#/components/messages/recibo'

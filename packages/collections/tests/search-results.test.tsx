@@ -63,4 +63,19 @@ describe('the results of the sidebar search', () => {
         expect(screen.queryByRole('listbox')).toBeNull();
         expect(screen.getByRole('status').textContent).toContain('No matches.');
     });
+
+    it('ends the list by saying where the search stopped and how many files it skipped', () => {
+        searchStore.getState().setHits([HIT], { cutAt: 500, skipped: 2 });
+        renderResults();
+
+        expect(screen.getByText('The search stopped at 500 matches')).toBeVisible();
+        expect(screen.getByText('2 files are too large to search')).toBeVisible();
+    });
+
+    it('says nothing of it when the search left nothing out', () => {
+        searchStore.getState().setHits([HIT]);
+        renderResults();
+
+        expect(screen.queryByRole('status')).toBeNull();
+    });
 });

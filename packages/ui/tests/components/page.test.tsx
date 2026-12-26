@@ -175,11 +175,13 @@ describe('the name of an entry being rewritten', () => {
 describe('the filter of a page', () => {
     it('is emptied by Escape, and keeps what was typed for any other key', () => {
         const onValueChange = vi.fn();
-
-        render(<PageFilter label="Filter" onValueChange={onValueChange} value="al" />);
-
+        const filter = (value: string) => (
+            <PageFilter label="Filter" onValueChange={onValueChange} value={value} />
+        );
+        const { rerender } = render(filter('al'));
         const field = screen.getByRole('searchbox', { name: 'Filter' });
 
+        fireEvent.focus(field);
         fireEvent.keyDown(field, { key: 'a' });
 
         expect(onValueChange).not.toHaveBeenCalled();
@@ -187,6 +189,9 @@ describe('the filter of a page', () => {
         fireEvent.keyDown(field, { key: 'Escape' });
 
         expect(onValueChange).toHaveBeenCalledWith('');
+
+        rerender(filter(''));
+
         expect(field).toHaveTextContent('');
     });
 });

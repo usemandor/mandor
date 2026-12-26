@@ -18,10 +18,14 @@ import type { CollectionRenameRequest } from '../collection/collection-rename.js
 import type { CollectionWriteItemRequest } from '../collection/collection-write-item.js';
 import type { CollectionReorderRequest } from '../collection/collection-reorder.js';
 import type {
-    CollectionSearchHit,
+    CollectionSearchFound,
     CollectionSearchRequest,
 } from '../collection/collection-search.js';
-import type { CollectionTreeRequest } from '../collection/collection-tree.js';
+import type {
+    CollectionPart,
+    CollectionPartRequest,
+    CollectionTreeRequest,
+} from '../collection/collection-tree.js';
 import type { ImportArea } from '../import/import-area.js';
 import type { DocBridge } from '../doc/doc-bridge.js';
 import type { SavedGraphqlSchemaArea } from '../saved-graphql-schema/saved-graphql-schema-area.js';
@@ -47,6 +51,7 @@ import type { SecretSetRequest } from '../secret/secret-set.js';
 import type { SessionSaveRequest } from '../session/session-save.js';
 import type { UiSession } from '../session/ui-session.js';
 import type { ConflictArea } from './conflict-area.js';
+import type { LimitsArea } from './limits-area.js';
 import type { LogArea } from '../log/log-write.js';
 import type { NetworkArea } from './network-area.js';
 import type { ScriptsArea } from './scripts-area.js';
@@ -84,6 +89,8 @@ export type CoreBridge = {
     collections: {
         /** Structure, names and order of one workspace. Bodies stay on disk until one is opened. */
         tree: (input: CollectionTreeRequest) => Promise<Result<CollectionNode[]>>;
+        /** The same for some collections, with the name of every one that stands, in order. */
+        part: (input: CollectionPartRequest) => Promise<Result<CollectionPart>>;
         move: (input: CollectionMoveRequest) => Promise<Result<Empty>>;
         /** Arranges the siblings of one folder, which is the one file a reorder writes. */
         reorder: (input: CollectionReorderRequest) => Promise<Result<Empty>>;
@@ -97,7 +104,7 @@ export type CoreBridge = {
         readItem: (input: CollectionReadItemRequest) => Promise<Result<CollectionItemFields>>;
         /** Merges into the file, so comments and keys of another window survive the write. */
         writeItem: (input: CollectionWriteItemRequest) => Promise<Result<Empty>>;
-        search: (input: CollectionSearchRequest) => Promise<Result<CollectionSearchHit[]>>;
+        search: (input: CollectionSearchRequest) => Promise<Result<CollectionSearchFound>>;
         /**
          * The chain above a place in one read: every collection and folder, the closest first,
          * and the workspace last. Variables, auth and headers of the window all come from it.
@@ -137,8 +144,18 @@ export type CoreBridge = {
          * closed or stopped. One at a time: another while one runs is refused.
          */
         write: (input: ExportWriteRequest) => Promise<Result<ExportedFile>>;
-        /** Cuts the write in progress, which then leaves nothing on disk. */
+        /**
+         * Cuts the write in progress, which then leaves nothing on disk, and lets go of what is
+         * kept to write again.
+         */
         stop: () => Promise<Result<Empty>>;
+        /** Lets go of what was read to show the outline. A write under way is not touched. */
+        release: () => Promise<Result<Empty>>;
+        /**
+         * Writes again, where it was going, the last export of several documents that failed;
+         * `not-found` when nothing is kept of one.
+         */
+        retry: () => Promise<Result<ExportedFile>>;
         /** How far the write in progress is, document by document. */
         onProgress: (handler: (push: ExportProgress) => void) => Unsubscribe;
     };
@@ -176,5 +193,6 @@ export type CoreBridge = {
     network: NetworkArea;
     scripts: ScriptsArea;
     update: UpdateArea;
+    limits: LimitsArea;
     log: LogArea;
 };

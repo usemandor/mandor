@@ -3,7 +3,7 @@
     "createAction": "Crear",
     "defaultName": "Personal",
     "deleteAction": "Eliminar",
-    "deleteBody": "Todo lo que {{name}} guarda se va con él: eventos, carpetas, entornos y docs. Esto no se puede deshacer.",
+    "deleteBody": "Todo lo que {{name}} guarda se va con él. Esto no se puede deshacer.",
     "deleteConfirm": "Eliminar",
     "deleteTitle": "¿Eliminar {{name}}?",
     "emptyBody": "Crea uno para empezar a guardar tu trabajo.",

@@ -1,3 +1,4 @@
+import { limitsInForce, setLimitsInForce } from '@mandor/host/testing';
 import type { SyncResponse } from '@mandor/transport-sync';
 import { buildSchema, getIntrospectionQuery, graphqlSync } from 'graphql';
 import { describe, expect, it } from 'vitest';
@@ -79,7 +80,21 @@ describe('reading what a server answered to the introspection query', () => {
 
         expect(introspectionOf(spilled)).toEqual({
             ok: false,
-            message: 'The schema is bigger than 16 MiB',
+            message: 'The schema is bigger than 16 MB',
         });
+    });
+
+    it('names the limit the person chose', () => {
+        const spilled: SyncResponse = {
+            ...answer({}),
+            body: { kind: 'spilled', ref: 'abc', bytes: 40_000_000, sha256: 'f'.repeat(64) },
+        };
+
+        setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
+
+        const refused = introspectionOf(spilled);
+
+        setLimitsInForce(null);
+        expect(refused).toEqual({ ok: false, message: 'The schema is bigger than 32 MB' });
     });
 });

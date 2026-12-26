@@ -21,6 +21,14 @@ describe('what a node is chosen by', () => {
         expect(pickableIds(node('env'))).toEqual(['env']);
     });
 
+    it('is the node as well as what is below it when it says so', () => {
+        const emptied: ChoiceNode = { ...FOLDER, self: true };
+
+        expect(pickableIds(emptied)).toEqual(['folder', 'a', 'b']);
+        expect(stateOf(emptied, new Set(['a', 'b']))).toBe('mixed');
+        expect(toggle(new Set(['a']), emptied)).toEqual(new Set(['folder', 'a', 'b']));
+    });
+
     it('leaves out whatever has a reason, and everything a barred node holds', () => {
         expect(pickableIds(TREE)).toEqual(['env', 'a', 'b']);
         expect(pickableIds(node('closed', [node('inside')], ''))).toEqual([]);

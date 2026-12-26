@@ -2,7 +2,8 @@ import type { Dirent } from 'node:fs';
 import { open, readdir, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { IMPORT_FILE_BYTES, type InteropFile } from '@mandor/interop-core';
+import type { InteropFile } from '@mandor/interop-core';
+import { MIB_BYTES, resolvePreferenceValues } from '@mandor/schema';
 
 import { PickTooLargeError } from './pick-too-large-error.js';
 
@@ -17,14 +18,17 @@ const NOBODY: ReadWatch = { signal: new AbortController().signal, onRead: () => 
 /** How much an import reads: of one file, and of everything picked together. */
 export type PickLimits = { fileBytes: number; totalBytes: number };
 
-const MIB = 1024 * 1024;
+const SHIPPED = resolvePreferenceValues({});
 
 /**
- * Past these, a pick is refused before it is read. A capture of a long session runs to tens of
- * mebibytes; a file of gigabytes picked by mistake, or handed over by an agent, would hold the
- * process until the system ran out of memory.
+ * The limits of the settings as Mandor ships them. Past these, a pick is refused before it is
+ * read. A capture of a long session runs to tens of mebibytes; a file of gigabytes picked by
+ * mistake, or handed over by an agent, would hold the process until the system ran out of memory.
  */
-export const PICK_LIMITS: PickLimits = { fileBytes: IMPORT_FILE_BYTES, totalBytes: 1024 * MIB };
+export const PICK_LIMITS: PickLimits = {
+    fileBytes: Number(SHIPPED['limits.importFileMb']) * MIB_BYTES,
+    totalBytes: Number(SHIPPED['limits.importBatchMb']) * MIB_BYTES,
+};
 
 type Reading = ReadWatch & { read: InteropFile[]; limits: PickLimits; bytes: number };
 
@@ -149,8 +153,12 @@ async function keepFile(path: string, absolute: string, reading: Reading): Promi
 
         reading.bytes += size;
 
-        if (size > limits.fileBytes || reading.bytes > limits.totalBytes) {
-            throw new PickTooLargeError(path);
+        if (size > limits.fileBytes) {
+            throw new PickTooLargeError(path, limits.fileBytes);
+        }
+
+        if (reading.bytes > limits.totalBytes) {
+            throw new PickTooLargeError(path, limits.totalBytes);
         }
 
         read.push({ path, text: await handle.readFile({ encoding: 'utf8', signal }) });

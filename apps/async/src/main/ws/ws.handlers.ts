@@ -2,7 +2,6 @@ import {
     CHANNELS,
     failure,
     wsCloseRequestSchema,
-    wsSendRequestSchema,
     type Empty,
     type Result,
     type WsStatePush,
@@ -17,17 +16,17 @@ import {
 import type { NetworkFor, ReadSecretValue } from '@mandor/runner';
 
 import type { ActivityRecorder } from '../record/activity-recorder.js';
+import { registerActivityWeight } from './activity-weight.js';
 import type { ConnectionScriptDeps } from './before-connect.js';
 import type { EventNote } from './event-note.js';
 import { openSocket } from './open-socket.js';
 import type { OpeningEnd } from './opening-slot.js';
 import type { OpenedSocket } from './port-socket.js';
 import type { AssertSocketUrl } from './resolve-ws-open.js';
-import { resolveWsSend } from './resolve-ws-send.js';
 import { retryNowSocket } from './retry-now-socket.js';
+import { sendOverSocket } from './send-over-socket.js';
 import { newScriptEvents, type ScriptEvents, type ScriptEventsDeps } from './script-events.js';
 import { socketAttempt } from './socket-attempt.js';
-import { socketRequestOf } from './socket-request.js';
 import type { CreateSocketManager, SocketManager } from './socket-manager.js';
 import { windowBatch } from './window-tail.js';
 import { registerWsGraphqlHandlers } from './ws-graphql.handlers.js';
@@ -101,6 +100,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
     const opened = new Map<string, OpenedSocket>();
     const opening = new Map<string, AbortController>();
     const tell = (note: EventNote) => deps.onScriptNote?.(note);
+    const activity = registerActivityWeight(ipc);
     const events = newScriptEvents({
         scripts: scriptsOf(deps),
         opened,
@@ -120,7 +120,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
             pushToWindow(deps.window, CHANNELS.wsActivity, {
                 ...push,
                 environmentId: opened.get(push.connectionId)?.environmentId ?? null,
-                ...windowBatch(push.records),
+                ...windowBatch(push.records, activity.bytes()),
             });
             // onMessage queues what arrived and never makes the port wait.
             events.arrived(push.connectionId, push.records);
@@ -182,51 +182,8 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         ipc.removeHandler(CHANNELS.wsClose);
         ipc.removeHandler(CHANNELS.wsRetryNow);
         removeGraphql();
+        activity.remove();
     };
-}
-
-/** What one send needs: the port, how a kept value is asked for, and what each socket opened with. */
-type SendDeps = {
-    manager: SocketManager;
-    opened: Map<string, OpenedSocket>;
-    readSecret: ReadSecretValue;
-    scriptVariables: WsHandlerDeps['scriptVariables'];
-};
-
-async function sendOverSocket(deps: SendDeps, raw: unknown): Promise<Result<Empty>> {
-    const request = socketRequestOf(wsSendRequestSchema, raw, deps.readSecret);
-
-    if (!request.ok) {
-        return request;
-    }
-
-    const { data, place } = request.value;
-    // A socket resolves against the environment it was opened with, which is the one the
-    // timeline is stamped with, and with the secrets it lives with. A socket main does not hold
-    // takes no frame: what the window says is no answer.
-    const id = data.connectionId;
-    const openedSocket = deps.opened.get(id);
-
-    if (openedSocket === undefined) {
-        return failure('ws-send-failed', 'the socket is not open');
-    }
-
-    // The transports that speak names refuse an unnamed emission at the border: refusing the
-    // request costs less than an empty frame the peer never asked for.
-    if (openedSocket.transport === 'socketio' && data.event === undefined) {
-        return failure('bad-request', 'a Socket.IO emission names the event it is emitted to');
-    }
-
-    return socketAttempt('ws-send-failed', async () => {
-        const frame = await resolveWsSend(place, data, openedSocket, deps.scriptVariables);
-
-        // A frame resolved for one socket never falls into the one that took its place meanwhile.
-        if (deps.opened.get(id) !== openedSocket) {
-            throw new Error('the socket the frame was resolved for is gone');
-        }
-
-        await deps.manager.send(frame);
-    });
 }
 
 type CloseDeps = {

@@ -1,15 +1,12 @@
-import { useMessages } from '@mandor/i18n';
-import type { InteropScope, OutlineNode } from '@mandor/interop-core';
-import type { ErrorCode } from '@mandor/ipc';
-import { bridge, settlePendingWrites, useFailureToast, useShellStore } from '@mandor/shell';
-import { useToast } from '@mandor/ui';
-import { useState } from 'react';
+import type { InteropScope } from '@mandor/interop-core';
+import { useShellStore } from '@mandor/shell';
+import { useMemo } from 'react';
 
-import type { ChoiceNode } from '../../choice/lib/choice-state.js';
+import { pickableIds, type ChoiceNode } from '../../choice/lib/choice-state.js';
 import type { ExportChoices } from '../components/dialog/ExportFormatMenu.js';
-import { besideBranches } from '../lib/beside-branches.js';
-import { exportChoiceNodes } from '../lib/export-choice-nodes.js';
-import { markedAtFirst } from '../lib/marked-at-first.js';
+import { useExportMarks } from './useExportMarks.js';
+import { useExportStart } from './useExportStart.js';
+import { useOutlineRead } from './useOutlineRead.js';
 
 type ExportFlowOptions = {
     /** The formats this app writes, the first one chosen: main registered them, main answers. */
@@ -18,141 +15,103 @@ type ExportFlowOptions = {
     scope: InteropScope;
 };
 
-/** What the dialog asks main for: the format, and the collection when the scope is one. */
-type Ask = { collection: string | undefined; format: string };
-
-const NONE: ReadonlySet<string> = new Set();
-
-/** How each scope lays its outline out: a workspace as it is, a collection with what goes along in branches. */
-const LAID_OUT: Readonly<Record<InteropScope, typeof besideBranches>> = {
-    collection: besideBranches,
-    workspace: (nodes, _words, drawn) => drawn(nodes),
-};
-
 /** The flow of one export dialog, as the dialog draws it. */
 export type ExportFlow = {
-    busy: 'loading' | 'saving' | null;
     choose: (chosen: ReadonlySet<string>) => void;
     chosen: ReadonlySet<string>;
+    close: () => void;
     /** The id of the format being asked for. */
     format: string;
+    /** The dialog is gone, whatever took it. */
+    leave: () => void;
     /** Reads what would leave; the collection is the route a collection door was opened on. */
     load: (collection?: string) => Promise<void>;
-    name: string;
-    nodes: readonly ChoiceNode[];
-    save: () => Promise<void>;
+    reading: boolean;
+    save: () => void;
     /** Another format leaves other things out, so choosing it reads the outline again. */
     setFormat: (format: string) => Promise<void>;
+    /** The line that holds everything that may leave. */
+    top: ChoiceNode;
+    /** The export was asked for and has not ended. */
+    writing: boolean;
 };
 
-/** The part of a request that says what it covers; a workspace names no collection. */
-function coverageOf(scope: InteropScope, { collection }: Ask) {
-    return collection === undefined ? { scope } : { scope, collection };
-}
+const NOTHING_SHOWN: ChoiceNode = { children: [], icon: null, id: '', label: '', reason: '' };
 
 /**
  * The whole flow of one export dialog: ask main for the outline of the open workspace, or of one
- * of its collections, with what was asked for marked, let the user change it, and write what is
- * left where the user says. The dialog draws; this decides.
+ * of its collections, let the user unmark what stays, and write what is left where the user says.
+ * The dialog draws; this decides.
  */
 export function useExportFlow(
     onClose: () => void,
     { formats, scope }: ExportFlowOptions,
 ): ExportFlow {
-    const notifyFailure = useFailureToast();
-    const messages = useMessages('export');
-    const toast = useToast();
     const activeWorkspaceId = useShellStore((state) => state.activeWorkspaceId);
-    const [name, setName] = useState('');
-    const [nodes, setNodes] = useState<readonly ChoiceNode[]>([]);
-    const [chosen, setChosen] = useState<ReadonlySet<string>>(NONE);
-    const [busy, setBusy] = useState<ExportFlow['busy']>(null);
-    const [ask, setAsk] = useState<Ask>({ collection: undefined, format: formats[0].id });
+    const marks = useExportMarks();
+    const outline = useOutlineRead({
+        formats,
+        onClose,
+        onRead: (tree) => {
+            marks.offer(tree.startsOut);
+        },
+        scope,
+    });
+    const top = outline.shown?.top ?? NOTHING_SHOWN;
+    const chosen = useMemo(
+        () => new Set(pickableIds(top).filter((id) => !marks.out.has(id))),
+        [marks.out, top],
+    );
 
-    const fail = (result: { error: { code: ErrorCode } }): void => {
-        notifyFailure(result.error.code);
-    };
+    // However the dialog goes, what was read for it is not kept: it is as long as the workspace.
+    function shut(): void {
+        outline.reset();
+        onClose();
+    }
 
-    const read = async (next: Ask): Promise<void> => {
-        if (activeWorkspaceId === null) {
-            return;
-        }
-
-        setAsk(next);
-        setBusy('loading');
-        // What is still waiting for its pause goes to disk first, or it is left out of the file.
-        await settlePendingWrites();
-
-        const result = await bridge.export.outline({
-            workspaceId: activeWorkspaceId,
-            format: next.format,
-            ...coverageOf(scope, next),
-        });
-
-        setBusy(null);
-
-        if (!result.ok) {
-            fail(result);
-
-            return;
-        }
-
-        const format = formats.find(({ id }) => id === next.format)?.label ?? next.format;
-        const outline = result.value.nodes;
-        const drawn = (each: readonly OutlineNode[]): ChoiceNode[] =>
-            exportChoiceNodes(each, { settings: messages('settings') }, (loss) =>
-                messages(`loss.${loss}`, { format }),
-            );
-        const offered = LAID_OUT[scope](
-            outline,
-            { docs: messages('beside.docs'), servers: messages('beside.servers') },
-            drawn,
-        );
-
-        setName(result.value.name);
-        setNodes(offered);
-        setChosen(markedAtFirst(outline, offered, scope));
-    };
-
-    const save = async (): Promise<void> => {
-        if (chosen.size === 0 || activeWorkspaceId === null) {
-            return;
-        }
-
-        setBusy('saving');
-
-        const result = await bridge.export.write({
-            workspaceId: activeWorkspaceId,
-            format: ask.format,
-            ...coverageOf(scope, ask),
-            chosen: [...chosen],
-        });
-
-        setBusy(null);
-
-        if (!result.ok) {
-            fail(result);
-
-            return;
-        }
-
-        // The user closing the dialog of the system is not a save and not an error: the tree
-        // stays as it was, and the decision is still theirs.
-        if (result.value.path !== null) {
-            toast.notify({ title: messages('saved'), tone: 'success' });
-            onClose();
-        }
-    };
+    const start = useExportStart({
+        chosen,
+        dialog: outline.dialog,
+        format: outline.format,
+        onClose: shut,
+        reading: outline.reading,
+        scope,
+        shown: outline.shown,
+    });
 
     return {
-        busy,
-        choose: setChosen,
+        choose: (next) => {
+            marks.mark(top, next);
+        },
         chosen,
-        format: ask.format,
-        load: (collection) => read({ collection, format: ask.format }),
-        name,
-        nodes,
-        save,
-        setFormat: (format) => read({ collection: ask.collection, format }),
+        close: shut,
+        format: outline.format,
+        leave: start.leave,
+        load: async (collection) => {
+            outline.reset();
+            marks.reset();
+            start.reset();
+
+            if (activeWorkspaceId === null) {
+                return;
+            }
+
+            await outline.read({
+                collection,
+                format: outline.format,
+                workspaceId: activeWorkspaceId,
+            });
+        },
+        reading: outline.reading,
+        save: start.start,
+        setFormat: async (format) => {
+            const asked = outline.asked();
+
+            if (asked !== null) {
+                await outline.read({ ...asked, format });
+            }
+        },
+        top,
+        writing: start.writing,
     };
 }

@@ -1,4 +1,5 @@
 import {
+    authNamed,
     environmentFingerprint,
     type ImportResource,
     type InteropDocument,
@@ -7,7 +8,6 @@ import {
 } from '@mandor/interop-core';
 import type { Variable } from '@mandor/schema';
 
-import { authOfScheme } from './auth-of-scheme.js';
 import { workspaceAuthOf } from './workspace-auth.js';
 
 const NO_SERVER: InteropServer = {
@@ -72,7 +72,7 @@ function authVariablesOf(document: InteropDocument): string[] {
     const first = workspaceAuthOf(document);
     const mappings = [
         ...(first === undefined ? [] : [first.mapping]),
-        ...Object.values(document.security).map(authOfScheme),
+        ...Object.keys(document.security).map((name) => authNamed(name, document.security)),
     ];
 
     return mappings.flatMap((mapping) => ('variables' in mapping ? mapping.variables : []));

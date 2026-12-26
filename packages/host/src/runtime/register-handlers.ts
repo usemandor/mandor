@@ -30,6 +30,7 @@ import { registerScriptVariablesHandlers } from '../script/script-variables.hand
 import { systemChooseNetworkFile } from '../network/system-choose-network-file.js';
 import { systemNetworkFor } from '../network/system-network-for.js';
 import { registerNoticeHandlers } from '../notice/notice.handlers.js';
+import { registerLimitsHandlers } from '../limits/limits.handlers.js';
 import { registerUpdateHandlers } from '../update/update.handlers.js';
 import { registerOriginHandlers } from '../origin/origin.handlers.js';
 import { keptSecretValues } from '../origin/secret-store.js';
@@ -102,6 +103,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
         }),
         registerConflictHandlers(ipc),
         registerNoticeHandlers(ipc, notices),
+        registerLimitsHandlers(ipc),
         registerUpdateHandlers(ipc, {
             ...deps.update,
             announce: (menu) => {

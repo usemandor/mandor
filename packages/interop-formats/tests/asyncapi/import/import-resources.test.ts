@@ -93,19 +93,37 @@ describe('importResourcesOf', () => {
         expect(resources.filter((resource) => resource.name === 'pedidos')).toHaveLength(0);
     });
 
-    it('groups under the document name when nothing tags the operation', () => {
+    it('leaves at the top of the collection the operation nothing tags', () => {
         const resources = resourcesOf(
             documentOf({
                 channels: [{ name: 'recibosSalientes', address: 'recibos/salientes', extras: {} }],
                 operations: [operationOf({ channel: 'recibosSalientes' })],
             }),
         );
-        const folders = resources.filter((resource) => resource.place === 'folder');
 
-        expect(folders.map((folder) => folder.name)).toEqual(['Pasarela']);
-        expect(resources.find((resource) => resource.place === 'item')?.route).toBe(
-            'pasarela/pasarela/recibos-salientes',
+        expect(resources.map(({ place, route }) => [place, route])).toEqual([
+            ['collection', 'pasarela'],
+            ['item', 'pasarela/recibos-salientes'],
+        ]);
+    });
+
+    it('leaves a folder its own segment when a loose operation is called alike', () => {
+        const resources = resourcesOf(
+            documentOf({
+                channels: [{ name: 'recibos', address: 'recibos', extras: {} }],
+                operations: [
+                    operationOf({ channel: 'recibos' }),
+                    operationOf({ name: 'cancelar', extras: { tags: [{ name: 'recibos' }] } }),
+                ],
+            }),
         );
+
+        expect(resources.map(({ place, route }) => [place, route])).toEqual([
+            ['collection', 'pasarela'],
+            ['folder', 'pasarela/recibos'],
+            ['item', 'pasarela/recibos-2'],
+            ['item', 'pasarela/recibos/pedidosentrantes'],
+        ]);
     });
 
     it('prefers the domain the document declares over a plain tag', () => {
@@ -152,7 +170,7 @@ describe('importResourcesOf', () => {
             .filter((resource) => resource.place === 'item')
             .map((item) => item.route);
 
-        expect(routes).toEqual(['pasarela/pasarela/lista-uno', 'pasarela/pasarela/lista-uno-2']);
+        expect(routes).toEqual(['pasarela/lista-uno', 'pasarela/lista-uno-2']);
     });
 
     it('names by its operation each item whose address another item shares, and by the address the rest', () => {

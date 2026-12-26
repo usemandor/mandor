@@ -1,6 +1,6 @@
 import type { RepoChange } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
-import { type DiskChange, inTurn, readTextOrNull } from '@mandor/store-fs';
+import { type DiskChange, inTurn, isWriteTemporary, readTextOrNull } from '@mandor/store-fs';
 import { join } from 'node:path';
 
 import {
@@ -11,7 +11,8 @@ import {
 } from './commit-scheduler.js';
 import { announceIfClashed } from './conflict-events.js';
 import { entitiesOfPaths } from './entities-of-paths.js';
-import { diskHolds } from './known-texts.js';
+import { diskHolds, notedOnDisk } from './known-texts.js';
+import { isChangedSinceLanded, isLanded } from './landed-folders.js';
 import { committable, type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
 
 /** The paths a batch of the watcher talks about: both ends of a move. */
@@ -25,10 +26,18 @@ function pathsOf(change: DiskChange): string[] {
 
 /**
  * Whether the disk holds something main has not noted. A path nobody has read and that
- * is not there stays quiet — nothing can have been missed — and a path that cannot be read as
- * text (a folder) is left out: its files report themselves.
+ * is not there stays quiet — nothing can have been missed — unless an import brought it, and a
+ * path that cannot be read as text (a folder) is left out: its files report themselves.
  */
 async function isForeign(root: string, path: string): Promise<boolean> {
+    if (isWriteTemporary(path)) {
+        return false;
+    }
+
+    if (notedOnDisk(root, path) === undefined && isLanded(root, path)) {
+        return isChangedSinceLanded(root, path);
+    }
+
     const text = await readTextOrNull(join(root, path)).catch(() => undefined);
 
     return text !== undefined && !diskHolds(root, path, text);

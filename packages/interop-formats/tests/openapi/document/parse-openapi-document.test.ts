@@ -21,6 +21,15 @@ async function problemsOf(text: string): Promise<string[]> {
 }
 
 describe('reading an OpenAPI document', () => {
+    /** A console somebody writes to fails the test: a key that is a list is one the parser warns of. */
+    it('keeps to itself what the YAML parser only warns of', async () => {
+        const text =
+            'openapi: 3.1.0\ninfo: { title: T, version: "1" }\npaths: {}\nx-map:\n  ? [a, b]\n  : 1\n';
+        const { document } = await parseOpenapiDocument(text);
+
+        expect(document['x-map']).toEqual({ '[ a, b ]': 1 });
+    });
+
     it('lifts Swagger 2.0 to OpenAPI 3.1 and says it did', async () => {
         const { document, notes } = await parseOpenapiDocument(fixtureText('petstore-2.0.json'));
 

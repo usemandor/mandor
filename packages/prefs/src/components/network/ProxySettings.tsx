@@ -1,6 +1,6 @@
 import { useTranslator } from '@mandor/i18n';
 import { PROXY_MODES, type ProxyMode, type ProxySettings as Proxy } from '@mandor/schema';
-import { Input, Select, SettingRow } from '@mandor/ui';
+import { Input, Select, SettingDependents, SettingRow, SettingsGroup } from '@mandor/ui';
 import { useState } from 'react';
 
 import { bypassOf } from '../../network/proxy-bypass.js';
@@ -98,7 +98,7 @@ export function ProxySettings() {
     const mode = settings.proxy.mode;
 
     return (
-        <>
+        <SettingsGroup title={translate('preferences:proxyGroup')}>
             <SettingRow
                 help={translate(MODE_HELP[mode])}
                 label={translate('preferences:proxyMode')}
@@ -119,7 +119,7 @@ export function ProxySettings() {
                 />
             </SettingRow>
             <CustomProxy editing={editing} />
-        </>
+        </SettingsGroup>
     );
 }
 
@@ -128,5 +128,9 @@ function CustomProxy({ editing }: WrittenProxyProps) {
         return null;
     }
 
-    return <WrittenProxy editing={editing} />;
+    return (
+        <SettingDependents>
+            <WrittenProxy editing={editing} />
+        </SettingDependents>
+    );
 }

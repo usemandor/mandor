@@ -87,6 +87,7 @@ describe('registerHandlers', () => {
         expect(ipc.registered()).not.toContain(CHANNELS.wsOpen);
         expect(ipc.registered()).not.toContain(CHANNELS.connectionCreate);
         expect(ipc.registered()).toContain(CHANNELS.updateState);
+        expect(ipc.registered()).toContain(CHANNELS.limitsConfigure);
         expect(ipc.registered()).toContain(CHANNELS.appAbout);
     });
 

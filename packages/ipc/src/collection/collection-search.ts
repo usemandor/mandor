@@ -16,10 +16,26 @@ export type CollectionSearchHit = {
     source: 'doc' | 'folder' | 'item';
 };
 
+/**
+ * What one search of the files found, and what it left out: whether it stopped at the most lines
+ * it lists, and how many files were too heavy to look into.
+ */
+export type CollectionSearchFound = {
+    hits: CollectionSearchHit[];
+    skipped: number;
+    truncated: boolean;
+};
+
 const collectionSearchHitSchema: z.ZodType<CollectionSearchHit> = z.object({
     line: z.number().int().positive(),
     resource: resourceUriSchema,
     source: z.enum(['doc', 'folder', 'item']),
 });
 
-export const collectionSearchResultSchema = resultSchema(z.array(collectionSearchHitSchema));
+export const collectionSearchResultSchema = resultSchema(
+    z.object({
+        hits: z.array(collectionSearchHitSchema),
+        skipped: z.number().int().nonnegative(),
+        truncated: z.boolean(),
+    }),
+);

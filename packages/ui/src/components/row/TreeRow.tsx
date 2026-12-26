@@ -1,10 +1,10 @@
-import { ChevronRightIcon } from '@mandor/icons';
 import { useEffect, useId, useRef, type PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
 import { useTreeLine } from '../tree/tree-scope.js';
 import { chevronPressed } from './chevron-pressed.js';
 import { clickActivation, clickedOnRow } from './row-activation.js';
+import { RowChevron } from './RowChevron.js';
 import { RowNameProvider } from './row-name.js';
 import { walkRow } from './row-walk.js';
 
@@ -62,7 +62,7 @@ export function TreeRow({ checked, children, description, unavailable }: TreeRow
                 'group relative flex min-w-0 cursor-pointer items-center gap-gap-icon-text pe-pad-control',
                 'h-row border border-transparent text-sm text-text-primary',
                 'transition-colors duration-fast hover:veil',
-                line.selected === true ? 'bg-surface-selected' : 'bg-transparent',
+                line.selected === true && 'bg-surface-selected',
             )}
             data-level={String(line.level)}
             data-part="tree-row"
@@ -109,28 +109,5 @@ function RowGutter() {
         return null;
     }
 
-    return (
-        <span
-            aria-hidden
-            className="flex size-icon-sm shrink-0 items-center justify-center"
-            data-part="row-gutter"
-        >
-            <RowChevron visible={line.chevrons && line.expanded !== undefined} />
-        </span>
-    );
-}
-
-function RowChevron({ visible }: { visible: boolean }) {
-    if (!visible) {
-        return null;
-    }
-
-    return (
-        <span
-            className="flex items-center text-text-secondary transition-transform duration-fast"
-            data-part="tree-chevron"
-        >
-            <ChevronRightIcon size="sm" />
-        </span>
-    );
+    return <RowChevron className="size-icon-sm" />;
 }

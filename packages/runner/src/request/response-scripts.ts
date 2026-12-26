@@ -1,11 +1,10 @@
 import { readFile } from 'node:fs/promises';
 
 import { charsetOf, type HttpResponse, type ResponseBody } from '@mandor/schema';
-import { SCRIPT_LIMITS } from '@mandor/script';
 import { bodyFile } from '@mandor/store-fs';
 
 import { answerRedactor } from '../secret/redact-message.js';
-import type { ChainSnapshot } from '../script/run-chain.js';
+import { type ChainSnapshot, limitsOf } from '../script/run-chain.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { requestScripts, type SendScripts } from './request-scripts.js';
@@ -17,32 +16,36 @@ type Hide = (text: string) => string;
 
 type Line = { name: string; value: string };
 
+/** A body as a script gets it: its text, or the limit it went past. Neither when it is not text. */
+export type ReadBody = { text?: string; overBytes?: number };
+
 /**
  * What a script may read of some bytes: nothing when they are too many, or are not text in the
  * charset their type declares, UTF-8 when it declares none.
  */
-function textOf(bytes: Uint8Array, declaredType = ''): string | undefined {
-    if (bytes.byteLength > SCRIPT_LIMITS.payloadBytes) {
-        return undefined;
+function readBytes(bytes: Uint8Array, maxBytes: number, declaredType = ''): ReadBody {
+    if (bytes.byteLength > maxBytes) {
+        return { overBytes: maxBytes };
     }
 
     try {
-        return new TextDecoder(charsetOf(declaredType), { fatal: true }).decode(bytes);
+        return { text: new TextDecoder(charsetOf(declaredType), { fatal: true }).decode(bytes) };
     } catch {
-        return undefined;
+        return {};
     }
 }
 
 /** A body that cannot be read is one a script cannot read: the answer that came stays. */
-async function storedText(
+async function storedBody(
     root: string,
     ref: string,
+    maxBytes: number,
     declaredType: string,
-): Promise<string | undefined> {
+): Promise<ReadBody> {
     try {
-        return textOf(await readFile(bodyFile(root, ref)), declaredType);
+        return readBytes(await readFile(bodyFile(root, ref)), maxBytes, declaredType);
     } catch {
-        return undefined;
+        return {};
     }
 }
 
@@ -51,39 +54,45 @@ async function storedText(
  * script may read or is not text. Read while the send still holds a stored body, so no removal
  * takes the file first.
  */
-export function responseText(
+export function responseBody(
     root: string,
     body: ResponseBody | null,
+    maxBytes: number,
     declaredType = '',
-): Promise<string | undefined> {
+): Promise<ReadBody> {
     if (body === null) {
-        return Promise.resolve('');
+        return Promise.resolve({ text: '' });
     }
 
     if (body.kind === 'stored') {
-        return body.bytes > SCRIPT_LIMITS.payloadBytes
-            ? Promise.resolve(undefined)
-            : storedText(root, body.ref, declaredType);
+        return body.bytes > maxBytes
+            ? Promise.resolve({ overBytes: maxBytes })
+            : storedBody(root, body.ref, maxBytes, declaredType);
     }
 
-    return Promise.resolve(textOf(decodedBytes(body), declaredType));
+    return Promise.resolve(readBytes(decodedBytes(body), maxBytes, declaredType));
 }
 
 function linesOf(pairs: readonly (readonly [string, string])[], hide: Hide): Line[] {
     return pairs.map(([name, value]) => ({ name, value: hide(value) }));
 }
 
+/** A body over the size is left empty and says so; one that is not text is left empty. */
+function sentBody(type: string, { text = '', overBytes }: ReadBody, hide: Hide) {
+    return { type, text: hide(text), ...(overBytes === undefined ? {} : { overBytes }) };
+}
+
 /** What left, with every secret of this moment hidden: a script reads the request, never a key. */
 function sentPhoto(
     sent: SentRequest,
     bodyType: string,
-    hide: Hide,
+    { maxBytes, hide }: { maxBytes: number; hide: Hide },
 ): NonNullable<ChainSnapshot['request']> {
     const query = URL.canParse(sent.url) ? [...new URL(sent.url).searchParams] : [];
     const body =
         sent.bytes === undefined
             ? {}
-            : { body: { type: bodyType, text: hide(textOf(sent.bytes) ?? '') } };
+            : { body: sentBody(bodyType, readBytes(sent.bytes, maxBytes), hide) };
 
     return {
         url: hide(sent.url),
@@ -96,13 +105,14 @@ function sentPhoto(
 
 function responsePhoto(
     response: HttpResponse,
-    text: string | undefined,
+    body: ReadBody,
     hide: Hide,
 ): NonNullable<ChainSnapshot['response']> {
     return {
         status: response.status,
         headers: linesOf(response.headers, hide),
-        ...(text === undefined ? {} : { text: hide(text) }),
+        ...body,
+        ...(body.text === undefined ? {} : { text: hide(body.text) }),
         bodyBytes: response.sizes.bodyBytes,
         timeMs: response.timings.totalMs,
     };
@@ -114,7 +124,7 @@ export type AnsweredSend = {
     sent: SentRequest | undefined;
     response: HttpResponse;
     /** The body as a script reads it, taken while the send held it. */
-    text: string | undefined;
+    body: ReadBody;
 };
 
 /**
@@ -129,11 +139,12 @@ export async function scriptsOnResponse(
 ): Promise<ScriptsOutput> {
     const hide = answerRedactor();
     const { scope, base, applied } = answered.guard;
+    const limit = { maxBytes: limitsOf(deps.scripts).payloadBytes, hide };
     const request =
         answered.sent === undefined
             ? {}
-            : { request: sentPhoto(answered.sent, applied.request.body.type, hide) };
-    const response = responsePhoto(answered.response, answered.text, hide);
+            : { request: sentPhoto(answered.sent, applied.request.body.type, limit) };
+    const response = responsePhoto(answered.response, answered.body, hide);
     const set: Record<string, string> = {};
 
     function photo(): ChainSnapshot {

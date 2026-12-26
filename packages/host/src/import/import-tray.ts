@@ -1,18 +1,20 @@
 import type { InteropFormat } from '@mandor/interop-core';
 import type { ImportDoor, ImportRow } from '@mandor/ipc';
-import { newId } from '@mandor/schema';
 import type { ImportKeeps } from '@mandor/store-fs';
 
 import type { Logger } from '../log/create-logger.js';
 import type { ActiveRepo } from '../origin/active-repo.js';
 import type { ArrivingDocument } from './arriving-documents.js';
+import { blankRow } from './blank-row.js';
 import type { DocumentReaders } from './document-readers.js';
+import type { HeavyTurns } from './heavy-document.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
 import { faultOf, problemOf } from './problem-of.js';
 import { arrivalsOf, factsOf, type Arrivals } from './read-facts.js';
 import { createReadMemory, type ReadMemory } from './read-memory.js';
 import { createRowPushes, type RowPushes } from './row-pushes.js';
 import type { DocumentRead } from './serve-document-reads.js';
+import { createStandings, type Standings } from './standings.js';
 
 /** A document of the list, as main keeps it. The window is told its `row` and nothing else. */
 export type TrayEntry = ArrivingDocument & {
@@ -50,6 +52,7 @@ export type ImportTray = {
 export type ImportTrayDeps = ImportKeeps & {
     formats: readonly InteropFormat[];
     readers: DocumentReaders;
+    heavy: HeavyTurns;
     logger: Logger;
 };
 
@@ -61,22 +64,6 @@ type Tray = ImportTrayDeps & {
 
 /** Where a document stands before it is asked to be written. */
 const UNSTARTED: ReadonlySet<ImportRow['state']> = new Set(['reading', 'ready', 'unreadable']);
-
-function blankRow({ file, problem }: ArrivingDocument): ImportRow {
-    return {
-        id: newId(),
-        file,
-        name: file,
-        state: problem === undefined ? 'reading' : 'unreadable',
-        format: null,
-        holds: null,
-        here: false,
-        notes: [],
-        written: null,
-        problem: problem ?? null,
-        landed: null,
-    };
-}
 
 /**
  * The list of documents of every import, which main keeps: it outlives the dialog and the window,
@@ -93,6 +80,8 @@ export function createImportTray(deps: ImportTrayDeps): ImportTray {
 
     return {
         add: (documents, door, origin) => {
+            const standings = createStandings();
+
             for (const document of documents) {
                 const row = blankRow(document);
                 const reading = new AbortController();
@@ -100,7 +89,7 @@ export function createImportTray(deps: ImportTrayDeps): ImportTray {
 
                 entries.set(row.id, entry);
                 tray.pushes.changed(row.id);
-                start(tray, entry);
+                start(tray, entry, standings);
             }
         },
         rows: () => [...entries.values()].map((entry) => entry.row),
@@ -149,7 +138,7 @@ function reread(tray: Tray, id: string): void {
     entry.problem = undefined;
     tray.memory.drop(id);
     update(tray, id, { state: 'reading', problem: null });
-    start(tray, entry);
+    start(tray, entry, createStandings());
 }
 
 function finish(tray: Tray, id: string, landed: ImportRow['landed']): void {
@@ -192,16 +181,22 @@ async function readEntry(tray: Tray, entry: TrayEntry): Promise<DocumentRead> {
         return kept;
     }
 
-    return tray.readers.read(entry.source, entry.door.scope, entry.reading.signal);
+    return tray.readers.read(entry, entry.door.scope, entry.reading.signal);
 }
 
-/** A document known to be refused is not read; any other is, when a reader is free. */
-function start(tray: Tray, entry: TrayEntry): void {
+/**
+ * A document known to be refused is not read; any other is, when a reader is free. Those that
+ * start together are looked for in the same `standings`.
+ */
+function start(tray: Tray, entry: TrayEntry, standings: Standings): void {
     if (entry.problem !== undefined) {
         return;
     }
 
-    void settleRead(tray, entry).catch((error: unknown) => {
+    // The whole of it is one turn: main lets go of what was read before another as heavy starts.
+    const settled = tray.heavy(entry.bytes, () => settleRead(tray, entry, standings));
+
+    void settled.catch((error: unknown) => {
         if (error instanceof ImportCancelledError) {
             return;
         }
@@ -218,7 +213,7 @@ function start(tray: Tray, entry: TrayEntry): void {
 }
 
 /** What each answer of a reader leaves in the list. */
-async function settleRead(tray: Tray, entry: TrayEntry): Promise<void> {
+async function settleRead(tray: Tray, entry: TrayEntry, standings: Standings): Promise<void> {
     const read = await readEntry(tray, entry);
     const { id } = entry.row;
 
@@ -235,7 +230,7 @@ async function settleRead(tray: Tray, entry: TrayEntry): Promise<void> {
     if (read.kind === 'read') {
         tray.memory.keep(id, read, entry.bytes);
         entry.arrivals = arrivalsOf(read.read);
-        update(tray, id, await factsOf(read, tray.formats, { ...entry, keeps: tray }));
+        update(tray, id, await factsOf(read, tray.formats, { ...entry, keeps: tray, standings }));
 
         return;
     }

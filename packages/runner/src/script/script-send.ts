@@ -1,4 +1,4 @@
-import { withSendDefaults } from '@mandor/schema';
+import { sizeNameOf, withSendDefaults } from '@mandor/schema';
 import { SCRIPT_LIMITS } from '@mandor/script';
 import { trimHeaderValue } from '@mandor/vars';
 import { z } from 'zod';
@@ -30,6 +30,8 @@ export type ScriptSenderDeps = {
      * answer, on the body and on each value of a header, with what is secret at that moment.
      */
     hide: (text: string) => string;
+    /** The most bytes the body of a request, or of its answer, may have. */
+    maxBytes: number;
     /** How long one request may take. */
     timeoutMs?: number;
 };
@@ -45,7 +47,10 @@ function payloadOf(text: string): SendPayload | undefined {
 }
 
 /** The request read again, or why it cannot go out. */
-function checked(text: string): { payload: SendPayload; url: URL } | { refusal: string } {
+function checked(
+    text: string,
+    maxBytes: number,
+): { payload: SendPayload; url: URL } | { refusal: string } {
     const payload = payloadOf(text);
 
     if (payload === undefined) {
@@ -64,10 +69,8 @@ function checked(text: string): { payload: SendPayload; url: URL } | { refusal: 
         return { refusal: `A script can send to http and https only, not to ${url.protocol}` };
     }
 
-    if (Buffer.byteLength(payload.body ?? '') > SCRIPT_LIMITS.sendRequestBytes) {
-        const limit = String(SCRIPT_LIMITS.sendRequestBytes);
-
-        return { refusal: `The body of the request is bigger than ${limit} bytes` };
+    if (Buffer.byteLength(payload.body ?? '') > maxBytes) {
+        return { refusal: `The body of the request is bigger than ${sizeNameOf(maxBytes)}` };
     }
 
     return { payload, url };
@@ -133,12 +136,13 @@ function okReply(answer: ThroughAnswer, startedAt: number, hide: (text: string) 
 export function newScriptSender({
     networkFor,
     hide,
+    maxBytes,
     timeoutMs = SCRIPT_LIMITS.sendRequestMs,
 }: ScriptSenderDeps): ScriptSender {
-    const through = requestThrough(networkFor);
+    const through = requestThrough(networkFor, maxBytes);
 
     return async (text, chain) => {
-        const request = checked(text);
+        const request = checked(text, maxBytes);
 
         if ('refusal' in request) {
             return failedReply(request.refusal);

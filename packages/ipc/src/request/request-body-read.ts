@@ -5,9 +5,6 @@ import { resultSchema } from '../result/result-schema.js';
 /** The most one window of a stored body may carry: the viewer never asks for the whole file. */
 export const BODY_WINDOW_BYTES = 262_144;
 
-/** The most the viewer formats of a body; past it the text is shown as it came and says so. */
-export const FORMAT_BYTES = 5_242_880;
-
 /**
  * One window of a body main wrote to disk. The reference is the hash that names the file, never
  * a path: the renderer cannot make main open anything the app did not write.

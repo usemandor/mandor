@@ -1,4 +1,5 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
+import { useLimitBytes } from '@mandor/prefs';
 import {
     EditorRailButton,
     EditorRailRule,
@@ -90,10 +91,11 @@ function JsonTools({ editor, message, onEdit, resource }: ToolsProps) {
     const editorWords = useMessages('editor');
     const off = useOffReasons();
     const toast = useToast();
+    const limit = useLimitBytes('limits.formatMb');
     const schema = message.schema ?? '';
     const read = useDraftState(schemaState, schema, resource);
 
-    if (payloadLanguage(message.payloadType, message.payload) !== 'jsonc') {
+    if (payloadLanguage(message.payloadType, message.payload, limit) !== 'jsonc') {
         return null;
     }
 
@@ -148,9 +150,10 @@ function SchemaFromBody({ message, onEdit, resource }: ToolsProps) {
     const editorWords = useMessages('editor');
     const off = useOffReasons();
     const toast = useToast();
+    const limit = useLimitBytes('limits.formatMb');
     const read = useDraftState(payloadState, message.payload, resource);
 
-    if (payloadLanguage(message.payloadType, message.payload) !== 'jsonc') {
+    if (payloadLanguage(message.payloadType, message.payload, limit) !== 'jsonc') {
         return null;
     }
 

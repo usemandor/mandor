@@ -25,7 +25,11 @@ describe('how much of the history is kept, as the settings say', () => {
             { wrapper: AppProviders },
         );
 
-        expect(configure).toHaveBeenLastCalledWith({ maxAgeDays: 30, maxEntries: 500 });
+        expect(configure).toHaveBeenLastCalledWith({
+            maxAgeDays: 30,
+            maxBodyMb: 1024,
+            maxEntries: 500,
+        });
 
         act(() => {
             openSettings('history');
@@ -33,9 +37,17 @@ describe('how much of the history is kept, as the settings say', () => {
 
         const choice = await screen.findByRole('combobox', { name: 'Keep sends for' });
 
+        expect(screen.getByRole('combobox', { name: 'Space for bodies' })).toHaveTextContent(
+            '1 GB',
+        );
+
         fireEvent.keyDown(choice, { key: 'ArrowDown' });
         fireEvent.click(await screen.findByRole('option', { name: '7 days' }));
 
-        expect(configure).toHaveBeenLastCalledWith({ maxAgeDays: 7, maxEntries: 500 });
+        expect(configure).toHaveBeenLastCalledWith({
+            maxAgeDays: 7,
+            maxBodyMb: 1024,
+            maxEntries: 500,
+        });
     });
 });

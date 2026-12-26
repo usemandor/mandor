@@ -28,10 +28,9 @@ export type ExistingResource = {
      */
     itemKind?: string | undefined;
     /**
-     * What the file of a connection holds of everything an import writes there, as one hash. The
-     * fingerprint reads the four parts a mapper names; the file keeps more (query, notes, auth,
-     * settings, scripts, the environment), and an update over it writes all of them. Absent
-     * where the workspace cannot tell: no update of it is told to change nothing.
+     * What the file of an environment or a connection says, for the comparisons that go part by
+     * part: whether it already holds everything another one brings, and whether a person changed
+     * what the document says of it or only added to it.
      */
-    written?: string | undefined;
+    fields?: Readonly<Record<string, unknown>> | undefined;
 };

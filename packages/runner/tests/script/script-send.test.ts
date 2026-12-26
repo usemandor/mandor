@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { failedReply } from '../../src/script/send-reply.js';
-import { closeServers, NEVER, parsed, payload, senderOf, serve, servers } from './send-server.js';
+import {
+    closeServers,
+    MAX_BYTES,
+    NEVER,
+    parsed,
+    payload,
+    senderOf,
+    serve,
+    servers,
+} from './send-server.js';
 
 afterEach(closeServers);
 
@@ -93,24 +102,36 @@ describe('a request of a script', () => {
         const { origin, hits } = await serve((_request, response) => {
             response.end('x');
         });
-        const body = '€'.repeat(Math.ceil((1024 * 1024) / 3) + 1);
+        const body = '€'.repeat(MAX_BYTES / 3 + 1);
         const reply = parsed(await senderOf()(payload(origin, { method: 'POST', body }), NEVER));
 
         expect(reply).toEqual({
             ok: false,
-            message: 'The body of the request is bigger than 1048576 bytes',
+            message: 'The body of the request is bigger than 3 MB',
         });
         expect(hits).toEqual([]);
     });
 
     it('fails with the reason when the answer is bigger than the limit', async () => {
         const { origin } = await serve((_request, response) => {
-            response.end(Buffer.alloc(1024 * 1024 + 1));
+            response.end(Buffer.alloc(MAX_BYTES + 1));
         });
         const reply = parsed(await senderOf()(payload(origin), NEVER));
 
         expect(reply).toMatchObject({ ok: false });
-        expect(String(reply['message'])).toContain('larger than 1048576 bytes');
+        expect(String(reply['message'])).toContain('larger than 3 MB');
+    });
+
+    it('goes out and comes back with a body as large as the limit, either way', async () => {
+        const { origin, hits } = await serve((_request, response) => {
+            response.end(Buffer.alloc(MAX_BYTES, 'b'));
+        });
+        const body = 'a'.repeat(MAX_BYTES);
+        const reply = parsed(await senderOf()(payload(origin, { method: 'POST', body }), NEVER));
+
+        expect(hits[0]?.body).toHaveLength(MAX_BYTES);
+        expect(reply).toMatchObject({ ok: true, status: 200 });
+        expect(reply['text']).toHaveLength(MAX_BYTES);
     });
 
     it('fails with the code of the network when nobody answers at the address', async () => {

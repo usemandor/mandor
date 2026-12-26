@@ -19,10 +19,3 @@ export async function writeDocEntry(
 
     await replaceDoc(root, workspaceId, entry.route, text);
 }
-
-/** A note names no origin, so no import wrote it and no import takes it away. */
-export function removeDocEntry(_root: string, _workspaceId: string, route: string): Promise<void> {
-    return Promise.reject(
-        new Error(`the doc ${route} is the person's: an import never removes it`),
-    );
-}

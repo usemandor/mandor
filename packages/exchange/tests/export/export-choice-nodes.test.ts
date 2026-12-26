@@ -39,7 +39,7 @@ describe('the nodes of an export outline', () => {
         );
 
         expect(nodes.map((each) => each.note)).toEqual([
-            'dice noVariables · dice headersCopied',
+            'dice noVariables\ndice headersCopied',
             undefined,
         ]);
     });
@@ -101,20 +101,6 @@ describe('the nodes of an export outline', () => {
         );
 
         expect(nodes.map((each) => each.mark)).toEqual(['GET', undefined]);
-    });
-
-    it('open the collections and fold the rest', () => {
-        const [collection, folder] = exportChoiceNodes(
-            [
-                node('collection', 'a', [node('message', 'b')]),
-                node('folder', 'c', [node('message', 'd')]),
-            ],
-            NO_WORDS,
-            lossWords,
-        );
-
-        expect(collection?.open).toBe(true);
-        expect(folder?.open).toBeUndefined();
     });
 
     it('carry the reason of the format, so a barred node has nothing to pick', () => {

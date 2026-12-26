@@ -1,15 +1,28 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { FORMAT_BYTES } from '@mandor/ipc';
+import { PreferencesProvider } from '@mandor/prefs';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FramePayloadView } from '../../../src/renderer/activity/components/dock/FramePayloadView.js';
 import { frameFormat, type Frame } from '../../../src/renderer/activity/lib/frame-payload.js';
 import { defaultViewOf, type FrameView } from '../../../src/renderer/activity/lib/frame-views.js';
+
+/** The limits the settings start at. */
+const FORMAT_LIMIT = 5 * 1_048_576;
+
+afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+});
+
+/** The settings as a person left them, read by the next window drawn. */
+function setLimit(key: 'limits.formatMb' | 'limits.hexMb', value: string): void {
+    window.localStorage.setItem('mandor.preferences', JSON.stringify({ [key]: value }));
+}
 
 /** A frame that arrived as text and carries control bytes: two of them and a word after. */
 const CONTROL = `${String.fromCodePoint(0, 1)}hola`;
@@ -20,17 +33,22 @@ const BYTES: Frame = { binary: true, data: 'AAEC/w==' };
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>
-                <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
-                    {children}
-                </ToastProvider>
-            </TooltipProvider>
+            <PreferencesProvider>
+                <TooltipProvider>
+                    <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
+                        {children}
+                    </ToastProvider>
+                </TooltipProvider>
+            </PreferencesProvider>
         </MessagesProvider>
     );
 }
 
 /** Draws the frame in the view it opens on, unless the reader asked for another. */
-function draw(frame: Frame, view: FrameView = defaultViewOf(frameFormat(frame))): void {
+function draw(
+    frame: Frame,
+    view: FrameView = defaultViewOf(frameFormat(frame, FORMAT_LIMIT)),
+): void {
     render(<FramePayloadView entryId="frame-1" frame={frame} view={view} />, {
         wrapper: Wrapper,
     });
@@ -67,7 +85,7 @@ describe('the payload of the chosen frame', () => {
 
     /** Laying out a hundred megabytes froze the window for seconds: past the cut it reads as it came. */
     it('shows a frame too large to lay out as it came, and says so', async () => {
-        const data = `{"big":"${'x'.repeat(FORMAT_BYTES)}"}`;
+        const data = `{"big":"${'x'.repeat(FORMAT_LIMIT)}"}`;
 
         draw(text(data));
 
@@ -126,7 +144,7 @@ describe('the payload of the chosen frame', () => {
         const dump = (await editorAt(0, byPart('frame-payload-view'))).text().split('\n');
 
         expect(dump).toHaveLength(1_048_576 / 16);
-        expect(screen.getByText('Se muestra el primer 1,0 MB de 6,3 MB.')).toBeVisible();
+        expect(screen.getByText('Se muestra solo el principio: 1 MB de 6,3 MB.')).toBeVisible();
         expect(screen.queryByText(/Demasiado grande/)).toBeNull();
     });
 
@@ -135,7 +153,7 @@ describe('the payload of the chosen frame', () => {
 
         await editorAt(0);
 
-        expect(screen.queryByText(/Se muestra el primer/)).toBeNull();
+        expect(screen.queryByText(/Se muestra solo el principio/)).toBeNull();
     });
 
     /** Where a dump breaks its rows is the reader's choice: a protocol is read by its columns. */
@@ -181,9 +199,30 @@ describe('the payload of the chosen frame', () => {
     });
 
     it('reads only the head of a large binary frame as text, and says how much of it', async () => {
-        draw({ binary: true, data: 'QUFB'.repeat(FORMAT_BYTES) }, 'raw');
+        draw({ binary: true, data: 'QUFB'.repeat(FORMAT_LIMIT) }, 'raw');
 
-        expect((await editorAt(0)).text()).toHaveLength(FORMAT_BYTES);
-        expect(screen.getByText('Se muestra el primer 5,2 MB de 15,7 MB.')).toBeVisible();
+        expect((await editorAt(0)).text()).toHaveLength(FORMAT_LIMIT);
+        expect(screen.getByText('Se muestra solo el principio: 5 MB de 15,7 MB.')).toBeVisible();
+    });
+
+    it('lays out a frame past the shipped size once the limit is raised', async () => {
+        setLimit('limits.formatMb', '10');
+        const data = `{"big":"${'x'.repeat(FORMAT_LIMIT)}"}`;
+
+        draw(text(data), 'json');
+
+        expect((await editorAt(0)).text()).toBe(`{\n    "big": "${'x'.repeat(FORMAT_LIMIT)}"\n}`);
+        expect(screen.queryByText(/Demasiado grande/)).toBeNull();
+    });
+
+    it('dumps more of a binary frame once the limit of the dump is raised', async () => {
+        setLimit('limits.hexMb', '2');
+
+        draw({ binary: true, data: 'A'.repeat(8 * 1_048_576) });
+
+        const dump = (await editorAt(0, byPart('frame-payload-view'))).text().split('\n');
+
+        expect(dump).toHaveLength((2 * 1_048_576) / 16);
+        expect(screen.getByText('Se muestra solo el principio: 2 MB de 6,3 MB.')).toBeVisible();
     });
 });

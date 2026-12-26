@@ -3,7 +3,6 @@ import { onOriginLeft, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import type { ActivityEntry, NewActivityEntry } from './activity-entry.js';
-import { activityKept } from './activity-kept.js';
 import { createActivityPace, type Waiting } from './activity-pace.js';
 import { initialActivitySlice, type ActivitySlice } from './activity.slice.js';
 import type { TimelineNarrowing } from './lib/timeline-narrowing.js';
@@ -11,11 +10,11 @@ import { trimmedBuffer } from './trimmed-buffer.js';
 
 /**
  * Entries arrive from main in batches and the panel renders virtualized over this buffer. Two
- * caps hold it: one on how many entries it keeps, as many as the person chose, one on what they
+ * caps hold it, both as the person chose: one on how many entries it keeps, one on what they
  * weigh. A resource that talks without pause trips the first, one that says little but enormous
  * trips the second, and either way the oldest entries are dropped instead of the renderer growing
- * without bound. The most of both is in the contract: main reads it to send a heavy batch with
- * only the tail kept here.
+ * without bound. Main hears the weight too, so a heavy batch crosses with only the tail kept
+ * here.
  *
  * The window store takes its batches in at a pace, so how often it changes does not grow with
  * how many connections talk.
@@ -35,7 +34,7 @@ type ActivityActions = {
     /** Takes in now what waits for the next change. */
     flushActivity: () => void;
     clearActivity: (resource: ResourceUri) => void;
-    /** Drops from every resource what is past the count kept now, as a lower setting asks. */
+    /** Drops from every resource what is past what is kept now, as a lower setting asks. */
     trimActivity: () => void;
     setNarrowing: (resource: ResourceUri, narrowing: TimelineNarrowing) => void;
     reset: () => void;
@@ -69,14 +68,11 @@ function counted(
     return dropped === 0 ? counts : { ...counts, [resource]: (counts[resource] ?? 0) + dropped };
 }
 
-/** Every buffer past `limit` trimmed, with what that dropped added to the counts. */
-function trimmedAll(
-    state: ActivitySlice,
-    limit: number,
-): Pick<ActivitySlice, 'droppedCount' | 'entries'> {
+/** Every buffer past either cap trimmed, with what that dropped added to the counts. */
+function trimmedAll(state: ActivitySlice): Pick<ActivitySlice, 'droppedCount' | 'entries'> {
     const pruned = Object.entries(state.entries).map(([resource, buffer]) => ({
         resource,
-        ...(buffer.length > limit ? trimmedBuffer(buffer) : { dropped: 0, kept: buffer }),
+        ...trimmedBuffer(buffer),
     }));
 
     return {
@@ -142,9 +138,7 @@ function actionsFor(set: ActivityStoreApi['setState'], interval: number): Activi
             }));
         },
         trimActivity: () => {
-            const limit = activityKept.getState().entries;
-
-            set((state) => trimmedAll(state, limit));
+            set(trimmedAll);
         },
         setNarrowing: (resource, narrowing) => {
             set((state) => ({

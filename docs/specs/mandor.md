@@ -211,11 +211,40 @@ test falla si pierde algo sin declararlo.
   qué bajo su nombre y no se marca. Lo que ya está en el workspace lo dice su fila, que elige
   actualizar, reemplazar o copiar. «Importar» cierra el diálogo y la cola, que es de main, sigue
   sola: la tarjeta la cuenta, se puede detener u ocultar en la barra de estado, y lo que falló
-  queda bajo «Sin importar» con Reintentar. No hay informe ni recuento al final; las vistas releen
-  con `repo:changed`. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al
-  detener vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace
-  propio de una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer
-  documento.
+  queda bajo «Sin importar» con Reintentar. Pulsado con documentos por leer, espera a que se lean;
+  si alguno no se pudo leer, la hoja se queda y lo dice, y lo mismo si lo elegido pasa del tope.
+  No hay informe ni recuento al final; las vistas releen con `repo:changed`, y solo las colecciones
+  que cambiaron. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al detener
+  vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace propio de
+  una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer documento.
+- **Lo que entra con una colección.** Todo lo que trae el documento: sus colecciones y, en el
+  workspace, sus entornos, sus conexiones y sus variables globales. Un entorno o una conexión que
+  ya está, con el mismo nombre y todo lo que dice el documento, no entra otra vez; si el nombre lo
+  tiene otro con otro contenido, el que llega se llama `Nombre (Documento)`. Actualizar no pisa lo
+  que una persona cambió de lo que dice el documento, y deja lo que añadió: la huella de una
+  conexión cubre todo lo que el documento dice de ella. Un entorno nunca se quita, ni al reemplazar
+  ni con `--prune`: guarda valores que no están en ningún documento. Un OpenAPI no trae entornos por
+  esta puerta, porque su `baseUrl` chocaría con el que esté puesto: sus requests llevan la dirección
+  del primer servidor, y la fila dice cuántos había. La conexión de un AsyncAPI entra lista para
+  abrirse: la dirección con los valores que trae el documento (`serverVariablesFilled` los nombra)
+  y la primera de sus formas de autenticarse que Mandor tiene, por rellenar. Un AsyncAPI es el mismo
+  de una versión a otra por su `id` o, si no lo trae, por su título, como un OpenAPI.
+- **La cola** prepara tres documentos a la vez, cada uno aparte del árbol, y coloca uno entero o
+  nada cuando ya entraron los de delante: las colecciones quedan en el orden de la lista, pese lo
+  que pese cada documento. Uno de más de 64 MiB se lee y se escribe solo, sin otro a la vez, para
+  que varios enormes no sumen su memoria. El historial los recoge cuando no queda ninguno por
+  escribir, un commit por documento: git tarda más en guardar uno que en entrar el siguiente. Un
+  cierre antes de eso no pierde nada; la próxima apertura los recoge.
+- **Exportar** (las dos apps). El diálogo es la hoja de importar: selector de formato (solo si hay
+  más de uno), filtro, un botón que pliega o despliega todo y el árbol de lo que sale, marcado de
+  entrada en un workspace y, en una colección, sin docs ni conexiones. Lo que el formato no lleva
+  queda vetado, con el motivo en un tooltip. Cambiar de formato conserva filtro, plegado y lo
+  desmarcado, por ruta de nombres. Un documento solo se escribe con el diálogo esperando. Con dos o
+  más, elegido el sitio, el diálogo se cierra y la tarjeta «Exportando» cuenta, con una fila por
+  documento, se puede detener u ocultar en la barra de estado y al terminar avisa. Detener no deja
+  ni la carpeta; lo que falla queda bajo «Sin exportar» con Reintentar, que escribe lo mismo en el
+  mismo sitio sin preguntar. Repetir en la misma carpeta escribe otra al lado. Un export a la vez,
+  sin informe ni rutas. Las tarjetas de importar y exportar se apilan en la misma esquina.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.
@@ -326,6 +355,10 @@ host ni usuario que empiece con guion.
 - Un origen que pide iniciar sesión solo abre la ventana del sistema si la persona lo pidió: al
   añadirlo, al abrirlo por primera vez o con «Comprobar conexión». La sincronización y la
   comprobación al abrir la página no preguntan a nadie: fallan y lo dicen.
+- Lo que alguien escribe por fuera de la app entra en el historial tras 1,5 s de calma, con un
+  commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
+  cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
+  guardar, exportar y sincronizar esperan ese turno.
 - Un commit que git rechaza se reintenta solo a los 2, 10 y 30 s; después espera al siguiente
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.
@@ -348,7 +381,14 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
   que un script fijó queda literal. La fila del entorno, la de globales (por el entorno en uso)
   y el globo dicen que un script puso otro valor, con el botón que vuelve al escrito.
 - Topes en `SCRIPT_LIMITS`: 5 s por script, 30 s y 32 scripts por cadena, 64 MiB, 8 workers,
-  10 `sendRequest` por corrida.
+  10 `sendRequest` por corrida. Dos son ajustes de Configuración → Scripts en las dos apps, con
+  el de fábrica por defecto: el tiempo de un script (5, 10, 30 o 60 s, sin contar esperas de red)
+  y el body que lee, escribe o manda y el que un `sendRequest` trae (2, 5, 10 o 25 MB). De ellos
+  salen, en `runLimitsOf`: la cadena, seis veces el tiempo; la memoria, 24 veces el body y nunca
+  menos de 64 MiB; lo que un script entrega, el doble del body y 1 MiB más; la cola de
+  `onMessage`, el doble del body y nunca menos de 8 MiB. Los guarda main, que solo los toma de la
+  ventana (`scripts:configure`); la memoria se fija al arrancar un worker, así que al cambiar se
+  cierran los parados. La CLI y el MCP corren con los de fábrica.
 - API `mandor.`: `variables`, `request`, `response`, `test`, `expect`, `sendRequest`; en Realtime,
   `socket` y `message`. Lo que un momento no muestra no existe en sus tipos.
 - `mandor.response.to`: las aserciones de respuesta del chai de Postman, con sus mismos mensajes
@@ -446,8 +486,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   app, qué formatos valen. Un formato que solo crea workspaces sale 2 con la app que lo importa.
   Entran las altas y las actualizaciones; lo editado a mano desde el último import, lo que choca
   con algo ajeno y lo que el documento ya no trae quedan fuera, y el reporte dice por qué.
-  `--prune` quita lo último, salvo lo que una persona editó desde que se importó: eso nunca se
-  poda y el reporte lo dice como `edited`; `--dry-run` cuenta sin escribir; `--json`, un documento. Un
+  `--prune` quita lo último, salvo lo que una persona editó desde que se importó, que el reporte
+  dice como `edited`, y los entornos; `--dry-run` cuenta sin escribir; `--json`, un documento. Un
   secreto importado queda con nombre y sin valor. Sale 1 si una entrada no se escribió.
 - **`export <dirección> --format <formato>`**: lo que la app exporta, sacado de un workspace de
   la máquina (`workspaceDataOf` de `store-fs` y los códecs de `interop-formats`), con la misma
@@ -549,34 +589,40 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 
 Decididos por el usuario. No se reabren; lo que choque con uno se pregunta.
 
-| Límite                                  | Valor                                                                                                              |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Import en worker                        | 60 s y 1024 MB por documento                                                                                       |
-| Lo elegido para importar                | 256 MiB por archivo (en la ventana rechaza solo su documento) y 1 GiB por tanda, medido antes de leer; CLI y MCP   |
-| `readFileText`                          | rechaza más de 64 MiB                                                                                              |
-| Archivos abiertos a la vez              | 32                                                                                                                 |
-| Respuesta de Request por defecto        | 50 MiB                                                                                                             |
-| Formatear y colorear un body o un marco | hasta 5 MiB                                                                                                        |
-| Volcado hex                             | primer 1 MiB, con aviso                                                                                            |
-| Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace; inline hasta 64 KiB  |
-| Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                   |
-| Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB; main entrega hasta 2000                                       |
-| Operaciones terminadas recordadas       | 50 por conexión, solo id y nombre                                                                                  |
-| Grabación de Realtime                   | cola de 64 MiB; pasado, descarta y escribe una línea de hueco                                                      |
-| Socket.IO por polling                   | 16 MiB                                                                                                             |
-| Keepalive de Realtime                   | encendido por defecto: ping cada 30 s, caída si no hay pong en 10 s                                                |
-| Esquemas GraphQL guardados              | 256 MiB por workspace; al pasarse se borran los menos usados y se vuelven a pedir                                  |
-| `errors` de una respuesta GraphQL       | se buscan en un body de hasta 16 MiB, guardado o no; más grande, la respuesta dice que no se leyó                  |
-| Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red  |
-| `content-encoding` apilados             | 5                                                                                                                  |
-| Respuesta de token OAuth                | 1 MiB                                                                                                              |
-| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal |
-| Cabeceras sensibles en historial        | en claro, como Postman                                                                                             |
-| Borrar workspace                        | borra su historial y sus bodies                                                                                    |
-| YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza            |
-| Markdown dibujado                       | hasta 256 KiB y 128 caracteres de sangría, cita o marcador al abrir una línea; pasado, texto plano                 |
-| Salir y reiniciar para actualizar       | esperan lo pendiente 15 s como mucho                                                                               |
-| Actualizador (Windows y AppImage)       | sha512 del mismo release, sin firma de editor; la confianza es la cuenta de GitHub y la aprobación de `release`    |
+Un límite que puede parar el trabajo de alguien es un ajuste (sección Límites de Configuración,
+compartida; el del historial y el de la actividad, en la suya) con el valor de la tabla por
+defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son ajustes.
+
+| Límite                                  | Valor                                                                                                                                                                                                          |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import en worker                        | 60 s por documento (ajuste: 30 s–10 min) y 1024 MB de memoria, o cinco veces su peso si es más                                                                                                                 |
+| Lo elegido para importar                | 256 MiB por archivo (ajuste: 64–500 MB; en la ventana rechaza solo su documento) y 1 GiB por tanda (ajuste: 512 MB–4 GB), medido antes de leer; la fila o la hoja dice cuál se pasó. CLI y MCP, los de fábrica |
+| `readFileText`                          | rechaza más de 64 MiB                                                                                                                                                                                          |
+| Archivos abiertos a la vez              | 32                                                                                                                                                                                                             |
+| Respuesta de Request por defecto        | 50 MiB                                                                                                                                                                                                         |
+| Formatear y colorear un body o un marco | hasta 5 MiB (ajuste: 1–50)                                                                                                                                                                                     |
+| Volcado hex                             | primer 1 MiB, con aviso (ajuste: 1–10)                                                                                                                                                                         |
+| Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace (ajuste: 256 MB–5 GB); inline hasta 64 KiB                                                                        |
+| Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                                                                                                               |
+| Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB (ajuste: 2–50); main entrega hasta 2000 y ese peso                                                                                                         |
+| Operaciones terminadas recordadas       | 50 por conexión, solo id y nombre                                                                                                                                                                              |
+| Grabación de Realtime                   | cola de 64 MiB; pasado, descarta y escribe una línea de hueco                                                                                                                                                  |
+| Socket.IO por polling                   | 16 MiB, o el máximo de mensaje de la conexión si es mayor                                                                                                                                                      |
+| Keepalive de Realtime                   | encendido por defecto: ping cada 30 s, caída si no hay pong en 10 s                                                                                                                                            |
+| Esquemas GraphQL guardados              | 256 MiB por workspace; al pasarse se borran los menos usados y se vuelven a pedir                                                                                                                              |
+| `errors` de una respuesta GraphQL       | se buscan en un body de hasta 16 MiB, guardado o no; más grande, la respuesta dice que no se leyó                                                                                                              |
+| Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red                                                                                              |
+| `content-encoding` apilados             | 5                                                                                                                                                                                                              |
+| Respuesta de token OAuth                | 1 MiB                                                                                                                                                                                                          |
+| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal                                                                                             |
+| Cabeceras sensibles en historial        | en claro, como Postman                                                                                                                                                                                         |
+| Borrar workspace                        | borra su historial y sus bodies                                                                                                                                                                                |
+| YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza                                                                                                        |
+| Markdown dibujado                       | hasta 256 KiB (ajuste: 256 kB–2 MB) y 128 caracteres de sangría, cita o marcador al abrir una línea; pasado, texto plano                                                                                       |
+| Schema de GraphQL                       | 16 MiB (ajuste: 16–128), venga de un servidor o de un archivo; la CLI, fijo                                                                                                                                    |
+| Búsqueda en el contenido                | archivos de hasta 1 MiB (ajuste: 1–25) y 500 resultados (ajuste: 500–5000); la lista dice si cortó o saltó archivos                                                                                            |
+| Salir y reiniciar para actualizar       | esperan lo pendiente 15 s como mucho                                                                                                                                                                           |
+| Actualizador (Windows y AppImage)       | sha512 del mismo release, sin firma de editor; la confianza es la cuenta de GitHub y la aprobación de `release`                                                                                                |
 
 ## Repetidos a propósito
 
@@ -831,22 +877,25 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Densidad y animaciones son preferencias de apariencia (`data-density`, `data-motion`). Compacta
   pone hueco y radio a 0; el movimiento reducido quita escala y desplazamiento y conserva el
   fundido.
-- Lo que flota es sólido: diálogos de una superficie con radio 12, menús y capas con radio 10, y
-  avisos con radio y sombra de menú. Ajustes es una lista, sin cajas.
+- Lo que flota es sólido: diálogos de una superficie con radio 12 y 24 px de aire por los cuatro
+  lados, menús y capas con radio 10, y avisos con radio y sombra de menú. Ajustes es una lista, sin
+  cajas.
 - Un aviso tiene la misma forma flotando y en la campana: icono del tono, título, detalle en gris,
   `×N`, y en la línea del título la acción y el cierre. Flotan de a tres como mucho, en columna de
   380 px, en la esquina que diga Ajustes (abajo a la derecha si no se toca; al cambiarla sale uno
-  de muestra) y sin tapar las barras de título ni de estado. El cuarto saca al más viejo. El de
-  error no se cierra solo; los demás, a los 4 o 6 s, y el tiempo se detiene con el puntero o el
-  foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
+  de muestra), dentro de la tarjeta del panel, a 8 px de su línea, sin tapar las barras de título,
+  de pestañas ni de estado; si en esa esquina hay tarjetas, encima de ellas, salvo mientras un
+  diálogo las tapa. El cuarto saca al más viejo. El de error no se cierra solo; los demás, a los 4
+  o 6 s, y el tiempo se detiene con el puntero o el foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
   abierta, retira los flotantes y lo nuevo entra en la lista.
-- Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar,
-  abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos;
-  editor: fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de
-  botones), Temas, lo propio de cada app (defaults y
-  retención), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de. Acerca de no
-  lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes, sistema y
-  arquitectura, copiar informe, copiar diagnóstico, reportar un problema, sitio y licencias.
+- Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar, abrir
+  siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
+  fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
+  lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
+  los de schemas y búsqueda), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de.
+  Acerca de no lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes,
+  sistema y arquitectura, copiar informe, copiar diagnóstico, reportar un problema, sitio y
+  licencias.
 - Copiar diagnóstico (Acerca de, las dos apps): main compone el texto al pedirlo y la ventana solo
   lo lleva al portapapeles. Lleva versión, runtimes, sistema, idioma, canal de actualización y las
   últimas 200 líneas de `mandor.log`. Quita los secretos de la sesión, también los marcados

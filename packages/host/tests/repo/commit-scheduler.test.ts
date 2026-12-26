@@ -1,10 +1,12 @@
 import type { RepoChange } from '@mandor/git';
+import { inTurn } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import {
     cancelCommit,
     flushAllCommits,
     flushCommits,
+    forgetCommits,
     hasPendingCommit,
     scheduleCommit,
 } from '../../src/repo/commit-scheduler.js';
@@ -99,6 +101,24 @@ describe('flushing what is waiting for the calm', () => {
 
         cancelCommit(repo.root(), 'a.yaml');
         await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual(['init repo']);
+    });
+
+    /** Whoever forgets them holds the turn they wait for: it is taking the folder away. */
+    it('commits nothing of what was waiting for the turn when the repo was forgotten', async () => {
+        await repo.write('a.yaml', 'one\n');
+        schedule('a.yaml', ['a.yaml'], { kind: 'update-item', name: 'a' }, LONG);
+
+        const flushed = await inTurn(repo.root(), () => {
+            const landing = flushCommits(repo.root());
+
+            forgetCommits(repo.root());
+
+            return Promise.resolve({ landing });
+        });
+
+        await flushed.landing;
 
         expect(await repo.subjects()).toEqual(['init repo']);
     });

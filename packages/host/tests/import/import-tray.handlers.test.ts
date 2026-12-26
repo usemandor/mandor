@@ -5,6 +5,7 @@ import { CHANNELS } from '@mandor/ipc';
 import { writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createHeavyTurns } from '../../src/import/heavy-document.js';
 import { createImportTray, type ImportTray } from '../../src/import/import-tray.js';
 import { registerImportTrayHandlers } from '../../src/import/import-tray.handlers.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
@@ -38,6 +39,7 @@ beforeEach(async () => {
         stores: [],
         folderSettings: [],
         readers: stubReaders(readNamed),
+        heavy: createHeavyTurns(),
         logger: { log: () => undefined, flush: () => Promise.resolve() },
     });
     dispose = registerImportTrayHandlers(ipc, {
@@ -122,9 +124,9 @@ describe('the channels of the list of documents', () => {
 
         answer = paths;
 
-        await expect(ipc.call(CHANNELS.importAdd, { door, from: 'files' })).resolves.toMatchObject({
-            ok: false,
-            error: { code: 'import-too-large' },
+        await expect(ipc.call(CHANNELS.importAdd, { door, from: 'files' })).resolves.toEqual({
+            ok: true,
+            value: { added: null, over: 1024 * 1024 * 1024 },
         });
         expect(tray.rows()).toEqual([]);
     });

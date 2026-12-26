@@ -3,6 +3,7 @@ import { StatusText, Tree } from '@mandor/ui';
 import { useMemo, type ComponentType } from 'react';
 import { useStore } from 'zustand';
 
+import { SheetList } from '../../../sheet/components/list/SheetList.js';
 import { useListedRows } from '../../hooks/useListedRows.js';
 import { importRowsStore } from '../../import-rows-store.js';
 import { documentGroups } from '../../lib/document-groups.js';
@@ -38,12 +39,9 @@ export function DocumentList({ filter, formats }: DocumentListProps) {
     );
 
     return (
-        <div
-            className="flex min-h-0 flex-1 flex-col rounded-panel border border-border-subtle p-1.5 in-data-dropping:border-solid-accent in-data-dropping:bg-surface-accent-tint"
-            data-part="import-list"
-        >
+        <SheetList>
             <DocumentLines lines={lines} />
-        </div>
+        </SheetList>
     );
 }
 

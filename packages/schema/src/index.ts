@@ -356,6 +356,8 @@ export {
     type LanguageDirection,
 } from './preference/interface-languages.js';
 export { PREFERENCE_DEFINITIONS } from './preference/preference-definitions.js';
+export { LIMIT_PREFERENCES } from './preference/limit-preferences.js';
+export { KIB_BYTES, MIB_BYTES, sizeNameOf } from './preference/size-name.js';
 export { THEME_IDS, type ThemeId } from './preference/theme-id.js';
 export {
     resolvePreferenceValues,

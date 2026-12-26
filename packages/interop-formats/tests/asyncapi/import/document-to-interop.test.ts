@@ -29,22 +29,32 @@ function irOf(fixture: string): ReturnType<typeof documentToInterop> {
 }
 
 describe('documentToInterop', () => {
-    it('names the document after the service and keeps the identity stable per text', async () => {
+    it('names the document after the service, which is who it is whatever its text says', async () => {
         for (const fixture of ['pasarela-2.yaml', 'pasarela-3.yaml']) {
-            const text = textOf(fixture);
-            const ir = await documentToInterop(text);
+            const ir = await irOf(fixture);
 
             expect(ir.name).toBe('Pasarela');
-            expect(ir.sourceId).toBe(documentSourceId(text));
-            expect(ir.sourceId).toBe(await documentToInterop(text).then((again) => again.sourceId));
+            expect(ir.sourceId).toBe(documentSourceId(undefined, 'Pasarela'));
         }
+    });
+
+    it('takes the id the document gives its service for who it is', async () => {
+        const ir = await documentToInterop(
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                id: 'urn:example:pasarela',
+                info: { title: 'Pasarela', version: '2' },
+            }),
+        );
+
+        expect(ir.sourceId).toBe('urn:example:pasarela');
     });
 
     it('keeps what the document says of itself, in both format versions', async () => {
         for (const fixture of ['pasarela-2.yaml', 'pasarela-3.yaml']) {
             const ir = await irOf(fixture);
 
-            expect(ir.description).toBe('Recibe pedidos y devuelve recibos.');
+            expect(ir.description).toBe('Envía pedidos a la pasarela y recibe sus recibos.');
         }
     });
 
@@ -155,6 +165,27 @@ function socketIoDocument(address: string): string {
         operations: { hablar: { action: 'receive', channel: { $ref: '#/channels/sala' } } },
     });
 }
+
+describe('a document of a server that also talks', () => {
+    it('counts the messages the server sends, which no collection holds', async () => {
+        const channel = { $ref: '#/channels/pedidos' };
+        const document = (operations: object): string =>
+            JSON.stringify({
+                asyncapi: '3.0.0',
+                info: { title: 'Pedidos', version: '1' },
+                channels: { pedidos: { address: 'pedidos', messages: { creado: {}, roto: {} } } },
+                operations,
+            });
+        const asks = { action: 'receive', channel };
+        const talking = await documentToInterop(
+            document({ asks, tells: { ...asks, action: 'send' } }),
+        );
+        const listening = await documentToInterop(document({ asks }));
+
+        expect(talking.notes).toEqual([{ code: 'incomingLeftOut', values: { count: '2' } }]);
+        expect(listening.notes).toEqual([]);
+    });
+});
 
 describe('a document of Socket.IO', () => {
     it('says each event by the message of its namespace, and names the namespace to join', async () => {

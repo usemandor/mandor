@@ -40,7 +40,7 @@ async function openProxy(state: NetworkState): Promise<void> {
     act(() => {
         openSettings('proxy');
     });
-    await screen.findByRole('combobox', { name: 'Proxy' });
+    await screen.findByRole('combobox', { name: 'Mode' });
 }
 
 function type(label: string, value: string): void {
@@ -63,9 +63,7 @@ describe('the proxy of the settings', () => {
     it('follows the system by default and says so', async () => {
         await openProxy(stateWith({}));
 
-        expect(screen.getByRole('combobox', { name: 'Proxy' })).toHaveTextContent(
-            'System settings',
-        );
+        expect(screen.getByRole('combobox', { name: 'Mode' })).toHaveTextContent('System settings');
         expect(screen.queryByRole('textbox', { name: 'Address' })).toBeNull();
     });
 
@@ -73,7 +71,7 @@ describe('the proxy of the settings', () => {
         const write = vi.spyOn(bridge.network, 'write').mockResolvedValue(success({}));
 
         await openProxy(stateWith({}));
-        fireEvent.keyDown(screen.getByRole('combobox', { name: 'Proxy' }), { key: 'ArrowDown' });
+        fireEvent.keyDown(screen.getByRole('combobox', { name: 'Mode' }), { key: 'ArrowDown' });
         fireEvent.click(await screen.findByRole('option', { name: 'Environment variables' }));
 
         await waitFor(() => {

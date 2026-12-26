@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { SCRIPT_LIMITS } from '@mandor/script';
+import { runLimitsOf, SCRIPT_LIMITS } from '@mandor/script';
 import { bodiesDir, bodyFile } from '@mandor/store-fs';
 
-import { responseText } from '../../src/request/response-scripts.js';
+import { responseBody } from '../../src/request/response-scripts.js';
 
 const REF = 'a'.repeat(64);
 
@@ -25,42 +25,53 @@ function stored(bytes: number) {
     return { kind: 'stored' as const, ref: REF, bytes, contentType: 'text/plain' };
 }
 
-describe('responseText', () => {
+const MAX = SCRIPT_LIMITS.payloadBytes;
+
+describe('responseBody', () => {
     it('reads an empty answer as empty text and a body of text as it came', async () => {
-        expect(await responseText(root, null)).toBe('');
-        expect(await responseText(root, { kind: 'inline', encoding: 'utf8', text: 'hi' })).toBe(
-            'hi',
-        );
+        expect(await responseBody(root, null, MAX)).toEqual({ text: '' });
+        expect(
+            await responseBody(root, { kind: 'inline', encoding: 'utf8', text: 'hi' }, MAX),
+        ).toEqual({ text: 'hi' });
     });
 
     it('gives nothing of a body that is not text', async () => {
         const binary = { kind: 'inline' as const, encoding: 'base64' as const, data: '//4AgA==' };
 
-        expect(await responseText(root, binary)).toBeUndefined();
+        expect(await responseBody(root, binary, MAX)).toEqual({});
     });
 
-    it('gives nothing of a body over the size a script may read', async () => {
-        const big = 'x'.repeat(SCRIPT_LIMITS.payloadBytes + 1);
+    it('says which size a body over the one a script may read went past', async () => {
+        const big = 'x'.repeat(MAX + 1);
 
         expect(
-            await responseText(root, { kind: 'inline', encoding: 'utf8', text: big }),
-        ).toBeUndefined();
-        expect(await responseText(root, stored(SCRIPT_LIMITS.payloadBytes + 1))).toBeUndefined();
+            await responseBody(root, { kind: 'inline', encoding: 'utf8', text: big }, MAX),
+        ).toEqual({ overBytes: MAX });
+        expect(await responseBody(root, stored(MAX + 1), MAX)).toEqual({ overBytes: MAX });
+    });
+
+    it('gives whole a body under a size the person raised', async () => {
+        const big = 'x'.repeat(MAX + 1);
+        const raised = runLimitsOf({ maxSeconds: 5, maxBodyMb: 5 }).payloadBytes;
+
+        expect(
+            await responseBody(root, { kind: 'inline', encoding: 'utf8', text: big }, raised),
+        ).toEqual({ text: big });
     });
 
     it('reads a stored body from its file while the send holds it', async () => {
         await writeFile(bodyFile(root, REF), 'from disk');
 
-        expect(await responseText(root, stored(9))).toBe('from disk');
+        expect(await responseBody(root, stored(9), MAX)).toEqual({ text: 'from disk' });
     });
 
     it('gives nothing of a stored body that cannot be read or is not text', async () => {
-        expect(await responseText(root, stored(9))).toBeUndefined();
+        expect(await responseBody(root, stored(9), MAX)).toEqual({});
 
         await writeFile(bodyFile(root, REF), Buffer.from([0xff, 0xfe, 0x00, 0x80]));
 
-        expect(await responseText(root, stored(4))).toBeUndefined();
-        expect(await responseText(root, { ...stored(4), ref: '../x' })).toBeUndefined();
+        expect(await responseBody(root, stored(4), MAX)).toEqual({});
+        expect(await responseBody(root, { ...stored(4), ref: '../x' }, MAX)).toEqual({});
     });
 
     it('reads a body in the charset its type declares, as the screen does', async () => {
@@ -68,12 +79,12 @@ describe('responseText', () => {
         const latin = { kind: 'inline' as const, encoding: 'base64' as const, data };
         const declared = 'text/plain; charset=iso-8859-1';
 
-        expect(await responseText(root, latin, declared)).toBe('año é');
+        expect(await responseBody(root, latin, MAX, declared)).toEqual({ text: 'año é' });
 
         await writeFile(bodyFile(root, REF), Buffer.from('año é', 'latin1'));
 
-        expect(await responseText(root, stored(5), declared)).toBe('año é');
-        expect(await responseText(root, stored(5), 'text/plain')).toBeUndefined();
-        expect(await responseText(root, stored(5), 'text/plain; charset=nobody')).toBeUndefined();
+        expect(await responseBody(root, stored(5), MAX, declared)).toEqual({ text: 'año é' });
+        expect(await responseBody(root, stored(5), MAX, 'text/plain')).toEqual({});
+        expect(await responseBody(root, stored(5), MAX, 'text/plain; charset=nobody')).toEqual({});
     });
 });

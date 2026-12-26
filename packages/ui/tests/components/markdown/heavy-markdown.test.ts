@@ -2,20 +2,26 @@ import { describe, expect, it } from 'vitest';
 
 import { isTooHeavyToDraw } from '../../../src/components/markdown/heavy-markdown.js';
 
+const LIMIT = 256 * 1024;
+
 describe('a text too heavy to draw as markdown', () => {
     it('draws a doc as long and as nested as people write them', () => {
         const nested = ['- one', '  - two', '    - three', '> quote', '> > inside'].join('\n');
 
-        expect(isTooHeavyToDraw(nested.repeat(1_000))).toBe(false);
+        expect(isTooHeavyToDraw(nested.repeat(1_000), LIMIT)).toBe(false);
     });
 
     it('is a text past what the parser reads at once', () => {
-        expect(isTooHeavyToDraw('a'.repeat(256 * 1024 + 1))).toBe(true);
+        expect(isTooHeavyToDraw('a'.repeat(LIMIT + 1), LIMIT)).toBe(true);
+    });
+
+    it('is read as any other once the limit reaches it', () => {
+        expect(isTooHeavyToDraw('a'.repeat(LIMIT + 1), 2 * LIMIT)).toBe(false);
     });
 
     it('is a text that nests deeper than any doc means to', () => {
-        expect(isTooHeavyToDraw(`intro\n${'>'.repeat(129)} quote`)).toBe(true);
-        expect(isTooHeavyToDraw(`intro\n${' '.repeat(200)}- item`)).toBe(true);
+        expect(isTooHeavyToDraw(`intro\n${'>'.repeat(129)} quote`, LIMIT)).toBe(true);
+        expect(isTooHeavyToDraw(`intro\n${' '.repeat(200)}- item`, LIMIT)).toBe(true);
     });
 });
 
@@ -37,7 +43,7 @@ describe('a text whose marks cost too much to pair', () => {
         ['fences that are none', `\`\`\` \`\n${filled('*a_ ', 16 * 1024)}`],
         ['a quote left with its fence open', `> ~~~\n\n${filled('*a_ ', 16 * 1024)}`],
     ])('shows as written %s', (_case, text) => {
-        expect(isTooHeavyToDraw(text)).toBe(true);
+        expect(isTooHeavyToDraw(text, LIMIT)).toBe(true);
     });
 
     it.each([
@@ -49,12 +55,12 @@ describe('a text whose marks cost too much to pair', () => {
         ['a quote', '> A quoted line with **bold** and a [link](http://a.test).\n>\n'],
         ['code', '```json\n{ "a_list": [["*", "_"], ["~"]] }\n```\n'],
     ])('draws 64 KB of %s', (_case, unit) => {
-        expect(isTooHeavyToDraw(filled(unit, SIZE))).toBe(false);
+        expect(isTooHeavyToDraw(filled(unit, SIZE), LIMIT)).toBe(false);
     });
 
     it('draws 64 KB of a table', () => {
         const row = '| **bold** and [a link](http://a.test/x_y) | `code_span` | _em_ text |\n';
 
-        expect(isTooHeavyToDraw(`| a | b | c |\n|---|---|---|\n${filled(row, SIZE)}`)).toBe(false);
+        expect(isTooHeavyToDraw(`| a | b | c |\n|---|---|---|\n${filled(row, SIZE)}`, LIMIT)).toBe(false);
     });
 });

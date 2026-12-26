@@ -43,10 +43,14 @@ describe('the collection the window keeps', () => {
         expect(bridge.collections.tree).toHaveBeenCalledTimes(1);
     });
 
-    it('reads the tree again when a file of its collection changed on disk', async () => {
+    it('reads a collection again when a file of it changed on disk, and no other', async () => {
+        const part = vi
+            .spyOn(bridge.collections, 'part')
+            .mockResolvedValue(success({ standing: ['pedidos', 'envios'], nodes: [] }));
+
         render(<WorkspaceCollection />, { wrapper: AppProviders });
         await waitFor(() => {
-            expect(bridge.collections.tree).toHaveBeenCalledTimes(1);
+            expect(collectionStore.getState().treeOf).toBe('events');
         });
 
         (bridge as FakeBridge).emitRepoChanged({
@@ -56,8 +60,12 @@ describe('the collection the window keeps', () => {
         });
 
         await waitFor(() => {
-            expect(bridge.collections.tree).toHaveBeenCalledTimes(2);
+            expect(part).toHaveBeenCalledExactlyOnceWith({
+                kept: ['envios'],
+                workspaceId: 'events',
+            });
         });
+        expect(bridge.collections.tree).toHaveBeenCalledTimes(1);
     });
 
     it('leaves the tree alone for a change in another workspace or another area', async () => {

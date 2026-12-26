@@ -1,16 +1,15 @@
 import type { AppHandlerContext } from '@mandor/host';
 import {
-    answerRedactor,
     chainFailure,
     type ChainDeps,
     type ChainEntry,
     type ChainResult,
+    chainSenderOf,
     type ChainSnapshot,
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
     type NetworkFor,
-    newScriptSender,
     runChain,
     scriptPlaceOf,
     type ScriptVariablesPlace,
@@ -125,11 +124,7 @@ function runBefore(deps: ConnectionScriptDeps, run: BeforeRun): Promise<ChainRes
             signal,
             place: at,
             secretNames: scope.secretNames,
-            // The secrets of this moment come out of every answer, a secret learnt half way too.
-            send: newScriptSender({
-                networkFor: deps.networkFor,
-                hide: (text) => answerRedactor()(text),
-            }),
+            send: chainSenderOf(deps),
         },
         { ...deps.scripts, variables: deps.scriptVariables, logger: deps.logger },
     );

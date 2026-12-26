@@ -230,7 +230,7 @@ describe('a fetch that goes out by the network of this machine', () => {
         const url = await endless();
 
         await expect(through({ tls: {} })(url, POST)).rejects.toThrow(
-            'the answer is larger than 1048576 bytes',
+            'the answer is larger than 1 MB',
         );
     });
 

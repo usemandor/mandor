@@ -97,7 +97,7 @@ describe('applyImportPlan with docs', () => {
         };
         const removal: Entry = {
             class: 'removal',
-            place: 'environment',
+            place: 'connection',
             route: 'old',
             name: 'Old',
             resource: null,
@@ -109,6 +109,6 @@ describe('applyImportPlan with docs', () => {
             entries: [removal, doc('guia.md', '# Guía'), environment],
         });
 
-        expect(applied.map(({ place }) => place)).toEqual(['environment', 'doc', 'environment']);
+        expect(applied.map(({ place }) => place)).toEqual(['environment', 'doc', 'connection']);
     });
 });

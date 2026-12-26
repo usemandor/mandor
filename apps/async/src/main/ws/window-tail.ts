@@ -25,12 +25,15 @@ function lightestWeight(record: ActivityRecord): number {
 }
 
 /**
- * The tail of a batch the window keeps, under the same two caps and the same rule: the newest
+ * The tail of a batch the window keeps, under its two caps and the same rule: the newest
  * frame always goes. A socket that floods large frames sent hundreds of megabytes a second to a
  * window that drops all but two on arrival, copied and parsed on the way and then thrown away.
  * A batch within the caps goes as it came.
  */
-export function windowTail(records: ActivityRecord[]): ActivityRecord[] {
+export function windowTail(
+    records: ActivityRecord[],
+    maxBytes: number = ACTIVITY_WINDOW_BYTES,
+): ActivityRecord[] {
     let held = 0;
     let start = records.length;
 
@@ -38,7 +41,7 @@ export function windowTail(records: ActivityRecord[]): ActivityRecord[] {
         const weight = lightestWeight(record);
         const full = records.length - start >= ACTIVITY_WINDOW_ENTRIES;
 
-        if (full || (start < records.length && held + weight > ACTIVITY_WINDOW_BYTES)) {
+        if (full || (start < records.length && held + weight > maxBytes)) {
             break;
         }
 
@@ -57,8 +60,9 @@ export function windowTail(records: ActivityRecord[]): ActivityRecord[] {
  */
 export function windowBatch(
     records: ActivityRecord[],
+    maxBytes: number = ACTIVITY_WINDOW_BYTES,
 ): Pick<WsActivityPush, 'dropped' | 'ended' | 'records'> {
-    const tail = windowTail(records);
+    const tail = windowTail(records, maxBytes);
     const dropped = records.length - tail.length;
 
     if (dropped === 0) {

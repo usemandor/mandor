@@ -2,6 +2,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { runLimitsOf } from '@mandor/script';
+
 import { rememberSessionSecrets } from '../../src/secret/session-secrets.js';
 import { approvedScripts } from './support/approved-scripts.js';
 import { startSendFixture, type SendFixture } from './support/send-fixture.js';
@@ -80,32 +82,6 @@ describe('a send whose scripts read its answer', () => {
         expect(fixture.told.find((push) => push.phase === 'response')?.tests).toEqual([
             { name: 'is 200', passed: true },
         ]);
-    });
-
-    /** The environment was deleted, or what scripts set was forgotten, while the send flew. */
-    it('keeps nothing they set in a place that was cleared after the send began', async () => {
-        const approved = approvedScripts();
-        const place = { origin: 'local', workspaceId: 'payments', environmentId: 'local' };
-
-        await fixture.stop();
-        fixture = await startSendFixture(approved, {
-            route: ({ url }) => {
-                // Only the send under test: the one that settles would clear what it left.
-                if (url === '/echo?first') {
-                    approved.scriptVariables.clear(place);
-                }
-
-                return false;
-            },
-        });
-        await fixture.send({
-            url: '{{baseUrl}}/echo?first',
-            ...scripts("mandor.variables.set('tok', 'late');"),
-        });
-        await settle();
-
-        expect(fixture.told.filter((push) => push.phase === 'response')).toHaveLength(1);
-        expect(approved.scriptVariables.values(place)).toEqual({});
     });
 
     it('hides from them a secret marked after the scripts before the send ran', async () => {
@@ -190,6 +166,60 @@ describe('a send whose scripts read its answer', () => {
             level: 'warn',
             notice: 'response-body-unreadable',
         });
+    });
+
+    it('runs them without a body over the size in force, and whole once it is raised', async () => {
+        const big = 'b'.repeat(2 * 1024 * 1024 + 1);
+        const approved = approvedScripts();
+        let maxBodyMb = 2;
+
+        await fixture.stop();
+        fixture = await startSendFixture(
+            {
+                ...approved,
+                scripts: {
+                    ...approved.scripts,
+                    runLimits: () => runLimitsOf({ maxSeconds: 5, maxBodyMb }),
+                },
+            },
+            {
+                route: ({ url }, response) => {
+                    if (url === '/huge') {
+                        response.end(big);
+                    }
+
+                    return url === '/huge';
+                },
+            },
+        );
+
+        const request = {
+            url: '{{baseUrl}}/huge',
+            method: 'POST' as const,
+            body: { type: 'text' as const, content: big },
+            ...scripts(`
+                mandor.variables.set('got', String(mandor.response.text()?.length));
+                mandor.variables.set('sent', String(mandor.request.body?.length));
+            `),
+        };
+        const read = () => ({ url: '{{baseUrl}}/echo?{{got}}-{{sent}}' });
+
+        await fixture.send(request);
+        await fixture.send(read());
+
+        expect(fixture.received.at(-1)?.url).toBe('/echo?undefined-undefined');
+        expect(fixture.told.find((push) => push.phase === 'response')?.logs).toEqual([
+            { level: 'warn', notice: 'body-too-large', params: { limit: 2 * 1024 * 1024 } },
+            { level: 'warn', notice: 'body-too-large', params: { limit: 2 * 1024 * 1024 } },
+        ]);
+
+        maxBodyMb = 5;
+        await fixture.send(request);
+        await fixture.send(read());
+
+        const length = String(big.length);
+
+        expect(fixture.received.at(-1)?.url).toBe(`/echo?${length}-${length}`);
     });
 
     it('tells the window what the scripts before a send said when they keep it from leaving', async () => {

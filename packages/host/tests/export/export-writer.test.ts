@@ -132,6 +132,21 @@ describe('stopping a write', () => {
         await expect(readdir(folder)).resolves.toEqual([]);
     });
 
+    it('leaves not even its folder when stopped with part of it written', async () => {
+        let built = 0;
+
+        onText = () => {
+            built += 1;
+
+            if (built === 2) {
+                stop();
+            }
+        };
+
+        await expect(writeOf(bench, await everything())).resolves.toEqual(STOPPED);
+        await expect(readdir(folder)).resolves.toEqual([]);
+    });
+
     it('leaves nothing when stopped at the last file, and takes the next export', async () => {
         const chosen = await everything();
         let last = 'last.json';

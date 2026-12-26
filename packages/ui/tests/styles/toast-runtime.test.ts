@@ -24,22 +24,42 @@ describe('where the notices float', () => {
         expect(rule).toContain('flex-direction: column;');
         expect(rule).toContain('gap: var(--mandor-gap-control)');
         expect(rule).toContain('inline-size: var(--mandor-width-toast)');
-        expect(rule).toContain('max-inline-size: calc(100vw - 2 * var(--mandor-gap-control))');
+        expect(rule).toContain('max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap))');
     });
 
     it.each([
-        ["[data-position^='bottom']", 'bottom: calc(var(--mandor-height-statusbar) + '],
-        ["[data-position^='top']", 'top: calc(var(--mandor-height-titlebar) + '],
-    ])('keeps %s clear of the bars of the window', async (position, declaration) => {
+        ['bottom', 'bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));'],
+        [
+            'top',
+            'top: calc( var(--mandor-height-titlebar) + var(--mandor-height-strip) + var(--mandor-gap-control) );',
+        ],
+    ])(
+        'keeps the %s corners inside the panel, clear of the bars',
+        async (position, declaration) => {
+            const runtime = await cssOf('runtime.css');
+            const rule = ruleFor(runtime, `${VIEWPORT}[data-position^='${position}']`);
+
+            expect(rule.replaceAll(/\s+/gu, ' ')).toContain(declaration);
+        },
+    );
+
+    /** On the line of the panel the border of a notice and the border of the panel ran into one. */
+    it('stands what floats a control inside the gutter that parts the panel from the window', async () => {
         const runtime = await cssOf('runtime.css');
 
-        expect(ruleFor(runtime, `${VIEWPORT}${position}`)).toContain(declaration);
+        expect(runtime).toContain(`[data-part='corner-stack'],\n${VIEWPORT} {`);
+        expect(runtime).toContain(
+            '--mandor-corner-gap: calc(var(--mandor-gap-gutter) + var(--mandor-gap-control));',
+        );
+        expect(ruleFor(runtime, "[data-part='corner-stack']")).toContain(
+            'inset-inline-end: var(--mandor-corner-gap)',
+        );
     });
 
     /** A side is a side of the screen: written from the right, each takes the other logical end. */
     it.each([
-        ['left', 'right', 'inset-inline: var(--mandor-gap-control) auto'],
-        ['right', 'left', 'inset-inline: auto var(--mandor-gap-control)'],
+        ['left', 'right', 'inset-inline: var(--mandor-corner-gap) auto'],
+        ['right', 'left', 'inset-inline: auto var(--mandor-corner-gap)'],
     ])('keeps the %s corners a gap from that edge', async (side, mirrored, declaration) => {
         const runtime = await cssOf('runtime.css');
         const mirror = `:root[dir='rtl'] ${VIEWPORT}[data-position$='${mirrored}']`;
@@ -84,6 +104,29 @@ describe('where the notices float', () => {
         );
         expect(ruleFor(runtime, `${TOAST}[data-swipe='end']`)).toContain(
             'translateX(var(--radix-toast-swipe-end-x))',
+        );
+    });
+
+    /** Above the cards, a notice covered the buttons of the dialog that was open. */
+    it('gives the corner back to the notices while a dialog keeps the cards behind its veil', async () => {
+        const runtime = await cssOf('runtime.css');
+        const covered = `:root[data-veiled] ${VIEWPORT}[data-position='bottom-right']`;
+
+        expect(ruleFor(runtime, covered)).toContain(
+            'bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap))',
+        );
+    });
+
+    /** In a low window two cards covered the buttons of the tabs, and a notice over them the title. */
+    it('stops the cards under the strip of the tabs, and lower while their side has notices', async () => {
+        const runtime = await cssOf('runtime.css');
+        const noticed = `[data-part='corner-stack']:has(\n    ~ * > ${VIEWPORT}[data-position$='right'] > ${TOAST}\n)`;
+        const stack = ruleFor(runtime, "[data-part='corner-stack']").replaceAll(/\s+/gu, ' ');
+
+        expect(stack).toContain('var(--mandor-height-titlebar) - var(--mandor-height-strip)');
+        expect(stack).toContain('var(--mandor-corner-notices, 0px)');
+        expect(ruleFor(runtime, noticed)).toContain(
+            '--mandor-corner-notices: calc(4 * var(--mandor-height-header))',
         );
     });
 

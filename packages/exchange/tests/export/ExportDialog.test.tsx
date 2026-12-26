@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ExportDialog } from '../../src/export/components/dialog/ExportDialog.js';
@@ -9,23 +9,22 @@ import { AppProviders } from '../support/providers.js';
 
 function flowOf(overrides: Partial<ExportFlow> = {}): ExportFlow {
     return {
-        busy: null,
         choose: vi.fn(),
         chosen: new Set(['place']),
+        close: vi.fn(),
         format: 'asyncapi',
+        leave: vi.fn(),
         load: vi.fn(),
-        name: 'Pasarela',
-        nodes: [
-            {
-                children: [{ children: [], icon: null, id: 'place', label: 'registrarPedido' }],
-                icon: null,
-                id: 'orders',
-                label: 'Pedidos',
-                open: true,
-            },
-        ],
+        reading: false,
         save: vi.fn(),
         setFormat: vi.fn(),
+        top: {
+            children: [{ children: [], icon: null, id: 'place', label: 'registrarPedido' }],
+            icon: 'collection',
+            id: 'orders',
+            label: 'Pedidos',
+        },
+        writing: false,
         ...overrides,
     };
 }
@@ -34,37 +33,77 @@ const ASYNCAPI = { id: 'asyncapi', label: 'AsyncAPI' };
 const OPENAPI = { id: 'openapi', label: 'OpenAPI' };
 
 function renderDialog(flow: ExportFlow, formats: ExportChoices = [ASYNCAPI]): void {
-    render(<ExportDialog flow={flow} formats={formats} onClose={vi.fn()} />, {
+    render(<ExportDialog flow={flow} formats={formats} />, {
         wrapper: AppProviders,
     });
 }
 
 describe('the export dialog', () => {
-    it('names the workspace, shows what would leave, and hands the go to the footer', () => {
+    it('shows what would leave under its name, with the focus on the one button', () => {
         const flow = flowOf();
 
         renderDialog(flow);
 
-        expect(screen.getByText('Export a document')).toBeVisible();
-        expect(screen.getByText('Pasarela')).toBeVisible();
+        expect(screen.getByRole('dialog', { name: 'Export' })).toBeVisible();
+        expect(screen.getByRole('treeitem', { name: 'Pedidos' })).toBeVisible();
         expect(screen.getByRole('treeitem', { name: 'registrarPedido' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Export' })).toHaveFocus();
+        expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'Export' }));
 
         expect(flow.save).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps the go away while the workspace is still being read', () => {
-        renderDialog(flowOf({ busy: 'loading', chosen: new Set(), name: '', nodes: [] }));
+    it('takes a press on the button while the workspace is still being read', () => {
+        const flow = flowOf({ chosen: new Set(), reading: true });
 
-        expect(screen.getByText('Reading…')).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled();
+        renderDialog(flow);
+        fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+
+        expect(screen.getByText('Reading…')).toBeInTheDocument();
+        expect(flow.save).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps the go away when nothing is left marked', () => {
+    it('never turns the button off, with nothing marked either', () => {
         renderDialog(flowOf({ chosen: new Set() }));
 
-        expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
+    });
+
+    it('waits on its button while the write is going', () => {
+        renderDialog(flowOf({ writing: true }));
+
+        expect(screen.getByRole('button', { name: 'Export' })).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('closes through the flow from its cross', () => {
+        const flow = flowOf();
+
+        renderDialog(flow);
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+        expect(flow.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the filter with Escape before it closes anything', () => {
+        const flow = flowOf();
+        const field = () => screen.getByRole('searchbox', { name: 'Filter' });
+
+        renderDialog(flow);
+        act(() => {
+            field().focus();
+        });
+        field().textContent = 'zzz';
+        fireEvent.input(field());
+
+        expect(screen.getByText('Nothing by that name')).toBeVisible();
+
+        fireEvent.keyDown(field(), { key: 'Escape' });
+
+        expect(field()).toHaveTextContent('');
+        expect(screen.getByRole('treeitem', { name: 'registrarPedido' })).toBeVisible();
+        expect(flow.close).not.toHaveBeenCalled();
     });
 
     it('offers no format to pick when the app writes a single one', () => {

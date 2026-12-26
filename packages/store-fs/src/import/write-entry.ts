@@ -5,18 +5,17 @@ import { holderOf } from '../collection/collection-level.js';
 import { removeCollectionNode } from '../collection/remove-collection-node.js';
 import { writeItem } from '../collection/write-item.js';
 import { deleteConnection } from '../connection/delete-connection.js';
-import { deleteEnvironment } from '../environment/delete-environment.js';
 import { RootItemError } from '../collection/root-item-error.js';
 import { deleteSavedGraphqlSchema } from '../saved-graphql-schema/delete-saved-graphql-schema.js';
 import { writeImportedWorkspace } from '../workspace/write-imported-workspace.js';
 import { writeCollectionEntry } from './write-collection-entry.js';
 import { writeConnectionEntry } from './write-connection-entry.js';
-import { removeDocEntry, writeDocEntry } from './write-doc-entry.js';
+import { writeDocEntry } from './write-doc-entry.js';
 import { writeEnvironmentEntry } from './write-environment-entry.js';
 import { writeFolderEntry } from './write-folder-entry.js';
 import { writeGraphqlSchemaEntry } from './write-graphql-schema-entry.js';
 import { writeWorkspaceEntry } from './write-workspace-entry.js';
-import { keepGlobals, writeGlobalsEntry } from './write-globals-entry.js';
+import { writeGlobalsEntry } from './write-globals-entry.js';
 import { ImportItemInvalidError } from './import-item-invalid-error.js';
 import type { WritableEntry } from './writable-entry.js';
 
@@ -108,6 +107,11 @@ async function emptyImportedWorkspace(root: string, workspaceId: string): Promis
     await writeImportedWorkspace(root, workspaceId, { auth: null }, null);
 }
 
+/** What is the person's or of the whole origin: no plan takes it away, and one that does is wrong. */
+function neverRemoved(_root: string, _workspaceId: string, route: string): Promise<void> {
+    return Promise.reject(new Error(`an import never removes ${route}`));
+}
+
 /** Who writes each place an import lands on. */
 const WRITERS: Record<ResourcePlace, EntryWriter> = {
     collection: writeCollectionEntry,
@@ -128,10 +132,10 @@ const REMOVERS: Record<
 > = {
     collection: removeCollectionNode,
     connection: deleteConnection,
-    doc: removeDocEntry,
-    environment: deleteEnvironment,
+    doc: neverRemoved,
+    environment: neverRemoved,
     folder: removeCollectionNode,
-    globals: keepGlobals,
+    globals: neverRemoved,
     'graphql-schema': deleteSavedGraphqlSchema,
     item: removeCollectionNode,
     workspace: emptyImportedWorkspace,

@@ -27,6 +27,7 @@
     "newItem": "Nuevo item",
     "openBeside": "Abrir al lado",
     "openExample": "Abrir",
+    "reading": "Leyendo colecciones",
     "rename": "Renombrar",
     "renameField": "Nombre nuevo",
     "resolveConflict": "Resolver conflicto",
@@ -352,7 +353,7 @@
     "skippedClose": "Cerrar",
     "skippedPlace": "{{level}} · {{event}}",
     "skippedApproved": "Aprobado: corre desde el próximo envío",
-    "skippedNotShown": "{{bytes}} bytes, demasiados para mostrarlo aquí. Ábrelo en su editor para revisarlo.",
+    "skippedNotShown": "Pesa {{size}}, demasiado para mostrarlo aquí. Ábrelo en su editor para revisarlo.",
     "scriptLevel-request": "Request",
     "scriptLevel-folder": "Carpeta",
     "scriptLevel-collection": "Colección",
@@ -365,5 +366,8 @@
     "scriptEvents-send": "Momento del envío",
     "scriptEvents-connection": "Momento de la conexión",
     "scriptEnabled": "Activo",
-    "reviewSkipped": "Revisar"
+    "reviewSkipped": "Revisar",
+    "searchSkipped_one": "{{count, number}} archivo pesa demasiado para buscar en él",
+    "searchSkipped_other": "{{count, number}} archivos pesan demasiado para buscar en ellos",
+    "searchTruncated": "La búsqueda se detuvo en {{count, number}} coincidencias"
 }

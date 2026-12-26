@@ -38,6 +38,13 @@ const SCRIPTS = {
             kept.push(new Array(1_000_000).fill(kept.length));
         }
     },
+    limits: (name, limits) => {
+        answer({
+            kind: 'read',
+            format: name,
+            read: { name: JSON.stringify(limits), resources: [] },
+        });
+    },
     quits: () => {
         process.exit(0);
     },
@@ -67,6 +74,6 @@ function read(name) {
     answer({ kind: 'read', format: name, read: { name: String(threadId), resources: [] } });
 }
 
-documents.on('message', ({ source }) => {
-    (SCRIPTS[source.name] ?? read)(source.name);
+documents.on('message', ({ source, limits }) => {
+    (SCRIPTS[source.name] ?? read)(source.name, limits);
 });

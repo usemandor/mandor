@@ -9,6 +9,8 @@ export type CollectionSlice = {
      * not hold is one not read yet, and no tab may call it gone.
      */
     treeOf: string | null;
+    /** Whether a read of the tree is on its way, or asked for behind the one that is. */
+    reading: boolean;
     /**
      * Folded folders, by workspace. What is written down is what somebody closed, because a
      * tree arrives open: storing the open ones instead would fold everything nobody touched.
@@ -41,6 +43,7 @@ export function initialCollectionSlice(): CollectionSlice {
     return {
         nodes: [],
         treeOf: null,
+        reading: false,
         folded: {},
         examplesClosed: {},
         renaming: null,

@@ -98,7 +98,11 @@ describe('the channels of the history', () => {
         await send('b');
 
         expect(
-            await h.ipc.call(CHANNELS.historyConfigure, { maxEntries: 1, maxAgeDays: 30 }),
+            await h.ipc.call(CHANNELS.historyConfigure, {
+                maxEntries: 1,
+                maxAgeDays: 30,
+                maxBodyMb: 1024,
+            }),
         ).toEqual({ ok: true, value: {} });
         expect(await listedBy(h)).toHaveLength(2);
 

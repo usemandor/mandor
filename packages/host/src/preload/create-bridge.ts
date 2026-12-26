@@ -22,6 +22,7 @@ import { createSecretBridge } from './bridges/secret-bridge.js';
 import { createSessionBridge } from './bridges/session-bridge.js';
 import { createRepoBridge } from './bridges/repo-bridge.js';
 import { createSavedGraphqlSchemaBridge } from './bridges/saved-graphql-schema-bridge.js';
+import { createLimitsBridge } from './bridges/limits-bridge.js';
 import { createUpdateBridge } from './bridges/update-bridge.js';
 import { createWindowBridge } from './bridges/window-bridge.js';
 import { createWorkspaceBridge } from './bridges/workspace-bridge.js';
@@ -62,6 +63,7 @@ export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge
         network: createNetworkBridge(call),
         scripts: createScriptsBridge(call),
         update: createUpdateBridge(call, ipc),
+        limits: createLimitsBridge(call),
         log: createLogBridge(call),
     };
 }

@@ -50,7 +50,7 @@ describe('operationsOf', () => {
         expect(operation).toMatchObject({
             name: 'registrarPedido',
             channel: 'pedidos/entrantes',
-            direction: 'incoming',
+            direction: 'outgoing',
             security: [],
         });
         expect(operation.message).toMatchObject({ name: 'pedido', payloadType: 'json' });

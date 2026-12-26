@@ -27,6 +27,7 @@
     "newItem": "New item",
     "openBeside": "Open to the side",
     "openExample": "Open",
+    "reading": "Reading collections",
     "rename": "Rename",
     "renameField": "New name",
     "resolveConflict": "Resolve conflict",
@@ -352,7 +353,7 @@
     "skippedClose": "Close",
     "skippedPlace": "{{level}} · {{event}}",
     "skippedApproved": "Approved: it runs from the next send",
-    "skippedNotShown": "{{bytes}} bytes, too many to show here. Open it in its editor to review it.",
+    "skippedNotShown": "It weighs {{size}}, too much to show here. Open it in its editor to review it.",
     "scriptLevel-request": "Request",
     "scriptLevel-folder": "Folder",
     "scriptLevel-collection": "Collection",
@@ -365,5 +366,8 @@
     "scriptEvents-send": "Moment of the send",
     "scriptEvents-connection": "Moment of the connection",
     "scriptEnabled": "Enabled",
-    "reviewSkipped": "Review"
+    "reviewSkipped": "Review",
+    "searchSkipped_one": "{{count, number}} file is too large to search",
+    "searchSkipped_other": "{{count, number}} files are too large to search",
+    "searchTruncated": "The search stopped at {{count, number}} matches"
 }

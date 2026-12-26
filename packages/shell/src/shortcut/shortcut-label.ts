@@ -20,6 +20,7 @@ const KEYS: Record<string, string> = {
     PageDown: 'PgDn',
     PageUp: 'PgUp',
     Backslash: '\\',
+    Comma: ',',
 };
 
 const CODE_PREFIX = /^(?:Key|Digit)/u;

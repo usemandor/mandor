@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readGlobals, writeGlobals, writeRepoTree } from '../../src/index.js';
-import { keepGlobals, writeGlobalsEntry } from '../../src/import/write-globals-entry.js';
+import { writeGlobalsEntry } from '../../src/import/write-globals-entry.js';
 import type { WritableEntry } from '../../src/import/writable-entry.js';
 
 let root: string;
@@ -66,13 +66,6 @@ describe('writeGlobalsEntry', () => {
             ...entry,
             resource: { ...entry.resource, fields: {} },
         });
-
-        expect(await readGlobals(root)).toEqual({ variables: [variable('region', 'us')] });
-    });
-
-    it('leaves the globals of the origin alone when the import of a workspace is undone', async () => {
-        await writeGlobals(root, { variables: [variable('region', 'us')] });
-        await keepGlobals();
 
         expect(await readGlobals(root)).toEqual({ variables: [variable('region', 'us')] });
     });

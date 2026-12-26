@@ -6,18 +6,12 @@ import {
     collectionHomes,
     fingerprintOf,
     replacing,
-    withFreeRoutes,
     type ImportPlan,
     type ImportResource,
     type ImportWay,
 } from '@mandor/interop-core';
 
-import {
-    applyImportPlan,
-    buildImportPlan,
-    standingCollections,
-    type BuildImportArrange,
-} from '../../src/index.js';
+import { applyImportPlan, buildImportPlan, standingCollections } from '../../src/index.js';
 
 const SHOP = { kind: 'postman', sourceId: 'shop' } as const;
 
@@ -79,21 +73,17 @@ function counter(): () => string {
 }
 
 type Way = {
-    arrange: BuildImportArrange;
+    as?: (resources: readonly ImportResource[]) => ImportResource[];
     settle: (plan: ImportPlan) => ImportPlan;
     overEdits: boolean;
 };
 
 /** How the window brings a document in, one way or another. */
 const WAYS: Record<ImportWay, Way> = {
-    update: { arrange: withFreeRoutes, settle: (plan) => plan, overEdits: false },
-    replace: { arrange: withFreeRoutes, settle: replacing, overEdits: true },
+    update: { settle: (plan) => plan, overEdits: false },
+    replace: { settle: replacing, overEdits: true },
     copy: {
-        arrange: (resources, existing) =>
-            withFreeRoutes(
-                asCopy(resources, { name: (name) => `${name} (copy)`, mint: counter() }),
-                existing,
-            ),
+        as: (resources) => asCopy(resources, { name: (name) => `${name} (copy)`, mint: counter() }),
         settle: (plan) => plan,
         overEdits: false,
     },
@@ -118,7 +108,7 @@ export async function bring(
     resources: readonly ImportResource[],
     way: ImportWay,
 ): Promise<void> {
-    const { arrange, settle, overEdits } = WAYS[way];
+    const { as, settle, overEdits } = WAYS[way];
     const built = await buildImportPlan(
         root,
         { name: 'API', resources: [...resources] },
@@ -129,7 +119,7 @@ export async function bring(
             folderSettings: ['auth', 'variables', 'headers', 'description'],
             held: new Map(),
             collections: await homesOf(root, resources, way),
-            arrange,
+            as,
         },
     );
     const applied = await applyImportPlan(root, 'shop', settle(built.plan), { overEdits });

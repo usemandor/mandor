@@ -17,7 +17,7 @@ const TWINS: WorkspaceData = {
 };
 
 /** The documents as a reader of the export counts them: the files of a folder are one. */
-function documentsNamed(files: readonly { path: string; of: string; folder?: string }[]) {
+function documentsNamed(files: readonly { path: string; of: string | null; folder?: string }[]) {
     const names = new Map(files.map((file) => [file.folder ?? file.path, file.of]));
 
     return [...names.values()];
@@ -32,12 +32,12 @@ describe('what each file of an export carries, by name', () => {
         expect(documentsNamed(brunoDocuments(SYNC_WORKSPACE))).toEqual([MASCOTAS.name]);
     });
 
-    it('names each file of Postman after its collection, environment or globals', () => {
+    it('names each file of Postman after its collection or environment, and leaves the globals to the window', () => {
         expect(documentsNamed(postmanDocuments(TWINS))).toEqual([
             MASCOTAS.name,
             MASCOTAS.name,
             PROD.name,
-            'Globals',
+            null,
         ]);
     });
 
