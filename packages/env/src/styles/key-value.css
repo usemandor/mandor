@@ -74,6 +74,14 @@
     background: var(--table-surface);
 }
 
+/* Tres tonos en la tabla: los nombres de la cabecera, lo escrito y, el más apagado, lo que una
+   casilla vacía pide escribir. En los temas de contraste alto ese texto conserva el suyo. */
+:root:not([data-theme$='-contrast'])
+    [data-part='key-value-table']
+    [data-part='editable'][data-placeholder]:empty::before {
+    color: var(--text-disabled);
+}
+
 /* La fila que la app añade sola se lee apagada y sobre un velo apenas más opaco que el
    panel: está, pero no se le habla. */
 [data-part='table'] [data-part='key-value-auto-row'] {
