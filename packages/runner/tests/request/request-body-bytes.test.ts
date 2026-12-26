@@ -249,6 +249,21 @@ describe('a form under a multipart type written by hand', () => {
         expect(headers).toEqual([['Content-Type', `multipart/form-data; boundary=${boundary}`]]);
     });
 
+    it('completes only the type, and sends the other lines as written', async () => {
+        const sent = await send(
+            { type: 'form', fields: [{ kind: 'text', key: 'a', value: '1' }] },
+            [
+                ['X-Trace', 'abc'],
+                ['Content-Type', 'multipart/form-data'],
+            ],
+        );
+
+        expect(sent.headers).toEqual([
+            ['X-Trace', 'abc'],
+            ['Content-Type', expect.stringMatching(/^multipart\/form-data; boundary=/)],
+        ]);
+    });
+
     it('leaves a type that is no multipart as it was written', async () => {
         const { headers } = await formSent('application/octet-stream');
 

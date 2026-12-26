@@ -14,8 +14,8 @@ type FormField = ResolvedBodyOf<'form'>['fields'][number];
 /** What goes on the wire for the body, and the headers once the type it implies is added. */
 export type BodyBytes = { bytes: Uint8Array | undefined; headers: Header[] };
 
-/** `rewrites` says the type replaces the one written by hand, which the bytes no longer match. */
-type Encoded = { bytes: Uint8Array | undefined; contentType?: string | null; rewrites?: boolean };
+/** `rewritten` replaces the type written by hand, which the bytes no longer match. */
+type Encoded = { bytes: Uint8Array | undefined; contentType?: string | null; rewritten?: string };
 
 async function partOf(root: string, field: FormField): Promise<MultipartPart> {
     if (field.kind === 'file') {
@@ -42,7 +42,9 @@ async function formOf(
     const parts = await Promise.all(fields.map((field) => partOf(root, field)));
     const multipart = written?.trimStart().toLowerCase().startsWith('multipart/') === true;
 
-    return multipart ? { ...multipartOf(parts, written), rewrites: true } : multipartOf(parts);
+    const built = multipartOf(parts, multipart ? written : undefined);
+
+    return multipart ? { ...built, rewritten: built.contentType } : built;
 }
 
 /** A file body with no file chosen is a request with no body. */
@@ -127,8 +129,8 @@ export async function requestBodyBytes(
     headers: readonly Header[],
 ): Promise<BodyBytes> {
     const written = headers.find(([key]) => isContentType(key))?.[1];
-    const { bytes, contentType, rewrites } = await bytesIn(body.type, root, body, written);
-    const sent = rewrites === true ? retyped(headers, contentType ?? '') : headers;
+    const { bytes, contentType, rewritten } = await bytesIn(body.type, root, body, written);
+    const sent = rewritten === undefined ? headers : retyped(headers, rewritten);
     const implied = [
         ...impliedLine(headers, 'content-type', contentType),
         ...impliedLine(headers, 'accept', bodyAccept(body)),

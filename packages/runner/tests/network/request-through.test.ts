@@ -52,6 +52,24 @@ describe('one request by the network of this machine', () => {
         expect(asked).toEqual([]);
     });
 
+    it('hands back every line of a header the server repeated', async () => {
+        const server = createServer((_request, response) => {
+            response.writeHead(200, { 'set-cookie': ['a=1', 'b=2'], 'x-one': 'yes' });
+            response.end();
+        });
+
+        servers.push(server);
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+
+        const port = String((server.address() as AddressInfo).port);
+        const url = new URL(`http://127.0.0.1:${port}/`);
+        const answer = await through(url, get(new AbortController().signal));
+
+        expect(answer.headers.getSetCookie()).toEqual(['a=1', 'b=2']);
+        expect(answer.headers.get('x-one')).toBe('yes');
+    });
+
     it('hands back what the server answered', async () => {
         const url = await echo([]);
         const answer = await through(url, get(new AbortController().signal));

@@ -17,8 +17,9 @@ function headersOf(raw: IncomingHttpHeaders): Headers {
     const headers = new Headers();
 
     for (const [name, value] of Object.entries(raw)) {
-        for (const line of [value ?? []].flat()) {
-            headers.append(name, line);
+        // A header that came has a value: the type allows none only for a name never sent.
+        for (const line of [value].flat()) {
+            headers.append(name, String(line));
         }
     }
 

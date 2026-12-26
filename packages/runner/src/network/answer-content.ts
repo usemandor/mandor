@@ -24,7 +24,7 @@ type UnpackLimit = { maxOutputLength: number };
 
 /** `deflate` is the zlib format, and many servers send the bare stream instead. */
 function inflated(bytes: Uint8Array, limit: UnpackLimit): Promise<Uint8Array> {
-    const wrapped = ((bytes[0] ?? 0) & 0x0f) === ZLIB_METHOD;
+    const wrapped = (Number(bytes[0]) & 0x0f) === ZLIB_METHOD;
 
     return promisify(wrapped ? inflate : inflateRaw)(bytes, { ...ZLIB, ...limit });
 }

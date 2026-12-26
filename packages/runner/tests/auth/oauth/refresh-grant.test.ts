@@ -41,6 +41,15 @@ describe('requestRefresh', () => {
         await expect(requestRefresh(auth(), 'revoked')).resolves.toBeNull();
     });
 
+    /** A broken answer says nothing of the permission: the refresh token is kept for later. */
+    it('fails, and takes the token for refused by nobody, when a 200 carries no token', async () => {
+        server = await startTokenServer(() => ({ body: { token_type: 'Bearer' } }));
+
+        await expect(requestRefresh(auth(), 'the-refresh')).rejects.toMatchObject({
+            code: 'auth-token-failed',
+        });
+    });
+
     it.each([408, 429, 500, 503])(
         'fails when the server cannot answer now, with a %s',
         async (status) => {

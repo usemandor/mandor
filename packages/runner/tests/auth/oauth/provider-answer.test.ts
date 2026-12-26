@@ -59,6 +59,17 @@ describe('a provider whose issuer is not the origin of its token url', () => {
 });
 
 describe('tokenAnswerOf', () => {
+    it('reads the token of an answer that names no content type', async () => {
+        const body = new TextEncoder().encode('{"access_token":"granted"}');
+
+        const answer = await tokenAnswerOf(new Response(body));
+
+        await expect(answer.json()).resolves.toEqual({
+            access_token: 'granted',
+            token_type: 'bearer',
+        });
+    });
+
     it('leaves a refusal as it came, body unread', async () => {
         const refusal = new Response('{"error":"invalid_grant"}', { status: 400 });
 

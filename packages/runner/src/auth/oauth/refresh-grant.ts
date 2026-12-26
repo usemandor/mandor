@@ -1,11 +1,8 @@
-import {
-    OperationProcessingError,
-    processRefreshTokenResponse,
-    refreshTokenGrantRequest,
-} from 'oauth4webapi';
+import { processRefreshTokenResponse, refreshTokenGrantRequest } from 'oauth4webapi';
 
 import type { OAuth2ClientCredentials, OAuth2CodePkce } from '@mandor/schema';
 
+import { AuthTokenError } from '../auth-token-error.js';
 import {
     authorizationServerOf,
     requestOptionsOf,
@@ -55,13 +52,11 @@ export async function requestRefresh(
 const TRY_LATER: ReadonlySet<number> = new Set([408, 429]);
 
 /**
- * Whether the server answered and said no, with any other 4xx. The refusal of a token answer and
- * the errors of the library carry the status, the latter as their cause at times.
+ * Whether the server answered and said no, with any other 4xx. Every answer that is no 2xx comes
+ * out of `readTokenAnswer` as a refusal that carries its status.
  */
 function refusedByServer(error: unknown): boolean {
-    const answer = error instanceof OperationProcessingError ? error.cause : error;
-    const status =
-        typeof answer === 'object' && answer !== null && 'status' in answer ? answer.status : null;
+    const status = error instanceof AuthTokenError ? error.status : undefined;
 
-    return typeof status === 'number' && status >= 400 && status < 500 && !TRY_LATER.has(status);
+    return status !== undefined && status >= 400 && status < 500 && !TRY_LATER.has(status);
 }

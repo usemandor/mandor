@@ -133,6 +133,23 @@ describe('redacting a document still data', () => {
     });
 });
 
+/** Past a few values they are looked up another way: a document hides those of both lists alike. */
+describe('redacting a document with many values on one side', () => {
+    const MANY = Array.from({ length: 100 }, (_, at) => `token-${String(at)}-value`);
+    const document = { one: 'token-99-value', two: 'tok_abcdefgh', three: 'kept-by-machine' };
+    const hidden = { one: REDACTED, two: REDACTED, three: REDACTED };
+
+    it('hides them when the session holds many', () => {
+        rememberSessionSecrets(MANY);
+
+        expect(redactedDocument(document, ['kept-by-machine'])).toEqual(hidden);
+    });
+
+    it('hides them when the machine keeps many', () => {
+        expect(redactedDocument(document, [...MANY, 'kept-by-machine'])).toEqual(hidden);
+    });
+});
+
 /** How many times a text is searched or cut while a message is looked through. */
 function searches(message: unknown): number {
     const spies = [
