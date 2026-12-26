@@ -14,7 +14,7 @@ async function treeOf(root: string, commit: string): Promise<TreeBlobs> {
     return new Map(
         entries.map((entry) => {
             const tab = entry.indexOf('\t');
-            const id = entry.slice(0, tab).split(' ')[2] ?? '';
+            const id = entry.slice(entry.lastIndexOf(' ', tab) + 1, tab);
 
             return [entry.slice(tab + 1), id] as const;
         }),
