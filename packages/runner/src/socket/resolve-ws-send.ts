@@ -1,11 +1,11 @@
-import type { EnvironmentPlace } from '@mandor/runner';
+import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import type { WsSendRequest } from '@mandor/ipc';
 import { itemParentOf } from '@mandor/schema';
 import { compileSchema, loadSchemaChecker, validateValue } from '@mandor/validate';
 import { resolveText, type VariableScope } from '@mandor/vars';
 
 import type { SecretsOff } from './resolve-ws-open.js';
-import type { SocketSendRequest } from './socket-manager.js';
+import type { SocketSendRequest } from './socket-requests.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /** What a frame takes of the socket it rides: the environment it opened with, and its secrets. */

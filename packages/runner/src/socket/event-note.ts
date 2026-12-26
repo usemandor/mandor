@@ -1,4 +1,4 @@
-import type { ChainResult } from '@mandor/runner';
+import type { ChainResult } from '../script/chain-output.js';
 import type { WsScriptNote } from '@mandor/ipc';
 import { scriptNotice, type ChainLog } from '@mandor/schema';
 

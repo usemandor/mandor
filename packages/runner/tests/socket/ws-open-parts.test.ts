@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
     handshakeHeaders,
-    headersWithAuth,
     handshakeParams,
+    headersWithAuth,
     templatesOf,
     urlWithAuthQuery,
-} from '../../../../src/main/ws/ws-open-parts.js';
+} from '../../src/socket/ws-open-parts.js';
 
 const TEMPLATE = {
     url: 'wss://echo.example/socket',

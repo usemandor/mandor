@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runLimitsOf } from '@mandor/script';
 
-import type { EventNote } from '../../../../src/main/ws/event-note.js';
+import type { EventNote } from '../../src/socket/event-note.js';
 import {
-    newMessageScriptQueue,
-    queuedMessageOf,
     type MessageQueueDeps,
+    newMessageScriptQueue,
     type QueuedMessage,
-} from '../../../../src/main/ws/message-script-queue.js';
+    queuedMessageOf,
+} from '../../src/socket/message-script-queue.js';
 
 // The queue of `onMessage`: bounded per connection, never in the way of the socket. The clock is
 // the test's: the note of a second and the rest of a quiet connection are times, not waits.

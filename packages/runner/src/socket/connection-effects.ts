@@ -1,4 +1,5 @@
-import type { ChainResult, ChainSnapshot } from '@mandor/runner';
+import type { ChainResult } from '../script/chain-output.js';
+import type { ChainSnapshot } from '../script/run-chain.js';
 import type { WsOpenRequest } from '@mandor/ipc';
 
 type ScriptEffect = ChainResult['effects'][number];

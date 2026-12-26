@@ -9,8 +9,8 @@ import {
 } from './connection-scripts.js';
 import type { ConnectionEvent, EventNote } from './event-note.js';
 import { newMessageScriptQueue, type MessageQueueDeps } from './message-script-queue.js';
-import type { OpenedSocket } from './port-socket.js';
-import type { SocketSendRequest } from './socket-manager.js';
+import type { OpenedSocket } from './opened-socket.js';
+import type { SocketSendRequest } from './socket-requests.js';
 
 export type ScriptEventsDeps = {
     /** Absent where no script runs: a socket lives as it did before scripts. */

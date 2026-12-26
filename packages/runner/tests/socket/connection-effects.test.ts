@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
     applyConnectionEffects,
+    type ConnectionTemplate,
     handshakePhoto,
     untouched,
-    wroteHandshake,
     writtenKeys,
-    type ConnectionTemplate,
-} from '../../../../src/main/ws/connection-effects.js';
+    wroteHandshake,
+} from '../../src/socket/connection-effects.js';
 
 type Effects = Parameters<typeof applyConnectionEffects>[1];
 

@@ -28,11 +28,10 @@ import {
 } from '@mandor/store-fs';
 import { assertSocketUrl, ConnectionManager } from '@mandor/transport-async';
 
-import type { EventNote } from '../../../../../src/main/ws/event-note.js';
-import type { ScriptEventsDeps } from '../../../../../src/main/ws/script-events.js';
+import type { EventNote, ScriptEventsDeps } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../../src/main/ws/ws.handlers.js';
 
-import { approvedScripts } from './approved-scripts.js';
+import { approvedScripts } from '../../../../../../../packages/runner/tests/support/approved-scripts.js';
 
 /** The value this machine keeps for `{{token}}`, the secret every guard is about. */
 export const SECRET = 'tok_s3cr3t_value';

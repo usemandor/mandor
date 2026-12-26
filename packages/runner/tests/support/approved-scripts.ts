@@ -1,7 +1,15 @@
 import { createScriptVariables } from '@mandor/runner';
 import { startInProcessScriptWorker } from '@mandor/runner/testing/script-worker';
 
-import type { ConnectionScriptDeps } from '../../../../../src/main/ws/before-connect.js';
+import type { ConnectionScriptDeps } from '../../src/socket/before-connect.js';
+
+/** The deps of a connection with the whole of what the app holds of its scripts. */
+type ApprovedScripts = ConnectionScriptDeps & {
+    scripts: {
+        approvals: { approve: () => Promise<void>; forgetAll: () => Promise<void> };
+        scriptsSwitch: { set: () => Promise<void> };
+    };
+};
 
 /**
  * Every script approved, the engine on the thread of the test, a direct network. The switch of
@@ -10,7 +18,7 @@ import type { ConnectionScriptDeps } from '../../../../../src/main/ws/before-con
 export function approvedScripts(
     lines: [string, string][] = [],
     switchOn: () => boolean = () => true,
-): ConnectionScriptDeps {
+): ApprovedScripts {
     return {
         scripts: {
             startChain: startInProcessScriptWorker,

@@ -1,22 +1,18 @@
-import {
-    answerRedactor,
-    chainSenderOf,
-    type ChainResult,
-    type ChainSnapshot,
-    environmentScope,
-    runChain,
-    scriptPlaceOf,
-    variableScopeOf,
-    variableSnapshot,
-} from '@mandor/runner';
+import { environmentScope, variableScopeOf } from '../environment/environment-scope.js';
+import type { ChainResult } from '../script/chain-output.js';
+import { chainSenderOf } from '../script/chain-sender.js';
+import { type ChainSnapshot, runChain } from '../script/run-chain.js';
+import { scriptPlaceOf } from '../script/script-place.js';
+import { variableSnapshot } from '../script/variable-snapshot.js';
+import { answerRedactor } from '../secret/redact-message.js';
 import { scriptNotice, type ChainLog, type ConnectionTransport } from '@mandor/schema';
 import { SCRIPT_LIMITS } from '@mandor/script';
 import { resolveText } from '@mandor/vars';
 
 import type { ConnectionScriptDeps } from './before-connect.js';
 import { blankNote, noteOfChain, type ConnectionEvent, type EventNote } from './event-note.js';
-import type { OpenedSocket } from './port-socket.js';
-import type { SocketSendRequest } from './socket-manager.js';
+import type { OpenedSocket } from './opened-socket.js';
+import type { SocketSendRequest } from './socket-requests.js';
 
 /** A frame that arrived, as an `onMessage` reads it: no text for bytes or for one too large. */
 export type IncomingFrame = {

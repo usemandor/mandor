@@ -11,7 +11,12 @@ import {
     type Result,
     type WsGraphqlSchemaRequest,
 } from '@mandor/ipc';
-import type { ReadSecretValue } from '@mandor/runner';
+import {
+    type OpenedSocket,
+    type ReadSecretValue,
+    type SetByScripts,
+    socketScope,
+} from '@mandor/runner';
 import { graphqlSchemaCacheSchema, type GraphqlSchemaCache, sizeNameOf } from '@mandor/schema';
 import {
     graphqlSchemaKey,
@@ -21,10 +26,8 @@ import {
 import { ConnectionManagerError, OperationError, WsClientError } from '@mandor/transport-async';
 import { resolveText, withDefaultScheme } from '@mandor/vars';
 
-import type { OpenedSocket } from './port-socket.js';
 import { socketRequestOf, type SocketRequest } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
-import { type SetByScripts, socketScope } from './socket-scope.js';
 
 export type SchemaDeps = {
     manager: SocketManager;

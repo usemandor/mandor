@@ -3,7 +3,7 @@ import { wireJson } from '@mandor/validate';
 import { resolveText, type VariableScope } from '@mandor/vars';
 
 import { GraphqlConnectionParamsError } from './graphql-connection-params-error.js';
-import type { SocketOpenRequest } from './socket-manager.js';
+import type { SocketOpenRequest } from './socket-requests.js';
 
 /**
  * What the greeting carries, resolved here and nowhere else: a value of the environment is a

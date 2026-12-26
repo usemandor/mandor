@@ -1,20 +1,18 @@
-import type { AppHandlerContext } from '@mandor/host';
 import {
-    chainFailure,
-    type ChainDeps,
-    type ChainEntry,
-    type ChainResult,
-    chainSenderOf,
-    type ChainSnapshot,
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
-    type NetworkFor,
-    runChain,
-    scriptPlaceOf,
-    type ScriptVariablesPlace,
-    variableSnapshot,
-} from '@mandor/runner';
+} from '../environment/environment-scope.js';
+import type { NetworkFor } from '../network/network-for.js';
+import type { ChainEntry } from '../script/chain-entries.js';
+import { chainFailure } from '../script/chain-failure.js';
+import type { ChainResult } from '../script/chain-output.js';
+import { chainSenderOf } from '../script/chain-sender.js';
+import { type ChainDeps, type ChainSnapshot, runChain } from '../script/run-chain.js';
+import type { ScriptVariablesPlace } from '../script/script-place-key.js';
+import type { ScriptVariables } from '../script/script-variables.js';
+import { scriptPlaceOf } from '../script/script-place.js';
+import { variableSnapshot } from '../script/variable-snapshot.js';
 import { success, type ErrorCode, type Result, type WsOpenRequest } from '@mandor/ipc';
 import { scriptNotice } from '@mandor/schema';
 
@@ -26,8 +24,12 @@ import {
     type ConnectionTemplate,
 } from './connection-effects.js';
 
-/** What the scripts of a connection ask of the app. */
-export type ConnectionScriptDeps = Pick<AppHandlerContext, 'scripts' | 'scriptVariables'> & {
+/** What the scripts of a connection ask of whoever opens it. */
+export type ConnectionScriptDeps = {
+    /** What was approved, whether scripts run, their workers and their limits. */
+    scripts: Omit<ChainDeps, 'variables' | 'logger'>;
+    /** What scripts set, kept per place. */
+    scriptVariables: ScriptVariables;
     logger: ChainDeps['logger'];
     /** How a `sendRequest` of a script reaches the network. */
     networkFor: NetworkFor;

@@ -2,7 +2,7 @@ import type { WsOpenRequest } from '@mandor/ipc';
 import { trimHeaderValue, urlWithQuery, type AuthParts, type QueryPairs } from '@mandor/vars';
 
 import type { ConnectionTemplate } from './connection-effects.js';
-import type { SocketOpenRequest } from './socket-manager.js';
+import type { SocketOpenRequest } from './socket-requests.js';
 
 /**
  * The Socket.IO dial flattened for the port; the open of a websocket carries none of it. The

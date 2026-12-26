@@ -9,7 +9,8 @@ import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { waitFor } from '../../../../../../packages/transport-async/tests/support/wait-for.js';
-import type { SocketManager, SocketSendRequest } from '../../../../src/main/ws/socket-manager.js';
+import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
+import type { SocketSendRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
 
 // The slot of a connection in main: whose socket it holds, as opens, closes and sends cross.

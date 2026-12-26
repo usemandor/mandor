@@ -13,7 +13,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { closeRepo, openRepo } from '@mandor/host/testing';
-import { resolveWsSend } from '../../../../src/main/ws/resolve-ws-send.js';
+import { resolveWsSend } from '@mandor/runner';
 
 let root: string;
 

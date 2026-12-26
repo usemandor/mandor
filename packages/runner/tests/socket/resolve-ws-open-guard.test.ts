@@ -2,16 +2,18 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { NetworkFor } from '@mandor/runner';
+import { memoryTokenStore, type NetworkFor } from '@mandor/runner';
 import type { WsOpenRequest } from '@mandor/ipc';
 import { createEnvironment } from '@mandor/schema';
 import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { scriptsBeforeConnect } from '../../../../src/main/ws/before-connect.js';
-import { resolveWsOpen } from '../../../../src/main/ws/resolve-ws-open.js';
+import { scriptsBeforeConnect } from '../../src/socket/before-connect.js';
+import { resolveWsOpen } from '../../src/socket/resolve-ws-open.js';
 
-import { approvedScripts } from './support/approved-scripts.js';
+import { approvedScripts } from '../support/approved-scripts.js';
+
+const OAUTH = { store: memoryTokenStore() };
 
 // Why a socket lives with its secrets off, as the open resolves it with the guard of its scripts.
 
@@ -63,7 +65,11 @@ async function resolved(input: WsOpenRequest) {
     return resolveWsOpen(
         place(),
         input,
-        { assertUrl: (_transport, value) => new URL(value), networkFor: DIRECT_NETWORK },
+        {
+            assertUrl: (_transport, value) => new URL(value),
+            networkFor: DIRECT_NETWORK,
+            oauth: OAUTH,
+        },
         before.result.value,
     );
 }

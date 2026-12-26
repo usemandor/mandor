@@ -9,10 +9,12 @@ import {
     writeActiveEnvironments,
     writeEnvironment,
 } from '@mandor/store-fs';
-import type { NetworkFor } from '@mandor/runner';
+import { memoryTokenStore, type NetworkFor } from '@mandor/runner';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolveWsOpen } from '../../../../src/main/ws/resolve-ws-open.js';
+import { resolveWsOpen } from '../../src/socket/resolve-ws-open.js';
+
+const OAUTH = { store: memoryTokenStore() };
 
 type Input = Parameters<typeof resolveWsOpen>[1];
 
@@ -40,6 +42,7 @@ function open(rest: Partial<Input> = {}) {
     return resolveWsOpen(place(), input(rest), {
         assertUrl: (_transport, value) => new URL(value),
         networkFor: DIRECT_NETWORK,
+        oauth: OAUTH,
     });
 }
 
@@ -196,6 +199,7 @@ describe('resolveWsOpen', () => {
                     return new URL(value);
                 },
                 networkFor: DIRECT_NETWORK,
+                oauth: OAUTH,
             },
         );
 
@@ -218,6 +222,7 @@ describe('resolveWsOpen', () => {
                     throw new Error('scheme refused');
                 },
                 networkFor: DIRECT_NETWORK,
+                oauth: OAUTH,
             }),
         ).rejects.toThrow('scheme refused');
     });

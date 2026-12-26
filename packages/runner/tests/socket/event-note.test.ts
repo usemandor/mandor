@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { blankNote, mergeNotes, type EventNote } from '../../../../src/main/ws/event-note.js';
+import { blankNote, type EventNote, mergeNotes } from '../../src/socket/event-note.js';
 
 // What the scripts of a connection say: the runs of one second as one note.
 

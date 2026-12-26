@@ -7,12 +7,9 @@ import { createEnvironment } from '@mandor/schema';
 import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-    beforeConnectEntries,
-    scriptsBeforeConnect,
-} from '../../../../src/main/ws/before-connect.js';
+import { beforeConnectEntries, scriptsBeforeConnect } from '../../src/socket/before-connect.js';
 
-import { approvedScripts } from './support/approved-scripts.js';
+import { approvedScripts } from '../support/approved-scripts.js';
 
 let root: string;
 

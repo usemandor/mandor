@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { GraphqlConnectionParamsError } from '../../../../src/main/ws/graphql-connection-params-error.js';
-import { graphqlFieldsOf } from '../../../../src/main/ws/graphql-fields.js';
+import { GraphqlConnectionParamsError } from '../../src/socket/graphql-connection-params-error.js';
+import { graphqlFieldsOf } from '../../src/socket/graphql-fields.js';
 
 const SCOPE = [
     {

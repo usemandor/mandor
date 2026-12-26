@@ -8,7 +8,9 @@ import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
 import { assertSocketUrl, ConnectionManager } from '@mandor/transport-async';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolveWsOpen } from '../../../../src/main/ws/resolve-ws-open.js';
+import { memoryTokenStore, resolveWsOpen } from '@mandor/runner';
+
+const OAUTH = { store: memoryTokenStore() };
 
 // The url of a connection as the server reads it, with its encoding on and off.
 
@@ -62,7 +64,11 @@ async function handedOf(transport: 'websocket' | 'socketio', encodeUrl: boolean 
             },
             ...(encodeUrl === undefined ? {} : { encodeUrl }),
         },
-        { assertUrl: assertSocketUrl, networkFor: () => Promise.resolve({ tls: {} }) },
+        {
+            assertUrl: assertSocketUrl,
+            networkFor: () => Promise.resolve({ tls: {} }),
+            oauth: OAUTH,
+        },
     );
 
     return request;

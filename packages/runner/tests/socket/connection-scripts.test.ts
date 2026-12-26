@@ -7,15 +7,15 @@ import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-    newSendRate,
-    runConnectionEvent,
     type EventRun,
     type IncomingFrame,
-} from '../../../../src/main/ws/connection-scripts.js';
-import type { OpenedSocket } from '../../../../src/main/ws/port-socket.js';
-import type { SocketSendRequest } from '../../../../src/main/ws/socket-manager.js';
+    newSendRate,
+    runConnectionEvent,
+} from '../../src/socket/connection-scripts.js';
+import type { OpenedSocket } from '../../src/socket/opened-socket.js';
+import type { SocketSendRequest } from '../../src/socket/socket-requests.js';
 
-import { approvedScripts } from './support/approved-scripts.js';
+import { approvedScripts } from '../support/approved-scripts.js';
 
 // The scripts that run while a socket lives, on the engine itself, against a socket double.
 

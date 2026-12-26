@@ -1,12 +1,12 @@
+import type { OAuthAccess } from '../auth/oauth/token-for.js';
+import { resolveAuth } from '../auth/resolve-auth.js';
 import {
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
-    type NetworkFor,
-    resolveAuth,
     variableScopeOf,
-} from '@mandor/runner';
-import { systemOAuthAccess } from '@mandor/host';
+} from '../environment/environment-scope.js';
+import type { NetworkFor } from '../network/network-for.js';
 import type { WsOpenRequest } from '@mandor/ipc';
 import type { ConnectionTransport } from '@mandor/schema';
 import {
@@ -22,7 +22,7 @@ import {
 import { wroteHandshake, writtenKeys, type ConnectionTemplate } from './connection-effects.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
-import type { SocketOpenRequest } from './socket-manager.js';
+import type { SocketOpenRequest } from './socket-requests.js';
 import {
     definedOf,
     handshakeHeaders,
@@ -58,8 +58,8 @@ const DEFAULT_SCHEME: Record<ConnectionTransport, string> = {
 /** The scheme gate of one transport: websocket and Socket.IO are asserted apart. */
 export type AssertSocketUrl = (transport: ConnectionTransport, value: string) => URL;
 
-/** What main alone answers of an open: the scheme of its url and the network that carries it. */
-export type OpenGate = { assertUrl: AssertSocketUrl; networkFor: NetworkFor };
+/** What whoever dials answers of an open: the scheme of its url, its network and its tokens. */
+export type OpenGate = { assertUrl: AssertSocketUrl; networkFor: NetworkFor; oauth: OAuthAccess };
 
 type Handshake = {
     values: Record<string, string>;
@@ -138,7 +138,7 @@ type AuthOf = {
     input: WsOpenRequest;
     scope: EnvironmentScope;
     handshake: Handshake;
-    networkFor: NetworkFor;
+    gate: OpenGate;
 };
 
 /**
@@ -147,7 +147,8 @@ type AuthOf = {
  * secrets off resolves it off and asks no token; an OAuth2 level never sees what scripts set.
  */
 function authOf(run: AuthOf, guarded: boolean) {
-    const { place, input, scope, handshake, networkFor } = run;
+    const { place, input, scope, handshake, gate } = run;
+    const { networkFor, oauth } = gate;
     const off = handshake.secretsOff !== null;
 
     return resolveAuth({
@@ -158,7 +159,7 @@ function authOf(run: AuthOf, guarded: boolean) {
         scope: handshake.composed,
         environmentId: input.environmentId,
         ...(guarded ? { oauthScope: variableScopeOf(scope), secretsOff: off } : {}),
-        ...(off ? { tokens: 'none' } : { networkFor, oauth: systemOAuthAccess }),
+        ...(off ? { tokens: 'none' } : { networkFor, oauth }),
     });
 }
 
@@ -194,11 +195,7 @@ export async function resolveWsOpen(
 
     gate.assertUrl(input.transport, url);
 
-    const { networkFor } = gate;
-    const { parts } = await authOf(
-        { place, input, scope, handshake, networkFor },
-        guard !== undefined,
-    );
+    const { parts } = await authOf({ place, input, scope, handshake, gate }, guard !== undefined);
 
     return {
         environmentId,

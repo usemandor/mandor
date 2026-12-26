@@ -1,9 +1,7 @@
 import type { AppHandlerContext } from '@mandor/host';
 import { failure, wsSendRequestSchema, type Empty, type Result } from '@mandor/ipc';
-import type { ReadSecretValue } from '@mandor/runner';
+import { type OpenedSocket, type ReadSecretValue, resolveWsSend } from '@mandor/runner';
 
-import type { OpenedSocket } from './port-socket.js';
-import { resolveWsSend } from './resolve-ws-send.js';
 import { socketAttempt } from './socket-attempt.js';
 import type { SocketManager } from './socket-manager.js';
 import { socketRequestOf } from './socket-request.js';

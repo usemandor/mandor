@@ -13,7 +13,7 @@ import {
 } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolveWsOperation } from '../../../../src/main/ws/resolve-ws-operation.js';
+import { resolveWsOperation } from '@mandor/runner/ws-operation';
 
 const OPERATION_ID = '8f14e45f-ceea-4b7a-9d1a-1b2c3d4e5f60';
 

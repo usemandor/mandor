@@ -1,10 +1,10 @@
 import { graphqlOperationRequest, runOperationKind } from '@mandor/graphql';
 import type { WsOperationStartRequest } from '@mandor/ipc';
-import type { EnvironmentPlace } from '@mandor/runner';
+import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { itemParentOf } from '@mandor/schema';
 
 import { resolverOf, type SentThrough } from './resolve-ws-send.js';
-import type { SocketStartOperation } from './socket-manager.js';
+import type { SocketStartOperation } from './socket-requests.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /**

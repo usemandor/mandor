@@ -1,10 +1,10 @@
 import {
     type EnvironmentPlace,
     environmentScope,
-    scriptPlaceOf,
-    type ScriptVariables,
     variableScopeOf,
-} from '@mandor/runner';
+} from '../environment/environment-scope.js';
+import { scriptPlaceOf } from '../script/script-place.js';
+import type { ScriptVariables } from '../script/script-variables.js';
 import type { VariableScope } from '@mandor/vars';
 
 /** What scripts set, only to be read. */

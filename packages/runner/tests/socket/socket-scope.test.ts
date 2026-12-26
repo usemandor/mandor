@@ -8,7 +8,7 @@ import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-
 import { resolveText } from '@mandor/vars';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { socketScope } from '../../../../src/main/ws/socket-scope.js';
+import { socketScope } from '../../src/socket/socket-scope.js';
 
 const LOCAL = { workspaceId: 'payments', environmentId: 'local', parentPath: null };
 
