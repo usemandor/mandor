@@ -114,6 +114,54 @@ describe('the list of tabs of a group', () => {
     });
 
     /** The keys open the list of the group that holds the focus, as the button would. */
+    it('keeps the focus on the search and the highlight on a line after closing from one', () => {
+        const forget = declareTabKindSpec({
+            closable: true,
+            icon: 'doc',
+            id: 'gone',
+            reopenable: false,
+            title: () => 'Scratch',
+        });
+
+        closed.mockImplementationOnce((groupId, tabId) => {
+            act(() => {
+                shellStore.getState().closeTab(groupId, tabId);
+            });
+        });
+        shellStore.getState().reset();
+        shellStore.getState().openTab(ROOT_GROUP_ID, doc('login'));
+        shellStore.getState().keepTab('login');
+        shellStore
+            .getState()
+            .openTab(ROOT_GROUP_ID, { id: 'scratch', kind: 'gone', resource: 'mandor://x/w/g/1' });
+        draw();
+        openList();
+
+        const search = screen.getByRole('searchbox', { name: 'Buscar pestañas' });
+
+        fireEvent.keyDown(search, { key: 'End' });
+
+        const close = within(screen.getByRole('option', { name: 'Scratch' })).getByRole('button', {
+            name: 'Cerrar pestaña',
+        });
+
+        act(() => {
+            close.focus();
+        });
+        fireEvent.click(close);
+
+        expect(document.activeElement).toBe(search);
+        expect(screen.getByRole('option', { name: 'Login flow' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+
+        fireEvent.keyDown(search, { key: 'Enter' });
+
+        expect(screen.queryByRole('listbox')).toBeNull();
+        forget();
+    });
+
     it('opens from the search of tabs, on the focused group', () => {
         draw();
 

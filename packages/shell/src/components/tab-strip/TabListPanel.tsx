@@ -74,10 +74,19 @@ export function TabListPanel({ groupId, onDone }: TabListPanelProps) {
         [closed, open, query, translate],
     );
     const opened = lines.filter((line) => !line.closed);
+    // A tab closed from its line may leave the list shorter than where the highlight stood.
+    const reached = Math.max(Math.min(highlight, lines.length - 1), 0);
 
     useEffect(() => {
         field.current?.focus();
     }, []);
+
+    // The line that closed its tab took the focus with it: without it the keys reach nothing.
+    useEffect(() => {
+        if (document.activeElement === document.body) {
+            field.current?.focus();
+        }
+    }, [lines]);
 
     function choose(line: ListedTab | undefined): void {
         if (line === undefined) {
@@ -101,12 +110,12 @@ export function TabListPanel({ groupId, onDone }: TabListPanelProps) {
 
         if (event.key === 'Enter') {
             event.preventDefault();
-            choose(lines[highlight]);
+            choose(lines[reached]);
 
             return;
         }
 
-        const moved = nextHighlight(event.key, highlight, lines.length);
+        const moved = nextHighlight(event.key, reached, lines.length);
 
         if (moved !== null) {
             event.preventDefault();
@@ -138,7 +147,7 @@ export function TabListPanel({ groupId, onDone }: TabListPanelProps) {
                 <NoTabs empty={lines.length === 0} />
                 <TabListSection
                     groupId={groupId}
-                    highlight={highlight}
+                    highlight={reached}
                     label={messages('openTabs')}
                     lines={opened}
                     offset={0}
@@ -146,7 +155,7 @@ export function TabListPanel({ groupId, onDone }: TabListPanelProps) {
                 />
                 <TabListSection
                     groupId={groupId}
-                    highlight={highlight}
+                    highlight={reached}
                     label={messages('recentlyClosed')}
                     lines={lines.slice(opened.length)}
                     offset={opened.length}
