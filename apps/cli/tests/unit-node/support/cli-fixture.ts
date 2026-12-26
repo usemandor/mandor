@@ -1,3 +1,4 @@
+import { EventEmitter, once } from 'node:events';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -47,6 +48,12 @@ export type CliFixture = {
     received: Received[];
     /** The url of each request whose caller hung up before it was answered. */
     dropped: string[];
+    /**
+     * Resolve once the server has taken a request of a url, and once its caller hung up on it.
+     * Heard from the server itself: how long the program takes to get there is nobody's guess.
+     */
+    arrived: (url: string) => Promise<void>;
+    hungUp: (url: string) => Promise<void>;
     /** A request item at `path`, its fields over a blank request, wearing `tags`. */
     request: (
         path: string,
@@ -116,9 +123,17 @@ function answer(request: IncomingMessage, response: ServerResponse): void {
     );
 }
 
+/** Resolves at once when it already happened, else when the server says it does. */
+async function heardOf(heard: EventEmitter, event: string, already: boolean): Promise<void> {
+    if (!already) {
+        await once(heard, event);
+    }
+}
+
 async function serve(
     received: Received[],
     dropped: string[],
+    heard: EventEmitter,
 ): Promise<{ server: Server; origin: string }> {
     const server = createServer((request, response) => {
         const taken: Received = {
@@ -129,6 +144,7 @@ async function serve(
         };
 
         received.push(taken);
+        heard.emit(`arrived ${taken.url}`);
         request.setEncoding('utf8');
         request.on('data', (chunk: string) => {
             taken.body += chunk;
@@ -136,6 +152,7 @@ async function serve(
         response.on('close', () => {
             if (!response.writableEnded) {
                 dropped.push(request.url ?? '');
+                heard.emit(`dropped ${request.url ?? ''}`);
             }
         });
         request.on('end', () => {
@@ -179,7 +196,8 @@ export async function startCliFixture(): Promise<CliFixture> {
     const appData = join(dir, 'app-data');
     const received: Received[] = [];
     const dropped: string[] = [];
-    const { server, origin } = await serve(received, dropped);
+    const heard = new EventEmitter();
+    const { server, origin } = await serve(received, dropped, heard);
     const root = await repoAt(join(dir, 'request'));
     const realtimeRoot = await repoAt(join(dir, 'realtime'));
     const local = { id: 'local', name: 'Local', kind: 'local' } as const;
@@ -196,6 +214,13 @@ export async function startCliFixture(): Promise<CliFixture> {
         origin,
         received,
         dropped,
+        arrived: (url) =>
+            heardOf(
+                heard,
+                `arrived ${url}`,
+                received.some((each) => each.url === url),
+            ),
+        hungUp: (url) => heardOf(heard, `dropped ${url}`, dropped.includes(url)),
         request: async (path, fields = {}, tags = []) => {
             const { name, ...body } = { ...createRequestItem({ name: path }), ...fields };
 
