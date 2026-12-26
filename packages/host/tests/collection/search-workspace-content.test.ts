@@ -181,11 +181,11 @@ describe('a disk that changes while the search runs', () => {
         await write('docs/kept.md', 'token\n');
         await write('collections/login.yaml', 'url: /token\n');
 
-        const hits = searchWhile(2, () => {
+        const found = searchWhile(2, () => {
             rmSync(join(root, 'workspaces', 'api', 'collections'), { recursive: true });
         });
 
-        await expect(hits).resolves.toEqual([KEPT]);
+        await expect(found).resolves.toEqual({ ...NOTHING, hits: [KEPT] });
     });
 
     // With only docs: the workspace, its `docs`, that folder, and then each of its two files.
@@ -193,21 +193,21 @@ describe('a disk that changes while the search runs', () => {
         await write('docs/kept.md', 'token\n');
         const gone = await write('docs/gone.md', 'token\n');
 
-        const hits = searchWhile(4, () => {
+        const found = searchWhile(4, () => {
             rmSync(gone);
         });
 
-        await expect(hits).resolves.toEqual([KEPT]);
+        await expect(found).resolves.toEqual({ ...NOTHING, hits: [KEPT] });
     });
 
     it('still fails for any other reason a listed file cannot be read', async () => {
         const broken = await write('docs/broken.md', 'token\n');
 
-        const hits = searchWhile(4, () => {
+        const found = searchWhile(4, () => {
             rmSync(broken);
             mkdirSync(broken);
         });
 
-        await expect(hits).rejects.toThrow('EISDIR');
+        await expect(found).rejects.toThrow('EISDIR');
     });
 });

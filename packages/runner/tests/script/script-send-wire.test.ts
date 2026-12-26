@@ -3,7 +3,7 @@ import { brotliCompressSync, deflateRawSync, deflateSync, gzipSync } from 'node:
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { closeServers, NEVER, parsed, payload, senderOf, serve } from './send-server.js';
+import { closeServers, MAX_BYTES, NEVER, parsed, payload, senderOf, serve } from './send-server.js';
 
 afterEach(closeServers);
 
@@ -95,12 +95,12 @@ describe('a request of a script, beside a send', () => {
     it('holds what an answer unpacks to under the same limit', async () => {
         const { origin } = await serve((_request, response) => {
             response.writeHead(200, { 'content-encoding': 'gzip' });
-            response.end(gzipSync(Buffer.alloc(1024 * 1024 + 1)));
+            response.end(gzipSync(Buffer.alloc(MAX_BYTES + 1)));
         });
         const reply = parsed(await senderOf()(payload(origin), NEVER));
 
         expect(reply).toMatchObject({ ok: false });
-        expect(String(reply['message'])).toContain('larger than 1048576 bytes');
+        expect(String(reply['message'])).toContain('larger than 3 MB');
     });
 
     it('does not repeat the password of its url when it fails', async () => {
