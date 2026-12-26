@@ -1,6 +1,6 @@
 import type { TreeLine } from '@mandor/ui';
 
-import { isJsonNumber, numberText, readJson } from './written-json.js';
+import { isJsonNumber, nameText, numberText, readJsonInOrder } from './written-json.js';
 
 /** One line of a JSON document read as a table: the name or the index, and what it holds. */
 export type JsonEntry = {
@@ -17,7 +17,7 @@ export type JsonScalarKind = 'boolean' | 'null' | 'number' | 'string';
 /** The document a text holds, or `undefined` when the text is not JSON. */
 export function parsedJson(text: string): { value: unknown } | undefined {
     try {
-        return { value: readJson(text) };
+        return { value: readJsonInOrder(text) };
     } catch {
         return undefined;
     }
@@ -37,7 +37,7 @@ export function entriesOf(value: unknown): JsonEntry[] | null {
         return null;
     }
 
-    return Object.entries(value).map(([key, each]) => ({ key, value: each }));
+    return Object.entries(value).map(([name, each]) => ({ key: nameText(name), value: each }));
 }
 
 /** The step a name adds to the id of a line, escaped so no name reads as two steps. */

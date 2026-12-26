@@ -13,10 +13,17 @@ const MARKED_IN_TEXT = new RegExp(`"${MARK}([^"]*)"`, 'g');
 
 const QUOTE = 34;
 const MINUS = 45;
+const OPEN_BRACE = 123;
+const CLOSE_BRACE = 125;
 const ZERO = 48;
 const NINE = 57;
 const NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 const KEY_COLON = /\s*:/y;
+/** A name the engine lists before the others, by its number, wherever the document wrote it. */
+const INDEX_NAME = /^"(?:0|[1-9]\d*)"$/;
+const SOME_INDEX_NAME = /"(?:0|[1-9]\d*)"\s*:/;
+/** The highest name that is an index: a longer number is a name like any other. */
+const LAST_INDEX = 4_294_967_294;
 /** A point and a last zero, as money is written: the parser never writes that back. */
 const LAST_ZERO = /\.\d*0$/;
 const DECIMAL = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/;
@@ -90,30 +97,60 @@ function isSuspect(source: string): boolean {
     );
 }
 
+function isName(text: string, end: number): boolean {
+    KEY_COLON.lastIndex = end;
+
+    return KEY_COLON.test(text);
+}
+
 /** A number the parser would rewrite, standing where a value does: a key is never a number. */
 function isRewritten(text: string, source: string, end: number): boolean {
     if (!isSuspect(source) || !NUMBER.test(source)) {
         return false;
     }
 
-    KEY_COLON.lastIndex = end;
-
-    return !KEY_COLON.test(text) && (LAST_ZERO.test(source) || String(Number(source)) !== source);
+    return !isName(text, end) && (LAST_ZERO.test(source) || String(Number(source)) !== source);
 }
 
-/** The text with each number the parser would rewrite turned into a marked string. */
-function marked(text: string): string {
+/** What the token from `at` to `end` becomes: a marked string, or `undefined` to keep it. */
+type Rewrite = (text: string, at: number, end: number) => string | undefined;
+
+function markedNumber(text: string, at: number, end: number): string | undefined {
+    if (!startsNumber(text.charCodeAt(at))) {
+        return undefined;
+    }
+
+    const source = text.slice(at, end);
+
+    return isRewritten(text, source, end) ? `"${MARK}${source}"` : undefined;
+}
+
+/** A name that is an index, marked so the object keeps it where it was written. */
+function markedName(text: string, at: number, end: number): string | undefined {
+    if (text.charCodeAt(at) !== QUOTE || !startsNumber(text.charCodeAt(at + 1))) {
+        return undefined;
+    }
+
+    const token = text.slice(at, end);
+
+    return INDEX_NAME.test(token) && isName(text, end) ? `"${MARK}${token.slice(1)}` : undefined;
+}
+
+function markedInOrder(text: string, at: number, end: number): string | undefined {
+    return markedName(text, at, end) ?? markedNumber(text, at, end);
+}
+
+function marked(text: string, rewrite: Rewrite): string {
     let out = '';
     let copied = 0;
     let at = 0;
 
     while (at < text.length) {
-        const code = text.charCodeAt(at);
-        const end = afterToken(text, at, code);
-        const source = startsNumber(code) ? text.slice(at, end) : '';
+        const end = afterToken(text, at, text.charCodeAt(at));
+        const written = rewrite(text, at, end);
 
-        if (isRewritten(text, source, end)) {
-            out += `${text.slice(copied, at)}"${MARK}${source}"`;
+        if (written !== undefined) {
+            out += `${text.slice(copied, at)}${written}`;
             copied = end;
         }
 
@@ -123,9 +160,81 @@ function marked(text: string): string {
     return out + text.slice(copied);
 }
 
+/** What an object being read has named so far. */
+type Named = { index: number; other: boolean };
+
+/** Whether the engine would list the next name of an object somewhere it was not written. */
+function isMoved(object: Named, token: string): boolean {
+    const index = INDEX_NAME.test(token) ? Number(token.slice(1, -1)) : Infinity;
+
+    if (index > LAST_INDEX) {
+        object.other = true;
+
+        return false;
+    }
+
+    const moved = object.other || index < object.index;
+
+    object.index = index;
+
+    return moved;
+}
+
+/** Takes one token into the objects open around it, and tells whether it is a name that moves. */
+function followNames(open: Named[], text: string, at: number, end: number): boolean {
+    const code = text.charCodeAt(at);
+
+    if (code === OPEN_BRACE) {
+        open.push({ index: 0, other: false });
+    }
+
+    if (code === CLOSE_BRACE) {
+        open.pop();
+    }
+
+    const object = open.at(-1);
+    const isKey = code === QUOTE && object !== undefined && isName(text, end);
+
+    return isKey && isMoved(object, text.slice(at, end));
+}
+
+/** Whether some object of the document would not be listed as written. */
+function isReordered(text: string): boolean {
+    const open: Named[] = [];
+    let at = SOME_INDEX_NAME.test(text) ? 0 : text.length;
+
+    while (at < text.length) {
+        const end = afterToken(text, at, text.charCodeAt(at));
+
+        if (followNames(open, text, at, end)) {
+            return true;
+        }
+
+        at = end;
+    }
+
+    return false;
+}
+
 /** Reads a JSON text, its numbers kept as written. Throws where `JSON.parse` does. */
 export function readJson(text: string): unknown {
-    return JSON.parse(marked(text)) as unknown;
+    return JSON.parse(marked(text, markedNumber)) as unknown;
+}
+
+/**
+ * The same reading with each object holding its names in the order of the document. Where the
+ * engine would move one, the names that are indices carry a mark: they are shown through
+ * `nameText`. A document already in that order, such as one keyed by rising ids, is read as is.
+ */
+export function readJsonInOrder(text: string): unknown {
+    const rewrite = isReordered(text) ? markedInOrder : markedNumber;
+
+    return JSON.parse(marked(text, rewrite)) as unknown;
+}
+
+/** A name of an object read in order, as the document wrote it. */
+export function nameText(name: string): string {
+    return name.startsWith(MARK) ? name.slice(MARK.length) : name;
 }
 
 /** Whether a value read here is a number of the document. */
