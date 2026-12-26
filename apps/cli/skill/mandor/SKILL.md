@@ -71,6 +71,10 @@ Strict. Every job.
 | Variables                 | `list_environments`               | none                                 |
 | Connections               | `list_connections`                | none                                 |
 | Docs of the workspace     | `list_docs`, `get_doc`            | none                                 |
+| Origins: where they live  | `list_origins`                    | none                                 |
+
+A repository the person names, url or folder, not yet listed: `add_origin` brings its workspaces.
+Never a password or token in the url.
 
 CLI address: names the app shows, joined with `/`. A name keeps its own `/`:
 `"Payments/Orders/GET /orders/{id}"`. Matches more than one thing: exit 2, then

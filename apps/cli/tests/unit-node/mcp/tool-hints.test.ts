@@ -43,6 +43,8 @@ const KIND_OF: Record<string, keyof typeof TOOL_HINTS> = {
     delete_items: 'remove',
     delete_folder: 'remove',
     import_document: 'import',
+    list_origins: 'read',
+    add_origin: 'connect',
     send_request: 'send',
     run_collection: 'send',
 };
