@@ -22,7 +22,7 @@ function titleIn(node: unknown): string {
         return '';
     }
 
-    return typeof node.value === 'string' ? node.value : (node.source ?? '');
+    return typeof node.value === 'string' ? node.value : String(node.source);
 }
 
 /**

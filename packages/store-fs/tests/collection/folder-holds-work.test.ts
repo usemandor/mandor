@@ -39,6 +39,14 @@ describe('whether a folder holds work (folder-holds-work)', () => {
         await expect(folderHoldsWork(root, FOLDER)).resolves.toBe(false);
     });
 
+    it('does not read as empty a folder it cannot list', async () => {
+        await writeFile(join(root, 'ocupado'), 'x', 'utf8');
+
+        await expect(folderHoldsWork(root, 'ocupado/folder.yaml')).rejects.toMatchObject({
+            code: 'ENOTDIR',
+        });
+    });
+
     it('holds nothing when the folder is not there', async () => {
         await expect(folderHoldsWork(root, FOLDER)).resolves.toBe(false);
     });

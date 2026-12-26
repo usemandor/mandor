@@ -72,6 +72,8 @@ describe('entityOfPath', () => {
         `${WS}/connections/chat.json`,
         `${WS}/graphql-schemas/orders.json`,
         `${WS}/graphql-schemas/Orders.graphql`,
+        `${WS}/graphql-schemas`,
+        `${WS}/graphql-schemas/a/orders.graphql`,
         `${WS}/bodies/x.bin`,
         `${WS}/constructor/x.yaml`,
         `${WS}/__proto__/x.yaml`,
