@@ -1,6 +1,7 @@
-import { agentAuthConfigSchema, graphqlBlockSchema, responseCookieSchema } from '@mandor/schema';
+import { graphqlBlockSchema, responseCookieSchema } from '@mandor/schema';
 import { z } from 'zod';
 
+import { AUTH } from './auth-input.js';
 import { BODY } from './body-schema.js';
 import { LINES } from './line-schema.js';
 import { SETTINGS, UPDATE_TARGET } from './request-fields.js';
@@ -8,11 +9,11 @@ import { SETTINGS, UPDATE_TARGET } from './request-fields.js';
 /** What an example changes of its request: what it leaves out is the request's. */
 const OVERRIDES = z.strictObject({
     query: LINES,
-    headers: LINES,
-    pathParams: LINES,
-    body: BODY.optional().describe('Of a request of HTTP only.'),
+    headers: LINES.describe('Lines, as query takes them.'),
+    pathParams: LINES.describe('Lines, as query takes them.'),
+    body: BODY.optional().describe('Of a request of HTTP only, as update_request takes it.'),
     graphql: graphqlBlockSchema.strict().optional().describe('Of a GraphQL request only.'),
-    auth: agentAuthConfigSchema.optional(),
+    auth: AUTH.optional(),
     settings: SETTINGS.optional(),
     description: z.string().optional(),
 });

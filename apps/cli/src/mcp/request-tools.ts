@@ -19,9 +19,7 @@ import { TOOL_HINTS } from './tool-hints.js';
 const REQUEST_FIELDS = {
     ...SENDABLE_FIELDS,
     method: z.string().optional().describe('GET when a new request names none.'),
-    body: BODY.optional().describe(
-        'json, text, xml: {type, content}. urlencoded, form: {type, fields: [{key, value}]}. binary: {type, file} (a path in the repo). none: {type}. For a GraphQL operation use create_graphql_request.',
-    ),
+    body: BODY.optional(),
     bodySchema: z
         .string()
         .nullable()

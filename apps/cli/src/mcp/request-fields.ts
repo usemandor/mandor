@@ -1,6 +1,7 @@
-import { agentAuthConfigSchema, requestSettingsFieldsSchema } from '@mandor/schema';
+import { requestSettingsFieldsSchema } from '@mandor/schema';
 import { z } from 'zod';
 
+import { AUTH } from './auth-input.js';
 import { LINES } from './line-schema.js';
 import { REQUEST_SCRIPTS } from './script-schemas.js';
 
@@ -22,10 +23,11 @@ export const DESCRIPTION = z
 export const SENDABLE_FIELDS = {
     url: z.string().optional().describe('May hold variables: {{baseUrl}}/orders/{id}.'),
     query: LINES,
-    headers: LINES,
-    pathParams: LINES.describe('The value of each {name} in the path of the url.'),
-    auth: agentAuthConfigSchema
-        .nullable()
+    headers: LINES.describe('Lines, as query takes them.'),
+    pathParams: LINES.describe(
+        'The value of each {name} in the path of the url, as lines like query.',
+    ),
+    auth: AUTH.nullable()
         .optional()
         .describe(
             'Absent inherits from the folders and the workspace; null or {inherit: true} goes back to that.',

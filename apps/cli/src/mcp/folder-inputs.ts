@@ -1,7 +1,7 @@
-import { agentAuthConfigSchema } from '@mandor/schema';
 import { z } from 'zod';
 
-import { LINES } from './line-schema.js';
+import { AUTH } from './auth-input.js';
+import { LINES, LINES_OUTLINE } from './line-schema.js';
 import { DESCRIPTION, UPDATE_TARGET } from './request-fields.js';
 import { REQUEST_SCRIPTS } from './script-schemas.js';
 
@@ -16,7 +16,7 @@ const VARIABLE = z.strictObject({
         .describe('A secret goes in an environment: true is refused here.'),
 });
 
-/** What update_folder takes: every setting of a collection or folder, each one optional. */
+/** What update_folder takes: the folder, the hash of its read and what changes. */
 export const UPDATE_FOLDER_INPUT = z.strictObject({
     ...UPDATE_TARGET,
     expectedHash: z.string().describe('The hash get_folder or the last write answered.'),
@@ -27,14 +27,15 @@ export const UPDATE_FOLDER_INPUT = z.strictObject({
         .nullable()
         .optional()
         .describe('The whole list, for everything below. null takes them away.'),
-    auth: agentAuthConfigSchema
-        .nullable()
+    auth: AUTH.nullable()
         .optional()
         .describe('Everything below inherits it. Request only. null takes it away.'),
     headers: LINES.unwrap()
         .nullable()
         .optional()
-        .describe('Sent by every request below. Request only. The whole list; null takes it away.'),
+        .describe(
+            `Sent by every request below. Request only. null takes it away. ${LINES_OUTLINE}`,
+        ),
     scripts: REQUEST_SCRIPTS.nullable()
         .optional()
         .describe(
