@@ -30,8 +30,11 @@ export type MessageQueueDeps = {
     /** The limits the person chose, read at every frame; those of the factory when absent. */
     runLimits?: (() => RunLimits) | undefined;
     limits?: Partial<QueueLimits> | undefined;
-    /** How long what the runs said gathers before it goes out. */
-    noteMs?: number;
+    /**
+     * How long what the runs said gathers before it goes out. 0 says each run as it ends, whole:
+     * a gathered note keeps only so many tests, and a verdict reads them all.
+     */
+    noteMs?: number | undefined;
 };
 
 export type MessageScriptQueue = {
@@ -115,6 +118,12 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
     }
 
     function gather(lane: Lane, note: EventNote): void {
+        if (noteMs === 0) {
+            deps.say(note);
+
+            return;
+        }
+
         lane.gathered = mergeNotes(lane.gathered, note);
         lane.flush ??= setTimeout(() => {
             flush(lane);

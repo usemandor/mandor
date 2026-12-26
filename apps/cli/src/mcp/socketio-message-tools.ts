@@ -27,7 +27,9 @@ const INPUT = messageInputs({
         .strictObject({ enabled: z.boolean(), timeoutMs: z.number() })
         .nullable()
         .optional()
-        .describe('Whether sending it waits for the server to acknowledge it, and how long.'),
+        .describe(
+            'Whether sending it waits for the server to acknowledge it. How long is the "ackTimeoutMs" of the connection that sends it: "timeoutMs" is only kept with the message.',
+        ),
 });
 
 /** A Socket.IO message as the tools write it: checked and stored as the app keeps its files. */

@@ -19,6 +19,12 @@ export type WatchedSocket = {
     closed: () => boolean;
     closure: () => Closure | undefined;
     full: () => Full | undefined;
+    /** An emission still waits for its ack. */
+    awaiting: () => boolean;
+    /** An emission asked for an ack and got none, in time or at all. */
+    unacked: () => boolean;
+    /** Stops telling what arrives, which is still kept. */
+    hush(): void;
     /** Opens it; an abort of `signal` drops the dial. */
     dial(request: Dial, signal: AbortSignal): Promise<void>;
     /** Resolves once `done` says so, the socket closes, the frames fill up or `signal` aborts. */
@@ -37,12 +43,29 @@ export function watchedSocket(
     let closed = false;
     let closure: Closure | undefined;
     let changed: () => void = () => undefined;
+    let heeded = true;
+    const unanswered = new Set<string>();
+    let expired = false;
 
     function full(): Full | undefined {
         return fullOf(frames.length, bytes);
     }
 
+    // Read from every record, one past the room of the frames included.
+    function trackAck({ direction, id, replyTo, timedOut }: ActivityRecord): void {
+        if (direction === 'out' && id !== undefined) {
+            unanswered.add(id);
+        }
+
+        if (replyTo !== undefined) {
+            unanswered.delete(replyTo);
+            expired ||= timedOut === true;
+        }
+    }
+
     function keep(record: ActivityRecord): void {
+        trackAck(record);
+
         if (full() !== undefined) {
             return;
         }
@@ -63,7 +86,11 @@ export function watchedSocket(
             },
             onActivity({ connectionId, records }) {
                 records.forEach(keep);
-                heard(connectionId, records);
+
+                if (heeded) {
+                    heard(connectionId, records);
+                }
+
                 changed();
             },
         },
@@ -118,6 +145,11 @@ export function watchedSocket(
         closed: () => closed,
         closure: () => closure,
         full,
+        awaiting: () => unanswered.size > 0,
+        unacked: () => expired || unanswered.size > 0,
+        hush: () => {
+            heeded = false;
+        },
         dial,
         until: (done, signal) => waits(() => closed || full() !== undefined || done(), signal),
         async close(connectionId) {

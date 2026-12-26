@@ -144,12 +144,27 @@ describe('an answer that cannot be checked', () => {
         async (schema) => {
             const contract = await responseContract(item([example({ schema })]), answered('{}'));
 
-            expect(contract).toMatchObject({
-                result: 'unchecked',
-                note: 'The schema could not be applied to the answer.',
-            });
+            expect(contract.result).toBe('unchecked');
+            expect(contract.note).toContain('refers to itself');
         },
     );
+
+    /** A loop through a `$id` read against another is not seen before the checker runs into it. */
+    it('says so for a schema the checker runs out of stack on', async () => {
+        const schema = JSON.stringify({
+            $ref: 'https://example.com/dir/a',
+            $defs: {
+                a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+                b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+            },
+        });
+        const contract = await responseContract(item([example({ schema })]), answered('{}'));
+
+        expect(contract).toMatchObject({
+            result: 'unchecked',
+            note: 'The schema could not be applied to the answer.',
+        });
+    });
 
     it('says why the schema cannot be read', async () => {
         const contract = await responseContract(

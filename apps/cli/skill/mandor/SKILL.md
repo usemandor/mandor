@@ -147,7 +147,7 @@ The person does them in the app: say where and what, with exact names. For a new
 [workspace file](references/workspace-file.md) never carries the value of a secret.
 
 - Type the value of a secret.
-- Connect, and send a message or GraphQL operation of Realtime.
+- Stay connected to a connection of Realtime; `test_connection` opens it, sends and closes.
 - Approve a script.
 
 ## Import
@@ -183,8 +183,10 @@ Contract out of Mandor: export it. Never write the document by hand.
 ## Run
 
 - MCP `send_request`: one request, with `response`, its body cut at 32 KB (`truncated`).
+  `saveExample: {name}` keeps that answer, whole and with secrets hidden, as an example.
   `run_collection`: a collection or folder, in the order of the app, no bodies.
-- MCP `test_connection`: a Realtime connection, the messages in `send`, every frame back.
+- MCP `test_connection`: a Realtime connection, the messages in `send`, every frame back, and the
+  [verdict](#verdict) of the tests of its scripts.
 - CLI `mandor run "Payments/Orders" --env Staging --json`. Also `--tags`, `--bail`, `--strict`,
   `--no-scripts`, `--var name=value`. Exit 0: nothing failed. 1: something failed. 2: wrong command or
   address. 130: cut.
@@ -208,6 +210,10 @@ Each request answers `status`, `passed`, `verified`, `failure`, `tests`, `error`
 | `failure: "graphql-unread"` | Strict, no test, GraphQL over 16 MiB: not read (`graphqlUninspected`)  | Read the answer yourself; add a test           |
 | `skippedScripts` not empty  | MCP without `--allow-scripts`: those scripts and their tests never ran | Say so; name the flag                          |
 | `unreadable` not empty      | A file did not load; never sent                                        | Say which                                      |
+
+`test_connection` answers `passed`, `verified`, `failure` and `tests` the same way, and three
+`failure` of its own: `send` (a message did not leave), `ack` (none came), `wait` (`waitFor` never
+met). Not `verified`: judge the frames yourself.
 
 - `totals.unverified` counts requests no test looked at. To fail the bad ones: `strict: true` in
   `run_collection`, `--strict` in the CLI. A request with tests is judged by its tests alone.
