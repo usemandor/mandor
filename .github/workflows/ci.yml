@@ -305,9 +305,10 @@ jobs:
                   shard: ${{ matrix.shard }}/2
 
     # The one check `main` requires of this workflow. A job its own condition skipped passes: the
-    # change did not need it, or the pull request did not ask for it. One that failed or was
-    # cancelled fails the gate, and the job is named. A job that never started because one it waits
-    # for failed is skipped as well, and the one that failed is named instead.
+    # change did not need it, or the pull request did not ask for it. Any other result fails the
+    # gate and names the job: one that failed, one that was cancelled, and one GitHub found no
+    # machine for, which it hands over as `abandoned`. A job that never started because one it
+    # waits for failed is skipped as well, and the one that failed is named instead.
     # `needs` reaches the script through the environment and never through its text.
     gate:
         name: gate
@@ -331,7 +332,7 @@ jobs:
                   node -e "
                   const needs = JSON.parse(process.env.NEEDS);
                   const failed = Object.entries(needs)
-                      .filter(([, need]) => ['failure', 'cancelled'].includes(need.result))
+                      .filter(([, need]) => !['success', 'skipped'].includes(need.result))
                       .map(([job, need]) => job + ': ' + need.result);
 
                   if (failed.length > 0) {
