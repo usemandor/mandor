@@ -129,6 +129,8 @@ Shapes:
   auth and default environment, `delete_workspace` to take it away.
 - **Environment**: `create_environment`, `update_environment` (some variables by name),
   `delete_environment`. A secret goes with `secret: true` and no value.
+- **Doc**: `create_doc`, `update_doc`, `delete_doc`: markdown pages of a workspace, such as a
+  getting started.
 
 ## No tool for these
 
@@ -137,7 +139,7 @@ The person does them in the app: say where and what, with exact names. For a new
 
 - Type the value of a secret.
 - Move or reorder a collection or folder.
-- Write a doc. Save a GraphQL schema.
+- Save a GraphQL schema.
 - Connection, in its **Settings**: retry, keepalive, handshake. An update leaves them as they are.
 - Connect, and send a message or GraphQL operation of Realtime.
 - Approve a script.

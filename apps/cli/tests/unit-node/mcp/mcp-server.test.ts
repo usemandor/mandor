@@ -41,6 +41,7 @@ const DELETES = [
     'import_document',
     'delete_workspace',
     'delete_environment',
+    'delete_doc',
 ];
 
 const WRITES = [
@@ -64,6 +65,8 @@ const WRITES = [
     'update_workspace',
     'create_environment',
     'update_environment',
+    'create_doc',
+    'update_doc',
 ];
 
 const SENDS = ['send_request', 'run_collection'];
