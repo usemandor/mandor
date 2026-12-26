@@ -111,7 +111,7 @@ describe('a test of a WebSocket connection', () => {
 
         await fixture.connection('silent', { url: `ws://127.0.0.1:${String(silent.port)}` });
 
-        const report = await fixture.test({ id: 'chat/silent', timeoutMs: 300 });
+        const report = await fixture.test({ id: 'chat/silent', timeoutMs: 1_500 });
 
         expect(report).toMatchObject({ opened: false, error: { reason: 'timeout' } });
         expect(silent.reached()).toBe(1);

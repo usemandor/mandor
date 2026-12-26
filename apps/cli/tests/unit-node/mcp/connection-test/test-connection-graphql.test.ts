@@ -111,7 +111,7 @@ describe('a test of a GraphQL connection', () => {
 
         await fixture.connection('mute', { transport: 'graphql', url: mute.url });
         const hello = await operation('hello', '{ hello }');
-        const report = await fixture.test({ id: 'chat/mute', send: [hello], timeoutMs: 400 });
+        const report = await fixture.test({ id: 'chat/mute', send: [hello], timeoutMs: 2_000 });
 
         expect(report).toMatchObject({ opened: true, ended: 'timeout' });
         await mute.close();

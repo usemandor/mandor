@@ -126,7 +126,7 @@ describe('the verdict of a test of a connection', () => {
         const report = await fixture.test({
             id: 'chat/echo',
             waitFor: { messages: 5 },
-            timeoutMs: 600,
+            timeoutMs: 2_000,
         });
 
         expect(report).toMatchObject({ ended: 'timeout', passed: false, failure: 'wait' });
@@ -192,22 +192,31 @@ describe('the verdict of a test of a connection', () => {
 });
 
 describe('mandor tool test_connection', () => {
-    /** Runs the tool over the echo connection, waiting for this many frames. */
-    function run(messages: number) {
-        const input = { id: 'chat/echo', waitFor: { messages }, timeoutMs: 600 };
+    /** Runs the tool over the echo connection until its first frame was judged. */
+    function run() {
+        const input = { id: 'chat/echo', waitFor: { messages: 1 } };
         const flags = ['--allow-execute', '--allow-scripts'];
 
         return runTool(fixture.cli.appData, ['test_connection', JSON.stringify(input), ...flags]);
     }
 
-    it('exits 0 with a verdict that passed and 1 with one that did not', async () => {
+    it('exits 0 with a verdict that passed', async () => {
         await scripted(PASSING);
 
-        const passed = await run(1);
-        const failed = await run(5);
+        const { code, err } = await run();
 
-        expect(passed.code, passed.err).toBe(EXIT_CODE.passed);
-        expect(failed.code, failed.err).toBe(EXIT_CODE.failed);
-        expect(JSON.parse(failed.out)).toMatchObject({ passed: false, failure: 'wait' });
+        expect(code, err).toBe(EXIT_CODE.passed);
+    });
+
+    it('exits 1 with a verdict that did not', async () => {
+        await scripted({
+            ...PASSING,
+            onMessage: 'mandor.test("greets", () => { throw new Error("no"); });',
+        });
+
+        const { code, err, out } = await run();
+
+        expect(code, err).toBe(EXIT_CODE.failed);
+        expect(JSON.parse(out)).toMatchObject({ passed: false, failure: 'tests' });
     });
 });
