@@ -249,6 +249,7 @@ describe('the connection panel', () => {
             fakeBridge.emitState({ connectionId: 'alpha', state: 'open' });
             fakeBridge.emitState({ connectionId: 'alpha', state: 'closing' });
             fakeBridge.emitState({ connectionId: 'alpha', state: 'closed' });
+            activityStore.getState().flushActivity();
         });
 
         expect(

@@ -166,6 +166,7 @@ describe('the connections the window keeps', () => {
         act(() => {
             fakeBridge.emitActivity({ ...late, records: [frame] });
             fakeBridge.emitState({ connectionId: 'production', state: 'closed' });
+            activityStore.getState().flushActivity();
         });
 
         expect(resource).toContain('/orders/');
@@ -175,6 +176,7 @@ describe('the connections the window keeps', () => {
         act(() => {
             fakeBridge.emitState({ connectionId: 'production', state: 'connecting' });
             fakeBridge.emitState({ connectionId: 'production', state: 'open' });
+            activityStore.getState().flushActivity();
         });
 
         expect(connectionsStore.getState().states['production']).toBe('open');
