@@ -1,4 +1,5 @@
-// What a test of a connection says passed, as `verdict.ts` judges it: the tests of its scripts,
+// What a test of a connection says passed, as `verdict.ts` judges it over the report of
+// `test-report.ts` and what `test-session.ts` opened, sent and heard: the tests of its scripts,
 // and what did not happen.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
