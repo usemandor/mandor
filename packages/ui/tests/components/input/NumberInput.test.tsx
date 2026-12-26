@@ -85,6 +85,21 @@ describe('the NumberInput primitive', () => {
         expect(field).toHaveTextContent('30');
     });
 
+    it('hands nothing back over a count that arrived while the focus sat in the field', () => {
+        const onNumber = vi.fn();
+        const { rerender } = render(<NumberInput label="Intentos" onNumber={onNumber} value={5} />);
+        const field = screen.getByRole('textbox', { name: 'Intentos' });
+
+        fireEvent.focus(field);
+        rerender(<NumberInput label="Intentos" onNumber={onNumber} value={9} />);
+
+        expect(field).toHaveTextContent('9');
+
+        fireEvent.blur(field);
+
+        expect(onNumber).not.toHaveBeenCalled();
+    });
+
     /** 1 and 15 are not counts this field takes, and 150 is: each key builds on the last. */
     it('lets a count be typed through what it is not yet, and drops the half on leaving', () => {
         const onNumber = vi.fn();

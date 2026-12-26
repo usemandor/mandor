@@ -54,9 +54,10 @@ export type EditableLineProps = {
  * children under a caret without dropping it. The paint reads the caret as a character offset
  * and puts it back where it stood.
  *
- * While the field is focused its DOM is the truth: a value the field did not write is an
- * external write arriving mid-typing, and painting it would eat the draft the user holds. A
- * composition is the user writing too — the paint waits until it closes. What the owner took and
+ * Once something was typed in the focused field its DOM is the truth: a value the field did not
+ * write is an external write arriving mid-typing, and painting it would eat the draft the user
+ * holds. With nothing typed there is no draft: the write is shown under the caret, and leaving
+ * hands nothing back over it. A composition is the user writing too — the paint waits until it closes. What the owner took and
  * then took back is another matter: the disk refused it, and leaving the line neither sends it
  * again nor keeps it on screen. A paste or a step back the owner took is no draft either: the line
  * wrote nothing, and the value the owner makes of it is shown, with the caret after it, as a paste
@@ -84,6 +85,8 @@ export function EditableLine({
     const editable = useRef<HTMLSpanElement>(null);
     const focusedRef = useRef(false);
     const composingRef = useRef(false);
+    /** Something was written here since the line was last left: the draft there is to keep. */
+    const typedRef = useRef(false);
     const reportedRef = useRef<string | null>(null);
     const echoedRef = useRef(false);
     const ownerWritesRef = useRef(false);
@@ -99,6 +102,7 @@ export function EditableLine({
     });
 
     function report(text: string): void {
+        typedRef.current = true;
         reportedRef.current = text;
         echoedRef.current = false;
         ownerWritesRef.current = false;
@@ -131,7 +135,9 @@ export function EditableLine({
             return;
         }
 
-        if (focusedRef.current && !ownerWritesRef.current && node.textContent !== value) {
+        const drafting = focusedRef.current && typedRef.current && !ownerWritesRef.current;
+
+        if (drafting && node.textContent !== value) {
             return;
         }
 
@@ -139,7 +145,12 @@ export function EditableLine({
     });
 
     function handOver(node: HTMLSpanElement): void {
-        if (echoedRef.current && value !== reportedRef.current) {
+        const typed = typedRef.current;
+        const takenBack = echoedRef.current && value !== reportedRef.current;
+
+        typedRef.current = false;
+
+        if (!typed || takenBack) {
             paintSegments(node, segments ?? [{ text: value }]);
 
             return;
