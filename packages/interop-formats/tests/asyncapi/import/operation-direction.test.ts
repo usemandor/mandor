@@ -1,19 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Parser } from '@asyncapi/parser';
+import type { InteropDirection } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import { operationDirection } from '../../../src/asyncapi/import/operation-direction.js';
-import type { InteropDirection } from '@mandor/interop-core';
 
 const parser = new Parser();
 
-async function directionsOf(fixture: string): Promise<Record<string, InteropDirection>> {
-    const path = fileURLToPath(new URL(`../fixtures/${fixture}`, import.meta.url));
-    const { document } = await parser.parse(readFileSync(path, 'utf8'));
+async function directionsIn(text: string): Promise<Record<string, InteropDirection>> {
+    const { document } = await parser.parse(text);
 
     if (document === undefined) {
-        throw new Error(`the fixture ${fixture} does not parse`);
+        throw new Error('the document does not parse');
     }
 
     return Object.fromEntries(
@@ -24,34 +23,50 @@ async function directionsOf(fixture: string): Promise<Record<string, InteropDire
     );
 }
 
+function textOf(fixture: string): string {
+    return readFileSync(fileURLToPath(new URL(`../fixtures/${fixture}`, import.meta.url)), 'utf8');
+}
+
 describe('operationDirection', () => {
-    it('turns what the application publishes into an operation Mandor receives, in 2.x', async () => {
-        const directions = await directionsOf('pasarela-2.yaml');
+    /** In 2.x the word is for whoever talks to the application: publishing is sending to it. */
+    it('sends what 2.x says others publish, and receives what they subscribe to', async () => {
+        const directions = await directionsIn(`
+asyncapi: 2.6.0
+info: { title: Chat, version: 1.0.0 }
+channels:
+  chat:
+    publish: { operationId: sayHello, message: { payload: { type: string } } }
+    subscribe: { operationId: hearHello, message: { payload: { type: string } } }
+`);
 
-        expect(directions['registrarPedido']).toBe('incoming');
+        expect(directions).toEqual({ sayHello: 'outgoing', hearHello: 'incoming' });
     });
 
-    it('turns what the application subscribes to into an operation Mandor sends, in 2.x', async () => {
-        const directions = await directionsOf('pasarela-2.yaml');
+    /** In 3.x the word is for the application itself: what it receives is what others send. */
+    it('sends what 3.x says the application receives, and receives what it sends', async () => {
+        const directions = await directionsIn(`
+asyncapi: 3.0.0
+info: { title: Chat, version: 1.0.0 }
+channels:
+  chat: { address: chat, messages: { hello: { payload: { type: string } } } }
+operations:
+  sayHello: { action: receive, channel: { $ref: '#/channels/chat' } }
+  hearHello: { action: send, channel: { $ref: '#/channels/chat' } }
+`);
 
-        expect(directions['recibirRecibo']).toBe('outgoing');
+        expect(directions).toEqual({ sayHello: 'outgoing', hearHello: 'incoming' });
     });
 
-    it('turns what the application sends into an operation Mandor receives, in 3.x', async () => {
-        const directions = await directionsOf('pasarela-3.yaml');
+    it('reads the same application the same way, whichever version describes it', async () => {
+        const [second, third] = await Promise.all(
+            ['pasarela-2.yaml', 'pasarela-3.yaml'].map((each) => directionsIn(textOf(each))),
+        );
 
-        expect(directions['registrarPedido']).toBe('incoming');
-    });
-
-    it('turns what the application receives into an operation Mandor sends, in 3.x', async () => {
-        const directions = await directionsOf('pasarela-3.yaml');
-
-        expect(directions['recibirRecibo']).toBe('outgoing');
-    });
-
-    it('answers from the model of the parser, never from a raw key of the document', () => {
-        const operation: Parameters<typeof operationDirection>[0] = { action: () => 'publish' };
-
-        expect(operationDirection(operation)).toBe('incoming');
+        expect(second).toEqual({
+            registrarPedido: 'incoming',
+            recibirRecibo: 'outgoing',
+            notificarRecibo: 'outgoing',
+        });
+        expect(third).toEqual(second);
     });
 });

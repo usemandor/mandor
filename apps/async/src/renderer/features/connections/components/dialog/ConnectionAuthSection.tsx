@@ -3,6 +3,7 @@ import { useMessages } from '@mandor/i18n';
 import type { Connection, Environment, Variable } from '@mandor/schema';
 import type { ReactNode } from 'react';
 
+import { useConnectionEnvironmentId } from '../../hooks/useConnectionEnvironmentId.js';
 import { HANDSHAKE_SCHEMES } from '../../lib/handshake-schemes.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 
@@ -27,12 +28,13 @@ export function ConnectionAuthSection({
 }: ConnectionAuthSectionProps): ReactNode {
     const messages = useMessages('auth');
     const { auth } = useWorkspaceAuth(workspaceId);
+    const environmentId = useConnectionEnvironmentId(connection);
 
     return (
         <div className="flex min-w-0 flex-col" data-part="connection-auth">
             <AuthEditor
                 environment={environment}
-                environmentId={connection.environmentId}
+                environmentId={environmentId}
                 inheritable
                 inheritedLabel={auth === null ? undefined : messages('inheritedFromWorkspace')}
                 onChange={(next) => {

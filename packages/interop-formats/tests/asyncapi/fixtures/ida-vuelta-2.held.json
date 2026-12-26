@@ -31,14 +31,15 @@
             "direction": "outgoing",
             "message": {
                 "name": "recibo",
-                "payload": "{\"id\":\"2\",\"total\":9.5}",
+                "payload": "{\n  \"id\": \"2\",\n  \"total\": 9.5\n}",
                 "payloadType": "json",
                 "payloadSchema": "recibo",
-                "examples": ["{\"id\":\"2\",\"total\":9.5}"],
+                "examples": ["{\n  \"id\": \"2\",\n  \"total\": 9.5\n}"],
                 "extras": {}
             },
             "security": [],
-            "extras": {}
+            "extras": {},
+            "transport": "websocket"
         },
         {
             "name": "avisos/salientes",
@@ -46,14 +47,15 @@
             "direction": "outgoing",
             "message": {
                 "name": "recibo",
-                "payload": "{\"id\":\"2\",\"total\":9.5}",
+                "payload": "{\n  \"id\": \"2\",\n  \"total\": 9.5\n}",
                 "payloadType": "json",
                 "payloadSchema": "recibo",
-                "examples": ["{\"id\":\"2\",\"total\":9.5}"],
+                "examples": ["{\n  \"id\": \"2\",\n  \"total\": 9.5\n}"],
                 "extras": {}
             },
             "security": [],
-            "extras": {}
+            "extras": {},
+            "transport": "websocket"
         }
     ],
     "payloadSchemas": {

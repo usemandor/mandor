@@ -1,23 +1,44 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatModified } from '../src/lib/format-modified.js';
 
+/** Local time: the column speaks of the day the user sees, not of the one in UTC. */
+function at(local: string): string {
+    return new Date(local).toISOString();
+}
+
 describe('the modified column of one workspace', () => {
-    it('reads the day and the month, short, in the language of the window', () => {
-        const when = new Date(new Date().getFullYear(), 8, 20).toISOString();
-
-        expect(formatModified(when, 'en')).toMatch(/Sep/);
-        expect(formatModified(when, 'es')).toMatch(/sept/);
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date(2026, 11, 24, 18, 0));
     });
 
-    /** A year repeated in every row of the table says nothing the rows do not already share. */
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('says the time alone when it changed today', () => {
+        expect(formatModified(at('2026-12-24T10:42'), 'es')).toEqual({
+            key: 'modifiedToday',
+            date: '10:42',
+        });
+        expect(formatModified(at('2026-12-24T10:42'), 'en').date).toMatch(/^10:42\sAM$/u);
+    });
+
+    it('says the day and the month, short, in the language of the window, this year', () => {
+        expect(formatModified(at('2026-09-20T10:42'), 'en')).toEqual({
+            key: 'modifiedOn',
+            date: 'Sep 20',
+        });
+        expect(formatModified(at('2026-09-20T10:42'), 'es').date).toMatch(/^20 sept?$/u);
+    });
+
+    it('says yesterday as a day, however few hours ago it was', () => {
+        expect(formatModified(at('2026-12-23T23:59'), 'en').date).toBe('Dec 23');
+    });
+
+    /** A year repeated in every row says nothing the rows do not already share. */
     it('says the year only when it is not this one', () => {
-        const when = new Date(new Date().getFullYear() - 1, 8, 20).toISOString();
-
-        expect(formatModified(when, 'en')).toMatch(/20\d\d/);
-    });
-
-    it('says nothing was ever touched with a dash, not a date that guesses', () => {
-        expect(formatModified(null, 'en')).toBe('—');
+        expect(formatModified(at('2025-12-24T10:42'), 'en').date).toBe('Dec 24, 2025');
     });
 });

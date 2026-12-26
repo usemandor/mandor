@@ -1,12 +1,20 @@
 import type { NetworkAccess } from '@mandor/git';
 import { CHANNELS } from '@mandor/ipc';
 import type { ChangedEntity, OriginKind, OriginSyncState } from '@mandor/schema';
-import { entityOfPath, type RepoWatcher, type StoredOrigin, watchRepo } from '@mandor/store-fs';
+import {
+    entityOfPath,
+    type RepoWatcher,
+    type StoredOrigin,
+    watchRepo,
+    inTurn,
+    recoverStages,
+} from '@mandor/store-fs';
 
 import { pushToWindow, type PushTarget } from '../ipc/push-to-window.js';
 import type { Logger } from '../log/create-logger.js';
 import { onConflictRecorded, onConflictsChanged } from '../repo/conflict-events.js';
 import { forgetTexts } from '../repo/known-texts.js';
+import { forgetLandings } from '../repo/landed-folders.js';
 import { commitLeftovers, sweepLeftovers } from '../repo/leftovers.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { followOutsideChanges } from '../repo/outside-changes.js';
@@ -97,6 +105,13 @@ function pushChanges(changes: ChangedEntity[]): void {
     }
 }
 
+/** Tells the window what an import wrote, when it wrote into the origin on screen. */
+export function announceImport(root: string, changes: ChangedEntity[]): void {
+    if (running?.root === root) {
+        pushChanges(changes);
+    }
+}
+
 /**
  * Starts what the open origin needs alive while the window works in it: the watcher of its
  * files and, when it is told how to reach its remote, the loop that keeps the two in step. The
@@ -147,6 +162,20 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
             : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows);
 }
 
+/** The origins whose cut imports were undone: a stage made in one since is of this run. */
+const undoneImports = new Set<string>();
+
+/** Undoes what an earlier run left half landed, the first time an origin opens. */
+function undoCutImports(root: string): Promise<void> {
+    if (undoneImports.has(root)) {
+        return Promise.resolve();
+    }
+
+    undoneImports.add(root);
+
+    return inTurn(root, () => recoverStages(root));
+}
+
 /**
  * What opening asks of the repo before anyone reads it: a crash can leave it half merged or
  * locked, a pulled change can take the private directory out of its ignore rule, and a value
@@ -158,11 +187,15 @@ function readyRepo(root: string, home: SecretsHome, logger: Logger): Promise<voi
     const recovered = recoverOrigin(root).catch((error: unknown) => {
         logger.log('warn', `the repo could not be put right at opening: ${String(error)}`);
     });
+    // In its turn before the tree is looked at: a half landed import is not what it owes.
+    const undone = undoCutImports(root).catch((error: unknown) => {
+        logger.log('warn', `a half landed import could not be undone: ${String(error)}`);
+    });
     const swept = sweepLeftovers(root, home).catch((error: unknown) => {
         logger.log('warn', `what the tree held at opening was not looked at: ${String(error)}`);
     });
 
-    return Promise.all([recovered, swept]).then(() => undefined);
+    return Promise.all([recovered, undone, swept]).then(() => undefined);
 }
 
 /**
@@ -213,5 +246,6 @@ export function closeOriginRuntime(): void {
     running.watcher.dispose();
     running.loop?.dispose();
     forgetTexts(running.root);
+    forgetLandings(running.root);
     running = null;
 }

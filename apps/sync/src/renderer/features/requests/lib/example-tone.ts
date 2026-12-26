@@ -1,7 +1,7 @@
 import { statusFamilyOf, type StatusFamily } from '../../../response/lib/format-response.js';
 import { STATUS_TINT, STATUS_TONE } from '../../../response/lib/status-tone.js';
 
-const NO_CODE_TONE = 'text-text-tertiary';
+const NO_CODE_TONE = 'text-text-secondary';
 const NO_CODE_TINT = 'bg-surface-control';
 
 /** The family of a code that is a number a status can be; `default`, a range or nothing have none. */

@@ -58,7 +58,8 @@ decirlos).
 `document/` analiza el documento con `@asyncapi/parser`, resuelve `$ref` y recoge los errores; separa
 los campos conocidos de los adicionales. `import/` traduce servidores, seguridad, canales,
 operaciones, mensajes y esquemas, y produce una conexión por servidor, una carpeta por grupo y un
-ítem por operación saliente. `export/` construye un documento `3.0.0`: usa el nombre del modelo como
+ítem por operación saliente: la que Mandor puede enviar, que un documento 2.x llama `publish` y uno
+3.x `receive`. `export/` construye un documento `3.0.0`: usa el nombre del modelo como
 título, omite las secciones vacías y, si varias operaciones comparten esquema, mueve el mensaje a
 `components.messages` y deja referencias. La importación acepta las versiones 2 y 3; la exportación
 elige una sola.

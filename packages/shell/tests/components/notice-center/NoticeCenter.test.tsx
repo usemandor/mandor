@@ -123,9 +123,20 @@ describe('the notice centre', () => {
 
         expect(shellStore.getState().notices.map((notice) => notice.title)).toEqual(['Uno']);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Borrar todos' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Borrar todo' }));
 
         expect(screen.getByRole('dialog', { name: 'Avisos' })).toHaveTextContent('Sin avisos');
+        expect(screen.queryByRole('button', { name: 'Borrar todo' })).toBeNull();
+    });
+
+    it('heads the list with its name, and opens on the newest row', () => {
+        draw();
+        raise('Uno');
+        raise('Dos');
+        fireEvent.click(screen.getByRole('button', { name: 'Avisos, 2 sin leer' }));
+
+        expect(byPart('notice-header')).toHaveTextContent('Avisos');
+        expect(screen.getAllByRole('listitem')[0]).toHaveFocus();
     });
 
     it('walks the rows with the arrows and deletes the focused one with Delete', () => {

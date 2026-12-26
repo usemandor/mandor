@@ -1,5 +1,7 @@
+import { ExportWorkspaceItem } from '@mandor/exchange';
 import { success } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
+import { Button, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +9,34 @@ import { AsyncWorkspaceExportAction } from '../../../src/renderer/app/AsyncWorks
 
 import { AppProviders } from '../support/app-providers.js';
 
-describe('the export of a workspace in Async (the button of the page of the workspaces)', () => {
+/** The line that rings for the export, beside what the app mounts to answer it. */
+function mount(): void {
+    render(
+        <>
+            <Menu>
+                <MenuTrigger>
+                    <Button>Options</Button>
+                </MenuTrigger>
+                <MenuContent>
+                    <ExportWorkspaceItem />
+                </MenuContent>
+            </Menu>
+            <AsyncWorkspaceExportAction />
+        </>,
+        { wrapper: AppProviders },
+    );
+}
+
+/** Synchronous: what the export reads answers after this, inside the wait that follows. */
+function chooseExport(): void {
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Options' }), {
+        button: 0,
+        ctrlKey: false,
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Export' }));
+}
+
+describe('the export of a workspace in Async (the line of the menu of the open one)', () => {
     beforeEach(() => {
         shellStore.getState().reset();
         shellStore.getState().setActiveWorkspace('personal');
@@ -17,9 +46,9 @@ describe('the export of a workspace in Async (the button of the page of the work
     });
 
     it('reads the open workspace whole as a Mandor file and offers the other formats', async () => {
-        render(<AsyncWorkspaceExportAction />, { wrapper: AppProviders });
+        mount();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Export a workspace' }));
+        chooseExport();
 
         await waitFor(() => {
             expect(bridge.export.outline).toHaveBeenCalledWith({

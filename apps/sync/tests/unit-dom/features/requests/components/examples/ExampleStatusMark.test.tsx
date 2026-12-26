@@ -28,6 +28,6 @@ describe('the status an example wears in its line', () => {
     });
 
     it('is the quiet tone for the code that stands for the rest', () => {
-        expect(markOf('default')).toHaveClass('text-text-tertiary');
+        expect(markOf('default')).toHaveClass('text-text-secondary');
     });
 });

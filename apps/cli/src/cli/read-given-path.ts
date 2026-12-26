@@ -2,14 +2,13 @@ import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import type { InteropFile } from '@mandor/interop-core';
+import { sizeNameOf } from '@mandor/schema';
 import { PICK_LIMITS, PickTooLargeError, readPicked } from '@mandor/store-fs';
 
 import { UsageError } from './usage-error.js';
 
-const MIB = 1024 * 1024;
-
 /** The limits of a pick, as a command says them. */
-const LIMITS = `${String(PICK_LIMITS.fileBytes / MIB)} MiB a file and ${String(PICK_LIMITS.totalBytes / MIB)} MiB in all`;
+const LIMITS = `${sizeNameOf(PICK_LIMITS.fileBytes)} a file and ${sizeNameOf(PICK_LIMITS.totalBytes)} in all`;
 
 /**
  * What a path written on the command line holds: the file, or all of a folder, as when it is

@@ -9,12 +9,12 @@ import {
     type SendableKind,
     type SendableOf,
 } from '@mandor/schema';
-import { SCRIPT_LIMITS } from '@mandor/script';
 import { readItem } from '@mandor/store-fs';
 
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { failureOfRun } from '../failure/failure-of-run.js';
 import { SEND_END_CODES } from '../request/request-scripts.js';
+import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import { sendItem, type SendItemDeps } from '../request/send-item.js';
 import { chainFailure } from '../script/chain-failure.js';
@@ -83,7 +83,7 @@ async function sentOf(run: RequestRun, target: RunTarget, sendId: string): Promi
 
     await run.deps.inFlight.settled(
         await scriptPlaceOf(run.place, input),
-        SCRIPT_LIMITS.chainMs,
+        limitsOf(run.deps.scripts).chainMs,
         run.signal,
     );
 

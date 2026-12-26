@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import { MessagesProvider } from '@mandor/i18n';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { shellStore } from '@mandor/shell';
@@ -12,8 +13,6 @@ import {
     connectionsStore,
     WorkspaceConnections,
 } from '../../../../src/renderer/features/connections/index.js';
-
-import { reloadNever } from './support/reload-never.js';
 
 const WORKSPACE_ID = 'events';
 
@@ -33,9 +32,7 @@ function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Close', more: (count) => `${String(count)} more` }}
-                >
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     {children}
                 </ToastProvider>
             </TooltipProvider>
@@ -57,6 +54,8 @@ function restoreTabs(): void {
 beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
+    // The title bar reads the choice of the window; nothing dials before it is known.
+    envStore.setState({ readWorkspaceId: WORKSPACE_ID });
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: WORKSPACE_ID });
@@ -71,7 +70,7 @@ describe('the connections a restored window comes back with', () => {
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
         restoreTabs();
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: Wrapper });
+        render(<WorkspaceConnections />, { wrapper: Wrapper });
 
         await waitFor(() => {
             expect(open).toHaveBeenCalledWith({
@@ -103,7 +102,7 @@ describe('the connections a restored window comes back with', () => {
 
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: Wrapper });
+        render(<WorkspaceConnections />, { wrapper: Wrapper });
 
         await waitFor(() => {
             expect(connectionsStore.getState().connections).toHaveLength(1);
@@ -140,7 +139,7 @@ describe('the connections a restored window comes back with', () => {
         const open = vi.spyOn(asyncBridge.ws, 'open');
 
         restoreTabs();
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: Wrapper });
+        render(<WorkspaceConnections />, { wrapper: Wrapper });
 
         await waitFor(() => {
             expect(connectionsStore.getState().connections).toHaveLength(1);

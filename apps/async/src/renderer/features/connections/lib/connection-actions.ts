@@ -1,4 +1,4 @@
-import type { Connection, MessagePayloadType } from '@mandor/schema';
+import { eventOfMessage, type Connection, type MessagePayloadType } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import type { ToastRequest } from '@mandor/ui';
 import type { TFunction } from 'i18next';
@@ -35,7 +35,7 @@ type ConnectionActionsInput = {
 export function connectionActions(input: ConnectionActionsInput): {
     onConnectWithoutScripts: () => void;
     onReconnect: () => void;
-    onSend: (data: string, eventName: string) => void;
+    onSend: (data: string) => void;
     onToggle: () => void;
 } {
     /** The way out of a script that kept the socket shut: the same open, past the scripts. */
@@ -65,23 +65,30 @@ export function connectionActions(input: ConnectionActionsInput): {
         });
     }
 
-    function onSend(data: string, event: string): void {
+    function onSend(data: string): void {
         sendComposerMessage({
             connection: input.connection,
             connectionId: input.connectionId,
             data,
             eventName: input.composerEvent === undefined ? '' : input.eventName,
             itemPath: itemPathOfResource(input.composerEvent?.eventResource ?? ''),
-            event,
+            event: eventOfMessage({
+                name: input.eventName,
+                event: input.composerEvent?.event,
+            }),
             expectAck: input.composerEvent?.expectAck,
             payloadType: input.payloadType,
-            schema:
-                input.payloadType === 'json' && (input.composerEvent?.schema ?? '').trim() !== ''
-                    ? input.composerEvent?.schema
-                    : undefined,
+            schema: schemaToCheck(input),
             scope: input.scope,
         });
     }
 
     return { onConnectWithoutScripts, onReconnect, onSend, onToggle };
+}
+
+/** A schema judges a JSON payload alone, and a blank one judges nothing. */
+function schemaToCheck({ composerEvent, payloadType }: ConnectionActionsInput): string | undefined {
+    const schema = composerEvent?.schema ?? '';
+
+    return payloadType === 'json' && schema.trim() !== '' ? schema : undefined;
 }

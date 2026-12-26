@@ -8,15 +8,6 @@ import { loadConnections } from '../../lib/load-connections.js';
 import { reloadConnections } from '../../lib/reload-connections.js';
 import { openRestoredConnections } from '../../lib/open-restored-connections.js';
 
-type WorkspaceConnectionsProps = {
-    /**
-     * Hands over the reload and returns how to stop asking. Something else in the app can write
-     * connections behind the list's back (an import does), and this is how the list hears of
-     * it without naming who wrote them. It has to be stable: a new one reads everything again.
-     */
-    reloadWhen: (reload: () => void) => () => void;
-};
-
 /**
  * The connections of the open workspace, read once per workspace for as long as the window
  * lives. It draws nothing.
@@ -25,7 +16,7 @@ type WorkspaceConnectionsProps = {
  * read on mount wiped every live state on each unfold, blanked the panel of every open
  * connection until the answer came back and dialled the restored ones a second time.
  */
-export function WorkspaceConnections({ reloadWhen }: WorkspaceConnectionsProps): null {
+export function WorkspaceConnections(): null {
     const notifyFailure = useEffectEvent(useFailureToast());
     const scope = useWorkspaceScope();
 
@@ -43,13 +34,6 @@ export function WorkspaceConnections({ reloadWhen }: WorkspaceConnectionsProps):
     useEffect(() => {
         let active = true;
         let stopDialling: (() => void) | undefined;
-
-        // Reading again keeps whatever is live exactly as it is.
-        const stopHearing = reloadWhen(() => {
-            if (scope !== null) {
-                fireAndForget(loadConnections(scope));
-            }
-        });
 
         connectionsStore.getState().reset();
 
@@ -73,10 +57,9 @@ export function WorkspaceConnections({ reloadWhen }: WorkspaceConnectionsProps):
 
         return () => {
             active = false;
-            stopHearing();
             stopDialling?.();
         };
-    }, [reloadWhen, scope]);
+    }, [scope]);
 
     return null;
 }

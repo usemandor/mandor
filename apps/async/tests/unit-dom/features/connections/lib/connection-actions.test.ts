@@ -21,6 +21,7 @@ vi.mock('../../../../../src/renderer/features/connections/lib/toggle-connection.
 
 const COMPOSER_EVENT = {
     dirty: false,
+    event: '',
     eventName: 'Saludo',
     eventResource: 'mandor://demo/events/item/message/saludo',
     expectAck: { enabled: true, timeoutMs: 500 },
@@ -80,14 +81,18 @@ describe('the actions of one connection', () => {
         expect(openSocket).not.toHaveBeenCalled();
     });
 
-    it('sends with the event it goes to and the ack the composer waits for', () => {
-        const { onSend } = actionsOf({ composerEvent: COMPOSER_EVENT });
+    it.each([
+        ['its name when it has no event of its own', '', 'Saludo'],
+        ['its own event over its name', 'chat:message', 'chat:message'],
+        ['its name when the field was left blank', '  ', 'Saludo'],
+    ])('sends as %s, with the ack the composer waits for', (_case, event, emitted) => {
+        const { onSend } = actionsOf({ composerEvent: { ...COMPOSER_EVENT, event } });
 
-        onSend('hola', 'chat:message');
+        onSend('hola');
 
-        expect(sendComposerMessage).toHaveBeenCalledWith(
+        expect(sendComposerMessage).toHaveBeenLastCalledWith(
             expect.objectContaining({
-                event: 'chat:message',
+                event: emitted,
                 expectAck: { enabled: true, timeoutMs: 500 },
             }),
         );
@@ -96,7 +101,7 @@ describe('the actions of one connection', () => {
     it('sends fire and forget when the composer holds free text', () => {
         const { onSend } = actionsOf();
 
-        onSend('hola', '');
+        onSend('hola');
 
         expect(sendComposerMessage).toHaveBeenCalledWith(
             expect.objectContaining({ expectAck: undefined, eventName: '' }),

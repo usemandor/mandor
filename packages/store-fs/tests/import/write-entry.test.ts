@@ -8,8 +8,10 @@ import {
     writeRepoTree,
     createWorkspace,
     listConnections,
+    readCollectionTree,
     readFolderSettings,
     readItem,
+    RootItemError,
 } from '../../src/index.js';
 import { writeCollectionEntry } from '../../src/import/write-collection-entry.js';
 import { removeEntry, writeEntry } from '../../src/import/write-entry.js';
@@ -55,6 +57,13 @@ function itemEntry(): WritableEntry {
 }
 
 describe('writeEntry', () => {
+    it('refuses an item outside of any collection, before writing it', async () => {
+        await expect(
+            writeEntry(root, 'pasarela', { ...itemEntry(), route: 'suelto' }),
+        ).rejects.toBeInstanceOf(RootItemError);
+        expect((await readCollectionTree(root, 'pasarela')).nodes).toEqual([]);
+    });
+
     it('writes a message with its origin and its fields as the body', async () => {
         await writeEntry(root, 'pasarela', itemEntry());
         const item = await readItem(root, 'pasarela', 'pedidos/registrarpedido');

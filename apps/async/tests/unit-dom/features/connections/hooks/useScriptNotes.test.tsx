@@ -9,8 +9,10 @@ import { activityStore } from '../../../../../src/renderer/activity/activity-sto
 import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../../../src/renderer/features/connections/connections-store.js';
 import { useScriptNotes } from '../../../../../src/renderer/features/connections/hooks/useScriptNotes.js';
+import { dialedTargetOf } from '../../../../../src/renderer/features/connections/lib/dialed-target.js';
 import { AppProviders } from '../../../support/app-providers.js';
 import { scriptNoteOf } from '../../../support/activity-entries.js';
+import { fakeConnection } from '../support/fake-connections.js';
 
 const fakeBridge = asyncBridge as FakeBridge;
 const RESOURCE = 'mandor://demo/events/connection/alpha';
@@ -116,6 +118,18 @@ describe('what the window hears of the scripts of a connection', () => {
         hear().say(scriptNoteOf({ variables: SET }));
 
         expect(envStore.getState().scriptVariables).toEqual({ events: { prod: SET } });
+    });
+
+    /** The values of an open socket stay where it was dialed, though the window moved since. */
+    it('shows them in the environment the open socket was dialed with', () => {
+        const connection = fakeConnection('alpha', 'Gateway');
+
+        connect(null);
+        connectionsStore.getState().setDialed('alpha', dialedTargetOf(connection, 'qa'));
+        envStore.setState({ activeEnvironmentIds: { events: 'prod' } });
+        hear().say(scriptNoteOf({ variables: SET }));
+
+        expect(envStore.getState().scriptVariables).toEqual({ events: { qa: SET } });
     });
 
     /** With none chosen the default of the workspace rules, and main keeps the values there. */

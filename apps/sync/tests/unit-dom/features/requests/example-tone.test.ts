@@ -13,10 +13,10 @@ describe('the colour of the code of an example', () => {
     });
 
     it('is the quiet one for a code that is not a number a status can be', () => {
-        expect(exampleTone('default')).toBe('text-text-tertiary');
-        expect(exampleTone('2XX')).toBe('text-text-tertiary');
-        expect(exampleTone('99')).toBe('text-text-tertiary');
-        expect(exampleTone(undefined)).toBe('text-text-tertiary');
+        expect(exampleTone('default')).toBe('text-text-secondary');
+        expect(exampleTone('2XX')).toBe('text-text-secondary');
+        expect(exampleTone('99')).toBe('text-text-secondary');
+        expect(exampleTone(undefined)).toBe('text-text-secondary');
     });
 });
 

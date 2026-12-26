@@ -1,8 +1,7 @@
 import { GitError } from '@mandor/git';
-import { ImportOtherAppError } from '@mandor/interop-core';
 import { AuthTokenError, NetworkFileError, UnsupportedProxyError } from '@mandor/runner';
 import { FormatVersionError, IdError } from '@mandor/schema';
-import { FileReadError, PickTooLargeError } from '@mandor/store-fs';
+import { FileReadError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 import { describe, expect, it } from 'vitest';
 
@@ -52,11 +51,6 @@ describe('the refusal a thrown error becomes', () => {
         expect(silent.error.code).toBe('origin-unreachable');
     });
 
-    /** The interface says the limits; the path of the file stays in the log. */
-    it('tells a pick past what an import reads by its own code', () => {
-        expect(failureOf(new PickTooLargeError('capture.har')).error.code).toBe('import-too-large');
-    });
-
     it('tells a clash closed with questions left from any other refusal', () => {
         expect(failureOf(new ConflictOpenError('abc', 2)).error.code).toBe('conflict-open');
     });
@@ -74,12 +68,6 @@ describe('the refusal a thrown error becomes', () => {
 
     it('tells a file of a newer build by its own code', () => {
         expect(failureOf(new FormatVersionError(9, 2, 'repo')).error.code).toBe('format-newer');
-    });
-
-    it('tells a document of the other app by its own code', () => {
-        expect(failureOf(new ImportOtherAppError('async', 'sync')).error.code).toBe(
-            'import-other-app',
-        );
     });
 
     it('calls anything it does not recognise unknown', () => {

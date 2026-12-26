@@ -2,7 +2,7 @@
     "bell": "Avisos",
     "bellUnread_one": "Avisos, {{count, number}} sin leer",
     "bellUnread_other": "Avisos, {{count, number}} sin leer",
-    "clearAll": "Borrar todos",
+    "clearAll": "Borrar todo",
     "dismiss": "Borrar aviso",
     "emptyDescription": "Los errores y las advertencias de esta sesión aparecen aquí.",
     "emptyTitle": "Sin avisos",

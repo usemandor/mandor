@@ -19,6 +19,7 @@ const GRAPHQL = {
     body: { url: '{{baseUrl}}/graphql', graphql: { query: '{ pets { id } }', variables: '' } },
 };
 const MESSAGE = { kind: 'message', name: 'Hello', body: { channel: 'chat', payload: '{}' } };
+const SOCKETIO = { kind: 'socketio', name: 'Join', body: { event: 'room:join' } };
 const OPERATION = {
     kind: 'operation',
     name: 'Ticks',
@@ -116,14 +117,15 @@ describe('workspaceDocumentSchema', () => {
         expect(collection?.items[0]).toMatchObject({ tags: [], body: { method: 'GET' } });
     });
 
-    it('opens the two kinds of item of Realtime and its connections', () => {
+    it('opens the three kinds of item of Realtime and its connections', () => {
         const read = workspaceDocumentSchema.parse({
-            ...withItems('async', [MESSAGE, OPERATION]),
+            ...withItems('async', [MESSAGE, SOCKETIO, OPERATION]),
             connections: [CONNECTION],
         });
 
         expect(read.collections[0]?.items.map((item) => item.kind)).toEqual([
             'message',
+            'socketio',
             'operation',
         ]);
         expect('connections' in read && read.connections.map(({ id }) => id)).toEqual(['chat']);

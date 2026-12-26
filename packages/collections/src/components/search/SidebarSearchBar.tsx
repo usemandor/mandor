@@ -11,7 +11,7 @@ import {
 import { SearchInput } from '@mandor/ui';
 import { useCallback, useEffect, type KeyboardEvent } from 'react';
 
-import { contentHits } from '../../search/content-hits.js';
+import { contentHits, leftOutOf } from '../../search/content-hits.js';
 import { openSearchHit } from '../../search/open-search-hit.js';
 import { searchStore } from '../../search/search-store.js';
 import { MIN_SEARCH_QUERY, searchWorkspace } from '../../search/search-workspace.js';
@@ -56,10 +56,13 @@ export function SidebarSearchBar({ entries, onOpenEnvironment }: SidebarSearchBa
 
                         searchStore
                             .getState()
-                            .setHits([
-                                ...searchWorkspace(listed, query),
-                                ...contentHits(listed, result.value),
-                            ]);
+                            .setHits(
+                                [
+                                    ...searchWorkspace(listed, query),
+                                    ...contentHits(listed, result.value.hits),
+                                ],
+                                leftOutOf(result.value),
+                            );
                     }
                 }),
             );

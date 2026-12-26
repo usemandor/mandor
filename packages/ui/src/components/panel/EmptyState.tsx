@@ -24,17 +24,17 @@ export function EmptyState({ children, description, icon, title }: EmptyStatePro
     return (
         <div
             aria-labelledby={titleId}
-            className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-gap-control p-gap-section text-center"
+            className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-gap-control overflow-y-auto px-gap-group py-gap-section text-center"
             data-part="empty-state"
             role="status"
         >
-            <span className="text-text-secondary">
+            <span className="text-text-secondary" data-part="empty-state-glyph">
                 <Icon name={icon} size="lg" />
             </span>
             <h2 className="text-md text-text-primary" id={titleId}>
                 {title}
             </h2>
-            <div className="max-w-90 text-sm text-text-secondary">{description}</div>
+            <div className="max-w-90 text-sm text-balance text-text-secondary">{description}</div>
             {children}
         </div>
     );

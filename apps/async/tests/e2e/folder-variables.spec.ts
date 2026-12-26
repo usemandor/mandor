@@ -5,7 +5,12 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 
 import { startEchoServer } from '../../../../packages/transport-async/tests/support/echo-server.js';
 import { composerOf, openEvent } from './support/collection-event.js';
-import { chooseEnvironment, createEnvironment, writeVariableRow } from './support/environment.js';
+import {
+    chooseEnvironment,
+    createEnvironment,
+    writeVariableRow,
+    openEnvironments,
+} from './support/environment.js';
 import { createConnection, defaultWorkspaceDir, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 
@@ -72,10 +77,7 @@ test.beforeAll(async () => {
     page = launched.page;
     await expectFirstRun(page);
     await createEnvironment(page, 'host', new URL(echo.url).host);
-    await page
-        .locator('[data-part="titlebar"]')
-        .getByRole('button', { exact: true, name: 'Manage environments' })
-        .click();
+    await openEnvironments(page);
 
     const dialog = page.getByRole('dialog', { name: 'Environments' });
 

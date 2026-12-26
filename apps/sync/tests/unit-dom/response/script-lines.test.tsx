@@ -140,6 +140,8 @@ describe('what one moment of a send writes to the console (consoleLines)', () =>
             words(),
         );
 
-        expect(lines[0]?.text).toBe('The script ran longer than 300 ms');
+        expect(lines[0]?.text).toBe(
+            'The script ran longer than 0.3 s. Change the time in Settings → Scripts.',
+        );
     });
 });

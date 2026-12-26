@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import { success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,7 +20,24 @@ function order(spy: { mock: { invocationCallOrder: number[] } }): number {
 beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
+    envStore.getState().reset();
 });
+
+/** A live connection that pinned `own`, with the window on `dev`; what saving `next` does. */
+async function saveLive(own: string | null, next: string | null) {
+    const connection = { ...fakeConnection('alpha', 'Gateway'), environmentId: own };
+    const saved = { ...connection, environmentId: next };
+    const close = vi.spyOn(fakeBridge.ws, 'close');
+    const open = vi.spyOn(fakeBridge.ws, 'open');
+
+    envStore.setState({ activeEnvironmentIds: { events: 'dev' } });
+    vi.spyOn(fakeBridge.connection, 'update').mockResolvedValue(success(saved));
+    connectionsStore.getState().upsertConnection(connection);
+    connectionsStore.getState().setConnectionState('alpha', 'open');
+    await updateConnectionEnvironment(SCOPE, connection, next);
+
+    return { close, open, saved };
+}
 
 describe('the environment selected by a connection', () => {
     it('persists the explicit environment and updates the stored connection', async () => {
@@ -57,6 +75,24 @@ describe('the environment selected by a connection', () => {
             expect.objectContaining({ connectionId: 'alpha', environmentId: 'staging' }),
         );
         expect(order(close)).toBeLessThan(order(open));
+    });
+
+    it.each([
+        ['pins the one that already ruled', null, 'dev'],
+        ['goes back to the window on the same one', 'dev', null],
+    ])('only saves when a live connection %s', async (_name, own, next) => {
+        const { close, open, saved } = await saveLive(own, next);
+
+        expect(connectionsStore.getState().connections).toContainEqual(saved);
+        expect(close).not.toHaveBeenCalled();
+        expect(open).not.toHaveBeenCalled();
+    });
+
+    it('reopens with the one of the window when a live connection goes back to it', async () => {
+        const { close, open } = await saveLive('prod', null);
+
+        expect(close).toHaveBeenCalledWith({ connectionId: 'alpha' });
+        expect(open).toHaveBeenCalledWith(expect.objectContaining({ environmentId: 'dev' }));
     });
 
     it('opens nothing when the connection was not live', async () => {

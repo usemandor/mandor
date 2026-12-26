@@ -75,7 +75,7 @@ function decodeOne(bytes, start) {
     const lead = leadOf(bytes[start]);
 
     if (lead === undefined) {
-        return { text: '�', used: 1 };
+        return { text: '\uFFFD', used: 1 };
     }
 
     let code = lead.code;
@@ -86,7 +86,7 @@ function decodeOne(bytes, start) {
         const high = step === 1 ? lead.high : 0xbf;
 
         if (byte === undefined || byte < low || byte > high) {
-            return { text: '�', used: step };
+            return { text: '\uFFFD', used: step };
         }
 
         code = (code << 6) | (byte & 63);

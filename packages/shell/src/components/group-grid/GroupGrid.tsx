@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { TAB_COMPONENT } from '../../grid/dockview-layout.js';
+import { dropOffersOf } from '../../grid/drop-offers.js';
 import { focusHeldElsewhere, focusInsideContent } from '../../grid/focus-held-elsewhere.js';
 import { gridFrom } from '../../grid/grid-from-layout.js';
 import { maximizedGrid } from '../../grid/grid-maximize.js';
@@ -19,6 +20,7 @@ import { tabPointingOf } from '../../grid/tab-pointing.js';
 import { useDrawnGrid } from '../../hooks/useDrawnGrid.js';
 import { useGridView } from '../../hooks/useGridView.js';
 import { shellStore } from '../../shell-store.js';
+import { GroupDragGhost } from './GroupDragGhost.js';
 import { GroupTab } from './GroupTab.js';
 import { GroupTabContent } from './GroupTabContent.js';
 import { GroupWatermark } from './GroupWatermark.js';
@@ -27,7 +29,12 @@ import { TabListMenu } from '../tab-strip/TabListMenu.js';
 import { TabStripActions } from '../tab-strip/TabStripActions.js';
 
 /** The grid is drawn with the tokens of the product. None of the themes of the library ships. */
-const THEME: DockviewTheme = { name: 'mandor', className: 'dockview-theme-mandor' };
+const THEME: DockviewTheme = {
+    name: 'mandor',
+    className: 'dockview-theme-mandor',
+    // A thin strip on a tab, not half of it: the stylesheet draws the line of the order there.
+    dndTabIndicator: 'line',
+};
 
 /** The one panel the library draws in every group: the body of the tab in front. */
 const COMPONENTS = { [TAB_COMPONENT]: GroupTabContent };
@@ -136,6 +143,14 @@ export function GroupGrid() {
         return tabPointingOf(api, setActiveTab);
     }, [api, setActiveTab]);
 
+    useEffect(() => {
+        if (api === null) {
+            return;
+        }
+
+        return dropOffersOf(api, () => shellStore.getState().grid);
+    }, [api]);
+
     /**
      * A drag is made in the view, so the view answers with the arrangement it ended up with and
      * the window takes it whole. It is the only thing the view is allowed to say about the tree.
@@ -178,6 +193,9 @@ export function GroupGrid() {
                     defaultTabComponent={GroupTab}
                     // The list at the end of the strip replaces the one dockview draws.
                     disableTabsOverflowList
+                    // Only what a group shows takes a tab: the edge of the grid is no place.
+                    dndEdges={false}
+                    groupDragGhostComponent={GroupDragGhost}
                     leftHeaderActionsComponent={LeftHeaderActions}
                     noPanelsOverlay="emptyGroup"
                     onReady={(event: DockviewReadyEvent) => {

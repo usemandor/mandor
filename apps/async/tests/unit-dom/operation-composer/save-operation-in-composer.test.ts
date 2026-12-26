@@ -54,6 +54,22 @@ describe('saving the operation in the composer', () => {
         expect(operationComposerStore.getState().byConnection['alpha']?.dirty).toBe(false);
     });
 
+    it('keeps unsaved what was typed while the write was on its way', async () => {
+        compose();
+        operationComposerStore.getState().setGraphql('alpha', { ...BLOCK, query: '{ b }' });
+        writeItem.mockImplementationOnce(() => {
+            operationComposerStore.getState().setGraphql('alpha', { ...BLOCK, query: '{ b c }' });
+
+            return Promise.resolve(success({}));
+        });
+
+        expect(await saveOperationInComposer('alpha')).toBeNull();
+        expect(operationComposerStore.getState().byConnection['alpha']).toMatchObject({
+            dirty: true,
+            graphql: { query: '{ b c }' },
+        });
+    });
+
     it('does not write when the composer holds free text, or when nothing was typed', async () => {
         operationComposerStore.getState().setGraphql('beta', BLOCK);
         compose();

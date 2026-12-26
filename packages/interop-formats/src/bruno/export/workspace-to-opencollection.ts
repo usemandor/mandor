@@ -3,7 +3,6 @@ import {
     listedRows,
     variablesOverGlobals,
     type FormatDocument,
-    type FormatFile,
     type WorkspaceCollectionSource,
     type WorkspaceData,
 } from '@mandor/interop-core';
@@ -11,6 +10,7 @@ import { isSentOverHttp } from '@mandor/schema';
 
 import { authDocumentOf } from './auth-document.js';
 import { FOLDER_FILE, levelFilesOf } from './folder-files.js';
+import type { BrunoFile } from './request-files.js';
 import type { SavedMessages } from './saved-messages.js';
 import { scriptBlocksOf } from './script-blocks.js';
 import { ENVIRONMENTS_DIR, environmentFilesOf, variableDocumentsOf } from './variable-documents.js';
@@ -55,7 +55,7 @@ export function collectionFilesOf(
     collection: WorkspaceCollectionSource,
     workspace: Pick<WorkspaceData, 'auth' | 'connections' | 'environments' | 'globals'>,
     saved: SavedMessages = new Map(),
-): FormatFile[] {
+): BrunoFile[] {
     const taken = [COLLECTION_FILE, ENVIRONMENTS_DIR, FOLDER_FILE];
     const { folders, items, settings } = collection;
     const children = levelFilesOf(collection, { path: '', taken });

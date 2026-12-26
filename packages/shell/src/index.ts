@@ -29,6 +29,14 @@ export { registerSurface, windowSurface } from './command/window-surface.js';
 export { originName } from './origin-name.js';
 export { dropOriginState, onOriginLeft, scopeToOrigin } from './origin/origin-scope.js';
 export { paneLayoutStore, togglePaneLayout, type PaneLayout } from './pane-layout/pane-layout.js';
+export { matchesFilter } from './page-view/matches-filter.js';
+export {
+    pageViewStore,
+    setPageShape,
+    setWorkspaceOrder,
+    type PageKey,
+    type WorkspaceOrder,
+} from './page-view/page-view.js';
 export type { SearchEntry, SearchField, WorkspaceEntries } from './search/search-entry.js';
 export { useMenuEditSteps } from './hooks/useMenuEditSteps.js';
 export { useMenuLanguage } from './hooks/useMenuLanguage.js';
@@ -93,7 +101,7 @@ export { TabKind } from './components/tab-kind/TabKind.js';
 export { TabStatus } from './components/tab-kind/TabStatus.js';
 export { useKeepTab, useTab } from './hooks/useTab.js';
 export { useTabOpened } from './hooks/useTabOpened.js';
-export { tabKind, tabKindOf, type TabSaveOutcome } from './tab/tab-kind-registry.js';
+export { tabKind, tabKindOf } from './tab/tab-kind-registry.js';
 export { createDeclarations, type Declared } from './declare/declarations.js';
 export { useDeclared, useDeclaredList } from './declare/useDeclared.js';
 export { useDeclaredPart } from './declare/useDeclaredPart.js';
@@ -105,3 +113,4 @@ export { TabStripAction } from './components/tab-strip/TabStripAction.js';
 export { useTabStrip } from './hooks/useTabStrip.js';
 export type { Tab } from './tab/tab.js';
 export { tabPreferences, type TabPreferences } from './tab/tab-preferences.js';
+export { askBeforeLosing, type TabSaveOutcome, type UnsavedAsk } from './tab/unsaved-question.js';

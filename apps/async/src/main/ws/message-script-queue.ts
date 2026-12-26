@@ -1,6 +1,6 @@
 import type { ActivityRecord } from '@mandor/ipc';
 import { scriptNotice } from '@mandor/schema';
-import { SCRIPT_LIMITS } from '@mandor/script';
+import { SCRIPT_LIMITS, type RunLimits } from '@mandor/script';
 
 import type { IncomingFrame } from './connection-scripts.js';
 import { blankNote, mergeNotes, type EventNote } from './event-note.js';
@@ -9,8 +9,8 @@ import { blankNote, mergeNotes, type EventNote } from './event-note.js';
 export type QueuedMessage = IncomingFrame & {
     /** What the frame weighs in the queue, in UTF-8 bytes. */
     bytes: number;
-    /** A text the script does not see: it was over `payloadBytes`. */
-    tooLarge: boolean;
+    /** The limit a text went past, when it did: the script does not see that text. */
+    overBytes?: number | undefined;
 };
 
 type QueueLimits = Record<
@@ -27,6 +27,8 @@ export type MessageQueueDeps = {
     ) => Promise<EventNote | undefined>;
     /** One note per second and connection, and the last one when it closes. */
     say: (note: EventNote) => void;
+    /** The limits the person chose, read at every frame; those of the factory when absent. */
+    runLimits?: (() => RunLimits) | undefined;
     limits?: Partial<QueueLimits> | undefined;
     /** How long what the runs said gathers before it goes out. */
     noteMs?: number;
@@ -61,10 +63,10 @@ export function queuedMessageOf(
 ): QueuedMessage {
     const bytes = Buffer.byteLength(record.data);
     const binary = record.binary === true;
-    const tooLarge = !binary && bytes > payloadBytes;
-    const text = binary || tooLarge ? undefined : record.data;
+    const overBytes = !binary && bytes > payloadBytes ? payloadBytes : undefined;
+    const text = binary || overBytes !== undefined ? undefined : record.data;
 
-    return { text, binary, event: record.event, bytes, tooLarge };
+    return { text, binary, event: record.event, bytes, overBytes };
 }
 
 /** What the queue itself has to say beside a run: frames it dropped, a text the script missed. */
@@ -76,8 +78,8 @@ function queueNote(connectionId: string, dropped: number, message?: QueuedMessag
         note.logs.push(scriptNotice('queue-full', { count: dropped }));
     }
 
-    if (message?.tooLarge === true) {
-        note.logs.push(scriptNotice('message-too-large'));
+    if (message?.overBytes !== undefined) {
+        note.logs.push(scriptNotice('message-too-large', { limit: message.overBytes }));
     }
 
     return note;
@@ -91,9 +93,12 @@ function queueNote(connectionId: string, dropped: number, message?: QueuedMessag
  * connection lets go after the same time. What the runs say gathers into one note per second.
  */
 export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueue {
-    const limits: QueueLimits = { ...SCRIPT_LIMITS, ...deps.limits };
     const noteMs = deps.noteMs ?? 1_000;
     const lanes = new Map<string, Lane>();
+
+    function limitsNow(): QueueLimits {
+        return { ...SCRIPT_LIMITS, ...deps.runLimits?.(), ...deps.limits };
+    }
 
     function flush(lane: Lane): void {
         clearTimeout(lane.flush);
@@ -131,7 +136,7 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
     function rest(connectionId: string, lane: Lane): void {
         lane.idle = setTimeout(() => {
             end(connectionId, lane);
-        }, limits.workerIdleMs);
+        }, limitsNow().workerIdleMs);
         lane.idle.unref();
     }
 
@@ -154,7 +159,7 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
             return;
         }
 
-        if (dropped > 0 || message.tooLarge) {
+        if (dropped > 0 || message.overBytes !== undefined) {
             gather(lane, queueNote(connectionId, dropped, message));
         }
 
@@ -208,6 +213,7 @@ export function newMessageScriptQueue(deps: MessageQueueDeps): MessageScriptQueu
     return {
         push(connectionId, record) {
             const lane = laneOf(connectionId);
+            const limits = limitsNow();
             const message = queuedMessageOf(record, limits.payloadBytes);
             const full =
                 lane.waiting.length >= limits.messageQueue ||

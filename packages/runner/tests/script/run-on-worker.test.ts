@@ -31,6 +31,13 @@ describe('a script that ends by itself', () => {
         expect(finished.reuse).toBe(false);
     });
 
+    it('takes the output of a spent instance and does not let the worker go on', async () => {
+        expect(await run('spent-done')).toEqual({
+            outcome: { ok: true, output: 'ok' },
+            reuse: false,
+        });
+    });
+
     it('takes the first done and ignores what comes after it', async () => {
         expect((await run('double-done')).outcome).toEqual({ ok: true, output: 'first' });
     });
@@ -79,7 +86,7 @@ describe('a worker that breaks the protocol', () => {
         const finished = await run('huge-error');
 
         expect(failure(finished)).toMatchObject({ errorName: 'Violation' });
-        expect(failure(finished).message).toContain('1048576 bytes');
+        expect(failure(finished).message).toContain('bigger than 1 MB');
         expect(finished.reuse).toBe(false);
     });
 
@@ -87,7 +94,7 @@ describe('a worker that breaks the protocol', () => {
         const finished = await run('multibyte');
 
         expect(failure(finished)).toMatchObject({ errorName: 'Violation' });
-        expect(failure(finished).message).toContain('1048576 bytes');
+        expect(failure(finished).message).toContain('bigger than 1 MB');
         expect(finished.reuse).toBe(false);
     });
 });
@@ -143,8 +150,8 @@ describe('a worker that hangs, dies or bursts', () => {
     });
 
     /**
-     * The heap takes seconds to give out in a loaded container, and has taken close to a minute:
-     * neither the clock of the run nor the one of the test may win the race against it.
+     * Filling a heap is work, and slower on a loaded machine: neither the clock of the run nor the
+     * one of the test may win the race against it.
      */
     it('is reported when it runs out of heap', { timeout: HEAP_RUN_MS + 15_000 }, async () => {
         const finished = await run('heap', { runMs: HEAP_RUN_MS });

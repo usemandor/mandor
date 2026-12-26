@@ -12,8 +12,12 @@ describe('register-item-schema: the schema an item embeds', () => {
     it('is kept under the message name the item answers to', () => {
         const schemas: Record<string, InteropPayloadSchema> = {};
 
-        registerItemSchema(messageOf('Saludo', { schema: '{}', messageName: 'Hola' }), schemas);
+        const name = registerItemSchema(
+            messageOf('Saludo', { schema: '{}', messageName: 'Hola' }),
+            schemas,
+        );
 
+        expect(name).toBe('Hola');
         expect(schemas).toEqual({ Hola: { text: '{}', extras: {} } });
     });
 
@@ -25,12 +29,21 @@ describe('register-item-schema: the schema an item embeds', () => {
         expect(schemas).toEqual({ Saludo: { text: '{"a":1}', extras: {} } });
     });
 
+    it('is kept under a name of its own when another item called alike embeds a different one', () => {
+        const schemas: Record<string, InteropPayloadSchema> = {};
+        const names = ['{"a":1}', '{"b":1}'].map((schema) =>
+            registerItemSchema(messageOf('Saludo', { schema }), schemas),
+        );
+
+        expect(names).toEqual(['Saludo', 'Saludo (2)']);
+        expect(schemas['Saludo (2)']?.text).toBe('{"b":1}');
+    });
+
     it('registers nothing for an empty or a missing schema', () => {
         const schemas: Record<string, InteropPayloadSchema> = {};
 
-        registerItemSchema(messageOf('A', { schema: '' }), schemas);
-        registerItemSchema(messageOf('B', {}), schemas);
-
+        expect(registerItemSchema(messageOf('A', { schema: '' }), schemas)).toBeUndefined();
+        expect(registerItemSchema(messageOf('B', {}), schemas)).toBeUndefined();
         expect(schemas).toEqual({});
     });
 });

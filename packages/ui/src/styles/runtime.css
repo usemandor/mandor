@@ -33,6 +33,11 @@ textarea,
     user-select: text;
 }
 
+/* A glyph never gives way: in a row too short for what it holds, the name ends in an ellipsis. */
+[data-part='icon'] {
+    flex-shrink: 0;
+}
+
 /**
  * The pending arc of a button turns while the action runs: a still arc reads as a broken
  * glyph, not as work in progress. The turn is the one motion that never ends, so it takes a
@@ -61,6 +66,17 @@ textarea,
 [data-state='open'] > [data-part='collapsible-chevron'],
 [aria-expanded='true'] [data-part='tree-chevron'] {
     transform: rotate(calc(var(--mandor-inline-sign) * 90deg));
+}
+
+/* A documentation too short for its way to a schema loses the glyph, never a button. */
+[data-part='schema-docs'] {
+    container: schema-docs / size;
+}
+
+@container schema-docs (max-height: 12rem) {
+    [data-part='empty-state-glyph'] {
+        display: none;
+    }
 }
 
 [data-part='activity-viewport'],
@@ -207,6 +223,7 @@ textarea,
 [data-part='sidebar-slot'] {
     flex: none;
     max-height: 40%;
+    min-height: 0;
 }
 
 [data-part='sidebar-slot'][data-fills='true'] {
@@ -233,22 +250,28 @@ textarea,
 
 /* The two halves add up to the whole pane: a share for the first, the rest for the second.
    The handle owns no track — a fixed one on top of the share was the overflow the surface
-   audit measured — it lies over the boundary instead. */
+   audit measured — it lies over the boundary instead. What parts the halves is taken from both
+   alike, so half and half is two halves of one size. */
 [data-part='split-pane'] {
+    --mandor-split-gap: 0px;
+    --mandor-split-first: calc(
+        attr(data-position type(<percentage>), 50%) - var(--mandor-split-gap) / 2
+    );
+
     position: relative;
-    grid-template-columns: attr(data-position type(<percentage>), 50%) minmax(0, 1fr);
+    grid-template-columns: var(--mandor-split-first) minmax(0, 1fr);
 }
 
 /* Stacked halves: the position measures height, and the divider runs across. */
 [data-part='split-pane'][data-direction='column'] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: attr(data-position type(<percentage>), 50%) minmax(0, 1fr);
+    grid-template-rows: var(--mandor-split-first) minmax(0, 1fr);
 }
 
 /* A first half that leads from the end: the share is the last track and the first half is
    drawn there, though it stays first in the tree. Stacked, the pane never carries `data-lead`. */
 [data-part='split-pane'][data-lead='end'] {
-    grid-template-columns: minmax(0, 1fr) attr(data-position type(<percentage>), 50%);
+    grid-template-columns: minmax(0, 1fr) var(--mandor-split-first);
 }
 
 [data-part='split-pane'][data-lead='end'] > :first-child {
@@ -330,13 +353,13 @@ textarea,
    middle. The gutter already parts them, so the line of the handle stays unpainted until it is
    pointed at or dragged. */
 [data-part='split-pane'][data-gap='gutter'] {
-    gap: var(--mandor-gap-gutter);
+    --mandor-split-gap: var(--mandor-gap-gutter);
+
+    gap: var(--mandor-split-gap);
 }
 
 [data-gap='gutter'] > [data-part='split-handle'] {
-    inset-inline-start: calc(
-        attr(data-position type(<percentage>), 50%) + var(--mandor-gap-gutter) / 2 - 2px
-    );
+    inset-inline-start: calc(attr(data-position type(<percentage>), 50%) - 2px);
 }
 
 /* The line lies over the boundary of the share, counted from the other edge. */
@@ -345,16 +368,12 @@ textarea,
 }
 
 [data-lead='end'][data-gap='gutter'] > [data-part='split-handle'] {
-    inset-inline-start: calc(
-        100% - attr(data-position type(<percentage>), 50%) - var(--mandor-gap-gutter) / 2 - 2px
-    );
+    inset-inline-start: calc(100% - attr(data-position type(<percentage>), 50%) - 2px);
 }
 
 [data-direction='column'][data-gap='gutter'] > [data-part='split-handle'] {
     inset-inline-start: 0;
-    inset-block-start: calc(
-        attr(data-position type(<percentage>), 50%) + var(--mandor-gap-gutter) / 2 - 2px
-    );
+    inset-block-start: calc(attr(data-position type(<percentage>), 50%) - 2px);
 }
 
 [data-gap='gutter'] > [data-part='split-handle']:not(:hover, :active)::before {
@@ -385,11 +404,12 @@ textarea,
 }
 
 /**
- * The brand colors of the known hosts: the one closed table the system accepts from outside
- * its tokens. A host the table does not know, and the local origin, draw in secondary text.
+ * The brand colors of the known hosts and of the transports of a connection: the one closed table
+ * the system accepts from outside its tokens. A host the table does not know, and the local origin,
+ * draw in secondary text. A transport with no colour of its own wears one of the window's.
  */
 [data-host='github'] {
-    color: var(--primitive-host-github);
+    color: var(--text-primary);
 }
 
 [data-host='gitlab'] {
@@ -397,11 +417,39 @@ textarea,
 }
 
 [data-host='bitbucket'] {
-    color: var(--primitive-host-bitbucket);
+    color: var(--host-bitbucket);
 }
 
 [data-host='azure-devops'] {
     color: var(--primitive-host-azure-devops);
+}
+
+[data-transport='graphql'] {
+    color: var(--primitive-transport-graphql);
+}
+
+[data-transport='socketio'] {
+    color: var(--transport-socketio);
+}
+
+[data-transport='websocket'] {
+    color: var(--text-iris);
+}
+
+[data-transport='grpc'] {
+    color: var(--transport-grpc);
+}
+
+[data-transport='mqtt'] {
+    color: var(--transport-mqtt);
+}
+
+[data-transport='stomp'] {
+    color: var(--transport-stomp);
+}
+
+[data-transport='sse'] {
+    color: var(--transport-sse);
 }
 
 [data-host='local'],
@@ -634,6 +682,12 @@ textarea,
         );
 }
 
+/* A part of an address bar that draws nothing leaves its seam beside the next one: two together
+   would read as a line twice as thick. */
+[data-part='address-bar-seam'] + [data-part='address-bar-seam'] {
+    display: none;
+}
+
 /* A menu hung from a trigger that names the current choice is as wide as that trigger at least;
    the width is the library's measure of it, so it can only be said here. */
 [data-part='menu-content'][data-fit-trigger] {
@@ -643,18 +697,54 @@ textarea,
 /**
  * A long tree draws only the lines on screen: the viewport is as tall as every line would be,
  * and each drawn line stands where it would stand in the whole tree. The numbers change as the
- * tree scrolls, so they arrive on the element and turn into measures here.
+ * tree scrolls, so they arrive on the element and turn into measures here. The list of a card
+ * scrolls by itself, and what makes it as tall as all its lines hangs from it.
  */
 [data-part='tree-viewport'] {
     position: relative;
     height: attr(data-total-size type(<length>), 0px);
 }
 
+[data-part='card-list']::after {
+    display: block;
+    height: attr(data-total-size type(<length>), 0px);
+    content: '';
+}
+
+[data-part='card-row'],
 [data-part='tree-line'] {
     position: absolute;
     inset-inline: 0;
     top: 0;
     transform: translateY(attr(data-offset type(<length>), 0px));
+}
+
+/* A flat tree is a list of choices: its lines are as tall as a control of a dialog, stand a
+   control gap from what they hold, and light as rounded boxes with no guides between them. */
+[data-part='tree'][data-flat] {
+    --mandor-height-row: var(--mandor-height-control-dialog);
+    --mandor-gap-icon-text: var(--mandor-gap-control);
+}
+
+[data-part='tree'][data-flat] [data-part='tree-row'][data-level] {
+    border-radius: var(--mandor-radius-xl);
+    padding-inline-start: 0;
+}
+
+[data-part='tree'][data-flat] [data-part='tree-line'][data-level]::before {
+    content: none;
+}
+
+[data-part='tree'][data-flat] [data-part='tree-row']:has([aria-expanded='true']) {
+    background-color: var(--surface-selected);
+}
+
+/* A list of choices that has branches: what a line names steps in with its level, and the
+   checkbox before it stays in the column of every other. */
+[data-part='row-indent'][data-level] {
+    padding-inline-start: calc(
+        (attr(data-level type(<number>), 1) - 1) * var(--mandor-indent-choice)
+    );
 }
 
 /**
@@ -816,6 +906,9 @@ textarea,
     grid-template-rows: auto minmax(0, 1fr) auto;
     width: var(--mandor-width-dialog-form);
     --mandor-height-control: var(--mandor-height-control-dialog);
+    --dialog-first-line: calc(var(--mandor-pad-inline-dialog) + var(--mandor-text-lg-size) / 2);
+    /* A dialog stays round in the compact density, and so do the boxes that stand in it. */
+    --mandor-radius-panel: calc(var(--mandor-radius-overlay) - 2px);
 }
 
 [data-part='dialog'][role='alertdialog'] {
@@ -828,17 +921,63 @@ textarea,
     max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));
 }
 
+/* A setting is its text and its control, side by side; one with a control as wide as the row has
+   it under the text. The rows of a group stand apart by the air of a group, and so do the ones
+   that hang from another, on their tray. */
+[data-part='settings-group'],
+[data-part='settings-rows'],
+[data-part='setting-dependents'] {
+    gap: var(--mandor-gap-group);
+}
+
+[data-part='setting-dependents'] {
+    padding-block: var(--mandor-pad-inline-panel);
+}
+
+[data-part='settings-title'] {
+    font-size: var(--mandor-text-xs-size);
+    line-height: var(--mandor-text-xs-line);
+}
+
+[data-part='setting-row'] {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) var(--mandor-width-setting-control);
+}
+
+[data-part='setting-row'][data-stacked='true'] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* A name alone stands on the middle of its control. With its help under it, or with something
+   more under the control, the two start at the top. */
+[data-part='setting-row']:has(> [data-part='setting-text'] > label:only-child):not(
+        :has(> [data-part='setting-control'] > :nth-child(2):not(:empty))
+    ) {
+    align-items: center;
+}
+
+/* A line of text is as wide as what it says, so an empty one was a sliver nobody finds: in a
+   setting it takes its whole column. A number keeps the short box it asks for. */
+[data-part='setting-control'] > [data-part='input'] {
+    width: 100%;
+}
+
 /**
  * The settings of the app read as a list: a thin line between rows, and under the title of a
  * group its own, the way the sections of a preferences window are cut. The rows of a request and
  * of a connection are the same rows without the lines, so the lines belong to this dialog.
  */
 [data-part='app-settings'] [data-part='settings-group'],
-[data-part='app-settings'] [data-part='settings-rows'] {
+[data-part='app-settings'] [data-part='settings-rows'],
+[data-part='app-settings'] [data-part='setting-dependents'] {
     gap: 0;
 }
 
-[data-part='app-settings'] [data-part='settings-group'] > h3 {
+[data-part='app-settings'] [data-part='setting-dependents'] {
+    padding-block: 0;
+}
+
+[data-part='app-settings'] [data-part='settings-title'] {
     padding-block-end: var(--mandor-gap-control);
     border-block-end: 1px solid var(--border-subtle);
     font-size: var(--mandor-text-sm-size);
@@ -849,6 +988,7 @@ textarea,
     padding-block: calc(var(--mandor-space-base) * 2.5);
 }
 
+[data-part='app-settings'] [data-part='setting-dependents'] + [data-part='setting-row'],
 [data-part='app-settings'] [data-part='setting-row'] + [data-part='setting-row'] {
     border-block-start: 1px solid var(--border-subtle);
 }
@@ -870,37 +1010,48 @@ textarea,
     white-space: nowrap;
 }
 
+/* The list of what comes in or goes out keeps one height, empty or full, so nothing under the
+   pointer moves while it is read. */
+[data-part='dialog']:has([data-part='import-dialog'], [data-part='export-dialog']) {
+    width: var(--mandor-width-form);
+    height: var(--mandor-height-dialog-list);
+    max-height: calc(100vh - 2 * var(--mandor-margin-dialog-window));
+}
+
 [data-part='dialog']:has([data-part='code-editor']) {
     width: var(--mandor-width-dialog-code);
     height: var(--mandor-height-dialog-code);
 }
 
 /**
- * The title, the way out and the first section stand on one line, the middle of a band as tall as
- * a header. Each offset is that band minus what stands in it, halved, so a change of height in the
- * scale moves the three together. A title too long for one line grows its band downwards and
- * leaves its first line where it was.
+ * A dialog keeps the same air at its four edges: the letters of the title start as far from the
+ * top as from the side. The way out and the first section stand on the line of the title, and each
+ * offset is that line minus half of what stands on it, so a change in the scale moves the three
+ * together. A title too long for one line grows downwards and leaves its first line where it was.
  */
 [data-part='dialog-nav'] {
     grid-area: nav;
-    padding-block-start: calc((var(--mandor-height-header) - var(--mandor-height-row)) / 2);
+    padding-block-start: calc(var(--dialog-first-line) - var(--mandor-height-row) / 2);
 }
 
 [data-part='dialog-header'] {
     grid-area: header;
-    padding-block: calc((var(--mandor-height-header) - var(--mandor-text-lg-line)) / 2);
+    padding-block: calc(var(--dialog-first-line) - var(--mandor-text-lg-line) / 2)
+        calc(var(--mandor-space-base) * 5);
     padding-inline: var(--mandor-pad-inline-dialog);
 }
 
-/* The way out owns a square of the band at the corner, and the title stops short of it. */
+/* The glyph of the way out ends where the body does, and the title stops short of its button. */
 [data-part='dialog']:has(> [data-part='dialog-close']) > [data-part='dialog-header'] {
-    padding-inline-end: var(--mandor-height-header);
+    padding-inline-end: calc(
+        var(--dialog-first-line) + var(--mandor-height-control) / 2 + var(--mandor-gap-control)
+    );
 }
 
 [data-part='dialog-close'] {
     position: absolute;
-    inset-block-start: calc((var(--mandor-height-header) - var(--mandor-height-control)) / 2);
-    inset-inline-end: calc((var(--mandor-height-header) - var(--mandor-height-control)) / 2);
+    inset-block-start: calc(var(--dialog-first-line) - var(--mandor-height-control) / 2);
+    inset-inline-end: calc(var(--dialog-first-line) - var(--mandor-height-control) / 2);
 }
 
 [data-part='dialog-body'] {
@@ -988,8 +1139,16 @@ textarea,
     transform-origin: var(--radix-context-menu-content-transform-origin);
 }
 
-[data-part='popover-panel'] {
+[data-part='popover-panel'],
+[data-part='popover-list'] {
     transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+/* A list hung from a field: as wide as the field and never too narrow to read, never taller than
+   the room on the side it opened to. */
+[data-part='popover-list'] {
+    width: max(var(--radix-popover-trigger-width), 16rem);
+    max-height: min(20rem, var(--radix-popover-content-available-height));
 }
 
 [data-part='hover-card-panel'] {
@@ -1012,6 +1171,7 @@ textarea,
     [data-part='menu-content'],
     [data-part='context-menu-content'],
     [data-part='popover-panel'],
+    [data-part='popover-list'],
     [data-part='hover-card-panel'],
     [data-part='select-content'],
     [data-part='command-palette']
@@ -1024,88 +1184,211 @@ textarea,
     [data-part='menu-content'],
     [data-part='context-menu-content'],
     [data-part='popover-panel'],
+    [data-part='popover-list'],
     [data-part='hover-card-panel'],
     [data-part='select-content'],
     [data-part='command-palette'],
     [data-part='tooltip']
 )[data-state='closed'] {
     animation: mandor-layer-out var(--mandor-duration-fast) var(--mandor-ease-in);
-    /*
-     * A layer fading out still stands under the pointer, and a menu line the pointer crosses
-     * takes the focus: the name a Rename line just opened would lose it and end at once.
-     */
+    /* A layer fading out still stands under the pointer, over what is behind it. */
     pointer-events: none;
 }
 
 /*
- * Notices stack in their corner: the newest in front and the two before it peeking out above, a
- * step smaller each, with what they say faded out. With the pointer or the focus on the stack it
- * opens into a list, each notice lifted by the heights `useToastStack` measured; what does not
- * fit is counted above it. A notice moves by the travel of the scale, which a system asking for
- * less motion stills, and fades by a duration that stays.
+ * A menu fading out takes the focus from nothing: neither a line the pointer crosses, nor the one
+ * an arrow pressed right before was moving to. The name a Rename line just opened would lose it
+ * and end at once, and a dialog would be left behind.
  */
-[data-part='toast-viewport'] {
-    block-size: calc(var(--toast-front-height, 0px) + 20px);
-    pointer-events: none;
-    transition: block-size var(--mandor-duration-travel) var(--mandor-ease-out);
+:is([data-part='menu-content'], [data-part='context-menu-content'])[data-state='closed'] {
+    interactivity: inert;
 }
 
-/* The air above the front notice takes no click; once the stack is open, its gaps keep it open. */
-[data-part='toast-viewport'] > *,
-[data-part='toast-viewport']:hover,
-[data-part='toast-viewport']:focus-within {
+/*
+ * A notice of one line stands as tall as a header: the air over and under its first line is what
+ * is left of that height around a control, less the edge of a pixel.
+ */
+:is([data-part='toast'], [data-part='notice']) {
+    padding-block: calc((var(--mandor-height-header) - var(--mandor-height-control-sm)) / 2 - 1px);
+}
+
+/*
+ * The notices float in the corner the reader picked, a column with the newest on the side of the
+ * corner, clear of the title bar and of the status line: they are never covered. A notice fades in
+ * from the side edge it stands by and fades out; a system asking for less motion takes the travel
+ * away and keeps the fade.
+ */
+/* What floats in a corner stands inside the card of the panel, clear of the line that closes it:
+   on the line, the two borders ran into one. */
+[data-part='corner-stack'],
+[data-part='toast-viewport'] {
+    --mandor-corner-gap: calc(var(--mandor-gap-gutter) + var(--mandor-gap-control));
+}
+
+[data-part='toast-viewport'] {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mandor-gap-control);
+    inline-size: var(--mandor-width-toast);
+    max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
+    list-style: none;
+    /* A dialog turns the pointer off everywhere else; a notice over it stays pressable. */
     pointer-events: auto;
 }
 
-[data-part='toast-viewport'] > [data-part='toast'] {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline: 0;
-    transform-origin: 50% 0;
-    transition:
-        transform var(--mandor-duration-travel) var(--mandor-ease-out),
-        opacity var(--mandor-duration-base) var(--mandor-ease-out);
+[data-part='toast-viewport'][data-position^='bottom'] {
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:not(:last-child) {
-    block-size: var(--toast-front-height);
+/* Under the strip of the tabs: over it, a notice would cover its buttons. */
+[data-part='toast-viewport'][data-position^='top'] {
+    top: calc(
+        var(--mandor-height-titlebar) + var(--mandor-height-strip) + var(--mandor-gap-control)
+    );
+    flex-direction: column-reverse;
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:not(:last-child) > * {
-    opacity: 0;
-    transition: opacity var(--mandor-duration-base) var(--mandor-ease-out);
+[data-part='toast-viewport'][data-position$='left'] {
+    --toast-edge: -1;
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:nth-last-child(2) {
-    transform: translateY(-10px) scale(0.95);
+[data-part='toast-viewport'][data-position$='right'] {
+    --toast-edge: 1;
 }
 
-[data-part='toast-viewport'] > [data-part='toast']:nth-last-child(3) {
-    transform: translateY(-20px) scale(0.9);
-    opacity: 0.7;
+/* The side is the screen's, not the writing's: a window written from the right names it the
+   other way round. */
+[data-part='toast-viewport'][data-position$='left'],
+:root[dir='rtl'] [data-part='toast-viewport'][data-position$='right'] {
+    inset-inline: var(--mandor-corner-gap) auto;
 }
 
-[data-part='toast-viewport']:hover,
-[data-part='toast-viewport']:focus-within {
-    block-size: var(--toast-stack-height);
+[data-part='toast-viewport'][data-position$='right'],
+:root[dir='rtl'] [data-part='toast-viewport'][data-position$='left'] {
+    inset-inline: auto var(--mandor-corner-gap);
 }
 
-[data-part='toast-viewport']:hover > [data-part='toast'],
-[data-part='toast-viewport']:focus-within > [data-part='toast'] {
-    block-size: auto;
-    opacity: 1;
-    transform: translateY(calc(-1 * var(--toast-offset)));
+@keyframes mandor-toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--toast-edge) * var(--mandor-motion-shift)));
+    }
 }
 
-[data-part='toast-viewport']:hover > [data-part='toast'] > *,
-[data-part='toast-viewport']:focus-within > [data-part='toast'] > * {
-    opacity: 1;
+@keyframes mandor-toast-out {
+    to {
+        opacity: 0;
+    }
 }
 
-[data-part='toast-viewport'] > [data-part='toast-overflow'] {
-    position: absolute;
-    inset-block-end: calc(100% + var(--mandor-gap-control));
-    inset-inline-end: 0;
+/* The notices of their side are never pushed over the tabs nor over a card: the cards leave them
+   the height of a few. */
+[data-part='corner-stack']:has(
+    ~ * > [data-part='toast-viewport'][data-position$='right'] > [data-part='toast']
+) {
+    --mandor-corner-notices: calc(4 * var(--mandor-height-header));
+}
+
+/*
+ * The cards of the bottom corner, one over another with the last one started at the bottom. The
+ * notices of that corner stand above them, and where they are when there is none. Too tall for the
+ * window, each card gives up height and its list scrolls: they stop under the strip of the tabs, as
+ * the notices of the top do.
+ */
+[data-part='corner-stack'] {
+    anchor-name: --mandor-corner-card;
+    position: fixed;
+    inset-inline-end: var(--mandor-corner-gap);
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
+    z-index: calc(var(--mandor-z-dialog) - 1);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mandor-gap-control);
+    max-block-size: calc(
+        100vh - var(--mandor-height-titlebar) - var(--mandor-height-strip) -
+            var(--mandor-gap-control) - var(--mandor-corner-notices, 0px) -
+            var(--mandor-height-statusbar) - var(--mandor-corner-gap)
+    );
+    max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap));
+}
+
+/* With no card there is nothing to stand above: an empty stack would push the notices up. */
+[data-part='corner-stack']:empty {
+    display: none;
+}
+
+[data-part='toast-viewport'][data-position='bottom-right'] {
+    bottom: calc(
+        anchor(
+                --mandor-corner-card top,
+                calc(var(--mandor-height-statusbar) + var(--mandor-gap-gutter))
+            ) +
+            var(--mandor-gap-control)
+    );
+}
+
+/* A dialog leaves the cards behind its veil, out of reach: the notices take the corner back, where
+   they are clear of its buttons. */
+:root[data-veiled] [data-part='toast-viewport'][data-position='bottom-right'] {
+    bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));
+}
+
+@keyframes mandor-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--mandor-motion-shift));
+    }
+}
+
+[data-part='corner-card'][data-state='open'] {
+    animation: mandor-card-in var(--mandor-duration-slow) var(--mandor-ease-out);
+}
+
+[data-part='corner-card'][data-state='closed'] {
+    animation: mandor-toast-out var(--mandor-duration-exit) var(--mandor-ease-in) forwards;
+    pointer-events: none;
+}
+
+[data-part='progress-line'] {
+    appearance: none;
+    display: block;
+    flex: none;
+    inline-size: 100%;
+    block-size: 2px;
+    border: 0;
+}
+
+[data-part='progress-line']::-webkit-progress-bar {
+    background-color: var(--color-border-subtle);
+}
+
+[data-part='progress-line']::-webkit-progress-value {
+    background-color: var(--color-text-secondary);
+    transition: inline-size var(--mandor-duration-slow) linear;
+}
+
+[data-part='toast'][data-state='open'] {
+    animation: mandor-toast-in var(--mandor-duration-slow) var(--mandor-ease-out);
+}
+
+[data-part='toast'][data-state='closed'] {
+    animation: mandor-toast-out var(--mandor-duration-exit) var(--mandor-ease-in) forwards;
+    pointer-events: none;
+}
+
+/* Dragged toward its edge, a notice goes with the pointer: let go far enough it fades where it is,
+   let go before that it returns. */
+[data-part='toast'][data-swipe='move'] {
+    transform: translateX(var(--radix-toast-swipe-move-x));
+}
+
+[data-part='toast'][data-swipe='cancel'] {
+    transition: transform var(--mandor-duration-travel) var(--mandor-ease-out);
+}
+
+[data-part='toast'][data-swipe='end'] {
+    transform: translateX(var(--radix-toast-swipe-end-x));
 }
 
 /* The last stretch of a trail that is written in place: as wide as its text, never narrower than

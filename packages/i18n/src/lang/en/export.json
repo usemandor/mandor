@@ -1,9 +1,11 @@
 {
     "beside": {
+        "connections": "Connections",
         "docs": "Docs",
+        "environments": "Environments",
         "servers": "Servers"
     },
-    "cancel": "Cancel",
+    "close": "Close",
     "collection": "Export…",
     "export": "Export",
     "formatChosen": "Format: {{format}}",
@@ -59,6 +61,7 @@
         "pathParamDetailsDropped": "{{format}} does not keep the description or whether the path variables of this request are on",
         "routeNotWritten": "{{format}} writes one operation for each method and address: a request that repeats one, or whose method it has no operation for, does not leave",
         "rowsOnWhenRequired": "{{format}} has no switch on a row: it comes back on when the document requires it, and off when not",
+        "schemaUnreadable": "{{format}} only carries schemas in valid JSON: the one here cannot be read and does not leave",
         "schemasDropped": "{{format}} keeps no schemas: the ones on this request do not leave",
         "scriptsNotCarried": "{{format}} does not take these scripts",
         "secretMarkDropped": "{{format}} has no secret variables: the mark does not leave, and neither does the value",
@@ -67,9 +70,28 @@
         "tagsDropped": "{{format}} has no tags: the ones on this request do not leave",
         "workspaceNameDropped": "{{format}} has no place for the name of a workspace"
     },
+    "run": {
+        "count": "{{done, number}} of {{total, number}}",
+        "discard": "Discard",
+        "done": "Exported",
+        "failed": "Not exported",
+        "globals": "Globals",
+        "hide": "Hide",
+        "list": "Documents",
+        "progress": "Export progress",
+        "retry": "Retry {{name}}",
+        "rowDone": "Exported",
+        "rowRunning": "Exporting",
+        "rowWaiting": "Waiting",
+        "started_one": "Exporting {{count, number}} document",
+        "started_other": "Exporting {{count, number}} documents",
+        "stop": "Stop",
+        "stopped": "Stopped",
+        "working": "Exporting",
+        "workingCount": "Exporting {{done, number}} of {{total, number}}"
+    },
     "saved": "Document exported",
     "settings": "Settings and variables",
-    "title": "Export a document",
-    "tree": "What would leave",
-    "workspace": "Export a workspace"
+    "title": "Export",
+    "tree": "What would leave"
 }

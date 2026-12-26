@@ -94,7 +94,10 @@ function actionsFor(
 
             await reload(workspaceId);
 
-            if (get().activeEnvironmentIds[workspaceId] === undefined) {
+            const chosen = get().activeEnvironmentIds[workspaceId];
+
+            // A choice naming an environment that is gone is no choice: the new one takes it.
+            if (!get().environments.some((each) => each.id === chosen)) {
                 await setActive(workspaceId, result.value.id);
             }
 
@@ -115,18 +118,19 @@ function actionsFor(
             }
 
             if (!listed.ok) {
-                set({ error: listed.error.code });
+                set({ error: listed.error.code, readWorkspaceId: workspaceId });
 
                 return;
             }
 
             if (!active.ok) {
-                set({ error: active.error.code });
+                set({ error: active.error.code, readWorkspaceId: workspaceId });
 
                 return;
             }
 
             set({
+                readWorkspaceId: workspaceId,
                 environments: listed.value,
                 activeEnvironmentIds: active.value,
                 defaultEnvironmentIds: changedActive(

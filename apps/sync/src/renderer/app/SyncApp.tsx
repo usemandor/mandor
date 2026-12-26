@@ -1,11 +1,11 @@
 // The two windows share a shape and the pieces it is drawn with today, and are free to stop
 // sharing them.
 // jscpd:ignore-start
-import { WorkspaceCollection } from '@mandor/collections';
+import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
-import { useMessages } from '@mandor/i18n';
-import { openSettings, SettingsDialog } from '@mandor/prefs';
+import { ExchangeCards } from '@mandor/exchange';
+import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import { ConflictToasts, openOriginsTab, switchOriginTo, useOriginBoot } from '@mandor/repos';
 import {
     CommandPalette,
@@ -16,7 +16,6 @@ import {
     UnsavedChangesDialog,
     NoticeCenterItem,
     NoticeFeed,
-    recordNotice,
     Sidebar,
     SidebarResizer,
     StatusLine,
@@ -27,16 +26,8 @@ import {
     useShortcuts,
     useWindowReady,
 } from '@mandor/shell';
-import {
-    AppBody,
-    AppShell,
-    SidePanel,
-    StatusBar,
-    ToastProvider,
-    TooltipProvider,
-    Workbench,
-} from '@mandor/ui';
-import { adoptOrigin, openWorkspacesTab } from '@mandor/workspace';
+import { AppBody, AppShell, SidePanel, StatusBar, TooltipProvider, Workbench } from '@mandor/ui';
+import { adoptOrigin, openNewWorkspace, openWorkspacesTab } from '@mandor/workspace';
 
 import { SyncPanelActions } from './SyncPanelActions.js';
 import { SyncSidebarSections } from './SyncSidebarSections.js';
@@ -51,7 +42,6 @@ import { SyncTitleBar } from './SyncTitleBar.js';
  * chosen in the title bar, beside the origin: the strip of tabs holds only tabs.
  */
 export function SyncApp() {
-    const messages = useMessages('shell');
     const sidebarWidth = useShellStore((state) => state.panels.sidebarWidth);
 
     useOriginBoot(adoptOrigin);
@@ -63,13 +53,7 @@ export function SyncApp() {
 
     return (
         <TooltipProvider>
-            <ToastProvider
-                onNotify={recordNotice}
-                messages={{
-                    close: messages('toastClose'),
-                    more: (count: number) => messages('toastMore', { count }),
-                }}
-            >
+            <NoticeToasts>
                 <SyncTabKinds />
                 <SyncSidebarSections />
                 <SyncPanelActions />
@@ -107,11 +91,12 @@ export function SyncApp() {
                         <StatusLine />
                     </StatusBar>
                 </AppShell>
+                <ExchangeCards onReveal={revealCollection} onWorkspaceLanded={openNewWorkspace} />
                 <OriginSwitching />
                 <UnsavedChangesDialog />
                 <CommandPalette />
                 <SettingsDialog />
-            </ToastProvider>
+            </NoticeToasts>
         </TooltipProvider>
     );
 }

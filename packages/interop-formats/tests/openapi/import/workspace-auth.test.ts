@@ -40,7 +40,7 @@ describe('the auth of the workspace an OpenAPI document asks for', () => {
     });
 
     it('writes it as the auth of the workspace file, owned by this document', () => {
-        const resource = workspaceResourceOf(documentWith({ a: BEARER }));
+        const [resource] = workspaceResourceOf(documentWith({ a: BEARER }));
 
         expect(resource).toMatchObject({
             place: 'workspace',
@@ -55,8 +55,8 @@ describe('the auth of the workspace an OpenAPI document asks for', () => {
     });
 
     it('writes nothing for a document with no security, or one that Mandor cannot hold', () => {
-        expect(workspaceResourceOf(documentWith({}))).toBeUndefined();
-        expect(workspaceResourceOf(documentWith({ d: DIGEST }))).toBeUndefined();
+        expect(workspaceResourceOf(documentWith({}))).toEqual([]);
+        expect(workspaceResourceOf(documentWith({ d: DIGEST }))).toEqual([]);
     });
 
     it('says in the notes why a scheme did not enter, and nothing when nothing is wrong', () => {

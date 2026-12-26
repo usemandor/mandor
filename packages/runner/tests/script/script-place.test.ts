@@ -2,7 +2,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { createEnvironment } from '@mandor/schema';
+import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { scriptPlaceOf } from '../../src/script/script-place.js';
@@ -13,6 +14,11 @@ beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-script-place-'));
     await writeRepoTree(root, 'Demo');
     await createWorkspace(root, { id: 'payments', name: 'Payments', kind: 'sync' });
+    await writeEnvironment(
+        root,
+        'payments',
+        createEnvironment({ id: 'qa', name: 'QA', variables: [] }),
+    );
 });
 
 afterEach(async () => {

@@ -47,6 +47,16 @@ describe('opening an item', () => {
         ]);
     });
 
+    it('opens an item of an origin whose name is only a sign', () => {
+        shellStore.getState().setOrigins([{ id: 'local', name: '🚀', kind: 'local' }]);
+
+        openItem(WORKSPACE, 'pedidos/cobrar');
+
+        expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
+            resourceOf('pedidos/cobrar'),
+        ]);
+    });
+
     it('keeps two different items as two tabs', () => {
         openItem(WORKSPACE, 'pedidos/cobrar');
         openItem(WORKSPACE, 'pedidos/anular');

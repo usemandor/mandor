@@ -28,12 +28,14 @@ describe('newWasmModule', () => {
         runtime.dispose();
     });
 
-    it('lives in a memory that cannot grow past the limit, which a variant memory of its own would', async () => {
+    // A memory that grows drops the views the library still reads through, and leaves a context
+    // nobody lets go of: the close of the run then aborts.
+    it('lives in a memory as big as the limit from the start, which never grows', async () => {
         const wasm = await newWasmModule();
         const memory = wasm.getWasmMemory();
 
-        expect(memory.buffer.byteLength).toBeLessThan(SCRIPT_LIMITS.memoryBytes);
-        expect(() => memory.grow(SCRIPT_LIMITS.memoryBytes / 65_536)).toThrow(RangeError);
+        expect(memory.buffer.byteLength).toBe(SCRIPT_LIMITS.memoryBytes);
+        expect(() => memory.grow(1)).toThrow(RangeError);
     });
 
     it('gives each module a memory of its own, so two instances never share bytes', async () => {

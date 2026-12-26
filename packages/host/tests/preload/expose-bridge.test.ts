@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { CHANNELS, type CoreBridge } from '@mandor/ipc';
+
 import { exposeBridge } from '../../src/preload/expose-bridge.js';
 
-const { contextBridge, ipcRenderer } = vi.hoisted(() => ({
+const { contextBridge, ipcRenderer, webUtils } = vi.hoisted(() => ({
     contextBridge: { exposeInMainWorld: vi.fn() },
     ipcRenderer: { invoke: vi.fn(), on: vi.fn(), removeListener: vi.fn() },
+    webUtils: { getPathForFile: vi.fn(() => '/picked/a.json') },
 }));
 
-vi.mock('electron', () => ({ contextBridge, ipcRenderer }));
+vi.mock('electron', () => ({ contextBridge, ipcRenderer, webUtils }));
 
 function exposed(): Record<string, unknown> {
     const [[name, bridge]] = contextBridge.exposeInMainWorld.mock.calls as [[string, never]];
@@ -39,6 +42,7 @@ describe('the bridge a preload exposes', () => {
                 'export',
                 'globals',
                 'import',
+                'limits',
                 'menu',
                 'network',
                 'origin',
@@ -47,6 +51,22 @@ describe('the bridge a preload exposes', () => {
                 .concat(['window', 'workspace'])
                 .sort(),
         );
+    });
+
+    it('asks electron where a dropped file is, and tells main alone', async () => {
+        exposeBridge();
+
+        const bridge = exposed() as { import: CoreBridge['import'] };
+        const file = new File(['{}'], 'a.json');
+
+        ipcRenderer.invoke.mockResolvedValue({ ok: true, value: { added: 1 } });
+        await bridge.import.add({ door: { scope: 'workspace' }, from: [file] });
+
+        expect(webUtils.getPathForFile).toHaveBeenCalledWith(file);
+        expect(ipcRenderer.invoke).toHaveBeenCalledWith(CHANNELS.importAdd, {
+            door: { scope: 'workspace' },
+            from: [{ path: '/picked/a.json' }],
+        });
     });
 
     it('is what the app makes of the core, with the kit its own areas are built with', () => {

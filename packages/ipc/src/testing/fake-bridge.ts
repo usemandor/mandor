@@ -40,7 +40,6 @@ import {
     defaultDoc,
     defaultEnvironment,
     defaultExport,
-    defaultImport,
     defaultOrigin,
     defaultRecord,
     defaultSecret,
@@ -56,7 +55,9 @@ import { emitTo } from './emit-to.js';
 import { defaultConflict, type ConflictChangedHandler } from './default-conflict.js';
 import { defaultLog } from './default-log.js';
 import { defaultNetwork } from './default-network.js';
+import { defaultLimits } from './default-limits.js';
 import { defaultScripts } from './default-scripts.js';
+import { defaultImport } from './default-import.js';
 import { defaultNotice, type NoticeRaisedHandler } from './default-notice.js';
 import { defaultUpdate, type UpdateChangedHandler } from './default-update.js';
 import { defaultCookies } from './default-cookies.js';
@@ -152,6 +153,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
         network: { ...defaultNetwork(), ...overrides.network },
         scripts: { ...defaultScripts(), ...overrides.scripts },
         update: { ...defaultUpdate(updateHandlers), ...overrides.update },
+        limits: { ...defaultLimits(), ...overrides.limits },
         log: { ...defaultLog(), ...overrides.log },
         ws: { ...defaultWs(stateHandlers, activityHandlers, noteHandlers), ...overrides.ws },
         record: { ...defaultRecord(recordHandlers), ...overrides.record },

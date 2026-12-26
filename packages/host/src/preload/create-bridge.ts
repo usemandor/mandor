@@ -2,6 +2,7 @@ import type { CoreBridge } from '@mandor/ipc';
 
 import { createBridgeCall } from './bridge-call.js';
 import type { BridgeIpc } from './bridge-ipc.js';
+import type { PathOfFile } from './dropped-documents.js';
 import { createAppBridge } from './bridges/app-bridge.js';
 import { createConflictBridge } from './bridges/conflict-bridge.js';
 import { createCollectionsBridge } from './bridges/collections-bridge.js';
@@ -21,6 +22,7 @@ import { createSecretBridge } from './bridges/secret-bridge.js';
 import { createSessionBridge } from './bridges/session-bridge.js';
 import { createRepoBridge } from './bridges/repo-bridge.js';
 import { createSavedGraphqlSchemaBridge } from './bridges/saved-graphql-schema-bridge.js';
+import { createLimitsBridge } from './bridges/limits-bridge.js';
 import { createUpdateBridge } from './bridges/update-bridge.js';
 import { createWindowBridge } from './bridges/window-bridge.js';
 import { createWorkspaceBridge } from './bridges/workspace-bridge.js';
@@ -36,7 +38,7 @@ import { createWorkspaceBridge } from './bridges/workspace-bridge.js';
  * channel, which is where a payload written by a renderer has to be doubted. What arrives the
  * other way is validated too, at the edge where the schema of the channel exists.
  */
-export function createCoreBridge(ipc: BridgeIpc): CoreBridge {
+export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge {
     const call = createBridgeCall(ipc);
 
     return {
@@ -45,10 +47,10 @@ export function createCoreBridge(ipc: BridgeIpc): CoreBridge {
         auth: createAuthBridge(call),
         globals: createGlobalsBridge(call),
         collections: createCollectionsBridge(call),
-        import: createImportBridge(call, ipc),
+        import: createImportBridge(call, ipc, pathOf),
         environment: createEnvironmentBridge(call),
         secret: createSecretBridge(call),
-        export: createExportBridge(call),
+        export: createExportBridge(call, ipc),
         doc: createDocBridge(call),
         savedGraphqlSchemas: createSavedGraphqlSchemaBridge(call),
         session: createSessionBridge(call),
@@ -61,6 +63,7 @@ export function createCoreBridge(ipc: BridgeIpc): CoreBridge {
         network: createNetworkBridge(call),
         scripts: createScriptsBridge(call),
         update: createUpdateBridge(call, ipc),
+        limits: createLimitsBridge(call),
         log: createLogBridge(call),
     };
 }

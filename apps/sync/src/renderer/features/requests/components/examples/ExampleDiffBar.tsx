@@ -1,8 +1,7 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatDuration } from '@mandor/i18n';
 import type { RequestExample } from '@mandor/schema';
 import { IconButton } from '@mandor/ui';
 
-import { formatDuration } from '../../../../response/lib/format-response.js';
 import { ResponseStatus } from '../../../../response/ResponseStatus.js';
 import type { ExampleComparison } from '../../lib/compare/compare-example.js';
 
@@ -36,13 +35,13 @@ export function ExampleDiffBar({
             <span className="text-text-secondary">{labels('exampleReceived')}</span>
             <ResponseStatus status={received.status} statusText={received.statusText} />
             <Expected comparison={comparison} example={example} />
-            <span className="tabular-nums text-text-tertiary">
+            <span className="tabular-nums text-text-secondary">
                 · {formatDuration(received.timings.totalMs, language)}
             </span>
             <div className="ms-auto flex items-center gap-gap-tight">
                 <IconButton
                     active={wrap}
-                    icon={wrap ? 'wrap-text' : 'wrap-text-off'}
+                    icon="wrap-text"
                     label={labels('wrapLines')}
                     onClick={() => {
                         onWrap(!wrap);
@@ -81,7 +80,7 @@ function Expected({ comparison, example }: Pick<ExampleDiffBarProps, 'comparison
     }
 
     return (
-        <span className="text-text-tertiary" data-part="example-diff-expected">
+        <span className="text-text-secondary" data-part="example-diff-expected">
             ({labels('exampleExpected', { status: example.status })})
         </span>
     );

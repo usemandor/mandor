@@ -39,7 +39,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    collectionStore.setState({ nodes: TREE });
+    collectionStore.getState().setNodes(TREE, 'events');
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TREE));
     unregister = render(<FolderTabKind />).unmount;
 });
@@ -120,7 +120,17 @@ describe('the tab of a folder', () => {
     it('stays open and says so once its group is gone', () => {
         showTab(folderResource('Local APIs', 'events', 'pedidos/nadie'));
 
-        expect(screen.getByText('This folder is gone')).toBeInTheDocument();
+        expect(screen.getByRole('status', { name: 'This folder is gone' })).toHaveTextContent(
+            'It was deleted or moved outside this window.',
+        );
+    });
+
+    /** A session restored into a cold window has not read the tree: nothing is known to be gone. */
+    it('says nothing of a group while the tree has not landed', () => {
+        collectionStore.getState().setNodes([]);
+        showTab();
+
+        expect(screen.queryByText('This folder is gone')).toBeNull();
     });
 
     it('says it has no sections when the app declared none', () => {

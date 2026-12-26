@@ -1,18 +1,33 @@
 import { itemResource } from '@mandor/collections';
 import { failure, success } from '@mandor/ipc';
-import type { CurlParse } from '@mandor/schema';
-import { renderHook, waitFor } from '@testing-library/react';
+import { createSendableItem, type CurlParse } from '@mandor/schema';
+import { consoleStore } from '@mandor/shell';
+import { applyEditStep } from '@mandor/ui';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useStore } from 'zustand';
 
 import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
+import { RequestBar } from '../../../../src/renderer/features/requests/components/bar/RequestBar.js';
 import { useCurlPaste } from '../../../../src/renderer/features/requests/hooks/useCurlPaste.js';
+import { composeUrlOf } from '../../../../src/renderer/features/requests/lib/url-query.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { httpItem } from '../../support/http-item.js';
 
 const RESOURCE = itemResource('Local', 'local', 'crear-pedido');
 const PREVIOUS = { ...httpItem({ name: 'Orders' }), url: 'http://old' };
+const CURL = 'curl -X POST http://api.test/orders';
+const EMPTY = { head: '', tail: '' };
 
 const PARSED: CurlParse = {
     kind: 'parsed',
@@ -27,161 +42,215 @@ const PARSED: CurlParse = {
     notices: [],
 };
 
-function pasteHook() {
-    const notify = vi.fn();
-    const { result } = renderHook(() => useCurlPaste(RESOURCE), {
-        wrapper: ({ children }: { children: ReactNode }) => (
-            <AppProviders onNotify={notify}>{children}</AppProviders>
-        ),
-    });
+const notify = vi.fn();
 
-    return { notify, paste: result.current };
+function Providers({ children }: { children: ReactNode }) {
+    return <AppProviders onNotify={notify}>{children}</AppProviders>;
 }
 
-describe('pasting a curl command into the url', () => {
-    beforeEach(() => {
-        vi.restoreAllMocks();
-        requestsStore.getState().reset();
-        requestsStore.getState().setRequest(RESOURCE, PREVIOUS);
-    });
+function pasteHook() {
+    const { result } = renderHook(() => useCurlPaste(RESOURCE), { wrapper: Providers });
 
+    return result.current;
+}
+
+function current() {
+    return requestsStore.getState().requests[RESOURCE];
+}
+
+function answers(parse: CurlParse) {
+    return vi.spyOn(syncBridge.codegen, 'fromCurl').mockResolvedValue(success(parse));
+}
+
+async function filled(url = 'http://api.test/orders'): Promise<void> {
+    await waitFor(() => {
+        expect(current()).toMatchObject({ url });
+    });
+}
+
+beforeEach(() => {
+    vi.restoreAllMocks();
+    notify.mockReset();
+    consoleStore.getState().clear();
+    requestsStore.getState().reset();
+    requestsStore.getState().setRequest(RESOURCE, PREVIOUS);
+});
+
+afterEach(cleanup);
+
+describe('pasting a curl command into the url (useCurlPaste)', () => {
     it('leaves any other text to the field and asks nothing', () => {
         const fromCurl = vi.spyOn(syncBridge.codegen, 'fromCurl');
-        const { notify, paste } = pasteHook();
 
-        expect(paste('https://example.test')).toBe(false);
+        expect(pasteHook().paste('https://example.test', EMPTY)).toBe(false);
         expect(fromCurl).not.toHaveBeenCalled();
+    });
+
+    it('leaves the paste to a GraphQL request, which takes it as text', () => {
+        const fromCurl = vi.spyOn(syncBridge.codegen, 'fromCurl');
+
+        requestsStore
+            .getState()
+            .setRequest(RESOURCE, createSendableItem({ kind: 'graphql', name: 'Query' }));
+
+        expect(pasteHook().paste(CURL, EMPTY)).toBe(false);
+        expect(fromCurl).not.toHaveBeenCalled();
+    });
+
+    it('takes the paste and fills the request without a word', async () => {
+        const fromCurl = answers(PARSED);
+
+        expect(pasteHook().paste(CURL, EMPTY)).toBe(true);
+        await filled();
+
+        expect(fromCurl).toHaveBeenCalledWith({ text: CURL });
+        expect(current()).toMatchObject({ name: 'Orders', method: 'POST' });
+        expect(notify).not.toHaveBeenCalled();
+        expect(consoleStore.getState().entries).toEqual([]);
+    });
+
+    it('writes what did not come in to the console, under the name of the request', async () => {
+        answers({ ...PARSED, notices: [{ code: 'dataFile', subject: 'a.json' }] });
+        pasteHook().paste(CURL, EMPTY);
+        await filled();
+
+        expect(consoleStore.getState().entries).toMatchObject([
+            {
+                level: 'warn',
+                source: 'Orders',
+                text: 'The body file a.json cannot be read from here; it is left out.',
+            },
+        ]);
+        expect(consoleStore.getState().open).toBe(false);
         expect(notify).not.toHaveBeenCalled();
     });
 
-    it('takes the paste, fills the request and says so', async () => {
-        const fromCurl = vi
-            .spyOn(syncBridge.codegen, 'fromCurl')
-            .mockResolvedValue(success(PARSED));
-        const { notify, paste } = pasteHook();
+    it('gives back the whole request with a step back, once', async () => {
+        answers(PARSED);
 
-        expect(paste('curl -X POST http://api.test/orders')).toBe(true);
+        const curl = pasteHook();
 
-        await waitFor(() => {
-            expect(notify).toHaveBeenCalledTimes(1);
-        });
+        curl.paste(CURL, EMPTY);
+        await filled();
 
-        expect(fromCurl).toHaveBeenCalledWith({ text: 'curl -X POST http://api.test/orders' });
-        expect(requestsStore.getState().requests[RESOURCE]).toMatchObject({
-            name: 'Orders',
-            method: 'POST',
-            url: 'http://api.test/orders',
-        });
-        expect(notify).toHaveBeenCalledWith(
-            expect.objectContaining({ title: 'Request filled from curl', tone: 'success' }),
-        );
+        expect(curl.undo()).toBe(true);
+        expect(current()).toEqual(PREVIOUS);
+        expect(requestsStore.getState().pendings[RESOURCE]).toBeUndefined();
+        expect(curl.undo()).toBe(false);
     });
 
-    it('tells what did not come in, and the tone turns to a warning', async () => {
-        vi.spyOn(syncBridge.codegen, 'fromCurl').mockResolvedValue(
-            success({
-                ...PARSED,
-                notices: [
-                    { code: 'dataFile', subject: 'a.json' },
-                    { code: 'unsupportedOption', subject: '--proxy' },
-                ],
-            }),
-        );
-        const { notify, paste } = pasteHook();
+    it('leaves the step back to the field once anything else was changed', async () => {
+        answers(PARSED);
 
-        paste('curl x');
+        const curl = pasteHook();
 
-        await waitFor(() => {
-            expect(notify).toHaveBeenCalledTimes(1);
-        });
+        curl.paste(CURL, EMPTY);
+        await filled();
+        requestsStore.getState().setRequest(RESOURCE, { ...PREVIOUS, method: 'DELETE' });
 
-        expect(notify).toHaveBeenCalledWith(
-            expect.objectContaining({
-                detail:
-                    'The body file a.json cannot be read from here; it is left out. ' +
-                    'The option --proxy has no equivalent in Mandor and is ignored.',
-                tone: 'warning',
-            }),
-        );
-    });
-
-    it('goes back to the request it replaced with Undo', async () => {
-        vi.spyOn(syncBridge.codegen, 'fromCurl').mockResolvedValue(success(PARSED));
-        const { notify, paste } = pasteHook();
-
-        paste('curl x');
-
-        await waitFor(() => {
-            expect(notify).toHaveBeenCalledTimes(1);
-        });
-
-        const { action } = notify.mock.calls[0]?.[0] as {
-            action: { label: string; onSelect: () => void };
-        };
-
-        expect(action.label).toBe('Undo');
-
-        action.onSelect();
-
-        expect(requestsStore.getState().requests[RESOURCE]).toEqual(PREVIOUS);
-    });
-
-    it('does not touch the request for a command it cannot read, and says why', async () => {
-        vi.spyOn(syncBridge.codegen, 'fromCurl').mockResolvedValue(
-            success({ kind: 'invalid', reason: 'missingArgument', subject: '-H' }),
-        );
-        const { notify, paste } = pasteHook();
-
-        paste('curl -H');
-
-        await waitFor(() => {
-            expect(notify).toHaveBeenCalledTimes(1);
-        });
-
-        expect(notify).toHaveBeenCalledWith({
-            title: 'The option -H needs a value.',
-            tone: 'warning',
-        });
-        expect(requestsStore.getState().requests[RESOURCE]).toEqual(PREVIOUS);
+        expect(curl.undo()).toBe(false);
+        expect(current()).toMatchObject({ method: 'DELETE' });
     });
 
     it.each([
         [
-            'a refusal of main with the text of its code',
-            () => Promise.resolve(failure('unknown', 'x')),
+            'a command that cannot be read',
+            () =>
+                Promise.resolve(
+                    success<CurlParse>({
+                        kind: 'invalid',
+                        reason: 'missingArgument',
+                        subject: '-H',
+                    }),
+                ),
         ],
-        ['an answer out of contract as an unknown failure', () => Promise.reject(new Error('no'))],
-    ])('tells %s', async (_name, answer) => {
+        ['a command main refused', () => Promise.resolve(failure('unknown', 'x'))],
+    ])('writes %s into the url as text, and a step back undoes it', async (_name, answer) => {
         vi.spyOn(syncBridge.codegen, 'fromCurl').mockImplementation(answer);
-        const { notify, paste } = pasteHook();
 
-        paste('curl x');
+        const curl = pasteHook();
 
-        await waitFor(() => {
-            expect(notify).toHaveBeenCalledWith({
-                title: 'Mandor could not complete the operation.',
-                tone: 'error',
-            });
-        });
-        expect(requestsStore.getState().requests[RESOURCE]).toEqual(PREVIOUS);
+        curl.paste('curl \\\n  -H', { head: 'http://', tail: '/old' });
+        await filled('http://curl \\ -H/old');
+
+        expect(notify).not.toHaveBeenCalled();
+        expect(curl.undo()).toBe(true);
+        expect(current()).toEqual(PREVIOUS);
     });
 
     it('changes nothing when the request was closed while main was reading', async () => {
-        vi.spyOn(syncBridge.codegen, 'fromCurl').mockImplementation(() => {
+        const fromCurl = vi.spyOn(syncBridge.codegen, 'fromCurl').mockImplementation(() => {
             requestsStore.getState().reset();
 
             return Promise.resolve(success(PARSED));
         });
-        const { notify, paste } = pasteHook();
 
-        paste('curl x');
+        pasteHook().paste(CURL, EMPTY);
 
         await waitFor(() => {
-            expect(syncBridge.codegen.fromCurl).toHaveBeenCalledTimes(1);
+            expect(fromCurl).toHaveBeenCalledTimes(1);
         });
         await Promise.resolve();
 
-        expect(requestsStore.getState().requests[RESOURCE]).toBeUndefined();
-        expect(notify).not.toHaveBeenCalled();
+        expect(current()).toBeUndefined();
+    });
+});
+
+/** The bar of the request over the store, wired to the paste the way the panel wires it. */
+function Bar() {
+    const curl = useCurlPaste(RESOURCE);
+    const request = useStore(requestsStore, (state) => state.requests[RESOURCE]);
+
+    return (
+        <RequestBar
+            environment={undefined}
+            onCancel={() => undefined}
+            onPasteText={curl.paste}
+            onSend={() => undefined}
+            onUndo={curl.undo}
+            onUrl={() => undefined}
+            onVariablesChange={() => undefined}
+            resource={RESOURCE}
+            sending={false}
+            url={composeUrlOf(request?.url ?? '', request?.query ?? [])}
+        />
+    );
+}
+
+describe('a step back in the url after a curl', () => {
+    it.each([
+        [
+            'Ctrl+Z',
+            (field: HTMLElement) => {
+                fireEvent.keyDown(field, { key: 'z', ctrlKey: true });
+            },
+        ],
+        [
+            'the Edit menu',
+            () => {
+                applyEditStep('undo');
+            },
+        ],
+    ])('returns the request and shows its address with %s', async (_name, stepBack) => {
+        answers(PARSED);
+        render(<Bar />, { wrapper: Providers });
+
+        const field = screen.getByRole('textbox', { name: 'URL' });
+
+        act(() => {
+            field.focus();
+        });
+        fireEvent.paste(field, { clipboardData: { getData: () => CURL } });
+
+        await waitFor(() => {
+            expect(field.textContent).toBe('http://api.test/orders');
+        });
+
+        act(() => {
+            stepBack(field);
+        });
+
+        expect(current()).toEqual(PREVIOUS);
+        expect(field.textContent).toBe('http://old');
     });
 });

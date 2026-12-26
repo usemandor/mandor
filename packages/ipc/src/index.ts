@@ -47,12 +47,16 @@ export { collectionWriteItemRequestSchema } from './collection/collection-write-
 export { collectionRenameRequestSchema } from './collection/collection-rename.js';
 export { collectionReorderRequestSchema } from './collection/collection-reorder.js';
 export {
+    type CollectionPart,
+    collectionPartRequestSchema,
+    collectionPartResultSchema,
     collectionTreeRequestSchema,
     collectionTreeResultSchema,
 } from './collection/collection-tree.js';
 export {
     collectionSearchRequestSchema,
     collectionSearchResultSchema,
+    type CollectionSearchFound,
     type CollectionSearchHit,
 } from './collection/collection-search.js';
 
@@ -130,31 +134,34 @@ export { exportJsonlRequestSchema, exportJsonlResultSchema } from './export/expo
 export type { ExportRecord, ExportedFile, JsonlExportArea } from './export/export-jsonl.js';
 export { exportOutlineRequestSchema, exportOutlineResultSchema } from './export/export-outline.js';
 export { exportWriteRequestSchema, exportWriteResultSchema } from './export/export-write.js';
+export { exportProgressPushSchema, type ExportProgress } from './export/export-progress.js';
 
+export { importProblemSchema, type ImportProblem } from './import/import-problem.js';
 export {
-    importApplyRequestSchema,
-    type ImportApplyRequest,
-    type ImportApplied,
-    type ImportTarget,
-    importApplyResultSchema,
-} from './import/import-apply.js';
-export { type ImportFile } from './import/import-file.js';
+    IMPORT_ROW_STATES,
+    importRowSchema,
+    importRowsChangedSchema,
+    importRowsResultSchema,
+    type ImportRow,
+    type ImportRowState,
+    type ImportRowsChanged,
+} from './import/import-row.js';
 export {
-    IMPORT_PROGRESS_EVERY,
-    importProgressPushSchema,
-    type ImportProgressPush,
-} from './import/import-progress.js';
-export {
-    importPickRequestSchema,
-    type ImportPicked,
-    importPickResultSchema,
-} from './import/import-pick.js';
-export {
-    importPlanBuildRequestSchema,
-    type ImportPlanBuildRequest,
-    type ImportPlanBuilt,
-    importPlanBuildResultSchema,
-} from './import/import-plan-build.js';
+    importAddRequestSchema,
+    importAddResultSchema,
+    importDoorSchema,
+    importForgetRequestSchema,
+    importRetryRequestSchema,
+    importStartRequestSchema,
+    type ImportAdd,
+    type ImportAddRequest,
+    type ImportAdded,
+    type ImportDoor,
+    type ImportDropped,
+    type ImportForgetRequest,
+    type ImportRetryRequest,
+    type ImportStartRequest,
+} from './import/import-tray.js';
 export type { ImportPlan } from '@mandor/interop-core';
 
 export { type OpenedOrigin } from './origin/opened-origin.js';
@@ -223,6 +230,7 @@ export { workspaceDeleteRequestSchema } from './workspace/workspace-delete.js';
 export {
     workspaceListRequestSchema,
     type ListedWorkspace,
+    type WorkspaceContents,
     workspaceListResultSchema,
 } from './workspace/workspace-list.js';
 export {
@@ -280,6 +288,10 @@ export {
     type ScriptStatus,
     type ScriptsSwitchState,
 } from './script/scripts-approval.js';
+export {
+    scriptsConfigureRequestSchema,
+    type ScriptsConfigureRequest,
+} from './script/scripts-configure.js';
 export {
     SCRIPT_PREVIEW_CHARS,
     scriptsClearVariablesRequestSchema,
@@ -345,6 +357,16 @@ export {
 } from './ws/ws-activity.js';
 export { localEndOf, operationEndOf, type LocalEnd } from './ws/operation-end.js';
 export type { WsArea } from './ws/ws-area.js';
+export {
+    wsActivityConfigureRequestSchema,
+    type WsActivityConfigureRequest,
+} from './ws/ws-activity-configure.js';
+export type { LimitsArea } from './bridge/limits-area.js';
+export {
+    limitsConfigureRequestSchema,
+    type LimitsConfigureRequest,
+} from './limits/limits-configure.js';
+export { largestLimit } from './limits/limit-value.js';
 export { wsCloseRequestSchema, type WsCloseRequest } from './ws/ws-close.js';
 export { wsOpenRequestSchema, type WsOpenRequest } from './ws/ws-open.js';
 export { wsRetryNowRequestSchema, type WsRetryNowRequest } from './ws/ws-retry-now.js';
@@ -385,7 +407,6 @@ export type { RecordArea } from './record/record-area.js';
 
 export {
     BODY_WINDOW_BYTES,
-    FORMAT_BYTES,
     requestBodyReadRequestSchema,
     requestBodyReadResultSchema,
     type BodyWindow,

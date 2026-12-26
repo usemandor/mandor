@@ -35,20 +35,12 @@ beforeEach(() => {
     forgetDocTop(PLACE);
 });
 
-/** The viewer (DocRead): its band (DocBand), its page (DocReadPage) or its empty state (DocEmpty). */
+/** The viewer (DocRead): its page (DocReadPage) or its empty state (DocEmpty). */
 describe('the doc read as a page', () => {
     it('shows the markdown drawn', () => {
         readAt(PLACE);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Guía' })).toBeVisible();
-    });
-
-    it('crosses to the editor from the button of its band', () => {
-        const { onView } = readAt(PLACE);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-
-        expect(onView).toHaveBeenCalledWith({ mode: 'write' });
     });
 
     /**

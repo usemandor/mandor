@@ -80,7 +80,7 @@ export async function writeExampleParts(
 
     patchWindow(itemResource, next);
     // The tree lists the examples under their request, and a write of the window is not one it hears.
-    await loadCollection(parts.workspaceId);
+    await loadCollection(parts.workspaceId, [parts.path]);
 
     return null;
 }

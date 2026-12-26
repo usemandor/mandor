@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { ScriptError } from '@mandor/schema';
+import { sizeNameOf, type ScriptError } from '@mandor/schema';
 import { SCRIPT_LIMITS, workerMessageSchema, type WorkerMessage } from '@mandor/script';
 
 import { startRunDeadline, type RunDeadline } from './run-deadline.js';
@@ -13,10 +13,10 @@ type Done = Extract<WorkerMessage, { kind: 'done' }>;
 
 type Failed = Extract<WorkerMessage, { kind: 'failed' }>;
 
-/** A failure is the script's own error, or the reason main cut the worker. */
 /** Answers the `sendRequest` of a script: the payload it asked for, the answer it reads. */
 export type ScriptSender = (payload: string, signal: AbortSignal) => Promise<string>;
 
+/** A failure is the script's own error, or the reason main cut the worker. */
 export type ScriptOutcome = { ok: true; output: string } | { ok: false; error: ScriptError };
 
 export type RunSettings = {
@@ -32,7 +32,7 @@ export type RunSettings = {
     onSend?: ScriptSender | undefined;
 };
 
-/** How a run ended and whether its worker may take another one: only a clean `done` allows it. */
+/** How a run ended and whether its worker may take another one: only one with no fault allows it. */
 export type Finished = { outcome: ScriptOutcome; reuse: boolean };
 
 type Session = {
@@ -66,7 +66,7 @@ function oversized(session: Session, what: string, text: string): boolean {
         return false;
     }
 
-    violation(session, `the ${what} is bigger than ${String(limit)} bytes`);
+    violation(session, `the ${what} is bigger than ${sizeNameOf(limit)}`);
 
     return true;
 }
@@ -79,7 +79,7 @@ function onFailed(session: Session, message: Failed): void {
 
 function onDone(session: Session, message: Done): void {
     if (!oversized(session, 'output', message.output)) {
-        session.finish({ ok: true, output: message.output }, true);
+        session.finish({ ok: true, output: message.output }, message.fault === undefined);
     }
 }
 
@@ -258,6 +258,8 @@ export function runOnWorker(
             return;
         }
 
-        worker.postMessage({ kind: 'run', runId: session.runId, input });
+        const { runMs, outputBytes } = settings;
+
+        worker.postMessage({ kind: 'run', runId: session.runId, input, runMs, outputBytes });
     });
 }

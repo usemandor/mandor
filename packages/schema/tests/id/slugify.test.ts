@@ -49,17 +49,39 @@ describe('slugify', () => {
 
     it('keeps a suffixed id within the portable file-name limit', () => {
         const name = 'a'.repeat(256);
-        const base = 'a'.repeat(255);
+        const base = 'a'.repeat(250);
 
-        expect(slugify(name, [base])).toBe(`${'a'.repeat(253)}-2`);
+        expect(slugify(name, [base])).toBe(`${'a'.repeat(248)}-2`);
+    });
+
+    /** An id names a `.yaml`, so 250 bytes is what it holds; anything shorter is left as it was. */
+    it.each([
+        [249, 249],
+        [250, 250],
+        [251, 250],
+        [400, 250],
+    ])('keeps a name of %i bytes as an id of %i', (length, kept) => {
+        expect(slugify('a'.repeat(length))).toBe('a'.repeat(kept));
+    });
+
+    it('never cuts a letter of two bytes in half', () => {
+        expect(slugify('ά'.repeat(130))).toBe('ά'.repeat(125));
+    });
+
+    it('tells apart two long names that share what fits', () => {
+        const first = slugify(`${'a'.repeat(300)}-uno`);
+        const second = slugify(`${'a'.repeat(300)}-dos`, [first]);
+
+        expect(first).toBe('a'.repeat(250));
+        expect(second).toBe(`${'a'.repeat(248)}-2`);
     });
 
     /** Linux counts a file name in bytes, and a letter beyond ASCII takes two to four of them. */
     it('keeps an id of wide letters within the bytes of a portable file name', () => {
-        const base = '日'.repeat(85);
+        const base = '日'.repeat(83);
 
         expect(slugify('日'.repeat(100))).toBe(base);
-        expect(slugify('日'.repeat(100), [base])).toBe(`${'日'.repeat(84)}-2`);
+        expect(slugify('日'.repeat(100), [base])).toBe(`${'日'.repeat(82)}-2`);
     });
 
     /** A caller that claims many ids in one place hands the set it keeps: it is read as it is. */

@@ -24,6 +24,6 @@ export const GRAPHQL_OPERATION_HALF: ModuleLoad = () =>
 export const GRAPHQL_SCHEMA_ROW: ModuleLoad = () =>
     import('../../../src/renderer/features/connections/components/dialog/GraphqlSchemaRow.js');
 
-/** The panel of an operation of the collection (`OperationItemKind`). */
-export const OPERATION_PANEL: ModuleLoad = () =>
-    import('../../../src/renderer/features/operations/components/panel/OperationPanel.js');
+/** The sheet of an operation of the collection (`OperationItemKind`). */
+export const OPERATION_SHEET: ModuleLoad = () =>
+    import('../../../src/renderer/features/operations/components/sheet/OperationSheet.js');

@@ -31,6 +31,12 @@ describe('createPlainI18n', () => {
         expect(createPlainI18n('en').t('shell:closeTab')).toBe('Close tab');
     });
 
+    it('says the bytes of a limit by their name, as a window does', () => {
+        expect(createPlainI18n('en').t('requests:dumpHead', { limit: 65_536, total: '2 MB' })).toBe(
+            'Showing the first 64 kB of 2 MB.',
+        );
+    });
+
     it('falls back to the default language for one it does not speak', () => {
         expect(menuOf(createPlainI18n('fr'))('copy')).toBe('Copy');
     });

@@ -2,7 +2,7 @@ import { AddressField } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { CloseIcon, SendIcon } from '@mandor/icons';
 import type { Environment, GraphqlBlock, Variable } from '@mandor/schema';
-import { AddressBar, Button } from '@mandor/ui';
+import { AddressBar, Button, type PasteAround } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import { RequestRunName } from './RequestRunName.js';
@@ -11,8 +11,10 @@ type RequestBarProps = {
     environment: Environment | undefined;
     onCancel: () => void;
     /** Sees a paste into the url before it lands; `true` means it took the text. */
-    onPasteText: (text: string) => boolean;
+    onPasteText: (text: string, around: PasteAround) => boolean;
     onSend: () => void;
+    /** Sees a step back in the url before the field takes it; `true` means it was taken. */
+    onUndo: () => boolean;
     onUrl: (url: string) => void;
     /** The variables the url names and nobody declared, handed over to be declared. */
     onVariablesChange: (variables: readonly Variable[]) => void;
@@ -37,6 +39,7 @@ export function RequestBar({
     onCancel,
     onPasteText,
     onSend,
+    onUndo,
     onUrl,
     onVariablesChange,
     operation,
@@ -58,6 +61,7 @@ export function RequestBar({
                     label={labels('url')}
                     onChange={onUrl}
                     onPasteText={onPasteText}
+                    onUndo={onUndo}
                     onVariablesChange={onVariablesChange}
                     value={url}
                 />

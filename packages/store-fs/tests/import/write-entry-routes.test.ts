@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+    applyImportPlan,
     createCollection,
     createWorkspace,
     writeRepoTree,
@@ -54,13 +55,19 @@ function entryOf(
     };
 }
 
+async function applied(...entries: WritableEntry[]): Promise<void> {
+    await applyImportPlan(root, WORKSPACE, { identity: null, entries });
+}
+
 describe('writing entries on the routes the mapper chose', () => {
     it('writes two items of the same name in a nested folder and orders both', async () => {
         await createCollection(root, WORKSPACE, { id: 'demo', name: 'Demo' });
-        await writeEntry(root, WORKSPACE, entryOf('folder', 'demo/a', 'A'));
-        await writeEntry(root, WORKSPACE, entryOf('folder', 'demo/a/b', 'B'));
-        await writeEntry(root, WORKSPACE, entryOf('item', 'demo/a/b/x', 'X'));
-        await writeEntry(root, WORKSPACE, entryOf('item', 'demo/a/b/x-2', 'X'));
+        await applied(
+            entryOf('folder', 'demo/a', 'A'),
+            entryOf('folder', 'demo/a/b', 'B'),
+            entryOf('item', 'demo/a/b/x', 'X'),
+            entryOf('item', 'demo/a/b/x-2', 'X'),
+        );
 
         expect((await readItem(root, WORKSPACE, 'demo/a/b/x')).name).toBe('X');
         expect((await readItem(root, WORKSPACE, 'demo/a/b/x-2')).name).toBe('X');
@@ -87,8 +94,10 @@ describe('writing entries on the routes the mapper chose', () => {
     });
 
     it('writes two collections of the same name, each on its own id', async () => {
-        await writeEntry(root, WORKSPACE, entryOf('collection', 'pagos', 'Pagos'));
-        await writeEntry(root, WORKSPACE, entryOf('collection', 'k3m9x2q7a4bd', 'Pagos'));
+        await applied(
+            entryOf('collection', 'pagos', 'Pagos'),
+            entryOf('collection', 'k3m9x2q7a4bd', 'Pagos'),
+        );
 
         expect((await readFolderSettings(root, WORKSPACE, 'pagos')).name).toBe('Pagos');
         expect((await readFolderSettings(root, WORKSPACE, 'k3m9x2q7a4bd')).name).toBe('Pagos');

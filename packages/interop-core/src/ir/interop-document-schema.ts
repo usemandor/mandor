@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { degradationSchema } from '../resource/degradation.js';
 
-import { MESSAGE_PAYLOAD_TYPES } from '@mandor/schema';
+import { CONNECTION_TRANSPORTS, MESSAGE_PAYLOAD_TYPES } from '@mandor/schema';
 
 import {
     INTEROP_DIRECTIONS,
@@ -58,6 +58,7 @@ const interopChannelSchema = z
         name: line,
         address: line,
         description: z.string().optional(),
+        servers: z.array(line).optional(),
         extras,
     })
     .strict() satisfies z.ZodType<InteropChannel>;
@@ -80,6 +81,8 @@ const interopOperationSchema = z
         channel: line,
         direction: z.enum(INTEROP_DIRECTIONS),
         message: interopMessageSchema.optional(),
+        transport: z.enum(CONNECTION_TRANSPORTS).optional(),
+        event: line.optional(),
         security: z.array(line),
         http: interopHttpOperationSchema.optional(),
         extras,

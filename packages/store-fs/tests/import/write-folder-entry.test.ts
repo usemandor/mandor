@@ -8,6 +8,7 @@ import { fingerprintOf } from '@mandor/interop-core';
 import type { RequestScripts } from '@mandor/schema';
 
 import {
+    applyImportPlan,
     createCollection,
     createCollectionFolder,
     createWorkspace,
@@ -38,8 +39,12 @@ afterEach(async () => {
 
 describe('writing a folder entry', () => {
     it('creates a nested folder under its parent and not in the root', async () => {
-        await writeFolderEntry(root, WORKSPACE, folderEntry('demo/users', 'Users'));
-        await writeFolderEntry(root, WORKSPACE, folderEntry('demo/users/admin', 'Admin'));
+        const entries = [
+            folderEntry('demo/users', 'Users'),
+            folderEntry('demo/users/admin', 'Admin'),
+        ];
+
+        await applyImportPlan(root, WORKSPACE, { identity: null, entries });
 
         expect((await readFolderSettings(root, WORKSPACE, 'demo/users/admin')).name).toBe('Admin');
         expect(await fileExists(folderFile(root, WORKSPACE, 'users/admin'))).toBe(false);

@@ -1,0 +1,5 @@
+mandor: workspace
+formatVersion: 1.5
+app: sync
+workspace:
+    name: A version that is no whole number

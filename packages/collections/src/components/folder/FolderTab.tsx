@@ -11,7 +11,8 @@ import { nodeAt } from '../../lib/node-at.js';
 /**
  * The tab of a collection or a folder: one section per section the app declared, in their
  * order. The section in sight is the tab's own, kept in the store by the id of the tab; one the
- * app did not declare reads as the first. A group that is gone leaves the tab open and empty.
+ * app did not declare reads as the first. A group that is gone leaves the tab open and says so,
+ * once the tree of its workspace landed.
  */
 export function FolderTab() {
     const messages = useMessages('collections');
@@ -22,15 +23,22 @@ export function FolderTab() {
     );
     const sections = useDeclaredList(folderSectionDeclarations);
     const chosen = useStore(collectionStore, (state) => state.folderSections[tabId]);
+    const read = useStore(collectionStore, (state) => state.treeOf === parts?.workspaceId);
+
+    if (node === null && !read) {
+        return null;
+    }
 
     if (node === null) {
-        return <FolderTabEmpty description={messages('folderGone')} />;
+        return (
+            <FolderTabEmpty description={messages('goneReason')} title={messages('folderGone')} />
+        );
     }
 
     const open = sections.find((section) => section.id === chosen)?.id ?? sections[0]?.id;
 
     if (open === undefined) {
-        return <FolderTabEmpty description={messages('folderNoSections')} />;
+        return <FolderTabEmpty description="" title={messages('folderNoSections')} />;
     }
 
     return (
@@ -61,10 +69,10 @@ export function FolderTab() {
 }
 
 /** The tab with nothing to show: the group is gone, or the app declared no section. */
-function FolderTabEmpty({ description }: { description: string }) {
+function FolderTabEmpty({ description, title }: { description: string; title: string }) {
     return (
         <div className="flex h-full min-h-0 flex-1 flex-col" data-part="folder-tab">
-            <EmptyState description="" icon="folder" title={description} />
+            <EmptyState description={description} icon="folder" title={title} />
         </div>
     );
 }

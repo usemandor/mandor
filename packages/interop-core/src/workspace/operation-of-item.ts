@@ -10,6 +10,7 @@ import {
     type InteropMessage,
     type InteropOperation,
 } from '../ir/interop-document.js';
+import { transportOfItem } from './transport-of-item.js';
 
 /**
  * The body keys this turn claims for typed fields: the envelope's own — kind, name, tags,
@@ -23,6 +24,7 @@ const CLAIMED_BODY_KEYS = new Set([
     'tags',
     'origin',
     'channel',
+    'event',
     'payload',
     'payloadType',
     'schema',
@@ -36,17 +38,20 @@ const CLAIMED_BODY_KEYS = new Set([
  * One message item of the collection as the operation it is, under the channel that groups it.
  * The direction is already Mandor's — the import flipped the document's voice on the way in —
  * and the default is what Mandor sends, the ordinary case of a message somebody wrote to emit.
+ * `payloadSchema` is the name the schema of the item was registered under.
  */
 export function operationOfItem(
     item: CollectionItem,
     channel: string,
     group: string,
+    payloadSchema: string | undefined,
 ): InteropOperation {
     return {
         name: item.name,
         channel,
         direction: directionOf(item),
-        message: messageOf(item),
+        message: messageOf(item, payloadSchema),
+        transport: transportOfItem(item),
         security: securityOf(item),
         group,
         tags: item.tags,
@@ -54,16 +59,14 @@ export function operationOfItem(
     };
 }
 
-function messageOf(item: CollectionItem): InteropMessage | undefined {
+function messageOf(item: CollectionItem, payloadSchema: string | undefined): InteropMessage {
     const payload = stringOf(item.body, 'payload') ?? '';
-    const name = stringOf(item.body, 'messageName') ?? item.name;
-    const schema = stringOf(item.body, 'schema');
 
     return {
-        name,
+        name: stringOf(item.body, 'messageName') ?? item.name,
         payload,
         payloadType: payloadTypeOf(item.body),
-        payloadSchema: schema === undefined || schema === '' ? undefined : name,
+        payloadSchema,
         headers: undefined,
         examples: payload === '' ? [] : [payload],
         extras: extrasOf(item),

@@ -1,9 +1,9 @@
 import { exampleResource, itemPartsOf } from '@mandor/collections';
-import { useMessages } from '@mandor/i18n';
+import { useOffReasons } from '@mandor/i18n';
 import { exampleKeys, type HttpResponse, type SendableBase } from '@mandor/schema';
 import { originName, useKeepTab, useResourceSection } from '@mandor/shell';
-import { useSchemaChecker, useToast } from '@mandor/ui';
-import { keepingStrictness } from '@mandor/validate';
+import { useDraftState, useSchemaChecker } from '@mandor/ui';
+import { keepingStrictness, payloadState } from '@mandor/validate';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
@@ -80,8 +80,7 @@ export function useAnswerSchema(
     request: SendableBase | undefined,
     entry: SendEntry,
 ): AnswerSchema | undefined {
-    const labels = useMessages('requests');
-    const { notify } = useToast();
+    const off = useOffReasons();
     const keep = useKeepTab();
     const [picked, pick] = useResourceSection(resource, '', 'response-example');
     const answers = useAnswers(resource, request, entry);
@@ -94,13 +93,15 @@ export function useAnswerSchema(
             response === undefined || !checked ? [] : (answerVerdict(text, response)?.issues ?? []),
         [checked, response, text],
     );
+    // Only an answer an example stands for is read: the body of any other is never parsed.
+    const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
+    const bodyRead = useDraftState(payloadState, judged, resource);
 
     if (chosen === undefined || response === undefined) {
         return undefined;
     }
 
     const target = chosen.resource;
-    const judged = textOfResponse(response);
 
     function change(next: string): void {
         // A schema typed is no longer a look the next click replaces.
@@ -111,6 +112,7 @@ export function useAnswerSchema(
     return {
         chosen: chosen.key,
         examples: answers.map(({ example, key }) => ({ key, name: example.name })),
+        generateOff: off.body[bodyRead],
         issues,
         judged,
         modelKey: `${target}#schema`,
@@ -119,13 +121,10 @@ export function useAnswerSchema(
         onGenerate: () => {
             const generated = generatedSchema(judged);
 
-            if (generated === null) {
-                notify({ title: labels('responseSchemaNotJson'), tone: 'warning' });
-
-                return;
+            // An answer that is not JSON has its button off.
+            if (generated !== null) {
+                change(keepingStrictness(text, generated));
             }
-
-            change(keepingStrictness(text, generated));
         },
         text,
     };

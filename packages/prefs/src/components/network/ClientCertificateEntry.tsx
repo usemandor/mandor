@@ -83,12 +83,12 @@ export function ClientCertificateEntry({
                     editing.setSecret({ kind: 'certificate', id: certificate.id }, value)
                 }
             />
-            <div className="flex items-center px-pad-control">
+            <div className="flex items-center justify-end px-pad-control">
                 <Button
                     onClick={() => {
                         setRemoving(true);
                     }}
-                    variant="ghost"
+                    variant="secondary"
                 >
                     {translate('preferences:certificateRemove')}
                 </Button>

@@ -5,7 +5,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { leaveWorkspace } from '../src/leave-workspace.js';
 
-const ORDERS = { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null } as const;
+const ORDERS = {
+    id: 'orders',
+    kind: 'async',
+    name: 'Orders',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 function itemIn(workspace: string, path: string): string {
     return formatResourceUri({ scope: 'workspace', repo: 'local', workspace, kind: 'item', path });

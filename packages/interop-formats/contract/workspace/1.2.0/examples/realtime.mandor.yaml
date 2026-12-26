@@ -1,0 +1,627 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+  name: Pasarela completa
+  auth: &a7
+    type: bearer
+    token: "{{token}}"
+    prefix: Token
+environments:
+  - id: produccion
+    name: Producción
+    variables:
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+      - name: sala
+        value: general
+        enabled: true
+        secret: false
+      - name: vieja
+        value: no
+        enabled: false
+        secret: false
+  - id: pruebas
+    name: Pruebas
+    variables:
+      - name: sala
+        value: pruebas
+        enabled: true
+        secret: false
+collections:
+  - name: Pedidos
+    description: |-
+      Todo lo de los pedidos.
+
+      Con **markdown**.
+    variables:
+      - name: baseUrl
+        value: https://api.pasarela.test
+        enabled: true
+        secret: false
+      - name: version
+        value: v2
+        enabled: false
+        secret: false
+    scripts:
+      onBeforeRequest:
+        source: mandor.variables.set('inicio', Date.now());
+        enabled: true
+      onResponse:
+        source: // colección, después
+        enabled: false
+    folders:
+      - name: Entrantes
+        description: Nivel uno.
+        variables:
+          - name: nivelUno
+            value: "1"
+            enabled: true
+            secret: false
+        scripts:
+          onBeforeRequest:
+            source: // nivel uno, antes
+            enabled: true
+        folders:
+          - name: Salientes
+            description: Nivel dos.
+            variables:
+              - name: sala
+                value: a
+                enabled: true
+                secret: false
+              - name: salaVieja
+                value: b
+                enabled: false
+                secret: false
+            scripts:
+              onResponse:
+                source: // nivel dos, después
+                enabled: true
+            folders:
+              - name: Archivo
+                description: Nivel tres.
+                variables:
+                  - name: limite
+                    value: "5"
+                    enabled: true
+                    secret: false
+                scripts:
+                  onBeforeRequest:
+                    source: // nivel tres, antes
+                    enabled: false
+                  onResponse:
+                    source: // nivel tres, después
+                    enabled: false
+                items:
+                  - kind: message
+                    name: antiguo
+                    body:
+                      channel: pedidos
+                      payload: "{}"
+                      payloadType: json
+            items:
+              - kind: operation
+                name: estado
+                body:
+                  graphql:
+                    query: "{ estado }"
+                    variables: ""
+            sequence:
+              - item
+              - folder
+        items:
+          - kind: operation
+            name: contar
+            tags:
+              - vivo
+            body:
+              graphql:
+                query: "subscription Contar($hasta: Int!) { count(to: $hasta) }"
+                variables: '{ "hasta": 3 }'
+                operationName: Contar
+              description: Cuenta hasta tres.
+    items:
+      - kind: message
+        name: registrar-pedido
+        tags:
+          - pedidos
+          - escritura
+        body:
+          channel: pedidos
+          payload: '{"id":1,"cliente":"Ñandú"}'
+          payloadType: json
+          description: |-
+            Registra un pedido.
+
+            Con **markdown**.
+          schema: |-
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+      - kind: message
+        name: saludo
+        body:
+          channel: pedidos
+          payload: hola, ñandú
+          payloadType: text
+      - kind: message
+        name: imagen
+        tags:
+          - binario
+        body:
+          channel: pedidos
+          payload: iVBORw0KGgo=
+          payloadType: binary
+      - kind: socketio
+        name: anunciar-pedido
+        tags:
+          - vivo
+        body:
+          event: pedido:nuevo
+          payload: '{"id":1}'
+          payloadType: json
+          description: Anuncia el pedido.
+          schema: '{"type":"object"}'
+          expectAck:
+            enabled: true
+            timeoutMs: 2500
+      - kind: socketio
+        name: saludar
+        body:
+          payload: hola
+          payloadType: text
+          expectAck:
+            enabled: false
+            timeoutMs: 1000
+    sequence:
+      - item
+      - folder
+      - item
+      - item
+      - item
+      - item
+  - name: Avisos
+    items:
+      - kind: message
+        name: aviso
+        body:
+          channel: pedidos
+          payload: hay pedidos
+          payloadType: text
+docs:
+  - name: leeme.md
+    title: Léeme de la pasarela
+    text: |
+      ---
+      title: Léeme de la pasarela
+      ---
+      # Pasarela
+
+      Notas con acentos y `código`.
+  - name: guia-de-uso.md
+    title: guia-de-uso
+    text: |
+      # Guía
+
+      1. Uno
+      2. Dos
+connections:
+  - id: ws-completa
+    name: Conexión ws-completa
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: &a1
+      - key: h-simple
+        value: uno
+        enabled: true
+      - key: h-apagada
+        value: dos
+        enabled: false
+      - key: h-texto
+        value: "{{valor}}"
+        enabled: false
+        schema: '{"type":"string"}'
+        required: true
+        description: "Lo que dice h-texto, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: string
+      - key: h-entero
+        value: "{{valor}}"
+        enabled: true
+        schema: '{"type":"integer"}'
+        required: true
+        description: "Lo que dice h-entero, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: integer
+      - key: h-numero
+        value: "{{valor}}"
+        enabled: false
+        schema: '{"type":"number"}'
+        required: true
+        description: "Lo que dice h-numero, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: number
+      - key: h-booleano
+        value: "{{valor}}"
+        enabled: false
+        schema: '{"type":"boolean"}'
+        required: false
+        description: "Lo que dice h-booleano, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: boolean
+      - key: Authorization
+        value: Bearer {{token}}
+        enabled: true
+    environmentId: produccion
+    params: &a2
+      - key: p-simple
+        value: uno
+        enabled: true
+      - key: p-apagada
+        value: dos
+        enabled: false
+      - key: p-texto
+        value: "{{valor}}"
+        enabled: false
+        schema: '{"type":"string"}'
+        required: true
+        description: "Lo que dice p-texto, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: string
+      - key: p-entero
+        value: "{{valor}}"
+        enabled: true
+        schema: '{"type":"integer"}'
+        required: true
+        description: "Lo que dice p-entero, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: integer
+      - key: p-numero
+        value: "{{valor}}"
+        enabled: false
+        schema: '{"type":"number"}'
+        required: true
+        description: "Lo que dice p-numero, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: number
+      - key: p-booleano
+        value: "{{valor}}"
+        enabled: false
+        schema: '{"type":"boolean"}'
+        required: false
+        description: "Lo que dice p-booleano, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: boolean
+      - key: sala
+        value: "{{valor}}"
+        enabled: true
+        schema: '{"type":"string"}'
+        required: true
+        description: "Lo que dice sala, con ñ y acentos: ¿qué más?"
+        meta:
+          default: "1"
+          deprecated: true
+          enumValues: 1,2,3
+          max: "9"
+          min: "0"
+          required: false
+          type: string
+    description: |-
+      Lo que hace esta conexión.
+
+      Con **markdown** y ñandúes.
+    autoConnect: true
+    retry: &a3
+      attempts: 3
+      enabled: false
+      initialWaitMs: 250
+      maximumWaitMs: 4000
+      spread: 0.5
+    keepalive: &a4
+      enabled: false
+      intervalMs: 15000
+      pongTimeoutMs: 5000
+    handshake: &a5
+      timeoutMs: 8000
+      encodeUrl: false
+    scripts: &a6
+      onBeforeConnect:
+        source: mandor.variables.set('inicio', Date.now());
+        enabled: true
+      onConnect:
+        source: // al conectar
+        enabled: false
+      onMessage:
+        source: // en cada mensaje
+        enabled: true
+    websocket:
+      maximumMessageSizeKiB: 2048
+      subprotocols:
+        - json
+        - v2.chat
+      verifyCertificate: false
+    auth:
+      inherit: true
+  - id: sio-websocket
+    name: Conexión sio-websocket
+    transport: socketio
+    url: https://api.pasarela.test
+    headers: *a1
+    environmentId: produccion
+    params: *a2
+    description: |-
+      Lo que hace esta conexión.
+
+      Con **markdown** y ñandúes.
+    autoConnect: true
+    retry: *a3
+    keepalive: *a4
+    handshake: *a5
+    scripts: *a6
+    socketio:
+      namespace: /admin
+      enginePath: /ws-motor
+      engineTransport: websocket-only
+      auth:
+        token: "{{token}}"
+        usuario: ana
+      disabledAuth:
+        viejo: x
+      ackTimeoutMs: 5000
+      version: v4
+      maximumMessageSizeKiB: 512
+    auth:
+      type: none
+  - id: gql-transport
+    name: Conexión gql-transport
+    transport: graphql
+    url: wss://api.pasarela.test/graphql
+    headers: *a1
+    environmentId: produccion
+    params: *a2
+    description: |-
+      Lo que hace esta conexión.
+
+      Con **markdown** y ñandúes.
+    autoConnect: true
+    retry: *a3
+    keepalive: *a4
+    handshake: *a5
+    scripts: *a6
+    graphql:
+      protocol: graphql-transport-ws
+      connectionParams: '{"token":"{{token}}"}'
+      ackTimeoutMs: 4000
+      schema: pasarela
+    auth:
+      type: basic
+      username: ana
+      password: "{{clave}}"
+  - id: ws-bearer
+    name: Conexión ws-bearer
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: []
+    environmentId: null
+    auth: *a7
+  - id: sio-polling
+    name: Conexión sio-polling
+    transport: socketio
+    url: https://api.pasarela.test
+    headers: []
+    environmentId: null
+    socketio:
+      namespace: /admin
+      enginePath: /ws-motor
+      engineTransport: polling-only
+      auth:
+        token: "{{token}}"
+        usuario: ana
+      disabledAuth:
+        viejo: x
+      ackTimeoutMs: 5000
+      version: v2
+      maximumMessageSizeKiB: 512
+    auth:
+      type: apikey
+      name: X-Api-Key
+      value: "{{apiKey}}"
+      in: header
+  - id: gql-ws
+    name: Conexión gql-ws
+    transport: graphql
+    url: wss://api.pasarela.test/graphql
+    headers: []
+    environmentId: null
+    graphql:
+      protocol: graphql-ws
+      connectionParams: '{"token":"{{token}}"}'
+      ackTimeoutMs: 4000
+      schema: pasarela
+    auth:
+      type: apikey
+      name: api_key
+      value: "{{apiKey}}"
+      in: query
+  - id: ws-cookie
+    name: Conexión ws-cookie
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: []
+    environmentId: null
+    auth:
+      type: apikey
+      name: sesion
+      value: "{{apiKey}}"
+      in: cookie
+  - id: sio-upgrade
+    name: Conexión sio-upgrade
+    transport: socketio
+    url: https://api.pasarela.test
+    headers: []
+    environmentId: null
+    socketio:
+      namespace: /admin
+      enginePath: /ws-motor
+      engineTransport: polling-then-upgrade
+      auth:
+        token: "{{token}}"
+        usuario: ana
+      disabledAuth:
+        viejo: x
+      ackTimeoutMs: 5000
+      version: v4
+      maximumMessageSizeKiB: 512
+    auth:
+      type: apikey
+      name: clave
+      value: "{{apiKey}}"
+      in: subprotocol
+  - id: gql-auto
+    name: Conexión gql-auto
+    transport: graphql
+    url: wss://api.pasarela.test/graphql
+    headers: []
+    environmentId: null
+    graphql:
+      protocol: auto
+      connectionParams: '{"token":"{{token}}"}'
+      ackTimeoutMs: 4000
+      schema: pasarela
+    auth:
+      type: digest
+      username: ana
+      password: "{{clave}}"
+  - id: ws-aws
+    name: Conexión ws-aws
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: []
+    environmentId: null
+    auth:
+      type: awsv4
+      accessKeyId: "{{awsId}}"
+      secretAccessKey: "{{awsSecreto}}"
+      region: eu-west-1
+      service: execute-api
+      sessionToken: "{{awsSesion}}"
+  - id: ws-oauth-basic
+    name: Conexión ws-oauth-basic
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: []
+    environmentId: null
+    auth:
+      type: oauth2-client-credentials
+      tokenUrl: https://auth.test/token
+      clientId: cliente
+      clientSecret: "{{clienteSecreto}}"
+      clientAuth: basic
+      scope: leer escribir
+      audience: https://api.test
+  - id: ws-oauth-body
+    name: Conexión ws-oauth-body
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: []
+    environmentId: null
+    auth:
+      type: oauth2-client-credentials
+      tokenUrl: https://auth.test/token
+      clientId: cliente
+      clientSecret: "{{clienteSecreto}}"
+      clientAuth: body
+  - id: ws-oauth-pkce
+    name: Conexión ws-oauth-pkce
+    transport: websocket
+    url: wss://api.pasarela.test/ws
+    headers: []
+    environmentId: null
+    auth:
+      type: oauth2-code-pkce
+      authorizationUrl: https://auth.test/authorize
+      tokenUrl: https://auth.test/token
+      clientId: app
+      clientSecret: "{{appSecreto}}"
+      scope: openid perfil
+      redirectPort: 8123
+globals:
+  - name: region
+    value: eu
+    enabled: true
+    secret: false
+  - name: zona
+    value: oeste
+    enabled: false
+    secret: false
+  - name: globalSecreto
+    value: ""
+    enabled: true
+    secret: true
+graphqlSchemas:
+  - id: pasarela
+    name: Pasarela
+    sdl: |
+      type Subscription {
+        count(to: Int!): Int!
+      }
+
+      type Query {
+        estado: String
+      }

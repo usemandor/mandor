@@ -53,6 +53,17 @@ describe('the sections of a request of HTTP (HttpSections)', () => {
         expect(screen.getByRole('tab', { name: 'Doc' })).toBeVisible();
     });
 
+    /** The doc and its rail stand in the box the body editor does: no air of a section around. */
+    it('draws the doc edge to edge, with its rail beside it', async () => {
+        draw();
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Doc' }));
+
+        const rail = await screen.findByRole('toolbar', { name: 'Editor actions' });
+
+        expect(rail.closest('[data-part="request-description"]')).not.toBeNull();
+        expect(rail.closest('[data-part="request-section-body"]')).toBeNull();
+    });
+
     it('remembers the section under the resource, not under the tab strip', () => {
         draw();
 

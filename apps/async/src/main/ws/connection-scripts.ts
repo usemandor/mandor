@@ -1,9 +1,9 @@
 import {
     answerRedactor,
+    chainSenderOf,
     type ChainResult,
     type ChainSnapshot,
     environmentScope,
-    newScriptSender,
     runChain,
     scriptPlaceOf,
     variableScopeOf,
@@ -172,12 +172,7 @@ async function runEvent(deps: EventRunDeps, run: EventRun, source: string): Prom
             signal: run.signal,
             place: at,
             secretNames: scope.secretNames,
-            send: SENDS_REQUESTS[run.event]
-                ? newScriptSender({
-                      networkFor: deps.networkFor,
-                      hide: (text) => answerRedactor()(text),
-                  })
-                : undefined,
+            send: SENDS_REQUESTS[run.event] ? chainSenderOf(deps) : undefined,
         },
         { ...deps.scripts, variables: deps.scriptVariables, logger: deps.logger },
     );

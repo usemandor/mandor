@@ -5,6 +5,7 @@ import {
     type FieldVariant,
     Input,
     insertPlainText,
+    type PasteAround,
     placeCaretAt,
     type PopoverAnchor,
 } from '@mandor/ui';
@@ -45,7 +46,9 @@ type VariableInputProps = {
     onKeyDown?: ((event: KeyboardEvent<HTMLSpanElement>) => void) | undefined;
     onVariablesChange: (variables: readonly Variable[]) => void;
     /** Sees a paste before it lands; `true` means it took the text and nothing is inserted. */
-    onPasteText?: ((text: string) => boolean) | undefined;
+    onPasteText?: ((text: string, around: PasteAround) => boolean) | undefined;
+    /** Sees a step back before the field takes it; `true` means the owner took it. */
+    onUndo?: (() => boolean) | undefined;
     placeholder?: string | undefined;
     /** How much of a box the line draws: none when the owner already draws one around it. */
     variant?: FieldVariant | undefined;
@@ -82,6 +85,7 @@ export function VariableInput({
     onKeyDown,
     onVariablesChange,
     onPasteText,
+    onUndo,
     placeholder,
     variant = 'text',
     value,
@@ -194,6 +198,7 @@ export function VariableInput({
                 onValueChange={onValueChangeIn}
                 onKeyDown={onKeyDownIn}
                 onPasteText={onPasteText}
+                onUndo={onUndo}
                 placeholder={placeholder}
                 segments={fieldSegments(value, scope)}
                 variant={variant}

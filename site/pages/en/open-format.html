@@ -61,24 +61,24 @@ collections: []</code></pre>
             </p>
             <ul>
                 <li>
-                    <a href="{{site}}schemas/workspace/1.1.1/examples/request.mandor.yaml"
+                    <a href="{{site}}schemas/workspace/1.2.0/examples/request.mandor.yaml"
                         >A Mandor Request workspace</a
                     >
                 </li>
                 <li>
-                    <a href="{{site}}schemas/workspace/1.1.1/examples/realtime.mandor.yaml"
+                    <a href="{{site}}schemas/workspace/1.2.0/examples/realtime.mandor.yaml"
                         >A Mandor Realtime workspace</a
                     >
                 </li>
             </ul>
             <p>
                 The schema is
-                <a href="{{site}}schemas/workspace/1.1.1/workspace.schema.json"
+                <a href="{{site}}schemas/workspace/1.2.0/workspace.schema.json"
                     ><code>workspace.schema.json</code></a
                 >, a JSON Schema draft 7 with a branch for each app. The files a reader must accept
                 and the ones it must refuse sit next to it, in the <code>conformance</code> folder,
                 and
-                <a href="{{site}}schemas/workspace/1.1.1/conformance/cases.json"
+                <a href="{{site}}schemas/workspace/1.2.0/conformance/cases.json"
                     ><code>cases.json</code></a
                 >
                 says what each one is; the few marked <code>schemaCannotSay</code> break a rule a
@@ -105,7 +105,7 @@ collections: []</code></pre>
                 To have an editor check the file as you type, point it at the published schema. With
                 the YAML extension of VS Code, a comment on the first line does it:
             </p>
-            <pre><code># yaml-language-server: $schema={{site}}schemas/workspace/1.1.1/workspace.schema.json</code></pre>
+            <pre><code># yaml-language-server: $schema={{site}}schemas/workspace/1.2.0/workspace.schema.json</code></pre>
             <p>
                 A schema cannot say everything. These rules are checked by
                 <code>mandor validate</code> and by the apps, not by an editor:
@@ -154,7 +154,7 @@ collections: []</code></pre>
                         </td>
                         <td>
                             A patch corrects a description or an example, a minor adds an optional
-                            key, a major is a new format.
+                            key or a kind of item, a major is a new format.
                         </td>
                     </tr>
                     <tr>
@@ -168,8 +168,10 @@ collections: []</code></pre>
                 A revision that has been published is never edited: its files stay at their address
                 byte for byte, and a change is a new revision at a new address. Revision
                 <code>1.0.0</code> is the first; <code>1.1.0</code> adds the optional key
-                <code>encodeUrl</code>; <code>1.1.1</code>, the newest, refuses an id repeated in
-                its list, without telling upper from lower case.
+                <code>encodeUrl</code>; <code>1.1.1</code> refuses an id repeated in its list,
+                without telling upper from lower case; <code>1.2.0</code>, the newest, adds the
+                <code>socketio</code> kind of item, a message of Socket.IO, which a reader of 1.1.x
+                refuses.
             </p>
         </section>
 

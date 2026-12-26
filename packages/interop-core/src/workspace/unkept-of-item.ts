@@ -7,6 +7,7 @@ import {
     REQUEST_ITEM_KIND,
     requestItemBody,
     sendableItemOf,
+    SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -18,6 +19,7 @@ import {
     type UnkeptLevels,
     type UnkeptOfRequest,
 } from './unkept-parts.js';
+import { messageLossesOf, socketIoLossesOf } from './unkept-of-message.js';
 
 /**
  * What a row needs to know of a request. A request that does not read is not the outline's to
@@ -34,13 +36,6 @@ const requestPartsSchema = z.object({
         .catch([]),
     settings: z.record(z.string(), z.unknown()).default({}).catch({}),
     scripts: z.record(z.string(), z.unknown()).default({}).catch({}),
-});
-
-const messagePartsSchema = z.object({
-    channel: z.string().default('').catch(''),
-    description: z.string().default('').catch(''),
-    schema: z.string().default('').catch(''),
-    expectAck: z.unknown().optional(),
 });
 
 function settingsLossOf(settings: Record<string, unknown>, unkept: UnkeptLevels): OutlineLoss[] {
@@ -129,24 +124,11 @@ function requestLossesOf(item: CollectionItem, unkept: UnkeptLevels): (OutlineLo
     ];
 }
 
-function messageLossesOf(item: CollectionItem, unkept: UnkeptLevels): (OutlineLoss | undefined)[] {
-    const { channel, description, schema, expectAck } = messagePartsSchema.parse(item.body);
-    const hasDetails = [channel, description, schema].some((text) => text !== '');
-
-    const addressed = channel !== '' && channel !== item.name;
-
-    return [
-        unkept.message?.byName,
-        ...(addressed ? [unkept.message?.named] : []),
-        ...(expectAck === undefined ? [] : [unkept.message?.acknowledgement]),
-        ...(hasDetails || expectAck !== undefined ? [unkept.message?.details] : []),
-    ];
-}
-
 const LOSSES = new Map([
     [REQUEST_ITEM_KIND, requestLossesOf],
     [GRAPHQL_REQUEST_ITEM_KIND, requestLossesOf],
     [MESSAGE_ITEM_KIND, messageLossesOf],
+    [SOCKETIO_MESSAGE_ITEM_KIND, socketIoLossesOf],
 ]);
 
 /** What the format loses of this item, the row's to say; the item still leaves. */

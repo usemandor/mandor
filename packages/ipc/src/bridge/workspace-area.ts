@@ -11,7 +11,7 @@ import type { Empty, Result } from '../result/result.js';
  * the app it hosts— and no channel names the directory the workspace lives in.
  */
 export type WorkspaceArea = {
-    create: (input: WorkspaceCreateRequest) => Promise<Result<Workspace>>;
+    create: (input: WorkspaceCreateRequest) => Promise<Result<ListedWorkspace>>;
     /** Removes one workspace and its contents; the renderer confirms by name before asking. */
     delete: (input: WorkspaceDeleteRequest) => Promise<Result<Empty>>;
     list: () => Promise<Result<ListedWorkspace[]>>;

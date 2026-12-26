@@ -26,6 +26,11 @@ export function mandorDir(root: string): string {
     return join(root, PRIVATE_DIR);
 }
 
+/** Where imports are put together before they land, inside the private directory. */
+export function importStagesDir(root: string): string {
+    return join(mandorDir(root), 'import');
+}
+
 /** Path of the workspaces container. */
 export function workspacesDir(root: string): string {
     return join(root, WORKSPACES_DIR);

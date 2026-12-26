@@ -28,14 +28,18 @@ export function WorkspaceMenu({ onManage }: WorkspaceMenuProps) {
     );
 
     return (
-        <Menu>
+        <Menu checkable>
             <MenuButton
                 icon="workspace"
                 label={active === undefined ? messages('none') : active.name}
                 variant="ghost"
             />
             <MenuContent>
-                <WorkspaceLines onChoose={setActiveWorkspace} workspaces={workspaces} />
+                <WorkspaceLines
+                    activeId={activeWorkspaceId}
+                    onChoose={setActiveWorkspace}
+                    workspaces={workspaces}
+                />
                 <MenuItem onSelect={onManage}>
                     <SettingsIcon />
                     {messages('manage')}
@@ -46,12 +50,16 @@ export function WorkspaceMenu({ onManage }: WorkspaceMenuProps) {
 }
 
 type WorkspaceLinesProps = {
+    activeId: string | null;
     onChoose: (id: string) => void;
     workspaces: readonly { id: string; name: string }[];
 };
 
-/** One line per workspace, parted from managing them; with none, no line parts nothing. */
-function WorkspaceLines({ onChoose, workspaces }: WorkspaceLinesProps) {
+/**
+ * One line per workspace, the open one marked, parted from managing them; with none, no line parts
+ * nothing.
+ */
+function WorkspaceLines({ activeId, onChoose, workspaces }: WorkspaceLinesProps) {
     if (workspaces.length === 0) {
         return null;
     }
@@ -60,6 +68,7 @@ function WorkspaceLines({ onChoose, workspaces }: WorkspaceLinesProps) {
         <>
             {workspaces.map((workspace) => (
                 <MenuItem
+                    checked={workspace.id === activeId}
                     key={workspace.id}
                     onSelect={() => {
                         onChoose(workspace.id);

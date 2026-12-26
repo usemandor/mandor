@@ -5,16 +5,16 @@ import { TextDirection, useEditorRailSide } from '../../../src/index.js';
 import { OnSide } from './on-side.js';
 
 function Probe() {
-    const { farEdge, side, towardEditor } = useEditorRailSide();
+    const { barEdge, side, towardEditor } = useEditorRailSide();
 
-    return <output>{`${side}>${towardEditor}>${farEdge}`}</output>;
+    return <output>{`${side}>${towardEditor}>${barEdge}`}</output>;
 }
 
 describe('the side a rail stands on', () => {
     it('is the right when nobody says otherwise, and layers open to the left', () => {
         render(<Probe />);
 
-        expect(screen.getByRole('status')).toHaveTextContent('right>left>start');
+        expect(screen.getByRole('status')).toHaveTextContent('right>left>end');
     });
 
     it('opens layers toward the editor, which is the opposite edge', () => {
@@ -24,10 +24,10 @@ describe('the side a rail stands on', () => {
             </OnSide>,
         );
 
-        expect(screen.getByRole('status')).toHaveTextContent('left>right>end');
+        expect(screen.getByRole('status')).toHaveTextContent('left>right>start');
     });
 
-    it('names the far edge by the way the text runs, because left and right are physical', () => {
+    it('names the edge of the bar by the way the text runs, because left and right are physical', () => {
         render(
             <TextDirection dir="rtl">
                 <OnSide side="right">
@@ -36,6 +36,6 @@ describe('the side a rail stands on', () => {
             </TextDirection>,
         );
 
-        expect(screen.getByRole('status')).toHaveTextContent('right>left>end');
+        expect(screen.getByRole('status')).toHaveTextContent('right>left>start');
     });
 });

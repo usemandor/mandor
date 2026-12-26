@@ -159,14 +159,20 @@ export {
 export { type Globals, globalsSchema, parseGlobals } from './globals/globals-schema.js';
 export { REPO_FORMAT } from './repo/repo-format.js';
 
+export { fitsFileName } from './id/fits-file-name.js';
 export { IdError } from './id/id-error.js';
 export { assertSegment, segmentsOf } from './id/path-id.js';
+export { MAX_SEGMENT_LENGTH } from './id/segment.js';
 export { SEGMENT } from './id/segment-pattern.js';
 export { freeName } from './id/free-name.js';
 export { newId } from './id/new-id.js';
 export { slugify } from './id/slugify.js';
+export { withinBytes } from './id/within-bytes.js';
 
 export { createMessageItem } from './message/create-message-item.js';
+export { createSocketIoMessageItem } from './message/create-socketio-message-item.js';
+export { keysLeftByRetype } from './message/keys-left-by-retype.js';
+export { eventOfMessage, ownEventOf } from './message/event-of-message.js';
 export { messageItemBody } from './message/message-item-body.js';
 export { messageItemSchema } from './message/message-item-schema.js';
 export { MESSAGE_ITEM_KIND } from './message/message-item-kind.js';
@@ -177,6 +183,11 @@ export {
     type MessagePayloadType,
 } from './message/message-payload-type.js';
 export { parseMessageItem } from './message/parse-message-item.js';
+export { parseSocketIoMessageItem } from './message/parse-socketio-message-item.js';
+export { socketIoMessageItemBody } from './message/socketio-message-item-body.js';
+export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
+export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';
+export type { SocketIoMessageItem } from './message/socketio-message-item.js';
 export { createOperationItem } from './operation/create-operation-item.js';
 export { operationItemBody } from './operation/operation-item-body.js';
 export { OPERATION_ITEM_KIND } from './operation/operation-item-kind.js';
@@ -342,6 +353,8 @@ export {
     type LanguageDirection,
 } from './preference/interface-languages.js';
 export { PREFERENCE_DEFINITIONS } from './preference/preference-definitions.js';
+export { LIMIT_PREFERENCES } from './preference/limit-preferences.js';
+export { KIB_BYTES, MIB_BYTES, sizeNameOf } from './preference/size-name.js';
 export { THEME_IDS, type ThemeId } from './preference/theme-id.js';
 export {
     resolvePreferenceValues,
@@ -363,6 +376,7 @@ export {
 export { OriginUrlError } from './origin/origin-url-error.js';
 export { isOriginUrl, splitOriginUrl } from './origin/origin-url.js';
 
+export { originSegment } from './resource/origin-segment.js';
 export { formatResourceUri } from './resource/format-resource-uri.js';
 export { parseResourceUri } from './resource/parse-resource-uri.js';
 export { resourceUriSchema } from './resource/resource-uri-schema.js';
@@ -387,7 +401,7 @@ export {
 export { byName } from './fields/by-name.js';
 export { effectiveEnvironment } from './workspace/effective-environment.js';
 export type { Workspace } from './workspace/workspace.js';
-export type { WorkspaceKind } from './workspace/workspace-kinds.js';
+export { WORKSPACE_KINDS, type WorkspaceKind } from './workspace/workspace-kinds.js';
 
 export { decodedEscapes, literalEscapes } from './escape/percent-escapes.js';
 

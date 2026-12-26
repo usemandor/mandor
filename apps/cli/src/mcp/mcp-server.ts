@@ -11,6 +11,7 @@ import type { McpContext } from './mcp-context.js';
 import { registerMessageTools } from './message-tools.js';
 import { registerOperationTools } from './operation-tools.js';
 import { registerRequestTools } from './request-tools.js';
+import { registerSocketIoMessageTools } from './socketio-message-tools.js';
 import { registerWorkspaceReadTools } from './workspace-read-tools.js';
 
 /** What the agent is told once, when it connects: how the tools fit together. */
@@ -54,6 +55,7 @@ export function mandorMcpServer(context: McpContext): McpServer {
     registerRequestTools(server, context);
     registerGraphqlRequestTools(server, context);
     registerMessageTools(server, context);
+    registerSocketIoMessageTools(server, context);
     registerOperationTools(server, context);
     registerConnectionTools(server, context);
     registerDeleteTool(server, context);

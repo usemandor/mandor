@@ -7,6 +7,7 @@ export { systemSaveDialog } from './export/system-save-dialog.js';
 export { failureOf } from './ipc/failure-of.js';
 export { rootedHandler } from './ipc/rooted-handler.js';
 export { checkedRequest, type ToldAt } from './ipc/checked-request.js';
+export { limitsInForce, schemaBytesInForce } from './limits/limits-in-force.js';
 export { activeRepo } from './origin/active-repo.js';
 export { flushAllCommits } from './repo/commit-scheduler.js';
 export { nameOnDisk } from './repo/name-on-disk.js';
@@ -22,6 +23,6 @@ export { systemNetworkFor } from './network/system-network-for.js';
 export { systemOAuthAccess } from './auth/oauth/system-oauth-access.js';
 
 export { reportUnreadable, type UnreadableDeps } from './notice/unreadable-files.js';
-export type { AppHandlerContext, AppHandlers } from './runtime/register-handlers.js';
+export type { AppHandlerContext, AppHandlers } from './runtime/handler-deps.js';
 export { failToStart } from './runtime/fail-to-start.js';
 export { startHost, type StartHostConfig } from './runtime/start-host.js';

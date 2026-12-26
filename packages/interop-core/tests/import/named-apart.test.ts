@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { namedApart } from '../../src/import/named-apart.js';
+import { firstNameThat, namedApart } from '../../src/import/named-apart.js';
 
 describe('namedApart', () => {
     it('keeps the names that already differ', () => {
@@ -19,5 +19,19 @@ describe('namedApart', () => {
         const named = namedApart([{ name: ' ', size: 1 }], 'Format');
 
         expect(named).toEqual([{ name: 'Format', size: 1 }]);
+    });
+});
+
+describe('firstNameThat', () => {
+    it('is the name itself when it suits, and the first number that does when it does not', () => {
+        const taken = ['ping', 'ping (2)'];
+
+        expect(firstNameThat('pong', (each) => !taken.includes(each))).toBe('pong');
+        expect(firstNameThat('ping', (each) => !taken.includes(each))).toBe('ping (3)');
+    });
+
+    it('is never the one name an object does not hold as a key', () => {
+        expect(firstNameThat('__proto__')).toBe('__proto__ (2)');
+        expect(firstNameThat('constructor')).toBe('constructor');
     });
 });

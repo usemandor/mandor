@@ -22,13 +22,16 @@ export const SCRIPT_LIMITS = {
     workerIdleMs: 30_000,
     sendRequestsPerRun: 10,
     sendRequestMs: 10_000,
-    sendRequestBytes: MIB,
     socketSendsPerRun: 10,
     socketSendsPerSecond: 100,
     messageQueue: 100,
     messageQueueBytes: 8 * MIB,
+    /** A body a script reads, writes or sends, and the answer of a `sendRequest`. */
     payloadBytes: 2 * MIB,
-    outputBytes: MIB,
+    /** Everything one run hands over, as JSON: a body with room to escape it, and its console. */
+    outputBytes: 5 * MIB,
+    /** Console and cases of one run, and the texts of the skipped scripts of a chain. */
+    consoleBytes: MIB,
     lineBytes: 4 * KIB,
     variables: 200,
     variableBytes: 64 * KIB,

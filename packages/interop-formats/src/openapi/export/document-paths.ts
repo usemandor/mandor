@@ -1,17 +1,17 @@
-import type {
-    InteropDocument,
-    InteropHttpOperation,
-    InteropOperation,
-    InteropParameter,
-    InteropParameterPlace,
-    InteropRequestBody,
+import {
+    type InteropDocument,
+    type InteropHttpOperation,
+    type InteropOperation,
+    type InteropParameter,
+    type InteropParameterPlace,
+    type InteropRequestBody,
+    parsedSchema,
 } from '@mandor/interop-core';
 import { decodedEscapes, readQueryText } from '@mandor/schema';
 
 import { HTTP_METHODS } from '../http-methods.js';
 import { responsesOf } from './document-responses.js';
 import { exampleValue } from './example-value.js';
-import { parsedSchema } from './parsed-schema.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the

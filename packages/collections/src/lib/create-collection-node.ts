@@ -39,7 +39,7 @@ export async function createCollectionNode(
         return;
     }
 
-    await loadCollection(workspaceId);
+    await loadCollection(workspaceId, [result.value]);
 
     if (itemKind === null) {
         collectionStore.getState().nameJustMade(result.value);

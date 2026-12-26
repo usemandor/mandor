@@ -176,8 +176,48 @@ describe('the environment that rules with none chosen', () => {
     it('is the default of the workspace, unless one is chosen', async () => {
         await defaultsToStaging();
 
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({ id: 'prod', name: 'Prod', variables: [] }),
+        );
+
         await expect(rulingEnvironmentId(root, 'payments', null)).resolves.toBe('staging');
         await expect(rulingEnvironmentId(root, 'payments', 'prod')).resolves.toBe('prod');
+    });
+
+    /** Deleted here or on another machine: a socket still opens and a request still goes out. */
+    it('counts a chosen environment with no file as not chosen', async () => {
+        await defaultsToStaging();
+
+        await expect(rulingEnvironmentId(root, 'payments', 'gone')).resolves.toBe('staging');
+
+        const scope = await environmentScope(place, 'payments', 'gone', null);
+
+        expect(scope.values).toEqual({ host: 'api.test' });
+        expect(scope.secrets).toEqual({ token: 's3cret-value' });
+    });
+
+    it('is none when the default has no file either', async () => {
+        const file = join(root, 'workspaces', 'payments', 'workspace.yaml');
+
+        await writeFile(file, `${await readFile(file, 'utf8')}defaultEnvironment: gone\n`, 'utf8');
+
+        await expect(rulingEnvironmentId(root, 'payments', 'lost')).resolves.toBeNull();
+        await expect(environmentScope(place, 'payments', null, null)).resolves.toMatchObject({
+            environment: null,
+            values: {},
+        });
+    });
+
+    it('refuses over a file that exists and cannot be read', async () => {
+        await writeFile(
+            join(root, 'workspaces', 'payments', 'environments', 'staging.yaml'),
+            'variables: not-a-list\n',
+            'utf8',
+        );
+
+        await expect(environmentScope(place, 'payments', 'staging', null)).rejects.toThrow();
     });
 
     it('gives its values to what resolves', async () => {

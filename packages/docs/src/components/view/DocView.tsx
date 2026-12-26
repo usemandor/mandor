@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import { Markdown, type MarkdownComponents, type MarkdownPlugins } from '@mandor/ui';
+import {
+    Markdown,
+    type MarkdownComponents,
+    type MarkdownPlugins,
+    type MarkdownProps,
+} from '@mandor/ui';
 
 import { DocOpenContext, type DocOpen } from '../../hooks/useDocOpen.js';
 import { DocTaskContext, type DocTaskToggle } from '../../hooks/useDocTask.js';
@@ -15,6 +20,8 @@ import { DocQuote } from './DocQuote.js';
 import { DocTask } from './DocTask.js';
 
 export type DocViewProps = {
+    /** Where the doc sits; its own page when left out. */
+    layout?: MarkdownProps['layout'];
     /**
      * What to do with a link that names a resource of the workbench. Left out, such a link is
      * still drawn and still shows where it points, and taking it does nothing.
@@ -73,13 +80,14 @@ const PLUGINS: MarkdownPlugins = [rehypeDocLines, rehypeDocMarks];
  * has to be read the most carefully. The colouring runs after the filter for the same reason
  * the marks do, and what it adds are spans of a class and never text of its own.
  */
-export function DocView({ onOpenResource, onTask, value }: DocViewProps): ReactNode {
+export function DocView({ layout, onOpenResource, onTask, value }: DocViewProps): ReactNode {
     return (
         <DocOpenContext.Provider value={onOpenResource ?? null}>
             <DocTaskContext.Provider value={onTask ?? null}>
                 <Markdown
                     components={COMPONENTS}
                     highlight
+                    {...(layout === undefined ? {} : { layout })}
                     rehypePlugins={PLUGINS}
                     sanitize={DOC_SANITIZE_SCHEMA}
                     urlTransform={docUrl}

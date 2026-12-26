@@ -40,7 +40,7 @@ export {
     writeFolderSettings,
 } from './collection/write-folder-settings.js';
 export { removeCollectionNode } from './collection/remove-collection-node.js';
-export { readCollectionTree } from './collection/read-collection-tree.js';
+export { readCollectionsOf, readCollectionTree } from './collection/read-collection-tree.js';
 export { readItem } from './collection/read-item.js';
 export { editItem, type ItemEdit } from './collection/edit-item.js';
 export { isFolder, itemPlace, nodePlaces, orderPlace } from './collection/collection-places.js';
@@ -52,6 +52,8 @@ export {
     type KeptItem,
     type WorkspaceDataAsk,
 } from './export/workspace-data-of.js';
+export { exportFolderName } from './export/export-folder-name.js';
+export { landExport, type ExportPlace } from './export/land-export.js';
 
 export { conflictId } from './conflict/conflict-path.js';
 export { listConflicts } from './conflict/list-conflicts.js';
@@ -72,7 +74,7 @@ export { ChangedOnDiskError } from './disk/changed-on-disk-error.js';
 export { contentHashOf } from './disk/content-hash.js';
 export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
-export { everyTurnOver, inTurn } from './disk/in-turn.js';
+export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
 export type { DiskChange } from './disk/disk-change.js';
 export { documentOf } from './disk/document-of.js';
 export { fileExists } from './disk/file-exists.js';
@@ -159,6 +161,10 @@ export { bodiesDir, bodyFile } from './body/body-path.js';
 export { removeBodies } from './body/remove-bodies.js';
 export { writeSession } from './session/write-session.js';
 
+export {
+    countWorkspaceContents,
+    type WorkspaceCounts,
+} from './workspace/count-workspace-contents.js';
 export { createWorkspace } from './workspace/create-workspace.js';
 export { deleteWorkspace } from './workspace/delete-workspace.js';
 export { listWorkspaces } from './workspace/list-workspaces.js';
@@ -169,7 +175,22 @@ export { writeImportedWorkspace } from './workspace/write-imported-workspace.js'
 export { writeDefaultEnvironment } from './workspace/write-default-environment.js';
 
 export { applyImportPlan } from './import/apply-import-plan.js';
+export type { ApplyImportOptions, KeepSecretsOf } from './import/apply-import-plan.js';
+export { openStage, dropStage, type ImportStage } from './import/import-stage.js';
+export {
+    stageImportPlan,
+    type SettledImport,
+    type StageAsk,
+    type StagedImport,
+} from './import/stage-import-plan.js';
+export { landStage } from './import/land-stage.js';
+export { recoverStages } from './import/recover-stages.js';
+export { WorkspaceGoneError } from './import/workspace-gone-error.js';
+export { standingCollections } from './import/standing-collections.js';
+export { existingResourcesOf } from './import/import-existing.js';
 export { buildImportPlan, type ImportKeeps } from './import/build-import-plan.js';
 export { heldOf, holdSecrets, type HeldSecrets } from './import/held-secrets.js';
-export { PICK_LIMITS, readPicked } from './import/read-picked.js';
+export { listPicked } from './import/list-picked.js';
+export type { ListFolder, PickedFile } from './import/list-picked.js';
+export { PICK_LIMITS, readListed, readPicked, type PickLimits } from './import/read-picked.js';
 export { PickTooLargeError } from './import/pick-too-large-error.js';

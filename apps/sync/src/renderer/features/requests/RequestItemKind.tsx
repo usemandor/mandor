@@ -1,5 +1,5 @@
 import { ItemKind } from '@mandor/collections';
-import { SendIcon } from '@mandor/icons';
+import { HttpIcon } from '@mandor/icons';
 import { REQUEST_ITEM_KIND } from '@mandor/schema';
 import { useEffect } from 'react';
 
@@ -30,7 +30,7 @@ export function RequestItemKind() {
 
     return (
         <ItemKind
-            component={SendIcon}
+            component={HttpIcon}
             // A draft nobody saved: Sync puts a request on disk when the person says so.
             dirty={(resource) => requestHasDraft(requestsStore.getState(), resource)}
             examples={logic}

@@ -3,10 +3,18 @@ import type { CollectionItem } from '@mandor/schema';
 
 import { SECRET } from './all-formats.js';
 import { ASYNC_CONNECTIONS } from './full-async-connections.js';
-import { AUTHS, script } from './support/sample-parts.js';
+import { AUTHS, jsonText, script } from './support/sample-parts.js';
 
 function message(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
     return { kind: 'message', name, tags, body: { channel: 'pedidos', ...body } };
+}
+
+function socketIoMessage(
+    name: string,
+    tags: string[],
+    body: Record<string, unknown>,
+): CollectionItem {
+    return { kind: 'socketio', name, tags, body };
 }
 
 function operation(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
@@ -16,23 +24,27 @@ function operation(name: string, tags: string[], body: Record<string, unknown>):
 /** One message for each kind of payload, the first with everything a message can say. */
 const MESSAGES: readonly CollectionItem[] = [
     message('registrar-pedido', ['pedidos', 'escritura'], {
-        payload: '{"id":1,"cliente":"Ñandú"}',
+        // Pretty-printed, as the schema below: a spec format keeps the value, not its spaces.
+        payload: jsonText({ id: 1, cliente: 'Ñandú' }),
         payloadType: 'json',
         description: 'Registra un pedido.\n\nCon **markdown**.',
-        // Pretty-printed as a schema editor shows it: a spec format keeps the structure, not the text.
-        schema: JSON.stringify(
-            { type: 'object', properties: { id: { type: 'integer' } } },
-            null,
-            2,
-        ),
+        schema: jsonText({ type: 'object', properties: { id: { type: 'integer' } } }),
+    }),
+    message('saludo', [], { payload: 'hola, ñandú', payloadType: 'text' }),
+    message('imagen', ['binario'], { payload: 'iVBORw0KGgo=', payloadType: 'binary' }),
+    socketIoMessage('anunciar-pedido', ['vivo'], {
+        event: 'pedido:nuevo',
+        payload: '{"id":1}',
+        payloadType: 'json',
+        description: 'Anuncia el pedido.',
+        schema: JSON.stringify({ type: 'object' }),
         expectAck: { enabled: true, timeoutMs: 2500 },
     }),
-    message('saludo', [], {
-        payload: 'hola, ñandú',
+    socketIoMessage('saludar', [], {
+        payload: 'hola',
         payloadType: 'text',
         expectAck: { enabled: false, timeoutMs: 1000 },
     }),
-    message('imagen', ['binario'], { payload: 'iVBORw0KGgo=', payloadType: 'binary' }),
 ];
 
 const COUNT = operation('contar', ['vivo'], {
@@ -105,7 +117,7 @@ const ORDERS: WorkspaceFolderNode = {
     },
     folders: [INCOMING],
     items: MESSAGES,
-    sequence: ['item', 'folder', 'item', 'item'],
+    sequence: ['item', 'folder', 'item', 'item', 'item', 'item'],
 };
 
 const NOTICES: WorkspaceFolderNode = {

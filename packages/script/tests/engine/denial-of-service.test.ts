@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { runSource } from '../../src/engine/run-source.js';
 import type { RunResult } from '../../src/engine/session.js';
 import { newWasmModule } from '../../src/engine/wasm-module.js';
+import { runLimitsOf } from '../../src/limits/run-limits.js';
 import { SCRIPT_LIMITS } from '../../src/limits/script-limits.js';
 import { timeBudget } from '../../../../tools/workspace/coverage-clock.mjs';
 
@@ -128,6 +129,32 @@ describe('memory', () => {
                 .ok,
         ).toBe(true);
         expect(await runSource(wasm, '"after"')).toEqual({ ok: true, value: 'after' });
+    });
+});
+
+describe('with the limits of the settings at their largest', () => {
+    const { memoryBytes, runMs } = runLimitsOf({ maxSeconds: 60, maxBodyMb: 25 });
+
+    it('still ends a script that asks for memory without end, under that maximum', async () => {
+        const wasm = await newWasmModule(memoryBytes);
+        const memory = wasm.getWasmMemory();
+        const result = await runSource(
+            wasm,
+            'const keep = []; for (;;) { keep.push("x".repeat(1 << 20) + keep.length); }',
+            runMs,
+            { memoryBytes },
+        );
+
+        expect(fault(result)).toBe('memory');
+        expect(memory.buffer.byteLength).toBeLessThanOrEqual(memoryBytes);
+    });
+
+    /** The clock that stops it is the one of every run: a short time stands for the minute. */
+    it('still stops a loop that never ends by the clock of the guest', async () => {
+        const wasm = await newWasmModule(memoryBytes);
+        const result = await runSource(wasm, 'while (true) {}', 200, { memoryBytes });
+
+        expect(fault(result)).toBe('timeout');
     });
 });
 

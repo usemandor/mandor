@@ -28,12 +28,20 @@ export type ExportBench = {
     /** Where the dialog of the system answers; `null` is the user closing it. */
     chosen: string | null;
     dir: string;
+    /** Takes the handlers down, as closing the window does. */
+    dispose: () => void;
     /** Where the folder dialog answers when an export carries several files. */
     folder: string | null;
     ipc: IpcSpy;
     stop: () => Promise<void>;
     /** The names the handler offered the dialog, in order. */
     suggested: string[];
+    /** What main pushed to the window, in order. */
+    pushed: unknown[];
+    /** Runs after each push, so a test acts in the middle of a write. */
+    onPush: () => void;
+    /** Runs when a dialog of the system is opened. */
+    onAsk: () => void;
 };
 
 export type Outline = { ok: boolean; value: { name: string; nodes: OutlineNode[] } };
@@ -83,20 +91,37 @@ export async function openBench(
     const dir = await mkdtemp(join(tmpdir(), 'mandor-export-'));
     const ipc = spyIpc();
     const suggested: string[] = [];
-    const chooseSaveFolder: ChooseSaveFolder = () => Promise.resolve(bench.folder);
+    const pushed: unknown[] = [];
+    const chooseSaveFolder: ChooseSaveFolder = () => {
+        bench.onAsk();
+
+        return Promise.resolve(bench.folder);
+    };
+
     const dispose = registerExportHandlers(ipc, {
         chooseSavePath: (name) => {
             suggested.push(name);
+            bench.onAsk();
 
             return Promise.resolve(bench.chosen);
         },
         chooseSaveFolder,
         formats,
         keptSecrets,
+        target: {
+            isDestroyed: () => false,
+            webContents: {
+                send: (_channel, message) => {
+                    pushed.push(message);
+                    bench.onPush();
+                },
+            },
+        },
     });
     const bench: ExportBench = {
         chosen: join(dir, 'out.json'),
         dir,
+        dispose,
         folder: join(dir, 'out'),
         ipc,
         stop: async () => {
@@ -105,6 +130,9 @@ export async function openBench(
             await rm(dir, { recursive: true, force: true });
         },
         suggested,
+        pushed,
+        onPush: () => undefined,
+        onAsk: () => undefined,
     };
 
     await seedWorkspace(dir);

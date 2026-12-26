@@ -82,8 +82,9 @@ the auth or the subprotocols of a connection.
 
 `mandor.response.status`, `mandor.response.time` (milliseconds),
 `mandor.response.headers.get(name)` and `.has(name)`, `mandor.response.text()` and
-`mandor.response.json()`. A body over 2 MiB gives `undefined` from `text()` and
-`json()`, with a line in the console. It is never cut silently.
+`mandor.response.json()`. A body over the size set in the Scripts settings (2 MiB at first)
+gives `undefined` from `text()` and `json()`, with a line in the console. It is never cut
+silently.
 
 ### `mandor.test` and `mandor.expect`
 
@@ -112,7 +113,7 @@ Plugins, `should`, `assert` and the rest of chai are not there.
 ### `console`
 
 `console.log`, `info`, `warn` and `error`. Lines go to the console panel, opened from the status
-bar. Each line is cut at 4 KiB, and all the output of a run at 1 MiB, with a mark.
+bar. Each line is cut at 4 KiB, and all the lines of a run at 1 MiB, with a mark.
 
 ### `atob`, `btoa`, `URLSearchParams`
 
@@ -128,7 +129,8 @@ back an object shaped like `mandor.response`. A failure rejects with the reason.
 - Main makes the call, with the proxy and the client certificates of this machine. The script does
   not choose them and cannot read them. It reaches what you reach, `localhost` included.
 - No secret is resolved in it, no cookie jar is used, and redirects are not followed.
-- Up to 10 calls per run, failed ones included; 10 seconds and 1 MiB each.
+- Up to 10 calls per run, failed ones included; 10 seconds each. What it sends and what it gets
+  back may each be as large as a body a script reads (2 MiB at first).
 
 ### `mandor.socket` and `mandor.message` (Mandor Realtime)
 
@@ -147,9 +149,18 @@ back an object shaped like `mandor.response`. A failure rejects with the reason.
 | Scripts in one chain                  | 32                                |
 | Memory                                | 64 MiB                            |
 | Size of a script                      | 1 MiB (a longer one does not run) |
-| Body a script reads or writes         | 2 MiB                             |
+| Body a script reads, writes or sends  | 2 MiB                             |
+| What a script hands over, all in all  | 5 MiB                             |
+| Lines of the console and tests        | 1 MiB                             |
 | Script variables                      | 200, 64 KiB each, 2 MiB per scope |
 | Messages waiting for `onMessage`      | 100, or 8 MiB, per connection     |
+
+The running time of a script (5, 10, 30 or 60 s) and the size of a body (2, 5, 10 or 25 MB) are
+settings of Mandor Request and Mandor Realtime, under **Settings → Scripts**. Four of the other
+limits grow with them: a chain gets six times the time of one script, memory 24 bytes for each byte
+of body and never under 64 MiB, what a script hands over twice the body and 1 MiB more, and the
+queue of `onMessage` twice the body and never under 8 MiB. The CLI and the MCP server run with the
+values of the table.
 
 A script that goes past its time or memory is stopped. Messages that arrive while the queue of
 `onMessage` is full are not run, and the activity counts them as dropped.

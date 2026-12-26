@@ -1,10 +1,13 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, truncate } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { fingerprintOf } from '@mandor/interop-core';
+
 import { createWorkspace, writeRepoTree, writeDoc } from '../../src/index.js';
+import { MAX_FILE_BYTES } from '../../src/disk/read-file-text.js';
 import { existingResourcesOf } from '../../src/import/import-existing.js';
 
 let root: string;
@@ -30,8 +33,35 @@ describe('the docs existingResourcesOf sees', () => {
         );
 
         expect(docs).toEqual([
-            { place: 'doc', route: 'alta.md', name: 'alta' },
-            { place: 'doc', route: 'guia.md', name: 'guia' },
+            {
+                place: 'doc',
+                route: 'alta.md',
+                name: 'alta',
+                fingerprint: fingerprintOf({ text: '# Alta' }),
+            },
+            {
+                place: 'doc',
+                route: 'guia.md',
+                name: 'guia',
+                fingerprint: fingerprintOf({ text: '# Guía' }),
+            },
         ]);
+    });
+
+    it('gives no hash to one it cannot read, so it never passes for the same', async () => {
+        await writeDoc(root, 'pasarela', 'enorme.md', '# Enorme');
+        await truncate(
+            join(root, 'workspaces', 'pasarela', 'docs', 'enorme.md'),
+            MAX_FILE_BYTES + 1,
+        );
+
+        const seen = await existingResourcesOf(root, 'pasarela');
+
+        expect(seen.find((resource) => resource.route === 'enorme.md')).toEqual({
+            place: 'doc',
+            route: 'enorme.md',
+            name: '',
+            fingerprint: undefined,
+        });
     });
 });

@@ -5,7 +5,6 @@ import {
     itemLeaf,
     itemResource,
 } from '@mandor/collections';
-import { GraphqlIcon } from '@mandor/icons';
 import { success } from '@mandor/ipc';
 import { createOperationItem, OPERATION_ITEM_KIND, type CollectionNode } from '@mandor/schema';
 import { originName, selectGroupOfTab, shellStore, TabProvider } from '@mandor/shell';
@@ -18,7 +17,7 @@ import {
     operationsStore,
 } from '../../../../src/renderer/features/operations/index.js';
 import { AppProviders } from '../../support/app-providers.js';
-import { lazyLoaded, OPERATION_PANEL } from '../../support/lazy-loaded.js';
+import { lazyLoaded, OPERATION_SHEET } from '../../support/lazy-loaded.js';
 
 const TICK: CollectionNode = {
     itemKind: OPERATION_ITEM_KIND,
@@ -57,8 +56,11 @@ afterEach(() => {
 
 describe('the operation leaf in the collection', () => {
     /** The icon is the registry's answer: the row only asks the leaf what an operation looks like. */
-    it('gives the operation kind the glyph of GraphQL', () => {
-        expect(itemLeaf(OPERATION_ITEM_KIND)?.component).toBe(GraphqlIcon);
+    it('wears on an operation the mark of GraphQL, like the connection it goes through', () => {
+        const Glyph = itemLeaf(OPERATION_ITEM_KIND)?.component ?? (() => null);
+        const { container } = render(<Glyph size="sm" />);
+
+        expect(container.firstChild).toHaveAttribute('data-transport', 'graphql');
     });
 
     it('draws a row for the operation of the workspace', async () => {
@@ -78,7 +80,7 @@ describe('the operation leaf in the collection', () => {
 });
 
 describe('the tab of an operation', () => {
-    it('draws the panel of the operation on the card the body rests on', async () => {
+    it('draws the sheet of the operation on the card the body rests on', async () => {
         vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
             success({
                 graphql: { query: 'subscription Tick { tick }', variables: '' },
@@ -94,11 +96,11 @@ describe('the tab of an operation', () => {
             { wrapper: AppProviders },
         );
 
-        // The panel loads the first time one is drawn: the test waits for that load, then for the
+        // The sheet loads the first time one is drawn: the test waits for that load, then for the
         // card to hold it, which comes after the item is read.
-        await lazyLoaded(OPERATION_PANEL);
+        await lazyLoaded(OPERATION_SHEET);
         await waitFor(() => {
-            expect(byPart('card')).toContainElement(byPart('operation-panel'));
+            expect(byPart('card')).toContainElement(byPart('sheet'));
         });
     });
 

@@ -23,8 +23,12 @@ Color, contraste, superficies, bordes, sombras, radio, tipografía, iconos y mov
   nunca decorativo, nunca en contenido. Cada app tiene el suyo; es una entrada del tema.
 - **Semánticos** (peligro, aviso, éxito, info) significan estado de un resultado y nada más.
   Nunca solo color: icono o texto acompañan.
+- En un registro de actividad el color es dirección o resultado, nunca decoración; enviar o
+  recibir no es un éxito y no va en verde.
 - Los tonos categóricos (métodos, tipos, gráficos) son una familia aparte de los semánticos, de
   croma bajo, y no se reutilizan como estado.
+- **Las marcas ajenas** (conexiones y servidores) llevan su color oficial, sin aclarar ni
+  oscurecer: una tabla cerrada en los tokens, pintada por `data-transport` y `data-host`.
 - **Oscuro se rederiva, no se invierte.** En claro, el marco es un gris muy claro y la tarjeta
   blanca; en oscuro, el marco es el más hondo y la tarjeta sube un escalón. Lo que flota sube
   otro. Dos capas contiguas nunca comparten valor.
@@ -84,15 +88,15 @@ Un borde solo cuando separa algo de verdad. El resto lo hacen el tono y el espac
 
 Escalera corta, por tamaño de superficie:
 
-| Superficie                                              | Radio   |
-| ------------------------------------------------------- | ------- |
-| Barras pegadas al borde de la ventana; todo en compacta | 0       |
-| Elementos < 20 px: insignia, chip, casilla              | 2       |
-| Controles, filas, tooltip, teclas                       | 3       |
-| Pestaña                                                 | 6       |
-| Tarjeta, grupo, menú, popover, sugerencias, paleta      | 10      |
-| Diálogo, aviso flotante                                 | 12      |
-| Punto de estado, interruptor, avatar, contador          | redondo |
+| Superficie                                                | Radio   |
+| --------------------------------------------------------- | ------- |
+| Barras pegadas al borde de la ventana; todo en compacta   | 0       |
+| Elementos < 20 px: insignia, chip, casilla                | 2       |
+| Controles, filas, tooltip, teclas                         | 3       |
+| Pestaña                                                   | 6       |
+| Tarjeta, grupo, menú, popover, sugerencias, paleta, aviso | 10      |
+| Diálogo                                                   | 12      |
+| Punto de estado, interruptor, avatar, contador            | redondo |
 
 - **Concéntrico**: radio interior = radio exterior − (relleno + borde), nunca negativo. Mismo
   radio en padre e hijo es el error más visible.
@@ -139,15 +143,15 @@ Escalera corta, por tamaño de superficie:
 | --------------------------------------- | ------------------------------------------------- |
 | Cientos al día, o disparada por teclado | ninguna: paleta, pestañas, foco, atajos           |
 | Decenas al día (hover, navegación)      | solo color, 100–150 ms                            |
-| Ocasional (menú, popover, aviso)        | opacidad + escala desde 0.96, 150–200 ms          |
+| Ocasional (menú, popover)               | opacidad + escala desde 0.96, 150–200 ms          |
+| Aviso flotante                          | opacidad + 8 desde su borde lateral; sale en 150  |
 | Rara (diálogo)                          | entra 200 ms desde 0.96 al centro; sale en 150 ms |
 
 - Entrar con ease-out; salir más rápido que entrar. Nunca ease-in, nunca > 300 ms, nunca
   `transition: all`. Solo `transform` y `opacity`.
 - Nada nace desde escala 0. Menús y popovers crecen desde su disparador; el diálogo, desde el
   centro, sin deslizar.
-- Interrumpible: transiciones, no animaciones encadenadas. La pila de avisos se reordena con
-  transiciones.
+- Interrumpible: transiciones, no animaciones encadenadas.
 - Con movimiento reducido se quita el desplazamiento y la escala; queda la opacidad. Un indicador
   de trabajo en curso sigue girando: es información, no adorno.
 - Carga: indicador solo si tarda > 200 ms; una vez visible, al menos 300 ms. Un esqueleto copia

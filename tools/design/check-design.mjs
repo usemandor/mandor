@@ -5,20 +5,26 @@
  */
 
 import { bandGeometryProblems } from './band-geometry.mjs';
+import { colorClassProblems } from './color-classes.mjs';
 import { focusRingProblems } from './focus-ring.mjs';
 import { inlineValueProblems } from './inline-values.mjs';
 import { markupProblems } from './markup.mjs';
+import { overruledRuleProblems } from './overruled-rules.mjs';
 import { repeatedTokenProblems } from './repeated-token.mjs';
 import { sourceFiles } from './source-files.mjs';
+import { windowHasProblems } from './window-has.mjs';
 import { writingSideProblems } from './writing-sides.mjs';
 
 const files = await sourceFiles();
 const problems = [
     ...bandGeometryProblems(files),
+    ...colorClassProblems(files),
     ...focusRingProblems(files),
     ...inlineValueProblems(files),
     ...markupProblems(files),
+    ...overruledRuleProblems(files),
     ...repeatedTokenProblems(files),
+    ...windowHasProblems(files),
     ...writingSideProblems(files),
 ];
 

@@ -1,18 +1,17 @@
 import type { ErrorCode, WsState } from '@mandor/ipc';
 import type { Connection, ConnectionTransport } from '@mandor/schema';
-import { settlePendingWrites, shellStore } from '@mandor/shell';
+import { selectGroupOfTab, settlePendingWrites, shellStore } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import type {
-    OutboundFrame,
     OutboundOperation,
     OutboundPort,
     OutboundTarget,
 } from '../../../outbound/outbound-port.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { openConnection } from './open-connection.js';
 import { openSocket } from './open-socket.js';
-import { sendMessage } from './send-message.js';
 import { startConnection } from './start-connection.js';
 
 /** A socket on its way up is as good as one that is up: what is sent through it will go. */
@@ -22,12 +21,11 @@ function isLive(state: WsState | undefined): boolean {
 
 function targetOf(connection: Connection): OutboundTarget {
     return {
-        // Nobody above the connection: the one that chose none resolves nothing.
-        environmentId: connection.environmentId,
         id: connection.id,
         live: isLive(connectionsStore.getState().states[connection.id]),
         name: connection.name,
         transport: connection.transport,
+        url: connection.url,
     };
 }
 
@@ -44,9 +42,10 @@ function subscribeTargets(listener: () => void): () => void {
 }
 
 /**
- * The connection a frame is meant for and the workspace it lives in, with its socket up: a
- * connection that is down is opened first, because choosing it is choosing to open it. Nothing
- * when it is not here or the socket refused to come up — the refusal is already on the connection.
+ * The connection an operation is meant for and the workspace it lives in, with its socket up: a
+ * connection that is down is opened first, because choosing it is choosing to open it, and one with
+ * no tab gets one in front, so its socket and its traffic are on screen. Nothing when it is not
+ * here or the socket refused to come up — the refusal is already on the connection.
  */
 async function liveConnection(
     targetId: string,
@@ -60,32 +59,15 @@ async function liveConnection(
 
     const live = isLive(connectionsStore.getState().states[targetId]);
 
+    if (selectGroupOfTab(shellStore.getState(), targetId) === null) {
+        openConnection(connection, { workspaceId });
+    }
+
     if (!live && !(await openSocket(connection, { workspaceId }))) {
         return null;
     }
 
     return { connection, workspaceId };
-}
-
-async function sendThrough(targetId: string, frame: OutboundFrame): Promise<void> {
-    const ready = await liveConnection(targetId);
-
-    if (ready === null) {
-        return;
-    }
-
-    await sendMessage({
-        connectionId: targetId,
-        // The item is the event, as the composer names the event it holds: a transport of named
-        // events emits it by this name, and the others leave it out.
-        event: frame.origin,
-        origin: frame.origin,
-        itemPath: frame.itemPath,
-        template: frame.template,
-        workspaceId: ready.workspaceId,
-        ...(frame.schema === undefined ? {} : { schema: frame.schema }),
-        ...(frame.asJson === true ? { asJson: true } : {}),
-    });
 }
 
 async function startThrough(targetId: string, operation: OutboundOperation): Promise<boolean> {
@@ -130,14 +112,23 @@ async function createTarget(
     return connection === null ? null : targetOf(connection);
 }
 
+function openTarget(targetId: string): void {
+    const connection = connectionsStore.getState().connections.find((each) => each.id === targetId);
+    const workspaceId = shellStore.getState().activeWorkspaceId;
+
+    if (connection !== undefined && workspaceId !== null) {
+        openConnection(connection, { workspaceId });
+    }
+}
+
 /**
- * How a frame written anywhere in this app reaches a socket. The feature that wrote it never
- * learns what a connection is, and this one never learns what wrote the frame.
+ * How what is written anywhere in this app reaches a socket. Whoever wrote it never learns what
+ * a connection is, and this one never learns who wrote it.
  */
 export function connectionOutbound(): OutboundPort {
     return {
         createTarget,
-        send: sendThrough,
+        open: openTarget,
         startOperation: startThrough,
         subscribe: subscribeTargets,
         targets: listTargets,

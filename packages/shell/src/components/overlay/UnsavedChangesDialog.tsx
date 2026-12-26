@@ -6,17 +6,15 @@ import { useStore } from 'zustand';
 
 import { fireAndForget } from '../../fire-and-forget.js';
 import { useFailureToast } from '../../hooks/useFailureToast.js';
-import { tabKind, type TabSaveOutcome } from '../../tab/tab-kind-registry.js';
-import { tabTitleOf } from '../../tab/tab-title.js';
-import { unsavedQuestion } from '../../tab/unsaved-question.js';
+import { type TabSaveOutcome, unsavedQuestion } from '../../tab/unsaved-question.js';
 
 /**
- * The question a tab with unsaved work asks as it closes by hand, named after the tab. Saving
- * goes through the kind of the tab, and the tab goes once the work is on disk; a save that is
- * refused, or that breaks before it answers, says why as a toast and keeps the tab, with the
- * rest of a closing of many left open. A save that asks where, and that the person stays out of,
- * keeps the tab and says nothing.
- * Letting the work go closes the tab, and its kind lets go of the draft as it leaves.
+ * The question unsaved work asks before it goes, in the words of whoever asks: a tab closing by
+ * hand, or something mounted in one being replaced. Saving goes through the asker, and the work
+ * goes once it is on disk; a save that is refused, or that breaks before it answers, says why as
+ * a toast and keeps the work, with the rest of a closing of many left open. A save that asks
+ * where, and that the person stays out of, keeps it and says nothing.
+ * Letting the work go is a yes: whoever asked lets go of the draft.
  *
  * Mounted once by each app, inside its toast provider.
  */
@@ -27,9 +25,8 @@ export function UnsavedChangesDialog() {
     const asking = useStore(unsavedQuestion, (state) => state.asking);
     const answer = useStore(unsavedQuestion, (state) => state.answer);
     const [saving, setSaving] = useState(false);
-    const tab = asking?.tab;
-    const kind = tab === undefined ? undefined : tabKind(tab.kind);
-    const save = kind?.save;
+    const words = asking?.ask.words(translate);
+    const save = asking?.ask.save;
     const saved = (outcome: TabSaveOutcome): void => {
         setSaving(false);
 
@@ -44,8 +41,8 @@ export function UnsavedChangesDialog() {
         // modal-policy: irreversible-confirmation
         <SaveChangesDialog
             cancelLabel={messages('unsavedCancel')}
-            description={messages('unsavedBody')}
-            discardLabel={messages('unsavedDiscard')}
+            description={words?.body ?? ''}
+            discardLabel={words?.discard ?? messages('unsavedDiscard')}
             onCancel={() => {
                 answer(false);
             }}
@@ -53,23 +50,21 @@ export function UnsavedChangesDialog() {
                 answer(true);
             }}
             onSave={
-                tab === undefined || save === undefined
+                save === undefined
                     ? undefined
                     : () => {
                           setSaving(true);
                           fireAndForget(
-                              save(tab.id, tab.resource)
+                              save()
                                   .catch((): ErrorCode => 'unknown')
                                   .then(saved),
                           );
                       }
             }
-            open={tab !== undefined}
+            open={asking !== null}
             saveLabel={messages('unsavedSave')}
             saving={saving}
-            title={messages('unsavedTitle', {
-                title: tab === undefined ? '' : tabTitleOf(tab, translate),
-            })}
+            title={words?.title ?? ''}
         />
     );
 }

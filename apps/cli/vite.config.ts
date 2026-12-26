@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 import { bundledPackages } from '../../tools/notices/bundled-packages.mjs';
+import { libraryFiles } from '../../tools/workspace/library-files.mjs';
 
 /** The folder of the CLI, two below the root of the repo. */
 const APP_DIR = fileURLToPath(new URL('.', import.meta.url));
@@ -24,6 +25,7 @@ function bannerOf(chunk: { name: string }): string {
 // build bundles is noted for the notices the package carries: see tools/notices.
 export default defineConfig({
     ssr: { noExternal: true, target: 'node' },
+    resolve: { alias: libraryFiles },
     plugins: [
         bundledPackages({
             outDir: join(APP_DIR, 'out', 'licenses'),

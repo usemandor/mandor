@@ -4,6 +4,7 @@ import { createOperationItem, OPERATION_ITEM_KIND } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
+import { onItemWritten } from '../../../../../src/renderer/composer/item-written.js';
 import {
     flushPendingOperationWrite,
     scheduleOperationWrite,
@@ -102,5 +103,22 @@ describe('an operation whose write is refused', () => {
 
         expect(operationsStore.getState().operations[RESOURCE]).toEqual(ON_DISK);
         expect(onError).toHaveBeenCalledWith('fs-write');
+    });
+});
+
+describe('who hears of the write', () => {
+    it('is told its tab wrote the item, once it is on the file', async () => {
+        const heard = vi.fn();
+        const stop = onItemWritten(heard);
+
+        vi.spyOn(asyncBridge.collections, 'writeItem').mockResolvedValue(success({}));
+        scheduleOperationWrite(RESOURCE, ON_DISK, vi.fn());
+
+        expect(heard).not.toHaveBeenCalled();
+
+        await flushPendingOperationWrite(RESOURCE);
+        stop();
+
+        expect(heard.mock.calls).toEqual([[RESOURCE, 'tab']]);
     });
 });

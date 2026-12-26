@@ -4,8 +4,8 @@
  * NCSA), with the colours of GitHub Light and Dark Colorblind: whoever writes a doc here has
  * read a thousand of them on a forge, and the page reads like the one they know.
  *
- * The page sits on the background of the editor, so the editor, its band and the page beside it
- * are one surface. Its code is coloured the way github.com colours it (`prettylights`).
+ * The page sits on the background of the editor, so the editor and the page beside it are one
+ * surface. Its code is coloured the way github.com colours it (`prettylights`).
  *
  * It is a stylesheet and not a map of components because markdown draws twenty elements and a
  * `components` prop would spell each of them out in JSX to say one thing about spacing.
@@ -104,8 +104,11 @@
 
 /**
  * The sheet of github.com (`github-markdown-css`, MIT), at the size a desktop tool reads at: Mona
- * Sans at the medium step of the interface on lines of 1.5, the headings on GitHub's scale, a column of 980 px at most with 45 px of air around it. The code is
- * written in the mono type of the product, the one the editor beside the page writes it in.
+ * Sans at the medium step of the interface on lines of 1.5 and the headings on GitHub's scale. The
+ * column is narrower than theirs, 720 px at most with 45 px of air at its sides and 16 px above and
+ * below: a line the eye returns from without losing its place, that still holds 80 columns of code.
+ * The code is written in the mono type of the product, the one the editor beside the page writes
+ * it in.
  */
 [data-part='markdown'] {
     box-sizing: border-box;
@@ -117,9 +120,9 @@
     letter-spacing: normal;
     line-height: 1.5;
     margin-inline: auto;
-    max-width: 980px;
+    max-width: var(--mandor-width-reading);
     overflow-wrap: break-word;
-    padding: 45px;
+    padding: 16px 45px;
     /*
      * The page is drawn at the step the reader put the text of the window at, a tenth larger for
      * each step up, and all of it with the text: its air, its column and its pictures.
@@ -131,7 +134,8 @@
         margin-block-start: 0;
     }
 
-    & > :last-child {
+    & > :last-child,
+    & > :last-child :last-child {
         margin-block-end: 0;
     }
 
@@ -384,10 +388,10 @@
     }
 }
 
-/** A narrow page keeps less air at its edges, at the width github.com narrows it at. */
+/** A narrow page keeps less air at its sides, at the width github.com narrows it at. */
 @container (max-width: 767px) {
     [data-part='markdown'] {
-        padding: 15px;
+        padding-inline: 15px;
     }
 }
 
@@ -406,6 +410,37 @@
 
     & :is(p, blockquote, ul, ol, dl, table, pre, details) {
         margin: 0 0 8px;
+    }
+
+    & > :last-child {
+        margin-block-end: 0;
+    }
+}
+
+/**
+ * The sheet of an item: a passage to be read, not a page. The type of the interface at its body
+ * size, a line no longer than the eye follows, and titles that only head what is under them.
+ */
+[data-part='markdown'][data-layout='sheet'] {
+    font-family: var(--mandor-font-ui);
+    font-size: var(--mandor-text-md-size);
+    margin-inline: 0;
+    max-width: 68ch;
+    padding: 0;
+
+    & :is(p, blockquote, ul, ol, dl, table, pre, details) {
+        margin: 0 0 8px;
+    }
+
+    & :is(h1, h2, h3, h4, h5, h6) {
+        border: 0;
+        font-size: var(--mandor-text-md-size);
+        margin: 0 0 8px;
+        padding: 0;
+    }
+
+    & :is(ul, ol) {
+        padding-inline-start: 20px;
     }
 
     & > :last-child {

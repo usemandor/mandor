@@ -35,7 +35,7 @@ export function RequestExampleTabKind() {
             dirty={(_tabId, resource) =>
                 requestsStore.getState().exampleDrafts[resource] !== undefined
             }
-            icon="send"
+            icon="http"
             id={EXAMPLE_TAB_KIND}
             release={(_tabId, resource) => {
                 releaseExample(resource);

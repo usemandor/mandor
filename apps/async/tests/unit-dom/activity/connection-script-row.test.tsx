@@ -1,5 +1,5 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -28,10 +28,8 @@ describe('the row of what the scripts said', () => {
 
         const row = byPart('activity-script-row');
 
-        expect(row).toHaveAttribute('data-broke', 'false');
-        expect(byPart('activity-script-message')).toHaveTextContent(
-            'Al conectar · 2 líneas · tests 1/1',
-        );
+        expect(screen.getByRole('img', { name: 'Script' })).toHaveAttribute('data-tone', 'quiet');
+        expect(row).toHaveTextContent('Al conectar · 2 líneas · tests 1/1');
         expect(row.querySelector('time')).toHaveAttribute(
             'dateTime',
             new Date(entry.at).toISOString(),
@@ -43,8 +41,8 @@ describe('the row of what the scripts said', () => {
 
         render(<ConnectionScriptRow entry={entry} />, { wrapper: Wrapper });
 
-        expect(byPart('activity-script-row')).toHaveAttribute('data-broke', 'true');
-        expect(byPart('activity-script-message')).toHaveTextContent('Antes de conectar · falló');
+        expect(screen.getByRole('img', { name: 'Error' })).toHaveAttribute('data-tone', 'failed');
+        expect(byPart('activity-script-row')).toHaveTextContent('Antes de conectar · falló');
     });
 
     it('is the row the timeline draws for a note of the scripts', () => {

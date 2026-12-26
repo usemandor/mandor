@@ -1,4 +1,4 @@
-import { SendFilledIcon } from '@mandor/icons';
+import { SendIcon } from '@mandor/icons';
 import { Toolbar } from 'radix-ui';
 import { useState, type ComponentProps } from 'react';
 
@@ -41,7 +41,7 @@ export function EditorRailSend({ label, onClick, shortcut, ...props }: EditorRai
                         data-part="editor-rail-send-icon"
                         key={clicks}
                     >
-                        <SendFilledIcon />
+                        <SendIcon />
                     </span>
                 </button>
             </Toolbar.Button>

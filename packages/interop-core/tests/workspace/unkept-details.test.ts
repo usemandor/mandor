@@ -29,6 +29,7 @@ const EACH_ITS_OWN: LostDetails = {
     exampleExtras: 'exampleDetailsDropped',
     formFieldDetails: 'formFieldDetailsDropped',
     rowsOnOff: 'rowsOnWhenRequired',
+    schemaUnreadable: 'schemaUnreadable',
 };
 
 describe('the details of a request a format may lose', () => {
@@ -240,6 +241,26 @@ describe('the details of a request a format may lose', () => {
         expect(noteOf({ kind: 'file' })).toEqual(told);
         expect(noteOf({ kind: 'text' })).toEqual([]);
         expect(noteOf({})).toEqual([]);
+    });
+
+    it('tells a JSON Schema that does not read, wherever the request keeps it', () => {
+        const half = '{"type":';
+        const row = { ...ONLY_MARKS, enabled: false, schema: half };
+        const places = [
+            { bodySchema: half },
+            { examples: [{ schema: half }] },
+            { query: [row] },
+            { headers: [row] },
+            { pathParams: [row] },
+        ];
+
+        expect(places.map((place) => detailLossesOf(place, EACH_ITS_OWN))).toEqual(
+            places.map(() => ['schemaUnreadable']),
+        );
+        expect(detailLossesOf({ bodySchema: '{"type":"object"}' }, EACH_ITS_OWN)).toEqual([]);
+        expect(detailLossesOf({ schema: half }, { schemaUnreadable: 'schemaUnreadable' })).toEqual(
+            [],
+        );
     });
 
     it('tells a query or header row whose switch is not what the document would make of it', () => {

@@ -19,7 +19,20 @@ export type InteropFile = { path: string; text: string };
 export type InteropRead = { name: string; resources: ImportResource[] };
 
 /** One file of an export, still data: the path it takes inside what the user picked. */
-export type FormatFile = { path: string; document: FormatDocument };
+export type FormatFile = {
+    path: string;
+    /**
+     * What it carries, by name: a collection or an environment. Null is what has no name a
+     * person gave it, the global variables: whoever shows it says it in its own language.
+     */
+    of: string | null;
+    /**
+     * The directory of a document written as several files: the ones that share it are one
+     * document. Absent, the file is a whole document.
+     */
+    folder?: string;
+    document: FormatDocument;
+};
 
 /**
  * What the pipeline asks of a format once it is loaded. Importing reads files into what the
@@ -44,6 +57,18 @@ export type InteropFormat = {
     label: string;
     /** The extensions of the files it imports, without the dot. */
     reads: readonly string[];
+    /**
+     * The files that make the folder holding one of them a single document of this format, with
+     * everything under it. Absent, each file is a document on its own.
+     */
+    roots?: readonly string[];
+    /**
+     * Texts a document of this format carries near its top, so a file that does not parse can
+     * still be told as one of them.
+     */
+    marks: readonly string[];
+    /** A document of this format is a whole workspace, which lands as one of its own. */
+    ownWorkspace?: boolean;
     /** The extensions of the files it exports, without the dot. */
     writes: readonly string[];
     /** What it covers: a format that lists `workspace` can carry the whole workspace. */

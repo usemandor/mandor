@@ -118,7 +118,7 @@ describe('a kind of item declared in the tree', () => {
         });
 
         expect(result.current.leaf?.id).toBe('message');
-        expect(result.current.name).toBe('Pedido creado');
+        expect(result.current.item?.name).toBe('Pedido creado');
     });
 
     /** This is what Sync sees until the message item arrives, and it has to be a page, not a crash. */

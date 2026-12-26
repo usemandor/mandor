@@ -2,15 +2,18 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { INTEROP_INPUTS } from '@mandor/interop-core';
+import { INTEROP_INPUTS, type WorkspaceData } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import { ALL_FORMATS, SECRET, WRITING_FORMATS, type FormatEntry } from './all-formats.js';
+import { FULL_ASYNC_WORKSPACE } from './full-async-workspace.js';
+import { FULL_SYNC_WORKSPACE } from './full-sync-workspace.js';
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
 const TESTS = fileURLToPath(new URL('../', import.meta.url));
 const SHARED = 'shared';
 const EXTENSION = /^[a-z0-9]+$/u;
+const NO_SETTINGS = { variables: [], headers: [] };
 
 /** The files the folder of a format has: sniff and read-files always, documents when it writes. */
 function shapeOf({ folder, format }: FormatEntry): string[] {
@@ -26,6 +29,16 @@ function shapeOf({ folder, format }: FormatEntry): string[] {
 
 function fixtureOf({ folder }: FormatEntry, name: string): string {
     return readFileSync(join(TESTS, folder, 'fixtures', name), 'utf8');
+}
+
+/** Written to once, it throws: what the app keeps is the same object the format is handed. */
+function frozen<T>(value: T): T {
+    if (typeof value === 'object' && value !== null) {
+        Object.values(value).forEach(frozen);
+        Object.freeze(value);
+    }
+
+    return value;
 }
 
 describe('the formats of the package', () => {
@@ -101,10 +114,10 @@ describe.each(ALL_FORMATS)('the $format.id format', (entry) => {
 });
 
 describe.each(WRITING_FORMATS)('writing the $format.id format', (entry) => {
-    async function written() {
+    async function written(data: WorkspaceData = entry.sample.data) {
         const codec = await entry.format.load();
         const files = codec
-            .documentsOf(entry.sample.data)
+            .documentsOf(data)
             .map((file) => ({ path: file.path, text: codec.textOf(file.document) }));
 
         return { codec, files };
@@ -118,6 +131,27 @@ describe.each(WRITING_FORMATS)('writing the $format.id format', (entry) => {
             .map((resource) => resource.name);
 
         expect(names.sort()).toEqual([...entry.sample.itemNames].sort());
+    });
+
+    it('writes a collection with nothing in it, and reads it back', async () => {
+        const { codec, files } = await written({
+            ...entry.sample.data,
+            collections: [{ name: 'Vacía', settings: NO_SETTINGS, folders: [], items: [] }],
+            connections: [],
+            environments: [],
+        });
+        const read = await codec.read(files, 'collection');
+
+        expect(read.resources.filter((resource) => resource.place === 'item')).toEqual([]);
+    });
+
+    it.each([
+        ['Request', FULL_SYNC_WORKSPACE],
+        ['Realtime', FULL_ASYNC_WORKSPACE],
+    ])('changes nothing of the %s workspace it is handed', async (_app, data) => {
+        const { files } = await written(frozen(structuredClone(data)));
+
+        expect(files.length).toBeGreaterThan(0);
     });
 
     it('is recognized by its own sniff', async () => {

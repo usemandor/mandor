@@ -6,7 +6,7 @@ import { diskTree, itemNamed, onDisk } from '../../../../tools/workspace/disk-by
 import { startEchoServer } from '../../../../packages/transport-async/tests/support/echo-server.js';
 import { scaleTokenValues } from '../../../../packages/ui/src/styles/token-scale-values.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
-import { nameNewMessage } from './support/collection-event.js';
+import { nameNewMessage, NEW_MESSAGE } from './support/collection-event.js';
 import { chooseEnvironment, createEnvironment } from './support/environment.js';
 import { createConnection, defaultWorkspaceDir, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
@@ -22,7 +22,7 @@ async function keepAndSend(page: Page): Promise<void> {
 
     await expect(folder).toBeVisible();
     await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New message' }).click();
+    await page.getByRole('menuitem', { name: NEW_MESSAGE }).click();
     await nameNewMessage(page, ITEM);
 
     await page.getByRole('treeitem', { name: ITEM }).click();

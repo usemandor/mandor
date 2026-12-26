@@ -1,4 +1,5 @@
 import type { ImportResource } from '../resource/import-resource.js';
+import { spotOf } from './spot-of.js';
 
 /**
  * The resources after a step that moved some of them, with no two on the same place and route.
@@ -29,22 +30,14 @@ function movedAndClashing(
     brought: readonly ImportResource[],
     settled: readonly ImportResource[],
 ): Set<number> {
+    const taken = Map.groupBy(settled, spotOf);
+
     return new Set(
         settled.flatMap((resource, index) =>
-            resource.route !== brought[index]?.route && sharesRoute(settled, resource, index)
+            resource.route !== brought[index]?.route &&
+            (taken.get(spotOf(resource))?.length ?? 0) > 1
                 ? [index]
                 : [],
         ),
-    );
-}
-
-function sharesRoute(
-    settled: readonly ImportResource[],
-    resource: ImportResource,
-    index: number,
-): boolean {
-    return settled.some(
-        (other, at) =>
-            at !== index && other.place === resource.place && other.route === resource.route,
     );
 }

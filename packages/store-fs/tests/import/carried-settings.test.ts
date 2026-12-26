@@ -4,6 +4,7 @@ import {
     carriedBy,
     claimOf,
     holdsSettings,
+    replacingPatchOf,
     setByHand,
     settingsPatchOf,
 } from '../../src/import/carried-settings.js';
@@ -58,6 +59,41 @@ describe('settingsPatchOf', () => {
             headers: undefined,
             scripts: undefined,
         });
+    });
+});
+
+describe('replacingPatchOf', () => {
+    const mine = { name: 'A', order: [] };
+
+    it('puts a header of the document over the one of that name, whatever its case', () => {
+        const theirs = { ...HEADER, key: 'x-a', value: '2' };
+        const kept = { ...HEADER, key: 'X-Mine' };
+        const fresh = { ...HEADER, key: 'X-B' };
+        const carried = carriedBy(folderEntry('demo/a', 'A', { headers: [fresh, theirs] }));
+
+        expect(replacingPatchOf({ ...mine, headers: [HEADER, kept] }, carried).headers).toEqual([
+            theirs,
+            kept,
+            fresh,
+        ]);
+    });
+
+    it('keeps what only the person set', () => {
+        const held = {
+            description: 'mine',
+            variables: [VARIABLE],
+            auth: AUTH,
+            headers: [HEADER],
+            scripts: { onResponse: { source: 'a()' } },
+        };
+
+        expect(
+            replacingPatchOf({ ...mine, ...held }, carriedBy(folderEntry('demo/a', 'A'))),
+        ).toEqual(held);
+    });
+
+    it('leaves no key for what neither has', () => {
+        expect(replacingPatchOf(mine, carriedBy(folderEntry('demo/a', 'A')))).toEqual({});
     });
 });
 

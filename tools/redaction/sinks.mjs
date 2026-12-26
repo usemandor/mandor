@@ -23,7 +23,7 @@ const TREES = [
  */
 const SINKS = [
     /\bwebContents\.send\(/,
-    /\b(?:appendFile|writeFile|createWriteStream|atomicWrite|writeDoc|replaceDoc|retitleDoc)\(/,
+    /\b(?:appendFile|writeFile|createWriteStream|atomicWrite|landExport|writeDoc|replaceDoc|retitleDoc)\(/,
     /\bconsole\./,
     /\bipcMain\b/,
     /\bprocess\.(?:stdout|stderr)\b/,

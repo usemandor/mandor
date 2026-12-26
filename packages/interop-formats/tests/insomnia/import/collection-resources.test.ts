@@ -80,7 +80,7 @@ describe('collectionResourcesOf', () => {
         );
 
         expect(resources.slice(1).map((each) => [each.name, each.route])).toEqual([
-            ['Folder', 'tienda/folder'],
+            ['Folder', 'tienda/folder-2'],
             ['Request', 'tienda/request'],
         ]);
     });

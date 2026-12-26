@@ -10,7 +10,8 @@ function ruleFor(css: string, selector: string): string {
 }
 
 const ROWS = "[data-part='app-settings'] [data-part='settings-rows']";
-const TITLE = "[data-part='app-settings'] [data-part='settings-group'] > h3";
+const TITLE = "[data-part='app-settings'] [data-part='settings-title']";
+const TRAY = "[data-part='app-settings'] [data-part='setting-dependents']";
 const NEXT_ROW = "[data-part='app-settings'] [data-part='setting-row'] + [data-part='setting-row']";
 
 /**
@@ -31,5 +32,20 @@ describe('the groups of the settings of the app', () => {
 
         expect(ruleFor(runtime, TITLE)).toContain(`border-block-end: ${line}`);
         expect(ruleFor(runtime, NEXT_ROW)).toContain(`border-block-start: ${line}`);
+    });
+
+    /** Air of the group on top of the air of the row left the line nearer to one of the two. */
+    it('leaves the air between two rows to the rows, on the tray of the dependent ones too', async () => {
+        const runtime = await cssOf('runtime.css');
+
+        expect(runtime).toContain(`${ROWS},\n${TRAY} {\n    gap: 0;\n}`);
+        expect(ruleFor(runtime, TRAY)).toContain('padding-block: 0');
+    });
+
+    /** On its own the box is as wide as what it says: empty, there was nothing to click. */
+    it('gives a line of text the whole column of the control', async () => {
+        const line = "[data-part='setting-control'] > [data-part='input']";
+
+        expect(ruleFor(await cssOf('runtime.css'), line)).toContain('width: 100%');
     });
 });

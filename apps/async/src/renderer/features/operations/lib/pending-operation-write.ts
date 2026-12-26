@@ -4,6 +4,7 @@ import { OPERATION_ITEM_KIND, operationItemBody, type OperationItem } from '@man
 import { createPendingWrites } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
+import { tellItemWritten } from '../../../composer/item-written.js';
 import { operationsStore } from '../operations-store.js';
 
 type OperationWrite = {
@@ -59,6 +60,8 @@ async function writeNow(
     });
 
     if (result.ok) {
+        tellItemWritten(resource, 'tab');
+
         return;
     }
 

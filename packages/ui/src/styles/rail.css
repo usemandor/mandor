@@ -185,6 +185,14 @@
     background-color: color-mix(in srgb, var(--text-primary) 8%, var(--surface-control-active));
 }
 
+/* Off, with nothing to act on: the ink and the pointer of every other control that is off, and
+   no answer to the hover or the press. */
+[data-part='editor-rail-button'][aria-disabled='true'] {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+    transform: none;
+}
+
 [data-part='editor-rail'] [data-part='icon'] {
     flex: none;
     height: var(--rail-icon);
@@ -211,15 +219,16 @@
     width: calc(var(--rail-icon) - 2px);
 }
 
-/* The plane edges forward under the pointer. On a click it flies off and the next one comes in
-   from the other corner. Sending with the keys does not click, so it does not move. */
+/* The plane edges forward under the pointer. On a click it flies off to the right, where it
+   points, and the next one comes in from the left. Sending with the keys does not click, so it
+   does not move. */
 [data-part='editor-rail-send-icon'] {
     display: inline-flex;
     transition: translate calc(200ms * var(--rail-motion)) var(--mandor-ease-out);
 }
 
 [data-part='editor-rail-send']:hover [data-part='editor-rail-send-icon'] {
-    translate: calc(1px * var(--rail-motion)) calc(-1px * var(--rail-motion));
+    translate: calc(1px * var(--rail-motion));
 }
 
 [data-part='editor-rail-send-icon'][data-flying] {
@@ -235,13 +244,13 @@
 
     45% {
         opacity: 0;
-        transform: translate(calc(18px * var(--rail-motion)), calc(-18px * var(--rail-motion)));
+        transform: translate(calc(18px * var(--rail-motion)), 0);
     }
 
     46% {
         animation-timing-function: var(--mandor-ease-out);
         opacity: 0;
-        transform: translate(calc(-14px * var(--rail-motion)), calc(14px * var(--rail-motion)));
+        transform: translate(calc(-14px * var(--rail-motion)), 0);
     }
 
     100% {
@@ -260,22 +269,31 @@
         opacity 320ms var(--mandor-ease-out);
 }
 
-[data-icon='format']:active [data-part='icon'] path:nth-of-type(n + 2) {
+[data-icon='format']:active:not([aria-disabled='true']) [data-part='icon'] path:nth-of-type(n + 2) {
     opacity: 0.2;
     transform: scale(calc(1 - 0.7 * var(--rail-motion)));
     transition-duration: calc(80ms * var(--rail-motion)), 80ms;
 }
 
-/* Documentation: an open book with one leaf raised, the 3rd path. Open, the leaf crosses to the
-   other side; pressed, it narrows first. A rail on the left mirrors the whole book. */
+/* Documentation: an open book with one leaf raised, the 3rd path, which turns about the spine in
+   the middle of the canvas. Open, the leaf crosses to the other side and covers the lines written
+   there, the 4th; pressed, it narrows first. A rail on the left mirrors the whole book. */
 [data-icon='docs'] [data-part='icon'] path:nth-of-type(3) {
     transform-box: view-box;
-    transform-origin: 12px 12px;
+    transform-origin: 8px 8px;
     transition: transform calc(320ms * var(--rail-motion)) var(--mandor-ease-out);
 }
 
 [data-icon='docs'][aria-pressed='true'] [data-part='icon'] path:nth-of-type(3) {
     transform: scaleX(-1);
+}
+
+[data-icon='docs'] [data-part='icon'] path:nth-of-type(4) {
+    transition: opacity 160ms var(--mandor-ease-out);
+}
+
+[data-icon='docs'][aria-pressed='true'] [data-part='icon'] path:nth-of-type(4) {
+    opacity: 0;
 }
 
 [data-icon='docs']:active [data-part='icon'] path:nth-of-type(3) {

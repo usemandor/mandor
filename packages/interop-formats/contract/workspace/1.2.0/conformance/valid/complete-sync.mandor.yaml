@@ -1,0 +1,1649 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Tienda completa
+  auth: &a2
+    type: bearer
+    token: "{{token}}"
+    prefix: Token
+environments:
+  - id: produccion
+    name: Producción
+    variables:
+      - name: baseUrl
+        value: https://api.tienda.test
+        enabled: true
+        secret: false
+      - name: apiKey
+        value: ""
+        enabled: true
+        secret: true
+      - name: tiempo
+        value: "30"
+        enabled: false
+        secret: false
+  - id: pruebas
+    name: Pruebas
+    variables:
+      - name: baseUrl
+        value: http://localhost:8080
+        enabled: true
+        secret: false
+collections:
+  - name: Tienda
+    description: |-
+      Todo lo de la tienda.
+
+      Con **markdown**.
+    variables:
+      - name: baseUrl
+        value: https://api.tienda.test
+        enabled: true
+        secret: false
+      - name: version
+        value: v2
+        enabled: false
+        secret: false
+    auth: &a6
+      type: awsv4
+      accessKeyId: "{{awsId}}"
+      secretAccessKey: "{{awsSecreto}}"
+      region: eu-west-1
+      service: execute-api
+      sessionToken: "{{awsSesion}}"
+    headers:
+      - key: X-Tienda
+        value: "{{baseUrl}}"
+        enabled: true
+      - key: X-Apagada
+        value: no
+        enabled: false
+    scripts:
+      onBeforeRequest:
+        source: mandor.variables.set('inicio', Date.now());
+      onResponse:
+        source: // colección, después
+        enabled: false
+    folders:
+      - name: Cuerpos
+        description: Una petición por cada tipo de cuerpo.
+        variables:
+          - name: nivelUno
+            value: "1"
+            enabled: true
+            secret: false
+        auth: &a3
+          type: basic
+          username: ana
+          password: "{{clave}}"
+        headers:
+          - key: a1-simple
+            value: uno
+            enabled: true
+          - key: a1-apagada
+            value: dos
+            enabled: false
+          - key: a1-texto
+            value: "{{valor}}"
+            enabled: false
+            schema: '{"type":"string"}'
+            required: true
+            description: "Lo que dice a1-texto, con ñ y acentos: ¿qué más?"
+            meta:
+              default: "1"
+              deprecated: true
+              enumValues: 1,2,3
+              max: "9"
+              min: "0"
+              required: false
+              type: string
+          - key: a1-entero
+            value: "{{valor}}"
+            enabled: true
+            schema: '{"type":"integer"}'
+            required: true
+            description: "Lo que dice a1-entero, con ñ y acentos: ¿qué más?"
+            meta:
+              default: "1"
+              deprecated: true
+              enumValues: 1,2,3
+              max: "9"
+              min: "0"
+              required: false
+              type: integer
+          - key: a1-numero
+            value: "{{valor}}"
+            enabled: false
+            schema: '{"type":"number"}'
+            required: true
+            description: "Lo que dice a1-numero, con ñ y acentos: ¿qué más?"
+            meta:
+              default: "1"
+              deprecated: true
+              enumValues: 1,2,3
+              max: "9"
+              min: "0"
+              required: false
+              type: number
+          - key: a1-booleano
+            value: "{{valor}}"
+            enabled: false
+            schema: '{"type":"boolean"}'
+            required: false
+            description: "Lo que dice a1-booleano, con ñ y acentos: ¿qué más?"
+            meta:
+              default: "1"
+              deprecated: true
+              enumValues: 1,2,3
+              max: "9"
+              min: "0"
+              required: false
+              type: boolean
+        scripts:
+          onBeforeRequest:
+            source: // nivel uno, antes
+        folders:
+          - name: Autenticación
+            description: Una petición por cada forma de autenticar.
+            variables:
+              - name: clave
+                value: abc
+                enabled: true
+                secret: false
+              - name: claveVieja
+                value: xyz
+                enabled: false
+                secret: false
+            auth: &a4
+              type: apikey
+              name: X-Api-Key
+              value: "{{apiKey}}"
+              in: header
+            headers:
+              - key: a2-simple
+                value: uno
+                enabled: true
+              - key: a2-apagada
+                value: dos
+                enabled: false
+              - key: a2-texto
+                value: "{{valor}}"
+                enabled: false
+                schema: '{"type":"string"}'
+                required: true
+                description: "Lo que dice a2-texto, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: string
+              - key: a2-entero
+                value: "{{valor}}"
+                enabled: true
+                schema: '{"type":"integer"}'
+                required: true
+                description: "Lo que dice a2-entero, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: integer
+              - key: a2-numero
+                value: "{{valor}}"
+                enabled: false
+                schema: '{"type":"number"}'
+                required: true
+                description: "Lo que dice a2-numero, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: number
+              - key: a2-booleano
+                value: "{{valor}}"
+                enabled: false
+                schema: '{"type":"boolean"}'
+                required: false
+                description: "Lo que dice a2-booleano, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: boolean
+            scripts:
+              onResponse:
+                source: // nivel dos, después
+            folders:
+              - name: GraphQL
+                description: Consultas con esquema guardado.
+                variables:
+                  - name: limite
+                    value: "5"
+                    enabled: true
+                    secret: false
+                auth: &a7
+                  type: oauth2-code-pkce
+                  authorizationUrl: https://auth.test/authorize
+                  tokenUrl: https://auth.test/token
+                  clientId: app
+                  clientSecret: "{{appSecreto}}"
+                  scope: openid perfil
+                  redirectPort: 8123
+                headers:
+                  - key: X-Nivel
+                    value: tres
+                    enabled: true
+                scripts:
+                  onBeforeRequest:
+                    source: // nivel tres, antes
+                    enabled: false
+                  onResponse:
+                    source: // nivel tres, después
+                    enabled: false
+                items:
+                  - kind: graphql
+                    name: consulta-pedidos
+                    tags:
+                      - graphql
+                    body:
+                      url: "{{baseUrl}}/graphql/{id}/{gp-simple}/{gp-apagada}/{gp-texto}/{gp-entero}/{gp-numero}/{gp-booleano}"
+                      query:
+                        - key: gq-simple
+                          value: uno
+                          enabled: true
+                        - key: gq-apagada
+                          value: dos
+                          enabled: false
+                        - key: gq-texto
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"string"}'
+                          required: true
+                          description: "Lo que dice gq-texto, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: string
+                        - key: gq-entero
+                          value: "{{valor}}"
+                          enabled: true
+                          schema: '{"type":"integer"}'
+                          required: true
+                          description: "Lo que dice gq-entero, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: integer
+                        - key: gq-numero
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"number"}'
+                          required: true
+                          description: "Lo que dice gq-numero, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: number
+                        - key: gq-booleano
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"boolean"}'
+                          required: false
+                          description: "Lo que dice gq-booleano, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: boolean
+                      headers:
+                        - key: gh-simple
+                          value: uno
+                          enabled: true
+                        - key: gh-apagada
+                          value: dos
+                          enabled: false
+                        - key: gh-texto
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"string"}'
+                          required: true
+                          description: "Lo que dice gh-texto, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: string
+                        - key: gh-entero
+                          value: "{{valor}}"
+                          enabled: true
+                          schema: '{"type":"integer"}'
+                          required: true
+                          description: "Lo que dice gh-entero, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: integer
+                        - key: gh-numero
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"number"}'
+                          required: true
+                          description: "Lo que dice gh-numero, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: number
+                        - key: gh-booleano
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"boolean"}'
+                          required: false
+                          description: "Lo que dice gh-booleano, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: boolean
+                      pathParams:
+                        - key: id
+                          value: "7"
+                          enabled: true
+                        - key: gp-simple
+                          value: uno
+                          enabled: true
+                        - key: gp-apagada
+                          value: dos
+                          enabled: false
+                        - key: gp-texto
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"string"}'
+                          required: true
+                          description: "Lo que dice gp-texto, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: string
+                        - key: gp-entero
+                          value: "{{valor}}"
+                          enabled: true
+                          schema: '{"type":"integer"}'
+                          required: true
+                          description: "Lo que dice gp-entero, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: integer
+                        - key: gp-numero
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"number"}'
+                          required: true
+                          description: "Lo que dice gp-numero, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: number
+                        - key: gp-booleano
+                          value: "{{valor}}"
+                          enabled: false
+                          schema: '{"type":"boolean"}'
+                          required: false
+                          description: "Lo que dice gp-booleano, con ñ y acentos: ¿qué más?"
+                          meta:
+                            default: "1"
+                            deprecated: true
+                            enumValues: 1,2,3
+                            max: "9"
+                            min: "0"
+                            required: false
+                            type: boolean
+                      graphql:
+                        query: "query Pedidos($n: Int) { pedidos(first: $n) { id estado } }"
+                        variables: |-
+                          {
+                            "n": 5
+                          }
+                        operationName: Pedidos
+                      schema: tienda
+                      examples:
+                        - name: Pedido creado
+                          status: "201"
+                          contentType: application/json
+                          body: |-
+                            {
+                              "id": 42,
+                              "estado": "nuevo"
+                            }
+                          headers:
+                            - - X-Request-Id
+                              - abc
+                            - - Location
+                              - /pedidos/42
+                          cookies:
+                            - name: sesion
+                              value: abc123
+                              domain: tienda.test
+                              path: /
+                              expires: 2030-01-01T00:00:00.000Z
+                              httpOnly: true
+                              secure: true
+                              sameSite: strict
+                            - name: idioma
+                              value: abc123
+                              domain: tienda.test
+                              path: /
+                              expires: 2030-01-01T00:00:00.000Z
+                              httpOnly: false
+                              secure: false
+                              sameSite: lax
+                            - name: tema
+                              value: abc123
+                              domain: tienda.test
+                              path: /
+                              expires: 2030-01-01T00:00:00.000Z
+                              httpOnly: true
+                              secure: true
+                              sameSite: none
+                          request:
+                            query: &a8
+                              - key: ejq-simple
+                                value: uno
+                                enabled: true
+                              - key: ejq-apagada
+                                value: dos
+                                enabled: false
+                              - key: ejq-texto
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"string"}'
+                                required: true
+                                description: "Lo que dice ejq-texto, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: string
+                              - key: ejq-entero
+                                value: "{{valor}}"
+                                enabled: true
+                                schema: '{"type":"integer"}'
+                                required: true
+                                description: "Lo que dice ejq-entero, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: integer
+                              - key: ejq-numero
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"number"}'
+                                required: true
+                                description: "Lo que dice ejq-numero, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: number
+                              - key: ejq-booleano
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"boolean"}'
+                                required: false
+                                description: "Lo que dice ejq-booleano, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: boolean
+                            headers: &a9
+                              - key: ejh-simple
+                                value: uno
+                                enabled: true
+                              - key: ejh-apagada
+                                value: dos
+                                enabled: false
+                              - key: ejh-texto
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"string"}'
+                                required: true
+                                description: "Lo que dice ejh-texto, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: string
+                              - key: ejh-entero
+                                value: "{{valor}}"
+                                enabled: true
+                                schema: '{"type":"integer"}'
+                                required: true
+                                description: "Lo que dice ejh-entero, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: integer
+                              - key: ejh-numero
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"number"}'
+                                required: true
+                                description: "Lo que dice ejh-numero, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: number
+                              - key: ejh-booleano
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"boolean"}'
+                                required: false
+                                description: "Lo que dice ejh-booleano, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: boolean
+                            auth: &a5
+                              type: digest
+                              username: ana
+                              password: "{{clave}}"
+                            settings: &a1
+                              timeoutMs: 12000
+                              followRedirects: false
+                              maxRedirects: 3
+                              keepMethodOnRedirect: true
+                              validateTls: false
+                              httpVersion: http2
+                              useCookieJar: false
+                              followAuthorizationOnRedirect: true
+                              maxResponseSizeMiB: 10
+                              tlsMinVersion: TLSv1.2
+                              tlsMaxVersion: TLSv1.3
+                              tlsCiphers: ECDHE-RSA-AES128-GCM-SHA256
+                              encodeUrl: false
+                            description: El pedido que produjo esta respuesta.
+                            pathParams:
+                              - key: id
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"integer"}'
+                                required: true
+                                description: "Lo que dice id, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: integer
+                              - key: gp-simple
+                                value: uno
+                                enabled: true
+                              - key: gp-apagada
+                                value: dos
+                                enabled: false
+                              - key: gp-texto
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"string"}'
+                                required: true
+                                description: "Lo que dice gp-texto, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: string
+                              - key: gp-entero
+                                value: "{{valor}}"
+                                enabled: true
+                                schema: '{"type":"integer"}'
+                                required: true
+                                description: "Lo que dice gp-entero, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: integer
+                              - key: gp-numero
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"number"}'
+                                required: true
+                                description: "Lo que dice gp-numero, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: number
+                              - key: gp-booleano
+                                value: "{{valor}}"
+                                enabled: false
+                                schema: '{"type":"boolean"}'
+                                required: false
+                                description: "Lo que dice gp-booleano, con ñ y acentos: ¿qué más?"
+                                meta:
+                                  default: "1"
+                                  deprecated: true
+                                  enumValues: 1,2,3
+                                  max: "9"
+                                  min: "0"
+                                  required: false
+                                  type: boolean
+                            graphql:
+                              query: "{ pedidos { id } }"
+                              variables: '{"a":1}'
+                              operationName: Pedidos
+                          schema: |-
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                      settings: *a1
+                      description: Los pedidos, por GraphQL.
+                      auth: *a2
+                      scripts:
+                        onBeforeRequest:
+                          source: mandor.variables.set("g", 1);
+                          enabled: false
+                        onResponse:
+                          source: // después de la consulta
+                          enabled: true
+                  - kind: graphql
+                    name: consulta-sin-nombre
+                    body:
+                      url: "{{baseUrl}}/graphql"
+                      graphql:
+                        query: "{ __typename }"
+                        variables: ""
+                  - kind: request
+                    name: borrar-pedido
+                    tags:
+                      - pedidos
+                    body:
+                      method: DELETE
+                      url: "{{baseUrl}}/pedidos/42"
+                      settings:
+                        httpVersion: auto
+                        tlsMinVersion: auto
+                        tlsMaxVersion: auto
+            items:
+              - kind: request
+                name: auth-inherit
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-inherit"
+                  auth:
+                    inherit: true
+              - kind: request
+                name: auth-none
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-none"
+                  auth:
+                    type: none
+              - kind: request
+                name: auth-basic
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-basic"
+                  auth: *a3
+              - kind: request
+                name: auth-bearer
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-bearer"
+                  auth: *a2
+              - kind: request
+                name: auth-apikeyHeader
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-apikeyHeader"
+                  auth: *a4
+              - kind: request
+                name: auth-apikeyQuery
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-apikeyQuery"
+                  auth:
+                    type: apikey
+                    name: api_key
+                    value: "{{apiKey}}"
+                    in: query
+              - kind: request
+                name: auth-apikeyCookie
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-apikeyCookie"
+                  auth:
+                    type: apikey
+                    name: sesion
+                    value: "{{apiKey}}"
+                    in: cookie
+              - kind: request
+                name: auth-apikeySubprotocol
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-apikeySubprotocol"
+                  auth:
+                    type: apikey
+                    name: clave
+                    value: "{{apiKey}}"
+                    in: subprotocol
+              - kind: request
+                name: auth-digest
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-digest"
+                  auth: *a5
+              - kind: request
+                name: auth-awsv4
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-awsv4"
+                  auth: *a6
+              - kind: request
+                name: auth-oauthClientBasic
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-oauthClientBasic"
+                  auth:
+                    type: oauth2-client-credentials
+                    tokenUrl: https://auth.test/token
+                    clientId: cliente
+                    clientSecret: "{{clienteSecreto}}"
+                    clientAuth: basic
+                    scope: leer escribir
+                    audience: https://api.test
+              - kind: request
+                name: auth-oauthClientBody
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-oauthClientBody"
+                  auth:
+                    type: oauth2-client-credentials
+                    tokenUrl: https://auth.test/token
+                    clientId: cliente
+                    clientSecret: "{{clienteSecreto}}"
+                    clientAuth: body
+              - kind: request
+                name: auth-oauthPkce
+                body:
+                  method: GET
+                  url: "{{baseUrl}}/x/auth-oauthPkce"
+                  auth: *a7
+            sequence:
+              - item
+              - item
+              - item
+              - item
+              - folder
+              - item
+              - item
+              - item
+              - item
+              - item
+              - item
+              - item
+              - item
+              - item
+        items:
+          - kind: request
+            name: cuerpo-ninguno
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-ninguno"
+              body:
+                type: none
+          - kind: request
+            name: cuerpo-json
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-json"
+              body:
+                type: json
+                content: |-
+                  {
+                    "a": [
+                      1,
+                      2,
+                      {
+                        "b": null
+                      }
+                    ]
+                  }
+          - kind: request
+            name: cuerpo-texto
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-texto"
+              body:
+                type: text
+                content: |
+                  línea uno
+                  línea dos
+          - kind: request
+            name: cuerpo-xml
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-xml"
+              body:
+                type: xml
+                content: <pedido id="1"><linea/></pedido>
+          - kind: request
+            name: cuerpo-urlencoded
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-urlencoded"
+              body:
+                type: urlencoded
+                fields:
+                  - key: u-simple
+                    value: uno
+                    enabled: true
+                  - key: u-apagada
+                    value: dos
+                    enabled: false
+                  - key: u-texto
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"string"}'
+                    required: true
+                    description: "Lo que dice u-texto, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: string
+                  - key: u-entero
+                    value: "{{valor}}"
+                    enabled: true
+                    schema: '{"type":"integer"}'
+                    required: true
+                    description: "Lo que dice u-entero, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: integer
+                  - key: u-numero
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"number"}'
+                    required: true
+                    description: "Lo que dice u-numero, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: number
+                  - key: u-booleano
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"boolean"}'
+                    required: false
+                    description: "Lo que dice u-booleano, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: boolean
+          - kind: request
+            name: cuerpo-multipart
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-multipart"
+              body:
+                type: form
+                fields:
+                  - key: nombre
+                    value: Ana
+                    enabled: true
+                    kind: text
+                  - key: foto
+                    value: adjuntos/foto.png
+                    enabled: true
+                    kind: file
+                  - key: nota
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"string"}'
+                    required: true
+                    description: "Lo que dice nota, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: string
+                    kind: text
+          - kind: request
+            name: cuerpo-binario
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-binario"
+              body:
+                type: binary
+                file: adjuntos/datos.bin
+          - kind: request
+            name: cuerpo-json-repetido
+            body:
+              method: POST
+              url: "{{baseUrl}}/x/cuerpo-json"
+              body:
+                type: json
+                content: |-
+                  {
+                    "otra": true
+                  }
+        sequence:
+          - item
+          - item
+          - folder
+          - item
+          - item
+          - item
+          - item
+          - item
+          - item
+    items:
+      - kind: request
+        name: crear-pedido
+        tags:
+          - pedidos
+          - escritura
+        body:
+          method: POST
+          url: "{{baseUrl}}/pedidos/{id}/{p-simple}/{p-apagada}/{p-texto}/{p-entero}/{p-numero}/{p-booleano}"
+          query:
+            - key: q-simple
+              value: uno
+              enabled: true
+            - key: q-apagada
+              value: dos
+              enabled: false
+            - key: q-texto
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"string"}'
+              required: true
+              description: "Lo que dice q-texto, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: string
+            - key: q-entero
+              value: "{{valor}}"
+              enabled: true
+              schema: '{"type":"integer"}'
+              required: true
+              description: "Lo que dice q-entero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: integer
+            - key: q-numero
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"number"}'
+              required: true
+              description: "Lo que dice q-numero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: number
+            - key: q-booleano
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"boolean"}'
+              required: false
+              description: "Lo que dice q-booleano, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: boolean
+          headers:
+            - key: h-simple
+              value: uno
+              enabled: true
+            - key: h-apagada
+              value: dos
+              enabled: false
+            - key: h-texto
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"string"}'
+              required: true
+              description: "Lo que dice h-texto, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: string
+            - key: h-entero
+              value: "{{valor}}"
+              enabled: true
+              schema: '{"type":"integer"}'
+              required: true
+              description: "Lo que dice h-entero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: integer
+            - key: h-numero
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"number"}'
+              required: true
+              description: "Lo que dice h-numero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: number
+            - key: h-booleano
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"boolean"}'
+              required: false
+              description: "Lo que dice h-booleano, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: boolean
+            - key: Content-Type
+              value: application/json
+              enabled: true
+          pathParams:
+            - key: id
+              value: "42"
+              enabled: true
+              description: El pedido
+            - key: p-simple
+              value: uno
+              enabled: true
+            - key: p-apagada
+              value: dos
+              enabled: false
+            - key: p-texto
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"string"}'
+              required: true
+              description: "Lo que dice p-texto, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: string
+            - key: p-entero
+              value: "{{valor}}"
+              enabled: true
+              schema: '{"type":"integer"}'
+              required: true
+              description: "Lo que dice p-entero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: integer
+            - key: p-numero
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"number"}'
+              required: true
+              description: "Lo que dice p-numero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: number
+            - key: p-booleano
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"boolean"}'
+              required: false
+              description: "Lo que dice p-booleano, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: boolean
+          body:
+            type: json
+            content: |-
+              {
+                "cliente": "Ñandú",
+                "total": 12.5
+              }
+          bodySchema: '{"type":"object","properties":{"cliente":{"type":"string"}}}'
+          examples:
+            - name: Pedido creado
+              status: "201"
+              contentType: application/json
+              body: |-
+                {
+                  "id": 42,
+                  "estado": "nuevo"
+                }
+              headers:
+                - - X-Request-Id
+                  - abc
+                - - Location
+                  - /pedidos/42
+              cookies:
+                - name: sesion
+                  value: abc123
+                  domain: tienda.test
+                  path: /
+                  expires: 2030-01-01T00:00:00.000Z
+                  httpOnly: true
+                  secure: true
+                  sameSite: strict
+                - name: idioma
+                  value: abc123
+                  domain: tienda.test
+                  path: /
+                  expires: 2030-01-01T00:00:00.000Z
+                  httpOnly: false
+                  secure: false
+                  sameSite: lax
+                - name: tema
+                  value: abc123
+                  domain: tienda.test
+                  path: /
+                  expires: 2030-01-01T00:00:00.000Z
+                  httpOnly: true
+                  secure: true
+                  sameSite: none
+              request:
+                query: *a8
+                headers: *a9
+                auth: *a5
+                settings: *a1
+                description: El pedido que produjo esta respuesta.
+                pathParams:
+                  - key: id
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"integer"}'
+                    required: true
+                    description: "Lo que dice id, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: integer
+                  - key: p-simple
+                    value: uno
+                    enabled: true
+                  - key: p-apagada
+                    value: dos
+                    enabled: false
+                  - key: p-texto
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"string"}'
+                    required: true
+                    description: "Lo que dice p-texto, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: string
+                  - key: p-entero
+                    value: "{{valor}}"
+                    enabled: true
+                    schema: '{"type":"integer"}'
+                    required: true
+                    description: "Lo que dice p-entero, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: integer
+                  - key: p-numero
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"number"}'
+                    required: true
+                    description: "Lo que dice p-numero, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: number
+                  - key: p-booleano
+                    value: "{{valor}}"
+                    enabled: false
+                    schema: '{"type":"boolean"}'
+                    required: false
+                    description: "Lo que dice p-booleano, con ñ y acentos: ¿qué más?"
+                    meta:
+                      default: "1"
+                      deprecated: true
+                      enumValues: 1,2,3
+                      max: "9"
+                      min: "0"
+                      required: false
+                      type: boolean
+                body:
+                  type: urlencoded
+                  fields:
+                    - key: eju-simple
+                      value: uno
+                      enabled: true
+                    - key: eju-apagada
+                      value: dos
+                      enabled: false
+                    - key: eju-texto
+                      value: "{{valor}}"
+                      enabled: false
+                      schema: '{"type":"string"}'
+                      required: true
+                      description: "Lo que dice eju-texto, con ñ y acentos: ¿qué más?"
+                      meta:
+                        default: "1"
+                        deprecated: true
+                        enumValues: 1,2,3
+                        max: "9"
+                        min: "0"
+                        required: false
+                        type: string
+                    - key: eju-entero
+                      value: "{{valor}}"
+                      enabled: true
+                      schema: '{"type":"integer"}'
+                      required: true
+                      description: "Lo que dice eju-entero, con ñ y acentos: ¿qué más?"
+                      meta:
+                        default: "1"
+                        deprecated: true
+                        enumValues: 1,2,3
+                        max: "9"
+                        min: "0"
+                        required: false
+                        type: integer
+                    - key: eju-numero
+                      value: "{{valor}}"
+                      enabled: false
+                      schema: '{"type":"number"}'
+                      required: true
+                      description: "Lo que dice eju-numero, con ñ y acentos: ¿qué más?"
+                      meta:
+                        default: "1"
+                        deprecated: true
+                        enumValues: 1,2,3
+                        max: "9"
+                        min: "0"
+                        required: false
+                        type: number
+                    - key: eju-booleano
+                      value: "{{valor}}"
+                      enabled: false
+                      schema: '{"type":"boolean"}'
+                      required: false
+                      description: "Lo que dice eju-booleano, con ñ y acentos: ¿qué más?"
+                      meta:
+                        default: "1"
+                        deprecated: true
+                        enumValues: 1,2,3
+                        max: "9"
+                        min: "0"
+                        required: false
+                        type: boolean
+              schema: |-
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    }
+                  }
+                }
+            - name: Falta el cliente
+              status: "422"
+              contentType: application/problem+json
+              body: |-
+                {
+                  "title": "cliente requerido"
+                }
+            - name: 200 OK
+              status: "200"
+              contentType: application/json
+              body: |-
+                {
+                  "id": 42
+                }
+              headers:
+                - - Content-Type
+                  - application/json; charset=utf-8
+                - - Set-Cookie
+                  - carrito=7; Domain=tienda.test; Path=/; HttpOnly
+                - - Set-Cookie
+                  - sesion=9; Path=/; Max-Age=3600; Secure
+                - - X-Request-Id
+                  - def
+              cookies:
+                - name: carrito
+                  value: "7"
+                  domain: tienda.test
+                  path: /
+                  httpOnly: true
+                  secure: false
+                - name: sesion
+                  value: "9"
+                  domain: tienda.test
+                  path: /
+                  expires: 2031-01-01T01:00:00.000Z
+                  httpOnly: false
+                  secure: true
+            - name: Sin cuerpo
+              status: "200"
+              contentType: application/json
+              body: "{}"
+              request:
+                body:
+                  type: none
+            - name: Con json
+              status: "200"
+              contentType: application/json
+              body: "{}"
+              request:
+                body:
+                  type: json
+                  content: '{"a":1}'
+            - name: Con texto
+              status: "200"
+              contentType: application/json
+              body: "{}"
+              request:
+                body:
+                  type: text
+                  content: hola
+            - name: Con xml
+              status: "200"
+              contentType: application/json
+              body: "{}"
+              request:
+                body:
+                  type: xml
+                  content: <a/>
+            - name: Con formulario
+              status: "200"
+              contentType: application/json
+              body: "{}"
+              request:
+                body:
+                  type: form
+                  fields:
+                    - key: nombre
+                      value: Ana
+                      enabled: true
+                      kind: text
+                    - key: foto
+                      value: adjuntos/foto.png
+                      enabled: true
+                      kind: file
+                    - key: nota
+                      value: "{{valor}}"
+                      enabled: false
+                      schema: '{"type":"string"}'
+                      required: true
+                      description: "Lo que dice nota, con ñ y acentos: ¿qué más?"
+                      meta:
+                        default: "1"
+                        deprecated: true
+                        enumValues: 1,2,3
+                        max: "9"
+                        min: "0"
+                        required: false
+                        type: string
+                      kind: text
+            - name: Con binario
+              status: "200"
+              contentType: application/json
+              body: "{}"
+              request:
+                body:
+                  type: binary
+                  file: adjuntos/datos.bin
+          settings: *a1
+          description: |-
+            Crea un pedido.
+
+            Segundo párrafo con **markdown** y `código`.
+          auth: *a2
+          scripts:
+            onBeforeRequest:
+              source: mandor.variables.set('t', Date.now());
+              enabled: true
+            onResponse:
+              source: mandor.test("creado", () => true);
+              enabled: false
+      - kind: request
+        name: listar-pedidos
+        body:
+          method: GET
+          url: "{{baseUrl}}/pedidos"
+          settings:
+            httpVersion: http1
+            tlsMinVersion: TLSv1
+            tlsMaxVersion: TLSv1.1
+    sequence:
+      - item
+      - folder
+      - item
+  - name: Utilidades
+    items:
+      - kind: request
+        name: salud
+        body:
+          method: HEAD
+          url: "{{baseUrl}}/salud"
+docs:
+  - name: leeme.md
+    title: Léeme de la tienda
+    text: |
+      ---
+      title: Léeme de la tienda
+      ---
+      # Tienda
+
+      Notas con acentos y `código`.
+  - name: guia-de-uso.md
+    title: guia-de-uso
+    text: |
+      # Guía
+
+      1. Uno
+      2. Dos
+globals:
+  - name: region
+    value: eu
+    enabled: true
+    secret: false
+  - name: zona
+    value: oeste
+    enabled: false
+    secret: false
+  - name: globalSecreto
+    value: ""
+    enabled: true
+    secret: true
+graphqlSchemas:
+  - id: tienda
+    name: Tienda
+    sdl: |
+      type Query {
+        pedidos(first: Int): [Pedido!]!
+      }
+
+      type Pedido {
+        id: ID!
+        estado: String
+      }

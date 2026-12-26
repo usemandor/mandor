@@ -13,7 +13,7 @@ function portAnswering(started: boolean): { port: OutboundPort; start: ReturnTyp
     return {
         port: {
             createTarget: () => Promise.resolve(null),
-            send: () => Promise.resolve(),
+            open: () => undefined,
             startOperation: start,
             subscribe: () => () => undefined,
             targets: () => [],

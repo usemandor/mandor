@@ -152,7 +152,7 @@ describe('the editable control primitives', () => {
 
         fireEvent.paste(textbox, { clipboardData: { getData: () => 'curl https://x' } });
 
-        expect(onPasteText).toHaveBeenCalledWith('curl https://x');
+        expect(onPasteText).toHaveBeenCalledWith('curl https://x', { head: '', tail: '' });
         expect(textbox).toHaveTextContent('');
         expect(onValueChange).not.toHaveBeenCalled();
     });
@@ -218,5 +218,50 @@ describe('the editable control primitives', () => {
 
         expect(textbox).toHaveTextContent('gateway');
         expect(onValueChange).toHaveBeenLastCalledWith('gateway');
+    });
+
+    it.each([
+        ['Ctrl+Z', { ctrlKey: true }],
+        ['Cmd+Z', { metaKey: true }],
+    ])('offers a step back typed as %s to the owner, who may take it', (_name, held) => {
+        const onUndo = vi.fn(() => true);
+
+        render(<Input label="URL" value="" onValueChange={vi.fn()} onUndo={onUndo} />);
+
+        const textbox = screen.getByRole('textbox', { name: 'URL' });
+        const untouched = fireEvent.keyDown(textbox, { key: 'z', ...held });
+
+        expect(onUndo).toHaveBeenCalledTimes(1);
+        expect(untouched).toBe(false);
+    });
+
+    it('leaves to the line a step back the owner does not take, and a step forward', () => {
+        const onUndo = vi.fn(() => false);
+
+        render(<Input label="URL" value="" onValueChange={vi.fn()} onUndo={onUndo} />);
+
+        const textbox = screen.getByRole('textbox', { name: 'URL' });
+
+        expect(fireEvent.keyDown(textbox, { key: 'z', ctrlKey: true })).toBe(true);
+        expect(fireEvent.keyDown(textbox, { key: 'z', ctrlKey: true, shiftKey: true })).toBe(true);
+        expect(onUndo).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows what the owner puts back after a step it took while the line holds the focus', () => {
+        const onValueChange = vi.fn();
+        const field = (value: string) => (
+            <Input label="URL" value={value} onValueChange={onValueChange} onUndo={() => true} />
+        );
+        const { rerender } = render(field(''));
+        const textbox = screen.getByRole('textbox', { name: 'URL' });
+
+        fireEvent.focus(textbox);
+        textbox.textContent = 'filled';
+        fireEvent.input(textbox);
+        rerender(field('filled'));
+        fireEvent.keyDown(textbox, { key: 'z', ctrlKey: true });
+        rerender(field('before'));
+
+        expect(textbox).toHaveTextContent('before');
     });
 });

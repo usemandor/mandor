@@ -111,6 +111,20 @@ describe('saving a request saved nowhere (SaveRequestDialog, useSaveTo)', () => 
         ]);
     });
 
+    it('saves with Enter in the name', async () => {
+        vi.spyOn(window.mandor.collections, 'create').mockResolvedValue(success('pedidos/listar'));
+        vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(success({}));
+
+        const { asked } = askForLoose();
+
+        fireEvent.keyDown(within(dialog()).getByRole('textbox', { name: 'Name' }), {
+            key: 'Enter',
+        });
+        await answered();
+
+        await expect(asked).resolves.toBeNull();
+    });
+
     it('keeps it where it was when cancelled', async () => {
         const create = vi.spyOn(window.mandor.collections, 'create');
         const { asked, resource } = askForLoose();

@@ -5,9 +5,12 @@ import type { HandlerIpc, IpcListener } from '../ipc/handler-ipc.js';
 import type { PushTarget } from '../ipc/push-to-window.js';
 import type { NoticeOutbox } from '../notice/raise-notice.js';
 import type { UnreadableDeps } from '../notice/unreadable-files.js';
-import type { AppHandlerContext } from '../runtime/register-handlers.js';
+import type { AppHandlerContext } from '../runtime/handler-deps.js';
 import { redactedIpc } from '../ipc/redacted-ipc.js';
+import { limitsInForce, setLimitsInForce } from '../limits/limits-in-force.js';
 import { setActiveOrigin } from '../origin/active-origin.js';
+
+export { limitsInForce, setLimitsInForce };
 
 /**
  * What a test of a handler needs from the host, wherever the handler lives. A handler of one app

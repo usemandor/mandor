@@ -6,9 +6,6 @@ import { inboundSchemas } from './inbound-schema.js';
 import { eventNameOf } from './lib/event-name.js';
 import { isParsablePayload } from './lib/parsable-payload.js';
 
-/** The refusals of one inbound frame, in the words of the checker. */
-export type VerdictIssue = TemplateIssue;
-
 /** One verdict per entry, for as long as the session holds it. */
 const CACHE_LIMIT = 512;
 const CACHE = new Map<string, TemplateIssue[]>();
@@ -69,7 +66,7 @@ export async function judgeInbound(
         return [];
     }
 
-    const schema = await schemas.schemaForChannel(channel);
+    const schema = await schemas.schemaForChannel(channel, record.event !== undefined);
 
     if (schema === undefined || schema.trim() === '') {
         remember(entry.id, []);

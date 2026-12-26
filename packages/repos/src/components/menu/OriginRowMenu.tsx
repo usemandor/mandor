@@ -1,7 +1,7 @@
 import { CloseIcon, ConnectIcon, DeleteIcon, RenameIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { Origin } from '@mandor/schema';
-import { IconButton, Menu, MenuContent, MenuItem, MenuTrigger } from '@mandor/ui';
+import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mandor/ui';
 
 type OriginRowMenuProps = {
     origin: Origin;
@@ -12,9 +12,8 @@ type OriginRowMenuProps = {
 };
 
 /**
- * What one origin of the table offers. The list is the spec's table of actions: everything to a
- * remote origin, and to `Local` only what its floor allows — no rename, no check, no removal.
- * Working in an origin is not here; the selector of the window is the only way in.
+ * What one origin offers besides being opened. Everything to a remote origin, and to `Local` only
+ * what its floor allows: no rename, no check, no removal. What takes things away stands apart.
  */
 export function OriginRowMenu({
     origin,
@@ -34,6 +33,7 @@ export function OriginRowMenu({
             <MenuContent>
                 <RenameItem onSelect={onRename} remote={remote} />
                 <CheckItem onSelect={onCheck} remote={remote} />
+                <PartingLine shown={remote} />
                 <MenuItem onSelect={onEmpty}>
                     <DeleteIcon />
                     {messages('empty')}
@@ -42,6 +42,15 @@ export function OriginRowMenu({
             </MenuContent>
         </Menu>
     );
+}
+
+/** Only where something stands above it: `Local` has nothing but emptying. */
+function PartingLine({ shown }: { shown: boolean }) {
+    if (!shown) {
+        return null;
+    }
+
+    return <MenuSeparator />;
 }
 
 type RemoteItemProps = { onSelect: () => void; remote: boolean };

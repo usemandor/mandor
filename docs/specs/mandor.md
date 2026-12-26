@@ -40,7 +40,7 @@ Lo que no cambia nunca:
 | H8 Robustez                                        | Memoria plana, entrada hostil topada, arranque con presupuesto, updater por canales beta y estable, respuesta validada por esquema                                                                                                                                                                                                                                                                                                                                                                 | `startup-budget`, `release-memory`, `workload-memory`, `typing-budget`, `faults`, `unreadable-file`; workflow `update-e2e`          |
 | H9 Colecciones completas                           | Colección y carpeta guardan docs, variables, auth y cabeceras; globales pasan al origen; una carpeta entra y sale sola                                                                                                                                                                                                                                                                                                                                                                             | `folder-exchange`, `folder-variables`, `folder-settings`, `folder-auth-headers`                                                     |
 | H10 Scripts                                        | Scripts en sandbox antes y después de cada envío, aprobados por máquina                                                                                                                                                                                                                                                                                                                                                                                                                            | `scripts`, `script-attacks`, `script-memory`, `installed-smoke`                                                                     |
-| H11 Nombre, marco y scripts                        | El producto se llama Mandor; la ventana es un marco con tres tarjetas, superposiciones sólidas y el ui-lab al día; scripts con `mandor.`, editor con tipos y contexto, bombilla que convierte Postman, Insomnia y Bruno                                                                                                                                                                                                                                                                            | `chrome-shape`, `script-editor`                                                                                                     |
+| H11 Nombre, marco y scripts                        | El producto se llama Mandor; la ventana es un marco con tres tarjetas, superposiciones sólidas; scripts con `mandor.`, editor con tipos y contexto, bombilla que convierte Postman, Insomnia y Bruno                                                                                                                                                                                                                                                                                               | `chrome-shape`, `script-editor`                                                                                                     |
 | H12 CLI y MCP                                      | `mandor` corre colecciones de Request en terminal y CI, con reportes JSON y JUnit; un MCP por stdio y una skill para el agente de quien usa Mandor; sale a npm como `@usemandor/cli`                                                                                                                                                                                                                                                                                                               | sin e2e: `apps/cli/tests/unit-node` (`run-command`, `mcp-server`)                                                                   |
 | H13 GraphQL en las dos apps                        | Request crea, edita, guarda y envía requests GraphQL como tipo propio; Realtime abre conexiones GraphQL sobre WebSocket, con operaciones y suscripciones; el esquema, su documentación y el editor se escriben una vez                                                                                                                                                                                                                                                                             | `graphql-request` (Request), `graphql-connection` (Realtime)                                                                        |
 | H14 Docs en el export y variables de script        | Al exportar una colección se eligen los servidores y los docs que van dentro, en la app y con `mandor export --doc`; lo que fija un script sale en ese envío, se queda en esta máquina y se puede quitar; escribir en la URL o en el texto masivo de Params no pierde lo que ahí no se ve                                                                                                                                                                                                          | `export-beside`, `script-variables` (las dos), `params-keep-rows` (Request)                                                         |
@@ -63,10 +63,10 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Dueño del estado          | `main`: el socket vive fuera del renderer                                                                                                                                                       | efímero; solo el historial persiste                                                                                                 |
 | Iniciativa                | ambos lados hablan cuando quieren                                                                                                                                                               | solo el cliente inicia                                                                                                              |
 | Correlación               | no existe por defecto; hay que fabricarla                                                                                                                                                       | intrínseca: la respuesta es de su request                                                                                           |
-| Item de colección         | mensaje sin destino, frame entero; lo pone la conexión activa                                                                                                                                   | request con destino propio                                                                                                          |
+| Item de colección         | mensaje sin destino, frame entero, de WebSocket o de Socket.IO; se monta en la conexión que lo sirve                                                                                            | request con destino propio                                                                                                          |
 | Botón de enviar           | primero en la barra del editor: el mensaje no tiene destino propio                                                                                                                              | en la barra de la URL, junto al destino                                                                                             |
 | Params y URL              | son dos dueños: la URL dice lo suyo y los params encendidos se le suman al conectar                                                                                                             | la barra muestra la URL con las filas encendidas, y escribir en ella edita esas filas; las apagadas y las vacías siguen en su sitio |
-| `{{var}}` resuelve contra | entorno de la conexión                                                                                                                                                                          | entorno del workspace                                                                                                               |
+| `{{var}}` resuelve contra | el entorno propio de la conexión; sin él, el de la ventana                                                                                                                                      | el entorno de la ventana                                                                                                            |
 | Cancelar                  | desconectar, y se decide si reconecta                                                                                                                                                           | abortar; no hay nada que reconectar                                                                                                 |
 | Fin de la operación       | no hay: ventana de espera y timeout                                                                                                                                                             | la respuesta, o el timeout                                                                                                          |
 | Volumen                   | miles de mensajes por sesión; búfer acotado                                                                                                                                                     | decenas de entradas, cada una completa                                                                                              |
@@ -78,7 +78,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
 | Pestaña suelta            | no hay                                                                                                                                                                                          | request suelto con «Guardar en…» y pegado de curl                                                                                   |
 | Ejemplos de respuesta     | no hay: un flujo no tiene una respuesta                                                                                                                                                         | hijos del request en el lateral, con pestaña propia                                                                                 |
-| Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman y HAR entran; OpenAPI y Postman salen                                                                              |
+| Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman, HAR y un curl pegado entran; OpenAPI y Postman salen                                                              |
 | Intercambio de workspace  | Mandor, Insomnia, Bruno, con conexiones WebSocket; Postman no entra                                                                                                                             | Mandor, Postman, Insomnia, Bruno, con requests HTTP                                                                                 |
 | Ajustes de carpeta        | docs y variables; auth y cabeceras viven en la conexión                                                                                                                                         | docs, variables, auth y cabeceras, heredadas por los requests                                                                       |
 | Scripts                   | a nivel conexión, tres eventos; salen como línea de la actividad                                                                                                                                | colección, carpeta y request, dos eventos; salen en Tests y Consola                                                                 |
@@ -95,6 +95,25 @@ codificada siempre.
 Tres trampas que no se unifican: el ack de Socket.IO es un par enlazado en la actividad, no un
 request; la suscripción GraphQL es transporte de Realtime; gRPC, cuando entre, entra en Realtime
 aunque sea unary.
+
+En Realtime toda conexión abre vacía y vuelve a quedar vacía al cerrar lo montado. El transporte
+decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio` por
+Socket.IO y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
+Colecciones la marca de su conexión. Un mensaje de Socket.IO sale como el evento que guarda o, si
+no guarda ninguno, con el nombre del item: el archivo solo escribe `event` cuando difiere del
+nombre, y lo recibido se reconoce con la misma regla. Cada conexión conserva lo montado en cada
+transporte al cambiar de uno a otro. Abrir un ítem desde Colecciones lo monta en la conexión de la
+pestaña de delante si la sirve; si no, en su pestaña propia cuando ya está abierta, en otra
+conexión abierta que la sirva o, sin ninguna, en una pestaña propia. Esa pestaña es su ficha: el
+nombre, la descripción, el schema o las variables y el texto, que se leen y se editan en el mismo
+sitio y se guardan solos. La de un mensaje cambia además su tipo: la dirección escrita pasa de
+canal a evento o al revés, el archivo pierde las claves del tipo anterior y la conexión que lo tenía
+montado sin cambios propios se vacía. Desde la ficha no se envía: «Abrir aquí» lo monta en una de
+las conexiones que sirven, las que tienen pestaña primero, o en una nueva, y la ficha se cierra.
+Montar otro ítem encima o cerrar lo montado con cambios hace la misma pregunta que cerrar la
+pestaña, con el nombre del ítem; una operación suelta solo se puede descartar o conservar. Sin
+cambios propios, lo montado sigue al archivo del ítem; con cambios, gana el borrador. Borrado el
+ítem, lo montado se queda.
 
 El editor de GraphQL se escribe una vez para las dos apps: revisa las variables contra la operación
 que corre, que es la que eligió el cursor o la primera con nombre, y nombra la operación junto a
@@ -122,6 +141,11 @@ En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que e
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo
 escrito.
+
+Cada línea de la actividad de Realtime son cuatro columnas: marca, detalle en una línea, peso y
+hora; el nombre del evento, la duración y «tardía» los dicen el tooltip y la banda del detalle. El
+color de la marca dice solo qué es la línea: violeta lo recibido, azul lo enviado y su respuesta,
+verde la conexión abierta, rojo lo que falló y gris lo demás, desconectar incluido.
 
 Lo que llega por Socket.IO llega entero: un evento sin argumentos aparece como «sin datos», uno con
 varios muestra la lista como JSON (los bytes de cada uno, por su tamaño) y dice cuántos eran, y el
@@ -175,6 +199,47 @@ workspaces/<id>/
 La ida y vuelta por el formato propio es exacta. Cada formato ajeno declara lo que no guarda; un
 test falla si pierde algo sin declararlo.
 
+- **Importar** (las dos apps). Lo que se arrastra o se elige, archivos o una carpeta, entra en una
+  lista: una fila por documento, leída sola en un worker, marcada. Una carpeta con archivo raíz de
+  un formato (`bruno.json`, `opencollection.yml`) es un documento; fuera de ella, cada archivo que
+  algún formato lee es uno, y el que no es de nadie no aparece. Lo que no se puede leer dice por
+  qué bajo su nombre y no se marca. Lo que ya está en el workspace lo dice su fila, que elige
+  actualizar, reemplazar o copiar. «Importar» cierra el diálogo y la cola, que es de main, sigue
+  sola: la tarjeta la cuenta, se puede detener u ocultar en la barra de estado, y lo que falló
+  queda bajo «Sin importar» con Reintentar. Pulsado con documentos por leer, espera a que se lean;
+  si alguno no se pudo leer, la hoja se queda y lo dice, y lo mismo si lo elegido pasa del tope.
+  No hay informe ni recuento al final; las vistas releen con `repo:changed`, y solo las colecciones
+  que cambiaron. Cerrar el diálogo olvida lo que no se pidió importar; lo que esperaba al detener
+  vuelve a la lista, marcado. Por la puerta de workspace, los documentos sin workspace propio de
+  una tanda entran juntos en uno nuevo, con el nombre de la carpeta o del primer documento.
+- **Lo que entra con una colección.** Todo lo que trae el documento: sus colecciones y, en el
+  workspace, sus entornos, sus conexiones y sus variables globales. Un entorno o una conexión que
+  ya está, con el mismo nombre y todo lo que dice el documento, no entra otra vez; si el nombre lo
+  tiene otro con otro contenido, el que llega se llama `Nombre (Documento)`. Actualizar no pisa lo
+  que una persona cambió de lo que dice el documento, y deja lo que añadió: la huella de una
+  conexión cubre todo lo que el documento dice de ella. Un entorno nunca se quita, ni al reemplazar
+  ni con `--prune`: guarda valores que no están en ningún documento. Un OpenAPI no trae entornos por
+  esta puerta, porque su `baseUrl` chocaría con el que esté puesto: sus requests llevan la dirección
+  del primer servidor, y la fila dice cuántos había. La conexión de un AsyncAPI entra lista para
+  abrirse: la dirección con los valores que trae el documento (`serverVariablesFilled` los nombra)
+  y la primera de sus formas de autenticarse que Mandor tiene, por rellenar. Un AsyncAPI es el mismo
+  de una versión a otra por su `id` o, si no lo trae, por su título, como un OpenAPI.
+- **La cola** prepara tres documentos a la vez, cada uno aparte del árbol, y coloca uno entero o
+  nada cuando ya entraron los de delante: las colecciones quedan en el orden de la lista, pese lo
+  que pese cada documento. Uno de más de 64 MiB se lee y se escribe solo, sin otro a la vez, para
+  que varios enormes no sumen su memoria. El historial los recoge cuando no queda ninguno por
+  escribir, un commit por documento: git tarda más en guardar uno que en entrar el siguiente. Un
+  cierre antes de eso no pierde nada; la próxima apertura los recoge.
+- **Exportar** (las dos apps). El diálogo es la hoja de importar: selector de formato (solo si hay
+  más de uno), filtro, un botón que pliega o despliega todo y el árbol de lo que sale, marcado de
+  entrada en un workspace y, en una colección, sin docs ni conexiones. Lo que el formato no lleva
+  queda vetado, con el motivo en un tooltip. Cambiar de formato conserva filtro, plegado y lo
+  desmarcado, por ruta de nombres. Un documento solo se escribe con el diálogo esperando. Con dos o
+  más, elegido el sitio, el diálogo se cierra y la tarjeta «Exportando» cuenta, con una fila por
+  documento, se puede detener u ocultar en la barra de estado y al terminar avisa. Detener no deja
+  ni la carpeta; lo que falla queda bajo «Sin exportar» con Reintentar, que escribe lo mismo en el
+  mismo sitio sin preguntar. Repetir en la misma carpeta escribe otra al lado. Un export a la vez,
+  sin informe ni rutas. Las tarjetas de importar y exportar se apilan en la misma esquina.
 - Cada formato de `interop-formats` lleva su libro de pérdidas (`tests/conformance/losses/`): lo
   que no guarda, con la nota que el diálogo de exportación le dice al usuario. Una nota nueva es una
   clave de `interop-core` con su texto en inglés y en español.
@@ -200,6 +265,13 @@ test falla si pierde algo sin declararlo.
   Lo que esas partes no dicen (un esquema en una variable sin valor, un Socket.IO por `http`) va
   en `x-mandor-url`, y al importar vuelve la misma dirección. Headers, params y auth de la conexión
   no salen.
+- **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
+  Mandor: `x-mandor-transport` si el servidor del canal no deja claro el transporte, y
+  `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin
+  comillas, un número que no cabe en 53 bits, `10.00`, JSON a medio escribir. Un payload JSON
+  compacto vuelve con sangría. Dos conexiones, dos mensajes o dos schemas distintos con el mismo
+  nombre salen numerados (`(2)`); el que dos mensajes comparten sale una vez. Un schema que no es
+  JSON válido no sale, y la lista lo dice (`schemaUnreadable`), aquí y en OpenAPI.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona
@@ -240,6 +312,11 @@ test falla si pierde algo sin declararlo.
 
 - Precedencia, del más fuerte al más débil: `script › carpeta (la más honda primero) › entorno
 activo › colección › globales del origen › dinámicas`. No hay variables de workspace.
+- Rige un solo entorno: el propio (solo una conexión de Realtime lo tiene), si no el de la ventana
+  (se elige y se quita en la barra de título), si no el por defecto del workspace, si no ninguno; un
+  id que ya no existe cuenta como no elegido. Cambiar el de la ventana no corta sockets: la barra dice
+  «dirección anterior» y ofrece reconectar. Cambiar el de una conexión la reabre solo si cambia el
+  que rige.
 - Una variable sin definir queda como texto literal. Presupuesto por resolución (profundidad 10,
   100 000 expansiones, 16 MiB), compartido por los campos de una petición o conexión y por las
   variables que ve un script; lo que sobra queda literal.
@@ -266,6 +343,13 @@ host ni usuario que empiece con guion.
   registros de conflicto) y se borran los locks de git de más de un minuto. Al salir, y al
   reiniciar para actualizar, se esperan las escrituras, los commits y el turno de cada repo, 15 s
   como mucho.
+- Un origen que pide iniciar sesión solo abre la ventana del sistema si la persona lo pidió: al
+  añadirlo, al abrirlo por primera vez o con «Comprobar conexión». La sincronización y la
+  comprobación al abrir la página no preguntan a nadie: fallan y lo dicen.
+- Lo que alguien escribe por fuera de la app entra en el historial tras 1,5 s de calma, con un
+  commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
+  cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
+  guardar, exportar y sincronizar esperan ese turno.
 - Un commit que git rechaza se reintenta solo a los 2, 10 y 30 s; después espera al siguiente
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.
@@ -288,7 +372,14 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
   que un script fijó queda literal. La fila del entorno, la de globales (por el entorno en uso)
   y el globo dicen que un script puso otro valor, con el botón que vuelve al escrito.
 - Topes en `SCRIPT_LIMITS`: 5 s por script, 30 s y 32 scripts por cadena, 64 MiB, 8 workers,
-  10 `sendRequest` por corrida.
+  10 `sendRequest` por corrida. Dos son ajustes de Configuración → Scripts en las dos apps, con
+  el de fábrica por defecto: el tiempo de un script (5, 10, 30 o 60 s, sin contar esperas de red)
+  y el body que lee, escribe o manda y el que un `sendRequest` trae (2, 5, 10 o 25 MB). De ellos
+  salen, en `runLimitsOf`: la cadena, seis veces el tiempo; la memoria, 24 veces el body y nunca
+  menos de 64 MiB; lo que un script entrega, el doble del body y 1 MiB más; la cola de
+  `onMessage`, el doble del body y nunca menos de 8 MiB. Los guarda main, que solo los toma de la
+  ventana (`scripts:configure`); la memoria se fija al arrancar un worker, así que al cambiar se
+  cierran los parados. La CLI y el MCP corren con los de fábrica.
 - API `mandor.`: `variables`, `request`, `response`, `test`, `expect`, `sendRequest`; en Realtime,
   `socket` y `message`. Lo que un momento no muestra no existe en sus tipos.
 - `mandor.response.to`: las aserciones de respuesta del chai de Postman, con sus mismos mensajes
@@ -385,8 +476,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   app, qué formatos valen. Un formato que solo crea workspaces sale 2 con la app que lo importa.
   Entran las altas y las actualizaciones; lo editado a mano desde el último import, lo que choca
   con algo ajeno y lo que el documento ya no trae quedan fuera, y el reporte dice por qué.
-  `--prune` quita lo último, salvo lo que una persona editó desde que se importó: eso nunca se
-  poda y el reporte lo dice como `edited`; `--dry-run` cuenta sin escribir; `--json`, un documento. Un
+  `--prune` quita lo último, salvo lo que una persona editó desde que se importó, que el reporte
+  dice como `edited`, y los entornos; `--dry-run` cuenta sin escribir; `--json`, un documento. Un
   secreto importado queda con nombre y sin valor. Sale 1 si una entrada no se escribió.
 - **`export <dirección> --format <formato>`**: lo que la app exporta, sacado de un workspace de
   la máquina (`workspaceDataOf` de `store-fs` y los códecs de `interop-formats`), con la misma
@@ -488,34 +579,40 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 
 Decididos por el usuario. No se reabren; lo que choque con uno se pregunta.
 
-| Límite                                  | Valor                                                                                                              |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Import en worker                        | 60 s, 1024 MB                                                                                                      |
-| Lo elegido para importar                | 256 MiB por archivo y 1 GiB en total, medido antes de leer; ventana, CLI y MCP                                     |
-| `readFileText`                          | rechaza más de 64 MiB                                                                                              |
-| Archivos abiertos a la vez              | 32                                                                                                                 |
-| Respuesta de Request por defecto        | 50 MiB                                                                                                             |
-| Formatear y colorear un body o un marco | hasta 5 MiB                                                                                                        |
-| Volcado hex                             | primer 1 MiB, con aviso                                                                                            |
-| Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace; inline hasta 64 KiB  |
-| Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                   |
-| Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB; main entrega hasta 2000                                       |
-| Operaciones terminadas recordadas       | 50 por conexión, solo id y nombre                                                                                  |
-| Grabación de Realtime                   | cola de 64 MiB; pasado, descarta y escribe una línea de hueco                                                      |
-| Socket.IO por polling                   | 16 MiB                                                                                                             |
-| Keepalive de Realtime                   | encendido por defecto: ping cada 30 s, caída si no hay pong en 10 s                                                |
-| Esquemas GraphQL guardados              | 256 MiB por workspace; al pasarse se borran los menos usados y se vuelven a pedir                                  |
-| `errors` de una respuesta GraphQL       | se buscan en un body de hasta 16 MiB, guardado o no; más grande, la respuesta dice que no se leyó                  |
-| Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red  |
-| `content-encoding` apilados             | 5                                                                                                                  |
-| Respuesta de token OAuth                | 1 MiB                                                                                                              |
-| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal |
-| Cabeceras sensibles en historial        | en claro, como Postman                                                                                             |
-| Borrar workspace                        | borra su historial y sus bodies                                                                                    |
-| YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza            |
-| Markdown dibujado                       | hasta 256 KiB y 128 caracteres de sangría, cita o marcador al abrir una línea; pasado, texto plano                 |
-| Salir y reiniciar para actualizar       | esperan lo pendiente 15 s como mucho                                                                               |
-| Actualizador (Windows y AppImage)       | sha512 del mismo release, sin firma de editor; la confianza es la cuenta de GitHub y la aprobación de `release`    |
+Un límite que puede parar el trabajo de alguien es un ajuste (sección Límites de Configuración,
+compartida; el del historial y el de la actividad, en la suya) con el valor de la tabla por
+defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son ajustes.
+
+| Límite                                  | Valor                                                                                                                                                                                                          |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import en worker                        | 60 s por documento (ajuste: 30 s–10 min) y 1024 MB de memoria, o cinco veces su peso si es más                                                                                                                 |
+| Lo elegido para importar                | 256 MiB por archivo (ajuste: 64–500 MB; en la ventana rechaza solo su documento) y 1 GiB por tanda (ajuste: 512 MB–4 GB), medido antes de leer; la fila o la hoja dice cuál se pasó. CLI y MCP, los de fábrica |
+| `readFileText`                          | rechaza más de 64 MiB                                                                                                                                                                                          |
+| Archivos abiertos a la vez              | 32                                                                                                                                                                                                             |
+| Respuesta de Request por defecto        | 50 MiB                                                                                                                                                                                                         |
+| Formatear y colorear un body o un marco | hasta 5 MiB (ajuste: 1–50)                                                                                                                                                                                     |
+| Volcado hex                             | primer 1 MiB, con aviso (ajuste: 1–10)                                                                                                                                                                         |
+| Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace (ajuste: 256 MB–5 GB); inline hasta 64 KiB                                                                        |
+| Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                                                                                                               |
+| Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB (ajuste: 2–50); main entrega hasta 2000 y ese peso                                                                                                         |
+| Operaciones terminadas recordadas       | 50 por conexión, solo id y nombre                                                                                                                                                                              |
+| Grabación de Realtime                   | cola de 64 MiB; pasado, descarta y escribe una línea de hueco                                                                                                                                                  |
+| Socket.IO por polling                   | 16 MiB, o el máximo de mensaje de la conexión si es mayor                                                                                                                                                      |
+| Keepalive de Realtime                   | encendido por defecto: ping cada 30 s, caída si no hay pong en 10 s                                                                                                                                            |
+| Esquemas GraphQL guardados              | 256 MiB por workspace; al pasarse se borran los menos usados y se vuelven a pedir                                                                                                                              |
+| `errors` de una respuesta GraphQL       | se buscan en un body de hasta 16 MiB, guardado o no; más grande, la respuesta dice que no se leyó                                                                                                              |
+| Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red                                                                                              |
+| `content-encoding` apilados             | 5                                                                                                                                                                                                              |
+| Respuesta de token OAuth                | 1 MiB                                                                                                                                                                                                          |
+| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal                                                                                             |
+| Cabeceras sensibles en historial        | en claro, como Postman                                                                                                                                                                                         |
+| Borrar workspace                        | borra su historial y sus bodies                                                                                                                                                                                |
+| YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza                                                                                                        |
+| Markdown dibujado                       | hasta 256 KiB (ajuste: 256 kB–2 MB) y 128 caracteres de sangría, cita o marcador al abrir una línea; pasado, texto plano                                                                                       |
+| Schema de GraphQL                       | 16 MiB (ajuste: 16–128), venga de un servidor o de un archivo; la CLI, fijo                                                                                                                                    |
+| Búsqueda en el contenido                | archivos de hasta 1 MiB (ajuste: 1–25) y 500 resultados (ajuste: 500–5000); la lista dice si cortó o saltó archivos                                                                                            |
+| Salir y reiniciar para actualizar       | esperan lo pendiente 15 s como mucho                                                                                                                                                                           |
+| Actualizador (Windows y AppImage)       | sha512 del mismo release, sin firma de editor; la confianza es la cuenta de GitHub y la aprobación de `release`                                                                                                |
 
 ## Repetidos a propósito
 
@@ -685,8 +782,9 @@ cambia.
   `open-format` de la web dice qué es el archivo, cómo validarlo y qué versión lee cada app.
 - **Tres números, ninguno deriva de otro.** El `formatVersion` que el archivo declara
   (`BUNDLE_FORMAT`, un entero); la revisión del contrato, un semver propio (patch corrige
-  descripciones y ejemplos, minor añade claves opcionales, major es un `BUNDLE_FORMAT` nuevo y su
-  primer número es el formato que describe); y la versión de cada app.
+  descripciones y ejemplos, minor añade claves opcionales o un tipo de ítem: un archivo que no lo
+  usa se lee igual que antes, major es un `BUNDLE_FORMAT` nuevo y su primer número es el formato
+  que describe); y la versión de cada app.
 - **Un id no se repite.** Desde la revisión `1.1.1` (un parche: cambia la descripción y entran
   casos inválidos, la forma del schema no), en las listas de `environments`, `connections` y
   `graphqlSchemas` el `id` es único, y en `docs` el `name`, sin distinguir mayúsculas: cada uno es
@@ -736,31 +834,58 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Marco y tarjetas: la ventana es `surface-frame` y cada zona una `Card` (`surface-card`) con hueco
   de 8 y radio de 10. Request y Realtime parten su item en tres tarjetas con nombre (destino,
   request o mensaje, respuesta o actividad); lo que se parte dentro de una tarjeta sigue pegado.
+  Las dos de abajo nacen a mitades; la línea arrastrada se recuerda y doble clic la devuelve.
+- Páginas de Workspaces y Orígenes: cabecera, barra (filtro por nombre, orden o estado y vista),
+  y las mismas entradas como lista o como tarjetas, con la cuenta al pie. La vista y el orden se
+  recuerdan por página; el filtro no. Orígenes lleva `Local` primero y el resto por nombre. Bajo
+  640 px de panel las acciones bajan de la descripción y la lista pierde la columna del dato.
 - Barra de botones del editor: una columna de botones a un lado del editor, vertical y de un solo
   `Toolbar` (las flechas la recorren, Tab la cruza de una vez). Va a la derecha o a la izquierda
   según el ajuste `editor.railSide`, el mismo en las dos apps y en todos los editores; sin
   proveedor va a la derecha y sin menú. Mide por su propio ancho, por contenedor: 28, 32 o 36 px
   de botón, con hueco y radio que salen de él. Tooltips y paletas se abren hacia el editor, nunca
   sobre la barra. Se mueve de lado desde Ajustes o con clic derecho sobre ella. En GraphQL la
-  barra es una sola, de alto completo junto a la query y las variables, y la documentación se
-  abre del lado contrario a la barra, con su botón al final de ella.
+  barra es una sola, de alto completo, con el botón de la documentación al final. La query y las
+  variables van primero, con 65 de 100, y la documentación detrás: al lado, en el opuesto a la
+  barra, desde 400 px de hueco; debajo si no. Su nombre y su buscador comparten línea cuando
+  caben, los resultados flotan sin tapar la barra y sin schema solo está la forma de obtenerlo.
   El body de la respuesta de Request la usa para formato, vista previa, ajuste de líneas, copiar y
   guardar; al pie lleva una línea con cuánto llegó y «Cargar más», que desaparece cuando el body
   está entero y ordenado.
+  Las docs la llevan sin banda propia encima y cada vista ofrece solo a dónde se puede ir: leyendo,
+  «Editar»; escribiendo, «Leer» y «Vista previa» al lado, que se enciende y apaga (Ctrl+K V). Lo que
+  el sitio añade, como enviar en la descripción de Realtime, va primero.
+  Formatear y las generaciones entre texto y schema están siempre en su sitio cuando tocan al tipo
+  de texto, y se apagan sin nada sobre qué actuar: texto en blanco, schema que no compila o payload
+  que no se lee como JSON. Apagado sigue al alcance del teclado y su tooltip dice por qué.
 - Pestañas de la rejilla: inactiva sin relleno, activa con `surface-tab-active`, nunca acento.
+  Arrastrar solo acopla en el contenido de un grupo, entero o una mitad, con un velo que lo deja
+  ver; la barra solo ordena, con una línea donde quedaría la pestaña, y no se marca ningún sitio
+  donde soltar no cambie nada o no pueda cumplirlo. El borde de la rejilla no es destino.
 - Foco sin anillo exterior: `data-focus-frame` recolorea un borde propio de 1 px. Un control se
   rellena (`surface-control`) con borde transparente que el foco recolorea y el error pinta.
 - Densidad y animaciones son preferencias de apariencia (`data-density`, `data-motion`). Compacta
   pone hueco y radio a 0; el movimiento reducido quita escala y desplazamiento y conserva el
   fundido.
-- Lo que flota es sólido: diálogos de una superficie con radio 12, menús y capas con radio 10, y
-  avisos como tarjetas de 380 px apiladas de a tres. Ajustes es una lista, sin cajas.
-- Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar,
-  abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan; editor: fuente, tamaño,
-  sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas, lo propio de cada app (defaults y
-  retención), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de. Acerca de no
-  lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes, sistema y
-  arquitectura, copiar informe, copiar diagnóstico, reportar un problema, sitio y licencias.
+- Lo que flota es sólido: diálogos de una superficie con radio 12 y 24 px de aire por los cuatro
+  lados, menús y capas con radio 10, y avisos con radio y sombra de menú. Ajustes es una lista, sin
+  cajas.
+- Un aviso tiene la misma forma flotando y en la campana: icono del tono, título, detalle en gris,
+  `×N`, y en la línea del título la acción y el cierre. Flotan de a tres como mucho, en columna de
+  380 px, en la esquina que diga Ajustes (abajo a la derecha si no se toca; al cambiarla sale uno
+  de muestra), dentro de la tarjeta del panel, a 8 px de su línea, sin tapar las barras de título,
+  de pestañas ni de estado; si en esa esquina hay tarjetas, encima de ellas, salvo mientras un
+  diálogo las tapa. El cuarto saca al más viejo. El de error no se cierra solo; los demás, a los 4
+  o 6 s, y el tiempo se detiene con el puntero o el foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
+  abierta, retira los flotantes y lo nuevo entra en la lista.
+- Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar, abrir
+  siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
+  fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
+  lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
+  los de schemas y búsqueda), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de.
+  Acerca de no lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes,
+  sistema y arquitectura, copiar informe, copiar diagnóstico, reportar un problema, sitio y
+  licencias.
 - Copiar diagnóstico (Acerca de, las dos apps): main compone el texto al pedirlo y la ventana solo
   lo lleva al portapapeles. Lleva versión, runtimes, sistema, idioma, canal de actualización y las
   últimas 200 líneas de `mandor.log`. Quita los secretos de la sesión, también los marcados
@@ -773,12 +898,14 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - La consola guarda lo que dijo el trabajo del usuario: requests, tests y mensajes de scripts, y
   las importaciones fallidas con sus archivos y el motivo. Los fallos internos de la ventana van
   solo al log, y los avisos solo a la campana.
+- Request: pegar un comando curl en la importación abre un request suelto y en la URL rellena el
+  que está delante, sin avisos; lo que el request no guarda queda en la consola. En la URL, Ctrl+Z
+  justo después devuelve el request entero, y un curl que no se puede leer entra como texto.
 - Las acciones de una fila del lateral flotan sobre el final del nombre, como el cierre de una
   pestaña: salen con el puntero o el teclado y no reservan sitio. El menú de una colección o
   carpeta va por grupos: crear, una línea por sección de su pestaña, renombrar y lo de la app,
   borrar.
 - Crear un entorno lo abre al momento, vacío, en el diálogo de entornos.
-- El ui-lab se dibuja como las apps y lee el valor de cada token de la página.
 
 ## Idiomas
 

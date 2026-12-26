@@ -30,6 +30,13 @@ async function seed(path: string, text: string): Promise<void> {
     await repo.write(path, text);
 }
 
+/** Requests of one collection, each in its file. */
+async function seedMany(count: number): Promise<void> {
+    for (let at = 0; at < count; at += 1) {
+        await seed(`workspaces/pagos/collections/cobros/${String(at)}.yaml`, 'name: Uno\n');
+    }
+}
+
 describe('what the tree held when the origin opened', () => {
     /** A crash inside the calm before a commit leaves the edit on disk and in no commit. */
     it('commits an edit no commit holds and removes the temporary a cut write left', async () => {
@@ -64,6 +71,29 @@ describe('what the tree held when the origin opened', () => {
             'update a.txt',
             'update b.txt',
         ]);
+    });
+
+    it('holds in one commit what was written by the dozen while nobody watched', async () => {
+        await seedMany(30);
+
+        await open();
+        await commitLeftovers(repo.root(), () => false);
+
+        expect(await repo.subjects()).toEqual(['update 30 files', 'init repo']);
+        expect(await repo.dirty()).toBe('');
+    });
+
+    it('lands it all in one commit before a change of structure takes its place away', async () => {
+        await seedMany(30);
+        await open();
+
+        await reshapeRepo(
+            { root: repo.root(), paths: ['workspaces'], change: { kind: 'empty-repo' } },
+            () => rm(join(repo.root(), 'workspaces'), { recursive: true }),
+        );
+
+        expect(await repo.subjects()).toEqual(['empty repo', 'update 30 files', 'init repo']);
+        expect(await repo.dirty()).toBe('');
     });
 
     it('stops where it is told to and leaves the rest on disk', async () => {

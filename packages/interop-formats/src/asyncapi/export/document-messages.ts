@@ -1,0 +1,145 @@
+import {
+    firstNameThat,
+    type InteropDocument,
+    type InteropMessage,
+    type InteropOperation,
+    type InteropPayloadSchema,
+} from '@mandor/interop-core';
+
+import { CONTENT_TYPE_SAID } from '../document/content-types.js';
+import { samplesOfTexts } from '../document/payload-samples.js';
+import { pointerOf } from './pointer-of.js';
+
+type Message = Record<string, unknown>;
+
+/** The messages of a document as it writes them, and where each operation finds its own. */
+export type WrittenMessages = {
+    /** What each channel offers, by the name of the channel and the alias of the message. */
+    channels: ReadonlyMap<string, ReadonlyMap<string, Message>>;
+    /** The messages several operations say word for word, written once. */
+    components: ReadonlyMap<string, Message>;
+    /** The pointer to the message of every operation that carries one. */
+    pointers: ReadonlyMap<InteropOperation, string>;
+};
+
+/**
+ * Where every message is written. One that several operations say word for word goes to
+ * `components`, and their channels point at it; any other lands whole in its channel. The
+ * operations always point at the channel: in 3.x their message has to belong to it. Two messages
+ * of one name that say different things keep an alias each, and the one that had to be numbered
+ * says its name inside.
+ */
+export function messagesOfDocument(
+    ir: Pick<InteropDocument, 'operations' | 'payloadSchemas'>,
+): WrittenMessages {
+    const bodies = new Map(
+        ir.operations.flatMap((operation) =>
+            operation.message === undefined
+                ? []
+                : [[operation, bodyOf(operation.message, ir.payloadSchemas)] as const],
+        ),
+    );
+    const components = sharedMessages(bodies);
+    const channels = new Map<string, Map<string, Message>>();
+    const pointers = new Map<InteropOperation, string>();
+
+    for (const [operation, body] of bodies) {
+        const offered = channels.get(operation.channel) ?? new Map<string, Message>();
+        const alias = offer(offered, nameOf(operation), writtenAs(operation, body, components));
+
+        channels.set(operation.channel, offered);
+        pointers.set(
+            operation,
+            `#/channels/${pointerOf(operation.channel)}/messages/${pointerOf(alias)}`,
+        );
+    }
+
+    return { channels, components, pointers };
+}
+
+/** Adds a message to the ones a channel offers and says the alias it answers to there. */
+function offer(offered: Map<string, Message>, name: string, message: Message): string {
+    const alias = firstNameThat(name, (candidate) => {
+        const standing = offered.get(candidate);
+
+        return standing === undefined || sameWords(standing, named(message, name, candidate));
+    });
+
+    offered.set(alias, named(message, name, alias));
+
+    return alias;
+}
+
+/** What a channel writes of a message: a pointer to the shared one, or the message itself. */
+function writtenAs(
+    operation: InteropOperation,
+    body: Message,
+    components: ReadonlyMap<string, Message>,
+): Message {
+    const schema = operation.message?.payloadSchema;
+
+    return schema !== undefined && components.has(schema)
+        ? { $ref: `#/components/messages/${pointerOf(schema)}` }
+        : body;
+}
+
+/**
+ * The messages several operations promise by the same schema, when all of them say exactly the
+ * same: one body can stand for them only then. An edited sample keeps every one in its channel.
+ * A shared body says its name, because a reader takes it from the first channel that points at it.
+ */
+function sharedMessages(bodies: ReadonlyMap<InteropOperation, Message>): Map<string, Message> {
+    const shared = new Map<string, Message>();
+    const bySchema = Map.groupBy(bodies, ([operation]) => operation.message?.payloadSchema);
+
+    for (const [schema, uses] of bySchema) {
+        const [first, ...rest] = uses.map(([operation, body]) => ({
+            name: nameOf(operation),
+            ...body,
+        }));
+        const oneBody = rest.length > 0 && rest.every((each) => sameWords(each, first));
+
+        if (schema !== undefined && first !== undefined && oneBody) {
+            shared.set(schema, first);
+        }
+    }
+
+    return shared;
+}
+
+/** The message under a key of the document: it says its own name when the key is another. */
+function named(message: Message, name: string, key: string): Message {
+    return key === name || '$ref' in message ? message : { name, ...message };
+}
+
+function nameOf(operation: InteropOperation): string {
+    return operation.message?.name ?? operation.name;
+}
+
+function sameWords(left: Message, right: Message | undefined): boolean {
+    return JSON.stringify(left) === JSON.stringify(right);
+}
+
+/**
+ * One message as the document speaks it: the schema it promises, the samples it shipped, and
+ * whatever else it carried. The schema travels as the object the format wants; text that does
+ * not parse arrives empty rather than half-written.
+ */
+function bodyOf(message: InteropMessage, schemas: Record<string, InteropPayloadSchema>): Message {
+    const { payloadSchema, payloadType: type = 'json' } = message;
+
+    return {
+        ...(payloadSchema === undefined ? {} : { payload: schemaOf(schemas[payloadSchema]?.text) }),
+        ...CONTENT_TYPE_SAID[type],
+        ...samplesOfTexts(message.examples, type),
+        ...message.extras,
+    };
+}
+
+function schemaOf(text = '{}'): unknown {
+    try {
+        return JSON.parse(text) as unknown;
+    } catch {
+        return {};
+    }
+}

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
+import { markComposerSaved } from '../support/mark-composer-saved.js';
 
 const BLOCK = { query: 'subscription S { tick }', variables: '{}' };
 
@@ -58,7 +59,7 @@ describe('the operation composer store', () => {
             resource: 'mandor://local/events/item/operation/tick',
         });
         operationComposerStore.getState().setGraphql('alpha', { ...BLOCK, variables: '{"a":1}' });
-        operationComposerStore.getState().markSaved('alpha');
+        markComposerSaved(operationComposerStore, 'alpha');
 
         expect(operationComposerStore.getState().byConnection['alpha']?.dirty).toBe(false);
 

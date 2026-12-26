@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
+import { CARD_LINE_HEIGHT } from '../../src/components/card/card-line-height.js';
 import { TABLE_ROW_HEIGHT } from '../../src/components/table/table-row-height.js';
 import { RowLabel, Tree, TreeRow, useRowWindow, type TreeLine } from '../../src/index.js';
 import { scaleTokenValues } from '../../src/styles/token-scale-values.js';
@@ -107,12 +108,16 @@ describe('the window of a long list of rows, under a tree (useRowWindow)', () =>
             line('line-0'),
         ]);
     });
-    /** A table row stands taller than a line: counted at a line, a long table comes out short. */
-    it('counts the rows nobody measured at the height their list gives', () => {
-        render(<TallRows rowHeight={TABLE_ROW_HEIGHT} />);
+    /** A row of a table or of a card stands taller than a line: counted at one, it comes out short. */
+    it.each([
+        ['a table', TABLE_ROW_HEIGHT],
+        ['a card', CARD_LINE_HEIGHT],
+    ])('counts the rows of %s nobody measured at the height it gives', (_, rowHeight) => {
+        render(<TallRows rowHeight={rowHeight} />);
 
+        expect(rowHeight).toBeGreaterThan(ROW);
         expect(screen.getByRole('status', { name: 'Total' })).toHaveTextContent(
-            String(500 * TABLE_ROW_HEIGHT),
+            String(500 * rowHeight),
         );
     });
 

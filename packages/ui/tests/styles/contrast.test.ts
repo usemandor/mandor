@@ -53,6 +53,25 @@ describe.each(['teal', 'orange'] as const)('the semantic theme contrast, %s acce
         }
     });
 
+    /**
+     * A control that is off says so by its tone, and whoever looks for it has to find it: it reads
+     * fainter than the text around it and still holds the ratio of a glyph with a meaning.
+     */
+    it.each(MODES)('keeps a control that is off in sight in %s mode', async (mode) => {
+        const theme = await themeOf(mode, accent);
+        const off = renderedColor(theme, 'text-disabled');
+
+        for (const surface of BASE_SURFACES) {
+            const ground = renderedColor(theme, `surface-${surface}`);
+            const ratio = contrastOf(off, ground);
+
+            expect(ratio, `disabled on ${surface}`).toBeGreaterThanOrEqual(3);
+            expect(ratio, `disabled on ${surface}`).toBeLessThan(
+                contrastOf(renderedColor(theme, 'text-secondary'), ground),
+            );
+        }
+    });
+
     it.each(MODES)('keeps focus and errors perceptible in %s mode', async (mode) => {
         const theme = await themeOf(mode, accent);
 

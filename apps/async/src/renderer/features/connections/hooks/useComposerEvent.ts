@@ -2,9 +2,13 @@ import { collectionStore } from '@mandor/collections';
 import type { MessagePayloadType } from '@mandor/schema';
 import { useStore } from 'zustand';
 
-import { composerEventsStore } from '../../../events/composer-events-store.js';
+import { closeComposed } from '../../../composer/close-composed.js';
+import { messageKindOf } from '../../../composer/composed-kind.js';
+import { EVENT_KINDS } from '../../../events/event-kinds.js';
 import { composerEventName } from '../lib/composer-event-name.js';
 import { composerTrail } from '../lib/composer-trail.js';
+import { selectTransportFor } from '../selectors.js';
+import { connectionsStore } from '../connections-store.js';
 
 /**
  * The event being composed by one connection: the event itself, the trail it hangs from, and
@@ -13,12 +17,17 @@ import { composerTrail } from '../lib/composer-trail.js';
  * The panel reads the two apart nowhere else: the format, the send and the strip all follow the
  * event, and the breadcrumb is what the band above them says about where the event came from.
  * No event is no trail, and the panel says so with one page instead of two empty halves.
+ *
+ * A connection whose transport takes no message has none here, even while it holds one from the
+ * transport it had: it is not drawn and not sent, and comes back with the transport.
  */
 export function useComposerEvent(connectionId: string) {
-    const composerEvent = useStore(
-        composerEventsStore,
-        (state) => state.byConnection[connectionId],
-    );
+    const transport = useStore(connectionsStore, selectTransportFor(connectionId));
+    const kind = transport === undefined ? undefined : messageKindOf(transport);
+    // With none to read, the store asked is beside the point: what it holds is not shown.
+    const { store } = EVENT_KINDS[kind ?? 'message'];
+    const held = useStore(store, (state) => state.byConnection[connectionId]);
+    const composerEvent = kind === undefined ? undefined : held;
     const collectionNodes = useStore(collectionStore, (state) => state.nodes);
     const resource = composerEvent?.eventResource ?? '';
     // The name is read back from the tree every time, so a rename lands here without the
@@ -31,19 +40,22 @@ export function useComposerEvent(connectionId: string) {
             composerEvent === undefined ? [] : composerTrail(resource, eventName, collectionNodes),
         eventName,
         onClose: (): void => {
-            composerEventsStore.getState().clear(connectionId);
+            closeComposed(kind ?? 'message', connectionId);
+        },
+        onEventChange: (name: string): void => {
+            store.getState().setEvent(connectionId, name);
         },
         onPayloadChange: (payload: string): void => {
-            composerEventsStore.getState().setPayload(connectionId, payload);
+            store.getState().setPayload(connectionId, payload);
         },
         onSchemaChange: (schema: string): void => {
-            composerEventsStore.getState().setSchema(connectionId, schema);
+            store.getState().setSchema(connectionId, schema);
         },
         onPayloadTypeChange: (payloadType: MessagePayloadType): void => {
-            composerEventsStore.getState().setPayloadType(connectionId, payloadType);
+            store.getState().setPayloadType(connectionId, payloadType);
         },
         onExpectAckChange: (enabled: boolean): void => {
-            composerEventsStore.getState().setExpectAck(connectionId, enabled);
+            store.getState().setExpectAck(connectionId, enabled);
         },
     };
 }

@@ -1,8 +1,10 @@
+import { HeadersIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { useKeyValueTable } from './key-value-context.js';
+import { KeyValueCommand } from './KeyValueCommand.js';
 import { KeyValuePresets } from './KeyValuePresets.js';
 
 /**
@@ -31,17 +33,46 @@ function KeyValuePresetsSlot() {
 }
 
 function KeyValueBulkToggle() {
-    const messages = useMessages('environment');
     const table = useKeyValueTable();
 
     if (!table.bulkEdit) {
         return null;
     }
 
+    if (table.bulk) {
+        return <KeyValueBulkBack />;
+    }
+
+    return <KeyValueBulkOpen />;
+}
+
+/** The way back to the rows: alone above the text, with the whole line for its words. */
+function KeyValueBulkBack() {
+    const messages = useMessages('environment');
+    const table = useKeyValueTable();
+
     return (
         <Button onClick={table.onToggleBulk} size="sm" variant="ghost">
-            {table.bulk ? messages('keyValueBulkBack') : messages('keyValueBulk')}
+            {messages('keyValueBulkBack')}
         </Button>
+    );
+}
+
+function KeyValueBulkOpen() {
+    const messages = useMessages('environment');
+    const table = useKeyValueTable();
+
+    return (
+        <KeyValueCommand
+            className="@max-sm:w-control-sm @max-sm:px-0"
+            label={messages('keyValueBulk')}
+            onClick={table.onToggleBulk}
+        >
+            <HeadersIcon className="hidden @max-sm:block" />
+            <span className="@max-sm:sr-only" data-part="key-value-word">
+                {messages('keyValueBulk')}
+            </span>
+        </KeyValueCommand>
     );
 }
 

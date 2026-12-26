@@ -1,4 +1,8 @@
-import { type CollectionItem, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
+import {
+    type CollectionItem,
+    GRAPHQL_REQUEST_ITEM_KIND,
+    SOCKETIO_MESSAGE_ITEM_KIND,
+} from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { itemNoteOf } from '../../src/workspace/unkept-of-item.js';
@@ -28,6 +32,10 @@ function graphqlRequest(body: Record<string, unknown>): CollectionItem {
 
 function message(body: Record<string, unknown>): CollectionItem {
     return { kind: 'message', name: 'Saluda', tags: [], body };
+}
+
+function socketIoMessage(body: Record<string, unknown>): CollectionItem {
+    return { kind: SOCKETIO_MESSAGE_ITEM_KIND, name: 'Saluda', tags: [], body };
 }
 
 describe('what a format loses of an item', () => {
@@ -76,41 +84,17 @@ describe('what a format loses of an item', () => {
         expect(itemNoteOf(message({ description: 'a' }), NOTHING_KEPT_BACK)).toEqual({});
     });
 
-    it('says where a message goes, and whether its details leave', () => {
-        expect(itemNoteOf(message({ payload: 'a', schema: '' }), RULES).unkept).toEqual([
-            'messagesInConnectionOfName',
-        ]);
-        expect(itemNoteOf(message({ channel: 'a' }), RULES).unkept).toContain(
-            'messageDetailsDropped',
-        );
-        expect(
-            itemNoteOf(message({ expectAck: { enabled: true, timeoutMs: 1 } }), RULES).unkept,
-        ).toContain('messageDetailsDropped');
-    });
-
-    it('says the name of a message that the address it travels on may replace', () => {
-        const rules: UnkeptLevels = {
-            ...NOTHING_KEPT_BACK,
-            message: { named: 'messageNamedByAddress' },
-        };
-
-        expect(itemNoteOf(message({ channel: 'pedidos' }), rules).unkept).toEqual([
-            'messageNamedByAddress',
-        ]);
-        expect(itemNoteOf(message({ channel: 'Saluda' }), rules)).toEqual({});
-        expect(itemNoteOf(message({ payload: 'a' }), rules)).toEqual({});
-    });
-
-    it('says the acknowledgement a message waits for when the format has no place for it', () => {
+    it('says of a message what the format loses of its transport', () => {
         const rules: UnkeptLevels = {
             ...NOTHING_KEPT_BACK,
             message: { acknowledgement: 'acknowledgementDropped' },
         };
+        const expectAck = { enabled: true, timeoutMs: 1 };
 
-        expect(
-            itemNoteOf(message({ expectAck: { enabled: false, timeoutMs: 1 } }), rules).unkept,
-        ).toEqual(['acknowledgementDropped']);
-        expect(itemNoteOf(message({ channel: 'a' }), rules)).toEqual({});
+        expect(itemNoteOf(socketIoMessage({ expectAck }), rules).unkept).toEqual([
+            'acknowledgementDropped',
+        ]);
+        expect(itemNoteOf(message({ expectAck }), rules)).toEqual({});
     });
 
     it('has nothing to say of an item of any other kind', () => {

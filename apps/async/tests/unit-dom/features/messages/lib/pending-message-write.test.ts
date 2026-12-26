@@ -4,6 +4,7 @@ import { createMessageItem } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
+import { onItemWritten } from '../../../../../src/renderer/composer/item-written.js';
 import {
     flushPendingMessageWrite,
     scheduleMessageWrite,
@@ -12,7 +13,10 @@ import { messagesStore } from '../../../../../src/renderer/features/messages/mes
 
 const RESOURCE = itemResource('Local', 'local', 'saludo');
 
-const ON_DISK = createMessageItem({ name: 'saludo', payload: 'del disco' });
+const ON_DISK = {
+    ...createMessageItem({ name: 'saludo', payload: 'del disco' }),
+    kind: 'message' as const,
+};
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -59,5 +63,22 @@ describe('a message whose write is refused', () => {
 
         expect(messagesStore.getState().messages[RESOURCE]).toEqual(ON_DISK);
         expect(onError).toHaveBeenCalledWith('fs-write');
+    });
+});
+
+describe('who hears of the write', () => {
+    it('is told its tab wrote the item, once it is on the file', async () => {
+        const heard = vi.fn();
+        const stop = onItemWritten(heard);
+
+        vi.spyOn(asyncBridge.collections, 'writeItem').mockResolvedValue(success({}));
+        scheduleMessageWrite(RESOURCE, { ...ON_DISK, payload: 'hola' }, vi.fn());
+
+        expect(heard).not.toHaveBeenCalled();
+
+        await flushPendingMessageWrite(RESOURCE);
+        stop();
+
+        expect(heard.mock.calls).toEqual([[RESOURCE, 'tab']]);
     });
 });

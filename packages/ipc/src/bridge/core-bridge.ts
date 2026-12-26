@@ -18,14 +18,15 @@ import type { CollectionRenameRequest } from '../collection/collection-rename.js
 import type { CollectionWriteItemRequest } from '../collection/collection-write-item.js';
 import type { CollectionReorderRequest } from '../collection/collection-reorder.js';
 import type {
-    CollectionSearchHit,
+    CollectionSearchFound,
     CollectionSearchRequest,
 } from '../collection/collection-search.js';
-import type { CollectionTreeRequest } from '../collection/collection-tree.js';
-import type { ImportApplyRequest, ImportApplied } from '../import/import-apply.js';
-import type { ImportPickRequest, ImportPicked } from '../import/import-pick.js';
-import type { ImportProgressPush } from '../import/import-progress.js';
-import type { ImportPlanBuildRequest, ImportPlanBuilt } from '../import/import-plan-build.js';
+import type {
+    CollectionPart,
+    CollectionPartRequest,
+    CollectionTreeRequest,
+} from '../collection/collection-tree.js';
+import type { ImportArea } from '../import/import-area.js';
 import type { DocBridge } from '../doc/doc-bridge.js';
 import type { SavedGraphqlSchemaArea } from '../saved-graphql-schema/saved-graphql-schema-area.js';
 import type { EnvironmentCreateRequest } from '../environment/environment-create.js';
@@ -39,6 +40,7 @@ import type { EnvironmentDeleteRequest } from '../environment/environment-delete
 import type { EnvironmentListRequest } from '../environment/environment-list.js';
 import type { EnvironmentUpdateRequest } from '../environment/environment-update.js';
 import type { ExportOutline, ExportOutlineRequest } from '../export/export-outline.js';
+import type { ExportProgress } from '../export/export-progress.js';
 import type { ExportedFile } from '../export/export-jsonl.js';
 import type { ExportWriteRequest } from '../export/export-write.js';
 import type { Empty, Result } from '../result/result.js';
@@ -49,6 +51,7 @@ import type { SecretSetRequest } from '../secret/secret-set.js';
 import type { SessionSaveRequest } from '../session/session-save.js';
 import type { UiSession } from '../session/ui-session.js';
 import type { ConflictArea } from './conflict-area.js';
+import type { LimitsArea } from './limits-area.js';
 import type { LogArea } from '../log/log-write.js';
 import type { NetworkArea } from './network-area.js';
 import type { ScriptsArea } from './scripts-area.js';
@@ -86,6 +89,8 @@ export type CoreBridge = {
     collections: {
         /** Structure, names and order of one workspace. Bodies stay on disk until one is opened. */
         tree: (input: CollectionTreeRequest) => Promise<Result<CollectionNode[]>>;
+        /** The same for some collections, with the name of every one that stands, in order. */
+        part: (input: CollectionPartRequest) => Promise<Result<CollectionPart>>;
         move: (input: CollectionMoveRequest) => Promise<Result<Empty>>;
         /** Arranges the siblings of one folder, which is the one file a reorder writes. */
         reorder: (input: CollectionReorderRequest) => Promise<Result<Empty>>;
@@ -99,7 +104,7 @@ export type CoreBridge = {
         readItem: (input: CollectionReadItemRequest) => Promise<Result<CollectionItemFields>>;
         /** Merges into the file, so comments and keys of another window survive the write. */
         writeItem: (input: CollectionWriteItemRequest) => Promise<Result<Empty>>;
-        search: (input: CollectionSearchRequest) => Promise<Result<CollectionSearchHit[]>>;
+        search: (input: CollectionSearchRequest) => Promise<Result<CollectionSearchFound>>;
         /**
          * The chain above a place in one read: every collection and folder, the closest first,
          * and the workspace last. Variables, auth and headers of the window all come from it.
@@ -108,18 +113,7 @@ export type CoreBridge = {
         /** Patches what the window edits of a collection or a folder: its words and variables. */
         writeSettings: (input: CollectionSettingsWriteRequest) => Promise<Result<Empty>>;
     };
-    import: {
-        /** Parses in main and answers the whole difference; the window keeps breathing meanwhile. */
-        plan: (input: ImportPlanBuildRequest) => Promise<Result<ImportPlanBuilt>>;
-        /** Writes the accepted plan as one commit and answers with what became of each entry. */
-        apply: (input: ImportApplyRequest) => Promise<Result<ImportApplied>>;
-        /** Asks main for the open dialog of the operating system; no files when it was cancelled. */
-        pick: (input: ImportPickRequest) => Promise<Result<ImportPicked>>;
-        /** Stops the read in course: a pick answers no files, a plan answers `import-cancelled`. */
-        cancel: () => Promise<Result<Empty>>;
-        /** How many files main has read of what was picked; the first push says it began. */
-        onProgress: (handler: (push: ImportProgressPush) => void) => Unsubscribe;
-    };
+    import: ImportArea;
     environment: {
         create: (input: EnvironmentCreateRequest) => Promise<Result<Environment>>;
         list: (input: EnvironmentListRequest) => Promise<Result<Environment[]>>;
@@ -145,8 +139,25 @@ export type CoreBridge = {
     export: {
         /** What one workspace would export in a format the app listed, as a tree; nothing is written. */
         outline: (input: ExportOutlineRequest) => Promise<Result<ExportOutline>>;
-        /** Writes the leaves left marked at the path the dialog of the system answers; null when closed. */
+        /**
+         * Writes the leaves left marked at the path the dialog of the system answers; null when
+         * closed or stopped. One at a time: another while one runs is refused.
+         */
         write: (input: ExportWriteRequest) => Promise<Result<ExportedFile>>;
+        /**
+         * Cuts the write in progress, which then leaves nothing on disk, and lets go of what is
+         * kept to write again.
+         */
+        stop: () => Promise<Result<Empty>>;
+        /** Lets go of what was read to show the outline. A write under way is not touched. */
+        release: () => Promise<Result<Empty>>;
+        /**
+         * Writes again, where it was going, the last export of several documents that failed;
+         * `not-found` when nothing is kept of one.
+         */
+        retry: () => Promise<Result<ExportedFile>>;
+        /** How far the write in progress is, document by document. */
+        onProgress: (handler: (push: ExportProgress) => void) => Unsubscribe;
     };
     doc: DocBridge;
     /** The GraphQL schemas the workspace keeps, which either app reads to build and check a query. */
@@ -182,5 +193,6 @@ export type CoreBridge = {
     network: NetworkArea;
     scripts: ScriptsArea;
     update: UpdateArea;
+    limits: LimitsArea;
     log: LogArea;
 };

@@ -12,6 +12,7 @@ export const insomniaFormat: InteropFormat = {
     id: 'insomnia',
     label: 'Insomnia',
     reads: ['json', 'yaml', 'yml'],
+    marks: ['insomnia.rest', '__export_format'],
     writes: ['yaml'],
     scopes: ['collection', 'workspace'],
     input: 'files',
@@ -21,6 +22,7 @@ export const insomniaFormat: InteropFormat = {
         message: 'noWebsocketMessages',
         operation: 'noGraphqlOperations',
         socketio: 'socketioOwnKind',
+        socketioMessage: 'socketioOwnKind',
     },
     unkept: {
         collection: {

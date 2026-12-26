@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { writeStagedFile } from '../../src/disk/atomic-write.js';
 import { atomicWrite, isWriteTemporary } from '../../src/index.js';
 
 let root: string;
@@ -35,6 +36,16 @@ describe('writing a file atomically', () => {
         expect(await readdir(root)).toEqual(['mandor.yaml']);
     });
 
+    /** The temporary does not repeat the name: a name at the ceiling still has room for it. */
+    it('writes a file whose name takes all 255 bytes', async () => {
+        const path = join(root, `${'a'.repeat(250)}.yaml`);
+
+        await atomicWrite(path, 'name: Largo\n');
+
+        expect(await readFile(path, 'utf8')).toBe('name: Largo\n');
+        expect(await readdir(root)).toEqual([`${'a'.repeat(250)}.yaml`]);
+    });
+
     /** A failed write must not leave a half file for the next reader to find. */
     it('removes the temporary and rejects when the destination cannot be replaced', async () => {
         const path = join(root, 'workspaces');
@@ -60,12 +71,29 @@ describe('writing a file atomically', () => {
     });
 });
 
+describe('a file of a staged tree', () => {
+    it('is written where nothing was, and refuses to write over what is there', async () => {
+        const path = join(root, 'a.json');
+
+        await writeStagedFile(path, '{}', false);
+
+        await expect(writeStagedFile(path, '[]', true)).rejects.toMatchObject({ code: 'EEXIST' });
+        await expect(readFile(path, 'utf8')).resolves.toBe('{}');
+    });
+});
+
 describe('the temporary of a write', () => {
     it('is told apart by the name a write gives it', () => {
         const temporary =
             'workspaces/pagos/workspace.yaml.0f8e2a6c-1b2d-4c3e-9f4a-5b6c7d8e9f0a.tmp';
 
         expect(isWriteTemporary(temporary)).toBe(true);
+    });
+
+    it('knows the temporary that sits beside its file under a name of its own', () => {
+        expect(isWriteTemporary('workspaces/pagos/.0f8e2a6c-1b2d-4c3e-9f4a-5b6c7d8e9f0a.tmp')).toBe(
+            true,
+        );
     });
 
     it('leaves alone a file of a person that only ends like one', () => {

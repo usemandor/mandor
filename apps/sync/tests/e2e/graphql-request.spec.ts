@@ -59,7 +59,11 @@ function savedFile(name: string): Promise<string> {
 async function openFromSearch(docs: Locator, text: string, result: string): Promise<void> {
     await docs.getByRole('searchbox', { name: 'Search the schema' }).click();
     await page.keyboard.type(text);
-    await docs.getByRole('option', { name: result, exact: true }).click();
+    // The results hang from the field over the panel, outside the documentation.
+    await page
+        .getByRole('listbox', { name: 'Search results' })
+        .getByRole('option', { name: result, exact: true })
+        .click();
 }
 
 /** The app closed and opened again over a disk that now holds the old request, and its text. */

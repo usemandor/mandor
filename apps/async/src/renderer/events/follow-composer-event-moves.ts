@@ -1,6 +1,6 @@
 import { registerResourceMove } from '@mandor/shell';
 
-import { composerEventsStore } from './composer-events-store.js';
+import { composerEventsStore, socketIoComposerStore } from './composer-events-store.js';
 
 /**
  * Keeps every composer pointing at the event it is holding after the file moved under it. A
@@ -12,5 +12,6 @@ import { composerEventsStore } from './composer-events-store.js';
 export function followComposerEventMoves(): () => void {
     return registerResourceMove((from, to) => {
         composerEventsStore.getState().moveEvent(from, to);
+        socketIoComposerStore.getState().moveEvent(from, to);
     });
 }

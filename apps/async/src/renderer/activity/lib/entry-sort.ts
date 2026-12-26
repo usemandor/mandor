@@ -1,0 +1,43 @@
+import { localEndOf, type ActivityRecord } from '@mandor/ipc';
+
+import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
+
+/** What a message of the activity is, read from its record. */
+export type MessageSort = 'ended' | 'unanswered' | 'reply' | 'received' | 'sent';
+
+/** What an entry of the activity is, which decides its mark and its words. */
+export type EntrySort =
+    MessageSort | 'connected' | 'disconnected' | 'fault' | 'script' | 'broken-script';
+
+const SORT_OF_DIRECTION = { in: 'received', out: 'sent' } as const;
+
+/**
+ * The frame the app writes for an operation it lost is none that crossed, and neither is the
+ * close of a wait that ran out; what answers to something sent is its reply.
+ */
+export function messageSortOf(record: ActivityRecord): MessageSort {
+    if (localEndOf(record) !== undefined) {
+        return 'ended';
+    }
+
+    if (record.timedOut === true) {
+        return 'unanswered';
+    }
+
+    if (record.replyTo !== undefined) {
+        return 'reply';
+    }
+
+    return SORT_OF_DIRECTION[record.direction];
+}
+
+const SORT_OF_KIND: ByEntryKind<EntrySort> = {
+    'connection-message': (entry) => messageSortOf(entry.detail),
+    'connection-fault': () => 'fault',
+    'connection-status': (entry) => entry.detail.status,
+    'connection-script': (entry) => (entry.detail.error === undefined ? 'script' : 'broken-script'),
+};
+
+export function entrySortOf(entry: ActivityEntry): EntrySort {
+    return pickByKind(SORT_OF_KIND, entry);
+}

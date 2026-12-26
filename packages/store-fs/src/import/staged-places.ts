@@ -1,0 +1,53 @@
+import { relative } from 'node:path';
+
+import type { ImportPlanEntry, ResourcePlace } from '@mandor/interop-core';
+import { segmentsOf } from '@mandor/schema';
+
+import { collectionsFile, folderDir } from '../collection/collection-path.js';
+import { connectionFile } from '../connection/connection-path.js';
+import { docFile } from '../doc/doc-path.js';
+import { environmentFile } from '../environment/environment-path.js';
+import { globalsFile } from '../repo/repo-path.js';
+import { savedGraphqlSchemaFiles } from '../saved-graphql-schema/saved-graphql-schema-path.js';
+import { workspaceFile } from '../workspace/workspace-path.js';
+
+type PathsOf = (root: string, workspaceId: string, route: string) => string[];
+
+/** A collection lands whole, so anything under it is that one folder. */
+function collectionFolder(root: string, workspaceId: string, route: string): string {
+    return folderDir(root, workspaceId, segmentsOf(route).slice(0, 1).join('/'));
+}
+
+function inCollection(root: string, workspaceId: string, route: string): string[] {
+    return [collectionFolder(root, workspaceId, route)];
+}
+
+const WRITTEN: Record<ResourcePlace, PathsOf> = {
+    collection: (root, ws, route) => [collectionsFile(root, ws), collectionFolder(root, ws, route)],
+    connection: (root, ws, route) => [connectionFile(root, ws, route)],
+    doc: (root, ws, route) => [docFile(root, ws, route)],
+    environment: (root, ws, route) => [environmentFile(root, ws, route)],
+    folder: inCollection,
+    globals: (root) => [globalsFile(root)],
+    'graphql-schema': (root, ws, route) => Object.values(savedGraphqlSchemaFiles(root, ws, route)),
+    item: inCollection,
+    workspace: (root, ws) => [workspaceFile(root, ws)],
+};
+
+/** The places applying these entries changes, as paths from the root. */
+export function placesOf(
+    root: string,
+    workspaceId: string,
+    entries: readonly ImportPlanEntry[],
+): string[] {
+    const paths = entries
+        .filter(changes)
+        .flatMap((entry) => WRITTEN[entry.place](root, workspaceId, entry.route));
+
+    return [...new Set(paths.map((path) => relative(root, path)))];
+}
+
+/** Whether applying an entry writes or removes something. */
+function changes(entry: ImportPlanEntry): boolean {
+    return entry.selected && entry.class !== 'conflict' && entry.unchanged !== true;
+}

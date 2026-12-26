@@ -2,7 +2,12 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { commitAll, initRepo } from '@mandor/git';
-import { CHANNELS, type CollectionSearchHit, type Result } from '@mandor/ipc';
+import {
+    CHANNELS,
+    type CollectionPart,
+    type CollectionSearchFound,
+    type Result,
+} from '@mandor/ipc';
 import type { CollectionItemFields, CollectionNode } from '@mandor/schema';
 import { collectionDir, createWorkspace, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach } from 'vitest';
@@ -27,11 +32,12 @@ export type CollectionCalls = {
     /** The body of one item, flat, which is the only call in the area that opens a file. */
     readItem: (payload: unknown) => Promise<Result<CollectionItemFields>>;
     reorder: (payload: unknown) => Promise<Result<unknown>>;
-    search: (payload: unknown) => Promise<Result<CollectionSearchHit[]>>;
+    search: (payload: unknown) => Promise<Result<CollectionSearchFound>>;
     writeItem: (payload: unknown) => Promise<Result<unknown>>;
     /** Where the handlers write, so a test can ask git what one call left in the diff. */
     repo: () => string;
     tree: (payload: unknown) => Promise<Result<CollectionNode[]>>;
+    part: (payload: unknown) => Promise<Result<CollectionPart>>;
 };
 
 /**
@@ -81,9 +87,11 @@ export function mountedWorkspace(reporting: UnreadableDeps = silentReporting()):
             ipc.call(CHANNELS.collectionWriteItem, payload) as Promise<Result<unknown>>,
         repo: () => root,
         search: (payload) =>
-            ipc.call(CHANNELS.collectionSearch, payload) as Promise<Result<CollectionSearchHit[]>>,
+            ipc.call(CHANNELS.collectionSearch, payload) as Promise<Result<CollectionSearchFound>>,
         tree: (payload) =>
             ipc.call(CHANNELS.collectionTree, payload) as Promise<Result<CollectionNode[]>>,
+        part: (payload) =>
+            ipc.call(CHANNELS.collectionPart, payload) as Promise<Result<CollectionPart>>,
     };
 }
 

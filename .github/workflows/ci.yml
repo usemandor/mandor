@@ -49,9 +49,6 @@ jobs:
         name: checks (ubuntu-latest)
         runs-on: ubuntu-latest
         timeout-minutes: 15
-        env:
-            # The lint of the whole tree pushes past the heap Node sizes on its own on a runner.
-            NODE_OPTIONS: --max-old-space-size=4096
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -88,8 +85,6 @@ jobs:
             e2e-macos: ${{ steps.scope.outputs.e2e-macos }}
             cli: ${{ steps.scope.outputs.cli }}
             full: ${{ steps.scope.outputs.full }}
-        env:
-            NODE_OPTIONS: --max-old-space-size=4096
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -145,8 +140,6 @@ jobs:
             fail-fast: false
             matrix:
                 shard: [1, 2, 3]
-        env:
-            NODE_OPTIONS: --max-old-space-size=4096
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -170,8 +163,6 @@ jobs:
         name: coverage (ubuntu-latest)
         runs-on: ubuntu-latest
         timeout-minutes: 15
-        env:
-            NODE_OPTIONS: --max-old-space-size=4096
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:

@@ -71,5 +71,12 @@
     "replaceSchemaDetail": "The current schema says more than the body can rebuild.",
     "replaceSchemaTitle": "The current schema carries restrictions",
     "rail": "Editor actions",
-    "format": "Format"
+    "format": "Format",
+    "schemaOffBlank": "Write a schema first",
+    "schemaOffBroken": "The schema has errors",
+    "formatOffBlank": "Nothing is written",
+    "payloadOffBlank": "Write a payload first",
+    "payloadOffBroken": "The payload has errors",
+    "bodyOffBlank": "Write a body first",
+    "bodyOffBroken": "The body has errors"
 }

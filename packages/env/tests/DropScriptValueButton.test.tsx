@@ -17,7 +17,7 @@ async function press(onNotify: (request: ToastRequest) => void = vi.fn()): Promi
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
                 <ToastProvider
-                    messages={{ close: 'Close', more: (count) => String(count) }}
+                    messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}
                     onNotify={onNotify}
                 >
                     <DropScriptValueButton name="host" place={PLACE} />

@@ -63,7 +63,7 @@ describe('messageOf', () => {
     it('keeps the sample payloads the document shipped', async () => {
         const { message } = await messageOfFixture();
 
-        expect(message.examples).toEqual(['{"id":"1"}']);
+        expect(message.examples).toEqual(['{\n  "id": "1"\n}']);
     });
 
     it('reads a payload as the type its content type says, and keeps a sample of text as it came', async () => {
@@ -86,7 +86,28 @@ describe('messageOf', () => {
             examples: [{ payload: { id: '1' } }],
         });
 
-        expect(message.examples).toEqual(['{"id":"1"}']);
+        expect(message.examples).toEqual(['{\n  "id": "1"\n}']);
+    });
+
+    it('opens with the text no example could say, before the examples', async () => {
+        const { message } = await messageOfFixture({
+            ...OBJECT_MESSAGE,
+            'x-mandor-payload': '{ "id": {{id}} }',
+        });
+
+        expect(message.payload).toBe('{ "id": {{id}} }');
+        expect(message.examples).toHaveLength(2);
+        expect(message.extras).toEqual({});
+    });
+
+    it('takes no payload from an example that only shows headers', async () => {
+        const { message } = await messageOfFixture({
+            payload: { type: 'object' },
+            examples: [{ name: 'traza', summary: 'Con traza', headers: { traza: '1' } }],
+        });
+
+        expect(message.examples).toEqual([]);
+        expect(message.payload).toBeUndefined();
     });
 
     it('says nothing of the way it reads a message that has no payload and no content type', async () => {

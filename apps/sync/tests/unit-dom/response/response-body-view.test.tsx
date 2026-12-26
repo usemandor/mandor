@@ -1,4 +1,3 @@
-import { HEX_DUMP_BYTES } from '@mandor/ui';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +6,13 @@ import type { BodyContent } from '../../../src/renderer/response/lib/body-conten
 import type { BodyFormat } from '../../../src/renderer/response/lib/body-formats.js';
 import { AppProviders } from '../support/app-providers.js';
 
-afterEach(cleanup);
+/** The size the dump starts at. */
+const HEX_LIMIT = 1_048_576;
+
+afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+});
 
 function content(over: Partial<BodyContent> = {}): BodyContent {
     return {
@@ -50,7 +55,7 @@ describe('ResponseBodyView, one body in the view the reader chose (BodyPreview o
     it('says how much of a body larger than its dump the dump shows', () => {
         render(
             <ResponseBodyView
-                content={content({ bytes: new Uint8Array(HEX_DUMP_BYTES + 1) })}
+                content={content({ bytes: new Uint8Array(HEX_LIMIT + 1) })}
                 format="hex"
                 modelKey="r1"
                 onNearEnd={vi.fn()}
@@ -61,7 +66,15 @@ describe('ResponseBodyView, one body in the view the reader chose (BodyPreview o
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByText('Showing the first 1.0 MB of 10.0 MB.')).toBeVisible();
+        expect(screen.getByText('Showing the first 1 MB of 10.0 MB.')).toBeVisible();
+    });
+
+    it('dumps the whole of a body past the shipped size once the limit is raised', () => {
+        window.localStorage.setItem('mandor.preferences', JSON.stringify({ 'limits.hexMb': '2' }));
+
+        draw(content({ bytes: new Uint8Array(HEX_LIMIT + 1) }), { format: 'hex' });
+
+        expect(screen.queryByText(/Showing the first/)).toBeNull();
     });
 
     it('says it is reading while an image is not all here, and draws it once it is', () => {

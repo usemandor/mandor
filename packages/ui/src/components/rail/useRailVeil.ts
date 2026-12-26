@@ -43,6 +43,13 @@ export function useRailVeil(ref: RefObject<HTMLSpanElement | null>): RailVeil {
                 return;
             }
 
+            // A button that is off does not answer the pointer.
+            if (button.getAttribute('aria-disabled') === 'true') {
+                veil.removeAttribute('data-on');
+
+                return;
+            }
+
             placeVeil(veil, button.offsetTop);
         },
         [ref],

@@ -15,7 +15,7 @@ function shown(onNotify: (request: ToastRequest) => void = vi.fn()) {
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
                 <ToastProvider
-                    messages={{ close: 'Close', more: (count) => String(count) }}
+                    messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}
                     onNotify={onNotify}
                 >
                     <ForgetScriptVariablesButton workspaceId="pagos" />

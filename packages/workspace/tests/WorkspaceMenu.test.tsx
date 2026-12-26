@@ -6,8 +6,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WorkspaceMenu, workspacesStore } from '../src/index.js';
 
-const EVENTS = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null } as const;
-const ORDERS = { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null } as const;
+const EVENTS = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+} as const;
+const ORDERS = {
+    id: 'orders',
+    kind: 'async',
+    name: 'Orders',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 function Wrapper({ children }: { children: ReactNode }) {
     return <MessagesProvider preferences={{ language: 'en' }}>{children}</MessagesProvider>;
@@ -41,6 +53,18 @@ describe('the workspace menu', () => {
         render(<WorkspaceMenu onManage={vi.fn()} />, { wrapper: Wrapper });
 
         expect(screen.getByRole('button', { name: /No workspace/ })).toBeVisible();
+    });
+
+    /** The list says which one is open the way the list of origins does: by the weight of its line. */
+    it('marks the line of the open workspace and no other', () => {
+        workspacesStore.getState().setWorkspaces([EVENTS, ORDERS]);
+        shellStore.getState().setActiveWorkspace('events');
+
+        render(<WorkspaceMenu onManage={vi.fn()} />, { wrapper: Wrapper });
+        openMenu();
+
+        expect(screen.getByRole('menuitem', { name: 'Events' })).toHaveClass('font-semibold');
+        expect(screen.getByRole('menuitem', { name: 'Orders' })).not.toHaveClass('font-semibold');
     });
 
     it('switches the active workspace', () => {

@@ -1,11 +1,11 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
-import { HEX_DUMP_BYTES, HexView } from '@mandor/ui';
+import { useLanguage, useMessages, formatBytes } from '@mandor/i18n';
+import { useLimitBytes } from '@mandor/prefs';
+import { HexView } from '@mandor/ui';
 
 import { BodyPreview } from './BodyPreview.js';
 import { BodyText } from './BodyText.js';
 import type { BodyContent } from './lib/body-content.js';
 import type { BodyFormat } from './lib/body-formats.js';
-import { formatBytes } from './lib/format-response.js';
 
 type ResponseBodyViewProps = {
     content: BodyContent;
@@ -56,6 +56,7 @@ type BodyDumpProps = { bytes: Uint8Array; modelKey: string; total: number };
 /** The bytes in the dump, and how much of a body larger than the dump it shows. */
 function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
     const labels = useMessages('requests');
+    const limit = useLimitBytes('limits.hexMb');
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-body-dump">
@@ -69,6 +70,7 @@ function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
                     hideText: labels('hexHideText'),
                     showText: labels('hexShowText'),
                 }}
+                limit={limit}
                 modelKey={modelKey}
             />
         </div>
@@ -79,8 +81,9 @@ function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
 function DumpHeadNote({ shown, total }: { shown: number; total: number }) {
     const labels = useMessages('requests');
     const language = useLanguage();
+    const limit = useLimitBytes('limits.hexMb');
 
-    if (shown <= HEX_DUMP_BYTES) {
+    if (shown <= limit) {
         return null;
     }
 
@@ -91,7 +94,7 @@ function DumpHeadNote({ shown, total }: { shown: number; total: number }) {
         >
             <span className="min-w-0 truncate">
                 {labels('dumpHead', {
-                    shown: formatBytes(HEX_DUMP_BYTES, language),
+                    limit,
                     total: formatBytes(total, language),
                 })}
             </span>

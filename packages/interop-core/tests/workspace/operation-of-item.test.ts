@@ -47,6 +47,7 @@ describe('reading a message item as the operation it is', () => {
                     description: 'Un pedido recién creado',
                     $ref: '#/channels/pedidos/messages/pedido',
                     contentType: 'application/json',
+                    event: 'pedido',
                     expectAck: { enabled: true, timeoutMs: 1_000 },
                 },
             }),
@@ -62,6 +63,7 @@ describe('reading a message item as the operation it is', () => {
             },
         });
         expect(message?.extras).not.toHaveProperty('$ref');
+        expect(message?.extras).not.toHaveProperty('event');
     });
 
     it('registers the embedded schema under the name the message answers to', () => {
@@ -87,6 +89,21 @@ describe('reading a message item as the operation it is', () => {
 
         expect(ir.operations[0]?.message?.payloadSchema).toBe('pedido');
         expect(ir.payloadSchemas['pedido']).toEqual({ text: '{"type":"object"}', extras: {} });
+    });
+
+    it('says the transport that sends it, by its kind', () => {
+        const operations = operationsOf([item(), item({ kind: 'socketio', name: 'avisar' })]);
+
+        expect(operations.map(({ transport }) => transport)).toEqual(['websocket', 'socketio']);
+    });
+
+    it('numbers the later of two items of one name, and leaves the name of its message alone', () => {
+        const operations = operationsOf([item(), item()]);
+
+        expect(operations.map(({ name, message }) => [name, message?.name])).toEqual([
+            ['registrarPedido', 'registrarPedido'],
+            ['registrarPedido (2)', 'registrarPedido'],
+        ]);
     });
 
     it('carries the tags of the item', () => {

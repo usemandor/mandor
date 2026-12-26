@@ -85,7 +85,7 @@ describe('SyncTitleBar', () => {
             origin: screen.getByRole('button', { name: /Local/ }),
             workspace: screen.getByRole('button', { name: 'Sin workspace' }),
             search: byPart('title-search'),
-            environment: screen.getByRole('button', { name: /Sin entorno/ }),
+            environment: screen.getByRole('button', { name: /Entorno: ninguno/ }),
             settings: screen.getByRole('button', { name: 'Configuración' }),
             window: byPart('window-controls'),
         });

@@ -12,6 +12,8 @@ import { GraphqlRail } from './GraphqlRail.js';
 
 type GraphqlOperationProps = PropsWithChildren<{
     block: GraphqlBlock;
+    /** Puts the caret in the query as it opens, for an operation just asked for. */
+    focusQuery?: boolean | undefined;
     modelKey: string;
     schema: GraphqlSchemaAsk;
     /** What the editor of the variables reads of the `{{var}}` written in it. */
@@ -30,6 +32,7 @@ type GraphqlOperationProps = PropsWithChildren<{
 export function GraphqlOperation({
     block,
     children,
+    focusQuery,
     modelKey,
     onChange,
     schema,
@@ -38,12 +41,12 @@ export function GraphqlOperation({
     return (
         <GraphqlEditor block={block} modelKey={modelKey} onChange={onChange} schema={schema}>
             <GraphqlDocsSplit>
+                <SplitHalf>
+                    <GraphqlQueryEditors focusQuery={focusQuery} variables={variables} />
+                </SplitHalf>
                 <GraphqlDocsHalf>
                     <SchemaDocs />
                 </GraphqlDocsHalf>
-                <SplitHalf>
-                    <GraphqlQueryEditors variables={variables} />
-                </SplitHalf>
             </GraphqlDocsSplit>
             <GraphqlRail>{children}</GraphqlRail>
         </GraphqlEditor>

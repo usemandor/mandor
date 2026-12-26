@@ -9,6 +9,7 @@ import { useStore } from 'zustand';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 import { selectConnectionStateFor } from '../selectors.js';
+import { useConnectionEnvironmentId } from './useConnectionEnvironmentId.js';
 import { useWorkspaceScope } from './useWorkspaceScope.js';
 
 /**
@@ -22,7 +23,7 @@ export function useConnectionGraphqlSchema(connection: Connection): GraphqlSchem
     const workspaceId = useWorkspaceScope()?.workspaceId;
     const open = useStore(connectionsStore, selectConnectionStateFor(connection.id)) === 'open';
     const chosen = connection.graphql?.schema;
-    const environmentId = connection.environmentId ?? null;
+    const environmentId = useConnectionEnvironmentId(connection);
     const place =
         workspaceId === undefined
             ? null

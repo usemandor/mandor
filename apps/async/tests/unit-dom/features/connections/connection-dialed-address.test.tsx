@@ -32,7 +32,9 @@ function dialAndOpen(): void {
     }
 
     act(() => {
-        connectionsStore.getState().setDialed('alpha', dialedTargetOf(connection));
+        connectionsStore
+            .getState()
+            .setDialed('alpha', dialedTargetOf(connection, connection.environmentId));
         connectionsStore.getState().setConnectionState('alpha', 'open');
     });
 }

@@ -14,11 +14,15 @@
 }
 
 /**
- * A row of a list or a tree, a notice and a section tab draw no line for the focus: the keyboard
- * reaches them the way a click does, so the one it rests on wears the grey of the selected line.
+ * A row of a list or a tree, a line of a card or of the console, a notice and a section tab draw
+ * no line for the focus: the keyboard reaches them the way a click does, so the one it rests on
+ * wears the grey of the selected line.
  */
 :is(
     [data-part='list-row'],
+    [data-part='card-link'],
+    [data-part='console-entry-line'],
+    [data-part='console-section-title'],
     [data-part='tree-row'],
     [data-part='notice'],
     [data-part='tabs-trigger']:not([data-state='active'])
@@ -70,4 +74,15 @@
 [data-part='split-handle']:focus-visible::before,
 [data-part='sidebar-handle']:focus-visible::before {
     background-color: var(--focus-ring);
+}
+
+/**
+ * The line says where the keyboard is. The browser also draws it on a control a script gives the
+ * focus to, so closing a menu or a dialog with the pointer left the button that opened it lit as
+ * if someone were on it. While the pointer is what is in use a control goes back to the border
+ * its own utilities give it; a field keeps the line, because what is typed goes there.
+ */
+:where(:root[data-pointing]) :is(button, [role='option'])[data-focus-frame]:focus-visible,
+:where(:root[data-pointing]) [data-focus-frame]:has(:is(button, [role='option']):focus-visible) {
+    border-color: revert-layer;
 }

@@ -86,7 +86,6 @@ describe('the curl and the code of the panel of a request', () => {
             expect(url).toHaveTextContent('http://api.test/orders');
         });
         expect(fromCurl).toHaveBeenCalledWith({ text: 'curl -X POST http://api.test/orders' });
-        expect(await screen.findByText('Request filled from curl')).toBeVisible();
     });
 
     it('pastes any other text into the url as always', async () => {

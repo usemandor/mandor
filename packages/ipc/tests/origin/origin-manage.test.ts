@@ -37,8 +37,11 @@ describe('the origin:remove request', () => {
 });
 
 describe('the origin:check contract', () => {
-    it('takes an id alone', () => {
-        expect(originCheckRequestSchema.parse({ id: 'equipo' })).toEqual({ id: 'equipo' });
+    it('takes an id and whether someone asked for it, never one without the other', () => {
+        const asked = { id: 'equipo', attended: true };
+
+        expect(originCheckRequestSchema.parse(asked)).toEqual(asked);
+        expect(originCheckRequestSchema.safeParse({ id: 'equipo' }).success).toBe(false);
     });
 
     it('answers with an id and whether the origin answered', () => {

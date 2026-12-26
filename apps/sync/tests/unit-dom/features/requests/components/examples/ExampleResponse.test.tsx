@@ -134,6 +134,15 @@ describe('the answer an example promises', () => {
         expect(format.closest('[role="toolbar"]')).toHaveAccessibleName('Editor actions');
     });
 
+    it('keeps the layout off while the body says nothing', () => {
+        draw({ ...EXAMPLE, body: '' });
+
+        expect(screen.getByRole('button', { name: 'Format' })).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        );
+    });
+
     it('offers nothing for a body of plain text', () => {
         draw({ ...EXAMPLE, contentType: 'text/plain' });
 

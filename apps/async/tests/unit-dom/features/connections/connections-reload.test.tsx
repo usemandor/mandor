@@ -17,7 +17,6 @@ import { reloadConnections } from '../../../../src/renderer/features/connections
 
 import { AppProviders } from '../../support/app-providers.js';
 import { fakeConnection } from './support/fake-connections.js';
-import { reloadNever } from './support/reload-never.js';
 
 const ECHO = fakeConnection('echo', 'Echo');
 const SCOPE = { workspaceId: 'events' };
@@ -83,7 +82,7 @@ describe('the connections the window shows when files change under it', () => {
     }
 
     async function mounted(): Promise<void> {
-        render(<WorkspaceConnections reloadWhen={reloadNever} />, { wrapper: AppProviders });
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
         await waitFor(() => {
             expect(calls).toEqual(['list']);
         });

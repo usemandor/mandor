@@ -98,4 +98,14 @@ describe('the schema an answer answers to (ResponseSchema)', () => {
 
         expect(screen.queryByRole('button', { name: 'Example of the schema' })).toBeNull();
     });
+
+    it('keeps the generation off while the response gives nothing to write from', () => {
+        const { onGenerate } = draw({ generateOff: 'The body has errors' });
+        const generate = screen.getByRole('button', { name: 'Generate from the response' });
+
+        fireEvent.click(generate);
+
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(onGenerate).not.toHaveBeenCalled();
+    });
 });

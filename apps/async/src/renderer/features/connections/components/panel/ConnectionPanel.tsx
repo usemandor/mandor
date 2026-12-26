@@ -30,8 +30,8 @@ type ConnectionPanelProps = {
     resource: ResourceUri;
 };
 
-/** The message takes two fifths: the activity is what is read at length. */
-const MESSAGE_SHARE = 40;
+/** Half each until the line is dragged, as in Request: neither side is born the small one. */
+const MESSAGE_SHARE = 50;
 
 /** Root of the connections feature: the only component that reads the store. Children get props. */
 export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps) {
@@ -44,16 +44,8 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
         connectionId,
         resource,
     );
-    const {
-        composerEvent,
-        crumbs,
-        eventName,
-        onClose,
-        onExpectAckChange,
-        onPayloadChange,
-        onSchemaChange,
-        onPayloadTypeChange,
-    } = useComposerEvent(connectionId);
+    // What is composed goes to its half as the hook hands it out.
+    const { composerEvent, ...composed } = useComposerEvent(connectionId);
     const [section, setSection] = useResourceSection(resource, DEFAULT_CONNECTION_SECTION);
     const [split, setSplit] = useSplit('connection', MESSAGE_SHARE);
     const live = isLive(wsState);
@@ -85,7 +77,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
         composerEvent,
         connection,
         connectionId,
-        eventName,
+        eventName: composed.eventName,
         live,
         notify: toast.notify,
         payloadType: composerEvent?.payloadType ?? 'json',
@@ -122,19 +114,13 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
             </Card>
             <FaultActionsContext value={{ connectWithoutScripts: onConnectWithoutScripts }}>
                 <ComposerArea
+                    {...composed}
                     connection={connection}
                     connectionId={connectionId}
-                    crumbs={crumbs}
                     description={connection.description ?? ''}
                     environment={environment}
                     event={composerEvent}
-                    eventName={eventName}
-                    onClose={onClose}
                     onDescriptionChange={onDescriptionChange}
-                    onExpectAckChange={onExpectAckChange}
-                    onPayloadChange={onPayloadChange}
-                    onPayloadTypeChange={onPayloadTypeChange}
-                    onSchemaChange={onSchemaChange}
                     onSectionChange={setSection}
                     onSend={onSend}
                     onSplitChange={setSplit}
@@ -156,7 +142,9 @@ type ComposerAreaProps = PropsWithChildren<
     Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'> & {
         connection: Connection;
         crumbs: readonly string[];
+        eventName: string;
         onClose: () => void;
+        onEventChange: (event: string) => void;
         onSplitChange: (split: number) => void;
         resource: ResourceUri;
         split: number;
@@ -174,7 +162,9 @@ function ComposerArea({
     children,
     connection,
     crumbs,
+    eventName,
     onClose,
+    onEventChange,
     onSplitChange,
     resource,
     split,
@@ -199,7 +189,9 @@ function ComposerArea({
                     <EventHalf
                         connection={connection}
                         crumbs={crumbs}
+                        eventName={eventName}
                         onClose={onClose}
+                        onEventChange={onEventChange}
                         {...strip}
                     />
                 </Card>

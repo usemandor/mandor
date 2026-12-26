@@ -7,7 +7,7 @@ import {
 } from '@mandor/schema';
 import { createFakeBridge, type FakeBridge } from '@mandor/ipc/testing';
 import { failure, success } from '@mandor/ipc';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createEnvStore } from '../src/env-store.js';
 
@@ -91,6 +91,40 @@ describe('the environment store', () => {
 
         await store.getState().remove(WORKSPACE_ID, 'local');
         expect(store.getState().environments).toEqual([]);
+    });
+
+    it('puts the one it creates over a choice naming an environment that is gone', async () => {
+        const fake = bridge();
+
+        vi.spyOn(fake.environment, 'loadActive').mockResolvedValue(
+            success({ [WORKSPACE_ID]: 'gone' }),
+        );
+
+        const store = createEnvStore(fake);
+
+        await store.getState().load(WORKSPACE_ID);
+        await store.getState().create(WORKSPACE_ID, 'Local');
+
+        expect(store.getState().activeEnvironmentIds[WORKSPACE_ID]).toBe('local');
+    });
+
+    /** Whoever acts on the choice of the window waits for this before reading it. */
+    it('says whose choice it holds once read, a refused read included', async () => {
+        const store = createEnvStore(bridge());
+
+        await store.getState().load(WORKSPACE_ID);
+
+        expect(store.getState().readWorkspaceId).toBe(WORKSPACE_ID);
+
+        const refused = createEnvStore(
+            createFakeBridge({
+                environment: { list: () => Promise.resolve(failure('fs-read', 'busy')) },
+            }),
+        );
+
+        await refused.getState().load(WORKSPACE_ID);
+
+        expect(refused.getState().readWorkspaceId).toBe(WORKSPACE_ID);
     });
 
     it('keeps on screen the workspace asked for last, whichever read answers last', async () => {

@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { EmptyRow, ListRow, RowLabel, RowList } from '@mandor/ui';
+import { EmptyRow, ListRow, RowLabel, RowList, StatusText } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { openSearchHit } from '../../search/open-search-hit.js';
@@ -21,7 +21,43 @@ export function SearchResults({ onOpenEnvironment }: SearchResultsProps) {
     return (
         <div className="flex min-h-0 flex-1 flex-col py-pad-panel" data-part="search-results">
             <SearchBody onOpenEnvironment={onOpenEnvironment} />
+            <SearchCut />
+            <SearchSkipped />
         </div>
+    );
+}
+
+const LEFT_OUT_LINE = 'shrink-0 px-pad-panel pt-gap-tight text-xs text-text-secondary';
+
+/** Said under the list when the search stopped before reading every file. */
+function SearchCut() {
+    const messages = useMessages('collections');
+    const cutAt = useStore(searchStore, (state) => state.cutAt);
+
+    if (cutAt === null) {
+        return null;
+    }
+
+    return (
+        <StatusText className={LEFT_OUT_LINE}>
+            {messages('searchTruncated', { count: cutAt })}
+        </StatusText>
+    );
+}
+
+/** Said under the list when files were too heavy to look into. */
+function SearchSkipped() {
+    const messages = useMessages('collections');
+    const skipped = useStore(searchStore, (state) => state.skipped);
+
+    if (skipped === 0) {
+        return null;
+    }
+
+    return (
+        <StatusText className={LEFT_OUT_LINE}>
+            {messages('searchSkipped', { count: skipped })}
+        </StatusText>
     );
 }
 

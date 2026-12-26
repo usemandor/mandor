@@ -10,11 +10,21 @@ const ATTEMPTS = 6;
 const BACKOFF_MS = 15;
 
 /**
+ * A folder is refused for longer than a file: an antivirus walking it, or a watcher, holds it
+ * while it reads what is inside. Twenty attempts wait a little under three seconds.
+ */
+export const FOLDER_ATTEMPTS = 20;
+
+/**
  * Renames a file or a directory, trying again for a moment while the system refuses it with a
  * refusal that passes. Any other refusal, or the last one, is the caller's.
  */
-export async function renameWithRetry(from: string, to: string): Promise<void> {
-    for (let attempt = 1; attempt < ATTEMPTS; attempt += 1) {
+export async function renameWithRetry(
+    from: string,
+    to: string,
+    attempts: number = ATTEMPTS,
+): Promise<void> {
+    for (let attempt = 1; attempt < attempts; attempt += 1) {
         const refusal = await renameOrRefusal(from, to);
 
         if (refusal === undefined) {

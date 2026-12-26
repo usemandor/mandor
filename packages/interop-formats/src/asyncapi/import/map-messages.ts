@@ -1,14 +1,26 @@
 import type { MessageInterface } from '@asyncapi/parser';
-import { type InteropMessage, type InteropPayloadSchema, isRecord } from '@mandor/interop-core';
+import {
+    claimPayloadSchema,
+    type InteropMessage,
+    type InteropPayloadSchema,
+    isRecord,
+} from '@mandor/interop-core';
 import type { MessagePayloadType } from '@mandor/schema';
 
 import { CONTENT_TYPES, payloadTypeOfContent } from '../document/content-types.js';
 import { stripParserNotes } from '../document/parser-notes.js';
+import { PAYLOAD_BESIDE, textOfSample } from '../document/payload-samples.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 // `$ref` is how the source document pointed at content held elsewhere; the content arrives
 // resolved, and where it used to live is addressing, not something the item should keep.
-const KNOWN = ['payload', 'name', 'examples', 'headers', 'messageId', '$ref'];
+const KNOWN = ['payload', 'name', 'examples', 'headers', 'messageId', '$ref', PAYLOAD_BESIDE];
+
+/** What an example says of itself beside the payload: one with nothing else shows no payload. */
+const EXAMPLE_NOTES = new Set(['headers', 'name', 'summary']);
+
+/** What the parser calls a message the document left with no name. */
+const ANONYMOUS = /^<anonymous-message-\d+>$/;
 
 /**
  * The message an operation carries. Its payload schema is registered under the message's own
@@ -21,18 +33,11 @@ export function messageOf(
     fallbackName: string,
     payloadSchemas: Record<string, InteropPayloadSchema>,
 ): InteropMessage {
-    // The model types name() and id() as always-present, but at runtime either can come back
-    // empty — a message resolved from `components` has no name, an inline one has no id — so
-    // both go through an unknown round-trip before falling back.
-    const declaredName: unknown = message.name();
-    const declaredId: unknown = message.id();
-    const named = typeof declaredName === 'string' ? declaredName : undefined;
-    const identified = typeof declaredId === 'string' ? declaredId : undefined;
-    const name = named ?? identified ?? fallbackName;
+    const name = nameOf(message) ?? fallbackName;
     const payload = message.payload();
     const contentType = message.contentType();
     const type = payloadTypeOfContent(contentType);
-    const examples = examplesOf(message, type);
+    const examples = [...payloadBeside(rawMessage), ...examplesOf(message, type)];
 
     return {
         name,
@@ -41,11 +46,27 @@ export function messageOf(
         payload: examples[0],
         payloadType: payload === undefined && contentType === undefined ? undefined : type,
         payloadSchema:
-            payload === undefined ? undefined : registerSchema(name, payload, payloadSchemas),
+            payload === undefined
+                ? undefined
+                : claimPayloadSchema(payloadSchemas, name, {
+                      text: JSON.stringify(stripParserNotes(payload.json()), null, 2),
+                      extras: {},
+                  }),
         headers: undefined,
         examples,
         extras: rawMessage === undefined ? {} : extrasOf(rawMessage, type),
     };
+}
+
+/** The name a message says, or the key it is written under. */
+function nameOf(message: MessageInterface): string | undefined {
+    // The model types name() and id() as always-present, but at runtime either can come back
+    // empty: a message resolved from `components` has no name, an inline one has no id.
+    const candidates: unknown[] = [message.name(), message.id()];
+
+    return candidates.find(
+        (each): each is string => typeof each === 'string' && each !== '' && !ANONYMOUS.test(each),
+    );
 }
 
 /**
@@ -63,35 +84,26 @@ function extrasOf(
         : extras;
 }
 
-function registerSchema(
-    name: string,
-    payload: { json(): unknown },
-    payloadSchemas: Record<string, InteropPayloadSchema>,
-): string {
-    payloadSchemas[name] = {
-        text: JSON.stringify(stripParserNotes(payload.json()), null, 2),
-        extras: {},
-    };
+/** The text of a payload no example could say, which is what the item opens with. */
+function payloadBeside(rawMessage: Record<string, unknown> | undefined): string[] {
+    const text = rawMessage?.[PAYLOAD_BESIDE];
 
-    return name;
-}
-
-/** A sample as the text of the payload it is: a JSON one is written out, any other is its string. */
-const TEXTS_OF_SAMPLES: Readonly<Record<MessagePayloadType, (sample: unknown) => string>> = {
-    json: (sample) => JSON.stringify(sample),
-    text: textOfSample,
-    binary: textOfSample,
-};
-
-function textOfSample(sample: unknown): string {
-    return typeof sample === 'string' ? sample : JSON.stringify(sample);
+    return typeof text === 'string' ? [text] : [];
 }
 
 function examplesOf(message: MessageInterface, type: MessagePayloadType): string[] {
-    return message.examples().map((example) => {
-        const written = stripParserNotes(example.json());
-        const sample = isRecord(written) && 'payload' in written ? written['payload'] : written;
+    return message
+        .examples()
+        .map((example) => stripParserNotes(example.json()))
+        .filter(showsPayload)
+        .map((example) => textOfSample(payloadShownBy(example), type));
+}
 
-        return TEXTS_OF_SAMPLES[type](sample);
-    });
+function showsPayload(example: unknown): boolean {
+    return !isRecord(example) || Object.keys(example).some((key) => !EXAMPLE_NOTES.has(key));
+}
+
+/** The payload of an example, which wraps it; an older document writes the payload alone. */
+function payloadShownBy(example: unknown): unknown {
+    return isRecord(example) && 'payload' in example ? example['payload'] : example;
 }

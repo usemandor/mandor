@@ -9,7 +9,7 @@
  * workspace instead of the size of the tree.
  *
  * Several processes run at once, as many as the cores allow and as the memory holds: each one
- * can grow to the heap `NODE_OPTIONS` gives it. What each said is printed whole and in order once
+ * can grow to the heap of `workspace/lint-heap.mjs`. What each said is printed whole and in order once
  * all have ended, so the output of two never mixes.
  *
  * Every workspace is linted even after one fails, so a run reports every problem it finds; the
@@ -22,14 +22,12 @@ import { availableParallelism, totalmem } from 'node:os';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
 
+import { LINT_HEAP_BYTES, LINT_NODE_FLAGS } from './workspace/lint-heap.mjs';
 import { poolSize, runPool, valuesOf } from './workspace/worker-pool.mjs';
 
 const run = promisify(execFile);
 
 const ESLINT = 'node_modules/eslint/bin/eslint.js';
-
-/** What a typed ESLint is given to grow into: the heap the hosted checks job sets. */
-const HEAP_BYTES = 4 * 1024 ** 3;
 
 const workspaces = globSync(['packages/*/package.json', 'apps/*/package.json'])
     .map((manifest) => dirname(manifest).replaceAll('\\', '/'))
@@ -44,7 +42,7 @@ const extra = process.argv.slice(2);
 const memory = Math.min(totalmem(), process.constrainedMemory() || Infinity);
 
 /** As many runs as cores, and no more than the memory holds a heap for. */
-const size = poolSize({ cores: availableParallelism(), memory, each: HEAP_BYTES });
+const size = poolSize({ cores: availableParallelism(), memory, each: LINT_HEAP_BYTES });
 
 /** @returns {Promise<{ name: string, ok: boolean, output: string, seconds: number }>} what one run said */
 async function lint(target) {
@@ -55,7 +53,7 @@ async function lint(target) {
     try {
         const { stdout, stderr } = await run(
             process.execPath,
-            [ESLINT, '--no-error-on-unmatched-pattern', ...extra, ...target],
+            [...LINT_NODE_FLAGS, ESLINT, '--no-error-on-unmatched-pattern', ...extra, ...target],
             { maxBuffer: 64 * 1024 * 1024 },
         );
 

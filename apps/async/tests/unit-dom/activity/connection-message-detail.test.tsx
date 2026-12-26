@@ -1,10 +1,11 @@
 import { MessagesProvider } from '@mandor/i18n';
+import { PreferencesProvider } from '@mandor/prefs';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ConnectionMessageEntry } from '../../../src/renderer/activity/activity-entry.js';
 import { ConnectionMessageDetail } from '../../../src/renderer/activity/components/dock/ConnectionMessageDetail.js';
@@ -13,13 +14,15 @@ import { formattedPayload } from '../../../src/renderer/activity/lib/formatted-p
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Cerrar aviso', more: (count) => `+${String(count)}` }}
-                >
-                    {children}
-                </ToastProvider>
-            </TooltipProvider>
+            <PreferencesProvider>
+                <TooltipProvider>
+                    <ToastProvider
+                        messages={{ close: 'Cerrar aviso', label: 'Notice', region: 'Notices' }}
+                    >
+                        {children}
+                    </ToastProvider>
+                </TooltipProvider>
+            </PreferencesProvider>
         </MessagesProvider>
     );
 }
@@ -38,6 +41,10 @@ function frameEntry(
 }
 
 const JSON_FRAME = '{"id":7,"ok":true}';
+
+afterEach(() => {
+    Reflect.deleteProperty(navigator, 'clipboard');
+});
 
 /** Opens the menu of views on the band and picks one by its name. */
 async function chooseView(name: string): Promise<void> {
@@ -60,12 +67,17 @@ describe('the detail of a chosen frame', () => {
             wrapper: Wrapper,
         });
 
+        const reads = (): number => parse.mock.calls.filter(([text]) => text === data).length;
+        const first = reads();
+
         shown.rerender(<ConnectionMessageDetail entry={frameEntry({ data })} />);
 
-        const reads = parse.mock.calls.filter(([text]) => text === data).length;
+        const again = reads();
 
         parse.mockRestore();
-        expect(reads).toBe(1);
+        // Once for the name its band says and once for the view; drawing again reads nothing.
+        expect(first).toBe(2);
+        expect(again).toBe(first);
     });
 
     /** New bytes on every draw made the dump of the whole frame again with every frame that crossed. */

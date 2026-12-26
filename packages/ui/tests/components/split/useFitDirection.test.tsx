@@ -121,6 +121,26 @@ describe('how the halves of a split stand', () => {
         expect(line).toHaveAttribute('aria-orientation', 'horizontal');
     });
 
+    /** Halves that read in less than two whole panels say so, and the pane listens. */
+    it('turns the line at the room the pane was given, not at the one of two panels', () => {
+        render(
+            <SplitPane direction="fit" label="Split" onValueChange={vi.fn()} room={400} value={50}>
+                <SplitHalf>first</SplitHalf>
+                <SplitHalf>second</SplitHalf>
+            </SplitPane>,
+        );
+
+        const line = screen.getByRole('separator', { name: 'Split' });
+
+        resize(399);
+
+        expect(line).toHaveAttribute('aria-orientation', 'horizontal');
+
+        resize(400);
+
+        expect(line).toHaveAttribute('aria-orientation', 'vertical');
+    });
+
     /** The moments of a script stand in a column only while the script beside them reads. */
     it('puts a column of sections over its panels once the room is too narrow for both', () => {
         render(

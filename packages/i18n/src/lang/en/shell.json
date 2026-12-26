@@ -27,6 +27,8 @@
     "consoleShowTimestamps": "Show timestamps",
     "consoleTitle": "Console",
     "copied": "Copied",
+    "draggedTabs_one": "{{count, number}} tab",
+    "draggedTabs_other": "{{count, number}} tabs",
     "faultDetail": "The detail is in the app log",
     "faultReload": "Reload",
     "faultRetry": "Try again",
@@ -48,8 +50,8 @@
     "syncFailed": "Could not sync",
     "syncing": "Syncing…",
     "toastClose": "Close notification",
-    "toastMore_one": "{{count, number}} more",
-    "toastMore_other": "{{count, number}} more",
+    "toastLabel": "Notification",
+    "toastRegion": "Notifications",
     "windowClose": "Close window",
     "windowMaximize": "Maximize",
     "windowMinimize": "Minimize",
@@ -65,5 +67,9 @@
     "unsavedDiscard": "Don't save",
     "unsavedSave": "Save",
     "unsavedTitle": "Save the changes to “{{title}}”?",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "pageFilter": "Filter",
+    "pageViewGrid": "Show as grid",
+    "pageViewList": "Show as list",
+    "pageClearFilter": "Clear the filter"
 }

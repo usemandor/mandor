@@ -7,6 +7,8 @@ export type NetworkAccess = {
     token?: string | undefined;
     /** Who the token belongs to. Hosts that take a token as a password ignore the name. */
     username?: string | undefined;
+    /** Someone asked for this call and is there to sign in: the system may open its window. */
+    attended?: boolean | undefined;
 };
 
 /** The name hosts accept for a token that belongs to no particular user. */
@@ -16,24 +18,34 @@ const DEFAULT_USERNAME = 'oauth2';
 const NO_PROMPT = { GIT_TERMINAL_PROMPT: '0' };
 
 /**
+ * No window either: not the one of the credential manager of the system, and not the one of an
+ * asker named in the config of the person, which an empty name replaces.
+ */
+const NO_WINDOW = { GCM_INTERACTIVE: '0', GIT_ASKPASS: '' };
+
+/**
  * The environment one network call of git runs with. A token travels as a header scoped to the
  * url it was given for, so it reaches that host and no other, and it lives in the environment of
  * that single process: not in argv, where the process list shows it, and not in `.git/config`,
  * where it would outlive the call. Ssh and unauthenticated urls rely on the credentials of the
  * system, so they get nothing but the guarantee that git will not ask.
+ *
+ * What nobody asked for asks nobody: the synchronization runs every minute and whenever the
+ * window takes the focus, and a login that opened there would come back as often as it is closed.
  */
 export function networkEnv(access: NetworkAccess): Record<string, string> {
     const scope = scopeOf(access.url);
+    const quiet = access.attended === true ? NO_PROMPT : { ...NO_PROMPT, ...NO_WINDOW };
 
     if (access.token === undefined || access.token === '' || scope === null) {
-        return { ...NO_PROMPT };
+        return { ...quiet };
     }
 
     const user = access.username ?? DEFAULT_USERNAME;
     const basic = Buffer.from(`${user}:${access.token}`, 'utf8').toString('base64');
 
     return {
-        ...NO_PROMPT,
+        ...quiet,
         GIT_CONFIG_COUNT: '1',
         GIT_CONFIG_KEY_0: `http.${scope}.extraHeader`,
         GIT_CONFIG_VALUE_0: `Authorization: Basic ${basic}`,

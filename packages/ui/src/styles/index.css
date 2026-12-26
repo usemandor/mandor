@@ -20,6 +20,7 @@
 @import './focus.css';
 @import './markdown.css';
 @import './editor.css';
+@import './sheet.css';
 
 @source '../../../';
 @source '../../../../apps';
@@ -148,6 +149,9 @@
     --text-xl: var(--mandor-text-xl-size);
     --text-xl--line-height: var(--mandor-text-xl-line);
     --text-xl--letter-spacing: calc(var(--mandor-text-xl-tracking) * var(--mandor-tracking));
+    --text-2xl: var(--mandor-text-2xl-size);
+    --text-2xl--line-height: var(--mandor-text-2xl-line);
+    --text-2xl--letter-spacing: calc(var(--mandor-text-2xl-tracking) * var(--mandor-tracking));
     --text-code: var(--mandor-text-code-size);
     --text-code--line-height: var(--mandor-text-code-line);
     --text-code--letter-spacing: calc(var(--mandor-text-code-tracking) * var(--mandor-tracking));
@@ -173,14 +177,25 @@
     --spacing-statusbar: var(--mandor-height-statusbar);
     --spacing-sidebar: var(--mandor-width-sidebar);
     --spacing-settings-nav: var(--mandor-width-settings-nav);
+    --spacing-reading: var(--mandor-width-reading);
+    --spacing-page: var(--mandor-width-page);
     --spacing-form: var(--mandor-width-form);
     --spacing-toggle: var(--mandor-width-toggle);
     --spacing-command-center: var(--mandor-width-command-center);
+    --spacing-menu-name: var(--mandor-width-menu-name);
     --spacing-toast: var(--mandor-width-toast);
     --spacing-pad-toggle: var(--mandor-pad-toggle);
     --grid-template-columns-settings: var(--mandor-width-settings-nav) minmax(0, 1fr);
     --grid-template-columns-setting-row: minmax(0, 1fr) var(--mandor-width-setting-control);
     --grid-template-columns-form-row: var(--mandor-width-form-label) minmax(0, 1fr);
+    --grid-template-columns-page-head: auto minmax(0, 1fr) auto;
+    --grid-template-columns-page-cards: repeat(
+        auto-fill,
+        minmax(var(--mandor-width-page-card), 1fr)
+    );
+    /* A page narrower than this, by its own width: `@max-page-narrow:`. A container query takes
+       no variable, so the measure is written here. */
+    --container-page-narrow: 40rem;
     --spacing-pad-control: var(--mandor-pad-inline-control);
     --spacing-pad-panel: var(--mandor-pad-inline-panel);
     --spacing-pad-dialog: var(--mandor-pad-inline-dialog);
@@ -188,12 +203,16 @@
     --spacing-gap-tight: var(--mandor-gap-tight);
     --spacing-gap-icon-text: var(--mandor-gap-icon-text);
     --spacing-gap-control: var(--mandor-gap-control);
+    --spacing-gap-bar: var(--mandor-gap-bar);
     --spacing-gap-group: var(--mandor-gap-group);
     --spacing-gap-section: var(--mandor-gap-section);
     --spacing-gap-gutter: var(--mandor-gap-gutter);
+    --spacing-icon-2xs: var(--mandor-icon-2xs);
+    --spacing-icon-xs: var(--mandor-icon-xs);
     --spacing-icon-sm: var(--mandor-icon-sm);
     --spacing-icon-md: var(--mandor-icon-md);
     --spacing-icon-lg: var(--mandor-icon-lg);
+    --spacing-icon-xl: var(--mandor-icon-xl);
     --spacing-icon-app: var(--mandor-icon-app);
     --radius-none: var(--mandor-radius-none);
     --radius-sm: var(--mandor-radius-sm);

@@ -18,7 +18,9 @@ type CollectionActions = {
     reset: () => void;
     setDeleting: (paths: readonly string[] | null) => void;
     setError: (error: ErrorCode | null) => void;
-    setNodes: (nodes: CollectionNode[]) => void;
+    /** Puts a tree on screen; `treeOf` names its workspace when it is one that was read. */
+    setNodes: (nodes: CollectionNode[], treeOf?: string) => void;
+    setReading: (reading: boolean) => void;
     setRenaming: (path: string | null) => void;
     setSelected: (paths: readonly string[]) => void;
 };
@@ -123,11 +125,15 @@ function actionsFor(set: CollectionStoreApi['setState']): CollectionActions {
          * away, or an example dropped from its item, stays out of the selection, so no key
          * pressed afterwards acts on a ghost.
          */
-        setNodes: (nodes) => {
+        setNodes: (nodes, treeOf) => {
             set((state) => ({
                 nodes: [...nodes],
+                treeOf: treeOf ?? null,
                 selected: state.selected.filter((path) => holdsRow(nodes, path)),
             }));
+        },
+        setReading: (reading) => {
+            set({ reading });
         },
         nameJustMade: (path) => {
             set({ justMade: true, renaming: path });

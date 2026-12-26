@@ -31,7 +31,7 @@
         --surface-window-close-active: var(--primitive-red-dark-10);
         --text-primary: var(--primitive-neutral-dark-12);
         --text-secondary: var(--primitive-neutral-dark-11);
-        --text-disabled: var(--primitive-neutral-dark-8);
+        --text-disabled: var(--primitive-neutral-dark-9);
         --text-accent: var(--primitive-accent-dark-11);
         --text-variable: var(--primitive-variable-dark-11);
         --text-success: var(--primitive-green-dark-11);
@@ -71,6 +71,12 @@
         --solid-danger: var(--primitive-red-light-11);
         --solid-danger-hover: var(--primitive-danger-hover);
         --solid-danger-active: var(--primitive-danger-active);
+        --host-bitbucket: var(--primitive-host-bitbucket-dark);
+        --transport-socketio: var(--primitive-transport-socketio-dark);
+        --transport-grpc: var(--primitive-transport-grpc-dark);
+        --transport-mqtt: var(--primitive-transport-mqtt-dark);
+        --transport-stomp: var(--primitive-transport-stomp-dark);
+        --transport-sse: var(--primitive-orange-dark-11);
         --focus-ring: var(--primitive-accent-dark-9);
         --focus-ring-width: 1px;
     }
@@ -109,7 +115,7 @@
     --surface-window-close-active: var(--primitive-red-dark-10);
     --text-primary: var(--primitive-neutral-dark-12);
     --text-secondary: var(--primitive-neutral-dark-11);
-    --text-disabled: var(--primitive-neutral-dark-8);
+    --text-disabled: var(--primitive-neutral-dark-9);
     --text-accent: var(--primitive-accent-dark-11);
     --text-success: var(--primitive-green-dark-11);
     --text-warning: var(--primitive-amber-dark-11);
@@ -149,6 +155,12 @@
     --solid-danger: var(--primitive-red-light-11);
     --solid-danger-hover: var(--primitive-danger-hover);
     --solid-danger-active: var(--primitive-danger-active);
+    --host-bitbucket: var(--primitive-host-bitbucket-dark);
+    --transport-socketio: var(--primitive-transport-socketio-dark);
+    --transport-grpc: var(--primitive-transport-grpc-dark);
+    --transport-mqtt: var(--primitive-transport-mqtt-dark);
+    --transport-stomp: var(--primitive-transport-stomp-dark);
+    --transport-sse: var(--primitive-orange-dark-11);
     --focus-ring: var(--primitive-accent-dark-9);
     --focus-ring-width: 1px;
 }

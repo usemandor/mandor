@@ -6,7 +6,15 @@ import {
     Collapsible,
     CollapsibleBody,
     CollapsibleHeader,
+    Dialog,
+    DialogBody,
+    HoverCard,
+    HoverCardPanel,
+    HoverCardTrigger,
     IconButton,
+    Popover,
+    PopoverPanel,
+    PopoverTrigger,
     TooltipProvider,
 } from '../../src/index.js';
 import { byPart } from '../../src/testing/by-part.js';
@@ -123,5 +131,45 @@ describe('a foldable section', () => {
         expect(outside).toHaveClass('size-control');
         expect(outside).not.toHaveClass('text-text-secondary');
         expect(byPart('icon', outside)).toHaveAttribute('width', '16');
+    });
+
+    /** A portal keeps the context of whoever opened it, and what floats is no part of the header. */
+    it('leaves the box they ask for to the buttons of what the header opens', async () => {
+        render(
+            <TooltipProvider>
+                <Collapsible onOpenChange={vi.fn()} open>
+                    <CollapsibleHeader title="Documentos">
+                        <Dialog closeLabel="Cerrar" onOpenChange={vi.fn()} open title="Importar">
+                            <DialogBody>
+                                <IconButton icon="add" label="Del diálogo" size="md" />
+                            </DialogBody>
+                        </Dialog>
+                        <Popover open>
+                            <PopoverTrigger>
+                                <button type="button">Avisos</button>
+                            </PopoverTrigger>
+                            <PopoverPanel autofocus={false} label="Avisos">
+                                <IconButton icon="add" label="Del panel" size="md" />
+                            </PopoverPanel>
+                        </Popover>
+                        <HoverCard>
+                            <HoverCardTrigger>
+                                <button type="button">Detalle</button>
+                            </HoverCardTrigger>
+                            <HoverCardPanel>
+                                <IconButton icon="add" label="Del detalle" size="md" />
+                            </HoverCardPanel>
+                        </HoverCard>
+                    </CollapsibleHeader>
+                </Collapsible>
+            </TooltipProvider>,
+        );
+
+        fireEvent.focus(screen.getByText('Detalle'));
+        await screen.findByLabelText('Del detalle');
+
+        for (const label of ['Cerrar', 'Del diálogo', 'Del panel', 'Del detalle']) {
+            expect(screen.getByLabelText(label), label).toHaveClass('size-control');
+        }
     });
 });

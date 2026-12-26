@@ -246,13 +246,14 @@ describe('opening the scripts of a run', () => {
 });
 
 describe('the registration', () => {
-    it('answers its five channels and releases them all', () => {
+    it('answers its six channels and releases them all', () => {
         const channels = [
             CHANNELS.scriptsApprove,
             CHANNELS.scriptsStatus,
             CHANNELS.scriptsForget,
             CHANNELS.scriptsSwitchRead,
             CHANNELS.scriptsSwitchWrite,
+            CHANNELS.scriptsConfigure,
         ];
 
         expect(ipc.registered()).toEqual(expect.arrayContaining(channels));

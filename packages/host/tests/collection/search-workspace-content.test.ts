@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { searchWorkspaceContent } from '../../src/collection/search-workspace-content.js';
+import { limitsInForce, setLimitsInForce } from '../../src/limits/limits-in-force.js';
 
 let root = '';
 
@@ -12,7 +13,11 @@ beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-search-'));
 });
 
+/** An answer that found no line and left nothing out. */
+const NOTHING = { hits: [], skipped: 0, truncated: false };
+
 afterEach(async () => {
+    setLimitsInForce(null);
     await rm(root, { recursive: true, force: true });
 });
 
@@ -34,7 +39,7 @@ describe('searching the content of a workspace', () => {
         await write('docs/intro.md', '# Intro\nthe Token goes here\n');
         await write('collections/login.yaml', 'name: login\nurl: /token\n');
 
-        const hits = await search('TOKEN');
+        const { hits } = await search('TOKEN');
 
         expect(hits).toEqual(
             expect.arrayContaining([
@@ -52,7 +57,7 @@ describe('searching the content of a workspace', () => {
             '---\ntitle: Token guide\n---\n# Intro\nthe Token goes here\n',
         );
 
-        const hits = await search('token');
+        const { hits } = await search('token');
 
         expect(hits).toEqual([
             { line: 2, resource: 'mandor://local/api/doc/k3m9x2q7a4bd.md', source: 'doc' },
@@ -63,7 +68,7 @@ describe('searching the content of a workspace', () => {
         await write('collections/auth/collection.yaml', 'description: the token\n');
         await write('collections/auth/login/folder.yaml', 'variables:\n  - name: token\n');
 
-        const hits = await search('token');
+        const { hits } = await search('token');
 
         expect(hits).toEqual(
             expect.arrayContaining([
@@ -80,13 +85,21 @@ describe('searching the content of a workspace', () => {
         await write('environments/prod.yaml', 'token: x\n');
         await write('.mandor/state.yaml', 'token: x\n');
 
-        await expect(search('token')).resolves.toEqual([]);
+        await expect(search('token')).resolves.toEqual(NOTHING);
     });
 
-    it('skips a file too big to be a note', async () => {
+    it('skips a file past the size it searches, and says how many it skipped', async () => {
         await write('docs/huge.md', `token\n${'x'.repeat(1024 * 1024)}`);
+        await write('docs/heavy.md', `token\n${'x'.repeat(1024 * 1024)}`);
 
-        await expect(search('token')).resolves.toEqual([]);
+        await expect(search('token')).resolves.toEqual({ ...NOTHING, skipped: 2 });
+    });
+
+    it('searches a larger file once the size is raised', async () => {
+        await write('docs/huge.md', `token\n${'x'.repeat(1024 * 1024)}`);
+        setLimitsInForce({ ...limitsInForce(), searchFileMb: 5 });
+
+        await expect(search('token')).resolves.toMatchObject({ hits: [{ line: 1 }], skipped: 0 });
     });
 
     /**
@@ -101,12 +114,36 @@ describe('searching the content of a workspace', () => {
         await mkdir(join(root, 'workspaces', 'api', 'docs'), { recursive: true });
         await symlink(outside, join(root, 'workspaces', 'api', 'docs', 'leak'), 'junction');
 
-        await expect(search('token')).resolves.toEqual([]);
+        await expect(search('token')).resolves.toEqual(NOTHING);
     });
 
-    it('stops once it holds enough lines to show', async () => {
+    it('stops once it holds as many lines as it lists, and says it cut', async () => {
         await write('docs/many.md', Array.from({ length: 800 }, () => 'token').join('\n'));
 
-        await expect(search('token')).resolves.toHaveLength(500);
+        const found = await search('token');
+
+        expect(found.hits).toHaveLength(500);
+        expect(found.truncated).toBe(true);
+    });
+
+    it('lists more lines once the number of results is raised', async () => {
+        await write('docs/many.md', Array.from({ length: 800 }, () => 'token').join('\n'));
+        setLimitsInForce({ ...limitsInForce(), searchResults: 1000 });
+
+        const found = await search('token');
+
+        expect(found.hits).toHaveLength(800);
+        expect(found.truncated).toBe(false);
+    });
+
+    it('says it cut when files are left unread, however many lines the last one had', async () => {
+        const files = Array.from({ length: 20 }, (_, at) =>
+            write(`docs/n${String(at)}.md`, 'token'),
+        );
+
+        await Promise.all(files);
+        setLimitsInForce({ ...limitsInForce(), searchResults: 16 });
+
+        await expect(search('token')).resolves.toMatchObject({ truncated: true });
     });
 });

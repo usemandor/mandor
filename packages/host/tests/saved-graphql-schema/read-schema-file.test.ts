@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { limitsInForce, setLimitsInForce } from '../../src/limits/limits-in-force.js';
 import { GraphqlSchemaRefusedError } from '../../src/saved-graphql-schema/graphql-schema-refused-error.js';
 import { readSchemaFile } from '../../src/saved-graphql-schema/read-schema-file.js';
 
@@ -17,6 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    setLimitsInForce(null);
     await rm(dir, { recursive: true, force: true });
 });
 
@@ -78,6 +80,17 @@ describe('reading a schema file the user picked', () => {
 
         await expect(readSchemaFile(path, 'Sin nombre')).rejects.toMatchObject({
             code: 'graphql-schema-too-large',
+        });
+    });
+
+    it('reads a file past the shipped size once the limit is raised', async () => {
+        const text = `type Query { a: String }\n# ${'x'.repeat(MAX_SCHEMA_BYTES)}\n`;
+        const path = await fileWith('grande.graphql', text);
+
+        setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
+
+        await expect(readSchemaFile(path, 'Sin nombre')).resolves.toMatchObject({
+            name: 'grande',
         });
     });
 });

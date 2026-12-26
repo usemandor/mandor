@@ -1,10 +1,16 @@
 import {
     importPlan,
     leaveOutUnstored,
+    placesInScope,
     resourcesInScope,
+    sourceKey,
+    withFreeRoutes,
+    withNamesApart,
     type FolderSetting,
+    type ImportHalf,
     type ImportPlan,
     type ImportPlanEntry,
+    type ImportResource,
     type InteropRead,
     type InteropScope,
     type StorableKind,
@@ -26,14 +32,29 @@ export type ImportKeeps = {
 /** What a plan is built against, besides the document. */
 export type ImportPlanAsk = ImportKeeps & {
     scope: InteropScope;
+    /** One half of the document alone, for the halves that land apart; all of it without. */
+    half?: ImportHalf | undefined;
     /** The workspace the plan is compared with; none compares with nothing, as a new one. */
     workspaceId?: string | undefined;
     /** Takes the values of the secrets the document brings, which the plan carries blank. */
     held: HeldSecrets;
+    /** The collections of the workspace compared with; all of them without. */
+    collections?: readonly string[] | undefined;
+    /** What the document is asked to come in as, such as a copy of itself; as it is without. */
+    as?: ((resources: readonly ImportResource[]) => readonly ImportResource[]) | undefined;
 };
 
 /** An import ready to be read and accepted: the name the document gave itself, and its plan. */
 export type BuiltImportPlan = { name: string; plan: ImportPlan };
+
+function asItIs(resources: readonly ImportResource[]): readonly ImportResource[] {
+    return resources;
+}
+
+/** Who a document speaks for: what any of them wrote before and it carries no more is a removal. */
+function sourcesOf(resources: readonly ImportResource[]): ReadonlySet<string> {
+    return new Set(resources.map(({ origin }) => sourceKey(origin)));
+}
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */
 function docNamedAsStored(entry: ImportPlanEntry): ImportPlanEntry {
@@ -61,29 +82,39 @@ function docsNamedAsStored(plan: ImportPlan): ImportPlan {
 /**
  * The whole difference a document read would make in a workspace, without touching disk. What
  * the document holds that the app keeps no place for stays in the plan, unmarked and with its
- * reason; a global the origin already has with another value says it keeps that value. The plan
- * may travel where a secret may not, so their values stay behind in `held`.
+ * reason; a global the origin already has with another value says it keeps that value. Nothing
+ * that stands is in the way: what meets a name or a route of someone else's takes another. The
+ * plan may travel where a secret may not, so their values stay behind in `held`.
  */
 export async function buildImportPlan(
     root: string,
     read: InteropRead,
-    { scope, workspaceId, stores, folderSettings, held }: ImportPlanAsk,
+    ask: ImportPlanAsk,
 ): Promise<BuiltImportPlan> {
-    const existing = workspaceId === undefined ? [] : await existingResourcesOf(root, workspaceId);
-
+    const { workspaceId, stores, folderSettings, held, as = asItIs } = ask;
     // The scope cuts both sides of the diff: what the document brings beyond it is not written,
     // and what the workspace holds beyond it is not a removal.
-    const plan = importPlan(
-        resourcesInScope(holdSecrets(read.resources, held), scope),
-        resourcesInScope(existing, scope),
-        newId,
-    );
+    const standing =
+        workspaceId === undefined
+            ? []
+            : await existingResourcesOf(root, workspaceId, {
+                  places: placesInScope(ask.scope, ask.half),
+                  collections: ask.collections,
+              });
+    const arriving = as(resourcesInScope(read.resources, ask.scope, ask.half));
+    const placed = withFreeRoutes(withNamesApart(arriving, standing, read.name), standing);
+    // Held once each resource is where it will be written, which is how its values are found again.
+    const brought = holdSecrets(placed, held);
+    const plan = importPlan(brought, standing, newId, sourcesOf(read.resources));
+    const globals = brought.some(({ place }) => place === 'globals')
+        ? (await readGlobals(root)).variables
+        : [];
 
     return {
         name: read.name,
         plan: withGlobalClashes(
             docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings)),
-            (await readGlobals(root)).variables,
+            globals,
         ),
     };
 }

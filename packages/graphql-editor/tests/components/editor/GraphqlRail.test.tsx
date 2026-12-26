@@ -65,4 +65,13 @@ describe('the buttons beside the query', () => {
 
         expect(onSend).toHaveBeenCalledOnce();
     });
+
+    it('turns the way to lay the query out off while there is no query', () => {
+        drawGraphqlEditor({ query: ' \n', variables: '' });
+
+        expect(screen.getByRole('button', { name: 'Beautify' })).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        );
+    });
 });

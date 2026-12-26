@@ -1,7 +1,7 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { bridge, shellStore } from '@mandor/shell';
+import { bridge, pageViewStore, setPageShape, setWorkspaceOrder, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,9 +13,7 @@ function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Close', more: (count) => `${String(count)} more` }}
-                >
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     {children}
                 </ToastProvider>
             </TooltipProvider>
@@ -43,8 +41,35 @@ function firstButton(name: string): HTMLElement {
     return button;
 }
 
-function openFirstRowMenu(): void {
-    fireEvent.pointerDown(firstButton('Workspace options'), {
+function seed(...names: string[]): void {
+    workspacesStore.getState().setWorkspaces(
+        names.map((name) => ({
+            id: name.toLowerCase(),
+            kind: 'async',
+            name,
+            contents: null,
+            modifiedAt: null,
+        })),
+    );
+}
+
+function listedNames(): (string | null)[] {
+    return screen
+        .queryAllByRole('listitem')
+        .map((entry) => entry.querySelector('[data-part="entry-name"]')?.textContent ?? null);
+}
+
+function filterBy(text: string): void {
+    const field = screen.getByRole('searchbox', { name: 'Filter' });
+
+    field.textContent = text;
+    fireEvent.input(field);
+}
+
+function openMenuOf(name: string): void {
+    const entry = screen.getByRole('listitem', { name });
+
+    fireEvent.pointerDown(within(entry).getByRole('button', { name: 'Workspace options' }), {
         button: 0,
         ctrlKey: false,
         pointerType: 'mouse',
@@ -54,31 +79,43 @@ function openFirstRowMenu(): void {
 beforeEach(() => {
     vi.restoreAllMocks();
     shellStore.getState().reset();
+    shellStore.getState().setOrigins([{ id: ORIGIN, name: 'Local', kind: 'local' }]);
     workspacesStore.getState().reset();
+    pageViewStore.setState(pageViewStore.getInitialState());
+    window.localStorage.clear();
+    // The page reads the list again as it is shown: here what the store holds is what there is.
+    vi.spyOn(bridge.workspace, 'list').mockReturnValue(new Promise(() => undefined));
 });
 
 describe('the workspace panel', () => {
-    it('lists the workspaces of the active origin in its table', () => {
+    it('lists the workspaces of the active origin and counts them', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
-        workspacesStore
-            .getState()
-            .setWorkspaces([{ id: 'events', kind: 'async', name: 'Events', modifiedAt: null }]);
+        seed('Events');
 
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
-        expect(screen.getByRole('cell', { name: 'Events' })).toBeVisible();
+        expect(screen.getByRole('listitem', { name: 'Events' })).toBeVisible();
+        expect(screen.getByRole('status')).toHaveTextContent('1 workspace in Local');
+    });
+
+    it('reads the workspaces again as it is shown', () => {
+        render(<WorkspacePanel />, { wrapper: Wrapper });
+
+        expect(bridge.workspace.list).toHaveBeenCalledTimes(1);
     });
 
     /** While one origin is being swapped for another there is none, and these are not ours. */
     it('offers the empty state while no origin is active', () => {
         workspacesStore
             .getState()
-            .setWorkspaces([{ id: 'events', kind: 'async', name: 'Events', modifiedAt: null }]);
+            .setWorkspaces([
+                { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
+            ]);
 
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
         expect(screen.getByText('No workspaces')).toBeVisible();
-        expect(screen.queryByRole('cell', { name: 'Events' })).toBeNull();
+        expect(screen.queryByRole('listitem', { name: 'Events' })).toBeNull();
     });
 
     it('creates a workspace from the dialog and makes it the open one', async () => {
@@ -110,33 +147,88 @@ describe('the workspace panel', () => {
     });
 });
 
-describe('renaming from the workspace panel', () => {
-    it('renames in place through the menu of the row', async () => {
-        const rename = vi.spyOn(bridge.workspace, 'rename');
-
+describe('opening from the workspace panel', () => {
+    it('opens another workspace from its button and moves the mark to it', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
-        workspacesStore
-            .getState()
-            .setWorkspaces([{ id: 'events', kind: 'async', name: 'Events', modifiedAt: null }]);
+        shellStore.getState().setActiveWorkspace('orders');
+        seed('Events', 'Orders');
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
-        fireEvent.pointerDown(screen.getByRole('button', { name: 'Workspace options' }), {
-            button: 0,
-            ctrlKey: false,
-            pointerType: 'mouse',
-        });
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
-        const field = screen.getByRole('textbox', { name: 'Workspace name' });
-
-        field.textContent = 'Orders';
-        fireEvent.input(field);
-        fireEvent.keyDown(field, { key: 'Enter' });
-
-        await waitFor(() => {
-            expect(rename).toHaveBeenCalledWith({ id: 'events', name: 'Orders' });
-        });
+        expect(shellStore.getState().activeWorkspaceId).toBe('events');
+        expect(screen.getByRole('listitem', { name: 'Events' })).toHaveTextContent('Opened');
+        expect(screen.getByRole('button', { name: 'Open' })).toHaveAccessibleDescription('Orders');
     });
+});
+
+describe('narrowing and ordering the workspaces', () => {
+    beforeEach(() => {
+        shellStore.setState({ activeOriginId: ORIGIN });
+        seed('Orders', 'Events', 'Billing');
+        render(<WorkspacePanel />, { wrapper: Wrapper });
+    });
+
+    it('leaves the ones whose name holds what is typed, and counts them of all', () => {
+        filterBy('ER');
+
+        expect(listedNames()).toEqual(['Orders']);
+        expect(screen.getByRole('status')).toHaveTextContent('1 of 3 workspaces in Local');
+    });
+
+    it('says when none does, and clears the filter from there', () => {
+        filterBy('nothing');
+
+        expect(screen.getByRole('status')).toHaveTextContent('No workspace matches the filter');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear the filter' }));
+
+        expect(listedNames()).toHaveLength(3);
+        expect(screen.getByRole('searchbox', { name: 'Filter' })).toHaveTextContent('');
+    });
+
+    it('lists them in the order chosen', () => {
+        act(() => {
+            setWorkspaceOrder('name');
+        });
+
+        expect(listedNames()).toEqual(['Billing', 'Events', 'Orders']);
+        expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('By name');
+    });
+
+    it('shows them as cards, with the same things to do', () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Show as grid' }));
+
+        expect(pageViewStore.getState().shapes.workspaces).toBe('grid');
+        expect(screen.getAllByRole('listitem')).toHaveLength(3);
+        expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(3);
+        expect(screen.getByRole('button', { name: 'Show as list' })).toBeVisible();
+    });
+});
+
+describe('renaming from the workspace panel', () => {
+    it.each(['list', 'grid'] as const)(
+        'renames in place through the menu, seen as a %s',
+        async (shape) => {
+            const rename = vi.spyOn(bridge.workspace, 'rename');
+
+            shellStore.setState({ activeOriginId: ORIGIN });
+            setPageShape('workspaces', shape);
+            seed('Events');
+            render(<WorkspacePanel />, { wrapper: Wrapper });
+
+            openMenuOf('Events');
+            fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+            typeName('Orders');
+            fireEvent.keyDown(screen.getByRole('textbox', { name: 'Workspace name' }), {
+                key: 'Enter',
+            });
+
+            await waitFor(() => {
+                expect(rename).toHaveBeenCalledWith({ id: 'events', name: 'Orders' });
+            });
+        },
+    );
 });
 
 describe('deleting from the workspace panel', () => {
@@ -144,12 +236,12 @@ describe('deleting from the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         shellStore.getState().setActiveWorkspace('orders');
         workspacesStore.getState().setWorkspaces([
-            { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null },
-            { id: 'events', kind: 'async', name: 'Events', modifiedAt: null },
+            { id: 'orders', kind: 'async', name: 'Orders', contents: null, modifiedAt: null },
+            { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
         ]);
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
-        openFirstRowMenu();
+        openMenuOf('Orders');
         fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
         const question = await screen.findByRole('alertdialog', { name: 'Delete Orders?' });
@@ -167,12 +259,12 @@ describe('deleting from the workspace panel', () => {
         shellStore.setState({ activeOriginId: ORIGIN });
         shellStore.getState().setActiveWorkspace('events');
         workspacesStore.getState().setWorkspaces([
-            { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null },
-            { id: 'events', kind: 'async', name: 'Events', modifiedAt: null },
+            { id: 'orders', kind: 'async', name: 'Orders', contents: null, modifiedAt: null },
+            { id: 'events', kind: 'async', name: 'Events', contents: null, modifiedAt: null },
         ]);
         render(<WorkspacePanel />, { wrapper: Wrapper });
 
-        openFirstRowMenu();
+        openMenuOf('Orders');
         fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
         const question = await screen.findByRole('alertdialog', { name: 'Delete Orders?' });

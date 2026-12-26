@@ -88,10 +88,10 @@ const activityRecordSchema = z.object({
 }) satisfies z.ZodType<ActivityRecord>;
 
 /**
- * The most the window keeps of the activity of one connection: this many entries, the largest
- * count the settings offer, and what they weigh in bytes. Main reads them too, so a batch past
- * them crosses with only its tail: the front would be dropped on arrival. The window keeps as
- * many as the person chose, never more than these.
+ * What the window keeps of the activity of one connection: at most this many entries, the largest
+ * count the settings offer, and this many bytes until the settings say another weight. Main reads
+ * them too, so a batch past them crosses with only its tail: the front would be dropped on
+ * arrival.
  */
 export const ACTIVITY_WINDOW_ENTRIES = 2000;
 export const ACTIVITY_WINDOW_BYTES = 2 * 1024 * 1024;

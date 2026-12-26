@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { DocsIcon, FormatIcon, SendFilledIcon } from '../src/index.js';
+import { DocsIcon, FormatIcon } from '../src/index.js';
 
 type Glyph = ComponentType<Record<string, never>>;
 
@@ -23,11 +23,12 @@ describe('the glyphs the rail moves by path position', () => {
         expect(startsOf(FormatIcon)).toEqual(['M8.72956 4.56346', 'M13.5 1', 'M3.5 3', 'M12.5 12']);
     });
 
-    it('keeps the cover first, the edge with its lines second and the raised leaf last', () => {
-        expect(startsOf(DocsIcon)).toEqual(['M2.4 3.208', 'M2.824 4.114', 'M8.474 5.225']);
-    });
-
-    it('draws the filled plane as two wings, so the flight can move both together', () => {
-        expect(startsOf(SendFilledIcon)).toEqual(['M2.041 5.504', 'M7.582 9.125']);
+    it('keeps the cover, the edge, the raised leaf and, last, the lines the leaf covers', () => {
+        expect(startsOf(DocsIcon)).toEqual([
+            'M1.9 3.26',
+            'M2.748 4.393',
+            'M8.474 5.169',
+            'M4.126 6.719',
+        ]);
     });
 });

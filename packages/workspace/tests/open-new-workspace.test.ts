@@ -5,8 +5,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { workspacesStore } from '../src/index.js';
 import { openNewWorkspace } from '../src/open-new-workspace.js';
 
-const EVENTS = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null } as const;
-const ORDERS = { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null } as const;
+const EVENTS = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+} as const;
+const ORDERS = {
+    id: 'orders',
+    kind: 'async',
+    name: 'Orders',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 beforeEach(() => {
     vi.restoreAllMocks();

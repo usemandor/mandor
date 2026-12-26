@@ -36,6 +36,7 @@ const PUBLISHED_SUMS_DIGEST = new Map([
     ['1.0.0', '57f4ced358d17e0a77efab37372616d7df4bd390630afaf8002e6746ea0dbb58'],
     ['1.1.0', '2b273d605a80e3c31de4c1149d98c66501e639f74be73b1bd75c9ce235c70db2'],
     ['1.1.1', '9da7904ba8e1b5f7e80d95a3654f7c9fbbf3b17e43b3f5b75ebcd7591b423198'],
+    ['1.2.0', '8d7f72cebbff2d5439670c135626dc3f1ade130fc57d2a849242b532ed94a87c'],
 ]);
 
 const byNumber = new Intl.Collator('en', { numeric: true }).compare;

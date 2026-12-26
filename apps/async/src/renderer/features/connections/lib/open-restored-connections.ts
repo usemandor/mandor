@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import { leavesOf } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { fireAndForget, shellStore } from '@mandor/shell';
@@ -17,6 +18,9 @@ import { toggleConnection } from './toggle-connection.js';
  * slow day either may arrive first, so the match between the two runs on every move of the
  * window until nothing is left waiting: a connection whose tab shows up later is dialled then.
  * Each one is dialled once, and the returned cleanup lets go of whatever never matched.
+ *
+ * Nothing dials before the environments of the workspace were read: a connection that pinned none
+ * takes the choice of the window, and dialled earlier it would go out with another one.
  */
 export function openRestoredConnections(connections: readonly Connection[]): () => void {
     const waiting = new Map(
@@ -26,7 +30,7 @@ export function openRestoredConnections(connections: readonly Connection[]): () 
     const attempt = (): void => {
         const workspaceId = shellStore.getState().activeWorkspaceId;
 
-        if (workspaceId === null) {
+        if (workspaceId === null || envStore.getState().readWorkspaceId !== workspaceId) {
             return;
         }
 
@@ -42,15 +46,21 @@ export function openRestoredConnections(connections: readonly Connection[]): () 
         }
 
         if (waiting.size === 0) {
-            unsubscribe();
+            stop();
         }
     };
 
-    const unsubscribe = shellStore.subscribe(attempt);
+    const stops = [shellStore.subscribe(attempt), envStore.subscribe(attempt)];
+
+    function stop(): void {
+        for (const each of stops) {
+            each();
+        }
+    }
 
     attempt();
 
-    return unsubscribe;
+    return stop;
 }
 
 /** Which connections the grid is showing, whichever group each of their tabs ended up in. */

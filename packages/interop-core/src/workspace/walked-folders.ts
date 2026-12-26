@@ -1,6 +1,6 @@
 import type { ConcreteAuth } from '@mandor/schema';
 
-import type { WorkspaceFolderNode } from './workspace-data.js';
+import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
 
 /** What a level of the tree hands down to what hangs from it. */
 export type WalkedLevel = Pick<WorkspaceFolderNode, 'name' | 'settings'>;
@@ -36,4 +36,11 @@ export function walkedFolders(
             ...walkedFolders(folder.folders, auth, here, levels),
         ];
     });
+}
+
+/** Every folder of the workspace with what its requests inherit, parents first. */
+export function foldersOfWorkspace(workspace: WorkspaceData): WalkedFolder[] {
+    return workspace.collections.flatMap(({ folders, settings }) =>
+        walkedFolders(folders, settings.auth),
+    );
 }

@@ -11,17 +11,24 @@ export function environmentPicker(page: Page): Locator {
     return page.locator('[data-part="environment-select"]').first();
 }
 
+/** Takes a line of the environment menu of the window, in the title bar. */
+export async function chooseInWindow(page: Page, line: string): Promise<void> {
+    await page.locator('[data-part="title-environment"]').getByRole('button').click();
+    await page.getByRole('menuitem', { exact: true, name: line }).click();
+}
+
+/** Opens the dialog that manages the environments, from the menu of the title bar. */
+export async function openEnvironments(page: Page): Promise<void> {
+    await chooseInWindow(page, 'Manage environments');
+}
+
 /**
  * Creates the environment of the workspace with one variable, from the title bar, and leaves the
- * dialog closed behind it. Creating one chooses it for nobody: in this app the environment
- * belongs to the connection on screen, so a connection that needs it says so through
- * `chooseEnvironment`.
+ * dialog closed behind it. The first one of a workspace is taken by the window, and every
+ * connection with none of its own follows it.
  */
 export async function createEnvironment(page: Page, name: string, value: string): Promise<void> {
-    await page
-        .locator('[data-part="titlebar"]')
-        .getByRole('button', { exact: true, name: 'Manage environments' })
-        .click();
+    await openEnvironments(page);
 
     const dialog = page.getByRole('dialog', { name: 'Environments' });
 
@@ -33,10 +40,10 @@ export async function createEnvironment(page: Page, name: string, value: string)
     await expect(dialog).toHaveCount(0);
 }
 
-/** Hands the environment to the connection the window is looking at. */
+/** Pins the environment on the connection the window is looking at. */
 export async function chooseEnvironment(page: Page): Promise<void> {
     await environmentPicker(page).click();
-    await page.getByRole('menuitem', { name: ENVIRONMENT }).click();
+    await page.getByRole('menuitem', { exact: true, name: ENVIRONMENT }).click();
     await expect(environmentPicker(page)).toHaveText(ENVIRONMENT);
 }
 

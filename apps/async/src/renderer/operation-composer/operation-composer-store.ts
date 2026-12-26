@@ -18,7 +18,7 @@ export type ComposedOperation = {
 type State = {
     byConnection: ByConnection<ComposedOperation>;
     clear: (connectionId: string) => void;
-    markSaved: (connectionId: string) => void;
+    markSaved: (connectionId: string, written: ComposedOperation) => void;
     moveOperation: (from: string, to: string) => void;
     /** Puts back the draft a composer was closed with, dirty flag included. */
     restore: (connectionId: string, operation: ComposedOperation) => void;

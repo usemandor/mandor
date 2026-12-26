@@ -40,7 +40,7 @@ export async function searchCollection(raw: unknown) {
         return { ok: true as const, value };
     } catch (error) {
         if (controller.signal.aborted) {
-            return { ok: true as const, value: [] };
+            return { ok: true as const, value: { hits: [], skipped: 0, truncated: false } };
         }
 
         return { ok: false as const, error: { code: 'fs-read' as const, message: String(error) } };

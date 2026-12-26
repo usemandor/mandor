@@ -1,4 +1,4 @@
-import { lastChange, remoteReachable } from '@mandor/git';
+import { remoteReachable } from '@mandor/git';
 import {
     CHANNELS,
     failure,
@@ -9,16 +9,9 @@ import {
     type OpenedOrigin,
     type Result,
 } from '@mandor/ipc';
-import {
-    OriginUrlError,
-    splitOriginUrl,
-    type Origin,
-    type OriginSyncState,
-    type Workspace,
-} from '@mandor/schema';
+import { OriginUrlError, splitOriginUrl, type Origin, type OriginSyncState } from '@mandor/schema';
 import {
     emptyRepo,
-    inTurn,
     listOrigins,
     loadRepo,
     rememberOrigin,
@@ -38,6 +31,7 @@ import { leaveActiveOrigin } from './leave-active-origin.js';
 import { forgetUnreadable, reportUnreadable } from '../notice/unreadable-files.js';
 import type { OriginHandlerDeps } from './origin-handler-deps.js';
 import { originAccess } from './origin-access.js';
+import { listedWorkspaces } from '../workspace/listed-workspace.js';
 import { checkOrigin, removeOrigin, renameOrigin } from './origin-manage.js';
 import { storedOriginById } from './stored-origin-by-id.js';
 
@@ -95,7 +89,7 @@ async function add(deps: OriginHandlerDeps, raw: unknown): Promise<Result<Origin
     try {
         const split = splitOriginUrl(request.data.url);
 
-        await remoteReachable(split);
+        await remoteReachable({ ...split, attended: true });
 
         const stored = await addOrigin(deps, request.data);
 
@@ -175,7 +169,7 @@ async function switchTo(deps: OriginHandlerDeps, raw: unknown): Promise<Result<O
         forgetUnreadable(deps.notices);
         reportUnreadable(deps.notices, deps.logger, opened.warnings);
 
-        const workspaces = await dated(origin.root, opened.workspaces);
+        const workspaces = await listedWorkspaces(origin.root, opened.workspaces);
 
         return success({ repo: opened.repo, workspaces });
     } catch (error) {
@@ -192,19 +186,4 @@ async function follow(deps: OriginHandlerDeps, origin: StoredOrigin): Promise<vo
         kind: origin.kind,
         access: () => originAccess(deps.userDataDir, origin),
     });
-}
-
-/**
- * Each workspace with the date of its last commit, read in the turn of the repo: what the tree
- * owes may still be being committed there.
- */
-function dated(root: string, workspaces: Workspace[]): Promise<OpenedOrigin['workspaces']> {
-    return inTurn(root, () =>
-        Promise.all(
-            workspaces.map(async (workspace) => ({
-                ...workspace,
-                modifiedAt: await lastChange(root, `workspaces/${workspace.id}`),
-            })),
-        ),
-    );
 }

@@ -65,15 +65,13 @@ async function openTwoConnections(
 }
 
 async function sendThroughTheConnection(page: Page): Promise<void> {
-    // The event is composed inside a connection, so sending goes through it and the
-    // Send-through dialog has nothing to ask.
+    // The event is composed inside a connection, so sending goes through it and nothing is asked.
     await page.getByRole('button', { exact: true, name: 'Send' }).click();
-    await expect(page.getByRole('dialog', { name: 'Send through' })).toHaveCount(0);
 }
 
 /**
- * What left carries the value of the environment and says where it was written: the row signs
- * the frame with the event that sent it, and the dock reads the frame whole.
+ * What left carries the value of the environment and says where it was written: the mark of the
+ * row names the item, and the dock reads the frame whole.
  */
 async function expectTimeline(page: Page): Promise<void> {
     const row = page.locator('[data-part="activity-row"][data-direction="out"]');
@@ -84,7 +82,10 @@ async function expectTimeline(page: Page): Promise<void> {
     await page.getByRole('tab', { name: 'Echo one' }).click();
     await expect(page.locator('[data-part="activity-row"][data-direction="in"]')).toHaveCount(1);
     await row.click();
-    await expect(row).toContainText(ITEM);
+    // The line reads as its payload; which event signed it is what its mark says.
+    await expect(row.locator('[data-part="activity-mark"]')).toHaveAccessibleName(
+        new RegExp(ITEM, 'u'),
+    );
     await expect(page.locator('[data-part="activity-detail"]')).toContainText('p-1');
     await page.getByRole('tab', { name: 'Echo two' }).click();
     await expect(page.locator('[data-part="activity-row"]:visible')).toHaveCount(0);

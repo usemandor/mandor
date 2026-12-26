@@ -1,12 +1,18 @@
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import { initialSearchSlice, type SearchSlice } from './search.slice.js';
+import {
+    initialSearchSlice,
+    NOTHING_LEFT_OUT,
+    type SearchLeftOut,
+    type SearchSlice,
+} from './search.slice.js';
 import type { SearchHit } from './search-workspace.js';
 
 type SearchActions = {
     reset: () => void;
-    setHits: (hits: SearchHit[]) => void;
+    /** Lists the hits; what the files left out is said only when it is handed over with them. */
+    setHits: (hits: SearchHit[], leftOut?: SearchLeftOut) => void;
 };
 
 type SearchStore = SearchActions & SearchSlice;
@@ -17,8 +23,8 @@ function actionsFor(set: SearchStoreApi['setState']): SearchActions {
         reset: () => {
             set({ ...initialSearchSlice(), ...actions }, true);
         },
-        setHits: (hits) => {
-            set({ hits: [...hits] });
+        setHits: (hits, leftOut = NOTHING_LEFT_OUT) => {
+            set({ hits: [...hits], ...leftOut });
         },
     };
 

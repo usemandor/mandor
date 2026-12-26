@@ -1,17 +1,14 @@
 import { GitError } from '@mandor/git';
-import { ImportOtherAppError } from '@mandor/interop-core';
 import { failure, type Err, type ErrorCode } from '@mandor/ipc';
 import { failureOfRun } from '@mandor/runner';
 import {
     NameTakenError,
-    PickTooLargeError,
     RootItemError,
     SavedGraphqlSchemaMissingError,
     SavedGraphqlSchemaTooLargeError,
 } from '@mandor/store-fs';
 
 import { ConflictOpenError } from '../conflict/conflict-open-error.js';
-import { ImportCancelledError } from '../import/import-cancelled-error.js';
 import { OriginForeignError } from '../origin/origin-foreign-error.js';
 import { OriginUnreachableError } from '../origin/origin-unreachable-error.js';
 
@@ -31,12 +28,6 @@ const CODE_OF_CLASS: readonly CodedBy[] = [
     { error: ConflictOpenError, code: 'conflict-open' },
     // The name asked for is somebody else's, and nothing was written. The interface says so.
     { error: NameTakenError, code: 'name-taken' },
-    // The person stopped the read: the dropzone is back, and nothing more is said.
-    { error: ImportCancelledError, code: 'import-cancelled' },
-    // The pick weighs more than an import reads: nothing was kept, and the interface says the limits.
-    { error: PickTooLargeError, code: 'import-too-large' },
-    // The document was written by the other app, whose items this one has no tab for.
-    { error: ImportOtherAppError, code: 'import-other-app' },
     // A move the shape of the collection refuses came from the renderer: the request was bad.
     { error: RootItemError, code: 'bad-request' },
     // The schema asked for is not in the workspace any more: nothing was read or written.

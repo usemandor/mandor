@@ -7,10 +7,10 @@ import { ChoiceTreeToolbar } from '../../src/choice/components/tree/ChoiceTreeTo
 
 import { AppProviders } from '../support/providers.js';
 
-type Options = { allFolded?: boolean; foldable?: boolean };
+type Options = { allFolded?: boolean };
 
 function renderToolbar(
-    { allFolded = false, foldable = true }: Options = {},
+    { allFolded = false }: Options = {},
     left?: ReactNode,
 ): { onFoldAll: ReturnType<typeof vi.fn>; onNeedleChange: ReturnType<typeof vi.fn> } {
     const onFoldAll = vi.fn();
@@ -19,7 +19,6 @@ function renderToolbar(
     render(
         <ChoiceTreeToolbar
             allFolded={allFolded}
-            foldable={foldable}
             needle=""
             onFoldAll={onFoldAll}
             onNeedleChange={onNeedleChange}
@@ -33,7 +32,7 @@ function renderToolbar(
 }
 
 function filter(): HTMLElement {
-    return screen.getByRole('searchbox', { name: 'Filter by name' });
+    return screen.getByRole('searchbox', { name: 'Filter' });
 }
 
 describe('the line above a choice tree', () => {
@@ -61,23 +60,11 @@ describe('the line above a choice tree', () => {
         expect(screen.queryByRole('button', { name: 'Collapse all' })).toBeNull();
     });
 
-    it('leaves the button out of reach when there is no branch to fold', () => {
-        renderToolbar({ foldable: false });
-
-        expect(screen.getByRole('button', { name: 'Collapse all' })).toBeDisabled();
-    });
-
-    it('lets the filter take the whole line when the owner puts nothing at its left', () => {
-        renderToolbar();
-
-        expect(byPart('choice-tree-toolbar')).toContainElement(filter());
-        expect(filter().closest('[class*="flex-1"]')).not.toBeNull();
-    });
-
-    it('keeps what the owner puts at the left, and gives the filter a size of its own', () => {
+    it('lets the filter take what the owner leaves of the line', () => {
         renderToolbar({}, <span>Format</span>);
 
-        expect(byPart('choice-tree-toolbar')).toHaveTextContent('Format');
-        expect(filter().closest('[class*="w-48"]')).not.toBeNull();
+        expect(byPart('sheet-bar')).toHaveTextContent('Format');
+        expect(byPart('sheet-bar')).toContainElement(filter());
+        expect(filter().closest('[class*="flex-1"]')).not.toBeNull();
     });
 });

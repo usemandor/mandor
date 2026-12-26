@@ -15,7 +15,7 @@ const SET = [{ name: 'token', preview: 'abc' }];
 function Providers({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
-            <ToastProvider messages={{ close: 'Close', more: (count) => String(count) }}>
+            <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                 {children}
             </ToastProvider>
         </MessagesProvider>

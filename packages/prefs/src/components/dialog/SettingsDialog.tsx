@@ -8,10 +8,10 @@ import { CertificateSettings } from '../network/CertificateSettings.js';
 import { ProxySettings } from '../network/ProxySettings.js';
 import { ThemesSection } from '../themes/ThemesSection.js';
 import { AboutSection } from './AboutSection.js';
-import { ForgetApprovalsRow } from './ForgetApprovalsRow.js';
 import { GeneralSection } from './GeneralSection.js';
+import { LimitsSection } from './LimitsSection.js';
 import { PreferenceRows } from './PreferenceRows.js';
-import { RunScriptsRow } from './RunScriptsRow.js';
+import { ScriptsSection } from './ScriptsSection.js';
 import { ShortcutsList } from './ShortcutsList.js';
 import { UpdatesRow } from './UpdatesRow.js';
 
@@ -36,21 +36,22 @@ const LEADING: readonly SettingsSectionEntry[] = [
 ];
 
 /**
- * What closes the column, after the sections an app adds: whether scripts run on this machine and
- * what it approved, how requests reach the network — the
- * proxy and the certificates are of this machine, not of one app — how the app updates, the keys,
- * which are read and not set, and which app this is.
+ * What closes the column, after the sections an app adds: the limits that can stop somebody's
+ * work, whether scripts run on this machine and what it approved, how requests reach the network —
+ * the proxy and the certificates are of this machine, not of one app — how the app updates, the
+ * keys, which are read and not set, and which app this is.
  */
 const TRAILING: readonly SettingsSectionEntry[] = [
     {
+        icon: 'dashboard',
+        id: 'limits',
+        content: <LimitsSection />,
+        titleKey: 'preferences:section-limits',
+    },
+    {
         icon: 'code',
         id: 'scripts',
-        content: (
-            <PreferenceRows section="scripts" titleKey="preferences:scriptsGroup">
-                <RunScriptsRow />
-                <ForgetApprovalsRow />
-            </PreferenceRows>
-        ),
+        content: <ScriptsSection />,
         titleKey: 'preferences:section-scripts',
     },
     {

@@ -1,6 +1,6 @@
 // A worker of scripts that behaves as its input says, so each way a real worker can go wrong
 // (hang, lie, die, burst its heap) happens in a real thread. It never loads the engine.
-import { parentPort, threadId } from 'node:worker_threads';
+import { parentPort, resourceLimits, threadId, workerData } from 'node:worker_threads';
 
 const MULTIBYTE_CHARS = Math.ceil((1024 * 1024) / 3) + 1;
 
@@ -26,6 +26,16 @@ const BEHAVIORS = {
     ok: (runId) => done(runId, { output: 'ok' }),
     env: (runId) => done(runId, { output: String(Object.keys(process.env).length) }),
     thread: (runId) => done(runId, { output: String(threadId) }),
+    made: (runId) =>
+        done(runId, {
+            output: JSON.stringify({
+                threadId,
+                memoryBytes: workerData.memoryBytes,
+                heapMb: resourceLimits.maxOldGenerationSizeMb,
+            }),
+        }),
+    allowed: (runId, { runMs, outputBytes }) =>
+        done(runId, { output: JSON.stringify({ runMs, outputBytes }) }),
     multibyte: (runId) => done(runId, { output: '€'.repeat(MULTIBYTE_CHARS) }),
     'huge-error': (runId) =>
         failed(runId, { error: { message: '€'.repeat(MULTIBYTE_CHARS), errorName: 'Error' } }),
@@ -33,6 +43,7 @@ const BEHAVIORS = {
         failed(runId, { error: { message: 'boom', errorName: 'Error', line: 1 } }),
     'fault-memory': (runId) =>
         failed(runId, { error: { message: 'full', errorName: 'InternalError' }, fault: 'memory' }),
+    'spent-done': (runId) => done(runId, { output: 'ok', fault: 'trap' }),
     'empty-done': (runId) => done(runId, {}),
     hang: () => {},
     'start-twice': (runId) => parentPort.postMessage({ kind: 'started', runId }),
@@ -106,7 +117,7 @@ parentPort.on('message', (message) => {
     }
 
     parentPort.postMessage({ kind: 'started', runId: message.runId });
-    (BEHAVIORS[behavior] ?? failOnUnknown)(message.runId);
+    (BEHAVIORS[behavior] ?? failOnUnknown)(message.runId, message);
 });
 
 // The input is the name of the behavior, or the JSON text of a run that names it with `behavior`.

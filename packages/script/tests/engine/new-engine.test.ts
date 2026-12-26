@@ -43,6 +43,37 @@ describe('newEngine', () => {
         expect(link.sent).toHaveLength(1);
     });
 
+    /** A script busy for 400 ms: cut under a time of 100, whole under one of 30 seconds. */
+    it('stops a script at the time the run is given, and lets it end under a longer one', async () => {
+        const source =
+            'const end = Date.now() + 400; while (Date.now() < end) {} console.log("ok");';
+
+        expect(await (await newEngine()).runScript(inputOf(source), undefined, 100)).toMatchObject({
+            ok: false,
+            fault: 'timeout',
+            error: { limit: 100 },
+        });
+        expect(
+            await (await newEngine()).runScript(inputOf(source), undefined, 30_000),
+        ).toMatchObject({ ok: true, output: { logs: [{ text: 'ok' }] } });
+    });
+
+    it('gives a script the memory the engine was made with', async () => {
+        const source = `
+            const kept = [];
+            for (let i = 0; i < 90; i += 1) kept.push(String(i).repeat(1024 * 1024).slice(0, 1024 * 1024));
+            console.log(kept.length);
+        `;
+
+        expect(await (await newEngine()).runScript(inputOf(source))).toMatchObject({
+            ok: false,
+            fault: 'memory',
+        });
+        expect(await (await newEngine(200 * 1024 * 1024)).runScript(inputOf(source))).toMatchObject(
+            { ok: true, output: { logs: [{ text: '90' }] } },
+        );
+    });
+
     it('gives an engine that survives a script that threw', async () => {
         const engine = await newEngine();
 

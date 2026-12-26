@@ -2,8 +2,20 @@ import { describe, expect, it } from 'vitest';
 
 import { createWorkspacesStore } from '../src/workspaces-store.js';
 
-const EVENTS = { id: 'events', kind: 'async', name: 'Events', modifiedAt: null } as const;
-const ORDERS = { id: 'orders', kind: 'async', name: 'Orders', modifiedAt: null } as const;
+const EVENTS = {
+    id: 'events',
+    kind: 'async',
+    name: 'Events',
+    contents: null,
+    modifiedAt: null,
+} as const;
+const ORDERS = {
+    id: 'orders',
+    kind: 'async',
+    name: 'Orders',
+    contents: null,
+    modifiedAt: null,
+} as const;
 
 describe('the workspaces store', () => {
     it('starts with nothing in it', () => {

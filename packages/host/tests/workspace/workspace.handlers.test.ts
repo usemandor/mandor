@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { initRepo, status } from '@mandor/git';
 import { CHANNELS, type ListedWorkspace, type Result } from '@mandor/ipc';
 import { createScriptVariables } from '@mandor/runner';
-import type { Workspace } from '@mandor/schema';
 import { writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -40,8 +39,8 @@ afterEach(async () => {
     await rm(root, { recursive: true, force: true });
 });
 
-function create(payload: unknown): Promise<Result<Workspace>> {
-    return ipc.call(CHANNELS.workspaceCreate, payload) as Promise<Result<Workspace>>;
+function create(payload: unknown): Promise<Result<ListedWorkspace>> {
+    return ipc.call(CHANNELS.workspaceCreate, payload) as Promise<Result<ListedWorkspace>>;
 }
 
 function list(): Promise<Result<ListedWorkspace[]>> {
@@ -77,6 +76,8 @@ describe('creating a workspace from the renderer', () => {
                 id: expect.stringMatching(MINTED) as string,
                 kind: 'async',
                 name: 'API de pagos',
+                contents: { collections: 0, connections: 0, docs: 0, environments: 0 },
+                modifiedAt: expect.any(String) as string,
             },
         });
     });
@@ -140,12 +141,14 @@ describe('listing the workspaces from the renderer', () => {
                     id: first,
                     kind: 'async',
                     name: 'Primero',
+                    contents: { collections: 0, connections: 0, docs: 0, environments: 0 },
                     modifiedAt: expect.any(String) as string,
                 },
                 {
                     id: second,
                     kind: 'async',
                     name: 'Segundo',
+                    contents: { collections: 0, connections: 0, docs: 0, environments: 0 },
                     modifiedAt: expect.any(String) as string,
                 },
             ],

@@ -11,6 +11,15 @@ export const CONTENT_TYPES: Readonly<Record<MessagePayloadType, string>> = {
     binary: 'application/octet-stream',
 };
 
+/** What a message says of the way it is read; one of JSON says nothing. */
+export const CONTENT_TYPE_SAID: Readonly<
+    Record<MessagePayloadType, { contentType?: string | undefined }>
+> = {
+    json: {},
+    text: { contentType: CONTENT_TYPES.text },
+    binary: { contentType: CONTENT_TYPES.binary },
+};
+
 /** The media types that name a way of reading a payload, whatever else the document says. */
 const PAYLOAD_TYPES_OF_MEDIA = new Map<string, MessagePayloadType>([
     ['application/octet-stream', 'binary'],

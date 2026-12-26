@@ -20,6 +20,7 @@ const LAYERS = [
     ['menu-content', 'var(--radix-dropdown-menu-content-transform-origin)'],
     ['context-menu-content', 'var(--radix-context-menu-content-transform-origin)'],
     ['popover-panel', 'var(--radix-popover-content-transform-origin)'],
+    ['popover-list', 'var(--radix-popover-content-transform-origin)'],
     ['hover-card-panel', 'var(--radix-hover-card-content-transform-origin)'],
     ['select-content', 'var(--radix-select-content-transform-origin)'],
     ['tooltip', 'var(--radix-tooltip-content-transform-origin)'],
@@ -65,10 +66,6 @@ describe('how the layers that float over the window come and go', () => {
         }
     });
 
-    /**
-     * A menu fading out still stands under the pointer, and a line the pointer crosses takes the
-     * focus: the field a Rename line just opened would lose it, and a field that loses it ends.
-     */
     it('lets the pointer through a layer while it fades out', async () => {
         const runtime = await cssOf('runtime.css');
 
@@ -77,6 +74,21 @@ describe('how the layers that float over the window come and go', () => {
                 rulesNaming(runtime, `[data-part='${part}']`, "[data-state='closed']"),
                 part,
             ).toContain('pointer-events: none');
+        }
+    });
+
+    /**
+     * A line the pointer crosses takes the focus, and so does the one an arrow was moving to when
+     * Enter chose another: the field a Rename line just opened would lose it, and end.
+     */
+    it('keeps the focus out of a menu while it fades out', async () => {
+        const runtime = await cssOf('runtime.css');
+
+        for (const part of ['menu-content', 'context-menu-content']) {
+            expect(
+                rulesNaming(runtime, `[data-part='${part}']`, "[data-state='closed']"),
+                part,
+            ).toContain('interactivity: inert');
         }
     });
 

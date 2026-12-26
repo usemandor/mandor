@@ -62,6 +62,15 @@ describe('keeping the markdown and the page on the same part of the doc', () => 
         expect(page.scrollTop).toBe(50);
     });
 
+    /** A page just opened has no pointer over it, and still has to stand where the editor is. */
+    it('takes the page to the line the editor shows when it is asked to align them', () => {
+        const { page, sides } = sync(editorAtLine(6));
+
+        sides.align();
+
+        expect(page.scrollTop).toBe(50);
+    });
+
     it('takes the editor to the line the page opens on', () => {
         const editor = editorAtLine(1);
         const { page, sides } = sync(editor);

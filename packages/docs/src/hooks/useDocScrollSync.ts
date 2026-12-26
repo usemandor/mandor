@@ -1,5 +1,5 @@
 import type { CodeEditorHandle } from '@mandor/ui';
-import { useRef, type RefObject } from 'react';
+import { useCallback, useRef, type RefObject } from 'react';
 
 import { docAnchors } from '../lib/doc-anchors.js';
 import { lineForTop, topForLine } from '../lib/doc-scroll-map.js';
@@ -19,26 +19,34 @@ type DocSide = { onPointerEnter: () => void; onScroll: () => void };
  *
  * Nothing is synced while the pointer is over neither — a wheel has to be over something — so a
  * split that is only being looked at stays exactly where its reader left both sides.
+ *
+ * `align` takes the page to the line the editor shows, with nobody over either half: it is what a
+ * page that has just been opened asks for.
  */
 export function useDocScrollSync({ editorRef, pageRef }: DocScrollSync): {
+    align: () => void;
     code: DocSide;
     page: DocSide;
 } {
     const leaderRef = useRef<'code' | 'page' | null>(null);
+    const align = useCallback((): void => {
+        const page = pageRef.current;
+
+        if (page !== null) {
+            page.scrollTop = topForLine(docAnchors(page), editorRef.current?.topLine() ?? 1);
+        }
+    }, [editorRef, pageRef]);
 
     return {
+        align,
         code: {
             onPointerEnter: () => {
                 leaderRef.current = 'code';
             },
             onScroll: () => {
-                const page = pageRef.current;
-
-                if (leaderRef.current !== 'code' || page === null) {
-                    return;
+                if (leaderRef.current === 'code') {
+                    align();
                 }
-
-                page.scrollTop = topForLine(docAnchors(page), editorRef.current?.topLine() ?? 1);
             },
         },
         page: {

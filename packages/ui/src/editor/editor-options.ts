@@ -43,6 +43,11 @@ export type EditorOptions = {
     /** What the caller proposes after the caret, greyed until Tab takes it; with none, nothing. */
     ghostText?: GhostTextOf | undefined;
     lineNumbers?: 'off' | 'on' | undefined;
+    /**
+     * How much the editor draws beside its text, for a box that is read as a passage (`bare`) or
+     * written without folding in a narrow one (`narrow`); with none, all that Monaco draws.
+     */
+    margin?: 'bare' | 'narrow' | undefined;
     readOnly?: boolean | undefined;
     /** What the words of JSON Schema mean, said in hover and suggestions of a schema document. */
     schemaDocs?: SchemaDocsOf | undefined;

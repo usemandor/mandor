@@ -19,7 +19,7 @@ function fullRepr(value) {
 function repr(value) {
     const text = fullRepr(value);
 
-    return text.length > 80 ? I.slice(text, 0, 80) + '…' : text;
+    return text.length > 80 ? I.slice(text, 0, 80) + '\u2026' : text;
 }
 
 function includes(actual, args) {

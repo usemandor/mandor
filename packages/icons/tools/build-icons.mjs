@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 import { format } from 'prettier';
 
+import { findCodicons } from './find-codicons.mjs';
 import { normalizeIconSvg } from './normalize-icon-svg.mjs';
+import { readCodiconCatalogue } from './read-codicon-catalogue.mjs';
 import { readIconSources } from './read-icon-sources.mjs';
 import {
     HEADER,
@@ -102,22 +104,38 @@ function geometryOf(intentions) {
     );
 }
 
-const { intentions } = await readIconSources({ packageRoot: root, providerRoot });
-const geometry = geometryOf(intentions);
-const names = Object.keys(geometry).sort();
+async function build() {
+    const { intentions } = await readIconSources({ packageRoot: root, providerRoot });
+    const geometry = geometryOf(intentions);
+    const names = Object.keys(geometry).sort();
 
-for (const name of names) {
-    await syncSource(
-        `src/${name}.tsx`,
-        componentSource(name, geometry[name], intentions[name].mirrored === true),
-    );
+    for (const name of names) {
+        await syncSource(
+            `src/${name}.tsx`,
+            componentSource(name, geometry[name], intentions[name].mirrored === true),
+        );
+    }
+
+    await syncSource('src/icon-name.ts', namesSource(names));
+    await syncSource('src/icon-registry.ts', registrySource(names));
+    await syncSource('src/index.ts', barrelSource(names));
+    await syncSource('tests/icons.test.tsx', registryTestSource(names));
+
+    if (!check) {
+        await pruneObsolete(names);
+    }
 }
 
-await syncSource('src/icon-name.ts', namesSource(names));
-await syncSource('src/icon-registry.ts', registrySource(names));
-await syncSource('src/index.ts', barrelSource(names));
-await syncSource('tests/icons.test.tsx', registryTestSource(names));
+async function find(words) {
+    const catalogue = await readCodiconCatalogue(providerRoot);
 
-if (!check) {
-    await pruneObsolete(names);
+    console.log(findCodicons(words, catalogue).join('\n'));
+}
+
+const findAt = process.argv.indexOf('--find');
+
+if (findAt === -1) {
+    await build();
+} else {
+    await find(process.argv.slice(findAt + 1));
 }

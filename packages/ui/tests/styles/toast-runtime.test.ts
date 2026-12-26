@@ -10,64 +10,133 @@ function ruleFor(css: string, selector: string): string {
 }
 
 const VIEWPORT = "[data-part='toast-viewport']";
-const TOAST = `${VIEWPORT} > [data-part='toast']`;
+const TOAST = "[data-part='toast']";
 
 /**
- * Notices stack in their corner: the newest in front, the two before it peeking out above, a
- * step smaller each. With the pointer or the focus on the stack it opens into a list, each one
- * lifted by what the hook of the stack measured; what does not fit is counted above it.
+ * Notices float in the corner the reader picked: a plain column, the newest on the side of the
+ * corner, clear of the title bar and the status line. Each fades in from its side edge and fades
+ * out; asking for less motion takes the travel and keeps the fade.
  */
-describe('the stack of notices', () => {
-    it('lays every notice on the corner, the older ones peeking out above the front', async () => {
+describe('where the notices float', () => {
+    it('stands them in a column, a control gap apart and as wide as the scale says', async () => {
+        const rule = ruleFor(await cssOf('runtime.css'), VIEWPORT);
+
+        expect(rule).toContain('flex-direction: column;');
+        expect(rule).toContain('gap: var(--mandor-gap-control)');
+        expect(rule).toContain('inline-size: var(--mandor-width-toast)');
+        expect(rule).toContain('max-inline-size: calc(100vw - 2 * var(--mandor-corner-gap))');
+    });
+
+    it.each([
+        ['bottom', 'bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap));'],
+        [
+            'top',
+            'top: calc( var(--mandor-height-titlebar) + var(--mandor-height-strip) + var(--mandor-gap-control) );',
+        ],
+    ])(
+        'keeps the %s corners inside the panel, clear of the bars',
+        async (position, declaration) => {
+            const runtime = await cssOf('runtime.css');
+            const rule = ruleFor(runtime, `${VIEWPORT}[data-position^='${position}']`);
+
+            expect(rule.replaceAll(/\s+/gu, ' ')).toContain(declaration);
+        },
+    );
+
+    /** On the line of the panel the border of a notice and the border of the panel ran into one. */
+    it('stands what floats a control inside the gutter that parts the panel from the window', async () => {
         const runtime = await cssOf('runtime.css');
 
-        expect(ruleFor(runtime, TOAST)).toContain('position: absolute');
-        expect(ruleFor(runtime, `${TOAST}:nth-last-child(2)`)).toContain(
-            'transform: translateY(-10px) scale(0.95)',
+        expect(runtime).toContain(`[data-part='corner-stack'],\n${VIEWPORT} {`);
+        expect(runtime).toContain(
+            '--mandor-corner-gap: calc(var(--mandor-gap-gutter) + var(--mandor-gap-control));',
         );
-        expect(ruleFor(runtime, `${TOAST}:nth-last-child(3)`)).toContain(
-            'transform: translateY(-20px) scale(0.9)',
-        );
-        expect(ruleFor(runtime, `${TOAST}:not(:last-child)`)).toContain(
-            'block-size: var(--toast-front-height)',
+        expect(ruleFor(runtime, "[data-part='corner-stack']")).toContain(
+            'inset-inline-end: var(--mandor-corner-gap)',
         );
     });
 
-    it('opens into a list under the pointer and with the focus inside', async () => {
+    /** A side is a side of the screen: written from the right, each takes the other logical end. */
+    it.each([
+        ['left', 'right', 'inset-inline: var(--mandor-corner-gap) auto'],
+        ['right', 'left', 'inset-inline: auto var(--mandor-corner-gap)'],
+    ])('keeps the %s corners a gap from that edge', async (side, mirrored, declaration) => {
+        const runtime = await cssOf('runtime.css');
+        const mirror = `:root[dir='rtl'] ${VIEWPORT}[data-position$='${mirrored}']`;
+
+        expect(runtime).toContain(`${VIEWPORT}[data-position$='${side}'],\n${mirror} {`);
+        expect(ruleFor(runtime, mirror)).toContain(declaration);
+    });
+
+    it('puts the newest on top in a corner of the top', async () => {
         const runtime = await cssOf('runtime.css');
 
-        for (const state of [':hover', ':focus-within']) {
-            expect(runtime, state).toContain(`${VIEWPORT}${state} > [data-part='toast']`);
-        }
-
-        expect(ruleFor(runtime, `${VIEWPORT}:focus-within > [data-part='toast']`)).toContain(
-            'transform: translateY(calc(-1 * var(--toast-offset)))',
-        );
-        expect(ruleFor(runtime, `${VIEWPORT}:focus-within`)).toContain(
-            'block-size: var(--toast-stack-height)',
+        expect(ruleFor(runtime, `${VIEWPORT}[data-position^='top']`)).toContain(
+            'flex-direction: column-reverse',
         );
     });
 
-    it('moves by the travel of the scale, which a system asking for less motion stills', async () => {
+    it('fades a notice in from its side edge, 8 px, and out in the time of an exit', async () => {
         const runtime = await cssOf('runtime.css');
         const scales = await cssOf('scales.css');
-        const reduced = scales.slice(scales.indexOf('@media (prefers-reduced-motion: reduce)'));
 
-        expect(ruleFor(runtime, TOAST)).toContain(
-            'transform var(--mandor-duration-travel) var(--mandor-ease-out)',
+        expect(runtime).toContain(
+            'transform: translateX(calc(var(--toast-edge) * var(--mandor-motion-shift)))',
         );
-        expect(ruleFor(runtime, TOAST)).toContain(
-            'opacity var(--mandor-duration-base) var(--mandor-ease-out)',
+        expect(ruleFor(runtime, `${TOAST}[data-state='open']`)).toContain(
+            'animation: mandor-toast-in',
         );
-        expect(scales).toContain('--mandor-duration-travel: 200ms;');
-        expect(reduced).toMatch(/--mandor-duration-travel:\s*0ms;/);
+        expect(ruleFor(runtime, `${TOAST}[data-state='closed']`)).toContain(
+            'mandor-toast-out var(--mandor-duration-exit)',
+        );
+        expect(scales).toContain('--mandor-motion-shift: 8px;');
+        expect(scales).toContain('--mandor-duration-exit: 150ms;');
     });
 
-    it('counts what does not fit above the stack, open or not', async () => {
+    it('takes a notice along with the pointer that drags it, and back when let go too soon', async () => {
         const runtime = await cssOf('runtime.css');
 
-        expect(ruleFor(runtime, `${VIEWPORT} > [data-part='toast-overflow']`)).toContain(
-            'inset-block-end: calc(100% + var(--mandor-gap-control))',
+        expect(ruleFor(runtime, `${TOAST}[data-swipe='move']`)).toContain(
+            'translateX(var(--radix-toast-swipe-move-x))',
+        );
+        expect(ruleFor(runtime, `${TOAST}[data-swipe='cancel']`)).toContain(
+            'transition: transform var(--mandor-duration-travel)',
+        );
+        expect(ruleFor(runtime, `${TOAST}[data-swipe='end']`)).toContain(
+            'translateX(var(--radix-toast-swipe-end-x))',
+        );
+    });
+
+    /** Above the cards, a notice covered the buttons of the dialog that was open. */
+    it('gives the corner back to the notices while a dialog keeps the cards behind its veil', async () => {
+        const runtime = await cssOf('runtime.css');
+        const covered = `:root[data-veiled] ${VIEWPORT}[data-position='bottom-right']`;
+
+        expect(ruleFor(runtime, covered)).toContain(
+            'bottom: calc(var(--mandor-height-statusbar) + var(--mandor-corner-gap))',
+        );
+    });
+
+    /** In a low window two cards covered the buttons of the tabs, and a notice over them the title. */
+    it('stops the cards under the strip of the tabs, and lower while their side has notices', async () => {
+        const runtime = await cssOf('runtime.css');
+        const noticed = `[data-part='corner-stack']:has(\n    ~ * > ${VIEWPORT}[data-position$='right'] > ${TOAST}\n)`;
+        const stack = ruleFor(runtime, "[data-part='corner-stack']").replaceAll(/\s+/gu, ' ');
+
+        expect(stack).toContain('var(--mandor-height-titlebar) - var(--mandor-height-strip)');
+        expect(stack).toContain('var(--mandor-corner-notices, 0px)');
+        expect(ruleFor(runtime, noticed)).toContain(
+            '--mandor-corner-notices: calc(4 * var(--mandor-height-header))',
+        );
+    });
+
+    /** A notice of one line is as tall as a header: the air is what a control leaves of it. */
+    it('stands a notice of one line as tall as a header', async () => {
+        const runtime = await cssOf('runtime.css');
+
+        expect(runtime).toContain(":is([data-part='toast'], [data-part='notice']) {");
+        expect(runtime).toContain(
+            '(var(--mandor-height-header) - var(--mandor-height-control-sm)) / 2 - 1px',
         );
     });
 });

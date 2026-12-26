@@ -50,7 +50,7 @@ export function HttpSections({
         () => (checked ? bodyVerdict(settled.body, settled.bodySchema) : []),
         [checked, settled],
     );
-    const generation = useBodySchemaGeneration(request, onChange);
+    const generation = useBodySchemaGeneration(request, onChange, resource);
     const scriptsBroke = useScriptsBroke(resource);
     const verdicts: Partial<Record<RequestSection, boolean>> = {
         schema: broken.length > 0,
@@ -81,7 +81,7 @@ export function HttpSections({
                     onChange={(next) => {
                         onChange({ body: next });
                     }}
-                    onGenerate={generation.generateBody}
+                    generation={generation.generateBody}
                     onVariablesChange={onVariablesChange}
                 />
             </TabsPanel>
@@ -89,7 +89,7 @@ export function HttpSections({
                 <RequestBodySchema
                     body={body}
                     broken={broken}
-                    onGenerate={generation.generateSchema}
+                    generation={generation.generateSchema}
                     onSchemaChange={(next) => {
                         onChange({ bodySchema: next.trim() === '' ? undefined : next });
                     }}

@@ -71,7 +71,7 @@ async function requestSeenWith(sent: SentRequest | undefined) {
             generation: 0,
             signal: new AbortController().signal,
         },
-        { guard, sent, response: ANSWER, text: '' },
+        { guard, sent, response: ANSWER, body: { text: '' } },
     );
 
     return spied.runs.at(0)?.snapshot.request;

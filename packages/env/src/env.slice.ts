@@ -33,6 +33,11 @@ export type EnvSlice = {
     /** The globals of the origin, every secret with an empty value: the level below the collection. */
     globals: Variable[];
     /**
+     * The workspace whose environments and choices were read last, refused or not: what dials on
+     * its own waits for it, as before that nobody knows what the window chose.
+     */
+    readWorkspaceId: string | null;
+    /**
      * What scripts set, by workspace and then by environment (`''` for none): the strongest
      * level of the scope. Main holds the values; each push of a send replaces its list here.
      */
@@ -49,6 +54,7 @@ export function initialEnvSlice(): EnvSlice {
         folderChains: {},
         defaultEnvironmentIds: {},
         globals: [],
+        readWorkspaceId: null,
         scriptVariables: {},
         typedChains: {},
     };

@@ -2,15 +2,12 @@ import { DropdownMenu } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
-import { ignoredWhileClosing } from './closing-layer.js';
 import { useMenuContext } from './menu-context.js';
 
 type MenuItemProps = PropsWithChildren<{
     /** The mark of the chosen line, inside a menu that said it takes marks. */
     checked?: boolean | undefined;
     disabled?: boolean | undefined;
-    /** Why the line cannot run, shown while it is disabled. */
-    disabledReason?: string | undefined;
     onSelect: () => void;
 }>;
 
@@ -19,13 +16,7 @@ type MenuItemProps = PropsWithChildren<{
  * chosen line is told by weight, not by a glyph: it keeps its place, its neighbours keep theirs,
  * and no column stands reserved for a mark that most lines never carry.
  */
-export function MenuItem({
-    checked = false,
-    children,
-    disabled,
-    disabledReason,
-    onSelect,
-}: MenuItemProps) {
+export function MenuItem({ checked = false, children, disabled, onSelect }: MenuItemProps) {
     const { checkable, choose } = useMenuContext();
 
     return (
@@ -36,12 +27,9 @@ export function MenuItem({
             )}
             data-part="menu-item"
             disabled={disabled === true}
-            onPointerLeave={ignoredWhileClosing}
-            onPointerMove={ignoredWhileClosing}
             onSelect={() => {
                 choose(onSelect);
             }}
-            title={disabled === true ? disabledReason : undefined}
         >
             {children}
         </DropdownMenu.Item>

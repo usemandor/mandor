@@ -3,7 +3,7 @@ import {
     GRAPHQL_REQUEST_ITEM_KIND,
     parseResourceUri,
     REQUEST_ITEM_KIND,
-    slugify,
+    originSegment,
     type ResourceUri,
     type SendableKind,
 } from '@mandor/schema';
@@ -24,7 +24,7 @@ export const LOOSE_REQUEST_WORD: Record<SendableKind, 'newGraphqlRequest' | 'new
 export function looseResource(origin: string, workspaceId: string, id: string): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(origin),
+        repo: originSegment(origin),
         workspace: workspaceId,
         kind: 'loose',
         path: id,

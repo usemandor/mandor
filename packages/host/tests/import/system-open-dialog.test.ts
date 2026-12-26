@@ -92,4 +92,13 @@ describe('the open dialog of the system', () => {
             properties: ['openFile'],
         });
     });
+
+    it('answers a folder pick with the folder a run stands in with, showing nothing', async () => {
+        vi.stubEnv('MANDOR_OPEN_DIR', '/tmp/run/documents');
+
+        await expect(systemOpenDialog(FILTERS)('folder')).resolves.toEqual(['/tmp/run/documents']);
+        expect(showOpenDialog).not.toHaveBeenCalled();
+
+        vi.unstubAllEnvs();
+    });
 });

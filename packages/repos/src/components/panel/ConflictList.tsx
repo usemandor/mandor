@@ -1,13 +1,14 @@
+import { WarningIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { ConflictSummary } from '@mandor/ipc';
 import { openConflict } from '@mandor/shell';
-import { Button, RowLabel } from '@mandor/ui';
+import { EntryIcon, EntryName, EntryOpen, EntryText, PageEntry, PageList } from '@mandor/ui';
 
 type ConflictListProps = { conflicts: readonly ConflictSummary[] };
 
 /**
- * What waits for an answer, listed where the origins are managed: one line per clash with the way
- * to its tab. It is not there while nothing clashes, so a quiet window shows no empty box.
+ * What waits for an answer, listed where the origins are managed: one row per clash with the way to
+ * its tab. It is not there while nothing clashes, so a quiet window shows no empty box.
  */
 export function ConflictList({ conflicts }: ConflictListProps) {
     const messages = useMessages('origins');
@@ -20,34 +21,38 @@ export function ConflictList({ conflicts }: ConflictListProps) {
     return (
         <section
             aria-label={messages('conflictsList')}
-            className="flex flex-col gap-gap-control"
+            className="mt-7 flex flex-col"
             data-part="conflict-list"
         >
             <h2 className="text-sm font-semibold text-text-primary">
                 {messages('conflictsHeading')}
             </h2>
-            <ul className="flex flex-col gap-gap-control">
+            <PageList>
                 {conflicts.map((conflict) => (
-                    <li
-                        className="flex items-center justify-between gap-gap-control"
-                        data-part="conflict-list-row"
-                        key={conflict.id}
-                    >
-                        <RowLabel>
-                            {conflict.name === '' ? conflictMessages('unnamedFile') : conflict.name}
-                        </RowLabel>
-                        <Button
-                            onClick={() => {
+                    <PageEntry active={false} key={conflict.id} part="conflict-list-row">
+                        <EntryIcon>
+                            <span className="flex items-center text-text-warning">
+                                <WarningIcon size="lg" />
+                            </span>
+                        </EntryIcon>
+                        <EntryText>
+                            <EntryName>
+                                {conflict.name === ''
+                                    ? conflictMessages('unnamedFile')
+                                    : conflict.name}
+                            </EntryName>
+                        </EntryText>
+                        <EntryOpen
+                            onOpen={() => {
                                 openConflict(conflict);
                             }}
-                            size="sm"
-                            variant="secondary"
-                        >
-                            {messages('resolveConflict')}
-                        </Button>
-                    </li>
+                            open={false}
+                            openedLabel=""
+                            openLabel={messages('resolveConflict')}
+                        />
+                    </PageEntry>
                 ))}
-            </ul>
+            </PageList>
         </section>
     );
 }

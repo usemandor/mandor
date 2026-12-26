@@ -60,6 +60,25 @@ describe('writing a folder entry over what a person set', () => {
         expect(await readFile(folderFile(root, WORKSPACE, 'demo/users'), 'utf8')).toBe(before);
     });
 
+    it('writes over it when replacing is asked, and keeps what only the person set', async () => {
+        await writeByHand();
+
+        const headers = [{ key: 'X-A', value: '1', enabled: true }];
+
+        await writeFolderEntry(
+            root,
+            WORKSPACE,
+            folderEntry('demo/users', 'People', { headers }),
+            true,
+        );
+
+        expect(await readFolderSettings(root, WORKSPACE, 'demo/users')).toMatchObject({
+            name: 'People',
+            auth: { type: 'bearer', token: '{{mine}}' },
+            headers,
+        });
+    });
+
     it('changes only the name of a folder set by hand when the import brings no auth', async () => {
         await writeByHand();
         await writeFolderEntry(root, WORKSPACE, folderEntry('demo/users', 'People'));

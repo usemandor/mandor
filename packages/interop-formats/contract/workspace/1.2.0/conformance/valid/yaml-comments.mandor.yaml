@@ -1,0 +1,15 @@
+# A workspace file a person keeps by hand: comments are theirs.
+mandor: workspace
+formatVersion: 1 # the version of the format, not of the contract
+app: async
+workspace:
+    name: Comments # the name the app shows
+collections:
+    # Messages go through the connection that is open.
+    - name: Chat
+      items:
+          - kind: message
+            name: Hello
+            body:
+                channel: chat # where it is sent
+                payload: '{}'

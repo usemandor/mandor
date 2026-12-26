@@ -20,12 +20,15 @@ export {
 } from './lib/example-resource.js';
 export { itemPartsOf, itemResource } from './lib/item-resource.js';
 export { loadCollection } from './lib/load-collection.js';
+export { revealCollection } from './lib/reveal-collection.js';
 export { openItem } from './lib/open-item.js';
+export { ITEM_TAB_KIND } from './item-tab-kind.js';
 export { siblingNames } from './lib/sibling-names.js';
 export { itemTrail } from './lib/item-trail.js';
 export { itemNameOf } from './lib/item-name.js';
 export { itemTitle } from './lib/item-title.js';
 export { nodeAt } from './lib/node-at.js';
+export { renameCollectionNode } from './lib/rename-collection-node.js';
 export { CollectionsSection } from './components/sidebar/CollectionsSection.js';
 export { CollectionRowAction } from './components/sidebar/CollectionRowAction.js';
 export { CollectionsSectionAction } from './components/sidebar/CollectionsSectionAction.js';

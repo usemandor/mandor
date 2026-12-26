@@ -11,8 +11,9 @@ import {
 } from '@mandor/ipc';
 
 /**
- * The open socket of a connection: open, send, close, and for a GraphQL one its operations and schema. State and activity arrive as pushes,
- * validated at this edge; a push that does not parse is a bug in main, louder thrown.
+ * The open socket of a connection: open, send, close, and for a GraphQL one its operations and
+ * schema. State and activity arrive as pushes, validated at this edge; a push that does not parse
+ * is a bug in main, louder thrown.
  */
 export function createWsBridge({ call, subscribe }: BridgeKit): WsArea {
     return {
@@ -20,6 +21,7 @@ export function createWsBridge({ call, subscribe }: BridgeKit): WsArea {
         send: (input) => call(CHANNELS.wsSend, emptyResultSchema, input),
         close: (input) => call(CHANNELS.wsClose, emptyResultSchema, input),
         retryNow: (input) => call(CHANNELS.wsRetryNow, emptyResultSchema, input),
+        configureActivity: (input) => call(CHANNELS.wsActivityConfigure, emptyResultSchema, input),
         operationStart: (input) => call(CHANNELS.wsOperationStart, emptyResultSchema, input),
         operationStop: (input) => call(CHANNELS.wsOperationStop, emptyResultSchema, input),
         readGraphqlSchema: (input) =>

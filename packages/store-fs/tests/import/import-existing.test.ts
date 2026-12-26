@@ -4,11 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-    collectionFingerprint,
-    connectionWrittenFingerprint,
-    fingerprintOf,
-} from '@mandor/interop-core';
+import { collectionFingerprint, fingerprintOf } from '@mandor/interop-core';
 
 import {
     writeRepoTree,
@@ -17,6 +13,7 @@ import {
     createCollectionFolder,
     createCollectionItem,
     collectionDir,
+    listConnections,
     writeFolderSettings,
     writeItem,
     workspaceFile,
@@ -73,6 +70,7 @@ describe('existingResourcesOf', () => {
         });
 
         const existing = await existingResourcesOf(root, 'pasarela');
+        const { connections } = await listConnections(root, 'pasarela');
 
         expect(existing).toEqual([
             {
@@ -84,11 +82,8 @@ describe('existingResourcesOf', () => {
                     name: 'produccion',
                     url: 'wss://pasarela.example/v1',
                     transport: 'websocket',
-                    headers: [],
                 }),
-                written: connectionWrittenFingerprint('produccion', {
-                    url: 'wss://pasarela.example/v1',
-                }),
+                fields: connections[0],
             },
             {
                 place: 'collection',

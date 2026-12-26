@@ -2,6 +2,8 @@
 import type { IconComponent } from './icon-appearance.js';
 
 import { AddIcon } from './add.js';
+import { AddFileIcon } from './add-file.js';
+import { AddFolderIcon } from './add-folder.js';
 import { ArrowInboundIcon } from './arrow-inbound.js';
 import { ArrowOutboundIcon } from './arrow-outbound.js';
 import { BellIcon } from './bell.js';
@@ -13,8 +15,11 @@ import { ChevronDownIcon } from './chevron-down.js';
 import { ChevronLeftIcon } from './chevron-left.js';
 import { ChevronRightIcon } from './chevron-right.js';
 import { ChevronUpIcon } from './chevron-up.js';
+import { CircleIcon } from './circle.js';
+import { CircleSlashIcon } from './circle-slash.js';
 import { ClearAllIcon } from './clear-all.js';
 import { CloseIcon } from './close.js';
+import { CloudIcon } from './cloud.js';
 import { CodeIcon } from './code.js';
 import { CollapseAllIcon } from './collapse-all.js';
 import { CollectionIcon } from './collection.js';
@@ -24,8 +29,8 @@ import { ConnectIcon } from './connect.js';
 import { ConnectionIcon } from './connection.js';
 import { ConsoleIcon } from './console.js';
 import { CopyIcon } from './copy.js';
-import { CornerRadiusIcon } from './corner-radius.js';
 import { DashIcon } from './dash.js';
+import { DashboardIcon } from './dashboard.js';
 import { DeleteIcon } from './delete.js';
 import { DiscardIcon } from './discard.js';
 import { DisconnectIcon } from './disconnect.js';
@@ -33,8 +38,10 @@ import { DocIcon } from './doc.js';
 import { DocsIcon } from './docs.js';
 import { DuplicateIcon } from './duplicate.js';
 import { EditIcon } from './edit.js';
+import { EditCodeIcon } from './edit-code.js';
 import { EnvironmentIcon } from './environment.js';
 import { ErrorIcon } from './error.js';
+import { ExpandAllIcon } from './expand-all.js';
 import { ExportIcon } from './export.js';
 import { ExternalLinkIcon } from './external-link.js';
 import { EyeIcon } from './eye.js';
@@ -64,9 +71,7 @@ import { LinkIcon } from './link.js';
 import { LoadingIcon } from './loading.js';
 import { MarkdownIcon } from './markdown.js';
 import { MenuIcon } from './menu.js';
-import { MessageIcon } from './message.js';
 import { MoreHorizontalIcon } from './more-horizontal.js';
-import { MoreVerticalIcon } from './more-vertical.js';
 import { NoneIcon } from './none.js';
 import { OriginAzureIcon } from './origin-azure.js';
 import { OriginBitbucketIcon } from './origin-bitbucket.js';
@@ -75,9 +80,11 @@ import { OriginGitlabIcon } from './origin-gitlab.js';
 import { OriginLocalIcon } from './origin-local.js';
 import { OriginRemoteIcon } from './origin-remote.js';
 import { PanelMaximizeIcon } from './panel-maximize.js';
+import { ParamsIcon } from './params.js';
 import { PinIcon } from './pin.js';
 import { PinnedIcon } from './pinned.js';
 import { PreviewIcon } from './preview.js';
+import { PreviewBesideIcon } from './preview-beside.js';
 import { PulseIcon } from './pulse.js';
 import { RecordIcon } from './record.js';
 import { RefreshIcon } from './refresh.js';
@@ -86,15 +93,23 @@ import { SaveIcon } from './save.js';
 import { SchemaIcon } from './schema.js';
 import { SearchIcon } from './search.js';
 import { SendIcon } from './send.js';
-import { SendFilledIcon } from './send-filled.js';
 import { SettingsIcon } from './settings.js';
 import { SidebarLeftIcon } from './sidebar-left.js';
 import { SlidersIcon } from './sliders.js';
 import { SplitHorizontalIcon } from './split-horizontal.js';
 import { SplitVerticalIcon } from './split-vertical.js';
+import { StopIcon } from './stop.js';
 import { TextIcon } from './text.js';
+import { TransportGrpcIcon } from './transport-grpc.js';
+import { TransportMqttIcon } from './transport-mqtt.js';
+import { TransportSocketioIcon } from './transport-socketio.js';
+import { TransportSseIcon } from './transport-sse.js';
+import { TransportStompIcon } from './transport-stomp.js';
+import { TransportWebsocketIcon } from './transport-websocket.js';
 import { UnfoldIcon } from './unfold.js';
 import { UrlencodedIcon } from './urlencoded.js';
+import { ViewGridIcon } from './view-grid.js';
+import { ViewListIcon } from './view-list.js';
 import { WarningIcon } from './warning.js';
 import { WindowCloseIcon } from './window-close.js';
 import { WindowMaximizeIcon } from './window-maximize.js';
@@ -102,7 +117,6 @@ import { WindowMinimizeIcon } from './window-minimize.js';
 import { WindowRestoreIcon } from './window-restore.js';
 import { WorkspaceIcon } from './workspace.js';
 import { WrapTextIcon } from './wrap-text.js';
-import { WrapTextOffIcon } from './wrap-text-off.js';
 import { ZoomInIcon } from './zoom-in.js';
 import { ZoomOutIcon } from './zoom-out.js';
 
@@ -110,6 +124,8 @@ import type { IconName } from './icon-name.js';
 
 export const ICONS = {
     add: AddIcon,
+    'add-file': AddFileIcon,
+    'add-folder': AddFolderIcon,
     'arrow-inbound': ArrowInboundIcon,
     'arrow-outbound': ArrowOutboundIcon,
     bell: BellIcon,
@@ -121,8 +137,11 @@ export const ICONS = {
     'chevron-left': ChevronLeftIcon,
     'chevron-right': ChevronRightIcon,
     'chevron-up': ChevronUpIcon,
+    circle: CircleIcon,
+    'circle-slash': CircleSlashIcon,
     'clear-all': ClearAllIcon,
     close: CloseIcon,
+    cloud: CloudIcon,
     code: CodeIcon,
     'collapse-all': CollapseAllIcon,
     collection: CollectionIcon,
@@ -132,8 +151,8 @@ export const ICONS = {
     connection: ConnectionIcon,
     console: ConsoleIcon,
     copy: CopyIcon,
-    'corner-radius': CornerRadiusIcon,
     dash: DashIcon,
+    dashboard: DashboardIcon,
     delete: DeleteIcon,
     discard: DiscardIcon,
     disconnect: DisconnectIcon,
@@ -141,8 +160,10 @@ export const ICONS = {
     docs: DocsIcon,
     duplicate: DuplicateIcon,
     edit: EditIcon,
+    'edit-code': EditCodeIcon,
     environment: EnvironmentIcon,
     error: ErrorIcon,
+    'expand-all': ExpandAllIcon,
     export: ExportIcon,
     'external-link': ExternalLinkIcon,
     eye: EyeIcon,
@@ -172,9 +193,7 @@ export const ICONS = {
     loading: LoadingIcon,
     markdown: MarkdownIcon,
     menu: MenuIcon,
-    message: MessageIcon,
     'more-horizontal': MoreHorizontalIcon,
-    'more-vertical': MoreVerticalIcon,
     none: NoneIcon,
     'origin-azure': OriginAzureIcon,
     'origin-bitbucket': OriginBitbucketIcon,
@@ -183,9 +202,11 @@ export const ICONS = {
     'origin-local': OriginLocalIcon,
     'origin-remote': OriginRemoteIcon,
     'panel-maximize': PanelMaximizeIcon,
+    params: ParamsIcon,
     pin: PinIcon,
     pinned: PinnedIcon,
     preview: PreviewIcon,
+    'preview-beside': PreviewBesideIcon,
     pulse: PulseIcon,
     record: RecordIcon,
     refresh: RefreshIcon,
@@ -194,15 +215,23 @@ export const ICONS = {
     schema: SchemaIcon,
     search: SearchIcon,
     send: SendIcon,
-    'send-filled': SendFilledIcon,
     settings: SettingsIcon,
     'sidebar-left': SidebarLeftIcon,
     sliders: SlidersIcon,
     'split-horizontal': SplitHorizontalIcon,
     'split-vertical': SplitVerticalIcon,
+    stop: StopIcon,
     text: TextIcon,
+    'transport-grpc': TransportGrpcIcon,
+    'transport-mqtt': TransportMqttIcon,
+    'transport-socketio': TransportSocketioIcon,
+    'transport-sse': TransportSseIcon,
+    'transport-stomp': TransportStompIcon,
+    'transport-websocket': TransportWebsocketIcon,
     unfold: UnfoldIcon,
     urlencoded: UrlencodedIcon,
+    'view-grid': ViewGridIcon,
+    'view-list': ViewListIcon,
     warning: WarningIcon,
     'window-close': WindowCloseIcon,
     'window-maximize': WindowMaximizeIcon,
@@ -210,7 +239,6 @@ export const ICONS = {
     'window-restore': WindowRestoreIcon,
     workspace: WorkspaceIcon,
     'wrap-text': WrapTextIcon,
-    'wrap-text-off': WrapTextOffIcon,
     'zoom-in': ZoomInIcon,
     'zoom-out': ZoomOutIcon,
 } satisfies Record<IconName, IconComponent>;

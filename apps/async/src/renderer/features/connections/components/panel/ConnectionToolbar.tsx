@@ -24,7 +24,7 @@ type ConnectionToolbarProps = {
     environmentId: string | null;
     /** The environments the workspace holds: the ones the connection may choose among. */
     environments: readonly Environment[];
-    onEnvironmentChange: (environmentId: string) => void;
+    onEnvironmentChange: (environmentId: string | null) => void;
     onReconnect: () => void;
     onToggle: () => void;
     onTransportChange: (transport: ConnectionTransport) => void;

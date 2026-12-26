@@ -195,7 +195,7 @@ function IssueLine({ facts, issues }: IssueLineProps) {
 
     return (
         <span
-            className="shrink-0 font-mono text-2xs tabular-nums text-text-tertiary"
+            className="shrink-0 font-mono text-2xs tabular-nums text-text-secondary"
             data-part="schema-issue-line"
         >
             {issues.line(facts.line)}
@@ -224,12 +224,12 @@ function IssueVerdict({ issues, message, pair }: IssueVerdictProps) {
             data-part="schema-issue-verdict"
         >
             <RowLabel className="sr-only">{message}</RowLabel>
-            <span className="shrink-0 text-text-tertiary">{issues.expected}</span>
+            <span className="shrink-0 text-text-secondary">{issues.expected}</span>
             <Badge className="min-w-0 max-w-1/3 font-mono" tone="success">
                 <span className="min-w-0 truncate">{pair.expected}</span>
             </Badge>
-            <ChevronRightIcon className="shrink-0 text-text-tertiary" size="sm" />
-            <span className="shrink-0 text-text-tertiary">{issues.received}</span>
+            <ChevronRightIcon className="text-text-secondary" size="sm" />
+            <span className="shrink-0 text-text-secondary">{issues.received}</span>
             <Badge className="min-w-0 max-w-1/3 font-mono" tone="warning">
                 <span className="min-w-0 truncate">{pair.received}</span>
             </Badge>

@@ -51,6 +51,11 @@ describe('the verb of the address bar (MethodPicker)', () => {
         const onValueChange = renderPicker('GET');
 
         open();
+
+        expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
+            'data-fit-trigger',
+        );
+
         fireEvent.click(await screen.findByRole('menuitem', { name: 'DELETE' }));
 
         expect(onValueChange).toHaveBeenCalledWith('DELETE');

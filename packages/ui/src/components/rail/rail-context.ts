@@ -32,23 +32,23 @@ const EDGE_OF_SIDE: Record<WritingDirection, Record<RailSide, 'end' | 'start'>> 
 };
 
 type EditorRailSide = {
-    /** The logical edge of the editor away from the bar: where what opens opposite to it goes. */
-    farEdge: 'end' | 'start';
+    /** The logical edge of the editor the bar stands at: what belongs beside the bar leads from it. */
+    barEdge: 'end' | 'start';
     side: RailSide;
     /** The physical side that layers of the bar open to. */
     towardEditor: RailSide;
 };
 
 /**
- * Where the rail around this part stands, the side its tooltips and palettes open to, and the
- * edge a panel that opens opposite to it takes. Without a provider the bar stands on the right.
+ * Where the rail around this part stands, also as the logical edge a layout is written from, and
+ * the side its tooltips and palettes open to. Without a provider the bar stands on the right.
  */
 export function useEditorRailSide(): EditorRailSide {
     const side = useContext(EditorRailContext)?.side ?? 'right';
     const direction = useWritingDirection();
     const far = TOWARD_EDITOR[side];
 
-    return { farEdge: EDGE_OF_SIDE[direction][far], side, towardEditor: far };
+    return { barEdge: EDGE_OF_SIDE[direction][side], side, towardEditor: far };
 }
 
 /** What the menu of the rail needs, or nothing when no provider says it: then the rail has no menu. */

@@ -3,11 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { documentSourceId } from '../../../src/asyncapi/document/document-source-id.js';
 
 describe('documentSourceId', () => {
-    it('answers the same identity for the same text', () => {
-        expect(documentSourceId('asyncapi: 2.6.0')).toBe(documentSourceId('asyncapi: 2.6.0'));
+    it('is the id the document gives its service, whatever it is called now', () => {
+        const id = 'urn:example:pasarela';
+
+        expect(documentSourceId(id, 'Pasarela')).toBe(id);
+        expect(documentSourceId(id, 'Otra')).toBe(id);
     });
 
-    it('answers a different identity when the document changed', () => {
-        expect(documentSourceId('asyncapi: 2.6.0')).not.toBe(documentSourceId('asyncapi: 2.6.1'));
+    it('is the title of a document with no id, without case or margins', () => {
+        const byTitle = documentSourceId(undefined, 'Pasarela');
+
+        expect(byTitle).toMatch(/^[0-9a-f]{64}$/u);
+        expect(documentSourceId('', '  PASARELA ')).toBe(byTitle);
+        expect(documentSourceId(undefined, 'Otra')).not.toBe(byTitle);
     });
 });

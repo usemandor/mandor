@@ -1,10 +1,10 @@
+import { EnvironmentPicker } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { WorkspaceMenu } from '@mandor/workspace';
 import { OriginMenu } from '@mandor/repos';
 import { AppIcon, AppMenuButton, CommandCenter, WindowControls } from '@mandor/shell';
 import { IconButton, TitleBar } from '@mandor/ui';
 
-import { WorkspaceEnvironmentPicker } from '../environment/WorkspaceEnvironmentPicker.js';
 import appIcon from './app-icon.png?inline';
 
 type SyncTitleBarProps = {
@@ -57,7 +57,7 @@ export function SyncTitleBar({
                 data-part="title-end"
             >
                 <span className="flex shrink-0 items-center" data-part="title-environment">
-                    <WorkspaceEnvironmentPicker />
+                    <EnvironmentPicker />
                 </span>
                 <IconButton icon="settings" label={messages('settings')} onClick={onOpenSettings} />
                 <WindowControls />

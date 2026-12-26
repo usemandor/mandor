@@ -5,16 +5,14 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { environmentsDir, itemText, localRepo, PERSONAL } from './support/disk-names.js';
+import { applyImport, listOf } from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { expectEnvironmentOnDisk } from './support/exchange-flow.js';
 import {
-    applyImport,
     pathValueOf,
     petstoreAt,
     previewImport,
     previewImportText,
-    previewOf,
     typeInto,
-    unfold,
 } from './support/import-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { createEnvironment, launchSync, saveRequest } from './support/send-flow.js';
@@ -75,14 +73,9 @@ async function previewPetstore(): Promise<void> {
 test('an OpenAPI 3.1 document enters as a collection and its request answers a send', async () => {
     await previewPetstore();
 
-    const preview = previewOf(page);
-
-    await unfold(page, 'pets');
-    await expect(preview.getByRole('treeitem', { name: 'Add a pet' })).toBeVisible();
-    await expect(preview.getByRole('treeitem', { name: 'Get a pet' })).toBeVisible();
-    // A collection owns itself: the server of the document is no environment of the workspace.
-    await expect(preview.getByRole('treeitem', { exact: true, name: 'local' })).toHaveCount(0);
     await applyImport(page);
+    // A collection owns itself: the server of the document is no environment of the workspace.
+    await expect(page.locator('[data-part="title-environment"]')).not.toContainText('local');
 
     await expectNoReport();
 
@@ -97,22 +90,20 @@ test('an OpenAPI 3.1 document enters as a collection and its request answers a s
     await expect.poll(() => requestFile('Get a pet')).toContain('value: "7"');
 });
 
-test('a reimport keeps what the person wrote and leaves their edits unmarked', async () => {
+test('a reimport keeps what the person wrote and duplicates nothing', async () => {
     await previewPetstore();
-    await unfold(page, 'pets');
-
-    const preview = previewOf(page);
-
-    // The path value was filled by hand: that row is the person's now, and this one is not.
-    await expect(preview.getByRole('checkbox', { name: 'Add a pet' })).toBeChecked();
-    await expect(preview.getByRole('checkbox', { name: 'Get a pet' })).not.toBeChecked();
+    // The collection is there already: the row says so and comes in as an update.
+    await expect(
+        listOf(page).getByRole('button', { name: /is already in the workspace: Update/ }),
+    ).toBeVisible();
     await applyImport(page);
 
     await expect(page.getByRole('treeitem', { name: 'Add a pet' })).toHaveCount(1);
     await expect(page.getByRole('treeitem', { name: 'Get a pet' })).toHaveCount(1);
+    expect(await requestFile('Get a pet')).toContain('value: "7"');
 });
 
-test('a request edited by hand comes out of the next import unmarked', async () => {
+test('a header written by hand stays through the next import', async () => {
     await page.getByRole('treeitem', { name: 'Add a pet' }).click();
     await openSection(page, 'Headers');
     await writeNewRow(page.getByRole('tabpanel', { name: 'Headers' }).first(), 'X-Tag', 'quiet');
@@ -120,10 +111,9 @@ test('a request edited by hand comes out of the next import unmarked', async () 
     await expect.poll(() => requestFile('Add a pet')).toContain('X-Tag');
 
     await previewImport(page, 'Personal', 'petstore-3.1.yaml');
-    await unfold(page, 'pets');
-    await expect(previewOf(page).getByRole('checkbox', { name: 'Add a pet' })).not.toBeChecked();
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(previewOf(page)).toBeHidden();
+    await applyImport(page);
+
+    expect(await requestFile('Add a pet')).toContain('X-Tag');
 });
 
 test('a Swagger 2.0 document enters another workspace as a collection of its own', async () => {

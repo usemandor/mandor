@@ -106,6 +106,7 @@ export function CodeEditor({
         <div
             aria-label={labels.editor}
             className="h-full min-h-0 min-w-0"
+            data-ground={options.margin === undefined ? undefined : 'parent'}
             data-language={language}
             dir="ltr"
             data-part="code-editor"

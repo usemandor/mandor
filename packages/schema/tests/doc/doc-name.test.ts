@@ -56,6 +56,12 @@ describe('isDocName', () => {
     it('rejects a name longer than a portable file name', () => {
         expect(isDocName(`${'a'.repeat(253)}${DOC_EXTENSION}`)).toBe(false);
     });
+
+    /** The ceiling is in bytes: 84 letters of three and `.md` are a file name, 85 are not. */
+    it('counts the bytes of a name of wide letters', () => {
+        expect(isDocName(`${'日'.repeat(84)}${DOC_EXTENSION}`)).toBe(true);
+        expect(isDocName(`${'日'.repeat(85)}${DOC_EXTENSION}`)).toBe(false);
+    });
 });
 
 describe('assertDocName', () => {

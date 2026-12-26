@@ -4,9 +4,6 @@ const config: KnipConfig = {
     workspaces: {
         '.': {
             entry: [
-                // The lab is no workspace and loads its pages by glob, so no import reaches them.
-                'tools/ui-lab/src/**/*.{ts,tsx}',
-                'tools/ui-lab/vite.config.ts',
                 // The compose file runs it by path, which no script of the manifest says.
                 'tools/ci/docker-qa.mjs',
                 // Vitest aliases `electron` and `zustand` to these two: nothing imports them.
@@ -23,7 +20,8 @@ const config: KnipConfig = {
                 'site/**',
             ],
             // `tools/vitest/electron.ts` stands in for the binary, which the test only asks to be empty.
-            ignoreDependencies: ['electron'],
+            // `vitest.config.ts` asks Node for the file of `graphql`, which no import says.
+            ignoreDependencies: ['electron', 'graphql'],
         },
         'packages/transport-async': {
             // An npm override puts it in place of a package: only node_modules reaches it.

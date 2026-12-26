@@ -94,7 +94,7 @@ describe('the type of each script', () => {
             ...grid.matchAll(/letter-spacing:\s*([^;]+);/g),
         ].map(([, value = '']) => value);
 
-        expect(spacings).toHaveLength(9);
+        expect(spacings).toHaveLength(10);
         expect(spacings.filter((value) => !value.endsWith('* var(--mandor-tracking))'))).toEqual(
             [],
         );

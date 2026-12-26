@@ -1,9 +1,9 @@
 export { AuthEditor } from './components/auth/AuthEditor.js';
-export { WorkspaceAuthAction } from './components/auth/WorkspaceAuthAction.js';
+export { WorkspaceAuthDialog } from './components/auth/WorkspaceAuthDialog.js';
+export { WorkspaceAuthItem } from './components/auth/WorkspaceAuthItem.js';
 export { EnvironmentPicker } from './components/picker/EnvironmentPicker.js';
 export { EnvironmentSelect } from './components/picker/EnvironmentSelect.js';
 export { ForgetScriptVariablesButton } from './components/commands/ForgetScriptVariablesButton.js';
-export { ManageEnvironmentsButton } from './components/picker/ManageEnvironmentsButton.js';
 export { EnvironmentsDialog } from './components/dialog/EnvironmentsDialog.js';
 export { ManagedEnvironments } from './components/dialog/ManagedEnvironments.js';
 export { AddressField } from './components/field/AddressField.js';
@@ -15,7 +15,6 @@ export {
     type KeyValueAutoLine,
     type KeyValueColumns,
     type KeyValueLine,
-    type KeyValuePreset,
 } from './components/key-value/key-value-line.js';
 export { envStore } from './env-store.js';
 export { clearScriptVariables } from './register-script-variable-commands.js';
@@ -23,6 +22,7 @@ export { ScriptVariableCommands } from './components/commands/ScriptVariableComm
 export { withNewLine, type EntryLine } from './lib/entry-line.js';
 export { workspaceEnvironmentEntries } from './lib/workspace-environment-entries.js';
 export { openManagedEnvironments } from './managed-environments.js';
+export { rulingEnvironmentId } from './lib/ruling-environment.js';
 export { useEditorVariables } from './hooks/useEditorVariables.js';
 export { useVariableScope } from './hooks/useVariableScope.js';
 export { listedVariables, type ListedVariable } from './lib/listed-variables.js';

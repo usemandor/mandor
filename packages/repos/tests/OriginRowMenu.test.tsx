@@ -10,6 +10,10 @@ import { OriginRowMenu } from '../src/components/menu/OriginRowMenu.js';
 const LOCAL = createLocalOrigin('Local');
 const TEAM = createOrigin({ id: 'team', name: 'Team', url: 'https://github.com/team/api.git' });
 
+function lines(): (string | null)[] {
+    return screen.getAllByRole('menuitem').map((line) => line.textContent);
+}
+
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
@@ -36,22 +40,18 @@ function open(origin = TEAM): void {
     });
 }
 
-describe('the menu of one origin row (OriginRowMenu)', () => {
-    it('offers everything to a remote origin: rename, check, empty, remove', () => {
+describe('the menu of one origin (OriginRowMenu)', () => {
+    it('offers everything to a remote origin, and parts what takes things away', () => {
         open(TEAM);
 
-        expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'Check connection' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'Empty' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'Remove from list' })).toBeVisible();
+        expect(lines()).toEqual(['Rename', 'Check connection', 'Empty', 'Remove from list']);
+        expect(screen.getAllByRole('separator')).toHaveLength(1);
     });
 
-    it('offers the local origin no rename, no check and no removal', () => {
+    it('offers the local origin only emptying, with nothing to part it from', () => {
         open(LOCAL);
 
-        expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: 'Check connection' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: 'Remove from list' })).toBeNull();
-        expect(screen.getByRole('menuitem', { name: 'Empty' })).toBeVisible();
+        expect(lines()).toEqual(['Empty']);
+        expect(screen.queryByRole('separator')).toBeNull();
     });
 });

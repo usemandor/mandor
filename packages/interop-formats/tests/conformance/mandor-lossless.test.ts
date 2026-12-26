@@ -40,8 +40,8 @@ function withoutNotes(format: InteropFormat): InteropFormat {
             return {
                 ...codec,
                 documentsOf: (data) =>
-                    codec.documentsOf(data).map(({ path, document }) => ({
-                        path,
+                    codec.documentsOf(data).map(({ document, ...file }) => ({
+                        ...file,
                         document: { ...document, docs: [] },
                     })),
             };

@@ -1,7 +1,12 @@
-import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
 import type { MessagePayloadType } from '@mandor/schema';
-import { applyGeneratedSchema, schemaOfDraft, type TemplateIssue } from '@mandor/validate';
-import { SchemaPane, useToast } from '@mandor/ui';
+import {
+    applyGeneratedSchema,
+    payloadState,
+    schemaOfDraft,
+    type TemplateIssue,
+} from '@mandor/validate';
+import { SchemaPane, useDraftState, useToast } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
@@ -37,6 +42,12 @@ export function ConnectionSchema({
     const toast = useToast();
     const payload = event === undefined ? '' : event.payload;
     const schema = event === undefined ? '' : event.schema;
+    const documentKey =
+        event === undefined
+            ? `composer-schema-${connectionId}`
+            : `event-schema-${event.eventResource}`;
+    const off = useOffReasons();
+    const read = useDraftState(payloadState, payload, documentKey);
 
     function onGenerateClick(): void {
         applyGeneratedSchema({
@@ -51,10 +62,7 @@ export function ConnectionSchema({
     return (
         <SchemaPane
             editor={{
-                key:
-                    event === undefined
-                        ? `composer-schema-${connectionId}`
-                        : `event-schema-${event.eventResource}`,
+                key: documentKey,
                 language: 'json',
                 onValueChange: onSchemaChange,
                 value: schema,
@@ -66,6 +74,7 @@ export function ConnectionSchema({
                 editor: messages('schemaEditor'),
                 generate: messages('schemaPaneGenerate'),
             }}
+            generateOff={off.payload[read]}
             onGenerate={event === undefined || payloadType !== 'json' ? undefined : onGenerateClick}
             options={{ wordWrap: 'on' }}
         >

@@ -5,6 +5,7 @@ import { INTERFACE_PREFERENCES } from '../../src/preference/interface-preference
 import { acceptsPreferenceValue } from '../../src/preference/preference-definition.js';
 import { PREFERENCE_DEFINITIONS } from '../../src/preference/preference-definitions.js';
 import { RETENTION_PREFERENCES } from '../../src/preference/retention-preferences.js';
+import { SCRIPT_PREFERENCES } from '../../src/preference/script-preferences.js';
 import { THEME_IDS } from '../../src/preference/theme-id.js';
 
 describe('PREFERENCE_DEFINITIONS', () => {
@@ -70,6 +71,18 @@ describe('PREFERENCE_DEFINITIONS', () => {
         });
     });
 
+    /** What may stop a script starts at the value of the factory, and the person raises it. */
+    it('offers how long a script may take and how big a body it receives', () => {
+        expect(SCRIPT_PREFERENCES).toMatchObject([
+            { key: 'scripts.maxSeconds', defaultValue: '5', values: ['5', '10', '30', '60'] },
+            { key: 'scripts.maxBodyMb', defaultValue: '2', values: ['2', '5', '10', '25'] },
+        ]);
+        expect(PREFERENCE_DEFINITIONS).toEqual(expect.arrayContaining([...SCRIPT_PREFERENCES]));
+        expect(new Set(SCRIPT_PREFERENCES.map(({ section }) => section))).toEqual(
+            new Set(['scripts']),
+        );
+    });
+
     it('carries the groups of the interface, the editor and the past, each in a section of its own', () => {
         const sections = (group: readonly { section: string }[]) =>
             new Set(group.map((definition) => definition.section));
@@ -99,9 +112,21 @@ describe('PREFERENCE_DEFINITIONS', () => {
             'editor.indentType': 'spaces',
             'editor.railSide': 'right',
             'editor.wordWrap': 'on',
+            'notices.position': 'bottom-right',
             'tabs.alwaysNew': 'off',
             'tabs.askUnsaved': 'on',
             'tabs.closedKept': '20',
+        });
+    });
+
+    /** The corners a window has, the one notices stood in until there was a choice first. */
+    it('offers the four corners for the notices, one for each window of an app', () => {
+        expect(
+            INTERFACE_PREFERENCES.find((definition) => definition.key === 'notices.position'),
+        ).toMatchObject({
+            scope: 'app',
+            type: 'select',
+            values: ['bottom-right', 'bottom-left', 'top-right', 'top-left'],
         });
     });
 

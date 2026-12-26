@@ -1,12 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    firstErrorMessage,
-    INTROSPECTION_QUERY,
-    MAX_SCHEMA_BYTES,
-    schemaOfAnswer,
-} from '@mandor/graphql';
-import { failureOf } from '@mandor/host';
+import { firstErrorMessage, INTROSPECTION_QUERY, schemaOfAnswer } from '@mandor/graphql';
+import { failureOf, schemaBytesInForce } from '@mandor/host';
 import {
     failure,
     success,
@@ -17,7 +12,7 @@ import {
     type WsGraphqlSchemaRequest,
 } from '@mandor/ipc';
 import type { ReadSecretValue } from '@mandor/runner';
-import { graphqlSchemaCacheSchema, type GraphqlSchemaCache } from '@mandor/schema';
+import { graphqlSchemaCacheSchema, type GraphqlSchemaCache, sizeNameOf } from '@mandor/schema';
 import {
     graphqlSchemaKey,
     readGraphqlSchemaCache,
@@ -40,8 +35,6 @@ export type SchemaDeps = {
 };
 
 type Asked = SocketRequest<WsGraphqlSchemaRequest>;
-
-const BYTES_PER_MIB = 1_048_576;
 
 /** The introspection as the cache keeps it: loose, so what the server sent is written back whole. */
 const INTROSPECTION = graphqlSchemaCacheSchema.shape.introspection;
@@ -151,10 +144,12 @@ async function askSocket(deps: SchemaDeps, connectionId: string): Promise<Result
 }
 
 function introspectionOf(answer: unknown): Result<GraphqlSchemaCache['introspection']> {
-    if (Buffer.byteLength(JSON.stringify(answer)) > MAX_SCHEMA_BYTES) {
+    const limit = schemaBytesInForce();
+
+    if (Buffer.byteLength(JSON.stringify(answer)) > limit) {
         return failure(
             'graphql-schema-too-large',
-            `The schema is bigger than ${String(MAX_SCHEMA_BYTES / BYTES_PER_MIB)} MiB`,
+            `The schema is bigger than ${sizeNameOf(limit)}`,
         );
     }
 

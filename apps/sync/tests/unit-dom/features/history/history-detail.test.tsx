@@ -80,6 +80,13 @@ describe('one send in full', () => {
         expect(screen.queryByRole('tab')).toBeNull();
     });
 
+    it('says a send had no url once, with nothing repeated under it', () => {
+        draw(failedEntryOf(ID_A, 'request-no-url'));
+
+        expect(screen.getByText('Write the URL of the request.')).toBeVisible();
+        expect(screen.queryByText('timed out')).toBeNull();
+    });
+
     it('reads a code of a later version as the unknown error instead of breaking', () => {
         draw(failedEntryOf(ID_A, 'request-from-the-future'));
 

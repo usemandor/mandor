@@ -25,7 +25,13 @@ describe('workspaceCreateRequestSchema', () => {
 
 describe('workspaceCreateResultSchema', () => {
     it('answers with the workspace as main wrote it, id and kind included', () => {
-        const workspace = { id: 'pagos', kind: 'sync', name: 'Pagos' };
+        const workspace = {
+            id: 'pagos',
+            kind: 'sync',
+            name: 'Pagos',
+            contents: null,
+            modifiedAt: null,
+        };
 
         expect(workspaceCreateResultSchema.parse({ ok: true, value: workspace })).toEqual({
             ok: true,

@@ -70,3 +70,66 @@ describe('the responses of an operation, with the schema of each example', () =>
         });
     });
 });
+
+describe('the key of a response in the document', () => {
+    const UNSAID = { name: 'response', status: '', contentType: 'text/plain', body: 'hola' };
+
+    function keysOf(...statuses: string[]): string[] {
+        return Object.keys(
+            responsesOf(statuses.map((status) => ({ ...UNSAID, name: status, status }))) ?? {},
+        );
+    }
+
+    function labelsOf(document: Record<string, unknown> | undefined, key: string): string[] {
+        const response = document?.[key] as {
+            content: Record<string, { examples?: Record<string, unknown> }>;
+        };
+
+        return Object.keys(response.content['text/plain']?.examples ?? {});
+    }
+
+    it('writes a response without a status under default, never under an empty key', () => {
+        expect(keysOf('')).toEqual(['default']);
+    });
+
+    it('keeps the codes and the ranges, and sends anything else to default', () => {
+        expect(keysOf('200', '599', '2xx', '4XX')).toEqual(['200', '599', '2XX', '4XX']);
+        expect(keysOf('99', '600', '0200', 'OK', '20x', 'default', ' 200')).toEqual(['default']);
+    });
+
+    it('keeps every response that shares the default key, however they are named', () => {
+        const document = responsesOf([
+            UNSAID,
+            UNSAID,
+            { ...UNSAID, status: 'default' },
+            { ...UNSAID, name: 'Raro', status: 'teapot' },
+            { ...UNSAID, name: 'response 2' },
+        ]);
+
+        expect(labelsOf(document, 'default')).toEqual([
+            'response',
+            'response 2',
+            'response 3',
+            'Raro (teapot)',
+            'response 2 2',
+        ]);
+    });
+
+    it('keeps in the name the text of a status that names itself', () => {
+        expect(labelsOf(responsesOf([{ ...UNSAID, name: 'OK', status: 'OK' }]), 'default')).toEqual(
+            ['OK'],
+        );
+    });
+
+    it('writes as the lone example the response that only says it has no status', () => {
+        expect(responsesOf([{ ...UNSAID, name: 'default' }])).toMatchObject({
+            default: { content: { 'text/plain': { example: 'hola' } } },
+        });
+    });
+
+    it('keeps both of two responses of one code and one name', () => {
+        const same = { ...UNSAID, name: 'Ok', status: '200' };
+
+        expect(labelsOf(responsesOf([same, same]), '200')).toEqual(['Ok', 'Ok 2']);
+    });
+});

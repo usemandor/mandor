@@ -1,61 +1,116 @@
-import { useMessages } from '@mandor/i18n';
-import { REQUEST_ITEM_KIND, type SendableItem } from '@mandor/schema';
-import { useToast } from '@mandor/ui';
-import { useCallback } from 'react';
+import { REQUEST_ITEM_KIND, type SendableItem, type SendableOf } from '@mandor/schema';
+import { fireAndForget, useKeepTab } from '@mandor/shell';
+import type { PasteAround } from '@mandor/ui';
+import { useCallback, useRef } from 'react';
 
 import { applyCurl } from '../lib/apply-curl.js';
 import { looksLikeCurl } from '../lib/looks-like-curl.js';
 import { editRequest } from '../lib/pending-request-write.js';
+import { splitBarUrl } from '../lib/split-bar-url.js';
+import { withPathRows } from '../lib/with-path-rows.js';
 import { requestsStore } from '../requests-store.js';
 import { useCurlReader } from './useCurlReader.js';
 
+type HttpRequest = SendableOf<'request'>;
+
+/** What a paste replaced, and the request exactly as it left it: what a step back needs. */
+type Pasted = { before: HttpRequest; left: string; resource: string };
+
+type CurlPaste = {
+    /** Sees a paste into the url; `true` means it was a curl command and the field keeps out. */
+    paste: (text: string, around: PasteAround) => boolean;
+    /** Gives back the request the last paste replaced, while nothing else was changed in it. */
+    undo: () => boolean;
+};
+
 /**
  * Takes a curl command pasted into the url and fills the request with it. Anything else is left
- * to the field. The toast tells what the command said that the request could not keep, and its
- * action gives back the request as it was.
+ * to the field. A command that cannot be read goes into the url as the text it is, so nothing
+ * pasted is lost. Either way one step back, asked right after, returns the whole request.
  */
-export function useCurlPaste(resource: string): (text: string) => boolean {
-    const labels = useMessages('requests');
-    const { notify } = useToast();
-    const { noticesOf, read } = useCurlReader();
+export function useCurlPaste(resource: string): CurlPaste {
+    const keep = useKeepTab();
+    const { read, tell } = useCurlReader();
+    const pasted = useRef<Pasted | null>(null);
 
-    return useCallback(
-        (text) => {
+    /** Puts in the request what the paste makes of it, remembering what was there. */
+    const replace = useCallback(
+        (next: (current: HttpRequest) => SendableItem) => {
+            const before = requestsStore.getState().requests[resource];
+
+            if (!isHttp(before)) {
+                return;
+            }
+
+            const filled = next(before);
+
+            keep();
+            editRequest(resource, filled);
+            pasted.current = { before, left: JSON.stringify(filled), resource };
+        },
+        [keep, resource],
+    );
+
+    const paste = useCallback(
+        (text: string, { head, tail }: PasteAround) => {
             // A curl command says how an HTTP request goes out: a GraphQL one takes it as text.
             if (!looksLikeCurl(text) || !isHttp(requestsStore.getState().requests[resource])) {
                 return false;
             }
 
-            read(text, (parse) => {
-                const previous = requestsStore.getState().requests[resource];
+            fireAndForget(
+                read(text).then((reading) => {
+                    if ('refused' in reading) {
+                        const line = `${head}${inOneLine(text)}${tail}`;
 
-                if (!isHttp(previous)) {
-                    return;
-                }
+                        replace((current) => withUrl(resource, current, line));
 
-                editRequest(resource, applyCurl(previous, parse.request));
-                notify({
-                    action: {
-                        label: labels('curlUndo'),
-                        onSelect: () => {
-                            editRequest(resource, previous);
-                        },
-                    },
-                    detail: noticesOf(parse),
-                    title: labels('curlApplied'),
-                    tone: parse.notices.length === 0 ? 'success' : 'warning',
-                });
-            });
+                        return;
+                    }
+
+                    replace((current) => {
+                        tell(current.name, reading.parsed);
+
+                        return applyCurl(current, reading.parsed.request);
+                    });
+                }),
+            );
 
             return true;
         },
-        [labels, noticesOf, notify, read, resource],
+        [read, replace, resource, tell],
     );
+
+    const undo = useCallback(() => {
+        const last = pasted.current;
+        const current = requestsStore.getState().requests[resource];
+
+        if (last?.resource !== resource || JSON.stringify(current) !== last.left) {
+            return false;
+        }
+
+        pasted.current = null;
+        editRequest(resource, last.before);
+
+        return true;
+    }, [resource]);
+
+    return { paste, undo };
 }
 
 /** An item of HTTP: the only kind a curl command describes. */
-function isHttp(
-    item: SendableItem | undefined,
-): item is SendableItem & { kind: typeof REQUEST_ITEM_KIND } {
+function isHttp(item: SendableItem | undefined): item is HttpRequest {
     return item?.kind === REQUEST_ITEM_KIND;
+}
+
+/** The text as the line of the url holds it: its breaks become spaces. */
+function inOneLine(text: string): string {
+    return text.trim().replaceAll(/\s*[\r\n]+\s*/g, ' ');
+}
+
+/** The request with that line written in its url, the way typing it there would leave it. */
+function withUrl(resource: string, current: HttpRequest, line: string): HttpRequest {
+    const changes = splitBarUrl(resource, line, current.query);
+
+    return { ...current, ...withPathRows(current, changes) };
 }

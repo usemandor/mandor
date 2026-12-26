@@ -103,6 +103,30 @@ describe('request of the guest: reading', () => {
     });
 });
 
+describe('request of the guest: a body that left and was over the size', () => {
+    it('reads it as undefined and names the size once', async () => {
+        const output = await outputAt(
+            wasm,
+            'onResponse',
+            'console.log(mandor.request.body, mandor.request.body);',
+            {
+                request: {
+                    url: 'https://a.test',
+                    method: 'POST',
+                    headers: [],
+                    query: [],
+                    body: { type: 'json', text: '', overBytes: 2048 },
+                },
+            },
+        );
+
+        expect(output.logs).toEqual([
+            { level: 'warn', notice: 'body-too-large', params: { limit: 2048 } },
+            { level: 'log', text: 'undefined undefined' },
+        ]);
+    });
+});
+
 describe('request of the guest: writing', () => {
     it('leaves one effect for a field, the last one, and the reads that follow see it', async () => {
         const output = await run(

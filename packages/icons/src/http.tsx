@@ -6,17 +6,26 @@ import { IconFrame } from './icon-frame.js';
 export function HttpIcon(props: IconAppearanceProps) {
     return (
         <IconFrame {...props}>
-            <path d="M0.5 4 H1.5 V6.5 H2.5 V4 H3.5 V10 H2.5 V7.5 H1.5 V10 H0.5 Z" />
-            <path d="M4.5 4 H7.5 V5 H6.5 V10 H5.5 V5 H4.5 Z" />
-            <path d="M8.5 4 H11.5 V5 H10.5 V10 H9.5 V5 H8.5 Z" />
             <path
-                fillRule="evenodd"
                 d={
-                    'M12.5 4 H14.5 A1 1 0 0 1 15.5 5 V7 A1 1 0 0 1 14.5 8 H13.5 V10 H12.5 Z M13.5 ' +
-                    '5 V7 H14.5 V5 Z'
+                    'M1 3.5A.5.5 0 0 1 2 3.5V6H3V3.5A.5.5 0 0 1 4 3.5V9.5A.5.5 0 0 1 3 ' +
+                    '9.5V7H2V9.5A.5.5 0 0 1 1 9.5Z'
                 }
             />
-            <path d="M2 12 H14 A0.5 0.5 0 0 1 14 13 H2 A0.5 0.5 0 0 1 2 12 Z" />
+            <path
+                d={
+                    'M5.5 3H10.5A.5.5 0 0 1 10.5 4H10V9.5A.5.5 0 0 1 9 9.5V4H7V9.5A.5.5 0 0 1 6 ' +
+                    '9.5V4H5.5A.5.5 0 0 1 5.5 3Z'
+                }
+            />
+            <path
+                d={
+                    'M12 3.5A.5.5 0 0 1 12.5 3H13.5A1.5 1.5 0 0 1 15 4.5V5.5A1.5 1.5 0 0 1 13.5 ' +
+                    '7H13V9.5A.5.5 0 0 1 12 9.5ZM13 4V6H13.5A.5.5 0 0 0 14 5.5V4.5A.5.5 0 0 0 ' +
+                    '13.5 4Z'
+                }
+            />
+            <path d="M1.5 12H14.5A.5.5 0 0 1 14.5 13H1.5A.5.5 0 0 1 1.5 12Z" />
         </IconFrame>
     );
 }

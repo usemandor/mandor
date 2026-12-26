@@ -1,9 +1,13 @@
 import type { AsyncAPIDocumentInterface } from '@asyncapi/parser';
 import {
+    degradation,
+    type Degradation,
     type InteropDocument,
     type InteropGroup,
+    type InteropOperation,
     type InteropPayloadSchema,
     isRecord,
+    nameOr,
 } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
@@ -14,6 +18,7 @@ import { operationsOf } from './map-operations.js';
 import { serversOf } from './map-servers.js';
 import { parseAsyncapiDocument } from '../document/parse-asyncapi-document.js';
 import { unknownKeys } from '../document/unknown-keys.js';
+import { wireOfOperation } from '../document/wire-of-operation.js';
 
 const TOP_LEVEL_KNOWN = [
     'asyncapi',
@@ -29,30 +34,65 @@ const COMPONENTS_KNOWN = ['messages', 'securitySchemes'];
 /**
  * An AsyncAPI document in, the shared intermediate model out. Everything the pipeline does next
  * — the plan, the apply — reads this and never learns which format it came from.
- * The text is hashed as it arrived: the identity is the user's bytes, so the same file imported
- * twice is one update and never a duplicate.
  */
 export async function documentToInterop(text: string): Promise<InteropDocument> {
     const { document, raw } = await parseAsyncapiDocument(text);
     const schemes = securitySchemesOf(raw);
     const payloadSchemas: Record<string, InteropPayloadSchema> = {};
     const groups = groupsOf(document);
-    const description = document.info().description();
+    const info = document.info();
+    const name = nameOr(info.title(), 'AsyncAPI');
+    const description = info.description();
+    const servers = serversOf(document, raw, schemes);
+    const channels = channelsOf(document, raw);
+    const operations = operationsOf(document, raw, schemes, payloadSchemas).map((operation) => ({
+        ...operation,
+        ...wireOfOperation(operation, { channels, servers }),
+    }));
 
     return {
-        name: document.info().title(),
+        name,
         ...(description === undefined ? {} : { description }),
-        sourceId: documentSourceId(text),
-        servers: serversOf(document, raw, schemes),
+        sourceId: documentSourceId(info.id(), name),
+        servers,
         security: schemes,
-        channels: channelsOf(document, raw),
-        operations: operationsOf(document, raw, schemes, payloadSchemas),
+        channels,
+        operations,
         defaultSecurity: [],
         payloadSchemas,
-        notes: [],
+        notes: [...incomingNotesOf(operations), ...namespaceNotesOf({ channels, operations })],
         extras: extrasOf(raw),
         ...(groups.length === 0 ? {} : { groups }),
     };
+}
+
+/**
+ * How many messages stay out because the server is who sends them: a collection holds what the
+ * client sends, and a document that only listens to its server would enter empty without a word.
+ */
+function incomingNotesOf(operations: readonly InteropOperation[]): Degradation[] {
+    const incoming = operations.filter(({ direction }) => direction === 'incoming');
+
+    return incoming.length === 0
+        ? []
+        : [degradation('incomingLeftOut', { count: String(incoming.length) })];
+}
+
+/**
+ * The namespaces the events of the document travel in, one line each. The connection is what joins
+ * one, not the message, so whoever imports has to write it there; the root one needs nothing.
+ */
+function namespaceNotesOf({
+    channels,
+    operations,
+}: Pick<InteropDocument, 'channels' | 'operations'>): Degradation[] {
+    const joined = new Set(
+        operations.filter(({ event }) => event !== undefined).map(({ channel }) => channel),
+    );
+
+    return channels
+        .filter(({ address, name }) => joined.has(name) && address !== '/')
+        .map(({ address }) => degradation('namespaceOnConnection', { namespace: address }));
 }
 
 /**

@@ -1,9 +1,11 @@
 {
     "beside": {
+        "connections": "Conexiones",
         "docs": "Docs",
+        "environments": "Entornos",
         "servers": "Servidores"
     },
-    "cancel": "Cancelar",
+    "close": "Cerrar",
     "collection": "Exportar…",
     "export": "Exportar",
     "formatChosen": "Formato: {{format}}",
@@ -59,6 +61,7 @@
         "pathParamDetailsDropped": "{{format}} no guarda la descripción ni si están activas las variables de ruta de este request",
         "routeNotWritten": "{{format}} escribe una operación por método y dirección: un request que repite una, o cuyo método no tiene operación, no sale",
         "rowsOnWhenRequired": "{{format}} no tiene interruptor en las filas: vuelven encendidas si el documento las pide, y apagadas si no",
+        "schemaUnreadable": "{{format}} solo lleva esquemas en JSON válido: el que hay aquí no se puede leer y no sale",
         "schemasDropped": "{{format}} no guarda los esquemas de este request",
         "scriptsNotCarried": "{{format}} no lleva estos scripts",
         "secretMarkDropped": "{{format}} no tiene variables secretas: la marca no sale, ni el valor",
@@ -67,9 +70,28 @@
         "tagsDropped": "{{format}} no tiene tags: los de este request no salen",
         "workspaceNameDropped": "{{format}} no tiene sitio para el nombre de un workspace"
     },
+    "run": {
+        "count": "{{done, number}} de {{total, number}}",
+        "discard": "Descartar",
+        "done": "Exportado",
+        "failed": "Sin exportar",
+        "globals": "Globales",
+        "hide": "Ocultar",
+        "list": "Documentos",
+        "progress": "Avance de la exportación",
+        "retry": "Reintentar {{name}}",
+        "rowDone": "Exportado",
+        "rowRunning": "Exportando",
+        "rowWaiting": "En espera",
+        "started_one": "Exportando {{count, number}} documento",
+        "started_other": "Exportando {{count, number}} documentos",
+        "stop": "Detener",
+        "stopped": "Detenido",
+        "working": "Exportando",
+        "workingCount": "Exportando {{done, number}} de {{total, number}}"
+    },
     "saved": "Documento exportado",
     "settings": "Ajustes y variables",
-    "title": "Exportar un documento",
-    "tree": "Lo que va a salir",
-    "workspace": "Exportar un workspace"
+    "title": "Exportar",
+    "tree": "Lo que va a salir"
 }

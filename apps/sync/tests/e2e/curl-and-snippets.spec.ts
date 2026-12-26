@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { createEnvironment, createRequest, launchSync, responseOf } from './support/send-flow.js';
@@ -43,18 +43,25 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-/** A paste as the field receives it, with the text on the clipboard of the event. */
-async function paste(text: string): Promise<void> {
-    // Nobody pastes into a field without standing in it, and a focused line guards its own text.
-    await page.getByRole('textbox', { name: 'URL' }).click();
-    await page.getByRole('textbox', { name: 'URL' }).evaluate((field, value) => {
+/** A paste as a field receives it, with the text on the clipboard of the event. */
+async function pasteInto(field: Locator, text: string): Promise<void> {
+    await field.evaluate((line, value) => {
         const clipboardData = new DataTransfer();
 
         clipboardData.setData('text/plain', value);
-        field.dispatchEvent(
+        line.dispatchEvent(
             new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }),
         );
     }, text);
+}
+
+/** A paste into the url of the request in front. */
+async function paste(text: string): Promise<void> {
+    const url = page.getByRole('textbox', { name: 'URL' });
+
+    // Nobody pastes into a field without standing in it, and a focused line guards its own text.
+    await url.click();
+    await pasteInto(url, text);
 }
 
 function clipboardText(): Promise<string> {
@@ -74,8 +81,6 @@ test('pasting a curl fills the request, with the credential as it was written', 
             '-H \'Authorization: Bearer abc.def.ghi\' --data-raw \'{"name":"ana"}\'',
     );
 
-    // A toast is also read out in a live region, so its text can be found twice.
-    await expect(page.getByText('Request filled from curl').first()).toBeVisible();
     await expect(page.getByRole('button', { name: /^Method / })).toHaveText('POST');
     // The address is one field: the query the command carried stays written in it.
     await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText(
@@ -101,6 +106,7 @@ test('pasting a curl fills the request, with the credential as it was written', 
     await expect(page.locator('[data-part="code-editor"] .view-lines').first()).toContainText(
         '"name"',
     );
+    await expect(page.locator('[data-part="toast"]')).toHaveCount(0);
 });
 
 test('the filled request goes out as the command said', async () => {
@@ -155,9 +161,31 @@ test('the same request comes out in another language', async () => {
     await expect(dialog).toHaveCount(0);
 });
 
-test('a curl with no address says so and leaves the request as it was', async () => {
-    await paste('curl');
+test('a curl with no address enters the url as text, and a step back gives the request back', async () => {
+    const url = page.getByRole('textbox', { name: 'URL' });
 
-    await expect(page.getByText('The curl command has no URL.').first()).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText('{{baseUrl}}/echo');
+    await url.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await pasteInto(url, 'curl');
+    await expect(url).toHaveText('curl');
+
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(url).toHaveText('{{baseUrl}}/echo');
+    await expect(page.locator('[data-part="toast"]')).toHaveCount(0);
+});
+
+test('a curl pasted in the import opens as a request of its own, standing in its url', async () => {
+    await page.getByRole('button', { name: 'Import a document' }).click();
+
+    const field = page.getByRole('textbox', { name: 'Paste a curl command' });
+
+    await expect(field).toBeFocused();
+    await pasteInto(field, `curl '${server.origin}/imported' \\\n  -H 'Accept: text/plain'`);
+
+    await expect(page.getByRole('dialog', { name: 'Import a document' })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText(
+        `${server.origin}/imported`,
+    );
+    await expect(page.getByRole('textbox', { name: 'URL' })).toBeFocused();
+    await expect(page.locator('[data-part="toast"]')).toHaveCount(0);
 });

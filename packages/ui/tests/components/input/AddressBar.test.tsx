@@ -9,6 +9,7 @@ import {
     Input,
     TooltipProvider,
 } from '../../../src/index.js';
+import { cssOf } from '../../styles/theme-values.js';
 
 /** A part that only knows it has nothing to draw once it renders. */
 function Nothing() {
@@ -59,6 +60,24 @@ describe('the fused address bar (AddressBar)', () => {
 
         expect(bar?.firstElementChild).toHaveAttribute('data-part', 'address-bar-seam');
         expect(bar?.firstElementChild).toHaveClass('first:hidden');
+    });
+
+    /** Between two parts it is the sheet that sees two seams together: here nothing is laid out. */
+    it('hides the seam a part leaves in the middle when it draws nothing', async () => {
+        render(
+            <AddressBar>
+                <Button variant="ghost">GET</Button>
+                <Nothing />
+                <Input label="URL" onValueChange={vi.fn()} value="" variant="bare" />
+            </AddressBar>,
+        );
+
+        const [first, second] = document.querySelectorAll('[data-part="address-bar-seam"]');
+
+        expect(first?.nextElementSibling).toBe(second);
+        expect(await cssOf('runtime.css')).toMatch(
+            /\[data-part='address-bar-seam'\] \+ \[data-part='address-bar-seam'\] \{\s*display: none;/,
+        );
     });
 
     /** The address and the verb beside it stand at one height, taller than a field. */

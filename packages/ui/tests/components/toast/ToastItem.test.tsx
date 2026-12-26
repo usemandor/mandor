@@ -12,6 +12,7 @@ function spec(overrides: Partial<ToastSpec> = {}): ToastSpec {
         count: 1,
         id: 'toast-1',
         key: 'info:Saved',
+        open: true,
         title: 'Saved',
         tone: 'info',
         ...overrides,
@@ -42,27 +43,25 @@ describe('one floating notice', () => {
     it('counts a notice that was raised again, and says nothing of one raised once', () => {
         draw(spec({ count: 3 }));
 
-        expect(byPart('toast')).toHaveTextContent('×3');
-        // The count is a pill of its own beside the title, never loose text.
-        expect(byPart('toast-count')).toHaveTextContent('×3');
-        expect(byPart('toast-count')).toHaveClass('rounded-full', 'bg-surface-control');
+        expect(byPart('notice-count')).toHaveTextContent('×3');
     });
 
     it.each([
-        ['error', 'bg-surface-error-tint', 'text-text-error'],
-        ['info', 'bg-surface-info-tint', 'text-text-info'],
-        ['success', 'bg-surface-success-tint', 'text-text-success'],
-        ['warning', 'bg-surface-warning-tint', 'text-text-warning'],
-    ] as const)('wears its %s tone in a badge beside the title', (tone, fill, ink) => {
+        ['error', 'text-text-error'],
+        ['info', 'text-text-info'],
+        ['success', 'text-text-success'],
+        ['warning', 'text-text-warning'],
+    ] as const)('wears its %s tone on the glyph alone', (tone, ink) => {
         draw(spec({ tone }));
 
-        const badge = byPart('toast-badge');
-
-        // A square as tall as two lines of text, tinted with the tone; the surface of the
-        // notice itself stays the same for every tone.
-        expect(badge).toHaveClass('size-8', fill, ink);
-        expect(badge.querySelector('svg')).not.toBeNull();
-        expect(byPart('toast')).toHaveClass('bg-surface-raised');
+        expect(byPart('notice-icon')).toHaveClass(ink);
+        // The surface, the edge, the round and the shadow are those of a menu, whatever the tone.
+        expect(byPart('toast')).toHaveClass(
+            'bg-surface-raised',
+            'border-border-subtle',
+            'rounded-panel',
+            'shadow-popover',
+        );
     });
 
     it('does not count a notice raised once', () => {

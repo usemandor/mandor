@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ActivityEntry } from '../../../src/renderer/activity/activity-entry.js';
 import { DockBand } from '../../../src/renderer/activity/components/dock/DockBand.js';
 import { DockCloseContext } from '../../../src/renderer/activity/dock-close.js';
-import { formatActivityTime } from '../../../src/renderer/activity/lib/format-activity-time.js';
+import { formatActivityMillis } from '../../../src/renderer/activity/lib/format-activity-time.js';
 
 const AT = 1_700_000_000_123;
 
@@ -47,7 +47,42 @@ describe('the band over the detail of an entry', () => {
 
         expect(band).toHaveClass('h-section');
         expect(screen.getByText('Recibido')).toHaveClass('font-semibold');
-        expect(band).toHaveTextContent(`56 B · ${formatActivityTime(AT, 'en')}`);
+        expect(band).toHaveTextContent(`56 B · ${formatActivityMillis(AT, 'es')}`);
+        expect(screen.getByRole('img', { name: 'Recibido' })).toHaveAttribute(
+            'data-tone',
+            'inbound',
+        );
+    });
+
+    /** The line has no room for them: the band names the event and says how the answer came. */
+    it('names the event of an answer, how long it took and that it was late', () => {
+        render(
+            <DockBand
+                entry={{
+                    at: AT,
+                    bytes: 56,
+                    detail: {
+                        at: AT,
+                        data: '{"seq":7}',
+                        direction: 'in',
+                        elapsedMs: 5400,
+                        environmentId: null,
+                        event: 'order:update',
+                        lateReply: true,
+                        replyTo: 'ack-1',
+                    },
+                    id: 'reply-1',
+                    kind: 'connection-message',
+                }}
+            />,
+            { wrapper: Wrapper },
+        );
+
+        expect(screen.getByText('Respuesta')).toHaveClass('font-semibold');
+        expect(screen.getByText('order:update')).toHaveClass('truncate', 'text-text-secondary');
+        expect(byPart('activity-dock-head')).toHaveTextContent(
+            `56 B · ${formatActivityMillis(AT, 'es')} · 5,4 s · tardía`,
+        );
     });
 
     it('names a frame that left as sent', () => {
@@ -61,7 +96,9 @@ describe('the band over the detail of an entry', () => {
 
         expect(screen.queryByText('Recibido')).toBeNull();
         expect(screen.queryByText('Enviado')).toBeNull();
-        expect(byPart('activity-dock-head')).toHaveTextContent(formatActivityTime(AT, 'en'));
+        expect(screen.getByText('Conectada')).toHaveClass('font-semibold');
+        expect(byPart('activity-dock-head')).toHaveTextContent(formatActivityMillis(AT, 'es'));
+        expect(byPart('activity-dock-head')).not.toHaveTextContent('0 B');
     });
 
     it('carries what its detail puts in it before the way out', () => {

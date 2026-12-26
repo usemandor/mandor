@@ -2,6 +2,7 @@ import { envStore } from '@mandor/env';
 import { success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { createEnvironment } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +22,8 @@ beforeEach(() => {
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
     envStore.getState().reset();
+    shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
+    shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
 });
 
 afterEach(() => {
@@ -89,6 +92,30 @@ describe('the connection edits, saved on their own', () => {
             changes: { environmentId: ENVIRONMENT.id },
             connectionId: 'alpha',
         });
+    });
+
+    it('takes the environment of the connection away with null', async () => {
+        const fakeBridge = window.mandor as FakeBridge;
+        const update = vi
+            .spyOn(fakeBridge.connection, 'update')
+            .mockResolvedValue(success(fakeConnection('alpha', 'Echo')));
+        const pinned = { ...fakeConnection('alpha', 'Echo'), environmentId: 'local' } as never;
+        const { current } = editing(pinned);
+
+        current.onEnvironmentChange(null);
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(update).toHaveBeenCalledWith({
+            ...SCOPE,
+            changes: { environmentId: null },
+            connectionId: 'alpha',
+        });
+    });
+
+    it('resolves against the environment of the window when the connection pinned none', () => {
+        envStore.setState({ activeEnvironmentIds: { events: 'local' } });
+
+        expect(editing().current.environment?.id).toBe('local');
     });
 
     it('writes nothing when the edit carries no change at all', async () => {

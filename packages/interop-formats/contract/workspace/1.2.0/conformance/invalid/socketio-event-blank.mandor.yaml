@@ -1,0 +1,12 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: An event of nothing but spaces
+collections:
+    - name: Chat
+      items:
+          - kind: socketio
+            name: Say hello
+            body:
+                event: '  '

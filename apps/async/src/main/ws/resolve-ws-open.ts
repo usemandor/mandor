@@ -164,9 +164,8 @@ export async function resolveWsOpen(
     gate: OpenGate,
     guard?: ConnectionGuard,
 ): Promise<ResolvedWsOpen> {
-    // The environment of the connection and nobody else's: what the workspace has active is of
-    // the other window, and a socket that borrowed it would resolve against a choice nobody
-    // made here.
+    // The one the window says rules the connection: its own or, with none, the window's choice.
+    // With neither, the default of the workspace stands in here.
     const environmentId = input.environmentId;
     // A connection is not in the collection: no folder of the tree resolves its url or headers.
     const scope =

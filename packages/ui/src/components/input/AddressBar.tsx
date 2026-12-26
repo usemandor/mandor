@@ -17,7 +17,8 @@ type AddressBarProps = PropsWithChildren<{
  * line that splits them without closing either; a part that renders nothing leaves no seam, and
  * the `AddressEnd` gets none: it closes the address from inside, it is not a part beside it. A
  * part can decide to draw nothing only once it renders (a method that one kind of request lacks):
- * the bar cannot see that in advance, so a seam that ends up first in the box hides itself.
+ * the bar cannot see that in advance, so a seam that ends up first in the box, or right after
+ * another one, hides itself.
  */
 export function AddressBar({ children, className }: AddressBarProps) {
     const parts = Children.toArray(children);

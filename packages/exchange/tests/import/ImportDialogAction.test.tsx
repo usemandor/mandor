@@ -1,6 +1,6 @@
 import { shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { ImportDialogAction } from '../../src/import/components/dialog/ImportDialogAction.js';
 
@@ -13,39 +13,35 @@ afterEach(() => {
 });
 
 describe('the import action', () => {
-    it('is a button with words on the workspace scope, and it opens the dialog', () => {
-        render(
-            <ImportDialogAction
-                formats={[{ label: 'AsyncAPI', hint: '2.x or 3.x', input: 'files' }]}
-                onImported={vi.fn()}
-                scope="workspace"
-            />,
-            { wrapper: AppProviders },
-        );
+    it('is an icon named for the workspace on the workspace scope, and it opens the dialog', async () => {
+        render(<ImportDialogAction formats={['AsyncAPI']} scope="workspace" />, {
+            wrapper: AppProviders,
+        });
 
-        fireEvent.click(screen.getByRole('button', { name: 'Import a workspace' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Import a workspace' }));
+            await Promise.resolve();
+        });
 
-        expect(screen.getByRole('dialog', { name: 'Import a document' })).toBeVisible();
+        expect(screen.getByRole('dialog', { name: 'Import' })).toBeVisible();
     });
 
-    it('is an icon on the collection scope, and it opens the same dialog', () => {
+    it('is an icon on the collection scope, and it opens the same dialog', async () => {
         shellStore.getState().setActiveWorkspace('personal');
-        render(
-            <ImportDialogAction
-                formats={[{ label: 'AsyncAPI', hint: '2.x or 3.x', input: 'files' }]}
-                onImported={vi.fn()}
-                scope="collection"
-            />,
-            { wrapper: AppProviders },
-        );
+        render(<ImportDialogAction formats={['AsyncAPI']} scope="collection" />, {
+            wrapper: AppProviders,
+        });
 
-        fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
+            await Promise.resolve();
+        });
 
-        expect(screen.getByRole('dialog', { name: 'Import a document' })).toBeVisible();
+        expect(screen.getByRole('dialog', { name: 'Import' })).toBeVisible();
     });
 
     it('paints nothing when the app offers no format', () => {
-        render(<ImportDialogAction formats={[]} onImported={vi.fn()} scope="workspace" />, {
+        render(<ImportDialogAction formats={[]} scope="workspace" />, {
             wrapper: AppProviders,
         });
 

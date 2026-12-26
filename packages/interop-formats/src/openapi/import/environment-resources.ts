@@ -1,13 +1,13 @@
 import {
+    authNamed,
     environmentFingerprint,
     type ImportResource,
     type InteropDocument,
     type InteropServer,
+    slugFor,
 } from '@mandor/interop-core';
 import type { Variable } from '@mandor/schema';
 
-import { authOfScheme } from './auth-of-scheme.js';
-import { routeOf } from './route-of.js';
 import { workspaceAuthOf } from './workspace-auth.js';
 
 const NO_SERVER: InteropServer = {
@@ -30,7 +30,7 @@ export function environmentResourcesOf(document: InteropDocument): ImportResourc
     const routes: string[] = [];
 
     return servers.map((server) => {
-        const route = routeOf(server.name, routes);
+        const route = slugFor(server.name, routes, 'environment');
         const variables = variablesOf(server, asked);
 
         routes.push(route);
@@ -72,7 +72,7 @@ function authVariablesOf(document: InteropDocument): string[] {
     const first = workspaceAuthOf(document);
     const mappings = [
         ...(first === undefined ? [] : [first.mapping]),
-        ...Object.values(document.security).map(authOfScheme),
+        ...Object.keys(document.security).map((name) => authNamed(name, document.security)),
     ];
 
     return mappings.flatMap((mapping) => ('variables' in mapping ? mapping.variables : []));

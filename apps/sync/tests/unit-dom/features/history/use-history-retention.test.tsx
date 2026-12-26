@@ -17,7 +17,11 @@ describe('what main keeps of the history (useHistoryRetention)', () => {
 
         window.localStorage.setItem(
             'mandor.preferences',
-            JSON.stringify({ 'history.maxAgeDays': '365', 'history.maxEntries': '5000' }),
+            JSON.stringify({
+                'history.maxAgeDays': '365',
+                'history.maxBodyMb': '5120',
+                'history.maxEntries': '5000',
+            }),
         );
         renderHook(
             () => {
@@ -27,6 +31,10 @@ describe('what main keeps of the history (useHistoryRetention)', () => {
         );
 
         expect(configure).toHaveBeenCalledTimes(1);
-        expect(configure).toHaveBeenCalledWith({ maxAgeDays: 365, maxEntries: 5000 });
+        expect(configure).toHaveBeenCalledWith({
+            maxAgeDays: 365,
+            maxBodyMb: 5120,
+            maxEntries: 5000,
+        });
     });
 });

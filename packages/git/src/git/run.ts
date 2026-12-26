@@ -86,11 +86,13 @@ export async function runText(args: string[], root: string): Promise<string> {
 }
 
 /**
- * The variables Mandor itself puts in the environment of a call that crosses the network:
- * the guarantee that git never prompts, and the header that carries a token.
+ * The variables Mandor itself puts in the environment of a call that crosses the network: the
+ * guarantee that git never prompts, by the terminal or by an asker, which it only ever empties,
+ * and the header that carries a token.
  */
 const NETWORK_KEYS = [
     'GIT_TERMINAL_PROMPT',
+    'GIT_ASKPASS',
     'GIT_CONFIG_COUNT',
     'GIT_CONFIG_KEY_0',
     'GIT_CONFIG_VALUE_0',

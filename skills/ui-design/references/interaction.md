@@ -99,20 +99,28 @@ motivo → popover anclado o pestaña.
 
 Dos canales, y ninguno más:
 
-| Canal    | Para                                                      | Dónde                                      |
-| -------- | --------------------------------------------------------- | ------------------------------------------ |
-| Aviso    | lo efímero: guardado, copiado, fallo de una acción        | flotante, abajo a la derecha               |
-| Registro | lo permanente y copiable: lo que hizo la red o el proceso | una entrada en la tarjeta de lo que vuelve |
+| Canal    | Para                                                      | Dónde                                       |
+| -------- | --------------------------------------------------------- | ------------------------------------------- |
+| Aviso    | lo efímero: guardado, copiado, fallo de una acción        | flotante, en la esquina que elija quien usa |
+| Registro | lo permanente y copiable: lo que hizo la red o el proceso | una entrada en la tarjeta de lo que vuelve  |
 
-**El aviso es una tarjeta flotante** de 380 px: insignia de tono a la izquierda con su icono,
-título y una línea de detalle, como mucho **una** acción (botón secundario, nunca un enlace) y el
-cierre.
+**El aviso tiene una sola forma**, flotando y en la lista de la campana: icono de 16 en el color
+de su tono, sin caja; título normal; detalle en gris; `×N` tras el título; como mucho **una**
+acción (botón secundario pequeño, nunca un enlace ni bajo el texto) y el cierre, los dos en la
+línea del título. Icono, primera línea, acción y cierre comparten centro; un aviso de una línea
+mide lo que una cabecera (40). Flotando corta el título a dos líneas y el detalle a tres; la lista
+los enseña enteros y termina con la hora.
 
-- **Pila**: se ve el más reciente; los anteriores asoman detrás, más pequeños y más arriba, dos
-  como mucho. Al apuntar o con el foco dentro, la pila se abre y los tiempos se detienen.
-- Un aviso igual al visible no apila otro: suma un contador `×N` junto al título.
+- **Flotante**: 380 de ancho, superficie, borde, radio y sombra de menú; a 8 del borde de la
+  ventana y de la barra de título o de estado, que nunca tapa.
+- **Pila**: columna simple, 8 entre avisos, tres como mucho, el nuevo del lado de la esquina. El
+  cuarto saca al más viejo. Con el puntero o el foco dentro, los tiempos se detienen.
+- **Movimiento**: entra con fundido y 8 desde su borde lateral, sale con fundido. Deslizar hacia
+  ese borde lo cierra.
+- Con la lista de la campana abierta no hay flotantes: lo nuevo entra en la lista.
+- Un aviso igual al visible no apila otro: suma al contador.
 - El de error no se cierra solo; los demás, a los pocos segundos.
-- Se anuncian con `status`, sin robar el foco.
+- Se anuncian con `status`, sin robar el foco; el de error, de inmediato.
 - Todo error de conexión es una entrada del registro: resolución, TLS, rechazo, tiempo agotado,
   cierre anómalo, reintentos agotados.
 - Sin banner, sin alerta dentro de una tarjeta, sin texto rojo bajo un campo, sin franja sobre el

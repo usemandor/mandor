@@ -2,6 +2,7 @@ import { responseCookieSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { plainWordOf } from '../format/media-type-of.js';
+import { isUnreadableSchema } from '../format/parsed-schema.js';
 import { saysCookie } from '../format/set-cookie.js';
 import type { OutlineLoss } from './outline-kind.js';
 
@@ -35,6 +36,7 @@ const REQUEST_DETAILS = [
     'pathParamDescription',
     'pathParamOff',
     'rowsOnOff',
+    'schemaUnreadable',
 ] as const;
 
 type RequestDetail = (typeof REQUEST_DETAILS)[number];
@@ -96,15 +98,17 @@ const exampleSchema = z
             .catch([]),
         headers: z.array(z.unknown()).default([]).catch([]),
         request: z.record(z.string(), z.unknown()).default({}).catch({}),
+        schema: text,
     })
-    .catch({ contentType: '', cookies: [], headers: [], request: {} })
-    .transform(({ contentType, cookies, headers, request }) => ({
+    .catch({ contentType: '', cookies: [], headers: [], request: {}, schema: '' })
+    .transform(({ contentType, cookies, headers, request, schema }) => ({
         contentType,
         cookies,
         headers,
         said: saidOf(headers),
         overrides: request,
         request: partsSchema.catch(NO_PARTS).parse(request),
+        schema,
     }));
 
 /** A header of an answer as a name and a value; one that is no pair says nothing. */
@@ -130,6 +134,7 @@ function isSaid(cookie: unknown, lines: readonly string[]): boolean {
 
 const requestSchema = z
     .object({
+        bodySchema: text,
         schema: text,
         examples: z.array(exampleSchema).default([]).catch([]),
     })
@@ -163,6 +168,13 @@ function hasFieldDetails(field: Line): boolean {
         !field.enabled ||
         field.kind === 'file'
     );
+}
+
+/** Every JSON Schema the request keeps as text: of its body, of its answers and of its rows. */
+function schemaTextsOf(held: Held): string[] {
+    const rows = partsOf(held).flatMap(linesOf);
+
+    return [held.bodySchema, ...[...held.examples, ...rows].map(({ schema }) => schema)];
 }
 
 /** One test per detail: whether the request holds it. */
@@ -211,6 +223,7 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
         [...held.query, ...held.headers].some(
             ({ enabled, required }) => enabled !== (required === true),
         ),
+    schemaUnreadable: (held) => schemaTextsOf(held).some(isUnreadableSchema),
 };
 
 /** What the format says of the details of a row: by what it says of schemas, and of each detail. */

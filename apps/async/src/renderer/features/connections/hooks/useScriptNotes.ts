@@ -1,6 +1,7 @@
 import { envStore } from '@mandor/env';
 import { useMessages, useScriptWords } from '@mandor/i18n';
 import type { WsScriptNote } from '@mandor/ipc';
+import type { Connection } from '@mandor/schema';
 import { consoleWritesOf, shellStore, writeConsole } from '@mandor/shell';
 import { useEffect, useEffectEvent } from 'react';
 
@@ -12,6 +13,7 @@ import { selectConnections } from '../selectors.js';
 import { connectionScriptEntry } from '../lib/connection-script-entry.js';
 import { openConnectionResource } from '../lib/open-connection-resource.js';
 import { scriptNoteLines } from '../lib/script-note-lines.js';
+import { socketEnvironmentId } from '../lib/socket-environment-id.js';
 
 function connectionOf(connectionId: string) {
     return selectConnections(connectionsStore.getState()).find((each) => each.id === connectionId);
@@ -27,12 +29,18 @@ function markTimeline(note: WsScriptNote): void {
     }
 }
 
-/** What the scripts set, shown in the environment the connection resolves against. */
-function showVariables(note: WsScriptNote, environmentId: string | null): void {
+/** What the scripts set, shown in the environment the socket of the connection resolves with. */
+function showVariables(note: WsScriptNote, connection: Connection): void {
     const workspaceId = shellStore.getState().activeWorkspaceId;
 
     if (workspaceId !== null && note.variables.length > 0) {
-        envStore.getState().showScriptVariables(workspaceId, environmentId, note.variables);
+        envStore
+            .getState()
+            .showScriptVariables(
+                workspaceId,
+                socketEnvironmentId(workspaceId, connection),
+                note.variables,
+            );
     }
 }
 
@@ -54,7 +62,7 @@ export function useScriptNotes(): void {
             return;
         }
 
-        showVariables(note, connection.environmentId);
+        showVariables(note, connection);
 
         const lines = scriptNoteLines(note, labels, words);
         const event = scriptEventWords(note.event, labels);

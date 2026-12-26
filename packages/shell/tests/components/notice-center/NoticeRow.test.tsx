@@ -1,5 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { TooltipProvider } from '@mandor/ui';
+import { byPart } from '@mandor/ui/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -57,6 +58,33 @@ describe('a row of the notice centre', () => {
         expect(screen.getByText('×3')).toBeVisible();
         expect(screen.getByText('El disco está lleno')).toBeVisible();
         expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+
+    /** The same shape as a floating notice, with the age closing the text. */
+    it('wears the shape of a notice, the age last in grey and the action beside the title', () => {
+        draw(notice({ action: { label: 'Reintentar', onSelect: vi.fn() }, detail: 'Lleno' }));
+
+        const text = byPart('notice-text');
+
+        expect(text.lastElementChild).toBe(byPart('notice-time'));
+        expect(byPart('notice-time')).toHaveClass('text-text-secondary');
+        expect(text).not.toContainElement(screen.getByRole('button', { name: 'Reintentar' }));
+        expect(screen.getByRole('button', { name: 'Reintentar' })).toHaveAttribute(
+            'data-variant',
+            'secondary',
+        );
+    });
+
+    /** The floating one cuts them; this is where the rest of the message is read. */
+    it('shows a long title and a long detail whole', () => {
+        const title = 'No se pudo leer '.repeat(20).trim();
+        const detail = 'pedidos.request.yaml '.repeat(20).trim();
+
+        draw(notice({ detail, title }));
+
+        expect(byPart('notice-title')).toHaveTextContent(title);
+        expect(byPart('notice-detail')).toHaveTextContent(detail);
+        expect(byPart('notice-text').innerHTML).not.toMatch(/line-clamp|truncate/u);
     });
 
     it('is told apart by its tone', () => {

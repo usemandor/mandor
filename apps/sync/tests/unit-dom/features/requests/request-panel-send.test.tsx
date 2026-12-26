@@ -194,9 +194,11 @@ describe('sending from the panel of a request', () => {
 
         await screen.findByRole('button', { name: 'Send' });
 
-        expect(
-            screen.getByRole('separator', { name: 'Resize the request and its response' }),
-        ).toBeVisible();
+        const line = screen.getByRole('separator', { name: 'Resize the request and its response' });
+
+        expect(line).toBeVisible();
+        // Half each until the line is dragged, the same as in Realtime.
+        expect(line).toHaveAttribute('aria-valuenow', '50');
         expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
     });
 });

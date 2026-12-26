@@ -34,6 +34,11 @@ async function exportPicked(page: Page, file: string): Promise<string> {
 
     const tree = page.locator('[data-part="choice-tree"]');
 
+    // What a collection takes along starts folded.
+    for (const name of ['Servers', 'Docs']) {
+        await tree.getByRole('treeitem', { exact: true, name }).click();
+    }
+
     for (const name of ['Producción', 'Primeros pasos']) {
         await tree.getByRole('treeitem', { name }).getByRole('checkbox').click();
     }

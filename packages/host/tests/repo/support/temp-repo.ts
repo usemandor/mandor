@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach } from 'vitest';
 
+import { flushCommits, forgetCommits } from '../../../src/repo/commit-scheduler.js';
 import { copiedRepo } from '../../support/copied-repo.js';
 
 const exec = promisify(execFile);
@@ -24,7 +25,12 @@ export type TempRepo = {
     dirty: () => Promise<string>;
     /** Paths the newest commit touched. */
     lastFiles: () => Promise<string[]>;
+    /** Paths one commit touched. */
+    filesOf: (commit: string) => Promise<string[]>;
 };
+
+/** The folder beside the repo that is no repo yet. */
+const PLAIN = 'plain';
 
 /** Points git at configuration files that do not exist, beside `dir`. */
 function isolated(dir: string): void {
@@ -32,6 +38,16 @@ function isolated(dir: string): void {
     // their own configuration files.
     process.env['GIT_CONFIG_GLOBAL'] = join(dir, 'no-global-config');
     process.env['GIT_CONFIG_SYSTEM'] = join(dir, 'no-system-config');
+}
+
+/**
+ * Leaves nothing of a folder about to go in the scheduler: a commit it still waits for, or one
+ * git refused and is tried again, would fail in the middle of the next test file.
+ */
+async function letGoOfCommits(folder: string): Promise<void> {
+    forgetCommits(folder);
+    await flushCommits(folder);
+    forgetCommits(folder);
 }
 
 /**
@@ -53,6 +69,10 @@ export function tempRepo(): TempRepo {
         return stdout.split('\n').filter((line) => line !== '');
     }
 
+    function filesOf(commit: string): Promise<string[]> {
+        return git(['show', '--name-only', '--pretty=format:', commit]);
+    }
+
     beforeEach(async () => {
         base = await mkdtemp(join(tmpdir(), 'mandor-turn-'));
         root = await freshRepo(join(base, 'work'));
@@ -62,6 +82,8 @@ export function tempRepo(): TempRepo {
     // On Windows a git that just exited, or the scanner of the system, can still hold the folder
     // for a moment: the removal answers EBUSY and is tried again, as a person would.
     afterEach(async () => {
+        await letGoOfCommits(root);
+        await letGoOfCommits(join(base, PLAIN));
         await rm(base, { recursive: true, force: true, maxRetries: 10 });
     });
 
@@ -71,7 +93,8 @@ export function tempRepo(): TempRepo {
         subjects: () => git(['log', '--pretty=%s']),
         // Without a lock: a commit on its way must not be refused because a test was looking.
         dirty: async () => (await git(['--no-optional-locks', 'status', '--porcelain'])).join('\n'),
-        lastFiles: () => git(['show', '--name-only', '--pretty=format:']),
+        lastFiles: () => filesOf('HEAD'),
+        filesOf,
     };
 }
 
@@ -85,7 +108,7 @@ export function runtimeOrigin(repo: TempRepo): { root: string; id: string; userD
 
 /** A folder beside the repo that is no repo yet: git refuses a commit that asks for it. */
 export async function plainFolder(repo: TempRepo): Promise<string> {
-    const folder = join(repo.root(), '..', 'plain');
+    const folder = join(repo.root(), '..', PLAIN);
 
     await mkdir(folder);
     await writeFile(join(folder, 'a.yaml'), 'one\n', 'utf8');

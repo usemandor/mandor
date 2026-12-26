@@ -1,4 +1,4 @@
-import type { InteropDocument } from '@mandor/interop-core';
+import { type InteropDocument, nameOr } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
 import type { PostmanEnvironment } from '../document/postman-environment-schema.js';
@@ -6,7 +6,7 @@ import { variableOf } from './variable-of.js';
 
 /** The name of the document: globals take a fixed one, an environment keeps its own. */
 const NAMES: Record<'environment' | 'globals', (environment: PostmanEnvironment) => string> = {
-    environment: (environment) => environment.name,
+    environment: (environment) => nameOr(environment.name, 'Environment'),
     globals: () => 'globals',
 };
 

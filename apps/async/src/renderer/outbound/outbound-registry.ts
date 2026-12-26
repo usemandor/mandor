@@ -4,7 +4,11 @@ let registered: OutboundPort | null = null;
 
 const listeners = new Set<() => void>();
 
+let revision = 0;
+
 function tellListeners(): void {
+    revision += 1;
+
     for (const listener of listeners) {
         listener();
     }
@@ -31,6 +35,11 @@ export function registerOutboundPort(port: OutboundPort): () => void {
 /** The port, or nothing when no feature in this app knows how to put a frame on a wire. */
 export function outboundPort(): OutboundPort | null {
     return registered;
+}
+
+/** A number that moves with every change, for a view that reads the port as it draws. */
+export function outboundRevision(): number {
+    return revision;
 }
 
 /**

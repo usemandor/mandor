@@ -2,8 +2,6 @@ import {
     isScalarType,
     isSpecifiedScalarType,
     Kind,
-    parse,
-    type DefinitionNode,
     type GraphQLSchema,
     type OperationDefinitionNode,
     type VariableDefinitionNode,
@@ -14,38 +12,13 @@ import {
     type JSONSchema6,
 } from 'graphql-language-service';
 
-import { summaryOf } from '../document/operations-of.js';
-import { chosenOf, sentNameOf } from '../request/operation-to-run.js';
+import { runningOperation } from '../request/running-operation.js';
 
 /** What a custom scalar takes is the server's to decide, so any JSON value may be one. */
 const ANY_VALUE: JSONSchema6 = { type: ['string', 'number', 'boolean', 'object', 'array'] };
 
 /** GraphQL reads an integer written for an ID as its string, so a server takes both. */
 const ID_VALUE: JSONSchema6 = { type: ['string', 'integer'] };
-
-function isOperation(definition: DefinitionNode): definition is OperationDefinitionNode {
-    return definition.kind === 'OperationDefinition';
-}
-
-/**
- * The operation a send of the document runs, chosen by the same rule as its name: the chosen one,
- * the only one, or the first named of several. A document that does not parse has none.
- */
-function runningOperation(
-    query: string,
-    chosen: string | undefined,
-): OperationDefinitionNode | undefined {
-    try {
-        const nodes = parse(query).definitions.filter(isOperation);
-        const operations = nodes.map(summaryOf);
-        const running = chosenOf(operations, sentNameOf(operations, chosen ?? ''));
-
-        return running === undefined ? undefined : nodes[operations.indexOf(running)];
-    } catch {
-        // The query editor already marks where the document breaks; its variables wait for it.
-        return undefined;
-    }
-}
 
 /** The scalars the schema reads more widely than the language service does by default. */
 function scalarSchemasOf(schema: GraphQLSchema): Record<string, JSONSchema6> {

@@ -70,4 +70,19 @@ describe('painting the segments of a field', () => {
 
         expect(node.childNodes.length).toBe(0);
     });
+
+    /** The history of what was typed lives in the nodes: replacing them leaves Ctrl+Z with nothing. */
+    it('leaves the nodes that already read as the segments say', () => {
+        const node = painted([{ text: 'wss://' }, { text: '{{host}}', tone: 'resolved' }]);
+        const [text, token] = node.childNodes;
+
+        paintSegments(node, [{ text: 'wss://' }, { text: '{{host}}', tone: 'resolved' }]);
+
+        expect(node.childNodes[0]).toBe(text);
+        expect(node.childNodes[1]).toBe(token);
+
+        paintSegments(node, [{ text: 'wss://' }, { text: '{{host}}', tone: 'missing' }]);
+
+        expect(node.querySelector('span')?.dataset['tone']).toBe('missing');
+    });
 });

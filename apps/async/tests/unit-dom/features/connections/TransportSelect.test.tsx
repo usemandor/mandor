@@ -1,6 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { TooltipProvider } from '@mandor/ui';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TransportSelect } from '../../../../src/renderer/features/connections/components/panel/TransportSelect.js';
@@ -10,7 +10,7 @@ afterEach(cleanup);
 function draw(value: 'graphql' | 'socketio' | 'websocket', onChange = vi.fn()) {
     render(
         <MessagesProvider preferences={{ language: 'en' }}>
-            <TooltipProvider>
+            <TooltipProvider delayDuration={0}>
                 <TransportSelect onChange={onChange} value={value} />
             </TooltipProvider>
         </MessagesProvider>,
@@ -24,27 +24,42 @@ function openList(name: string): void {
 }
 
 describe('the transport of the bar', () => {
-    it('says the transport the connection speaks, by its name', () => {
+    /** The mark is all the bar draws; the name is read, not seen. */
+    it('shows only its mark and is named after the transport the connection speaks', async () => {
         draw('graphql');
 
-        expect(screen.getByRole('button', { name: 'Transport GraphQL' })).toBeVisible();
+        const trigger = screen.getByRole('button', { name: 'Connection type: GraphQL' });
+
+        expect(trigger).toHaveTextContent('');
+        expect(trigger.querySelector('[data-part="transport-logo"]')).not.toBeNull();
+
+        act(() => {
+            trigger.focus();
+        });
+
+        await expect(screen.findByRole('tooltip')).resolves.toHaveTextContent(
+            'Connection type: GraphQL',
+        );
     });
 
     it('offers the three transports, whichever one is in use', () => {
         draw('socketio');
-        openList('Transport Socket.IO');
+        openList('Connection type: Socket.IO');
 
         expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
             'WebSocket',
             'Socket.IO',
             'GraphQL',
         ]);
+        expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
+            'data-fit-trigger',
+        );
     });
 
     it('hands over the transport that was chosen', () => {
         const onChange = draw('websocket');
 
-        openList('Transport WebSocket');
+        openList('Connection type: WebSocket');
         fireEvent.click(screen.getByRole('menuitem', { name: 'GraphQL' }));
 
         expect(onChange).toHaveBeenCalledWith('graphql');

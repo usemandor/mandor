@@ -5,6 +5,7 @@ import {
     messageItemSchema,
     operationItemSchema,
     requestItemSchema,
+    socketIoMessageItemSchema,
     type WorkspaceKind,
     workspaceBundleSchema,
 } from '@mandor/schema';
@@ -59,7 +60,11 @@ const SAMPLES: readonly AppSample[] = [
     {
         app: 'async',
         data: FULL_ASYNC_WORKSPACE,
-        itemSchemas: { message: messageItemSchema, operation: operationItemSchema },
+        itemSchemas: {
+            message: messageItemSchema,
+            socketio: socketIoMessageItemSchema,
+            operation: operationItemSchema,
+        },
         exempt: [
             ...EXEMPT_EVERYWHERE,
             // The claim of the import that wrote a connection: the bundle never carries it.

@@ -163,18 +163,25 @@ describe('how a dialog moves and where its parts sit', () => {
     });
 
     /**
-     * The title, the way out and the first section stand on one line, and that line is the
-     * middle of a band. Each offset is worked out from the heights of the scale, so changing a
-     * height moves all three together instead of leaving one of them a few pixels off.
+     * The letters of the title start as far from the top as from the side, and the way out and the
+     * first section stand on its line. Each offset is worked out from the heights of the scale, so
+     * changing a height moves all three together instead of leaving one of them a few pixels off.
      */
     it('derives where the title, the way out and the first section stand', async () => {
         const runtime = await cssOf('runtime.css');
-        const middle = (height: string): string =>
-            `calc((var(--mandor-height-header) - var(--mandor-${height})) / 2)`;
+        const onTheLine = (height: string): string =>
+            `calc(var(--dialog-first-line) - var(--mandor-${height}) / 2)`;
 
-        expect(ruleFor(runtime, "[data-part='dialog-header']")).toContain(middle('text-lg-line'));
-        expect(ruleFor(runtime, "[data-part='dialog-close']")).toContain(middle('height-control'));
-        expect(ruleFor(runtime, "[data-part='dialog-nav']")).toContain(middle('height-row'));
+        expect(ruleFor(runtime, "[data-part='dialog']")).toContain(
+            '--dialog-first-line: calc(var(--mandor-pad-inline-dialog) + var(--mandor-text-lg-size) / 2);',
+        );
+        expect(ruleFor(runtime, "[data-part='dialog-header']")).toContain(
+            onTheLine('text-lg-line'),
+        );
+        expect(ruleFor(runtime, "[data-part='dialog-close']")).toContain(
+            onTheLine('height-control'),
+        );
+        expect(ruleFor(runtime, "[data-part='dialog-nav']")).toContain(onTheLine('height-row'));
     });
 
     it('names the areas of a dialog once, and seats every part in its own', async () => {

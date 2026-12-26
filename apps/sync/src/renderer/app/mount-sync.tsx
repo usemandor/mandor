@@ -11,7 +11,7 @@ import {
     saveOnClose,
     watchRendererFaults,
 } from '@mandor/shell';
-import { signCreatedStyles, warmEditorWhenIdle } from '@mandor/ui';
+import { markPointing, signCreatedStyles, warmEditorWhenIdle } from '@mandor/ui';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -29,6 +29,8 @@ signCreatedStyles();
 
 // Before anything can fail: what React and the window leave uncaught ends in the log.
 const stopFaults = watchRendererFaults(window);
+
+const stopPointing = markPointing();
 
 const stopLoose = registerLooseRequests();
 const stopCommands = registerShellCommands();
@@ -53,6 +55,7 @@ warmEditorWhenIdle();
 if (import.meta.hot !== undefined) {
     import.meta.hot.dispose(() => {
         stopFaults();
+        stopPointing();
         stopSaving();
         stopCommands();
         stopLoose();

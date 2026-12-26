@@ -87,7 +87,7 @@ function ExampleCode({ code, node }: { code: string | undefined; node: Collectio
         return leaf.exampleMark;
     }
 
-    return <span className="text-2xs text-text-tertiary tabular-nums">{code ?? ''}</span>;
+    return <span className="text-2xs text-text-secondary tabular-nums">{code ?? ''}</span>;
 }
 
 function ExampleName({ example, node, workspaceId }: ExamplePartProps) {

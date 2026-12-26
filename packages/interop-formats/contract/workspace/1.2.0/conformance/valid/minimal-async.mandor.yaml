@@ -1,0 +1,5 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: Minimal

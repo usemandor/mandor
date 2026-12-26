@@ -11,6 +11,7 @@ import {
     TabsPanel,
     TabsStrip,
     TabsTab,
+    offWhenBlank,
     schemaLintOf,
     type CodeEditorHandle,
     type EditorLanguage,
@@ -136,7 +137,11 @@ export function ExampleResponse({
                                 value={bodyShownOf(example.body, language)}
                             />
                             <EditorRail label={words('rail')}>
-                                <BodyFormat editor={editor} language={language} />
+                                <BodyFormat
+                                    editor={editor}
+                                    language={language}
+                                    text={example.body}
+                                />
                             </EditorRail>
                         </EditorRailFrame>
                     </TabsPanel>
@@ -183,10 +188,11 @@ export function ExampleResponse({
 type BodyFormatProps = {
     editor: RefObject<CodeEditorHandle | null>;
     language: EditorLanguage;
+    text: string;
 };
 
 /** Lays the text of the body out as its language does; a plain text has no layout. */
-function BodyFormat({ editor, language }: BodyFormatProps) {
+function BodyFormat({ editor, language, text }: BodyFormatProps) {
     const words = useMessages('editor');
 
     if (language === 'plaintext') {
@@ -197,6 +203,7 @@ function BodyFormat({ editor, language }: BodyFormatProps) {
         <EditorRailButton
             icon="format"
             label={words('format')}
+            off={offWhenBlank(text, words('formatOffBlank'))}
             onClick={() => {
                 // The layout is the editor's to run; the rail never waits for it.
                 fireAndForget(editor.current?.run('format'));

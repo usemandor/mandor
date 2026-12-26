@@ -62,6 +62,7 @@ describe('a section of the settings declared in the tree', () => {
             'General',
             'Themes',
             'Keyboard shortcuts',
+            'Limits',
             'Scripts',
             'Proxy',
             'Certificates',
@@ -73,7 +74,7 @@ describe('a section of the settings declared in the tree', () => {
 
         view.rerender(settings(null));
 
-        expect(screen.getAllByRole('option')).toHaveLength(8);
+        expect(screen.getAllByRole('option')).toHaveLength(9);
     });
 
     it('is one section however many times it draws', () => {

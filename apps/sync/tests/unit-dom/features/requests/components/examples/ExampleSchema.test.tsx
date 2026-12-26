@@ -108,4 +108,17 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
             expect.stringContaining('"unevaluatedProperties": false'),
         );
     });
+
+    it('keeps the way to write it again off while the body gives nothing to write it from', () => {
+        const { onGenerate } = draw({
+            generateOff: 'The body has errors',
+            text: '{"type":"object"}',
+        });
+        const regenerate = screen.getByRole('button', { name: 'Regenerate from the body' });
+
+        fireEvent.click(regenerate);
+
+        expect(regenerate).toHaveAttribute('aria-disabled', 'true');
+        expect(onGenerate).not.toHaveBeenCalled();
+    });
 });

@@ -14,19 +14,19 @@ type TabItem = {
     item: Extract<CollectionNode, { kind: 'item' }> | undefined;
     /** The declared kind of that item; nothing for a kind this window does not draw. */
     leaf: ItemLeaf | undefined;
-    /** The name the node had, for the page that says its kind is unknown. */
-    name: string | undefined;
+    /** Whether the tree of its workspace landed, so that a missing item is one that is gone. */
+    read: boolean;
     resource: string;
 };
 
 /** The item a tab of the collection is open on, read off the tree, with the kind that draws it. */
 export function useTabItem(): TabItem {
     const { resource } = useTab();
-    const node = useStore(collectionStore, (state) =>
-        nodeAt(state.nodes, itemPartsOf(resource)?.path ?? ''),
-    );
+    const parts = itemPartsOf(resource);
+    const node = useStore(collectionStore, (state) => nodeAt(state.nodes, parts?.path ?? ''));
+    const read = useStore(collectionStore, (state) => state.treeOf === parts?.workspaceId);
     const item = node === null || isGroup(node) ? undefined : node;
     const leaf = useItemLeaf(item?.itemKind);
 
-    return { item, leaf, name: node?.name, resource };
+    return { item, leaf, read, resource };
 }

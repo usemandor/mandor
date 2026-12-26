@@ -109,8 +109,11 @@ describe('documentsOf', () => {
         });
     });
 
-    it('writes nothing for a workspace that holds neither a collection nor an environment', () => {
-        expect(documentsOf(workspaceOf())).toEqual([]);
+    it('writes an empty collection for a workspace that holds nothing Bruno has a place for', () => {
+        const files = documentsOf(workspaceOf({ name: 'Solo mensajes' }));
+
+        expect(files.map((file) => file.path)).toEqual(['opencollection.yml']);
+        expect(files[0]?.document).toMatchObject({ info: { name: 'Solo mensajes' } });
     });
 
     it('puts the WebSocket connections of the workspace in the first collection only', () => {
@@ -147,8 +150,10 @@ describe('documentsOf', () => {
         expect(files[0]?.document).toMatchObject({ info: { name: 'Solo canales' } });
     });
 
-    it('writes nothing for a workspace whose only connections are not WebSocket', () => {
-        expect(documentsOf(workspaceOf({ connections: [EVENTS] }))).toEqual([]);
+    it('leaves out a connection that is not WebSocket', () => {
+        const files = documentsOf(workspaceOf({ connections: [EVENTS] }));
+
+        expect(files.map((file) => file.path)).toEqual(['opencollection.yml']);
     });
 
     it('writes the messages of any collection inside the connection that keeps them', () => {

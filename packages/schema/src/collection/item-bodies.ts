@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { messageItemSchema } from '../message/message-item-schema.js';
+import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
+import { socketIoMessageItemSchema } from '../message/socketio-message-item-schema.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { operationItemSchema } from '../operation/operation-item-schema.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
@@ -51,6 +53,7 @@ export const itemBodySchemas = {
         .omit({ name: true })
         .extend(writtenSettings),
     [MESSAGE_ITEM_KIND]: messageItemSchema.omit({ name: true }),
+    [SOCKETIO_MESSAGE_ITEM_KIND]: socketIoMessageItemSchema.omit({ name: true }),
     [OPERATION_ITEM_KIND]: operationItemSchema.omit({ name: true }),
 };
 

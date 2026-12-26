@@ -1,6 +1,6 @@
 import { shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ImportDialogAction } from '../../src/import/components/dialog/ImportDialogAction.js';
 import { useImportDialog } from '../../src/import/hooks/useImportDialog.js';
@@ -28,22 +28,21 @@ afterEach(() => {
 });
 
 describe('what the app draws in the import (import-dialog-context)', () => {
-    it('stands above the dropzone and closes the import it sits in', () => {
+    it('stands above the dropzone and closes the import it sits in', async () => {
         render(
-            <ImportDialogAction
-                formats={[{ label: 'OpenAPI', hint: '3.x', input: 'files' }]}
-                onImported={vi.fn()}
-                scope="collection"
-            >
+            <ImportDialogAction formats={['OpenAPI']} scope="collection">
                 <PasteInstead />
             </ImportDialogAction>,
             { wrapper: AppProviders },
         );
 
-        fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Import a document' }));
+            await Promise.resolve();
+        });
         fireEvent.click(screen.getByRole('button', { name: 'Paste instead' }));
 
-        expect(screen.queryByRole('dialog', { name: 'Import a document' })).toBeNull();
+        expect(screen.queryByRole('dialog', { name: 'Import' })).toBeNull();
     });
 
     it('is read only inside the import', () => {

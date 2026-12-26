@@ -7,6 +7,9 @@ import { z } from 'zod';
 export const errorCodeSchema = z.enum([
     'fs-read',
     'fs-write',
+    'fs-permission',
+    'fs-full',
+    'export-running',
     'git-missing',
     'git-not-a-repo',
     'git-failed',
@@ -53,6 +56,9 @@ export const errorCodeSchema = z.enum([
     'request-closed-unsure',
     'request-timeout-unsure',
     'request-invalid',
+    'request-no-url',
+    'request-url',
+    'request-path-param',
     'network-file',
     'network-proxy',
     'graphql-introspection',
@@ -71,11 +77,7 @@ export const errorCodeSchema = z.enum([
     'not-found',
     'conflict-open',
     'bad-request',
-    'import-format-unknown',
-    'import-other-app',
     'format-newer',
-    'import-cancelled',
-    'import-too-large',
     'unknown',
 ]);
 

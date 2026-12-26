@@ -1,53 +1,9 @@
-import { EventEmitter } from 'node:events';
-
-import {
-    SCRIPT_LIMITS,
-    type ScriptRunInput,
-    type ScriptRunOutput,
-    type WorkerMessage,
-} from '@mandor/script';
+import type { ScriptRunOutput } from '@mandor/script';
 import type { Engine } from '@mandor/script/engine';
 import { describe, expect, it, vi } from 'vitest';
 
-import { serveScripts, type ScriptPort } from '../../src/script/serve-scripts.js';
-
-// `posted` leaves out the `started` that begins each run; `all` keeps it.
-function newPort() {
-    const events = new EventEmitter();
-    const all: WorkerMessage[] = [];
-    const posted: WorkerMessage[] = [];
-    const port: ScriptPort = {
-        on: (event, listener) => events.on(event, listener),
-        postMessage: (message) => {
-            all.push(message);
-
-            if (message.kind !== 'started') {
-                posted.push(message);
-            }
-        },
-    };
-
-    return { port, all, posted, receive: (value: unknown) => events.emit('message', value) };
-}
-
-function engineOf(runScript: Engine['runScript']): Promise<Engine> {
-    return Promise.resolve({ runScript });
-}
-
-const EMPTY: ScriptRunOutput = { effects: [], logs: [], tests: [] };
-
-/** A result that ends well with an output that holds only one line of console. */
-function saying(text: string): ReturnType<Engine['runScript']> {
-    return Promise.resolve({ ok: true, output: { ...EMPTY, logs: [{ level: 'log', text }] } });
-}
-
-const INPUT: ScriptRunInput = {
-    event: 'onBeforeRequest',
-    source: 'console.log(1)',
-    snapshot: { variables: [], info: { event: 'onBeforeRequest', name: 'a request' } },
-};
-
-const RUN = { kind: 'run', runId: 'r1', input: JSON.stringify(INPUT) } as const;
+import { serveScripts } from '../../src/script/serve-scripts.js';
+import { EMPTY, engineOf, INPUT, newPort, RUN, saying } from './fixtures/script-server.js';
 
 describe('serveScripts', () => {
     it('does nothing when there is no parent to answer', () => {
@@ -96,6 +52,32 @@ describe('serveScripts', () => {
         expect(run.mock.calls[0]?.[1]).toBeDefined();
     });
 
+    it('hands the engine the time main gave the run', async () => {
+        const { port, posted, receive } = newPort();
+        const run = vi.fn<Engine['runScript']>(() => Promise.resolve({ ok: true, output: EMPTY }));
+
+        serveScripts({ port, engine: engineOf(run) });
+        receive({ ...RUN, runMs: 30_000 });
+
+        await expect.poll(() => posted).toHaveLength(1);
+        expect(run.mock.calls[0]?.[2]).toBe(30_000);
+    });
+
+    /** Over 64 MiB of strings: what only an engine made with more memory holds. */
+    it.each([
+        ['done', { memoryBytes: 200 * 1024 * 1024 }],
+        ['failed', {}],
+    ])('ends a script that needs more memory as %s with the data %o', async (kind, data) => {
+        const { port, posted, receive } = newPort();
+        const source = `'x'.repeat(1 << 26).length;`;
+
+        serveScripts({ port, data, exit: vi.fn() });
+        receive({ ...RUN, input: JSON.stringify({ ...INPUT, source }) });
+
+        await expect.poll(() => posted, { timeout: 30_000 }).toHaveLength(1);
+        expect(posted[0]?.kind).toBe(kind);
+    });
+
     it.each([
         ['text that is no JSON', 'source'],
         ['JSON that is no input', '{"event":"nope"}'],
@@ -141,36 +123,23 @@ describe('serveScripts', () => {
         expect(exit).toHaveBeenCalledTimes(1);
     });
 
-    it('answers with an error, and does not send it, when the output passes the limit', async () => {
+    it('hands over the output of a run whose instance is spent, and ends the thread', async () => {
         const { port, posted, receive } = newPort();
-        // 3 bytes per character: fewer characters than the limit, more bytes.
-        const text = '€'.repeat(Math.ceil(SCRIPT_LIMITS.outputBytes / 3) + 1);
+        const exit = vi.fn();
+        const spent = { ok: true, output: EMPTY, fault: 'trap' } as const;
 
-        expect(text.length).toBeLessThan(SCRIPT_LIMITS.outputBytes);
-
-        serveScripts({ port, engine: engineOf(() => saying(text)) });
+        serveScripts({ port, exit, engine: engineOf(() => Promise.resolve(spent)) });
         receive(RUN);
 
-        await expect.poll(() => posted).toHaveLength(1);
-        expect(posted[0]).toMatchObject({ kind: 'failed', error: { errorName: 'OutputTooLarge' } });
-        expect(posted[0]).not.toHaveProperty('output');
-    });
-
-    it('takes an output of exactly the limit in bytes', async () => {
-        const { port, posted, receive } = newPort();
-        const bare = Buffer.byteLength(
-            JSON.stringify({ ...EMPTY, logs: [{ level: 'log', text: '' }] }),
-        );
-        const text = 'x'.repeat(SCRIPT_LIMITS.outputBytes - bare);
-
-        serveScripts({ port, engine: engineOf(() => saying(text)) });
-        receive(RUN);
-
-        await expect.poll(() => posted).toHaveLength(1);
-        expect(posted[0]).toHaveProperty('output');
-        expect(Buffer.byteLength((posted[0] as { output: string }).output)).toBe(
-            SCRIPT_LIMITS.outputBytes,
-        );
+        await expect
+            .poll(() => posted)
+            .toContainEqual({
+                kind: 'done',
+                runId: 'r1',
+                output: JSON.stringify(EMPTY),
+                fault: 'trap',
+            });
+        expect(exit).toHaveBeenCalledTimes(1);
     });
 
     it('answers a trap with a fault and ends the thread when the engine fails to start', async () => {

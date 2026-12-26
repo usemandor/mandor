@@ -11,32 +11,41 @@ type MediaEntry = [contentType: string, media: unknown];
  * with the schema of its media type. A lone `example` is named by the status, a named one by its
  * own name. A status that shows no example and has a schema gets one, made from the schema: the
  * schema lives in the example, and without one it would have nowhere to stay. A status with
- * neither adds nothing.
+ * neither adds nothing. What answers under `default` answers no status.
  */
 export function responsesOf(
     operation: Record<string, unknown>,
     document: Record<string, unknown>,
 ): InteropResponseExample[] {
-    return Object.entries(recordAt(operation, 'responses')).flatMap(([status, response]) => {
+    return Object.entries(recordAt(operation, 'responses')).flatMap(([key, response]) => {
         const content = Object.entries(recordAt(asRecord(response), 'content'));
         const shown = content.flatMap(([contentType, media]) =>
-            shownOf(status, contentType, asRecord(media)),
+            shownOf(key, contentType, asRecord(media)),
         );
 
-        return shown.length > 0 ? shown : madeUpOf(status, content, document);
+        return shown.length > 0 ? shown : madeUpOf(key, content, document);
     });
 }
 
+/** `default` is the key of what answers no status of its own. */
+function statusOf(key: string): string {
+    if (key === 'default') {
+        return '';
+    }
+
+    return key;
+}
+
 function shownOf(
-    status: string,
+    key: string,
     contentType: string,
     media: Record<string, unknown>,
 ): InteropResponseExample[] {
     const schema = schemaTextOf(media);
 
     return examplesOf(media).map(({ name, value }) => ({
-        name: name ?? status,
-        status,
+        name: name ?? key,
+        status: statusOf(key),
         contentType,
         body: exampleText(value),
         ...(schema !== undefined && { schema }),
@@ -51,9 +60,9 @@ function examplesOf(media: Record<string, unknown>): { name?: string; value: unk
     return media['example'] === undefined ? named : [{ value: media['example'] }];
 }
 
-/** The answer of the first media type with a schema, as the schema describes it; named by the status. */
+/** The answer of the first media type with a schema, as the schema describes it; named by its key. */
 function madeUpOf(
-    status: string,
+    key: string,
     content: readonly MediaEntry[],
     document: Record<string, unknown>,
 ): InteropResponseExample[] {
@@ -64,7 +73,7 @@ function madeUpOf(
         if (isRecord(schema) && text !== undefined) {
             const body = exampleText(sampleOf(schema, document));
 
-            return [{ name: status, status, contentType, body, schema: text }];
+            return [{ name: key, status: statusOf(key), contentType, body, schema: text }];
         }
     }
 

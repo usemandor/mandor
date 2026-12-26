@@ -56,6 +56,36 @@ describe('comparing two documents of the intermediate model', () => {
         ]);
     });
 
+    it('names how a message travels: its transport and its event', () => {
+        const operation: InteropOperation = {
+            name: 'avisar',
+            channel: 'avisos',
+            direction: 'outgoing',
+            transport: 'socketio',
+            event: 'aviso',
+            security: [],
+            extras: {},
+        };
+        const left = documentOf({ operations: [operation] });
+        const right = documentOf({
+            operations: [{ ...operation, event: undefined, transport: 'websocket' }],
+        });
+
+        expect(irDiff(left, right)).toEqual([
+            'operations.avisar.transport',
+            'operations.avisar.event',
+        ]);
+    });
+
+    it('names the servers a channel says it is offered on', () => {
+        const channel = { name: 'pedidos', address: 'pedidos', extras: {} };
+        const left = documentOf({ channels: [{ ...channel, servers: ['produccion'] }] });
+
+        expect(irDiff(left, documentOf({ channels: [channel] }))).toEqual([
+            'channels.pedidos.servers',
+        ]);
+    });
+
     it('reads a ref path as addressing, not as content', () => {
         const message: InteropMessage = {
             name: 'reciboEmitido',

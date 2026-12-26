@@ -11,17 +11,25 @@ afterEach(cleanup);
 
 function draw(
     type: RequestBodyType,
-    props: { onGenerate?: () => void; onTypeChange?: (type: RequestBodyType) => void } = {},
+    props: {
+        off?: string;
+        onGenerate?: () => void;
+        onTypeChange?: (type: RequestBodyType) => void;
+        text?: string;
+    } = {},
 ) {
     const editor = createRef<CodeEditorHandle>();
+    const { off, onGenerate, onTypeChange = () => undefined, text = '{}' } = props;
+    const generation = onGenerate === undefined ? undefined : { off, run: onGenerate };
 
     render(
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
                 <RequestBodyRail
                     editor={editor}
-                    onGenerate={props.onGenerate}
-                    onTypeChange={props.onTypeChange ?? (() => undefined)}
+                    generation={generation}
+                    onTypeChange={onTypeChange}
+                    text={text}
                     type={type}
                 />
             </TooltipProvider>
@@ -97,4 +105,18 @@ describe('the rail of the body of a request', () => {
             ).toBeNull();
         },
     );
+
+    it('keeps its buttons in place and off while they have nothing to act on', () => {
+        const onGenerate = vi.fn();
+
+        draw('json', { off: 'Write a schema first', onGenerate, text: ' \n' });
+
+        const [, format, generate] = screen.getAllByRole('button');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from the schema' }));
+
+        expect(format).toHaveAttribute('aria-disabled', 'true');
+        expect(generate).toHaveAttribute('aria-disabled', 'true');
+        expect(onGenerate).not.toHaveBeenCalled();
+    });
 });

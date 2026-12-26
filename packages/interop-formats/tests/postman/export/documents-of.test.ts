@@ -12,10 +12,34 @@ describe('documents-of: the workspace as the files Postman takes', () => {
         ]);
     });
 
-    it('writes nothing of a workspace with no collection, no environment and no variable', () => {
-        expect(
-            documentsOf({ ...SYNC_WORKSPACE, collections: [], environments: [], globals: [] }),
-        ).toEqual([]);
+    it('writes an empty collection of a workspace with nothing Postman has a file for', () => {
+        const files = documentsOf({
+            ...SYNC_WORKSPACE,
+            collections: [],
+            environments: [],
+            globals: [],
+        });
+
+        expect(files.map((file) => file.path)).toEqual([
+            'tienda-de-mascotas.postman_collection.json',
+        ]);
+        expect(files[0]?.document).toMatchObject({ item: [] });
+    });
+
+    it('makes no collection for environments and globals, which have files of their own', () => {
+        const files = documentsOf({ ...SYNC_WORKSPACE, auth: undefined, collections: [] });
+
+        expect(files.map((file) => file.path)).toEqual([
+            'prod.postman_environment.json',
+            'workspace.postman_globals.json',
+        ]);
+    });
+
+    /** The auth of a workspace left with its collections: with none, it was lost and nobody said. */
+    it('makes a collection to carry the auth of the workspace when none leaves', () => {
+        const [file] = documentsOf({ ...SYNC_WORKSPACE, collections: [] });
+
+        expect(file?.document).toMatchObject({ item: [], auth: { type: 'bearer' } });
     });
 
     it('leaves the globals out when the workspace declares no variable', () => {

@@ -54,9 +54,7 @@
     "cookiesEmptyTitle": "Sin cookies",
     "copy": "Copiar",
     "copyAll": "Copiar todo",
-    "curlApplied": "Request rellenado desde curl",
-    "curlImportLabel": "O pega un comando curl",
-    "curlImportOpen": "Abrir como request",
+    "curlImportLabel": "Pega un curl",
     "curlInvalid": {
         "notCurl": "El texto pegado no es un comando curl.",
         "noUrl": "El comando curl no tiene URL.",
@@ -79,12 +77,11 @@
         "mixedBody": "El comando trae form y datos; se guarda el form.",
         "settingOutOfRange": "El valor de {{subject}} está fuera de rango y se ignora."
     },
-    "curlUndo": "Deshacer",
     "defaultsHelp": "Lo que hace cada request mientras sus propios ajustes no digan otra cosa. Un request que cambia uno guarda ese, y solo ese.",
     "defaultsTitle": "Requests",
     "descriptionEditor": "Descripción",
     "doc": "Doc",
-    "dumpHead": "Se muestra el primer {{shown}} de {{total}}.",
+    "dumpHead": "Se muestra solo el principio: {{limit, size}} de {{total}}.",
     "editorCopy": "Copiar",
     "examplePanelLabel": "Ejemplo",
     "exampleSections": "Response esperada",
@@ -284,7 +281,7 @@
     "followAuthorizationOnRedirectHelp": "Una redirección a otro host sigue llevando el header Authorization. Las cookies nunca cruzan.",
     "maxResponseSizeMiB": "Response máxima",
     "maxResponseSizeHelp": "Pasado este tamaño el envío se detiene y no se muestra nada. 0 descarga lo que llegue.",
-    "unitMiB": "MiB",
+    "unitMiB": "MB",
     "tlsMinVersion": "Versión TLS mínima",
     "tlsMinVersionHelp": "El handshake rechaza cualquier versión anterior.",
     "tlsMaxVersion": "Versión TLS máxima",
@@ -302,6 +299,5 @@
     "saveResponseAsExample": "Guardar response como ejemplo",
     "openAsRequest": "Abrir como request",
     "generateFromResponse": "Generar desde la response",
-    "responseSchemaExample": "Example del schema",
-    "responseSchemaNotJson": "La response no es JSON"
+    "responseSchemaExample": "Example del schema"
 }

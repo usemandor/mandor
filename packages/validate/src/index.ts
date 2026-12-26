@@ -1,6 +1,7 @@
 // The only barrel in the package. It states the public API and nothing else: inside the
 // package every module imports the file that defines the symbol.
 
+export { schemaFields, type SchemaField } from './schema-fields/schema-fields.js';
 export { compileSchema } from './compile-schema/compile-schema.js';
 export {
     loadedSchemaChecker,
@@ -32,6 +33,9 @@ export {
     type ReplaceAsk,
 } from './schema-generation/apply-generated-schema.js';
 export { schemaOfDraft } from './schema-generation/schema-of-draft.js';
+export { isBlankDraft, type DraftState } from './draft-state/draft-state.js';
+export { schemaState } from './draft-state/schema-state.js';
+export { payloadState } from './draft-state/payload-state.js';
 export { compactJson, trailingCommas, wireJson } from './wire-json/wire-json.js';
 export {
     schemaHoverAt,

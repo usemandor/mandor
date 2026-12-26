@@ -128,6 +128,11 @@ In an app's `package.json`, `dependencies` lists only what main loads from `node
 time, which is all the installer carries. Everything the bundles already hold, the `@mandor/*`
 packages included, goes under `devDependencies`.
 
+What an app runs is written in ASCII, every other character as its escape
+(`tools/workspace/ascii-bundle.mjs`): the engine keeps the text of a file for as long as it runs,
+at two bytes a letter when a single one is out of ASCII. A `String.raw` template takes no escape,
+so one that reaches a bundle has to be ASCII already, or the build stops and names it.
+
 ## Dependencies
 
 Every dependency sits at its latest stable release and `npm audit` stays at zero. This is not
@@ -262,7 +267,10 @@ Project rules (`tools/eslint-rules/`; the ones about file shape apply to `src/` 
 - `npm run design` checks markup and tokens; exceptions carry `// band-policy:` or
   `// markup-policy:` with the reason. It also refuses a physical side (`ml-`, `right-`,
   `text-left`, `border-left`…): the layout names the start and the end of the line, so a
-  language written from the right turns it round.
+  language written from the right turns it round. And it refuses a rule of `runtime.css`,
+  `table.css` or `rail.css` that a utility of the same element always wins over: it never shows.
+  Last, it refuses a `:has()` asked of the window (`body`, `html`, `:root`, `#root`): each thing
+  drawn anywhere would style all of it again.
 - The design standard is the `ui-design` skill. Its project hooks: the focus rule lives once in
   `packages/ui/src/styles/focus.css` and reaches a control through `data-focus-frame` (it has a
   line of its own) or `data-focus-ring` (it has none); a glyph of work in progress turns under

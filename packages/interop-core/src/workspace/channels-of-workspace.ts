@@ -1,5 +1,11 @@
-import { type CollectionItem, isSentOverHttp } from '@mandor/schema';
+import {
+    type CollectionItem,
+    eventOfMessage,
+    isSentOverHttp,
+    SOCKETIO_MESSAGE_ITEM_KIND,
+} from '@mandor/schema';
 
+import { firstNameThat } from '../import/named-apart.js';
 import type { InteropChannel, InteropOperation } from '../ir/interop-document.js';
 
 /**
@@ -54,14 +60,28 @@ function channelOf(name: string, items: readonly CollectionItem[]): InteropChann
     };
 }
 
-/** The wire address of a grouping is what its first item names as its channel. */
-function addressOf(item: CollectionItem): string | undefined {
-    const channel = item.body['channel'];
+/** Where a kind of item says its address, for those that do not say it as their channel. */
+const ADDRESS_OF: ReadonlyMap<string, (item: CollectionItem) => unknown> = new Map([
+    [SOCKETIO_MESSAGE_ITEM_KIND, eventOfItem],
+]);
 
-    return typeof channel === 'string' && channel !== '' ? channel : undefined;
+function eventOfItem({ name, body }: CollectionItem): string {
+    const event = typeof body['event'] === 'string' ? body['event'] : undefined;
+
+    return eventOfMessage({ name, event });
 }
 
-/** The name an item answers to: its address on the wire, or its own name when it has none. */
+/** The wire address of a grouping is what its first item names. */
+function addressOf(item: CollectionItem): string | undefined {
+    const address = ADDRESS_OF.get(item.kind)?.(item) ?? item.body['channel'];
+
+    return typeof address === 'string' && address !== '' ? address : undefined;
+}
+
+/**
+ * The name an item answers to: its address on the wire, or its own name when it has none, as a
+ * document can hold it.
+ */
 export function channelNameOf(item: CollectionItem): string {
-    return addressOf(item) ?? item.name;
+    return firstNameThat(addressOf(item) ?? item.name);
 }

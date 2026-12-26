@@ -2,6 +2,7 @@ import { envStore } from '@mandor/env';
 import { MessagesProvider } from '@mandor/i18n';
 import { ROOT_GROUP_ID } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
+import { PreferencesProvider } from '@mandor/prefs';
 import { paneLayoutStore, shellStore, togglePaneLayout } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
@@ -25,11 +26,13 @@ const RESOURCE = 'mandor://demo/payments/connection/alpha';
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <TooltipProvider>
-                <ToastProvider messages={{ close: 'Cerrar', more: () => 'Más' }}>
-                    {children}
-                </ToastProvider>
-            </TooltipProvider>
+            <PreferencesProvider>
+                <TooltipProvider>
+                    <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
+                        {children}
+                    </ToastProvider>
+                </TooltipProvider>
+            </PreferencesProvider>
         </MessagesProvider>
     );
 }
@@ -97,6 +100,12 @@ describe('the connection panel', () => {
         expect(screen.getByRole('region', { name: 'Mensaje' })).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Actividad' })).not.toContainElement(target);
         expect(byPart('connection-panel')).toHaveClass('gap-gap-gutter');
+    });
+
+    it('gives the message and the activity half each until the line is dragged', () => {
+        expect(
+            screen.getByRole('separator', { name: 'Redimensionar editor y actividad' }),
+        ).toHaveAttribute('aria-valuenow', '50');
     });
 
     /** The switch of the status line stands the message beside the activity or over it. */
@@ -251,8 +260,8 @@ describe('the connection panel', () => {
 
     /** The toolbar is fused: the transport, the environment and the url are one control. No gear. */
     it('offers the transport and the environment beside the url, and no gear', () => {
-        expect(screen.getByRole('button', { name: /Sin entorno/u })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Transporte WebSocket' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Entorno: ninguno' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Tipo de conexión: WebSocket' })).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Ajustes de la conexión' })).toBeNull();
         expect(screen.queryByRole('img', { name: 'Desconectada' })).toBeNull();
     });

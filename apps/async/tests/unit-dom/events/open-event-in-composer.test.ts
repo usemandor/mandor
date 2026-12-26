@@ -2,11 +2,16 @@ import { collectionStore } from '@mandor/collections';
 import type { CollectionNode } from '@mandor/schema';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { selectActiveTabId, shellStore } from '@mandor/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
-import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
+import {
+    composerEventsStore,
+    socketIoComposerStore,
+} from '../../../src/renderer/events/composer-events-store.js';
 import { openEventInComposer } from '../../../src/renderer/events/open-event-in-composer.js';
+import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
+import { portDialing } from '../support/outbound-port-of.js';
 
 vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
     success({ kind: 'message', name: 'saludo', payload: 'hola', payloadType: 'json' }),
@@ -37,10 +42,20 @@ async function flush(connectionId: string): Promise<void> {
     });
 }
 
+let release = (): void => undefined;
+
+afterEach(() => {
+    release();
+});
+
 beforeEach(() => {
+    release = registerOutboundPort(
+        portDialing({ alpha: 'websocket', beta: 'websocket', gamma: 'socketio' }),
+    );
     shellStore.getState().reset();
     collectionStore.getState().setNodes(NODES);
     composerEventsStore.getState().reset();
+    socketIoComposerStore.getState().reset();
 });
 
 describe('opening an event in the composer', () => {
@@ -51,7 +66,7 @@ describe('opening an event in the composer', () => {
             resource: 'mandor://local/connection/alpha',
         });
 
-        expect(openEventInComposer(RESOURCE)).toBe(true);
+        expect(openEventInComposer('message', RESOURCE)).toBe(true);
 
         await flush('alpha');
 
@@ -79,7 +94,7 @@ describe('opening an event in the composer', () => {
         });
         shellStore.getState().setActiveTab(ROOT_GROUP_ID, 'beta');
 
-        expect(openEventInComposer(RESOURCE)).toBe(true);
+        expect(openEventInComposer('message', RESOURCE)).toBe(true);
 
         await flush('beta');
 
@@ -92,7 +107,44 @@ describe('opening an event in the composer', () => {
     });
 
     it('says no when no connection is open, and opens nothing itself', () => {
-        expect(openEventInComposer(RESOURCE)).toBe(false);
+        expect(openEventInComposer('message', RESOURCE)).toBe(false);
+        expect(composerEventsStore.getState().byConnection).toEqual({});
+    });
+
+    /** Each kind of message goes to the connection that sends it, and to no other. */
+    it.each([
+        ['message', 'gamma'],
+        ['socketio', 'alpha'],
+    ] as const)('leaves a %s out of the connection that cannot send it', (kind, id) => {
+        shellStore.getState().openTab(ROOT_GROUP_ID, {
+            id,
+            kind: 'connection',
+            resource: `mandor://local/connection/${id}`,
+        });
+
+        expect(openEventInComposer(kind, RESOURCE)).toBe(false);
+    });
+
+    it('lands a Socket.IO message in its own composer, past a WebSocket in front', async () => {
+        shellStore.getState().openTab(ROOT_GROUP_ID, {
+            id: 'gamma',
+            kind: 'connection',
+            resource: 'mandor://local/connection/gamma',
+        });
+        shellStore.getState().openTab(ROOT_GROUP_ID, {
+            id: 'alpha',
+            kind: 'connection',
+            resource: 'mandor://local/connection/alpha',
+        });
+
+        expect(openEventInComposer('socketio', RESOURCE)).toBe(true);
+
+        await vi.waitFor(() => {
+            expect(socketIoComposerStore.getState().byConnection['gamma']).toMatchObject({
+                eventResource: RESOURCE,
+                expectAck: { enabled: false, timeoutMs: 10_000 },
+            });
+        });
         expect(composerEventsStore.getState().byConnection).toEqual({});
     });
 });

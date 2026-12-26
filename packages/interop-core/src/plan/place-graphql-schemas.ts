@@ -1,4 +1,4 @@
-import type { ItemOrigin } from '@mandor/schema';
+import { fitsFileName, type ItemOrigin } from '@mandor/schema';
 
 import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
@@ -10,7 +10,7 @@ import { fingerprintOf } from './fingerprint-of.js';
  * or another source's, sits on it, the schema takes an id drawn from its source and its own id
  * instead of raising a conflict. The id is drawn, not random, so the next import of the same
  * document finds it again and updates it in place. An item of the same source that names a schema
- * that moved names its new id.
+ * that moved names its new id. An id too long to name the files of a schema takes the drawn one.
  */
 export function placeGraphqlSchemas(
     resources: readonly ImportResource[],
@@ -80,6 +80,10 @@ function routeFor(schema: ImportResource, existing: readonly ExistingResource[])
     const drawn = fingerprintOf({ source: schema.origin.sourceId, id: schema.route });
     const atDrawn = existing.find((each) => each.route === drawn);
     const atOwn = existing.find((each) => each.route === schema.route);
+
+    if (!fitsFileName(`${schema.route}.graphql`)) {
+        return drawn;
+    }
 
     if (atDrawn !== undefined && sameSource(atDrawn, schema)) {
         return drawn;

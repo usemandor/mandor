@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import {
     OriginAzureIcon,
     OriginBitbucketIcon,
@@ -6,10 +9,22 @@ import {
     OriginLocalIcon,
     OriginRemoteIcon,
 } from '@mandor/icons';
-import { createLocalOrigin, createOrigin } from '@mandor/schema';
+import { createLocalOrigin, createOrigin, type OriginHost } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { originDisplayOf } from '../../src/lib/origin-display.js';
+
+const RUNTIME_SHEET = join(process.cwd(), 'packages', 'ui', 'src', 'styles', 'runtime.css');
+
+/** Every value the interface can put in `data-host`; a new host does not compile without it. */
+const PAINTED_HOSTS: Record<OriginHost | 'local', true> = {
+    'azure-devops': true,
+    bitbucket: true,
+    generic: true,
+    github: true,
+    gitlab: true,
+    local: true,
+};
 
 function remote(url: string) {
     return createOrigin({ id: 'team', name: 'Team', url });
@@ -46,5 +61,13 @@ describe('how an origin is drawn', () => {
             host: 'generic',
             name: 'origin-remote',
         });
+    });
+
+    it('has a colour in the sheet for every host it can name', async () => {
+        const sheet = await readFile(RUNTIME_SHEET, 'utf8');
+
+        for (const host of Object.keys(PAINTED_HOSTS)) {
+            expect(sheet).toContain(`[data-host='${host}']`);
+        }
     });
 });

@@ -1,9 +1,8 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
-import { FORMAT_BYTES } from '@mandor/ipc';
-import { CodeEditor, HEX_DUMP_BYTES, HexView, type EditorOptions } from '@mandor/ui';
+import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
+import { useLimitBytes } from '@mandor/prefs';
+import { CodeEditor, HexView, type EditorOptions } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
-import { formatByteSize } from '../../lib/format-byte-size.js';
 import { frameByteLength, frameHead, type Frame } from '../../lib/frame-payload.js';
 import { frameText } from '../../lib/frame-text.js';
 import { languageOfView, type FrameView, type TextFrameView } from '../../lib/frame-views.js';
@@ -85,9 +84,10 @@ type FrameTextProps = {
 /** The frame read as text, laid out once per frame and view: the dock draws again with every frame. */
 function FrameText({ frame, modelKey, view }: FrameTextProps) {
     const messages = useMessages('connections');
+    const limit = useLimitBytes('limits.formatMb');
     const text = useMemo(
-        () => frameText({ binary: frame.binary, data: frame.data }, view),
-        [frame.binary, frame.data, view],
+        () => frameText({ binary: frame.binary, data: frame.data }, view, limit),
+        [frame.binary, frame.data, limit, view],
     );
 
     return (
@@ -108,27 +108,30 @@ function FrameText({ frame, modelKey, view }: FrameTextProps) {
 
 /** Bytes read as text are only their head; a text past the cut is only not laid out. */
 function FrameTextNote({ frame }: { frame: Frame }) {
+    const limit = useLimitBytes('limits.formatMb');
+
     if (frame.binary === true) {
-        return <DumpHeadNote frame={frame} limit={FORMAT_BYTES} />;
+        return <DumpHeadNote frame={frame} limit={limit} />;
     }
 
-    return <TooBigNote laidOut={frame.data.length <= FORMAT_BYTES} />;
+    return <TooBigNote laidOut={frame.data.length <= limit} />;
 }
 
 /**
- * The dump of a frame, up to its first megabyte. Its bytes are decoded once per frame: the dock
- * draws again with every frame that crosses, and new bytes on each draw made the dump again.
+ * The dump of a frame, up to the limit of the settings. Its bytes are decoded once per frame: the
+ * dock draws again with every frame that crosses, and new bytes on each draw made the dump again.
  */
 function FrameDump({ frame, modelKey }: { frame: Frame; modelKey: string }) {
+    const limit = useLimitBytes('limits.hexMb');
     const bytes = useMemo(
-        () => frameHead({ binary: frame.binary, data: frame.data }, HEX_DUMP_BYTES),
-        [frame.binary, frame.data],
+        () => frameHead({ binary: frame.binary, data: frame.data }, limit),
+        [frame.binary, frame.data, limit],
     );
 
     return (
         <>
-            <DumpHeadNote frame={frame} limit={HEX_DUMP_BYTES} />
-            <FrameDumpView bytes={bytes} modelKey={modelKey} />
+            <DumpHeadNote frame={frame} limit={limit} />
+            <FrameDumpView bytes={bytes} limit={limit} modelKey={modelKey} />
         </>
     );
 }
@@ -150,15 +153,21 @@ function DumpHeadNote({ frame, limit }: { frame: Frame; limit: number }) {
         >
             <span className="min-w-0 truncate">
                 {messages('dumpHead', {
-                    shown: formatByteSize(limit, language),
-                    total: formatByteSize(total, language),
+                    limit,
+                    total: formatBytes(total, language),
                 })}
             </span>
         </p>
     );
 }
 
-function FrameDumpView({ bytes, modelKey }: { bytes: Uint8Array; modelKey: string }) {
+type FrameDumpViewProps = {
+    bytes: Uint8Array;
+    limit: number;
+    modelKey: string;
+};
+
+function FrameDumpView({ bytes, limit, modelKey }: FrameDumpViewProps) {
     const messages = useMessages('connections');
 
     return (
@@ -171,6 +180,7 @@ function FrameDumpView({ bytes, modelKey }: { bytes: Uint8Array; modelKey: strin
                 hideText: messages('hexHideText'),
                 showText: messages('hexShowText'),
             }}
+            limit={limit}
             modelKey={modelKey}
         />
     );

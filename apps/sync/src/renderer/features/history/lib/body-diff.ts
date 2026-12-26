@@ -1,4 +1,3 @@
-import { FORMAT_BYTES } from '@mandor/ipc';
 import type { HttpResponse, ResponseBody } from '@mandor/schema';
 import { detectedFormat, formattedJsonc, languageOfFormat, type EditorLanguage } from '@mandor/ui';
 
@@ -80,20 +79,16 @@ function textChange(
 
 /**
  * The body of two responses, side against side. Text that stayed in memory is handed over whole,
- * each side laid out, and the diff editor finds the lines. A body that was written to a file, one that is not text, or one too large to lay out is
- * compared by what names it and says only whether the two are the same: reading megabytes to
- * show lines would freeze the window, and the bytes of an image are not lines.
+ * each side laid out, and the diff editor finds the lines. A body that was written to a file, one
+ * that is not text, or one past `limit` is compared by what names it and says only whether the two
+ * are the same: reading megabytes to show lines would freeze the window, and the bytes of an image
+ * are not lines.
  */
-export function bodyDiff(before: HttpResponse, after: HttpResponse): BodyChange {
+export function bodyDiff(before: HttpResponse, after: HttpResponse, limit: number): BodyChange {
     const left = textOf(before.body);
     const right = textOf(after.body);
 
-    if (
-        left !== null &&
-        right !== null &&
-        left.length <= FORMAT_BYTES &&
-        right.length <= FORMAT_BYTES
-    ) {
+    if (left !== null && right !== null && left.length <= limit && right.length <= limit) {
         return left === '' && right === ''
             ? { kind: 'empty' }
             : textChange(before, left, after, right);

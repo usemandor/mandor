@@ -14,9 +14,7 @@ function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider
-                    messages={{ close: 'Close', more: (count: number) => `${String(count)} more` }}
-                >
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     {children}
                 </ToastProvider>
             </TooltipProvider>
@@ -61,6 +59,22 @@ describe('the add origin dialog', () => {
             expect(screen.getByText('That is not an address Mandor can use.')).toBeVisible();
         });
         expect(added).not.toHaveBeenCalled();
+    });
+
+    it('adds with Enter in either field once both hold something', async () => {
+        const added = vi.spyOn(fakeBridge.origin, 'add');
+        const onAdded = dialog();
+
+        type('Name', 'Mirror');
+        fireEvent.keyDown(screen.getByRole('textbox', { name: 'Name' }), { key: 'Enter' });
+        expect(added).not.toHaveBeenCalled();
+
+        type('Address', 'https://github.com/team/mirror.git');
+        fireEvent.keyDown(screen.getByRole('textbox', { name: 'Address' }), { key: 'Enter' });
+
+        await waitFor(() => {
+            expect(onAdded).toHaveBeenCalledOnce();
+        });
     });
 
     it('hands the origin over when both fields are filled', async () => {

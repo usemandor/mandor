@@ -1,4 +1,5 @@
-import { answerRead } from '@mandor/host/import-worker';
+import { answerDocument } from '@mandor/host/document-worker';
+import { PICK_LIMITS } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { SYNC_FORMATS } from '../../../src/main/formats.js';
@@ -12,13 +13,17 @@ const DOCUMENT = {
 
 describe('the worker every import of Mandor Request reads in', () => {
     it('reads a document with the formats the app lists', async () => {
-        const reply = await answerRead(SYNC_FORMATS, {
-            formatId: 'openapi',
-            files: [{ path: 'pagos.json', text: JSON.stringify(DOCUMENT) }],
+        const reply = await answerDocument(SYNC_FORMATS, {
+            source: { name: 'pagos.json', text: JSON.stringify(DOCUMENT) },
             scope: 'workspace',
+            limits: PICK_LIMITS,
         });
 
-        expect(reply).toMatchObject({ kind: 'read', read: { name: 'Pagos' } });
+        expect(reply).toMatchObject({
+            kind: 'read',
+            format: 'openapi',
+            read: { name: 'Pagos' },
+        });
     });
 
     /** The worker finds the format by its id: two with one id would read with the wrong one. */

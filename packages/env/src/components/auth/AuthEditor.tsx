@@ -12,8 +12,8 @@ import {
     ALL_SCHEMES,
     asksForToken,
     AUTH_KINDS,
-    kindOf,
     offeredKinds,
+    shownKind,
 } from '../../lib/auth-kinds.js';
 import { AuthDescription } from './AuthDescription.js';
 import { SchemeFields } from './AuthSchemeFields.js';
@@ -58,7 +58,7 @@ export function AuthEditor({
     parentPath,
 }: AuthEditorProps) {
     const messages = useMessages('auth');
-    const kind = kindOf(value);
+    const kind = shownKind(value, inheritable);
     const kinds = offeredKinds(schemes, inheritable, kind);
 
     function choose(next: string): void {
@@ -72,7 +72,7 @@ export function AuthEditor({
     return (
         <div className="flex min-w-0 max-w-form flex-col gap-gap-section" data-part="auth-editor">
             <div
-                className="flex min-w-0 flex-col gap-gap-group border-b border-border-subtle pb-gap-group"
+                className="flex min-w-0 flex-col gap-gap-group border-b border-border-subtle pb-gap-group last:border-b-0 last:pb-0"
                 data-part="auth-type"
             >
                 <FormRow label={messages('type')}>

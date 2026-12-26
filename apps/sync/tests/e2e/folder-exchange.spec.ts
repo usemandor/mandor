@@ -4,8 +4,18 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { localRepo, PERSONAL, workspaceDir } from './support/disk-names.js';
-import { exportWorkspace, importWorkspace, openWorkspacesPanel } from './support/exchange-flow.js';
-import { applyImport, dropTexts, pickerOf, previewOf } from './support/import-flow.js';
+import {
+    chooseOnOpenWorkspace,
+    exportWorkspace,
+    importWorkspace,
+    openWorkspacesPanel,
+} from './support/exchange-flow.js';
+import {
+    applyImport,
+    dropTexts,
+    expectRead,
+} from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { pickerOf } from './support/import-flow.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 
@@ -87,16 +97,17 @@ async function openFolderDocs(name: string): Promise<void> {
     await expect(page.getByRole('tab', { exact: true, name })).toBeVisible();
 }
 
-/** A folder of the first level shows unfolded: its row then says what its format loses. */
+/** With every branch open, the row of a folder says what its format loses. */
 async function expectNoteOn(folder: string, words: string): Promise<void> {
     const tree = page.locator('[data-part="choice-tree"]');
 
+    await tree.getByRole('button', { exact: true, name: 'Expand all' }).click();
     await tree
         .getByRole('treeitem', { exact: true, name: folder })
         .locator('[data-part="row-note"]')
         .hover();
     await expect(page.getByRole('tooltip')).toContainText(words);
-    await page.getByRole('button', { exact: true, name: 'Cancel' }).click();
+    await page.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
 }
 
@@ -192,7 +203,7 @@ test('the tab of each folder shows the doc that came back with it', async () => 
 
 test('the export says what Postman does not keep of a folder, on the row of that folder', async () => {
     await openWorkspacesPanel(page, SECOND);
-    await page.getByRole('button', { name: 'Export a workspace' }).click();
+    await chooseOnOpenWorkspace(page, 'Export');
     await page.locator('[data-part="export-format"]').click();
     await page
         .locator('[role^="menuitem"]')
@@ -213,7 +224,7 @@ test('two Postman collections send each its auth, and the environment rules thei
         { content: postmanEnvironment('Prod'), name: 'prod.postman_environment.json' },
         { content: postmanEnvironment('Dev'), name: 'dev.postman_environment.json' },
     ]);
-    await expect(previewOf(page)).toBeVisible();
+    await expectRead(page);
     await applyImport(page);
     await expect(page.getByRole('treeitem', { exact: true, name: 'Alfa' })).toBeVisible();
     await unfold(['Alfa', 'Beta']);

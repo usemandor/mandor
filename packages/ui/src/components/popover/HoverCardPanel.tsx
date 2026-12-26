@@ -1,6 +1,8 @@
 import { HoverCard as HoverCardPrimitive } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
+import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
+
 /**
  * What a `HoverCard` opens: the chrome of a popover, a little narrower, kept inside the window.
  * The pointer may cross into it and read it; leaving it closes it like leaving the control.
@@ -15,7 +17,7 @@ export function HoverCardPanel({ children }: PropsWithChildren) {
                 data-part="hover-card-panel"
                 sideOffset={4}
             >
-                {children}
+                <HeaderActionsContext value={false}>{children}</HeaderActionsContext>
             </HoverCardPrimitive.Content>
         </HoverCardPrimitive.Portal>
     );

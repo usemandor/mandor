@@ -54,7 +54,8 @@ function EntrySection({ onToggle, open, section }: EntrySectionProps) {
         <section aria-label={section.title} data-part="console-entry-section">
             <button
                 aria-expanded={open}
-                className="flex items-center gap-gap-icon-text text-text-secondary"
+                className="flex cursor-pointer items-center gap-gap-icon-text rounded-sm pe-1 text-text-secondary hover:veil"
+                data-part="console-section-title"
                 onClick={onToggle}
                 type="button"
             >

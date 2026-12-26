@@ -9,11 +9,13 @@ const manifestPath = join(packageRoot, 'icon-sources.json');
 
 type CodiconSource = { origin: 'codicons'; id: string; sha256: string; license: string };
 type OwnSource = {
-    origin: 'own' | 'derived';
+    origin: 'own' | 'derived' | 'simple-icons';
     file: string;
     base?: string | undefined;
     sha256: string;
     license: string;
+    considered: string[];
+    reason: string;
 };
 type Source = CodiconSource | OwnSource;
 type Intention = { state: 'candidate' | 'approved'; mirrored?: true; source: Source };
@@ -51,6 +53,31 @@ function assertDrawable(svg: string, label: string) {
 
 async function readManifest(): Promise<Manifest> {
     return JSON.parse(await readFile(manifestPath, 'utf8')) as Manifest;
+}
+
+/** What a row of the NOTICE says of a source is what the manifest has to cite for it. */
+function expectAsNoticed(name: string, origin: string, source: Source): void {
+    if (source.origin === 'codicons') {
+        throw new Error(`${name}: el NOTICE declara fuente propia y el manifiesto cita codicons`);
+    }
+
+    if (origin === 'propia') {
+        expect(source.origin, `${name}: origen`).toBe('own');
+
+        return;
+    }
+
+    if (origin === 'simple-icons') {
+        expect(source.origin, `${name}: origen`).toBe('simple-icons');
+        expect(source.license, `${name}: licencia`).toBe('CC0-1.0');
+
+        return;
+    }
+
+    const base = origin.replace('derivada de `', 'codicons:').replaceAll('`', '');
+
+    expect(source.origin, `${name}: origen`).toBe('derived');
+    expect(source.base, `${name}: base`).toBe(base);
 }
 
 describe('the icon-sources manifest', () => {
@@ -112,17 +139,42 @@ describe('the icon-sources manifest', () => {
         expect(['candidate', 'approved']).toContain(states[0]);
     });
 
+    /** A pair of braces says one thing in the whole window: a variable. */
+    it('draws a pair of braces for the variables alone', async () => {
+        const { intentions } = await readManifest();
+        const braces = new Set(['json', 'symbol-namespace']);
+        const drawn = Object.entries(intentions).filter(
+            ([, { source }]) => source.origin === 'codicons' && braces.has(source.id),
+        );
+
+        expect(drawn.map(([name]) => name)).toEqual(['braces']);
+    });
+
+    it('counts in the NOTICE as many codicons as the manifest cites', async () => {
+        const { intentions } = await readManifest();
+        const notice = await readFile(join(packageRoot, 'NOTICE.md'), 'utf8');
+        const sources = Object.values(intentions).map(({ source }) => source.origin);
+        const codicons = sources.filter((origin) => origin === 'codicons');
+
+        expect(notice).toContain(
+            `${String(codicons.length)} de las ${String(sources.length)} intenciones`,
+        );
+    });
+
     /** What the NOTICE distributes as attribution is what the manifest cites: one story, two files. */
     it('keeps the manifest provenance honest with the NOTICE attribution', async () => {
         const manifest = await readManifest();
         const notice = await readFile(join(packageRoot, 'NOTICE.md'), 'utf8');
         const rows = [
-            ...notice.matchAll(/^\|\s*`([a-z-]+)`\s*\|\s*(propia|derivada de `[a-z0-9-]+`)\s*\|/gm),
+            ...notice.matchAll(
+                /^\|\s*`([a-z-]+)`\s*\|\s*(propia|simple-icons|derivada de `[a-z0-9-]+`)\s*\|(.*)\|$/gm,
+            ),
         ].flatMap((match) => {
-            const name = match[1];
-            const origin = match[2];
+            const [, name, origin, reason] = match;
 
-            return name !== undefined && origin !== undefined ? [{ name, origin }] : [];
+            return name !== undefined && origin !== undefined && reason !== undefined
+                ? [{ name, origin, reason: reason.trim() }]
+                : [];
         });
         const nonCodicons = Object.entries(manifest.intentions)
             .filter(([, { source }]) => source.origin !== 'codicons')
@@ -132,30 +184,17 @@ describe('the icon-sources manifest', () => {
             nonCodicons.map(({ name }) => name).sort(),
         );
 
-        for (const { name, origin } of rows) {
+        for (const { name, origin, reason } of rows) {
             const source = nonCodicons.find((each) => each.name === name)?.source;
 
             if (source === undefined) {
                 throw new Error(`${name}: el NOTICE lo atribuye y el manifiesto no lo cita`);
             }
 
-            expect(source.origin, `${name}: origen`).not.toBe('codicons');
-
-            if (source.origin === 'codicons') {
-                throw new Error(
-                    `${name}: el NOTICE declara fuente propia y el manifiesto cita codicons`,
-                );
-            }
-
-            if (origin === 'propia') {
-                expect(source.origin, `${name}: origen`).toBe('own');
-                continue;
-            }
-
-            const base = origin.replace('derivada de `', 'codicons:').replaceAll('`', '');
-
-            expect(source.origin, `${name}: origen`).toBe('derived');
-            expect(source.base, `${name}: base`).toBe(base);
+            expectAsNoticed(name, origin, source);
+            expect(source.origin === 'codicons' ? '' : source.reason, `${name}: motivo`).toBe(
+                reason,
+            );
         }
     });
 });

@@ -1,4 +1,4 @@
-import { useMessages } from '@mandor/i18n';
+import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 import type { SkippedScript } from '@mandor/schema';
 import { EMPTY_SCRIPT_CONTEXT, visibleName } from '@mandor/script';
 import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
@@ -126,10 +126,11 @@ function SkippedSource({
     workspaceId,
 }: SkippedSourceProps) {
     const labels = useMessages('collections');
+    const language = useLanguage();
     const { source } = script;
 
     if (source === undefined) {
-        return <p>{labels('skippedNotShown', { bytes: String(script.bytes) })}</p>;
+        return <p>{labels('skippedNotShown', { size: formatBytes(script.bytes, language) })}</p>;
     }
 
     return (

@@ -27,6 +27,8 @@
     "consoleShowTimestamps": "Mostrar la hora de cada entrada",
     "consoleTitle": "Consola",
     "copied": "Copiado",
+    "draggedTabs_one": "{{count, number}} pestaña",
+    "draggedTabs_other": "{{count, number}} pestañas",
     "faultDetail": "El detalle está en el log de la app",
     "faultReload": "Recargar",
     "faultRetry": "Reintentar",
@@ -48,8 +50,8 @@
     "syncFailed": "No se pudo sincronizar",
     "syncing": "Sincronizando…",
     "toastClose": "Cerrar aviso",
-    "toastMore_one": "{{count, number}} más",
-    "toastMore_other": "{{count, number}} más",
+    "toastLabel": "Aviso",
+    "toastRegion": "Avisos",
     "windowClose": "Cerrar ventana",
     "windowMaximize": "Maximizar",
     "windowMinimize": "Minimizar",
@@ -65,5 +67,9 @@
     "unsavedDiscard": "No guardar",
     "unsavedSave": "Guardar",
     "unsavedTitle": "¿Guardar los cambios de «{{title}}»?",
-    "untitled": "Sin título"
+    "untitled": "Sin título",
+    "pageFilter": "Filtrar",
+    "pageViewGrid": "Ver en cuadrícula",
+    "pageViewList": "Ver en lista",
+    "pageClearFilter": "Quitar el filtro"
 }

@@ -27,7 +27,7 @@ let unregister: () => void = () => undefined;
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
-            <ToastProvider messages={{ close: 'Close', more: (count) => `${String(count)} more` }}>
+            <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                 {children}
             </ToastProvider>
         </MessagesProvider>

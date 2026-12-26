@@ -18,12 +18,22 @@ describe('slugFor', () => {
 
 describe('claimRoute', () => {
     it('gives each child of a directory an id of its own, siblings sharing the directory', () => {
-        const taken: TakenRoutes = new Map([['tienda', new Set<string>()]]);
+        const taken: TakenRoutes = new Map();
 
         expect(claimRoute(taken, 'tienda', 'Lista', 'request')).toBe('tienda/lista');
         expect(claimRoute(taken, 'tienda', 'Lista', 'request')).toBe('tienda/lista-2');
         expect(claimRoute(taken, 'tienda/lista', 'Hijo', 'request')).toBe('tienda/lista/hijo');
     });
+
+    /** An item of one of these ids would be written over the file its directory keeps. */
+    it.each(['Collection', 'Collections', 'Folder'])(
+        'leaves %s to the directory itself',
+        (name) => {
+            expect(claimRoute(new Map(), 'tienda', name, 'request')).toBe(
+                `tienda/${name.toLowerCase()}-2`,
+            );
+        },
+    );
 
     it('keeps the id alone when the parent is the root', () => {
         const taken: TakenRoutes = new Map();
@@ -44,7 +54,7 @@ describe('claimRoute', () => {
         }
 
         expect(alike).toBe('tienda/lista-10000');
-        expect(taken.get('tienda')?.size).toBe(20_000);
+        expect(taken.get('tienda')?.size).toBe(20_003);
         expect(performance.now() - started).toBeLessThan(timeBudget(3_000));
     });
 });

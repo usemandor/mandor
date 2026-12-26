@@ -11,7 +11,7 @@ function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider messages={{ close: 'Close', more: (count) => String(count) }}>
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     {children}
                 </ToastProvider>
             </TooltipProvider>
@@ -80,6 +80,14 @@ describe('AuthEditor', () => {
 
         expect(screen.getByText('Uses the auth of the level above.')).toBeVisible();
         expect(screen.getByText('The workspace carries the auth that applies.')).toBeVisible();
+    });
+
+    /** The workspace starts with no auth written, and there is no level above it to inherit. */
+    it('reads a level with nothing above and nothing of its own as no auth', () => {
+        show({ inheritable: false, onChange: vi.fn(), value: undefined });
+
+        expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('No auth');
+        expect(screen.queryByText('Uses the auth of the level above.')).toBeNull();
     });
 
     it('offers inherit only where inheriting is an answer', async () => {

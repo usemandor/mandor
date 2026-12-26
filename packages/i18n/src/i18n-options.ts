@@ -1,4 +1,5 @@
-import type { InitOptions } from 'i18next';
+import { sizeNameOf } from '@mandor/schema';
+import type { i18n, InitOptions } from 'i18next';
 
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES, NAMESPACES, RESOURCES } from './generated/resources.js';
 
@@ -26,4 +27,9 @@ export function rethrowInitError(error: Error | null | undefined): void {
     if (error !== undefined && error !== null) {
         throw error;
     }
+}
+
+/** The formats of our texts beyond those of the library: `{{limit, size}}` names a limit. */
+export function addFormats({ services }: i18n): void {
+    services.formatter?.add('size', (bytes: number) => sizeNameOf(bytes));
 }

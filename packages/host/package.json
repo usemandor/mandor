@@ -7,7 +7,7 @@
         ".": "./src/index.ts",
         "./preload": "./src/preload/expose-bridge.ts",
         "./bridge-kit": "./src/preload/bridge-kit.ts",
-        "./import-worker": "./src/import/serve-import-reads.ts",
+        "./document-worker": "./src/import/serve-document-reads.ts",
         "./testing": "./src/testing/handler-harness.ts",
         "./testing/bridge": "./src/testing/spy-bridge-ipc.ts"
     },
@@ -32,7 +32,6 @@
     },
     "devDependencies": {
         "@types/node": "26.6.12",
-        "electron": "45.7.0",
-        "simple-git": "4.3.0"
+        "electron": "45.7.0"
     }
 }

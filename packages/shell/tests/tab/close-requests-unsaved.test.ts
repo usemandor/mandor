@@ -41,13 +41,20 @@ function openDraft(api: ShellStoreApi, id: string, resource = `mandor://r/w/item
     api.getState().openTab(ROOT_GROUP_ID, { id, kind: 'draft', resource });
 }
 
+/** Every key as itself, with what it was given to say. */
+function echo(key: string, values?: Record<string, unknown>): string {
+    return typeof values?.['title'] === 'string' ? values['title'] : key;
+}
+
 /** The tab the window is asking about, once the asking reached it. */
 async function askedAbout(): Promise<string | undefined> {
     await vi.waitFor(() => {
         expect(unsavedQuestion.getState().asking).not.toBeNull();
     });
 
-    return unsavedQuestion.getState().asking?.tab.id;
+    const words = unsavedQuestion.getState().asking?.ask.words(echo);
+
+    return words?.title;
 }
 
 describe('closing tabs with unsaved work (close-requests)', () => {
@@ -84,12 +91,12 @@ describe('closing tabs with unsaved work (close-requests)', () => {
         const closing = api.getState().requestCloseTabs(ROOT_GROUP_ID, ['one', 'two', 'three']);
 
         expect(tabIds(api)).toEqual(['one', 'three']);
-        await expect(askedAbout()).resolves.toBe('one');
+        await expect(askedAbout()).resolves.toBe('mandor://r/w/item/one');
         expect(leavesOf(api.getState().grid)[0]?.activeTab).toBe('one');
 
         unsavedQuestion.getState().answer(true);
 
-        await expect(askedAbout()).resolves.toBe('three');
+        await expect(askedAbout()).resolves.toBe('mandor://r/w/item/three');
         expect(tabIds(api)).toEqual(['three']);
 
         unsavedQuestion.getState().answer(true);
@@ -115,6 +122,38 @@ describe('closing tabs with unsaved work (close-requests)', () => {
         await expect(closing).resolves.toBe(false);
         expect(tabIds(api)).toEqual(['one', 'two']);
         expect(unsavedQuestion.getState().asking).toBeNull();
+    });
+
+    it('asks every question of a tab whose kind words its own, and keeps it on the first no', async () => {
+        const api = store();
+
+        UNREGISTER.push(
+            declareTabKindSpec({
+                closable: true,
+                dirty: () => true,
+                icon: 'send',
+                id: 'draft',
+                title: (resource) => resource,
+                unsaved: () => [
+                    { words: () => ({ body: '', title: 'first' }) },
+                    { words: () => ({ body: '', title: 'second' }) },
+                ],
+            }),
+        );
+        openDraft(api, 'one');
+
+        const closing = api.getState().requestCloseTab(ROOT_GROUP_ID, 'one');
+
+        await expect(askedAbout()).resolves.toBe('first');
+        unsavedQuestion.getState().answer(true);
+
+        await vi.waitFor(async () => {
+            await expect(askedAbout()).resolves.toBe('second');
+        });
+        unsavedQuestion.getState().answer(false);
+
+        await expect(closing).resolves.toBe(false);
+        expect(tabIds(api)).toEqual(['one']);
     });
 
     it('asks nothing while another view that stays open still holds the work', async () => {

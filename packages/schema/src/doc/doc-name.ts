@@ -1,5 +1,5 @@
 import { IdError } from '../id/id-error.js';
-import { MAX_SEGMENT_LENGTH } from '../id/segment.js';
+import { fitsFileName } from '../id/fits-file-name.js';
 
 /** Docs are markdown and only markdown: what the viewer renders is what the extension promises. */
 export const DOC_EXTENSION = '.md';
@@ -25,7 +25,7 @@ const WINDOWS_DEVICE = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(?:
 export function isDocName(value: string): boolean {
     return (
         value.length > DOC_EXTENSION.length &&
-        value.length <= MAX_SEGMENT_LENGTH &&
+        fitsFileName(value) &&
         value.endsWith(DOC_EXTENSION) &&
         !value.startsWith('.') &&
         !FORBIDDEN_IN_NAME.test(value) &&

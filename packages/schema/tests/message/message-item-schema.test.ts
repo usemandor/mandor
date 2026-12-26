@@ -20,7 +20,6 @@ describe('messageItemSchema', () => {
             description: 'Se emite al crear',
             payloadType: 'text',
             schema: '{}',
-            expectAck: { enabled: true, timeoutMs: 5000 },
         };
 
         expect(messageItemSchema.parse(message)).toEqual(message);
@@ -39,14 +38,9 @@ describe('messageItemSchema', () => {
         expect(messageItemSchema.safeParse({ name: 'x', channel: '  ' }).success).toBe(false);
     });
 
-    it('refuses an ack timeout that is zero, fractional or longer than an hour', () => {
-        const withTimeout = (timeoutMs: number): boolean =>
-            messageItemSchema.safeParse({ name: 'x', expectAck: { enabled: true, timeoutMs } })
-                .success;
+    it('knows nothing of an acknowledgement, which only Socket.IO waits for', () => {
+        const read = messageItemSchema.parse({ name: 'x', expectAck: { enabled: true } });
 
-        expect(withTimeout(0)).toBe(false);
-        expect(withTimeout(1.5)).toBe(false);
-        expect(withTimeout(3_600_001)).toBe(false);
-        expect(withTimeout(3_600_000)).toBe(true);
+        expect(read).not.toHaveProperty('expectAck');
     });
 });

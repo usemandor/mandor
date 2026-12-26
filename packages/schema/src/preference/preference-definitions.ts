@@ -1,8 +1,10 @@
 import { EDITOR_PREFERENCES } from './editor-preferences.js';
 import { INTERFACE_LANGUAGES } from './interface-languages.js';
 import { INTERFACE_PREFERENCES } from './interface-preferences.js';
+import { LIMIT_PREFERENCES } from './limit-preferences.js';
 import type { PreferenceDefinition } from './preference-definition.js';
 import { RETENTION_PREFERENCES } from './retention-preferences.js';
+import { SCRIPT_PREFERENCES } from './script-preferences.js';
 import { THEME_IDS } from './theme-id.js';
 
 export const PREFERENCE_DEFINITIONS = [
@@ -13,7 +15,7 @@ export const PREFERENCE_DEFINITIONS = [
         labelKey: 'preferences:language',
         optionNames: Object.fromEntries(INTERFACE_LANGUAGES.map(({ code, name }) => [code, name])),
         scope: 'app',
-        section: 'general',
+        section: 'interface',
         type: 'select',
         values: INTERFACE_LANGUAGES.map(({ code }) => code),
     },
@@ -100,4 +102,6 @@ export const PREFERENCE_DEFINITIONS = [
         values: ['stable', 'beta'],
     },
     ...RETENTION_PREFERENCES,
+    ...LIMIT_PREFERENCES,
+    ...SCRIPT_PREFERENCES,
 ] as const satisfies readonly PreferenceDefinition[];

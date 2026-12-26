@@ -33,7 +33,7 @@ describe('what a connection looks like beside its name', () => {
 
         draw();
 
-        expect(document.querySelector('[data-part="websocket-logo"]')).not.toBeNull();
+        expect(document.querySelector('[data-transport="websocket"]')).not.toBeNull();
         expect(screen.getByRole('img', { name: 'Connected' })).toHaveAttribute(
             'data-state',
             'connected',

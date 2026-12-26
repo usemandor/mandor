@@ -48,6 +48,11 @@ function keyOf(error: ScriptError): ErrorKey | undefined {
     return limited ?? ERROR_WORDS[error.errorName];
 }
 
+/** Main tells the time limit in milliseconds; the person chose it in seconds. */
+function secondsOf(limit: number | undefined): number | undefined {
+    return limit === undefined ? undefined : limit / 1000;
+}
+
 /**
  * The words of the console of the scripts, alike in both apps. Main never sends a sentence: it
  * sends what happened and with what, and the window says it here.
@@ -62,7 +67,7 @@ export function useScriptWords(): ScriptWords {
 
                 return key === undefined
                     ? `${error.errorName}: ${error.message}`
-                    : words(key, { limit: error.limit });
+                    : words(key, { limit: error.limit, seconds: secondsOf(error.limit) });
             },
             line: (log) =>
                 'text' in log ? log.text : words(`notice-${log.notice}`, { ...log.params }),

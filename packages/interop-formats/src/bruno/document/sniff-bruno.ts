@@ -24,6 +24,9 @@ const ROOT_FILES = new Map<string, { layout: BrunoLayout; isRoot: (text: string)
     ],
 ]);
 
+/** The names of those files: a folder that keeps one is a document on its own. */
+export const BRUNO_ROOT_FILES: readonly string[] = [...ROOT_FILES.keys()];
+
 function partsOf(path: string): { dir: string; base: string } {
     const cut = path.lastIndexOf('/');
 

@@ -15,7 +15,7 @@ describe('BUNDLE_FORMAT', () => {
 
 describe('WORKSPACE_CONTRACT_REVISION', () => {
     it('is the revision of the published contract, a semantic version of its own', () => {
-        expect(WORKSPACE_CONTRACT_REVISION).toBe('1.1.1');
+        expect(WORKSPACE_CONTRACT_REVISION).toBe('1.2.0');
     });
 
     /** A reader of the format before it changed cannot read the file after: the major says so. */
@@ -48,7 +48,7 @@ describe('PUBLISHED_CONTRACT_REVISIONS', () => {
 describe('WORKSPACE_SCHEMA_ID', () => {
     it('is the address of the schema of this revision on the site of Mandor', () => {
         expect(WORKSPACE_SCHEMA_ID).toBe(
-            'https://usemandor.com/schemas/workspace/1.1.1/workspace.schema.json',
+            'https://usemandor.com/schemas/workspace/1.2.0/workspace.schema.json',
         );
     });
 });

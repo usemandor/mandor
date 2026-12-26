@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { FORMAT_BYTES } from '@mandor/ipc';
+import { useLimitBytes } from '@mandor/prefs';
 import type { HttpResponse } from '@mandor/schema';
 import { useCopyText } from '@mandor/shell';
 import { EditorRailFrame, EmptyState } from '@mandor/ui';
@@ -34,7 +34,8 @@ export function ResponseBody({ resource, response }: ResponseBodyProps) {
     const charset = charsetOf(declaredTypeOf(response));
     const sample = useMemo(() => textSampleOf(body.bytes, charset), [body.bytes, charset]);
     const kind = bodyKindOf(type, sample);
-    const laidOut = body.total <= FORMAT_BYTES;
+    const limit = useLimitBytes('limits.formatMb');
+    const laidOut = body.total <= limit;
     const { format, preview, previewable, setFormat, setPreview, setWrap, wrap } = useBodyShow(
         kind,
         laidOut,

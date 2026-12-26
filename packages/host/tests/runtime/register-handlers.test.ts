@@ -1,8 +1,10 @@
 import { CHANNELS } from '@mandor/ipc';
 import { describe, expect, it, vi } from 'vitest';
 
+import { openImports } from '../../src/import/open-imports.js';
 import { createAppMenuHolder } from '../../src/menu/app-menu-holder.js';
-import { registerHandlers, type AppHandlers } from '../../src/runtime/register-handlers.js';
+import type { AppHandlers } from '../../src/runtime/handler-deps.js';
+import { registerHandlers } from '../../src/runtime/register-handlers.js';
 import { createStartupTimeline } from '../../src/runtime/startup-timeline.js';
 import { noScripts, silentNotices, spyIpc, spyWindow } from '../../src/testing/handler-harness.js';
 import { inertUpdatePort } from '../../src/update/update-port.js';
@@ -61,7 +63,16 @@ function depsWith(handlers: readonly AppHandlers[]) {
         formats: [],
         stores: [],
         folderSettings: [],
-        importWorker: 'import-worker.js',
+        imports: openImports({
+            formats: [],
+            stores: [],
+            folderSettings: [],
+            importWorker: 'import-worker.js',
+            kind: 'sync',
+            userDataDir: 'user-data',
+            language: () => 'en',
+            logger: { log: () => undefined, flush: () => Promise.resolve() },
+        }),
         scripts: { ...scripts, variables: { ...variables, opened: Promise.resolve() } },
     };
 }
@@ -76,6 +87,7 @@ describe('registerHandlers', () => {
         expect(ipc.registered()).not.toContain(CHANNELS.wsOpen);
         expect(ipc.registered()).not.toContain(CHANNELS.connectionCreate);
         expect(ipc.registered()).toContain(CHANNELS.updateState);
+        expect(ipc.registered()).toContain(CHANNELS.limitsConfigure);
         expect(ipc.registered()).toContain(CHANNELS.appAbout);
     });
 

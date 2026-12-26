@@ -2,6 +2,7 @@ import { ChevronRightIcon } from '@mandor/icons';
 import { useRef, type PropsWithChildren, type ReactElement } from 'react';
 
 import { cn } from '../../lib/cn.js';
+import { Tooltip } from '../tooltip/Tooltip.js';
 import { trailShown, type TrailStretch } from './breadcrumbs-trail.js';
 import { useTrailFolds } from './useTrailFolds.js';
 
@@ -21,6 +22,8 @@ type BreadcrumbsProps = PropsWithChildren<{
 export type BreadcrumbsField = {
     label: string;
     onValueChange: (value: string) => void;
+    /** What the field says it will stand for while it is empty. */
+    placeholder?: string | undefined;
     value: string;
 };
 
@@ -111,12 +114,13 @@ function BreadcrumbsFieldStretch({ field }: { field: BreadcrumbsField }) {
         <input
             aria-current="page"
             aria-label={field.label}
-            className="h-field max-w-full min-w-0 rounded-md border border-transparent bg-transparent px-pad-control text-text-primary outline-none hover:border-border-hover"
+            className="h-field max-w-full rounded-md border border-transparent bg-transparent px-pad-control text-text-primary outline-none hover:border-border-hover"
             data-focus-frame=""
             data-part="breadcrumbs-field"
             onChange={(event) => {
                 field.onValueChange(event.currentTarget.value);
             }}
+            placeholder={field.placeholder}
             type="text"
             value={field.value}
         />
@@ -126,13 +130,11 @@ function BreadcrumbsFieldStretch({ field }: { field: BreadcrumbsField }) {
 /** The middle of a folded trail: one mark, and the stretches it stands in for on hover. */
 function BreadcrumbsFold({ hidden }: { hidden: readonly string[] }) {
     return (
-        <span
-            className="shrink-0 text-text-secondary"
-            data-part="breadcrumbs-fold"
-            title={hidden.join(' › ')}
-        >
-            …
-        </span>
+        <Tooltip content={hidden.join(' › ')}>
+            <span className="shrink-0 text-text-secondary" data-part="breadcrumbs-fold">
+                …
+            </span>
+        </Tooltip>
     );
 }
 

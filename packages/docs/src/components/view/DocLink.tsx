@@ -1,5 +1,6 @@
 import { RESOURCE_URI_SCHEME } from '@mandor/schema';
-import type { MouseEvent, PropsWithChildren, ReactNode } from 'react';
+import { Tooltip } from '@mandor/ui';
+import type { ComponentProps, MouseEvent, PropsWithChildren, ReactNode } from 'react';
 
 import { useDocOpen } from '../../hooks/useDocOpen.js';
 import { titleOfLink } from '../../lib/doc-title-link.js';
@@ -24,8 +25,8 @@ export type DocLinkProps = PropsWithChildren<{
  * A link that names a resource is followed by the app: it opens what it names and stops there. A
  * link with no scheme names another doc, by its title, and is followed the same way.
  * Everything else never navigates inside the app. The window denies every window a page tries to
- * open and hands the URL to the browser of the machine, and the destination is in the title
- * before the click rather than after it.
+ * open and hands the URL to the browser of the machine, and hover says the destination before the
+ * click rather than after it. A resource has no name to say here, and its URI is not one.
  */
 export function DocLink({
     'aria-describedby': describedBy,
@@ -34,8 +35,6 @@ export function DocLink({
     href,
     id,
 }: DocLinkProps): ReactNode {
-    const open = useDocOpen();
-
     if (href === undefined || href === '') {
         return <span data-part="doc-link">{children}</span>;
     }
@@ -60,28 +59,48 @@ export function DocLink({
 
     const title = titleOfLink(href);
 
-    if (href.startsWith(RESOURCE_URI_SCHEME) || title !== null) {
+    if (title !== null) {
         return (
-            <a
-                data-part="doc-link"
-                href={href}
-                onClick={(event: MouseEvent) => {
-                    event.preventDefault();
-
-                    // Reading the doc is why the panel is split, so what it names lands in the
-                    // other half unless the reader asks for it where they already are.
-                    open?.(href, !event.altKey);
-                }}
-                title={title ?? href}
-            >
-                {children}
-            </a>
+            <Tooltip content={title}>
+                <FollowedLink href={href}>{children}</FollowedLink>
+            </Tooltip>
         );
     }
 
+    if (href.startsWith(RESOURCE_URI_SCHEME)) {
+        return <FollowedLink href={href}>{children}</FollowedLink>;
+    }
+
     return (
-        <a data-part="doc-link" href={href} rel="noreferrer noopener" target="_blank" title={href}>
-            {children}
-        </a>
+        <Tooltip content={href}>
+            <a data-part="doc-link" href={href} rel="noreferrer noopener" target="_blank">
+                {children}
+            </a>
+        </Tooltip>
+    );
+}
+
+/** A link the app follows instead of the window. */
+function FollowedLink({
+    href,
+    onClick,
+    ...props
+}: ComponentProps<'a'> & { href: string }): ReactNode {
+    const open = useDocOpen();
+
+    return (
+        <a
+            {...props}
+            data-part="doc-link"
+            href={href}
+            onClick={(event) => {
+                event.preventDefault();
+                onClick?.(event);
+
+                // Reading the doc is why the panel is split, so what it names lands in the other
+                // half unless the reader asks for it where they already are.
+                open?.(href, !event.altKey);
+            }}
+        />
     );
 }

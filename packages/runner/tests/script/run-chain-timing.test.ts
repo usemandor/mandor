@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { runLimitsOf } from '@mandor/script';
+
 import { runChain } from '../../src/script/run-chain.js';
 import { PLACE, depsOf, heldSend, runOf, script } from './fixtures/chain-runs.js';
 
@@ -43,6 +45,30 @@ describe('runChain over time', () => {
         expect(result.error).toMatchObject({ errorName: 'Timeout', limit: 300 });
         expect(held.signal?.aborted).toBe(true);
         expect(deps.variables.values(PLACE)).toEqual({});
+    });
+
+    it('takes the time of the chain and of each script from the limits in force', async () => {
+        const chains: number[] = [];
+        const scripts: (number | undefined)[] = [];
+        const { startChain } = depsOf();
+        const deps = depsOf({
+            runLimits: () => runLimitsOf({ maxSeconds: 10, maxBodyMb: 2 }),
+            clock: (ms) => {
+                chains.push(ms);
+
+                return new AbortController().signal;
+            },
+            startChain: (options) => {
+                scripts.push(options.runMs);
+
+                return startChain(options);
+            },
+        });
+
+        await runChain(runOf([script('1;')]), deps);
+
+        expect(chains).toEqual([60_000]);
+        expect(scripts).toEqual([10_000]);
     });
 
     it('aborts the send in flight when the chain is cancelled, and keeps nothing', async () => {

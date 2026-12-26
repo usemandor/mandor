@@ -1,10 +1,15 @@
-import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '@mandor/schema';
+import {
+    formatResourceUri,
+    parseResourceUri,
+    originSegment,
+    type ResourceUri,
+} from '@mandor/schema';
 
 /** The resource of the tab of one collection or folder: one tab per group of the tree. */
 export function folderResource(origin: string, workspaceId: string, path: string): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(origin),
+        repo: originSegment(origin),
         workspace: workspaceId,
         kind: 'folder',
         path,

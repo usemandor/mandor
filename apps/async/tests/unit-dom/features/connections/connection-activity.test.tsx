@@ -23,7 +23,7 @@ const ENTRY: ActivityEntry = {
 function draw(entries: ActivityEntry[] = [ENTRY]): void {
     render(
         <MessagesProvider preferences={{ language: 'es' }}>
-            <ToastProvider messages={{ close: 'Cerrar', more: (count) => `+${String(count)}` }}>
+            <ToastProvider messages={{ close: 'Cerrar', label: 'Notice', region: 'Notices' }}>
                 <TooltipProvider>
                     <ConnectionActivity
                         connectionId="alpha"

@@ -92,6 +92,7 @@ describe('compiled messages', () => {
             'requests',
             'schema',
             'scripts',
+            'sheet',
             'shell',
             'sync',
             'updates',

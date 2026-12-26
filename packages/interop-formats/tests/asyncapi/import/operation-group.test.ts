@@ -1,22 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { operationGroupOf, tagsBesideGroup } from '../../../src/asyncapi/import/operation-group.js';
-import type { InteropDocument } from '@mandor/interop-core';
-
-function documentOf(name = 'Pasarela'): InteropDocument {
-    return {
-        name,
-        sourceId: 'abc',
-        servers: [],
-        security: {},
-        channels: [],
-        operations: [],
-        defaultSecurity: [],
-        payloadSchemas: {},
-        notes: [],
-        extras: {},
-    };
-}
 
 function operationOf(extras: Record<string, unknown>, messageExtras?: Record<string, unknown>) {
     return {
@@ -35,42 +19,34 @@ describe('operationGroupOf', () => {
     it('answers the domain the document declares, above any other tag', () => {
         const group = operationGroupOf(
             operationOf({ tags: [{ name: 'usuarios' }, { name: 'module:pagos' }] }),
-            documentOf(),
         );
 
         expect(group).toBe('pagos');
     });
 
     it('reads a tag written as a bare string, as the object form says the same', () => {
-        expect(operationGroupOf(operationOf({ tags: ['recibos'] }), documentOf())).toBe('recibos');
+        expect(operationGroupOf(operationOf({ tags: ['recibos'] }))).toBe('recibos');
     });
 
     it('answers the first plain tag when the document declares no domain', () => {
         const group = operationGroupOf(
             operationOf({ tags: [{ name: 'source:handleRecibo' }, { name: 'recibos' }] }),
-            documentOf(),
         );
 
         expect(group).toBe('recibos');
     });
 
     it('reads the tags of the message when the operation carries none', () => {
-        const group = operationGroupOf(operationOf({}), documentOf());
+        const group = operationGroupOf(operationOf({}, { tags: [{ name: 'recibos' }] }));
 
-        expect(group).not.toBe('recibos');
-
-        const tagged = operationGroupOf(
-            operationOf({}, { tags: [{ name: 'recibos' }] }),
-            documentOf(),
-        );
-
-        expect(tagged).toBe('recibos');
+        expect(group).toBe('recibos');
     });
 
-    it('answers with the document name when nothing tags the operation', () => {
-        const group = operationGroupOf(operationOf({}), documentOf('Almacen'));
-
-        expect(group).toBe('Almacen');
+    it.each([
+        ['nothing tags the operation', {}],
+        ['its tags say nothing of a group', { tags: [{ name: 'source:handleRecibo' }, ' '] }],
+    ])('answers none when %s', (_, extras) => {
+        expect(operationGroupOf(operationOf(extras))).toBeUndefined();
     });
 });
 
@@ -82,5 +58,9 @@ describe('tagsBesideGroup', () => {
         );
 
         expect(tagsBesideGroup(operation, 'pagos')).toEqual(['beta']);
+    });
+
+    it('leaves none when nothing tags the operation', () => {
+        expect(tagsBesideGroup(operationOf({}), undefined)).toEqual([]);
     });
 });

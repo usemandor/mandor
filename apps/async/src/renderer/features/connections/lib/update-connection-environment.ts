@@ -1,8 +1,10 @@
+import { envStore } from '@mandor/env';
 import type { Connection } from '@mandor/schema';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { connectionEnvironmentId } from './connection-environment-id.js';
 import { openSocket } from './open-socket.js';
 import { toggleConnection } from './toggle-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
@@ -15,9 +17,10 @@ function isLive(connectionId: string): boolean {
 }
 
 /**
- * Writes the environment of a connection and, when its socket is up, reopens it. The URL and the
- * headers of the handshake were resolved with the environment that just stopped being the one
- * chosen, so leaving the socket alone would keep working against exactly what the user changed.
+ * Writes the environment a connection pins, or takes it away, and reopens its socket when it is up
+ * and another environment rules it now: the URL and the headers of the handshake were resolved with
+ * the one that just stopped ruling, so leaving the socket alone would keep working against exactly
+ * what the user changed. Pinning the one that already ruled only saves.
  */
 export async function updateConnectionEnvironment(
     scope: WorkspaceScope,
@@ -25,6 +28,7 @@ export async function updateConnectionEnvironment(
     environmentId: string | null,
 ): Promise<void> {
     const live = isLive(connection.id);
+    const ruled = connectionEnvironmentId(envStore.getState(), scope.workspaceId, connection);
     const result = await asyncBridge.connection.update({
         ...scope,
         changes: { environmentId },
@@ -40,7 +44,9 @@ export async function updateConnectionEnvironment(
 
     store.upsertConnection(result.value);
 
-    if (!live) {
+    const rules = connectionEnvironmentId(envStore.getState(), scope.workspaceId, result.value);
+
+    if (!live || rules === ruled) {
         return;
     }
 

@@ -6,7 +6,12 @@ import { diskTree, entityNamed, filesIn } from '../../../../tools/workspace/disk
 import { startEchoServer } from '../../../../packages/transport-async/tests/support/echo-server.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
 import { createEvent, openEvent } from './support/collection-event.js';
-import { chooseEnvironment, createEnvironment, environmentPicker } from './support/environment.js';
+import {
+    chooseEnvironment,
+    chooseInWindow,
+    createEnvironment,
+    environmentPicker,
+} from './support/environment.js';
 import { createConnection, defaultWorkspaceDir, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 
@@ -30,6 +35,15 @@ async function createHostEnvironment(page: Page, sandbox: Sandbox, host: string)
             return file === null ? '' : tree.read(file).catch(() => '');
         })
         .toContain(`value: ${host}`);
+    // The first environment of the workspace is the window's, and the connection follows it.
+    await expect(environmentPicker(page)).toHaveAccessibleName(
+        'Environment of the window: New environment',
+    );
+}
+
+async function composeEvent(page: Page): Promise<void> {
+    await createEvent(page, EVENT);
+    await openEvent(page, EVENT);
 }
 
 /**
@@ -37,13 +51,14 @@ async function createHostEnvironment(page: Page, sandbox: Sandbox, host: string)
  * like any dial that finds no host, and no warning stands in the way of the next attempt.
  */
 async function expectDialsUnresolvedWithoutEnvironment(page: Page): Promise<void> {
-    await expect(environmentPicker(page)).toHaveText('No environment');
+    await expect(environmentPicker(page)).toHaveAccessibleName('Environment: none');
     await page.getByRole('button', { exact: true, name: 'Connect' }).click();
     await expect(page.getByRole('button', { exact: true, name: 'Connect' })).toBeVisible();
     await expect(page.locator('[data-part="toast"]').getByText('Missing: host')).toHaveCount(0);
 }
 
-async function connectAndSeeEcho(page: Page): Promise<void> {
+/** `echoes` is how many the activity holds once this one is back. */
+async function connectAndSeeEcho(page: Page, echoes: number): Promise<void> {
     await page.getByRole('button', { exact: true, name: 'Connect' }).click();
     await expect(page.getByRole('button', { exact: true, name: 'Disconnect' })).toBeVisible();
     await editorLines(
@@ -52,7 +67,16 @@ async function connectAndSeeEcho(page: Page): Promise<void> {
     ).click();
     await page.keyboard.type(MESSAGE);
     await page.getByRole('button', { exact: true, name: 'Send' }).click();
-    await expect(page.locator('[data-part="activity-row"][data-direction="in"]')).toHaveCount(1);
+    await expect(page.locator('[data-part="activity-row"][data-direction="in"]')).toHaveCount(
+        echoes,
+    );
+}
+
+/** The window drops its environment under an open socket: nothing is cut, and the bar says so. */
+async function dropWindowEnvironmentWhileOpen(page: Page): Promise<void> {
+    await chooseInWindow(page, 'No environment');
+    await expect(page.locator('[data-part="connection-dialed-elsewhere"]')).toBeVisible();
+    await page.getByRole('button', { exact: true, name: 'Disconnect' }).click();
 }
 
 /**
@@ -75,7 +99,7 @@ async function expectTemplateOnDisk(sandbox: Sandbox, host: string): Promise<voi
     expect(written).not.toContain(host);
 }
 
-test('resolves a connection from the environment it chose and keeps the template on disk', async () => {
+test('resolves from the window or from its own environment and keeps the template on disk', async () => {
     const sandbox = await makeSandbox();
     const echo = await startEchoServer();
     let running: ElectronApplication | undefined;
@@ -87,11 +111,12 @@ test('resolves a connection from the environment it chose and keeps the template
         await expectFirstRun(launched.page);
         await createConnection(launched.page, CONNECTION, TEMPLATE, sandbox.repoRoot);
         await createHostEnvironment(launched.page, sandbox, new URL(echo.url).host);
+        await composeEvent(launched.page);
+        await connectAndSeeEcho(launched.page, 1);
+        await dropWindowEnvironmentWhileOpen(launched.page);
         await expectDialsUnresolvedWithoutEnvironment(launched.page);
         await chooseEnvironment(launched.page);
-        await createEvent(launched.page, EVENT);
-        await openEvent(launched.page, EVENT);
-        await connectAndSeeEcho(launched.page);
+        await connectAndSeeEcho(launched.page, 2);
         await expectTemplateOnDisk(sandbox, new URL(echo.url).host);
     } finally {
         if (running !== undefined) {

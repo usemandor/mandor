@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
+import {
+    applyImport,
+    expectRead,
+} from '../../../../packages/exchange/tests/support/import-dialog.js';
 import {
     diskTree,
     entityNamed,
@@ -13,7 +17,12 @@ import {
 } from '../../../../tools/workspace/disk-by-name.mjs';
 import { expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
-import { exportWorkspace, importWorkspace, openWorkspacesPanel } from './support/workspace-doc.js';
+import {
+    chooseOnOpenWorkspace,
+    exportWorkspace,
+    importWorkspace,
+    openWorkspacesPanel,
+} from './support/workspace-doc.js';
 
 const FIXTURE = readFileSync(
     fileURLToPath(
@@ -119,3 +128,96 @@ test('a workspace file comes in as a new workspace, goes out whole and comes in 
         await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
     }
 });
+
+const CONNECTION = ['wss://api.test/ws', 'transport: websocket'];
+
+/** What each format brings back of the fixture: Insomnia has no place for a message, and says so. */
+const KEPT: Readonly<Record<string, readonly string[]>> = {
+    Insomnia: CONNECTION,
+    Bruno: [...CONNECTION, 'kind: message', 'registrarPedido'],
+};
+
+/** The workspace of the disk that was not there before carries what its format keeps. */
+async function expectCopyOnDisk(
+    repoRoot: string,
+    before: readonly string[],
+    kept: readonly string[],
+): Promise<void> {
+    await expect
+        .poll(async () => {
+            const now = await readdir(join(repoRoot, 'workspaces'));
+            const [copy] = now.filter((directory) => !before.includes(directory));
+
+            if (copy === undefined) {
+                return false;
+            }
+
+            const files = await readdir(join(repoRoot, 'workspaces', copy), {
+                recursive: true,
+                withFileTypes: true,
+            });
+            const texts = await Promise.all(
+                files
+                    .filter((entry) => entry.isFile())
+                    .map((entry) => readFile(join(entry.parentPath, entry.name), 'utf8')),
+            );
+            const whole = texts.join('\n');
+
+            return kept.filter((words) => !whole.includes(words));
+        })
+        .toEqual([]);
+}
+
+/** The workspace of the fixture written in another format, to the folder both dialogs answer. */
+async function exportAs(
+    { app, page }: { app: ElectronApplication; page: Page },
+    format: string,
+    folder: string,
+): Promise<void> {
+    await mkdir(folder, { recursive: true });
+    await app.evaluate((_electron, dir) => {
+        process.env['MANDOR_SAVE_DIR'] = dir;
+        process.env['MANDOR_OPEN_DIR'] = dir;
+    }, folder);
+    await openWorkspacesPanel(page, 'Pasarela de Pedidos');
+    await chooseOnOpenWorkspace(page, 'Export');
+    await page.locator('[data-part="export-format"]').click();
+    await page
+        .locator('[role^="menuitem"]')
+        .filter({ hasText: new RegExp(`^${format}$`, 'u') })
+        .click();
+    await page.getByRole('button', { exact: true, name: 'Export' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.locator('[data-part="corner-card"]')).toHaveCount(0);
+}
+
+for (const [format, kept] of Object.entries(KEPT)) {
+    test(`a workspace leaves in ${format} and what that format keeps comes back`, async () => {
+        const sandbox = await makeSandbox();
+        const folder = join(sandbox.root, 'exports');
+        let running: ElectronApplication | undefined;
+
+        try {
+            const launched = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
+
+            running = launched.app;
+            await expectFirstRun(launched.page);
+            await bringWorkspaceIn(launched.page);
+            await exportAs(launched, format, folder);
+
+            const before = await readdir(join(sandbox.repoRoot, 'workspaces'));
+
+            await launched.page.getByRole('button', { name: 'Import a workspace' }).click();
+            await launched.page.getByRole('button', { exact: true, name: 'Choose folder' }).click();
+            await expectRead(launched.page);
+            await applyImport(launched.page);
+            await expectCopyOnDisk(sandbox.repoRoot, before, kept);
+        } finally {
+            if (running !== undefined) {
+                await running.close();
+            }
+
+            await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
+        }
+    });
+}

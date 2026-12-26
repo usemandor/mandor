@@ -1,7 +1,6 @@
-import { useLanguage, useMessages } from '@mandor/i18n';
+import { useLanguage, useMessages, formatDuration } from '@mandor/i18n';
 import { StatusText } from '@mandor/ui';
 
-import { formatDuration } from '../../../../response/lib/format-response.js';
 import type { SendEntry } from '../../responses.slice.js';
 
 type SendAnnouncementProps = {

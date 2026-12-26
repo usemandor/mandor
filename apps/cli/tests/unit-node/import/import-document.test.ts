@@ -102,7 +102,7 @@ describe('the document an import reads', () => {
 
         await expect(importDocument([huge], REQUEST, 'Mandor Request', ON)).rejects.toThrow(
             new UsageError(
-                `import reads up to 256 MiB a file and 1024 MiB in all: "${huge}" holds more.`,
+                `import reads up to 256 MB a file and 1 GB in all: "${huge}" holds more.`,
             ),
         );
     });

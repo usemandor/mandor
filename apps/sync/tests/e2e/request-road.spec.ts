@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
+import { applyImport } from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { environmentsDir } from './support/disk-names.js';
 import {
     createWorkspace,
@@ -17,13 +18,7 @@ import {
     withoutTags,
     withoutTitle,
 } from './support/exchange-flow.js';
-import {
-    applyImport,
-    pathValueOf,
-    petstoreAt,
-    previewOf,
-    typeInto,
-} from './support/import-flow.js';
+import { pathValueOf, petstoreAt, typeInto } from './support/import-flow.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { aim, createEnvironment, createRequest, responseOf } from './support/send-flow.js';
@@ -185,14 +180,11 @@ async function importPostman(page: Page): Promise<void> {
 /** The recording comes in as a folder per host, and the credential it carried stays out. */
 async function importHar(page: Page): Promise<void> {
     await previewInNewWorkspace(page, ['Migrado', 'Recorded'], ['recorded.har']);
+    await applyImport(page);
 
     for (const host of ['api.example.test', 'cdn.example.test']) {
-        await expect(
-            previewOf(page).getByRole('treeitem', { exact: true, name: host }),
-        ).toBeVisible();
+        await expect(page.getByRole('treeitem', { exact: true, name: host })).toBeVisible();
     }
-
-    await applyImport(page);
 
     await expectNoReport(page);
 }

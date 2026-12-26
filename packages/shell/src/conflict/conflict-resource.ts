@@ -1,4 +1,9 @@
-import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '@mandor/schema';
+import {
+    formatResourceUri,
+    parseResourceUri,
+    originSegment,
+    type ResourceUri,
+} from '@mandor/schema';
 
 /**
  * Where a clash lives. The id of the record is the path of the URI and the workspace is a part
@@ -7,7 +12,7 @@ import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '
 export function conflictResource(origin: string, workspaceId: string, id: string): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(origin),
+        repo: originSegment(origin),
         workspace: workspaceId,
         kind: 'conflict',
         path: id,

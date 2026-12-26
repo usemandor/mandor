@@ -88,6 +88,23 @@ describe('the motion of the rail when a window asks for less', () => {
         expect(durations.filter((each) => !each.includes(MOTION))).toEqual([]);
     });
 
+    /** Turned about any other point, the leaf leaves the canvas and is cut. */
+    it('turns the leaf of the book about its spine, in the middle of the canvas', async () => {
+        const css = await cssOf('rail.css');
+
+        expect(css).toMatch(
+            /\[data-icon='docs'\] \[data-part='icon'\] path:nth-of-type\(3\)\s*\{[^}]*transform-origin: 8px 8px;/,
+        );
+    });
+
+    it('hides the lines of the page the leaf covers once the book is open', async () => {
+        const css = await cssOf('rail.css');
+
+        expect(css).toMatch(
+            /\[data-icon='docs'\]\[aria-pressed='true'\] \[data-part='icon'\] path:nth-of-type\(4\)\s*\{\s*opacity: 0;/,
+        );
+    });
+
     /** The cards of the kinds a body can take: columns of 104, three at most, cards of 76 by 10. */
     it('draws the cards of a body in columns of 104 pixels, three at most, 76 high', async () => {
         const css = await cssOf('rail.css');

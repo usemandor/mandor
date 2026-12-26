@@ -116,6 +116,10 @@ function channelDiff(path: string, left: InteropChannel, right: InteropChannel):
         differences.push(`${path}.description`);
     }
 
+    if (!irEqual(left.servers, right.servers)) {
+        differences.push(`${path}.servers`);
+    }
+
     if (!irEqual(left.extras, right.extras)) {
         differences.push(`${path}.extras`);
     }
@@ -132,6 +136,14 @@ function operationDiff(path: string, left: InteropOperation, right: InteropOpera
 
     if (left.direction !== right.direction) {
         differences.push(`${path}.direction`);
+    }
+
+    if (left.transport !== right.transport) {
+        differences.push(`${path}.transport`);
+    }
+
+    if (left.event !== right.event) {
+        differences.push(`${path}.event`);
     }
 
     if (!irEqual(left.security, right.security)) {

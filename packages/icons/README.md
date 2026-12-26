@@ -7,12 +7,12 @@ paquete no conoce pantallas ni productos concretos.
 ## Arquitectura
 
 La fuente de verdad es [`icon-sources.json`](icon-sources.json): una entrada por intención con su
-fuente (de `@vscode/codicons` 0.0.46-24, propia o derivada), su hash y su estado. Las fuentes
-propias viven en [`authoring/`](authoring/). [`tools/build-icons.mjs`](tools/build-icons.mjs)
-lee el manifiesto con [`tools/read-icon-sources.mjs`](tools/read-icon-sources.mjs), normaliza
-cada SVG con [`tools/normalize-icon-svg.mjs`](tools/normalize-icon-svg.mjs) y genera los
-componentes `src/<name>.tsx`, `icon-name.ts`, `icon-registry.ts`, `resolve-icon.ts`, el barril y
-su test.
+fuente (de `@vscode/codicons` 0.0.46-24, de simple-icons, propia o derivada), su hash y su
+estado. Las fuentes propias viven en [`authoring/`](authoring/).
+[`tools/build-icons.mjs`](tools/build-icons.mjs) lee el manifiesto con
+[`tools/read-icon-sources.mjs`](tools/read-icon-sources.mjs), normaliza cada SVG con
+[`tools/normalize-icon-svg.mjs`](tools/normalize-icon-svg.mjs) y genera los componentes
+`src/<name>.tsx`, `icon-name.ts`, `icon-registry.ts`, `resolve-icon.ts`, el barril y su test.
 
 ```mermaid
 flowchart TB
@@ -27,8 +27,9 @@ flowchart TB
 
 Cada componente anida sus `<path>` en `IconFrame`: un `<svg>` de `viewBox="0 0 16 16"` con
 `fill="currentColor"`, `data-part="icon"`, `aria-hidden="true"` y `focusable="false"`. Los
-tamaños son `sm` (14 px), `md` (16 px, por defecto) y `lg` (24 px). El color explícito va por el
-atributo de presentación `color` del frame; sin él, hereda `currentColor`.
+tamaños son `xs` (12 px, solo dentro de una marca teñida), `sm` (14 px), `md` (16 px, por
+defecto), `lg` (24 px) y `xl` (32 px, junto al título de una página). El color explícito va por
+el atributo de presentación `color` del frame; sin él, hereda `currentColor`.
 
 El proveedor está encapsulado: solo `packages/icons` lee `@vscode/codicons`, solo en generación.
 Lo comprueban la regla `mandor/no-foreign-icon-source`, la frontera `codicons-only-in-icons` de
@@ -42,11 +43,29 @@ describe el aspecto: un `path` con `fill="currentColor"` puede representar un ar
 transparente. Sin `stroke` ni `fill="none"` en producción: los propios se suben con los
 contornos ya expandidos; un stroke editable vale solo en la mesa de dibujo.
 
-Cada fuente de [`authoring/`](authoring/) declara en el manifiesto su origen, hash,
-modificaciones y motivo. Al elegir un Codicon o dibujar una fuente propia, comprobarla a las
-tres escalas y sobre claro y oscuro: el detalle que se pierde a 14 o el peso que molesta a 24
-son motivo de descarte. Las marcas de proveedor se dibujan como símbolo contorneado con su
-nombre visible al lado; nunca logotipos huecos inventados.
+Todo dibujo que no es un Codicon cumple la norma de Codicons, se haya hecho aquí o venga de la
+web:
+
+| Qué     | Regla                                                                         |
+| ------- | ----------------------------------------------------------------------------- |
+| Margen  | toda la tinta entre 1 y 15                                                    |
+| Centro  | caja de tinta centrada a 0,5 o menos de (8, 8)                                |
+| Rejilla | bordes rectos en píxel entero; salvo un asta de 1 px sobre el eje (7,5 y 8,5) |
+| Trazo   | 1 ± 0,1 px y puntas redondas de radio 0,5                                     |
+| Archivo | `width`, `height` y `viewBox` de 16, `fill="currentColor"` y solo `<path>`    |
+
+Las marcas de proveedor y de transporte llevan su trazo oficial, también relleno, escalado hasta
+14 y centrado; nunca una aproximación dibujada aquí. Declaran `"ownWeight": true` y solo deben
+margen, centro y archivo. gRPC, SSE, MQTT y STOMP ya tienen la suya: el transporte que llegue
+solo añade su fila en la tabla de `TransportLogo`.
+
+Cada fuente que no es de Codicons declara además `considered`, los Codicons que se miraron, y
+`reason`, por qué ninguno sirve; ese motivo es el de [`NOTICE.md`](NOTICE.md). `npm run icons`
+comprueba las dos cosas y la tabla, y falla nombrando el icono. Lo que no puede medir (metáfora,
+peso percibido, radios, lectura a 14 y a 24, claro y oscuro) se mira.
+
+Unas llaves solas dicen **variable**: `braces` es una y `environment`, con un igual dentro, el
+entorno que les da valor. Ninguna otra intención se dibuja con ellas: JSON lleva su nombre.
 
 ## Uso
 
@@ -67,7 +86,7 @@ function Nuevo() {
 }
 ```
 
-Props de apariencia: `size?: 'sm' | 'md' | 'lg'`, `color?: CSSProperties['color']` y
+Props de apariencia: `size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'`, `color?: CSSProperties['color']` y
 `className`. Sin `weight`, sin handlers, sin children: el icono es decorativo y sale oculto del
 árbol accesible; el control que lo contiene aporta su nombre.
 
@@ -101,8 +120,15 @@ function iconOf(node: Node): IconComponent {
 
 ### Añadir o cambiar una intención
 
-Edita [`icon-sources.json`](icon-sources.json): cita el Codicon equivalente o añade la fuente a
+**Codicons primero, siempre.** `npm run icons -- --find <palabras>` lista los que un nombre, un
+alias, una etiqueta o una descripción acercan a la intención y sus sinónimos. Si alguno satisface
+o se parece lo bastante para entenderse, se usa ese. Un dibujo propio existe solo para lo que
+Codicons no dice, con `considered` y `reason`; cuando una versión nueva lo traiga, se sustituye y
+el propio se borra. Las reglas completas están en la skill `iconography`.
+
+Edita [`icon-sources.json`](icon-sources.json): cita el Codicon o, si no lo hay, añade la fuente a
 [`authoring/`](authoring/) (canvas 16, solo `<path>`, relleno `currentColor`), con hash y
-procedencia. Ejecuta `npm run icons` y revisa lo generado; `npm run icons -- --check` falla si
-las salidas quedaron atrás, faltan o sobran. El registro activo exige toda intención `approved`:
-el generador se niega a salir con entradas `candidate`.
+procedencia; el propio, además, con `considered` y `reason`. Ejecuta `npm run icons` y revisa lo
+generado; `npm run icons -- --check` falla si las salidas quedaron atrás, faltan o sobran. El
+registro activo exige toda intención `approved`: el generador se niega a salir con entradas
+`candidate`.

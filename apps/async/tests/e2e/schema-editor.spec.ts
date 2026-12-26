@@ -165,9 +165,12 @@ async function sendAndSeeEcho(page: Page): Promise<void> {
 
     await page.getByRole('button', { name: 'Send' }).click();
 
-    await expect(page.locator('[data-part="activity-panel"]')).toContainText(/saludo/i, {
-        timeout: 15_000,
-    });
+    // The line reads as its payload; which event it was is what its mark says.
+    await expect(
+        page.locator(
+            '[data-part="activity-row"][data-direction="out"] [data-part="activity-mark"]',
+        ),
+    ).toHaveAccessibleName(/saludo/i, { timeout: 15_000 });
 }
 
 /** The body written over whatever the message held, as a person would type it. */

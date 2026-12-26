@@ -27,7 +27,7 @@ describe('the menu of one workspace row', () => {
         const onRename = vi.fn();
         const onDelete = vi.fn();
 
-        render(<WorkspaceRowMenu onDelete={onDelete} onRename={onRename} />, {
+        render(<WorkspaceRowMenu active={false} onDelete={onDelete} onRename={onRename} />, {
             wrapper: Wrapper,
         });
         open();
@@ -37,5 +37,15 @@ describe('the menu of one workspace row', () => {
 
         expect(onRename).toHaveBeenCalledTimes(1);
         expect(onDelete).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers no way in, which is a button of the entry', () => {
+        render(<WorkspaceRowMenu active onDelete={vi.fn()} onRename={vi.fn()} />, {
+            wrapper: Wrapper,
+        });
+        open();
+
+        expect(screen.queryByRole('menuitem', { name: 'Open' })).toBeNull();
+        expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
     });
 });

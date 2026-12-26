@@ -18,11 +18,13 @@ import type { WasmModule } from './wasm-module.js';
 
 /**
  * What a run of a script comes to. A script that throws, or that does not finish, is an output
- * with its `error`: the instance is fine. Only a fault (time, memory, trap) leaves the instance
- * unfit, and then there is no output: whatever the script had written is lost with it.
+ * with its `error`: the instance is fine. A fault (time, memory, trap) leaves the instance unfit,
+ * and then there is no output: whatever the script had written is lost with it. A run that had
+ * already ended keeps its output and names the fault beside it.
  */
 export type ScriptRunResult =
-    { ok: true; output: ScriptRunOutput } | { ok: false; error: ScriptError; fault: EngineFault };
+    | { ok: true; output: ScriptRunOutput; fault?: EngineFault }
+    | { ok: false; error: ScriptError; fault: EngineFault };
 
 /** What the guest ends on: the output of the run, with the error still as the text it made. */
 const guestOutputSchema = scriptRunOutputSchema
@@ -70,7 +72,9 @@ function spanOf(input: ScriptRunInput): LineWindow {
 /** What an engine run came to, as the result of a script. */
 function fromRun(result: RunResult, span: LineWindow): ScriptRunResult {
     if (result.ok) {
-        return resultOf(result.value, span);
+        const read = resultOf(result.value, span);
+
+        return result.fault === undefined ? read : { fault: result.fault, ...read };
     }
 
     return result.fault === undefined
@@ -82,7 +86,9 @@ function fromRun(result: RunResult, span: LineWindow): ScriptRunResult {
 export type ScriptRunOptions = {
     /** How main answers a `sendRequest`; without it a `sendRequest` rejects. */
     link?: SendLink | undefined;
-    runMs?: number;
+    runMs?: number | undefined;
+    /** The memory the script may use: that the instance was made with. */
+    memoryBytes?: number | undefined;
 };
 
 /**
@@ -94,10 +100,10 @@ export type ScriptRunOptions = {
 export async function runScript(
     wasm: WasmModule,
     input: ScriptRunInput,
-    { link, runMs = SCRIPT_LIMITS.runMs }: ScriptRunOptions = {},
+    { link, runMs = SCRIPT_LIMITS.runMs, memoryBytes }: ScriptRunOptions = {},
 ): Promise<ScriptRunResult> {
     const lines = spanOf(input);
-    const options = { lines, rescue: `${RESCUE}()`, link };
+    const options = { lines, rescue: `${RESCUE}()`, link, memoryBytes };
 
     // The checker of JSON Schema weighs two megabytes: only a script that names jsonSchema loads it.
     if (input.source.includes('jsonSchema')) {

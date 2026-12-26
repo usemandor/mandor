@@ -16,7 +16,7 @@ test('the workspace that is open can be deleted, and the window moves to another
         await expect(page.getByRole('button', { exact: true, name: 'Segunda' })).toBeVisible();
 
         await page
-            .getByRole('row', { name: /Segunda/ })
+            .getByRole('listitem', { name: 'Segunda' })
             .getByRole('button', { name: 'Workspace options' })
             .click();
         await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -26,7 +26,7 @@ test('the workspace that is open can be deleted, and the window moves to another
             .click();
 
         await expect(page.getByRole('button', { exact: true, name: 'Personal' })).toBeVisible();
-        await expect(page.getByRole('row', { name: /Segunda/ })).toHaveCount(0);
+        await expect(page.getByRole('listitem', { name: 'Segunda' })).toHaveCount(0);
     } finally {
         await app.close();
     }

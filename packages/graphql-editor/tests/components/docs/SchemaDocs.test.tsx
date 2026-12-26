@@ -50,8 +50,9 @@ function searchField(): HTMLElement {
     return docs().getByRole('searchbox', { name: 'Search the schema' });
 }
 
+/** The results hang outside the documentation: they are looked for on the whole screen. */
 function results() {
-    return within(docs().getByRole('listbox', { name: 'Search results' }));
+    return within(screen.getByRole('listbox', { name: 'Search results' }));
 }
 
 function focusSearch(): void {
@@ -247,7 +248,7 @@ describe('searching the documentation', () => {
         type('name');
         await settled('name');
 
-        const others = within(docs().getByRole('group', { name: 'Other results' }));
+        const others = within(results().getByRole('group', { name: 'Other results' }));
 
         expect(results().getAllByRole('option')[0]).toHaveAccessibleName('name');
         expect(others.getByRole('option', { name: 'Character.name' })).toBeVisible();
@@ -260,7 +261,7 @@ describe('searching the documentation', () => {
         openDocs();
         type('zzz');
 
-        expect(await docs().findByText('No results found')).toBeVisible();
+        expect(await screen.findByText('No results found')).toBeVisible();
     });
 
     /** Exact names lead: three types have a field `name`, ahead of the argument of `rename`. The
@@ -299,7 +300,7 @@ describe('searching the documentation', () => {
         await settled('hero');
         fireEvent.keyDown(searchField(), { key: 'Escape' });
 
-        expect(docs().queryByRole('listbox', { name: 'Search results' })).toBeNull();
+        expect(screen.queryByRole('listbox', { name: 'Search results' })).toBeNull();
         expect(docs().getByRole('region', { name: 'All schema types' })).toBeVisible();
     });
 
@@ -310,7 +311,7 @@ describe('searching the documentation', () => {
         fireEvent.click(results().getByRole('option', { name: 'Droid' }));
 
         expect(here()).toBe('Droid');
-        expect(docs().queryByRole('listbox', { name: 'Search results' })).toBeNull();
+        expect(screen.queryByRole('listbox', { name: 'Search results' })).toBeNull();
     });
 });
 

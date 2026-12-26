@@ -38,6 +38,40 @@ describe('the named button a menu hangs from', () => {
         expect(onSelect).toHaveBeenCalledOnce();
     });
 
+    /** One long name crushes the search of the title row; three push the window buttons out. */
+    it('ends a long name in an ellipsis at its share of the window', () => {
+        render(
+            <Menu>
+                <MenuButton
+                    icon="workspace"
+                    label="Pagos y conciliación de las tiendas asociadas"
+                />
+                <MenuContent>
+                    <MenuItem onSelect={vi.fn()}>Recargar</MenuItem>
+                </MenuContent>
+            </Menu>,
+        );
+
+        expect(screen.getByText('Pagos y conciliación de las tiendas asociadas')).toHaveClass(
+            'max-w-menu-name',
+            'truncate',
+        );
+    });
+
+    /** In the column of a setting it lay over the help of its own row. */
+    it('never outgrows what it stands in', () => {
+        render(
+            <Menu>
+                <MenuButton icon="schema" label="El schema de la pasarela de pagos" />
+                <MenuContent>
+                    <MenuItem onSelect={vi.fn()}>Recargar</MenuItem>
+                </MenuContent>
+            </Menu>,
+        );
+
+        expect(screen.getByRole('button')).toHaveClass('max-w-full');
+    });
+
     it('announces itself as the trigger of a menu', () => {
         render(
             <Menu>

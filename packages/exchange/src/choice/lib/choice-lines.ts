@@ -43,21 +43,25 @@ export function foldedByDefault(nodes: readonly ChoiceNode[]): Set<string> {
     );
 }
 
-/** The folds once one line opened or closed: a new set, so the tree sees the change. */
-export function foldedAfter(
-    folded: ReadonlySet<string>,
-    id: string,
-    expanded: boolean,
+/**
+ * The folds of a tree: what its nodes ask for, save where the user said otherwise. `changed` says
+ * of a line whether it was left folded.
+ */
+export function foldsOf(
+    nodes: readonly ChoiceNode[],
+    changed: ReadonlyMap<string, boolean>,
 ): Set<string> {
-    const next = new Set(folded);
+    const folded = foldedByDefault(nodes);
 
-    if (expanded) {
-        next.delete(id);
-
-        return next;
+    for (const [id, shut] of changed) {
+        if (shut) {
+            folded.add(id);
+        } else {
+            folded.delete(id);
+        }
     }
 
-    return next.add(id);
+    return folded;
 }
 
 /** The id of the line of every branch, at any depth: what «fold all» closes. */

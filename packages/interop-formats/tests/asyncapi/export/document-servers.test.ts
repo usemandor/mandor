@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { serversOfDocument } from '../../../src/asyncapi/export/document-servers.js';
+import {
+    channelServersOf,
+    serversOfDocument,
+} from '../../../src/asyncapi/export/document-servers.js';
 
 describe('writing the servers of the document', () => {
     it('splits the url the runtime reads into host and pathname', () => {
@@ -89,7 +92,8 @@ describe('writing the servers of the document', () => {
     });
 
     it.each([
-        ['WS://ana:clave@a.test:8080/', { host: 'a.test:8080' }],
+        ['WS://ana:clave@a.test:8080/', { host: 'a.test:8080', pathname: '/' }],
+        ['ws://a.test', { host: 'a.test' }],
         ['ws://[::1]:8080#top', { host: '[::1]:8080' }],
         ['a.test/live', { host: 'a.test', pathname: '/live' }],
         ['', { host: '' }],
@@ -117,6 +121,20 @@ describe('writing the servers of the document', () => {
             protocol: 'ws',
             'x-mandor-url': beside,
             variables: { [name]: filled },
+        });
+    });
+});
+
+describe('the servers one channel points at', () => {
+    const written = { 'a/b': { host: 'a.test' }, c: { host: 'c.test' }, d: { host: 'c.test' } };
+
+    it('says none for a channel offered on all of them', () => {
+        expect(channelServersOf(undefined, written)).toEqual({});
+    });
+
+    it('points at each by its escaped name, once for those that read the same', () => {
+        expect(channelServersOf(['a/b', 'c', 'd'], written)).toEqual({
+            servers: [{ $ref: '#/servers/a~1b' }, { $ref: '#/servers/d' }],
         });
     });
 });

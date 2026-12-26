@@ -39,7 +39,8 @@ type ActivityHeadProps = PropsWithChildren<{
  * else there. On the right, the line the search asks for leads, whatever its owner puts follows
  * it, then the filter that hides whole sides or keeps only what breaks its schema, and the two
  * actions on what the timeline holds. The state of the head is the panel's: this reads it and
- * says what changed, and the timeline draws the answer.
+ * says what changed, and the timeline draws the answer. In a narrow panel the weights beside the
+ * title give way first, then what crossed, and the search takes what is left: nothing is cut.
  */
 export function ActivityHead({
     children,
@@ -83,7 +84,7 @@ export function ActivityHead({
 
     return (
         <div
-            className="flex h-header shrink-0 items-center justify-between gap-gap-control px-pad-panel"
+            className="@container flex h-header shrink-0 items-center justify-between gap-gap-control px-pad-panel"
             data-part="activity-head"
         >
             <span className="flex min-w-0 items-center gap-gap-icon-text">
@@ -95,9 +96,12 @@ export function ActivityHead({
                 </span>
                 <ActivityTally entries={entries} />
             </span>
-            <div className="flex items-center gap-gap-control" data-part="activity-head-actions">
+            <div
+                className="flex flex-1 items-center justify-end gap-gap-control"
+                data-part="activity-head-actions"
+            >
                 <SearchInput
-                    className="w-33 shrink-0"
+                    className="max-w-33 min-w-20 flex-1"
                     label={messages('search')}
                     onValueChange={(query) => {
                         onNarrowingChange({ ...narrowing, query });
@@ -114,7 +118,7 @@ export function ActivityHead({
                         <MenuItem checked={sides.inbound} onSelect={toggleSide('inbound')}>
                             <span
                                 aria-hidden="true"
-                                className="flex shrink-0 items-center text-text-success"
+                                className="flex shrink-0 items-center text-text-iris"
                             >
                                 <ArrowInboundIcon size="sm" />
                             </span>

@@ -1,8 +1,9 @@
 /**
- * `mandor.response`: what the answer gave, read only. A body over the size a script may read, or
- * one that is not text, is not in the snapshot: `text()` and `json()` give `undefined` and say so
- * once. `newResponse` builds one from the parts of an answer (`status`, `headers`, `text`,
- * `timeMs`, shown as `time`), for `mandor.response` and for what `mandor.sendRequest` gives back.
+ * `mandor.response`: what the answer gave, read only. A body over the size a script may read
+ * (`overBytes`), or one that is not text, is not in the snapshot: `text()` and `json()` give
+ * `undefined` and say which of the two once. `newResponse` builds one from the parts of an answer
+ * (`status`, `headers`, `text`, `timeMs`, shown as `time`), for `mandor.response` and for what
+ * `mandor.sendRequest` gives back.
  * `to` asserts about it in the words of Postman (`RESPONSE_ASSERTION_GUEST`). Needs `I`,
  * `SNAPSHOT`, `warnLine`, `newLines`, `utf8Bytes` and `responseAssertion`.
  */
@@ -24,7 +25,12 @@ function newResponse(source) {
     const text = () => {
         if (source.text === undefined && !said) {
             said = true;
-            noticeLine('response-body-unreadable');
+
+            if (source.overBytes === undefined) {
+                noticeLine('response-body-unreadable');
+            } else {
+                noticeLine('body-too-large', { limit: source.overBytes });
+            }
         }
 
         return source.text;

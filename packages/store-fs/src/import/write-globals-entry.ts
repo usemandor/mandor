@@ -21,11 +21,3 @@ export async function writeGlobalsEntry(
         variablesSchema.parse(entry.resource.fields['variables'] ?? []),
     );
 }
-
-/**
- * The globals are the origin's, shared by every workspace of it: undoing an import of one
- * workspace takes nothing away from them. Kept as a remover so every place has one.
- */
-export function keepGlobals(): Promise<void> {
-    return Promise.resolve();
-}

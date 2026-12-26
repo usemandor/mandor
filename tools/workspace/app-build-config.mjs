@@ -3,6 +3,8 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { bundledPackages } from '../notices/bundled-packages.mjs';
+import { asciiBundle } from './ascii-bundle.mjs';
+import { libraryFiles } from './library-files.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -49,7 +51,8 @@ export function appBuildConfig({ appDir, mainEntry }) {
                     onwarn: quietDependencyWarnings,
                 },
             },
-            plugins: [noted('main')],
+            resolve: { alias: libraryFiles },
+            plugins: [noted('main'), asciiBundle()],
         },
         preload: {
             build: {
@@ -73,7 +76,9 @@ export function appBuildConfig({ appDir, mainEntry }) {
                     onwarn: quietDependencyWarnings,
                 },
             },
-            plugins: [tailwindcss(), noted('renderer')],
+            plugins: [tailwindcss(), noted('renderer'), asciiBundle()],
+            // The threads of the window are bundles of their own, which take none of its plugins.
+            worker: { plugins: () => [asciiBundle()] },
         },
     };
 }

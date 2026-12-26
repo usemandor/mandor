@@ -37,6 +37,7 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
         lineMeta: 'lineDetailsDropped',
         pathParamOff: 'rowsOnWhenRequired',
         rowsOnOff: 'rowsOnWhenRequired',
+        schemaUnreadable: 'schemaUnreadable',
     },
 };
 
@@ -50,6 +51,7 @@ export const openapiFormat: InteropFormat = {
     id: 'openapi',
     label: 'OpenAPI',
     reads: ['yaml', 'yml', 'json'],
+    marks: ['openapi:', '"openapi"', 'swagger:', '"swagger"'],
     writes: ['yaml', 'yml'],
     scopes: ['collection'],
     beside: ['environment', 'doc'],

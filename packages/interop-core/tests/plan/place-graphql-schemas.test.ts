@@ -119,6 +119,25 @@ describe('where the GraphQL schemas of an import land', () => {
         expect(placeGraphqlSchemas([schema('saga'), item], [])[1]).toBe(item);
     });
 
+    /** Its SDL is a `.graphql`, three bytes longer than `.yaml`: the longest ids do not fit it. */
+    it('moves off an id too long to name the files of a schema, items and all', () => {
+        const long = 'a'.repeat(250);
+        const item: ImportResource = {
+            place: 'item',
+            itemKind: 'graphql',
+            route: 'tienda/heroe',
+            name: 'Heroe',
+            fields: { schema: long },
+            origin,
+            degradations: [],
+        };
+        const [placed, following] = placeGraphqlSchemas([schema(long), item], []);
+
+        expect(placed?.route).toBe(fingerprintOf({ source: 'tienda', id: long }));
+        expect(following?.fields).toEqual({ schema: placed?.route });
+        expect(placeGraphqlSchemas([schema('a'.repeat(247))], [])[0]?.route).toBe('a'.repeat(247));
+    });
+
     it('reads only schemas in the way, and leaves every other resource alone', () => {
         const environment: ImportResource = { ...schema('saga'), place: 'environment' };
         const inTheWay: ExistingResource = { ...held('saga'), place: 'environment' };

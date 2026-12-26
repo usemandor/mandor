@@ -1,7 +1,7 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
-import { act, cleanup, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -120,14 +120,15 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         ).toMatchObject({ properties: { items: { type: 'array' } } });
     });
 
-    it('tells an answer that is not JSON has no schema to write, and writes nothing', async () => {
+    it('has no schema to write from an answer that is not JSON, and says why', () => {
         const result = answer(done('plain', false));
+
+        expect(result.current?.generateOff).toBe('The body has errors');
 
         act(() => {
             result.current?.onGenerate();
         });
 
-        expect(await screen.findByText('The response is not JSON')).toBeVisible();
         expect(requestsStore.getState().exampleDrafts).toEqual({});
     });
 

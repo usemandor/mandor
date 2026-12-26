@@ -83,6 +83,7 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
     const queue = newMessageScriptQueue({
         run: (connectionId, message, signal) => run(connectionId, 'onMessage', signal, message),
         say: deps.say,
+        runLimits: deps.scripts?.scripts.runLimits,
         limits: deps.limits,
     });
 

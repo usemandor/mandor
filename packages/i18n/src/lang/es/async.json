@@ -1,7 +1,6 @@
 {
-    "importHint": "2.x o 3.x, en JSON o YAML",
-    "importWorkspaceHint": "Un workspace de Mandor Realtime, en YAML",
     "name": "Mandor Realtime",
     "settings": "Configuración",
-    "windowTitle": "Mandor Realtime"
+    "windowTitle": "Mandor Realtime",
+    "workspacesSentence": "Cada workspace es un proyecto con sus conexiones, colecciones, entornos y docs."
 }

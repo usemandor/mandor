@@ -63,7 +63,17 @@ describe('collectionsToWrite', () => {
         }
     });
 
-    it('writes nothing for a workspace that holds nothing a collection could carry', () => {
-        expect(collectionsToWrite(dataWith({ connections: [connection('socketio')] }))).toEqual([]);
+    /** Everything else left out, the export was refused as if the request had been wrong. */
+    it('gives the empty one too when nothing a collection could carry leaves', () => {
+        const written = collectionsToWrite(dataWith({ connections: [connection('socketio')] }));
+
+        expect(written).toEqual([
+            {
+                name: 'Tienda',
+                settings: { variables: [], headers: [] },
+                folders: [],
+                items: [],
+            },
+        ]);
     });
 });

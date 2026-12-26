@@ -1,24 +1,34 @@
 import { RESOURCE_PLACES, type ResourcePlace } from '../resource/resource-place.js';
+import { halfOf, type ImportHalf } from './import-half.js';
 import type { InteropScope } from './interop-scope.js';
 
 /**
- * The places each scope covers. A collection owns itself, its folders and its items; what lives
- * above it — connections, environments, notes, the workspace file — belongs to the workspace.
+ * How far each scope reaches. A collection comes with what it needs to be sent: the environments
+ * its requests read and the connections its messages go through. The file of a workspace, its
+ * notes and its schemas travel only with a workspace that comes whole.
  */
-const PLACES_BY_SCOPE: Readonly<Record<InteropScope, ReadonlySet<ResourcePlace>>> = {
-    collection: new Set<ResourcePlace>(['collection', 'folder', 'item']),
-    workspace: new Set<ResourcePlace>(RESOURCE_PLACES),
+const PLACES_BY_SCOPE: Readonly<Record<InteropScope, readonly ResourcePlace[]>> = {
+    collection: ['collection', 'connection', 'environment', 'folder', 'globals', 'item'],
+    workspace: RESOURCE_PLACES,
 };
 
+/** The places the scope covers, or those of one half of it. */
+export function placesInScope(scope: InteropScope, half?: ImportHalf): ReadonlySet<ResourcePlace> {
+    return new Set(
+        PLACES_BY_SCOPE[scope].filter((place) => half === undefined || halfOf(place) === half),
+    );
+}
+
 /**
- * The resources a scope covers, in the order they came. A format reads a document whole and does
- * not know the scope: what falls outside is left here, so no format carries the rule.
+ * The resources the scope covers, or one half of them, in the order they came. The rule is here,
+ * so no format carries it.
  */
 export function resourcesInScope<Resource extends { place: ResourcePlace }>(
     resources: readonly Resource[],
     scope: InteropScope,
+    half?: ImportHalf,
 ): Resource[] {
-    const covered = PLACES_BY_SCOPE[scope];
+    const covered = placesInScope(scope, half);
 
     return resources.filter(({ place }) => covered.has(place));
 }

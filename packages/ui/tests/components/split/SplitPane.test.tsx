@@ -30,9 +30,16 @@ describe('the split pane grid', () => {
         const rule = ruleOf("[data-part='split-pane'] {");
         const columns = /grid-template-columns: ([^;]+);/.exec(rule)?.[1] ?? '';
 
-        expect(columns).toContain('attr(data-position');
-        expect(columns).toContain('minmax(0, 1fr)');
-        expect(columns).not.toMatch(/\d+px/);
+        expect(columns).toBe('var(--mandor-split-first) minmax(0, 1fr)');
+        expect(rule).toMatch(/--mandor-split-first: calc\(\s*attr\(data-position/);
+    });
+
+    /** Taken from the second half alone, two cards at 50 % measured 382 and 374 pixels. */
+    it('takes what parts the halves from both of them alike', () => {
+        const rule = ruleOf("[data-part='split-pane'] {");
+
+        expect(rule).toContain('--mandor-split-gap: 0px');
+        expect(rule).toMatch(/--mandor-split-first: [^;]+ - var\(--mandor-split-gap\) \/ 2\s*\)/);
     });
 
     it('lays the handle over the boundary instead of giving it a track of its own', () => {
@@ -44,7 +51,7 @@ describe('the split pane grid', () => {
     it('keeps the same shape when the halves stack, with no fixed track either', () => {
         const rule = ruleOf("[data-part='split-pane'][data-direction='column'] {");
 
-        expect(rule).toMatch(/grid-template-rows: attr\(data-position[^;]*minmax\(0, 1fr\)/);
+        expect(rule).toContain('grid-template-rows: var(--mandor-split-first) minmax(0, 1fr)');
         expect(rule).not.toMatch(/grid-template-(rows|columns):[^;]*\d+px/);
     });
 
@@ -112,47 +119,6 @@ describe('the split pane grid', () => {
     });
 
     /**
-     * A pane too narrow for its halves side by side is also short for what the first one holds
-     * once they stack: it asks for more of the height than it needed of the width.
-     */
-    it('asks the first half for more once the halves stack, when it is told how much', () => {
-        render(
-            <SplitPane
-                direction="column"
-                minUnder={45}
-                value={35}
-                onValueChange={vi.fn()}
-                label="Resize panels"
-            >
-                <SplitHalf>first half</SplitHalf>
-                <SplitHalf>second half</SplitHalf>
-            </SplitPane>,
-        );
-
-        const handle = screen.getByRole('separator');
-
-        expect(handle.getAttribute('data-position')).toBe('45%');
-        expect(handle.getAttribute('aria-valuemin')).toBe('45');
-    });
-
-    it('keeps the position it was given while the halves stand side by side', () => {
-        render(
-            <SplitPane
-                direction="row"
-                minUnder={45}
-                value={35}
-                onValueChange={vi.fn()}
-                label="Resize panels"
-            >
-                <SplitHalf>first half</SplitHalf>
-                <SplitHalf>second half</SplitHalf>
-            </SplitPane>,
-        );
-
-        expect(screen.getByRole('separator').getAttribute('data-position')).toBe('35%');
-    });
-
-    /**
      * Two cards on the frame stand apart by its gutter, and the handle lives in that gutter. A
      * split inside one card has no gutter to give: its halves meet, as they always did.
      */
@@ -205,7 +171,7 @@ describe('the split pane grid', () => {
     it('gives the share to the last track and draws the first half there', () => {
         const shape = ruleOf("[data-part='split-pane'][data-lead='end'] {");
 
-        expect(shape).toMatch(/grid-template-columns: minmax\(0, 1fr\) attr\(data-position/);
+        expect(shape).toContain('grid-template-columns: minmax(0, 1fr) var(--mandor-split-first)');
         expect(ruleOf("[data-part='split-pane'][data-lead='end'] > :first-child {")).toContain(
             'order: 2',
         );
@@ -238,11 +204,12 @@ describe('the split pane grid', () => {
         );
 
         expect(screen.getByRole('separator').parentElement).toHaveAttribute('data-gap', 'gutter');
-        expect(ruleOf("[data-part='split-pane'][data-gap='gutter'] {")).toContain(
-            'gap: var(--mandor-gap-gutter)',
-        );
+        const shape = ruleOf("[data-part='split-pane'][data-gap='gutter'] {");
+
+        expect(shape).toContain('--mandor-split-gap: var(--mandor-gap-gutter)');
+        expect(shape).toContain('gap: var(--mandor-split-gap)');
         expect(ruleOf("[data-gap='gutter'] > [data-part='split-handle'] {")).toContain(
-            'var(--mandor-gap-gutter) / 2',
+            'attr(data-position type(<percentage>), 50%) - 2px',
         );
     });
 });

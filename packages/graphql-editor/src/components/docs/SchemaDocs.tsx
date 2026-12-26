@@ -30,6 +30,8 @@ export function SchemaDocs({ children }: PropsWithChildren) {
         () => (schema === null ? [] : livePagesOf(schema, docs.stack)),
         [docs.stack, schema],
     );
+    /** The search and the page drawn anew on every step: what they showed starts over. */
+    const step = pages.map(({ field, type }) => `${type}.${field ?? ''}`).join('/');
 
     return (
         <section
@@ -37,19 +39,20 @@ export function SchemaDocs({ children }: PropsWithChildren) {
             className="flex h-full min-h-0 min-w-0 flex-col"
             data-part="schema-docs"
         >
-            <SchemaDocsHead pages={pages} />
             <DocsEmpty>{children}</DocsEmpty>
-            <DocsReader pages={pages} schema={schema} />
+            <DocsReader key={step} pages={pages} schema={schema} />
         </section>
     );
 }
 
 type DocsReaderProps = { pages: readonly DocsPage[]; schema: GraphQLSchema | null };
 
+/**
+ * Where the reader is, the page on screen and the foot, once there is a schema to read. Without
+ * one there is nothing to name or search, and the whole height is the empty state's.
+ */
 function DocsReader({ pages, schema }: DocsReaderProps) {
     const page = pages.at(-1);
-    /** A page drawn anew on every step: its search and what it showed start over, as in GraphiQL. */
-    const step = pages.map(({ field, type }) => `${type}.${field ?? ''}`).join('/');
 
     if (schema === null) {
         return null;
@@ -57,8 +60,10 @@ function DocsReader({ pages, schema }: DocsReaderProps) {
 
     return (
         <>
-            <DocsSearchOf key={`search:${step}`} page={page} schema={schema} />
-            <DocsPageOf key={`page:${step}`} page={page} schema={schema} />
+            <SchemaDocsHead pages={pages}>
+                <DocsSearchOf page={page} schema={schema} />
+            </SchemaDocsHead>
+            <DocsPageOf page={page} schema={schema} />
             <div
                 className="flex h-section shrink-0 items-center border-t border-border-subtle px-pad-panel"
                 data-part="schema-docs-foot"

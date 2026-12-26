@@ -69,7 +69,7 @@ describe('the description of an item', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
         await editorAt(0);
-        fireEvent.click(screen.getByRole('button', { name: 'View' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Read' }));
 
         expect(screen.getByRole('heading', { level: 1, name: 'Evento' })).toBeVisible();
     });

@@ -9,7 +9,7 @@ export const REQUEST_DEFAULTS_SECTION = 'requests';
 export function RequestDefaultsSettings() {
     return (
         <SettingsSection
-            icon="send"
+            icon="http"
             id={REQUEST_DEFAULTS_SECTION}
             titleKey="requests:defaultsTitle"
         >

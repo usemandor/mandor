@@ -19,6 +19,7 @@ import {
     connect,
     createOperation,
     framesSaying,
+    openBlankOperation,
     operationPath,
     sendComposed,
     writeConnectionParams,
@@ -58,6 +59,7 @@ test('talks graphql-transport-ws with the params of the environment and says why
 
 /** Asks the server for its schema through the open socket and takes a suggestion from it. */
 async function suggestFromSchema(page: Page): Promise<void> {
+    await openBlankOperation(page);
     await page.getByRole('button', { name: 'Fetch schema' }).click();
     await expect(page.getByText(/^Schema from/)).toBeVisible();
     await writeOperation(page, '{ he');
@@ -135,19 +137,24 @@ test('asks for the schema, suggests from it, groups the answers by operation and
     });
 });
 
-test('keeps an operation in the collection and sends it from its own tab, by the connection it picks', async () => {
+test('keeps an operation written on its sheet and sends it from the connection opened there', async () => {
     const server = await startGraphqlServer();
 
     await inAnApp(server, async (page, repoRoot) => {
         await createGraphqlConnection(page, 'Pedidos', server.url, repoRoot);
-        // A connection that is not GraphQL in front: the operation has nowhere to land, so it opens.
+        // No GraphQL connection has a tab: the operation has nowhere to land, so it opens its sheet.
+        const pedidos = page.getByRole('tab', { name: 'Pedidos' });
+
+        await pedidos.click();
+        await pedidos.getByRole('button', { name: 'Close tab' }).click();
+        await expect(pedidos).toHaveCount(0);
         await createConnection(page, 'Eco', 'ws://127.0.0.1:1', repoRoot);
         await createOperation(page, 'Contar');
         await page.getByRole('treeitem', { name: 'Contar' }).click();
 
-        const panel = page.locator('[data-part="operation-panel"]:visible');
+        const sheet = page.getByRole('article', { name: 'Contar' });
 
-        await writeInEditor(page, 'graphql-editor', 'subscription Counting { count }', panel);
+        await writeInEditor(page, 'sheet-code', 'subscription Counting { count }', sheet);
 
         const tree = diskTree(repoRoot);
         const workspace = await defaultWorkspaceDir(repoRoot);
@@ -164,15 +171,10 @@ test('keeps an operation in the collection and sends it from its own tab, by the
             })
             .toContain('subscription Counting');
 
-        await panel
-            .getByRole('toolbar', { name: 'Editor actions' })
-            .getByRole('button', { name: 'Send' })
-            .click();
-        await page
-            .locator('[data-part="send-targets"]')
-            .getByRole('button', { name: /Pedidos/ })
-            .click();
-        await page.getByRole('tab', { name: 'Pedidos' }).click();
+        await sheet.getByRole('button', { name: 'Open here: Pedidos' }).click();
+        await expect(sheet).toHaveCount(0);
+        await connect(page);
+        await sendComposed(page);
         await expect(framesSaying(page, '"count":3')).toHaveCount(1);
     });
 });

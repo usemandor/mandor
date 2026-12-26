@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionStore, CollectionSidebar, WorkspaceCollection } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { treeOnDisk } from './support/tree-on-disk.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const BORN = 'pedidos/new-folder';
@@ -48,10 +49,8 @@ function chooseFromRow(row: string, line: string): void {
 
 /** Makes the folder from the menu of «Pedidos», and hands back the field that names it. */
 async function makeFolder(): Promise<HTMLElement> {
-    const tree = vi.mocked(bridge.collections.tree);
-
     vi.spyOn(bridge.collections, 'create').mockImplementation(() => {
-        tree.mockResolvedValue(success(WITH_NEW));
+        treeOnDisk(WITH_NEW);
 
         return Promise.resolve(success(BORN));
     });
@@ -67,7 +66,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
+    treeOnDisk(TWO_FOLDERS);
 });
 
 afterEach(() => {
@@ -81,7 +80,7 @@ afterEach(() => {
 describe('Escape on the name of a folder just made', () => {
     it('takes the folder back, as if it had never been asked for', async () => {
         const remove = vi.spyOn(bridge.collections, 'delete').mockImplementation(() => {
-            vi.mocked(bridge.collections.tree).mockResolvedValue(success(TWO_FOLDERS));
+            treeOnDisk(TWO_FOLDERS);
 
             return Promise.resolve(success({}));
         });

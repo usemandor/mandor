@@ -12,13 +12,14 @@ import { GLOBALS_ROW } from '../src/lib/globals-row.js';
 
 const AFTER_DEBOUNCE = 1000;
 const LOCAL = createEnvironment({ id: 'local', name: 'Local' });
+const OTHER = createEnvironment({ id: 'other', name: 'Other' });
 const HOST = { name: 'host', value: 'api.local', enabled: true, secret: false };
 
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <ToastProvider messages={{ close: 'Close', more: (count) => String(count) }}>
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                     {children}
                 </ToastProvider>
             </TooltipProvider>
@@ -66,7 +67,10 @@ describe('the globals in the environments dialog', () => {
     });
 
     it('say that a script set another value in the environment in use, and no other', () => {
-        envStore.setState({ activeEnvironmentIds: { payments: 'local' } });
+        envStore.setState({
+            activeEnvironmentIds: { payments: 'local' },
+            environments: [LOCAL, OTHER],
+        });
 
         const { showScriptVariables } = envStore.getState();
 
@@ -122,8 +126,12 @@ describe('the default environment of a workspace', () => {
         expect(screen.getByRole('option', { name: 'Local (default)' })).toBeInTheDocument();
 
         cleanup();
-        render(<EnvironmentPicker onChange={vi.fn()} options={[LOCAL]} value={null} />, {
-            wrapper: Wrapper,
+        vi.spyOn(bridge.environment, 'loadDefault').mockResolvedValue(
+            success({ environmentId: 'local' }),
+        );
+        render(<EnvironmentPicker />, { wrapper: Wrapper });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(0);
         });
 
         expect(screen.getByRole('button', { name: /Local \(default\)/ })).toBeInTheDocument();

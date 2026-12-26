@@ -14,6 +14,15 @@ describe('the operation a draft carries (operationDraftOf)', () => {
         expect(operationDraftOf({ operation: OPERATION })).toEqual(OPERATION);
     });
 
+    /** A blank editor nobody wrote in does not come back: the connection opens empty. */
+    it('gives back nothing for a blank editor, and the text of one somebody wrote in', () => {
+        const blank = { ...OPERATION, graphql: { query: ' ', variables: '' }, resource: '' };
+        const free = { ...blank, graphql: { query: '{ a }', variables: '' } };
+
+        expect(operationDraftOf({ operation: blank })).toBeNull();
+        expect(operationDraftOf({ operation: free })).toEqual(free);
+    });
+
     it.each([
         ['nothing', undefined],
         ['null', null],

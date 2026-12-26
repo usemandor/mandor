@@ -6,14 +6,15 @@ import type { ImportResource } from '../resource/import-resource.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
 import { placeCollection } from './place-collection.js';
 import { currentItemResource } from './current-item-resource.js';
-import { keepRoutesApart } from './keep-routes-apart.js';
+import { alignedByKey } from './aligned-by-key.js';
+import { asReadBy } from './as-read-by.js';
 import { isUnchanged } from './is-unchanged.js';
 import { placeGraphqlSchemas } from './place-graphql-schemas.js';
+import { sourceKey } from './source-key.js';
+import { spotOf } from './spot-of.js';
 
 /** The four differences a plan can state about one resource. They are closed: a fifth is a bug. */
-export const IMPORT_PLAN_ENTRY_CLASSES = ['add', 'update', 'removal', 'conflict'] as const;
-
-export type ImportPlanEntryClass = (typeof IMPORT_PLAN_ENTRY_CLASSES)[number];
+export type ImportPlanEntryClass = 'add' | 'update' | 'removal' | 'conflict';
 
 /** What the import would do to one resource. The user reads these before anything touches disk. */
 export type ImportPlanEntry = {
@@ -73,84 +74,32 @@ export type ImportPlan = {
  *
  * Each resource is compared against its own origin: the files of one drop may come from several
  * sources, a collection and an environment each with theirs, and none of them stands in the way
- * of the others. The first origin names the import.
+ * of the others. The first origin names the import. Where the resources are a part of a document,
+ * `sources` names all it speaks for, so what the part no longer carries is a removal too.
  */
 export function importPlan(
     resources: readonly ImportResource[],
     existing: readonly ExistingResource[],
     mint: () => string,
+    sources: ReadonlySet<string> = new Set(),
 ): ImportPlan {
     const identity = resources[0]?.origin ?? null;
     const current = resources.map(currentItemResource);
     const placed = placeGraphqlSchemas(placeCollection(current, existing, mint), existing);
     const aligned = alignedByKey(placed, existing);
-    const planned = aligned.map((resource) => entryOf(resource, existing));
+    const standing = bySpot(existing);
+    const planned = aligned.map((resource) => entryOf(resource, standing.get(spotOf(resource))));
+    const speaksFor = new Set([...sources, ...aligned.map((each) => sourceKey(each.origin))]);
 
-    return { identity, entries: [...planned, ...removalsOf(aligned, existing)] };
+    return { identity, entries: [...planned, ...removalsOf(aligned, existing, speaksFor)] };
 }
 
-/**
- * Each resource that names itself, and finds an item its own source wrote under that name, takes
- * that item's route: what the person renamed or moved stays one item, and a summary that changed
- * does not make a second one. A resource that names nothing, or whose name finds nothing, keeps
- * the route it brought, and an item with no key is found by its route as it always was. Two
- * items of one source under one name (a copy made in the app): the one on the route the resource
- * brought wins, else the first by route. Each item answers one resource.
- */
-function alignedByKey(
-    resources: readonly ImportResource[],
-    existing: readonly ExistingResource[],
-): readonly ImportResource[] {
-    const homes = new Map<ImportResource, ExistingResource>();
-    const claimed = new Set<ExistingResource>();
-    const free = (resource: ImportResource): ExistingResource[] =>
-        existing.filter((each) => !claimed.has(each) && sameKey(each, resource));
-    const claim = (resource: ImportResource, home: ExistingResource | undefined): void => {
-        if (home !== undefined) {
-            homes.set(resource, home);
-            claimed.add(home);
-        }
-    };
-
-    for (const resource of resources) {
-        claim(
-            resource,
-            free(resource).find((each) => each.route === resource.route),
-        );
-    }
-
-    for (const resource of resources.filter((each) => !homes.has(each))) {
-        claim(resource, free(resource).sort((a, b) => a.route.localeCompare(b.route, 'en'))[0]);
-    }
-
-    return keepRoutesApart(
-        resources,
-        resources.map((resource) => {
-            const home = homes.get(resource);
-
-            return home === undefined ? resource : { ...resource, route: home.route };
-        }),
-    );
+/** What stands on each spot; the first, when two do. */
+function bySpot(existing: readonly ExistingResource[]): ReadonlyMap<string, ExistingResource> {
+    return new Map(existing.toReversed().map((each) => [spotOf(each), each]));
 }
 
-/** The item is the one this resource names: same kind of thing, same source, same key, both present. */
-function sameKey(current: ExistingResource, resource: ImportResource): boolean {
-    const key = resource.origin.key;
-
-    return (
-        key !== undefined &&
-        key.trim() !== '' &&
-        current.place === resource.place &&
-        sameOrigin(current.origin, resource.origin) &&
-        current.origin?.key === key
-    );
-}
-
-function entryOf(resource: ImportResource, existing: readonly ExistingResource[]): ImportPlanEntry {
-    const current = existing.find(
-        (each) => each.place === resource.place && each.route === resource.route,
-    );
-
+function entryOf(resource: ImportResource, current: ExistingResource | undefined): ImportPlanEntry {
     if (current === undefined) {
         return entry('add', resource, true);
     }
@@ -172,20 +121,26 @@ function entryOf(resource: ImportResource, existing: readonly ExistingResource[]
 }
 
 /** An update, and whether it would write what the workspace already holds. */
-function updateOf(current: ExistingResource, resource: ImportResource): ImportPlanEntry {
+function updateOf(standing: ExistingResource, resource: ImportResource): ImportPlanEntry {
+    const current = asReadBy(standing, resource);
     const update = entry('update', resource, !drifted(current));
 
     return isUnchanged(current, resource) ? { ...update, unchanged: true } : update;
 }
 
+/** An environment holds the values a person filled in: no document takes it away with it. */
 function removalsOf(
     resources: readonly ImportResource[],
     existing: readonly ExistingResource[],
+    sources: ReadonlySet<string>,
 ): ImportPlanEntry[] {
-    const unclaimed = existing.filter((current) => !resources.some(claims(current)));
+    const claimed = new Set(resources.map(spotOf));
+    const unclaimed = existing.filter(
+        (current) => current.place !== 'environment' && !claimed.has(spotOf(current)),
+    );
 
     return unclaimed
-        .filter((current) => resources.some((each) => sameOrigin(current.origin, each.origin)))
+        .filter(({ origin }) => origin !== undefined && sources.has(sourceKey(origin)))
         .map((current) => ({
             class: 'removal' as const,
             place: current.place,
@@ -195,10 +150,6 @@ function removalsOf(
             selected: false,
             edited: drifted(current),
         }));
-}
-
-function claims(current: ExistingResource): (resource: ImportResource) => boolean {
-    return (resource) => resource.place === current.place && resource.route === current.route;
 }
 
 function entry(

@@ -1,5 +1,6 @@
-import { parentPort } from 'node:worker_threads';
+import { parentPort, workerData } from 'node:worker_threads';
 
+import { sizeNameOf } from '@mandor/schema';
 import {
     SCRIPT_LIMITS,
     scriptRunInputSchema,
@@ -8,6 +9,7 @@ import {
     type WorkerMessage,
 } from '@mandor/script';
 import { newEngine, type Engine } from '@mandor/script/engine';
+import { z } from 'zod';
 
 import { newScriptLink, type ScriptLink } from './script-link.js';
 
@@ -22,6 +24,8 @@ export type ScriptServerOptions = {
     port?: ScriptPort | null;
     /** The engine; one is made on start by default, and kept for every script of the worker. */
     engine?: Promise<Engine>;
+    /** What main made the worker with; `workerData` by default. */
+    data?: unknown;
     /** Ends the thread once an instance can no longer be trusted. */
     exit?: () => void;
 };
@@ -30,26 +34,43 @@ type Ended = Extract<WorkerMessage, { kind: 'done' | 'failed' }>;
 
 type Failed = Extract<WorkerMessage, { kind: 'failed' }>;
 
-function endOf(runId: string, result: Awaited<ReturnType<Engine['runScript']>>): Ended {
+type RunMessage = Extract<WorkerMessage, { kind: 'run' }>;
+
+function endOf(
+    runId: string,
+    result: Awaited<ReturnType<Engine['runScript']>>,
+    limit: number = SCRIPT_LIMITS.outputBytes,
+): Ended {
     if (!result.ok) {
         return { kind: 'failed', runId, error: result.error, fault: result.fault };
     }
 
     const output = JSON.stringify(result.output);
+    const spent = result.fault === undefined ? {} : { fault: result.fault };
 
-    if (Buffer.byteLength(output) > SCRIPT_LIMITS.outputBytes) {
+    if (Buffer.byteLength(output) > limit) {
         return {
             kind: 'failed',
             runId,
             error: {
-                message: `The output is bigger than ${String(SCRIPT_LIMITS.outputBytes)} bytes`,
+                message: `The output is bigger than ${sizeNameOf(limit)}`,
                 errorName: 'OutputTooLarge',
-                limit: SCRIPT_LIMITS.outputBytes,
+                limit,
             },
+            ...spent,
         };
     }
 
-    return { kind: 'done', runId, output };
+    return { kind: 'done', runId, output, ...spent };
+}
+
+const workerDataSchema = z.object({ memoryBytes: z.number().int().positive() });
+
+/** The memory main made this worker with; none when it said nothing: that of the factory. */
+function memoryOf(data: unknown): number | undefined {
+    const parsed = workerDataSchema.safeParse(data);
+
+    return parsed.success ? parsed.data.memoryBytes : undefined;
 }
 
 /** The input of a run as main wrote it: JSON text of a `ScriptRunInput`, or nothing. */
@@ -91,13 +112,13 @@ export function serveScripts(options: ScriptServerOptions = {}): void {
         return;
     }
 
-    const engine = options.engine ?? newEngine();
+    const engine = options.engine ?? newEngine(memoryOf(options.data ?? workerData));
     const exit = options.exit ?? ((): void => process.exit(0));
 
     // The runs that wait for an answer of main, by the id of the run.
     const links = new Map<string, ScriptLink>();
 
-    async function run(runId: string, input: string): Promise<void> {
+    async function run({ runId, input, runMs, outputBytes }: RunMessage): Promise<void> {
         const own = newScriptLink(runId, { postMessage: (message) => port?.postMessage(message) });
 
         links.set(runId, own);
@@ -111,11 +132,11 @@ export function serveScripts(options: ScriptServerOptions = {}): void {
             const ended: Ended =
                 parsed === undefined
                     ? { kind: 'failed', runId, error: NOT_AN_INPUT }
-                    : endOf(runId, await ready.runScript(parsed, own.link));
+                    : endOf(runId, await ready.runScript(parsed, own.link, runMs), outputBytes);
 
             port?.postMessage(ended);
 
-            if (ended.kind === 'failed' && ended.fault !== undefined) {
+            if (ended.fault !== undefined) {
                 exit();
             }
         } catch (cause) {
@@ -130,8 +151,8 @@ export function serveScripts(options: ScriptServerOptions = {}): void {
     const fromMain: {
         [K in WorkerMessage['kind']]?: (message: Extract<WorkerMessage, { kind: K }>) => void;
     } = {
-        run: ({ runId, input }) => {
-            void run(runId, input);
+        run: (message) => {
+            void run(message);
         },
         sent: ({ runId, sendId, reply }) => {
             links.get(runId)?.accept({ sendId, reply });

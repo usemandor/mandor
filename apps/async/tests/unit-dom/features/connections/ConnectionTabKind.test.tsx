@@ -23,7 +23,7 @@ const TAB = { id: 'alpha', kind: 'connection', resource: RESOURCE };
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'es' }}>
-            <ToastProvider messages={{ close: 'Cerrar', more: (count) => `${String(count)} más` }}>
+            <ToastProvider messages={{ close: 'Cerrar', label: 'Aviso', region: 'Avisos' }}>
                 <TooltipProvider>{children}</TooltipProvider>
             </ToastProvider>
         </MessagesProvider>
@@ -126,7 +126,7 @@ describe('what the connection app declares for the whole window', () => {
     it('says what a group with no tab in it shows', () => {
         render(<GroupGrid />, { wrapper: Wrapper });
 
-        expect(screen.getByText('Seleccione o cree una conexión')).toBeVisible();
+        expect(screen.getByText('Selecciona o crea una conexión')).toBeVisible();
     });
 });
 

@@ -5,18 +5,17 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import {
+    applyImport,
+    dropTexts,
+    listOf,
+} from '../../../../packages/exchange/tests/support/import-dialog.js';
+import {
     createWorkspace,
     expectNoReport,
     openRequest,
     openWorkspacesPanel,
 } from './support/exchange-flow.js';
-import {
-    applyImport,
-    dropText,
-    openImportDialog,
-    previewImport,
-    previewOf,
-} from './support/import-flow.js';
+import { openImportDialog, previewImport } from './support/import-flow.js';
 import { launchSync } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
@@ -46,15 +45,11 @@ test.afterAll(async () => {
 test('a recording enters as a folder per host and opens no report', async () => {
     await previewImport(page, 'Recorded', 'recorded.har');
 
-    const hosts = ['api.example.test', 'cdn.example.test'];
-
-    for (const host of hosts) {
-        await expect(
-            previewOf(page).getByRole('treeitem', { exact: true, name: host }),
-        ).toBeVisible();
-    }
-
     await applyImport(page);
+
+    for (const host of ['api.example.test', 'cdn.example.test']) {
+        await expect(page.getByRole('treeitem', { exact: true, name: host })).toBeVisible();
+    }
 
     await expectNoReport(page);
 });
@@ -73,19 +68,14 @@ test('the request that carried a credential keeps its header as it was recorded'
     await expect(page.getByRole('checkbox', { name: 'Send this entry' }).first()).toBeChecked();
 });
 
-test('a file no format reads is refused naming every format the app takes', async () => {
+test('a file no format reads is listed as one, with its reason and nothing to mark', async () => {
     await openImportDialog(page, 'Recorded');
-    await dropText(page, { content: 'just words', name: 'notes.txt' });
+    await dropTexts(page, [{ content: 'just words', name: 'notes.txt' }]);
 
-    await expect(
-        page
-            .getByLabel('Notifications (F8)', { exact: true })
-            .getByText(
-                'Mandor does not read this file. It takes: OpenAPI, Postman, Insomnia, Bruno, HAR.',
-                {
-                    exact: true,
-                },
-            ),
-    ).toBeVisible();
-    await expect(previewOf(page)).toBeHidden();
+    const row = listOf(page).getByRole('treeitem', { name: /notes\.txt/ });
+
+    await expect(row).toContainText('Not a format Mandor reads');
+    await expect(row.getByRole('checkbox')).toHaveCount(0);
+    await page.getByRole('button', { exact: true, name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 });

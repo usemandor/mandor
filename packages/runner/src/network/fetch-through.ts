@@ -1,3 +1,4 @@
+import { sizeNameOf } from '@mandor/schema';
 import {
     Agent,
     fetch,
@@ -72,15 +73,18 @@ function dispatcherOf(network: DialNetwork): Dispatcher {
 }
 
 /** The body read chunk by chunk; past the limit the stream is cancelled and the read fails. */
-async function boundedBody(body: AsyncIterable<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {
+async function boundedBody(
+    body: AsyncIterable<Uint8Array>,
+    maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer>> {
     const chunks: Uint8Array[] = [];
     let size = 0;
 
     for await (const chunk of body) {
         size += chunk.byteLength;
 
-        if (size > BODY_LIMIT) {
-            throw new Error(`the answer is larger than ${String(BODY_LIMIT)} bytes`);
+        if (size > maxBytes) {
+            throw new Error(`the answer is larger than ${sizeNameOf(maxBytes)}`);
         }
 
         chunks.push(chunk);
@@ -96,6 +100,7 @@ async function boundedBody(body: AsyncIterable<Uint8Array>): Promise<Uint8Array<
  */
 export function fetchThrough(
     networkFor: NetworkFor,
+    maxBytes: number = BODY_LIMIT,
 ): (url: string, init: RequestInit) => Promise<Response> {
     return async (url, init) => {
         const dispatcher = dispatcherOf(await networkFor(url));
@@ -105,7 +110,7 @@ export function fetchThrough(
             const body =
                 BODILESS.has(answer.status) || answer.body === null
                     ? null
-                    : await boundedBody(answer.body);
+                    : await boundedBody(answer.body, maxBytes);
 
             return new Response(body, {
                 headers: [...answer.headers],

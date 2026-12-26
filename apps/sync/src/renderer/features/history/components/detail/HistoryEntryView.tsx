@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { ResponseHeaders } from '../../../../response/ResponseHeaders.js';
 import { ResponsePanel } from '../../../../response/ResponsePanel.js';
+import { failureDetail } from '../../../../response/lib/failure-detail.js';
 import { failureCodeOf } from '../../lib/failure-code.js';
 
 type HistoryEntryViewProps = {
@@ -32,7 +33,7 @@ function SendOutcome({ outcome, resource }: SendOutcomeProps) {
                         {errors(failureCodeOf(outcome.code))}
                     </span>
                 </div>
-                <FailureMessage message={outcome.message} />
+                <FailureMessage message={failureDetail(outcome.code, outcome.message)} />
             </div>
         );
     }

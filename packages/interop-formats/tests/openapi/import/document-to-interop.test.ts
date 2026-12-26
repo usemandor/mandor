@@ -157,21 +157,4 @@ describe('an OpenAPI document as the shared model', () => {
         expect(document.notes).toEqual([degradation('convertedOpenapi30')]);
         expect(document.operations).toHaveLength(3);
     });
-
-    it('says what the import leaves to the person: no server to point at, an auth it cannot hold', async () => {
-        const text = [
-            'openapi: 3.1.0',
-            'info: { title: Bare, version: "1" }',
-            'paths: {}',
-            'components:',
-            '  securitySchemes:',
-            '    digest: { type: http, scheme: digest }',
-        ].join('\n');
-        const document = await documentToInterop(text);
-
-        expect(document.notes).toEqual([
-            degradation('securityHttpUnsupported', { name: 'digest', scheme: 'digest' }),
-            degradation('noServer'),
-        ]);
-    });
 });

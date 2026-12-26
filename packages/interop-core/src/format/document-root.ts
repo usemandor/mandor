@@ -37,7 +37,7 @@ function rootOf(text: string): Root {
 
 function yamlRootOf(text: string): Root {
     try {
-        const root: unknown = parse(text);
+        const root: unknown = parse(text, { logLevel: 'error' });
 
         return isRecord(root) ? root : null;
     } catch {

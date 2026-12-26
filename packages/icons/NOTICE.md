@@ -1,36 +1,43 @@
 # NOTICE — @mandor/icons
 
-Las geometrías de 84 de las 103 intenciones del registro se toman de
+Las geometrías de 97 de las 118 intenciones del registro se toman de
 [`@vscode/codicons`](https://github.com/microsoft/vscode-codicons) 0.0.46-24, obra de Microsoft,
 con licencia [CC-BY-4.0](licenses/codicons.txt). La geometría se usa verbatim desde el paquete
 fijado; este paquete no redistribuye los SVG del proveedor ni su fuente tipográfica.
 
-Intenciones con fuente propia (no provienen de Codicons):
+Intenciones con otra fuente (no provienen de Codicons):
 
-| Intención          | Origen                  | Motivo                                                                 |
-| ------------------ | ----------------------- | ---------------------------------------------------------------------- |
-| `braces`           | propia                  | llaves de plantilla; el Codicon equivalente no lleva el mismo gesto    |
-| `http`             | propia                  | sello con el texto del protocolo; Codicons no lo ofrece                |
-| `import`           | propia                  | bandeja con flecha que entra; el gesto de traer un documento, no bajar |
-| `export`           | propia                  | bandeja con flecha que sale; el gesto de llevar un documento, no subir |
-| `graphql`          | propia                  | hexágono con su triángulo, el gesto del lenguaje; Codicons no lo tiene |
-| `origin-azure`     | propia                  | marca de proveedor como símbolo contorneado; el Codicon es relleno     |
-| `origin-bitbucket` | propia                  | marca de proveedor; Codicons no la ofrece                              |
-| `origin-github`    | propia                  | marca de proveedor como símbolo contorneado; el Codicon es relleno     |
-| `origin-gitlab`    | propia                  | marca de proveedor; Codicons no la ofrece                              |
-| `corner-radius`    | derivada de `square`    | esquina con radio; Codicons no ofrece el radio de esquina              |
-| `wrap-text-off`    | derivada de `word-wrap` | variante «apagado»; Codicons no la ofrece                              |
-| `console`          | derivada de `terminal`  | el `terminal` de Codicons, de su rejilla de 24 a la de 16              |
-| `docs`             | propia                  | libro abierto con una hoja que se mueve; Codicons no lo ofrece         |
-| `form`             | propia                  | campos de formulario; Codicons no lo ofrece                            |
-| `format`           | derivada de `wand`      | la varita de Codicons con cada chispa en su trazo, para moverlas       |
-| `generate`         | propia                  | chispa que genera a partir de un esquema; Codicons no la ofrece        |
-| `send-filled`      | propia                  | avión de enviar relleno, el de la acción principal de la barra         |
-| `text`             | propia                  | líneas de texto plano; Codicons no las ofrece                          |
-| `urlencoded`       | propia                  | pares clave y valor unidos por &; Codicons no los ofrece               |
+Un icono se busca primero en Codicons. El motivo de cada fila es el `reason` del manifiesto, que
+además nombra en `considered` los Codicons que se miraron.
 
-Las derivadas son obras derivadas del arte CC-BY-4.0 del proveedor; las propias son obra
-original de Mandor (MIT).
+| Intención             | Origen                 | Motivo                                                                                                            |
+| --------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `http`                | propia                 | globe dice la red o la web, no el protocolo; el dibujo lleva sus siglas.                                          |
+| `json`                | propia                 | sus llaves solas dicen variables en Mandor, así que JSON lleva además su nombre.                                  |
+| `environment`         | propia                 | en Mandor una variable se escribe entre llaves, y {=} dice las variables y el valor que toman.                    |
+| `import`              | propia                 | download dice bajar y chat-import es de un chat; la bandeja dice traer un documento.                              |
+| `export`              | propia                 | export es una flecha suelta y share dice compartir; la bandeja hace pareja con la de importar.                    |
+| `graphql`             | propia                 | es la marca del lenguaje, un hexágono con su triángulo, y ningún Codicon la dibuja.                               |
+| `origin-bitbucket`    | simple-icons           | es la marca del servidor, y repo no dice cuál de ellos.                                                           |
+| `origin-gitlab`       | simple-icons           | es la marca del servidor, y repo no dice cuál de ellos.                                                           |
+| `transport-grpc`      | propia                 | es la marca del protocolo; server-process dice un proceso, no gRPC.                                               |
+| `transport-mqtt`      | simple-icons           | es la marca del protocolo; broadcast dice emitir, no MQTT.                                                        |
+| `transport-socketio`  | simple-icons           | es la marca de la biblioteca; plug dice conectar, no Socket.IO.                                                   |
+| `transport-sse`       | propia                 | broadcast dice emitir, no SSE, que no tiene logo: van sus siglas y una flecha.                                    |
+| `transport-stomp`     | propia                 | es la marca del protocolo; server-process dice un proceso, no STOMP.                                              |
+| `transport-websocket` | propia                 | es la marca del protocolo; plug dice conectar, no WebSocket.                                                      |
+| `console`             | derivada de `terminal` | es terminal, que el paquete trae en un lienzo de 24; aquí va redibujado en el de 16.                              |
+| `docs`                | propia                 | book es demasiado simple: ni líneas ni la hoja que el riel pasa.                                                  |
+| `form`                | propia                 | table es una rejilla de datos, no los campos de un formulario.                                                    |
+| `format`              | derivada de `wand`     | es wand con cada chispa en su propio trazo, para que el riel las mueva.                                           |
+| `view-grid`           | derivada de `layout`   | layout dice los paneles de una ventana, table una tabla y extensions las extensiones; van cuatro cajas de layout. |
+| `urlencoded`          | propia                 | percentage y symbol-parameter son demasiado simples; el & dice pares clave y valor.                               |
+| `params`              | propia                 | percentage y symbol-parameter son demasiado simples; el & dice los pares de una dirección.                        |
+
+Las derivadas son obras derivadas del arte CC-BY-4.0 del proveedor; las de
+[simple-icons](https://github.com/simple-icons/simple-icons) son CC0 1.0; las propias son obra
+original de Mandor (MIT). Las marcas son de sus dueños y aquí solo nombran el protocolo o el
+servidor.
 
 La correspondencia intención por intención, con hash de la fuente usada, vive en
 [`icon-sources.json`](../icon-sources.json). El empaquetado de las dos apps distribuye este

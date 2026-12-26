@@ -1,4 +1,9 @@
-import { formatResourceUri, parseResourceUri, slugify, type ResourceUri } from '@mandor/schema';
+import {
+    formatResourceUri,
+    parseResourceUri,
+    originSegment,
+    type ResourceUri,
+} from '@mandor/schema';
 
 /** The list is one tab per workspace: its path is the fixed word, the kind says what it is. */
 const LIST_PATH = 'all';
@@ -11,7 +16,7 @@ export type HistoryParts =
 function workspaceResource(origin: string, workspaceId: string, path: string): ResourceUri {
     return formatResourceUri({
         scope: 'workspace',
-        repo: slugify(origin),
+        repo: originSegment(origin),
         workspace: workspaceId,
         kind: 'history',
         path,

@@ -40,7 +40,7 @@ describe('the history bridge', () => {
 
     it('hands main how much of the history to keep', async () => {
         const ipc = spyBridgeIpc({ [CHANNELS.historyConfigure]: { ok: true, value: {} } });
-        const choice = { maxEntries: 1000, maxAgeDays: 90 };
+        const choice = { maxEntries: 1000, maxAgeDays: 90, maxBodyMb: 1024 };
 
         expect(await createHistoryBridge(bridgeKitOf(ipc)).configure(choice)).toEqual({
             ok: true,

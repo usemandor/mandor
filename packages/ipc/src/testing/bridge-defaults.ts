@@ -83,6 +83,10 @@ export function defaultExport(): CoreBridge['export'] & JsonlExportArea {
         jsonl: (input) => Promise.resolve(success({ path: `/tmp/${input.suggestedName}` })),
         outline: () => Promise.resolve(success({ name: 'Demo', nodes: [] })),
         write: () => Promise.resolve(success({ path: '/tmp/demo.yaml' })),
+        stop: () => Promise.resolve(success({})),
+        release: () => Promise.resolve(success({})),
+        retry: () => Promise.resolve(success({ path: '/tmp/demo.yaml' })),
+        onProgress: () => () => undefined,
     };
 }
 
@@ -96,6 +100,7 @@ export function defaultGlobals(): CoreBridge['globals'] {
 export function defaultCollections(): CoreBridge['collections'] {
     return {
         tree: () => Promise.resolve(success([])),
+        part: () => Promise.resolve(success({ standing: [], nodes: [] })),
         move: () => Promise.resolve(success({})),
         reorder: () => Promise.resolve(success({})),
         renameFolder: () => Promise.resolve(success({})),
@@ -104,7 +109,7 @@ export function defaultCollections(): CoreBridge['collections'] {
         delete: () => Promise.resolve(success({})),
         readItem: (input) => Promise.resolve(success({ kind: 'message', name: input.path })),
         writeItem: () => Promise.resolve(success({})),
-        search: () => Promise.resolve(success([])),
+        search: () => Promise.resolve(success({ hits: [], skipped: 0, truncated: false })),
         chain: () => Promise.resolve(success([])),
         writeSettings: () => Promise.resolve(success({})),
     };
@@ -119,24 +124,6 @@ export function defaultDoc(): CoreBridge['doc'] {
         rename: () => Promise.resolve(success({})),
         write: () => Promise.resolve(success({})),
         revert: () => Promise.resolve(success('')),
-    };
-}
-
-const EMPTY_PLAN = { name: '', plan: { identity: null, entries: [] } };
-
-export function defaultImport(): CoreBridge['import'] {
-    return {
-        plan: () => Promise.resolve(success(EMPTY_PLAN)),
-        apply: ({ target }) =>
-            Promise.resolve(
-                success({
-                    applied: 0,
-                    workspaceId: 'workspaceId' in target ? target.workspaceId : 'imported',
-                }),
-            ),
-        pick: () => Promise.resolve(success({ files: null })),
-        cancel: () => Promise.resolve(success({})),
-        onProgress: () => () => undefined,
     };
 }
 
@@ -181,6 +168,7 @@ export function defaultWs(
         send: () => Promise.resolve(success({})),
         close: () => Promise.resolve(success({})),
         retryNow: () => Promise.resolve(success({})),
+        configureActivity: () => Promise.resolve(success({})),
         operationStart: () => Promise.resolve(success({})),
         operationStop: () => Promise.resolve(success({})),
         readGraphqlSchema: () => Promise.resolve(success(null)),

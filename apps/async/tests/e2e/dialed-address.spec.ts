@@ -7,7 +7,7 @@ import {
     type SocketIoServer,
 } from '../../../../packages/transport-async/tests/support/socketio-server.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
-import { createEvent, openEvent } from './support/collection-event.js';
+import { createEvent, NEW_SOCKETIO_MESSAGE, openEvent } from './support/collection-event.js';
 import { chooseSocketIo } from './support/connection-transport.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
@@ -41,7 +41,7 @@ async function inAConnectedApp(
         await expectFirstRun(page);
         await createConnection(page, CONNECTION, socketAddressOf(first), sandbox.repoRoot);
         await chooseSocketIo(page);
-        await createEvent(page, EVENT);
+        await createEvent(page, EVENT, NEW_SOCKETIO_MESSAGE);
         await openEvent(page, EVENT);
         await page.getByRole('button', { exact: true, name: 'Connect' }).click();
         await expect(page.getByRole('button', { exact: true, name: 'Disconnect' })).toBeVisible();

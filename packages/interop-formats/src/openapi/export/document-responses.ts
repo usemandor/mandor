@@ -1,7 +1,12 @@
-import type { InteropResponseExample } from '@mandor/interop-core';
+import { type InteropResponseExample, parsedSchema } from '@mandor/interop-core';
 
 import { exampleValue } from './example-value.js';
-import { parsedSchema } from './parsed-schema.js';
+
+/** The key OpenAPI gives the response that answers no code of its own. */
+const UNSAID_KEY = 'default';
+
+const HTTP_CODE = /^[1-5]\d\d$/u;
+const CODE_RANGE = /^[1-5]xx$/iu;
 
 /** The responses grouped by a key, in the order the first of each group came. */
 function groupedBy(
@@ -24,25 +29,39 @@ function groupedBy(
 export function responsesOf(
     responses: readonly InteropResponseExample[],
 ): Record<string, unknown> | undefined {
-    const byStatus = groupedBy(responses, (response) => response.status);
+    const byKey = groupedBy(responses, (response) => responseKeyOf(response.status));
 
-    if (byStatus.size === 0) {
+    if (byKey.size === 0) {
         return undefined;
     }
 
     return Object.fromEntries(
-        [...byStatus].map(([status, group]) => [
-            status,
-            { description: '', content: contentOf(group) },
+        [...byKey].map(([key, group]) => [
+            key,
+            { description: '', content: contentOf(key, group) },
         ]),
     );
 }
 
-function contentOf(group: readonly InteropResponseExample[]): Record<string, unknown> {
+/** A code, a range of codes, or `default` for anything else, no status included. */
+function responseKeyOf(status: string): string {
+    if (HTTP_CODE.test(status)) {
+        return status;
+    }
+
+    return CODE_RANGE.test(status) ? status.toUpperCase() : UNSAID_KEY;
+}
+
+/** No status at all, or the word a Bruno import leaves where there was none. */
+function isUnsaid(status: string): boolean {
+    return status === '' || status === UNSAID_KEY;
+}
+
+function contentOf(key: string, group: readonly InteropResponseExample[]): Record<string, unknown> {
     return Object.fromEntries(
         [...groupedBy(group, (response) => response.contentType)].map(([contentType, media]) => [
             contentType,
-            mediaTypeOf(media, contentType, schemaOf(media)),
+            mediaTypeOf(key, media, contentType),
         ]),
     );
 }
@@ -67,25 +86,61 @@ function schemaOf(media: readonly InteropResponseExample[]): Record<string, unkn
     return distinct[0]?.[1] ?? {};
 }
 
+/**
+ * The answer that says nothing of itself: the only one of its type, named after its status, under
+ * the key that says that status or says there is none.
+ */
+function isBare(response: InteropResponseExample, key: string): boolean {
+    const { name, status } = response;
+
+    return (name === status || name === key) && (status === key || isUnsaid(status));
+}
+
+/** The name in the map: a status the key cannot say stays in it. */
+function labelOf(response: InteropResponseExample, key: string): string {
+    const { name, status } = response;
+    const label = name === '' ? 'response' : name;
+
+    if (key !== UNSAID_KEY || isUnsaid(status) || name === status) {
+        return label;
+    }
+
+    return `${label} (${status})`;
+}
+
+/** The first of the label and its numbered forms that no example took: none is written over. */
+function freeLabel(label: string, taken: ReadonlyMap<string, unknown>): string {
+    let counter = 1;
+    let free = label;
+
+    while (taken.has(free)) {
+        counter += 1;
+        free = `${label} ${String(counter)}`;
+    }
+
+    return free;
+}
+
 /** One media type of a response: the answer the status names alone as its example, the named ones as a map. */
 function mediaTypeOf(
+    key: string,
     media: readonly InteropResponseExample[],
     contentType: string,
-    schema: Record<string, unknown>,
 ): Record<string, unknown> {
+    const schema = schemaOf(media);
     const lone = media.length === 1 ? media[0] : undefined;
 
-    if (lone !== undefined && lone.name === lone.status) {
+    if (lone !== undefined && isBare(lone, key)) {
         return { schema, example: exampleValue(lone.body, contentType) };
     }
 
-    return {
-        schema,
-        examples: Object.fromEntries(
-            media.map((response) => [
-                response.name,
-                { value: exampleValue(response.body, contentType) },
-            ]),
-        ),
-    };
+    const examples = new Map<string, unknown>();
+
+    for (const response of media) {
+        examples.set(freeLabel(labelOf(response, key), examples), {
+            value: exampleValue(response.body, contentType),
+        });
+    }
+
+    return { schema, examples: Object.fromEntries(examples) };
 }

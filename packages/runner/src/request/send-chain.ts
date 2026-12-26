@@ -1,18 +1,17 @@
 import type { ChainLog } from '@mandor/schema';
 
-import { answerRedactor } from '../secret/redact-message.js';
+import { chainSenderOf } from '../script/chain-sender.js';
 import { type ChainDeps, type ChainRun, runChain } from '../script/run-chain.js';
 import type { ChainEntry } from '../script/chain-entries.js';
 import type { ChainResult } from '../script/chain-output.js';
 import type { NetworkFor } from '../network/network-for.js';
-import { newScriptSender } from '../script/script-send.js';
 import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import type { ScriptVariables } from '../script/script-variables.js';
 
 /** What one chain of scripts of a send asks of whoever sends, whichever its phase. */
 export type ChainScripts = {
     /** What this machine approved, whether scripts run at all, and the workers they run in. */
-    scripts: Pick<ChainDeps, 'approvals' | 'scriptsSwitch' | 'startChain'>;
+    scripts: Pick<ChainDeps, 'approvals' | 'scriptsSwitch' | 'startChain' | 'runLimits'>;
     /** What scripts set: the values of the window in the app, those of one run in the CLI. */
     scriptVariables: ScriptVariables;
     logger: ChainDeps['logger'];
@@ -60,11 +59,7 @@ export async function runSendChain(deps: ChainScripts, chain: SendChain): Promis
         {
             ...run,
             entries: list.entries,
-            // The secrets of this moment come out of every answer, a secret learnt half way too.
-            send: newScriptSender({
-                networkFor: deps.networkFor,
-                hide: (text) => answerRedactor()(text),
-            }),
+            send: chainSenderOf(deps),
         },
         { ...deps.scripts, variables: deps.scriptVariables, logger: deps.logger },
     );

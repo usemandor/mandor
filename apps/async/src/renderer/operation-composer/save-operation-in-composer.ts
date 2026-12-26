@@ -23,7 +23,7 @@ export async function saveOperationInComposer(connectionId: string): Promise<Err
     }));
 
     if (failure === null) {
-        operationComposerStore.getState().markSaved(connectionId);
+        operationComposerStore.getState().markSaved(connectionId, operation);
     }
 
     return failure;

@@ -1,12 +1,15 @@
 import { itemPartsOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionItemFields } from '@mandor/schema';
+import { settlePendingWrites } from '@mandor/shell';
 
 import { asyncBridge } from '../app/async-bridge.js';
+import { tellItemWritten } from './item-written.js';
 
 /**
  * Reads the item of the collection a composer came from, lets `rewrite` change what the
  * composer owns of it, and writes it back with everything else of the file exactly as it was.
+ * What a tab of the item still waits to write goes first: landing after, it would undo this.
  * Says why it could not, or nothing when it did.
  */
 export async function rewriteItem(
@@ -18,6 +21,8 @@ export async function rewriteItem(
     if (parts === null) {
         return 'fs-read';
     }
+
+    await settlePendingWrites();
 
     const current = await asyncBridge.collections.readItem({
         path: parts.path,
@@ -34,5 +39,11 @@ export async function rewriteItem(
         workspaceId: parts.workspaceId,
     });
 
-    return result.ok ? null : result.error.code;
+    if (!result.ok) {
+        return result.error.code;
+    }
+
+    tellItemWritten(resource, 'connection');
+
+    return null;
 }

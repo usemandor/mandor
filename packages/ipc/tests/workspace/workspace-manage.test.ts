@@ -32,18 +32,31 @@ describe('the workspace:delete request', () => {
 });
 
 describe('the workspace:list entry', () => {
-    it('is a workspace plus when it was last touched', () => {
+    it('counts what the workspace holds, never below nothing', () => {
+        const entry = { id: 'pedidos', kind: 'async', name: 'Pedidos', modifiedAt: null };
+        const contents = { collections: 4, connections: 1, docs: 0, environments: 3 };
+
+        expect(listedWorkspaceSchema.parse({ ...entry, contents }).contents).toEqual(contents);
+        expect(
+            listedWorkspaceSchema.safeParse({ ...entry, contents: { ...contents, docs: -1 } })
+                .success,
+        ).toBe(false);
+    });
+
+    it('is a workspace plus what it holds and when it was last touched', () => {
         expect(
             listedWorkspaceSchema.parse({
                 id: 'pedidos',
                 kind: 'async',
                 name: 'Pedidos',
+                contents: null,
                 modifiedAt: '2026-09-20T10:00:00.000Z',
             }),
         ).toEqual({
             id: 'pedidos',
             kind: 'async',
             name: 'Pedidos',
+            contents: null,
             modifiedAt: '2026-09-20T10:00:00.000Z',
         });
     });
@@ -54,6 +67,7 @@ describe('the workspace:list entry', () => {
                 id: 'pedidos',
                 kind: 'async',
                 name: 'Pedidos',
+                contents: null,
                 modifiedAt: null,
             }).modifiedAt,
         ).toBeNull();
@@ -65,6 +79,7 @@ describe('the workspace:list entry', () => {
                 id: 'pedidos',
                 kind: 'async',
                 name: 'Pedidos',
+                contents: null,
             }).success,
         ).toBe(false);
     });

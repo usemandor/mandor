@@ -93,6 +93,7 @@ describe('switching the origin from the renderer', () => {
                         id: expect.stringMatching(MINTED) as string,
                         kind: 'async',
                         name: 'Personal',
+                        contents: expect.any(Object) as object,
                         modifiedAt: expect.any(String) as string,
                     },
                 ],

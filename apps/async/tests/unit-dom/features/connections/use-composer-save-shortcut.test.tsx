@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { composerEventsStore } from '../../../../src/renderer/events/composer-events-store.js';
+import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
 import { useComposerSaveShortcut } from '../../../../src/renderer/features/connections/hooks/useComposerSaveShortcut.js';
+import { fakeConnection } from './support/fake-connections.js';
 
 const saveEventInComposer = vi.fn(() => Promise.resolve(null));
 
@@ -34,8 +36,11 @@ function press(key: string, ctrl: boolean): void {
 }
 
 beforeEach(() => {
+    connectionsStore.getState().reset();
+    connectionsStore.getState().upsertConnection(fakeConnection('alpha', 'Gateway'));
     composerEventsStore.getState().reset();
     composerEventsStore.getState().select('alpha', {
+        event: '',
         eventName: 'Saludo',
         eventResource: 'mandor://demo/payments/item/message/saludo',
         payload: '',

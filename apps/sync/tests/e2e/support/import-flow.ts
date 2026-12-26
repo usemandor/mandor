@@ -3,6 +3,12 @@ import { join } from 'node:path';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import {
+    dropTexts,
+    expectRead,
+    type DroppedText,
+} from '../../../../../packages/exchange/tests/support/import-dialog.js';
+
 const FIXTURES = join(import.meta.dirname, '..', 'fixtures');
 
 /**
@@ -45,36 +51,14 @@ export async function petstoreAt(port: number): Promise<string> {
     return text.replace("default: '1'", `default: '${String(port)}'`);
 }
 
-/** The preview the dialog draws once a document is read. */
-export function previewOf(page: Page): Locator {
-    return page.getByRole('tree', { name: 'What would enter' });
+/** Opens the import dialog from the heading of the collections, the way a user reaches it. */
+export async function openImportDialog(page: Page, workspace: string): Promise<void> {
+    // The collection comes in where the user works: the workspace the title bar shows.
+    await expect(page.getByRole('button', { exact: true, name: workspace })).toBeVisible();
+    await page.getByRole('button', { name: 'Import a document' }).click();
 }
 
-type DroppedText = { content: string; name: string };
-
-/** The drop hands the files over the way the browser does; no path is typed anywhere. */
-export async function dropTexts(page: Page, documents: readonly DroppedText[]): Promise<void> {
-    const dropzone = page.getByRole('region', { name: 'Drop the document here' });
-
-    await expect(dropzone).toBeVisible();
-    await dropzone.evaluate(
-        (element, dropping: DroppedText[]) => {
-            const dropped = dropping.map(({ content, name }) => new File([content], name));
-            const drop = new DragEvent('drop', { bubbles: true });
-
-            Object.defineProperty(drop, 'dataTransfer', { value: { files: dropped, items: [] } });
-            element.dispatchEvent(drop);
-        },
-        [...documents],
-    );
-}
-
-/** One file of the drop. */
-export async function dropText(page: Page, document: DroppedText): Promise<void> {
-    await dropTexts(page, [document]);
-}
-
-/** The fixtures of a set, dropped together on the open dialog, and the preview they read into. */
+/** The fixtures of a set, dropped together on the open dialog, once they are all read. */
 export async function dropFixtures(page: Page, files: readonly string[]): Promise<void> {
     const documents = await Promise.all(
         files.map(async (name) => ({
@@ -84,18 +68,11 @@ export async function dropFixtures(page: Page, files: readonly string[]): Promis
     );
 
     await dropTexts(page, documents);
-    await expect(previewOf(page)).toBeVisible();
-}
-
-/** Opens the import dialog from the heading of the collections, the way a user reaches it. */
-export async function openImportDialog(page: Page, workspace: string): Promise<void> {
-    // The collection comes in where the user works: the workspace the title bar shows.
-    await expect(page.getByRole('button', { exact: true, name: workspace })).toBeVisible();
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await expectRead(page);
 }
 
 /**
- * Opens the import dialog and reads a fixture into its preview. The dialog is never told what
+ * Opens the import dialog and reads a fixture into its list. The dialog is never told what
  * the file is: the app finds that out from its content.
  */
 export async function previewImport(page: Page, workspace: string, file: string): Promise<void> {
@@ -103,27 +80,13 @@ export async function previewImport(page: Page, workspace: string, file: string)
     await dropFixtures(page, [file]);
 }
 
-/** Opens the import dialog and reads a text into its preview, as a file the person dropped. */
+/** Opens the import dialog and reads a text into its list, as a file the person dropped. */
 export async function previewImportText(
     page: Page,
     workspace: string,
-    document: { content: string; name: string },
+    document: DroppedText,
 ): Promise<void> {
     await openImportDialog(page, workspace);
-    await dropText(page, document);
-    await expect(previewOf(page)).toBeVisible();
-}
-
-/** Unfolds a folder of the preview with the side arrow, which leaves the row as it is. */
-export async function unfold(page: Page, folder: string): Promise<void> {
-    const row = previewOf(page).getByRole('treeitem', { exact: true, name: folder });
-
-    await row.focus();
-    await row.press('ArrowRight');
-}
-
-/** Writes the plan the preview shows and waits for the dialog to go. */
-export async function applyImport(page: Page): Promise<void> {
-    await page.getByRole('button', { exact: true, name: 'Import' }).click();
-    await expect(previewOf(page)).toBeHidden();
+    await dropTexts(page, [document]);
+    await expectRead(page);
 }

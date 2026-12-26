@@ -16,9 +16,7 @@ const TEAM = createOrigin({ id: 'team', name: 'Team', url: 'https://github.com/t
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
-            <ToastProvider
-                messages={{ close: 'Close', more: (count: number) => `${String(count)} more` }}
-            >
+            <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
                 {children}
             </ToastProvider>
         </MessagesProvider>

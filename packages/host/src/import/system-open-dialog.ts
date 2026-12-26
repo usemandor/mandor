@@ -4,6 +4,7 @@ import type { FileFilter, OpenDialogOptions } from 'electron';
 import { lastDirectory, rememberLastDirectory } from '../dialogs/last-directory.js';
 import { showOpenDialog } from '../dialogs/modal-dialog.js';
 import type { ChooseDocument } from './choose-document.js';
+import { openStandIn } from './open-stand-in.js';
 
 type OpenKind = {
     properties: NonNullable<OpenDialogOptions['properties']>;
@@ -26,6 +27,12 @@ const OPEN_KINDS: Record<InteropInput, OpenKind> = {
  */
 export function systemOpenDialog(filters: readonly FileFilter[]): ChooseDocument {
     return async (input) => {
+        const standIn = openStandIn();
+
+        if (standIn !== null && input === 'folder') {
+            return [standIn];
+        }
+
         const last = await lastDirectory();
         const { properties, filtered } = OPEN_KINDS[input];
         const chosen = await showOpenDialog({

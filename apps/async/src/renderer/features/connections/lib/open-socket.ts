@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import type { Connection, RequestLine } from '@mandor/schema';
 import { settlePendingWrites } from '@mandor/shell';
 
@@ -5,6 +6,7 @@ import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { connectionEnvironmentId } from './connection-environment-id.js';
 import { dialedTargetOf, paramsOf } from './dialed-target.js';
 import { openOptionsOf } from './open-options.js';
 import type { WorkspaceScope } from './workspace-scope.js';
@@ -41,13 +43,20 @@ export async function openSocket(
     // The person asked, or the network did for them: either way the connection is no longer waiting.
     connectionsStore.getState().setRevivable(connection.id, false);
     await settlePendingWrites();
+
+    const environmentId = connectionEnvironmentId(
+        envStore.getState(),
+        scope.workspaceId,
+        connection,
+    );
+
     // Before the open: the pushes of state arrive while it waits, and the bar reads this with them.
-    connectionsStore.getState().setDialed(connection.id, dialedTargetOf(connection));
+    connectionsStore.getState().setDialed(connection.id, dialedTargetOf(connection, environmentId));
 
     const opened = await asyncBridge.ws.open({
         connectionId: connection.id,
         ...scope,
-        environmentId: connection.environmentId,
+        environmentId,
         transport: connection.transport,
         template: {
             headers: headersOf(connection.headers),

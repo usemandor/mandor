@@ -86,7 +86,6 @@ Ordenado por valor sobre costo.
 | Grabar una sesión y servirla como servidor falso local                 | Realtime | Mockoon simula WebSocket sin Socket.IO ni AsyncAPI; Microcks pide contenedores   | El frontend trabaja sin backend, desde lo que el socket ya dijo                                                                                                                   |
 | Decodificar marcos binarios (protobuf, msgpack) con su esquema         | Realtime | Apidog decodifica msgpack en bodies HTTP; en marcos, solo crudo                  | Hoy se lee hex y se adivina                                                                                                                                                       |
 | Marcar en vivo el marco que viola el AsyncAPI                          | Realtime | Sin comprobar                                                                    | Deriva de contrato a la vista, sin escribir un test                                                                                                                               |
-| Reimportar un AsyncAPI sin perder lo editado                           | Realtime | En OpenAPI ya lo hacen Bruno y Apidog; en AsyncAPI, sin comprobar                | `merge` ya une tres versiones; falta enseñar qué quedó viejo                                                                                                                      |
 
 ### Lo que otros ya tienen
 
@@ -99,7 +98,6 @@ Paridad, no diferencia. Entra cuando un usuario lo pida.
 | Snippets de conexión                        | Realtime | Request genera código; Realtime no (wscat, cliente JS, Python)                                                                                                             |
 | `mandor import --check`                     | CLI      | `export --check` falla en CI si el contrato quedó atrás; falta el inverso: que `import --dry-run` salga 1 si traería algo                                                  |
 | Exportar HAR                                | Request  | HAR entra y no sale; el historial ya tiene los datos                                                                                                                       |
-| Reimportar un OpenAPI sin perder lo editado | Request  | Bruno lo tiene con cupo por plan                                                                                                                                           |
 | Accesibilidad automática                    | las dos  | `npm run design` comprueba marcado; nada corre axe ni prueba contraste por tema                                                                                            |
 | Comparar dos versiones de un schema GraphQL | las dos  | Qué cambió entre el schema guardado y el que llega, y qué operaciones guardadas dejan de validar contra él. Hoy el schema nuevo reemplaza al anterior sin decir qué cambió |
 | Más idiomas                                 | las dos  | Solo `en` y `es`. `npm run i18n` ya admite más                                                                                                                             |

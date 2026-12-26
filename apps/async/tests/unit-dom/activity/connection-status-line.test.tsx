@@ -1,6 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { byPart } from '@mandor/ui/testing';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -18,8 +18,11 @@ describe('the line of the socket coming up or going down', () => {
 
         const row = byPart('activity-status-row');
 
-        expect(row).toHaveAttribute('data-status', 'connected');
-        expect(byPart('activity-status-message')).toHaveTextContent('Conectada');
+        expect(screen.getByRole('img', { name: 'Conectada' })).toHaveAttribute(
+            'data-tone',
+            'opened',
+        );
+        expect(row).toHaveTextContent('Conectada');
         expect(row.querySelector('time')).toHaveAttribute(
             'dateTime',
             new Date(1_700_000_000_000).toISOString(),
@@ -31,7 +34,12 @@ describe('the line of the socket coming up or going down', () => {
             wrapper: Wrapper,
         });
 
-        expect(byPart('activity-status-message')).toHaveTextContent('Desconectada');
+        expect(byPart('activity-status-row')).toHaveTextContent('Desconectada');
+        // Going down is no failure by itself: it never wears the red.
+        expect(screen.getByRole('img', { name: 'Desconectada' })).toHaveAttribute(
+            'data-tone',
+            'quiet',
+        );
     });
 
     /** The moment is the band's to say; the dock says only what happened. */

@@ -6,8 +6,13 @@ import { IconFrame } from './icon-frame.js';
 export function OriginAzureIcon(props: IconAppearanceProps) {
     return (
         <IconFrame {...props}>
-            <path d="M8 2.5 13.5 8 8 13.5 2.5 8ZM8 4.5 4.5 8 8 11.5 11.5 8Z" />
-            <path d="M4.9 9.7 8.1 6.5 9.5 7.9 6.3 11.1Z" />
+            <path
+                d={
+                    'M15 3.62172V12.1336L11.5 15L6.075 13.025V14.9825L3.00375 10.9713L11.955 ' +
+                    '11.6704V4.00624L15 3.62172ZM12.0163 4.04994L6.99375 1V3.00125L2.3825 ' +
+                    '4.35581L1 6.12984V10.1586L2.9775 11.0325V5.86767L12.0163 4.04994Z'
+                }
+            />
         </IconFrame>
     );
 }

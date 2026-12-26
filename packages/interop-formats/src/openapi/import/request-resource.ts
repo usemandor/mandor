@@ -1,6 +1,6 @@
 import {
+    authNamed,
     type Degradation,
-    degradation,
     fingerprintOf,
     type ImportResource,
     type InteropHttpOperation,
@@ -9,7 +9,6 @@ import {
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
-import { authOfScheme, namedSecurity } from './auth-of-scheme.js';
 import { requestBodyTypeOf } from './request-body-of.js';
 import { requestRowsOf } from './request-rows.js';
 
@@ -120,18 +119,11 @@ function authOfOperation(asked: string[] | null, context: RequestContext): Opera
         return { auth: { type: 'none' }, degradations: [] };
     }
 
-    const scheme = context.security[name];
-    const mapping =
-        scheme === undefined
-            ? { reason: degradation('securityNotDeclared') }
-            : authOfScheme(scheme);
+    const mapping = authNamed(name, context.security);
 
     return 'auth' in mapping
         ? { auth: mapping.auth, degradations: [] }
-        : {
-              auth: undefined,
-              degradations: [namedSecurity(name, mapping.reason)],
-          };
+        : { auth: undefined, degradations: [mapping.reason] };
 }
 
 function looseExtras(extras: Record<string, unknown>): Record<string, unknown> {

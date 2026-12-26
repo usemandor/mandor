@@ -28,7 +28,7 @@ export function CookieDomainForm({ text, onAdd, onTextChange }: CookieDomainForm
     return (
         <div className="flex items-center gap-gap-control" data-part="cookie-domain-form">
             <Input
-                className="min-w-0 flex-1"
+                className="h-control min-w-0 flex-1"
                 label={labels('domain')}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') {

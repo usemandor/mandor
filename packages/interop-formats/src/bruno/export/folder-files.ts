@@ -3,12 +3,11 @@ import {
     claimStem,
     describedRowsOf,
     listedRows,
-    type FormatFile,
     type WorkspaceFolderNode,
 } from '@mandor/interop-core';
 
 import { authEntryOf } from './auth-document.js';
-import { requestFilesOf, type Directory } from './request-files.js';
+import { requestFilesOf, type BrunoFile, type Directory } from './request-files.js';
 import { scriptBlocksOf } from './script-blocks.js';
 import { variableDocumentsOf } from './variable-documents.js';
 
@@ -24,7 +23,7 @@ export function folderFilesOf(
     folder: WorkspaceFolderNode,
     seq: number,
     parent: Directory,
-): FormatFile[] {
+): BrunoFile[] {
     const stem = claimStem(folder.name, parent.taken, 'folder');
     const path = parent.path === '' ? stem : `${parent.path}/${stem}`;
     const directory: Directory = { path, taken: [FOLDER_FILE] };
@@ -49,10 +48,10 @@ export function folderFilesOf(
 }
 
 /** What a level holds, arranged as the person arranged it: `seq` is what Bruno sorts them by. */
-export function levelFilesOf(level: WorkspaceFolderNode, directory: Directory): FormatFile[] {
+export function levelFilesOf(level: WorkspaceFolderNode, directory: Directory): BrunoFile[] {
     let seq = 0;
 
-    return childrenInOrder<FormatFile>(level, {
+    return childrenInOrder<BrunoFile>(level, {
         folder: (folder) => {
             seq += 1;
 

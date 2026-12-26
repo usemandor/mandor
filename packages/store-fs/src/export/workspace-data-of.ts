@@ -1,22 +1,22 @@
 import type {
     AuthConfig,
     CollectionItem,
-    CollectionNode,
     ConcreteAuth,
     FolderSettings,
     SavedGraphqlSchema,
 } from '@mandor/schema';
 import type {
-    WorkspaceCollectionSource,
     WorkspaceData,
     WorkspaceDoc,
     WorkspaceFolderNode,
     WorkspaceFolderSettings,
 } from '@mandor/interop-core';
 
-import { readCollectionTree } from '../collection/read-collection-tree.js';
-import { readFolderSettings } from '../collection/read-folder-settings.js';
-import { readItem } from '../collection/read-item.js';
+import {
+    walkCollections,
+    type WalkedLevel,
+    type WalkMakers,
+} from '../collection/walk-collections.js';
 import { listConnections } from '../connection/list-connections.js';
 import { docParts } from '../doc/doc-parts.js';
 import { listDocs } from '../doc/list-docs.js';
@@ -42,38 +42,30 @@ export type WorkspaceDataAsk = {
     keep?: ((item: KeptItem) => boolean) | undefined;
 };
 
-/** The disk the walk reads from, and the question that decides which items come out. */
-type Walk = {
-    root: string;
-    workspaceId: string;
-    keep: ((item: KeptItem) => boolean) | undefined;
-};
-
 /**
  * The workspace as the codec wants it, read straight off the disk this process owns: the
  * connections, the environments, the auth and variables of the workspace file, its docs, its
- * GraphQL schemas, and the tree of each collection, every level with what it declares. Nothing here is guessed from a tree
- * that never opened a body.
- * With a `collection` route only that collection is read; the rest of the tree is left alone.
+ * GraphQL schemas, and the tree of each collection, every level with what it declares. With a
+ * `collection` route only that collection is read; the rest of the tree is left alone.
  */
 export async function workspaceDataOf(
     root: string,
     workspaceId: string,
     { schemaBytes, collection, keep }: WorkspaceDataAsk,
 ): Promise<WorkspaceData> {
-    const [workspace, listed, environments, tree, docs, graphqlSchemas] = await Promise.all([
+    const [workspace, listed, environments, collections, docs, graphqlSchemas] = await Promise.all([
         readWorkspace(root, workspaceId),
         listConnections(root, workspaceId),
         listEnvironments(root, workspaceId),
-        readCollectionTree(root, workspaceId),
+        walkCollections(
+            root,
+            workspaceId,
+            makersOf(keep),
+            (name) => collection === undefined || name === collection,
+        ),
         docsOf(root, workspaceId),
         graphqlSchemasOf(root, workspaceId, schemaBytes),
     ]);
-
-    const collections = await collectionsOf(
-        { root, workspaceId, keep },
-        nodesOf(tree.nodes, collection),
-    );
 
     return {
         name: workspace.ok ? workspace.value.name : workspaceId,
@@ -83,17 +75,9 @@ export async function workspaceDataOf(
         // The globals of the origin, secrets empty on disk: each format carries them at its level.
         globals: (await readGlobals(root).catch(() => ({ variables: [] }))).variables,
         docs,
-        collections,
+        collections: foldersOf(collections.made),
         graphqlSchemas,
     };
-}
-
-/** The top level of the tree, or only the collection the route names. */
-function nodesOf(
-    nodes: readonly CollectionNode[],
-    collection: string | undefined,
-): readonly CollectionNode[] {
-    return collection === undefined ? nodes : nodes.filter((node) => node.path === collection);
 }
 
 /** Every doc with the text it has on disk and the title it is known by: a note leaves as it is. */
@@ -122,81 +106,39 @@ async function graphqlSchemasOf(
     );
 }
 
-/** The top level of a tree is collections and nothing else: the reader builds no other node there. */
-function isCollection(node: CollectionNode): node is CollectionNode & { kind: 'collection' } {
-    return node.kind === 'collection';
-}
-
-async function collectionsOf(
-    walk: Walk,
-    nodes: readonly CollectionNode[],
-): Promise<WorkspaceCollectionSource[]> {
-    const collections: WorkspaceCollectionSource[] = [];
-
-    for (const node of nodes.filter(isCollection)) {
-        const level = await levelOf(walk, node);
-
-        if (level !== null) {
-            collections.push(level);
-        }
-    }
-
-    return collections;
-}
-
-/**
- * One collection or folder with what its file declares, the folders inside it and its items.
- * When `keep` is asked, a level with no item or folder left is `null`: it does not come out.
- */
-async function levelOf(
-    walk: Walk,
-    level: CollectionNode & { kind: 'collection' | 'folder' },
-): Promise<WorkspaceFolderNode | null> {
-    const file = await readFolderSettings(walk.root, walk.workspaceId, level.path);
-    const folders: WorkspaceFolderNode[] = [];
-    const items: CollectionItem[] = [];
-    const places: ('folder' | 'item')[] = [];
-
-    for (const node of level.children) {
-        const child = await childOf(walk, node);
-
-        if (child === null) {
-            continue;
-        }
-
-        places.push(child.place);
-
-        if (child.place === 'folder') {
-            folders.push(child.folder);
-        } else {
-            items.push(child.item);
-        }
-    }
-
-    if (walk.keep !== undefined && places.length === 0) {
-        return null;
-    }
-
-    return { name: level.name, settings: settingsOf(file), folders, items, ...arrangedOf(places) };
-}
-
-/** What a node of a level comes out as, and the place it takes in it. */
+/** What a level holds once read, and the place it takes in it. */
 type Child =
     { place: 'folder'; folder: WorkspaceFolderNode } | { place: 'item'; item: CollectionItem };
 
-/** The folder or item a node comes out as, or `null` when `keep` is asked and it does not. */
-async function childOf(walk: Walk, node: CollectionNode): Promise<Child | null> {
-    if (node.kind === 'folder') {
-        const folder = await levelOf(walk, node);
+/** A collection is a level like any other: the walk gives it nothing above. */
+function foldersOf(children: readonly Child[]): WorkspaceFolderNode[] {
+    return children.flatMap((child) => ('folder' in child ? [child.folder] : []));
+}
 
-        return folder === null ? null : { place: 'folder', folder };
-    }
+/**
+ * What comes out of each thing the walk meets. When `keep` is asked, an item it refuses does not
+ * come out, and neither does a level with nothing left in it.
+ */
+function makersOf(keep: WorkspaceDataAsk['keep']): WalkMakers<Child> {
+    return {
+        item: (path, item) =>
+            keep === undefined || keep({ path, tags: item.tags }) ? { place: 'item', item } : null,
+        level: (level, held) =>
+            keep !== undefined && held.length === 0
+                ? null
+                : { place: 'folder', folder: folderNode(level, held) },
+    };
+}
 
-    const item = await readItem(walk.root, walk.workspaceId, node.path);
-
-    return walk.keep === undefined || walk.keep({ path: node.path, tags: item.tags })
-        ? { place: 'item', item }
-        : null;
+/** One collection or folder with what its file declares, the folders inside it and its items. */
+function folderNode({ settings }: WalkedLevel, held: readonly Child[]): WorkspaceFolderNode {
+    return {
+        name: settings.name,
+        settings: settingsOf(settings),
+        folders: foldersOf(held),
+        items: held.flatMap((child) => ('item' in child ? [child.item] : [])),
+        ...arrangedOf(held.map(({ place }) => place)),
+    };
 }
 
 /** The arrangement of a level, said only when a folder comes after an item. */

@@ -4,6 +4,7 @@ import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const spies = vi.hoisted(() => ({
+    markPointing: vi.fn(() => vi.fn()),
     registerLooseRequests: vi.fn(() => vi.fn()),
     registerShellCommands: vi.fn(() => vi.fn()),
     saveOnClose: vi.fn(() => vi.fn()),
@@ -18,6 +19,7 @@ vi.mock('@mandor/ui', async () => {
 
     return {
         ...ui,
+        markPointing: spies.markPointing,
         signCreatedStyles: spies.signCreatedStyles,
         warmEditorWhenIdle: spies.warmEditorWhenIdle,
     };
@@ -61,6 +63,7 @@ describe('mount-sync', () => {
 
         expect(await screen.findByText('Sync vivo')).toBeTruthy();
         expect(spies.signCreatedStyles).toHaveBeenCalledOnce();
+        expect(spies.markPointing).toHaveBeenCalledOnce();
         expect(spies.registerLooseRequests).toHaveBeenCalledOnce();
         expect(spies.registerShellCommands).toHaveBeenCalledOnce();
         expect(spies.saveOnClose).toHaveBeenCalledOnce();

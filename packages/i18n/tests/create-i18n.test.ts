@@ -17,6 +17,14 @@ describe('createI18n', () => {
         expect(instance.t('menu:aboutApp', { name: 'Mandor' })).toBe('Acerca de Mandor');
     });
 
+    it('says the bytes of a limit by the name the settings give it', () => {
+        const instance = createI18n('es');
+
+        expect(instance.t('connections:dumpHead', { limit: 1_048_576, total: '6,3 MB' })).toBe(
+            'Se muestra solo el principio: 1 MB de 6,3 MB.',
+        );
+    });
+
     it('falls back to the default language for one it does not speak', () => {
         expect(createI18n('fr').t('menu:quit')).toBe('Quit');
     });

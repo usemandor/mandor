@@ -1,44 +1,36 @@
-import { GraphqlIcon } from '@mandor/icons';
-import type { ComponentType } from 'react';
+import {
+    GraphqlIcon,
+    type IconComponent,
+    TransportSocketioIcon,
+    TransportWebsocketIcon,
+} from '@mandor/icons';
 import type { ConnectionTransport } from '@mandor/schema';
-
-import { SocketIoLogo } from './SocketIoLogo.js';
-import { WebsocketLogo } from './WebsocketLogo.js';
 
 type TransportLogoProps = {
     transport: ConnectionTransport;
 };
 
-/** The logo of each transport, drawn by its own house, and the hue it wears in this window. */
-const LOGOS: Record<ConnectionTransport, ComponentType<{ className?: string }>> = {
+/**
+ * The mark of each transport. Its colour comes from the `data-transport` attribute, resolved by
+ * the closed table of brand colours in the stylesheet. The marks of gRPC, SSE, MQTT and STOMP are
+ * drawn and coloured already: the transport that arrives adds its row here and nothing else.
+ */
+const LOGOS: Record<ConnectionTransport, IconComponent> = {
     graphql: GraphqlIcon,
-    socketio: SocketIoLogo,
-    websocket: WebsocketLogo,
+    socketio: TransportSocketioIcon,
+    websocket: TransportWebsocketIcon,
 };
 
-/**
- * GraphQL wears the pink it has in the other app, where its method and its tab are drawn; Socket.IO
- * is the neutral one, as black as its own mark, so no two transports share a hue.
- */
-const HUES: Record<ConnectionTransport, string> = {
-    graphql: 'text-text-method-graphql',
-    socketio: 'text-text-secondary',
-    websocket: 'text-text-iris',
-};
-
-/**
- * The logo of a transport, in the hue this window gives it. The record is keyed by the
- * transport union, so the transports that arrive later — gRPC, MQTT, SSE — bring their logo
- * and their hue with them.
- */
+/** The mark of a transport, in the colour its brand wears. */
 export function TransportLogo({ transport }: TransportLogoProps) {
     const Logo = LOGOS[transport];
 
     return (
         <span
             aria-hidden="true"
-            className={`inline-flex size-icon-md shrink-0 items-center justify-center ${HUES[transport]}`}
+            className="inline-flex size-icon-md shrink-0 items-center justify-center"
             data-part="transport-logo"
+            data-transport={transport}
         >
             <Logo className="size-full" />
         </span>

@@ -1,7 +1,8 @@
-import type {
-    InteropHttpOperation,
-    InteropOperation,
-    InteropSecurityScheme,
+import {
+    type InteropHttpOperation,
+    type InteropOperation,
+    type InteropSecurityScheme,
+    nameOr,
 } from '@mandor/interop-core';
 
 import type { PostmanItem, PostmanRequest } from '../document/postman-collection-schema.js';
@@ -41,7 +42,7 @@ export function operationOf(
     const http: InteropHttpOperation = {
         method: methodOf(request.method),
         path: '',
-        summary: item.name ?? undefined,
+        summary: nameOr(item.name ?? '', 'Request'),
         description: descriptionOf(item.description) ?? descriptionOf(request.description),
         tags: [],
         parameters: [...url.parameters, ...headersOf(request)],

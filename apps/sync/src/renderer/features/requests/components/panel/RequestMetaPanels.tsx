@@ -30,18 +30,17 @@ export function RequestMetaPanels({ onChange, request, resource }: RequestMetaPa
                     />
                 </RequestSectionBody>
             </TabsPanel>
+            {/* No air around it: the doc and its rail stand in the box the body editor does. */}
             <TabsPanel value="doc">
-                <RequestSectionBody>
-                    <RequestDescription
-                        onChange={(description) => {
-                            onChange({
-                                description: description.trim() === '' ? undefined : description,
-                            });
-                        }}
-                        resource={resource}
-                        value={request.description ?? ''}
-                    />
-                </RequestSectionBody>
+                <RequestDescription
+                    onChange={(description) => {
+                        onChange({
+                            description: description.trim() === '' ? undefined : description,
+                        });
+                    }}
+                    resource={resource}
+                    value={request.description ?? ''}
+                />
             </TabsPanel>
             <TabsPanel value="scripts">
                 <RequestSectionBody>

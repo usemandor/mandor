@@ -182,7 +182,9 @@ describe('the tab of a conflict (ConflictTab)', () => {
             return (
                 <MessagesProvider preferences={{ language }}>
                     <TooltipProvider>
-                        <ToastProvider messages={{ close: 'Close', more: () => '' }}>
+                        <ToastProvider
+                            messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}
+                        >
                             {children}
                         </ToastProvider>
                     </TooltipProvider>

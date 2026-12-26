@@ -11,3 +11,5 @@ export { SchemaSourcePicker } from './components/source/SchemaSourcePicker.js';
 export { useIntrospectedSchema } from './hooks/useIntrospectedSchema.js';
 export { useSavedGraphqlSchema } from './hooks/useSavedGraphqlSchema.js';
 export type { GraphqlSchemaAsk, GraphqlSchemaFacts } from './lib/graphql-schema-view.js';
+export { followCaret } from './lib/follow-caret.js';
+export { withGraphqlQuery } from './lib/with-graphql-query.js';

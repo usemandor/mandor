@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { EyeClosedIcon, EyeIcon } from '@mandor/icons';
-import { Button } from '@mandor/ui';
+import { Button, Tooltip } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { useKeyValueTable } from './key-value-context.js';
@@ -17,18 +17,22 @@ export function KeyValueAutoToggle(): ReactNode {
         return null;
     }
 
+    const hide = messages('keyValueAutoHide');
+
     return (
-        <Button
-            onClick={table.onToggleAuto}
-            size="sm"
-            title={table.autoShown ? messages('keyValueAutoHide') : messages('keyValueAutoShow')}
-            variant="ghost"
-        >
-            <AutoToggleIcon shown={table.autoShown} />
-            {table.autoShown
-                ? null
-                : messages('keyValueAutoHidden', { count: table.autoLines.length })}
-        </Button>
+        <Tooltip content={table.autoShown ? hide : messages('keyValueAutoShow')}>
+            <Button
+                aria-label={table.autoShown ? hide : undefined}
+                onClick={table.onToggleAuto}
+                size="sm"
+                variant="ghost"
+            >
+                <AutoToggleIcon shown={table.autoShown} />
+                {table.autoShown
+                    ? null
+                    : messages('keyValueAutoHidden', { count: table.autoLines.length })}
+            </Button>
+        </Tooltip>
     );
 }
 

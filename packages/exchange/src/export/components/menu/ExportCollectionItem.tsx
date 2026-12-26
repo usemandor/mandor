@@ -16,7 +16,7 @@ export function ExportCollectionItem({ collection }: ExportCollectionItemProps) 
     return (
         <MenuItem
             onSelect={() => {
-                requestExport({ collection });
+                requestExport({ scope: 'collection', collection });
             }}
         >
             <ExportIcon />

@@ -1,6 +1,7 @@
 export { adoptOrigin } from './adopt-origin.js';
 export { WorkspaceListAction } from './components/panel/WorkspaceListAction.js';
 export { WorkspacePanelAction } from './components/panel/WorkspacePanelAction.js';
+export { WorkspaceSentence } from './components/panel/WorkspaceSentence.js';
 export { WorkspaceMenu } from './components/menu/WorkspaceMenu.js';
 export { WorkspacePanel } from './components/panel/WorkspacePanel.js';
 export { openNewWorkspace } from './open-new-workspace.js';

@@ -5,6 +5,7 @@ import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
 import { CHANNELS } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { limitsInForce, setLimitsInForce } from '../../src/limits/limits-in-force.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { flushAllCommits } from '../../src/repo/commit-scheduler.js';
 import { registerSavedGraphqlSchemaHandlers } from '../../src/saved-graphql-schema/saved-graphql-schema.handlers.js';
@@ -33,6 +34,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    setLimitsInForce(null);
     await flushAllCommits();
 
     dispose();
@@ -73,6 +75,15 @@ describe('listing and reading the schemas of a workspace', () => {
         await expect(
             ipc.call(CHANNELS.savedGraphqlSchemaRead, { ...SCOPE, id: 'saga' }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'graphql-schema-too-large' } });
+    });
+
+    it('reads an SDL past the shipped size once the limit is raised', async () => {
+        await truncate(join(root, schemaPaths('saga')[0] ?? ''), MAX_SCHEMA_BYTES + 1);
+        setLimitsInForce({ ...limitsInForce(), schemaMb: 32 });
+
+        await expect(
+            ipc.call(CHANNELS.savedGraphqlSchemaRead, { ...SCOPE, id: 'saga' }),
+        ).resolves.toMatchObject({ ok: true });
     });
 });
 

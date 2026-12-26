@@ -2,17 +2,16 @@ import { envStore } from '@mandor/env';
 import {
     type Connection,
     type ConnectionTransport,
-    effectiveEnvironment,
     type Environment,
     urlForTransport,
     type Variable,
 } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
-import { useStore } from 'zustand';
 
 import { scheduleConnectionWrite, type ConnectionWrite } from '../lib/pending-connection-write.js';
 import { updateConnectionEnvironment } from '../lib/update-connection-environment.js';
 import type { WorkspaceScope } from '../lib/workspace-scope.js';
+import { useConnectionEnvironmentId } from './useConnectionEnvironmentId.js';
 
 type ConnectionEditingOptions = {
     connection: Connection | undefined;
@@ -33,7 +32,8 @@ export function useConnectionEditing({
     environments,
     scope,
 }: ConnectionEditingOptions) {
-    const defaults = useStore(envStore, (state) => state.defaultEnvironmentIds);
+    const environmentId = useConnectionEnvironmentId(connection);
+    const environment = environments.find((entry) => entry.id === environmentId);
 
     function edit(change: ConnectionWrite): void {
         if (connection === undefined || scope === null) {
@@ -51,17 +51,16 @@ export function useConnectionEditing({
         edit({ description });
     }
 
-    /** The environment writes at once, not after a pause: a live socket reopens against it. */
-    function onEnvironmentChange(environmentId: string): void {
-        if (
-            connection === undefined ||
-            scope === null ||
-            connection.environmentId === environmentId
-        ) {
+    /**
+     * The environment writes at once, not after a pause: a live socket reopens against it. Null
+     * takes the connection's own away, and it follows the window.
+     */
+    function onEnvironmentChange(own: string | null): void {
+        if (connection === undefined || scope === null || connection.environmentId === own) {
             return;
         }
 
-        fireAndForget(updateConnectionEnvironment(scope, connection, environmentId));
+        fireAndForget(updateConnectionEnvironment(scope, connection, own));
     }
 
     /** The url moves with the transport, so a switch never leaves one the new transport cannot dial. */
@@ -82,33 +81,12 @@ export function useConnectionEditing({
     }
 
     function onVariablesChange(variables: readonly Variable[]): void {
-        const environment = rulingOf(connection);
-
         if (scope !== null && connection !== undefined && environment !== undefined) {
             fireAndForget(
                 envStore.getState().setVariables(scope.workspaceId, environment.id, variables),
             );
         }
     }
-
-    /**
-     * The environment the connection resolves with: its own, or — with none of its own — the
-     * default of the workspace, as main does when it opens and sends.
-     */
-    function rulingOf(of: Connection | undefined): Environment | undefined {
-        if (of === undefined) {
-            return undefined;
-        }
-
-        const fallback = scope === null ? null : (defaults[scope.workspaceId] ?? null);
-        const id = effectiveEnvironment(of.environmentId, {
-            defaultEnvironment: fallback ?? undefined,
-        });
-
-        return environments.find((entry) => entry.id === id);
-    }
-
-    const environment = rulingOf(connection);
 
     return {
         environment,

@@ -13,6 +13,7 @@ export const postmanFormat: InteropFormat = {
     id: 'postman',
     label: 'Postman',
     reads: ['json'],
+    marks: ['schema.getpostman.com', '_postman_', '"values"', '"requests"'],
     writes: ['json'],
     scopes: ['collection', 'workspace'],
     input: 'files',

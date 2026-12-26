@@ -1,0 +1,31 @@
+import type { InteropDocument, InteropOperation } from '@mandor/interop-core';
+
+import { SENDING_TRANSPORTS, type SendingTransport } from './transport-of-channel.js';
+import { wireOfOperation } from './wire-of-operation.js';
+
+/** The key an operation says its transport under, beside what the format has a word for. */
+export const TRANSPORT_BESIDE = 'x-mandor-transport';
+
+/**
+ * What an operation says of its transport: nothing, unless whoever reads the document would take
+ * it for another one, or its event for a namespace.
+ */
+export function transportBeside(
+    operation: InteropOperation,
+    document: Pick<InteropDocument, 'channels' | 'servers'>,
+): Record<string, unknown> {
+    const { transport } = operation;
+    const read = wireOfOperation({ ...operation, transport: undefined }, document);
+    const isClear = read.transport === transport && read.event === undefined;
+
+    return transport === undefined || isClear ? {} : { [TRANSPORT_BESIDE]: transport };
+}
+
+/** The transport an operation says, or undefined when it leaves it to the servers of its channel. */
+export function transportSaid(
+    written: Record<string, unknown> | undefined,
+): SendingTransport | undefined {
+    const said = written?.[TRANSPORT_BESIDE];
+
+    return SENDING_TRANSPORTS.find((transport) => transport === said);
+}

@@ -7,30 +7,33 @@ import {
 
 import type {
     InteropDocument,
-    InteropGroup,
     InteropOperation,
     InteropPayloadSchema,
     InteropSecurityScheme,
 } from '../ir/interop-document.js';
+import { namedApart } from '../import/named-apart.js';
 import { documentDescriptionOf } from './document-description.js';
 import { withFoldersApart } from './folders-apart.js';
+import { groupsOfWorkspace } from './groups-of-workspace.js';
 import { operationOfItem } from './operation-of-item.js';
 import {
     operationOfRequest,
     type RequestFolder,
     type RequestSecurity,
 } from './operation-of-request.js';
-import { channelNameOf, channelsOf, requestChannelsOf } from './channels-of-workspace.js';
+import { channelNameOf } from './channels-of-workspace.js';
+import { documentChannelsOf } from './document-channels.js';
 import { registerItemSchema } from './register-item-schema.js';
 import { defaultSecurityOf, ownAuthOf, schemesOf } from './security-of-auth.js';
 import { serversOfWorkspace } from './servers-of-workspace.js';
-import { walkedFolders, type WalkedFolder, type WalkedLevel } from './walked-folders.js';
+import {
+    foldersOfWorkspace,
+    walkedFolders,
+    type WalkedFolder,
+    type WalkedLevel,
+} from './walked-folders.js';
 import { withoutOperations } from './without-operations.js';
-import type {
-    WorkspaceCollectionSource,
-    WorkspaceData,
-    WorkspaceFolderNode,
-} from './workspace-data.js';
+import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.js';
 
 /**
  * The workspace as the same intermediate model an import produces — the road in, read the
@@ -39,11 +42,11 @@ import type {
  * always was — the servers of the connections, no security, no default.
  */
 export function workspaceToIr(source: WorkspaceData): InteropDocument {
-    const workspace = withFoldersApart(withoutOperations(source));
+    const workspace = withNamesApart(withoutOperations(source));
     const schemas: Record<string, InteropPayloadSchema> = {};
     const http = httpOf(workspace);
-    const operations = operationsOf(workspace, http, schemas);
-    const groups = groupsOf(workspace, http);
+    const operations = namedApart(operationsOf(workspace, http, schemas), workspace.name);
+    const groups = groupsOfWorkspace(workspace, nameOf(http));
     const description = documentDescriptionOf(workspace);
 
     return {
@@ -56,13 +59,21 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
             itemsOf(workspace).filter((item) => isSentOverHttp(item.kind)),
         ),
         security: http?.security ?? {},
-        channels: [...channelsOf(itemsOf(workspace)), ...requestChannelsOf(operations)],
+        channels: documentChannelsOf(itemsOf(workspace), workspace.connections, operations),
         operations,
         defaultSecurity: http?.defaultSecurity ?? [],
         payloadSchemas: schemas,
         notes: [],
         extras: {},
         ...(groups.length === 0 ? {} : { groups }),
+    };
+}
+
+/** A document knows its folders and its servers by name: two of one name would be one. */
+function withNamesApart(workspace: WorkspaceData): WorkspaceData {
+    return {
+        ...withFoldersApart(workspace),
+        connections: namedApart(workspace.connections, workspace.name),
     };
 }
 
@@ -93,7 +104,7 @@ function httpOf(workspace: WorkspaceData): HttpPart | undefined {
         ...workspace.collections.flatMap((collection) =>
             collection.settings.auth === undefined ? [] : [collection.settings.auth],
         ),
-        ...foldersOf(workspace).flatMap(({ folder }) =>
+        ...foldersOfWorkspace(workspace).flatMap(({ folder }) =>
             folder.settings.auth === undefined ? [] : [folder.settings.auth],
         ),
         ...requests.flatMap((request) => {
@@ -110,52 +121,11 @@ function httpOf(workspace: WorkspaceData): HttpPart | undefined {
     };
 }
 
-/** Every folder of the workspace with what its requests inherit, parents first. */
-function foldersOf(workspace: WorkspaceData): WalkedFolder[] {
-    return workspace.collections.flatMap((collection) =>
-        walkedFolders(collection.folders, collection.settings.auth),
-    );
-}
-
 function itemsOf(workspace: WorkspaceData): readonly CollectionItem[] {
     return workspace.collections.flatMap((collection) => [
         ...walkedFolders(collection.folders, undefined).flatMap(({ folder }) => folder.items),
         ...collection.items,
     ]);
-}
-
-/**
- * The folders as the document's own tree. The document joins every collection, and a path says
- * one group. The first level is already apart; below it, the first collection to name a path keeps it.
- */
-function groupsOf(workspace: WorkspaceData, http: HttpPart | undefined): InteropGroup[] {
-    const groups = new Map<string, InteropGroup>();
-
-    for (const { folder, path } of foldersOf(workspace)) {
-        const key = JSON.stringify(path);
-
-        if (!groups.has(key)) {
-            groups.set(key, groupOf(folder, path, http));
-        }
-    }
-
-    return [...groups.values()];
-}
-
-function groupOf(
-    folder: WorkspaceFolderNode,
-    path: readonly string[],
-    http: HttpPart | undefined,
-): InteropGroup {
-    const { description, auth } = folder.settings;
-
-    return {
-        path: [...path],
-        ...(description === undefined ? {} : { description }),
-        security: auth === undefined ? null : defaultSecurityOf(auth, nameOf(http)),
-        scripts: [],
-        extras: {},
-    };
 }
 
 /** Who names a scheme: nobody, in a workspace whose document speaks no HTTP. */
@@ -244,9 +214,12 @@ function operationOf(
         );
     }
 
-    registerItemSchema(item, schemas);
-
-    return operationOfItem(item, channelNameOf(item), folder.name);
+    return operationOfItem(
+        item,
+        channelNameOf(item),
+        folder.name,
+        registerItemSchema(item, schemas),
+    );
 }
 
 /**

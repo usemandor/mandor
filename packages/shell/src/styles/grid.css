@@ -17,8 +17,8 @@
     --dv-activegroup-hiddenpanel-tab-color: var(--text-secondary);
     --dv-activegroup-visiblepanel-tab-background-color: var(--surface-tab-active);
     --dv-activegroup-visiblepanel-tab-color: var(--text-primary);
-    --dv-drag-over-background-color: var(--surface-accent-tint);
-    --dv-drag-over-border-color: var(--focus-ring);
+    --dv-drag-over-background-color: color-mix(in srgb, var(--solid-accent) 12%, transparent);
+    --dv-drag-over-border: 1px solid var(--solid-accent);
     --dv-group-view-background-color: var(--surface-frame);
     --dv-icon-hover-background-color: var(--surface-control-hover);
     --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
@@ -269,4 +269,103 @@
     > .dv-view-container
     > .dv-view:not(:first-child) {
     border-block-start: 1px solid var(--border-subtle);
+}
+
+/**
+ * What a drag marks. Only what a group shows takes a tab: a veil in the shape of the card, which
+ * leaves what is under it readable.
+ */
+.dockview-theme-mandor .dv-drop-target-selection {
+    border-radius: var(--mandor-radius-panel);
+}
+
+/* The band only orders: a line says where the tab would stand, and nothing is filled. */
+.dockview-theme-mandor
+    :is(.dv-tab, .dv-void-container)
+    > .dv-drop-target-dropzone
+    > .dv-drop-target-selection.dv-drop-target-selection {
+    background: none;
+    border: 0;
+    transition: none;
+}
+
+/**
+ * The line stands in the middle of the gap on the side it names, so the end of a tab and the
+ * start of the next one are one place. Over the rest of the band it follows the last tab, and in
+ * a group with no tabs it opens the band.
+ */
+.dockview-theme-mandor .dv-tab {
+    --gap-before: var(--mandor-gap-tight);
+    --gap-after: var(--mandor-gap-tight);
+}
+
+.dockview-theme-mandor .dv-tab:has([data-pinned]) + .dv-tab:not(:has([data-pinned])) {
+    --gap-before: var(--mandor-gap-control);
+}
+
+.dockview-theme-mandor
+    .dv-tab:has([data-pinned]):has(+ .dv-tab [data-part='group-tab']:not([data-pinned])) {
+    --gap-after: var(--mandor-gap-control);
+}
+
+:root[data-density='compact'] .dockview-theme-mandor .dv-drop-target-dropzone {
+    --gap-before: 0px;
+    --gap-after: 0px;
+}
+
+.dockview-theme-mandor .dv-tab .dv-drop-target-left::after,
+.dockview-theme-mandor .dv-tab .dv-drop-target-right::after,
+.dockview-theme-mandor
+    .dv-tabs-and-actions-container:has(> .dv-void-container > .dv-drop-target-dropzone)
+    .dv-tab:last-child::after,
+.dockview-theme-mandor
+    .dv-tabs-and-actions-container:has(> .dv-void-container > .dv-drop-target-dropzone):not(
+        :has(.dv-tab)
+    )::before {
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    height: auto;
+    background: var(--solid-accent);
+    content: '';
+}
+
+.dockview-theme-mandor .dv-tab .dv-drop-target-left::after {
+    inset-inline-start: calc(var(--gap-before) / -2 - 1px);
+}
+
+.dockview-theme-mandor .dv-tab .dv-drop-target-right::after {
+    inset-inline-end: calc(var(--gap-after) / -2 - 1px);
+}
+
+/* The strip cuts whatever leaves it, so at its two ends the line stands inside the tab. */
+.dockview-theme-mandor .dv-tab:first-child .dv-drop-target-left::after {
+    inset-inline-start: 0;
+}
+
+.dockview-theme-mandor .dv-tab:last-child .dv-drop-target-right::after,
+.dockview-theme-mandor
+    .dv-tabs-and-actions-container:has(> .dv-void-container > .dv-drop-target-dropzone)
+    .dv-tab:last-child::after {
+    inset-inline: auto 0;
+}
+
+.dockview-theme-mandor
+    .dv-tabs-and-actions-container:has(> .dv-void-container > .dv-drop-target-dropzone):not(
+        :has(.dv-tab)
+    ) {
+    position: relative;
+}
+
+.dockview-theme-mandor
+    .dv-tabs-and-actions-container:has(> .dv-void-container > .dv-drop-target-dropzone):not(
+        :has(.dv-tab)
+    )::before {
+    inset-inline-start: 0;
+    height: var(--mandor-height-grid-tab);
+    margin-block: auto;
+}
+
+:root[data-density='compact'] [data-part='group-drag-ghost'] {
+    border-radius: 0;
 }

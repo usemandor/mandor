@@ -1,7 +1,7 @@
 import { createLocalOrigin, createOrigin } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import { healthDotState, originHealthOf } from '../src/lib/origin-health.js';
+import { healthDotState, keepsHealth, originHealthOf } from '../src/lib/origin-health.js';
 
 const LOCAL = createLocalOrigin('Local');
 const TEAM = createOrigin({ id: 'team', name: 'Team', url: 'https://github.com/team/api.git' });
@@ -28,5 +28,17 @@ describe('the dot an origin health paints (healthDotState)', () => {
         expect(healthDotState('reachable')).toBe('connected');
         expect(healthDotState('checking')).toBe('connecting');
         expect(healthDotState('unreachable')).toBe('error');
+    });
+});
+
+describe('what the state filter keeps (keepsHealth)', () => {
+    it.each([
+        ['all', ['available', 'checking', 'reachable', 'unreachable']],
+        ['up', ['available', 'checking', 'reachable']],
+        ['down', ['unreachable']],
+    ] as const)('keeps for %s the ones it names', (filter, kept) => {
+        const healths = ['available', 'checking', 'reachable', 'unreachable'] as const;
+
+        expect(healths.filter((health) => keepsHealth(filter, health))).toEqual(kept);
     });
 });

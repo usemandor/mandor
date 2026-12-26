@@ -4,6 +4,9 @@ import { z } from 'zod';
 /** Where a script of the user hooks in: a request or a connection. */
 export const scriptEventSchema = z.enum(SCRIPT_EVENTS);
 
+/** The limit in bytes a body went past, when its text is withheld for being too large. */
+const overBytesSchema = z.number().int().positive();
+
 /** A header or a query line, by name. */
 const lineSchema = z.strictObject({ name: z.string(), value: z.string() });
 
@@ -21,7 +24,9 @@ const snapshotRequestSchema = z.strictObject({
     method: z.string(),
     headers: z.array(lineSchema),
     query: z.array(lineSchema),
-    body: z.strictObject({ type: z.string(), text: z.string() }).optional(),
+    body: z
+        .strictObject({ type: z.string(), text: z.string(), overBytes: overBytesSchema.optional() })
+        .optional(),
 });
 
 /** The answer. `text` is absent when the body is over the size a script may read, or is not text. */
@@ -29,6 +34,7 @@ const snapshotResponseSchema = z.strictObject({
     status: z.number().int(),
     headers: z.array(lineSchema),
     text: z.string().optional(),
+    overBytes: overBytesSchema.optional(),
     bodyBytes: z.number().int().nonnegative(),
     timeMs: z.number().nonnegative(),
 });

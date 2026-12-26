@@ -1,5 +1,5 @@
 /**
- * Files main may hold open for reading at once. A walk of the repo asks for every file of a
+ * Files main may hold open at once, to read them or to write them. A walk of the repo asks for every file of a
  * folder together, and the system opens each before any is read: a folder of thousands of items
  * passed the limit of the process (256 on macOS, 1024 on most Linux desktops), and every file past
  * it failed with EMFILE and left the tree as unreadable items. Enough to keep the disk busy.

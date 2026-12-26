@@ -46,7 +46,7 @@ export function PlainKeyValueTable({
     return (
         <KeyValueTableContext.Provider value={context}>
             <div
-                className="flex min-h-0 flex-col gap-gap-tight"
+                className="@container flex min-h-0 flex-col gap-gap-tight"
                 data-kv-stacked={context.stacked || undefined}
                 data-part="key-value-table"
                 ref={rootRef}

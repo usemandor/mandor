@@ -1,16 +1,16 @@
-import type { MessageItem } from '@mandor/schema';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
+import type { HeldMessage } from './lib/held-message.js';
 import { initialMessagesSlice, type MessagesSlice } from './messages.slice.js';
 
 type MessagesActions = {
     beginRead: (resource: string) => void;
-    finishRead: (resource: string, message: MessageItem | null) => void;
+    finishRead: (resource: string, message: HeldMessage | null) => void;
     /** Lets go of an item once its last view is gone; a read still in flight finds nothing to fill. */
     forget: (resource: string) => void;
     reset: () => void;
-    setMessage: (resource: string, message: MessageItem) => void;
+    setMessage: (resource: string, message: HeldMessage) => void;
 };
 
 type MessagesStore = MessagesActions & MessagesSlice;

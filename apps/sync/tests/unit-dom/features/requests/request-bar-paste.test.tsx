@@ -22,6 +22,7 @@ function sendBar(overrides: Partial<React.ComponentProps<typeof RequestBar>> = {
             onCancel={() => undefined}
             onPasteText={() => false}
             onSend={() => undefined}
+            onUndo={() => false}
             onUrl={() => undefined}
             onVariablesChange={() => undefined}
             resource="mandor://demo/orders/request/list"
@@ -42,7 +43,7 @@ describe('the paste of the bar', () => {
             clipboardData: { getData: () => 'curl http://x' },
         });
 
-        expect(onPasteText).toHaveBeenCalledWith('curl http://x');
+        expect(onPasteText).toHaveBeenCalledWith('curl http://x', { head: '', tail: '' });
         expect(onUrl).not.toHaveBeenCalled();
     });
 });

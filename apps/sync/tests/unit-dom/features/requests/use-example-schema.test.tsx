@@ -111,4 +111,14 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
 
         expect(result.current).toMatchObject({ error: undefined, text: undefined });
     });
+
+    it.each([
+        ['', 'Write a body first'],
+        ['plain text', 'The body has errors'],
+        ['{"id":1}', undefined],
+    ])('says why the expected body %j gives no schema', (body, reason) => {
+        const result = tab(viewWith(body));
+
+        expect(result.current.generateOff).toBe(reason);
+    });
 });

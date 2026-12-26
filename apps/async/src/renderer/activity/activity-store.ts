@@ -1,4 +1,3 @@
-import { ACTIVITY_WINDOW_BYTES } from '@mandor/ipc';
 import type { ResourceUri } from '@mandor/schema';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
@@ -10,11 +9,11 @@ import type { TimelineNarrowing } from './lib/timeline-narrowing.js';
 
 /**
  * Entries arrive from main in batches and the panel renders virtualized over this buffer. Two
- * caps hold it: one on how many entries it keeps, as many as the person chose, one on what they
+ * caps hold it, both as the person chose: one on how many entries it keeps, one on what they
  * weigh. A resource that talks without pause trips the first, one that says little but enormous
  * trips the second, and either way the oldest entries are dropped instead of the renderer growing
- * without bound. The most of both is in the contract: main reads it to send a heavy batch with
- * only the tail kept here.
+ * without bound. Main hears the weight too, so a heavy batch crosses with only the tail kept
+ * here.
  */
 
 type ActivityActions = {
@@ -28,7 +27,7 @@ type ActivityActions = {
         dropped?: number,
     ) => void;
     clearActivity: (resource: ResourceUri) => void;
-    /** Drops from every resource what is past the count kept now, as a lower setting asks. */
+    /** Drops from every resource what is past what is kept now, as a lower setting asks. */
     trimActivity: () => void;
     setNarrowing: (resource: ResourceUri, narrowing: TimelineNarrowing) => void;
     reset: () => void;
@@ -53,20 +52,17 @@ type Trimmed = { dropped: number; kept: ActivityEntry[] };
  * larger than the whole cap is still the frame that just arrived, and hiding it would be
  * losing the very thing the panel is for. It says how many it dropped, for the list to say.
  */
-function trimmed(buffer: readonly ActivityEntry[]): Trimmed {
-    const limit = activityKept.getState().entries;
+function trimmed(buffer: ActivityEntry[]): Trimmed {
+    const { bytes, entries } = activityKept.getState();
     let held = weightOf(buffer);
     let start = 0;
 
-    while (
-        start < buffer.length - 1 &&
-        (buffer.length - start > limit || held > ACTIVITY_WINDOW_BYTES)
-    ) {
+    while (start < buffer.length - 1 && (buffer.length - start > entries || held > bytes)) {
         held -= buffer[start]?.bytes ?? 0;
         start += 1;
     }
 
-    return { dropped: start, kept: buffer.slice(start) };
+    return { dropped: start, kept: start === 0 ? buffer : buffer.slice(start) };
 }
 
 /** The counts with one more resource's dropped entries added, the same object when none were. */
@@ -78,14 +74,11 @@ function counted(
     return dropped === 0 ? counts : { ...counts, [resource]: (counts[resource] ?? 0) + dropped };
 }
 
-/** Every buffer past `limit` trimmed, with what that dropped added to the counts. */
-function trimmedAll(
-    state: ActivitySlice,
-    limit: number,
-): Pick<ActivitySlice, 'droppedCount' | 'entries'> {
+/** Every buffer past either cap trimmed, with what that dropped added to the counts. */
+function trimmedAll(state: ActivitySlice): Pick<ActivitySlice, 'droppedCount' | 'entries'> {
     const pruned = Object.entries(state.entries).map(([resource, buffer]) => ({
         resource,
-        ...(buffer.length > limit ? trimmed(buffer) : { dropped: 0, kept: buffer }),
+        ...trimmed(buffer),
     }));
 
     return {
@@ -133,9 +126,7 @@ function actionsFor(set: ActivityStoreApi['setState']): ActivityActions {
             }));
         },
         trimActivity: () => {
-            const limit = activityKept.getState().entries;
-
-            set((state) => trimmedAll(state, limit));
+            set(trimmedAll);
         },
         setNarrowing: (resource, narrowing) => {
             set((state) => ({

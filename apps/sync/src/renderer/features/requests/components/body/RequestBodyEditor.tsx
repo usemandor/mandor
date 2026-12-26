@@ -10,6 +10,7 @@ import {
 import { EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
 import { useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
+import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
 import { bodyFileOf } from '../../lib/body-file.js';
 import { bodyAfterKindChange } from './body-kinds.js';
 import { RequestBodyChoices } from './RequestBodyChoices.js';
@@ -25,8 +26,8 @@ type RequestBodyEditorProps = {
     /** Who owns the text: two views of one request share the document and its undo. */
     modelKey: string;
     onChange: (body: RequestBody) => void;
-    /** The body the schema asks for, or nothing while there is no schema to generate from. */
-    onGenerate?: (() => void) | undefined;
+    /** The body the schema asks for, or nothing for a body that has none to ask. */
+    generation?: Generation | undefined;
     /** The variables the body names and nobody declared, handed over to be declared. */
     onVariablesChange: (variables: readonly Variable[]) => void;
 };
@@ -39,9 +40,9 @@ export function RequestBodyEditor({
     body,
     bodySchema,
     environment,
+    generation,
     modelKey,
     onChange,
-    onGenerate,
     onVariablesChange,
 }: RequestBodyEditorProps) {
     // The schema is read on every check of the margin; one read per schema written keeps the identity.
@@ -102,8 +103,9 @@ export function RequestBodyEditor({
                 />
                 <RequestBodyRail
                     editor={editor}
-                    onGenerate={onGenerate}
+                    generation={generation}
                     onTypeChange={onTypeChange}
+                    text={'content' in body ? body.content : ''}
                     type={body.type}
                 />
             </RequestBodyFrame>

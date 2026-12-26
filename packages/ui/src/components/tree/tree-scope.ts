@@ -14,6 +14,8 @@ export type TreeLineScope = {
     /** Set on the line the keyboard moved to, until it takes the focus it was given. */
     claimsFocus: boolean;
     expanded: boolean | undefined;
+    /** A list of choices: no gutter, and the side arrows walk into what the line holds. */
+    flat: boolean;
     level: number;
     onClaimed: () => void;
     onFocus: () => void;

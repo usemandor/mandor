@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import { byPart } from '../../src/testing/by-part.js';
 import { ConnectionIcon, FolderIcon } from '@mandor/icons';
 
 import {
@@ -8,7 +10,6 @@ import {
     EmptyRow,
     EmptyState,
     ListRow,
-    Panel,
     RowLabel,
     SplitHalf,
     SplitPane,
@@ -50,6 +51,18 @@ describe('the structural primitives', () => {
         );
     });
 
+    it('is only an ornament beside the word that says the state', () => {
+        render(
+            <p>
+                <StatusDot state="connected" />
+                Conectada
+            </p>,
+        );
+
+        expect(byPart('status-dot')).toHaveAttribute('data-state', 'connected');
+        expect(screen.queryByRole('img')).toBeNull();
+    });
+
     /**
      * The empty regions of the lateral are one line tall and sit at the depth of the rows that
      * are missing: a block with title and description makes an empty sidebar look emptier still.
@@ -73,20 +86,13 @@ describe('the structural primitives', () => {
         expect(region.querySelector('h2')).toBeNull();
     });
 
-    it('labels panels and writes the way out of an empty region inside it', () => {
+    it('writes the way out of an empty region inside it', () => {
         render(
-            <Panel title="Actividad">
-                <EmptyState
-                    title="Sin actividad"
-                    description="Conecta para empezar"
-                    icon="connection"
-                >
-                    <Button>Conectar</Button>
-                </EmptyState>
-            </Panel>,
+            <EmptyState title="Sin actividad" description="Conecta para empezar" icon="connection">
+                <Button>Conectar</Button>
+            </EmptyState>,
         );
 
-        expect(screen.getByRole('region', { name: 'Actividad' })).toBeVisible();
         const emptyState = screen.getByRole('status', { name: 'Sin actividad' });
 
         expect(emptyState).toBeVisible();

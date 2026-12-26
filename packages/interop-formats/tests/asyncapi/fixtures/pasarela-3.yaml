@@ -2,7 +2,7 @@ asyncapi: 3.0.0
 info:
     title: Pasarela
     version: '1.0.0'
-    description: Recibe pedidos y devuelve recibos.
+    description: Envía pedidos a la pasarela y recibe sus recibos.
 servers:
     produccion:
         host: pasarela.ejemplo.com:443

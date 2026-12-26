@@ -56,7 +56,7 @@
     "sourceDeleteTitle": "¿Borrar {{name}}?",
     "sourceHelp": "De dónde leen los tipos el autocompletado, las comprobaciones y la documentación.",
     "sourceImport": "Importar archivo…",
-    "sourceIntrospection": "Introspección del servidor",
+    "sourceIntrospection": "Introspección",
     "sourceMissing": "Schema que ya no está",
     "sourceRename": "Renombrar",
     "sourceRenameField": "Nombre del schema",
