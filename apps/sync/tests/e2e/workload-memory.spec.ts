@@ -9,9 +9,16 @@ import {
     type WaitUntil,
 } from '../../../../packages/host/tests/support/memory-drift.js';
 import type { MemorySample } from '../../../../packages/host/tests/support/process-memory.js';
+import {
+    cpuPercentAtRest,
+    hiddenTabCost,
+    overBudget,
+    type RunningCost,
+} from '../../../../packages/host/tests/support/running-cost.js';
+import { RUNNING_BUDGETS } from './support/budgets.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
-import { GROUPS, layOutWorkload, TABS_PER_GROUP } from './support/workload.js';
+import { GROUPS, itemName, layOutWorkload, TABS_PER_GROUP } from './support/workload.js';
 
 /**
  * The promise of a long session, on Sync: twenty requests in four groups, a working day of sends,
@@ -83,6 +90,46 @@ async function sendFromEachGroup(
 }
 
 /**
+ * Walks every group round its strip, sending once from each tab behind the one in front: the
+ * groups are too narrow to click a tab of theirs by name.
+ */
+async function sendFromEveryHiddenTab(page: Page, server: LocalHttpServer): Promise<void> {
+    for (let group = 0; group < GROUPS; group += 1) {
+        await page
+            .locator('.dv-groupview')
+            .nth(group)
+            .getByRole('textbox', { name: 'URL' })
+            .click();
+
+        for (let seat = 1; seat < TABS_PER_GROUP; seat += 1) {
+            const name = itemName(group * TABS_PER_GROUP + seat);
+
+            await page.keyboard.press('ControlOrMeta+PageDown');
+            await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+            await sendFrom(page, server, group, 1);
+        }
+    }
+}
+
+/** What each tab left out of sight costs, with a response in it, and the window at rest. */
+async function measureRunningCost(
+    { app, page }: { app: ElectronApplication; page: Page },
+    server: LocalHttpServer,
+): Promise<RunningCost> {
+    await expectWorkloadRestored(page);
+    await sendFromEachGroup(page, server, 1);
+
+    const shown = await settledMemory(app, page, until);
+
+    await sendFromEveryHiddenTab(page, server);
+
+    const visited = await settledMemory(app, page, until);
+    const hidden = hiddenTabCost(shown, visited, GROUPS * (TABS_PER_GROUP - 1));
+
+    return { ...hidden, idleCpuPercent: await cpuPercentAtRest(app) };
+}
+
+/**
  * Closes every tab of the window, one by one, the first of the strip each time. The tab is what is
  * clicked: a point inside the panel lands on whatever the size of the window puts there.
  */
@@ -136,7 +183,10 @@ async function liveThroughTheDay(
     return { base, warm, loaded, closed: await settledMemory(app, page, until) };
 }
 
-test('twenty requests and a day of sends leave the window where it started', async () => {
+type Running = { app: ElectronApplication; page: Page };
+
+/** The window of the workload over its server, both gone when `use` is done with them. */
+async function onWorkload(use: (window: Running, server: LocalHttpServer) => Promise<void>) {
     const sandbox = await makeSandbox();
     const server = await startLocalHttpServer();
     let running: ElectronApplication | undefined;
@@ -147,7 +197,19 @@ test('twenty requests and a day of sends leave the window where it started', asy
         const window = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 
         running = window.app;
+        await use(window, server);
+    } finally {
+        if (running !== undefined) {
+            await running.close();
+        }
 
+        await server.close();
+        await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
+    }
+}
+
+test('twenty requests and a day of sends leave the window where it started', async () => {
+    await onWorkload(async (window, server) => {
         const { base, warm, loaded, closed } = await liveThroughTheDay(window, server);
 
         test.info().annotations.push({
@@ -164,12 +226,14 @@ test('twenty requests and a day of sends leave the window where it started', asy
         await expectBackTo(base, { ...window, noDrift });
         expect(loaded.heapUsedMb).toBeLessThanOrEqual(loadCeilingMb(warm));
         expect(loaded.mainHeapUsedMb).toBeLessThanOrEqual(mainLoadCeilingMb(warm));
-    } finally {
-        if (running !== undefined) {
-            await running.close();
-        }
+    });
+});
 
-        await server.close();
-        await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
-    }
+test('a tab out of sight and a window at rest cost no more than their budget', async () => {
+    await onWorkload(async (window, server) => {
+        const cost = await measureRunningCost(window, server);
+
+        test.info().annotations.push({ type: 'measured', description: JSON.stringify(cost) });
+        expect(overBudget(cost, RUNNING_BUDGETS[process.platform])).toEqual([]);
+    });
 });

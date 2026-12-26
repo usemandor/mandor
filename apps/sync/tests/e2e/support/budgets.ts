@@ -1,3 +1,5 @@
+import type { RunningCost } from '../../../../../packages/host/tests/support/running-cost.js';
+
 /** What a start of the app may cost on one platform, and what the window may weigh at rest. */
 export type StartBudget = {
     /** Milliseconds from the start of the process to the window drawing what it restored. */
@@ -57,4 +59,13 @@ export const BUDGETS: Partial<Record<NodeJS.Platform, StartBudget>> = {
 export const HOSTED_WINDOW_READY_MS: Partial<Record<NodeJS.Platform, number>> = {
     linux: 1510,
     win32: 2170,
+};
+
+/** What a window with all its tabs visited may cost, by platform. */
+// linux, measured 2026-12-25 in Docker over the app with only the panel in sight mounted: forty
+// visited requests leave no node of their own behind and 0.4 MB each of the window process, and
+// the app takes under 4 % of a core at rest. Kept mounted, each left some 200 nodes and up to
+// 2 MB. A platform without an entry is measured and written down only.
+export const RUNNING_BUDGETS: Partial<Record<NodeJS.Platform, RunningCost>> = {
+    linux: { hiddenTabDomNodes: 40, hiddenTabMb: 1.5, idleCpuPercent: 10 },
 };
