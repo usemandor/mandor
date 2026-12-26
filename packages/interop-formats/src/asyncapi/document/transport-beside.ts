@@ -1,4 +1,4 @@
-import type { InteropDocument, InteropOperation } from '@mandor/interop-core';
+import { type InteropDocument, type InteropOperation, NAME_BESIDE } from '@mandor/interop-core';
 
 import { SENDING_TRANSPORTS, type SendingTransport } from './transport-of-channel.js';
 import { wireOfOperation } from './wire-of-operation.js';
@@ -28,4 +28,17 @@ export function transportSaid(
     const said = written?.[TRANSPORT_BESIDE];
 
     return SENDING_TRANSPORTS.find((transport) => transport === said);
+}
+
+/** The name an operation says for its item, or undefined when it came from no workspace. */
+export function nameSaid({ extras }: Pick<InteropOperation, 'extras'>): string | undefined {
+    const said = extras[NAME_BESIDE];
+
+    return typeof said === 'string' && said.trim() !== '' ? said : undefined;
+}
+
+export function nameBeside(operation: Pick<InteropOperation, 'extras'>): Record<string, unknown> {
+    const name = nameSaid(operation);
+
+    return name === undefined ? {} : { [NAME_BESIDE]: name };
 }

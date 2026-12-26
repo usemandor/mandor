@@ -36,7 +36,6 @@ describe('AsyncAPI as a format the app lists', () => {
 
     it('says what a message loses in a document: the name its address may replace, its acknowledgement and a schema that does not read', () => {
         expect(asyncapiFormat.unkept.message).toEqual({
-            named: 'messageNamedByAddress',
             acknowledgement: 'acknowledgementDropped',
             schemaUnreadable: 'schemaUnreadable',
         });

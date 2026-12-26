@@ -39,4 +39,12 @@ describe('the environments a chosen connection is read against', () => {
             connectionEnvironments: [],
         });
     });
+
+    it('keeps which one the workspace takes by default in a collection export', () => {
+        const data = { ...DATA, defaultEnvironment: 'staging' };
+
+        expect(selectWorkspaceData(data, CHOSEN, 'collection', ['connection'])).toMatchObject({
+            defaultEnvironment: 'staging',
+        });
+    });
 });

@@ -22,8 +22,8 @@ function item(kind: string, name: string, address: Record<string, unknown>): Col
 }
 
 /**
- * The items a workspace comes back with after leaving in a document. An import names an item as the
- * wire calls it, so a message comes back under its address or event.
+ * The items a workspace comes back with after leaving in a document. The document says the name of
+ * each item beside, so it comes back under it, with its address or event apart.
  */
 async function returned(
     transports: ConnectionTransport[],
@@ -52,22 +52,22 @@ const ELSEWHERE = item('socketio', 'Avisar', { event: 'aviso' });
 describe('the kinds of message of a workspace that leaves and comes back', () => {
     it('keeps each kind when the workspace connects with and without Socket.IO', async () => {
         expect(await returned(['websocket', 'socketio'], [MESSAGE, NAMED, ELSEWHERE])).toEqual([
-            ['message', 'pagos', undefined, 'pagos'],
+            ['message', 'cobrar', undefined, 'pagos'],
             ['socketio', 'saludar', undefined, undefined],
-            ['socketio', 'aviso', undefined, undefined],
+            ['socketio', 'Avisar', 'aviso', undefined],
         ]);
     });
 
     it('brings the Socket.IO messages back from a document served only with Socket.IO', async () => {
         expect(await returned(['socketio'], [NAMED, ELSEWHERE])).toEqual([
             ['socketio', 'saludar', undefined, undefined],
-            ['socketio', 'aviso', undefined, undefined],
+            ['socketio', 'Avisar', 'aviso', undefined],
         ]);
     });
 
     it('brings the messages back from a document served only with WebSocket', async () => {
         expect(await returned(['websocket'], [MESSAGE])).toEqual([
-            ['message', 'pagos', undefined, 'pagos'],
+            ['message', 'cobrar', undefined, 'pagos'],
         ]);
     });
 });

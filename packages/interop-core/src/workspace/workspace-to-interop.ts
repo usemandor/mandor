@@ -11,7 +11,7 @@ import type {
     InteropPayloadSchema,
 } from '../ir/interop-document.js';
 import { namedApart } from '../import/named-apart.js';
-import { documentDescriptionOf } from './document-description.js';
+import { describedByItsCollection, documentDescriptionOf } from './document-description.js';
 import { withFoldersApart } from './folders-apart.js';
 import { groupsOfWorkspace } from './groups-of-workspace.js';
 import { operationOfItem } from './operation-of-item.js';
@@ -27,6 +27,7 @@ import { requestServersOf, type RequestServers } from './request-servers.js';
 import { placedRequestOf, requestsOfWorkspace } from './requests-of-workspace.js';
 import { authsOfWorkspace, connectionAuthOf } from './auths-of-workspace.js';
 import { defaultSecurityOf, schemesOf } from './security-of-auth.js';
+import { connectionServersOf } from './servers-of-connections.js';
 import { serversOfWorkspace } from './servers-of-workspace.js';
 import { walkedFolders, type WalkedFolder, type WalkedLevel } from './walked-folders.js';
 import { withoutOperations } from './without-operations.js';
@@ -39,24 +40,29 @@ import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.
  * always was — the servers of the connections, no security, no default.
  */
 export function workspaceToIr(source: WorkspaceData): InteropDocument {
-    const workspace = withNamesApart(withoutOperations(source));
+    const workspace = describedByItsCollection(withNamesApart(withoutOperations(source)));
     const schemas: Record<string, InteropPayloadSchema> = {};
     const schemes = schemesOf(authsOfWorkspace(workspace, itemsOf(workspace)));
     const http = httpOf(workspace, schemes.nameOf);
     const operations = namedApart(operationsOf(workspace, http, schemas), workspace.name);
     const groups = groupsOfWorkspace(workspace, nameOf(http));
     const description = documentDescriptionOf(workspace);
+    const offered = connectionServersOf(workspace, (connection) =>
+        defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
+    );
+    const carriers = offered.map(({ server, connection }) => ({
+        ...connection,
+        name: server.name,
+    }));
 
     return {
         name: workspace.name,
         ...(workspace.version === undefined ? {} : { version: workspace.version }),
         ...(description === undefined ? {} : { description }),
         sourceId: '',
-        servers: serversOfWorkspace(workspace, requestsOfWorkspace(workspace), (connection) =>
-            defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
-        ),
+        servers: serversOfWorkspace(workspace, requestsOfWorkspace(workspace), offered),
         security: schemes.security,
-        channels: documentChannelsOf(itemsOf(workspace), workspace.connections, operations),
+        channels: documentChannelsOf(itemsOf(workspace), carriers, operations),
         operations,
         defaultSecurity: http?.defaultSecurity ?? [],
         payloadSchemas: schemas,

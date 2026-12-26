@@ -65,7 +65,6 @@ export const OUTLINE_LOSSES = [
     'itemUnreadable',
     'lineDetailsDropped',
     'messageDetailsDropped',
-    'messageNamedByAddress',
     'messagesInConnectionOfName',
     'messagesNeedConnection',
     'messagesNotHttp',

@@ -86,14 +86,12 @@ export type UnkeptOfRequest = {
 };
 
 /**
- * What a format loses of a message: where it ends up, the details it has no place for, the name
- * it may be given by the address it travels on, and the acknowledgement it waits for.
+ * What a format loses of a message: where it ends up, the details it has no place for and the
+ * acknowledgement it waits for.
  */
 type UnkeptOfMessage = {
     byName?: OutlineLoss | undefined;
     details?: OutlineLoss;
-    /** Set when the document names a message by its address, unless another one shares it. */
-    named?: OutlineLoss;
     /** Set when the document has no place for the acknowledgement a message waits for. */
     acknowledgement?: OutlineLoss;
     /** Set when the document writes the schema as it is read, and one that does not read is lost. */

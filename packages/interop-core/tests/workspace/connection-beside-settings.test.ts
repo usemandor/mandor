@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+
+import { settingsBesideOf } from '../../src/workspace/connection-beside-settings.js';
+
+const CONNECTION = {
+    id: 'chat',
+    name: 'Chat',
+    transport: 'socketio' as const,
+    url: 'https://chat.test',
+    headers: [],
+    environmentId: null,
+};
+
+describe('what goes beside the server of a connection', () => {
+    it('is nothing for a connection with no rows and no settings', () => {
+        const plain = { ...CONNECTION, params: [], socketio: {}, websocket: {} };
+
+        expect(settingsBesideOf(plain)).toEqual({});
+    });
+
+    it('keeps of the handshake auth the names and the variables, never a literal value', () => {
+        const auth = { token: '{{token}}', mixed: 'Bearer {{token}}', plain: 'literal' };
+
+        expect(settingsBesideOf({ ...CONNECTION, socketio: { auth } }).socketio).toEqual({
+            auth: { token: '{{token}}', mixed: '', plain: '' },
+        });
+    });
+
+    it('never says that a certificate goes unchecked', () => {
+        expect(
+            settingsBesideOf({ ...CONNECTION, websocket: { verifyCertificate: false } }),
+        ).toEqual({});
+        expect(
+            settingsBesideOf({
+                ...CONNECTION,
+                websocket: { verifyCertificate: false, maximumMessageSizeKiB: 64 },
+            }),
+        ).toEqual({ websocket: { maximumMessageSizeKiB: 64 } });
+    });
+});

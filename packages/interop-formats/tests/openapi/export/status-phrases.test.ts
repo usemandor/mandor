@@ -7,6 +7,8 @@ describe('what a response says of itself when nobody wrote it', () => {
         ['200', 'OK'],
         ['201', 'Created'],
         ['404', 'Not Found'],
+        ['413', 'Payload Too Large'],
+        ['422', 'Unprocessable Entity'],
         ['599', 'Server error'],
         ['2XX', 'Success'],
         ['1XX', 'Informational'],

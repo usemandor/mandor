@@ -34,6 +34,9 @@ const CLAIMED_BODY_KEYS = new Set([
     'messageName',
 ]);
 
+/** The key an operation says the name of its item under: the wire calls it another way. */
+export const NAME_BESIDE = 'x-mandor-name';
+
 /**
  * One message item of the collection as the operation it is, under the channel that groups it.
  * The direction is already Mandor's — the import flipped the document's voice on the way in —
@@ -55,7 +58,7 @@ export function operationOfItem(
         security: securityOf(item),
         group,
         tags: item.tags,
-        extras: {},
+        extras: { [NAME_BESIDE]: item.name },
     };
 }
 

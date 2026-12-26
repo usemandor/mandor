@@ -207,7 +207,7 @@ describe('the servers of the document and of each operation', () => {
         expect(serversOfWorkspace(WORKSPACE, [])).toEqual([]);
     });
 
-    it('reads each connection against its own environment, even one that stays behind', () => {
+    it('reads a connection against its own environment, and one with none against those that answer', () => {
         const host = (value: string) => [variable('host', value)];
         const connection = {
             id: 'live',
@@ -222,14 +222,18 @@ describe('the servers of the document and of each operation', () => {
                 { ...connection, environmentId: 'prod' },
                 { ...connection, environmentId: null },
             ],
-            environments: [{ id: 'prod', name: 'Production', variables: host('a.test') }],
+            environments: [
+                { id: 'local', name: 'Local', variables: host('localhost') },
+                { id: 'prod', name: 'Production', variables: host('a.test') },
+            ],
+            defaultEnvironment: 'local',
         };
         const told = (each: WorkspaceData) =>
             serversOfWorkspace(each, []).map(({ variables }) => variables['host']?.default);
 
-        expect(told(data)).toEqual(['a.test', '']);
+        expect(told(data)).toEqual(['a.test', 'localhost', 'a.test']);
         expect(
             told({ ...data, environments: [], connectionEnvironments: data.environments }),
-        ).toEqual(['a.test', '']);
+        ).toEqual(['a.test', 'localhost', 'a.test']);
     });
 });

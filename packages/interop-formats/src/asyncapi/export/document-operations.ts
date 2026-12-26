@@ -6,7 +6,7 @@ import type {
 } from '@mandor/interop-core';
 
 import { groupTagOf } from '../document/group-tag.js';
-import { transportBeside } from '../document/transport-beside.js';
+import { nameBeside, transportBeside } from '../document/transport-beside.js';
 import { messagesOfDocument, type WrittenMessages } from './document-messages.js';
 import { channelServersOf, serversOfDocument } from './document-servers.js';
 import { pointerOf } from './pointer-of.js';
@@ -68,6 +68,7 @@ function operationOf(operation: InteropOperation, traffic: Traffic): Record<stri
         ...tagsOf(operation),
         ...(operation.security.length === 0 ? {} : { security: securityOf(operation.security) }),
         ...transportBeside(operation, traffic.document),
+        ...nameBeside(operation),
     };
 }
 

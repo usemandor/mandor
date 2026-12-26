@@ -10,6 +10,7 @@ import { writeRepoTree } from '../../src/repo/write-repo-tree.js';
 import { writeSavedGraphqlSchema } from '../../src/saved-graphql-schema/write-saved-graphql-schema.js';
 import { SavedGraphqlSchemaTooLargeError } from '../../src/saved-graphql-schema/saved-graphql-schema-too-large-error.js';
 import { createWorkspace } from '../../src/workspace/create-workspace.js';
+import { writeDefaultEnvironment } from '../../src/workspace/write-default-environment.js';
 import { WHOLE } from './support/ask.js';
 
 let dir: string;
@@ -48,5 +49,13 @@ describe('workspaceDataOf: what the read is asked for', () => {
         await expect(workspaceDataOf(dir, 'tienda', { schemaBytes: 4 })).rejects.toBeInstanceOf(
             SavedGraphqlSchemaTooLargeError,
         );
+    });
+
+    it('says which environment the workspace takes when nobody chose one', async () => {
+        await writeDefaultEnvironment(dir, 'tienda', 'prod');
+
+        const data = await workspaceDataOf(dir, 'tienda', WHOLE);
+
+        expect(data.defaultEnvironment).toBe('prod');
     });
 });

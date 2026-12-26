@@ -19,8 +19,12 @@ function descriptionOfOne(collections: WorkspaceData['collections']): { descript
 const CUT_BY_SCOPE: Readonly<
     Record<InteropScope, (data: WorkspaceData, beside: readonly BesideKind[]) => WorkspaceData>
 > = {
-    collection: ({ name, collections, connections, docs, environments }, beside) => ({
+    collection: (
+        { name, collections, connections, docs, environments, defaultEnvironment },
+        beside,
+    ) => ({
         name: collections.length === 1 ? (collections[0]?.name ?? name) : name,
+        ...(defaultEnvironment === undefined ? {} : { defaultEnvironment }),
         ...descriptionOfOne(collections),
         ...(beside.includes('connection')
             ? { connections, connectionEnvironments: environments }

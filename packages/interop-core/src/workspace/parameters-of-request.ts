@@ -1,7 +1,7 @@
 import type { HttpSend, KeyValueMeta } from '@mandor/schema';
 
 import type { InteropParameter } from '../ir/interop-document.js';
-import { schemaOfMeta } from './row-schema.js';
+import { declaredSchemaOf } from './row-schema.js';
 
 /**
  * The rows of the request as the parameters the document names, in the order the read will
@@ -79,7 +79,7 @@ function parameterOf(
     },
     place: InteropParameter['in'],
 ): InteropParameter {
-    const schema = schemaOf(row.schema) ?? schemaOfMeta(row.meta);
+    const schema = declaredSchemaOf(row);
     const required = row.required ?? row.meta?.required ?? false;
 
     return {
@@ -111,19 +111,4 @@ function cookieOf(value: string): InteropParameter[] {
 
             return { name, in: 'cookie' as const, required: false, value: inner };
         });
-}
-
-/** The schema travels only when it is JSON: anything else the writer could not read back. */
-function schemaOf(schema: string | undefined): string | undefined {
-    if (schema === undefined || schema === '') {
-        return undefined;
-    }
-
-    try {
-        JSON.parse(schema);
-
-        return schema;
-    } catch {
-        return undefined;
-    }
 }
