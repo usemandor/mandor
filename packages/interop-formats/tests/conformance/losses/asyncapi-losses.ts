@@ -1,4 +1,4 @@
-import { cameWith, wentWith } from '../support/change-tests.js';
+import { wentWith } from '../support/change-tests.js';
 import { row, type LossRow } from '../support/loss-path.js';
 
 /** What a security scheme does not carry of an auth: its credentials and the details of its flow. */
@@ -39,10 +39,6 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('environments', { note: 'connectionAsServer' }),
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),
-    row('items[]', { note: 'messageNamedByAddress' }, wentWith('kind', 'message')),
-    row('items[+]', { note: 'messageNamedByAddress' }, cameWith('kind', 'message')),
-    row('items[]', { note: 'messageNamedByAddress' }, wentWith('kind', 'socketio')),
-    row('items[+]', { note: 'messageNamedByAddress' }, cameWith('kind', 'socketio')),
     row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),
     row('items[].body.expectAck', { note: 'acknowledgementDropped' }),

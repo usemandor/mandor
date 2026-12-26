@@ -218,3 +218,21 @@ describe('importResourcesOf', () => {
         expect(items[0]?.fields['payload']).toBe('{\n  "id": ""\n}');
     });
 });
+
+/** The operation says the name of its item beside, so the document of Mandor comes back whole. */
+describe('an operation Mandor wrote', () => {
+    const extras = { 'x-mandor-name': 'Registrar un pedido' };
+    const operations = [
+        operationOf({ name: 'registrar', extras }),
+        operationOf({ name: 'oir', channel: 'avisos', direction: 'incoming', extras }),
+        operationOf({ name: 'ajena', channel: 'otros', direction: 'incoming' }),
+    ];
+    const items = resourcesOf(documentOf({ operations })).filter(({ place }) => place === 'item');
+
+    it('is the item of the name it says, and one that comes in is kept', () => {
+        expect(items.map(({ name, fields }) => [name, fields['direction']])).toEqual([
+            ['Registrar un pedido', undefined],
+            ['Registrar un pedido', 'incoming'],
+        ]);
+    });
+});

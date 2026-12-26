@@ -112,6 +112,6 @@ describe('the servers a channel is offered on', () => {
             ],
         });
 
-        expect(channels[0]?.servers).toEqual(['Feed (Production)', 'Feed (Local)']);
+        expect(channels[0]?.servers).toEqual(['Feed (Local)', 'Feed (Production)']);
     });
 });

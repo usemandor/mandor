@@ -17,6 +17,7 @@ import { securitySchemesOf } from './map-security.js';
 import { operationsOf } from './map-operations.js';
 import { serversOf } from './map-servers.js';
 import { parseAsyncapiDocument } from '../document/parse-asyncapi-document.js';
+import { nameSaid } from '../document/transport-beside.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 import { wireOfOperation } from '../document/wire-of-operation.js';
 
@@ -71,7 +72,9 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
  * client sends, and a document that only listens to its server would enter empty without a word.
  */
 function incomingNotesOf(operations: readonly InteropOperation[]): Degradation[] {
-    const incoming = operations.filter(({ direction }) => direction === 'incoming');
+    const incoming = operations.filter(
+        (operation) => operation.direction === 'incoming' && nameSaid(operation) === undefined,
+    );
 
     return incoming.length === 0
         ? []

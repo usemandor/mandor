@@ -11,7 +11,7 @@ import type {
     InteropPayloadSchema,
 } from '../ir/interop-document.js';
 import { namedApart } from '../import/named-apart.js';
-import { documentDescriptionOf } from './document-description.js';
+import { describedByItsCollection, documentDescriptionOf } from './document-description.js';
 import { withFoldersApart } from './folders-apart.js';
 import { groupsOfWorkspace } from './groups-of-workspace.js';
 import { operationOfItem } from './operation-of-item.js';
@@ -40,7 +40,7 @@ import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.
  * always was — the servers of the connections, no security, no default.
  */
 export function workspaceToIr(source: WorkspaceData): InteropDocument {
-    const workspace = withNamesApart(withoutOperations(source));
+    const workspace = describedByItsCollection(withNamesApart(withoutOperations(source)));
     const schemas: Record<string, InteropPayloadSchema> = {};
     const schemes = schemesOf(authsOfWorkspace(workspace, itemsOf(workspace)));
     const http = httpOf(workspace, schemes.nameOf);

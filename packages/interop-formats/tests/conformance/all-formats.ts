@@ -97,7 +97,7 @@ export const ALL_FORMATS: readonly FormatEntry[] = [
         folder: 'asyncapi',
         format: asyncapiFormat,
         fixtures: ['ida-vuelta-2.yaml', 'ida-vuelta-3.yaml', 'pasarela-2.yaml', 'pasarela-3.yaml'],
-        sample: sampleOf('Pasarela de Pedidos', MESSAGE, 'pedidos'),
+        sample: sampleOf('Pasarela de Pedidos', MESSAGE, 'registrarPedido'),
     },
     {
         folder: 'postman',

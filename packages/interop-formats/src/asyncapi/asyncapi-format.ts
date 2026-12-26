@@ -28,7 +28,6 @@ export const asyncapiFormat: InteropFormat = {
             folders: 'foldersFlattened',
         },
         message: {
-            named: 'messageNamedByAddress',
             acknowledgement: 'acknowledgementDropped',
             schemaUnreadable: 'schemaUnreadable',
         },

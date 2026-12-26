@@ -61,5 +61,9 @@ function serversOf(
 ): Pick<InteropChannel, 'servers'> {
     return servers.length === 0 || servers.length === connections.length
         ? {}
-        : { servers: servers.map(({ name }) => name) };
+        : {
+              servers: servers
+                  .map(({ name }) => name)
+                  .sort((one, other) => one.localeCompare(other)),
+          };
 }

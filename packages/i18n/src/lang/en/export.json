@@ -45,7 +45,6 @@
         "itemUnreadable": "The app cannot open this item as it is saved, so {{format}} does not take it",
         "lineDetailsDropped": "{{format}} does not keep the type or whether the rows of this request are required",
         "messageDetailsDropped": "{{format}} keeps only the title of a message and what it sends: the rest does not leave",
-        "messageNamedByAddress": "{{format}} names a message by the address it travels on, unless another message shares it",
         "messagesInConnectionOfName": "{{format}} keeps this message in the connection of its name, or in the first one",
         "messagesNeedConnection": "{{format}} keeps messages inside a connection, and none is written here",
         "messagesNotHttp": "{{format}} describes HTTP requests, not messages",
