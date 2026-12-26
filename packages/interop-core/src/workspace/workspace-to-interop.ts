@@ -50,7 +50,10 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
     const offered = connectionServersOf(workspace, (connection) =>
         defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
     );
-    const carriers = offered.map(({ server, transport }) => ({ name: server.name, transport }));
+    const carriers = offered.map(({ server, connection }) => ({
+        ...connection,
+        name: server.name,
+    }));
 
     return {
         name: workspace.name,

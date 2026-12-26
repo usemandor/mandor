@@ -40,6 +40,27 @@ const SIDES = [
 ] as const;
 
 /**
+ * The JSON Schema of a row: the one written beside it, or what its details promise. The written
+ * one travels only when it is JSON: anything else the writer could not read back.
+ */
+export function declaredSchemaOf(row: {
+    schema?: string | undefined;
+    meta?: KeyValueMeta | undefined;
+}): string | undefined {
+    return readableSchema(row.schema) ?? schemaOfMeta(row.meta);
+}
+
+function readableSchema(schema = ''): string | undefined {
+    try {
+        JSON.parse(schema);
+
+        return schema;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
  * The JSON Schema a row promises through the details typed beside it: its type, default, allowed
  * values, bounds and whether it is deprecated. None when the row promises none of them.
  */

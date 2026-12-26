@@ -21,7 +21,7 @@
         "binaryBodyDropped": "{{format}} does not keep the file of this body: it comes back empty",
         "collectionNameAsFolder": "{{format}} keeps the requests at the top of the collection in a folder of its name",
         "collectionsByName": "{{format}} lists the collections by name, not in the order of the workspace",
-        "connectionAsServer": "{{format}} writes this connection as a server: its name, its description, its address and its kind of auth, with the value of the variables of the address; of a secret, only the name. Credentials and the rest do not leave",
+        "connectionAsServer": "{{format}} writes this connection as a server: its name, description, address and kind of auth, with its headers, query and Socket.IO settings beside it; of a secret, only the name. Credentials, how it connects and reconnects and its certificate check do not leave",
         "connectionQueryOffDropped": "{{format}} keeps the query in the URL: parameters switched off do not leave",
         "connectionSettingsDropped": "{{format}} does not keep the settings of this connection: reconnection, keep-alive, size, environment",
         "connectionsInFirstCollection": "{{format}} writes the connections with the first collection",

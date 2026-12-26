@@ -9,17 +9,9 @@ import {
     socketResources,
     variablesOf,
 } from '@mandor/interop-core';
-import { z } from 'zod';
-
+import { boundRowsOf } from './bound-rows.js';
+import { BESIDE_SCHEMA } from './connection-beside-schema.js';
 import { connectionResourceOf } from './import-connection-resource.js';
-
-const BESIDE = z.object({
-    name: z.string().min(1),
-    url: z.string(),
-    environment: z.string().min(1).optional(),
-    ownEnvironment: z.boolean().optional(),
-    variables: z.record(z.string(), z.string().nullable()).optional(),
-});
 
 /** One connection as the document offers it: its first server, and what all of them say of it. */
 type Offered = InteropServer & { beside: ConnectionBeside | undefined };
@@ -44,6 +36,7 @@ export function connectionsOfServers(document: InteropDocument): ImportResource[
                 route,
                 security: document.security,
                 beside,
+                bound: beside === undefined ? boundRowsOf(server, document.channels) : {},
                 environmentId:
                     beside?.ownEnvironment === true
                         ? routes.get(beside.environment ?? '')
@@ -56,7 +49,7 @@ export function connectionsOfServers(document: InteropDocument): ImportResource[
 
 /** What a server says beside it of its connection; a shape nobody wrote says nothing. */
 function besideOf({ extras }: InteropServer): ConnectionBeside | undefined {
-    return BESIDE.safeParse(extras[CONNECTION_BESIDE]).data;
+    return BESIDE_SCHEMA.safeParse(extras[CONNECTION_BESIDE]).data;
 }
 
 function offeredOf(servers: readonly InteropServer[]): Offered[] {

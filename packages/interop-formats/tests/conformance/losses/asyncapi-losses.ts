@@ -27,13 +27,13 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     ),
     row('connections[].autoConnect', { note: 'connectionAsServer' }),
     row('connections[].handshake', { note: 'connectionAsServer' }),
-    row('connections[].headers', { note: 'connectionAsServer' }),
     row('connections[].keepalive', { note: 'connectionAsServer' }),
-    row('connections[].params', { note: 'connectionAsServer' }),
     row('connections[].retry', { note: 'connectionAsServer' }),
     row('connections[].scripts', { note: 'connectionAsServer' }),
-    row('connections[].socketio', { note: 'connectionAsServer' }),
-    row('connections[].websocket', { note: 'connectionAsServer' }),
+    // The settings travel beside the server: of the handshake auth, a literal value does not.
+    row('connections[].socketio.auth.usuario', { note: 'connectionAsServer' }),
+    row('connections[].socketio.disabledAuth.viejo', { note: 'connectionAsServer' }),
+    row('connections[].websocket.verifyCertificate', { note: 'connectionAsServer' }),
     row('docs', { note: 'docInDescription' }),
     // The environment a connection names comes back with what its address takes from it.
     row('environments', { note: 'connectionAsServer' }),

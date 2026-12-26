@@ -3,13 +3,17 @@ import { type Connection, scanTemplate, type Variable } from '@mandor/schema';
 import { firstNameThat } from '../import/named-apart.js';
 import type { InteropServer } from '../ir/interop-document.js';
 import { besideExtrasOf, placementsOf, type ServerPlacement } from './connection-beside.js';
+import { namespacedAddress } from './namespaced-address.js';
 import { tellableValueOf, templatedUrlOf } from './templated-url.js';
 import type { WorkspaceData } from './workspace-data.js';
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//iu;
 
-/** A server of a connection, and how that connection travels. */
-export type ConnectionServer = { server: InteropServer; transport: Connection['transport'] };
+/** A server of a connection, and what the channels it carries are told of that connection. */
+export type ConnectionServer = {
+    server: InteropServer;
+    connection: Pick<Connection, 'transport' | 'headers' | 'params'>;
+};
 
 /**
  * The servers of the connections of the workspace, each named after its connection, and after its
@@ -33,7 +37,7 @@ export function connectionServersOf(
             const server = placedServer(workspace, connection, placement, securityOf(connection));
             const name = placements.length === 1 ? connection.name : splitName(server, taken);
 
-            return { server: { ...server, name }, transport: connection.transport };
+            return { server: { ...server, name }, connection };
         });
     });
 }
@@ -75,7 +79,7 @@ export function serverOfConnection(
     variables: readonly Variable[],
     security: string[] = [],
 ): InteropServer {
-    const address = addressOf(connection.url, variables);
+    const address = dialedAddressOf(connection, variables);
 
     return {
         name: connection.name,
@@ -85,6 +89,20 @@ export function serverOfConnection(
         security,
         extras: {},
     };
+}
+
+/** What the client dials: with Socket.IO, the namespace rides the path of the address. */
+function dialedAddressOf(
+    { url, transport, socketio }: Connection,
+    variables: readonly Variable[],
+): string {
+    const address = addressOf(url, variables);
+
+    if (transport === 'socketio') {
+        return namespacedAddress(address, socketio?.namespace);
+    }
+
+    return address;
 }
 
 /**

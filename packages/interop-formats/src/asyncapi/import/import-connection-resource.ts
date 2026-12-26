@@ -24,6 +24,8 @@ export type ServerContext = {
     beside?: ConnectionBeside | undefined;
     /** The id of the environment that is the connection's own. */
     environmentId?: string | undefined;
+    /** The rows the channels say it sends, for a server nobody wrote its connection beside. */
+    bound?: Pick<ConnectionBeside, 'headers' | 'params'> | undefined;
 };
 
 /**
@@ -34,7 +36,7 @@ export type ServerContext = {
  */
 export function connectionResourceOf(
     server: InteropServer,
-    { sourceId, route, security, beside, environmentId }: ServerContext,
+    { sourceId, route, security, beside, environmentId, bound = {} }: ServerContext,
 ): ImportResource {
     const transport: ConnectionTransport = speaksSocketIo(server) ? 'socketio' : 'websocket';
     const { auth, degradations } = authOf(server.security, security);
@@ -44,6 +46,8 @@ export function connectionResourceOf(
     const fields = {
         // The keys of the document go first: none of them writes over what the connection owns.
         ...extras,
+        ...bound,
+        ...settingsOf(beside),
         name: server.name,
         url: beside?.url ?? ADDRESSES[transport](addressOf(server)),
         transport,
@@ -141,4 +145,12 @@ function asWritten(address: string): string {
 
 function httpUrlOf(url: string): string {
     return url.replace(/^[a-z.]+(?=:\/\/)/u, (scheme) => DIALED.get(scheme) ?? scheme);
+}
+
+/** The rows and dialing settings written beside the server, each only when it was. */
+function settingsOf(beside: ConnectionBeside | undefined): Record<string, unknown> {
+    const { headers, params, socketio, websocket } = beside ?? {};
+    const written = Object.entries({ headers, params, socketio, websocket });
+
+    return Object.fromEntries(written.filter(([, value]) => value !== undefined));
 }

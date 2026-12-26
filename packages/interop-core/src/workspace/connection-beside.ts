@@ -1,15 +1,16 @@
 import type { Connection, Environment, Variable } from '@mandor/schema';
 
+import { type BesideSettings, settingsBesideOf } from './connection-beside-settings.js';
 import { tellableValueOf, variableNamesIn } from './templated-url.js';
 
 /**
  * Where a server of a document says what the connection it came from was, as it was written. The
- * parts of a server hold one value of each variable; this says which variables there were, so the
- * connection comes back with them and their values go to their environments.
+ * parts of a server hold one value of each variable and nothing of how the connection dials; this
+ * says both, so the connection comes back whole and the values go to their environments.
  */
 export const CONNECTION_BESIDE = 'x-mandor-connection';
 
-export type ConnectionBeside = {
+export type ConnectionBeside = BesideSettings & {
     name: string;
     url: string;
     /** The environment the values of this server come from. */
@@ -56,8 +57,9 @@ export function besideExtrasOf(
     variables: readonly Variable[],
 ): Record<string, unknown> {
     const names = variableNamesIn(connection.url);
+    const settings = settingsBesideOf(connection);
 
-    if (names.length === 0 && environment === undefined) {
+    if (names.length === 0 && environment === undefined && Object.keys(settings).length === 0) {
         return {};
     }
 
@@ -67,6 +69,7 @@ export function besideExtrasOf(
         ...(environment === undefined ? {} : { environment: environment.name }),
         ...(isOwn && environment !== undefined ? { ownEnvironment: true } : {}),
         variables: Object.fromEntries(names.flatMap((name) => saidOf(name, variables))),
+        ...settings,
     };
 
     return { [CONNECTION_BESIDE]: beside };

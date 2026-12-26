@@ -2,10 +2,11 @@ import type { CollectionItem, Connection, ConnectionTransport } from '@mandor/sc
 
 import type { InteropChannel, InteropOperation } from '../ir/interop-document.js';
 import { channelNameOf, channelsOf, requestChannelsOf } from './channels-of-workspace.js';
+import { type Bound, wsBindingOf } from './connection-binding.js';
 import { transportOfItem } from './transport-of-item.js';
 
-/** A server that carries messages: its name in the document and how it travels. */
-type Carrier = Pick<Connection, 'name' | 'transport'>;
+/** A server that carries messages: its name in the document and how its connection travels. */
+type Carrier = Pick<Connection, 'name' | 'transport'> & Bound;
 
 /**
  * The channels of the document: those the messages speak, and one per route of the requests. A
@@ -20,10 +21,18 @@ export function documentChannelsOf(
     const transports = transportsByChannel(items);
 
     return [
-        ...channelsOf(items).map((channel) => ({
-            ...channel,
-            ...serversOf(transports.get(channel.name), connections),
-        })),
+        ...channelsOf(items).map((channel) => {
+            const carried = transports.get(channel.name);
+            const carriers = connections.filter(
+                ({ transport }) => carried?.has(transport) === true,
+            );
+
+            return {
+                ...channel,
+                ...serversOf(carriers, connections),
+                extras: { ...channel.extras, ...wsBindingOf(carriers) },
+            };
+        }),
         ...requestChannelsOf(operations),
     ];
 }
@@ -47,11 +56,9 @@ function transportsByChannel(
 
 /** The servers that can carry a channel, by name; none said when all can, or when no one can. */
 function serversOf(
-    transports: ReadonlySet<ConnectionTransport | undefined> | undefined,
+    servers: readonly Carrier[],
     connections: readonly Carrier[],
 ): Pick<InteropChannel, 'servers'> {
-    const servers = connections.filter(({ transport }) => transports?.has(transport) === true);
-
     return servers.length === 0 || servers.length === connections.length
         ? {}
         : { servers: servers.map(({ name }) => name) };
