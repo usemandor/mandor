@@ -90,6 +90,7 @@ async function refused(tool: string, args: Record<string, unknown>, told: string
     }
 }
 
+/** Through the server, what `body-schema` and `script-schemas` refuse with the rest. */
 describe('a field a tool does not know', () => {
     it.each(REQUESTS)('refuses %s with %j and writes nothing', async (tool, args, told) => {
         await refused(tool, args, told);
