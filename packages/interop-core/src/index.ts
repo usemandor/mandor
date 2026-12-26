@@ -105,6 +105,7 @@ export { soleFileOf, sniffSoleFile } from './format/sole-file.js';
 export { withoutByteOrderMark } from './format/without-byte-order-mark.js';
 export { childrenInOrder, inSequence } from './workspace/children-in-order.js';
 export { workspaceToIr } from './workspace/workspace-to-interop.js';
+export { namesOfTextUntilResolved } from './workspace/text-until-resolved.js';
 export { workspaceWithValues, type WriterAt } from './workspace/workspace-with-values.js';
 export { selectWorkspaceData } from './workspace/select-workspace-data.js';
 export { type BesideKind, workspaceDataInScope } from './workspace/workspace-data-in-scope.js';

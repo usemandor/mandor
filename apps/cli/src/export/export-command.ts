@@ -13,12 +13,16 @@ import { writeExport } from './write-export.js';
 
 /**
  * What the document holds otherwise than asked is said by name: what `resolve` left as
- * `{{name}}`.
+ * `{{name}}`, and what `keep` could only write as text.
  */
-function tellLeft(io: CliIo, { unwritten, generated }: Exported): void {
+function tellLeft(io: CliIo, { unwritten, generated, asText }: Exported): void {
     const told: [string, readonly string[]][] = [
         ['Left as written, being secret, switched off or defined nowhere', unwritten],
         ['Left as written, being made anew on every send', generated],
+        [
+            'Written as text, being JSON only with its variables written (--variables resolve writes it as JSON)',
+            asText,
+        ],
     ];
 
     for (const [why, names] of told) {

@@ -22,6 +22,7 @@ const ANSWER = z.object({
     partly: LEFT_OUT,
     leftAsVariables: z.array(z.string()).optional(),
     madeOnEverySend: z.array(z.string()).optional(),
+    asText: z.object({ names: z.array(z.string()), hint: z.string() }).optional(),
 });
 
 beforeEach(async () => {
@@ -69,7 +70,7 @@ describe('exporting a document from an agent', () => {
         expect(answer.leftAsVariables).toEqual(['token']);
     });
 
-    it('names what is made on every send', async () => {
+    it('names what is made on every send, and what is JSON only once resolved', async () => {
         await fixture.request('orders/size', {
             name: 'Size',
             method: 'POST',
@@ -78,8 +79,11 @@ describe('exporting a document from an agent', () => {
             body: { type: 'json', content: '{"size": {{pageSize}}}' },
         });
 
-        const resolved = await exported({ variables: 'resolve' });
+        const kept = await exported();
+        const resolved = await exported({ variables: 'resolve', overwrite: true });
 
+        expect(kept.asText?.names).toEqual(['Orders/Size']);
+        expect(kept.asText?.hint).toContain('variables: "resolve"');
         expect(resolved.madeOnEverySend).toEqual(['$uuid']);
         expect(resolved.leftAsVariables).not.toContain('$uuid');
         expect(await readFile(path, 'utf8')).toContain('{{$uuid}}');

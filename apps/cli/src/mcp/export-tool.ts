@@ -52,6 +52,9 @@ const INPUT = z.strictObject({
 
 type Input = z.infer<typeof INPUT>;
 
+const AS_TEXT_HINT =
+    'Their JSON holds a {{name}} outside quotes, so it left as text. Pass variables: "resolve" to write it as JSON, or quote the name in the request.';
+
 async function isThere(path: string): Promise<boolean> {
     try {
         await stat(path);
@@ -81,7 +84,7 @@ async function exportDocument(context: McpContext, input: Input) {
     }
 
     const found = await findWorkspace(context, input.workspace);
-    const { files, unwritten, generated, format, data } = await exportFiles(
+    const { files, unwritten, generated, asText, format, data } = await exportFiles(
         { found, path: null },
         {
             format: input.format,
@@ -114,6 +117,7 @@ async function exportDocument(context: McpContext, input: Input) {
         ...exportReport(data, format),
         ...(unwritten.length === 0 ? {} : { leftAsVariables: unwritten }),
         ...(generated.length === 0 ? {} : { madeOnEverySend: generated }),
+        ...(asText.length === 0 ? {} : { asText: { names: asText, hint: AS_TEXT_HINT } }),
     };
 }
 

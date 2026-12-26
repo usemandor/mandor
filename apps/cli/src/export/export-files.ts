@@ -5,6 +5,7 @@ import {
     type InteropScope,
     textOfPath,
     type InteropCodec,
+    namesOfTextUntilResolved,
     type WorkspaceData,
     workspaceDataInScope,
 } from '@mandor/interop-core';
@@ -46,12 +47,14 @@ export type Exported = {
     unwritten: string[];
     /** The names it left as written since each send makes their value anew, as `$uuid`. */
     generated: string[];
+    /** The items whose JSON left as text, being JSON only with the variables that were kept. */
+    asText: string[];
     format: InteropFormat;
     /** What was written: the workspace as it was cut and tailored. */
     data: WorkspaceData;
 };
 
-/** The formats with a place for the version of a document: the others have none to write it in. */
+/** The API documents: they alone have a place for a version, and say JSON as JSON. */
 const VERSIONED: ReadonlySet<string> = new Set(['openapi', 'asyncapi']);
 
 /**
@@ -158,10 +161,16 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
         text: textOf(redactedDocument(file.document, [])),
     }));
 
+    const asText =
+        ask.variables === 'keep' && VERSIONED.has(format.id)
+            ? namesOfTextUntilResolved(tailored)
+            : [];
+
     return {
         files,
         unwritten: values.unwritten(),
         generated: values.generated(),
+        asText,
         format,
         data: tailored,
     };

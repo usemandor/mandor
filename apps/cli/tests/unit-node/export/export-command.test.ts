@@ -42,7 +42,7 @@ describe('mandor export', () => {
         expect(err.text()).toBe('');
     });
 
-    it('tells on stderr what stayed written since each send makes it anew', async () => {
+    it('tells on stderr what left as text or stayed written, and what would do', async () => {
         await fixture.request('orders/size', {
             name: 'Size',
             method: 'POST',
@@ -51,6 +51,7 @@ describe('mandor export', () => {
             body: { type: 'json', content: '{"size": {{pageSize}}}' },
         });
 
+        const kept = await run('Payments/Orders', '--format', 'openapi');
         const resolved = await run(
             'Payments/Orders',
             '--format',
@@ -59,6 +60,8 @@ describe('mandor export', () => {
             'resolve',
         );
 
+        expect(kept.err.text()).toContain('Orders/Size');
+        expect(kept.err.text()).toContain('--variables resolve');
         expect(resolved.err.text()).toContain('made anew on every send: $uuid');
     });
 
