@@ -104,3 +104,15 @@ describe('the example of a parameter beside its schema', () => {
         });
     });
 });
+
+describe('the operationId two operations carry', () => {
+    it('stays with the first, as a document names each operation once', () => {
+        const twin = operationOf({ extras: { operationId: 'list' } });
+        const ir = documentOf({
+            operations: [twin, { ...twin, http: httpOf({ path: '/others' }) }],
+        });
+
+        expect(pathsOfDocument(ir)['/pets']).toMatchObject({ get: { operationId: 'list' } });
+        expect(pathsOfDocument(ir)['/others']).not.toHaveProperty('get.operationId');
+    });
+});

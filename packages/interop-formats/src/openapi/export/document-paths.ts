@@ -23,6 +23,7 @@ import { exampleValue, typedExample } from './example-value.js';
 export function pathsOfDocument(ir: InteropDocument): Record<string, Record<string, unknown>> {
     const paths: Record<string, Record<string, unknown>> = {};
     const taken = new Map<string, Set<string>>();
+    const named = new Set<unknown>();
 
     for (const operation of ir.operations) {
         const http = operation.http;
@@ -43,10 +44,23 @@ export function pathsOfDocument(ir: InteropDocument): Record<string, Record<stri
 
         const item = (paths[http.path] ??= itemOf(ir, http.path));
 
-        item[method] = operationOf(operation, http);
+        item[method] = namedOnce(operationOf(operation, http), named);
     }
 
     return paths;
+}
+
+/**
+ * A document names each operation once: of two that carry one `operationId`, as a request copied
+ * from an imported one does, the first keeps it.
+ */
+function namedOnce(operation: Record<string, unknown>, named: Set<unknown>) {
+    const { operationId, ...rest } = operation;
+    const repeated = named.has(operationId);
+
+    named.add(operationId);
+
+    return repeated ? rest : operation;
 }
 
 /** What the route says of itself, besides the operations that travel it. */
