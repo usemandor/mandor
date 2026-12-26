@@ -2,6 +2,7 @@ import type { InteropDocument } from '@mandor/interop-core';
 
 import { groupTagOf } from '../document/group-tag.js';
 import { trafficOfDocument } from './document-operations.js';
+import { asyncapiSchemeOf } from './security-scheme-of.js';
 import { serversOfDocument } from './document-servers.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
@@ -55,7 +56,7 @@ function securityOfDocument(ir: InteropDocument): Record<string, unknown> {
 
     return {
         securitySchemes: Object.fromEntries(
-            schemes.map(([name, scheme]) => [name, { type: scheme.type, ...scheme.extras }]),
+            schemes.map(([name, scheme]) => [name, asyncapiSchemeOf(scheme)]),
         ),
     };
 }

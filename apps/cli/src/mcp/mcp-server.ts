@@ -3,10 +3,12 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { registerConnectionTools } from './connection-tools.js';
 import { registerDeleteTool } from './delete-tool.js';
 import { registerExampleTools } from './example-tools.js';
+import { registerExportTool } from './export-tool.js';
 import { registerExecuteTools } from './execute-tools.js';
 import { registerFolderSettingsTools } from './folder-settings-tools.js';
 import { registerFolderTools } from './folder-tools.js';
 import { registerGraphqlRequestTools } from './graphql-request-tools.js';
+import { registerGraphqlSchemaTools } from './graphql-schema-tools.js';
 import { registerImportTool } from './import-tool.js';
 import { registerItemReadTools } from './item-read-tools.js';
 import type { McpContext } from './mcp-context.js';
@@ -56,6 +58,7 @@ function registerDesignTools(server: McpServer, context: McpContext): void {
     registerDocTools(server, context);
     registerMoveTools(server, context);
     registerGlobalsTools(server, context);
+    registerGraphqlSchemaTools(server, context);
 }
 
 /**
@@ -82,6 +85,7 @@ export function mandorMcpServer(context: McpContext): McpServer {
     registerOriginTools(server, context);
     registerExampleTools(server, context);
     registerDesignTools(server, context);
+    registerExportTool(server, context);
 
     if (context.allow.execute) {
         registerExecuteTools(server, context);

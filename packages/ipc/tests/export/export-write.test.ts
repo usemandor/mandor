@@ -35,6 +35,22 @@ describe('the contract of writing an export', () => {
         );
     });
 
+    it('takes the ask for the values of the variables, and no other way of writing them', () => {
+        const request = {
+            workspaceId: 'pasarela',
+            format: 'openapi',
+            scope: 'workspace',
+            chosen: ['a'],
+        };
+
+        expect(exportWriteRequestSchema.parse({ ...request, variables: 'resolve' }).variables).toBe(
+            'resolve',
+        );
+        expect(exportWriteRequestSchema.safeParse({ ...request, variables: true }).success).toBe(
+            false,
+        );
+    });
+
     it('writes one collection when the scope names it, and refuses the scopes that disagree', () => {
         const base = { workspaceId: 'pasarela', format: 'openapi', chosen: ['collection/0'] };
 

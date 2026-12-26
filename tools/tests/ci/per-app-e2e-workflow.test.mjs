@@ -11,12 +11,13 @@ const { jobs } = parse(await readFile('.github/workflows/ci.yml', 'utf8'));
 /**
  * One job per system, each a matrix of the parts the scope listed: an app on its own runner, so
  * Windows keeps the focus and the clipboard of each app apart, and a hosted Mac runs half an app
- * inside the ceiling. The runner of Linux is `ubuntu-latest`, and its job `e2e-linux`.
+ * inside the ceiling. The runner of Linux is `ubuntu-latest`, and its job `e2e-linux`. The Macs
+ * are asked for two at a time: GitHub cancels a job that none took in fifteen minutes.
  */
 const SYSTEMS = [
-    ['linux', 'ubuntu'],
-    ['windows', 'windows'],
-    ['macos', 'macos'],
+    ['linux', 'ubuntu', {}],
+    ['windows', 'windows', {}],
+    ['macos', 'macos', { 'max-parallel': 2 }],
 ];
 
 /** What the job reports under for one entry of its matrix, as GitHub renders the name. */
@@ -38,7 +39,7 @@ function gateAnswer(job, result) {
     });
 }
 
-describe.each(SYSTEMS)('the %s end-to-end, split by app and by part', (id, runner) => {
+describe.each(SYSTEMS)('the %s end-to-end, split by app and by part', (id, runner, turns) => {
     const job = jobs[`e2e-${id}`];
 
     it('gives each part of each app a runner of its own, from the list the scope wrote', () => {
@@ -47,6 +48,7 @@ describe.each(SYSTEMS)('the %s end-to-end, split by app and by part', (id, runne
         // One part that fails leaves the others to finish: each says on its own what broke.
         expect(job.strategy).toEqual({
             'fail-fast': false,
+            ...turns,
             matrix: { include: `\${{ fromJSON(needs.build-linux.outputs.e2e-${id}) }}` },
         });
         expect(job.steps).toEqual([

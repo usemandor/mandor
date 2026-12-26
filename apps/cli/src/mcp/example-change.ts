@@ -2,6 +2,8 @@ import {
     exampleKey,
     exampleKeys,
     examplesApart,
+    GRAPHQL_REQUEST_ITEM_KIND,
+    REQUEST_ITEM_KIND,
     type RequestExample,
     requestExampleSchema,
     uniqueExampleName,
@@ -13,6 +15,28 @@ import { validated } from './validated.js';
 
 /** The examples of a request as they are left, and the name of the one that was written. */
 export type ExampleChange = { examples: RequestExample[]; name: string };
+
+/** The override an example of each kind does not have, and what it has instead. */
+const FOREIGN_OVERRIDE = new Map([
+    [REQUEST_ITEM_KIND, { foreign: 'graphql', own: 'body' }],
+    [GRAPHQL_REQUEST_ITEM_KIND, { foreign: 'body', own: 'graphql' }],
+]);
+
+/** Whether an item of a kind keeps examples: only a request does. */
+export function keepsExamples(kind: string): boolean {
+    return FOREIGN_OVERRIDE.has(kind);
+}
+
+/** Refuses what an example changes of a request that does not have it. */
+export function assertOwnOverride(sent: ExampleSent, kind: string): void {
+    const rule = FOREIGN_OVERRIDE.get(kind);
+
+    if (rule !== undefined && Object.hasOwn(sent.request ?? {}, rule.foreign)) {
+        throw new Error(
+            `An example of a ${kind} request has no ${rule.foreign}: it changes ${rule.own}.`,
+        );
+    }
+}
 
 /** A new example, as the app starts one. */
 function blank(name: string): RequestExample {
@@ -60,4 +84,25 @@ export function deletedExample(examples: readonly RequestExample[], name: string
     }
 
     return { examples: examplesApart(examples).filter((_, index) => index !== at), name };
+}
+
+/**
+ * The examples a request is made with, each checked as save_example checks it. Two names that read
+ * the same are refused: the second would change the first.
+ */
+export function newExamples(sent: readonly ExampleSent[], kind: string): RequestExample[] {
+    const keys = sent.map(({ name }) => exampleKey(name));
+    const twice = sent.find((_, index) => keys.indexOf(keys[index] ?? '') !== index);
+
+    if (twice !== undefined) {
+        throw new Error(
+            `The request already has an example named "${twice.name}": use another name.`,
+        );
+    }
+
+    return sent.reduce<RequestExample[]>((examples, example) => {
+        assertOwnOverride(example, kind);
+
+        return savedExample(examples, example).examples;
+    }, []);
 }

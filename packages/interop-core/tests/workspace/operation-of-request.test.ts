@@ -59,6 +59,13 @@ describe('one request as the operation it sends', () => {
         expect(operation.http?.tags).toEqual(['mascotas', 'beta']);
     });
 
+    it('takes two spellings of one tag for one, in the words of the folder', () => {
+        const item = { ...requestItem(), tags: ['pedidos', 'Beta', 'beta'] };
+        const operation = operationOfRequest(item, { name: 'Pedidos' }, context());
+
+        expect(operation.http?.tags).toEqual(['Pedidos', 'Beta']);
+    });
+
     it('names no tag for a request at the top of the collection', () => {
         const operation = operationOfRequest(requestItem(), null, context());
 

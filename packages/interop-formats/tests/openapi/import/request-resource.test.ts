@@ -20,6 +20,7 @@ const CONTEXT: RequestContext = {
     workspaceScheme: undefined,
     defaultSecurity: [],
     base: '{{baseUrl}}',
+    ownBase: (server) => server.url,
 };
 
 function http(overrides: Partial<InteropHttpOperation> = {}): InteropHttpOperation {
@@ -64,6 +65,20 @@ describe('one OpenAPI operation as a request of the collection', () => {
             origin: { kind: 'openapi', sourceId: 'abc' },
             degradations: [],
         });
+    });
+
+    it('sends an operation with a server of its own to it, not to the base of the document', () => {
+        const server = {
+            name: 'auth',
+            url: 'https://auth.test',
+            protocol: 'https',
+            security: [],
+            variables: {},
+            extras: {},
+        };
+        const resource = requestResourceOf(operation(), http({ servers: [server] }), CONTEXT);
+
+        expect(resource.fields).toMatchObject({ url: 'https://auth.test/pets/{petId}' });
     });
 
     it('hashes the name and the fields it writes, the way the workspace reads them back', () => {

@@ -13,7 +13,7 @@ import { assertStillRead } from './as-read.js';
 import type { McpContext } from './mcp-context.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
-import { changedVariables, VARIABLE_SENT } from './variable-change.js';
+import { assertNoTypedSecret, changedVariables, VARIABLE_SENT } from './variable-change.js';
 import { listedVariable } from './workspace-read-tools.js';
 import { originRepo } from './served-workspace.js';
 import { ORIGIN_OF_APP } from './workspace-inputs.js';
@@ -60,6 +60,7 @@ async function updated(context: McpContext, input: z.infer<typeof UPDATE_INPUT>)
                 now: await globalsHash(repo.root),
                 read: expectedHash,
             });
+            assertNoTypedSecret(variables);
             await writeGlobals(repo.root, {
                 variables: changedVariables(variables, set, remove),
             });

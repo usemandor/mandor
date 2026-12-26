@@ -4,7 +4,8 @@ import { listOf, textOf } from '../cli/option-value.js';
 import { usageOf } from '../cli/usage-of.js';
 import { UsageError } from '../cli/usage-error.js';
 
-const OPTIONS = {
+/** The flags that say what a server of tools reaches and may do, whoever starts it. */
+export const SERVER_OPTIONS = {
     repo: { type: 'string', multiple: true },
     origin: { type: 'string' },
     'allow-execute': { type: 'boolean' },
@@ -45,12 +46,11 @@ function allowOf(execute: boolean, secretsEnv: boolean, scripts: boolean): McpAl
     return { execute, secretsEnv, scripts };
 }
 
-/** Reads the arguments of `mandor mcp`; anything node does not take is a command written wrong. */
-export function mcpOptions(args: readonly string[]): McpOptions {
-    const { values } = usageOf(() =>
-        parseArgs({ args: [...args], options: OPTIONS, allowPositionals: false, strict: true }),
-    );
+/** What `parseArgs` reads of `SERVER_OPTIONS`. */
+type ServerValues = ReturnType<typeof parseArgs<{ options: typeof SERVER_OPTIONS }>>['values'];
 
+/** What the flags of a server ask for, as written. */
+export function serverAskOf(values: ServerValues): McpOptions {
     return {
         repos: listOf(values.repo),
         origin: textOf(values.origin),
@@ -61,4 +61,18 @@ export function mcpOptions(args: readonly string[]): McpOptions {
         ),
         help: values.help === true,
     };
+}
+
+/** Reads the arguments of `mandor mcp`; anything node does not take is a command written wrong. */
+export function mcpOptions(args: readonly string[]): McpOptions {
+    const { values } = usageOf(() =>
+        parseArgs({
+            args: [...args],
+            options: SERVER_OPTIONS,
+            allowPositionals: false,
+            strict: true,
+        }),
+    );
+
+    return serverAskOf(values);
 }

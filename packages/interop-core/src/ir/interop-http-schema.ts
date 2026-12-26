@@ -9,6 +9,7 @@ import {
     type InteropRequestBody,
     type InteropResponseExample,
 } from './interop-document.js';
+import { interopServerSchema } from './interop-server-schema.js';
 import { interopBodyFieldSchema, interopScriptSchema } from './interop-tree-schema.js';
 
 const line = z.string().regex(/\S/);
@@ -73,5 +74,6 @@ export const interopHttpOperationSchema = z
         url: line.optional(),
         group: z.array(line).optional(),
         scripts: z.array(interopScriptSchema).optional(),
+        servers: z.array(interopServerSchema).optional(),
     })
     .strict() satisfies z.ZodType<InteropHttpOperation>;

@@ -2,6 +2,7 @@
 // and what did not happen.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { EXIT_CODE } from '../../../../src/cli/exit-code.js';
 import { startGraphqlServer } from '../../../../../../packages/transport-async/tests/support/graphql-server.js';
 import { startEchoServer } from '../../../../../../packages/transport-async/tests/support/echo-server.js';
 import { startSocketIoServer } from '../../../../../../packages/transport-async/tests/support/socketio-server.js';
@@ -9,6 +10,7 @@ import {
     type ConnectionFixture,
     startConnectionFixture,
 } from '../../support/connection-fixture.js';
+import { runTool } from '../../support/tool-run.js';
 
 let fixture: ConnectionFixture;
 let echo: Awaited<ReturnType<typeof startEchoServer>>;
@@ -129,6 +131,22 @@ describe('the verdict of a test of a connection', () => {
         expect(report).toMatchObject({ ended: 'timeout', passed: false, failure: 'wait' });
     });
 
+    it('passes when what it waited for came', async () => {
+        await scripted(PASSING);
+
+        const report = await fixture.test({ id: 'chat/echo', waitFor: { messages: 1 } });
+
+        expect(report).toMatchObject({ ended: 'condition', passed: true, failure: null });
+    });
+
+    it('does not pass when nobody answers at the url', async () => {
+        await fixture.connection('nobody', { url: 'ws://127.0.0.1:1' });
+
+        const report = await fixture.test({ id: 'chat/nobody' });
+
+        expect(report).toMatchObject({ opened: false, passed: false, failure: 'error' });
+    });
+
     it('does not pass when a message did not leave', async () => {
         const server = await startGraphqlServer();
 
@@ -169,5 +187,26 @@ describe('the verdict of a test of a connection', () => {
 
         expect(report).toMatchObject({ passed: false, failure: 'ack' });
         await server.close();
+    });
+});
+
+describe('mandor tool test_connection', () => {
+    /** Runs the tool over the echo connection, waiting for this many frames. */
+    function run(messages: number) {
+        const input = { id: 'chat/echo', waitFor: { messages }, timeoutMs: 600 };
+        const flags = ['--allow-execute', '--allow-scripts'];
+
+        return runTool(fixture.cli.appData, ['test_connection', JSON.stringify(input), ...flags]);
+    }
+
+    it('exits 0 with a verdict that passed and 1 with one that did not', async () => {
+        await scripted(PASSING);
+
+        const passed = await run(1);
+        const failed = await run(5);
+
+        expect(passed.code, passed.err).toBe(EXIT_CODE.passed);
+        expect(failed.code, failed.err).toBe(EXIT_CODE.failed);
+        expect(JSON.parse(failed.out)).toMatchObject({ passed: false, failure: 'wait' });
     });
 });

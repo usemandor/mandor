@@ -91,7 +91,7 @@ describe('the files of an export', () => {
     });
 
     it('is as many files as the format writes: Bruno puts one request in each', async () => {
-        const files = await exportFiles(await targetOf(fixture, 'Payments'), {
+        const { files } = await exportFiles(await targetOf(fixture, 'Payments'), {
             ...EVERY,
             format: 'bruno',
         });

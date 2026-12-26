@@ -18,7 +18,8 @@ const KINDS = ['connection', 'doc', 'environment'] as const satisfies readonly B
 const NEEDS: Readonly<Record<BesideKind, string>> = {
     connection: '',
     doc: '',
-    environment: ' A server is an environment with a baseUrl.',
+    environment:
+        ' A server is an environment with a value for what goes before the path of a request.',
 };
 
 function quoted(names: readonly string[]): string {

@@ -188,6 +188,8 @@ export type InteropHttpOperation = {
     /** The path of the group this request sits in. Absent: the root. */
     group?: string[] | undefined;
     scripts?: InteropScript[] | undefined;
+    /** Where this operation is sent, when not to the servers of the document. */
+    servers?: InteropServer[] | undefined;
 };
 
 export const INTEROP_PARAMETER_PLACES = ['query', 'header', 'path', 'cookie'] as const;

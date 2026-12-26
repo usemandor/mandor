@@ -1,18 +1,20 @@
-import { agentAuthConfigSchema, graphqlBlockSchema, responseCookieSchema } from '@mandor/schema';
+import { graphqlBlockSchema, responseCookieSchema } from '@mandor/schema';
 import { z } from 'zod';
 
+import { AUTH } from './auth-input.js';
 import { BODY } from './body-schema.js';
 import { LINES } from './line-schema.js';
+import { outlinedList } from './outlined.js';
 import { SETTINGS, UPDATE_TARGET } from './request-fields.js';
 
 /** What an example changes of its request: what it leaves out is the request's. */
 const OVERRIDES = z.strictObject({
     query: LINES,
-    headers: LINES,
-    pathParams: LINES,
-    body: BODY.optional().describe('Of a request of HTTP only.'),
+    headers: LINES.describe('Lines, as query takes them.'),
+    pathParams: LINES.describe('Lines, as query takes them.'),
+    body: BODY.optional().describe('Of a request of HTTP only, as update_request takes it.'),
     graphql: graphqlBlockSchema.strict().optional().describe('Of a GraphQL request only.'),
-    auth: agentAuthConfigSchema.optional(),
+    auth: AUTH.optional(),
     settings: SETTINGS.optional(),
     description: z.string().optional(),
 });
@@ -23,10 +25,8 @@ export const EXAMPLE_TARGET = {
     name: z.string().min(1).describe('The name of the example; a new name adds one.'),
 };
 
-/** What save_example takes: the example by its name, and only the fields it changes. */
-export const SAVE_EXAMPLE_INPUT = z.strictObject({
-    ...EXAMPLE_TARGET,
-    newName: z.string().min(1).optional().describe('Renames the example.'),
+/** What an example says: the response it answers with, and what the request sends to get it. */
+const EXAMPLE_FIELDS = {
     status: z.string().optional().describe('As text: "200", "404", "default". A new one is 200.'),
     contentType: z.string().optional().describe('A new one is application/json.'),
     body: z.string().optional().describe('The response body, as text.'),
@@ -48,7 +48,22 @@ export const SAVE_EXAMPLE_INPUT = z.strictObject({
     request: OVERRIDES.nullable()
         .optional()
         .describe('What the request sends otherwise to get this response. Sent whole.'),
+};
+
+/** What save_example takes: the example by its name, and only the fields it changes. */
+export const SAVE_EXAMPLE_INPUT = z.strictObject({
+    ...EXAMPLE_TARGET,
+    newName: z.string().min(1).optional().describe('Renames the example.'),
+    ...EXAMPLE_FIELDS,
 });
+
+const NEW_EXAMPLE = z.strictObject({ name: z.string().min(1), ...EXAMPLE_FIELDS });
+
+/** The examples a request is made with, told in one line: save_example lists their fields. */
+export const NEW_EXAMPLES = outlinedList(
+    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, headers? [[name, value]], cookies?, schema? (JSON text), request?}.',
+    z.array(NEW_EXAMPLE),
+).optional();
 
 /** An example as save_example was asked for it, its request still out. */
 export type ExampleSent = Omit<z.infer<typeof SAVE_EXAMPLE_INPUT>, 'id' | 'expectedHash'>;

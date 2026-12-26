@@ -19,7 +19,7 @@ import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { validated } from './validated.js';
-import { changedVariables, VARIABLE_SENT } from './variable-change.js';
+import { assertNoTypedSecret, changedVariables, VARIABLE_SENT } from './variable-change.js';
 import { writtenInRepo } from './written-in-repo.js';
 
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
@@ -121,6 +121,9 @@ async function updated(context: McpContext, input: z.infer<typeof UPDATE_INPUT>)
             await asRead(input.environment, () => unchangedText(file, expectedHash));
 
             const before = await namedEnvironment(found, id);
+
+            assertNoTypedSecret(before.variables);
+
             const next = validated(
                 environmentSchema,
                 {
@@ -155,6 +158,8 @@ async function deleted(context: McpContext, input: z.infer<typeof DELETE_INPUT>)
         change: () => ({ kind: 'delete-environment', name }),
         work: async () => {
             await asRead(input.environment, () => unchangedText(file, input.expectedHash));
+            // A value typed into the file is nowhere else: taking the file away loses it.
+            assertNoTypedSecret((await namedEnvironment(found, id)).variables);
             await deleteEnvironment(found.repo.root, found.workspace.id, id);
 
             return { deleted: id, name };

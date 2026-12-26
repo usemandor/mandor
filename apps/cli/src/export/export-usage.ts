@@ -31,10 +31,16 @@ How it is tailored, for a delivery to somebody else:
                            (repeatable)
   --without <list>         Leave out parts, separated by commas, of: scripts, examples, docs,
                            environments, variables
+  --variables keep|resolve What becomes of a {{name}}: keep (default) leaves it as written, and
+                           declares it in the servers; resolve writes its value, of the first
+                           --env or else of the default environment. A secret, or a variable
+                           that is off or defined nowhere, stays as {{name}} and is told
 
 Where it goes:
   --out <path>             Write to this file; or into this folder, when it is one that is there
-                           or the format writes several files (bruno does). "-" is stdout
+                           or the format writes several files (bruno does). "-" is stdout.
+                           An openapi or an asyncapi is JSON into a .json file, YAML otherwise
+  --json-document          Write the openapi or the asyncapi as JSON, to stdout too
   --check                  Write nothing: compare the document with what --out holds, byte by
                            byte, and exit 1 naming each file that is missing or differs
 

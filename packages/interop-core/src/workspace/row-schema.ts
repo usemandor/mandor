@@ -1,0 +1,107 @@
+import type { KeyValueMeta } from '@mandor/schema';
+
+type ValueType = NonNullable<KeyValueMeta['type']>;
+
+/** A typed value reads as the type of its row; one that does not read stays as it was written. */
+const READ: Readonly<Record<ValueType, (text: string) => unknown>> = {
+    boolean: (text) => (text === 'true' || text === 'false' ? text === 'true' : text),
+    integer: (text) => (Number.isInteger(Number(text)) ? Number(text) : text),
+    number: (text) => (Number.isFinite(Number(text)) ? Number(text) : text),
+    string: (text) => text,
+};
+
+/** How a type says a bound: by the value of a number, by the length of a text. */
+type BoundNames = {
+    keys: readonly [string, string];
+    /** The keys that exclude the number they hold; a type without them steps past it instead. */
+    exclusive?: readonly [string, string];
+    reads: (value: number) => boolean;
+};
+
+const NUMBER: BoundNames = {
+    keys: ['minimum', 'maximum'],
+    exclusive: ['exclusiveMinimum', 'exclusiveMaximum'],
+    reads: Number.isFinite,
+};
+
+const BOUNDS: Readonly<Partial<Record<ValueType, BoundNames>>> = {
+    integer: NUMBER,
+    number: NUMBER,
+    string: {
+        keys: ['minLength', 'maxLength'],
+        reads: (value) => Number.isSafeInteger(value) && value >= 0,
+    },
+};
+
+/** For the lower bound and the upper one: the mark that makes it strict, and which way is inward. */
+const SIDES = [
+    { index: 0, strict: '>', inward: 1 },
+    { index: 1, strict: '<', inward: -1 },
+] as const;
+
+/**
+ * The JSON Schema a row promises through the details typed beside it: its type, default, allowed
+ * values, bounds and whether it is deprecated. None when the row promises none of them.
+ */
+export function schemaOfMeta(meta: KeyValueMeta | undefined): string | undefined {
+    if (meta === undefined) {
+        return undefined;
+    }
+
+    const schema = {
+        ...(meta.type === undefined ? {} : { type: meta.type }),
+        ...valuesOf(meta),
+        ...boundsOf(meta),
+        ...(meta.deprecated === true ? { deprecated: true } : {}),
+    };
+
+    return Object.keys(schema).length === 0 ? undefined : JSON.stringify(schema);
+}
+
+/** The default and the allowed values, each read as the type of the row. */
+function valuesOf({ type, default: fallback = '', enumValues = '' }: KeyValueMeta) {
+    const read = READ[type ?? 'string'];
+    const allowed = enumValues
+        .split(',')
+        .map((value) => value.trim())
+        .filter((value) => value !== '');
+
+    return {
+        ...(fallback === '' ? {} : { default: read(fallback) }),
+        ...(allowed.length === 0 ? {} : { enum: allowed.map(read) }),
+    };
+}
+
+function boundsOf({ type, min, max }: KeyValueMeta): Record<string, number> {
+    const names = type === undefined ? undefined : BOUNDS[type];
+
+    if (names === undefined) {
+        return {};
+    }
+
+    const said = SIDES.map((side) => boundOf(names, side, [min, max][side.index]));
+
+    return Object.fromEntries(said.filter((each) => each !== undefined));
+}
+
+/** A bound as a person types it, `5`, `>=5` or `>5`; none when it names no number of the type. */
+function boundOf(
+    names: BoundNames,
+    { index, strict, inward }: (typeof SIDES)[number],
+    text = '',
+): [string, number] | undefined {
+    const [, mark = '', bare = ''] = /^([<>]=?)?\s*(.*)$/su.exec(text.trim()) ?? [];
+    const { key, step } = keyOf(names, index, mark === strict ? inward : 0);
+    const value = Number(bare) + step;
+
+    return bare === '' || !names.reads(value) ? undefined : [key, value];
+}
+
+/** The key a bound goes under, and how far inward it moves when its type cannot exclude it. */
+function keyOf(names: BoundNames, index: 0 | 1, inward: number): { key: string; step: number } {
+    const exclusive = inward === 0 ? undefined : names.exclusive?.[index];
+
+    return exclusive === undefined
+        ? { key: names.keys[index], step: inward }
+        : { key: exclusive, step: 0 };
+}

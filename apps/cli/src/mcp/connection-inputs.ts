@@ -1,5 +1,4 @@
 import {
-    agentAuthConfigSchema,
     CONNECTION_TRANSPORTS,
     graphqlOptionsSchema,
     handshakeOptionsSchema,
@@ -10,7 +9,8 @@ import {
 } from '@mandor/schema';
 import { z } from 'zod';
 
-import { LINES } from './line-schema.js';
+import { AUTH } from './auth-input.js';
+import { LINES, LINES_OUTLINE } from './line-schema.js';
 import { CONNECTION_SCRIPTS } from './script-schemas.js';
 
 /**
@@ -36,16 +36,18 @@ const CONNECTION_FIELDS = {
         .describe(
             'The environment it resolves against, by name or id. null: the one of the window.',
         ),
-    headers: LINES.unwrap().optional().describe('The headers of the handshake.'),
+    headers: LINES.unwrap().optional().describe(`The headers of the handshake. ${LINES_OUTLINE}`),
     params: LINES.unwrap()
         .optional()
-        .describe('The query the connection dials with, after what the url carries.'),
+        .describe(
+            'The query the connection dials with, after what the url carries; lines like headers.',
+        ),
     description: z
         .string()
         .nullable()
         .optional()
         .describe('What the connection is for, in markdown.'),
-    auth: agentAuthConfigSchema.nullable().optional().describe('Absent inherits the workspace.'),
+    auth: AUTH.nullable().optional().describe('Absent inherits the workspace.'),
     autoConnect: z
         .boolean()
         .nullable()
