@@ -12,8 +12,8 @@ const TEXT = `{
     "b2": 2 // the last stands
 }`;
 
-function tree(): Node {
-    const root = parseTree(TEXT);
+function tree(text: string = TEXT): Node {
+    const root = parseTree(text);
 
     if (root === undefined) {
         throw new Error('the fixture is not JSON');
@@ -30,5 +30,9 @@ describe('excerptOf', () => {
         expect(limits.map((limit) => excerptOf(tree(), limit))).toEqual(
             limits.map((limit) => whole.slice(0, limit)),
         );
+    });
+
+    it('leaves out a key still without a value in a text half typed', () => {
+        expect(excerptOf(tree('{"a": 1, "b": }'), 50)).toBe('{"a":1}');
     });
 });

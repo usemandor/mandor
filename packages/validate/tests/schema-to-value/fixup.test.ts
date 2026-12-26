@@ -125,6 +125,12 @@ describe('a pattern with a length', () => {
         expect(drawn.filter((each) => (each.const ?? '').length < 120)).toEqual([]);
     });
 
+    it('keeps the first value drawn when no draw has the length asked', () => {
+        const [drawn] = drawnUnder({ type: 'string', pattern: '^abc$', maxLength: 2 });
+
+        expect(drawn?.const).toBe('abc');
+    });
+
     it('draws the same value for the same seed', () => {
         const schema = { type: 'string', pattern: '^[a-z]+$', maxLength: 4 };
 

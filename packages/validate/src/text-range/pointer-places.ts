@@ -33,7 +33,7 @@ function lineOf(starts: readonly number[], offset: number): number {
     while (to - from > 1) {
         const half = (from + to) >> 1;
 
-        if ((starts[half] ?? 0) <= offset) {
+        if (Number(starts[half]) <= offset) {
             from = half;
         } else {
             to = half;
