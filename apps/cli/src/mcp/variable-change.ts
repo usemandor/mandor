@@ -79,6 +79,23 @@ function assertNamed(before: readonly Variable[], set: readonly VariableSent[], 
 }
 
 /**
+ * Refuses to rewrite a file where the value of a secret was typed by hand: every write leaves a
+ * secret empty, so the value would be lost before Mandor took it to this machine. The message
+ * names the variables, never what they hold.
+ */
+export function assertNoTypedSecret(variables: readonly Variable[]): void {
+    const typed = variables.filter((variable) => variable.secret && variable.value !== '');
+
+    if (typed.length > 0) {
+        const names = typed.map(({ name }) => `"${name}"`).join(', ');
+
+        throw new Error(
+            `The file holds a value typed by hand for the secret ${names}: writing it would lose it, so nothing was written. Ask the person to open Mandor, which keeps the value on this machine and takes it out of the file; then call again.`,
+        );
+    }
+}
+
+/**
  * The list of variables after a change by name: what is set keeps its place or goes at the end,
  * what is removed goes, and every other one stays as it was.
  */

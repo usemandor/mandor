@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 import { initRepo } from '@mandor/git';
 import { environmentFile, listEnvironments } from '@mandor/store-fs';
@@ -164,6 +164,30 @@ describe('the environments an agent writes', () => {
 
         expect((await listEnvironments(fixture.root, WORKSPACE)).environments).toEqual([]);
         expect(lastCommit(fixture.root)).toBe('delete environment Local');
+    });
+
+    it.each([
+        ['a change of name', { name: 'Laptop' }],
+        ['a change of another variable', { set: [{ name: 'baseUrl', value: 'http://b.test' }] }],
+    ])('writes nothing over a secret typed by hand, not even %s', async (_what, change) => {
+        const file = environmentFile(fixture.root, WORKSPACE, 'local');
+        const typed =
+            'id: local\nname: Local\nvariables:\n  - name: token\n    value: typed-by-hand\n    enabled: true\n    secret: true\n';
+
+        await writeFile(file, typed);
+
+        const listed = await session.call('list_environments', { workspace: WORKSPACE });
+        const answer = await session.refusal('update_environment', {
+            workspace: WORKSPACE,
+            environment: 'local',
+            expectedHash: await localHash(),
+            ...change,
+        });
+
+        expect(answer).toContain('"token"');
+        expect(answer).toContain('open Mandor');
+        expect(`${answer}${listed.text}`).not.toContain('typed-by-hand');
+        expect(await readFile(file, 'utf8')).toBe(typed);
     });
 
     it('takes a name once', () => {

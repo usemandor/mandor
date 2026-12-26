@@ -19,7 +19,7 @@ import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { validated } from './validated.js';
-import { changedVariables, VARIABLE_SENT } from './variable-change.js';
+import { assertNoTypedSecret, changedVariables, VARIABLE_SENT } from './variable-change.js';
 import { writtenInRepo } from './written-in-repo.js';
 
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
@@ -121,6 +121,9 @@ async function updated(context: McpContext, input: z.infer<typeof UPDATE_INPUT>)
             await asRead(input.environment, () => unchangedText(file, expectedHash));
 
             const before = await namedEnvironment(found, id);
+
+            assertNoTypedSecret(before.variables);
+
             const next = validated(
                 environmentSchema,
                 {
