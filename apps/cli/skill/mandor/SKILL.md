@@ -131,6 +131,8 @@ Shapes:
   `delete_environment`. A secret goes with `secret: true` and no value.
 - **Doc**: `create_doc`, `update_doc`, `delete_doc`: markdown pages of a workspace, such as a
   getting started.
+- **Globals**: `get_globals` and `update_globals`, the variables every workspace of an origin
+  shares.
 - **Move or reorder**: `move_node` takes a collection, folder or item to another place.
 
 ## No tool for these

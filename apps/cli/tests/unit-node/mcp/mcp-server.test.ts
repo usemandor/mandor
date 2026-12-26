@@ -32,6 +32,7 @@ const READS = [
     'list_docs',
     'get_doc',
     'get_folder',
+    'get_globals',
 ];
 
 const DELETES = [
@@ -68,6 +69,7 @@ const WRITES = [
     'create_doc',
     'update_doc',
     'move_node',
+    'update_globals',
 ];
 
 const SENDS = ['send_request', 'run_collection'];
