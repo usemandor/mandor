@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { registerConnectionTools } from './connection-tools.js';
 import { registerDeleteTool } from './delete-tool.js';
 import { registerExampleTools } from './example-tools.js';
+import { registerExportTool } from './export-tool.js';
 import { registerExecuteTools } from './execute-tools.js';
 import { registerFolderSettingsTools } from './folder-settings-tools.js';
 import { registerFolderTools } from './folder-tools.js';
@@ -84,6 +85,7 @@ export function mandorMcpServer(context: McpContext): McpServer {
     registerOriginTools(server, context);
     registerExampleTools(server, context);
     registerDesignTools(server, context);
+    registerExportTool(server, context);
 
     if (context.allow.execute) {
         registerExecuteTools(server, context);

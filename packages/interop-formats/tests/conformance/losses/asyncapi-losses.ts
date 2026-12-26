@@ -1,6 +1,16 @@
 import { cameWith, wentWith } from '../support/change-tests.js';
 import { row, type LossRow } from '../support/loss-path.js';
 
+/** What a security scheme does not carry of an auth: its credentials and the details of its flow. */
+const AUTH_DETAILS = [
+    'audience',
+    'clientAuth',
+    'clientId',
+    'clientSecret',
+    'prefix',
+    'redirectPort',
+] as const;
+
 /**
  * What AsyncAPI does not keep of the sample of Realtime, field family by field family: each is a
  * difference between the sample and what is read back, and each is a loss the format declares,
@@ -12,6 +22,9 @@ import { row, type LossRow } from '../support/loss-path.js';
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
     row('connections[].auth', { note: 'connectionAsServer' }),
+    ...AUTH_DETAILS.map((name) =>
+        row(`connections[].auth.${name}`, { note: 'connectionAsServer' }),
+    ),
     row('connections[].autoConnect', { note: 'connectionAsServer' }),
     row('connections[].environmentId', { note: 'connectionAsServer' }),
     row('connections[].handshake', { note: 'connectionAsServer' }),

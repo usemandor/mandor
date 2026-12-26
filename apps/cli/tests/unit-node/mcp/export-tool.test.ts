@@ -1,0 +1,121 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
+import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import { SECRET, seedExportable, seedProduction, seedSecret } from '../support/export-seed.js';
+import { type McpSession, startMcpSession } from '../support/mcp-session.js';
+
+let fixture: CliFixture;
+let session: McpSession;
+let path: string;
+
+const LEFT_OUT = z.array(z.object({ why: z.string(), names: z.array(z.string()) }));
+
+const ANSWER = z.object({
+    written: z.array(z.string()),
+    bytes: z.number(),
+    operations: z.number(),
+    notWritten: LEFT_OUT,
+    partly: LEFT_OUT,
+    leftAsVariables: z.array(z.string()).optional(),
+    madeOnEverySend: z.array(z.string()).optional(),
+    asText: z.object({ names: z.array(z.string()), hint: z.string() }).optional(),
+});
+
+beforeEach(async () => {
+    fixture = await startCliFixture();
+    await seedExportable(fixture);
+    await seedProduction(fixture);
+    await seedSecret(fixture);
+    await fixture.request('orders/again', { name: 'Again', url: '{{baseUrl}}/orders/list' });
+    session = await startMcpSession(fixture.appData);
+    path = join(dirname(fixture.root), 'openapi.json');
+});
+
+afterEach(async () => {
+    await session.close();
+    await fixture.stop();
+});
+
+function exported(extra: Record<string, unknown> = {}) {
+    return session.json(
+        'export_document',
+        { workspace: 'Payments', format: 'openapi', path, ...extra },
+        ANSWER,
+    );
+}
+
+describe('exporting a document from an agent', () => {
+    it('writes the document where asked and tells its size, operations and what did not fit', async () => {
+        const answer = await exported();
+        const text = await readFile(path, 'utf8');
+
+        expect(answer.written).toEqual([path]);
+        expect(answer.bytes).toBe(Buffer.byteLength(text));
+        expect(answer.operations).toBe(3);
+        expect(answer.notWritten).toEqual([{ why: 'routeNotWritten', names: ['Orders/Again'] }]);
+        expect(JSON.parse(text)).toMatchObject({ openapi: '3.1.0' });
+        expect(text).not.toContain(SECRET);
+    });
+
+    it('writes the values of an environment when asked, naming what stays a variable', async () => {
+        const answer = await exported({ variables: 'resolve', environment: 'Local' });
+        const text = await readFile(path, 'utf8');
+
+        expect(text).toContain(fixture.origin);
+        expect(text).not.toContain(SECRET);
+        expect(answer.leftAsVariables).toEqual(['token']);
+    });
+
+    it('names what is made on every send, and what is JSON only once resolved', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            method: 'POST',
+            url: '{{baseUrl}}/size',
+            headers: [{ key: 'X-Id', value: '{{$uuid}}', enabled: true }],
+            body: { type: 'json', content: '{"size": {{pageSize}}}' },
+        });
+
+        const kept = await exported();
+        const resolved = await exported({ variables: 'resolve', overwrite: true });
+
+        expect(kept.asText?.names).toEqual(['Orders/Size']);
+        expect(kept.asText?.hint).toContain('variables: "resolve"');
+        expect(resolved.madeOnEverySend).toEqual(['$uuid']);
+        expect(resolved.leftAsVariables).not.toContain('$uuid');
+        expect(await readFile(path, 'utf8')).toContain('{{$uuid}}');
+    });
+
+    it('never writes over a file that is there unless asked to', async () => {
+        await writeFile(path, 'mine');
+
+        const refused = await session.refusal('export_document', {
+            workspace: 'Payments',
+            format: 'openapi',
+            path,
+        });
+
+        expect(refused).toContain('overwrite: true');
+        expect(await readFile(path, 'utf8')).toBe('mine');
+        await exported({ overwrite: true });
+        expect(await readFile(path, 'utf8')).toContain('"openapi"');
+    });
+
+    it.each([
+        [{ path: 'openapi.json' }, 'path must be absolute'],
+        [{ format: 'asyncapi' }, 'Mandor Request writes no "asyncapi"'],
+        [{ environment: 'Staging' }, 'No environment is named "Staging"'],
+    ])('refuses %o saying what would do', async (extra, reason) => {
+        const refused = await session.refusal('export_document', {
+            workspace: 'Payments',
+            format: 'openapi',
+            path,
+            ...extra,
+        });
+
+        expect(refused).toContain(reason);
+    });
+});

@@ -51,6 +51,7 @@ export {
     environmentScope,
     type EnvironmentPlace,
     type EnvironmentScope,
+    rulingEnvironmentId,
     variableScopeOf,
 } from './environment/environment-scope.js';
 export type { ReadSecretValue } from './environment/read-secret-value.js';

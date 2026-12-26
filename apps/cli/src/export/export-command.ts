@@ -7,9 +7,30 @@ import { EXPORT_USAGE } from './export-usage.js';
 import { knownRepos } from '../repos/known-repos.js';
 import { repoWorkspaces } from '../repos/repo-workspaces.js';
 import { checkExport } from './check-export.js';
-import { exportFiles } from './export-files.js';
+import { exportFiles, type Exported } from './export-files.js';
 import { exportOptions } from './export-options.js';
 import { writeExport } from './write-export.js';
+
+/**
+ * What the document holds otherwise than asked is said by name: what `resolve` left as
+ * `{{name}}`, and what `keep` could only write as text.
+ */
+function tellLeft(io: CliIo, { unwritten, generated, asText }: Exported): void {
+    const told: [string, readonly string[]][] = [
+        ['Left as written, being secret, switched off or defined nowhere', unwritten],
+        ['Left as written, being made anew on every send', generated],
+        [
+            'Written as text, being JSON only with its variables written (--variables resolve writes it as JSON)',
+            asText,
+        ],
+    ];
+
+    for (const [why, names] of told) {
+        if (names.length > 0) {
+            io.err.write(`${why}: ${names.join(', ')}.\n`);
+        }
+    }
+}
 
 /**
  * `mandor export`: what the app exports, taken out of a workspace on this machine for a
@@ -35,9 +56,11 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
     const found = await repoWorkspaces(repos, io.err);
     const target = oneTarget(await addressTargets(found, address), address.text);
 
-    const files = await exportFiles(target, options);
+    const exported = await exportFiles(target, options);
+    const { files } = exported;
 
     io.signal.throwIfAborted();
+    tellLeft(io, exported);
 
     if (options.check && options.out !== null) {
         return checkExport(io, files, options.out);

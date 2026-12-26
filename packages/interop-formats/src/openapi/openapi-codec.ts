@@ -1,4 +1,4 @@
-import { documentYamlOf, type InteropCodec } from '@mandor/interop-core';
+import { documentJsonOf, documentYamlOf, type InteropCodec } from '@mandor/interop-core';
 
 import { documentsOf } from './export/documents-of.js';
 import { readFiles } from './import/read-files.js';
@@ -12,4 +12,5 @@ export const openapiCodec: InteropCodec = {
     read: readFiles,
     documentsOf,
     textOf: documentYamlOf,
+    jsonOf: documentJsonOf,
 };

@@ -1,6 +1,7 @@
 import { type InteropResponseExample, parsedSchema } from '@mandor/interop-core';
 
 import { exampleValue } from './example-value.js';
+import { phraseOfStatus } from './status-phrases.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
 const UNSAID_KEY = 'default';
@@ -38,9 +39,23 @@ export function responsesOf(
     return Object.fromEntries(
         [...byKey].map(([key, group]) => [
             key,
-            { description: '', content: contentOf(key, group) },
+            { description: descriptionOf(key, group), content: contentOf(key, group) },
         ]),
     );
+}
+
+/**
+ * What a response says of itself, which the format asks for: the name of its example when it is
+ * the only one and has one of its own, else the phrase of its status. An import reads none of it
+ * back, so nothing appears that nobody wrote.
+ */
+function descriptionOf(key: string, group: readonly InteropResponseExample[]): string {
+    const [first] = group;
+    const unnamed = [undefined, '', key, first?.status, UNSAID_KEY];
+
+    return group.length === 1 && !unnamed.includes(first?.name)
+        ? (first?.name ?? '')
+        : phraseOfStatus(key);
 }
 
 /** A code, a range of codes, or `default` for anything else, no status included. */

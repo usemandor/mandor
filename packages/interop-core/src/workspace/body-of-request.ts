@@ -2,6 +2,7 @@ import type { SendableBody, HttpSend } from '@mandor/schema';
 
 import { chooseByKey, type KeyHandlers } from '../choose/choose-by-key.js';
 import type { InteropRequestBody } from '../ir/interop-document.js';
+import { isJsonOnlyOnceResolved } from './text-until-resolved.js';
 
 /** What a body type says of itself: its content type and sample, and whether the schema travels. */
 type Sample = { contentType: string; value: string; withSchema?: true };
@@ -81,11 +82,12 @@ function graphQlOf(body: Extract<SendableBody, { type: 'graphql' }>): string {
     );
 }
 
+/** What parses; the text itself when only its `{{name}}` keep it from parsing, else nothing. */
 function parsedOrEmpty(text: string): unknown {
     try {
         return JSON.parse(text);
     } catch {
-        return {};
+        return isJsonOnlyOnceResolved(text) ? text : {};
     }
 }
 

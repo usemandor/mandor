@@ -148,6 +148,9 @@ export const EVERY: Omit<ExportAsk, 'format'> = {
     docs: [],
     connections: [],
     without: [],
+    variables: 'keep',
+    out: null,
+    jsonDocument: false,
 };
 
 /** The text of every file an export writes, joined: what a search for a value has to cover. */
@@ -157,7 +160,11 @@ export async function exportedText(
     format: string,
     ask: Partial<Omit<ExportAsk, 'format'>> = {},
 ): Promise<string> {
-    const files = await exportFiles(await targetOf(fixture, address), { ...EVERY, ...ask, format });
+    const { files } = await exportFiles(await targetOf(fixture, address), {
+        ...EVERY,
+        ...ask,
+        format,
+    });
 
     return files.map((file) => file.text).join('\n');
 }

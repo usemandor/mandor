@@ -9,7 +9,6 @@ import type {
     InteropDocument,
     InteropOperation,
     InteropPayloadSchema,
-    InteropSecurityScheme,
 } from '../ir/interop-document.js';
 import { namedApart } from '../import/named-apart.js';
 import { documentDescriptionOf } from './document-description.js';
@@ -24,14 +23,12 @@ import {
 import { channelNameOf } from './channels-of-workspace.js';
 import { documentChannelsOf } from './document-channels.js';
 import { registerItemSchema } from './register-item-schema.js';
-import { defaultSecurityOf, ownAuthOf, schemesOf } from './security-of-auth.js';
+import { requestServersOf, type RequestServers } from './request-servers.js';
+import { placedRequestOf, requestsOfWorkspace } from './requests-of-workspace.js';
+import { authsOfWorkspace, connectionAuthOf } from './auths-of-workspace.js';
+import { defaultSecurityOf, schemesOf } from './security-of-auth.js';
 import { serversOfWorkspace } from './servers-of-workspace.js';
-import {
-    foldersOfWorkspace,
-    walkedFolders,
-    type WalkedFolder,
-    type WalkedLevel,
-} from './walked-folders.js';
+import { walkedFolders, type WalkedFolder, type WalkedLevel } from './walked-folders.js';
 import { withoutOperations } from './without-operations.js';
 import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.js';
 
@@ -44,7 +41,8 @@ import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.
 export function workspaceToIr(source: WorkspaceData): InteropDocument {
     const workspace = withNamesApart(withoutOperations(source));
     const schemas: Record<string, InteropPayloadSchema> = {};
-    const http = httpOf(workspace);
+    const schemes = schemesOf(authsOfWorkspace(workspace, itemsOf(workspace)));
+    const http = httpOf(workspace, schemes.nameOf);
     const operations = namedApart(operationsOf(workspace, http, schemas), workspace.name);
     const groups = groupsOfWorkspace(workspace, nameOf(http));
     const description = documentDescriptionOf(workspace);
@@ -54,11 +52,10 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
         ...(workspace.version === undefined ? {} : { version: workspace.version }),
         ...(description === undefined ? {} : { description }),
         sourceId: '',
-        servers: serversOfWorkspace(
-            workspace,
-            itemsOf(workspace).filter((item) => isSentOverHttp(item.kind)),
+        servers: serversOfWorkspace(workspace, requestsOfWorkspace(workspace), (connection) =>
+            defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
         ),
-        security: http?.security ?? {},
+        security: schemes.security,
         channels: documentChannelsOf(itemsOf(workspace), workspace.connections, operations),
         operations,
         defaultSecurity: http?.defaultSecurity ?? [],
@@ -80,44 +77,25 @@ function withNamesApart(workspace: WorkspaceData): WorkspaceData {
 /** The folder an operation hangs from, and the levels whose headers its request sends. */
 type OperationFolder = RequestFolder & { levels: readonly WalkedLevel[] };
 
-/** The HTTP side of the document: the schemes of the chain, the default, and who names them. */
+/** The HTTP side of the document: the default scheme, who names them and where each goes. */
 type HttpPart = RequestSecurity & {
-    security: Record<string, InteropSecurityScheme>;
+    servers: RequestServers;
     defaultSecurity: string[];
 };
 
 /**
- * The part a workspace with requests adds: its servers speak of environments, its security of
- * the auth chain read in order — the workspace, each collection, the folders, each request — so
- * a name claimed by the first shape that says it stays its own. The default is the workspace's
- * own scheme; an operation that answers nothing inherits it.
+ * The part a workspace with requests adds: its servers speak of environments, and its default is
+ * the workspace's own scheme; an operation that answers nothing inherits it.
  */
-function httpOf(workspace: WorkspaceData): HttpPart | undefined {
-    const requests = itemsOf(workspace).filter((item) => isSentOverHttp(item.kind));
-
-    if (requests.length === 0) {
+function httpOf(workspace: WorkspaceData, nameOf: RequestSecurity['nameOf']): HttpPart | undefined {
+    if (!itemsOf(workspace).some((item) => isSentOverHttp(item.kind))) {
         return undefined;
     }
 
-    const { security, nameOf } = schemesOf([
-        ...(workspace.auth === undefined ? [] : [workspace.auth]),
-        ...workspace.collections.flatMap((collection) =>
-            collection.settings.auth === undefined ? [] : [collection.settings.auth],
-        ),
-        ...foldersOfWorkspace(workspace).flatMap(({ folder }) =>
-            folder.settings.auth === undefined ? [] : [folder.settings.auth],
-        ),
-        ...requests.flatMap((request) => {
-            const auth = ownAuthOf(request);
-
-            return auth === undefined ? [] : [auth];
-        }),
-    ]);
-
     return {
-        security,
         defaultSecurity: defaultSecurityOf(workspace.auth, nameOf),
         nameOf,
+        servers: requestServersOf(workspace, requestsOfWorkspace(workspace)),
     };
 }
 
@@ -211,6 +189,7 @@ function operationOf(
             withInheritedHeaders(item, folder.levels),
             folder,
             http ?? { nameOf: () => null, defaultSecurity: [] },
+            http?.servers.of(placedRequestOf(item, folder.levels)),
         );
     }
 

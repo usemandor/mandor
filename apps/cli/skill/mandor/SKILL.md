@@ -169,6 +169,17 @@ API document exists: import it. Never retype it request by request.
 
 `prune` deletes what the document no longer has: only when the person asks. What a person edited since is never pruned; it comes back `kept-out` as `edited`.
 
+## Export
+
+Contract out of Mandor: export it. Never write the document by hand.
+
+- MCP `export_document`; CLI `mandor export "Payments" --format openapi --out openapi.json`.
+- `path` absolute. A file there stays unless `overwrite: true`. `.json` writes JSON, else YAML.
+- OpenAPI from Request, AsyncAPI from Realtime.
+- `variables: "keep"` (default) leaves `{{name}}`; `"resolve"` writes the values of the
+  environment. A secret is never written.
+- Report `operations`, and name what is in `notWritten`, `partly` and `leftAsVariables`.
+
 ## Run
 
 - MCP `send_request`: one request, with `response`, its body cut at 32 KB (`truncated`).

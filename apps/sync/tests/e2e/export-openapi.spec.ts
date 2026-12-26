@@ -27,8 +27,8 @@ const FIXTURE = readFileSync(
 );
 
 /**
- * A workspace of its own, then the document dropped in and an environment aimed at the server: a
- * collection brings none, and the servers a document goes out with are the ones the environments say.
+ * A workspace of its own, then the document dropped in and an environment with what its auth asks
+ * for: a collection brings none.
  */
 async function bringDocumentIn(
     page: Page,
@@ -58,7 +58,7 @@ async function exportAndAssert(page: Page, exportsDir: string, origin: string): 
     expect(exported).toContain('openapi: 3.1.0');
     expect(exported).toContain('/pets/{petId}:');
     expect(exported).toContain('bearerAuth');
-    // The server is the address of the environment the run aimed at the store.
+    // The server is what the urls of the requests carry before their path: the store.
     expect(exported).toContain(origin);
     expect(exported).not.toMatch(/token: \S+/u);
 
@@ -80,7 +80,7 @@ async function bringBackAndExport(
     await importDocument(page, exported);
 
     await expect(page.getByRole('treeitem', { name: /pets/ })).toBeVisible();
-    // A collection brings no environment: the one that gives the document its servers is made again.
+    // A collection brings no environment: the one with the token is made again.
     await createEnvironment(page, origin, { token: 't0k' });
     await expectEnvironmentOnDisk(await environmentsDir(localRepo(root), 'Otro'), origin);
 
@@ -154,7 +154,8 @@ test('an imported workspace exports, reimports and exports saying the same, and 
         await bringDocumentIn(page, {
             root,
             workspace: 'Tienda',
-            text: FIXTURE,
+            // The server of the document is the store, so the requests it brings go there.
+            text: FIXTURE.replace("default: '1'", `default: '${new URL(server.origin).port}'`),
             origin: server.origin,
         });
 

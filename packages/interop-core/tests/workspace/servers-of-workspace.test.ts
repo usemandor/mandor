@@ -1,119 +1,205 @@
-import type { CollectionItem } from '@mandor/schema';
+import type { Environment, Variable } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import type { InteropServer } from '../../src/ir/interop-document.js';
-import {
-    serversOfLiteralUrls,
-    serversOfWorkspace,
-} from '../../src/workspace/servers-of-workspace.js';
+import { serversOfWorkspace } from '../../src/workspace/servers-of-workspace.js';
+import type { PlacedRequest } from '../../src/workspace/requests-of-workspace.js';
 import type { WorkspaceData } from '../../src/workspace/workspace-data.js';
 
-function request(url: string): CollectionItem {
+function variable(name: string, value: string, secret = false): Variable {
+    return { name, value, enabled: true, secret };
+}
+
+function environment(name: string, variables: Variable[]): Environment {
+    return { id: name, name, variables };
+}
+
+function request(url: string, levels: PlacedRequest['levels'] = []): PlacedRequest {
+    return { url, levels };
+}
+
+function level(name: string, variables: Variable[]): PlacedRequest['levels'][number] {
     return {
-        kind: 'request',
-        name: url,
-        tags: [],
-        body: { method: 'GET', url, body: { type: 'none' }, examples: [], settings: {} },
+        name,
+        settings: { variables: variables.map((each) => ({ ...each, secret: false })), headers: [] },
     };
 }
 
 const WORKSPACE: WorkspaceData = {
     name: 'Pagos',
     connections: [],
-    environments: [
-        {
-            id: 'prod',
-            name: 'Production',
-            variables: [
-                { name: 'baseUrl', value: 'https://api.example.com', enabled: true, secret: false },
-            ],
-        },
-    ],
+    environments: [environment('Production', [variable('baseUrl', 'https://api.example.com')])],
     globals: [],
     docs: [],
     collections: [],
 };
 
-function server(url: string, name = url): InteropServer {
-    return { name, url, protocol: 'https', security: [], variables: {}, extras: {} };
+const NO_ENVIRONMENTS: WorkspaceData = { ...WORKSPACE, environments: [] };
+
+function said(workspace: WorkspaceData, requests: PlacedRequest[]) {
+    return serversOfWorkspace(workspace, requests).map(({ name, url, variables }) => [
+        name,
+        url,
+        Object.fromEntries(Object.entries(variables).map(([key, each]) => [key, each.default])),
+    ]);
 }
 
-describe('the servers the written addresses of the requests say', () => {
-    it('is each scheme and host once, in the order the requests come', () => {
-        expect(
-            serversOfLiteralUrls(
-                [
-                    'https://api.example.com/orders?page=1',
-                    'http://localhost:8080/health',
-                    'https://api.example.com/refunds',
-                ],
-                [],
-            ),
-        ).toEqual([
-            {
-                name: 'api.example.com',
-                url: 'https://api.example.com',
-                protocol: 'https',
-                security: [],
-                variables: {},
-                extras: {},
-            },
-            {
-                name: 'localhost:8080',
-                url: 'http://localhost:8080',
-                protocol: 'http',
-                security: [],
-                variables: {},
-                extras: {},
-            },
+describe('the server of a request is what its url carries before the path', () => {
+    it('is one server for each environment that resolves it, under its name', () => {
+        const workspace = {
+            ...WORKSPACE,
+            environments: [
+                environment('Production', [variable('apiUrl', 'https://api.example.com')]),
+                environment('Local', [variable('apiUrl', 'http://localhost:3000')]),
+                environment('Other', [variable('unrelated', 'x')]),
+            ],
+        };
+
+        expect(said(workspace, [request('{{apiUrl}}/orders')])).toEqual([
+            ['Production', 'https://api.example.com', {}],
+            ['Local', 'http://localhost:3000', {}],
         ]);
     });
 
-    it('leaves out an address an environment already says, or one the environment writes', () => {
-        expect(
-            serversOfLiteralUrls(
-                [
-                    'https://api.example.com/orders',
-                    '{{baseUrl}}/pets',
-                    'https://{{host}}/x',
-                    '/relative',
-                ],
-                [server('https://api.example.com/')],
-            ),
-        ).toEqual([]);
+    it('writes a head made of several variables with one brace and each default', () => {
+        const workspace = {
+            ...WORKSPACE,
+            environments: [
+                environment('Production', [
+                    variable('scheme', 'https'),
+                    variable('host', 'api.example.com'),
+                ]),
+            ],
+        };
+
+        expect(said(workspace, [request('{{scheme}}://{{host}}/v1/orders')])).toEqual([
+            ['Production', '{scheme}://{host}', { scheme: 'https', host: 'api.example.com' }],
+        ]);
     });
 
-    it('never names two servers alike, since operations point at them by name', () => {
+    it('puts the scheme the sender puts before an address that names none', () => {
+        const workspace = {
+            ...NO_ENVIRONMENTS,
+            globals: [variable('host', 'localhost'), variable('port', '3000')],
+        };
+
+        expect(said(workspace, [request('{{host}}:{{port}}/x')])).toEqual([
+            ['localhost:3000', 'http://{host}:{port}', { host: 'localhost', port: '3000' }],
+        ]);
+    });
+
+    it('is the address written out, when it carries no variable', () => {
+        expect(said(NO_ENVIRONMENTS, [request('api.example.com/orders')])).toEqual([
+            ['api.example.com', 'http://api.example.com', {}],
+        ]);
+        expect(said(WORKSPACE, [request('https://api.other.com/orders')])).toEqual([
+            ['api.other.com', 'https://api.other.com', {}],
+        ]);
+    });
+
+    it('takes the value from the folders, the environment, the collection and the workspace, closest first', () => {
+        const workspace = {
+            ...WORKSPACE,
+            environments: [environment('Production', [variable('host', 'env.test')])],
+            globals: [variable('host', 'global.test')],
+        };
+        const folder = level('f', [variable('host', 'folder.test')]);
+        const collection = level('c', [variable('host', 'collection.test')]);
+
+        expect(said(workspace, [request('https://{{host}}/a', [folder, collection])])).toEqual([
+            ['folder.test', 'https://{host}', { host: 'folder.test' }],
+        ]);
+        expect(said(workspace, [request('https://{{host}}/a', [collection])])).toEqual([
+            ['Production', 'https://{host}', { host: 'env.test' }],
+        ]);
         expect(
-            serversOfLiteralUrls(
-                ['https://api.example.com/a'],
-                [server('https://other', 'api.example.com')],
-            ).map(({ name }) => name),
-        ).toEqual(['api.example.com (2)']);
+            said({ ...workspace, environments: [] }, [request('https://{{host}}/a', [collection])]),
+        ).toEqual([['collection.test', 'https://{host}', { host: 'collection.test' }]]);
+    });
+
+    it('declares a secret or a variable nobody defines with an empty default, and tells no value', () => {
+        const workspace = {
+            ...WORKSPACE,
+            environments: [
+                environment('Production', [variable('baseUrl', 'https://s3cr3t', true)]),
+            ],
+        };
+        const servers = serversOfWorkspace(workspace, [request('{{baseUrl}}/a')]);
+
+        expect(servers.map(({ url, variables }) => [url, variables])).toEqual([
+            ['{baseUrl}', { baseUrl: { default: '' } }],
+        ]);
+        expect(JSON.stringify(servers)).not.toContain('s3cr3t');
+    });
+
+    it('never names two servers alike, a connection included', () => {
+        const workspace = {
+            ...WORKSPACE,
+            connections: [
+                {
+                    id: 'live',
+                    name: 'Production',
+                    transport: 'websocket' as const,
+                    url: 'wss://a.test',
+                    headers: [],
+                    environmentId: null,
+                },
+            ],
+        };
+
+        expect(
+            serversOfWorkspace(workspace, [request('{{baseUrl}}/a')]).map(({ name }) => name),
+        ).toEqual(['Production', 'Production (2)']);
     });
 });
 
-describe('the servers of a workspace', () => {
+describe('the servers of the document and of each operation', () => {
     const REQUESTS = [
         request('{{baseUrl}}/orders'),
         request('https://api.example.com/refunds'),
         request('https://partners.example.com/v1/feed'),
     ];
 
-    it('are its environments when one says a server, and never the addresses written out', () => {
-        expect(serversOfWorkspace(WORKSPACE, REQUESTS).map(({ name, url }) => [name, url])).toEqual(
-            [['Production', 'https://api.example.com']],
-        );
+    it('gives the document the servers of `{{baseUrl}}` whenever a request uses it', () => {
+        expect(said(WORKSPACE, REQUESTS)).toEqual([['Production', 'https://api.example.com', {}]]);
+        expect(said(NO_ENVIRONMENTS, REQUESTS)).toEqual([
+            ['baseUrl', '{baseUrl}', { baseUrl: '' }],
+        ]);
     });
 
-    it('are the hosts the requests write out when no environment says one', () => {
-        expect(
-            serversOfWorkspace({ ...WORKSPACE, environments: [] }, REQUESTS).map(
-                ({ name, url }) => [name, url],
-            ),
-        ).toEqual([
-            ['api.example.com', 'https://api.example.com'],
-            ['partners.example.com', 'https://partners.example.com'],
+    it('takes the address most requests carry when none uses `{{baseUrl}}`', () => {
+        const requests = [
+            request('https://a.test/1'),
+            request('https://b.test/2'),
+            request('https://b.test/3'),
+        ];
+
+        expect(said(WORKSPACE, requests)).toEqual([['b.test', 'https://b.test', {}]]);
+    });
+
+    it('takes the environment that says `baseUrl` for requests that are a path alone', () => {
+        expect(said(WORKSPACE, [request('/orders')])).toEqual([
+            ['Production', 'https://api.example.com', {}],
+        ]);
+        expect(said(NO_ENVIRONMENTS, [request('/orders')])).toEqual([]);
+    });
+
+    it('does not say twice an address a connection already says', () => {
+        const workspace: WorkspaceData = {
+            ...NO_ENVIRONMENTS,
+            connections: [
+                {
+                    id: 'c',
+                    name: 'Feed',
+                    transport: 'socketio',
+                    url: 'https://a.test',
+                    headers: [],
+                    environmentId: null,
+                },
+            ],
+        };
+
+        expect(said(workspace, [request('https://a.test/x')])).toEqual([
+            ['Feed', 'https://a.test', {}],
         ]);
     });
 
@@ -122,7 +208,7 @@ describe('the servers of a workspace', () => {
     });
 
     it('reads each connection against its own environment, even one that stays behind', () => {
-        const host = (value: string) => [{ name: 'host', value, enabled: true, secret: false }];
+        const host = (value: string) => [variable('host', value)];
         const connection = {
             id: 'live',
             name: 'Live',

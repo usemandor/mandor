@@ -64,6 +64,7 @@ const KIND_OF: Record<string, keyof typeof TOOL_HINTS> = {
     import_document: 'import',
     list_origins: 'read',
     add_origin: 'connect',
+    export_document: 'export',
     send_request: 'send',
     run_collection: 'send',
     test_connection: 'send',

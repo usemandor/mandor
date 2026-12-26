@@ -45,6 +45,7 @@ const DELETES = [
     'delete_folder',
     'delete_example',
     'import_document',
+    'export_document',
     'delete_workspace',
     'delete_environment',
     'delete_doc',

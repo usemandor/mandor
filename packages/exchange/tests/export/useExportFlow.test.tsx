@@ -186,6 +186,27 @@ describe('useExportFlow', () => {
         expect(result.current.format).toBe('asyncapi');
     });
 
+    it('writes the values of the variables once chosen, and starts the next export without', async () => {
+        const write = vi.spyOn(bridge.export, 'write').mockResolvedValue(success({ path: null }));
+        const { result } = mountFlow();
+
+        await act(async () => {
+            await result.current.load();
+        });
+        act(() => {
+            result.current.setResolve(true);
+        });
+        await press(result);
+
+        expect(write.mock.calls[0]?.[0].variables).toBe('resolve');
+
+        await act(async () => {
+            await result.current.load();
+        });
+
+        expect(result.current.resolve).toBe(false);
+    });
+
     it('asks for one collection, and writes the same one, when the scope is a collection', async () => {
         const write = vi
             .spyOn(bridge.export, 'write')

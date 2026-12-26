@@ -59,6 +59,10 @@ export function httpDiff(
         differences.push(`${path}.security`);
     }
 
+    if (!irEqual(left.servers, right.servers)) {
+        differences.push(`${path}.servers`);
+    }
+
     return differences;
 }
 
