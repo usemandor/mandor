@@ -78,6 +78,7 @@ export { ChangedOnDiskError } from './disk/changed-on-disk-error.js';
 export { contentHashOf } from './disk/content-hash.js';
 export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
+export { inTurnAcrossProcesses } from './disk/across-processes.js';
 export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
 export { isMissing } from './disk/is-missing.js';
 export type { DiskChange } from './disk/disk-change.js';

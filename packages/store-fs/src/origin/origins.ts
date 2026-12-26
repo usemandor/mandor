@@ -2,9 +2,8 @@ import { join } from 'node:path';
 
 import { LOCAL_ORIGIN_ID } from '@mandor/schema';
 
-import { acrossProcesses } from '../disk/across-processes.js';
+import { inTurnAcrossProcesses } from '../disk/across-processes.js';
 import { atomicWrite } from '../disk/atomic-write.js';
-import { inTurn } from '../disk/in-turn.js';
 import { readTextOrNull } from '../disk/read-text.js';
 import { storedOriginListSchema, type StoredOrigin } from './stored-origin.js';
 
@@ -36,10 +35,21 @@ export async function listOrigins(userDataDir: string): Promise<StoredOrigin[]> 
  *
  * `Local` is always the head of the list: it is the ground the app stands on, and the window
  * starts from the head. Every other origin is ordered by recency behind it.
+ *
+ * `refuse` sees the list the record is about to join, with nobody else writing it: what it throws
+ * leaves the list as it was.
  */
-export function rememberOrigin(userDataDir: string, origin: StoredOrigin): Promise<void> {
+export function rememberOrigin(
+    userDataDir: string,
+    origin: StoredOrigin,
+    refuse?: (listed: readonly StoredOrigin[]) => void,
+): Promise<void> {
     return changingList(userDataDir, async () => {
-        const others = (await listOrigins(userDataDir)).filter((each) => each.id !== origin.id);
+        const listed = await listOrigins(userDataDir);
+
+        refuse?.(listed);
+
+        const others = listed.filter((each) => each.id !== origin.id);
         const local = others.find((each) => each.id === LOCAL_ORIGIN_ID);
         const rest = others.filter((each) => each.id !== LOCAL_ORIGIN_ID);
         const ordered =
@@ -65,9 +75,7 @@ export function forgetOrigin(userDataDir: string, id: string): Promise<void> {
  * the one before it to land, whoever made it.
  */
 function changingList(userDataDir: string, change: () => Promise<void>): Promise<void> {
-    const file = join(userDataDir, ORIGINS_FILE);
-
-    return inTurn(file, () => acrossProcesses(file, change));
+    return inTurnAcrossProcesses(join(userDataDir, ORIGINS_FILE), change);
 }
 
 async function write(userDataDir: string, origins: readonly StoredOrigin[]): Promise<void> {
