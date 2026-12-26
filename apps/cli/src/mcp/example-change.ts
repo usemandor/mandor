@@ -96,7 +96,7 @@ export function newExamples(sent: readonly ExampleSent[], kind: string): Request
 
     if (twice !== undefined) {
         throw new Error(
-            `The name "${twice.name}" is on two examples, twice in one tree: give each its own.`,
+            `The request already has an example named "${twice.name}": use another name.`,
         );
     }
 

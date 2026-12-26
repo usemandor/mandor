@@ -1,16 +1,22 @@
-import type { ImportPlan, InteropRead } from '@mandor/interop-core';
+import { join } from 'node:path';
+
+import type { ImportPlan, ImportPlanEntry, InteropRead, ResourcePlace } from '@mandor/interop-core';
+import type { Variable } from '@mandor/schema';
 import {
     applyImportPlan,
     buildImportPlan,
     type HeldSecrets,
     inTurn,
+    placesOf,
+    readEnvironment,
+    readGlobals,
     repoRelative,
-    workspaceDir,
 } from '@mandor/store-fs';
 
 import type { CliIo } from '../cli/cli-io.js';
 import { EXIT_CODE } from '../cli/exit-code.js';
 import { IMPORT_USAGE } from '../cli/usage.js';
+import { assertNoTypedSecret } from '../mcp/variable-change.js';
 import { APP_LABELS, APP_OF_KIND } from '../repos/app-names.js';
 import { commitChange } from '../repos/commit-change.js';
 import { knownRepos } from '../repos/known-repos.js';
@@ -41,6 +47,40 @@ function chosen(plan: ImportPlan, prune: boolean): ImportPlan {
     };
 }
 
+type VariablesOf = (
+    root: string,
+    workspaceId: string,
+    entry: ImportPlanEntry,
+) => Promise<readonly Variable[]>;
+
+/** What the file an entry writes over holds: only an update finds an environment there. */
+const REWRITTEN: Partial<Record<ResourcePlace, VariablesOf>> = {
+    environment: async (root, workspaceId, entry) => {
+        if (entry.class !== 'update') {
+            return [];
+        }
+
+        return (await readEnvironment(root, workspaceId, entry.route)).variables;
+    },
+    globals: async (root) => (await readGlobals(root)).variables,
+};
+
+/** Before anything is written: the import would blank a value that only the file holds. */
+async function assertNothingTypedIsLost(
+    root: string,
+    workspaceId: string,
+    plan: ImportPlan,
+): Promise<void> {
+    const written = plan.entries.filter((entry) => entry.selected && entry.unchanged !== true);
+    const held = await Promise.all(
+        written.map(
+            async (entry) => (await REWRITTEN[entry.place]?.(root, workspaceId, entry)) ?? [],
+        ),
+    );
+
+    assertNoTypedSecret(held.flat());
+}
+
 /** What an import is asked to do, once the document is read and its workspace found. */
 type ImportAsk = {
     /** Cut by Ctrl+C, or when the server that imports stops serving: nothing is written then. */
@@ -56,8 +96,9 @@ type Imported = Pick<ReportSource, 'plan' | 'applied' | 'held' | 'commit'> & { n
 
 /**
  * Plans, writes and saves the import in the turn of the repo: a write a tool of the server makes
- * meanwhile would otherwise land between the plan and the files it was planned from, or be swept
- * into the commit of the import, which takes the whole workspace.
+ * meanwhile would otherwise land between the plan and the files it was planned from. The commit
+ * takes what the plan changes, as the window's does: a file it left alone may hold a value typed
+ * into a secret, which no history takes.
  */
 function imported({ signal, found, read, keeps, options }: ImportAsk): Promise<Imported> {
     const { repo, workspace } = found;
@@ -78,10 +119,13 @@ function imported({ signal, found, read, keeps, options }: ImportAsk): Promise<I
             return { name: built.name, plan, applied: null, held, commit: { committed: false } };
         }
 
+        await assertNothingTypedIsLost(repo.root, workspace.id, plan);
+
         const applied = await applyImportPlan(repo.root, workspace.id, plan);
+        const changed = placesOf(repo.root, workspace.id, plan.entries);
         const commit = await commitChange(
             repo,
-            [repoRelative(repo.root, workspaceDir(repo.root, workspace.id))],
+            changed.map((place) => repoRelative(repo.root, join(repo.root, place))),
             { kind: 'import-document', name: built.name },
         );
 
