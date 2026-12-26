@@ -17,6 +17,7 @@ const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string
     doc: (text, entity) => titleOfDoc(text, entity.name),
     environment: (text) => nameOfYaml(text),
     connection: (text) => nameOfYaml(text),
+    'graphql-schema': (text) => nameOfYaml(text),
 };
 
 function nameBy<A extends Area>(area: A, entity: EntityOf<A>, text: string): string {
@@ -26,10 +27,11 @@ function nameBy<A extends Area>(area: A, entity: EntityOf<A>, text: string): str
 /**
  * The name a person knows a file of the repo by, read from its text: the one it carries, never a
  * piece of its path. `path` is relative to the root with forward slashes, the way git and the
- * watcher name it. A file with no name, or that is no entity, has `''`.
+ * watcher name it. A file with no name, or that is no entity, has `''`: so has the SDL of a
+ * schema, which is not yaml and could read as one that names something.
  */
 export function nameInText(path: string, text: string): string {
     const entity = entityOfPath(path);
 
-    return entity === null ? '' : nameBy(entity.area, entity, text);
+    return entity === null || path.endsWith('.graphql') ? '' : nameBy(entity.area, entity, text);
 }

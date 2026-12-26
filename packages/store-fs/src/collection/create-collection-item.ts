@@ -1,7 +1,7 @@
 import { childPath, slugSchema } from '@mandor/schema';
 
 import { holderOf } from './collection-level.js';
-import { readOrder, writeOrder } from './collection-order.js';
+import { arrangeOrder } from './collection-order.js';
 import { assertFreeName } from './free-name.js';
 import { orderWith } from './ordered-names.js';
 import { RootItemError } from './root-item-error.js';
@@ -39,9 +39,7 @@ export async function createCollectionItem(
     await assertFreeName(root, workspaceId, path);
     await writeItem(root, workspaceId, path, { kind, name, tags: [], body: {} });
 
-    const order = await readOrder(root, workspaceId, parent);
-
-    await writeOrder(root, workspaceId, parent, orderWith(order, id));
+    await arrangeOrder(root, workspaceId, parent, (order) => orderWith(order, id));
 
     return path;
 }

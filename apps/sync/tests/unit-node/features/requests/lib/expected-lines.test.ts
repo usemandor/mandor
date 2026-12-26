@@ -53,6 +53,20 @@ describe('what an example declares, as pairs (expected-lines)', () => {
         ]);
     });
 
+    it('gives each row of a repeated name the attributes of its own cookie', () => {
+        const first = { httpOnly: false, name: 'sid', path: '/a', secure: false, value: '1' };
+        const second = { httpOnly: true, name: 'sid', path: '/b', secure: true, value: '2' };
+        const example: RequestExample = { ...EXAMPLE, cookies: [first, second] };
+
+        expect(
+            withExpectedCookies(example, [
+                ['sid', '1'],
+                ['sid', '3'],
+            ]).cookies,
+        ).toEqual([first, { ...second, value: '3' }]);
+        expect(withExpectedCookies(example, [['sid', '2']]).cookies).toEqual([second]);
+    });
+
     it('leaves the cookies out when none is left', () => {
         const written = withExpectedCookies(EXAMPLE, [['sid', '1']]);
 

@@ -1,5 +1,6 @@
 import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
 import { useLimitBytes } from '@mandor/prefs';
+import { useCopyText } from '@mandor/shell';
 import { CodeEditor, HexView, type EditorOptions } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
@@ -169,6 +170,7 @@ type FrameDumpViewProps = {
 
 function FrameDumpView({ bytes, limit, modelKey }: FrameDumpViewProps) {
     const messages = useMessages('connections');
+    const copy = useCopyText();
 
     return (
         <HexView
@@ -182,6 +184,7 @@ function FrameDumpView({ bytes, limit, modelKey }: FrameDumpViewProps) {
             }}
             limit={limit}
             modelKey={modelKey}
+            onCopy={copy}
         />
     );
 }

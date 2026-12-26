@@ -1,7 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { HistoryEntry } from '@mandor/schema';
-import { Collapsible, CollapsibleBody, CollapsibleHeader } from '@mandor/ui';
-import { useState } from 'react';
+import { Collapsible, CollapsibleBody, CollapsibleHeader, useRemembered } from '@mandor/ui';
 
 import { ResponseHeaders } from '../../../../response/ResponseHeaders.js';
 import { ResponsePanel } from '../../../../response/ResponsePanel.js';
@@ -65,7 +64,7 @@ function FailureMessage({ message }: { message: string }) {
  */
 export function HistoryEntryView({ entry, resource }: HistoryEntryViewProps) {
     const labels = useMessages('history');
-    const [sentOpen, setSentOpen] = useState(false);
+    const [sentOpen, setSentOpen] = useRemembered(`sent-open:${entry.id}`, false);
     const { outcome, request } = entry;
 
     return (

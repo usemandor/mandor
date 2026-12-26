@@ -1,10 +1,16 @@
-import { Agent, ProxyAgent, Socks5ProxyAgent, type Dispatcher } from 'undici';
+import { Agent, Pool, ProxyAgent, Socks5ProxyAgent, type Dispatcher } from 'undici';
 
 import type { SyncRequest } from '../request/sync-request.js';
 import { SyncSendError } from '../send/sync-send-error.js';
 import type { ConnectionPhases } from '../timing/connection-phases.js';
 import { timedConnector, type TimedConnector } from '../timing/timed-connector.js';
 import { tlsOptionsOf, type RequestTlsOptions } from '../tls/tls-options-of.js';
+
+/**
+ * What a response may carry in headers, the cap of Chrome. Undici admits 16 KB on its own, which a
+ * handful of cookies and a long content policy already pass, and the send fails with nothing to show.
+ */
+const MAX_HEADER_BYTES = 256 * 1024;
 
 type ProxyDial = {
     proxy: URL;
@@ -15,12 +21,22 @@ type ProxyDial = {
 
 /** An HTTP proxy tunnels with CONNECT; the target handshake rides inside, with the request's TLS. */
 function tunnelOf({ proxy, allowH2, connect, requestTls }: ProxyDial): Dispatcher {
-    return new ProxyAgent({ uri: proxy.href, allowH2, connect, requestTls });
+    return new ProxyAgent({
+        uri: proxy.href,
+        allowH2,
+        connect,
+        requestTls,
+        maxHeaderSize: MAX_HEADER_BYTES,
+        // Plain HTTP is forwarded, not tunnelled, and that path builds its pool without the cap.
+        factory: (origin, options) =>
+            new Pool(origin, Object.assign({}, options, { maxHeaderSize: MAX_HEADER_BYTES })),
+    });
 }
 
 /**
  * A SOCKS5 proxy, reached by the timed connector. The target's name travels to the proxy and the
  * proxy resolves it, so `socks5h:` — the spelling that asks for exactly that — dials the same.
+ * Its agent builds its own pools and takes no cap for the headers: undici's own stands here.
  */
 function socksOf({ proxy, allowH2, connect, requestTls }: ProxyDial): Dispatcher {
     const url = new URL(proxy.href);
@@ -53,7 +69,7 @@ export function dispatcherOf(request: SyncRequest, phases: ConnectionPhases): Di
     const connect = timedConnector(request.tls, request.timeouts.connectMs, phases, httpVersion);
 
     if (request.proxy === undefined) {
-        return new Agent({ allowH2, connect });
+        return new Agent({ allowH2, connect, maxHeaderSize: MAX_HEADER_BYTES });
     }
 
     const proxy = new URL(request.proxy.url);

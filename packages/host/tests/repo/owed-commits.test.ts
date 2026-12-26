@@ -270,8 +270,8 @@ describe('what a cut import left, at the next opening', () => {
         const subjects = await repo.subjects();
 
         expect(subjects).toContain('import document a');
-        expect(subjects).toContain(`update ${COLLECTIONS}/b/collection.yaml`);
-        expect(subjects).toHaveLength(4);
+        expect(subjects).toContain('update 2 files');
+        expect(subjects).toHaveLength(3);
         await expect(repo.dirty()).resolves.toBe('');
     });
 

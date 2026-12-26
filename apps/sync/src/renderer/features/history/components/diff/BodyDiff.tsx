@@ -37,6 +37,7 @@ export function BodyDiff({ change }: BodyDiffProps) {
                     original: labels('diffEarlier'),
                 }}
                 language={change.language}
+                modelKey="history-body"
                 modified={change.after}
                 original={change.before}
                 readOnly

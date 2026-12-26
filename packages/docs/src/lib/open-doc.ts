@@ -1,4 +1,4 @@
-import { originName, shellStore } from '@mandor/shell';
+import { originName, shellStore, takenTabIds } from '@mandor/shell';
 
 import { docResource } from './doc-resource.js';
 import { docTabIn } from './doc-tab-in.js';
@@ -37,7 +37,7 @@ export function openDoc(
         return;
     }
 
-    const tab = { id: nextDocTabId(shell.grid), kind: 'doc', resource };
+    const tab = { id: nextDocTabId(takenTabIds(shell)), kind: 'doc', resource };
 
     if (aside) {
         shell.openTabAside(tab);

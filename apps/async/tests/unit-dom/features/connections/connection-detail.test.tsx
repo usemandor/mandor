@@ -48,6 +48,7 @@ function push(data: string, at: number): void {
             environmentId: null,
             records: [{ at, data, direction: 'in' }],
         });
+        activityStore.getState().flushActivity();
     });
 }
 
@@ -59,6 +60,7 @@ function pushOut(origin: string, environmentId: string | null): void {
             environmentId,
             records: [{ at: 1700000000000, data: 'hola', direction: 'out', origin }],
         });
+        activityStore.getState().flushActivity();
     });
 }
 

@@ -200,6 +200,20 @@ describe('mandor.response.to', () => {
         });
     });
 
+    it.each([
+        ['a misspelled flag', 'mandor.response.to.be.serverErorr', 'serverErorr'],
+        ['a word after not', 'mandor.response.to.not.have.cookie("a")', 'cookie'],
+        ['a word after a flag', 'mandor.response.to.be.ok.and.empty', 'empty'],
+        ['a word after a measure', 'mandor.response.to.have.responseTime.bellow(9)', 'bellow'],
+        [
+            'a word after a measure that was called',
+            'mandor.response.to.have.responseTime(5).and.within(1, 9)',
+            'within',
+        ],
+    ])('throws on a word it has not, and names it: %s', async (_name, statement, word) => {
+        expect(await answerTo(wasm, statement)).toBe(`Error: mandor.response.to has no "${word}"`);
+    });
+
     it('fails a test with the message of Postman, as expect does', async () => {
         const output = await outputAt(
             wasm,

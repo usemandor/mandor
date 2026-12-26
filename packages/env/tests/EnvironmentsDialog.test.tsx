@@ -60,7 +60,7 @@ function typeFirst(label: string, value: string): void {
 beforeEach(() => {
     vi.useFakeTimers();
     envStore.getState().reset();
-    envStore.setState({ environments: [environment] });
+    envStore.setState({ environments: [environment], readWorkspaceId: 'payments' });
     vi.spyOn(bridge.environment, 'create');
     vi.spyOn(bridge.environment, 'delete');
     vi.spyOn(bridge.environment, 'update').mockImplementation(({ changes }) =>

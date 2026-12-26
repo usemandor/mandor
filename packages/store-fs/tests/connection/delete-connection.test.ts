@@ -1,4 +1,4 @@
-import { access, mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -50,8 +50,14 @@ describe('deleting a connection', () => {
     });
 
     it('refuses an id that would climb out of the workspace', async () => {
+        // The file the id would reach: without the refusal, it is there to be taken.
+        const target = join(root, 'workspaces', 'gateway-local.yaml');
+
+        await writeFile(target, 'kept', 'utf8');
+
         await expect(
             deleteConnection(root, 'eventos-de-pagos', '../../gateway-local'),
         ).rejects.toThrow();
+        await expect(access(target)).resolves.toBeUndefined();
     });
 });

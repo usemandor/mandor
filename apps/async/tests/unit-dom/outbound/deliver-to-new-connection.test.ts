@@ -5,7 +5,10 @@ import { shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
-import { composerEventsStore } from '../../../src/renderer/events/composer-events-store.js';
+import {
+    composerEventsStore,
+    socketIoComposerStore,
+} from '../../../src/renderer/events/composer-events-store.js';
 import { deliverToNewConnection } from '../../../src/renderer/outbound/deliver-to-new-connection.js';
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
 import type { OutboundPort, OutboundTarget } from '../../../src/renderer/outbound/outbound-port.js';
@@ -67,6 +70,7 @@ beforeEach(() => {
     collectionStore.getState().setNodes(NODES);
     operationComposerStore.getState().reset();
     composerEventsStore.getState().reset();
+    socketIoComposerStore.getState().reset();
     vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
         success({
             graphql: { query: 'subscription Tick { tick }', variables: '' },
@@ -114,15 +118,21 @@ describe('taking an item to a connection that was just made', () => {
     it('mounts a message on the connection made for it', async () => {
         const { create, port } = portMaking({ ...MADE, transport: 'socketio' });
 
+        vi.mocked(asyncBridge.collections.readItem).mockResolvedValue(
+            success({ kind: 'socketio', name: 'tick', payload: 'hola', payloadType: 'json' }),
+        );
+
         shellStore
             .getState()
             .openTab(ROOT_GROUP_ID, { id: 'nueva', kind: 'connection', resource: 'mandor://x' });
         release = registerOutboundPort(port);
 
-        await deliverToNewConnection({ ...DELIVERY, kind: 'message', transport: 'socketio' });
+        await deliverToNewConnection({ ...DELIVERY, kind: 'socketio', transport: 'socketio' });
 
         expect(create).toHaveBeenCalledWith('socketio', 'New connection', expect.any(Function));
-        expect(composerEventsStore.getState().byConnection['nueva']?.eventResource).toBe(RESOURCE);
+        expect(socketIoComposerStore.getState().byConnection['nueva']?.eventResource).toBe(
+            RESOURCE,
+        );
     });
 
     it('lays nothing when the connection could not be made', async () => {

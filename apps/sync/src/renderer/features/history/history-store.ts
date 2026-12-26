@@ -42,12 +42,32 @@ function updated(
     });
 }
 
-/** Keeps what still exists: a pick or an open send that left the list leaves with it. */
+/** The picks a filter still shows: a hidden one would be deleted without being seen. */
+function shownPicks(history: WorkspaceHistory, filterItemPath: string | null): string[] {
+    if (filterItemPath === null) {
+        return history.selected;
+    }
+
+    const shown = new Set(
+        history.summaries
+            .filter((summary) => summary.itemPath === filterItemPath)
+            .map((summary) => summary.id),
+    );
+
+    return history.selected.filter((id) => shown.has(id));
+}
+
+/**
+ * Keeps what still exists: a pick or an open send that left the list leaves with it, and so does
+ * a filter on a request with no send left.
+ */
 function narrowedTo(history: WorkspaceHistory, summaries: HistorySummary[]): WorkspaceHistory {
     const ids = new Set(summaries.map((summary) => summary.id));
+    const filtered = summaries.some((summary) => summary.itemPath === history.filterItemPath);
 
     return {
         ...history,
+        filterItemPath: filtered ? history.filterItemPath : null,
         openId: history.openId !== null && ids.has(history.openId) ? history.openId : null,
         selected: history.selected.filter((id) => ids.has(id)),
         summaries,
@@ -94,7 +114,11 @@ function actionsFor(set: HistoryStoreApi['setState']): HistoryActions {
             set({ ...initialHistorySlice(), ...actions }, true);
         },
         setFilter: (workspaceId, filterItemPath) => {
-            updated(set, workspaceId, (history) => ({ ...history, filterItemPath }));
+            updated(set, workspaceId, (history) => ({
+                ...history,
+                filterItemPath,
+                selected: shownPicks(history, filterItemPath),
+            }));
         },
         setOpen: (workspaceId, openId) => {
             updated(set, workspaceId, (history) => ({ ...history, openId }));

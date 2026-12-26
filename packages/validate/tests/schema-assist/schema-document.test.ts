@@ -39,6 +39,12 @@ describe('a schema document read as it stands', () => {
         expect(declaredTypes(objectAt(document, []))).toEqual(['number', 'object']);
     });
 
+    it('writes a percent sign as the fragment of a reference has to', () => {
+        const document = readSchemaDocument('{"$defs": {"50% off": {}, "a%20b": {}}}');
+
+        expect(referencesOf(document)).toEqual(['#', '#/$defs/50%25 off', '#/$defs/a%2520b']);
+    });
+
     it('says what a reference can reach, and an empty document reaches nothing', () => {
         const document = readSchemaDocument(
             '{"$defs": {"a~b": {"$anchor": "x"}}, "properties": {"p": {"$defs": {"q": {}}}}}',

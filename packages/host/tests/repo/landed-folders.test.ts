@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { knownText, rememberGone } from '../../src/repo/known-texts.js';
+import { notedOnDisk, rememberGone } from '../../src/repo/known-texts.js';
 import {
     forgetLandings,
     isChangedSinceLanded,
@@ -30,7 +30,7 @@ describe('a folder an import added', () => {
         expect(isLanded(repo.root(), FILE)).toBe(true);
         expect(isLanded(repo.root(), 'orders')).toBe(true);
         expect(isLanded(repo.root(), 'orders-2/one.yaml')).toBe(false);
-        expect(knownText(repo.root(), FILE)).toBeUndefined();
+        expect(notedOnDisk(repo.root(), FILE)).toBeUndefined();
         await expect(isChanged()).resolves.toBe(false);
     });
 
@@ -50,7 +50,7 @@ describe('a folder an import added', () => {
         await rm(join(repo.root(), 'orders', 'old'), { recursive: true });
         await expect(isChanged()).resolves.toBe(true);
 
-        rememberGone(repo.root(), 'orders/old');
+        rememberGone(repo.root(), ['orders/old']);
         await expect(isChanged()).resolves.toBe(false);
 
         await mkdir(join(repo.root(), 'orders', 'old'));

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { recordLanding, type Landed } from '../../src/import/record-landing.js';
-import { knownText } from '../../src/repo/known-texts.js';
+import { diskHolds, notedOnDisk } from '../../src/repo/known-texts.js';
 import { isLanded } from '../../src/repo/landed-folders.js';
 import { runtimeOrigin, tempRepo } from '../repo/support/temp-repo.js';
 
@@ -40,9 +40,9 @@ describe('recording what a document left in the origin', () => {
     it('keeps the texts of the places that stood, and of the added ones when they landed', async () => {
         await recorded({ places: [LIST, NEW, OLD].map((each) => join(each)), added: [join(NEW)] });
 
-        expect(knownText(repo.root(), LIST)).toBe('order: []\n');
-        expect(knownText(repo.root(), `${OLD}/list.yaml`)).toBe('name: List\n');
-        expect(knownText(repo.root(), `${NEW}/create.yaml`)).toBeUndefined();
+        expect(diskHolds(repo.root(), LIST, 'order: []\n')).toBe(true);
+        expect(diskHolds(repo.root(), `${OLD}/list.yaml`, 'name: List\n')).toBe(true);
+        expect(notedOnDisk(repo.root(), `${NEW}/create.yaml`)).toBeUndefined();
         expect(isLanded(repo.root(), `${NEW}/create.yaml`)).toBe(true);
         expect(isLanded(repo.root(), `${OLD}/list.yaml`)).toBe(false);
     });

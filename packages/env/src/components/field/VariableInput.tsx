@@ -4,10 +4,10 @@ import {
     caretRectAt,
     type FieldVariant,
     Input,
-    insertPlainText,
     type PasteAround,
     placeCaretAt,
     type PopoverAnchor,
+    rangeOfOffsets,
 } from '@mandor/ui';
 import {
     useRef,
@@ -117,8 +117,10 @@ export function VariableInput({
                 return;
             }
 
-            completeVariable(node, name, caret.atRef.current ?? undefined);
-            onChange(node.textContent);
+            if (!completeVariable(node, name, caret.atRef.current ?? undefined)) {
+                onChange(node.textContent);
+            }
+
             caret.forget();
         },
         scope,
@@ -151,8 +153,9 @@ export function VariableInput({
             return;
         }
 
-        placeCaretAt(node, at);
-        insertPlainText(node, '}}');
+        // Written by hand and not by the browser: a close in the history of the field would be
+        // stepped back and drawn again, and Ctrl+Z would never get past it.
+        rangeOfOffsets(node, at, at).insertNode(document.createTextNode('}}'));
         placeCaretAt(node, at);
         caret.write(at);
         onChange(node.textContent);

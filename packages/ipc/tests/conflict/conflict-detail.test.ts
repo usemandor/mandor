@@ -14,6 +14,7 @@ const ITEM = {
     base: { value: { key: 'Accept', value: 'a' } },
     ours: { value: { key: 'Accept', value: 'b' } },
     theirs: null,
+    stamp: 'a1',
 };
 
 describe('a clash opened with its questions (conflict-detail)', () => {

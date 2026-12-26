@@ -126,6 +126,24 @@ describe('putting a request saved nowhere into the collection', () => {
         expect(requestsStore.getState().pendings[resource]).toBeDefined();
     });
 
+    it('takes back the item it made when it cannot be written, so a retry makes one', async () => {
+        const resource = looseEdited();
+        const remove = vi
+            .spyOn(window.mandor.collections, 'delete')
+            .mockResolvedValue(success(undefined as never));
+
+        vi.spyOn(window.mandor.collections, 'create').mockResolvedValue(success('pedidos/nuevo'));
+        vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(
+            failure('fs-write', 'disk full'),
+        );
+
+        const saved = await saveLooseRequest({ name: 'Listar', parent: 'pedidos', resource });
+
+        expect(saved).toEqual(failure('fs-write', 'disk full'));
+        expect(remove).toHaveBeenCalledWith({ workspaceId: 'local', path: 'pedidos/nuevo' });
+        expect(requestsStore.getState().pendings[resource]).toBeDefined();
+    });
+
     it('answers a fault when the request is no longer in the window', async () => {
         const saved = await saveLooseRequest({
             name: 'Listar',

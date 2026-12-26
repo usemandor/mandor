@@ -53,12 +53,16 @@ export { useCopyText } from './hooks/useCopyText.js';
 export { useMarkedCopy } from './hooks/useMarkedCopy.js';
 export { useFailureToast } from './hooks/useFailureToast.js';
 export { useRepoChanged } from './hooks/useRepoChanged.js';
+export { listenRepoChanges } from './repo/repo-change-feed.js';
 export { useShortcuts } from './hooks/useShortcuts.js';
 export { movedResource } from './resource/resource-move.js';
 export { registerResourceMove } from './resource/resource-move-registry.js';
 export { syncNoticeOf, type SyncNotice } from './sync-notice.js';
 export { createPendingWrites, settlePendingWrites } from './writes/pending-writes.js';
 export { createLatestRead } from './repo/latest-read.js';
+export { createLatestReadPerKey } from './repo/latest-read-per-key.js';
+export { createLatestWorkspaceRead } from './repo/latest-workspace-read.js';
+export { otherWorkspaceIsOpen } from './workspace/other-workspace-is-open.js';
 export { forgetScripts, onScriptsForgotten } from './script/forget-scripts.js';
 export { saveOnClose } from './writes/save-on-close.js';
 export { selectConflictFor, selectConflicts } from './conflicts.slice.js';
@@ -77,6 +81,7 @@ export {
     selectTabs,
 } from './selectors.js';
 export { shellStore, type ShellStore } from './shell-store.js';
+export { allResources, takenTabIds } from './workspace/parked-layouts.js';
 export { revealInSidebar } from './sidebar/reveal-in-sidebar.js';
 export { DEFAULT_SHORTCUTS } from './shortcut/default-shortcuts.js';
 export { isApplePlatform } from './shortcut/apple-platform.js';

@@ -1,7 +1,8 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { success } from '@mandor/ipc';
 import { windowBridge } from '@mandor/ipc/testing';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useRemembered } from '@mandor/ui';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useContext, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +11,7 @@ import { rootErrorOptions } from '../../../src/fault/root-error-options.js';
 import { GroupGridContext } from '../../../src/grid/group-grid-scope.js';
 import { TabProvider } from '../../../src/tab/tab-context.js';
 import { declareTabKindSpec } from '../../../src/testing/tab-kind.js';
+import { panelVisibility } from '../../support/panel-visibility.js';
 
 const state = { broken: false };
 
@@ -26,12 +28,28 @@ function Body() {
     return <p>{`${tab?.tabId ?? '?'} shows ${tab?.resource ?? '?'}`}</p>;
 }
 
+/** A body with something of its own that the reader changes. */
+function Counted() {
+    const [count, setCount] = useRemembered('count', 0);
+
+    return (
+        <button
+            onClick={() => {
+                setCount(count + 1);
+            }}
+            type="button"
+        >{`pressed ${String(count)}`}</button>
+    );
+}
+
+let panel = panelVisibility(true);
+
 function contentFor(resource: string, kind = 'sample', onCloseTab = vi.fn()): ReactNode {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <GroupGridContext value={{ onCloseTab, resources: {} }}>
                 <GroupTabContent
-                    api={{ group: { id: 'group-1' }, id: 'tab-1' }}
+                    api={Object.assign(panel.api, { group: { id: 'group-1' }, id: 'tab-1' })}
                     params={{ kind, resource }}
                 />
             </GroupGridContext>
@@ -44,6 +62,7 @@ function view(node: ReactNode) {
 }
 
 beforeEach(() => {
+    panel = panelVisibility(true);
     state.broken = false;
     windowBridge().log.write = () => Promise.resolve(success({}));
     undo = [
@@ -52,6 +71,13 @@ beforeEach(() => {
             closable: true,
             icon: 'doc',
             id: 'sample',
+            title: (resource) => resource,
+        }),
+        declareTabKindSpec({
+            body: <Counted />,
+            closable: true,
+            icon: 'doc',
+            id: 'counted',
             title: (resource) => resource,
         }),
     ];
@@ -103,5 +129,35 @@ describe('what a group shows for its tab in front', () => {
         rerender(contentFor('mandor://b'));
 
         expect(screen.getByText('tab-1 shows mandor://b')).toBeTruthy();
+    });
+
+    it('draws nothing while its panel is not on screen', () => {
+        panel = panelVisibility(false);
+        view(contentFor('mandor://a'));
+
+        expect(screen.queryByText(/shows/)).toBeNull();
+
+        act(() => {
+            panel.show(true);
+        });
+
+        expect(screen.getByText('tab-1 shows mandor://a')).toBeTruthy();
+    });
+
+    it('gives a body back what it remembered when its panel is shown again', () => {
+        view(contentFor('mandor://a', 'counted'));
+        fireEvent.click(screen.getByRole('button', { name: 'pressed 0' }));
+
+        act(() => {
+            panel.show(false);
+        });
+
+        expect(screen.queryByRole('button')).toBeNull();
+
+        act(() => {
+            panel.show(true);
+        });
+
+        expect(screen.getByRole('button', { name: 'pressed 1' })).toBeTruthy();
     });
 });

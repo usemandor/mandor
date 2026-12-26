@@ -53,7 +53,7 @@ async function holdsChanges(root: string, parts: readonly string[][]): Promise<b
  * match»: a moved item hands over the path it left, which is gone from both once git has
  * already forgotten it. Those paths have nothing to commit and leave the list.
  */
-async function livePaths(root: string, paths: readonly string[]): Promise<string[]> {
+export async function livePaths(root: string, paths: readonly string[]): Promise<string[]> {
     const present = await Promise.all(paths.map((path) => onDisk(join(root, path))));
     const gone = paths.filter((_, index) => present[index] !== true);
     const tracked = await trackedPlaces(root, gone);

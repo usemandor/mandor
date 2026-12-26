@@ -51,6 +51,12 @@ describe('console of the guest', () => {
         ['a function', '(function named() {})', 'function named() {}'],
         ['an error', 'new TypeError("bad")', 'TypeError: bad'],
         ['an object with toJSON', '{ toJSON() { return "json"; } }', '"json"'],
+        ['a Map by its entries', 'new Map([["a", 1]])', '[["a",1]]'],
+        ['a Set by its items', 'new Set([1, "b"])', '[1,"b"]'],
+        ['a regex by its text', '/a+/g', '/a+/g'],
+        ['an object with a big integer', '{ n: 1n }', '{"n":1}'],
+        ['a big integer past what a number holds', '[9007199254740993n]', '["9007199254740993"]'],
+        ['what is nested in them', '{ m: new Map([[1n, new Set([/x/])]]) }', '{"m":[[1,["/x/"]]]}'],
     ])('shows %s', async (_name, source, text) => {
         expect(await line(source)).toBe(text);
     });
@@ -59,13 +65,16 @@ describe('console of the guest', () => {
         expect(await line('(() => { const a = { n: 1 }; a.self = a; return a; })()')).toBe(
             '{"n":1,"self":"[Circular]"}',
         );
+        expect(await line('(() => { const m = new Map(); return m.set("me", m); })()')).toBe(
+            '[["me","[Circular]"]]',
+        );
         expect(await line('(() => { const a = { n: 1 }; return [a, a, { a }]; })()')).toBe(
             '[{"n":1},{"n":1},{"a":{"n":1}}]',
         );
     });
 
     it('shows an object that cannot become JSON by its text, and one with no text as unprintable', async () => {
-        expect(await line('{ n: 1n }')).toBe('[object Object]');
+        expect(await line('{ toJSON() { throw 1; } }')).toBe('[object Object]');
         expect(await line('{ toJSON() { throw 1; }, toString() { throw 2; } }')).toBe(
             '[unprintable]',
         );

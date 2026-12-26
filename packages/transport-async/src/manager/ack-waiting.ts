@@ -1,6 +1,7 @@
 import type { AsyncClientSend } from '../client/async-client.js';
+import { emitsNothing } from '../client/socketio-payload.js';
 import type { SendConnectionRequest } from './connection-requests.js';
-import { recordOf, type ActivityRecord } from '../activity/activity-record.js';
+import { recordOf, withArgs, type ActivityRecord } from '../activity/activity-record.js';
 
 import type { LiveConnection } from './live-connection.js';
 
@@ -13,8 +14,13 @@ export const EXPIRED_ACKS_KEPT = 64;
  */
 export type AckBook = Pick<LiveConnection, 'acks' | 'ackSeq' | 'expiredAcks'> & {
     batcher: Pick<LiveConnection['batcher'], 'record'>;
-    request: Pick<LiveConnection['request'], 'connectionId'>;
+    request: Pick<LiveConnection['request'], 'connectionId' | 'transport'>;
 };
+
+/** The whole milliseconds gone by since a reading of `performance.now()`. */
+function since(at: number): number {
+    return Math.round(performance.now() - at);
+}
 
 /**
  * Names one emission that asks for an answer: the record the timeline gets, and what the client
@@ -25,13 +31,17 @@ export function emissionOf(
     connection: AckBook,
     request: SendConnectionRequest,
 ): { record: ActivityRecord; send: AsyncClientSend } {
-    const out: ActivityRecord = {
-        ...recordOf('out', request.data, request.origin, request.event),
-        ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
-    };
-
     // The record stays the text that was written; only the client learns what it spells.
     const mark = request.json === true ? { json: true } : {};
+    // An event that left with no argument reads as one that arrived with none.
+    const bare = connection.request.transport === 'socketio' && emitsNothing(request.data, mark);
+    const out: ActivityRecord = {
+        ...withArgs(
+            recordOf('out', request.data, request.origin, request.event),
+            bare ? 0 : undefined,
+        ),
+        ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
+    };
 
     if (request.expectAck === undefined) {
         return { record: out, send: { event: request.event, ...mark } };
@@ -60,13 +70,14 @@ export function armAck(connection: AckBook, send: AsyncClientSend): void {
     }
 
     const { id, timeoutMs } = send.ack;
-    const at = Date.now();
+    // The clock that only goes forward: the one of the machine may be set back meanwhile.
+    const at = performance.now();
     const timer = setTimeout(() => {
         connection.acks.delete(id);
         rememberExpired(connection, id, at);
         connection.batcher.record({
             ...recordOf('in', '', undefined, send.event),
-            elapsedMs: Date.now() - at,
+            elapsedMs: since(at),
             replyTo: id,
             timedOut: true,
         });
@@ -129,7 +140,7 @@ function timingOf(
 
     connection.expiredAcks.delete(replyTo);
 
-    return { elapsedMs: Date.now() - expiredAt, lateReply: true };
+    return { elapsedMs: since(expiredAt), lateReply: true };
 }
 
 /** Closes the wait an answer came for, and answers how long it took. */
@@ -143,7 +154,7 @@ export function settleAck(connection: Pick<AckBook, 'acks'>, replyTo: string): n
     clearTimeout(waiting.timer);
     connection.acks.delete(replyTo);
 
-    return Date.now() - waiting.at;
+    return since(waiting.at);
 }
 
 /** Forgets every wait of a connection that is going away or being replaced, and the late ones too. */

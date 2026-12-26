@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ClientTls } from '../../src/client/client-network.js';
+import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import { watchWsClient } from '../support/ws-client-watch.js';
 import { startEchoServer } from '../support/echo-server.js';
 import {
@@ -11,6 +12,7 @@ import {
     type Closable,
 } from '../support/network-servers.js';
 import { startSocksProxy } from '../support/socks-proxy.js';
+import { knowingNoName } from '../support/unknown-names.js';
 
 const opened: Closable[] = [];
 
@@ -167,6 +169,76 @@ describe('the network a websocket dials through', () => {
             expect(watched.states).toContain('closed');
             expect(await silent.held()).toBe(0);
         });
+        watched.client.dispose();
+    });
+
+    /** As real servers fail them: neither error names its cause the way a system call does. */
+    it('says why for TLS at a plain port and for a SOCKS proxy nobody listens at', async () => {
+        const server = await started(startEchoServer());
+        const plain = watchWsClient(server.url.replace('ws://', 'wss://'));
+        const proxied = watchWsClient(server.url, { proxy: { url: 'socks5://127.0.0.1:1' } });
+
+        plain.client.open();
+        proxied.client.open();
+
+        await vi.waitFor(() => {
+            expect(plain.errors.map(socketFailureReasonOf)).toEqual(['tls']);
+            expect(proxied.errors.map(socketFailureReasonOf)).toEqual(['refused']);
+        });
+        plain.client.dispose();
+        proxied.client.dispose();
+    });
+});
+
+describe('a websocket to a name of this machine', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    /** The system of Windows knows no name under `.localhost`: the resolver here knows none. */
+    it('reaches it without asking the system, on the family the server listens on', async () => {
+        const server = await started(startEchoServer());
+
+        knowingNoName();
+
+        const watched = watchWsClient(server.url.replace('127.0.0.1', 'api.localhost'));
+
+        watched.client.open();
+        await watched.opened;
+
+        expect(server.lastHeaders()['host']).toMatch(/^api\.localhost:/u);
+        watched.client.dispose();
+    });
+});
+
+describe('a websocket whose subprotocols are written as a header', () => {
+    /** `ws` refuses the choice of a server as one nobody asked for when only a header asked. */
+    it.each(['Sec-WebSocket-Protocol', 'sec-websocket-protocol'])(
+        'offers those of %s, and opens with the one the server picks',
+        async (name) => {
+            const server = await started(startEchoServer());
+            const watched = watchWsClient(server.url, { headers: { [name]: 'chat, otro' } });
+
+            watched.client.open();
+            await watched.opened;
+
+            expect(watched.client.protocol).toBe('chat');
+            expect(server.lastHeaders()['sec-websocket-protocol']).toBe('chat,otro');
+            watched.client.dispose();
+        },
+    );
+
+    it('joins them to the ones of the connection, each once', async () => {
+        const server = await started(startEchoServer());
+        const watched = watchWsClient(server.url, {
+            headers: { 'Sec-WebSocket-Protocol': 'x, chat' },
+            subprotocols: ['chat', 'chat'],
+        });
+
+        watched.client.open();
+        await watched.opened;
+
+        expect(server.lastHeaders()['sec-websocket-protocol']).toBe('chat,x');
         watched.client.dispose();
     });
 });

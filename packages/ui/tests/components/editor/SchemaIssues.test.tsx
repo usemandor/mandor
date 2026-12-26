@@ -98,6 +98,24 @@ describe('the rules a value breaks, docked under what they are written around', 
         expect(row).toHaveAttribute('aria-selected', 'true');
     });
 
+    /** A payload of thousands of members breaks thousands of rules: the dock draws a screenful. */
+    it('draws only the rows on screen of a long list of problems', () => {
+        const many = Array.from({ length: 2000 }, (_each, index) => ({
+            keyword: 'required',
+            message: `required property 'p${String(index)}' is missing`,
+            params: { property: `p${String(index)}` },
+            path: '',
+            schemaPath: '/required',
+        }));
+
+        dock(many);
+
+        expect(screen.getAllByRole('option').length).toBeLessThan(60);
+        expect(
+            screen.getByRole('option', { name: "required property 'p0' is missing" }),
+        ).toBeInTheDocument();
+    });
+
     it('docks nothing for a value that keeps every rule, and keeps what it is written around', () => {
         dock([]);
 

@@ -14,6 +14,7 @@ describe('the environment state a window starts with', () => {
             globals: [],
             readWorkspaceId: null,
             scriptVariables: {},
+            secretWrites: 0,
             typedChains: {},
         });
     });

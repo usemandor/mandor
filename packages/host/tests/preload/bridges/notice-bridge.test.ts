@@ -16,6 +16,14 @@ describe('the notice bridge of the preload', () => {
         expect(ipc.calls).toEqual([[CHANNELS.noticeList, undefined]]);
     });
 
+    it('says what it heard on the channel that carries its name', async () => {
+        const ipc = spyBridgeIpc();
+
+        await createNoticeBridge(createBridgeCall(ipc), ipc).heard(3);
+
+        expect(ipc.calls).toEqual([[CHANNELS.noticeHeard, { id: 3 }]]);
+    });
+
     it('delivers a validated push and stops at the unsubscribe', () => {
         const ipc = spyBridgeIpc();
         const seen: unknown[] = [];

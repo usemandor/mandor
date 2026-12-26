@@ -1,4 +1,5 @@
 import type { ResourceIndex } from '../resource/resource-index.js';
+import { movedResource } from '../resource/resource-move.js';
 
 /**
  * Where the section of a strip inside a resource is kept: beside the section of the resource,
@@ -33,4 +34,23 @@ export function openSections(
     }
 
     return kept;
+}
+
+/**
+ * The sections once `from` has been renamed to `to`: what moved keeps its own and those of its
+ * strips under its new address.
+ */
+export function movedSections(
+    sections: Record<string, string>,
+    from: string,
+    to: string,
+): Record<string, string> {
+    return Object.fromEntries(
+        Object.entries(sections).map(([key, section]) => {
+            const owner = ownerOf(key);
+            const strip = key.slice(owner.length);
+
+            return [`${movedResource(owner, from, to)}${strip}`, section];
+        }),
+    );
 }

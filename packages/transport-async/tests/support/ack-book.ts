@@ -13,7 +13,7 @@ export function ackBookOf(): { connection: AckBook; recorded: unknown[] } {
             },
         },
         ackSeq: 0,
-        request: { connectionId: 'gateway' },
+        request: { connectionId: 'gateway', transport: 'socketio' },
     };
 
     return { connection, recorded };

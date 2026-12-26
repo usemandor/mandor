@@ -39,6 +39,16 @@ async function sendPrivate(text: string): Promise<void> {
     await fetchRemote(mine, { url: urlOf(repo) });
 }
 
+/** The other machine puts a path into its commit under a name no folder of its own has. */
+async function sendAsNamed(path: string): Promise<void> {
+    const blob = await run(['hash-object', '-w', '--', 'mandor.yaml'], repo.root);
+
+    await run(['update-index', '--add', '--cacheinfo', `100644,${blob.trim()},${path}`], repo.root);
+    await run(['commit', '-q', '-m', 'send a private file'], repo.root);
+    await run(['push', '-q'], repo.root);
+    await fetchRemote(mine, { url: urlOf(repo) });
+}
+
 function heldHere(): Promise<string | null> {
     return readFile(join(mine, COOKIES), 'utf8').catch(() => null);
 }
@@ -90,6 +100,40 @@ describe('the private files of this copy, across a move from the origin', () => 
         expect(await run(['ls-files', '--', '.mandor'], mine)).toBe('');
         expect(await run(['log', '-1', '--pretty=%s'], mine)).toBe('untrack private files');
         expect(await heldHere()).toBe('theirs\n');
+    });
+
+    /** Windows and macOS would lay this over the private directory: the name is the same there. */
+    it('takes away, and out of the index, a private file the origin named in another case', async () => {
+        const planted = '.MANDOR/conflicts/0123456789abcdef.json';
+
+        await sendAsNamed(planted);
+
+        const aside = await setPrivateAside(mine);
+
+        await fastForward(mine);
+        await restorePrivate(mine, aside);
+
+        expect([...aside.keys()]).toEqual([planted]);
+        await expect(readFile(join(mine, planted))).rejects.toThrow('ENOENT');
+        await expect(untrackPrivate(mine, 'untrack private files')).resolves.toBe(true);
+        expect(await run(['ls-files'], mine)).not.toContain('conflicts');
+    });
+
+    /** Windows answers to it as the private directory: a new file there is created inside. */
+    it('takes away a private file the origin named by the short name of the directory', async () => {
+        const planted = 'MANDOR~1/conflicts/0123456789abcdef.json';
+
+        await sendAsNamed(planted);
+
+        const aside = await setPrivateAside(mine);
+
+        await fastForward(mine);
+        await restorePrivate(mine, aside);
+
+        expect([...aside.keys()]).toEqual([planted]);
+        await expect(readFile(join(mine, planted))).rejects.toThrow('ENOENT');
+        await expect(untrackPrivate(mine, 'untrack private files')).resolves.toBe(true);
+        expect(await run(['ls-files'], mine)).not.toContain('conflicts');
     });
 
     it('commits nothing when the index holds no private file', async () => {

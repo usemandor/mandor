@@ -4,6 +4,7 @@ import { REQUEST_ITEM_KIND, type RequestExample } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { describe, expect, it, vi } from 'vitest';
 
+import { saveExample } from '../../../../src/renderer/features/requests/lib/example-draft-write.js';
 import { moveExample } from '../../../../src/renderer/features/requests/lib/move-example.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 
@@ -37,6 +38,35 @@ function files(byPath: Readonly<Record<string, RequestExample[]>>) {
     );
 }
 
+/** Two files that keep what was written to them, every call taking a turn, as the disk does. */
+function disk(byPath: Readonly<Record<string, RequestExample[]>>) {
+    const held = new Map(Object.entries(byPath));
+
+    vi.spyOn(window.mandor.collections, 'readItem').mockImplementation(async ({ path }) => {
+        const seen = held.get(path) ?? [];
+
+        await Promise.resolve();
+
+        return success({
+            examples: seen,
+            kind: REQUEST_ITEM_KIND,
+            method: 'GET',
+            name: path,
+            url: '',
+        });
+    });
+    vi.spyOn(window.mandor.collections, 'writeItem').mockImplementation(async (request) => {
+        const { fields, path } = request as WriteArgument;
+
+        await Promise.resolve();
+        held.set(path, fields?.examples ?? []);
+
+        return success({});
+    });
+
+    return (path: string) => held.get(path) ?? [];
+}
+
 function writes() {
     return vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(success({}));
 }
@@ -66,6 +96,32 @@ describe('an example carried to another request (moveExample)', () => {
         const landed = writeItem.mock.calls[0]?.[0] as WriteArgument;
 
         expect(landed.fields?.examples?.[0]).toEqual(EXAMPLE);
+    });
+
+    it('keeps both of two examples carried at once', async () => {
+        const held = disk({ crear: [EXAMPLE, OTHER], listar: [] });
+
+        await Promise.all([
+            moveExample(CREATED, TO),
+            moveExample(exampleResource('Local', 'local', 'crear', 'Roto'), TO),
+        ]);
+
+        expect(held('crear')).toEqual([]);
+        expect(held('listar').map((each) => each.name)).toEqual(['Creado', 'Roto']);
+    });
+
+    /** The move reads the example in its turn, so it carries what was saved just before it. */
+    it('carries what a save asked for just before it wrote', async () => {
+        const held = disk({ crear: [EXAMPLE], listar: [] });
+
+        requestsStore.getState().setExampleDraft(CREATED, {
+            example: { ...EXAMPLE, body: '[1]' },
+        });
+
+        await Promise.all([saveExample(CREATED), moveExample(CREATED, TO)]);
+
+        expect(held('crear')).toEqual([]);
+        expect(held('listar').map((each) => each.body)).toEqual(['[1]']);
     });
 
     it('takes a free name when the destination already wears it', async () => {
@@ -115,12 +171,12 @@ describe('an example carried to another request (moveExample)', () => {
         expect(writeItem).not.toHaveBeenCalled();
     });
 
-    it('does nothing onto its own request, or when it is no longer there', async () => {
+    it('does nothing onto its own request, and says when it is no longer there', async () => {
         files({ crear: [OTHER], listar: [] });
         const writeItem = writes();
 
         await expect(moveExample(CREATED, FROM)).resolves.toBeNull();
-        await expect(moveExample(CREATED, TO)).resolves.toBeNull();
+        await expect(moveExample(CREATED, TO)).resolves.toBe('not-found');
         await expect(moveExample('not a resource', TO)).resolves.toBeNull();
         expect(writeItem).not.toHaveBeenCalled();
     });

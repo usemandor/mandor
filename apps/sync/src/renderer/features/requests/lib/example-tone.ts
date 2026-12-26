@@ -1,3 +1,5 @@
+import { httpStatusSchema } from '@mandor/schema';
+
 import { statusFamilyOf, type StatusFamily } from '../../../response/lib/format-response.js';
 import { STATUS_TINT, STATUS_TONE } from '../../../response/lib/status-tone.js';
 
@@ -8,7 +10,7 @@ const NO_CODE_TINT = 'bg-surface-control';
 function familyOf(code: string | undefined): StatusFamily | null {
     const status = Number(code);
 
-    if (code === undefined || !Number.isInteger(status) || status < 100 || status > 599) {
+    if (!httpStatusSchema.safeParse(status).success) {
         return null;
     }
 

@@ -6,6 +6,8 @@ import {
     type RequestBodyType,
 } from '@mandor/schema';
 
+import type { BodyFamily } from '../../requests.slice.js';
+
 /** The editor each kind of text body speaks. */
 export const LANGUAGE_OF_BODY: Readonly<
     Record<'json' | 'text' | 'xml', 'jsonc' | 'plaintext' | 'xml'>
@@ -13,6 +15,16 @@ export const LANGUAGE_OF_BODY: Readonly<
     json: 'jsonc',
     text: 'plaintext',
     xml: 'xml',
+};
+
+export const FAMILY_OF_BODY: Readonly<Record<RequestBodyType, BodyFamily>> = {
+    binary: 'binary',
+    form: 'form',
+    json: 'text',
+    none: 'none',
+    text: 'text',
+    urlencoded: 'urlencoded',
+    xml: 'text',
 };
 
 /** A fresh body each time: the fields of a form are not shared between two requests. */
@@ -40,17 +52,31 @@ function isTextBody(body: RequestBody): body is TextBody {
 
 /**
  * The body a request holds once its kind changes. A change among the text kinds keeps what was
- * written, because the text is the same; any other change starts the new kind empty, because the
- * fields of a form and the file of a binary are not a text to carry over.
+ * written, because the text is the same. Any other change brings back what was set aside of the
+ * family it enters, and starts empty without it: the fields of a form and the file of a binary are
+ * not a text to carry over.
  */
-export function bodyAfterKindChange(body: RequestBody, type: RequestBodyType): RequestBody {
+export function bodyAfterKindChange(
+    body: RequestBody,
+    type: RequestBodyType,
+    aside?: RequestBody,
+): RequestBody {
     const empty = emptyBodyOf(type);
 
     if (isTextBody(body) && isTextBody(empty)) {
         return { ...empty, content: body.content };
     }
 
-    return empty;
+    if (aside === undefined) {
+        return empty;
+    }
+
+    // A text set aside under one kind is read as the one now asked for.
+    if (isTextBody(aside) && isTextBody(empty)) {
+        return { ...aside, type: empty.type };
+    }
+
+    return aside;
 }
 
 /** The keys the words of the picker answer with, one per kind the request keeps. */

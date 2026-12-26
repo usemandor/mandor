@@ -1,4 +1,6 @@
+import { collectionStore } from '@mandor/collections';
 import { failure, success } from '@mandor/ipc';
+import type { CollectionNode } from '@mandor/schema';
 import { selectTabs, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +11,7 @@ import { HistoryToolbar } from '../../../../src/renderer/features/history/compon
 import { historyStore } from '../../../../src/renderer/features/history/history-store.js';
 import { selectHistoryFor } from '../../../../src/renderer/features/history/select-history-for.js';
 import { AppProviders } from '../../support/app-providers.js';
-import { ID_A, ID_B, summaryOf } from '../../support/history-fixture.js';
+import { ID_A, ID_B, ID_C, summaryOf } from '../../support/history-fixture.js';
 
 const WS = 'demo';
 
@@ -140,5 +142,77 @@ describe('the question before a delete', () => {
         });
 
         expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+});
+
+describe('the requests the history can be narrowed to', () => {
+    function request(path: string, name: string): CollectionNode {
+        return { kind: 'item', itemKind: 'request', name, path, tags: [] };
+    }
+
+    function folder(path: string, name: string, children: CollectionNode[]): CollectionNode {
+        return { kind: 'folder', name, path, children };
+    }
+
+    function offered(): (string | null)[] {
+        drawToolbar();
+        fireEvent.keyDown(screen.getByRole('combobox', { name: 'Request' }), {
+            code: 'ArrowDown',
+            key: 'ArrowDown',
+        });
+
+        return screen.getAllByRole('option').map((option) => option.textContent);
+    }
+
+    beforeEach(() => {
+        collectionStore.getState().setNodes(
+            [
+                {
+                    kind: 'collection',
+                    name: 'Shop',
+                    path: 'c1',
+                    children: [
+                        folder('c1/f1', 'Orders', [request('c1/f1/r1', 'List')]),
+                        folder('c1/f2', 'Users', [request('c1/f2/r2', 'List')]),
+                        request('c1/r3', 'Ping'),
+                    ],
+                },
+            ],
+            WS,
+        );
+    });
+
+    it('are called by the name on the tree, with the folder of two named alike', () => {
+        historyStore
+            .getState()
+            .setSummaries(WS, [
+                summaryOf(ID_A, { itemPath: 'c1/f1/r1' }),
+                summaryOf(ID_B, { itemPath: 'c1/f2/r2' }),
+                summaryOf(ID_C, { itemPath: 'c1/r3' }),
+            ]);
+
+        expect(offered()).toEqual(['All requests', 'Orders / List', 'Users / List', 'Ping']);
+    });
+
+    it('are called by the method and address of their last send once they are deleted', () => {
+        historyStore.getState().setSummaries(WS, [
+            summaryOf(ID_A, {
+                itemPath: 'c1/gone',
+                method: 'POST',
+                url: 'http://localhost/new',
+            }),
+            summaryOf(ID_B, { itemPath: 'c1/gone', url: 'http://localhost/old' }),
+        ]);
+
+        expect(offered()).toEqual(['All requests', 'POST http://localhost/new']);
+    });
+
+    it('still narrow the list by the request they name', () => {
+        historyStore.getState().setSummaries(WS, [summaryOf(ID_A, { itemPath: 'c1/r3' })]);
+        offered();
+
+        fireEvent.click(screen.getByRole('option', { name: 'Ping' }));
+
+        expect(selectHistoryFor(WS)(historyStore.getState()).filterItemPath).toBe('c1/r3');
     });
 });

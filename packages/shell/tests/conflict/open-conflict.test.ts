@@ -56,6 +56,17 @@ describe('showing a clash from where it was noticed (open-conflict)', () => {
         expect(selectResourceOfTab(shellStore.getState(), 'nothing')).toBeNull();
     });
 
+    /** The globals belong to no workspace: their clash opens where the window is. */
+    it('opens the clash of the globals in the workspace the window is on', () => {
+        shellStore.setState({ activeWorkspaceId: 'billing' });
+
+        openConflict({ ...CLASH, entity: { area: 'globals' } });
+
+        expect(selectResourceOfTab(shellStore.getState(), conflictTabId(CLASH.id))).toBe(
+            conflictResource('team', 'billing', CLASH.id),
+        );
+    });
+
     it('opens nothing for a clash that names no workspace', () => {
         openConflict({ ...CLASH, entity: { area: 'repo' } });
 

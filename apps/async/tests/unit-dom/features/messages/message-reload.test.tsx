@@ -12,7 +12,7 @@ import {
     flushPendingMessageWrite,
     scheduleMessageWrite,
 } from '../../../../src/renderer/features/messages/lib/pending-message-write.js';
-import { reloadMessage } from '../../../../src/renderer/features/messages/lib/reload-message.js';
+import { reloadMessage } from '../../../../src/renderer/features/messages/lib/load-message.js';
 import { messagesStore } from '../../../../src/renderer/features/messages/messages-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 
@@ -28,6 +28,26 @@ let calls: string[];
 
 function onDisk(payload: string): unknown {
     return success({ kind: 'message', name: 'saludo', payload });
+}
+
+function onScreen(payload: string): typeof TYPED {
+    return { ...TYPED, payload };
+}
+
+/** Reads that answer with a text when the test says, in the order they were asked. */
+function gatedReads(): ((payload: string) => void)[] {
+    const gates: ((payload: string) => void)[] = [];
+
+    vi.mocked(asyncBridge.collections.readItem).mockImplementation(
+        () =>
+            new Promise((resolve) => {
+                gates.push((payload) => {
+                    resolve(onDisk(payload) as never);
+                });
+            }),
+    );
+
+    return gates;
 }
 
 beforeEach(() => {
@@ -75,6 +95,46 @@ describe('reading a message again because its file changed on disk', () => {
 
         expect(calls).toEqual(['write', 'read']);
         expect(messagesStore.getState().messages[RESOURCE]).not.toEqual(TYPED);
+    });
+
+    it('drops a read that answers after something was typed', async () => {
+        const gates = gatedReads();
+
+        messagesStore.getState().setMessage(RESOURCE, onScreen('antes'));
+
+        const reread = reloadMessage(RESOURCE);
+
+        await vi.waitFor(() => {
+            expect(gates).toHaveLength(1);
+        });
+        scheduleMessageWrite(RESOURCE, TYPED, () => undefined);
+        gates[0]?.('del disco');
+        await reread;
+
+        expect(messagesStore.getState().messages[RESOURCE]).toEqual(TYPED);
+    });
+
+    it.each([
+        ['the earlier one first', [0, 1]],
+        ['the later one first', [1, 0]],
+    ])('paints the read asked for last, with %s to answer', async (_case, order) => {
+        const gates = gatedReads();
+        const answers = ['uno', 'dos'];
+
+        messagesStore.getState().setMessage(RESOURCE, onScreen('antes'));
+
+        const rereads = [reloadMessage(RESOURCE), reloadMessage(RESOURCE)];
+
+        await vi.waitFor(() => {
+            expect(gates).toHaveLength(2);
+        });
+
+        for (const index of order) {
+            gates[index]?.(answers[index] ?? '');
+            await rereads[index];
+        }
+
+        expect(messagesStore.getState().messages[RESOURCE]?.payload).toBe('dos');
     });
 
     it('keeps what the window shows when the file cannot be read', async () => {

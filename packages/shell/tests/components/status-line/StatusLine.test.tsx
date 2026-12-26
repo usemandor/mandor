@@ -96,6 +96,16 @@ describe('the line of status', () => {
         expect(shellStore.getState().panels.sidebarWidth).toBe(SIDEBAR_WIDTH.default);
     });
 
+    it('gives the lateral back the width it had before it was hidden', () => {
+        shellStore.getState().setPanels({ sidebarWidth: 320 });
+        draw();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Ocultar barra lateral' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Mostrar barra lateral' }));
+
+        expect(shellStore.getState().panels.sidebarWidth).toBe(320);
+    });
+
     /** The line does not know the pieces; whoever declares one is drawn after the status text. */
     it('draws the declared items to the right of the status, in their order', () => {
         render(

@@ -3,7 +3,7 @@ import { Card } from '@mandor/ui';
 
 import { DOCS_SECTION_ID } from './components/sidebar/DocsSection.js';
 import { DocTab } from './components/tab/DocTab.js';
-import { docTabTitle, releaseDoc, subscribeDocTitles } from './doc-tab-kinds.js';
+import { closeDocTab, docTabTitle, releaseDoc, subscribeDocTitles } from './doc-tab-kinds.js';
 
 /**
  * The doc tab kind. The title lives in the list of the workspace, not in the resource, so the tab
@@ -13,6 +13,7 @@ export function DocTabKind() {
     return (
         <TabKind
             closable
+            closed={closeDocTab}
             icon="doc"
             id="doc"
             release={releaseDoc}

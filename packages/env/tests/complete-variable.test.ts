@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { caretOffsetIn } from '@mandor/ui';
 
@@ -6,6 +6,7 @@ import { completeVariable } from '../src/lib/complete-variable.js';
 
 afterEach(() => {
     document.body.replaceChildren();
+    Reflect.deleteProperty(document, 'execCommand');
 });
 
 function field(text: string): HTMLSpanElement {
@@ -34,6 +35,18 @@ describe('closing the variable being written', () => {
         expect(caretOffsetIn(node)).toBe(node.textContent.length);
     });
 
+    /** Written by the browser, the completion is a step Ctrl+Z takes back. */
+    it('writes the token through the browser, over the open braces', () => {
+        const node = field('wss://{{ho');
+        const execCommand = vi.fn(() => true);
+
+        Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
+
+        expect(completeVariable(node, 'host')).toBe(true);
+        expect(execCommand).toHaveBeenCalledWith('insertText', false, '{{host}}');
+        expect(document.getSelection()?.toString()).toBe('{{ho');
+    });
+
     it('does nothing when no opening waits', () => {
         const node = field('wss://plain');
 
@@ -59,5 +72,22 @@ describe('closing the variable being written', () => {
 
         expect(node.textContent).toBe('{{deviceType}}');
         expect(caretOffsetIn(node)).toBe(14);
+    });
+
+    it('swaps the whole variable when the caret stands inside a written one', () => {
+        const node = field('{{abase_url}}/path');
+
+        completeVariable(node, 'api', 3);
+
+        expect(node.textContent).toBe('{{api}}/path');
+        expect(caretOffsetIn(node)).toBe(7);
+    });
+
+    it('keeps what follows when the nearest close belongs to something else', () => {
+        const node = field('{{a and {{host}}');
+
+        completeVariable(node, 'api', 3);
+
+        expect(node.textContent).toBe('{{api}} and {{host}}');
     });
 });

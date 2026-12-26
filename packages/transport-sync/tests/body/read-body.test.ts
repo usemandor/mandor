@@ -221,9 +221,11 @@ describe('BodyReader', () => {
         const whole = gzipSync(Buffer.alloc(100_000, 0x64));
         const reader = BodyReader.start(['gzip'], port(spill, 10));
 
-        reader.onWireChunk(whole.subarray(0, -8));
+        // The checksum of the trailer, wrong: the body decodes whole and only then fails.
+        whole.writeUInt32LE(0, whole.length - 8);
+        reader.onWireChunk(whole);
 
-        await expect(reader.finish()).rejects.toThrow();
+        await expect(reader.finish()).rejects.toThrow('incorrect data check');
         expect(spill.written().length).toBeGreaterThan(0);
         expect(spill.aborted()).toBe(true);
     });

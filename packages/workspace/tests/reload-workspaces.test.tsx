@@ -1,6 +1,7 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { success, type ListedWorkspace } from '@mandor/ipc';
+import { leavesOf, success, type ListedWorkspace } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
+import { formatResourceUri } from '@mandor/schema';
 import { bridge, shellStore } from '@mandor/shell';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -23,6 +24,23 @@ const ORDERS = {
     contents: null,
     modifiedAt: null,
 } as const;
+
+function open(id: string, workspace: string): void {
+    const state = shellStore.getState();
+    const resource = formatResourceUri({
+        scope: 'workspace',
+        repo: 'local',
+        workspace,
+        kind: 'item',
+        path: 'a.yaml',
+    });
+
+    state.openTab(state.activeGroupId, { id, kind: 'item', resource });
+}
+
+function openIds(): string[] {
+    return leavesOf(shellStore.getState().grid).flatMap((leaf) => leaf.tabs.map((tab) => tab.id));
+}
 
 function Wrapper({ children }: { children: ReactNode }) {
     return <MessagesProvider preferences={{ language: 'en' }}>{children}</MessagesProvider>;
@@ -55,6 +73,24 @@ describe('reading the workspaces again because the repository changed on disk', 
         await reloadWorkspaces();
 
         expect(shellStore.getState().activeWorkspaceId).toBe('orders');
+    });
+
+    /** Changes brought from elsewhere can take a whole workspace with them. */
+    it('closes what was open of a workspace the disk no longer has', async () => {
+        open('gone', 'events');
+        vi.mocked(bridge.workspace.list).mockResolvedValue(success([ORDERS]));
+
+        await reloadWorkspaces();
+
+        expect(openIds()).toEqual([]);
+    });
+
+    it('is left without a workspace when none is left', async () => {
+        vi.mocked(bridge.workspace.list).mockResolvedValue(success([]));
+
+        await reloadWorkspaces();
+
+        expect(shellStore.getState().activeWorkspaceId).toBeNull();
     });
 
     it('keeps the list it has when the disk cannot be read', async () => {

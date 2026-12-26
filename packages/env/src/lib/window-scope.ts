@@ -27,7 +27,7 @@ export function windowScope(
 
     return composeScope({
         script: Object.fromEntries(scriptVariables.map(({ name, preview }) => [name, preview])),
-        scriptSecret: markedSecretNames([...(environment?.variables ?? []), ...globals]),
+        markedSecret: markedSecretNames([...(environment?.variables ?? []), ...globals]),
         chain: chainValues(chain),
         environment: Object.fromEntries(declared.map(({ name, value }) => [name, value])),
         secret: markedSecretNames(declared),

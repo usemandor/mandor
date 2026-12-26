@@ -48,6 +48,12 @@ describe('the hosts a pattern of the settings names', () => {
         expect(matches('[::1]:4000', 'http://[::1]:3000')).toBe(false);
     });
 
+    it('reads an IPv6 address written without brackets as a whole address, with no port', () => {
+        expect(matches('::1', 'http://[::1]:3000')).toBe(true);
+        expect(matches('FE80::A', 'http://[fe80::a]')).toBe(true);
+        expect(matches('::1', 'http://[::2]:3000')).toBe(false);
+    });
+
     it('ignores the blanks around a pattern', () => {
         expect(matches('  api.test ', 'https://api.test')).toBe(true);
     });

@@ -8,18 +8,15 @@ import type {
 } from '@mandor/schema';
 import { FormRow, Select } from '@mandor/ui';
 
-import {
-    ALL_SCHEMES,
-    asksForToken,
-    AUTH_KINDS,
-    offeredKinds,
-    shownKind,
-} from '../../lib/auth-kinds.js';
+import { useAuthAsides } from '../../hooks/useAuthAsides.js';
+import { ALL_SCHEMES, asksForToken, offeredKinds, shownKind } from '../../lib/auth-kinds.js';
 import { AuthDescription } from './AuthDescription.js';
 import { SchemeFields } from './AuthSchemeFields.js';
 import { TokenStatus } from './TokenStatus.js';
 
 type AuthEditorProps = {
+    /** Names the level among all the others: what was written under each type stays with it. */
+    level: string;
     /** The auth this level carries. Undefined says it inherits, and it is the same as absent. */
     value: AuthConfig | undefined;
     onChange: (auth: AuthConfig | undefined) => void;
@@ -46,6 +43,7 @@ type AuthEditorProps = {
  * ones few readers touch folded under «advanced». The scheme changes; the column stays.
  */
 export function AuthEditor({
+    level,
     value,
     onChange,
     placements,
@@ -60,14 +58,7 @@ export function AuthEditor({
     const messages = useMessages('auth');
     const kind = shownKind(value, inheritable);
     const kinds = offeredKinds(schemes, inheritable, kind);
-
-    function choose(next: string): void {
-        const chosen = AUTH_KINDS.find((entry) => entry.kind === next);
-
-        if (chosen !== undefined) {
-            onChange(chosen.start(placements));
-        }
-    }
+    const choose = useAuthAsides({ level, value, onChange, placements });
 
     return (
         <div className="flex min-w-0 max-w-form flex-col gap-gap-section" data-part="auth-editor">

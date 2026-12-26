@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { linesOfVariables, variablesOfLines } from '../components/key-value/environment-lines.js';
 import type { KeyValueLine } from '../components/key-value/key-value-line.js';
+import { followRow } from '../lib/saved-rows.js';
 
 /**
  * A list of variables as the lines of the shared table. The identity of each line is the one
@@ -12,14 +13,24 @@ import type { KeyValueLine } from '../components/key-value/key-value-line.js';
  */
 export function useVariableLines(variables: readonly Variable[]) {
     const [ids, setIds] = useState<readonly string[]>([]);
+    const lines = linesOfVariables(variables, ids);
 
     return {
-        /** Takes the lines the table hands back: keeps their ids and answers their variables. */
-        adopt: (lines: readonly KeyValueLine[]): Variable[] => {
-            setIds(lines.map((line) => line.id));
+        /**
+         * Takes the lines the table hands back: keeps their ids and answers their variables,
+         * each still knowing what the file holds of its row.
+         */
+        adopt: (next: readonly KeyValueLine[]): Variable[] => {
+            const before = new Map(lines.map((line, at) => [line.id, variables[at]]));
 
-            return variablesOfLines(lines);
+            setIds(next.map((line) => line.id));
+
+            return variablesOfLines(next).map((variable, at) => {
+                followRow(before.get(next[at]?.id ?? ''), variable);
+
+                return variable;
+            });
         },
-        lines: linesOfVariables(variables, ids),
+        lines,
     };
 }

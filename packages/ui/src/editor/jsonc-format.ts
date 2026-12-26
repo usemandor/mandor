@@ -1,4 +1,4 @@
-import { maskedTemplates } from '@mandor/validate';
+import { maskedTemplates, nestsTooDeep } from '@mandor/validate';
 import { format, type Edit, type FormattingOptions } from 'jsonc-parser';
 
 import { codePreferences } from './code-preferences.js';
@@ -36,9 +36,11 @@ function appliedEdits(text: string, edits: readonly Edit[]): string {
  * every offset, the edits computed on it land on the real text untouched. A text that does not
  * parse is left alone — laying it out would carry the error away from where the person left it.
  * A trailing comma is no such error: the layout keeps it where it was, and its mark with it.
+ * A text nested past `MAX_NESTING` is left alone too.
  */
 export function formattedJsonc(text: string): string | null {
-    if (jsoncSyntaxErrors(text).length > 0) {
+    // The depth is asked first: reading the errors of a text that deep overflows the stack.
+    if (nestsTooDeep(text) || jsoncSyntaxErrors(text).length > 0) {
         return null;
     }
 

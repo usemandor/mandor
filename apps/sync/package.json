@@ -19,11 +19,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
-        "electron-updater": "6.8.11",
-        "graphql": "17.1.0",
-        "jsonc-parser": "3.3.1",
-        "tough-cookie": "6.1.1",
-        "undici": "8.14.1"
+        "electron-updater": "6.8.11"
     },
     "devDependencies": {
         "@mandor/codegen": "0.0.0",
@@ -58,8 +54,10 @@
         "electron": "45.7.0",
         "electron-builder": "26.18.0",
         "electron-vite": "6.0.0",
+        "graphql": "17.1.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
+        "tough-cookie": "6.1.1",
         "vite": "8.4.3",
         "yaml": "2.9.1",
         "zod": "4.6.7",

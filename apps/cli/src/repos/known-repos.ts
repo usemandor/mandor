@@ -1,6 +1,7 @@
+import { access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { listOrigins, type StoredOrigin } from '@mandor/store-fs';
+import { listOrigins, repoFile, type StoredOrigin } from '@mandor/store-fs';
 
 import { UsageError } from '../cli/usage-error.js';
 import type { AppName } from './app-names.js';
@@ -34,14 +35,29 @@ export type RepoAsk = {
     origin: string | null;
 };
 
-/** A folder handed on the command line stands for itself: it is its own name and its own id. */
-function handed(repos: readonly string[]): KnownRepo[] {
-    return repos.map((dir) => ({
-        origin: dir,
-        id: resolve(dir),
-        root: resolve(dir),
-        commits: false,
-    }));
+/** A folder with no `mandor.yaml` is a mistake of the command: it would read as empty. */
+async function handedRepo(dir: string): Promise<KnownRepo> {
+    const root = resolve(dir);
+
+    await access(repoFile(root)).catch(() => {
+        throw new UsageError(`No repo in "${dir}": --repo takes a folder with a mandor.yaml.`);
+    });
+
+    return { origin: dir, id: root, root, commits: false };
+}
+
+/**
+ * A folder handed on the command line stands for itself: it is its own name and its own id.
+ * Written twice, it is read once, under the first way it was written.
+ */
+function handed(repos: readonly string[]): Promise<KnownRepo[]> {
+    const folders = new Map<string, string>();
+
+    for (const dir of repos) {
+        folders.set(resolve(dir), folders.get(resolve(dir)) ?? dir);
+    }
+
+    return Promise.all([...folders.values()].map(handedRepo));
 }
 
 async function stored(appData: string, apps: readonly AppName[]): Promise<StoredOrigin[]> {

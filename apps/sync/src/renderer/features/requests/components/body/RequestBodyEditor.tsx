@@ -7,12 +7,12 @@ import {
     type RequestBodyType,
     type Variable,
 } from '@mandor/schema';
-import { EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
-import { useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { EditorRailFrame, schemaLintOf, type CodeEditorHandle, useRemembered } from '@mandor/ui';
+import { useMemo, useRef, type PropsWithChildren } from 'react';
 
 import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
 import { bodyFileOf } from '../../lib/body-file.js';
-import { bodyAfterKindChange } from './body-kinds.js';
+import { changeBodyKind } from './change-body-kind.js';
 import { RequestBodyChoices } from './RequestBodyChoices.js';
 import { RequestBodyRail } from './RequestBodyRail.js';
 import { RequestBodyView } from './RequestBodyView.js';
@@ -23,7 +23,7 @@ type RequestBodyEditorProps = {
     environment: Environment | undefined;
     /** The JSON Schema the body promises, as text; the margin checks the content against it. */
     bodySchema?: string | undefined;
-    /** Who owns the text: two views of one request share the document and its undo. */
+    /** The resource that owns the text: two views of one request share the document and its undo. */
     modelKey: string;
     onChange: (body: RequestBody) => void;
     /** The body the schema asks for, or nothing for a body that has none to ask. */
@@ -63,9 +63,9 @@ export function RequestBodyEditor({
     const editor = useRef<CodeEditorHandle>(null);
     const diskFile = bodyFileOf(body);
     /** The path as typed: it reaches the disk only once it is a path the disk takes. */
-    const [file, setFile] = useState(diskFile);
+    const [file, setFile] = useRemembered(`body-file:${modelKey}`, diskFile);
     /** The path on disk the typed one was last set from. */
-    const [seenFile, setSeenFile] = useState(diskFile);
+    const [seenFile, setSeenFile] = useRemembered(`body-file-seen:${modelKey}`, diskFile);
 
     // The disk wins when another view changed the path behind this one's back. Set while
     // drawing, so no frame shows the stale path.
@@ -83,7 +83,7 @@ export function RequestBodyEditor({
     }
 
     const onTypeChange = (type: RequestBodyType) => {
-        onChange(bodyAfterKindChange(body, type));
+        onChange(changeBodyKind(modelKey, body, type));
     };
 
     return (

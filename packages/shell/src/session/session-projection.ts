@@ -15,5 +15,15 @@ export function sessionOf(state: ShellData): UiSession {
         panels: { ...state.panels },
         tabState: { ...state.tabState },
         sections: { ...state.sections },
+        ...parkedOf(state),
     };
+}
+
+/** The arrangement of each workspace set aside; what was closed in them is not written down. */
+function parkedOf({ parked }: ShellData): Pick<UiSession, 'parked'> {
+    const entries = Object.entries(parked).map(
+        ([id, { activeGroupId, grid }]) => [id, { activeGroupId, grid }] as const,
+    );
+
+    return entries.length === 0 ? {} : { parked: Object.fromEntries(entries) };
 }

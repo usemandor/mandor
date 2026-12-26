@@ -4,9 +4,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RequestBodyEditor } from '../../../../src/renderer/features/requests/components/body/RequestBodyEditor.js';
+import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import type { RequestBody } from '@mandor/schema';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    requestsStore.getState().reset();
+});
 
 function tree(body: RequestBody, onChange: (body: RequestBody) => void): React.ReactElement {
     return (
@@ -114,5 +118,68 @@ describe('the editor of the body: the RequestBodyChoices, then the RequestBodyVi
         rerender(tree({ file: 'files/b.png', type: 'binary' }, onChange));
 
         expect(screen.getByRole('textbox', { name: 'File' })).toHaveTextContent('files/b.png');
+    });
+});
+
+describe('what was written in the kind of body a request leaves', () => {
+    const WRITTEN = { content: '{ "a": 1 }', type: 'json' } as const;
+    const FIELDS: RequestBody = {
+        fields: [{ enabled: true, key: 'user', value: 'mandor' }],
+        type: 'urlencoded',
+    };
+
+    async function choose(name: string): Promise<void> {
+        openKinds();
+        fireEvent.click(await screen.findByRole('menuitemradio', { name }));
+    }
+
+    /** Draws the body and keeps drawing whatever the picker makes of it, as the panel does. */
+    function panel(start: RequestBody): { current: () => RequestBody } {
+        let body = start;
+        const onChange = (next: RequestBody): void => {
+            body = next;
+            view.rerender(tree(body, onChange));
+        };
+
+        const view = render(tree(body, onChange));
+
+        return { current: () => body };
+    }
+
+    it('comes back when the request returns to it', async () => {
+        const { current } = panel(WRITTEN);
+
+        await choose('Urlencoded');
+        await choose('JSON');
+
+        expect(current()).toEqual(WRITTEN);
+    });
+
+    it('comes back after no body at all, read as the kind now asked for', async () => {
+        const { current } = panel(WRITTEN);
+
+        await choose('None');
+        fireEvent.click(screen.getByRole('button', { name: 'XML' }));
+
+        expect(current()).toEqual({ content: WRITTEN.content, type: 'xml' });
+    });
+
+    it('keeps the fields of a form apart from the text', async () => {
+        const { current } = panel(FIELDS);
+
+        await choose('Text');
+        await choose('Urlencoded');
+
+        expect(current()).toEqual(FIELDS);
+    });
+
+    it('is let go with the request', async () => {
+        const { current } = panel(WRITTEN);
+
+        await choose('Urlencoded');
+        requestsStore.getState().forget('r1');
+        await choose('JSON');
+
+        expect(current()).toEqual({ content: '', type: 'json' });
     });
 });

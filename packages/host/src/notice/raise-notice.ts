@@ -17,13 +17,15 @@ export type NoticeOutbox = {
         params?: Record<string, NoticeParam>,
         key?: string,
     ) => void;
-    /** What was raised and is still kept, oldest first, for a window that listened late. */
+    /** The window told this one: it is not kept for a window that loads again. */
+    heard: (id: number) => void;
+    /** What was raised and nobody heard yet, oldest first, for a window that listened late. */
     list: () => NoticePush[];
 };
 
 /**
- * The outbox of one window: it pushes each notice as it is raised and keeps the last ones, so
- * the notices that were born before the window mounted its listener are still told. One per
+ * The outbox of one window: it pushes each notice as it is raised and keeps the ones nobody
+ * heard, so those born before the window mounted its listener are still told. One per
  * window, because the ids count what that window has been sent.
  */
 export function createNoticeOutbox(target: PushTarget): NoticeOutbox {
@@ -49,6 +51,13 @@ export function createNoticeOutbox(target: PushTarget): NoticeOutbox {
             }
 
             pushToWindow(target, CHANNELS.noticeRaised, notice);
+        },
+        heard: (id) => {
+            const at = kept.findIndex((notice) => notice.id === id);
+
+            if (at !== -1) {
+                kept.splice(at, 1);
+            }
         },
         list: () => [...kept],
     };

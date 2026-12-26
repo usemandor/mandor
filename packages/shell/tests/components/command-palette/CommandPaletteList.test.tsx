@@ -150,4 +150,15 @@ describe('the list of the command palette', () => {
         expect(onClose).not.toHaveBeenCalled();
         expect(shellStore.getState().grid.kind).toBe('leaf');
     });
+
+    it('neither runs nor closes on the keys of an open composition', () => {
+        const { onClose, onRun } = draw();
+
+        type('split group down');
+        fireEvent.keyDown(field(), { isComposing: true, key: 'Enter' });
+        fireEvent.keyDown(field(), { isComposing: true, key: 'Escape' });
+
+        expect(onRun).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
+    });
 });

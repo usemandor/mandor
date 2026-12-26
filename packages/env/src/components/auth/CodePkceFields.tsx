@@ -64,7 +64,11 @@ export function CodePkceFields({
                     value={auth.scope ?? ''}
                 />
             </div>
-            <Disclosure defaultOpen={auth.redirectPort !== undefined} label={messages('advanced')}>
+            <Disclosure
+                defaultOpen={auth.redirectPort !== undefined}
+                label={messages('advanced')}
+                name="code-pkce"
+            >
                 <RedirectPortField
                     onChange={(redirectPort) => {
                         onChange({ ...auth, redirectPort });

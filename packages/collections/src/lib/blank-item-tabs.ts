@@ -1,5 +1,5 @@
 import type { CollectionNode } from '@mandor/schema';
-import { originName, selectOpenResources, shellStore } from '@mandor/shell';
+import { allResources, originName, shellStore } from '@mandor/shell';
 
 import { exampleRootOf } from './example-resource.js';
 import { folderResource } from './folder-resource.js';
@@ -21,9 +21,7 @@ export function blankItemTabs(workspaceId: string, node: CollectionNode): void {
 
         shell.removeResource(item);
 
-        for (const resource of selectOpenResources(shell).filter((each) =>
-            each.startsWith(examples),
-        )) {
+        for (const resource of allResources(shell).filter((each) => each.startsWith(examples))) {
             shell.removeResource(resource);
         }
     }

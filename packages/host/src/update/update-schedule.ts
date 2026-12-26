@@ -52,10 +52,24 @@ export const systemTimers: UpdateTimers = {
     },
 };
 
+/** A choice the last look did not answer: of another channel, or with a download now wanted. */
+function asksAnew(
+    before: UpdateConfigureRequest | undefined,
+    next: UpdateConfigureRequest,
+): boolean {
+    if (before === undefined) {
+        return false;
+    }
+
+    return before.channel !== next.channel || (next.mode === 'auto' && before.mode !== 'auto');
+}
+
 /**
  * Looks for a version by itself: once shortly after the window is up and chosen, then every few
  * hours. Nothing is looked for in `manual`, nor on an install that cannot update. The mode also
  * says whether a version found is downloaded, and only an install that replaces itself can.
+ *
+ * A choice that leaves the last look out of date does not wait for the next one.
  *
  * A look that fails is not told: being offline is normal, and the state records it anyway.
  */
@@ -97,10 +111,18 @@ export function scheduleChecks(options: ScheduleOptions): UpdateSchedule {
 
     return {
         configure: (next) => {
+            const before = choice;
+            // The first look left: two timers are the wait it took and the clock after it.
+            const looked = stops.length > 1;
+
             choice = next;
             port.setChannel(next.channel);
             port.setAutoDownload(next.mode === 'auto' && support === 'full');
             arm();
+
+            if (looked && stops.length > 1 && asksAnew(before, next)) {
+                look();
+            }
         },
         chosen: () => choice,
         ready: () => {

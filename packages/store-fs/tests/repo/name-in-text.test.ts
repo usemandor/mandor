@@ -12,6 +12,7 @@ describe('the visible name a file of the repo carries (name-in-text)', () => {
         ['a workspace', `${WS}/workspace.yaml`],
         ['an environment', `${WS}/environments/4t8k2m9x1c0d.yaml`],
         ['a connection', `${WS}/connections/7h3n5v8b2z4q.yaml`],
+        ['a saved schema', `${WS}/graphql-schemas/7h3n5v8b2z4q.yaml`],
     ])('reads the name of %s from its text', (_case, path) => {
         expect(nameInText(path, 'kind: message\nname: Crear pedido\n')).toBe('Crear pedido');
     });
@@ -24,6 +25,12 @@ describe('the visible name a file of the repo carries (name-in-text)', () => {
         const path = `${WS}/collections/pedidos/x9k2m4p7q1w3.yaml`;
 
         expect(nameInText(path, 'name: Pedido roto\nurl: [unclosed\n')).toBe('Pedido roto');
+    });
+
+    it('takes no name from the SDL of a schema, even one that reads as yaml', () => {
+        const path = `${WS}/graphql-schemas/7h3n5v8b2z4q.graphql`;
+
+        expect(nameInText(path, 'name: String\n')).toBe('');
     });
 
     it('reads the title of a doc from its front matter', () => {

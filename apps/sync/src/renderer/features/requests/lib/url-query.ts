@@ -7,15 +7,35 @@ import {
 
 import { isHiddenLine, withHiddenLines, type ShownLine } from './url-query-hidden.js';
 
+/** A line up to its first `#` and what follows: one within the name of a `{{variable}}` is no `#`. */
+const BEFORE_AND_FRAGMENT = /^((?:\{\{[^\s{}]+\}\}|[^#])*)(.*)$/s;
+
+/** A `{{variable}}`, kept, or a `#` on its own. */
+const VARIABLE_OR_HASH = /(\{\{[^\s{}]+\}\})|#/g;
+
+/** The fragment belongs to the url: the pairs go before it, never into the last of them. */
+function splitFragment(text: string): [before: string, fragment: string] {
+    const [, before = '', fragment = ''] = BEFORE_AND_FRAGMENT.exec(text) ?? [];
+
+    return [before, fragment];
+}
+
+/** A `#` of a row written bare would start the fragment there: the bar spells it `%23`. */
+function inLine(text: string): string {
+    return text.replace(VARIABLE_OR_HASH, (_, variable?: string) => variable ?? '%23');
+}
+
 /** How the bar spells a row: `key=value`, or the key alone when the value is empty. */
 function spellingOf(line: RequestLine): string {
-    return line.value === '' ? line.key : `${line.key}=${line.value}`;
+    const key = inLine(line.key);
+
+    return line.value === '' ? key : `${key}=${inLine(line.value)}`;
 }
 
 /**
  * The url a person reads and the query the request carries are one line, not two fields: the
- * pairs that go out hang from the url after its `?`, spelled as they travel. What the window
- * shows is literal — the variables stand as written — because encoding is the sender's to do
+ * pairs that go out hang from the url after its `?` and before its fragment, spelled as they
+ * travel. What the window shows is literal — the variables stand as written — because encoding is the sender's to do
  * on its way out, not the reader's.
  *
  * Editing the line from the bar says the pairs it shows and nothing else: a row switched off, or
@@ -29,7 +49,9 @@ export function composeUrlOf(url: string, query: readonly RequestLine[]): string
         return url;
     }
 
-    return `${url}?${shown.map(spellingOf).join('&')}`;
+    const [before, fragment] = splitFragment(url);
+
+    return `${before}?${shown.map(spellingOf).join('&')}${fragment}`;
 }
 
 /** The pair a bar segment spells: no `=` keeps the value empty. */
@@ -67,8 +89,9 @@ export function splitUrlOf(
     previous: readonly RequestLine[],
     memory?: TextMemory,
 ): { memory: TextMemory; query: RequestLine[]; url: string } {
-    const at = text.indexOf('?');
-    const typed = at === -1 ? '' : text.slice(at + 1);
+    const [line, fragment] = splitFragment(text);
+    const at = line.indexOf('?');
+    const typed = at === -1 ? '' : line.slice(at + 1);
     const shown = shownLines(previous);
     const spellings = shown.map(({ spelling }) => spelling);
     const { head, middle, tail } = unchangedEdges(typed, spellings, '&');
@@ -92,6 +115,6 @@ export function splitUrlOf(
     return {
         memory: written.memory,
         query: withHiddenLines(previous, kept),
-        url: at === -1 ? text : text.slice(0, at),
+        url: at === -1 ? text : `${line.slice(0, at)}${fragment}`,
     };
 }

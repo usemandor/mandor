@@ -26,6 +26,7 @@ function lookupOf(
             addresses: dns.LookupAddress[],
         ) => void;
 
+        // timing-policy: whether the name answers before or after the connect timeout is the case tested.
         setTimeout(() => {
             const outcome = answer();
 

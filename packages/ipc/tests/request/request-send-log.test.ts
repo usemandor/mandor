@@ -25,6 +25,12 @@ describe('the push of request:send-log', () => {
         expect(requestSendLogSchema.parse(push)).toEqual(push);
     });
 
+    it('carries an answer with a status past the five hundreds', () => {
+        const denied = { ...push, answer: { ...push.answer, status: 999 } };
+
+        expect(requestSendLogSchema.parse(denied)).toEqual(denied);
+    });
+
     it('carries why nothing came back, with or without a request that left', () => {
         const error = { code: 'request-unreachable', message: 'getaddrinfo ENOTFOUND api' };
 

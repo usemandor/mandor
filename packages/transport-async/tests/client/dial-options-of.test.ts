@@ -3,10 +3,16 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../../src/client/client-network.js';
 import { dialOptionsOf } from '../../src/client/dial-options-of.js';
+import { loopbackLookup } from '../../src/client/loopback-lookup.js';
 
 describe('the options a websocket dials with', () => {
     it('waits the default of the package and sets nothing it was not asked to', () => {
-        expect(dialOptionsOf({})).toEqual({ handshakeTimeout: DEFAULT_HANDSHAKE_TIMEOUT_MS });
+        expect(dialOptionsOf({})).toEqual({
+            handshakeTimeout: DEFAULT_HANDSHAKE_TIMEOUT_MS,
+            closeTimeout: 2_000,
+            maxHeaderSize: 256 * 1024,
+            lookup: loopbackLookup,
+        });
     });
 
     it('carries every option the client was given', () => {

@@ -5,8 +5,6 @@
 export type NetworkAccess = {
     url: string;
     token?: string | undefined;
-    /** Who the token belongs to. Hosts that take a token as a password ignore the name. */
-    username?: string | undefined;
     /** Someone asked for this call and is there to sign in: the system may open its window. */
     attended?: boolean | undefined;
 };
@@ -41,8 +39,7 @@ export function networkEnv(access: NetworkAccess): Record<string, string> {
         return { ...quiet };
     }
 
-    const user = access.username ?? DEFAULT_USERNAME;
-    const basic = Buffer.from(`${user}:${access.token}`, 'utf8').toString('base64');
+    const basic = Buffer.from(`${userOf(access.url)}:${access.token}`, 'utf8').toString('base64');
 
     return {
         ...quiet,
@@ -50,6 +47,24 @@ export function networkEnv(access: NetworkAccess): Record<string, string> {
         GIT_CONFIG_KEY_0: `http.${scope}.extraHeader`,
         GIT_CONFIG_VALUE_0: `Authorization: Basic ${basic}`,
     };
+}
+
+/**
+ * Who the token belongs to: the user the url names, which some hosts check against it, or the
+ * name they take for a token of no particular user.
+ */
+function userOf(url: string): string {
+    const { username } = new URL(url);
+
+    if (username === '') {
+        return DEFAULT_USERNAME;
+    }
+
+    try {
+        return decodeURIComponent(username);
+    } catch {
+        return username;
+    }
 }
 
 /** Only http(s) carries a header, and the scope is the url without whatever it was signed with. */

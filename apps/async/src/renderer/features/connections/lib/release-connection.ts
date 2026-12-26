@@ -1,4 +1,4 @@
-import type { ResourceUri } from '@mandor/schema';
+import type { Connection, ResourceUri } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
 import { activityStore } from '../../../activity/activity-store.js';
@@ -30,4 +30,29 @@ export function releaseConnection(connectionId: string, resource: ResourceUri): 
     operationComposerStore.getState().clear(connectionId);
     liveOperationsStore.getState().clear(connectionId);
     connectionsStore.getState().setRevivable(connectionId, false);
+}
+
+/**
+ * An id names one socket in main and one state here, and an imported connection takes the name of
+ * its server, so two workspaces can list the same one. Before a list is shown, the sockets another
+ * workspace holds under its ids are let go: they would read, and be sent through, as connections
+ * of this one. What came through them stays with their resource, and what was half written stays
+ * in the composer.
+ */
+export function releaseNamesakes(workspaceId: string, listed: readonly Connection[]): void {
+    const { homes, recordings, releaseSocket, setHomes } = connectionsStore.getState();
+    const taken = listed.filter(({ id }) => (homes[id] ?? workspaceId) !== workspaceId);
+
+    for (const { id: connectionId } of taken) {
+        releaseSocket(connectionId);
+        liveOperationsStore.getState().clear(connectionId);
+
+        if (recordings[connectionId]?.active === true) {
+            fireAndForget(asyncBridge.record.stop({ connectionId }));
+        }
+
+        fireAndForget(asyncBridge.ws.close({ connectionId }));
+    }
+
+    setHomes(workspaceId, listed);
 }

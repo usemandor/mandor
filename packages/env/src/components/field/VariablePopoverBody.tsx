@@ -4,9 +4,11 @@ import { DYNAMIC_NAMES, traceVariable, type VariableScope } from '@mandor/vars';
 import { Button, Input } from '@mandor/ui';
 
 import { inheritedTrace } from '../../lib/inherited-trace.js';
+import { rulingRow } from '../../lib/ruling-row.js';
 import { InheritedValue } from './InheritedValue.js';
+import { SecretField } from './SecretField.js';
 import { VariableTrace } from './VariableTrace.js';
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 type VariablePopoverBodyProps = {
     environment: Environment | undefined;
@@ -41,7 +43,7 @@ export function VariablePopoverBody({
     const awaitedRef = useRef(false);
 
     const variables = environment?.variables ?? [];
-    const variable = variables.find((candidate) => candidate.name === name);
+    const variable = rulingRow(variables, name);
     const declared = variable !== undefined;
     const trace = traceVariable(scope, name);
     const inherited = inheritedTrace(trace);
@@ -62,7 +64,7 @@ export function VariablePopoverBody({
         setDraft(value);
         onVariablesChange(
             variables.map((candidate) =>
-                candidate.name === name ? { ...candidate, value } : candidate,
+                candidate === variable ? { ...candidate, value } : candidate,
             ),
         );
     }
@@ -106,10 +108,10 @@ export function VariablePopoverBody({
 
     return (
         <div className="flex flex-col gap-gap-control" data-part="variable-popover-body">
-            <Input
+            <DeclaredValue
                 editableRef={valueRef}
-                label={messages('variableValue')}
                 onValueChange={write}
+                secret={variable.secret}
                 value={draft ?? variable.value}
             />
             <OverriddenLevels environment={environment} trace={trace} />
@@ -118,6 +120,40 @@ export function VariablePopoverBody({
                 <SeeAll messages={messages} onSeeAll={onSeeAll} />
             </div>
         </div>
+    );
+}
+
+/** The value the environment declares, behind its eye when it is marked secret. */
+function DeclaredValue({
+    editableRef,
+    secret,
+    value,
+    onValueChange,
+}: {
+    editableRef: RefObject<HTMLSpanElement | null>;
+    secret: boolean;
+    value: string;
+    onValueChange: (value: string) => void;
+}) {
+    const messages = useMessages('environment');
+
+    if (secret) {
+        return (
+            <SecretField
+                label={messages('variableValue')}
+                onValueChange={onValueChange}
+                value={value}
+            />
+        );
+    }
+
+    return (
+        <Input
+            editableRef={editableRef}
+            label={messages('variableValue')}
+            onValueChange={onValueChange}
+            value={value}
+        />
     );
 }
 

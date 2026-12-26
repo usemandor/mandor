@@ -12,7 +12,7 @@ import { originName } from '@mandor/shell';
 import { syncBridge } from '../../../app/sync-bridge.js';
 import { exampleOf } from './example-of.js';
 import { generatedSchema } from './example-schema.js';
-import { openExample } from './open-example.js';
+import { openNewExample } from './open-example.js';
 import { writeExampleParts } from './write-example-parts.js';
 
 /**
@@ -67,12 +67,8 @@ export async function saveResponseAsExample(
 
     if (code === null) {
         collectionStore.getState().openExamples(parts.workspaceId, parts.path, true);
-        openExample(
+        openNewExample(
             exampleResource(originName(), parts.workspaceId, parts.path, exampleKey(kept)),
-            {
-                beside: false,
-                preview: false,
-            },
         );
     }
 

@@ -1,5 +1,5 @@
 import { editor } from 'monaco-editor/editor/editor.api.js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../src/editor/monaco/monaco-setup.js';
 import { applyEditStep } from '../../src/editor/edit-step.js';
@@ -12,6 +12,11 @@ Object.defineProperty(document, 'execCommand', { configurable: true, value: exec
 afterEach(() => {
     execCommand.mockClear();
     document.body.replaceChildren();
+});
+
+// The document is shared with the files that run after this one.
+afterAll(() => {
+    Reflect.deleteProperty(document, 'execCommand');
 });
 
 describe('a step of the history the window asks for', () => {

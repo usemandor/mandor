@@ -64,6 +64,15 @@ describe('the name of a file of the repo, read from disk (name-on-disk)', () => 
         );
     });
 
+    it('names the SDL of a saved schema by the file beside it', async () => {
+        await write(`${WS}/graphql-schemas/orders.yaml`, 'name: Pedidos\n');
+        await write(`${WS}/graphql-schemas/orders.graphql`, 'type Query { order: ID }\n');
+
+        await expect(nameOnDisk(root, `${WS}/graphql-schemas/orders.graphql`)).resolves.toBe(
+            'Pedidos',
+        );
+    });
+
     it('names a doc by its title even once its file is gone', async () => {
         await expect(nameOnDisk(root, `${WS}/docs/Notas.md`)).resolves.toBe('Notas');
     });

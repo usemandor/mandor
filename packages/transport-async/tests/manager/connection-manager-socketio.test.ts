@@ -169,4 +169,40 @@ describe('a connection that dials Socket.IO through the manager', () => {
             'closed',
         ]);
     });
+
+    /** `socket.emit('ping')`: the event travels alone, and the timeline reads it as one received bare. */
+    it('emits a blank message with no argument, asking for an answer or not, and says so', async () => {
+        server = await startSocketIoServer();
+        const watched = watchManager();
+        const ping = { connectionId: 'gateway', event: 'ping' };
+
+        await watched.manager.open({
+            connectionId: 'gateway',
+            transport: 'socketio',
+            url: server.url,
+        });
+        await watched.manager.send({ ...ping, data: '' });
+        await watched.manager.send({
+            ...ping,
+            data: '  \n',
+            json: true,
+            expectAck: { timeoutMs: 5_000 },
+        });
+        // Spaces written as text are the text: they are the argument.
+        await watched.manager.send({ ...ping, data: ' ' });
+
+        await waitFor(() => {
+            expect(server?.receivedArgs()).toHaveLength(3);
+        });
+        expect(server.receivedArgs()).toEqual([[], [], [' ']]);
+
+        const sent = () => watched.records.filter((record) => record.direction === 'out');
+
+        await waitFor(() => {
+            expect(sent()).toHaveLength(3);
+        });
+        expect(sent().map((record) => record.args)).toEqual([0, 0, undefined]);
+
+        await watched.manager.close({ connectionId: 'gateway' });
+    });
 });

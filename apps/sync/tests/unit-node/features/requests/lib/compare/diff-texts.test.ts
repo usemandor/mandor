@@ -20,4 +20,11 @@ describe('the texts of the diff editor (diff-texts)', () => {
             received: 'hello',
         });
     });
+
+    it('keeps every number as the text wrote it', () => {
+        const texts = diffTextsOf('{"id":12345678901234567890}', '[1.10]', true);
+
+        expect(texts.expected).toBe('{\n  "id": 12345678901234567890\n}');
+        expect(texts.received).toBe('[\n  1.10\n]');
+    });
 });

@@ -89,6 +89,20 @@ describe('the fields a chosen type carries', () => {
         expect(onMetaChange).toHaveBeenNthCalledWith(2, { max: '10', min: '1', type });
     });
 
+    /** The hint says which side the bound closes: a minimum is a floor, a maximum a ceiling. */
+    it('hints the minimum as what is at least, and the maximum as what is at most', () => {
+        draw({ type: 'integer' });
+
+        expect(screen.getByRole('textbox', { name: 'Valor mín' })).toHaveAttribute(
+            'data-placeholder',
+            '>=x',
+        );
+        expect(screen.getByRole('textbox', { name: 'Valor máx' })).toHaveAttribute(
+            'data-placeholder',
+            '<=x',
+        );
+    });
+
     it.each(['string', 'boolean'] as const)('has no bounds to write for a %s', (type) => {
         draw({ type });
 

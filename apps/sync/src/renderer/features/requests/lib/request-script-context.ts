@@ -2,6 +2,7 @@ import type { ListedVariable } from '@mandor/env';
 import type { HttpResponse, RequestExample, RequestLine } from '@mandor/schema';
 import { sampleOf, sentHeaderNames, type ScriptContext } from '@mandor/script';
 
+import { readableText } from '../../../response/lib/body-bytes.js';
 import type { SendEntry } from '../responses.slice.js';
 
 /** What a place of Request knows that the editor of its scripts completes with. */
@@ -32,7 +33,7 @@ function textOf(response: HttpResponse | undefined): string | undefined {
         return undefined;
     }
 
-    return body.text;
+    return readableText(body.text);
 }
 
 /**

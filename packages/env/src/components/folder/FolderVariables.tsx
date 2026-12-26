@@ -2,7 +2,8 @@ import { useMessages } from '@mandor/i18n';
 import type { FolderChainLevel } from '@mandor/schema';
 import { useFailureToast, useTab } from '@mandor/shell';
 import type { ScopeLevelName } from '@mandor/vars';
-import { useState, type ReactNode } from 'react';
+import { useRemembered } from '@mandor/ui';
+import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 
 import { envStore } from '../../env-store.js';
@@ -61,7 +62,10 @@ export function FolderVariables({ environmentId }: FolderVariablesProps): ReactN
     const own = chain[0];
     const variables = own?.settings.variables ?? [];
     const { adopt, lines } = useVariableLines(variables);
-    const [columns, setColumns] = useState<KeyValueColumns>(COLUMNS);
+    const [columns, setColumns] = useRemembered<KeyValueColumns>(
+        'shown-columns:folder-variables',
+        COLUMNS,
+    );
 
     if (own === undefined || workspaceId === null || path === null) {
         return null;

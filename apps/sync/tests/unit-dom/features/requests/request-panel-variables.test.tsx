@@ -35,6 +35,7 @@ function holdEnvironment(): void {
     envStore.setState({
         activeEnvironmentIds: { local: stored.id },
         environments: [stored],
+        readWorkspaceId: 'local',
     });
     vi.spyOn(bridge.environment, 'update').mockImplementation(({ changes }) => {
         stored = { ...stored, variables: [...(changes.variables ?? [])] };

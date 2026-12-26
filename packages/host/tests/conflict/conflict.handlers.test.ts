@@ -163,7 +163,7 @@ describe('closing one clash', () => {
         await keep(ITEM, request('PATCH'));
 
         await expect(
-            close(CHANNELS.conflictResolve, { id: conflictId(ITEM), choices: {} }),
+            close(CHANNELS.conflictResolve, { id: conflictId(ITEM), choices: {}, seen: {} }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'conflict-open' } });
         expect((await listConflicts(root)).conflicts).toHaveLength(1);
     });
@@ -176,7 +176,11 @@ describe('closing one clash', () => {
 
     it('refuses an answer that is neither a side nor a text', async () => {
         await expect(
-            close(CHANNELS.conflictResolve, { id: 'a', choices: { method: { pick: 'base' } } }),
+            close(CHANNELS.conflictResolve, {
+                id: 'a',
+                choices: { method: { pick: 'base' } },
+                seen: {},
+            }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'bad-request' } });
     });
 });

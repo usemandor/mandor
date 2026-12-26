@@ -58,6 +58,23 @@ describe('the cookie an API key rides in', () => {
             },
         });
     });
+
+    it('joins every Cookie header the request wrote, and no empty one', async () => {
+        const result = await resolveRequest(
+            placeOf(root),
+            sendInput({
+                url: 'http://a.test/',
+                headers: [line('Cookie', 'a=1'), line('Cookie', ''), line('cookie', 'b=2')],
+                auth: COOKIE_KEY,
+            }),
+            direct(),
+        );
+
+        expect(result).toMatchObject({
+            ok: true,
+            value: { headers: [['Cookie', 'a=1; b=2; sid=abc']] },
+        });
+    });
 });
 
 describe('the auth of a request that is not a send', () => {

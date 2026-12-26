@@ -63,6 +63,24 @@ describe('leaving a workspace that is gone from disk', () => {
         expect(openIds()).toEqual(['other', 'page']);
     });
 
+    it('forgets what it had set aside for one that was not in front', () => {
+        shellStore.getState().setActiveWorkspace('orders');
+        open('other', itemIn('orders', 'b.yaml'));
+        shellStore.getState().setActiveWorkspace('events');
+
+        leaveWorkspace('orders', []);
+
+        expect(shellStore.getState().parked).toEqual({});
+    });
+
+    it('sets nothing aside for the one that was in front', () => {
+        open('gone', itemIn('events', 'a.yaml'));
+
+        leaveWorkspace('events', [ORDERS]);
+
+        expect(shellStore.getState().parked).toEqual({});
+    });
+
     it('leaves nothing of it to reopen', () => {
         const state = shellStore.getState();
 

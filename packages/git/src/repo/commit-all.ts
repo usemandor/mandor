@@ -1,6 +1,6 @@
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
-import { PRIVATE_DIR } from './private-dir.js';
+import { PRIVATE_PATHSPECS } from './private-dir.js';
 
 /**
  * Saves everything the app just wrote, in one commit. The pathspec keeps `add` inside the
@@ -17,7 +17,7 @@ import { PRIVATE_DIR } from './private-dir.js';
  */
 export async function commitAll(root: string, message: string): Promise<void> {
     await run(['add', '-A', '--', '.'], root);
-    await run(['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', PRIVATE_DIR], root);
+    await run(['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', ...PRIVATE_PATHSPECS], root);
 
     const staged = await run(['diff', '--cached', '--name-only'], root);
 

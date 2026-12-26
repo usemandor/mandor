@@ -46,10 +46,11 @@ function ackTimeoutOf(connection: Connection): number {
 /**
  * Sends what the composer holds through the connection that holds it. Free text comes from
  * nowhere in the collection, and the timeline says so; the event being composed signs the frame
- * with its own name. Answers false when there is nothing to send.
+ * with its own name. A blank message leaves too: an event may carry nothing, and so may a frame.
+ * Answers false while there is no workspace to send from.
  */
 export function sendComposerMessage(input: Input): boolean {
-    if (input.data.length === 0 || input.scope === null) {
+    if (input.scope === null) {
         return false;
     }
 

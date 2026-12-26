@@ -1,10 +1,13 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ExampleDiffEmpty } from '../../../../../../src/renderer/features/requests/components/examples/ExampleDiffEmpty.js';
 import { AppProviders } from '../../../../support/app-providers.js';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 describe('the Differences tab before anything was compared (ExampleDiffEmpty)', () => {
     it('says it is not checked and how to check it', () => {
@@ -23,5 +26,13 @@ describe('the Differences tab before anything was compared (ExampleDiffEmpty)', 
         expect(steps).toContain('Review');
         expect(steps).toContain('Accept');
         expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('names the key with Cmd where the keyboard has one', () => {
+        vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
+
+        render(<ExampleDiffEmpty />, { wrapper: AppProviders });
+
+        expect(screen.getByText('\u2318Enter')).toBeVisible();
     });
 });

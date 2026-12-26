@@ -2,6 +2,7 @@ import { useId, type PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
 import { FieldWiringProvider } from '../input/field-wiring.js';
+import { FieldLabel } from '../input/FieldLabel.js';
 import { SettingInheritanceLine, type SettingInheritance } from './SettingInheritanceLine.js';
 
 type SettingRowProps = PropsWithChildren<{
@@ -28,16 +29,14 @@ export function SettingRow({ children, help, inherits, label, stacked = false }:
     const helpId = help === undefined ? undefined : `${id}-help`;
 
     return (
-        <FieldWiringProvider value={{ describedBy: helpId, id, invalid: false }}>
+        <FieldWiringProvider value={{ describedBy: helpId, id }}>
             <div
                 className="grid min-w-0 gap-gap-control px-pad-control"
                 data-part="setting-row"
                 data-stacked={stacked}
             >
                 <div className="flex min-w-0 flex-col gap-gap-tight" data-part="setting-text">
-                    <label className="text-sm text-text-primary" htmlFor={id}>
-                        {label}
-                    </label>
+                    <FieldLabel className="text-sm text-text-primary" htmlFor={id} label={label} />
                     <SettingHelp help={help} id={helpId} />
                 </div>
                 <div

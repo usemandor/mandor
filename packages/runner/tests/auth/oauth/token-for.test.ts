@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { tokenKey } from '../../../src/auth/oauth/token-key.js';
+import { tokenKey, tokenKeyOfAuth } from '../../../src/auth/oauth/token-key.js';
 import { tokenFor, type SignIn } from '../../../src/auth/oauth/token-for.js';
 import { memoryTokenStore, type TokenStore } from '../../../src/auth/oauth/token-store.js';
 import { forgetSessionSecrets, sessionSecrets } from '../../../src/secret/session-secrets.js';
@@ -209,6 +209,21 @@ describe('tokenFor with the authorization code flow', () => {
         expect(server.requests).toHaveLength(0);
     });
 
+    /** A network that is down says nothing of the permission: no browser is opened over it. */
+    it('fails when the renewal cannot reach the server, without asking to sign in', async () => {
+        const signIn = vi.fn<SignIn>();
+        const key = tokenKeyOfAuth(pkce(), WORKSPACE, 'staging');
+        const stale = { accessToken: 'stale', refreshToken: 'the-refresh', expiresAt: 0 };
+        const request = { ...input(), auth: pkce(), oauth: { store, signIn } };
+
+        await store.write(ROOT, key, stale);
+        await server.close();
+
+        await expect(tokenFor(request)).rejects.toMatchObject({ code: 'auth-token-failed' });
+        expect(signIn).not.toHaveBeenCalled();
+        expect(await store.read(ROOT, key)).toEqual(stale);
+    });
+
     it('signs in once, with the resolved level, and serves the store afterwards', async () => {
         const asked: unknown[] = [];
         const signIn: SignIn = (level) => {
@@ -222,5 +237,58 @@ describe('tokenFor with the authorization code flow', () => {
         expect((await tokenFor(base)).accessToken).toBe('signed-in');
         expect((await tokenFor(base)).accessToken).toBe('signed-in');
         expect(asked).toEqual([pkce()]);
+    });
+});
+
+/** A sign-in that waits for the person: each attempt is answered when the test says so. */
+function gatedSignIn() {
+    const attempts: { signal: AbortSignal | undefined; grant: (accessToken: string) => void }[] =
+        [];
+    const signIn: SignIn = (_auth, { signal }) =>
+        new Promise((resolve) => {
+            attempts.push({
+                signal,
+                grant: (accessToken) => {
+                    resolve({ accessToken, expiresAt: Date.now() + 3_600_000 });
+                },
+            });
+        });
+
+    return { attempts, signIn };
+}
+
+describe('tokenFor asked to start over', () => {
+    it('leaves the attempt waiting at the browser and never keeps what it grants', async () => {
+        const { attempts, signIn } = gatedSignIn();
+        const place = { ...input(), auth: pkce(), oauth: { store, signIn } };
+        const first = tokenFor(place);
+
+        await vi.waitFor(() => {
+            expect(attempts).toHaveLength(1);
+        });
+
+        const second = tokenFor({ ...place, restart: true });
+
+        await vi.waitFor(() => {
+            expect(attempts).toHaveLength(2);
+        });
+        expect(attempts[0]?.signal?.aborted).toBe(true);
+        attempts[1]?.grant('new');
+        attempts[0]?.grant('left');
+
+        expect((await second).accessToken).toBe('new');
+        expect((await first).accessToken).toBe('new');
+
+        const key = tokenKeyOfAuth(pkce(), WORKSPACE, 'staging');
+
+        expect((await store.read(ROOT, key))?.accessToken).toBe('new');
+    });
+
+    it('asks for a new token although the stored one is valid', async () => {
+        await tokenFor(input());
+
+        const again = await tokenFor({ ...input(), restart: true });
+
+        expect(again.accessToken).toBe('token-2');
     });
 });

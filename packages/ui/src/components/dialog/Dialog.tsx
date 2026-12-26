@@ -5,6 +5,7 @@ import { useFilesDrop } from '../../hooks/useFilesDrop.js';
 import { useFocusReturn } from '../../hooks/useFocusReturn.js';
 import { useWindowVeil } from '../../hooks/useWindowVeil.js';
 import { hasEditToRestore } from '../../lib/held-text.js';
+import { ViewMemoryContext } from '../../lib/view-memory-context.js';
 import { IconButton } from '../button/IconButton.js';
 import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
@@ -34,6 +35,8 @@ type DialogProps = PropsWithChildren<{
  * Escape on a line that can still give back what it held does that first; the next one closes.
  *
  * No trigger opens it, so it remembers who had the focus and gives it back when it leaves.
+ *
+ * It asks anew every time it opens: nothing it holds goes into the memory of the tab under it.
  */
 export function Dialog({
     children,
@@ -67,22 +70,24 @@ export function Dialog({
                         }}
                         onOpenAutoFocus={startOnFirstFocus}
                     >
-                        <HeaderActionsContext value={false}>
-                            <DialogHeader>
-                                <DialogPrimitive.Title className={DIALOG_TITLE}>
-                                    {title}
-                                </DialogPrimitive.Title>
-                            </DialogHeader>
-                            {children}
-                            <DialogPrimitive.Close asChild>
-                                <IconButton
-                                    data-part="dialog-close"
-                                    icon="close"
-                                    label={closeLabel}
-                                    size="md"
-                                />
-                            </DialogPrimitive.Close>
-                        </HeaderActionsContext>
+                        <ViewMemoryContext value={null}>
+                            <HeaderActionsContext value={false}>
+                                <DialogHeader>
+                                    <DialogPrimitive.Title className={DIALOG_TITLE}>
+                                        {title}
+                                    </DialogPrimitive.Title>
+                                </DialogHeader>
+                                {children}
+                                <DialogPrimitive.Close asChild>
+                                    <IconButton
+                                        data-part="dialog-close"
+                                        icon="close"
+                                        label={closeLabel}
+                                        size="md"
+                                    />
+                                </DialogPrimitive.Close>
+                            </HeaderActionsContext>
+                        </ViewMemoryContext>
                     </DialogPrimitive.Content>
                 </DialogPrimitive.Overlay>
             </DialogPrimitive.Portal>

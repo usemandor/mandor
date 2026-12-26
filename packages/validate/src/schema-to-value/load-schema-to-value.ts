@@ -1,3 +1,5 @@
+import { loadSchemaChecker } from '../schema-checker/schema-checker.js';
+
 import type { schemaToValue } from './schema-to-value.js';
 
 /** What writes the body a schema asks for, loaded apart from what asks. */
@@ -10,14 +12,17 @@ const state: { loaded: SchemaToValue | null; loading: Promise<SchemaToValue> | n
 
 /**
  * Loads the generator the first time a body is generated. Only a click on generate needs it,
- * and a window that never generates does not pay to parse and hold it while it opens.
+ * and a window that never generates does not pay to parse and hold it while it opens. The
+ * checker comes with it: what is generated is judged by it.
  */
 export function loadSchemaToValue(): Promise<SchemaToValue> {
-    state.loading ??= import('./schema-to-value.js').then((module) => {
-        state.loaded = module.schemaToValue;
+    state.loading ??= Promise.all([import('./schema-to-value.js'), loadSchemaChecker()]).then(
+        ([module]) => {
+            state.loaded = module.schemaToValue;
 
-        return module.schemaToValue;
-    });
+            return module.schemaToValue;
+        },
+    );
 
     return state.loading;
 }

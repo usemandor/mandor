@@ -17,8 +17,10 @@ const UNSIGNED = new Set([
     'cookie',
     'connection',
     'expect',
+    'http2-settings',
     'keep-alive',
     'proxy-authorization',
+    'proxy-connection',
     'te',
     'trailer',
     'transfer-encoding',
@@ -44,9 +46,12 @@ function writtenOf(headers: readonly Header[], name: string): string | undefined
     return headers.find(([key]) => key.toLowerCase() === name)?.[1];
 }
 
-/** The headers the signature covers, by lower-case name: values trimmed, spaces collapsed. */
+/**
+ * The headers the signature covers, by lower-case name: values trimmed, spaces collapsed. A `Host`
+ * written by hand is the one that goes on the wire, so it takes the place of the url's.
+ */
 function canonicalHeaders(host: string, headers: readonly Header[]): Map<string, string> {
-    const signed = new Map<string, string>([['host', host]]);
+    const signed = new Map<string, string>();
 
     for (const [name, value] of headers) {
         const key = name.toLowerCase();
@@ -59,6 +64,10 @@ function canonicalHeaders(host: string, headers: readonly Header[]): Map<string,
         const before = signed.get(key);
 
         signed.set(key, before === undefined ? clean : `${before},${clean}`);
+    }
+
+    if (!signed.has('host')) {
+        signed.set('host', host);
     }
 
     return new Map([...signed].sort(([a], [b]) => (a < b ? -1 : 1)));

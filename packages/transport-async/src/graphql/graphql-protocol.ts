@@ -134,11 +134,17 @@ function parseFrame(text: string): Record<string, unknown> | undefined {
     }
 }
 
+/** The kind a wire type stands for. Own keys only: the type is the server's word, any word. */
+function kindOf(speech: Speech, type: unknown): GraphqlFrameKind | undefined {
+    return typeof type === 'string' && Object.hasOwn(speech.reads, type)
+        ? speech.reads[type]
+        : undefined;
+}
+
 /** What a text frame says in this protocol, or nothing when it is not a frame the protocol says. */
 export function readFrame(speech: Speech, text: string): GraphqlEvent | undefined {
     const frame = parseFrame(text);
-    const type = frame?.['type'];
-    const kind = typeof type === 'string' ? speech.reads[type] : undefined;
+    const kind = kindOf(speech, frame?.['type']);
 
     if (frame === undefined || kind === undefined) {
         return undefined;

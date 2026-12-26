@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { httpStatusSchema } from './http-status.js';
 import { responseBodySchema } from './response-body.js';
 
 const durationSchema = z.number().nonnegative();
@@ -44,7 +45,7 @@ const responseNetworkSchema = z
  */
 export const httpResponseSchema = z
     .object({
-        status: z.number().int().min(100).max(599),
+        status: httpStatusSchema,
         statusText: z.string(),
         httpVersion: z.enum(['1.1', '2']),
         headers: z.array(z.tuple([z.string(), z.string()])),

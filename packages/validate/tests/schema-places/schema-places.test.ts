@@ -34,6 +34,19 @@ describe('schemaPlacesOf', () => {
         expect(placeOf(places, { type: 'string' }, 'type')).toBe('/properties/a~1b/type');
     });
 
+    /** Under `properties` and its like a key is a name, whatever keyword it spells. */
+    it('places a property named like a keyword that holds data', () => {
+        const named = {
+            properties: { default: { type: 'string' }, enum: { minimum: 3 } },
+            $defs: { const: { maxLength: 2 } },
+        };
+        const found = schemaPlacesOf(named);
+
+        expect(placeOf(found, named.properties.default, 'type')).toBe('/properties/default/type');
+        expect(placeOf(found, named.properties.enum, 'minimum')).toBe('/properties/enum/minimum');
+        expect(placeOf(found, named.$defs.const, 'maxLength')).toBe('/$defs/const/maxLength');
+    });
+
     it('escapes the two characters a pointer segment cannot carry', () => {
         expect(segmentOf('~/x')).toBe('~0~1x');
     });

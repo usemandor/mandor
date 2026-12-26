@@ -228,6 +228,35 @@ describe('cancelling the send of a resource', () => {
         expect(cancel).toHaveBeenCalledWith({ sendId: '6f0c2f8e-7a3b-4c52-9a38-0d3f8b8c3e11' });
     });
 
+    /** The writes of the last keystrokes are still on their way: main has not heard of the send. */
+    it('never sends what is cut while what was typed is still being written', async () => {
+        const send = vi.spyOn(syncBridge.request, 'send');
+        let written = (): void => undefined;
+        const writes = createPendingWrites(
+            () =>
+                new Promise<void>((resolve) => {
+                    written = resolve;
+                }),
+        );
+
+        requestsStore.getState().setRequest(RESOURCE, REQUEST);
+        writes.schedule('typed', 'url');
+
+        const sending = sendItem(RESOURCE);
+
+        await cancelItem(RESOURCE);
+
+        expect(requestsStore.getState().sends[RESOURCE]).toMatchObject({
+            error: 'request-aborted',
+            state: 'failed',
+        });
+
+        written();
+        await sending;
+
+        expect(send).not.toHaveBeenCalled();
+    });
+
     it('asks nothing when no send is in flight', async () => {
         const cancel = vi.spyOn(syncBridge.request, 'cancel');
 

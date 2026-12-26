@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
-import { FormRow, Input } from '@mandor/ui';
-import { useState, type ReactNode } from 'react';
+import { FormRow, Input, useRemembered } from '@mandor/ui';
+import type { ReactNode } from 'react';
 
 import { redirectPortIn } from '../../lib/redirect-port.js';
 
@@ -17,7 +17,10 @@ type RedirectPortFieldProps = {
  */
 export function RedirectPortField({ value, onChange }: RedirectPortFieldProps): ReactNode {
     const messages = useMessages('auth');
-    const [text, setText] = useState(value === undefined ? '' : String(value));
+    const [text, setText] = useRemembered(
+        'redirect-port',
+        value === undefined ? '' : String(value),
+    );
     const valid = text === '' || redirectPortIn(text) !== null;
 
     function write(next: string): void {

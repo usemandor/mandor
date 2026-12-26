@@ -3,6 +3,7 @@
 
 export { ConflictTabKind } from './ConflictTabKind.js';
 export { ConflictToasts } from './components/notice/ConflictToasts.js';
+export { OriginFailureToast } from './components/notice/OriginFailureToast.js';
 export { EmptyOriginDialog } from './components/dialog/EmptyOriginDialog.js';
 export { OriginMenu } from './components/menu/OriginMenu.js';
 export { useOriginBoot } from './hooks/useOriginBoot.js';

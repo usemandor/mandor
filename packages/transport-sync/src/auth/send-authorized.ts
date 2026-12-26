@@ -2,8 +2,9 @@ import { randomBytes } from 'node:crypto';
 
 import type { SyncAuth, SyncDigestAuth, SyncRequest } from '../request/sync-request.js';
 import type { SyncResponse } from '../response/sync-response.js';
+import { headerBytesOf } from '../send/response-handler.js';
 import { digestAuthorization } from './digest-authorization.js';
-import { digestChallengeOf } from './digest-challenge.js';
+import { digestChallengesOf } from './digest-challenge.js';
 import { signAwsV4 } from './sign-aws-v4.js';
 
 type Send = (request: SyncRequest) => Promise<SyncResponse>;
@@ -33,7 +34,10 @@ function withAuthorization(request: SyncRequest, value: string): SyncRequest {
     };
 }
 
-/** The request goes bare; a 401 with a Digest challenge it can answer sends it once more. */
+/**
+ * The request goes bare; a 401 with a Digest challenge it can answer sends it once more. Of
+ * several, the first whose algorithm is known is answered, as RFC 7616 §3.7 asks.
+ */
 async function sendWithDigest(
     request: SyncRequest,
     auth: SyncDigestAuth,
@@ -41,24 +45,24 @@ async function sendWithDigest(
     clock: AuthClock,
 ): Promise<SyncResponse> {
     const first = await send(request);
-    const challenge = first.status === 401 ? digestChallengeOf(first.headers) : undefined;
+    const challenges = first.status === 401 ? digestChallengesOf(headerBytesOf(first.headers)) : [];
 
-    if (challenge === undefined) {
+    if (challenges.length === 0) {
         return first;
     }
 
     const url = new URL(request.url);
-    const authorization = digestAuthorization(
-        {
-            method: request.method,
-            uri: `${url.pathname}${url.search}`,
-            body: request.body,
-            username: auth.username,
-            password: auth.password,
-            cnonce: clock.cnonce(),
-        },
-        challenge,
-    );
+    const asked = {
+        method: request.method,
+        uri: `${url.pathname}${url.search}`,
+        body: request.body,
+        username: auth.username,
+        password: auth.password,
+        cnonce: clock.cnonce(),
+    };
+    const authorization = challenges
+        .map((challenge) => digestAuthorization(asked, challenge))
+        .find((each) => each !== undefined);
 
     return authorization === undefined ? first : send(withAuthorization(request, authorization));
 }

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { acceptedExample } from '../../../../../../src/renderer/features/requests/lib/compare/accept-received.js';
-import { httpResponseWith, textBody } from '../../../../../unit-dom/support/http-response.js';
+import {
+    httpResponseWith,
+    STORED_BODY,
+    textBody,
+} from '../../../../../unit-dom/support/http-response.js';
 
 const EXAMPLE = {
     body: '{"id":1}',
@@ -18,6 +22,14 @@ describe('the received response taken as the expected one (acceptedExample)', ()
 
         expect(accepted.status).toBe('200');
         expect(accepted.body).toBe('{"id":2}');
+    });
+
+    it('keeps the expected body when the received one was not read', () => {
+        const response = httpResponseWith({ body: STORED_BODY, status: 200 });
+        const accepted = acceptedExample(EXAMPLE, response);
+
+        expect(accepted.body).toBe('{"id":1}');
+        expect(accepted.status).toBe('200');
     });
 
     it('keeps its name and what its request changes', () => {

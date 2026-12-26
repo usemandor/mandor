@@ -50,6 +50,29 @@ describe('signing a request with AWS Signature Version 4', () => {
         );
     });
 
+    /** The signatures `curl --aws-sigv4` and `aws4` give for these same requests. */
+    it.each([
+        [
+            '/model/amazon.nova-lite-v1:0/converse',
+            'eecba6520b93ae5231e0226dbea7c0955703e8857f7883010a6e7b2eae19bbd9',
+        ],
+        ['/a(1)', 'b5c494b92743eb85fc9604da4d30803eb7db1243dd32383da95130398b565500'],
+        ["/at@x+y!z*'", '85807e275dff8cd9f14188696a147a1afb4a17d8a6480aa9f00bccb49edea5e3'],
+        [
+            '/model/amazon.nova-lite-v1%3A0/converse',
+            'a0fd248c00d21c3df1b2e849256ef6befd4261979d7e139f0244ba60a2a3739b',
+        ],
+        ['/a%20b', '01870b485755e5cce5d2e86c3bbfba5c0aba8b519f0d7911a9bf39a593ffb104'],
+    ])('signs the path %s as it travels', (path, signature) => {
+        const signed = signAwsV4(
+            request(`https://bedrock-runtime.us-east-1.amazonaws.com${path}`),
+            { accessKeyId: 'AK', secretAccessKey: 'SK', region: 'us-east-1', service: 'bedrock' },
+            new Date('2026-01-02T03:04:05Z'),
+        );
+
+        expect(headerOf(signed, 'authorization')).toContain(`Signature=${signature}`);
+    });
+
     it('signs the session token of temporary keys and sends it beside them', () => {
         const signed = signAwsV4(
             request('https://sqs.eu-west-1.amazonaws.com/'),
@@ -80,6 +103,22 @@ describe('signing a request with AWS Signature Version 4', () => {
         expect(headerOf(signed, 'authorization')).toContain(
             'SignedHeaders=host;x-amz-date;x-custom,',
         );
+    });
+
+    /** The written `Host` is what goes on the wire: the url's beside it would not match. */
+    it('signs a Host written by hand in place of the one of the url', () => {
+        const auth = { accessKeyId: 'AK', secretAccessKey: 'SK', region: 'r', service: 's3' };
+        const now = new Date('2026-10-15T08:00:00Z');
+        const written = signAwsV4(
+            request('http://127.0.0.1:9000/a', { headers: [['Host', 'bucket.test']] }),
+            auth,
+            now,
+        );
+        const named = signAwsV4(request('http://bucket.test/a'), auth, now);
+        const signatureOf = (sent: typeof named) =>
+            headerOf(sent, 'authorization')?.split('Signature=')[1];
+
+        expect(signatureOf(written)).toBe(signatureOf(named));
     });
 
     it('signs the payload hash written by hand instead of hashing the body', () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { xmlDiagnostics } from '../../src/editor/xml-diagnostics.js';
 
@@ -7,6 +7,10 @@ function markedText(text: string): string[] {
 }
 
 describe('the marks of an xml text', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('reads a well formed document as clean', () => {
         expect(xmlDiagnostics('<?xml version="1.0"?>\n<a><b x="1"/>&amp;</a>')).toEqual([]);
     });
@@ -50,5 +54,24 @@ describe('the marks of an xml text', () => {
     it('marks nothing while the text is still empty', () => {
         expect(xmlDiagnostics('')).toEqual([]);
         expect(xmlDiagnostics(' \n')).toEqual([]);
+    });
+
+    /**
+     * A blob in base64 is one long run with no space nor tag edge. Read once it costs nothing;
+     * tried from every character of itself, as a pattern anchored past it is, it outlasts the
+     * time of the test.
+     */
+    it('marks an error behind a long run without reading the run over and over', () => {
+        const text = `<a><b>${'A'.repeat(300_000)}</b><c>&nbsp;</c></a>`;
+
+        expect(markedText(text)).toEqual(['&nbsp;']);
+    });
+
+    /** Only the first is shown: working out where each of the others sits is thrown away. */
+    it('works out the stretch of the first error alone', () => {
+        const searched = vi.spyOn(String.prototype, 'search');
+
+        expect(markedText(`<a>${'&nbsp; '.repeat(50)}</a>`)).toEqual(['&nbsp;']);
+        expect(searched.mock.calls.length).toBeLessThanOrEqual(1);
     });
 });

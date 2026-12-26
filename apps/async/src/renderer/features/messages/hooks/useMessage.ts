@@ -2,8 +2,7 @@ import { useItemFromDisk } from '@mandor/collections';
 import { useStore } from 'zustand';
 
 import type { HeldMessage } from '../lib/held-message.js';
-import { loadMessage } from '../lib/load-message.js';
-import { reloadMessage } from '../lib/reload-message.js';
+import { loadMessage, reloadMessage } from '../lib/load-message.js';
 import { messagesStore } from '../messages-store.js';
 
 /**

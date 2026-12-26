@@ -75,6 +75,21 @@ describe('the defaults of the connections as the app keeps them', () => {
         expect(readConnectionDefaults()).toEqual(FACTORY_CONNECTION_DEFAULTS);
     });
 
+    /** What was kept past a ceiling dials at the ceiling: the rest of its group stays as kept. */
+    it('read a number past its ceiling as the ceiling, and crossed waits as the longer one', () => {
+        keep({
+            handshake: { timeoutMs: 900_000 },
+            retry: { attempts: 200, initialWaitMs: 9_000, maximumWaitMs: 8_000 },
+            websocket: { maximumMessageSizeKiB: 1_048_576, verifyCertificate: false },
+        });
+
+        expect(readConnectionDefaults()).toMatchObject({
+            handshake: { timeoutMs: 600_000 },
+            retry: { attempts: 100, initialWaitMs: 9_000, maximumWaitMs: 9_000 },
+            websocket: { maximumMessageSizeKiB: 262_144, verifyCertificate: false },
+        });
+    });
+
     it('stay for this run when the storage refuses them', () => {
         vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
             throw new Error('full');

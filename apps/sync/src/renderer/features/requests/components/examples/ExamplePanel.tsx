@@ -14,8 +14,8 @@ import {
     usePaneDirection,
     useTab,
 } from '@mandor/shell';
-import { Card, SplitHalf, SplitPane } from '@mandor/ui';
-import { useState, type KeyboardEvent, type PropsWithChildren } from 'react';
+import { Card, SplitHalf, SplitPane, useRemembered } from '@mandor/ui';
+import type { KeyboardEvent, PropsWithChildren } from 'react';
 
 import { useExample } from '../../hooks/useExample.js';
 import { useExampleSections } from '../../hooks/useExampleSections.js';
@@ -145,8 +145,8 @@ export function ExamplePanel() {
 
 /** The request over or beside its response, split as the layout of the window stands them. */
 function ExampleSplit({ children, label }: PropsWithChildren<{ label: string }>) {
-    /** The request/response split is view state: it never persists. */
-    const [split, setSplit] = useState(50);
+    /** The request/response split is view state: it never persists, and lasts what its tab does. */
+    const [split, setSplit] = useRemembered('example-split', 50);
     const direction = usePaneDirection();
 
     return (

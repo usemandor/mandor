@@ -1,7 +1,10 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useStore } from 'zustand';
+import { useViewMemory } from '@mandor/ui';
 
 import type { DocSurfaceDoc } from '../../doc-view-state.js';
-import { rememberDocTop, rememberedDocTop } from '../../lib/doc-scroll-memory.js';
+import { docsStore } from '../../docs-store.js';
+import { goToAnchor } from '../../lib/go-to-anchor.js';
 import { toggledTask } from '../../lib/toggle-task.js';
 import { DocPage } from '../view/DocPage.js';
 
@@ -16,22 +19,38 @@ type DocReadPageProps = { doc: DocSurfaceDoc };
  */
 export function DocReadPage({ doc }: DocReadPageProps) {
     const pageRef = useRef<HTMLDivElement>(null);
+    // Read and written by hand: nothing draws from it, and it changes on every wheel tick.
+    const memory = useViewMemory();
+    const top = `doc-top:${doc.place}`;
+    const section = useStore(docsStore, (state) =>
+        state.sought?.resource === doc.modelKey ? state.sought.section : null,
+    );
 
     useLayoutEffect(() => {
         const page = pageRef.current;
 
         if (page !== null) {
-            page.scrollTop = rememberedDocTop(doc.place);
+            page.scrollTop = memory.read(top, 0);
         }
-    }, [doc.place]);
+    }, [memory, top]);
+
+    // A link to a section of this doc was followed: once, and past where the reader was.
+    useEffect(() => {
+        const page = pageRef.current;
+
+        if (page !== null && section !== null) {
+            goToAnchor(page, `#${encodeURIComponent(section)}`);
+            docsStore.getState().seekSection(doc.modelKey, null);
+        }
+    }, [doc.modelKey, section]);
 
     return (
         <DocPage
             onScroll={() => {
-                rememberDocTop(doc.place, pageRef.current?.scrollTop ?? 0);
+                memory.write(top, pageRef.current?.scrollTop ?? 0);
             }}
-            onTask={(index) => {
-                doc.onChange(toggledTask(doc.value, index));
+            onTask={(line) => {
+                doc.onChange(toggledTask(doc.value, line));
             }}
             pageRef={pageRef}
             value={doc.value}

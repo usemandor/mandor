@@ -72,7 +72,9 @@ function shifted(sizes: number[], index: number, delta: number): number[] {
         return sizes;
     }
 
-    const room = clamped(delta, MIN_SHARE - before, after - MIN_SHARE);
+    // Never more than half the pair: asked for what it does not have, one side would go negative.
+    const floor = Math.min(MIN_SHARE, (before + after) / 2);
+    const room = clamped(delta, Math.min(0, floor - before), Math.max(0, after - floor));
 
     return sizes.map((size, at) => sizeAt(size, at, index, room));
 }

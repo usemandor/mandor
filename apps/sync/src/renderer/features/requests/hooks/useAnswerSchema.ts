@@ -11,7 +11,7 @@ import type { AnswerSchema } from '../../../response/ResponseSchema.js';
 import { answerVerdict } from '../lib/compare/answer-verdict.js';
 import { answeringExamples, type AnsweringExample } from '../lib/compare/answering-examples.js';
 import { editExampleSchema } from '../lib/example-draft-write.js';
-import { textOfResponse } from '../lib/example-of.js';
+import { bodyUnread, textOfResponse } from '../lib/example-of.js';
 import { generatedSchema } from '../lib/example-schema.js';
 import { requestsStore } from '../requests-store.js';
 import type { SendEntry } from '../responses.slice.js';
@@ -127,5 +127,6 @@ export function useAnswerSchema(
             }
         },
         text,
+        unread: bodyUnread(response),
     };
 }

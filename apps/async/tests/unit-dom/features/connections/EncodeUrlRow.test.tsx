@@ -10,7 +10,7 @@ afterEach(() => {
     cleanup();
 });
 
-function draw(change: (part: Partial<ResolvedHandshake>) => void): void {
+function draw(change: SettingsEditing<ResolvedHandshake>['change']): void {
     const editing: SettingsEditing<ResolvedHandshake> = {
         change,
         inheritanceOf: () => undefined,

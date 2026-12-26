@@ -44,8 +44,8 @@ function RequestExampleLines({ path, workspaceId }: RequestExampleLinesProps) {
             </MenuItem>
             <SaveResponseLine
                 entry={entry}
-                onSave={(response) => {
-                    fireAndForget(actions.saveResponse(resource, response));
+                onSave={({ query, response }) => {
+                    fireAndForget(actions.saveResponse(resource, response, query));
                 }}
             />
         </>
@@ -54,7 +54,7 @@ function RequestExampleLines({ path, workspaceId }: RequestExampleLinesProps) {
 
 type SaveResponseLineProps = {
     entry: SendEntry | undefined;
-    onSave: (response: Extract<SendEntry, { state: 'done' }>['response']) => void;
+    onSave: (sent: Extract<SendEntry, { state: 'done' }>) => void;
 };
 
 /** Offered once the request has an answer to keep: a send that is done. */
@@ -68,7 +68,7 @@ function SaveResponseLine({ entry, onSave }: SaveResponseLineProps) {
     return (
         <MenuItem
             onSelect={() => {
-                onSave(entry.response);
+                onSave(entry);
             }}
         >
             <SaveIcon />

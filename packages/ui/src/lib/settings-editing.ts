@@ -9,7 +9,8 @@ export type SettingOverrides<Values> = { [Key in keyof Values]?: Values[Key] | u
  * them draw the same rows; only this changes.
  */
 export type SettingsEditing<Values> = {
-    change: (part: Partial<Values>) => void;
+    /** Writes a part of the group; a setting written as undefined goes back to the defaults. */
+    change: (part: SettingOverrides<Values>) => void;
     /** Whose value the row reads, or nothing where the value is the row's own: the defaults. */
     inheritanceOf: (key: keyof Values) => SettingInheritance | undefined;
     values: Values;
@@ -44,6 +45,13 @@ export function settingsOver<Values extends object>(
     return { ...defaults, ...Object.fromEntries(kept) };
 }
 
+/** The overrides that say something: one written as undefined follows the defaults. */
+function said<Values>(overrides: SettingOverrides<Values>): SettingOverrides<Values> {
+    return Object.fromEntries(
+        Object.entries(overrides).filter(([, value]) => value !== undefined),
+    ) as SettingOverrides<Values>;
+}
+
 /** The same overrides without one of them: that setting follows the defaults again. */
 export function withoutSetting<Values>(
     overrides: SettingOverrides<Values>,
@@ -66,7 +74,7 @@ export function overridesEditing<Values extends object>({
 }: OverridesEditingInput<Values>): SettingsEditing<Values> {
     return {
         change: (part) => {
-            onOverrides({ ...overrides, ...part });
+            onOverrides(said<Values>({ ...overrides, ...part }));
         },
         inheritanceOf: (key) => ({
             caption: words.caption,
@@ -93,7 +101,8 @@ export function defaultsEditing<Values>(
 ): SettingsEditing<Values> {
     return {
         change: (part) => {
-            onDefaults({ ...defaults, ...part });
+            // The defaults follow nothing above them: a setting written as undefined keeps its own.
+            onDefaults({ ...defaults, ...said<Values>(part) });
         },
         inheritanceOf: () => undefined,
         values: defaults,

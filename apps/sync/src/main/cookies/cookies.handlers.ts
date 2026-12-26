@@ -5,6 +5,7 @@ import {
     cookiesDeleteRequestSchema,
     cookiesListRequestSchema,
     cookiesSetRequestSchema,
+    failure,
     success,
     type Channel,
     type Result,
@@ -40,7 +41,15 @@ function answer<Input extends JarRequest, T>(
     const run = rootedHandler(schema, async (root, input) => {
         const { workspaceId, environmentId } = input;
         const place = { root, workspaceId, environmentId };
-        const done = await work(await jars.jarOf(place), input);
+        const jar = await jars.jarOf(place);
+
+        // The send goes on over a jar lent for an unreadable file; a change asked for would be
+        // lost with it, and the page has to hear that.
+        if (writes && jars.isLent(jar)) {
+            return failure('fs-write', 'the cookie file could not be read');
+        }
+
+        const done = await work(jar, input);
 
         if (writes && done.ok) {
             await jars.save(place);

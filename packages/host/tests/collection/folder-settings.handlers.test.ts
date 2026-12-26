@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerFolderSettingsHandlers } from '../../src/collection/folder-settings.handlers.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
-import { knownText } from '../../src/repo/known-texts.js';
+import { windowText } from '../../src/repo/known-texts.js';
 import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 
 const WORKSPACE = 'api-de-pagos';
@@ -87,10 +87,12 @@ describe('the chain channel of the collections', () => {
 
         await ipc.call(CHANNELS.collectionChain, { workspaceId: WORKSPACE, parentPath: 'pedidos' });
 
-        expect(knownText(root, `workspaces/${WORKSPACE}/collections/pedidos/collection.yaml`)).toBe(
-            '# a mano\nname: Pedidos\n',
+        expect(
+            windowText(root, `workspaces/${WORKSPACE}/collections/pedidos/collection.yaml`),
+        ).toBe('# a mano\nname: Pedidos\n');
+        expect(windowText(root, `workspaces/${WORKSPACE}/workspace.yaml`)).toContain(
+            'API de pagos',
         );
-        expect(knownText(root, `workspaces/${WORKSPACE}/workspace.yaml`)).toContain('API de pagos');
     });
 
     it('refuses a path made of anything but id segments', async () => {

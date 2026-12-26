@@ -111,7 +111,7 @@ export class BodyReader {
                 this.onDecoded(chunk);
             });
             this.pipe.outlet.on('error', (error: Error) => {
-                this.fail(error);
+                this.fail(new SyncSendError('unreadable', error.message));
             });
         }
 

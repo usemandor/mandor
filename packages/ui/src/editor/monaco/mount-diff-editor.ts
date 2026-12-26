@@ -2,9 +2,11 @@ import './monaco-setup.js';
 
 import { editor } from 'monaco-editor/editor/editor.api.js';
 
+import type { ViewMemory } from '../../lib/view-memory.js';
 import type { EditorLanguage } from '../editor-language.js';
 import { measureCodeTypeOnArrival } from './code-type-arrival.js';
 import { constructionOptions } from './construction-options.js';
+import { keptDocument, leaveDocument, rememberView, restoreView } from './editor-memory.js';
 import { followCodePreferences } from './follow-code-preferences.js';
 import { followTextZoom } from './follow-text-zoom.js';
 import { overwriteText, replaceText } from './model-text.js';
@@ -16,6 +18,8 @@ export type DiffTarget = {
     language: EditorLanguage;
     /** Whether the lines are numbered; they are when it is not said. */
     lineNumbers?: 'off' | 'on' | undefined;
+    /** Names the diff for its tab, which keeps where it was read and what was written. */
+    modelKey?: string | undefined;
     /** The pane on the right, which is the result: the one that can be written. */
     modified: string;
     modifiedLabel: string;
@@ -76,20 +80,61 @@ function nameThePanes(shown: editor.IDiffEditor, target: DiffTarget): void {
     shown.getModifiedEditor().updateOptions({ ariaLabel: target.modifiedLabel });
 }
 
+/** A diff with a name in a tab that remembers. */
+type Kept = { key: string; memory: ViewMemory };
+
+function keptAs(target: DiffTarget, memory: ViewMemory | null): Kept | null {
+    if (memory === null || target.modelKey === undefined) {
+        return null;
+    }
+
+    return { key: `diff:${target.modelKey}`, memory };
+}
+
+function resultOf(target: DiffTarget, kept: Kept | null): editor.ITextModel {
+    const found = kept === null ? null : keptDocument(kept.memory, kept.key);
+
+    return found ?? editor.createModel(target.modified, target.language);
+}
+
+/** The view goes: what the next one has to find is left with the tab, the rest let go. */
+function leaveResult(
+    shown: editor.IDiffEditor,
+    modified: editor.ITextModel,
+    kept: Kept | null,
+): void {
+    if (kept !== null) {
+        rememberView(shown, kept.memory, kept.key);
+    }
+
+    shown.setModel(null);
+    shown.dispose();
+
+    if (kept === null) {
+        modified.dispose();
+
+        return;
+    }
+
+    leaveDocument(modified, kept.memory, kept.key);
+}
+
 /**
  * Mounts one diff in an element, over two documents of its own: they are not shared with any
- * other editor, and disposing the diff lets both go. Every change of the right pane is handed
- * out, whoever made it.
+ * other editor, and disposing the diff lets both go, but a written result its tab keeps. Every
+ * change of the right pane is handed out, whoever made it.
  */
 export function mountDiffEditor(
     element: HTMLElement,
     target: DiffTarget,
     onChange: (value: string) => void,
+    memory: ViewMemory | null = null,
 ): MountedDiffEditor {
     measureCodeTypeOnArrival();
 
+    const kept = keptAs(target, memory);
     const original = editor.createModel(target.original, target.language);
-    const modified = editor.createModel(target.modified, target.language);
+    const modified = resultOf(target, kept);
     const shown = editor.createDiffEditor(element, diffOptionsOf(target));
     const heard = modified.onDidChangeContent(() => {
         onChange(modified.getValue());
@@ -101,15 +146,17 @@ export function mountDiffEditor(
     shown.setModel({ modified, original });
     nameThePanes(shown, target);
 
+    if (kept !== null) {
+        restoreView(shown, kept.memory, kept.key);
+    }
+
     return {
         dispose: () => {
             heard.dispose();
             zoom.dispose();
             writing.dispose();
-            shown.setModel(null);
-            shown.dispose();
+            leaveResult(shown, modified, kept);
             original.dispose();
-            modified.dispose();
         },
         getModified: () => modified.getValue(),
         update: (next) => {

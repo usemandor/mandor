@@ -88,6 +88,29 @@ describe('making a node of the collection', () => {
         expect(collectionStore.getState().renaming).toBeNull();
     });
 
+    it('opens and names nothing once the window moved to another workspace', async () => {
+        UNREGISTER.push(
+            declareItemKind({ id: 'message', component: DocIcon, newLabel: 'collections:newItem' }),
+        );
+        vi.spyOn(bridge.collections, 'create').mockImplementation(() => {
+            shellStore.setState({ activeWorkspaceId: 'other' });
+
+            return Promise.resolve(success('pedidos/new-item'));
+        });
+
+        const openTab = vi.spyOn(shellStore.getState(), 'openTab');
+
+        await createCollectionNode(WORKSPACE, {
+            itemKind: 'message',
+            name: 'New item',
+            parent: 'pedidos',
+        });
+        await createCollectionNode(WORKSPACE, { itemKind: null, name: 'Otro', parent: '' });
+
+        expect(openTab).not.toHaveBeenCalled();
+        expect(collectionStore.getState().renaming).toBeNull();
+    });
+
     it('says what refused it, and names nothing', async () => {
         vi.spyOn(bridge.collections, 'create').mockResolvedValue(failure('name-taken', 'taken'));
 

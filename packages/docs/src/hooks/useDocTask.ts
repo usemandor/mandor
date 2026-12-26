@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
-/** Ticks or unticks the task of the doc at this place, counted in the order the page draws them. */
-export type DocTaskToggle = (index: number) => void;
+/** Ticks or unticks the task of the doc whose item starts on this line, counted from 1. */
+export type DocTaskToggle = (line: number) => void;
 
 export const DocTaskContext = createContext<DocTaskToggle | null>(null);
 

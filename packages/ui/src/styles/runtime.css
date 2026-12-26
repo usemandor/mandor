@@ -84,7 +84,8 @@ textarea,
 [data-part='docs-entries-viewport'],
 [data-part='docs-types-viewport'],
 [data-part='example-diff-viewport'],
-[data-part='log-lines-viewport'] {
+[data-part='log-lines-viewport'],
+[data-part='schema-issues-viewport'] {
     height: attr(data-total-size type(<length>), 0px);
 }
 
@@ -93,7 +94,8 @@ textarea,
 [data-part='docs-entries-window'],
 [data-part='docs-types-window'],
 [data-part='example-diff-lines'],
-[data-part='log-lines-window'] {
+[data-part='log-lines-window'],
+[data-part='schema-issues-window'] {
     transform: translateY(attr(data-offset type(<length>), 0px));
 }
 
@@ -559,8 +561,7 @@ textarea,
  * stretches reading as one line instead of a column of dashes.
  */
 [data-part='tree-row'][data-level],
-[data-part='list-row'][data-level],
-[data-part='empty-row'][data-level] {
+[data-part='list-row'][data-level] {
     padding-inline-start: calc(
         var(--mandor-pad-inline-panel) + (attr(data-level type(<number>), 1) - 1) *
             var(--mandor-indent-tree)
@@ -812,10 +813,6 @@ textarea,
     background-color: var(--border-control-hover);
 }
 
-[data-part='switch']:disabled {
-    background-color: var(--surface-control);
-}
-
 [data-part='switch'][data-state='checked'],
 [data-part='switch'][data-state='checked']:hover {
     background-color: var(--solid-accent);
@@ -836,7 +833,7 @@ textarea,
 }
 
 /* The box carries no colour utility: every fill lives here, or the utilities layer would bury
-   these rules. The order is the contract — rest, hover, disabled, invalid, and the checked rule
+   these rules. The order is the contract — rest, hover, disabled, and the checked rule
    last, so a box that is both disabled and checked keeps the accent and only loses light. */
 [data-part='checkbox'] {
     background-color: var(--surface-sunken);
@@ -852,10 +849,6 @@ textarea,
     background-color: var(--surface-control);
     border-color: var(--border-subtle);
     color: var(--text-disabled);
-}
-
-[data-part='checkbox'][aria-invalid='true'] {
-    border-color: var(--border-error);
 }
 
 /* The checked box and the mixed one share the accent fill: both mean "in", and the glyph is

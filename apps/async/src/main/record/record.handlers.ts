@@ -1,4 +1,5 @@
 import type { HandlerIpc } from '@mandor/host';
+import { claimStem } from '@mandor/interop-core';
 import {
     CHANNELS,
     failure,
@@ -55,6 +56,13 @@ export function registerRecordHandlers(ipc: HandlerIpc, deps: RecordHandlerDeps)
     };
 }
 
+/** The name of a connection is free text: the dialog is offered one a file can take. */
+function fileNameOf(suggestedName: string): string {
+    const name = suggestedName.replace(/\.jsonl$/u, '');
+
+    return `${claimStem(name, [], 'recording', '.jsonl')}.jsonl`;
+}
+
 async function pick(
     context: RecordContext,
     raw: unknown,
@@ -65,7 +73,7 @@ async function pick(
         return failure('bad-request', request.error.message);
     }
 
-    const path = await context.chooseSavePath(request.data.suggestedName);
+    const path = await context.chooseSavePath(fileNameOf(request.data.suggestedName));
 
     if (path !== null) {
         context.chosen.add(path);
@@ -108,13 +116,18 @@ async function stop(
         return failure('bad-request', request.error.message);
     }
 
-    const stopped = await deps.recorder.stop(request.data.connectionId);
+    try {
+        const stopped = await deps.recorder.stop(request.data.connectionId);
 
-    if (stopped === undefined) {
-        return failure('bad-request', `no recording runs for ${request.data.connectionId}`);
+        if (stopped === undefined) {
+            return failure('bad-request', `no recording runs for ${request.data.connectionId}`);
+        }
+
+        return success(stopped);
+    } catch (error) {
+        // The disk refused the last lines: the file stayed short, so no path and no count of it.
+        return failure('fs-write', String(error));
     }
-
-    return success(stopped);
 }
 
 function status(

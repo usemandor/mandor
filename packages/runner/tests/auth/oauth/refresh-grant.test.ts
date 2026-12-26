@@ -32,11 +32,32 @@ describe('requestRefresh', () => {
         expect(server.requests[0]?.body.get('refresh_token')).toBe('the-refresh');
     });
 
-    it('fails as a token that did not come when the refresh token is refused', async () => {
-        server = await startTokenServer(() => ({ status: 400, body: { error: 'invalid_grant' } }));
+    it.each([
+        ['an OAuth error', { status: 400, body: { error: 'invalid_grant' } }],
+        ['any other 4xx', { status: 401, body: 'who are you' }],
+    ])('gives nothing when the server turns the token down with %s', async (_answer, reply) => {
+        server = await startTokenServer(() => reply);
 
-        await expect(requestRefresh(auth(), 'revoked')).rejects.toMatchObject({
+        await expect(requestRefresh(auth(), 'revoked')).resolves.toBeNull();
+    });
+
+    /** A broken answer says nothing of the permission: the refresh token is kept for later. */
+    it('fails, and takes the token for refused by nobody, when a 200 carries no token', async () => {
+        server = await startTokenServer(() => ({ body: { token_type: 'Bearer' } }));
+
+        await expect(requestRefresh(auth(), 'the-refresh')).rejects.toMatchObject({
             code: 'auth-token-failed',
         });
     });
+
+    it.each([408, 429, 500, 503])(
+        'fails when the server cannot answer now, with a %s',
+        async (status) => {
+            server = await startTokenServer(() => ({ status, body: { error: 'server_error' } }));
+
+            await expect(requestRefresh(auth(), 'the-refresh')).rejects.toMatchObject({
+                code: 'auth-token-failed',
+            });
+        },
+    );
 });

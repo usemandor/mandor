@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { HexView } from '../../../src/components/editor/HexView.js';
 import { TooltipProvider } from '../../../src/components/tooltip/TooltipProvider.js';
@@ -17,17 +17,19 @@ const LIMIT = 1_048_576;
 
 const BYTES = new Uint8Array([0x68, 0x6f, 0x6c, 0x61, 0x00, 0x01, 0x02, 0x03, 0x04]);
 
-function draw() {
+function draw(onCopy: (text: string) => void = () => undefined) {
     return render(
         <TooltipProvider>
-            <HexView bytes={BYTES} labels={LABELS} limit={LIMIT} modelKey="frame-1" />
+            <HexView
+                bytes={BYTES}
+                labels={LABELS}
+                limit={LIMIT}
+                modelKey="frame-1"
+                onCopy={onCopy}
+            />
         </TooltipProvider>,
     );
 }
-
-afterEach(() => {
-    Reflect.deleteProperty(navigator, 'clipboard');
-});
 
 describe('the view of a frame that arrived as bytes', () => {
     it('carries its controls on a band as tall as a toolbar, not as a list row', () => {
@@ -61,6 +63,7 @@ describe('the view of a frame that arrived as bytes', () => {
                     labels={LABELS}
                     limit={LIMIT}
                     modelKey="m"
+                    onCopy={() => undefined}
                 />
             </TooltipProvider>,
         );
@@ -88,15 +91,17 @@ describe('the view of a frame that arrived as bytes', () => {
         expect(screen.getByRole('button', { name: 'Mostrar el texto' })).toBeInTheDocument();
     });
 
-    /** The menu of the editor copies what is selected; the button takes the whole dump. */
-    it('copies the whole dump, not the line the caret sits on', () => {
-        const writeText = vi.fn().mockResolvedValue(undefined);
+    /**
+     * The menu of the editor copies what is selected; the button takes the whole dump. Who
+     * mounts the view does the copying, and so is who can say it failed.
+     */
+    it('hands over the whole dump to copy, not the line the caret sits on', () => {
+        const onCopy = vi.fn();
 
-        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
-        draw();
+        draw(onCopy);
         fireEvent.click(screen.getByRole('button', { name: 'Copiar' }));
 
-        expect(writeText).toHaveBeenCalledWith(
+        expect(onCopy).toHaveBeenCalledWith(
             '00000000: 68 6F 6C 61 00 01 02 03 04                       hola.....',
         );
     });

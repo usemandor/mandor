@@ -76,4 +76,52 @@ describe('json-tree', () => {
         expect([...openAfter(open, '/a', false)]).toEqual([]);
         expect([...open]).toEqual(['/a']);
     });
+
+    it('shows every number as the document wrote it', () => {
+        const document = parsedJson('[12345678901234567890,9007199254740993,1.10,1e400,-0]');
+        const lines = jsonLines(document?.value, new Set());
+
+        expect(lines.map((line) => scalarText(line.value))).toEqual([
+            '12345678901234567890',
+            '9007199254740993',
+            '1.10',
+            '1e400',
+            '-0',
+        ]);
+        expect(lines.map((line) => scalarKindOf(line.value))).toEqual(Array(5).fill('number'));
+    });
+});
+
+describe('the order of the names of an object', () => {
+    /** An engine lists the names that are numbers first: the document did not. */
+    it('is the one of the document, numbers among them, with the last of a repeated name', () => {
+        const text = '{"b":1,"30":2,"4":3,"0":{"9":1,"a":"9:","1":2},"4":5,"c":["7"]}';
+        const lines = jsonLines(parsedJson(text)?.value, new Set(['/0']));
+
+        expect(lines.map((line) => [line.id, line.key])).toEqual([
+            ['/b', 'b'],
+            ['/30', '30'],
+            ['/4', '4'],
+            ['/0', '0'],
+            ['/0/9', '9'],
+            ['/0/a', 'a'],
+            ['/0/1', '1'],
+            ['/c', 'c'],
+        ]);
+        expect(scalarText(lines[2]?.value)).toBe('5');
+        expect(scalarText(lines[5]?.value)).toBe('9:');
+    });
+
+    /** Only an object the engine would list otherwise is read the slower way. */
+    it.each([
+        ['{"3":0,"20":0,"b":0}', ['3', '20', 'b']],
+        ['{"2":{"b":0,"1":0},"3":0}', ['2', '3']],
+        ['{"20":0,"3":0}', ['20', '3']],
+        ['{"4294967295":0,"7":0}', ['4294967295', '7']],
+        ['[{"1":0,"a":0},{"2":0}]', ['0', '1']],
+    ])('lists %s as it was written', (text, names) => {
+        const document = parsedJson(text)?.value;
+
+        expect(entriesOf(document)?.map((entry) => entry.key)).toEqual(names);
+    });
 });

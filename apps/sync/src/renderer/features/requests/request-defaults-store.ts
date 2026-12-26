@@ -1,6 +1,7 @@
 import {
     DEFAULT_REQUEST_SETTINGS,
     effectiveRequestSettings,
+    MAX_RESPONSE_SIZE_MIB,
     requestSettingsSchema,
     type RequestSettings,
 } from '@mandor/schema';
@@ -17,6 +18,19 @@ type RequestDefaultsActions = {
     setDefaults: (defaults: RequestSettings) => void;
 };
 
+/** A response size kept past the ceiling is read as the ceiling. */
+function withinMaxima(stored: unknown): unknown {
+    if (typeof stored !== 'object' || stored === null || !('maxResponseSizeMiB' in stored)) {
+        return stored;
+    }
+
+    const size = stored.maxResponseSizeMiB;
+
+    return typeof size === 'number'
+        ? { ...stored, maxResponseSizeMiB: Math.min(size, MAX_RESPONSE_SIZE_MIB) }
+        : stored;
+}
+
 /**
  * What was kept, read as overrides over the factory: a setting a later version adds takes its
  * factory value, and one that no longer reads is dropped instead of breaking the whole block.
@@ -25,7 +39,7 @@ export function readRequestDefaults(): RequestSettings {
     try {
         const stored = window.localStorage.getItem(REQUEST_DEFAULTS_STORAGE_KEY);
         const parsed = requestSettingsSchema.safeParse(
-            stored === null ? {} : (JSON.parse(stored) as unknown),
+            withinMaxima(stored === null ? {} : (JSON.parse(stored) as unknown)),
         );
 
         return effectiveRequestSettings(parsed.success ? parsed.data : {});

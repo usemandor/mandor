@@ -32,7 +32,7 @@ export function useSheetActions(kind: ComposedKind, name: string): SheetActions 
             );
         },
         open: (connectionId) => {
-            fireAndForget(openHere(from, connectionId));
+            fireAndForget(openHere(from, connectionId, notifyFailure));
         },
     };
 }

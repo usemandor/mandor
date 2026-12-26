@@ -1,11 +1,21 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { insertPlainText } from '../../src/lib/insert-plain-text.js';
 
 afterEach(() => {
     document.body.replaceChildren();
     window.getSelection()?.removeAllRanges();
+    Reflect.deleteProperty(document, 'execCommand');
 });
+
+/** jsdom has no editing commands: this one records the call and answers as the test says. */
+function browserAnswers(taken: boolean) {
+    const execCommand = vi.fn(() => taken);
+
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
+
+    return execCommand;
+}
 
 function field(text: string): HTMLElement {
     const element = document.createElement('div');
@@ -74,6 +84,39 @@ describe('pasting plain text into an editable element', () => {
         insertPlainText(element, '!');
 
         expect(element.textContent).toBe('one!');
+    });
+
+    /** Only an edit of the browser's own enters the history Ctrl+Z walks. */
+    it('writes through the browser, over what is selected', () => {
+        const element = field('hello world');
+        const execCommand = browserAnswers(true);
+
+        select(element, 6, 11);
+
+        expect(insertPlainText(element, 'there')).toBe(true);
+        expect(execCommand).toHaveBeenCalledWith('insertText', false, 'there');
+        expect(window.getSelection()?.toString()).toBe('world');
+        expect(element.textContent).toBe('hello world');
+    });
+
+    it('hands text of several lines to the browser as markup that cannot be read as tags', () => {
+        const element = field('a');
+        const execCommand = browserAnswers(true);
+
+        select(element, 1, 1);
+        insertPlainText(element, '<b> &\nc');
+
+        expect(execCommand).toHaveBeenCalledWith('insertHTML', false, '&lt;b> &amp;\nc');
+    });
+
+    it('writes by hand what the browser refuses, and says so', () => {
+        const element = field('ab');
+
+        browserAnswers(false);
+        select(element, 1, 1);
+
+        expect(insertPlainText(element, 'X')).toBe(false);
+        expect(element.textContent).toBe('aXb');
     });
 
     it('never turns what was pasted into markup', () => {

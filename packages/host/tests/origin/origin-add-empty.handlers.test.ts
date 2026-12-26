@@ -7,6 +7,7 @@ import { CHANNELS, type OpenedOrigin, type Result } from '@mandor/ipc';
 import type { Origin } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { bindRuntimeWindow } from '../../src/origin/origin-runtime.js';
 import { dirtyFiles, lastSubject } from '../support/repo-history.js';
 import {
     localOriginRepo,
@@ -95,6 +96,26 @@ describe('emptying an origin from the renderer', () => {
             value: { workspaces: [] },
         });
         await expect(list()).resolves.toMatchObject({ ok: true, value: [{ id: 'local' }] });
+    });
+
+    /** The window shows what it read on opening until it is told otherwise. */
+    it('tells the window what it emptied when the origin is the one on screen', async () => {
+        const sent: unknown[] = [];
+
+        await switchTo({ id: 'local' });
+
+        const unbind = bindRuntimeWindow({
+            isDestroyed: () => false,
+            webContents: { send: (channel, message) => sent.push({ channel, message }) },
+        });
+
+        await empty({ id: 'local' });
+        unbind();
+
+        expect(sent).toContainEqual({
+            channel: CHANNELS.repoChanged,
+            message: { changes: [{ area: 'repo' }] },
+        });
     });
 
     it('commits the emptying in the act, with a clean tree behind it', async () => {

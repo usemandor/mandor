@@ -111,3 +111,14 @@ describe('validateTemplateText', () => {
         ]);
     });
 });
+
+describe('a payload nested past what a document is read at', () => {
+    const lists =
+        '{"$defs": {"a": {"type": "array", "items": {"$ref": "#/$defs/a"}}}, "$ref": "#/$defs/a"}';
+
+    it.each([101, 20_000])('is not judged at %i levels, and nothing is thrown', (depth) => {
+        expect(validateTemplateText(lists, `${'['.repeat(depth)}1${']'.repeat(depth)}`)).toEqual(
+            [],
+        );
+    });
+});

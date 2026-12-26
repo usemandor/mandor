@@ -49,6 +49,28 @@ describe('the loop that keeps an origin in step with its remote', () => {
         expect(step).toHaveBeenCalledTimes(2);
     });
 
+    it('skips the step of the interval while the window is not seen, and no other', async () => {
+        const step = vi.fn(() => Promise.resolve<OriginSyncStateName>('clean'));
+        let seen = false;
+
+        loop = startSyncLoop(remote(), step, TIMING, () => seen);
+        await vi.advanceTimersByTimeAsync(TIMING.intervalMs * 3);
+
+        expect(step).toHaveBeenCalledTimes(1);
+
+        announceCommitted(ROOT);
+        await vi.advanceTimersByTimeAsync(0);
+        loop.request();
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(step).toHaveBeenCalledTimes(3);
+
+        seen = true;
+        await vi.advanceTimersByTimeAsync(TIMING.intervalMs);
+
+        expect(step).toHaveBeenCalledTimes(4);
+    });
+
     it('takes a step every interval', async () => {
         const step = vi.fn(() => Promise.resolve<OriginSyncStateName>('clean'));
 

@@ -2,9 +2,14 @@ import type { HttpResponse, ResponseBody, ResponseCookie } from '@mandor/schema'
 import type { SyncBody, SyncResponse } from '@mandor/transport-sync';
 import { Cookie, defaultPath } from 'tough-cookie';
 
+import { cookieEndOf } from '../cookies/cookie-end-of.js';
 import { sameSiteOf } from '../cookies/same-site-of.js';
 
-const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
+/**
+ * The byte order mark a text may start with stays: it is bytes of the body, and whoever saves the
+ * body gets them back.
+ */
+const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 /** How bytes cross the bridge: as text when they are utf-8, as base64 when they are not. */
 export type EncodedBytes =
@@ -63,15 +68,11 @@ function answeredAtOf(response: SyncResponse, url: string): AnsweredAt | null {
         : { host: answered.hostname, path: defaultPath(answered.pathname) };
 }
 
-/** When a cookie stops being sent, as a date; none for one that lasts the session. */
+/** When a cookie stops being sent, as the answer carries it; absent for one of the session. */
 function expiresOf(cookie: Cookie, now: Date): { expires?: string } {
-    const expiry = cookie.expiryTime(now);
+    const end = cookieEndOf(cookie, now);
 
-    if (expiry === undefined || !Number.isFinite(expiry)) {
-        return {};
-    }
-
-    return { expires: new Date(expiry).toISOString() };
+    return end === null ? {} : { expires: end.toISOString() };
 }
 
 /**

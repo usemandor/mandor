@@ -30,6 +30,17 @@ describe('comparing the bodies of two responses', () => {
         });
     });
 
+    it('lays out JSON that starts with a byte order mark too', () => {
+        const diff = bodyDiff(textual('\uFEFF{"a":1}'), textual('{"a":2}'), LIMIT);
+
+        expect(diff).toEqual({
+            after: '{\n    "a": 2\n}',
+            before: '{\n    "a": 1\n}',
+            kind: 'text',
+            language: 'jsonc',
+        });
+    });
+
     it('lays JSON out before comparing, so only what moved shows', () => {
         const diff = bodyDiff(
             textual('{"a":1,"b":2}', JSON_TYPE),

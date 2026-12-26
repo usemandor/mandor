@@ -4,6 +4,7 @@ import {
     historyOverBudget,
     historyToPrune,
     orphanBodies,
+    storedBodiesOf,
 } from '../../src/history/history-to-prune.js';
 import { entryOf, nameOf, stored } from './history-entry-fixture.js';
 
@@ -128,5 +129,13 @@ describe('historyOverBudget', () => {
         const older = entryOf(1, { response: stored(REF_B) });
 
         expect(historyOverBudget([newest, older], BUDGET)).toEqual([older]);
+    });
+});
+
+describe('storedBodiesOf', () => {
+    it('names each body kept on disk with what it weighs', () => {
+        expect(storedBodiesOf(entryOf(1, { response: stored(REF_A) }))).toEqual([
+            { ref: REF_A, bytes: 100_000 },
+        ]);
     });
 });

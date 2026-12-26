@@ -11,7 +11,7 @@ import { bridge } from '@mandor/shell';
 
 import { followExample, resourceOf } from './example-operations.js';
 import { requestOf } from './load-request.js';
-import { writeExampleParts } from './write-example-parts.js';
+import { inExampleTurn, type ExampleWriter } from './write-example-parts.js';
 
 type ExampleOnDisk = { code: ErrorCode } | { example: RequestExample | undefined };
 
@@ -40,21 +40,37 @@ async function exampleOnDisk(item: string, key: string): Promise<ExampleOnDisk> 
     return { example: examplesApart(disk.examples)[exampleKeys(disk.examples).indexOf(key)] };
 }
 
+type Carried = { code: ErrorCode } | { name: string };
+
+/** Reads and carries in one turn, so what was saved just before the move goes with it. */
+function carryInTurn(from: { item: string; key: string }, target: string): Promise<Carried | null> {
+    return inExampleTurn([from.item, target], async (write) => {
+        const found = await exampleOnDisk(from.item, from.key);
+
+        if ('code' in found) {
+            return found;
+        }
+
+        return found.example === undefined ? null : carry(write, found.example, from, target);
+    });
+}
+
 /** Writes the example at the destination, then takes it from where it was. Answers its new name. */
 async function carry(
+    write: ExampleWriter,
     example: RequestExample,
     from: { item: string; key: string },
     target: string,
-): Promise<{ code: ErrorCode } | { name: string }> {
+): Promise<Carried> {
     let name = example.name;
-    const written = await writeExampleParts(target, (disk) => {
+    const written = await write(target, (disk) => {
         name = uniqueExampleName(disk.examples, example.name);
 
         return { examples: [...disk.examples, { ...example, name }] };
     });
     const taken =
         written ??
-        (await writeExampleParts(from.item, (disk) => {
+        (await write(from.item, (disk) => {
             const keys = exampleKeys(disk.examples);
 
             return {
@@ -79,17 +95,11 @@ export async function moveExample(resource: string, target: string): Promise<Err
         return null;
     }
 
-    const found = await exampleOnDisk(item, parts.key);
+    const carried = await carryInTurn({ item, key: parts.key }, target);
 
-    if ('code' in found) {
-        return found.code;
+    if (carried === null) {
+        return 'not-found';
     }
-
-    if (found.example === undefined) {
-        return null;
-    }
-
-    const carried = await carry(found.example, { item, key: parts.key }, target);
 
     if ('code' in carried) {
         return carried.code;

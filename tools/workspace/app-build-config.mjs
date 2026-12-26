@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { bundledPackages } from '../notices/bundled-packages.mjs';
 import { asciiBundle } from './ascii-bundle.mjs';
 import { libraryFiles } from './library-files.mjs';
+import { keptOffStart, OFF_START } from './start-libraries.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -26,7 +27,8 @@ function quietDependencyWarnings(warning, warn) {
  * Main bundles all it imports except what the manifest of the app lists under `dependencies`,
  * which is also all the installer carries in `node_modules`. So that list is what node must load
  * at run time and nothing else: the `@mandor/*` packages export their `src` and live under
- * `devDependencies`, like everything the bundles already hold.
+ * `devDependencies`, like everything the bundles already hold. What main must not load as it
+ * starts is in `OFF_START`, and the build fails when it does.
  *
  * @param {{ appDir: string; mainEntry: string }} options `appDir` is the folder of the app
  */
@@ -36,6 +38,8 @@ export function appBuildConfig({ appDir, mainEntry }) {
     const noted = (target) =>
         bundledPackages({ outDir: entry('out/licenses'), root: REPO, target });
 
+    const start = basename(mainEntry, '.ts');
+
     return {
         main: {
             build: {
@@ -44,7 +48,7 @@ export function appBuildConfig({ appDir, mainEntry }) {
                     // main that loads no Electron: a shared document must never stop main. Scripts
                     // run in another one, for the same reason.
                     input: {
-                        [basename(mainEntry, '.ts')]: entry(mainEntry),
+                        [start]: entry(mainEntry),
                         'import-worker': entry('src/main/import-worker.ts'),
                         'script-worker': entry('src/main/script-worker.ts'),
                     },
@@ -52,7 +56,11 @@ export function appBuildConfig({ appDir, mainEntry }) {
                 },
             },
             resolve: { alias: libraryFiles },
-            plugins: [noted('main'), asciiBundle()],
+            plugins: [
+                noted('main'),
+                asciiBundle(),
+                keptOffStart(start, OFF_START[basename(appDir)]),
+            ],
         },
         preload: {
             build: {

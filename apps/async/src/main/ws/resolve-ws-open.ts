@@ -2,7 +2,6 @@ import {
     type EnvironmentPlace,
     type EnvironmentScope,
     environmentScope,
-    globalValuesOf,
     type NetworkFor,
     resolveAuth,
     variableScopeOf,
@@ -69,13 +68,18 @@ type Handshake = {
     withheld: string[];
 };
 
-/** The `Host` line resolves to another value once the script level takes part. */
-function hostMoved(template: ConnectionTemplate, base: VariableScope, scope: VariableScope) {
-    const host = Object.entries(template.headers ?? {}).find(
-        ([name]) => name.toLowerCase() === 'host',
-    )?.[1];
+/** What the header whose name resolves to `Host` says under a scope, when there is one. */
+function hostLine(template: ConnectionTemplate, scope: VariableScope): string | undefined {
+    const line = Object.entries(template.headers ?? {}).findLast(
+        ([name]) => resolveText(name, scope).text.toLowerCase() === 'host',
+    );
 
-    return host !== undefined && resolveText(host, base).text !== resolveText(host, scope).text;
+    return line === undefined ? undefined : resolveText(line[1], scope).text;
+}
+
+/** The `Host` line says something else once the script level takes part. */
+function hostMoved(template: ConnectionTemplate, base: VariableScope, scope: VariableScope) {
+    return hostLine(template, base) !== hostLine(template, scope);
 }
 
 /** A Socket.IO dials by polling unless it was told websocket alone, the default of the client. */
@@ -172,17 +176,16 @@ export async function resolveWsOpen(
         guard?.scope ?? (await environmentScope(place, input.workspaceId, environmentId, null));
     const template = guard?.applied.template ?? input.template;
 
-    assertSafeAuthority(template.url, scope.environment, scope.secrets, {
-        below: globalValuesOf(scope),
-        ...(guard === undefined ? {} : { script: guard.script }),
-    });
+    const composed = variableScopeOf(scope, guard?.script);
 
-    const templates = templatesOf(template);
+    assertSafeAuthority(template.url, composed);
+
+    const templates = templatesOf(template, input.socketio?.auth);
     const handshake =
         guard === undefined
             ? {
-                  values: resolveTemplates(templates, variableScopeOf(scope)).values,
-                  composed: variableScopeOf(scope),
+                  values: resolveTemplates(templates, composed).values,
+                  composed,
                   secretsOff: null,
                   withheld: [],
               }
@@ -210,7 +213,7 @@ export async function resolveWsOpen(
                 encode: input.encodeUrl,
             }),
             headers: headersWithAuth(handshakeHeaders(handshake.values), parts.headers),
-            ...socketioFieldsOf(input.socketio),
+            ...socketioFieldsOf(input.socketio, handshake.values),
             ...graphqlFieldsOf(input, handshake.composed, handshake.secretsOff !== null),
             ...subprotocolsField(input, parts),
             ...definedOf(input, [

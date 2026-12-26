@@ -15,6 +15,14 @@ export type DigestAsked = {
 
 type Hash = (data: string | Uint8Array) => string;
 
+/**
+ * The UTF-8 bytes of what the person wrote, one char each: a header is written a byte per char,
+ * and what the challenge brought is already read that way, so what is hashed is what travels.
+ */
+function utf8Bytes(text: string): string {
+    return Buffer.from(text, 'utf8').toString('latin1');
+}
+
 /** The hashes RFC 7616 names, by the name of the algorithm without its `-sess`. */
 const HASH_OF_ALGORITHM: Partial<Record<string, string>> = {
     MD5: 'md5',
@@ -99,9 +107,17 @@ export function digestAuthorization(
         return undefined;
     }
 
-    const hash: Hash = (data) => createHash(hashName).update(data).digest('hex');
+    const hash: Hash = (data) =>
+        createHash(hashName)
+            .update(typeof data === 'string' ? Buffer.from(data, 'latin1') : data)
+            .digest('hex');
+    const sent = {
+        ...asked,
+        username: utf8Bytes(asked.username),
+        password: utf8Bytes(asked.password),
+    };
     const answer = answerOf(challenge, named);
-    const response = responseOf(hash, asked, answer);
+    const response = responseOf(hash, sent, answer);
 
-    return `Digest ${fieldsOf(asked, challenge, answer, response).join(', ')}`;
+    return `Digest ${fieldsOf(sent, challenge, answer, response).join(', ')}`;
 }

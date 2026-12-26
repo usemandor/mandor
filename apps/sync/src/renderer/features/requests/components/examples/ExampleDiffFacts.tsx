@@ -46,8 +46,9 @@ export function ExampleDiffFacts({ facts }: ExampleDiffFactsProps) {
                     </TableHeaderCell>
                 </TableHead>
                 <tbody>
-                    {facts.map((fact) => (
-                        <tr key={`${fact.kind}:${fact.name}`}>
+                    {facts.map((fact, at) => (
+                        // Two cookies may wear one name: the place tells them apart.
+                        <tr key={`${fact.kind}:${fact.name}:${String(at)}`}>
                             <td>
                                 <span className="text-text-secondary">
                                     {labels(KIND_LABEL[fact.kind])}

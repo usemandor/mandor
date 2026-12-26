@@ -1,7 +1,8 @@
 import { exampleResource, itemResource } from '@mandor/collections';
+import { failure, success } from '@mandor/ipc';
 import { REQUEST_ITEM_KIND, type SendableItem, type SendableOf } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { openExampleAsRequest } from '../../../../src/renderer/features/requests/lib/open-example-as-request.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
@@ -38,17 +39,18 @@ function looseRequests(): SendableItem[] {
 
 describe('opening an example as a request', () => {
     beforeEach(() => {
+        vi.restoreAllMocks();
         requestsStore.getState().reset();
         shellStore.getState().reset();
         shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
         shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
     });
 
-    it('opens a request of its own with what the example changes laid over its parent', () => {
+    it('opens a request of its own with what the example changes laid over its parent', async () => {
         requestsStore.getState().beginRead(ITEM);
         requestsStore.getState().finishRead(ITEM, REQUEST);
 
-        openExampleAsRequest(CREATED);
+        await openExampleAsRequest(CREATED);
 
         const [opened] = looseRequests();
 
@@ -62,17 +64,49 @@ describe('opening an example as a request', () => {
         expect(opened?.name).toBe('crear pedido — Creado');
     });
 
-    it('opens nothing for an example whose request was not read', () => {
-        openExampleAsRequest(CREATED);
+    it('reads the request of an example nobody opened, without keeping it', async () => {
+        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(success(REQUEST));
 
+        await openExampleAsRequest(CREATED);
+
+        expect(looseRequests()).toMatchObject([{ method: 'POST', url: '/pedidos' }]);
+        expect(requestsStore.getState().requests[ITEM]).toBeUndefined();
+    });
+
+    it('opens what the window shows of an example with changes not yet saved', async () => {
+        const query = [{ enabled: true, key: 'dry', value: '2' }];
+
+        requestsStore.getState().beginRead(ITEM);
+        requestsStore.getState().finishRead(ITEM, REQUEST);
+        requestsStore.getState().setExampleDraft(CREATED, {
+            example: {
+                body: '{}',
+                contentType: '',
+                name: 'Creado',
+                request: { query },
+                status: '201',
+            },
+        });
+
+        await openExampleAsRequest(CREATED);
+
+        expect(looseRequests()).toMatchObject([{ query }]);
+    });
+
+    it('answers why the request could not be read, and opens nothing', async () => {
+        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
+            failure('fs-read', 'gone'),
+        );
+
+        expect(await openExampleAsRequest(CREATED)).toBe('fs-read');
         expect(looseRequests()).toEqual([]);
     });
 
-    it('opens nothing for an example the request lost', () => {
+    it('opens nothing for an example the request lost', async () => {
         requestsStore.getState().beginRead(ITEM);
         requestsStore.getState().finishRead(ITEM, { ...REQUEST, examples: [] });
 
-        openExampleAsRequest(CREATED);
+        await openExampleAsRequest(CREATED);
 
         expect(looseRequests()).toEqual([]);
     });

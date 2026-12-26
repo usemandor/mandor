@@ -32,6 +32,28 @@ describe('why a connection could not open, as the manager tells it', () => {
         await expect(opened).rejects.toMatchObject({ reason: 'refused' });
     });
 
+    /** A socket that refuses its own headers never dials: the window was already told of it. */
+    it.each([
+        ['websocket', { headers: { 'X-A': '€' } }],
+        ['websocket', { subprotocols: ['abc/def=='] }],
+        ['graphql', { headers: { 'X-A': 'a\nb' } }],
+        ['socketio', { headers: { 'X-A': '€' } }],
+    ] as const)('ends what it said was connecting, over %s with %o', async (transport, dial) => {
+        const url = transport === 'socketio' ? 'http://127.0.0.1:1' : 'ws://127.0.0.1:1';
+        const opened = watched.manager.open({
+            connectionId: 'gateway',
+            transport,
+            url,
+            ...dial,
+            subprotocols: 'subprotocols' in dial ? [...dial.subprotocols] : undefined,
+        });
+
+        await expect(opened).rejects.toThrow(Error);
+        expect(watched.states.map(({ state }) => state).at(0)).toBe('connecting');
+        expect(watched.states.map(({ state }) => state).at(-1)).toBe('closed');
+        expect(watched.states.filter(({ state }) => state === 'closed')).toHaveLength(1);
+    });
+
     /** The drop of a live socket is no failure to open; each retry that found nobody is one. */
     it('names the failure of each retry, and none on the drop that started them', async () => {
         server = await startEchoServer();

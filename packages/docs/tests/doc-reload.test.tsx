@@ -54,6 +54,29 @@ function push(...names: string[]): void {
 }
 
 describe('reading a doc again because its file changed on disk', () => {
+    /** The answer is older than the keys: drawn, the screen and the file would part ways. */
+    it('drops what it read when something was typed while it was on its way', async () => {
+        let answer: (text: string) => void = () => undefined;
+        const read = vi.spyOn(bridge.doc, 'read').mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    answer = (text) => {
+                        resolve(success(text));
+                    };
+                }),
+        );
+        const reading = reloadDocText(NOTAS);
+
+        await waitFor(() => {
+            expect(read).toHaveBeenCalled();
+        });
+        scheduleDocWrite(NOTAS, 'tecleado', () => undefined);
+        answer('traido');
+        await reading;
+
+        expect(docsStore.getState().texts[NOTAS]).toBe('tecleado');
+    });
+
     it('sends what was typed before it reads, so the read never erases the typing', async () => {
         scheduleDocWrite(NOTAS, 'tecleado', () => undefined);
 

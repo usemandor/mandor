@@ -54,7 +54,7 @@ describe('the effects of a script on a handshake', () => {
             Authorization: 'Bearer {{token}}',
             'X-Trace': 'b',
         });
-        expect(writtenKeys(applied)).toEqual(new Set(['header:X-Trace']));
+        expect(writtenKeys(applied)).toEqual(new Set(['headerName:X-Trace', 'header:X-Trace']));
     });
 
     it('takes a header out, and counts it as written', () => {

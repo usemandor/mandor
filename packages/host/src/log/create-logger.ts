@@ -1,7 +1,7 @@
-import { appendFile, rename, stat } from 'node:fs/promises';
+import { appendFile, stat } from 'node:fs/promises';
 
-import { redact } from '@mandor/vars';
-import { sessionSecrets } from '@mandor/runner';
+import { redactedText } from '@mandor/runner';
+import { renameWithRetry } from '@mandor/store-fs';
 
 import { LOG_LEVELS, type LogLevel } from './log-level.js';
 
@@ -48,7 +48,7 @@ export function createLogger(options: LoggerOptions): Logger {
 
 /** Redacted here, at the last step before the text becomes a line of a file anyone reads. */
 function line(level: LogLevel, message: string): string {
-    return `${new Date().toISOString()} ${level} ${redact(message, sessionSecrets())}\n`;
+    return `${new Date().toISOString()} ${level} ${redactedText(message)}\n`;
 }
 
 async function append(file: string, maxBytes: number, text: string): Promise<void> {
@@ -59,6 +59,9 @@ async function append(file: string, maxBytes: number, text: string): Promise<voi
 /**
  * Keeps exactly one rotated file. The previous one is replaced rather than numbered, so the
  * whole log has a hard ceiling of two files instead of a directory that grows with uptime.
+ *
+ * Another program can hold the previous file open and refuse the rename. The line matters more
+ * than the ceiling: it goes into the current file, and the next one tries to rotate again.
  */
 async function rotate(file: string, maxBytes: number): Promise<void> {
     const info = await stat(file).catch(() => null);
@@ -67,5 +70,5 @@ async function rotate(file: string, maxBytes: number): Promise<void> {
         return;
     }
 
-    await rename(file, `${file}.1`);
+    await renameWithRetry(file, `${file}.1`).catch(() => undefined);
 }

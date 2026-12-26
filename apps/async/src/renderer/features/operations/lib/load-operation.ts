@@ -1,9 +1,8 @@
-import { itemPartsOf } from '@mandor/collections';
-import type { ErrorCode } from '@mandor/ipc';
 import { parseCollectionItem, parseOperationItem, type OperationItem } from '@mandor/schema';
 
-import { asyncBridge } from '../../../app/async-bridge.js';
+import { createItemReads } from '../../../composer/item-reads.js';
 import { operationsStore } from '../operations-store.js';
+import { flushPendingOperationWrite } from './pending-operation-write.js';
 
 /** A body Mandor cannot read is a file fault, not a crash: the tab says so and stays open. */
 export function operationOf(fields: unknown): OperationItem | null {
@@ -14,38 +13,18 @@ export function operationOf(fields: unknown): OperationItem | null {
     }
 }
 
-/**
- * Brings one operation off disk, once. The guard is taken before the first await, so the second
- * view of the same item finds the read already in flight and waits for the answer of the first.
- */
-export async function loadOperation(resource: string): Promise<ErrorCode | null> {
-    const parts = itemPartsOf(resource);
-    const state = operationsStore.getState();
-
-    if (parts === null || state.operations[resource] !== undefined) {
-        return null;
-    }
-
-    if (state.reading.includes(resource)) {
-        return null;
-    }
-
-    state.beginRead(resource);
-
-    const result = await asyncBridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
-
-    if (!result.ok) {
-        operationsStore.getState().finishRead(resource, null);
-
-        return result.error.code;
-    }
-
-    const operation = operationOf(result.value);
-
-    operationsStore.getState().finishRead(resource, operation);
-
-    return operation === null ? 'fs-read' : null;
-}
+export const { load: loadOperation, reload: reloadOperation } = createItemReads<OperationItem>({
+    parse: operationOf,
+    shown: (resource) => operationsStore.getState().operations[resource],
+    show: (resource, operation) => {
+        operationsStore.getState().setOperation(resource, operation);
+    },
+    reading: (resource) => operationsStore.getState().reading.includes(resource),
+    beginRead: (resource) => {
+        operationsStore.getState().beginRead(resource);
+    },
+    finishRead: (resource, operation) => {
+        operationsStore.getState().finishRead(resource, operation);
+    },
+    flush: flushPendingOperationWrite,
+});

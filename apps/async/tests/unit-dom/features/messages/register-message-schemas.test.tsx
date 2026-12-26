@@ -1,9 +1,12 @@
 import { collectionStore, itemResource } from '@mandor/collections';
+import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import type { FakeBridge } from '@mandor/ipc/testing';
 import { MESSAGE_ITEM_KIND, SOCKETIO_MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
-import { originName, shellStore } from '@mandor/shell';
-import { describe, expect, it } from 'vitest';
+import { bridge, originName, shellStore } from '@mandor/shell';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { inboundSchemas } from '../../../../src/renderer/activity/inbound-schema.js';
+import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
 import type { HeldMessage } from '../../../../src/renderer/features/messages/lib/held-message.js';
 import { registerMessageSchemas } from '../../../../src/renderer/features/messages/lib/register-message-schemas.js';
 import { messagesStore } from '../../../../src/renderer/features/messages/index.js';
@@ -28,6 +31,10 @@ const RENAMED: CollectionNode = {
     name: 'Order paid',
     path: 'order-paid',
 };
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 function register(): () => void {
     collectionStore.getState().reset();
@@ -65,7 +72,84 @@ function held(path: string, message: Partial<HeldMessage> & Pick<HeldMessage, 'k
     });
 }
 
+/** The file of one message of the workspace in front changed without the window. */
+function changedOnDisk(path: string): void {
+    (bridge as FakeBridge).emitRepoChanged({
+        changes: [{ area: 'collections', workspaceId: 'events', path }],
+    });
+}
+
+/** Leaves the message of `pedidos.creado` unread, its read answering when the test says. */
+function unreadPedido(): () => void {
+    let release: () => void = () => undefined;
+
+    vi.spyOn(asyncBridge.collections, 'readItem').mockImplementationOnce(
+        () =>
+            new Promise((resolve) => {
+                release = () => {
+                    resolve(
+                        success({
+                            channel: 'pedidos.creado',
+                            kind: MESSAGE_ITEM_KIND,
+                            name: 'Pedido creado',
+                            payload: '',
+                            schema: '{"type": "object"}',
+                        }),
+                    );
+                };
+            }),
+    );
+    messagesStore.getState().forget(itemResource(originName(), 'events', 'pedido-creado'));
+
+    return () => {
+        release();
+    };
+}
+
 describe('the inbound schemas of the messages feature', () => {
+    it('answers every frame of a channel whose message is still being read', async () => {
+        const off = register();
+        const release = unreadPedido();
+        const provider = inboundSchemas();
+        const frames = [1, 2, 3].map(async () =>
+            provider?.schemaForChannel('pedidos.creado', false),
+        );
+
+        release();
+
+        await expect(Promise.all(frames)).resolves.toEqual(
+            Array.from({ length: 3 }, () => '{"type": "object"}'),
+        );
+
+        off();
+    });
+
+    it('remembers no silence when the tree changed during the reads', async () => {
+        const off = register();
+        const release = unreadPedido();
+        const provider = inboundSchemas();
+        const early = provider?.schemaForChannel('otros', false);
+
+        collectionStore.getState().setNodes([PEDIDO, { ...PEDIDO, path: 'otro' }]);
+        held('otro', { kind: 'message', name: 'otro', channel: 'otros', schema: '{}' });
+        messagesStore.getState().forget(itemResource(originName(), 'events', 'otro'));
+        vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
+            success({
+                channel: 'otros',
+                kind: MESSAGE_ITEM_KIND,
+                name: 'otro',
+                payload: '',
+                schema: '{}',
+            }),
+        );
+        release();
+
+        await expect(early).resolves.toBeUndefined();
+        await expect(provider?.schemaForChannel('otros', false)).resolves.toBe('{}');
+
+        off();
+    });
+
     it.each([
         ['the channel of a WebSocket message', 'pedidos.creado', false, '{"type": "object"}'],
         ['a Socket.IO event that is the name', 'order:created', true, '{"type": "array"}'],
@@ -86,6 +170,78 @@ describe('the inbound schemas of the messages feature', () => {
         const off = register();
 
         await expect(inboundSchemas()?.schemaForChannel(channel, named)).resolves.toBeUndefined();
+
+        off();
+    });
+
+    /** What was read in one workspace stays held, and says nothing about another. */
+    it('answers only with the messages of the workspace in front', async () => {
+        const off = register();
+        const provider = inboundSchemas();
+
+        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+            '{"type": "object"}',
+        );
+
+        shellStore.setState({ activeWorkspaceId: 'compras' });
+        collectionStore.getState().setNodes([]);
+
+        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBeUndefined();
+
+        shellStore.setState({ activeWorkspaceId: 'events' });
+
+        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+            '{"type": "object"}',
+        );
+
+        off();
+    });
+
+    /** A sync or the command line rewrites a file the window only read to judge what arrives. */
+    it.each([
+        ['a new schema for its channel', 'pedidos.creado', '{"type": "string"}'],
+        ['a channel nobody answered for before', 'pedidos.pagado', '{"type": "string"}'],
+    ])('reads again a message that changed on disk: %s', async (_case, channel, schema) => {
+        const off = register();
+        const provider = inboundSchemas();
+
+        await provider?.schemaForChannel('pedidos.creado', false);
+        await provider?.schemaForChannel('pedidos.pagado', false);
+        vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
+            success({
+                channel,
+                kind: MESSAGE_ITEM_KIND,
+                name: 'Pedido creado',
+                payload: '',
+                schema,
+            }),
+        );
+        changedOnDisk('pedido-creado');
+
+        await expect(provider?.schemaForChannel(channel, false)).resolves.toBe(schema);
+
+        off();
+    });
+
+    /** A tab showing it is not left empty: it is read again in place. */
+    it('reads again in place a message some tab shows', async () => {
+        const off = register();
+        const resource = itemResource(originName(), 'events', 'pedido-creado');
+
+        shellStore.getState().openTab(ROOT_GROUP_ID, { id: 'pedido', kind: 'item', resource });
+        vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
+            success({
+                channel: 'pedidos.creado',
+                kind: MESSAGE_ITEM_KIND,
+                name: 'Pedido creado',
+                payload: 'del disco',
+            }),
+        );
+        changedOnDisk('pedido-creado');
+
+        await vi.waitFor(() => {
+            expect(messagesStore.getState().messages[resource]?.payload).toBe('del disco');
+        });
 
         off();
     });

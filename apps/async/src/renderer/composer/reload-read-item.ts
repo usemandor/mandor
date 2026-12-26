@@ -1,6 +1,6 @@
-import { reloadMessage } from '../features/messages/lib/reload-message.js';
+import { reloadMessage } from '../features/messages/lib/load-message.js';
 import { messagesStore } from '../features/messages/messages-store.js';
-import { reloadOperation } from '../features/operations/lib/reload-operation.js';
+import { reloadOperation } from '../features/operations/lib/load-operation.js';
 import { operationsStore } from '../features/operations/operations-store.js';
 
 /**

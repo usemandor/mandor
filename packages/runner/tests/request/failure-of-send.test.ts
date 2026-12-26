@@ -21,6 +21,7 @@ const CODE_OF_REASON: [SyncSendReason, ErrorCode][] = [
     ['refused', 'request-unreachable'],
     ['unreachable', 'request-unreachable'],
     ['closed', 'request-closed'],
+    ['unreadable', 'request-unreadable'],
     ['invalid', 'request-invalid'],
     ['redirect-scheme', 'request-redirect'],
     ['redirect-limit', 'request-redirect'],

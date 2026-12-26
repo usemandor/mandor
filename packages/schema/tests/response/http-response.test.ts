@@ -74,6 +74,10 @@ describe('httpResponseSchema', () => {
         ).toBe(false);
     });
 
+    it('reads a status past the five hundreds, as some servers answer', () => {
+        expect(httpResponseSchema.parse({ ...response, status: 999 }).status).toBe(999);
+    });
+
     it('takes a response with no body', () => {
         expect(httpResponseSchema.parse({ ...response, body: null }).body).toBeNull();
     });
@@ -84,7 +88,7 @@ describe('httpResponseSchema', () => {
 
     it('refuses a status that is not an http status', () => {
         expect(httpResponseSchema.safeParse({ ...response, status: 99 }).success).toBe(false);
-        expect(httpResponseSchema.safeParse({ ...response, status: 600 }).success).toBe(false);
+        expect(httpResponseSchema.safeParse({ ...response, status: 1000 }).success).toBe(false);
     });
 
     it('refuses a negative duration', () => {

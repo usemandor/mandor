@@ -1,4 +1,11 @@
-import { buildSchema, type GraphQLSchema } from 'graphql';
+import {
+    buildSchema,
+    GraphQLInputObjectType,
+    GraphQLInt,
+    GraphQLObjectType,
+    GraphQLSchema,
+    GraphQLString,
+} from 'graphql';
 import { describe, expect, it } from 'vitest';
 
 import { variablesSchemaOf } from '../../src/editor/variables-schema-of.js';
@@ -54,14 +61,14 @@ describe('the shape the variables of an operation must meet, with the schema of 
                     properties: {
                         name: { type: 'string' },
                         order: { enum: ['ASC', 'DESC', null] },
-                        tags: { items: { type: 'string' }, type: ['array', 'null'] },
+                        tags: { then: { items: { type: 'string' }, type: ['array', 'null'] } },
                     },
                     required: ['name'],
                 },
             },
             properties: {
                 filter: { $ref: '#/definitions/Filter' },
-                tags: { items: { type: 'string' }, type: 'array' },
+                tags: { then: { items: { type: 'string' }, type: 'array' } },
             },
             required: ['tags', 'filter'],
         });
@@ -108,6 +115,49 @@ describe('the shape the variables of an operation must meet, with the schema of 
 
         expect(shape).toMatchObject({ properties: { valueOf: { type: ['integer', 'null'] } } });
         expect(shape).toHaveProperty('properties.toString', {});
+    });
+});
+
+/** What the editor tells on hovering a variable or a field of one. */
+describe('what the schema says of each place', () => {
+    const documented = buildSchema(`
+        """Which way to sort."""
+        enum Order { ASC DESC }
+        input Filter {
+            """Only names that start so."""
+            name: String
+            order: Order
+        }
+        type Query { items(filter: Filter): String }
+    `);
+
+    it('leads with what is said of a field, then its type and what the type is', () => {
+        expect(shapeOf('query Q($filter: Filter) { items }', undefined, documented)).toMatchObject({
+            definitions: {
+                Filter: {
+                    properties: {
+                        name: { description: 'Only names that start so.\n\nString' },
+                        order: { description: 'Order\nWhich way to sort.' },
+                    },
+                },
+            },
+        });
+    });
+
+    /** A schema built by code holds a default as its value, not as it is written in a schema. */
+    it('states the default of a field held as a value', () => {
+        const page = new GraphQLInputObjectType({
+            name: 'Page',
+            fields: { size: { type: GraphQLInt, default: { value: 10 } } },
+        });
+        const items = { type: GraphQLString, args: { page: { type: page } } };
+        const built = new GraphQLSchema({
+            query: new GraphQLObjectType({ name: 'Query', fields: { items } }),
+        });
+
+        expect(shapeOf('query Q($page: Page) { items }', undefined, built)).toMatchObject({
+            definitions: { Page: { properties: { size: { default: 10 } } } },
+        });
     });
 });
 
