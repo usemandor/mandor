@@ -2,7 +2,10 @@
 // operations of one socket, against a real server of `graphql-ws`.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { startAckOnlyServer } from '../../../../../../packages/transport-async/tests/support/graphql-scripted-server.js';
+import {
+    startAckOnlyServer,
+    startScriptedServer,
+} from '../../../../../../packages/transport-async/tests/support/graphql-scripted-server.js';
 import { startGraphqlServer } from '../../../../../../packages/transport-async/tests/support/graphql-server.js';
 import { startSilentServer } from '../../../../../../packages/transport-async/tests/support/network-servers.js';
 import { waitFor } from '../../../../../../packages/transport-async/tests/support/wait-for.js';
@@ -132,6 +135,36 @@ describe('a test of a GraphQL connection', () => {
             ended: 'closed',
             closure: { code: 1011 },
         });
+    });
+
+    it('stops at 100 frames of a subscription that floods it', async () => {
+        const flood = await startScriptedServer('graphql-transport-ws', (socket) => {
+            socket.on('message', (data: Buffer) => {
+                const sent = JSON.parse(data.toString('utf8')) as { type: string; id?: string };
+                const next = { id: sent.id, type: 'next', payload: { data: { count: 1 } } };
+                const answers = sent.type === 'subscribe' ? 500 : 0;
+
+                if (sent.type === 'connection_init') {
+                    socket.send('{"type":"connection_ack"}');
+                }
+
+                for (let index = 0; index < answers; index += 1) {
+                    socket.send(JSON.stringify(next));
+                }
+            });
+        });
+
+        await fixture.connection('flood', { transport: 'graphql', url: flood.url });
+        const count = await operation('count', 'subscription { count }');
+        const report = await fixture.test({
+            id: 'chat/flood',
+            send: [count],
+            waitFor: { messages: 100 },
+        });
+
+        expect(report.ended).toBe('max-messages');
+        expect(report.frames).toHaveLength(100);
+        await flood.close();
     });
 
     it('answers no secret, the one a result repeats included', async () => {
