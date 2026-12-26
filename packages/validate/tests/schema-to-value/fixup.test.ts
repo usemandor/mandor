@@ -103,3 +103,37 @@ describe('fixedForGeneration', () => {
         });
     });
 });
+
+/** The value written for one pattern under its bounds, seed after seed. */
+function drawnUnder(schema: Record<string, unknown>): { const?: string; pattern?: string }[] {
+    return Array.from(
+        { length: 25 },
+        (_, seed) => fixedForGeneration(schema, mulberry32(seed)) as { const?: string },
+    );
+}
+
+describe('a pattern with a length', () => {
+    it('draws within maxLength', () => {
+        const drawn = drawnUnder({ type: 'string', pattern: '^[a-z0-9-]+$', maxLength: 10 });
+
+        expect(drawn.filter((each) => !/^[a-z0-9-]{1,10}$/.test(each.const ?? ''))).toEqual([]);
+    });
+
+    it('draws up to minLength', () => {
+        const drawn = drawnUnder({ type: 'string', pattern: '^[a-z]+$', minLength: 120 });
+
+        expect(drawn.filter((each) => (each.const ?? '').length < 120)).toEqual([]);
+    });
+
+    it('draws the same value for the same seed', () => {
+        const schema = { type: 'string', pattern: '^[a-z]+$', maxLength: 4 };
+
+        expect(drawnUnder(schema)).toEqual(drawnUnder(schema));
+    });
+
+    it('leaves to the type a class it cannot read, instead of writing it as text', () => {
+        const [drawn] = drawnUnder({ type: 'string', pattern: '^\\p{Lu}+$' });
+
+        expect(drawn).toEqual({ type: 'string' });
+    });
+});
