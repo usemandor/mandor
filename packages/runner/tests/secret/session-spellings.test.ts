@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { redactAnswer, redactMessage } from '../../src/secret/redact-message.js';
 import { forgetSessionSecrets, rememberSessionSecrets } from '../../src/secret/session-secrets.js';
-import { sessionHidingSpellings } from '../../src/secret/session-spellings.js';
 
 vi.mock('@mandor/vars', async (load) => {
     const vars = await load<typeof Vars>();
@@ -70,7 +69,6 @@ describe('the spellings the secrets of a session are hidden by', () => {
         redactAnswer({ text: FIRST });
         forgetSessionSecrets();
 
-        expect(sessionHidingSpellings()).toEqual([]);
         expect(redactMessage({ text: FIRST })).toEqual({ text: FIRST });
         expect(redactAnswer({ text: FIRST })).toEqual({ text: FIRST });
     });

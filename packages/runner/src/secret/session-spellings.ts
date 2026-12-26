@@ -1,33 +1,44 @@
-import { answerSpellings, longestFirst, spellingsToHide } from '@mandor/vars';
+import { answerSpellings, spellingsToHide } from '@mandor/vars';
 
-import { type Spellings, sessionSpellingsKept } from './session-secrets.js';
+import { sessionSecrets } from './session-secrets.js';
+import { createSpellingIndex, type SpellingIndex } from './spelling-index.js';
 
-function hiddenOf([value, known]: [string, Spellings]): readonly string[] {
-    known.hidden ??= spellingsToHide([value]);
+/** An index of the session, the list of values it was made from and how many of them it holds. */
+type Fed = { of: readonly string[]; taken: number; index: SpellingIndex };
 
-    return known.hidden;
+type Spell = (values: readonly string[]) => readonly string[];
+
+function createFed(): Fed {
+    return { of: [], taken: 0, index: createSpellingIndex() };
 }
 
-function echoedOf([value, known]: [string, Spellings]): readonly string[] {
-    known.echoed ??= answerSpellings([value]);
+const hidden = createFed();
+const answered = createFed();
 
-    return known.echoed;
+/** The index with the values met since it was last asked for, each spelled once. */
+function caughtUp(fed: Fed, spell: Spell): SpellingIndex {
+    const values = sessionSecrets();
+
+    // Another list: the session forgot the one this was made from.
+    if (values !== fed.of) {
+        Object.assign(fed, createFed(), { of: values });
+    }
+
+    for (const spelling of values.slice(fed.taken).flatMap((value) => spell([value]))) {
+        fed.index.add(spelling);
+    }
+
+    fed.taken = values.length;
+
+    return fed.index;
 }
 
-/** The texts `spellingsToHide` gives for the secrets of the session, each value spelled once. */
-export function sessionHidingSpellings(): readonly string[] {
-    const { each, all } = sessionSpellingsKept();
-
-    all.hidden ??= longestFirst([...each].flatMap(hiddenOf));
-
-    return all.hidden;
+/** What `spellingsToHide` gives for the secrets of the session. */
+export function sessionHidingIndex(): SpellingIndex {
+    return caughtUp(hidden, spellingsToHide);
 }
 
-/** The texts `answerSpellings` gives for the secrets of the session, each value spelled once. */
-export function sessionAnswerSpellings(): readonly string[] {
-    const { each, all } = sessionSpellingsKept();
-
-    all.echoed ??= longestFirst([...each].flatMap(echoedOf));
-
-    return all.echoed;
+/** What `answerSpellings` gives for the secrets of the session. */
+export function sessionAnswerIndex(): SpellingIndex {
+    return caughtUp(answered, answerSpellings);
 }

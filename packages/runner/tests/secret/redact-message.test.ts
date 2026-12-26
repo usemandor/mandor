@@ -1,5 +1,5 @@
 import { REDACTED } from '@mandor/vars';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     answerRedactor,
@@ -130,5 +130,56 @@ describe('redacting a document still data', () => {
         expect(
             redactedDocument({ one: 's3cr3t-value', two: 'tok_9f4c2ae7' }, ['tok_9f4c2ae7']),
         ).toEqual({ one: REDACTED, two: REDACTED });
+    });
+});
+
+/** How many times a text is searched or cut while a message is looked through. */
+function searches(message: unknown): number {
+    const spies = [
+        vi.spyOn(String.prototype, 'includes'),
+        vi.spyOn(String.prototype, 'indexOf'),
+        vi.spyOn(String.prototype, 'split'),
+    ];
+
+    redactMessage(message);
+
+    const calls = spies.reduce((total, spy) => total + spy.mock.calls.length, 0);
+
+    vi.restoreAllMocks();
+
+    return calls;
+}
+
+describe('a session that holds many secrets', () => {
+    it('looks through a message no more times with many of them than with one', () => {
+        const message = { frames: [{ text: 'nothing to hide here' }, { text: 'nor here' }] };
+
+        redactMessage(message);
+
+        const withOne = searches(message);
+
+        rememberSessionSecrets(Array.from({ length: 500 }, (_, at) => `token-${String(at)}-value`));
+        redactMessage(message);
+
+        expect(searches(message)).toBe(withOne);
+    });
+
+    it('hides whole two values that overlap in what is written', () => {
+        rememberSessionSecrets(['abcdefghij', 'ghijklmnop']);
+
+        expect(redactedText('x abcdefghijklmnop y')).toBe(`x ${REDACTED} y`);
+    });
+
+    it('marks apart two values that only touch', () => {
+        expect(redactedText('tok_abcdefghtok_abcdefgh')).toBe(`${REDACTED}${REDACTED}`);
+    });
+
+    it('hides in an answer only what it held when the redactor was made', () => {
+        const hide = answerRedactor();
+
+        rememberSessionSecrets(['learnt-later']);
+
+        expect(hide('tok_abcdefgh learnt-later')).toBe(`${REDACTED} learnt-later`);
+        expect(answerRedactor()('learnt-later')).toBe(REDACTED);
     });
 });
