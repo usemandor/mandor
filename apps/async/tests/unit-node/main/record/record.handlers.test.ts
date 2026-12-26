@@ -17,14 +17,14 @@ const OTHER = join(tmpdir(), 'other.jsonl');
 type Handler = (event: unknown, raw: unknown) => Promise<unknown>;
 
 /** What the window holds after the save dialog answered: the path main itself handed out. */
-async function picked(handlers: Map<string, Handler>, path = ECHO): Promise<void> {
-    await handlers.get('record:pick')?.({}, { suggestedName: path });
+async function picked(handlers: Map<string, Handler>, name = 'echo.jsonl'): Promise<void> {
+    await handlers.get('record:pick')?.({}, { suggestedName: name });
 }
 
 function harness(): { deps: RecordHandlerDeps; handlers: Map<string, Handler> } {
     const recorder = createActivityRecorder({ onState: vi.fn() });
     const deps: RecordHandlerDeps = {
-        chooseSavePath: vi.fn((suggestedName: string) => Promise.resolve(suggestedName)),
+        chooseSavePath: vi.fn((name: string) => Promise.resolve(join(tmpdir(), name))),
         recorder,
         reveal: vi.fn(),
     };
@@ -45,10 +45,23 @@ describe('the channels of the recording', () => {
     it('answers the pick with the path the dialog produced', async () => {
         const { deps, handlers } = harness();
 
-        const answer = await handlers.get('record:pick')?.({}, { suggestedName: ECHO });
+        const answer = await handlers.get('record:pick')?.({}, { suggestedName: 'echo.jsonl' });
 
         expect(answer).toEqual({ ok: true, value: { path: ECHO } });
-        expect(deps.chooseSavePath).toHaveBeenCalledWith(ECHO);
+        expect(deps.chooseSavePath).toHaveBeenCalledWith('echo.jsonl');
+    });
+
+    /** The name of a connection is free text: a slash in it would name a folder to the dialog. */
+    it.each([
+        ['chat / precios: ¿v2?.jsonl', 'chat-precios-v2.jsonl'],
+        ['???.jsonl', 'recording.jsonl'],
+        ['CON.jsonl', 'con-2.jsonl'],
+    ])('suggests %j to the dialog as a name a file can take', async (suggestedName, name) => {
+        const { deps, handlers } = harness();
+
+        await handlers.get('record:pick')?.({}, { suggestedName });
+
+        expect(deps.chooseSavePath).toHaveBeenCalledWith(name);
     });
 
     it('starts with the path the user picked and refuses a second file for one connection', async () => {
@@ -56,7 +69,7 @@ describe('the channels of the recording', () => {
         const start = handlers.get('record:start') ?? (() => Promise.resolve(undefined));
 
         await picked(handlers);
-        await picked(handlers, OTHER);
+        await picked(handlers, 'other.jsonl');
         await start({}, { connectionId: 'echo', path: ECHO });
 
         const again = await start({}, { connectionId: 'echo', path: OTHER });
@@ -65,10 +78,11 @@ describe('the channels of the recording', () => {
     });
 
     it('tells a file the system would not open apart from a recording already running', async () => {
-        const { handlers } = harness();
+        const { deps, handlers } = harness();
         const unreachable = join(tmpdir(), 'mandor-no-such-folder', 'echo.jsonl');
 
-        await picked(handlers, unreachable);
+        vi.mocked(deps.chooseSavePath).mockResolvedValueOnce(unreachable);
+        await picked(handlers);
 
         const answer = await handlers.get('record:start')?.(
             {},
@@ -122,7 +136,8 @@ describe('the channels of the recording', () => {
         async () => {
             const { deps, handlers } = harness();
 
-            await picked(handlers, '/dev/full');
+            vi.mocked(deps.chooseSavePath).mockResolvedValueOnce('/dev/full');
+            await picked(handlers);
             await handlers.get('record:start')?.({}, { connectionId: 'echo', path: '/dev/full' });
             deps.recorder.write({
                 connectionId: 'echo',

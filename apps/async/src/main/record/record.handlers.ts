@@ -1,4 +1,5 @@
 import type { HandlerIpc } from '@mandor/host';
+import { claimStem } from '@mandor/interop-core';
 import {
     CHANNELS,
     failure,
@@ -55,6 +56,13 @@ export function registerRecordHandlers(ipc: HandlerIpc, deps: RecordHandlerDeps)
     };
 }
 
+/** The name of a connection is free text: the dialog is offered one a file can take. */
+function fileNameOf(suggestedName: string): string {
+    const name = suggestedName.replace(/\.jsonl$/u, '');
+
+    return `${claimStem(name, [], 'recording', '.jsonl')}.jsonl`;
+}
+
 async function pick(
     context: RecordContext,
     raw: unknown,
@@ -65,7 +73,7 @@ async function pick(
         return failure('bad-request', request.error.message);
     }
 
-    const path = await context.chooseSavePath(request.data.suggestedName);
+    const path = await context.chooseSavePath(fileNameOf(request.data.suggestedName));
 
     if (path !== null) {
         context.chosen.add(path);
