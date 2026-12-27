@@ -27,7 +27,13 @@ import {
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 import { PERSONAL } from './support/disk-names.js';
-import { startOutsideApp, treeRow, unfold, type OutsideApp } from './support/outside-app.js';
+import {
+    startOutsideApp,
+    treeRow,
+    showExamples,
+    unfold,
+    type OutsideApp,
+} from './support/outside-app.js';
 
 /**
  * What another process writes into the origin of an app that is open — an agent does — is on
@@ -103,7 +109,7 @@ test('a collection, a folder, a request and its example show up in the tree', as
     });
 
     await expect(treeRow(page, 'Listar')).toBeVisible();
-    await unfold(page, 'Listar');
+    await showExamples(page, 'Listar');
     await expect(
         page.locator('[data-part="collection-example-row"]').filter({ hasText: 'Vacio' }),
     ).toBeVisible();
@@ -163,7 +169,7 @@ test('an open example tab reads what was written over its file', async () => {
         url: 'http://uno.test/caso',
     });
 
-    await unfold(page, 'Con caso');
+    await showExamples(page, 'Con caso');
     await page.locator('[data-part="collection-example-row"]').filter({ hasText: 'Caso' }).click();
 
     const response = page.locator('[data-part="example-response"]:visible');

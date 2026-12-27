@@ -56,6 +56,11 @@ export async function unfold(page: Page, name: string): Promise<void> {
     await page.keyboard.press('ArrowRight');
 }
 
+/** Shows the examples of a request with its chevron: a click on its line opens it in a tab instead. */
+export async function showExamples(page: Page, name: string): Promise<void> {
+    await treeRow(page, name).locator('[data-part="row-gutter"]').last().click();
+}
+
 export function git(repo: string, ...args: string[]): string {
     return execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
 }
