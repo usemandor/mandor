@@ -31,6 +31,7 @@ const REQUEST_DETAILS = [
     'exampleTypeHeader',
     'exampleTypeUnsaid',
     'formFieldDetails',
+    'formFieldUnsaid',
     'graphqlSchema',
     'headerNotParameter',
     'lineDescription',
@@ -87,6 +88,20 @@ function hasFieldDetails(field: Line): boolean {
     );
 }
 
+/**
+ * Whether a schema of the form cannot say what a field holds: the value of one switched off, and,
+ * when the request writes the schema, what the field says of itself beside it.
+ */
+function isUnsaidField(field: Line, hasSchema: boolean): boolean {
+    const saysOfItself =
+        field.description !== '' ||
+        field.meta !== undefined ||
+        field.schema !== '' ||
+        field.required !== undefined;
+
+    return (!field.enabled && field.value !== '') || (hasSchema && saysOfItself);
+}
+
 /** Every JSON Schema the request keeps as text: of its body, of its answers and of its rows. */
 function schemaTextsOf(held: Held): string[] {
     const rows = partsOf(held).flatMap(linesOf);
@@ -107,6 +122,8 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     bodyOptional: (held) => held.bodyRequired === false,
     ...EXAMPLE_HOLDS,
     formFieldDetails: (held) => held.body.fields.some(hasFieldDetails),
+    formFieldUnsaid: (held) =>
+        held.body.fields.some((field) => isUnsaidField(field, held.bodySchema !== '')),
     graphqlSchema: (held) => held.schema !== '',
     headerNotParameter: holdsUnsaidHeader,
     lineDescription: (held) => someLine(held, ({ description }) => description !== ''),

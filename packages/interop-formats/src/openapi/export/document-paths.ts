@@ -10,7 +10,7 @@ import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
-import { exampleValue } from './example-value.js';
+import { bodyExample } from './example-value.js';
 import { asWritten, type Hoisted } from './schema-components.js';
 import { writableExample } from './unresolved-example.js';
 
@@ -108,7 +108,7 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
         content: {
             [body.contentType]: bodyMediaTypeOf(
                 schema === undefined ? undefined : hoisted(schema),
-                writableExample(exampleValue(body.value, body.contentType), schema),
+                writableExample(bodyExample(body, schema), schema),
             ),
         },
     };

@@ -34,7 +34,7 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
         exampleExtras: 'exampleDetailsDropped',
         exampleTypeHeader: 'exampleDetailsDropped',
         exampleSettings: 'exampleDetailsDropped',
-        formFieldDetails: 'formFieldDetailsDropped',
+        formFieldUnsaid: 'formFieldDetailsDropped',
         graphqlSchema: 'graphqlSchemaDropped',
         headerNotParameter: 'headersNotParameters',
         lineMeta: 'lineDetailsDropped',

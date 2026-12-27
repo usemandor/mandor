@@ -2,11 +2,20 @@ import type { SendableBody, HttpSend } from '@mandor/schema';
 
 import { chooseByKey, type KeyHandlers } from '../choose/choose-by-key.js';
 import type { InteropRequestBody } from '../ir/interop-document.js';
+import { formSchemaOf, formValueOf } from './form-body.js';
 import { sentContentType } from './sent-content-type.js';
 import { isJsonOnlyOnceResolved } from './text-until-resolved.js';
 
-/** What a body type says of itself: its content type and sample, and whether the schema travels. */
-type Sample = { contentType: string; value: string; withSchema?: true };
+/**
+ * What a body type says of itself: its content type and sample, whether the schema of the request
+ * travels with it, and the one it has when the request writes none.
+ */
+type Sample = {
+    contentType: string;
+    value: string;
+    withSchema?: true;
+    fallback?: string | undefined;
+};
 
 /** How each body type speaks, one handler per type: a type added to the schema must add its row. */
 const BODIES: KeyHandlers<'type', SendableBody, Sample | undefined> = {
@@ -18,11 +27,8 @@ const BODIES: KeyHandlers<'type', SendableBody, Sample | undefined> = {
     }),
     text: (body) => ({ contentType: 'text/plain', value: body.content }),
     xml: (body) => ({ contentType: 'application/xml', value: body.content }),
-    urlencoded: (body) => ({
-        contentType: 'application/x-www-form-urlencoded',
-        value: fieldsOf(body.fields),
-    }),
-    form: (body) => ({ contentType: 'multipart/form-data', value: fieldsOf(body.fields) }),
+    urlencoded: (body) => formSample('application/x-www-form-urlencoded', body.fields),
+    form: (body) => formSample('multipart/form-data', body.fields),
     // What the file holds is not here to speak: the document names the kind, and no content.
     binary: () => ({ contentType: 'application/octet-stream', value: '' }),
     graphql: (body) => ({ contentType: 'application/json', value: graphQlOf(body) }),
@@ -41,7 +47,8 @@ export function requestBodyOf(request: HttpSend): InteropRequestBody | undefined
         return undefined;
     }
 
-    const schema = sample.withSchema === true ? schemaOf(request.bodySchema) : undefined;
+    const schema =
+        sample.withSchema === true ? (schemaOf(request.bodySchema) ?? sample.fallback) : undefined;
 
     const contentType = sentContentType(request, sample.contentType);
 
@@ -62,14 +69,13 @@ function jsonOf(content: string): string {
     }
 }
 
-function fieldsOf(fields: readonly { key: string; value: string }[]): string {
-    return JSON.stringify(
-        Object.fromEntries(
-            fields.filter((field) => field.key !== '').map((field) => [field.key, field.value]),
-        ),
-        null,
-        2,
-    );
+function formSample(contentType: string, fields: Parameters<typeof formValueOf>[0]): Sample {
+    return {
+        contentType,
+        value: formValueOf(fields),
+        withSchema: true,
+        fallback: formSchemaOf(fields),
+    };
 }
 
 function graphQlOf(body: Extract<SendableBody, { type: 'graphql' }>): string {
