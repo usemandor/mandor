@@ -67,6 +67,12 @@ const INPUT = z.strictObject({
         .describe(
             'The docs that go into the description, by title, in this order. Absent: all of the workspace, and none with "id".',
         ),
+    connections: z
+        .array(z.string())
+        .optional()
+        .describe(
+            'The only connections that go as servers of an asyncapi, by name or id. Absent: all of the workspace, and none with "id".',
+        ),
     title: z
         .string()
         .optional()
@@ -123,7 +129,7 @@ function askOf(input: Input): ExportAsk {
         docVersion: input.version ?? null,
         envs: environment === undefined ? [] : [environment],
         docs: input.docs ?? [],
-        connections: [],
+        connections: input.connections ?? [],
         without: input.without ?? [],
         variables: input.variables ?? 'keep',
         out: input.path,
