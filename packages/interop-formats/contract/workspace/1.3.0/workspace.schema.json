@@ -979,6 +979,9 @@
                                                     ]
                                                 }
                                             }
+                                        },
+                                        "explode": {
+                                            "type": "boolean"
                                         }
                                     },
                                     "required": [
@@ -1042,6 +1045,9 @@
                                                     ]
                                                 }
                                             }
+                                        },
+                                        "explode": {
+                                            "type": "boolean"
                                         }
                                     },
                                     "required": [
@@ -1872,6 +1878,9 @@
                                         ]
                                     }
                                 }
+                            },
+                            "explode": {
+                                "type": "boolean"
                             }
                         },
                         "required": [
@@ -2016,6 +2025,9 @@
                                                                     ]
                                                                 }
                                                             }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -2080,6 +2092,9 @@
                                                                     ]
                                                                 }
                                                             }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -2144,6 +2159,9 @@
                                                                     ]
                                                                 }
                                                             }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -2252,6 +2270,9 @@
                                                                                     ]
                                                                                 }
                                                                             }
+                                                                        },
+                                                                        "explode": {
+                                                                            "type": "boolean"
                                                                         }
                                                                     },
                                                                     "required": [
@@ -2327,6 +2348,9 @@
                                                                                     ]
                                                                                 }
                                                                             }
+                                                                        },
+                                                                        "explode": {
+                                                                            "type": "boolean"
                                                                         },
                                                                         "kind": {
                                                                             "default": "text",
@@ -2406,6 +2430,9 @@
                                             },
                                             "bodySchema": {
                                                 "type": "string"
+                                            },
+                                            "bodyRequired": {
+                                                "type": "boolean"
                                             },
                                             "examples": {
                                                 "default": [],
@@ -2549,6 +2576,9 @@
                                                                                         ]
                                                                                     }
                                                                                 }
+                                                                            },
+                                                                            "explode": {
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -2612,6 +2642,9 @@
                                                                                         ]
                                                                                     }
                                                                                 }
+                                                                            },
+                                                                            "explode": {
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -2675,6 +2708,9 @@
                                                                                         ]
                                                                                     }
                                                                                 }
+                                                                            },
+                                                                            "explode": {
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -2780,6 +2816,9 @@
                                                                                                         ]
                                                                                                     }
                                                                                                 }
+                                                                                            },
+                                                                                            "explode": {
+                                                                                                "type": "boolean"
                                                                                             }
                                                                                         },
                                                                                         "required": [
@@ -2855,6 +2894,9 @@
                                                                                                         ]
                                                                                                     }
                                                                                                 }
+                                                                                            },
+                                                                                            "explode": {
+                                                                                                "type": "boolean"
                                                                                             },
                                                                                             "kind": {
                                                                                                 "default": "text",
@@ -3691,6 +3733,9 @@
                                                                     ]
                                                                 }
                                                             }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -3755,6 +3800,9 @@
                                                                     ]
                                                                 }
                                                             }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -3819,6 +3867,9 @@
                                                                     ]
                                                                 }
                                                             }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -3826,6 +3877,9 @@
                                                         "value"
                                                     ]
                                                 }
+                                            },
+                                            "bodyRequired": {
+                                                "type": "boolean"
                                             },
                                             "examples": {
                                                 "default": [],
@@ -3969,6 +4023,9 @@
                                                                                         ]
                                                                                     }
                                                                                 }
+                                                                            },
+                                                                            "explode": {
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -4032,6 +4089,9 @@
                                                                                         ]
                                                                                     }
                                                                                 }
+                                                                            },
+                                                                            "explode": {
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -4095,6 +4155,9 @@
                                                                                         ]
                                                                                     }
                                                                                 }
+                                                                            },
+                                                                            "explode": {
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -4200,6 +4263,9 @@
                                                                                                         ]
                                                                                                     }
                                                                                                 }
+                                                                                            },
+                                                                                            "explode": {
+                                                                                                "type": "boolean"
                                                                                             }
                                                                                         },
                                                                                         "required": [
@@ -4275,6 +4341,9 @@
                                                                                                         ]
                                                                                                     }
                                                                                                 }
+                                                                                            },
+                                                                                            "explode": {
+                                                                                                "type": "boolean"
                                                                                             },
                                                                                             "kind": {
                                                                                                 "default": "text",
@@ -5388,6 +5457,9 @@
                                         ]
                                     }
                                 }
+                            },
+                            "explode": {
+                                "type": "boolean"
                             }
                         },
                         "required": [

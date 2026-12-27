@@ -1130,6 +1130,12 @@ collections:
                 min: "0"
                 required: false
                 type: boolean
+            - key: lista
+              value: a
+              enabled: false
+              required: false
+              schema: '{"type":"array","items":{"type":"string"}}'
+              explode: true
           headers:
             - key: h-simple
               value: uno
@@ -1194,7 +1200,7 @@ collections:
                 required: false
                 type: boolean
             - key: Content-Type
-              value: application/json
+              value: application/merge-patch+json
               enabled: true
           pathParams:
             - key: id
@@ -1271,6 +1277,7 @@ collections:
                 "total": 12.5
               }
           bodySchema: '{"type":"object","properties":{"cliente":{"type":"string"}}}'
+          bodyRequired: false
           examples:
             - name: Pedido creado
               description: El pedido queda en estado nuevo.

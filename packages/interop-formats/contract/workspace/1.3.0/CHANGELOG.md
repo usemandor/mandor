@@ -1,11 +1,15 @@
-# 1.3.0 — A saved answer says what it is.
+# 1.3.0 — A saved answer says what it is, and a request says more of its contract.
 
 The same file as 1.2.0, version 1. A minor: it adds optional keys and takes nothing a file said.
 
 - An example of a request may carry `description`, what this answer is, and
   `responseDescription`, what the response of its status says in an OpenAPI document. Among the
   examples of one status, the first that writes `responseDescription` says it.
-- A reader of 1.2.0 refuses a file that holds either key: it does not know them.
+- A request of HTTP may carry `bodyRequired: false`: its body may be left out. Without the key, a
+  body the request sends is required.
+- A row of query, headers, path params or fields may carry `explode`: it is one item of a list
+  sent by repeating its name, even when it is the only one.
+- A reader of 1.2.0 refuses a file that holds any of these keys: it does not know them.
 
 ## What it covers
 
