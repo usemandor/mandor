@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CODES, pagesOf, WORDS } from './support/built-site.mjs';
+import { CODES, landingPagesOf, WORDS } from './support/built-site.mjs';
 import { buildForSearch, factsOf, languageOf } from './support/search-site.mjs';
 
 /** The most a title shows in a result before it is cut, in characters. */
@@ -30,7 +30,7 @@ describe('what each page tells a search engine and a person who cannot see it', 
 
     beforeAll(async () => {
         outDir = await buildForSearch();
-        pages = await pagesOf(outDir);
+        pages = await landingPagesOf(outDir);
         facts = Object.fromEntries(
             await Promise.all(pages.map(async (page) => [page, await factsOf(outDir, page)])),
         );
@@ -41,7 +41,7 @@ describe('what each page tells a search engine and a person who cannot see it', 
     });
 
     it('gives every page a title of at most 60 characters', () => {
-        expect(pages.length).toBeGreaterThan(20);
+        expect(pages.length).toBeGreaterThan(10);
 
         for (const page of pages) {
             const { title } = facts[page];

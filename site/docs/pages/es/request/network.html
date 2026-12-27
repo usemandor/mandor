@@ -1,0 +1,220 @@
+<!--
+title: Certificados, proxy y redirecciones · Docs de Mandor
+description: Sigue o frena redirecciones, elige versiones y suites TLS, envía a través de un proxy y añade autoridades o certificados de cliente en Mandor.
+-->
+<h1>Certificados, proxy y redirecciones</h1>
+<p class="lead">
+    Cómo llega un request a su servidor: qué pasa con una redirección, cómo se comprueba la conexión
+    segura, por qué proxy pasa y qué certificados muestra.
+</p>
+
+<h2 id="redirects">Redirecciones</h2>
+<p>
+    Están en la pestaña <strong>Ajustes</strong> de un request. Sus valores por defecto para todos
+    los requests están en la configuración de la app, en <strong>Requests</strong>.
+</p>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Seguir redirecciones</strong></td>
+            <td>activado, desactivado</td>
+            <td>activado</td>
+            <td>Una response <code>3xx</code> se sigue hasta donde apunta.</td>
+        </tr>
+        <tr>
+            <td><strong>Tope de redirecciones</strong></td>
+            <td>número</td>
+            <td><code>5</code></td>
+            <td>Pasado el tope, el envío falla. <code>0</code> no sigue ninguna.</td>
+        </tr>
+        <tr>
+            <td><strong>Conservar el método al redirigir</strong></td>
+            <td>activado, desactivado</td>
+            <td>desactivado</td>
+            <td>
+                Activado, un <code>301</code> o <code>302</code> repite el método y el body.
+                Desactivado, un <code>POST</code> pasa a <code>GET</code>. Un
+                <code>303</code> siempre es <code>GET</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Conservar la autorización en otro host</strong></td>
+            <td>activado, desactivado</td>
+            <td>desactivado</td>
+            <td>
+                Activado, el header <code>Authorization</code> viaja a otro host. Las cookies nunca
+                cruzan.
+            </td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    Una redirección a otro host descarta los headers de credenciales y la response los nombra:
+    <code>Headers quitados: authorization</code>. Solo se redirige a URL <code>http:</code> y
+    <code>https:</code>. Cuando un script puso un secreto en el body o en la URL, la redirección a
+    otro host no se sigue y la response dice
+    <code>Redirect detenido: llevaba un secreto a otro sitio</code>.
+</p>
+
+<h2 id="tls">Conexiones seguras</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Verificar el certificado TLS</strong></td>
+            <td>activado, desactivado</td>
+            <td>activado</td>
+            <td>
+                Activado, un certificado que no se verifica detiene el envío. Desactivado, se confía
+                en cualquiera.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Versión TLS mínima</strong></td>
+            <td>Automática, TLS 1.0 a 1.3</td>
+            <td>Automática</td>
+            <td>El handshake rechaza cualquier versión anterior.</td>
+        </tr>
+        <tr>
+            <td><strong>Versión TLS máxima</strong></td>
+            <td>Automática, TLS 1.0 a 1.3</td>
+            <td>Automática</td>
+            <td>El handshake no ofrece nada más nuevo.</td>
+        </tr>
+        <tr>
+            <td><strong>Suites de cifrado</strong></td>
+            <td>Nombres de OpenSSL separados por dos puntos</td>
+            <td>vacío</td>
+            <td>Vacío ofrece las de siempre.</td>
+        </tr>
+    </tbody>
+</table>
+<aside class="warning">
+    <strong>Aviso</strong>
+    <p>
+        Sin verificación, cualquiera entre tú y el servidor puede leer lo que envías. Úsalo con un
+        servidor de pruebas propio, o mejor añade su autoridad de certificación.
+    </p>
+</aside>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    En la configuración de la app, en <strong>Proxy</strong>. Son de esta máquina y no se
+    sincronizan.
+</p>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Modo</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Ajustes del sistema</strong></td>
+            <td>Sigue al sistema operativo, configuración automática incluida.</td>
+        </tr>
+        <tr>
+            <td><strong>Variables de entorno</strong></td>
+            <td>
+                Lee <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> y
+                <code>NO_PROXY</code> del entorno con que se abrió Mandor.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Personalizado</strong></td>
+            <td>
+                Tu proxy: <strong>URL</strong> (HTTP, HTTPS o SOCKS5), <strong>Excepciones</strong>,
+                <strong>Usuario</strong> y <strong>Contraseña</strong>, que se guarda en el llavero.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Sin proxy</strong></td>
+            <td>Va directo al servidor.</td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    En <strong>Excepciones</strong>, <code>*.example.com</code> cubre los hosts que cuelgan de él y
+    <code>.example.com</code> también el dominio.
+</p>
+<p>
+    La línea de comandos lee el proxy de las mismas variables de entorno y no lee la configuración
+    de red de la app.
+</p>
+
+<h2 id="certificates">Certificados</h2>
+<p>En la configuración de la app, en <strong>Certificados</strong>.</p>
+<ul>
+    <li>
+        <strong>Añadir autoridad</strong> confía en un archivo PEM además de las autoridades que
+        trae Mandor, para la raíz de tu empresa o un servidor que firma su propio certificado.
+    </li>
+    <li>
+        <strong>Añadir certificado</strong> define el certificado que se muestra a un host que lo
+        pide: un <strong>Host</strong> (<code>api.example.com</code>, <code>*.example.com</code> o
+        <code>host:puerto</code>), y un certificado y su clave en PEM, o un paquete PKCS#12, con su
+        frase de paso. Se usa el primero cuyo host coincide.
+    </li>
+</ul>
+
+<h2 id="problems">Si algo sale mal</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Por qué</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code>No se pudo verificar la conexión segura. Revisa el certificado.</code>
+                </td>
+                <td>No se confía en la autoridad del servidor. Añádela.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>El servidor redirigió el request a un sitio que Mandor no seguirá.</code>
+                </td>
+                <td>Se pasó el tope de redirecciones, o apunta a otro esquema.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >No se pudo leer un archivo de certificado de los ajustes de red. Vuelve a
+                        elegirlo.</code
+                    >
+                </td>
+                <td>El archivo se movió o se borró.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p>
+    Los valores de fábrica de cada request están en
+    <a href="{{docs}}apps/settings.html">Configuración</a>.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+<p>
+    Lleva el request a tu programa con
+    <a href="{{docs}}request/copy-as-code.html">Copiar como código</a>.
+</p>

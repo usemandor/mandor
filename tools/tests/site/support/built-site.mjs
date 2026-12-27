@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SITE_URL } from '../../../site/build-site.mjs';
+import { MOVED } from '../../../site/moved.mjs';
 
 /** The source of the site, as the build reads it. */
 export const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../../../site');
@@ -25,6 +26,13 @@ export async function pagesOf(outDir) {
         .sort();
 }
 
+/** The pages of the landing that say something: not those that only lead to the documentation. */
+export async function landingPagesOf(outDir) {
+    const pages = await pagesOf(outDir);
+
+    return pages.filter((page) => !Object.hasOwn(MOVED, page.split('/').at(-1).slice(0, -5)));
+}
+
 /** The URLs an attribute names: one for href and src, one per candidate for srcset. */
 function urlsOf({ attr, value }) {
     const candidates = attr.toLowerCase() === 'srcset' ? value.split(',') : [value];
@@ -41,15 +49,15 @@ export function addressesOf(html) {
 }
 
 /** The file and fragment of the site an address leads to, or null when it leaves the site. */
-function placeOf(page, url) {
-    const resolved = new URL(url.replaceAll('&amp;', '&'), `${SITE_URL}${page}`);
+function placeOf(page, url, base) {
+    const resolved = new URL(url.replaceAll('&amp;', '&'), `${base}${page}`);
     const address = `${resolved.origin}${resolved.pathname}`;
 
-    if (!address.startsWith(SITE_URL)) {
+    if (!address.startsWith(base)) {
         return null;
     }
 
-    const path = address.slice(SITE_URL.length);
+    const path = address.slice(base.length);
     const file = path === '' || path.endsWith('/') ? `${path}index.html` : path;
 
     return { file, fragment: decodeURIComponent(resolved.hash.slice(1)) };
@@ -63,12 +71,12 @@ export async function exists(path) {
 }
 
 /** Each address of a page that leads nowhere: a missing file, a missing id, or a foreign resource. */
-export async function brokenOf(outDir, page) {
+export async function brokenOf(outDir, page, base = SITE_URL) {
     const html = await readFile(join(outDir, page), 'utf8');
     const broken = [];
 
     for (const { tag, url } of addressesOf(html)) {
-        const place = placeOf(page, url);
+        const place = placeOf(page, url, base);
 
         if (place === null) {
             broken.push(...(tag === 'a' ? [] : [`${page}: ${tag} loads ${url}`]));

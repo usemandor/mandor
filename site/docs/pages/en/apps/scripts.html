@@ -1,0 +1,410 @@
+<!--
+title: Scripts and tests · Mandor Docs
+description: Short JavaScript that runs around a request or a connection: test the response, set variables, change what goes out. Full API, limits and approval.
+-->
+<h1>Scripts and tests</h1>
+<p class="lead">
+    A <strong>script</strong> is a short piece of JavaScript tied to one moment of a request or a
+    connection. It reads what is sent or received, sets variables, writes tests and, where the
+    moment allows, changes what goes out.
+</p>
+
+<h2 id="moments">When scripts run</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Moment</th>
+            <th>In the code</th>
+            <th>App</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Before the request</strong></td>
+            <td><code>onBeforeRequest</code></td>
+            <td>Request</td>
+        </tr>
+        <tr>
+            <td><strong>After the response</strong></td>
+            <td><code>onResponse</code></td>
+            <td>Request</td>
+        </tr>
+        <tr>
+            <td><strong>Before connecting</strong></td>
+            <td><code>onBeforeConnect</code></td>
+            <td>Realtime</td>
+        </tr>
+        <tr>
+            <td><strong>On connect</strong></td>
+            <td><code>onConnect</code></td>
+            <td>Realtime</td>
+        </tr>
+        <tr>
+            <td><strong>On messages</strong></td>
+            <td><code>onMessage</code></td>
+            <td>Realtime</td>
+        </tr>
+    </tbody>
+</table>
+
+<ul>
+    <li>
+        In Request, write them in the <strong>Scripts</strong> of a request, a folder or a
+        collection. They run as a chain: collection, then folders, then request.
+    </li>
+    <li>
+        In Realtime, write them in the <strong>Scripts</strong> section of the
+        <a href="{{docs}}realtime/connections.html#settings">connection settings</a>.
+    </li>
+    <li>
+        Each place holds one script per moment, with its own <strong>Enabled</strong> switch.
+        Scripts are saved with the item, so they sync.
+    </li>
+</ul>
+
+<h2 id="write">Write a test</h2>
+
+<p>
+    Put this in <strong>After the response</strong> and send. The result shows in the
+    <strong>Tests</strong> tab of the response; in Realtime, in the activity line of the script.
+</p>
+
+<pre><code class="language-javascript">mandor.test('creates the order', () =&gt; {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});</code></pre>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-en-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="The request Create order with its script after the response, and the test passed with status 201 Created"
+        />
+    </picture>
+    <figcaption>The script on the left, its result on the right.</figcaption>
+</figure>
+
+<h2 id="mandor">What a script can use</h2>
+
+<p>
+    <code>console</code>, <code>atob</code>, <code>btoa</code>, <code>URLSearchParams</code> and one
+    object, <code>mandor</code>. There is no <code>require</code>, <code>import</code>,
+    <code>fetch</code> or timers, and no access to your files.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Moment</th>
+            <th>Also in mandor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Before the request</strong></td>
+            <td><code>request</code> (you can change it), <code>sendRequest</code></td>
+        </tr>
+        <tr>
+            <td><strong>After the response</strong></td>
+            <td>
+                <code>request</code> (read only), <code>response</code>, <code>sendRequest</code>
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Before connecting</strong></td>
+            <td><code>request</code> (address, query, headers), <code>sendRequest</code></td>
+        </tr>
+        <tr>
+            <td><strong>On connect</strong></td>
+            <td><code>socket</code>, <code>sendRequest</code></td>
+        </tr>
+        <tr>
+            <td><strong>On messages</strong></td>
+            <td><code>message</code>, <code>socket</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="variables">mandor.variables</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Call</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>get(name)</code></td>
+            <td>The value, or nothing. A secret is never readable.</td>
+        </tr>
+        <tr>
+            <td><code>has(name)</code></td>
+            <td>Whether it exists, secret or not.</td>
+        </tr>
+        <tr>
+            <td><code>set(name, value)</code></td>
+            <td>Sets a script variable, as text.</td>
+        </tr>
+        <tr>
+            <td><code>replaceIn(text)</code></td>
+            <td>Fills <code>{{name}}</code> with what a script may read.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    What a script sets stays on your computer, never in the environment or in sync, and wins over
+    every other level. See <a href="{{docs}}apps/environments.html">Environments and variables</a>.
+    The command <strong>Forget what scripts set</strong> clears it all.
+</p>
+
+<h2 id="request">mandor.request and mandor.response</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>What it gives</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>request.url</code>, <code>request.method</code></td>
+            <td>Text. You can change them before sending.</td>
+        </tr>
+        <tr>
+            <td><code>request.headers</code>, <code>request.query</code></td>
+            <td><code>get</code>, <code>has</code>, <code>set</code>, <code>delete</code>.</td>
+        </tr>
+        <tr>
+            <td><code>request.body</code></td>
+            <td>The body as text, for JSON, text and XML.</td>
+        </tr>
+        <tr>
+            <td><code>response.status</code>, <code>response.time</code></td>
+            <td>The status code and the milliseconds.</td>
+        </tr>
+        <tr>
+            <td><code>response.headers</code></td>
+            <td><code>get</code> and <code>has</code>.</td>
+        </tr>
+        <tr>
+            <td><code>response.text()</code>, <code>response.json()</code></td>
+            <td>The body. Nothing when it is over the size limit.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Auth, TLS, proxy and settings are not part of the request a script sees.</p>
+
+<h2 id="assert">mandor.test and mandor.expect</h2>
+
+<p>
+    <code>mandor.test(name, fn)</code> declares a case. A case that throws fails; the others still
+    run. <code>mandor.expect(value)</code> reads like Chai:
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Words</th>
+            <th>Meaning</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>equal</code>, <code>eql</code></td>
+            <td>Strictly equal; deeply equal.</td>
+        </tr>
+        <tr>
+            <td><code>include</code>, <code>match</code></td>
+            <td>Holds a part; matches a pattern.</td>
+        </tr>
+        <tr>
+            <td><code>a</code>, <code>an</code></td>
+            <td>The type: <code>'string'</code>, <code>'array'</code>…</td>
+        </tr>
+        <tr>
+            <td><code>property</code>, <code>lengthOf</code></td>
+            <td>Has a key (and value); has a length.</td>
+        </tr>
+        <tr>
+            <td><code>above</code>, <code>below</code></td>
+            <td>Greater; smaller.</td>
+        </tr>
+        <tr>
+            <td>
+                <code>true</code>, <code>false</code>, <code>null</code>, <code>undefined</code>,
+                <code>exist</code>
+            </td>
+            <td>Is that value.</td>
+        </tr>
+        <tr>
+            <td><code>not</code></td>
+            <td>Negates what follows.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <code>mandor.response.to</code> has the response words of Postman:
+    <code>have.status(200)</code>, <code>have.header(name)</code>,
+    <code>have.jsonBody(path, value)</code>, <code>have.jsonSchema(schema)</code>,
+    <code>be.ok</code>, <code>be.notFound</code>, <code>be.serverError</code> and others.
+</p>
+
+<h2 id="other">sendRequest, socket and message</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>await sendRequest({ url, method, headers, body })</code></td>
+            <td>
+                An HTTP call, up to 10 per run, 10 seconds each. No secrets, no cookies, no
+                redirects.
+            </td>
+        </tr>
+        <tr>
+            <td><code>socket.send(text)</code></td>
+            <td>Sends a text message on the open connection.</td>
+        </tr>
+        <tr>
+            <td>
+                <code>message.text</code>, <code>message.direction</code>,
+                <code>message.event</code>, <code>message.binary</code>
+            </td>
+            <td>The message that arrived or left.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="patterns">Common uses</h2>
+
+<p>Save the token of a login and use it as <code>{{token}}</code> afterwards:</p>
+
+<pre><code class="language-javascript">const body = mandor.response.json();
+mandor.variables.set('token', body.access_token);</code></pre>
+
+<p>Add the time to a JSON body before sending:</p>
+
+<pre><code class="language-javascript">if (mandor.request.body !== undefined) {
+    const data = JSON.parse(mandor.request.body);
+    data.sentAt = new Date().toISOString();
+    mandor.request.body = JSON.stringify(data);
+}</code></pre>
+
+<h2 id="approval">Approval</h2>
+
+<p>
+    A script you type runs. A script that arrives another way (imported, synced or changed on disk)
+    does not run until you approve it on this computer: the <strong>Scripts</strong> section shows
+    <strong>It does not run until you approve it</strong> with <strong>Approve</strong>. A send runs
+    the approved ones and says which it left out.
+</p>
+
+<p>
+    To stop being asked, press <strong>Trust this workspace</strong> in that section: every script
+    it has runs on this computer without asking, and so do those that arrive later by syncing or
+    importing. It is what you want for a workspace an agent of yours writes. Take it back in
+    <a href="{{docs}}apps/settings.html">Settings</a>, under <strong>Scripts</strong>.
+</p>
+
+<ul>
+    <li>
+        <strong>Run scripts</strong>, in <a href="{{docs}}apps/settings.html">Settings</a>, switches
+        all of them off.
+    </li>
+    <li>
+        <strong>Forget approvals</strong>, there too, asks for each one again, those of the
+        workspaces you trusted too.
+    </li>
+    <li>Approving says who wrote the text. It does not say the script is harmless.</li>
+</ul>
+
+<h2 id="secrets">Secrets</h2>
+
+<ul>
+    <li>A script cannot read a secret variable.</li>
+    <li>A field a script writes is filled without secrets.</li>
+    <li>
+        If a script changes the address it sends to, the whole send goes without secrets and is
+        marked.
+    </li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Limit</th>
+            <th>Value</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Time of one script</td>
+            <td>5 s (5 to 60 s in Settings)</td>
+        </tr>
+        <tr>
+            <td>Size of a body a script reads</td>
+            <td>2 MB (2 to 25 MB in Settings)</td>
+        </tr>
+        <tr>
+            <td>A whole chain, waits included</td>
+            <td>30 s</td>
+        </tr>
+        <tr>
+            <td>Scripts in a chain</td>
+            <td>32</td>
+        </tr>
+        <tr>
+            <td>Memory</td>
+            <td>64 MB</td>
+        </tr>
+        <tr>
+            <td>Script variables</td>
+            <td>200, up to 64 KB each</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    When a script before the request fails, nothing is sent:
+    <strong>Send without scripts</strong> sends it anyway. When a script after the response fails,
+    the response shows anyway.
+</p>
+
+<h2 id="import">Scripts from other apps</h2>
+
+<p>
+    Importing keeps the scripts of Postman, Insomnia and Bruno as they came, unapproved. Their
+    objects (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) do not exist here: the editor
+    underlines them and offers <strong>Convert to mandor.</strong> with <code>Ctrl</code>+<code
+        >.</code
+    >
+    (<code>Cmd</code>+<code>.</code> on macOS).
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Keep the explanation next to the request with
+    <a href="{{docs}}apps/docs.html">docs and descriptions</a>.
+</p>

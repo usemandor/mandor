@@ -11,6 +11,15 @@ const SUMS = 'SHA256SUMS';
 const REVISION = /^\d+\.\d+\.\d+$/u;
 const BY_NUMBER = new Intl.Collator('en', { numeric: true }).compare;
 
+function newestOf(published) {
+    return published.toSorted(BY_NUMBER).at(-1);
+}
+
+/** What a page of the documentation needs to point at the contract: its folder and its newest revision. */
+export function contractGapsOf(siteUrl, published) {
+    return { contract: `${siteUrl}schemas/`, revision: newestOf(published) };
+}
+
 /** The files of a revision, or the named failure of a revision whose folder is not there. */
 async function filesOfRevision(repoRoot, revision) {
     try {
@@ -77,7 +86,7 @@ export async function writeContract({ repoRoot, outDir, siteUrl, published }) {
     }
 
     const workspace = {
-        latest: revisions.at(-1),
+        latest: newestOf(published),
         revisions: revisions.map((revision) => entryOf(revision, siteUrl)),
     };
 

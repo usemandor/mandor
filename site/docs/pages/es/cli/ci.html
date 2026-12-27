@@ -1,0 +1,148 @@
+<!--
+title: Correr colecciones de Mandor en CI · Mandor Docs
+description: Corre tus colecciones de Mandor en GitHub Actions o cualquier CI: apunta mandor a la carpeta que sincroniza tu trabajo, pasa secretos y guarda JUnit.
+-->
+
+<h1>CI</h1>
+
+<p class="lead">Corre las colecciones en cada cambio: el job falla cuando falla una prueba.</p>
+
+<h2 id="need">Lo que necesita el job</h2>
+
+<ul>
+    <li>Node.js 22.19 o posterior.</li>
+    <li>
+        Un checkout del repositorio donde se sincroniza tu trabajo de Mandor: la carpeta con
+        <code>mandor.yaml</code>.
+    </li>
+    <li>Los secretos de tu CI, como <code>MANDOR_VAR_&lt;NOMBRE&gt;</code>.</li>
+</ul>
+
+<h2 id="shell">Cualquier CI</h2>
+
+<p>Aquí <code>collections</code> es esa carpeta, y el secreto es <code>token</code>:</p>
+
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"</code></pre>
+
+<figure class="example">
+    <pre><code class="language-bash">npx @usemandor/cli run "Payments/Orders" --repo collections --env Local --strict --out reports</code></pre>
+    <pre class="output">
+Payments  environment Local · 3 requests
+
+✓ GET     Orders › List orders  200 OK  136 ms
+    ✓ answers 200
+    ✓ lists orders
+✓ POST    Orders › Create order  201 Created  23 ms
+    ✓ creates the order
+○ GET     Orders › Get order  200 OK  11 ms
+
+  Requests  3 passed  0 failed  3 total
+     Tests  3 passed  0 failed  3 total
+  Duration  187 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</pre>
+</figure>
+
+<p>
+    <code>reports</code> tiene ahora <code>mandor-results.json</code> y
+    <code>mandor-junit.xml</code>; casi todos los servicios de CI muestran el archivo JUnit.
+</p>
+
+<p>
+    Con <code>--strict</code> el job también falla cuando una respuesta difiere del
+    <a href="{{docs}}cli/tests-contract.html#contract">ejemplo de su request</a>.
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections # where your Mandor work syncs
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports
+  env:
+      MANDOR_VAR_API_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+
+<p><code>if: always()</code> guarda los reportes cuando la corrida falla.</p>
+
+<h2 id="reports">Reportes</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Flag</th>
+                <th>Hace</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>--out &lt;dir&gt;</code></td>
+                <td>Escribe <code>mandor-results.json</code> y <code>mandor-junit.xml</code>.</td>
+            </tr>
+            <tr>
+                <td><code>--reporter json|junit</code></td>
+                <td>Escribe solo ese. Necesita <code>--out</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Salida</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: --reporter names the files --out writes: pass --out
+                        &lt;dir&gt;.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Agrega <code>--out</code>.</td>
+            </tr>
+            <tr>
+                <td><code>error: Unknown reporter "html". The reporters: json, junit.</code></td>
+                <td><code>2</code></td>
+                <td>Usa <code>json</code> o <code>junit</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        En una carpeta dada con <code>--repo</code> el comando no hace commits, y nunca hace push.
+    </p>
+</aside>
+
+<h2 id="contract">El contrato publicado</h2>
+
+<p>
+    Para comprobar que el OpenAPI de tu repositorio está al día, mira
+    <a href="{{docs}}cli/export.html#check"><code>mandor export</code> con <code>--check</code></a
+    >.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p><a href="{{docs}}cli/exit-codes.html">Los códigos de salida que lee tu job</a>.</p>

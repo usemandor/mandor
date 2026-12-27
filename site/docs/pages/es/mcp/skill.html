@@ -1,0 +1,107 @@
+<!--
+title: La skill de Mandor para agentes de IA · Mandor Docs
+description: La skill mandor enseña a un agente de IA a usar bien Mandor: las tools de MCP y la CLI, el orden de trabajo, cómo leer un veredicto y qué no pedirte.
+-->
+
+<h1>La skill</h1>
+
+<p class="lead">
+    La skill <code>mandor</code> enseña a tu agente cómo trabajar con Mandor, no solo qué tools
+    existen.
+</p>
+
+<h2 id="install">Instalarla</h2>
+
+<p>
+    El <a href="{{docs}}mcp/install.html#claude-code-plugin">plugin de Claude Code</a> la trae. Para
+    cualquier otro agente, instálala desde <a href="https://skills.sh">skills.sh</a>, en el proyecto
+    o con <code>-g</code> para todos:
+</p>
+
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+
+<h2 id="teaches">Qué enseña</h2>
+
+<ul>
+    <li>A usar las tools de MCP cuando las hay, y la CLI cuando solo hay una terminal.</li>
+    <li>A leer antes de escribir, y a cambiar las cosas solo con las tools.</li>
+    <li>
+        El ciclo: registrar un request con su ejemplo y su prueba, enviarlo, comprobarlo, corregir y
+        pasar al siguiente.
+    </li>
+    <li>A decir «comprobado» solo cuando corrió una prueba, no cuando nada falló.</li>
+    <li>
+        A no pedirte nunca el valor de un secreto, y a preguntar antes de enviar a un host que no
+        nombraste.
+    </li>
+    <li>A decirte qué permiso le falta en vez de rodearlo.</li>
+</ul>
+
+<h2 id="references">Qué trae</h2>
+
+<p>Una guía corta y una referencia por trabajo, que el agente abre solo cuando la necesita:</p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Referencia</th>
+                <th>Sobre</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>design-api</code></td>
+                <td>Construir una API y su documentación.</td>
+            </tr>
+            <tr>
+                <td><code>requests</code></td>
+                <td>Url, params, headers, auth, body, ajustes y movimientos.</td>
+            </tr>
+            <tr>
+                <td><code>examples</code></td>
+                <td>El contrato de cada status.</td>
+            </tr>
+            <tr>
+                <td><code>scripts</code></td>
+                <td>Pruebas y requests encadenados.</td>
+            </tr>
+            <tr>
+                <td><code>environments</code></td>
+                <td>Variables, secretos y globales.</td>
+            </tr>
+            <tr>
+                <td><code>docs</code></td>
+                <td>Guías y descripciones.</td>
+            </tr>
+            <tr>
+                <td><code>realtime</code></td>
+                <td>Conexiones, mensajes y operaciones.</td>
+            </tr>
+            <tr>
+                <td><code>origins</code></td>
+                <td>Orígenes locales y remotos, workspaces nuevos.</td>
+            </tr>
+            <tr>
+                <td><code>import-export</code></td>
+                <td>Importar documentos y exportar OpenAPI o AsyncAPI.</td>
+            </tr>
+            <tr>
+                <td><code>workspace-file</code></td>
+                <td>Escribir un archivo <code>.mandor.yaml</code>.</td>
+            </tr>
+            <tr>
+                <td><code>cli</code></td>
+                <td>Trabajar desde una terminal o un script.</td>
+            </tr>
+            <tr>
+                <td><code>ci</code></td>
+                <td>Correr en CI y leer los informes guardados.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p><a href="{{docs}}mcp/install.html">Conecta el servidor</a> si todavía no lo hiciste.</p>

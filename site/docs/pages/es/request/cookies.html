@@ -1,0 +1,132 @@
+<!--
+title: Cookies y sesiones en Mandor · Docs de Mandor
+description: Cómo Mandor Request guarda las cookies que pone un servidor y las devuelve, cómo verlas, editarlas y añadirlas a mano, y cómo no usarlas en un request.
+-->
+<h1>Cookies</h1>
+<p class="lead">
+    Mandor guarda las cookies que pone un servidor y las devuelve en los siguientes requests a esa
+    URL, como un navegador. Basta con iniciar sesión una vez.
+</p>
+
+<h2 id="jar">Un cookie jar por entorno</h2>
+<p>
+    Cada entorno tiene sus cookies, así una sesión en tu servidor de pruebas no viaja a otro. Se
+    quedan en esta máquina y no se sincronizan.
+</p>
+
+<h2 id="see">Verlas y editarlas</h2>
+<p><strong>Cookies</strong>, junto a las pestañas de un request, abre el cookie jar.</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-es-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La ventana de Cookies con un dominio y su cookie de sesión abierta en el editor de línea."
+        />
+    </picture>
+    <figcaption>Una cookie de sesión, abierta como la línea que enviaría un servidor.</figcaption>
+</figure>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Acción</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Elegir una cookie</td>
+            <td>
+                La abre como una línea <code>Set-Cookie</code>. <strong>Guardar</strong> la deja.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Agregar cookie</strong></td>
+            <td>Escribe una nueva para un dominio.</td>
+        </tr>
+        <tr>
+            <td><strong>Agregar dominio</strong></td>
+            <td>Empieza un dominio sin cookies todavía, como <code>api.example.com</code>.</td>
+        </tr>
+        <tr>
+            <td>Borrar</td>
+            <td>Quita una cookie, o todas las de un dominio.</td>
+        </tr>
+        <tr>
+            <td><strong>Vaciar todo…</strong></td>
+            <td>Quita todas las cookies del entorno. No se puede deshacer.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="off">No usarlas</h2>
+<p>
+    Desactiva <strong>Usar el cookie jar</strong> en la pestaña <strong>Ajustes</strong> de un
+    request. Así no envía las cookies guardadas ni guarda las de su response.
+</p>
+<p>
+    En una redirección las cookies nunca cruzan a otro host. Una ejecución desde la línea de
+    comandos empieza sin cookies, las conserva mientras corre y las descarta al terminar.
+</p>
+
+<h2 id="limits">Límites</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Límite</th>
+                <th>Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Cookies por dominio</td>
+                <td>180</td>
+            </tr>
+            <tr>
+                <td>Cookies por cookie jar</td>
+                <td>3300</td>
+            </tr>
+            <tr>
+                <td>Tamaño de una cookie</td>
+                <td>4096 bytes</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="problems">Si algo sale mal</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Ves</th>
+                <th>Por qué</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code>Mandor no pudo leer esta línea como una cookie de api.example.com.</code>
+                </td>
+                <td>La línea no es un valor <code>Set-Cookie</code> válido para ese dominio.</td>
+            </tr>
+            <tr>
+                <td>El servidor dice que no iniciaste sesión</td>
+                <td>
+                    Revisa el entorno: la sesión está en el cookie jar del que tenías al iniciar
+                    sesión.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+<p>Consulta una API GraphQL en <a href="{{docs}}request/graphql.html">GraphQL</a>.</p>

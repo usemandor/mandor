@@ -1,0 +1,116 @@
+<!--
+title: Schemas and response examples · Mandor Docs
+description: Check the body of a request against a JSON Schema, save a response as an example, and compare what the API answers today with what you expected.
+-->
+<h1>Schema and examples</h1>
+<p class="lead">
+    A schema says what a body must look like. An example keeps one expected response of a request,
+    so the next send tells you what changed.
+</p>
+
+<h2 id="schema">Schema of the request body</h2>
+<p>
+    The <strong>Schema</strong> tab, next to a JSON body, holds a JSON Schema. The body is judged
+    against it as you write: broken rules are listed below, with a dot on the tab. It does not stop
+    you from sending.
+</p>
+<ul>
+    <li><strong>Generate from the body</strong> writes a schema from the body you have.</li>
+    <li><strong>Generate from the schema</strong> writes a body from the schema.</li>
+    <li>
+        <strong>Schema options</strong> turns on <strong>Refuse undeclared properties</strong> and
+        <strong>Every property is required</strong> for every object at once.
+    </li>
+</ul>
+
+<h2 id="save">Save a response as an example</h2>
+<ol class="steps">
+    <li>Send the request.</li>
+    <li>
+        Open <strong>More actions</strong> and choose <strong>Save response as example</strong>.
+        <strong>New example</strong>, in the same menu, starts an empty one.
+    </li>
+    <li>
+        The example appears under the request, named after its status, such as
+        <code>200 OK</code>, and opens in its own tab.
+    </li>
+</ol>
+<p>
+    An example keeps its own params, headers and body to send with. Its method and URL are those of
+    the request: they are edited there.
+</p>
+
+<h2 id="compare">Compare</h2>
+<p>
+    <strong>Send</strong> in the example tab sends it and compares the response with what you
+    expected.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-en-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="An example tab after a send, with the Differences tab showing one difference between the expected and the received body."
+        />
+    </picture>
+    <figcaption>
+        The URL now filters by status: one order that was expected no longer arrives.
+    </figcaption>
+</figure>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Part</th>
+            <th>What it holds</th>
+            <th>What counts as a difference</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Expected status</strong></td>
+            <td>The status code.</td>
+            <td>Another status.</td>
+        </tr>
+        <tr>
+            <td><strong>Body</strong></td>
+            <td>The expected body.</td>
+            <td>A key that is missing or extra, or a value of another type.</td>
+        </tr>
+        <tr>
+            <td><strong>Headers</strong>, <strong>Cookies</strong></td>
+            <td>Those you declare.</td>
+            <td>One you declare that does not arrive.</td>
+        </tr>
+        <tr>
+            <td><strong>Schema</strong></td>
+            <td>The types and fields that must arrive.</td>
+            <td>Broken rules are listed in the Schema tab, apart from the count.</td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    A value of the same type that changed, such as another total, is shown as a change and is not
+    counted as a difference. With nothing to report it says <code>No differences</code>.
+</p>
+
+<h2 id="accept">Accept or keep</h2>
+<p>
+    Read what changed. If the new response is the right one, choose
+    <strong>Accept received</strong> and save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd
+        >S</kbd
+    >
+    on macOS). If it is not, the example stays as it was.
+    <strong>Open as request</strong> turns what the example sends into a request of its own.
+</p>
+
+<h2 id="next">Next step</h2>
+<p>
+    Read the response and what you sent before in
+    <a href="{{docs}}request/responses-history.html">Response and history</a>.
+</p>

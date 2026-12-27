@@ -1,0 +1,474 @@
+<!--
+title: Colecciones y carpetas por MCP · Mandor Docs
+description: Las tools de MCP que listan, leen, crean, mueven y borran colecciones, carpetas e items: cada campo, respuestas reales del servidor y errores exactos.
+-->
+
+<h1>Colecciones y carpetas</h1>
+
+<p class="lead">Nueve tools permiten que un agente lea el árbol de un workspace y lo reorganice.</p>
+
+<p>
+    Cada tool también corre desde una terminal con
+    <code>mandor tool &lt;nombre&gt; '&lt;json&gt;'</code>, con la misma entrada y la misma
+    respuesta. Los mensajes del programa están en inglés.
+</p>
+
+<p>
+    Cada cambio envía el <code>expectedHash</code> de lo que leíste, así que nada que haya cambiado
+    desde entonces se sobrescribe. <code>committed</code> dice que el cambio entró al historial del
+    origen.
+</p>
+
+<p>
+    Un id es una ruta: <code>workspace/colección/carpeta/item</code>. Tómalo de
+    <code>list_items</code> o de la respuesta de un create; no lo armes con nombres.
+</p>
+
+<h2 id="list_items">list_items</h2>
+
+<p>
+    El árbol de un workspace, o de una carpeta con <code>id</code>. Muestra nombres, ids y métodos,
+    no el contenido de cada item.
+</p>
+
+<!-- tool:list_items -->
+
+<h3 id="list_items-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>list_items</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "origins": [
+    {
+      "origin": "Local",
+      "workspaces": [
+        {
+          "id": "e7a7w4vx403y",
+          "name": "Payments",
+          "app": "request",
+          "collections": [
+            {
+              "id": "e7a7w4vx403y/kkr115sdk5kr",
+              "name": "Orders",
+              "kind": "collection",
+              "children": [
+                {
+                  "id": "e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8",
+                  "name": "List orders",
+                  "kind": "item",
+                  "itemKind": "request",
+                  "mark": "GET",
+                  "tags": ["smoke"]
+                },
+                {
+                  "id": "e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg",
+                  "name": "Create order",
+                  "kind": "item",
+                  "itemKind": "request",
+                  "mark": "POST"
+                },
+                {
+                  "id": "e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h",
+                  "name": "Get order",
+                  "kind": "item",
+                  "itemKind": "request",
+                  "mark": "GET",
+                  "tags": ["smoke"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h3 id="list_items-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: No workspace is named "Paymentz". list_workspaces tells the ones
+                        there are.</code
+                    >
+                </td>
+                <td>Llama a <code>list_workspaces</code> para ver los nombres.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="get_item">get_item</h2>
+
+<p>
+    Un request, mensaje u operación de GraphQL completo, con su <code>hash</code>. Lee un item justo
+    antes de cambiarlo o borrarlo.
+</p>
+
+<!-- tool:get_item -->
+
+<h3 id="get_item-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>get_item</code></figcaption>
+    <pre><code class="language-json">{"id":"e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h",
+  "hash": "dfa15cdbab9bb404",
+  "item": {
+    "kind": "request",
+    "name": "Get order",
+    "tags": ["smoke"],
+    "method": "GET",
+    "url": "{{baseUrl}}/orders/{id}",
+    "pathParams": [{"key":"id","value":"{{orderId}}","enabled":true}],
+    "settings": {}
+  }
+}</code></pre>
+</figure>
+
+<h3 id="get_item-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: No item has the id "e7a7w4vx403y/kkr115sdk5kr/nope". list_items
+                        gives the ids there are.</code
+                    >
+                </td>
+                <td>Toma el id de <code>list_items</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="create_collection">create_collection</h2>
+
+<p>
+    Una colección está en la raíz de un workspace. Todo lo que contiene hereda su auth, headers,
+    variables y scripts.
+</p>
+
+<!-- tool:create_collection -->
+
+<h3 id="create_collection-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_collection</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Customers",
+  "description": "Customer endpoints."
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0",
+  "hash": "b84ffa68e3ee518c",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="create_folder">create_folder</h2>
+
+<p>Una carpeta dentro de una colección u otra carpeta, con los mismos ajustes que una colección.</p>
+
+<!-- tool:create_folder -->
+
+<h3 id="create_folder-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_folder</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "e7a7w4vx403y/5b9z7tf3dec0",
+  "name": "Admin",
+  "headers": [{"key":"X-Team","value":"billing"}]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513",
+  "hash": "b6b9c968635247c9",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="create_folder-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: The folder is not valid:<br />✖ A secret variable lives only in an
+                        environment, which keeps its value out of the file<br />
+                        → at variables[0].secret</code
+                    >
+                </td>
+                <td>Pon el secreto en un entorno, con <code>create_environment</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="get_folder">get_folder</h2>
+
+<p>
+    Los ajustes de una colección o carpeta y el <code>hash</code> que pide
+    <code>update_folder</code>.
+</p>
+
+<!-- tool:get_folder -->
+
+<h3 id="get_folder-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>get_folder</code></figcaption>
+    <pre><code class="language-json">{"id":"e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513",
+  "hash": "b6b9c968635247c9",
+  "folder": {
+    "name": "Admin",
+    "headers": [{"key":"X-Team","value":"billing","enabled":true}]
+  }
+}</code></pre>
+</figure>
+
+<h2 id="update_folder">update_folder</h2>
+
+<p>
+    Cambia solo los campos enviados. La <code>description</code> es la documentación de la carpeta,
+    en markdown.
+</p>
+
+<!-- tool:update_folder -->
+
+<h3 id="update_folder-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_folder</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513",
+  "expectedHash": "b6b9c968635247c9",
+  "name": "Back office",
+  "auth": {"type":"bearer","token":"{{token}}"}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513",
+  "hash": "ce045af374568696",
+  "name": "Back office",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="update_folder-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513" is not what you read: it
+                        changed since, or it is gone. Read it again for its new hash, and
+                        retry.</code
+                    >
+                </td>
+                <td>Léelo otra vez y envía el cambio con el <code>hash</code> nuevo.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="delete_folder">delete_folder</h2>
+
+<p>
+    Borra una colección o carpeta que no contiene nada. Vacíala antes con
+    <code>delete_items</code> y esta tool.
+</p>
+
+<!-- tool:delete_folder -->
+
+<h3 id="delete_folder-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>delete_folder</code></figcaption>
+    <pre><code class="language-json">{"id":"e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "deleted": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513",
+  "name": "Back office",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="delete_folder-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "e7a7w4vx403y/kkr115sdk5kr" holds 3 things. Delete them first:
+                        delete_items for items, delete_folder for empty folders.</code
+                    >
+                </td>
+                <td>Borra antes lo que hay dentro, o muévelo con <code>move_node</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="move_node">move_node</h2>
+
+<p>
+    Mueve una carpeta o un item a otro lugar, o cambia su posición. Su id cambia: quédate con el
+    nuevo que trae la respuesta.
+</p>
+
+<p>
+    Varios ids de un mismo padre se mueven en una llamada y quedan en el orden escrito; la respuesta
+    los lista en <code>moved</code>.
+</p>
+
+<!-- tool:move_node -->
+
+<h3 id="move_node-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>move_node</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h",
+  "parent": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513",
+  "position": 0
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h",
+  "name": "Get order",
+  "kind": "item",
+  "into": "Back office",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="move_node-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: A collection stays at the top level: move its folders and items
+                        instead.</code
+                    >
+                </td>
+                <td>Una colección no va dentro de otra.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="delete_items">delete_items</h2>
+
+<p>
+    Borra requests, mensajes y conexiones de una vez. Si alguno cambió desde que lo leíste, no se
+    borra nada.
+</p>
+
+<!-- tool:delete_items -->
+
+<h3 id="delete_items-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>delete_items</code></figcaption>
+    <pre><code class="language-json">{
+  "items": [
+    {
+      "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h",
+      "expectedHash": "dfa15cdbab9bb404"
+    }
+  ]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "deleted": [
+    {
+      "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h",
+      "name": "Get order",
+      "committed": true
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h3 id="delete_items-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: Nothing was deleted:
+                        e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h changed since you read
+                        it, or is gone. Read again, and decide with what is there now.</code
+                    >
+                </td>
+                <td>Vuelve a leer los items y decide con lo que hay ahora.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>Pon requests en las carpetas: <a href="{{docs}}mcp/requests.html">requests</a>.</p>

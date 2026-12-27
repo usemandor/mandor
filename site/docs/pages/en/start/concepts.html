@@ -1,0 +1,125 @@
+<!--
+title: Concepts · Mandor Docs
+description: The words Mandor uses (origin, workspace, collection, connection, environment) and how they fit together.
+-->
+<h1>Concepts</h1>
+<p class="lead">A handful of words cover everything in Mandor.</p>
+
+<h2 id="words">The words</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Word</th>
+            <th>What it is</th>
+            <th>More</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Origin</strong></td>
+            <td>
+                Where your work lives. Local is one, on your computer, and cannot be deleted. Others
+                keep your workspaces up to date with an address, so a team shares them.
+            </td>
+            <td><a href="{{docs}}apps/origins.html">Origins and sync</a></td>
+        </tr>
+        <tr>
+            <td><strong>Workspace</strong></td>
+            <td>
+                One project: its collections, environments and docs, and in Realtime its
+                connections. Request and Realtime keep separate ones.
+            </td>
+            <td><a href="{{docs}}apps/workspaces.html">Workspaces</a></td>
+        </tr>
+        <tr>
+            <td><strong>Collection</strong></td>
+            <td>
+                A group of the requests or messages of an API, split into folders. What you set on a
+                folder applies to everything inside.
+            </td>
+            <td><a href="{{docs}}apps/collections.html">Collections and folders</a></td>
+        </tr>
+        <tr>
+            <td><strong>Request</strong></td>
+            <td>
+                In Mandor Request, one HTTP or GraphQL call: method, address, headers, body, auth,
+                scripts and examples.
+            </td>
+            <td><a href="{{docs}}request/send.html">Send a request</a></td>
+        </tr>
+        <tr>
+            <td><strong>Connection</strong></td>
+            <td>In Mandor Realtime, an open line to a server: WebSocket, Socket.IO or GraphQL.</td>
+            <td><a href="{{docs}}realtime/connections.html">Connections</a></td>
+        </tr>
+        <tr>
+            <td><strong>Message</strong></td>
+            <td>
+                In Realtime, what you send on a connection. It lives in a collection, apart from the
+                connection.
+            </td>
+            <td><a href="{{docs}}realtime/messages.html">Messages and acks</a></td>
+        </tr>
+        <tr>
+            <td><strong>Environment</strong></td>
+            <td>
+                A set of variables, written as <code>{{name}}</code>, to point the same work at
+                another server.
+            </td>
+            <td><a href="{{docs}}apps/environments.html">Environments and variables</a></td>
+        </tr>
+        <tr>
+            <td><strong>Globals</strong></td>
+            <td>Variables of the origin that every workspace reads.</td>
+            <td><a href="{{docs}}apps/environments.html#globals">Globals</a></td>
+        </tr>
+        <tr>
+            <td><strong>Secret variable</strong></td>
+            <td>A value kept on your computer, encrypted by the system, that never syncs.</td>
+            <td><a href="{{docs}}apps/environments.html#secrets">Secrets</a></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="nesting">How they fit</h2>
+
+<ul>
+    <li>An origin holds workspaces.</li>
+    <li>A workspace holds collections, environments and docs; in Realtime, also connections.</li>
+    <li>A collection holds folders, and both hold requests or messages.</li>
+    <li>
+        Each thing inherits from what holds it: variables, auth, headers, scripts and docs, where
+        the app has them.
+    </li>
+</ul>
+
+<h2 id="values">Which value wins</h2>
+
+<p>
+    The same variable can be set in the globals, the environment, a collection, a folder or by a
+    script. <a href="{{docs}}apps/environments.html#precedence">Which value wins</a> lists the
+    order.
+</p>
+
+<h2 id="local">What stays on your computer</h2>
+
+<p>
+    Workspaces sync with the origin. Secret values, globals, history, cookies, open tabs and
+    settings stay where they are. The full list is in
+    <a href="{{docs}}apps/origins.html#sync">What syncs and when</a>.
+</p>
+
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        There is no account, no Mandor server in between and no telemetry. Your work is plain files.
+    </p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Put them to work in <a href="{{docs}}start/request.html">Getting started with Request</a> or
+    <a href="{{docs}}start/realtime.html">Getting started with Realtime</a>.
+</p>

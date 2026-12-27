@@ -1,0 +1,313 @@
+<!--
+title: mandor import: importa OpenAPI y Postman · Mandor Docs
+description: mandor import trae documentos OpenAPI, Postman, Insomnia, Bruno, HAR y AsyncAPI a un workspace, los actualiza otra vez y dice qué haría.
+-->
+
+<h1>mandor import</h1>
+
+<p class="lead">
+    Trae un documento a un workspace, como importar una colección en la app, y lo actualiza la
+    próxima vez.
+</p>
+
+<h2 id="syntax">Sintaxis</h2>
+
+<pre><code class="language-bash">mandor import &lt;file or folder&gt;... --workspace &lt;name&gt; [options]</code></pre>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Documento</th>
+                <th>Va a un workspace de</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>OpenAPI, Postman, Insomnia, Bruno, HAR</td>
+                <td>Mandor Request</td>
+            </tr>
+            <tr>
+                <td>AsyncAPI</td>
+                <td>Mandor Realtime</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p>
+    El workspace debe existir. Una carpeta se lee entera, como una colección de Bruno. Un archivo de
+    workspace de Mandor (<code>.mandor.yaml</code>) crea un workspace nuevo: impórtalo en la app.
+</p>
+
+<h2 id="options">Opciones</h2>
+
+<table class="options" data-of="mandor import">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--workspace &lt;name&gt;</code></td>
+            <td>Nombre o id de un workspace</td>
+            <td>Obligatoria</td>
+            <td>Dónde entra.</td>
+        </tr>
+        <tr>
+            <td><code>--prune</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>
+                Quita además lo que el documento escribió antes y ya no trae. Lo que editaste
+                después nunca se quita.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--dry-run</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Dice qué haría y no escribe nada.</td>
+        </tr>
+        <tr>
+            <td><code>--json</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime lo que hizo como JSON.</td>
+        </tr>
+        <tr>
+            <td><code>--origin &lt;name&gt;</code></td>
+            <td>Nombre de un origen</td>
+            <td>Todos los orígenes</td>
+            <td>Lee solo ese origen. No va con <code>--repo</code>.</td>
+        </tr>
+        <tr>
+            <td><code>--repo &lt;dir&gt;</code></td>
+            <td>Una carpeta con un <code>mandor.yaml</code>; se repite</td>
+            <td>Los orígenes de este equipo</td>
+            <td>Lee esa carpeta en su lugar. No va con <code>--origin</code>.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime la ayuda del comando, en inglés.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="example">Importar un documento</h2>
+
+<p>Este <code>refunds.yaml</code> describe dos operaciones:</p>
+
+<pre><code class="language-yaml">openapi: 3.1.0
+info:
+  title: Refunds API
+  version: '1.0'
+servers:
+  - url: http://127.0.0.1:4010
+paths:
+  /refunds:
+    get:
+      summary: List refunds
+      responses:
+        '200':
+          description: The refunds
+    post:
+      summary: Create refund
+      security:
+        - bearer: []
+      requestBody:
+        content:
+          application/json:
+            example:
+              orderId: ord_1001
+      responses:
+        '201':
+          description: Created
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer</code></pre>
+
+<p>Mira primero qué haría:</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor import refunds.yaml --workspace Payments --dry-run</code></pre>
+    <pre class="output">
+Would import "Refunds API" (OpenAPI) into Payments (Request) · Local
+  3 added · 0 updated · 0 removed
+  Nothing was written: --dry-run.</pre>
+</figure>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor import refunds.yaml --workspace Payments</code></pre>
+    <pre class="output">
+Imported "Refunds API" (OpenAPI) into Payments (Request) · Local
+  3 added · 0 updated · 0 removed</pre>
+</figure>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor ls Payments</code></pre>
+    <pre class="output">
+Local
+└─ Payments (Request)  e7a7w4vx403y
+   ├─ Orders  e7a7w4vx403y/kkr115sdk5kr
+   │  ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
+   │  ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
+   │  └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke
+   └─ Refunds API  e7a7w4vx403y/gjee0955sh87
+      ├─ GET  List refunds  e7a7w4vx403y/gjee0955sh87/list-refunds
+      └─ POST Create refund  e7a7w4vx403y/gjee0955sh87/create-refund</pre>
+</figure>
+
+<h2 id="again">Importarlo otra vez</h2>
+
+<p>
+    El mismo documento actualiza lo que escribió. Lo que no cambió se cuenta aparte; lo que editaste
+    queda como está.
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor import refunds.yaml --workspace Payments</code></pre>
+    <pre class="output">
+Imported "Refunds API" (OpenAPI) into Payments (Request) · Local
+  0 added · 0 updated · 0 removed · 3 unchanged</pre>
+</figure>
+
+<p>Aquí se quitó el <code>post</code> del documento. Queda en el workspace y se avisa:</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor import refunds.yaml --workspace Payments --dry-run</code></pre>
+    <pre class="output">
+Would import "Refunds API" (OpenAPI) into Payments (Request) · Local
+  0 added · 0 updated · 0 removed · 2 unchanged
+  Kept out:
+    Create refund  no longer in the document: --prune removes it
+  Nothing was written: --dry-run.</pre>
+</figure>
+
+<p><code>--prune</code> lo quitaría. Con <code>--json</code> ves cada entrada:</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor import refunds.yaml --workspace Payments --prune --dry-run --json</code></pre>
+    <pre class="output">
+{
+  "document": "Refunds API",
+  "format": "OpenAPI",
+  "workspace": {
+    "id": "e7a7w4vx403y",
+    "name": "Payments",
+    "app": "request",
+    "origin": "Local"
+  },
+  "dryRun": true,
+  "entries": [
+    {
+      "class": "update",
+      "place": "collection",
+      "route": "gjee0955sh87",
+      "name": "Refunds API",
+      "outcome": "unchanged",
+      "degradations": []
+    },
+    {
+      "class": "update",
+      "place": "item",
+      "route": "gjee0955sh87/list-refunds",
+      "name": "List refunds",
+      "outcome": "unchanged",
+      "degradations": []
+    },
+    {
+      "class": "removal",
+      "place": "item",
+      "route": "gjee0955sh87/create-refund",
+      "name": "Create refund",
+      "outcome": "would-write",
+      "degradations": []
+    }
+  ],
+  "secretsWithoutValue": [],
+  "committed": false
+}</pre>
+</figure>
+
+<p>Cada campo está en <a href="{{docs}}cli/json-output.html#import">salida JSON</a>.</p>
+
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        El valor de un secreto que traiga el documento no se guarda: escríbelo en Mandor. En un
+        origen de Mandor la importación queda como un solo cambio; en una carpeta dada con
+        <code>--repo</code> no se hace commit.
+    </p>
+</aside>
+
+<aside class="warning">
+    <strong>Aviso</strong>
+    <p>Los scripts importados no corren en la app hasta que los apruebes ahí.</p>
+</aside>
+
+<h2 id="errors">Errores</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Salida</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: Name the workspace to import into with --workspace
+                        &lt;name&gt;.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Nómbralo con <code>--workspace</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: No workspace is named "Nope". Run "mandor ls" to see what there
+                        is.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Créalo en la app o revisa el nombre.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Mandor Request imports none of this. It imports OpenAPI, Postman,
+                        Insomnia, Bruno, HAR.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>
+                    Importa AsyncAPI en un workspace de Realtime; un archivo que no es de ninguno de
+                    estos formatos también dice esto.
+                </td>
+            </tr>
+            <tr>
+                <td><code>error: import cannot read "missing.yaml".</code></td>
+                <td><code>2</code></td>
+                <td>Revisa la ruta.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p><a href="{{docs}}cli/run.html">Corre lo que importaste</a>.</p>

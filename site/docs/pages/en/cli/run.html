@@ -1,0 +1,229 @@
+<!--
+title: mandor run: run a collection · Mandor Docs
+description: Run a collection, folder or request of Mandor Request from a terminal or CI, with its scripts and tests, and an exit code a pipeline can read.
+-->
+<h1>mandor run</h1>
+<p class="lead">
+    Sends the requests of a collection, folder or single request one after the other, in the order
+    the app shows them, runs their scripts and tests, and exits with a code that says how it went.
+</p>
+<p>
+    It reads the same files as Mandor Request, so there is nothing to export. Only collections of
+    Request run: a connection of Realtime stays open and waits, which is not a run.
+</p>
+
+<h2 id="install">Install it</h2>
+<p>You need Node.js 22.19 or later. No account, server or app is needed.</p>
+<pre><code class="language-bash">npm install -g @usemandor/cli</code></pre>
+<p>Or run it without installing: <code>npx @usemandor/cli run "Payments/Orders"</code>.</p>
+
+<h2 id="address">Name what to run</h2>
+<p>
+    The address is the names the app shows, joined with <code>/</code>: workspace, collection,
+    folders and request. <code>mandor ls</code> prints them, with the method, the tags and the id of
+    each. The examples on this page use this workspace:
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor ls</code></pre>
+    <pre class="output"><code>Local
+├─ Payments (Request)  e7a7w4vx403y
+│  └─ Orders  e7a7w4vx403y/kkr115sdk5kr
+│     ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
+│     ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
+│     └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke
+└─ Orders live (Realtime)  fszc6y1tg7za
+   └─ Orders  fszc6y1tg7za/tbcjz6yjvjc1
+      └─ Subscribe  fszc6y1tg7za/tbcjz6yjvjc1/6xv56y2cfbvz</code></pre>
+</figure>
+<p>
+    Put an address with spaces in quotes. A name keeps its own <code>/</code>, as in
+    <code>"Payments/Orders/GET /orders/{id}"</code>. A workspace alone is not enough: name a
+    collection, a folder or a request inside it. If two things share a name, use
+    <code>--id</code> with the id from <code>ls</code>.
+</p>
+
+<h2 id="run">Run a collection</h2>
+<p>
+    <code>--env</code> picks the environment. A secret is never in the files, so give it to the run
+    with <code>--var</code>:
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --var token=demo-token</code></pre>
+    <pre class="output"><code>Payments  environment Local · 3 requests
+
+✓ GET     Orders › List orders  200 OK  114 ms
+    ✓ answers 200
+    ✓ lists orders
+✓ POST    Orders › Create order  201 Created  19 ms
+    ✓ creates the order
+○ GET     Orders › Get order  200 OK  9 ms
+
+  Requests  3 passed  0 failed  3 total
+     Tests  3 passed  0 failed  3 total
+  Duration  160 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>
+</figure>
+<p>
+    <strong>✓</strong> means its tests passed, <strong>✗</strong> that something failed, and
+    <strong>○</strong> that it answered but no test checked it. A run with a failure prints every
+    failure again at the end. Here the token is missing:
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local</code></pre>
+    <pre class="output"><code>Payments  environment Local · 3 requests
+
+✓ GET     Orders › List orders  200 OK  114 ms
+    ✓ answers 200
+    ✓ lists orders
+✗ POST    Orders › Create order  401 Unauthorized  20 ms
+    ✗ creates the order
+      AssertionError: expected 401 to equal 201
+○ GET     Orders › Get order  200 OK  10 ms
+
+Failures
+
+✗ POST    Orders › Create order
+    ✗ creates the order
+      AssertionError: expected 401 to equal 201
+
+  Requests  2 passed  1 failed  3 total
+     Tests  2 passed  1 failed  3 total
+  Duration  159 ms
+
+○ 1 not verified: no test checked it.
+
+✗ Failed</code></pre>
+</figure>
+
+<h2 id="secrets">Pass secrets through the environment</h2>
+<p>
+    A variable can also come from <code>MANDOR_VAR_&lt;NAME&gt;</code>: the name in capitals, with
+    every character that is not a letter or a digit as <code>_</code> (<code>api-key</code> is
+    <code>MANDOR_VAR_API_KEY</code>). It only fills variables that the environment or the globals
+    declare, and <code>--var</code> wins over it. No script reads a secret, no report prints it, and
+    it never goes where a script moved a request. In a shell:
+</p>
+<figure class="example">
+    <pre><code class="language-bash">MANDOR_VAR_TOKEN=demo-token mandor run "Payments/Orders" --env Local</code></pre>
+</figure>
+
+<h2 id="part">Run a part of a collection</h2>
+<p>Give a longer address, or filter by tags:</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --tags smoke</code></pre>
+    <pre class="output"><code>Payments  environment Local · 2 requests
+
+✓ GET     Orders › List orders  200 OK  124 ms
+    ✓ answers 200
+    ✓ lists orders
+○ GET     Orders › Get order  200 OK  10 ms
+
+  Requests  2 passed  0 failed  2 total
+     Tests  2 passed  0 failed  2 total
+  Duration  151 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>
+</figure>
+<p>
+    <code>--exclude-tags</code> leaves requests out. <code>--bail</code> stops at the first request
+    that does not pass, and says so at the end of the report.
+</p>
+
+<h2 id="strict">Fail what no test checked</h2>
+<p>
+    By default only a failed test, or a request that could not be sent, fails the run. With
+    <code>--strict</code> two more things fail it: a request no test checked that answers 400 or
+    more, or with errors of GraphQL; and any request whose answer
+    <a href="{{docs}}cli/tests-contract.html#contract">differs from its example</a>.
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --strict --var orderId=ord_9999 --var token=demo-token</code></pre>
+    <pre class="output"><code>Payments  environment Local · 3 requests
+
+✓ GET     Orders › List orders  200 OK  127 ms
+    ✓ answers 200
+    ✓ lists orders
+✓ POST    Orders › Create order  201 Created  24 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  404 Not Found  10 ms
+    HTTP 404, no test checked it
+
+Failures
+
+✗ GET     Orders › Get order
+    HTTP 404, no test checked it
+
+  Requests  2 passed  1 failed  3 total
+     Tests  3 passed  0 failed  3 total
+  Duration  181 ms
+
+○ 1 not verified: no test checked it.
+
+✗ Failed</code></pre>
+</figure>
+
+<h2 id="ci">Run it in a pipeline</h2>
+<p>
+    A CI machine has no Mandor, so point the command at the folder your work syncs to with
+    <code>--repo</code>: the folder that holds <code>mandor.yaml</code>. Keep secrets in the secrets
+    of your CI and pass them as <code>MANDOR_VAR_&lt;NAME&gt;</code>.
+</p>
+<figure class="example">
+    <pre><code class="language-bash">npm install -g @usemandor/cli
+mandor run "Payments/Orders" --repo . --env Local --reporter junit --out reports</code></pre>
+</figure>
+<p>
+    The job fails when the command does, because of its
+    <a href="{{docs}}cli/run-reports.html#exit-codes">exit code</a>.
+    <code>--reporter junit</code> writes a file most CI services can show.
+</p>
+
+<h2 id="certificates">Use your own certificate</h2>
+<p>
+    A server with a certificate your machine does not trust fails the request. Give its authority
+    with <code>--cacert</code>:
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/List orders" --env Local --var baseUrl=https://127.0.0.1:4012</code></pre>
+    <pre class="output"><code>Payments  environment Local · 1 request
+
+✗ GET     Orders › List orders  —  36 ms
+    request-tls: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+
+Failures
+
+✗ GET     Orders › List orders
+    request-tls: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+
+  Requests  0 passed  1 failed  1 total
+     Tests  0 passed  0 failed  0 total
+  Duration  49 ms
+
+○ 1 not verified: no test checked it.
+
+✗ Failed</code></pre>
+    <pre><code class="language-bash">mandor run "Payments/Orders/List orders" --env Local --var baseUrl=https://127.0.0.1:4012 --cacert ca.pem</code></pre>
+    <pre class="output"><code>Payments  environment Local · 1 request
+
+✓ GET     Orders › List orders  200 OK  187 ms
+    ✓ answers 200
+    ✓ lists orders
+
+  Requests  1 passed  0 failed  1 total
+     Tests  2 passed  0 failed  2 total
+  Duration  204 ms
+
+✓ Passed</code></pre>
+</figure>
+<p><code>--insecure</code> sends without checking the certificate at all.</p>
+
+<h2 id="next">Next step</h2>
+<p>
+    See <a href="{{docs}}cli/run-options.html">every option and error</a>, and
+    <a href="{{docs}}cli/run-reports.html">the reports and exit codes</a> your pipeline reads.
+</p>

@@ -1,0 +1,201 @@
+<!--
+title: Variables y secretos en la línea de comandos · Mandor Docs
+description: Da variables a una corrida con --var o MANDOR_VAR_, elige el entorno, sabe quién gana y cómo llegan los secretos a mandor en terminal o CI.
+-->
+
+<h1>Variables y secretos</h1>
+
+<p class="lead">
+    Una corrida toma sus valores de los archivos del workspace; desde fuera los agregas o
+    reemplazas.
+</p>
+
+<h2 id="environment">Elegir el entorno</h2>
+
+<p>
+    <code>--env</code> recibe su nombre o id. Sin él, el entorno por defecto del workspace; si no
+    hay, ninguno.
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/Get order" --env hehsc2hf7gjh</code></pre>
+    <pre class="output">
+Payments  environment Local · 1 request
+
+○ GET     Orders › Get order  200 OK  34 ms
+
+  Requests  1 passed  0 failed  1 total
+     Tests  0 passed  0 failed  0 total
+  Duration  50 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</pre>
+</figure>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/Get order" --env Staging</code></pre>
+    <pre class="output">
+error: No environment is named "Staging". The workspace has: Local.
+Run "mandor run --help" for its options.</pre>
+</figure>
+
+<h2 id="order">Quién gana</h2>
+
+<p>De la más fuerte a la más débil:</p>
+
+<ol>
+    <li>Una variable que un script fija durante la corrida.</li>
+    <li><code>--var name=value</code>.</li>
+    <li><code>MANDOR_VAR_&lt;NOMBRE&gt;</code> del proceso.</li>
+    <li>
+        Variables de carpeta, la más honda primero; luego el entorno; luego la colección; luego las
+        globales.
+    </li>
+</ol>
+
+<h2 id="var"><code>--var</code></h2>
+
+<p>
+    Fija cualquier nombre para esta corrida, y se repite. El valor va tras el primer <code>=</code>.
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/Get order" --env Local --var orderId=ord_1002</code></pre>
+    <pre class="output">
+Payments  environment Local · 1 request
+
+○ GET     Orders › Get order  200 OK  35 ms
+
+  Requests  1 passed  0 failed  1 total
+     Tests  0 passed  0 failed  0 total
+  Duration  50 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</pre>
+</figure>
+
+<h2 id="process"><code>MANDOR_VAR_&lt;NAME&gt;</code></h2>
+
+<p>
+    Una variable del proceso llena una que el entorno o las globales declaran: el nombre en
+    mayúsculas, cada carácter que no sea letra ni dígito como <code>_</code>.
+    <code>orderId</code> es <code>MANDOR_VAR_ORDERID</code>, <code>api-key</code> es
+    <code>MANDOR_VAR_API_KEY</code>.
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">MANDOR_VAR_ORDERID=ord_1002 mandor run "Payments/Orders/Get order" --env Local</code></pre>
+    <pre class="output">
+Payments  environment Local · 1 request
+
+○ GET     Orders › Get order  200 OK  30 ms
+
+  Requests  1 passed  0 failed  1 total
+     Tests  0 passed  0 failed  0 total
+  Duration  45 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</pre>
+</figure>
+
+<h2 id="secrets">Secretos</h2>
+
+<p>
+    Un valor marcado como secreto queda en la app que lo guarda: los archivos solo tienen su nombre.
+    Una corrida lo recibe de <code>--var</code> o <code>MANDOR_VAR_&lt;NOMBRE&gt;</code>. Ningún
+    reporte lo imprime, ningún script lo lee y nunca va a donde un script movió un request.
+</p>
+
+<p>Sin él, <code>{{token}}</code> se envía tal cual y el servidor lo rechaza:</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/Create order" --env Local</code></pre>
+    <pre class="output">
+Payments  environment Local · 1 request
+
+✗ POST    Orders › Create order  401 Unauthorized  119 ms
+    ✗ creates the order
+      AssertionError: expected 401 to equal 201
+
+Failures
+
+✗ POST    Orders › Create order
+    ✗ creates the order
+      AssertionError: expected 401 to equal 201
+
+  Requests  0 passed  1 failed  1 total
+     Tests  0 passed  1 failed  1 total
+  Duration  133 ms
+
+✗ Failed</pre>
+</figure>
+
+<figure class="example">
+    <pre><code class="language-bash">MANDOR_VAR_TOKEN=demo-token mandor run "Payments/Orders/Create order" --env Local</code></pre>
+    <pre class="output">
+Payments  environment Local · 1 request
+
+✓ POST    Orders › Create order  201 Created  133 ms
+    ✓ creates the order
+
+  Requests  1 passed  0 failed  1 total
+     Tests  1 passed  0 failed  1 total
+  Duration  152 ms
+
+✓ Passed</pre>
+</figure>
+
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        En una terminal compartida, <code>--var</code> queda en el historial de tu shell. Prefiere
+        <code>MANDOR_VAR_&lt;NOMBRE&gt;</code> o los secretos de tu CI.
+    </p>
+</aside>
+
+<h2 id="errors">Errores</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Salida</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code>error: Write each --var as name=value, with a name before the "=".</code>
+                </td>
+                <td><code>2</code></td>
+                <td>Escribe <code>name=value</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: No environment is named "Staging". The workspace has: Local.</code>
+                </td>
+                <td><code>2</code></td>
+                <td>Usa uno de los nombres que lista.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: MANDOR_VAR_API_KEY would set "api-key" and "api_key" at once: rename
+                        all but one.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Renombra una de las dos variables.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>Córrelo en <a href="{{docs}}cli/ci.html">CI</a>.</p>

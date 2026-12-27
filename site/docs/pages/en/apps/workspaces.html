@@ -1,0 +1,128 @@
+<!--
+title: Workspaces · Mandor Docs
+description: A workspace is one project: its collections, environments and docs. Create, switch, rename, delete, import and export workspaces.
+-->
+<h1>Workspaces</h1>
+<p class="lead">
+    A <strong>workspace</strong> is one project. It holds its own collections, environments and
+    docs, and in Mandor Realtime its connections too.
+</p>
+
+<h2 id="switch">Switch workspace</h2>
+
+<p>
+    The button with the workspace name, at the top of the window, lists your workspaces. Choose one
+    to open it. <strong>Manage workspaces</strong>, at the end of that list, opens the
+    <strong>Workspaces</strong> page.
+</p>
+
+<ul>
+    <li>Each workspace keeps its own tabs and layout: coming back shows them as you left them.</li>
+    <li>In Mandor Realtime, open connections stay open when you switch.</li>
+    <li>Request and Realtime keep separate workspaces.</li>
+</ul>
+
+<h2 id="page">The Workspaces page</h2>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-workspaces-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-workspaces-en-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="The Workspaces page with two workspaces, Billing and Shop"
+        />
+    </picture>
+    <figcaption>Each row says what the workspace holds.</figcaption>
+</figure>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Control</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>New workspace</strong></td>
+            <td>Asks for a <strong>Workspace name</strong> and creates it.</td>
+        </tr>
+        <tr>
+            <td><strong>Import</strong></td>
+            <td>
+                Creates a workspace from a document. See
+                <a href="{{docs}}apps/import.html">Import</a>.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Filter</strong></td>
+            <td>Shows the workspaces whose name matches.</td>
+        </tr>
+        <tr>
+            <td><strong>Recent</strong> / <strong>By name</strong></td>
+            <td>Orders the list.</td>
+        </tr>
+        <tr>
+            <td><strong>Open</strong></td>
+            <td>Opens that workspace.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="options">Workspace options</h2>
+
+<p>The <strong>Workspace options</strong> menu of a row:</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Line</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Authentication</strong></td>
+            <td>
+                Sets the auth that everything in the workspace inherits. Only on the opened
+                workspace. See <a href="{{docs}}apps/inherited-auth.html">Inherited auth</a>.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Export…</strong></td>
+            <td>
+                Writes the whole workspace to a file. Only on the opened workspace. See
+                <a href="{{docs}}apps/export.html">Export</a>.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Rename</strong></td>
+            <td>Changes the name.</td>
+        </tr>
+        <tr>
+            <td><strong>Delete</strong></td>
+            <td>Removes the workspace.</td>
+        </tr>
+    </tbody>
+</table>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>
+        Deleting a workspace removes everything it holds, its history included, and cannot be
+        undone. In a shared origin it also disappears for the others once it syncs.
+    </p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Share a workspace with your team through
+    <a href="{{docs}}apps/origins.html">origins and sync</a>.
+</p>

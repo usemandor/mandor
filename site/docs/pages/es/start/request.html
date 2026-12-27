@@ -1,0 +1,248 @@
+<!--
+title: Primeros pasos con Request · Mandor Docs
+description: Envía tu primer request HTTP con Mandor Request, lleva su dirección a un entorno, agrega un token y comprueba la respuesta con un test.
+-->
+<h1>Primeros pasos con Request</h1>
+<p class="lead">
+    Envía tu primer request, guárdalo en una colección, apúntalo a un entorno y comprueba la
+    response con un test.
+</p>
+
+<h2 id="before">Antes de empezar</h2>
+<p>
+    Instala Mandor Request desde <a href="{{site}}">usemandor.com</a> y ábrelo. Necesitas una API a
+    la que llamar. Los ejemplos usan un pequeño servicio de pedidos en tu equipo, así puedes seguir
+    cada paso y ver las mismas respuestas. Con Node.js instalado, guarda esto como
+    <code>orders.mjs</code> y corre <code>node orders.mjs</code>.
+</p>
+<pre><code class="language-javascript">import { createServer } from 'node:http';
+
+const orders = [
+    { id: 'ord_1001', customer: 'Acme Co', total: 129.9, status: 'paid' },
+    { id: 'ord_1002', customer: 'Globex', total: 48.5, status: 'pending' },
+];
+
+createServer(async (request, response) =&gt; {
+    function send(status, body) {
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    }
+
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
+    if (request.url === '/orders' &amp;&amp; request.method === 'GET') return send(200, { orders });
+    if (request.url === '/orders' &amp;&amp; request.method === 'POST') {
+        if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
+        return send(201, { id: 'ord_1003', ...JSON.parse(text), status: 'pending' });
+    }
+
+    const order = orders.find(({ id }) =&gt; request.url === `/orders/${id}`);
+    return order ? send(200, order) : send(404, { error: 'order not found' });
+}).listen(4010, '127.0.0.1', () =&gt; console.log('http://127.0.0.1:4010'));</code></pre>
+
+<h2 id="send">Envía un request</h2>
+<p>
+    Mandor Request abre en el workspace <strong>Personal</strong> del origen <strong>Local</strong>,
+    que es tu trabajo en este equipo. Los nombres de abajo son los de la interfaz en español, que se
+    elige en <strong>Settings</strong>, en <strong>Language</strong>.
+</p>
+<ol class="steps">
+    <li>
+        En la barra lateral, elige <strong>Nueva colección</strong>, escribe <code>Orders</code> y
+        presiona Enter.
+    </li>
+    <li>
+        Apunta a <code>Orders</code>, abre <strong>Opciones de la fila</strong> y elige
+        <strong>Nuevo request</strong>. Abre las opciones de la fila del request nuevo, elige
+        <strong>Renombrar</strong> y llámalo <code>List orders</code>.
+    </li>
+    <li>
+        Escribe <code>http://127.0.0.1:4010/orders</code> en <strong>URL</strong> y elige
+        <strong>Enviar</strong>, o presiona <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd
+            >Enter</kbd
+        >
+        en macOS).
+    </li>
+    <li>
+        Guarda con <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>). Un punto en la
+        pestaña indica que hay cambios sin guardar.
+    </li>
+</ol>
+<p>
+    La response aparece junto al request: su estado, cuánto tardó y su tamaño, con las pestañas
+    <strong>Body</strong>, <strong>Cookies</strong> y <strong>Headers</strong>.
+</p>
+
+<h2 id="environment">Lleva la dirección a un entorno</h2>
+<p>
+    Un entorno guarda variables, así los mismos requests corren contra tu equipo, pruebas o
+    producción.
+</p>
+<ol class="steps">
+    <li>
+        Arriba en la ventana, abre <strong>Entorno: ninguno</strong> y elige
+        <strong>Crear entorno</strong>.
+    </li>
+    <li>
+        Llámalo <code>Local</code>. Agrega la clave <code>baseUrl</code> con el valor
+        <code>http://127.0.0.1:4010</code>.
+    </li>
+    <li>
+        Agrega la clave <code>token</code> con el valor <code>demo-token</code> y elige
+        <strong>Variable secreta</strong> en su fila. Cierra el diálogo.
+    </li>
+    <li>
+        En <code>List orders</code>, cambia la URL a <code>{{baseUrl}}/orders</code>, envíalo otra
+        vez y guarda.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-es-light.png"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="El diálogo Entornos con el entorno Local: baseUrl en texto plano y token oculto, marcado como secreto."
+        />
+    </picture>
+    <figcaption>
+        Un valor secreto se oculta, queda en este equipo cifrado por el sistema y nunca se
+        sincroniza.
+    </figcaption>
+</figure>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-es-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Request con el request List orders enviado: a la derecha, estado 200 OK y la lista de dos pedidos en JSON."
+        />
+    </picture>
+    <figcaption>El request a la izquierda, su response a la derecha.</figcaption>
+</figure>
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        El entorno elegido arriba vale para toda la ventana. Una variable sin valor sale tal como
+        está escrita, así que un request que pide <code>{{baseUrl}}</code> sin entorno elegido no
+        encuentra su servidor.
+    </p>
+</aside>
+
+<h2 id="create">Envía un body y un token</h2>
+<ol class="steps">
+    <li>Agrega otro request a <code>Orders</code> y llámalo <code>Create order</code>.</li>
+    <li>
+        Abre el método <strong>GET</strong> y elige <strong>POST</strong>. Escribe
+        <code>{{baseUrl}}/orders</code> como URL.
+    </li>
+    <li>
+        En <strong>Body</strong>, elige <strong>JSON</strong> y escribe
+        <code>{"customer": "Initech", "total": 75}</code>.
+    </li>
+    <li>
+        En <strong>Auth</strong>, elige <strong>Bearer</strong> en <strong>Tipo</strong> y escribe
+        <code>{{token}}</code> en <strong>Token</strong>.
+    </li>
+    <li>Envíalo. El servicio responde <code>201 Created</code> con el pedido nuevo. Guárdalo.</li>
+</ol>
+
+<h2 id="test">Comprueba la response con un test</h2>
+<p>
+    Un script corre antes del request o después de la response. Un test dentro de él dice si la
+    response es la que esperas.
+</p>
+<ol class="steps">
+    <li>
+        En <code>Create order</code>, abre <strong>Scripts</strong> y elige
+        <strong>Tras la response</strong>.
+    </li>
+    <li>
+        <p>Escribe este test:</p>
+        <pre><code class="language-javascript">mandor.test('creates the order', () =&gt;
+    mandor.expect(mandor.response.status).to.equal(201),
+);</code></pre>
+    </li>
+    <li>
+        Envía el request. La response gana una pestaña <strong>Tests</strong>, con el test y si
+        pasó. Guarda.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-es-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="El request Create order con su script tras la response y, a la derecha, el test creates the order en verde, con estado 201 Created."
+        />
+    </picture>
+    <figcaption>El script a la izquierda, su resultado a la derecha.</figcaption>
+</figure>
+
+<h2 id="problems">Si algo sale mal</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Ves</th>
+                <th>Por qué</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>El request no encuentra <code>{{baseUrl}}</code></td>
+                <td>No hay un entorno elegido o la variable tiene otro nombre.</td>
+            </tr>
+            <tr>
+                <td>La conexión es rechazada</td>
+                <td>
+                    El servicio no está corriendo. Vuelve a correr <code>node orders.mjs</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>401 Unauthorized</code></td>
+                <td>
+                    Falta <code>token</code> en el entorno elegido o su valor no es
+                    <code>demo-token</code>.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+<p>
+    Corre la colección desde una terminal con <a href="{{docs}}cli/run.html">mandor run</a>. Un
+    secreto no está en los archivos, así que pásalo en la corrida:
+</p>
+<pre><code class="language-bash">mandor run "Personal/Orders" --env Local --var token=demo-token</code></pre>
+<pre class="output"><code>Personal  environment Local · 2 requests
+
+○ GET     Orders › List orders  200 OK  27 ms
+✓ POST    Orders › Create order  201 Created  93 ms
+    ✓ creates the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  1 passed  0 failed  1 total
+  Duration  132 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>

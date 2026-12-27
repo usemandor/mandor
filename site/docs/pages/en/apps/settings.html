@@ -1,0 +1,571 @@
+<!--
+title: Settings · Mandor Docs
+description: Every setting of Mandor Request and Mandor Realtime: interface, editor, themes, requests, connections, limits, scripts, proxy, certificates and updates.
+-->
+<h1>Settings</h1>
+<p class="lead">
+    Press <code>Ctrl</code>+<code>,</code> to open them. They belong to this machine and to one app,
+    and each takes effect at once.
+</p>
+
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        A request or a connection can set some of these for itself. Where it does not, it follows
+        the value here.
+    </p>
+</aside>
+
+<h2 id="general">General</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Language</strong></td>
+            <td>The language of Mandor: English or Spanish.</td>
+            <td>English</td>
+        </tr>
+        <tr>
+            <td><strong>Ask before closing unsaved tabs</strong></td>
+            <td>Off, closing a tab with changes drops them.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Always open in a new tab</strong></td>
+            <td>A click in the sidebar keeps the tab instead of a preview.</td>
+            <td>Off</td>
+        </tr>
+        <tr>
+            <td><strong>Closed tabs remembered</strong></td>
+            <td>How many closed tabs can be reopened.</td>
+            <td>20</td>
+        </tr>
+        <tr>
+            <td><strong>Notice position</strong></td>
+            <td>Corner where notices appear: bottom or top, right or left.</td>
+            <td>Bottom right</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="editor">Editor</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Font family</strong></td>
+            <td>Font of the editors. Empty uses the one of Mandor.</td>
+            <td>Empty</td>
+        </tr>
+        <tr>
+            <td><strong>Font size</strong></td>
+            <td>Size the editors open at.</td>
+            <td>12 px</td>
+        </tr>
+        <tr>
+            <td><strong>Indent size</strong></td>
+            <td>Columns of one level of code.</td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td><strong>Indent with</strong></td>
+            <td>Spaces or tabs.</td>
+            <td>Spaces</td>
+        </tr>
+        <tr>
+            <td><strong>Close brackets and quotes</strong></td>
+            <td>Writes the closing one for you.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Wrap long lines</strong></td>
+            <td>Long lines continue below instead of scrolling.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Button rail</strong></td>
+            <td>Side of the editor with its buttons: right or left.</td>
+            <td>Right</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="themes">Themes</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Appearance</strong></td>
+            <td>Follow the system, or Hold one theme.</td>
+            <td>Follow the system</td>
+        </tr>
+        <tr>
+            <td><strong>Day theme</strong></td>
+            <td>Used while the system looks light.</td>
+            <td>Light</td>
+        </tr>
+        <tr>
+            <td><strong>Night theme</strong></td>
+            <td>Used while the system looks dark.</td>
+            <td>Dark</td>
+        </tr>
+        <tr>
+            <td><strong>Theme</strong></td>
+            <td>With Hold one theme, the theme the window keeps.</td>
+            <td>Light</td>
+        </tr>
+        <tr>
+            <td><strong>Density</strong></td>
+            <td>Comfortable, or Compact with no gap between panels.</td>
+            <td>Comfortable</td>
+        </tr>
+        <tr>
+            <td><strong>Animations</strong></td>
+            <td>System, Full or Reduced (only fades).</td>
+            <td>System</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    There are four themes: Light, Dark, and a high contrast one of each. A theme changes colours and
+    contrast, never where things are.
+</p>
+
+<h2 id="requests">Requests (Request)</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Timeout</strong></td>
+            <td>Longest wait for the whole response.</td>
+            <td>30000 ms</td>
+        </tr>
+        <tr>
+            <td><strong>Largest response</strong></td>
+            <td>Past it the send stops. 0 downloads whatever comes.</td>
+            <td>50 MB</td>
+        </tr>
+        <tr>
+            <td><strong>HTTP version</strong></td>
+            <td>Auto, or hold HTTP/1.1 or HTTP/2.</td>
+            <td>Auto</td>
+        </tr>
+        <tr>
+            <td><strong>Encode the URL when sending</strong></td>
+            <td>Off, the query and path params leave as typed.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Use the cookie jar</strong></td>
+            <td>Sends and stores cookies.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Follow redirects</strong></td>
+            <td>Follows 3xx answers.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Redirect ceiling</strong></td>
+            <td>Most redirects followed. 0 follows none.</td>
+            <td>5</td>
+        </tr>
+        <tr>
+            <td><strong>Keep the method on a redirect</strong></td>
+            <td>A 301 or 302 repeats method and body.</td>
+            <td>Off</td>
+        </tr>
+        <tr>
+            <td><strong>Keep the authorization on another host</strong></td>
+            <td>The Authorization header also goes to another host.</td>
+            <td>Off</td>
+        </tr>
+        <tr>
+            <td><strong>Verify the TLS certificate</strong></td>
+            <td>A certificate that fails stops the send.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Oldest TLS version</strong></td>
+            <td>Refuses older handshakes.</td>
+            <td>Automatic</td>
+        </tr>
+        <tr>
+            <td><strong>Newest TLS version</strong></td>
+            <td>Offers nothing newer.</td>
+            <td>Automatic</td>
+        </tr>
+        <tr>
+            <td><strong>Cipher suites</strong></td>
+            <td>OpenSSL names separated by colons. Empty offers the usual.</td>
+            <td>Empty</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="history">History (Request)</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Sends kept</strong></td>
+            <td>The oldest go past this number.</td>
+            <td>500</td>
+        </tr>
+        <tr>
+            <td><strong>Keep sends for</strong></td>
+            <td>Older sends are removed.</td>
+            <td>30 days</td>
+        </tr>
+        <tr>
+            <td><strong>Space for bodies</strong></td>
+            <td>Past it, the oldest with a saved body go.</td>
+            <td>1 GB</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="connections">Connections (Realtime)</h2>
+
+<p>
+    What every connection dials with until its own settings say something else. See
+    <a href="{{docs}}realtime/connections.html">Connections</a>.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Handshake timeout</strong></td>
+            <td>Longest wait for the server to accept.</td>
+            <td>20000 ms</td>
+        </tr>
+        <tr>
+            <td><strong>Encode the URL when sending</strong></td>
+            <td>Off, the params leave as typed.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Reconnect when the server hangs up</strong></td>
+            <td>Not after a failed first try or your disconnection.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Attempts</strong></td>
+            <td>How many times it tries again.</td>
+            <td>5</td>
+        </tr>
+        <tr>
+            <td><strong>Initial wait</strong></td>
+            <td>Doubles each time up to the maximum.</td>
+            <td>500 ms</td>
+        </tr>
+        <tr>
+            <td><strong>Maximum wait</strong></td>
+            <td>Longest pause between tries.</td>
+            <td>8000 ms</td>
+        </tr>
+        <tr>
+            <td><strong>Spread</strong></td>
+            <td>Random change of each wait, so they do not retry together.</td>
+            <td>20 %</td>
+        </tr>
+        <tr>
+            <td><strong>Send a periodic ping</strong></td>
+            <td>No pong in time means the connection dropped.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Interval</strong></td>
+            <td>Time between pings.</td>
+            <td>30000 ms</td>
+        </tr>
+        <tr>
+            <td><strong>Pong timeout</strong></td>
+            <td>How long to wait for the pong.</td>
+            <td>10000 ms</td>
+        </tr>
+        <tr>
+            <td><strong>Maximum message size</strong></td>
+            <td>WebSocket and Socket.IO each have one. A larger frame closes the connection.</td>
+            <td>102400 kB</td>
+        </tr>
+        <tr>
+            <td><strong>Verify the server certificate</strong></td>
+            <td>For wss addresses.</td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Ack timeout</strong></td>
+            <td>Socket.IO: how long an emit waits for its answer.</td>
+            <td>10000 ms</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="activity">Activity (Realtime)</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Entries kept per connection</strong></td>
+            <td>Past it, the oldest leave the list.</td>
+            <td>500</td>
+        </tr>
+        <tr>
+            <td><strong>Activity memory</strong></td>
+            <td>What the shown messages of a connection weigh together.</td>
+            <td>2 MB</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="limits">Limits</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Largest file</strong></td>
+            <td>Import: a larger file leaves its document out.</td>
+            <td>256 MB</td>
+        </tr>
+        <tr>
+            <td><strong>Everything picked at once</strong></td>
+            <td>Import: all files together.</td>
+            <td>1 GB</td>
+        </tr>
+        <tr>
+            <td><strong>Time per document</strong></td>
+            <td>Import: longest read of one document.</td>
+            <td>1 minute</td>
+        </tr>
+        <tr>
+            <td><strong>Format and color up to</strong></td>
+            <td>A larger text is shown as it came.</td>
+            <td>5 MB</td>
+        </tr>
+        <tr>
+            <td><strong>Hex dump up to</strong></td>
+            <td>Of larger content only the start is shown.</td>
+            <td>1 MB</td>
+        </tr>
+        <tr>
+            <td><strong>Draw Markdown up to</strong></td>
+            <td>A larger doc is shown as text.</td>
+            <td>256 kB</td>
+        </tr>
+        <tr>
+            <td><strong>Largest GraphQL schema</strong></td>
+            <td>A larger one is not read.</td>
+            <td>16 MB</td>
+        </tr>
+        <tr>
+            <td><strong>Search files up to</strong></td>
+            <td>Content search skips larger files.</td>
+            <td>1 MB</td>
+        </tr>
+        <tr>
+            <td><strong>Results of a search</strong></td>
+            <td>The search stops there.</td>
+            <td>500</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="scripts">Scripts</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Run scripts</strong></td>
+            <td>
+                Off, no script runs and nothing loses its approval. See
+                <a href="{{docs}}apps/scripts.html">Scripts</a>.
+            </td>
+            <td>On</td>
+        </tr>
+        <tr>
+            <td><strong>Longest time of a script</strong></td>
+            <td>Counts while it works, not while it waits for the network.</td>
+            <td>5 seconds</td>
+        </tr>
+        <tr>
+            <td><strong>Largest body of a script</strong></td>
+            <td>Read, written or sent. A larger one is left out.</td>
+            <td>2 MB</td>
+        </tr>
+        <tr>
+            <td><strong>Approvals</strong></td>
+            <td><strong>Forget approvals</strong> makes every script ask again.</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="proxy">Proxy</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Mode</th>
+            <th>What it does</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>System settings</strong></td>
+            <td>What the operating system says.</td>
+            <td>Default</td>
+        </tr>
+        <tr>
+            <td><strong>Environment variables</strong></td>
+            <td>
+                Reads <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> and
+                <code>NO_PROXY</code>.
+            </td>
+            <td></td>
+        </tr>
+        <tr>
+            <td><strong>Custom</strong></td>
+            <td>
+                Your address, hosts to bypass, user and password. HTTP, HTTPS and SOCKS5; SOCKS4
+                only for connections.
+            </td>
+            <td></td>
+        </tr>
+        <tr>
+            <td><strong>No proxy</strong></td>
+            <td>Straight to the server.</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="certificates">Certificates</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Certificate authorities</strong></td>
+            <td>
+                PEM files trusted besides the usual ones, for a company root or a self-signed
+                server.
+            </td>
+            <td>None</td>
+        </tr>
+        <tr>
+            <td><strong>Client certificates</strong></td>
+            <td>
+                Shown to a host that asks: certificate and key in PEM, or a PKCS#12 bundle, by host.
+            </td>
+            <td>None</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="updates">Updates</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Setting</th>
+            <th>What it does</th>
+            <th>By default</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Updates</strong></td>
+            <td>
+                Automatic looks and downloads; Notify waits for you to download; Manual only looks
+                when you ask. It never restarts by itself.
+            </td>
+            <td>Automatic</td>
+        </tr>
+        <tr>
+            <td><strong>Channel</strong></td>
+            <td>Beta gets test versions; Stable only the published ones.</td>
+            <td>Beta on an install of a beta, Stable otherwise</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <strong>Shortcuts</strong> lists every key. <strong>About</strong> shows the versions, copies
+    diagnostics without secret values and links to report a problem.
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>Read about <a href="{{docs}}realtime/connections.html">connections</a> in Realtime.</p>

@@ -1,0 +1,326 @@
+<!--
+title: Workspace file format · Mandor Docs
+description: What a Mandor workspace file holds, its published JSON Schema, how to validate it, the format versions and what a reader does with a file.
+-->
+<h1>Workspace file format</h1>
+<p class="lead">
+    A workspace travels as one <code>.mandor.yaml</code> file, in an open format with a published
+    JSON Schema.
+</p>
+
+<h2 id="what">What a file holds</h2>
+
+<p>
+    One workspace of one app: its environments and globals, its collections with their folders and
+    items, its docs, its saved GraphQL schemas and, in Realtime, its connections. A variable marked
+    as secret is there by its name and its mark; its value is not.
+</p>
+
+<p>
+    Both apps <a href="{{docs}}apps/export.html">export</a> it, and
+    <a href="{{docs}}apps/import.html">import</a> it back. On the command line:
+</p>
+
+<pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
+
+<h2 id="shape">What it looks like</h2>
+
+<p>
+    The first keys say what the file is, its format and the app: <code>sync</code> for Request,
+    <code>async</code> for Realtime.
+</p>
+
+<pre><code class="language-yaml">mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Shop
+environments:
+  - id: local
+    name: Local
+    variables:
+      - name: baseUrl
+        value: http://127.0.0.1:4010
+        enabled: true
+        secret: false
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+collections:
+  - name: Orders
+    folders:
+      - name: Customers
+        items:
+          - kind: request
+            name: List customers
+            body:
+              method: GET
+              url: "{{baseUrl}}/customers"</code></pre>
+
+<p>A complete file of each app, with every kind of item it can hold:</p>
+
+<ul>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/request.mandor.yaml"
+            >A Request workspace</a
+        >
+    </li>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/realtime.mandor.yaml"
+            >A Realtime workspace</a
+        >
+    </li>
+</ul>
+
+<h2 id="schema">The schema and its files</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>File</th>
+            <th>What it is</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/workspace.schema.json"
+                    ><code>workspace.schema.json</code></a
+                >
+            </td>
+            <td>JSON Schema, draft 7, with a branch for each app.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/conformance/cases.json"
+                    ><code>conformance/cases.json</code></a
+                >
+            </td>
+            <td>
+                Which test files a reader must accept and which it must refuse, and where the first
+                problem is.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/CHANGELOG.md"
+                    ><code>CHANGELOG.md</code></a
+                >
+            </td>
+            <td>What this revision changed.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/SHA256SUMS"><code>SHA256SUMS</code></a>
+            </td>
+            <td>
+                The checksum of every other file: <code>sha256sum -c SHA256SUMS</code> inside the
+                folder checks a copy.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/LICENSE"><code>LICENSE</code></a>
+            </td>
+            <td>Apache-2.0.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}index.json"><code>schemas/index.json</code></a>
+            </td>
+            <td>Every published revision, and the newest.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="validate">Validate a file</h2>
+
+<p>
+    <a href="{{docs}}cli/validate.html">mandor validate</a> checks a file the way the apps read it
+    when they import it. It reads only that file.
+</p>
+
+<pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
+
+<pre class="output"><code>shop.mandor.yaml is valid.</code></pre>
+
+<p>Each problem comes with its line, its column and the path of keys:</p>
+
+<pre
+    class="output"
+><code>broken.mandor.yaml:33:15  error  collections.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml:23:19  error  collections.0.folders.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml has 2 errors.</code></pre>
+
+<p>
+    To check the file while you type, point the editor at the schema. With the YAML extension of VS
+    Code, a comment on the first line does it;
+    <code>mandor schema --out workspace.schema.json</code> gives a local copy.
+</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema={{contract}}workspace/{{revision}}/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        A schema cannot say everything. That the name of a doc is a file name, that the URL of a
+        connection reads as a URL with a scheme its transport dials, and that the longest wait of a
+        retry is not shorter than the first are checked by mandor validate and the apps, not by an
+        editor. The patterns are regular expressions of ECMA-262 read with the <code>u</code> flag:
+        an id takes letters of any script by their Unicode class (<code>\p{Ll}</code> and the like),
+        so a validator in another dialect, such as the <code>re</code> of Python, has to translate
+        them.
+    </p>
+</aside>
+
+<h2 id="numbers">Three numbers</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Number</th>
+            <th>What it says</th>
+            <th>When it moves</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>formatVersion</code></td>
+            <td>How the file is written. It is in the file, a whole number.</td>
+            <td>
+                When a reader of the format before could no longer read the file without losing
+                something.
+            </td>
+        </tr>
+        <tr>
+            <td>Revision of the contract</td>
+            <td>The schema and the files that describe a format, as <code>1.0.0</code>.</td>
+            <td>
+                A patch corrects a description or an example, a minor adds an optional key or a kind
+                of item, a major is a new format.
+            </td>
+        </tr>
+        <tr>
+            <td>Version of an app</td>
+            <td>Which build of Request, Realtime or the CLI it is.</td>
+            <td>With each release, whether or not the format moved.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="revisions">Published revisions</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Revision</th>
+            <th>What it adds</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>1.0.0</code></td>
+            <td>The first.</td>
+        </tr>
+        <tr>
+            <td><code>1.1.0</code></td>
+            <td>The optional key <code>encodeUrl</code>.</td>
+        </tr>
+        <tr>
+            <td><code>1.1.1</code></td>
+            <td>Refuses an id repeated in its list, without telling upper from lower case.</td>
+        </tr>
+        <tr>
+            <td><code>1.2.0</code></td>
+            <td>
+                The <code>socketio</code> kind of item, a Socket.IO message; a reader of 1.1.x
+                refuses it.
+            </td>
+        </tr>
+        <tr>
+            <td><code>1.3.0</code></td>
+            <td>
+                Optional keys that say more of the contract of a request and of its examples; a
+                reader of 1.2.0 pays them no attention. The newest.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="readers">What each program reads</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Program</th>
+            <th>Reads format</th>
+            <th>Writes format</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Mandor Request, after 0.1.0</td>
+            <td>1</td>
+            <td>1</td>
+        </tr>
+        <tr>
+            <td>Mandor Realtime, after 0.1.0</td>
+            <td>1</td>
+            <td>1</td>
+        </tr>
+        <tr>
+            <td><code>mandor validate</code></td>
+            <td>1</td>
+            <td>None</td>
+        </tr>
+        <tr>
+            <td><code>mandor export --format mandor</code></td>
+            <td>None</td>
+            <td>1</td>
+        </tr>
+    </tbody>
+</table>
+
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        Version 0.1.0 of both apps came out before the format was published and writes
+        <code>formatVersion: 2</code>. To import one of its files into a later version, change that
+        2 to 1.
+    </p>
+</aside>
+
+<h2 id="rules">What a reader does with a file</h2>
+
+<ul>
+    <li>
+        <strong>A key the format does not list</strong> is left out, and the rest is read.
+        <code>mandor validate</code> reports it as a warning, and as an error with
+        <code>--strict</code>.
+    </li>
+    <li>
+        <strong>A value of another type</strong>, or an item kind that does not exist, refuses the
+        whole file before anything is written, with the line and column.
+    </li>
+    <li>
+        <strong>A newer format</strong> than the app reads is refused, and the message says which
+        one it is. Update the app to read it.
+    </li>
+</ul>
+
+<h2 id="license">License</h2>
+
+<p>
+    The schema, the examples and the conformance files of every revision are under the
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>, so any tool may
+    copy, embed and ship them. A published revision never changes: a correction is a new revision at
+    a new address. The apps are free software under AGPL-3.0-only.
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    See where Mandor keeps your work on your computer in
+    <a href="{{docs}}reference/files-on-disk.html">Files on disk</a>.
+</p>

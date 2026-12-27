@@ -1,0 +1,115 @@
+<!--
+title: Schemas y ejemplos de response · Docs de Mandor
+description: Comprueba el body de un request contra un JSON Schema, guarda una response como ejemplo y compara lo que la API responde hoy con lo que esperabas.
+-->
+<h1>Schema y ejemplos</h1>
+<p class="lead">
+    Un schema dice cómo debe ser un body. Un ejemplo guarda una response esperada de un request,
+    para que el siguiente envío te diga qué cambió.
+</p>
+
+<h2 id="schema">Schema del body del request</h2>
+<p>
+    La pestaña <strong>Schema</strong>, junto a un body JSON, guarda un JSON Schema. El body se
+    juzga contra él mientras escribes: las reglas rotas se listan debajo y la pestaña muestra un
+    punto. No impide enviar.
+</p>
+<ul>
+    <li><strong>Generar desde el body</strong> escribe un schema a partir del body que tienes.</li>
+    <li><strong>Generar desde el schema</strong> escribe un body a partir del schema.</li>
+    <li>
+        <strong>Opciones del schema</strong> activa
+        <strong>Rechazar propiedades no declaradas</strong> y
+        <strong>Todas las propiedades son obligatorias</strong> en todos los objetos a la vez.
+    </li>
+</ul>
+
+<h2 id="save">Guardar una response como ejemplo</h2>
+<ol class="steps">
+    <li>Envía el request.</li>
+    <li>
+        Abre <strong>Más acciones</strong> y elige <strong>Guardar response como ejemplo</strong>.
+        <strong>Nuevo ejemplo</strong>, en el mismo menú, empieza uno vacío.
+    </li>
+    <li>
+        El ejemplo aparece bajo el request, con el nombre de su estado, como <code>200 OK</code>, y
+        se abre en su pestaña.
+    </li>
+</ol>
+<p>
+    Un ejemplo guarda sus propios params, headers y body para enviar. Su método y su URL son los del
+    request: se editan allí.
+</p>
+
+<h2 id="compare">Comparar</h2>
+<p>
+    <strong>Enviar</strong> en la pestaña del ejemplo lo envía y compara la response con lo que
+    esperabas.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-es-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La pestaña de un ejemplo después de un envío, con Diferencias mostrando una diferencia entre el body esperado y el recibido."
+        />
+    </picture>
+    <figcaption>La URL ahora filtra por estado: un pedido que se esperaba ya no llega.</figcaption>
+</figure>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Parte</th>
+            <th>Qué guarda</th>
+            <th>Qué cuenta como diferencia</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Estado esperado</strong></td>
+            <td>El código de estado.</td>
+            <td>Otro estado.</td>
+        </tr>
+        <tr>
+            <td><strong>Body</strong></td>
+            <td>El body esperado.</td>
+            <td>Una clave que falta o sobra, o un valor de otro tipo.</td>
+        </tr>
+        <tr>
+            <td><strong>Headers</strong>, <strong>Cookies</strong></td>
+            <td>Los que declares.</td>
+            <td>Uno declarado que no llega.</td>
+        </tr>
+        <tr>
+            <td><strong>Schema</strong></td>
+            <td>Los tipos y campos que deben llegar.</td>
+            <td>Las reglas rotas se listan en la pestaña Schema, fuera de la cuenta.</td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    Un valor del mismo tipo que cambió, como otro total, se muestra como cambio y no cuenta como
+    diferencia. Sin nada que reportar dice <code>Sin diferencias</code>.
+</p>
+
+<h2 id="accept">Aceptar o mantener</h2>
+<p>
+    Lee qué cambió. Si la response nueva es la correcta, elige
+    <strong>Aceptar recibida</strong> y guarda con <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd
+        >S</kbd
+    >
+    en macOS). Si no lo es, el ejemplo se queda como estaba.
+    <strong>Abrir como request</strong> convierte lo que envía el ejemplo en un request propio.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+<p>
+    Lee la response y lo que enviaste antes en
+    <a href="{{docs}}request/responses-history.html">Respuesta e historial</a>.
+</p>

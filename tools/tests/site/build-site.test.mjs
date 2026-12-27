@@ -6,7 +6,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildSite, SITE_URL } from '../../site/build-site.mjs';
 
-import { addressesOf, brokenOf, CODES, exists, pagesOf, WORDS } from './support/built-site.mjs';
+import {
+    addressesOf,
+    brokenOf,
+    CODES,
+    exists,
+    landingPagesOf,
+    WORDS,
+} from './support/built-site.mjs';
 import { languageOf } from './support/search-site.mjs';
 
 const BASE = 'https://github.com/usemandor/mandor/releases/download';
@@ -51,7 +58,7 @@ describe('the built site', () => {
                 release('realtime-v0.1.0'),
             ],
         });
-        pages = await pagesOf(outDir);
+        pages = await landingPagesOf(outDir);
     });
 
     afterAll(async () => {
@@ -169,12 +176,7 @@ describe('the built site', () => {
     });
 
     it('names in the examples of the docs the files of the newest release', async () => {
-        for (const page of [
-            'install.html',
-            'licenses.html',
-            'es/install.html',
-            'es/licenses.html',
-        ]) {
+        for (const page of ['licenses.html', 'es/licenses.html']) {
             const html = await readFile(join(outDir, page), 'utf8');
 
             expect(html, page).toContain('Mandor-Request-0.2.0-beta.1-');

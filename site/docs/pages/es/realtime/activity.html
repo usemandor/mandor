@@ -1,0 +1,202 @@
+<!--
+title: Actividad · Docs de Mandor
+description: Lee lo que cruza una conexión en Mandor Realtime: busca, filtra, abre un mensaje, grábalo en un archivo o exporta toda la lista.
+-->
+<h1>Actividad</h1>
+<p class="lead">
+    Todo lo que cruza una conexión, lo más nuevo primero: lo que enviaste, lo que llegó y lo que le
+    pasó al socket.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-es-light.png"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="La lista de actividad con una respuesta elegida y su detalle abajo"
+        />
+    </picture>
+    <figcaption>Pulsa una fila para leer el mensaje entero.</figcaption>
+</figure>
+
+<h2 id="read">Leer la lista</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Marca</th>
+            <th>Qué es</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Violeta</td>
+            <td>Un mensaje que llegó.</td>
+        </tr>
+        <tr>
+            <td>Azul</td>
+            <td>Un mensaje que enviaste, o un ack.</td>
+        </tr>
+        <tr>
+            <td>Verde</td>
+            <td>La conexión se abrió.</td>
+        </tr>
+        <tr>
+            <td>Rojo</td>
+            <td>Un fallo.</td>
+        </tr>
+        <tr>
+            <td>Gris</td>
+            <td>Todo lo demás.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Cada fila muestra su marca, su contenido, su tamaño y su hora.</p>
+
+<h2 id="find">Buscar y filtrar</h2>
+
+<p>
+    <strong>Buscar</strong> deja las filas cuyo texto coincide. <strong>Filtrar</strong> enciende y
+    apaga tipos, y dice cuántas filas esconde.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Filtro</th>
+            <th>Muestra u oculta</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Recibido</td>
+            <td>Lo que envió el servidor.</td>
+        </tr>
+        <tr>
+            <td>Enviado</td>
+            <td>Lo que enviaste.</td>
+        </tr>
+        <tr>
+            <td>Error</td>
+            <td>Fallos y otros eventos.</td>
+        </tr>
+        <tr>
+            <td>Solo las que incumplen su schema</td>
+            <td>
+                Los mensajes que no cumplen su
+                <a href="{{docs}}realtime/message-schema.html">schema</a>.
+            </td>
+        </tr>
+        <tr>
+            <td>Marcos de keepalive</td>
+            <td>Pings y pongs, cuando los hay.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="detail">Abrir un mensaje</h2>
+
+<p>
+    Pulsa una fila para ver su tamaño, su hora y, en una respuesta, cuánto tardó. En
+    <strong>Formato del mensaje</strong> elige cómo leerlo.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Formato</th>
+            <th>Lo que obtienes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>JSON, XML, HTML</td>
+            <td>Ordenado y con color.</td>
+        </tr>
+        <tr>
+            <td>Raw</td>
+            <td>Como llegó.</td>
+        </tr>
+        <tr>
+            <td>Hex</td>
+            <td>
+                Bytes por fila, con <strong>Mostrar texto</strong> u <strong>Ocultar texto</strong>.
+                De uno mayor, solo el primer MiB.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="record">Grabar en un archivo</h2>
+
+<ol class="steps">
+    <li>Pulsa <strong>Grabar</strong> y elige un archivo. Es un archivo <code>.jsonl</code>.</li>
+    <li>
+        Sigue trabajando. El botón dice <strong>Grabando</strong> y cuántos mensajes lleva escritos.
+    </li>
+    <li>
+        Púlsalo otra vez para detener. <strong>Mostrar en la carpeta</strong> te lleva al archivo.
+    </li>
+</ol>
+
+<p>Una grabación escribe los mensajes de las dos direcciones, un objeto JSON por línea:</p>
+
+<figure class="example">
+    <pre><code class="language-json">{"at":1798349667911,"direction":"out","event":"Subscribe to a ticket","origin":"Subscribe to a ticket","data":"{\n  \"action\": \"subscribe\",\n  \"ticket\": \"tk_1\"\n}"}
+{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\",\"ticket\":\"tk_1\",\"status\":\"open\",\"echo\":47}"}</code></pre>
+</figure>
+
+<p>
+    <code>at</code> es la hora en milisegundos y <code>direction</code> es <code>in</code> u
+    <code>out</code>. <code>origin</code> nombra el mensaje guardado que enviaste, si hay uno.
+</p>
+
+<h2 id="export">Exportar la lista</h2>
+
+<p>
+    <strong>Exportar</strong> escribe todo lo que Mandor aún guarda, lo más viejo primero, también
+    lo que el filtro esconde, como líneas JSON. Incluye los eventos de la conexión.
+</p>
+
+<p>En los dos archivos, los valores de las variables secretas y las credenciales salen ocultos.</p>
+
+<h2 id="limits">Cuánto se guarda</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Límite</th>
+            <th>Por defecto</th>
+            <th>Rango</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Entradas por conexión</td>
+            <td>500</td>
+            <td>200 a 2000</td>
+        </tr>
+        <tr>
+            <td>Memoria por conexión</td>
+            <td>2 MiB</td>
+            <td>2 a 50 MiB</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    Pasado el límite, los más viejos salen de la lista y se dice cuántos. Cambia los dos en
+    <strong>Configuración</strong>, <strong>Actividad</strong>. <strong>Limpiar</strong> vacía la
+    lista. La actividad no se guarda: se va al cerrar la pestaña.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>Revisa lo que llega con un <a href="{{docs}}realtime/message-schema.html">schema</a>.</p>

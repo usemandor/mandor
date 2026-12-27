@@ -1,0 +1,166 @@
+<!--
+title: Agent permissions for the Mandor MCP server · Mandor Docs
+description: Choose what your AI agent may do in Mandor: only write files, send requests, run test scripts or use your secrets. Values, flags and exact errors.
+-->
+
+<h1>Permissions</h1>
+
+<p class="lead">
+    With nothing said, an agent reads and writes your workspaces and sends nothing to your API: you
+    open more, one level at a time.
+</p>
+
+<h2 id="levels">The four levels</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th><code>--permission</code></th>
+                <th>Opens</th>
+                <th>Without it</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code></td>
+                <td>Read and write everything. Nothing is sent. The default.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>
+                    <code>send_request</code>, <code>run_collection</code> and
+                    <code>test_connection</code>, to the url written in each item.
+                </td>
+                <td>Those three tools do not exist.</td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>Also runs the scripts of what it sends, tests included.</td>
+                <td>Scripts are skipped and nothing is verified.</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>Also gives each secret its value from <code>MANDOR_VAR_&lt;NAME&gt;</code>.</td>
+                <td>A secret goes out as the literal <code>{{name}}</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>
+        With <code>test-secrets</code>, the agent can send a secret to any url it writes in a
+        request. Give it only to an agent you trust with those values.
+    </p>
+</aside>
+
+<h2 id="flags">The same, one flag each</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Flag</th>
+                <th>Does</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>--allow-execute</code></td>
+                <td>Lets the agent send requests and run collections.</td>
+            </tr>
+            <tr>
+                <td><code>--allow-scripts</code></td>
+                <td>Runs the scripts of what is sent. Needs <code>--allow-execute</code>.</td>
+            </tr>
+            <tr>
+                <td><code>--allow-secrets-env</code></td>
+                <td>
+                    Reads <code>MANDOR_VAR_*</code> when sending. Needs
+                    <code>--allow-execute</code>.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p>Use <code>--permission</code> or the flags, not both.</p>
+
+<h2 id="change">Change it</h2>
+
+<p>
+    The permission is read when the server starts. With the Claude Code plugin, run
+    <code>/plugin configure mandor@usemandor</code>; in other clients, edit the arguments where you
+    <a href="{{docs}}mcp/install.html">added it</a> and restart the agent. The agent cannot raise
+    its own permission.
+</p>
+
+<h2 id="hints">What your client may ask you</h2>
+
+<p>
+    Each tool says whether it only reads, whether it removes something and whether it reaches the
+    network, as the first line of its reference shows. Your client uses that to decide when to ask
+    before a call.
+</p>
+
+<h2 id="terminal">From a terminal</h2>
+
+<p>
+    <code>mandor tool</code> takes the same flags. A tool that needs a level it did not get says so:
+</p>
+
+<pre><code class="language-bash">mandor tool send_request '{"id":"&lt;id&gt;"}'</code></pre>
+
+<pre class="output">
+error: send_request needs --allow-execute: add it to this command.
+Run "mandor tool --help" for its options.</pre>
+
+<h2 id="errors">Errors</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >--allow-secrets-env and --allow-scripts only apply when sending: add
+                        --allow-execute.</code
+                    >
+                </td>
+                <td>Add <code>--allow-execute</code>, or use <code>--permission</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >--permission says all that is allowed: write it alone, without
+                        --allow-execute, --allow-secrets-env or --allow-scripts.</code
+                    >
+                </td>
+                <td>Keep one of the two forms.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>--permission takes write, send, test or test-secrets, not "admin".</code>
+                </td>
+                <td>Write one of the four values.</td>
+            </tr>
+            <tr>
+                <td><code>--permission is written once.</code></td>
+                <td>Remove the repeated one.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Next step</h2>
+
+<p><a href="{{docs}}mcp/secrets.html">How secrets work</a>.</p>

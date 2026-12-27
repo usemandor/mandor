@@ -1,0 +1,154 @@
+<!--
+title: Instalar y verificar · Docs de Mandor
+description: Descarga Mandor para Windows, macOS o Linux, comprueba que el archivo salió de su repositorio y ábrelo la primera vez.
+-->
+<h1>Instalar y verificar</h1>
+<p class="lead">Elige el archivo de tu sistema, compruébalo y ábrelo.</p>
+
+<h2 id="file">Elige el archivo</h2>
+
+<p>
+    Mandor son dos apps, cada una con sus versiones: <strong>Request</strong> y
+    <strong>Realtime</strong>. Instala una o las dos. Cada versión trae un instalador por sistema y
+    procesador, con el nombre <code>Mandor-&lt;App&gt;-&lt;versión&gt;-&lt;sistema&gt;</code>. Las
+    <a href="{{site}}#download">descargas</a> muestran las últimas; todas están en
+    <a href="https://github.com/usemandor/mandor/releases">GitHub</a>.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Sistema</th>
+            <th>Procesador</th>
+            <th>El nombre termina en</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Windows</td>
+            <td>x64</td>
+            <td><code>-win-x64.exe</code></td>
+        </tr>
+        <tr>
+            <td>Windows</td>
+            <td>Arm64</td>
+            <td><code>-win-arm64.exe</code></td>
+        </tr>
+        <tr>
+            <td>macOS</td>
+            <td>Apple silicon</td>
+            <td><code>-mac-arm64.dmg</code></td>
+        </tr>
+        <tr>
+            <td>macOS</td>
+            <td>Intel</td>
+            <td><code>-mac-x64.dmg</code></td>
+        </tr>
+        <tr>
+            <td>Linux</td>
+            <td>x64</td>
+            <td><code>-linux-x86_64.AppImage</code> o <code>-linux-amd64.deb</code></td>
+        </tr>
+        <tr>
+            <td>Linux</td>
+            <td>Arm64</td>
+            <td><code>-linux-arm64.AppImage</code> o <code>-linux-arm64.deb</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Descarga también <code>SHA256SUMS</code> de la misma versión, en la misma carpeta.</p>
+
+<h2 id="checksum">Comprueba el checksum</h2>
+
+<p>
+    <code>SHA256SUMS</code> lista el SHA-256 de cada archivo de su versión. En PowerShell, en
+    Windows, compara lo que imprime esto con la línea de tu archivo; las mayúsculas no importan:
+</p>
+
+<pre><code class="language-bash">(Get-FileHash .\Mandor-Request-&lt;versión&gt;-win-x64.exe -Algorithm SHA256).Hash</code></pre>
+
+<p>En macOS:</p>
+
+<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing</code></pre>
+
+<p>En Linux:</p>
+
+<pre><code class="language-bash">sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+
+<p>
+    Ejecútalo en la carpeta que tiene los dos archivos. Imprime <code>OK</code> junto a cada archivo
+    que encontró y comprobó.
+</p>
+
+<h2 id="attestation">Comprueba dónde se construyó</h2>
+
+<p>
+    Cada archivo de una versión lleva una atestación de procedencia, firmada por GitHub para el
+    workflow de releases de <code>usemandor/mandor</code>. Con la
+    <a href="https://cli.github.com">CLI de GitHub</a> instalada:
+</p>
+
+<pre><code class="language-bash">gh attestation verify Mandor-Request-&lt;versión&gt;-win-x64.exe --repo usemandor/mandor</code></pre>
+
+<p>
+    Solo pasa con un archivo construido por ese workflow. Uno cambiado después, o construido en otro
+    lugar, falla.
+</p>
+
+<h2 id="windows">Windows</h2>
+
+<ol class="steps">
+    <li>Ejecuta el instalador.</li>
+    <li>SmartScreen dice <q>Windows protegió su PC</q>. Elige <strong>Más información</strong>.</li>
+    <li>Elige <strong>Ejecutar de todas formas</strong>. Windows pregunta una vez por archivo.</li>
+</ol>
+
+<aside class="warning">
+    <strong>Aviso</strong>
+    <p>
+        Las apps todavía no llevan certificado de firma. Con Control inteligente de aplicaciones
+        activado, Windows no las ejecuta.
+    </p>
+</aside>
+
+<h2 id="macos">macOS</h2>
+
+<ol class="steps">
+    <li>Abre la imagen de disco y arrastra la app a Aplicaciones.</li>
+    <li>Abre la app. macOS rechaza el primer arranque.</li>
+    <li>
+        Abre <strong>Configuración del Sistema → Privacidad y seguridad</strong>, busca el mensaje
+        sobre la app en Seguridad y elige <strong>Abrir igualmente</strong>.
+    </li>
+    <li>Confirma. macOS pregunta una vez.</li>
+</ol>
+
+<p>
+    Las apps van firmadas ad hoc, sin certificado de desarrollador de Apple: el checksum y la
+    atestación son cómo sabes de dónde vienen.
+</p>
+
+<h2 id="linux">Linux</h2>
+
+<p>Como AppImage:</p>
+
+<pre><code class="language-bash">chmod +x Mandor-Request-&lt;versión&gt;-linux-x86_64.AppImage
+./Mandor-Request-&lt;versión&gt;-linux-x86_64.AppImage</code></pre>
+
+<p>
+    Un AppImage necesita FUSE 2: <code>libfuse2</code> en Ubuntu 22.04, <code>libfuse2t64</code> en
+    24.04.
+</p>
+
+<p>Como paquete Debian:</p>
+
+<pre><code class="language-bash">sudo apt install ./Mandor-Request-&lt;versión&gt;-linux-amd64.deb</code></pre>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Envía tu primer request en <a href="{{docs}}start/request.html">Primeros pasos con Request</a>,
+    o abre una conexión en <a href="{{docs}}start/realtime.html">Primeros pasos con Realtime</a>. La
+    línea de comandos se instala aparte: mira <a href="{{docs}}cli/introduction.html">la CLI</a>.
+</p>

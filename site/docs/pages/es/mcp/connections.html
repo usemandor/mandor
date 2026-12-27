@@ -1,0 +1,333 @@
+<!--
+title: Conexiones y mensajes por MCP · Mandor Docs
+description: Las tools de MCP de Mandor Realtime: crea y cambia conexiones WebSocket, Socket.IO y GraphQL y sus mensajes reutilizables, campo por campo.
+-->
+
+<h1>Conexiones y mensajes</h1>
+
+<p class="lead">
+    Siete tools permiten que un agente prepare las conexiones vivas de un workspace y los mensajes
+    que envía por ellas.
+</p>
+
+<p>
+    Cada tool también corre desde una terminal con
+    <code>mandor tool &lt;nombre&gt; '&lt;json&gt;'</code>, con la misma entrada y la misma
+    respuesta. Los mensajes del programa están en inglés.
+</p>
+
+<p>
+    Cada cambio envía el <code>expectedHash</code> de lo que leíste, así que nada que haya cambiado
+    desde entonces se sobrescribe. <code>committed</code> dice que el cambio entró al historial del
+    origen.
+</p>
+
+<p>
+    Una conexión guarda la dirección y sus ajustes; un mensaje se guarda aparte y no queda atado a
+    una conexión. Bórralos con <code>delete_items</code>.
+</p>
+
+<h2 id="list_connections">list_connections</h2>
+
+<p>Las conexiones de un workspace de Realtime con sus ajustes y hashes.</p>
+
+<!-- tool:list_connections -->
+
+<h3 id="list_connections-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>list_connections</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Orders live"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "connections": [
+    {
+      "id": "fszc6y1tg7za/zbxbyn24aven",
+      "hash": "59883983bdc12a67",
+      "connection": {
+        "id": "zbxbyn24aven",
+        "name": "Orders feed",
+        "transport": "websocket",
+        "url": "{{wsUrl}}",
+        "headers": [],
+        "environmentId": null,
+        "scripts": {
+          "onMessage": {
+            "source": "const data = JSON.parse(mandor.message.text);\n\nif (mandor.message.direction === 'incoming' &amp;&amp; data.type === 'order.created') {\n    mandor.test('announces the order', () =&gt; {\n        mandor.expect(data.orderId).to.match(/^ord_/);\n    });\n}\n"
+          }
+        }
+      }
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="create_connection">create_connection</h2>
+
+<p>
+    <code>transport</code> es <code>websocket</code> (por defecto), <code>socketio</code> o
+    <code>graphql</code>. Las opciones de cada transporte van en su propio objeto.
+</p>
+
+<!-- tool:create_connection -->
+
+<h3 id="create_connection-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_connection</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Orders live",
+  "name": "Chat",
+  "transport": "socketio",
+  "url": "http://127.0.0.1:4013",
+  "socketio": {"namespace":"/chat"}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/fakczeke72mz",
+  "hash": "2178565fed44ada3",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="create_connection-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: The connection is not valid:<br />✖ The scheme of the url is not one
+                        its transport dials: websocket and graphql dial ws: or wss:, socket.io dials
+                        http: or https:<br />
+                        → at url<br />A websocket dials ws:// or wss://, and so does a graphql
+                        connection; socketio dials http:// or https://.</code
+                    >
+                </td>
+                <td>Haz que el esquema de la url corresponda al transporte.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "Payments" is a workspace of Mandor Request: it holds
+                        requests.</code
+                    >
+                </td>
+                <td>Las conexiones son de workspaces de Realtime.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="update_connection">update_connection</h2>
+
+<p>Cambia solo los campos enviados; cada objeto, como <code>retry</code>, se envía completo.</p>
+
+<!-- tool:update_connection -->
+
+<h3 id="update_connection-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_connection</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "fszc6y1tg7za/fakczeke72mz",
+  "expectedHash": "2178565fed44ada3",
+  "retry": {"attempts":3},
+  "keepalive": {"enabled":false}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/fakczeke72mz",
+  "hash": "3e99ce9bfc40d0d1",
+  "name": "Chat",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="update_connection-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "fszc6y1tg7za/fakczeke72mz" is not what you read: it changed since,
+                        or it is gone. Read it again for its new hash, and retry.</code
+                    >
+                </td>
+                <td>Léelo otra vez y envía el cambio con el <code>hash</code> nuevo.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="create_message">create_message</h2>
+
+<p>Un mensaje reutilizable para una conexión WebSocket. El payload es texto, JSON por defecto.</p>
+
+<!-- tool:create_message -->
+
+<h3 id="create_message-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_message</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "fszc6y1tg7za/tbcjz6yjvjc1",
+  "name": "Unsubscribe",
+  "payload": "{ \"type\": \"unsubscribe\", \"channel\": \"orders\" }"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/t9gyx94310hv",
+  "hash": "c391d568577724e6",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="create_message-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: Input validation error: Invalid arguments for tool create_message:
+                        payloadType: Invalid option: expected one of "json"|"text"|"binary"</code
+                    >
+                </td>
+                <td>Usa uno de los tipos que lista.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="update_message">update_message</h2>
+
+<p>Cambia solo los campos enviados de un mensaje de WebSocket.</p>
+
+<!-- tool:update_message -->
+
+<h3 id="update_message-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_message</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/t9gyx94310hv",
+  "expectedHash": "c391d568577724e6",
+  "description": "Stops the updates."
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/t9gyx94310hv",
+  "hash": "c4e4401f0f4cb577",
+  "name": "Unsubscribe",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="update_message-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "fszc6y1tg7za/tbcjz6yjvjc1/t9gyx94310hv" is not what you read: it
+                        changed since, or it is gone. Read it again for its new hash, and
+                        retry.</code
+                    >
+                </td>
+                <td>Léelo otra vez y envía el cambio con el <code>hash</code> nuevo.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "fszc6y1tg7za/tbcjz6yjvjc1/7bcet9payfz8" is a socketio, not a
+                        message.</code
+                    >
+                </td>
+                <td>Para un mensaje de Socket.IO usa <code>update_socketio_message</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="create_socketio_message">create_socketio_message</h2>
+
+<p>
+    Un mensaje reutilizable para Socket.IO: un evento, su payload y si espera un ack. Sin
+    <code>event</code>, el nombre del mensaje es el evento.
+</p>
+
+<!-- tool:create_socketio_message -->
+
+<h3 id="create_socketio_message-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_socketio_message</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "fszc6y1tg7za/tbcjz6yjvjc1",
+  "name": "join",
+  "payload": "{ \"room\": \"orders\" }",
+  "expectAck": {"enabled":true,"timeoutMs":5000}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/7bcet9payfz8",
+  "hash": "149da943ee8e7a2f",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="update_socketio_message">update_socketio_message</h2>
+
+<p>Cambia solo los campos enviados de un mensaje de Socket.IO.</p>
+
+<!-- tool:update_socketio_message -->
+
+<h3 id="update_socketio_message-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_socketio_message</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/7bcet9payfz8",
+  "expectedHash": "149da943ee8e7a2f",
+  "event": "room:join"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/7bcet9payfz8",
+  "hash": "9a7d8a32cc44401e",
+  "name": "join",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Abre la conexión y escucha:
+    <a href="{{docs}}mcp/send-and-test.html#test-connection"><code>test_connection</code></a
+    >.
+</p>

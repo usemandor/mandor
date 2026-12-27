@@ -1,0 +1,150 @@
+<!--
+title: GraphQL por WebSocket · Docs de Mandor
+description: Ejecuta queries, mutations y subscriptions de GraphQL por WebSocket en Mandor Realtime, lee el schema y sigue las operaciones en curso.
+-->
+<h1>GraphQL por WebSocket</h1>
+<p class="lead">
+    Escribe una operación, envíala por el socket y mira llegar sus resultados mientras sigues
+    trabajando.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-graphql-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-graphql-es-light.png"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="Una subscription de GraphQL con sus variables, la documentación del schema y los resultados en la actividad"
+        />
+    </picture>
+    <figcaption>La query, sus variables, el schema y los resultados en una pantalla.</figcaption>
+</figure>
+
+<h2 id="try">Conectar y suscribirse</h2>
+
+<ol class="steps">
+    <li>
+        Crea una conexión <strong>GraphQL</strong> con una URL <code>ws://</code> o
+        <code>wss://</code> y pulsa <strong>Conectar</strong>.
+    </li>
+    <li>
+        Pulsa <strong>Escribir una operación</strong>, o añade una
+        <strong>Nueva operación GraphQL</strong> a una colección y ábrela.
+    </li>
+    <li>Escribe la query. Pon sus variables en <strong>Variables</strong>.</li>
+    <li>
+        Pulsa <strong>Enviar</strong>, o <code>Ctrl+Enter</code>. Una subscription sigue recibiendo
+        hasta que la detengas.
+    </li>
+</ol>
+
+<p>La subscription:</p>
+
+<figure class="example">
+    <pre><code class="language-graphql">subscription TicketChanged($id: ID!) {
+  ticketChanged(id: $id) {
+    id
+    status
+  }
+}</code></pre>
+</figure>
+
+<p>Sus variables:</p>
+
+<figure class="example">
+    <pre><code class="language-json">{ "id": "42" }</code></pre>
+</figure>
+
+<h2 id="schema">Schema y documentación</h2>
+
+<p>
+    Abre <strong>Documentación</strong> y pulsa <strong>Obtener schema</strong> estando conectado:
+    el servidor responde con su schema por introspección. Si la tiene apagada, usa
+    <strong>Importar schema…</strong> y elige un archivo de schema.
+</p>
+
+<p>
+    Con un schema, el editor completa campos y marca lo que no existe, el panel busca tipos y
+    campos, y <strong>Formatear</strong> ordena la query.
+</p>
+
+<h2 id="settings">Opciones de la conexión</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Protocolo</td>
+            <td>Auto</td>
+            <td>O fuerza <code>graphql-transport-ws</code> o <code>graphql-ws</code> (legacy).</td>
+        </tr>
+        <tr>
+            <td>Parámetros de conexión</td>
+            <td>Vacío</td>
+            <td>
+                Un objeto JSON que va en <code>connection_init</code>. Admite
+                <code>{{variables}}</code>.
+            </td>
+        </tr>
+        <tr>
+            <td>Fuente del schema</td>
+            <td>Introspección del servidor</td>
+            <td>O el archivo que importaste.</td>
+        </tr>
+        <tr>
+            <td>Espera del ack</td>
+            <td>10000 ms</td>
+            <td>Cuánto esperar a que el servidor acepte la conexión.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    La auth, los headers, los params, la reconexión y el keepalive son los de cualquier conexión:
+    mira <a href="{{docs}}realtime/connections.html">Conexiones</a>.
+</p>
+
+<h2 id="running">Operaciones en curso</h2>
+
+<ul>
+    <li>Cada operación viva muestra cuándo empezó y un botón <strong>Detener</strong>.</li>
+    <li>Lo que llega después de detenerla se marca <strong>después de detener</strong>.</li>
+    <li>La conexión cuenta como abierta solo cuando el servidor la acepta.</li>
+    <li>
+        Si la conexión cae y vuelve, las subscriptions empiezan otra vez. Una query o mutation en
+        vuelo se da por perdida y no se envía dos veces.
+    </li>
+</ul>
+
+<h2 id="cases">Para tener en cuenta</h2>
+
+<ul>
+    <li>
+        Con varias operaciones en un editor, <strong>Enviar</strong> ejecuta la del cursor, o la
+        primera. Su nombre aparece junto al botón.
+    </li>
+    <li>
+        Una query con un error de sintaxis, o unas variables que no son un objeto, no se envían: el
+        servidor cerraría la conexión.
+    </li>
+    <li>Las variables que no cumplen el schema se marcan, pero nunca impiden enviar.</li>
+    <li>Cerrar una operación que escribiste y no guardaste pregunta antes de descartarla.</li>
+</ul>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Sigue lo que llega en <a href="{{docs}}realtime/activity.html">Actividad</a>. Para queries y
+    mutations por HTTP, mira <a href="{{docs}}request/graphql.html">GraphQL en Request</a>.
+</p>

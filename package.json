@@ -66,6 +66,7 @@
         "fast-check": "5.0.1",
         "globals": "17.15.0",
         "graphql": "17.1.0",
+        "highlight.js": "11.13.0",
         "jscpd": "5.4.3",
         "jsdom": "31.3.0",
         "jsonc-parser": "3.3.1",

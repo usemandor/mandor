@@ -39,7 +39,6 @@
     --top-h: 72px;
     --forward: 1;
     --arrow-forward: '→';
-    --arrow-back: '←';
     --tracking: 1;
     --font: 'Inter', system-ui, sans-serif;
     --mono:
@@ -81,7 +80,6 @@ html {
 [dir='rtl'] {
     --forward: -1;
     --arrow-forward: '←';
-    --arrow-back: '→';
 }
 
 /* Scripts that join their letters or set each one in a square take no tracking and taller lines. */
@@ -224,16 +222,7 @@ pre {
 
 /* A link inside a line of text would have its letters crossed by that line: it takes a faint veil
    and a thicker underline instead. */
-a:not(
-        .button,
-        .band,
-        .tile,
-        .doc-entry,
-        .code-link,
-        .skip,
-        .doc-toc a,
-        .languages a
-    ):focus-visible {
+a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-visible {
     outline: none;
     border-radius: 2px;
     background-color: var(--ground-3);
@@ -1523,89 +1512,6 @@ a:not(
     display: grid;
     gap: 56px;
     max-width: 72ch;
-}
-
-/* The way back from a guide to the list of docs, on a target a thumb can hit. */
-.doc-up {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--soft);
-    font-size: var(--step-small);
-    text-decoration: underline transparent;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-color 160ms var(--ease);
-}
-
-.doc-up::before {
-    content: var(--arrow-back);
-    margin-inline-end: 0.3em;
-}
-
-.doc-up:hover {
-    text-decoration-color: currentColor;
-}
-
-/* The list of docs: rows of the board again, each taking its app's colour when pointed at. */
-.doc-body .doc-index {
-    gap: 4px;
-    padding: 0;
-    list-style: none;
-}
-
-.doc-entry {
-    display: grid;
-    gap: 6px;
-    padding: 20px 24px;
-    border-radius: var(--radius);
-    background: var(--ground-2);
-    text-decoration: none;
-    transition:
-        background-color 200ms var(--ease),
-        color 200ms var(--ease);
-}
-
-.doc-entry-title {
-    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-    font-weight: 600;
-    letter-spacing: calc(-0.02em * var(--tracking));
-    line-height: 1.15;
-}
-
-.doc-entry-title::after {
-    content: var(--arrow-forward);
-    display: inline-block;
-    margin-inline-start: 0.3em;
-    transition: transform 200ms var(--ease);
-}
-
-.doc-entry-text {
-    color: var(--soft);
-    transition: color 200ms var(--ease);
-}
-
-.doc-entry:hover {
-    background: var(--ink);
-    color: var(--ground);
-}
-
-.doc-entry-request:hover {
-    background: var(--request);
-    color: var(--on-solid);
-}
-
-.doc-entry-realtime:hover {
-    background: var(--realtime);
-    color: var(--on-solid);
-}
-
-.doc-entry:hover .doc-entry-text {
-    color: inherit;
-}
-
-.doc-entry:hover .doc-entry-title::after {
-    transform: translateX(calc(4px * var(--forward)));
 }
 
 .doc-body section {

@@ -1,0 +1,162 @@
+<!--
+title: Copy a request as code · Mandor Docs
+description: Turn a request into cURL, JavaScript, Python, Go, Java, C#, PHP or PowerShell, and know what happens to your secrets, scripts and files on the way.
+-->
+<h1>Copy as code</h1>
+<p class="lead">
+    Turns a request into a command or a snippet, with its variables resolved, to run it outside
+    Mandor.
+</p>
+
+<h2 id="copy">Copy a request</h2>
+<ol class="steps">
+    <li>
+        Press the <strong>Code</strong> button, <code>&lt;/&gt;</code>, at the right of the address.
+    </li>
+    <li>Choose the <strong>Language</strong>.</li>
+    <li>Press <strong>Copy</strong>.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-en-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="The Request as code window with the cURL command of a POST request and its Authorization header redacted."
+        />
+    </picture>
+    <figcaption>A <code>POST</code> as cURL, with the secret token kept out.</figcaption>
+</figure>
+
+<h2 id="languages">Languages</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Language</th>
+                <th>Library or shell</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>cURL</td>
+                <td>bash, cmd</td>
+            </tr>
+            <tr>
+                <td>JavaScript</td>
+                <td>fetch</td>
+            </tr>
+            <tr>
+                <td>Node.js</td>
+                <td>axios</td>
+            </tr>
+            <tr>
+                <td>Python</td>
+                <td>requests</td>
+            </tr>
+            <tr>
+                <td>Go</td>
+                <td>net/http</td>
+            </tr>
+            <tr>
+                <td>Java</td>
+                <td>OkHttp</td>
+            </tr>
+            <tr>
+                <td>C#</td>
+                <td>HttpClient</td>
+            </tr>
+            <tr>
+                <td>PHP</td>
+                <td>cURL</td>
+            </tr>
+            <tr>
+                <td>PowerShell</td>
+                <td>Invoke-WebRequest</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="example">Example</h2>
+<p>A request that sends an order with a secret token, as cURL:</p>
+<figure class="example">
+    <pre><code class="language-bash">curl --url 'http://127.0.0.1:4010/orders' \
+  -H 'Authorization: [redacted]' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{"customer":"Initech","total":75}'</code></pre>
+</figure>
+<p>The same request with Python:</p>
+<figure class="example">
+    <pre><code class="language-python">import requests
+
+url = "http://127.0.0.1:4010/orders"
+
+payload = "{\"customer\":\"Initech\",\"total\":75}"
+
+headers = {
+    "Authorization": "[redacted]",
+    "Content-Type": "application/json",
+}
+
+response = requests.request("POST", url, data=payload, headers=headers)
+
+print(response.text)</code></pre>
+</figure>
+
+<h2 id="goes">What goes in the code</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Part</th>
+            <th>In the code</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Variables</td>
+            <td>Resolved with the chosen environment.</td>
+        </tr>
+        <tr>
+            <td>Secret variables</td>
+            <td><code>[redacted]</code>. Put the value back where you paste it.</td>
+        </tr>
+        <tr>
+            <td>Values typed by hand</td>
+            <td>
+                As they are: a password in Basic auth appears in the header, encoded and readable by
+                anyone.
+            </td>
+        </tr>
+        <tr>
+            <td>Digest, AWS Signature</td>
+            <td>Their headers are not in the code: they are made as each request is sent.</td>
+        </tr>
+        <tr>
+            <td>Settings of the request</td>
+            <td>
+                The timeout, redirects and certificate check you changed in the request, where the
+                language can say them. Defaults of the app are not written.
+            </td>
+        </tr>
+        <tr>
+            <td>A file as the body</td>
+            <td>Not included: the window says which file to add.</td>
+        </tr>
+        <tr>
+            <td>Scripts</td>
+            <td>Not included.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="next">Next step</h2>
+<p>
+    Run whole collections from a terminal or your pipeline with the
+    <a href="{{docs}}cli/introduction.html">command line</a>.
+</p>

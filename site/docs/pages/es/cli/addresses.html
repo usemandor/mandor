@@ -1,0 +1,167 @@
+<!--
+title: Direcciones, ids y orígenes en mandor · Mandor Docs
+description: Nombra un workspace, colección, carpeta o request por los nombres que muestra la app o por id, y elige el origen o carpeta que lee con --origin o --repo.
+-->
+
+<h1>Dirección, id y origen</h1>
+
+<p class="lead">
+    Los comandos nombran las cosas como las muestra la app; un id las nombra cuando el nombre no
+    basta.
+</p>
+
+<h2 id="address">La dirección</h2>
+
+<p>Nombres unidos con <code>/</code>, desde el workspace hacia abajo:</p>
+
+<pre><code class="language-bash">&lt;workspace&gt;/&lt;collection&gt;/&lt;folder&gt;/&lt;request&gt;</code></pre>
+
+<ul>
+    <li>
+        Ponla entre comillas si un nombre tiene espacios:
+        <code>"Payments/Orders/Create order"</code>.
+    </li>
+    <li>
+        Un nombre conserva su propio <code>/</code>, como en
+        <code>"Payments/Orders/GET /orders/{id}"</code>.
+    </li>
+    <li>Las mayúsculas y minúsculas cuentan.</li>
+</ul>
+
+<h2 id="id">El id</h2>
+
+<p>
+    <code>mandor ls</code> imprime el id de todo. Un request es
+    <code>&lt;workspace id&gt;/&lt;path&gt;</code>. No cambia al renombrar.
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor run --id e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h --env Local</code></pre>
+    <pre class="output">
+Payments  environment Local · 1 request
+
+○ GET     Orders › Get order  200 OK  46 ms
+
+  Requests  1 passed  0 failed  1 total
+     Tests  0 passed  0 failed  0 total
+  Duration  71 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</pre>
+</figure>
+
+<h2 id="ambiguous">Dos cosas con el mismo nombre</h2>
+
+<p>Un comando nunca adivina: lista los ids entre los que elegir.</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/Get order" --env Local</code></pre>
+    <pre class="output wrap">
+error: "Payments/Orders/Get order" matches 2 places. Name one by its id, with --origin too when two share it:
+  --id e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  (Request · Local)
+  --id e7a7w4vx403y/kkr115sdk5kr/g2vkp6s5s3zb  (Request · Local)
+Run "mandor run --help" for its options.</pre>
+</figure>
+
+<h2 id="origin">Elige el origen</h2>
+
+<p>
+    Sin flag, se leen todos los orígenes de este equipo. <code>--origin</code> deja uno, por el
+    nombre que muestra la app. <code>--repo</code> lee una carpeta en su lugar: la que sincroniza tu
+    trabajo, con un <code>mandor.yaml</code>.
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor ls --repo collections</code></pre>
+    <pre class="output">
+collections
+└─ Payments (Request)  e7a7w4vx403y
+   └─ Orders  e7a7w4vx403y/kkr115sdk5kr
+      ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
+      ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
+      └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke</pre>
+</figure>
+
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        Lo que un comando escribe en un origen queda en su historial, y la app lo envía al
+        sincronizar. En una carpeta dada con <code>--repo</code> no se hace ningún commit: eso es
+        tuyo, o de tu job.
+    </p>
+</aside>
+
+<h2 id="errors">Errores</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Salida</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: Nothing matches "Nope". Run "mandor ls" to see what there is.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Revisa los nombres con <code>mandor ls</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "Payments" is a workspace: name a collection, folder or request in
+                        it.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Agrega la colección, carpeta o request.</td>
+            </tr>
+            <tr>
+                <td><code>error: Name what to run once: an address or --id, not both.</code></td>
+                <td><code>2</code></td>
+                <td>Usa la dirección o <code>--id</code>.</td>
+            </tr>
+            <tr>
+                <td><code>error: No origin is named "Cloud". The origins here: Local.</code></td>
+                <td><code>2</code></td>
+                <td>Usa uno de los nombres listados.</td>
+            </tr>
+            <tr>
+                <td><code>error: Pass --repo or --origin, not both.</code></td>
+                <td><code>2</code></td>
+                <td>Deja uno.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: No repo in ".": --repo takes a folder with a mandor.yaml.</code>
+                </td>
+                <td><code>2</code></td>
+                <td>Apúntalo a la carpeta con <code>mandor.yaml</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Mandor has no origin on this machine yet. Open Mandor once, or pass
+                        --repo &lt;dir&gt;.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Abre Mandor una vez, o usa <code>--repo</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Mira el árbol completo con <a href="{{docs}}cli/ls.html"><code>mandor ls</code></a
+    >.
+</p>
