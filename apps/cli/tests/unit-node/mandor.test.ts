@@ -98,9 +98,8 @@ describe('the program', () => {
 
                 const ran = import('../../src/mandor.js');
 
-                await vi.waitFor(() => {
-                    expect(fixture.received.map(({ url }) => url)).toContain('/slow');
-                });
+                // A program that ends before it sends tells its exit here, instead of waiting.
+                await Promise.race([fixture.arrived('/slow'), ran]);
 
                 expect(process.emit(signal)).toBe(true);
                 await expect(ran).rejects.toThrow(`exit ${String(EXIT_CODE.cancelled)}`);

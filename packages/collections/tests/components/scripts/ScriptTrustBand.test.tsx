@@ -11,7 +11,12 @@ const HIDDEN = '\u202E\u200B';
 function shown(status: ScriptStatus | null, source = 'steal()', onApprove = vi.fn()) {
     render(
         <AppProviders>
-            <ScriptTrustBand onApprove={onApprove} source={source} status={status} />
+            <ScriptTrustBand
+                onApprove={onApprove}
+                source={source}
+                status={status}
+                workspaceId="events"
+            />
         </AppProviders>,
     );
 

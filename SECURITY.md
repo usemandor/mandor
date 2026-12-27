@@ -43,6 +43,10 @@ what each one may do: [SCRIPTS.md](SCRIPTS.md).
   runs anything. An approval is bound to the exact text and to its origin, workspace, level and
   event, and lives in the data directory of the app, never in a repo: a committed `.mandor/`
   approves nothing. A text that changes on disk asks again.
+- **The person may trust a whole workspace instead.** It is kept in the same place, for one origin
+  and one workspace, and only a button or the settings write it: no file of a repo and no import
+  can. From then on whoever can write in that workspace runs scripts on this machine, inside the
+  same sandbox, limits and secret rules as an approved one. The settings take it back.
 - **Scripts run in QuickJS compiled to WebAssembly, on a worker thread of the main process.** The
   script produces no code for V8, sees no object of the host, and only JSON text crosses between
   them. Main checks every message of the worker, its size and its order, and ends the worker on

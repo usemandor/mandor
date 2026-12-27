@@ -42,7 +42,7 @@ describe('the model as the OpenAPI 3.1 document it describes', () => {
             defaultSecurity: ['bearerAuth'],
             operations: [
                 {
-                    name: 'listaMascotas',
+                    name: 'GET /pets',
                     channel: '/pets',
                     direction: 'outgoing',
                     security: [],
@@ -64,7 +64,7 @@ describe('the model as the OpenAPI 3.1 document it describes', () => {
             info: { title: 'Pasarela', version: '1.0.0' },
             servers: [{ url: 'https://api.ejemplo.com/v1', description: 'Produccion' }],
             security: [{ bearerAuth: [] }],
-            paths: { '/pets': { get: {} } },
+            paths: { '/pets': { get: { operationId: 'getPets' } } },
             components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
         });
     });

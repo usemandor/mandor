@@ -1,9 +1,9 @@
 import { isSentOverHttp, type CollectionItem } from '@mandor/schema';
 import { z } from 'zod';
 
-import { folderId, itemId } from './outline-ids.js';
+import { collectionId, folderId, itemId } from './outline-ids.js';
 import type { OutlineLoss } from './outline-kind.js';
-import { pathOfUrl } from './path-of-url.js';
+import { splitUrl } from './split-url.js';
 import { sentBodyOf } from './unkept-of-item.js';
 import type { RoutesRule } from './unkept-parts.js';
 import type { WorkspaceFolderNode } from './workspace-data.js';
@@ -13,6 +13,11 @@ const routeSchema = z.object({
     method: z.string().default('GET').catch('GET'),
     url: z.string().default('').catch(''),
 });
+
+/** The name a request gives its operation, when it gives one. */
+const namedSchema = z
+    .object({ operationId: z.string().optional().catch(undefined) })
+    .catch({ operationId: undefined });
 
 type Entry = { id: string; item: CollectionItem };
 
@@ -33,19 +38,32 @@ function folderEntries(holder: string, level: WorkspaceFolderNode): Entry[] {
 function routeOf(item: CollectionItem): { method: string; key: string } {
     const { method, url } = routeSchema.parse(sentBodyOf(item));
 
-    return { method: method.toLowerCase(), key: `${method.toLowerCase()} ${pathOfUrl(url)}` };
+    return { method: method.toLowerCase(), key: `${method.toLowerCase()} ${splitUrl(url).path}` };
+}
+
+/** The requests of one collection as its operations are written: its folders first. */
+function collectionEntries(collection: WorkspaceFolderNode, index: number): Entry[] {
+    const holder = collectionId(index);
+
+    return [...folderEntries(holder, collection), ...itemEntries(holder, collection)];
+}
+
+/** The requests of every collection that travel a route, in the order they are written. */
+function routedEntries(collections: readonly WorkspaceFolderNode[]): Entry[] {
+    return collections
+        .flatMap(collectionEntries)
+        .filter((entry) => isSentOverHttp(entry.item.kind));
 }
 
 /**
- * The requests of a collection its document leaves out, by the id of their node, each with the
- * loss that says why: the ones that name a method the document has no operation for, and the
- * ones that repeat the method and address of another written before them. The folders come
- * first, as the operations are written, and the requests at the top of the collection last.
+ * The requests the document leaves out, by the id of their node, each with the loss that says
+ * why: the ones that name a method the document has no operation for, and the ones that repeat
+ * the method and address of another written before them, in any collection: one document holds
+ * them all.
  */
 export function leftOutRoutes(
     rule: RoutesRule | undefined,
-    holder: string,
-    collection: WorkspaceFolderNode,
+    collections: readonly WorkspaceFolderNode[],
 ): ReadonlyMap<string, OutlineLoss> {
     const left = new Map<string, OutlineLoss>();
 
@@ -54,9 +72,8 @@ export function leftOutRoutes(
     }
 
     const taken = new Set<string>();
-    const entries = [...folderEntries(holder, collection), ...itemEntries(holder, collection)];
 
-    for (const { id, item } of entries.filter((entry) => isSentOverHttp(entry.item.kind))) {
+    for (const { id, item } of routedEntries(collections)) {
         const { method, key } = routeOf(item);
 
         if (!rule.methods.includes(method) || taken.has(key)) {
@@ -67,4 +84,39 @@ export function leftOutRoutes(
     }
 
     return left;
+}
+
+/**
+ * The requests written without the `operationId` they carry, by the id of their node: a document
+ * names each operation once, and the one written first keeps it. `left` are not written at all.
+ */
+export function unnamedRoutes(
+    rule: RoutesRule | undefined,
+    collections: readonly WorkspaceFolderNode[],
+    left: ReadonlyMap<string, OutlineLoss>,
+): ReadonlyMap<string, OutlineLoss> {
+    const unnamed = new Map<string, OutlineLoss>();
+    const loss = rule?.unnamed;
+
+    if (loss === undefined) {
+        return unnamed;
+    }
+
+    const named = new Set<string>();
+
+    for (const { id, item } of routedEntries(collections).filter((entry) => !left.has(entry.id))) {
+        const { operationId } = namedSchema.parse(item.body);
+
+        if (operationId === undefined) {
+            continue;
+        }
+
+        if (named.has(operationId)) {
+            unnamed.set(id, loss);
+        }
+
+        named.add(operationId);
+    }
+
+    return unnamed;
 }

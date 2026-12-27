@@ -1,4 +1,4 @@
-import { type CollectionItem, eventOfMessage } from '@mandor/schema';
+import type { CollectionItem } from '@mandor/schema';
 import { z } from 'zod';
 
 import { isUnreadableSchema } from '../format/parsed-schema.js';
@@ -21,19 +21,18 @@ const socketIoPartsSchema = z.object({
 });
 
 /** What any message holds that a format may lose, whatever its transport. */
-type HeldByMessage = { addressedApart: boolean; hasDetails: boolean; schema: string };
+type HeldByMessage = { hasDetails: boolean; schema: string };
 
 /**
- * What a format loses of any message: where it ends up, the address it says apart from its name,
- * the details it has no place for and a schema that does not read.
+ * What a format loses of any message: where it ends up, the details it has no place for and a
+ * schema that does not read.
  */
 function addressedLossesOf(
-    { addressedApart, hasDetails, schema }: HeldByMessage,
+    { hasDetails, schema }: HeldByMessage,
     { message }: UnkeptLevels,
 ): (OutlineLoss | undefined)[] {
     return [
         message?.byName,
-        ...(addressedApart ? [message?.named] : []),
         ...(hasDetails ? [message?.details] : []),
         ...(isUnreadableSchema(schema) ? [message?.schemaUnreadable] : []),
     ];
@@ -45,10 +44,9 @@ export function messageLossesOf(
     unkept: UnkeptLevels,
 ): (OutlineLoss | undefined)[] {
     const { channel, description, schema } = messagePartsSchema.parse(item.body);
-    const addressedApart = channel !== '' && channel !== item.name;
     const hasDetails = [channel, description, schema].some((part) => part !== '');
 
-    return addressedLossesOf({ addressedApart, hasDetails, schema }, unkept);
+    return addressedLossesOf({ hasDetails, schema }, unkept);
 }
 
 /** A Socket.IO message is addressed by its event, and may wait for the server to answer. */
@@ -58,12 +56,10 @@ export function socketIoLossesOf(
 ): (OutlineLoss | undefined)[] {
     const { event, description, schema, expectAck } = socketIoPartsSchema.parse(item.body);
     const waits = expectAck !== undefined;
-    const addressedApart =
-        eventOfMessage({ name: item.name, event: event === '' ? undefined : event }) !== item.name;
     const hasDetails = waits || [event, description, schema].some((part) => part !== '');
 
     return [
-        ...addressedLossesOf({ addressedApart, hasDetails, schema }, unkept),
+        ...addressedLossesOf({ hasDetails, schema }, unkept),
         ...(waits ? [unkept.message?.acknowledgement] : []),
     ];
 }

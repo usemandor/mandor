@@ -37,6 +37,8 @@ export async function startMuteWsServer(): Promise<Closable & { url: string }> {
     const server = createServer();
 
     server.on('upgrade', (request, socket) => {
+        // Node stops listening to the line it hands over, and a client may reset it.
+        socket.on('error', () => undefined);
         acceptUpgrade(request, socket);
         socket.resume();
     });

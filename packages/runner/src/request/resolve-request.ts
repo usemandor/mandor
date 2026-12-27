@@ -134,7 +134,7 @@ function resolutionOf(
     return { scope, composed, headers, values: guarded.resolved.values, guarded };
 }
 
-type AuthOf = Pick<Awaited<ReturnType<typeof resolveAuth>>, 'parts' | 'carriesSecret'>;
+type AuthOf = Pick<Awaited<ReturnType<typeof resolveAuth>>, 'parts' | 'carriesSecret' | 'withheld'>;
 
 /**
  * The auth of the request. A send whose destination a script moved resolves it with secrets off
@@ -193,7 +193,7 @@ export async function resolvedRequestOf(
             itemParentOf(input.itemPath),
         ));
     const resolution = resolutionOf(scope, request, options.guard);
-    const { parts, carriesSecret } = await authOf(place, input, resolution, options);
+    const { parts, carriesSecret, withheld } = await authOf(place, input, resolution, options);
 
     if (parts.subprotocols.length > 0) {
         return failure('bad-request', 'a subprotocol does not apply to an http request');
@@ -230,7 +230,9 @@ export async function resolvedRequestOf(
         body: resolvedBody(request.body, values),
         settings: request.settings,
         signing: parts.signing,
-        ...(guarded === undefined ? {} : { guarded: guardedRequest(guarded, authHeaders) }),
+        ...(guarded === undefined
+            ? {}
+            : { guarded: guardedRequest(guarded, authHeaders, withheld) }),
     });
 }
 

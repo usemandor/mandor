@@ -445,6 +445,7 @@
                     "type": "json",
                     "content": "{\n  \"destino\": \"Pernambuco\"\n}"
                 },
+                "bodyRequired": false,
                 "bodySchema": "{\"type\":\"object\",\"required\":[\"destino\"],\"properties\":{\"destino\":{\"type\":\"string\"}}}",
                 "examples": [
                     {
@@ -495,6 +496,7 @@
                         }
                     ]
                 },
+                "bodyRequired": false,
                 "bodySchema": "{\"type\":\"object\",\"properties\":{\"destino\":{\"type\":\"string\"}}}",
                 "examples": [
                     {
@@ -592,7 +594,8 @@
                             "in": "query",
                             "required": false,
                             "value": "10",
-                            "schema": "{\"type\":\"integer\",\"default\":10}"
+                            "schema": "{\"type\":\"integer\",\"default\":10}",
+                            "enabled": false
                         },
                         {
                             "name": "sesion",
@@ -613,7 +616,8 @@
                 },
                 "extras": {
                     "operationId": "listaMascotas",
-                    "x-interno": "tramo-1"
+                    "x-interno": "tramo-1",
+                    "x-mandor-name": "Lista mascotas"
                 }
             },
             {
@@ -645,7 +649,9 @@
                     ],
                     "security": []
                 },
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "Muestra mascota"
+                }
             },
             {
                 "name": "Registra pedido",
@@ -674,7 +680,9 @@
                     ],
                     "security": ["basicAuth"]
                 },
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "Registra pedido"
+                }
             },
             {
                 "name": "Reemplaza pedido",
@@ -698,6 +706,7 @@
                     "requestBody": {
                         "contentType": "application/x-www-form-urlencoded",
                         "value": "{\n  \"destino\": \"Pernambuco\"\n}",
+                        "schema": "{\"type\":\"object\",\"properties\":{\"destino\":{\"type\":\"string\"}}}",
                         "required": false
                     },
                     "responses": [
@@ -710,7 +719,9 @@
                     ],
                     "security": ["basicAuth"]
                 },
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "Reemplaza pedido"
+                }
             }
         ],
         "defaultSecurity": ["bearerAuth"],

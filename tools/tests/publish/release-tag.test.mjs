@@ -31,6 +31,7 @@ describe('what a release tag names', () => {
             ships: 'npm',
             feed: '',
             package: '@usemandor/cli',
+            plugin: 'plugins/mandor/.claude-plugin/plugin.json',
             version: '0.1.0-beta.2',
             prerelease: true,
         });

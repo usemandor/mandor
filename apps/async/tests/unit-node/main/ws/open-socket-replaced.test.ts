@@ -3,7 +3,7 @@ import type { Empty, Result } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { openSocket } from '../../../../src/main/ws/open-socket.js';
-import type { OpenedSocket } from '../../../../src/main/ws/port-socket.js';
+import type { OpenedSocket } from '@mandor/runner';
 import {
     assertUrlOf,
     createOpenWaits,

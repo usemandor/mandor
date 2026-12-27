@@ -1,4 +1,9 @@
-import type { Connection } from '@mandor/schema';
+import {
+    type Connection,
+    type ConnectionDefaults,
+    FACTORY_CONNECTION_DEFAULTS,
+    resolvedHandshake,
+} from '@mandor/schema';
 import {
     computeDynamicValues,
     resolveTemplates,
@@ -6,12 +11,6 @@ import {
     type QueryPairs,
     type VariableScope,
 } from '@mandor/vars';
-
-import {
-    FACTORY_CONNECTION_DEFAULTS,
-    resolvedHandshake,
-    type ConnectionDefaults,
-} from './connection-settings.js';
 
 /**
  * The url this connection dials, said in full: the template of the url with the enabled

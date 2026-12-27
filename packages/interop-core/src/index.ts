@@ -45,6 +45,8 @@ export { clientCredentialsDraft, codeFlowDraft } from './import/oauth2-drafts.js
 export { environmentResources } from './import/environment-resources.js';
 export { socketResources } from './import/socket-resources.js';
 export { treeResourcesOf, type TreeMakers, type TreeWalk } from './import/tree-resources.js';
+export { summaryOfName } from './workspace/summary-of-name.js';
+export { operationIdOfRoute } from './workspace/operation-id-of-route.js';
 export { collectionsToWrite } from './workspace/collections-to-write.js';
 export { colonPathOf } from './export/colon-path-of.js';
 export { concreteAuthOf } from './export/concrete-auth-of.js';
@@ -56,6 +58,7 @@ export { loopbackRedirectOf } from './export/loopback-redirect-of.js';
 export { withoutEmpty } from './export/without-empty.js';
 export { pathParamsOf } from './import/path-params-of.js';
 export { firstNameThat, namedApart } from './import/named-apart.js';
+export { TAG_SEPARATOR, tagPathOf } from './workspace/tag-paths.js';
 export { websocketConnectionOf } from './import/websocket-connection.js';
 export {
     definedOnly,
@@ -77,10 +80,14 @@ export { textFault } from './document/text-fault.js';
 export type { TextFault } from './document/text-fault.js';
 export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';
+export { isTransmissionHeader } from './format/transmission-headers.js';
 export { cookieOfSetCookie, saysCookie, setCookieOf } from './format/set-cookie.js';
+export { documentJsonOf } from './format/document-json.js';
 export { documentYamlOf } from './format/document-yaml.js';
+export { textOfPath } from './format/text-of-path.js';
 export { exactJsonOf } from './format/exact-json.js';
 export { parsedSchema } from './format/parsed-schema.js';
+export { writableExample } from './workspace/writable-example.js';
 export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';
@@ -102,7 +109,16 @@ export { readSoleDocument } from './format/read-sole-document.js';
 export { soleFileOf, sniffSoleFile } from './format/sole-file.js';
 export { withoutByteOrderMark } from './format/without-byte-order-mark.js';
 export { childrenInOrder, inSequence } from './workspace/children-in-order.js';
+export { CONNECTION_BESIDE, type ConnectionBeside } from './workspace/connection-beside.js';
+export {
+    CLAIMED_BODY_KEYS,
+    givenNameOf,
+    NAME_BESIDE,
+    nameSaid,
+} from './workspace/operation-of-item.js';
 export { workspaceToIr } from './workspace/workspace-to-interop.js';
+export { namesOfTextUntilResolved } from './workspace/text-until-resolved.js';
+export { workspaceWithValues, type WriterAt } from './workspace/workspace-with-values.js';
 export { selectWorkspaceData } from './workspace/select-workspace-data.js';
 export { type BesideKind, workspaceDataInScope } from './workspace/workspace-data-in-scope.js';
 export { besideKindOf, type OutlineKind, type OutlineLoss } from './workspace/outline-kind.js';

@@ -38,7 +38,7 @@ const WORKSPACE: WorkspaceData = {
                     folders: [
                         {
                             name: 'Hondo',
-                            settings: { ...SETTINGS, description: 'Se pierde al aplanar' },
+                            settings: { ...SETTINGS, description: 'Lo de Hondo' },
                             folders: [],
                             items: [request('hondo')],
                         },
@@ -82,16 +82,61 @@ function foldersOf(resources: readonly ImportResource[]): ImportResource[] {
     return resources.filter((resource) => resource.place === 'folder');
 }
 
+const TAGS = [
+    { name: 'Zeta', description: 'Lo de Zeta' },
+    { name: 'Zeta / Hondo', description: 'Lo de Hondo' },
+    { name: 'a:b', description: 'Con dos puntos' },
+    { name: 'Sin doc' },
+];
+
+const PLAIN = { variables: [], headers: [] };
+
+function collection(name: string, folder: string): WorkspaceData['collections'][number] {
+    const inner = {
+        name: 'Internos',
+        settings: { ...PLAIN, description: `Internos de ${name}` },
+        folders: [],
+        items: [request(`${name}-dentro`)],
+    };
+
+    return {
+        name,
+        settings: PLAIN,
+        items: [request(`${name}-suelta`)],
+        folders: [{ name: folder, settings: PLAIN, folders: [inner], items: [] }],
+    };
+}
+
+const SEVERAL = {
+    ...WORKSPACE,
+    collections: [collection('Admin', 'Roles'), collection('Public', 'Roles')],
+};
+
 describe('the folders of a workspace through an OpenAPI document', () => {
-    it('writes a tag per folder of the first level with requests, in order and with its doc', () => {
-        expect(documentOf(WORKSPACE)['tags']).toEqual([
-            { name: 'Zeta', description: 'Lo de Zeta' },
-            { name: 'a:b', description: 'Con dos puntos' },
-            { name: 'Sin doc' },
+    it('writes a tag per folder that leads to a request, by its path, in order and with its doc', () => {
+        expect(documentOf(WORKSPACE)['tags']).toEqual(TAGS);
+    });
+
+    it('tags each operation with the folder it is in', async () => {
+        const ir = await documentToInterop(documentYamlOf(documentOf(WORKSPACE)));
+
+        expect(ir.operations.map((operation) => operation.http?.tags)).toEqual([
+            ['Zeta / Hondo'],
+            ['a:b'],
+            ['Sin doc'],
         ]);
     });
 
-    it('writes no tags at all for a workspace with no folders', () => {
+    it('starts every path with its collection when the requests come from several', () => {
+        expect(documentOf(SEVERAL)['tags']).toEqual([
+            { name: 'Admin' },
+            { name: 'Admin / Roles / Internos', description: 'Internos de Admin' },
+            { name: 'Public' },
+            { name: 'Public / Roles / Internos', description: 'Internos de Public' },
+        ]);
+    });
+
+    it('writes only the tag of the collection for a workspace with no folders', () => {
         const bare = {
             ...WORKSPACE,
             collections: [
@@ -99,17 +144,23 @@ describe('the folders of a workspace through an OpenAPI document', () => {
             ],
         };
 
-        expect(documentOf(bare)).not.toHaveProperty('tags');
+        expect(documentOf(bare)).toHaveProperty('tags', [{ name: 'API' }]);
     });
 
-    it('comes back with each folder of the first level, its doc and its name', async () => {
-        const folders = foldersOf(await resourcesOfText(documentYamlOf(documentOf(WORKSPACE))));
+    it('comes back with each folder inside its own, its doc and its name', async () => {
+        const first = documentOf(SEVERAL);
+        const folders = foldersOf(await resourcesOfText(documentYamlOf(first)));
+        const routes = new Map(folders.map((folder) => [folder.route, folder]));
+        const paths = folders.map((folder) => {
+            const parent = routes.get(folder.route.slice(0, folder.route.lastIndexOf('/')));
 
-        expect(folders.map((folder) => folder.fields)).toEqual([
-            { name: 'Zeta', description: 'Lo de Zeta' },
-            { name: 'a:b', description: 'Con dos puntos' },
-            { name: 'Sin doc' },
-        ]);
+            return [parent?.name, folder.name, folder.fields['description']];
+        });
+
+        expect(paths).toContainEqual(['Roles', 'Internos', 'Internos de Admin']);
+        expect(paths).toContainEqual(['Admin', 'Roles', undefined]);
+        expect(paths).toContainEqual(['Public', 'Roles', undefined]);
+        expect(folders).toHaveLength(6);
     });
 
     it('sends a header of the collection as a parameter of every operation', async () => {

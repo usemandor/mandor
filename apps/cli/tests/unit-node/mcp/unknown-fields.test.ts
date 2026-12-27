@@ -155,5 +155,8 @@ describe('a field a tool does not know', () => {
         await refused('import_document', { workspace: 'Chat', paths: ['x'], dry_run: true }, [
             '"dry_run"',
         ]);
+        await refused('export_document', { workspace: 'Chat', format: 'asyncapi', out: 'x' }, [
+            '"out"',
+        ]);
     });
 });

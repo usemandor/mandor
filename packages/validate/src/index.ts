@@ -3,6 +3,7 @@
 
 export { schemaFields, type SchemaField } from './schema-fields/schema-fields.js';
 export { compileSchema } from './compile-schema/compile-schema.js';
+export type { CompiledSchema } from './compiled-schema/compiled-schema.js';
 export {
     loadedSchemaChecker,
     loadSchemaChecker,
@@ -10,8 +11,10 @@ export {
     withSchemaChecker,
 } from './schema-checker/schema-checker.js';
 export { validateValue } from './validate-value/validate-value.js';
+export { undocumentedFields } from './undocumented-fields/undocumented-fields.js';
 export type { SchemaIssue } from './validate-value/schema-issue.js';
 export { comparisonOf, type RuleComparison } from './validate-value/rule-comparison.js';
+export { laidOutJson, type JsonIndent } from './json-layout/laid-out-json.js';
 export { nestsTooDeep } from './json-nesting/json-nesting.js';
 export { schemaFromValue } from './schema-from-value/schema-from-value.js';
 export { withSchemaToValue } from './schema-to-value/load-schema-to-value.js';

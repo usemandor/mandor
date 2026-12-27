@@ -17,4 +17,6 @@ export type RequestLine = {
     description?: string | undefined;
     /** What the pair promises about its type, as the params table edits it. Absent says nothing. */
     meta?: KeyValueMeta | undefined;
+    /** The row is one item of a list sent by repeating its name, even when it is the only one. */
+    explode?: boolean | undefined;
 };

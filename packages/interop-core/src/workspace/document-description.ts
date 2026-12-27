@@ -25,6 +25,18 @@ export function documentDescriptionOf({
     return [...said.slice(0, -1).map(closedMarkdown), ...said.slice(-1)].join('\n\n');
 }
 
+/**
+ * The workspace with what it says of itself. One that says nothing, and holds one collection of
+ * its own name, is what an imported document becomes: that collection keeps its description.
+ */
+export function describedByItsCollection(workspace: WorkspaceData): WorkspaceData {
+    const [only, ...others] = workspace.collections;
+    const said = others.length === 0 && only?.name === workspace.name;
+    const description = workspace.description ?? (said ? only.settings.description : undefined);
+
+    return description === undefined ? workspace : { ...workspace, description };
+}
+
 /** What goes before the docs, with its links its own too: a doc could name one of them and take it. */
 function openingOf(description = ''): string[] {
     const own = edited(description, linkEdits(markdownTreeOf(description), description)).trim();

@@ -24,6 +24,9 @@ work syncs to with `--repo <dir>`.
 
 - `mandor ls [address]` lists the workspaces of Mandor Request and Mandor Realtime as a tree:
   collections, folders and requests, with the method, the tags and the id of each request.
+- `mandor init [folder] --app request|realtime` starts an empty repo of Mandor, without the app:
+  its `mandor.yaml`, with `.mandor/` kept out of git. A folder that holds one is left as it is.
+  Nothing is committed.
 - `mandor run <address>` runs a collection, a folder or a request. The address joins the names the
   app shows with `/`: `"Payments/Orders/Create order"`. A name keeps its own `/`, as in
   `"Payments/Orders/GET /orders/{id}"`. `--id <id>` names it by the id `ls` prints instead.
@@ -42,7 +45,10 @@ work syncs to with `--repo <dir>`.
   it tells goes to stderr. `--title`, `--doc-version`, `--env`, `--doc`, `--connection` and
   `--without` tailor it for someone else: its title and version, only the environments you name,
   the docs and the connections that go with it, and none of the scripts, examples, docs,
-  environments or variables. The value of a secret is never in it, with any of them.
+  environments or variables. An OpenAPI or AsyncAPI document is JSON into a `.json` file, or on
+  stdout with `--json-document`, and YAML otherwise. A `{{name}}` leaves as written;
+  `--variables resolve` writes the value the environment of `--env`, or the default one, gives it,
+  and names what it left. The value of a secret is never in it, with any of them.
 - `mandor validate <file>` tells whether a workspace file (`.mandor.yaml`) meets the format, as the
   apps read it, with the line and the column of each problem. It reads that one file and nothing
   else. A key the format does not list is a warning, and an error with `--strict`; `--json` prints
@@ -52,20 +58,57 @@ work syncs to with `--repo <dir>`.
 
 The main options of `run`:
 
-| Option                                   | What it does                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--env <name>`                           | Resolve against this environment, by name or id                                                                                            |
-| `--var <name=value>`                     | Set a variable for the run, above what the files give; repeatable                                                                          |
-| `--tags <list>`, `--exclude-tags <list>` | Run only, or leave out, the requests with these tags                                                                                       |
-| `--bail`                                 | Stop at the first request that does not pass                                                                                               |
-| `--strict`                               | Fail a request no test checked when it answers 400 or more, with GraphQL errors, or with a GraphQL answer too large to check (over 16 MiB) |
-| `--no-scripts`                           | Send the requests without running their scripts, so no test runs                                                                           |
-| `--cacert <file>`, `--insecure`          | Trust another authority, or skip verifying certificates, in every send                                                                     |
-| `--json`                                 | Print the run as one JSON document, for a program                                                                                          |
-| `--out <dir>`, `--reporter <json,junit>` | Write `mandor-results.json` and `mandor-junit.xml` for CI                                                                                  |
+| Option                                   | What it does                                                                                                                                                                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--env <name>`                           | Resolve against this environment, by name or id                                                                                                                                                                     |
+| `--var <name=value>`                     | Set a variable for the run, above what the files give; repeatable                                                                                                                                                   |
+| `--tags <list>`, `--exclude-tags <list>` | Run only, or leave out, the requests with these tags                                                                                                                                                                |
+| `--bail`                                 | Stop at the first request that does not pass                                                                                                                                                                        |
+| `--strict`                               | Fail a request no test checked when it answers 400 or more, with GraphQL errors, or with a GraphQL answer too large to check (over 16 MiB); and any answer that differs from its example, in body or `Content-Type` |
+| `--no-scripts`                           | Send the requests without running their scripts, so no test runs                                                                                                                                                    |
+| `--cacert <file>`, `--insecure`          | Trust another authority, or skip verifying certificates, in every send                                                                                                                                              |
+| `--json`                                 | Print the run as one JSON document, for a program                                                                                                                                                                   |
+| `--out <dir>`, `--reporter <json,junit>` | Write `mandor-results.json` and `mandor-junit.xml` for CI                                                                                                                                                           |
+
+A run holds each answer to the example of its status, and tells in the terminal, `--json` and
+JUnit, only when there is something to say: what differs, the fields the schema does not name, the
+documented headers that did not come and a body sent that breaks its schema. Only `--strict` fails a
+request for it, and only for what differs.
 
 `mandor run --help`, `mandor ls --help`, `mandor import --help`, `mandor validate --help` and
 `mandor schema --help` list every option.
+
+## Every tool from the terminal
+
+`mandor tool` runs any tool an agent has over MCP, from a shell or a script: the same tools, the
+same checks and the same answers. A tool takes one JSON object, as an argument, from a file with
+`--input <file>`, or from stdin with `-`, and answers JSON on stdout.
+
+```sh
+mandor tool                              # every tool, one a line
+mandor tool create_request --help        # what a tool does and what it takes
+mandor tool list_items '{"workspace":"Payments"}'
+mandor tool create_request --input request.json
+echo '{"id":"payments/orders"}' | mandor tool run_collection - --allow-execute
+```
+
+Many calls at once go in one process with `--batch <file | ->`: one
+`{"tool": "<name>", "input": {…}}` a line, run in order, and one JSON answer a line on stdout, with
+`line`, `ok` and `value` or `error`. A line that fails does not stop the ones after it, unless
+`--stop-on-error` is given, and the exit code is not `0` when any failed. Each write is still its own
+commit.
+
+```sh
+mandor tool --batch calls.jsonl
+```
+
+`--permission`, `--allow-execute`, `--allow-scripts`, `--allow-secrets-env`, `--repo` and
+`--origin` mean what they mean for [`mandor mcp`](#use-with-agents). `--json` writes the answer on one line even in a
+terminal, and writes the list or the help of a tool as JSON. Ctrl+C cuts what the tool has open:
+the request, the socket or the clone.
+
+The exit code says how it went: `1` when what was sent answers `"passed": false`, `2` when the
+command or its JSON is written wrong, `3` when the tool refuses, with its reason on stderr.
 
 ## Use with agents
 
@@ -81,18 +124,29 @@ delete what it made. Everything it reads carries a hash, and every edit or delet
 hash back: if the file changed since, because you saved it in the app, nothing is written and
 the agent reads it again. The value of a secret variable never reaches it, and the values it hands
 with a send are for that send only: a destination they move gets no secret and no token.
+With `export_document` it writes a collection or a workspace to a file of this machine, as
+`mandor export` does, and answers what the format had no place for.
 `--origin <name>` or `--repo <dir>` limit what it sees. Added before Mandor was ever opened, it
 starts all the same, and each tool asks to open Mandor once.
 
-Nothing reaches the network unless you allow it, one flag at a time:
+Nothing reaches the network unless you allow it. One value says how far:
 
 ```sh
-claude mcp add mandor -e MANDOR_VAR_TOKEN=... -- npx -y @usemandor/cli mcp --allow-execute --allow-secrets-env --allow-scripts
+claude mcp add mandor -e MANDOR_VAR_TOKEN=... -- npx -y @usemandor/cli mcp --permission test-secrets
 ```
+
+| `--permission`    | What the agent can do                                                        |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `write` (default) | Read and write what is saved; nothing is sent                                |
+| `send`            | Also send requests, run collections and test connections, to the url written |
+| `test`            | Also run the scripts of what it sends, so their tests check the answers      |
+| `test-secrets`    | Also use `MANDOR_VAR_<NAME>` of the server's environment, secrets included   |
+
+The flags say the same one at a time, and are not mixed with `--permission`:
 
 | Flag                  | What the agent can do                                                     |
 | --------------------- | ------------------------------------------------------------------------- |
-| `--allow-execute`     | Send a request and run a collection, to the url written in each item      |
+| `--allow-execute`     | Send a request, run a collection and test a connection                    |
 | `--allow-secrets-env` | Use `MANDOR_VAR_<NAME>` of the server's environment, secrets included     |
 | `--allow-scripts`     | Run the scripts of what it sends; without it, their tests are not checked |
 
@@ -100,9 +154,26 @@ An agent allowed secrets can send them to any url it writes in a request: allow 
 trust the agent with them. Whatever comes back to it reads `[redacted]` in place of a secret,
 however the server echoed it.
 
-The `mandor` skill teaches the agent this CLI and the server: how to find, register, import,
-run and test, and what never to ask for. Install it from [skills.sh](https://skills.sh) like any
-skill, in the project or with `-g` for all of them:
+### Claude Code plugin
+
+The `mandor` plugin brings the server and the skill together. In Claude Code:
+
+```
+/plugin install mandor --marketplace usemandor/mandor
+```
+
+It asks what the agent may do, one of the `--permission` values above; change it later with
+`/plugin configure mandor@usemandor`. Claude Code older than 2.1.275:
+`claude plugin marketplace add usemandor/mandor`, then `claude plugin install mandor@usemandor`.
+
+The server it starts is `npx -y @usemandor/cli mcp`: a `@usemandor/cli` installed in the project
+takes its place.
+
+### The skill alone
+
+The `mandor` skill teaches the agent this CLI and the server: how to build and document an API,
+register, import, run, test and export, and what never to ask for. Install it from
+[skills.sh](https://skills.sh) like any skill, in the project or with `-g` for all of them:
 
 ```sh
 npx skills add usemandor/mandor
@@ -225,12 +296,13 @@ place for `--doc-version`, so leave that option out.
 
 ## Exit codes
 
-| Code  | Meaning                                                                                                                                                                                                                                                                                                                                                                    |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`   | No request or test failed; a request no test checked passes, and the report counts it as not verified                                                                                                                                                                                                                                                                      |
-| `1`   | A request or a test failed, a file under the address could not be read, an import could not write an entry, or a workspace file has an error; with `--strict`, also a request no test checked that answered 400 or more, with GraphQL errors or with a GraphQL answer too large to check for errors (over 16 MiB), or a key `validate` finds that the format does not list |
-| `2`   | The command is written wrong, the address matches nothing, more than one or no request, the app does not import the document, or a file to import or validate cannot be read                                                                                                                                                                                               |
-| `130` | Ctrl+C, a SIGTERM or a closed terminal cut the run, the import or the check                                                                                                                                                                                                                                                                                                |
+| Code  | Meaning                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`   | No request or test failed; a request no test checked passes, and the report counts it as not verified                                                                                                                                                                                                                                                                                                               |
+| `1`   | A request or a test failed, a file under the address could not be read, an import could not write an entry, or a workspace file has an error; with `--strict`, also a request no test checked that answered 400 or more, with GraphQL errors or with a GraphQL answer too large to check for errors (over 16 MiB), an answer that differs from its example, or a key `validate` finds that the format does not list |
+| `2`   | The command is written wrong, the address matches nothing, more than one or no request, the app does not import the document, or a file to import or validate cannot be read                                                                                                                                                                                                                                        |
+| `3`   | A tool run with `mandor tool` refused: its reason is on stderr                                                                                                                                                                                                                                                                                                                                                      |
+| `130` | Ctrl+C, a SIGTERM or a closed terminal cut the run, the import or the check                                                                                                                                                                                                                                                                                                                                         |
 
 ## License
 

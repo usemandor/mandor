@@ -3,6 +3,7 @@ import type { ChainLog } from '@mandor/schema';
 
 import type { Output, Tone } from '../cli/cli-io.js';
 import { consoleText } from './console-text.js';
+import { contractLines, failedByContract } from './contract-lines.js';
 import { statusText } from './status-text.js';
 
 /** How the names from the collection down to a request are joined where a person reads them. */
@@ -41,7 +42,7 @@ function stepMark(step: CollectionRunStep, output: Output): string {
 }
 
 /**
- * Why a strict run failed a request that no test checked, by how it failed. The other two ways
+ * Why a strict run failed a request its tests did not, by how it failed. The other two ways
  * to fail tell themselves: a test that did not pass, an error that came instead of an answer.
  */
 const FAILURE_REASONS: Record<StepFailure, (step: CollectionRunStep) => string | null> = {
@@ -50,6 +51,7 @@ const FAILURE_REASONS: Record<StepFailure, (step: CollectionRunStep) => string |
     status: (step) => `HTTP ${String(step.status)}, no test checked it`,
     'graphql-errors': () => 'GraphQL errors, no test checked it',
     'graphql-unread': () => 'GraphQL answer too large to check for errors, no test checked it',
+    contract: () => 'The answer differs from what the request documents',
 };
 
 /** The reason a request failed with no test and no error to say it; null when those say it. */
@@ -61,6 +63,19 @@ function reasonLines(step: CollectionRunStep, output: Output): string[] {
     const reason = failureReason(step);
 
     return reason === null ? [] : [`${DETAIL}${output.paint('red', reason)}\n`];
+}
+
+/** The secrets a request sent as `{{name}}`, by their names. */
+function withheldLines(step: CollectionRunStep, output: Output): string[] {
+    const { secretsWithheld } = step;
+
+    if (secretsWithheld === undefined) {
+        return [];
+    }
+
+    const names = redactedText(secretsWithheld.join(', '));
+
+    return [`${DETAIL}${output.paint('yellow', `secrets withheld: ${names}`)}\n`];
 }
 
 /** A request by its mark, its method and its names: how every line that tells of it starts. */
@@ -84,6 +99,13 @@ function testLines(tests: CollectionRunStep['tests'], output: Output): string[] 
 
         return `${head}${DETAIL}  ${output.paint('dim', redactedText(test.message))}\n`;
     });
+}
+
+/** What the contract says of a request: red when it failed it, yellow when it only tells. */
+function noticeLines(step: CollectionRunStep, output: Output): string[] {
+    const tone: Tone = failedByContract(step) ? 'red' : 'yellow';
+
+    return contractLines(step).map((line) => `${DETAIL}${output.paint(tone, line)}\n`);
 }
 
 function errorLines(step: CollectionRunStep, output: Output): string[] {
@@ -117,6 +139,8 @@ export function terminalStep(step: CollectionRunStep, output: Output): void {
         ...testLines(step.tests, output),
         ...errorLines(step, output),
         ...reasonLines(step, output),
+        ...withheldLines(step, output),
+        ...noticeLines(step, output),
         ...consoleLines(step, output),
     ];
 
@@ -133,5 +157,6 @@ export function failureText(step: CollectionRunStep, output: Output): string {
         ...testLines(failed, output),
         ...errorLines(step, output),
         ...reasonLines(step, output),
+        ...(failedByContract(step) ? noticeLines(step, output) : []),
     ].join('');
 }

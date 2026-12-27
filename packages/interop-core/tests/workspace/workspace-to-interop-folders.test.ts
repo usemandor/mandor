@@ -51,13 +51,13 @@ const TREE = workspace(
 );
 
 describe('the folders of a workspace as the intermediate model says them', () => {
-    it('tags every request with its folder of the first level, however deep it hangs', () => {
+    it('tags every request with the path of its folder, however deep it hangs', () => {
         const tags = workspaceToIr(TREE).operations.map((each) => [each.name, each.http?.tags]);
 
         expect(tags).toEqual([
-            ['de-a', ['A']],
+            ['de-a', ['A / Hondo']],
             ['suelta', ['B']],
-            ['de-b', ['B']],
+            ['de-b', ['B / Hondo']],
         ]);
     });
 
@@ -202,12 +202,14 @@ describe('the folders of a workspace as the intermediate model says them', () =>
         );
 
         expect(ir.operations.map((operation) => operation.http?.tags)).toEqual([
-            ['Pedidos'],
+            ['Tienda / Pedidos'],
             ['Almacen / Pedidos'],
         ]);
         expect(ir.groups?.map(({ path, description }) => [path, description])).toEqual([
-            [['Pedidos'], 'De la tienda'],
-            [['Almacen / Pedidos'], 'Del almacen'],
+            [['Tienda'], undefined],
+            [['Tienda', 'Pedidos'], 'De la tienda'],
+            [['Almacen'], undefined],
+            [['Almacen', 'Pedidos'], 'Del almacen'],
         ]);
     });
 

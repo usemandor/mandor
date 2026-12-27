@@ -3,6 +3,8 @@ import {
     collectionItemExamples,
     collectionItemMark,
     type CollectionNode,
+    directionBody,
+    directionOfBody,
     effectiveItemKind,
 } from '@mandor/schema';
 
@@ -65,6 +67,7 @@ function itemNode(path: string, item: CollectionItem): CollectionNode {
     const itemKind = effectiveItemKind(item.kind, item.body);
     const mark = collectionItemMark({ ...item, kind: itemKind });
     const examples = collectionItemExamples(item);
+    const { direction } = directionBody(directionOfBody(item.body));
 
     return {
         kind: 'item',
@@ -73,6 +76,7 @@ function itemNode(path: string, item: CollectionItem): CollectionNode {
         itemKind,
         tags: item.tags,
         ...(mark === undefined ? {} : { mark }),
+        ...(direction === undefined ? {} : { direction }),
         ...(examples === undefined ? {} : { examples }),
     };
 }

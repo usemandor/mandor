@@ -1,6 +1,7 @@
 import { type CollectionRun, type CollectionRunStep, redactedText } from '@mandor/runner';
 
 import { consoleText } from './console-text.js';
+import { contractLines, failedByContract } from './contract-lines.js';
 import { failureReason, TRAIL } from './terminal-step.js';
 import { xmlAttribute, xmlText } from './xml-text.js';
 
@@ -34,13 +35,16 @@ function suite(pairs: Record<string, string>, cases: readonly string[], out = ''
 }
 
 /**
- * What CI shows beside a request: that no test checked it, when it passed on that, then what its
- * scripts wrote, a line each behind its level. It is no `<skipped>`: the request ran.
+ * What CI shows beside a request: that no test checked it, when it passed on that, what its
+ * contract has to say when that did not fail it, then what its scripts wrote, a line each behind
+ * its level. It is no `<skipped>`: the request ran.
  */
 function systemOut(step: CollectionRunStep): string {
     const unverified = !step.verified && step.failure === null ? 'not verified: no test ran\n' : '';
+    const told = failedByContract(step) ? [] : contractLines(step);
+    const notices = told.map((line) => `${line}\n`).join('');
     const logs = step.logs.map((log) => `[${log.level}] ${consoleText(log)}\n`).join('');
-    const lines = `${unverified}${logs}`;
+    const lines = `${unverified}${notices}${logs}`;
 
     if (lines === '') {
         return '';
@@ -57,7 +61,13 @@ function requestProblem(step: CollectionRunStep): string {
 
     const reason = failureReason(step);
 
-    return step.failure === null || reason === null ? '' : problem('failure', step.failure, reason);
+    if (step.failure === null || reason === null) {
+        return '';
+    }
+
+    const told = failedByContract(step) ? contractLines(step) : [];
+
+    return problem('failure', step.failure, [reason, ...told].join('\n'));
 }
 
 /** A request failed with no test to say it, only a strict run's reason: one more failure. */

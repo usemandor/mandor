@@ -90,7 +90,7 @@ describe('the environment of a run', () => {
     it('is none when none is written and the workspace has no default', async () => {
         await writeDefaultEnvironment(fixture.root, WORKSPACE, null);
 
-        await expect(runEnvironment(await payments(), null)).resolves.toEqual({
+        await expect(runEnvironment(await payments(), null)).resolves.toMatchObject({
             chosen: null,
             environment: null,
         });

@@ -1,9 +1,11 @@
-import type { InteropDocument } from '@mandor/interop-core';
+import { type InteropDocument, TAG_SEPARATOR } from '@mandor/interop-core';
 
 import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
 import { securityOfDocument } from './document-security.js';
 import { serversOfDocument } from './document-servers.js';
+import { schemaComponents } from './schema-components.js';
+import { sharedModels } from './shared-models.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
 const DOCUMENT_VERSION = '1.0.0';
@@ -21,13 +23,24 @@ const NEWEST_VERSION = '3.2.0';
  * What the workspace never held is not invented: the sections it cannot name are simply not
  * written, and the paths are there even when they hold nothing — the one section 3.1 asks for.
  */
-export function irToDocument(ir: InteropDocument): Record<string, unknown> {
+export function irToDocument(
+    ir: InteropDocument,
+    givenNames?: readonly string[],
+): Record<string, unknown> {
     const security = securityOfDocument(ir);
-    const components =
-        security.securitySchemes === undefined ? {} : { securitySchemes: security.securitySchemes };
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);
-    const paths = pathsOfDocument(ir);
+    const hoist = schemaComponents();
+    const { paths, schemas } = sharedModels(
+        pathsOfDocument(ir, hoist.hoisted, givenNames),
+        hoist.components(),
+    );
+    const components = {
+        ...emptyAside(schemas, 'schemas'),
+        ...(security.securitySchemes !== undefined && {
+            securitySchemes: security.securitySchemes,
+        }),
+    };
 
     return {
         openapi: versionOf(paths),
@@ -58,22 +71,22 @@ function versionOf(paths: Record<string, Record<string, unknown>>): string {
 }
 
 /**
- * One tag per group of the first level some operation files under, in the order of the groups and
- * with their doc: deeper ones flatten into it, and only it has a tag to speak in.
+ * One tag per group some operation files under, named by its path, in the order of the groups and
+ * with their doc. A group that only leads to others is listed when it has a doc to say.
  */
 function tagsOf(ir: InteropDocument): Record<string, unknown>[] {
-    const used = new Set(ir.operations.flatMap((operation) => operation.http?.tags ?? []));
+    const used = [...new Set(ir.operations.flatMap((operation) => operation.http?.tags ?? []))];
 
-    return (ir.groups ?? [])
-        .filter(({ path }) => path.length === 1)
-        .flatMap(({ path, description }) =>
-            path
-                .filter((name) => used.has(name))
-                .map((name) => ({
-                    name,
-                    ...(description === undefined ? {} : { description }),
-                })),
-        );
+    return (ir.groups ?? []).flatMap(({ path, description }) => {
+        const name = path.join(TAG_SEPARATOR);
+        const leads = used.some((tag) => tag.startsWith(`${name}${TAG_SEPARATOR}`));
+
+        if (!used.includes(name) && (description === undefined || !leads)) {
+            return [];
+        }
+
+        return [{ name, ...(description === undefined ? {} : { description }) }];
+    });
 }
 
 /** A section the model fills nobody enters: an absent key and an empty one read the same. */

@@ -9,6 +9,7 @@ describe('the paths of the document', () => {
             channels: [{ name: '/pets', address: '/pets', extras: {} }],
             operations: [
                 operationOf({
+                    name: 'Lista mascotas',
                     extras: { operationId: 'lista', 'x-interno': 1 },
                     http: httpOf({
                         method: 'GET',
@@ -38,19 +39,20 @@ describe('the paths of the document', () => {
     it('writes no security for an operation that inherits, and an empty list for one without', () => {
         const ir = documentOf({
             operations: [
-                operationOf({ name: 'hereda', http: httpOf({ path: '/a', security: null }) }),
-                operationOf({ name: 'sin-auth', http: httpOf({ path: '/b', security: [] }) }),
+                operationOf({ http: httpOf({ path: '/a', security: null }) }),
+                operationOf({ http: httpOf({ path: '/b', security: [] }) }),
                 operationOf({
-                    name: 'propia',
                     http: httpOf({ path: '/c', security: ['basicAuth'] }),
                 }),
             ],
         });
         const paths = pathsOfDocument(ir);
 
-        expect(paths['/a']).toEqual({ get: {} });
-        expect(paths['/b']).toEqual({ get: { security: [] } });
-        expect(paths['/c']).toEqual({ get: { security: [{ basicAuth: [] }] } });
+        expect(paths['/a']).toEqual({ get: { operationId: 'getA' } });
+        expect(paths['/b']).toEqual({ get: { operationId: 'getB', security: [] } });
+        expect(paths['/c']).toEqual({
+            get: { operationId: 'getC', security: [{ basicAuth: [] }] },
+        });
     });
 
     it('writes what a parameter is for, when it says', () => {
@@ -75,6 +77,7 @@ describe('the paths of the document', () => {
 
         expect(pathsOfDocument(ir)['/pets']).toEqual({
             get: {
+                operationId: 'getPets',
                 parameters: [
                     { name: 'a', in: 'query', description: 'Cuántas', schema: {} },
                     { name: 'b', in: 'query', schema: {} },
@@ -106,6 +109,7 @@ describe('the paths of the document', () => {
             operations: [
                 operationOf({
                     http: httpOf({
+                        path: '/pets/{p}',
                         parameters: [
                             { name: 'p', in: 'path', required: true, value: 'grupo%2Fapi+x' },
                         ],

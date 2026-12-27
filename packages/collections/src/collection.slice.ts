@@ -17,11 +17,10 @@ export type CollectionSlice = {
      */
     folded: Record<string, string[]>;
     /**
-     * The items, by workspace, whose examples somebody hid. As with `folded`, what is written
-     * down is what somebody closed: an item arrives with its examples in sight, because an
-     * example nobody finds is one nobody opens.
+     * The items, by workspace, whose examples somebody opened. The other way round from `folded`:
+     * an item arrives closed, so a tree of hundreds of requests reads as its requests.
      */
-    examplesClosed: Record<string, string[]>;
+    examplesOpen: Record<string, string[]>;
     /** The path being renamed in place, if any. */
     renaming: string | null;
     /**
@@ -45,7 +44,7 @@ export function initialCollectionSlice(): CollectionSlice {
         treeOf: null,
         reading: false,
         folded: {},
-        examplesClosed: {},
+        examplesOpen: {},
         renaming: null,
         justMade: false,
         selected: [],

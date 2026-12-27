@@ -42,6 +42,67 @@ describe('mandor export', () => {
         expect(err.text()).toBe('');
     });
 
+    it('tells on stderr what left as text or stayed written, and what would do', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            method: 'POST',
+            url: '{{baseUrl}}/size',
+            headers: [{ key: 'X-Id', value: '{{$uuid}}', enabled: true }],
+            body: { type: 'json', content: '{"size": {{pageSize}}}' },
+        });
+
+        const kept = await run('Payments/Orders', '--format', 'openapi');
+        const resolved = await run(
+            'Payments/Orders',
+            '--format',
+            'openapi',
+            '--variables',
+            'resolve',
+        );
+
+        expect(kept.err.text()).toContain('Orders/Size');
+        expect(kept.err.text()).toContain('--variables resolve');
+        expect(resolved.err.text()).toContain('made anew on every send: $uuid');
+    });
+
+    it('names on stderr what did not fit in the document, and why, and exits as before', async () => {
+        await fixture.file('users/collection.yaml', 'name: Users\n');
+        await fixture.request('users/health', { name: 'Health', url: 'http://users.test/health' });
+        await fixture.file('roles/collection.yaml', 'name: Roles\n');
+        await fixture.request('roles/health', { name: 'Alive', url: 'http://roles.test/health' });
+
+        const { code, out, err } = await run('Payments', '--format', 'openapi');
+
+        expect(code).toBe(EXIT_CODE.passed);
+        expect(out.text().match(/^ {2}\/health:$/gmu)).toHaveLength(1);
+        expect(err.text()).toMatch(
+            /^Not written: (?:Users\/Health|Roles\/Alive)\. OpenAPI writes one operation for each method and address/mu,
+        );
+    });
+
+    it('names on stderr the request that loses an operationId another has', async () => {
+        const repeated = [
+            'kind: request',
+            'name: Twice',
+            'url: http://users.test/twice',
+            'operationId: listOrders',
+            '',
+        ];
+
+        await fixture.file('users/collection.yaml', 'name: Users\n');
+        await fixture.file('users/one.yaml', repeated.join('\n'));
+        await fixture.file(
+            'users/two.yaml',
+            repeated.join('\n').replace('/twice', '/again').replace('Twice', 'Again'),
+        );
+
+        const { err } = await run('Payments', '--format', 'openapi');
+
+        expect(err.text()).toMatch(
+            /^Written with an operationId from its route: Users\/(?:Twice|Again)\. /mu,
+        );
+    });
+
     it('writes the file --out names, and tells on stderr where it went', async () => {
         const file = join(dir, 'contracts', 'orders.yaml');
         const { code, out, err } = await run(

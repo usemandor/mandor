@@ -70,6 +70,11 @@ export type WorkspaceData = {
      */
     version?: string | undefined;
     /**
+     * The names the app gives a saved example on its own. A format that says what an answer is
+     * by the names of its examples takes none of these for one somebody wrote.
+     */
+    givenExampleNames?: readonly string[] | undefined;
+    /**
      * What the workspace says of itself, for a document that has a place for it. A collection
      * export gives it the description of the one collection it was opened on; absent when there is none.
      */
@@ -82,6 +87,10 @@ export type WorkspaceData = {
      * Absent: `environments`.
      */
     connectionEnvironments?: readonly Environment[] | undefined;
+    /** The id of the environment the workspace takes when nobody chose one. */
+    defaultEnvironment?: string | undefined;
+    /** Its `{{name}}` were written with their values, so what a document says of them is filled. */
+    valuesWritten?: boolean | undefined;
     /** The workspace's own auth; absent when unset or `{ inherit: true }`. */
     auth?: ConcreteAuth | undefined;
     /**

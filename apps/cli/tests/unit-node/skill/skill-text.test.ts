@@ -5,12 +5,42 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { MAIN_USAGE, MCP_USAGE } from '../../../src/cli/usage.js';
+import {
+    IMPORT_USAGE,
+    LIST_USAGE,
+    MAIN_USAGE,
+    MCP_USAGE,
+    RUN_USAGE,
+    SCHEMA_USAGE,
+    VALIDATE_USAGE,
+} from '../../../src/cli/usage.js';
+import { EXPORT_USAGE } from '../../../src/export/export-usage.js';
+import { INIT_USAGE } from '../../../src/init/init-usage.js';
+import { TOOL_USAGE } from '../../../src/tool/tool-usage.js';
 import { workspaceFileReport } from '../../../src/validate/workspace-file-report.js';
 import { startMcpSession } from '../support/mcp-session.js';
 
 /** The skill as `npx skills add usemandor/mandor` finds it, through `skills.sh.json`. */
-const SKILL_DIR = fileURLToPath(new URL('../../../skill/mandor', import.meta.url));
+const SKILL_DIR = fileURLToPath(
+    new URL('../../../../../plugins/mandor/skills/mandor', import.meta.url),
+);
+
+/** The help of each command: what the reference of the CLI is held against. */
+const USAGES: Record<string, string> = {
+    export: EXPORT_USAGE,
+    import: IMPORT_USAGE,
+    init: INIT_USAGE,
+    ls: LIST_USAGE,
+    mcp: MCP_USAGE,
+    run: RUN_USAGE,
+    schema: SCHEMA_USAGE,
+    tool: TOOL_USAGE,
+    validate: VALIDATE_USAGE,
+};
+
+function flagsOf(text: string): string[] {
+    return [...new Set(text.match(/--[a-z][a-z-]*[a-z]/gu) ?? [])];
+}
 
 /** The skill as an agent reads it, and the frontmatter that tells the agent when to read it. */
 async function skill(): Promise<{ name: string; description: string; text: string }> {
@@ -22,6 +52,18 @@ async function skill(): Promise<{ name: string; description: string; text: strin
         description: front?.groups?.['description'] ?? '',
         text,
     };
+}
+
+/** The tools of the server when everything is allowed. */
+async function offered(): Promise<string[]> {
+    const session = await startMcpSession(join(tmpdir(), 'mandor-skill-no-app-data'), {
+        allow: { execute: true, secretsEnv: true, scripts: true },
+    });
+    const { tools } = await session.client.listTools();
+
+    await session.close();
+
+    return tools.map(({ name }) => name);
 }
 
 async function reference(name: string): Promise<string> {
@@ -48,14 +90,23 @@ describe('the skill an agent learns mandor from', () => {
     /** A tool the skill never names is one an agent does not know it has. */
     it('names every tool the server offers when everything is allowed', async () => {
         const { text } = await skill();
-        const session = await startMcpSession(join(tmpdir(), 'mandor-skill-no-app-data'), {
-            allow: { execute: true, secretsEnv: true, scripts: true },
-        });
-        const { tools } = await session.client.listTools();
 
-        await session.close();
+        expect((await offered()).filter((name) => !text.includes(`\`${name}\``))).toEqual([]);
+    });
 
-        expect(tools.map(({ name }) => name).filter((name) => !text.includes(name))).toEqual([]);
+    /** A tool the skill makes up is a call that fails. Every tool has a `_`, as no field does. */
+    it('names no tool the server does not have', async () => {
+        const files = await readdir(join(SKILL_DIR, 'references'));
+        const texts = await Promise.all(files.map(reference));
+        const written = [(await skill()).text, ...texts].join('\n');
+        const named = written.matchAll(/(?:`|```json )(?<name>[a-z]+(?:_[a-z]+)+)\b/gu);
+        const tools = new Set(await offered());
+
+        expect(
+            [...named]
+                .map(({ groups }) => groups?.['name'] ?? '')
+                .filter((name) => !tools.has(name)),
+        ).toEqual([]);
     });
 
     it('teaches the commands of the CLI, and each flag of the server', async () => {
@@ -73,6 +124,41 @@ describe('the skill an agent learns mandor from', () => {
         );
     });
 
+    /** A flag the reference leaves out is one an agent without the server does not know it has. */
+    it.each(Object.entries(USAGES))(
+        'teaches the command %s, with every flag its help has',
+        async (command, usage) => {
+            const text = `${await reference('cli.md')}\n${(await skill()).text}`;
+
+            expect(text).toContain(`mandor ${command}`);
+            expect(flagsOf(usage).filter((flag) => !text.includes(flag))).toEqual([]);
+        },
+    );
+
+    it('names every command of the program in the reference of the CLI', () => {
+        const commands = MAIN_USAGE.slice(0, MAIN_USAGE.indexOf('Options:'));
+        const listed = [...commands.matchAll(/^ {2}(?<name>[a-z]+) .{3,}/gmu)].map(
+            ({ groups }) => groups?.['name'] ?? '',
+        );
+
+        expect(listed.sort()).toEqual(Object.keys(USAGES).sort());
+    });
+
+    /** An example with a flag its command does not take is a call that fails. */
+    it('shows only commands, with flags their own help has', async () => {
+        const shown = blocksOf(await reference('cli.md'), 'sh')
+            .flatMap((block) => block.split('\n'))
+            .filter((line) => line.startsWith('mandor '));
+        const wrong = shown.filter((line) => {
+            const usage = USAGES[line.split(' ')[1] ?? ''];
+
+            return usage === undefined || flagsOf(line).some((flag) => !usage.includes(flag));
+        });
+
+        expect(shown.length).toBeGreaterThan(15);
+        expect(wrong).toEqual([]);
+    });
+
     /** A pass that nothing checked is not one an agent may report as checked: the skill says so. */
     it('teaches what a verdict means, and what to ask when that is not enough', async () => {
         const { text } = await skill();
@@ -86,6 +172,23 @@ describe('the skill an agent learns mandor from', () => {
                 'totals.unverified',
                 'skippedScripts',
             ].filter((each) => !text.includes(each)),
+        ).toEqual([]);
+    });
+
+    /** Left unsaid, a contract says the client sends what the server does, and keeps the tests. */
+    it('teaches who sends a message, and how to leave some out of an export', async () => {
+        const realtime = await reference('realtime.md');
+        const delivered = await reference('import-export.md');
+
+        expect(
+            ['"direction": "incoming"', 'action: send', '"tags": ["check"]'].filter(
+                (each) => !realtime.includes(each),
+            ),
+        ).toEqual([]);
+        expect(
+            ['"excludeTags": ["check"]', '"id": "<id of', '`tags`'].filter(
+                (each) => !delivered.includes(each),
+            ),
         ).toEqual([]);
     });
 

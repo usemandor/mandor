@@ -21,8 +21,8 @@ import { CollectionRow } from './CollectionRow.js';
 /** A workspace nobody folded anything in, shared so the selector keeps answering the same thing. */
 const NOTHING_FOLDED: string[] = [];
 
-/** The same for a workspace where nobody closed the examples of any item. */
-const NOTHING_CLOSED: string[] = [];
+/** The same for a workspace where nobody opened the examples of any item. */
+const NOTHING_OPEN: string[] = [];
 
 type CollectionTreeProps = { workspaceId: string };
 
@@ -43,12 +43,12 @@ export function CollectionTree({ workspaceId }: CollectionTreeProps) {
         collectionStore,
         (state) => state.folded[workspaceId] ?? NOTHING_FOLDED,
     );
-    const closed = useStore(
+    const open = useStore(
         collectionStore,
-        (state) => state.examplesClosed[workspaceId] ?? NOTHING_CLOSED,
+        (state) => state.examplesOpen[workspaceId] ?? NOTHING_OPEN,
     );
     const selected = useStore(collectionStore, (state) => state.selected);
-    const rows = collectionRows(nodes, folded, closed);
+    const rows = collectionRows(nodes, folded, open);
     const revealed = useRevealedLine(workspaceId);
     const followed = useFollowedLine(workspaceId);
 

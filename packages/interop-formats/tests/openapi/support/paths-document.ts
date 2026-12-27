@@ -13,10 +13,15 @@ export function httpOf(overrides: Partial<InteropHttpOperation> = {}): InteropHt
     };
 }
 
-/** One operation of the model as the tests want it, ready for one field to change. */
+/**
+ * One operation of the model as the tests want it, ready for one field to change. It is called by
+ * its route, the one name a document says of itself.
+ */
 export function operationOf(overrides: Partial<InteropOperation> = {}): InteropOperation {
+    const { method, path } = overrides.http ?? httpOf();
+
     return {
-        name: 'listaMascotas',
+        name: `${method} ${path}`,
         channel: '/pets',
         direction: 'outgoing',
         security: [],

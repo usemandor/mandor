@@ -285,9 +285,7 @@ describe('what the tree does to the examples of a request', () => {
                 name: 'New example',
                 status: '200',
             });
-            expect(collectionStore.getState().examplesClosed['local'] ?? []).not.toContain(
-                'crear-pedido',
-            );
+            expect(collectionStore.getState().examplesOpen['local']).toContain('crear-pedido');
             expect(
                 shellStore.getState().resources[
                     exampleResource('Local', 'local', 'crear-pedido', 'New example')

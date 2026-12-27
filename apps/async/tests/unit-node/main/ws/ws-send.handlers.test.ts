@@ -20,11 +20,8 @@ import {
     spyWindow,
     type WindowSpy,
 } from '@mandor/host/testing';
-import type {
-    SocketManager,
-    SocketManagerEvents,
-    SocketSendRequest,
-} from '../../../../src/main/ws/socket-manager.js';
+import type { SocketManager, SocketManagerEvents } from '../../../../src/main/ws/socket-manager.js';
+import type { SocketSendRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
 
 let ipc: IpcSpy;

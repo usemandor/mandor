@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { CONNECTION_MAXIMA } from '@mandor/schema';
+import { CONNECTION_MAXIMA, type ResolvedRetry } from '@mandor/schema';
 import {
     NumberInput,
     SettingDependents,
@@ -8,7 +8,6 @@ import {
     type SettingsEditing,
 } from '@mandor/ui';
 
-import type { ResolvedRetry } from '../../lib/connection-settings.js';
 import { useRetryWaits } from '../../useRetryWaits.js';
 
 type RetryRowsProps = {

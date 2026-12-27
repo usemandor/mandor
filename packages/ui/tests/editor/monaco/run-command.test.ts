@@ -1,3 +1,4 @@
+import { within } from '@testing-library/react';
 import { editor } from 'monaco-editor/editor/editor.api.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,6 +35,33 @@ describe('laying out the text of an editor', () => {
 
         await expect(runCommand(shown, 'format')).resolves.toBe(true);
         expect(shown.getValue()).toBe('{\n    "n": {{count}}, // c\n    "s": "{{name}}"\n}');
+    });
+
+    /** A schema has a language of its own, with its own services, and is laid out all the same. */
+    it('lays out the text of a schema', async () => {
+        const shown = mounted('{"type":"object","properties":{"id":{"type":"string"}}}', 'json');
+
+        await expect(runCommand(shown, 'format')).resolves.toBe(true);
+        expect(shown.getValue()).toBe(
+            '{\n    "type": "object",\n    "properties": {\n        "id": {\n            "type": "string"\n        }\n    }\n}',
+        );
+    });
+
+    it('lays out with the key every code editor answers to', async () => {
+        const shown = mounted('{"a":1}', 'json');
+
+        const key = { altKey: true, code: 'KeyF', key: 'F', keyCode: 70, shiftKey: true };
+
+        shown.focus();
+        within(shown.getContainerDomNode())
+            .getByRole('textbox')
+            .dispatchEvent(
+                new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...key }),
+            );
+
+        await vi.waitFor(() => {
+            expect(shown.getValue()).toBe('{\n    "a": 1\n}');
+        });
     });
 
     it('takes the whole layout back in one undo', async () => {

@@ -22,6 +22,8 @@ export type RequestItem<B = RequestBody> = {
     body: B;
     /** The JSON Schema the body promises, as text, copied whole from the document it came from. */
     bodySchema?: string | undefined;
+    /** Whether the body may be left out, as its document said. Absent: a body sent is required. */
+    bodyRequired?: boolean | undefined;
     /** The responses the document shows for this request, each with the schema of its answer. */
     examples: RequestExample<B>[];
     /** What this request decided for its send; the rest follows the defaults of the app. */
@@ -38,4 +40,4 @@ export type RequestItem<B = RequestBody> = {
 };
 
 /** What every item that leaves over HTTP holds, whatever its kind: all but how it says what it sends. */
-export type SendableBase = Omit<RequestItem, 'method' | 'body' | 'bodySchema'>;
+export type SendableBase = Omit<RequestItem, 'method' | 'body' | 'bodySchema' | 'bodyRequired'>;

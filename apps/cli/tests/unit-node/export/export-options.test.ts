@@ -41,6 +41,8 @@ describe('the options of mandor export', () => {
             docs: [],
             connections: [],
             without: [],
+            variables: 'keep',
+            jsonDocument: false,
             help: false,
         });
     });
@@ -152,6 +154,29 @@ describe('the options of mandor export', () => {
     it('needs no format to print its help', () => {
         expect(exportOptions(['--help'])).toMatchObject({ help: true, format: '' });
         expect(exportOptions(['-h']).help).toBe(true);
+    });
+
+    it('keeps the variables as written unless asked to resolve them, and takes JSON', () => {
+        const plain = exportOptions(['Payments', '--format', 'openapi']);
+        const asked = exportOptions([
+            'Payments',
+            '--format',
+            'openapi',
+            '--variables',
+            'resolve',
+            '--json-document',
+        ]);
+
+        expect([plain.variables, plain.jsonDocument]).toEqual(['keep', false]);
+        expect([asked.variables, asked.jsonDocument]).toEqual(['resolve', true]);
+    });
+
+    it('refuses a word of --variables that is none, and JSON into a YAML file', () => {
+        const run = (...args: string[]) =>
+            exportOptions(['Payments', '--format', 'openapi', ...args]);
+
+        expect(() => run('--variables', 'fill')).toThrow('--variables takes keep or resolve');
+        expect(() => run('--json-document', '--out', 'api.yaml')).toThrow('name a .json file');
     });
 
     it('takes one address, and no option it does not know', () => {

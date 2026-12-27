@@ -1,7 +1,4 @@
-import type { Environment } from '@mandor/schema';
-
 import type { OutlineLoss } from './outline-kind.js';
-import { serverAddressOf } from './servers-of-environments.js';
 
 /** What a format says of what it writes as a server of the document, which holds an address and little else. */
 export type ServerNotes = {
@@ -11,12 +8,15 @@ export type ServerNotes = {
     noAddress?: OutlineLoss;
 };
 
-/** What the outline says of an environment the format writes as a server: what it keeps, or why it is none. */
+/**
+ * What the outline says of an environment the format writes as a server: what it keeps, or why it
+ * is none. `says` is whether it says an address of the requests, as the servers take it.
+ */
 export function environmentServerNoteOf(
-    environment: Environment,
     { environment: kept, noAddress }: ServerNotes = {},
+    says = false,
 ): { unkept: OutlineLoss[]; reason?: OutlineLoss } {
-    if (serverAddressOf(environment) === undefined && noAddress !== undefined) {
+    if (!says && noAddress !== undefined) {
         return { unkept: [], reason: noAddress };
     }
 

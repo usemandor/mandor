@@ -12,6 +12,7 @@ import { failureOf } from '@mandor/host';
 import { GraphqlPayloadError } from '@mandor/graphql';
 import {
     AuthTokenError,
+    GraphqlConnectionParamsError,
     graphqlPayloadCode,
     NetworkFileError,
     UnsupportedProxyError,
@@ -22,8 +23,6 @@ import {
     SocketOpenError,
     SocketUrlError,
 } from '@mandor/transport-async';
-
-import { GraphqlConnectionParamsError } from './graphql-connection-params-error.js';
 
 /** The failures with a code of their own: the interface says why, not just that. */
 const SAID_BY_HOST = [AuthTokenError, NetworkFileError, UnsupportedProxyError];

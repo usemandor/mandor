@@ -10,9 +10,9 @@ import {
     type Channel,
 } from '@mandor/ipc';
 import { historySummaryOf } from '@mandor/schema';
+import { deleteHistory } from '@mandor/runner';
 import { readHistoryEntry, shapeHistory } from '@mandor/store-fs';
 
-import { deleteHistory } from './delete-history.js';
 import type { HistoryRetention } from './history-retention.js';
 
 const CHANNEL_LIST: Channel[] = [

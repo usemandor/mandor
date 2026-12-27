@@ -10,6 +10,7 @@ const SKILL_HINT = `Working with an AI agent? The mandor skill teaches it this C
 export const MAIN_USAGE = `Usage: mandor <command> [options]
 
 Commands:
+  init [folder]   Start a repo in a folder, without the app
   run <address>   Run a collection, a folder or a request of Mandor Request
   ls [address]    List the workspaces of this machine, with what each one holds
   import <path>   Import an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document
@@ -17,6 +18,7 @@ Commands:
   validate <file> Check a workspace file of Mandor against the format
   schema [--out]  Print the JSON Schema of the workspace file, for an editor
   mcp             Serve the workspaces of this machine to an agent, over MCP
+  tool [name]     Run a tool of "mandor mcp" from here, or list them
 
 Options:
   -h, --help      Show this help
@@ -47,8 +49,10 @@ What to run:
   --exclude-tags <list>    Leave out the requests with one of these tags
   --bail                   Stop at the first request that does not pass
   --strict                 Fail a request no test checked when it answers 400 or more, with
-                           errors of GraphQL, or with a GraphQL answer too large to check
-                           (default: only a failed test fails it)
+                           errors of GraphQL, or with a GraphQL answer too large to check;
+                           and any request whose answer differs from its example, in
+                           body or Content-Type (default: only a failed test fails it).
+                           What differs is told with and without it
   --no-scripts             Send the requests without running their scripts: no test runs
                            (it cannot go with --strict)
 
@@ -100,7 +104,8 @@ Exit codes:
        and the report counts it as not verified
   1    a request or a test failed, or a file under the address could not be read; with
        --strict, also a request no test checked that answered 400 or more, with errors
-       of GraphQL, or with a GraphQL answer too large to check for errors
+       of GraphQL, or with a GraphQL answer too large to check for errors, and an answer
+       that differs from its example
   2    the command is written wrong, or the address matches nothing, more than one thing, or
        nothing a run sends
   130  the run was cut with Ctrl+C, a SIGTERM or a closed terminal
@@ -233,15 +238,21 @@ overwritten. In an origin of Mandor each change is saved in its history, and Man
 when it syncs; the server never sends anything. The value of a secret variable never reaches
 the agent.
 
-Nothing is sent to the network unless you allow it. With --allow-execute the agent can send a
-request and run a collection, to the url written in each item. A secret has a value only with
---allow-secrets-env, from MANDOR_VAR_<NAME> in the environment of the server, and the agent can
-then send it to any url it writes in a request. Scripts run only with --allow-scripts.
+Nothing is sent to the network unless you allow it. --permission says how far, from the least:
+  write         files only; what a server started with none of these does
+  send          also sends requests, runs collections and tests connections, to the url
+                written in each item
+  test          also runs the scripts of what it sends, their tests included
+  test-secrets  also gives each secret its value, from MANDOR_VAR_<NAME> in the environment of
+                the server: the agent can then send it to any url it writes in a request
+The --allow-* flags say the same one at a time.
 
 Options:
   --origin <name>       Serve only the origin with this name
   --repo <dir>          Serve the repo in this folder instead of the origins of this machine;
                         repeatable. Nothing is committed there
+  --permission <value>  write, send, test or test-secrets; written without any --allow-*
+  --app <name>          request or realtime: offer only the tools of that app and the shared ones
   --allow-execute       Let the agent send requests and run collections
   --allow-secrets-env   Read MANDOR_VAR_* when sending, secrets included; needs --allow-execute
   --allow-scripts       Run the scripts of what is sent; needs --allow-execute

@@ -32,6 +32,7 @@ describe('the keys a sendable item writes', () => {
             'settings',
             'description',
             'scripts',
+            'auth',
         ]);
         expect(body).toMatchObject({
             url: '{{baseUrl}}/graphql',

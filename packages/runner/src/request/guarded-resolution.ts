@@ -8,6 +8,7 @@ import {
 } from '@mandor/vars';
 
 import { type EnvironmentScope, variableScopeOf } from '../environment/environment-scope.js';
+import { namesDestination } from '../environment/named-destination.js';
 import { markedSecretValues } from '../secret/session-secrets.js';
 import { wroteAny, type AppliedEffects, type WrittenParts } from './apply-script-effects.js';
 import { resolvedText } from './request-templates.js';
@@ -178,14 +179,18 @@ export function guardedResolution(
     const keys = writtenKeys(guard.applied, sent);
     const fieldsOff = (field: string): boolean => keys.has(field);
     const first = resolveTemplates(templates, scope, { secretsOff: fieldsOff });
-    const { influenced, destinationMoved } = scriptGuard({
+    const final = resolvedText(first.values, 'url');
+    const judged = scriptGuard({
         base: resolveText(guard.base.url, base).text,
-        final: resolvedText(first.values, 'url'),
+        final,
         wroteHost: guard.applied.wroteHost,
         hostMoved: hostMoved(sent, base, scope),
         written,
         used: first.used,
     });
+    const { influenced } = judged;
+    const destinationMoved =
+        judged.destinationMoved || !namesDestination(guard.scope, guard.base.url, final);
     const resolved = destinationMoved
         ? resolveTemplates(templates, scope, { secretsOff: () => true })
         : first;
@@ -201,17 +206,21 @@ export function guardedResolution(
     return { resolved, verdict, secrets: secretsOf(guard, resolved, carrying) };
 }
 
-/** The verdict a send carries to the wire; the lines of an auth that carries a secret count too. */
+/**
+ * The verdict a send carries to the wire; the lines of an auth that carries a secret count too,
+ * and so do the names an auth left as written.
+ */
 export function guardedRequest(
     guarded: GuardedTemplates,
     authHeaders: readonly string[],
+    authWithheld: readonly string[] = [],
 ): GuardedRequest {
     const { influenced, destinationMoved, withheld } = guarded.verdict;
 
     return {
         influenced,
         destinationMoved,
-        withheld,
+        withheld: [...new Set([...withheld, ...authWithheld])],
         ...guarded.secrets,
         headers: [...guarded.secrets.headers, ...authHeaders],
     };

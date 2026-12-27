@@ -7,7 +7,7 @@ this machine: the document of a format, as the window writes it. An address that
 workspace exports all of it, with its connections, environments and docs; one that names a
 collection, a folder or a request exports that, and an openapi lists its environments as servers.
 The document goes to stdout and what is told goes to stderr, so it can be piped; --out writes it
-to a file instead.
+to a file instead. What does not fit in the format is named there, with why.
 
 The address names things as in "mandor run": by the names the app shows, joined with "/", as in
 "Payments/Orders". "mandor ls" prints every name and id.
@@ -31,10 +31,16 @@ How it is tailored, for a delivery to somebody else:
                            (repeatable)
   --without <list>         Leave out parts, separated by commas, of: scripts, examples, docs,
                            environments, variables
+  --variables keep|resolve What becomes of a {{name}}: keep (default) leaves it as written, and
+                           declares it in the servers; resolve writes its value, of the first
+                           --env or else of the default environment. A secret, or a variable
+                           that is off or defined nowhere, stays as {{name}} and is told
 
 Where it goes:
   --out <path>             Write to this file; or into this folder, when it is one that is there
-                           or the format writes several files (bruno does). "-" is stdout
+                           or the format writes several files (bruno does). "-" is stdout.
+                           An openapi or an asyncapi is JSON into a .json file, YAML otherwise
+  --json-document          Write the openapi or the asyncapi as JSON, to stdout too
   --check                  Write nothing: compare the document with what --out holds, byte by
                            byte, and exit 1 naming each file that is missing or differs
 

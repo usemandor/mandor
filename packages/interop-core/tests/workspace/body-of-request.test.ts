@@ -62,9 +62,15 @@ describe('the body of a request as the content the document speaks', () => {
     ] as const)(
         'writes a %s body as the content its type speaks',
         (_type, body, contentType, value) => {
-            expect(bodyOf(body)).toMatchObject({ contentType, value, required: false });
+            expect(bodyOf(body)).toMatchObject({ contentType, value, required: true });
         },
     );
+
+    it('keeps a body optional when the request says so', () => {
+        const body = { type: 'json', content: '{}' };
+
+        expect(bodyOf(body, { bodyRequired: false })?.required).toBe(false);
+    });
 
     it('writes the operation of a GraphQL request as the JSON it leaves as', () => {
         const base = parseRequestItem(requestItem());
@@ -82,7 +88,7 @@ describe('the body of a request as the content the document speaks', () => {
         expect(requestBodyOf(graphql)).toMatchObject({
             contentType: 'application/json',
             value: '{\n  "query": "query { pets }",\n  "variables": {\n    "x": 1\n  },\n  "operationName": "pets"\n}',
-            required: false,
+            required: true,
         });
     });
 
@@ -104,5 +110,26 @@ describe('the body of a request as the content the document speaks', () => {
 
     it('says nothing of a body the request does not have', () => {
         expect(bodyOf({ type: 'none' })).toBeUndefined();
+    });
+});
+
+describe('the variables of a query that are JSON only once resolved', () => {
+    it('stay as written rather than leave empty', () => {
+        const written = requestBodyOf({
+            name: 'Q',
+            method: 'POST',
+            url: '/graphql',
+            query: [],
+            headers: [],
+            pathParams: [],
+            body: { type: 'graphql', query: '{a}', variables: '{"n": {{n}}}' },
+            examples: [],
+            settings: {},
+        });
+
+        expect(JSON.parse(written?.value ?? '')).toEqual({
+            query: '{a}',
+            variables: '{"n": {{n}}}',
+        });
     });
 });

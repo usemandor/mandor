@@ -48,6 +48,15 @@ describe('what an OpenAPI import leans on above its requests (scopeRulesOf)', ()
         expect(scopeRulesOf('collection').base(documentOf())).toBe('');
     });
 
+    it('keeps the url Mandor wrote for an operation with a server of its own, in a workspace', () => {
+        const own = server('https://{region}.files.test/', { region: { default: 'eu' } });
+        const written = { ...own, extras: { 'x-mandor-url': '{{filesUrl}}' } };
+
+        expect(scopeRulesOf('workspace').ownBase(written)).toBe('{{filesUrl}}');
+        expect(scopeRulesOf('workspace').ownBase(own)).toBe('https://eu.files.test');
+        expect(scopeRulesOf('collection').ownBase(written)).toBe('https://eu.files.test');
+    });
+
     it('lets a request of the workspace inherit the scheme the workspace file carries', () => {
         const document = documentOf({ security: { bearerAuth: BEARER } });
 

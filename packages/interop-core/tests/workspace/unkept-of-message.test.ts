@@ -64,22 +64,6 @@ describe('what a format loses of a message of either transport', () => {
     });
 });
 
-describe('what a format that names a message by its address loses', () => {
-    const named = 'messageNamedByAddress';
-
-    it('is the name of one that travels on another channel', () => {
-        expect(webSocket({ channel: 'pedidos' }, { named })).toEqual([named]);
-        expect(webSocket({ channel: 'Saluda' }, { named })).toEqual([]);
-        expect(webSocket({ payload: 'a' }, { named })).toEqual([]);
-    });
-
-    it('is the name of one emitted as another event', () => {
-        expect(socketIo({ event: 'saludar' }, { named })).toEqual([named]);
-        expect(socketIo({ event: 'Saluda' }, { named })).toEqual([]);
-        expect(socketIo({ payload: 'a' }, { named })).toEqual([]);
-    });
-});
-
 describe('what a format loses of a message that waits for an answer', () => {
     const expectAck = { enabled: false, timeoutMs: 1 };
 

@@ -61,6 +61,20 @@ describe('committing paths that are no longer on disk', () => {
         expect(await run(['status', '--porcelain'], root)).toBe('');
     });
 
+    /** A commit of many files is staged in parts first: by then git holds none of them. */
+    it('commits a removal that is in the index already, a folder gone whole too', async () => {
+        await mkdir(join(root, 'old'));
+        await writeFile(join(root, 'old', 'inside.yaml'), 'name: dentro\n', 'utf8');
+        await writeFile(join(root, 'gone.yaml'), 'name: fuera\n', 'utf8');
+        await commitAll(root, 'add items');
+        await run(['rm', '-r', '-q', '--', 'gone.yaml', 'old'], root);
+
+        await expect(
+            commitPaths(root, ['gone.yaml', 'old', 'never-was.yaml'], 'delete items'),
+        ).resolves.toBe(true);
+        expect(await run(['status', '--porcelain'], root)).toBe('');
+    });
+
     it('makes no commit of a path git never knew, and asks nothing when all are there', async () => {
         await expect(commitPaths(root, ['never-was.yaml'], 'delete item')).resolves.toBe(false);
 

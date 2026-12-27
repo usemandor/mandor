@@ -47,6 +47,11 @@ async function globalsSpot(place: ImportedSecretsPlace): Promise<Spot> {
     };
 }
 
+/** What someone wrote by hand into a secret of the file is there only: the rewrite blanks it. */
+function typedIn(variables: readonly Variable[]): Variable[] {
+    return variables.filter((variable) => variable.secret && variable.value !== '');
+}
+
 /** The two places a secret keeps its mark: anywhere else it entered blank. */
 const SPOTS: Partial<Record<ResourcePlace, SpotOf>> = {
     environment: environmentSpot,
@@ -54,26 +59,27 @@ const SPOTS: Partial<Record<ResourcePlace, SpotOf>> = {
 };
 
 /**
- * What runs before an entry is written: the values it holds go to the store of the system, and the
- * file comes after, without them. A name the place already has keeps what it has, as its writer
- * keeps it, so an import never replaces a value the person filled in.
+ * What runs before an entry is written: the values it holds, and those typed by hand into the file
+ * it writes over, go to the store of the system, and the file comes after, without them. A store
+ * that refuses fails the entry. A name the place already has keeps what it has, as its writer keeps
+ * it, so an import never replaces a value the person filled in.
  */
 export function importedSecretsKeeper(
     held: HeldSecrets,
     place: ImportedSecretsPlace,
 ): (entry: ImportPlanEntry) => Promise<void> {
     return async (entry) => {
-        const secrets = entry.resource === null ? [] : heldOf(held, entry.resource);
         const spotOf = SPOTS[entry.place];
 
-        if (secrets.length === 0 || spotOf === undefined) {
+        if (spotOf === undefined) {
             return;
         }
 
+        const brought = entry.resource === null ? [] : heldOf(held, entry.resource);
         const { keyOf, known } = await spotOf(place, entry);
         const names = new Set(known.map((variable) => variable.name));
         const keep = keepSecretsAt({ userDataDir: place.userDataDir, root: place.root, keyOf });
 
-        await keep(secrets.filter((secret) => !names.has(secret.name)));
+        await keep([...typedIn(known), ...brought.filter((secret) => !names.has(secret.name))]);
     };
 }

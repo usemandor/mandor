@@ -7,6 +7,7 @@ import { PUBLISHED_CONTRACT_REVISIONS } from '../../packages/schema/src/bundle/b
 import { appPaths } from './app-paths.mjs';
 import { refuseUnpublishedContract, revisionWrittenAt } from './release-contract.mjs';
 import { bumpOf, changesOf, releaseNotes } from './release-changes.mjs';
+import { pluginStatedIn, refuseStalePlugin } from './release-plugin.mjs';
 import { appNamed, compareVersions, previousTag, releaseOf } from './release-tag.mjs';
 
 /** A version a person forces on a beta: the three numbers, with no prerelease of its own. */
@@ -150,8 +151,10 @@ const PLANS = { beta: planBeta, stable: planStable };
  * `contract`, `writtenAt(sha)` the revision of the contract the build of a commit writes, none
  * from before there was one, and the revisions that are published. The commit is the one the
  * release builds: a stable builds its beta's, whatever `main` writes since.
+ *
+ * `plugin`, for an app that has one, is the manifest of `main`: it states the version released.
  */
-export function planRelease({ channel, contract, ...input }) {
+export function planRelease({ channel, contract, plugin, ...input }) {
     if (!Object.hasOwn(PLANS, channel)) {
         throw new Error(`"${channel}" is no channel: it is beta or stable.`);
     }
@@ -162,6 +165,7 @@ export function planRelease({ channel, contract, ...input }) {
         written: contract.writtenAt(plan.sha),
         published: contract.published,
     });
+    refuseStalePlugin(plugin, plan.version);
 
     return plan;
 }
@@ -237,6 +241,7 @@ function main([name = '', channel = '', forced = '', notesFile = 'release-notes.
         changesBetween,
         workflowsBetween: gitWorkflowsBetween,
         contract: { writtenAt: revisionWrittenAt, published: PUBLISHED_CONTRACT_REVISIONS },
+        plugin: app.plugin === undefined ? undefined : pluginStatedIn(app.plugin),
     });
     const repository = process.env['GITHUB_REPOSITORY'] ?? 'usemandor/mandor';
     const server = process.env['GITHUB_SERVER_URL'] ?? 'https://github.com';

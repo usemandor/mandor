@@ -4,7 +4,8 @@ import { pathToFileURL } from 'node:url';
 
 import { initRepo as initGitRepo } from '@mandor/git';
 import { CHANNELS, type OpenedOrigin, type Result } from '@mandor/ipc';
-import type { Origin } from '@mandor/schema';
+import { createOrigin, type Origin } from '@mandor/schema';
+import { rememberOrigin } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bindRuntimeWindow } from '../../src/origin/origin-runtime.js';
@@ -116,6 +117,31 @@ describe('emptying an origin from the renderer', () => {
             channel: CHANNELS.repoChanged,
             message: { changes: [{ area: 'repo' }] },
         });
+    });
+
+    /** An agent adds origins from its own process, and writes the list the app reads. */
+    it('tells the window about an origin another process adds', async () => {
+        const sent: unknown[] = [];
+        const unbind = bindRuntimeWindow({
+            isDestroyed: () => false,
+            webContents: { send: (channel, message) => sent.push({ channel, message }) },
+        });
+
+        const url = 'https://example.invalid/agent.git';
+        const added = createOrigin({ id: 'agent', name: 'Agent', url });
+
+        await rememberOrigin(fixture.userData, { ...added, root: join(fixture.base, 'agent') });
+
+        await vi.waitFor(
+            () => {
+                expect(sent).toContainEqual({
+                    channel: CHANNELS.repoChanged,
+                    message: { changes: [{ area: 'origins' }] },
+                });
+            },
+            { interval: 20, timeout: 5000 },
+        );
+        unbind();
     });
 
     it('commits the emptying in the act, with a clean tree behind it', async () => {

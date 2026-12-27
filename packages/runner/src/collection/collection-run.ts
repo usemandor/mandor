@@ -7,6 +7,7 @@ import {
 } from '@mandor/schema';
 import { z } from 'zod';
 
+import { responseContractSchema } from '../request/response-contract.js';
 import { STEP_FAILURES } from './step-verdict.js';
 
 /** Why a request of a run did not answer, or what ended the scripts of its answer. */
@@ -39,8 +40,12 @@ export const collectionRunStepSchema = z
         failure: z.enum(STEP_FAILURES).nullable(),
         /** The operation a GraphQL request ran, as its history names it; absent for any other request. */
         operationName: z.string().optional(),
+        /** The answer against what the request documents; only in a run asked to check it. */
+        contract: responseContractSchema.optional(),
         /** The run sent without scripts, so no test of it ran. */
         scriptsSkipped: z.boolean(),
+        /** The secrets that went as `{{name}}`, by their names; absent when none did. */
+        secretsWithheld: z.array(z.string()).optional(),
         /** It has no failure: the verdict a terminal, a JSON, a JUnit and an agent all tell. */
         passed: z.boolean(),
     })
@@ -71,6 +76,8 @@ export const collectionRunSchema = z
                  * nothing but having been sent.
                  */
                 unverified: z.number().int().nonnegative(),
+                /** The answers that differ from what is documented; only in a run that checks it. */
+                differs: z.number().int().nonnegative().optional(),
             })
             .strict(),
         /** In whole milliseconds: a fraction of one is noise a report only carries. */

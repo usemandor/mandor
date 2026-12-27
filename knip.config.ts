@@ -20,8 +20,9 @@ const config: KnipConfig = {
                 'site/**',
             ],
             // `tools/vitest/electron.ts` stands in for the binary, which the test only asks to be empty.
-            // `vitest.config.ts` asks Node for the file of `graphql`, which no import says.
-            ignoreDependencies: ['electron', 'graphql'],
+            // `vitest.config.ts` asks Node for the file of `graphql`, and
+            // `tools/workspace/library-files.mjs` for that of `punycode`, which no import says.
+            ignoreDependencies: ['electron', 'graphql', 'punycode'],
         },
         'packages/transport-async': {
             // An npm override puts it in place of a package: only node_modules reaches it.

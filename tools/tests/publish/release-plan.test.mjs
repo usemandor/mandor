@@ -43,6 +43,43 @@ function plan(channel, commits, forced = '', contract = PUBLISHED) {
     return planRelease({ channel, app, forced, contract, ...historyOf(commits) });
 }
 
+describe('the plugin of an agent', () => {
+    const cli = appNamed('cli');
+    const history = historyOf([{ sha: 'a', subject: 'feat: publica el código (#1)' }]);
+
+    function planned(stated) {
+        const plugin = { file: cli.plugin, version: stated };
+
+        return planRelease({
+            channel: 'beta',
+            app: cli,
+            forced: '',
+            contract: PUBLISHED,
+            plugin,
+            ...history,
+        });
+    }
+
+    it('goes out when it states the version of the release', () => {
+        expect(planned('0.1.0-beta.1').version).toBe('0.1.0-beta.1');
+    });
+
+    /** Claude Code keeps a person on the version stated: unchanged, they would get nothing new. */
+    it('stops the release when it states another, and says what to set and where', () => {
+        expect(() => planned('0.0.9')).toThrow(
+            /plugins\/mandor\/\.claude-plugin\/plugin\.json states version 0\.0\.9.*set it to 0\.1\.0-beta\.1 in a pull request/u,
+        );
+    });
+
+    /** The apps ship no plugin, so nothing of theirs waits for one. */
+    it('is stated by the CLI alone', () => {
+        expect([appNamed('request').plugin, appNamed('realtime').plugin]).toEqual([
+            undefined,
+            undefined,
+        ]);
+    });
+});
+
 describe('a beta', () => {
     it('is the first beta of a minor when a feature came since the start', () => {
         const planned = plan('beta', [

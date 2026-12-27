@@ -1,4 +1,4 @@
-import { collectionItemFields, parseCollectionItem } from '@mandor/schema';
+import { collectionItemFields, effectiveItemKind, parseCollectionItem } from '@mandor/schema';
 import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -8,13 +8,16 @@ import { addressTargets } from '../address/address-targets.js';
 import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
+import { itemFieldNames } from './item-field-names.js';
+import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { findNode } from './node-place.js';
+import { FIELDS_DESCRIPTION, pickedFields } from './picked-fields.js';
 import { servedWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
-const LIST_INPUT = z.object({
+const LIST_INPUT = toolArguments({
     workspace: z
         .string()
         .optional()
@@ -65,7 +68,19 @@ async function items(context: McpContext, input: ListInput): Promise<CallToolRes
     return jsonResult({ origins: listingOf(targets), ...unreadableField(unreadable) });
 }
 
-async function item(context: McpContext, id: string): Promise<CallToolResult> {
+const GET_INPUT = toolArguments({
+    id: z
+        .string()
+        .describe(
+            'The id of a request, message or GraphQL operation, as list_items gives it: not a folder, which get_folder reads.',
+        ),
+    fields: z.array(z.string()).optional().describe(FIELDS_DESCRIPTION),
+});
+
+async function item(
+    context: McpContext,
+    { id, fields }: z.infer<typeof GET_INPUT>,
+): Promise<CallToolResult> {
     const { found, path } = await findNode(context, id);
     const file = itemFile(found.repo.root, found.workspace.id, path);
 
@@ -79,7 +94,10 @@ async function item(context: McpContext, id: string): Promise<CallToolResult> {
 
     const { value, hash } = await readHashed(file, parseCollectionItem);
 
-    return jsonResult({ id, hash, item: collectionItemFields(value) });
+    const valid = itemFieldNames(effectiveItemKind(value.kind, value.body));
+    const held = collectionItemFields(value);
+
+    return jsonResult({ id, hash, item: pickedFields(held, fields, valid) });
 }
 
 /** The tools that read the collections of a workspace: its tree, and one item whole. */
@@ -89,7 +107,7 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
         {
             title: 'List collections and items',
             description:
-                'The tree of collections, folders and items (requests in Request, messages and GraphQL operations in Realtime) by origin and workspace. Each node has the id the other tools take; an item has its kind and method mark.',
+                'The tree of collections, folders and items (requests in Request, messages and GraphQL operations in Realtime) by origin and workspace. Each node has the id the other tools take; an item has its kind and method mark, and `direction: "incoming"` when it is a message the server sends.',
             inputSchema: LIST_INPUT,
             annotations: TOOL_HINTS.read,
         },
@@ -100,10 +118,10 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
         {
             title: 'Read an item',
             description:
-                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change.',
-            inputSchema: z.object({ id: z.string().describe('The id list_items gives.') }),
+                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`.',
+            inputSchema: GET_INPUT,
             annotations: TOOL_HINTS.read,
         },
-        ({ id }) => item(context, id),
+        (input) => item(context, input),
     );
 }

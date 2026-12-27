@@ -8,6 +8,7 @@ const SETTINGS = { variables: [], headers: [] };
 
 const RULES: OutlineRules = {
     left: new Map(),
+    unnamed: new Map(),
     unkept: { collection: {}, folder: { folders: 'foldersFlattened' } },
     unwritten: { message: 'messagesNotHttp' },
 };

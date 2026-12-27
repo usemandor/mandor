@@ -8,6 +8,7 @@ import {
     type InteropPayloadSchema,
     isRecord,
     nameOr,
+    nameSaid,
 } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
@@ -71,7 +72,9 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
  * client sends, and a document that only listens to its server would enter empty without a word.
  */
 function incomingNotesOf(operations: readonly InteropOperation[]): Degradation[] {
-    const incoming = operations.filter(({ direction }) => direction === 'incoming');
+    const incoming = operations.filter(
+        (operation) => operation.direction === 'incoming' && nameSaid(operation) === undefined,
+    );
 
     return incoming.length === 0
         ? []

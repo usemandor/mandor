@@ -1,7 +1,7 @@
 import { scriptNotice, type ChainLog, type ScriptLevel, type SkippedScript } from '@mandor/schema';
 import { SCRIPT_LIMITS, type ScriptRunInput } from '@mandor/script';
 
-import { approvalKey } from './approval-key.js';
+import { approvalKey, trustKey } from './approval-key.js';
 
 /** One script of a chain, where it sits and the visible name of what holds it. */
 export type ChainEntry = {
@@ -42,9 +42,9 @@ async function verdictOf(
 
     const { origin, workspaceId } = place;
     const { level, event, source } = entry;
-    const approved = await approvals.isApproved(
-        approvalKey({ origin, workspaceId, level, event, source }),
-    );
+    const approved =
+        (await approvals.isApproved(trustKey(place))) ||
+        (await approvals.isApproved(approvalKey({ origin, workspaceId, level, event, source })));
 
     return approved ? 'approved' : 'unapproved';
 }
@@ -73,8 +73,8 @@ const SORT: Record<Verdict, (sorting: Sorting, entry: ChainEntry) => void> = {
 
 /**
  * What of a chain runs, in its order: the scripts approved on this machine for their text and
- * their place. The others are skipped and told, and a text over the size a script may have leaves
- * a line instead, with nothing to approve.
+ * their place, or all of them where the person trusts the workspace. The others are skipped and
+ * told, and a text over the size a script may have leaves a line instead, with nothing to approve.
  */
 export async function sortEntries(
     entries: readonly ChainEntry[],

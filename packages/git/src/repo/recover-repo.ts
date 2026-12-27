@@ -1,14 +1,10 @@
-import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { run } from '../git/run.js';
+import { removeStaleLocks } from '../git/stale-locks.js';
 import { ensureRule } from './ensure-rule.js';
 import { PRIVATE_RULE } from './private-dir.js';
-
-/** A lock this old belongs to a git that died holding it: every git Mandor runs ends in seconds. */
-const STALE_LOCK_MS = 60_000;
-
-const LOCK = '.lock';
 
 /** What putting a repo right did that its caller has to finish. */
 export type RepoRecovered = {
@@ -31,30 +27,6 @@ export async function recoverRepo(root: string): Promise<RepoRecovered> {
     await removeStaleLocks(gitDir);
 
     return { mergeAborted: await abortOpenMerge(root, gitDir) };
-}
-
-/** The locks git takes at the top of its directory and for each ref, the old ones removed. */
-async function removeStaleLocks(gitDir: string): Promise<void> {
-    const top = await readdir(gitDir);
-    const refs = await readdir(join(gitDir, 'refs'), { recursive: true });
-    const locks = [...top, ...refs.map((path) => join('refs', path))].filter((path) =>
-        path.endsWith(LOCK),
-    );
-
-    for (const lock of locks) {
-        const file = join(gitDir, lock);
-
-        if (await isStale(file)) {
-            await rm(file, { force: true });
-        }
-    }
-}
-
-/** A lock gone between the listing and the look is a git that just finished: nothing to remove. */
-async function isStale(file: string): Promise<boolean> {
-    const found = await stat(file).catch(() => null);
-
-    return found !== null && Date.now() - found.mtimeMs > STALE_LOCK_MS;
 }
 
 async function abortOpenMerge(root: string, gitDir: string): Promise<boolean> {

@@ -14,6 +14,7 @@ import {
     type ClientTls,
 } from './client-network.js';
 import { credentialsAsHeader } from '../url/url-credentials.js';
+import { cutAfterGoodbye } from './cut-after-goodbye.js';
 import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
@@ -67,10 +68,11 @@ export type DialedSocket = {
     disconnect: () => unknown;
     removeAllListeners: () => unknown;
     /**
-     * Ends an attempt that has not opened where it stands: the request in flight, and the tunnel
-     * to a proxy, are destroyed. `disconnect` alone leaves them to their clock, because the
-     * engine waits for a transport that is still opening before it closes it. An open socket
-     * says its goodbye with `disconnect` and is not aborted.
+     * Cuts the lines of an attempt that has not opened, after `disconnect`: the request in
+     * flight, and the tunnel to a proxy, are destroyed. `disconnect` alone leaves them to their
+     * clock, because the engine waits for a transport that is still opening before it closes
+     * it. An engine that already opened is given time to say goodbye first. An open socket says
+     * its own with `disconnect` and is not aborted.
      */
     abort: () => void;
 };
@@ -101,7 +103,7 @@ const DIALS: Record<SocketIoVersion, Dial> = {
         dropStalledUpgrade(socket.io);
 
         return Object.assign(socket, {
-            abort: dialing.abort,
+            abort: cutAfterGoodbye(socket.io, dialing.abort),
             // The engine exists only once the socket dialled, and hears nothing before this.
             connect: () => {
                 connect();
@@ -207,6 +209,8 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
 
     dropStalledUpgrade(socket.io);
 
+    const abort = cutAfterGoodbye(socket.io, dialing.abort);
+
     socket.onevent = (packet) => {
         const [event, ...args] = packet.data;
 
@@ -246,6 +250,6 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
 
             return socket.removeAllListeners();
         },
-        abort: dialing.abort,
+        abort,
     };
 }

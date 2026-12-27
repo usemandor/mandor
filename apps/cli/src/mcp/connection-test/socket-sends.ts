@@ -1,0 +1,108 @@
+import { randomUUID } from 'node:crypto';
+
+import { type OpenedSocket, resolveWsSend, textContract } from '@mandor/runner';
+import { resolveWsOperation } from '@mandor/runner/ws-operation';
+import { type GraphqlBlock, type MessagePayloadType, resolvedSocketio } from '@mandor/schema';
+import { wireJson } from '@mandor/validate';
+
+import type { Target } from './connection-target.js';
+import type { PlannedSend, SavedFrame } from './planned-sends.js';
+import type { WatchedSocket } from './watched-socket.js';
+
+/** One saved item as it went: whether what left meets its schema, or why it did not leave. */
+export type SentView = {
+    id: string;
+    name: string;
+    contract?: Awaited<ReturnType<typeof textContract>>;
+    error?: string;
+    /** The secrets the item went without: the report says them once, for the whole test. */
+    withheld?: string[] | undefined;
+};
+
+/** The open socket a send goes through. */
+export type Through = { target: Target; socket: WatchedSocket; entry: OpenedSocket };
+
+/** A JSON payload leaves without its comments, as the app sends it; any other as written. */
+const WIRE_OF: Record<MessagePayloadType, (text: string) => string> = {
+    json: wireJson,
+    text: (text) => text,
+    binary: (text) => text,
+};
+
+type Outcome = Pick<SentView, 'contract' | 'withheld'>;
+
+async function sendFrame(
+    { target, socket, entry }: Through,
+    { name, path }: PlannedSend,
+    frame: SavedFrame,
+): Promise<Outcome> {
+    const { place, open, connection, scripts } = target;
+    const json = frame.payloadType === 'json';
+    const schema = json && frame.schema.trim() !== '' ? frame.schema : undefined;
+    const request = await resolveWsSend(
+        place,
+        {
+            connectionId: open.connectionId,
+            workspaceId: open.workspaceId,
+            template: WIRE_OF[frame.payloadType](frame.payload),
+            origin: name,
+            itemPath: path,
+            ...(json ? { asJson: true } : {}),
+            ...(schema === undefined ? {} : { schema }),
+            ...(frame.event === undefined ? {} : { event: frame.event }),
+            ...(frame.expectAck === true
+                ? { expectAck: { timeoutMs: resolvedSocketio(connection).ackTimeoutMs } }
+                : {}),
+        },
+        entry,
+        scripts.scriptVariables,
+    );
+
+    await socket.manager.send(request);
+
+    const { withheld, data } = request;
+
+    return schema === undefined
+        ? { withheld }
+        : { withheld, contract: await textContract(schema, data) };
+}
+
+async function sendOperation(
+    { target, socket, entry }: Through,
+    { name, path }: PlannedSend,
+    block: GraphqlBlock,
+): Promise<Outcome> {
+    const { place, open, scripts } = target;
+    const request = await resolveWsOperation(
+        place,
+        {
+            connectionId: open.connectionId,
+            workspaceId: open.workspaceId,
+            operationId: randomUUID(),
+            block,
+            itemPath: path,
+            origin: name,
+        },
+        entry,
+        scripts.scriptVariables,
+    );
+
+    await socket.manager.startOperation(request);
+
+    return { withheld: request.withheld };
+}
+
+export async function sendPlanned(through: Through, planned: PlannedSend): Promise<SentView> {
+    const { id, name } = planned;
+
+    try {
+        const outcome =
+            'frame' in planned
+                ? await sendFrame(through, planned, planned.frame)
+                : await sendOperation(through, planned, planned.operation);
+
+        return { id, name, ...outcome };
+    } catch (error) {
+        return { id, name, error: error instanceof Error ? error.message : String(error) };
+    }
+}

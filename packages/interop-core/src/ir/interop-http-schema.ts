@@ -9,6 +9,7 @@ import {
     type InteropRequestBody,
     type InteropResponseExample,
 } from './interop-document.js';
+import { interopServerSchema } from './interop-server-schema.js';
 import { interopBodyFieldSchema, interopScriptSchema } from './interop-tree-schema.js';
 
 const line = z.string().regex(/\S/);
@@ -22,6 +23,7 @@ const interopParameterSchema = z
         schema: z.string().optional(),
         enabled: z.boolean().optional(),
         description: z.string().optional(),
+        explode: z.boolean().optional(),
     })
     .strict() satisfies z.ZodType<InteropParameter>;
 
@@ -51,6 +53,8 @@ const interopResponseExampleSchema = z
         status: z.string(),
         contentType: z.string(),
         body: z.string(),
+        description: z.string().optional(),
+        responseDescription: z.string().optional(),
         schema: z.string().optional(),
         headers: z.array(z.tuple([z.string(), z.string()])).optional(),
         cookies: z.array(responseCookieSchema).optional(),
@@ -73,5 +77,6 @@ export const interopHttpOperationSchema = z
         url: line.optional(),
         group: z.array(line).optional(),
         scripts: z.array(interopScriptSchema).optional(),
+        servers: z.array(interopServerSchema).optional(),
     })
     .strict() satisfies z.ZodType<InteropHttpOperation>;

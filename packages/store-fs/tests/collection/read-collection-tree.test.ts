@@ -73,6 +73,21 @@ describe('reading the collection of a workspace', () => {
         });
     });
 
+    /** Absent for the client: the file says nothing then either. */
+    it('says which messages the server sends', async () => {
+        await mountCollection(root, WORKSPACE, {
+            'sala/collection.yaml': 'name: Sala\norder:\n  - welcome\n  - join\n',
+            'sala/welcome.yaml': 'kind: message\nname: Welcome\ndirection: incoming\n',
+            'sala/join.yaml': 'kind: message\nname: Join\n',
+        });
+
+        const { nodes } = await readCollectionTree(root, WORKSPACE);
+        const leaves = nodes.flatMap((node) => (node.kind === 'item' ? [node] : node.children));
+
+        expect(leaves).toMatchObject([{ direction: 'incoming' }, { name: 'Join' }]);
+        expect(leaves[1]).not.toHaveProperty('direction');
+    });
+
     it('carries the method of a request as the mark its row wears', async () => {
         await mountCollection(root, WORKSPACE, {
             'acceso/collection.yaml': 'name: Acceso\norder:\n  - login\n',

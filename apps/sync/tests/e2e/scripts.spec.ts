@@ -73,7 +73,7 @@ async function rewriteOnDisk(from: string, to: string): Promise<void> {
     await expect(editorLines(page, 'event-script').filter({ visible: true })).toContainText(to);
 }
 
-async function switchScripts(on: boolean): Promise<void> {
+async function switchScripts(on: boolean, name = 'Run scripts'): Promise<void> {
     await page.getByRole('button', { exact: true, name: 'Settings' }).click();
 
     // The dialog takes the name of the section it shows: it is the only one open.
@@ -81,7 +81,7 @@ async function switchScripts(on: boolean): Promise<void> {
 
     await dialog.getByRole('option', { name: 'Scripts' }).click();
 
-    const toggle = dialog.getByRole('switch', { name: 'Run scripts' });
+    const toggle = dialog.getByRole('switch', { name });
 
     await toggle.click();
     await expect(toggle).toBeChecked({ checked: on });
@@ -225,4 +225,23 @@ test('switched off, no script runs and the console counts them; on again, they r
     await inConsole(async () => {
         await expect(consolePanel().getByText('marca tres')).toHaveCount(2);
     });
+});
+
+test('a trusted workspace runs what arrives on disk, until the settings take the trust back', async () => {
+    await rewriteOnDisk('marca tres', 'marca cuatro');
+    await page.getByRole('button', { exact: true, name: 'Trust this workspace' }).click();
+    await expect(page.getByText(BAND)).toHaveCount(0);
+
+    // Nobody approved this one: it came after the trust.
+    await rewriteOnDisk('marca cuatro', 'marca cinco');
+    await send();
+    await inConsole(async () => {
+        await expect(consolePanel().getByText('marca cinco')).toHaveCount(1);
+    });
+    await expect(page.getByText(BAND)).toHaveCount(0);
+
+    await switchScripts(false, 'Trust this workspace');
+    await expect(page.getByText(BAND)).toBeVisible();
+    await send();
+    await expect(page.getByText('Sent without 1 unapproved script')).toBeVisible();
 });

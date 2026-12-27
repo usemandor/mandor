@@ -1,4 +1,5 @@
 import type { CliIo } from '../cli/cli-io.js';
+import type { AppName } from '../repos/app-names.js';
 import { knownRepos, type KnownRepo } from '../repos/known-repos.js';
 import { NoOriginError } from '../repos/no-origin-error.js';
 import { type FoundWorkspace, repoWorkspaces } from '../repos/repo-workspaces.js';
@@ -11,6 +12,8 @@ export type McpContext = {
     repos: readonly string[];
     /** The origin written with `--origin`; null serves every one. */
     origin: string | null;
+    /** The only app whose own tools are offered (`--app`); null offers those of both. */
+    app: AppName | null;
     allow: McpAllow;
     /**
      * Aborted once the server stops serving, when the agent closes its end or at the first
@@ -20,14 +23,18 @@ export type McpContext = {
 };
 
 /** What an agent is told while the machine has no origin: only the person can open the app. */
-const NO_ORIGIN_YET =
+export const NO_ORIGIN_YET =
     'Mandor has no origin on this machine yet: ask the person to open Mandor once, then call again.';
 
-async function servedRepos(context: McpContext): Promise<KnownRepo[]> {
+/** The repos served now, of the apps asked for. */
+export async function servedRepos(
+    context: McpContext,
+    apps: readonly AppName[] = ['request', 'realtime'],
+): Promise<KnownRepo[]> {
     try {
         return await knownRepos({
             appData: context.io.appData,
-            apps: ['request', 'realtime'],
+            apps,
             repos: context.repos,
             origin: context.origin,
         });

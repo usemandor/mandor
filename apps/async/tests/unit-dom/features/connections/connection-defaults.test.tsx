@@ -1,6 +1,11 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { SettingsDialog } from '@mandor/prefs';
-import { parseConnection, type Connection } from '@mandor/schema';
+import {
+    type Connection,
+    FACTORY_CONNECTION_DEFAULTS,
+    openOptionsOf,
+    parseConnection,
+} from '@mandor/schema';
 import { TooltipProvider } from '@mandor/ui';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
@@ -13,8 +18,6 @@ import {
     connectionDefaultsStore,
     readConnectionDefaults,
 } from '../../../../src/renderer/features/connections/connection-defaults-store.js';
-import { FACTORY_CONNECTION_DEFAULTS } from '../../../../src/renderer/features/connections/lib/connection-settings.js';
-import { openOptionsOf } from '../../../../src/renderer/features/connections/lib/open-options.js';
 import { ConnectionDefaultsSettings } from '../../../../src/renderer/features/connections/ConnectionDefaultsSettings.js';
 
 afterEach(() => {

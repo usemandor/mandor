@@ -12,5 +12,5 @@ import { irToDocument } from './interop-to-document.js';
  * named after it.
  */
 export function documentsOf(data: WorkspaceData): FormatFile[] {
-    return wholeFile(data, '.yaml', irToDocument(workspaceToIr(data)));
+    return wholeFile(data, '.yaml', irToDocument(workspaceToIr(data), data.givenExampleNames));
 }

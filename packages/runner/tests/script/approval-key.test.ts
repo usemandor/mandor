@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { approvalKey, type ApprovalSubject } from '../../src/script/approval-key.js';
+import { approvalKey, trustKey, type ApprovalSubject } from '../../src/script/approval-key.js';
 
 const SUBJECT: ApprovalSubject = {
     origin: 'origin-1',
@@ -49,4 +49,15 @@ describe('approvalKey', () => {
             );
         },
     );
+});
+
+describe('trustKey', () => {
+    it('is one for the workspace of an origin, and never the one of a script', () => {
+        const key = trustKey(SUBJECT);
+
+        expect(key).toMatch(/^[0-9a-f]{64}$/u);
+        expect(trustKey({ ...SUBJECT, origin: 'origin-2' })).not.toBe(key);
+        expect(trustKey({ ...SUBJECT, workspaceId: 'ws-2' })).not.toBe(key);
+        expect(approvalKey({ ...SUBJECT, source: '' })).not.toBe(key);
+    });
 });

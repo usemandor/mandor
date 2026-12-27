@@ -13,6 +13,7 @@ const HASH = /^[0-9a-f]{64}$/u;
 export type ApprovedScripts = {
     isApproved: (key: string) => Promise<boolean>;
     approve: (key: string) => Promise<void>;
+    forget: (key: string) => Promise<void>;
     forgetAll: () => Promise<void>;
 };
 
@@ -52,6 +53,10 @@ export function approvedScripts(userDataDir: string): ApprovedScripts {
         return run;
     }
 
+    async function write(keys: ReadonlySet<string>): Promise<void> {
+        await atomicWrite(path, [...keys].map((key) => `${key}\n`).join(''));
+    }
+
     async function load(): Promise<Set<string>> {
         if (known !== undefined) {
             return known;
@@ -69,7 +74,7 @@ export function approvedScripts(userDataDir: string): ApprovedScripts {
         const keys = newest(loaded.keys);
 
         if (!loaded.clean) {
-            await atomicWrite(path, [...keys].map((key) => `${key}\n`).join(''));
+            await write(keys);
         }
 
         known = keys;
@@ -86,6 +91,15 @@ export function approvedScripts(userDataDir: string): ApprovedScripts {
                 if (!keys.has(key)) {
                     await appendFile(path, `${key}\n`);
                     keys.add(key);
+                }
+            }),
+        forget: (key) =>
+            enqueue(async () => {
+                const keys = new Set(await load());
+
+                if (keys.delete(key)) {
+                    await write(keys);
+                    known = keys;
                 }
             }),
         forgetAll: () =>

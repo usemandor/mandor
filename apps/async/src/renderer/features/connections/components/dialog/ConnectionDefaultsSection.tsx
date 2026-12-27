@@ -3,7 +3,7 @@ import { defaultsEditing, SettingsGroup, type SettingsEditing } from '@mandor/ui
 import { useStore } from 'zustand';
 
 import { connectionDefaultsStore } from '../../connection-defaults-store.js';
-import type { ConnectionDefaults } from '../../lib/connection-settings.js';
+import type { ConnectionDefaults } from '@mandor/schema';
 import { AckTimeoutRow } from './AckTimeoutRow.js';
 import { EncodeUrlRow } from './EncodeUrlRow.js';
 import { HandshakeTimeoutRow } from './HandshakeTimeoutRow.js';

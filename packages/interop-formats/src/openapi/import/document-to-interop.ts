@@ -15,7 +15,7 @@ import { rootExtrasOf } from './root-extras.js';
  * the API, not the text: the text changes with every release, the API does not.
  */
 export async function documentToInterop(text: string): Promise<InteropDocument> {
-    const { document, notes } = await parseOpenapiDocument(text);
+    const { document, declared, notes } = await parseOpenapiDocument(text);
     const root = rootExtrasOf(document);
     const info = recordAt(document, 'info');
     const name = nameOr(String(info['title']).trim(), 'OpenAPI');
@@ -29,7 +29,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         servers: serversOf(document),
         security: securitySchemesOf(recordAt(document, 'components')),
         channels: channelsOf(document),
-        operations: operationsOf(document),
+        operations: operationsOf(document, declared),
         defaultSecurity: securityNamesOf(document['security']),
         payloadSchemas: {},
         notes: [...notes, ...root.notes],

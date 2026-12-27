@@ -50,6 +50,8 @@ const EXAMPLE_CHANGES = {
 function exampleFull(request: Record<string, unknown>): Record<string, unknown> {
     return {
         name: 'Pedido creado',
+        description: 'El pedido queda en estado nuevo.',
+        responseDescription: 'Pedido creado y pendiente de pago',
         status: '201',
         contentType: 'application/json',
         body: jsonText({ id: 42, estado: 'nuevo' }),
@@ -151,11 +153,20 @@ const FULL_REQUEST: CollectionItem = {
     body: {
         method: 'POST',
         url: `{{baseUrl}}/pedidos/{id}${PATH_PARAMS}`,
-        query: sampleLines('q'),
-        headers: [...sampleLines('h'), line('Content-Type', 'application/json')],
+        query: [
+            ...sampleLines('q'),
+            line('lista', 'a', {
+                enabled: false,
+                required: false,
+                schema: '{"type":"array","items":{"type":"string"}}',
+                explode: true,
+            }),
+        ],
+        headers: [...sampleLines('h'), line('Content-Type', 'application/merge-patch+json')],
         pathParams: [line('id', '42', { description: 'El pedido' }), ...sampleLines('p')],
         body: { type: 'json', content: jsonText({ cliente: 'Ñandú', total: 12.5 }) },
         bodySchema: '{"type":"object","properties":{"cliente":{"type":"string"}}}',
+        bodyRequired: false,
         examples: [EXAMPLE_HTTP, EXAMPLE_ERROR, EXAMPLE_SAVED, ...EXAMPLES_BY_BODY],
         settings: SETTINGS,
         description: 'Crea un pedido.\n\nSegundo párrafo con **markdown** y `código`.',

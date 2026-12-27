@@ -29,7 +29,7 @@ function pathsOf(change: DiskChange): string[] {
  * is not there stays quiet — nothing can have been missed — unless an import brought it, and a
  * path that cannot be read as text (a folder) is left out: its files report themselves.
  */
-async function isForeign(root: string, path: string): Promise<boolean> {
+export async function isForeign(root: string, path: string): Promise<boolean> {
     if (isWriteTemporary(path)) {
         return false;
     }
@@ -90,11 +90,41 @@ export function outsideCommit(
 }
 
 /**
+ * Takes the paths somebody else wrote: they go together to one commit, after the calm, and the
+ * window is told which entities changed. In a turn the caller holds.
+ */
+export async function takeForeign(
+    root: string,
+    foreign: readonly string[],
+    push: (entities: ChangedEntity[]) => void,
+    home: SecretsHome,
+): Promise<void> {
+    const owed: string[] = [];
+
+    for (const path of foreign) {
+        if (await goesToHistory(root, path, home)) {
+            owed.push(path);
+        }
+
+        await announceIfClashed(root, path);
+    }
+
+    if (owed.length > 0) {
+        scheduleCommit(outsideCommit(root, owed, home));
+    }
+
+    const entities = entitiesOfPaths([...foreign]);
+
+    if (entities.length > 0) {
+        push(entities);
+    }
+}
+
+/**
  * Takes one batch of the watcher: every path whose text is not what main noted of it is
- * somebody else's edit. Those paths go together to one commit, after the calm, and the window
- * is told which entities changed. What the app wrote itself is as noted and stays quiet. Runs in
- * the turn of the repo, so a write of the app in flight has finished noting what it wrote before
- * its file is judged.
+ * somebody else's edit. What the app wrote itself is as noted and stays quiet. Runs in the turn
+ * of the repo, so a write of the app in flight has finished noting what it wrote before its file
+ * is judged.
  */
 export function followOutsideChanges(
     root: string,
@@ -104,7 +134,6 @@ export function followOutsideChanges(
 ): Promise<void> {
     return inTurn(root, async () => {
         const foreign: string[] = [];
-        const owed: string[] = [];
 
         for (const path of changes.flatMap(pathsOf)) {
             if (await isForeign(root, path)) {
@@ -112,22 +141,6 @@ export function followOutsideChanges(
             }
         }
 
-        for (const path of foreign) {
-            if (await goesToHistory(root, path, home)) {
-                owed.push(path);
-            }
-
-            await announceIfClashed(root, path);
-        }
-
-        if (owed.length > 0) {
-            scheduleCommit(outsideCommit(root, owed, home));
-        }
-
-        const entities = entitiesOfPaths(foreign);
-
-        if (entities.length > 0) {
-            push(entities);
-        }
+        await takeForeign(root, foreign, push, home);
     });
 }

@@ -13,6 +13,11 @@ import { NoOriginError } from './no-origin-error.js';
  */
 const APP_FOLDERS: Record<AppName, string> = { request: '@mandor/sync', realtime: '@mandor/async' };
 
+/** The folder an app keeps its data in, where its list of origins is. */
+export function userDataOf(appData: string, app: AppName): string {
+    return join(appData, APP_FOLDERS[app]);
+}
+
 /** A repo the CLI reads: the name the person knows it by, its id and its folder. */
 export type KnownRepo = {
     origin: string;
@@ -61,9 +66,7 @@ function handed(repos: readonly string[]): Promise<KnownRepo[]> {
 }
 
 async function stored(appData: string, apps: readonly AppName[]): Promise<StoredOrigin[]> {
-    const lists = await Promise.all(
-        apps.map((app) => listOrigins(join(appData, APP_FOLDERS[app]))),
-    );
+    const lists = await Promise.all(apps.map((app) => listOrigins(userDataOf(appData, app))));
 
     return lists.flat();
 }
@@ -77,6 +80,25 @@ function named(origins: readonly StoredOrigin[], name: string | null): StoredOri
     }
 
     return kept;
+}
+
+/**
+ * Checks what a server of tools was started with before it serves, so a name written wrong says
+ * why at once. A machine with no origin yet is no mistake, and is answered `false`: each tool
+ * says so when it is called.
+ */
+export async function hasOrigin(ask: RepoAsk): Promise<boolean> {
+    try {
+        await knownRepos(ask);
+
+        return true;
+    } catch (error) {
+        if (!(error instanceof NoOriginError)) {
+            throw error;
+        }
+
+        return false;
+    }
 }
 
 /**

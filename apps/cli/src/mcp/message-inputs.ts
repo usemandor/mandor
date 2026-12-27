@@ -1,16 +1,43 @@
-import { MESSAGE_PAYLOAD_TYPES } from '@mandor/schema';
+import {
+    directionBody,
+    directionOfBody,
+    MESSAGE_DIRECTIONS,
+    MESSAGE_PAYLOAD_TYPES,
+} from '@mandor/schema';
 import { z } from 'zod';
+
+import { toolArguments } from './input-schema.js';
+import type { WrittenKind } from './item-writes.js';
+import { KEEP_FORMAT } from './keep-format.js';
+
+/** Who sends a message, as a tool takes it: the field both kinds of message are sent with. */
+const DIRECTION_FIELD = z
+    .enum(MESSAGE_DIRECTIONS)
+    .optional()
+    .describe(
+        'Who sends it: outgoing, the client (default), or incoming, the server, as an event it pushes. An export writes outgoing as `action: receive` and incoming as `action: send`, the voice of the server.',
+    );
 
 /** What a message of any transport may say beside what it is addressed by. */
 const SHARED_FIELDS = {
+    direction: DIRECTION_FIELD,
     payload: z.string().optional().describe('What is sent, as written. May hold {{variables}}.'),
     payloadType: z
         .enum(MESSAGE_PAYLOAD_TYPES)
         .optional()
         .describe('json when a new message names none.'),
-    schema: z.string().optional().describe('The JSON Schema the payload promises, as text.'),
-    description: z.string().optional().describe('What the message is for, in markdown.'),
+    schema: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('The JSON Schema the payload promises, as text. null takes it away.'),
+    description: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('What the message is for, in markdown. null takes it away.'),
     tags: z.array(z.string()).optional(),
+    keepFormat: KEEP_FORMAT,
 };
 
 /**
@@ -19,18 +46,37 @@ const SHARED_FIELDS = {
  */
 export function messageInputs<T extends z.ZodRawShape>(own: T) {
     return {
-        create: z.strictObject({
+        create: toolArguments({
             parent: z.string().describe('The id of the collection or folder it goes in.'),
             name: z.string(),
             ...own,
             ...SHARED_FIELDS,
         }),
-        update: z.strictObject({
-            id: z.string(),
+        update: toolArguments({
+            id: z.string().describe('The id of the saved message, as list_items gives it.'),
             expectedHash: z.string().describe('The hash get_item or the last write answered.'),
             name: z.string().optional(),
             ...own,
             ...SHARED_FIELDS,
         }),
+    };
+}
+
+const DIRECTED = z.object({ direction: DIRECTION_FIELD });
+
+type Directed = z.infer<typeof DIRECTED>;
+
+/**
+ * A kind of message with who sends it. The schema of its file does not name the key, so it is
+ * checked, read and written here, or a write would leave it out.
+ */
+export function directed<T extends { name: string }>(
+    written: WrittenKind<T>,
+): WrittenKind<T & Directed> {
+    return {
+        ...written,
+        schema: z.intersection(written.schema, DIRECTED),
+        parse: (item) => ({ ...written.parse(item), direction: directionOfBody(item.body) }),
+        bodyOf: (value) => ({ ...written.bodyOf(value), ...directionBody(value.direction) }),
     };
 }

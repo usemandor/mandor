@@ -21,7 +21,7 @@ describe('what each operation of the document says', () => {
         const paths = pathsOfDocument(ir);
 
         expect(Object.keys(paths)).toEqual(['/pets']);
-        expect(paths['/pets']).toEqual({ get: { summary: 'primero' } });
+        expect(paths['/pets']).toEqual({ get: { operationId: 'getPets', summary: 'primero' } });
     });
 
     it('names no operation for one that only speaks a message', () => {
@@ -66,6 +66,7 @@ describe('what each operation of the document says', () => {
             '/pets': {
                 description: 'las mascotas',
                 get: {
+                    operationId: 'getPets',
                     summary: undefined,
                     parameters: [{ name: 'limit', in: 'query', schema: {}, example: '1' }],
                 },
@@ -97,6 +98,7 @@ describe('what each operation of the document says', () => {
         expect(pathsOfDocument(ir)).toEqual({
             '/pets': {
                 get: {
+                    operationId: 'getPets',
                     summary: undefined,
                     description: 'el listado',
                     parameters: [{ name: 'limit', in: 'query', schema: {}, example: '1' }],

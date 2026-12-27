@@ -1,11 +1,9 @@
-import type { ChangedEntity } from '@mandor/schema';
-
 import { nameOfYaml } from '../disk/name-of-yaml.js';
 import { titleOfDoc } from '../doc/doc-parts.js';
-import { entityOfPath } from './entity-of-path.js';
+import { entityOfPath, type FileEntity } from './entity-of-path.js';
 
-type Area = ChangedEntity['area'];
-type EntityOf<A extends Area> = Extract<ChangedEntity, { area: A }>;
+type Area = FileEntity['area'];
+type EntityOf<A extends Area> = Extract<FileEntity, { area: A }>;
 
 /** Where the visible name of each kind of file is: in its yaml, or in the front matter of a doc. */
 const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string } = {

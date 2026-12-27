@@ -90,10 +90,12 @@ describe.each(ALL_FORMATS)('the $format.id format', (entry) => {
         expect(format.scopes.length).toBeGreaterThan(0);
     });
 
+    /** Only the two API formats are written in JSON too: the rest have one syntax. */
     it('loads a codec with the three steps of the pipeline', async () => {
         const codec = await format.load();
+        const json = ['asyncapi', 'openapi'].includes(format.id) ? ['jsonOf'] : [];
 
-        expect(Object.keys(codec).sort()).toEqual(['documentsOf', 'read', 'textOf']);
+        expect(Object.keys(codec).sort()).toEqual(['documentsOf', ...json, 'read', 'textOf']);
     });
 
     it.each(entry.fixtures)('knows %s by its sniff and no other format claims it', (name) => {

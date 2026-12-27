@@ -52,11 +52,38 @@ describe('one request as the operation it sends', () => {
         expect(operation.http?.parameters).toEqual([]);
     });
 
+    it('says the summary the request keeps, which is no loose key of it', () => {
+        const operation = operationOfRequest(
+            requestItem({ summary: 'List every pet' }),
+            null,
+            context(),
+        );
+
+        expect(operation.http?.summary).toBe('List every pet');
+        expect(operation.extras).not.toHaveProperty('summary');
+    });
+
+    it.each(['/pets', 'GET /pets', 'get /Pets'])(
+        'says no summary for a request whose name, "%s", is only its route',
+        (name) => {
+            const operation = operationOfRequest({ ...requestItem(), name }, null, context());
+
+            expect(operation.http?.summary).toBeUndefined();
+        },
+    );
+
     it('says the tag of the folder first, then the ones of the item, once each', () => {
         const item = { ...requestItem(), tags: ['beta', 'mascotas'] };
         const operation = operationOfRequest(item, { name: 'mascotas' }, context());
 
         expect(operation.http?.tags).toEqual(['mascotas', 'beta']);
+    });
+
+    it('takes two spellings of one tag for one, in the words of the folder', () => {
+        const item = { ...requestItem(), tags: ['pedidos', 'Beta', 'beta'] };
+        const operation = operationOfRequest(item, { name: 'Pedidos' }, context());
+
+        expect(operation.http?.tags).toEqual(['Pedidos', 'Beta']);
     });
 
     it('names no tag for a request at the top of the collection', () => {
@@ -90,7 +117,15 @@ describe('one request as the operation it sends', () => {
         );
 
         expect(operation.http?.responses).toEqual([{ ...example, schema: '{"type":"array"}' }]);
-        expect(operation.extras).toEqual({});
+        expect(operation.extras).toEqual({ 'x-mandor-name': 'listaMascotas' });
+    });
+
+    it('carries what each example says of itself and of its status', () => {
+        const example = { name: '200', status: '200', contentType: 'application/json', body: '[]' };
+        const said = { ...example, description: 'The list', responseDescription: 'Every answer' };
+        const operation = operationOfRequest(requestItem({ examples: [said] }), null, context());
+
+        expect(operation.http?.responses).toEqual([said]);
     });
 
     /** The interop schema is strict: what an example grew for the tree must not cross into it. */
@@ -113,7 +148,13 @@ describe('one request as the operation it sends', () => {
         );
 
         expect(operation.http?.responses).toEqual([
-            { name: '200', status: '200', contentType: 'application/json', body: '[]' },
+            {
+                name: '200',
+                status: '200',
+                contentType: 'application/json',
+                body: '[]',
+                headers: [['x-a', '1']],
+            },
         ]);
     });
 
@@ -130,10 +171,21 @@ describe('one request as the operation it sends', () => {
         expect(operation.http?.security).toEqual(expected);
     });
 
-    it('answers inherit for a no-auth the default already says', () => {
+    it('says the no-auth the item asks for, even when the default says it too', () => {
         const operation = operationOfRequest(
             requestItem({ auth: { type: 'none' } }),
             null,
+            context([], () => 'bearerAuth'),
+        );
+
+        expect(operation.http?.security).toEqual([]);
+    });
+
+    it('keeps quiet for a no-auth the item inherits and the default already says', () => {
+        const folder = { name: 'mascotas', auth: { type: 'none' } satisfies ConcreteAuth };
+        const operation = operationOfRequest(
+            requestItem(),
+            folder,
             context([], () => 'bearerAuth'),
         );
 
@@ -178,7 +230,21 @@ describe('one request as the operation it sends', () => {
             context(),
         );
 
-        expect(operation.extras).toEqual({ operationId: 'listPets', 'x-interno': true });
+        expect(operation.extras).toEqual({
+            operationId: 'listPets',
+            'x-interno': true,
+            'x-mandor-name': 'listaMascotas',
+        });
+    });
+
+    it('keeps its name beside as the person wrote it, over a loose key that says another', () => {
+        const operation = operationOfRequest(
+            requestItem({ 'x-mandor-name': 'Old name' }),
+            null,
+            context(),
+        );
+
+        expect(operation.extras).toEqual({ 'x-mandor-name': 'listaMascotas' });
     });
 
     it('lets no field of a GraphQL request ride as a loose key: its operation, its schema, its scripts', () => {
@@ -199,6 +265,6 @@ describe('one request as the operation it sends', () => {
 
         const operation = operationOfRequest(item, null, context());
 
-        expect(operation.extras).toEqual({ operationId: 'consulta' });
+        expect(operation.extras).toEqual({ operationId: 'consulta', 'x-mandor-name': 'consulta' });
     });
 });

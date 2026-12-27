@@ -121,7 +121,8 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             scriptVariables,
         }),
         registerExportHandlers(ipc, {
-            chooseSavePath: systemSaveDialog((name) => saveFiltersOf(deps.formats, name)),
+            chooseSavePath: (name, format) =>
+                systemSaveDialog(() => saveFiltersOf([format], name))(name),
             chooseSaveFolder: systemSaveFolder(),
             formats: deps.formats,
             keptSecrets: () => keptSecretValues(deps.userDataDir),

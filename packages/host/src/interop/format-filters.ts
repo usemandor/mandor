@@ -8,8 +8,9 @@ export function openFiltersOf(formats: readonly InteropFormat[]): FileFilter[] {
 }
 
 /**
- * What the save dialog offers for the name the renderer suggested: the format that writes its
- * extension, or every format the app writes when the name carries none of theirs.
+ * What the save dialog offers for the name of an export: the format that writes its extension, or
+ * every format handed in when the name carries none of theirs. A format that can also be JSON is
+ * offered as JSON too, under a filter of its own, so choosing it changes the extension.
  */
 export function saveFiltersOf(
     formats: readonly InteropFormat[],
@@ -18,8 +19,11 @@ export function saveFiltersOf(
     const extension = extname(suggestedName).slice(1);
     const named = formats.filter((format) => format.writes.includes(extension));
 
-    return (named.length > 0 ? named : formats).map((format) => ({
-        name: format.label,
-        extensions: [...format.writes],
-    }));
+    return (named.length > 0 ? named : formats).flatMap(filtersOfOne);
+}
+
+function filtersOfOne({ label, writes, json }: InteropFormat): FileFilter[] {
+    const own = { name: label, extensions: [...writes] };
+
+    return json === true ? [own, { name: `${label} JSON`, extensions: ['json'] }] : [own];
 }

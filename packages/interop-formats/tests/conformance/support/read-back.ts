@@ -62,6 +62,17 @@ export async function readBackWithLosses(
     const files = codec
         .documentsOf(data)
         .map(({ path, document }) => ({ path, text: codec.textOf(document) }));
+
+    return importedWith(format, app, files);
+}
+
+/** The workspace an import makes of some files, against an empty one. */
+export async function importedWith(
+    format: InteropFormat,
+    app: WorkspaceKind,
+    files: Parameters<Awaited<ReturnType<InteropFormat['load']>>['read']>[0],
+): Promise<ReadBack> {
+    const codec = await format.load();
     const scope = scopeOf(format);
     const read = await codec.read(files, scope);
     const { stores, folderSettings } = KEEPS[app];

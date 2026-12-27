@@ -2,9 +2,12 @@ import { documentYamlOf, type ImportResource, type WorkspaceData } from '@mandor
 import type { CollectionItem, Connection } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
+import { asyncapiFormat } from '../../../src/index.js';
+
 import { documentsOf } from '../../../src/asyncapi/export/documents-of.js';
 import { documentToInterop } from '../../../src/asyncapi/import/document-to-interop.js';
 import { importResourcesOf } from '../../../src/asyncapi/import/import-resources.js';
+import { readBack } from '../../conformance/support/read-back.js';
 
 const SETTINGS = { variables: [], headers: [] };
 
@@ -21,12 +24,10 @@ function message(name: string, channel: string, payload: string, schema = ''): C
     };
 }
 
-/** What a workspace comes back as after leaving in a document and entering again. */
-async function returned(parts: {
-    connections?: Connection[];
-    folders?: Record<string, CollectionItem[]>;
-}): Promise<ImportResource[]> {
-    const workspace: WorkspaceData = {
+type Parts = { connections?: Connection[]; folders?: Record<string, CollectionItem[]> };
+
+function workspaceOf(parts: Parts): WorkspaceData {
+    return {
         name: 'Pasarela',
         connections: parts.connections ?? [],
         environments: [],
@@ -46,7 +47,11 @@ async function returned(parts: {
             },
         ],
     };
-    const [file] = documentsOf(workspace);
+}
+
+/** What a workspace comes back as after leaving in a document and entering again. */
+async function returned(parts: Parts): Promise<ImportResource[]> {
+    const [file] = documentsOf(workspaceOf(parts));
 
     return importResourcesOf(await documentToInterop(documentYamlOf(file?.document ?? {})));
 }
@@ -83,6 +88,22 @@ describe('things of one name that leave and come back', () => {
             ['a', '{\n  "de": "A"\n}', '{\n  "title": "A"\n}'],
             ['b', '{\n  "de": "B"\n}', '{\n  "title": "B"\n}'],
         ]);
+    });
+
+    it('are called as they were, in one folder or in two, and the document says it again', async () => {
+        const data = workspaceOf({
+            folders: {
+                A: [message('ping', 'a', '1'), message('ping', 'a', '2')],
+                B: [message('ping', 'a', '3')],
+            },
+        });
+        const back = await readBack(asyncapiFormat, 'async', data);
+        const items = back.collections.flatMap(({ folders }) =>
+            folders.flatMap((folder) => folder.items),
+        );
+
+        expect(items.map((item) => item.name)).toEqual(['ping', 'ping', 'ping']);
+        expect(documentsOf(back)[0]?.document).toEqual(documentsOf(data)[0]?.document);
     });
 
     it('keep the payload each one edited, though they promise the same schema', async () => {

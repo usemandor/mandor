@@ -20,7 +20,7 @@ export type AnswerView = {
 };
 
 /** The start of a text that fits in `SHOWN_BYTES`: whole characters only, never half of one. */
-function shownText(text: string): { text: string; truncated: boolean } {
+export function shownText(text: string): { text: string; truncated: boolean } {
     const { read } = new TextEncoder().encodeInto(text, new Uint8Array(SHOWN_BYTES));
 
     return { text: text.slice(0, read), truncated: read < text.length };

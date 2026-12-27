@@ -27,7 +27,7 @@ describe('the requests a document with one operation for each route leaves out',
             items: [request('a', 'GET', '/x'), request('b', 'GET', '/x')],
         });
 
-        expect(leftOutRoutes(undefined, 'collection/0', collection)).toEqual(new Map());
+        expect(leftOutRoutes(undefined, [collection])).toEqual(new Map());
     });
 
     it('leaves out a request that repeats the method and address of the one before', () => {
@@ -38,7 +38,7 @@ describe('the requests a document with one operation for each route leaves out',
             ],
         });
 
-        expect([...leftOutRoutes(RULE, 'collection/0', collection)]).toEqual([
+        expect([...leftOutRoutes(RULE, [collection])]).toEqual([
             ['collection/0/item/1', 'routeNotWritten'],
         ]);
     });
@@ -52,7 +52,7 @@ describe('the requests a document with one operation for each route leaves out',
             ],
         });
 
-        expect(leftOutRoutes(RULE, 'collection/0', collection).size).toBe(0);
+        expect(leftOutRoutes(RULE, [collection]).size).toBe(0);
     });
 
     it('leaves out a request with a method the document has no operation for, and takes no place for it', () => {
@@ -60,7 +60,7 @@ describe('the requests a document with one operation for each route leaves out',
             items: [request('a', 'PROPFIND', '/x'), request('b', 'GET', '/x')],
         });
 
-        expect([...leftOutRoutes(RULE, 'collection/0', collection)]).toEqual([
+        expect([...leftOutRoutes(RULE, [collection])]).toEqual([
             ['collection/0/item/0', 'routeNotWritten'],
         ]);
     });
@@ -77,7 +77,7 @@ describe('the requests a document with one operation for each route leaves out',
             ],
         });
 
-        expect([...leftOutRoutes(RULE, 'collection/0', collection)]).toEqual([
+        expect([...leftOutRoutes(RULE, [collection])]).toEqual([
             ['collection/0/item/0', 'routeNotWritten'],
         ]);
     });
@@ -90,6 +90,15 @@ describe('the requests a document with one operation for each route leaves out',
             ],
         });
 
-        expect(leftOutRoutes(RULE, 'collection/0', collection).size).toBe(0);
+        expect(leftOutRoutes(RULE, [collection]).size).toBe(0);
+    });
+
+    it('holds a route taken by an earlier collection, as the one document does', () => {
+        const first = level({ items: [request('a', 'GET', '/x')] });
+        const second = level({ name: 'Otra', items: [request('b', 'GET', '/x')] });
+
+        expect([...leftOutRoutes(RULE, [first, second])]).toEqual([
+            ['collection/1/item/0', 'routeNotWritten'],
+        ]);
     });
 });

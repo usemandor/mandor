@@ -165,6 +165,8 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     scriptsApprove: (bridge) => bridge.scripts.approve,
     scriptsStatus: (bridge) => bridge.scripts.status,
     scriptsForget: (bridge) => bridge.scripts.forget,
+    scriptsReadTrust: (bridge) => bridge.scripts.readTrust,
+    scriptsWriteTrust: (bridge) => bridge.scripts.writeTrust,
     scriptsSwitchRead: (bridge) => bridge.scripts.readSwitch,
     scriptsSwitchWrite: (bridge) => bridge.scripts.writeSwitch,
     scriptsConfigure: (bridge) => bridge.scripts.configure,

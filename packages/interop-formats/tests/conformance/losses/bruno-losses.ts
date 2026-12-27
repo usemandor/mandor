@@ -35,6 +35,10 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
             row(`${holder}.${table}[].schema`, { note: 'schemasDropped' }),
         ]),
     ),
+    row(`${REQUEST}.query[].explode`, { note: 'lineDetailsDropped' }),
+    row(`${REQUEST}.bodyRequired`, { note: 'bodyOptionalDropped' }),
+    row(`${REQUEST}.summary`, { note: 'summaryDropped' }),
+    row(`${REQUEST}.operationId`, { note: 'operationIdDropped' }),
     row(`${REQUEST}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),
     row(`${REQUEST}.body.file`, { degradation: 'fileToCopy' }),
     row(`${EXAMPLE}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),
@@ -45,6 +49,8 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.auth.value`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
+    row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),
     // An answer that does not say its type, or a cookie, gets the header that says it.
     row(
         `${REQUEST}.examples[].headers`,

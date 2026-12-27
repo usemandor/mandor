@@ -1,10 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import { Input, SettingRow } from '@mandor/ui';
-import type { Connection } from '@mandor/schema';
+import { type Connection, resolvedWebsocket } from '@mandor/schema';
 import { useState } from 'react';
 
 import { useConnectionOverrides } from '../../hooks/useConnectionOverrides.js';
-import { resolvedWebsocket } from '../../lib/connection-settings.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 import { subprotocolsDialable, subprotocolsOf } from '../../lib/typed-socket-options.js';
 import { WebsocketLimitRows } from './WebsocketLimitRows.js';

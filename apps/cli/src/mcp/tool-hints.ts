@@ -17,8 +17,17 @@ export const TOOL_HINTS = {
         idempotentHint: false,
         openWorldHint: false,
     },
+    /** Reaches the host it names to bring work down, and takes nothing away. */
+    connect: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     /** May write over what an earlier import wrote; the same document twice changes nothing more. */
     import: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+    },
+    /** Writes a document outside the workspaces, over a file that is there only when asked. */
+    export: {
         readOnlyHint: false,
         destructiveHint: true,
         idempotentHint: true,

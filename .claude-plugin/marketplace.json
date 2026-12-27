@@ -1,0 +1,14 @@
+{
+    "name": "usemandor",
+    "description": "Plugins of Mandor, the API client that keeps its collections as files.",
+    "owner": {
+        "name": "Mandor"
+    },
+    "plugins": [
+        {
+            "name": "mandor",
+            "source": "./plugins/mandor",
+            "description": "Build, test and document an API in Mandor, and export it as OpenAPI or AsyncAPI."
+        }
+    ]
+}

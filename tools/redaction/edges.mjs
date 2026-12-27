@@ -41,6 +41,8 @@ export const REDACTED_EDGES = {
 export const NOT_A_TEXT_BORDER = {
     'packages/host/src/doc/doc.handlers.ts':
         'the docs the user writes by hand, which they put in the workspace to be committed',
+    'apps/cli/src/mcp/doc-tools.ts':
+        'the docs an agent writes for the user, who puts them in the workspace to be committed; the agent never reads the value of a secret',
     'packages/host/src/repo/guarded-write.ts':
         'the merge of texts the repo already holds, items and docs of the user, which go to git as they are',
     'packages/host/src/sync/answer-case.ts':

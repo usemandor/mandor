@@ -37,6 +37,7 @@ describe('OpenAPI as a format the app lists', () => {
         expect(openapiFormat.label).toBe('OpenAPI');
         expect(openapiFormat.reads).toEqual(['yaml', 'yml', 'json']);
         expect(openapiFormat.writes).toEqual(['yaml', 'yml']);
+        expect(openapiFormat.json).toBe(true);
     });
 
     it('covers a collection and asks the person for one file', () => {

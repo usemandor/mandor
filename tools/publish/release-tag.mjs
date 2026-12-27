@@ -1,7 +1,8 @@
 /**
  * The apps a release can name, by the name a person sees: each one with the folder it lives in,
  * which keeps the name it has inside the code, and what it ships. The two apps ship installers,
- * with a feed the updater reads; the CLI ships a package of npm, which npm updates.
+ * with a feed the updater reads; the CLI ships a package of npm, which npm updates, and names the
+ * manifest of the plugin that starts it.
  */
 const APPS = {
     realtime: {
@@ -18,7 +19,14 @@ const APPS = {
         feed: 'request-feed',
         package: '',
     },
-    cli: { app: 'cli', product: 'Mandor CLI', ships: 'npm', feed: '', package: '@usemandor/cli' },
+    cli: {
+        app: 'cli',
+        product: 'Mandor CLI',
+        ships: 'npm',
+        feed: '',
+        package: '@usemandor/cli',
+        plugin: 'plugins/mandor/.claude-plugin/plugin.json',
+    },
 };
 
 /** A number of a version, which semver writes with no leading zero. */

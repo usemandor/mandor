@@ -1,10 +1,11 @@
 import type { Degradation } from '../resource/degradation.js';
-import type {
-    AuthConfig,
-    ConnectionTransport,
-    MessagePayloadType,
-    RequestScriptEvent,
-    ResponseCookie,
+import {
+    type AuthConfig,
+    type ConnectionTransport,
+    MESSAGE_DIRECTIONS,
+    type MessagePayloadType,
+    type RequestScriptEvent,
+    type ResponseCookie,
 } from '@mandor/schema';
 
 /**
@@ -101,7 +102,7 @@ export type InteropGroup = {
 };
 
 /** The two sides of the wire, already told from Mandor's point of view. */
-export const INTEROP_DIRECTIONS = ['outgoing', 'incoming'] as const;
+export const INTEROP_DIRECTIONS = MESSAGE_DIRECTIONS;
 
 export type InteropDirection = (typeof INTEROP_DIRECTIONS)[number];
 
@@ -188,6 +189,8 @@ export type InteropHttpOperation = {
     /** The path of the group this request sits in. Absent: the root. */
     group?: string[] | undefined;
     scripts?: InteropScript[] | undefined;
+    /** Where this operation is sent, when not to the servers of the document. */
+    servers?: InteropServer[] | undefined;
 };
 
 export const INTEROP_PARAMETER_PLACES = ['query', 'header', 'path', 'cookie'] as const;
@@ -206,6 +209,8 @@ export type InteropParameter = {
     enabled?: boolean | undefined;
     /** What the row is for, when the document says. */
     description?: string | undefined;
+    /** Whether the row is one item of a list the url repeats its name for. */
+    explode?: boolean | undefined;
 };
 
 export type InteropRequestBody = {
@@ -247,6 +252,9 @@ export type InteropResponseExample = {
     status: string;
     contentType: string;
     body: string;
+    /** What this answer is, and what every answer of its status is. Absent when nobody said. */
+    description?: string | undefined;
+    responseDescription?: string | undefined;
     /** The JSON Schema text the answer keeps. Absent when nobody wrote one. */
     schema?: string | undefined;
     headers?: [string, string][] | undefined;

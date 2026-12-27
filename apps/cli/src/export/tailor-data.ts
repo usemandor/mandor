@@ -22,6 +22,8 @@ export type Tailoring = {
     named: NamedParts;
     /** The parts that do not come out. */
     without: readonly Part[];
+    /** Writes the values into the texts, before anything is left out. */
+    written?: (data: WorkspaceData) => WorkspaceData;
 };
 
 /** Every level of the tree, the leaves first, each one changed by what is asked of a level. */
@@ -98,7 +100,7 @@ export function tailorData(data: WorkspaceData, asked: Tailoring): WorkspaceData
         name: asked.title ?? data.name,
         version: asked.version ?? data.version,
     };
-    const only = withNamed(titled, asked.named);
+    const only = (asked.written ?? ((same) => same))(withNamed(titled, asked.named));
 
     return PARTS.filter((part) => asked.without.includes(part)).reduce(
         (tailored, part) => WITHOUT[part](tailored),

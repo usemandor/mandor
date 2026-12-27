@@ -29,6 +29,12 @@ async function renderTree(): Promise<void> {
     await screen.findAllByRole('treeitem');
 }
 
+/** The tree with the examples of the request in sight, as somebody left them. */
+async function renderOpenTree(): Promise<void> {
+    collectionStore.getState().openExamples('events', 'acceso/login', true);
+    await renderTree();
+}
+
 function row(name: string): HTMLElement {
     return screen.getByRole('treeitem', { name });
 }
@@ -76,7 +82,7 @@ afterEach(() => {
 
 describe('CollectionExampleRow: the examples of a request in the tree', () => {
     it('draws one line for each example one level further in, without anybody opening the request', async () => {
-        await renderTree();
+        await renderOpenTree();
 
         expect(screen.getAllByRole('treeitem')).toHaveLength(4);
         expect(row('Login')).toHaveAttribute('aria-expanded', 'true');
@@ -85,7 +91,7 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
     });
 
     it('draws the chevron on the request that has examples, and on no example', async () => {
-        await renderTree();
+        await renderOpenTree();
 
         expect(
             row('Login').querySelector('[data-part="row-gutter"] [data-part="icon"]'),
@@ -95,8 +101,14 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
         ).toBeNull();
     });
 
-    it('closes and opens them with the click on the chevron, without opening the request', async () => {
+    it('keeps them closed until somebody opens their request', async () => {
         await renderTree();
+
+        expect(screen.getAllByRole('treeitem')).toHaveLength(2);
+    });
+
+    it('closes and opens them with the click on the chevron, without opening the request', async () => {
+        await renderOpenTree();
         pressGutter('Login');
 
         expect(screen.getAllByRole('treeitem')).toHaveLength(2);
@@ -108,11 +120,11 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
     });
 
     it('closes them with the arrow to the left, and opens them again with the one to the right', async () => {
-        await renderTree();
+        await renderOpenTree();
         fireEvent.keyDown(row('Login'), { key: 'ArrowLeft' });
 
         expect(screen.getAllByRole('treeitem')).toHaveLength(2);
-        expect(collectionStore.getState().examplesClosed['events']).toEqual(['acceso/login']);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual([]);
 
         fireEvent.keyDown(row('Login'), { key: 'ArrowRight' });
 
@@ -120,14 +132,14 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
     });
 
     it('asks the kind of the request to open an example looked at with a click', async () => {
-        await renderTree();
+        await renderOpenTree();
         fireEvent.click(row('Roto'));
 
         expect(spies.open).toHaveBeenCalledWith(EXAMPLE_ROTO, { beside: false, preview: true });
     });
 
     it('opens the rename field of an example on F2, and renames it through the app', async () => {
-        await renderTree();
+        await renderOpenTree();
         fireEvent.keyDown(row('Roto'), { code: 'F2', key: 'F2' });
         type(screen.getByRole('textbox', { name: 'New name' }), 'Caído');
 
@@ -138,7 +150,7 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
     });
 
     it('duplicates the example that is the one thing taken with Ctrl and D', async () => {
-        await renderTree();
+        await renderOpenTree();
         fireEvent.click(row('Roto'));
         fireEvent.keyDown(row('Roto'), { code: 'KeyD', ctrlKey: true, key: 'd' });
 
@@ -148,7 +160,7 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
     });
 
     it('lets go of the taken example when a read of the tree no longer lists it', async () => {
-        await renderTree();
+        await renderOpenTree();
         fireEvent.click(row('Roto'));
 
         expect(collectionStore.getState().selected).toEqual(['acceso/login:Roto']);
@@ -160,7 +172,7 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
     });
 
     it('asks, and hands the example to the app, when Delete is pressed on it', async () => {
-        await renderTree();
+        await renderOpenTree();
         fireEvent.click(row('Creado'));
         fireEvent.keyDown(row('Creado'), { key: 'Delete' });
         fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
@@ -173,7 +185,7 @@ describe('CollectionExampleRow: the examples of a request in the tree', () => {
 
 describe('CollectionExampleMenu: the menu of an example', () => {
     it('has the five lines an example is given', async () => {
-        await renderTree();
+        await renderOpenTree();
         openRowMenu('Creado');
 
         const names = (await screen.findAllByRole('menuitem')).map((item) => item.textContent);
@@ -188,7 +200,7 @@ describe('CollectionExampleMenu: the menu of an example', () => {
     });
 
     it('opens it to the side, and kept, from the second line', async () => {
-        await renderTree();
+        await renderOpenTree();
         openRowMenu('Creado');
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Open to the side' }));
 
@@ -196,7 +208,7 @@ describe('CollectionExampleMenu: the menu of an example', () => {
     });
 
     it('opens it where the focus is, and kept, from the first line', async () => {
-        await renderTree();
+        await renderOpenTree();
         openRowMenu('Creado');
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Open' }));
 
@@ -204,7 +216,7 @@ describe('CollectionExampleMenu: the menu of an example', () => {
     });
 
     it('duplicates it from the menu through the app', async () => {
-        await renderTree();
+        await renderOpenTree();
         openRowMenu('Creado');
         fireEvent.click(await screen.findByRole('menuitem', { name: /Duplicate/u }));
 
@@ -214,7 +226,7 @@ describe('CollectionExampleMenu: the menu of an example', () => {
     });
 
     it('asks about deleting it, naming it', async () => {
-        await renderTree();
+        await renderOpenTree();
         openRowMenu('Creado');
         fireEvent.click(await screen.findByRole('menuitem', { name: /Delete/u }));
 
@@ -226,7 +238,7 @@ describe('CollectionExampleMenu: a kind that declared no examples', () => {
     it('draws the lines of the examples the tree listed, without a menu on them', async () => {
         undo();
         undo = declareRequestWithExamples(undefined);
-        await renderTree();
+        await renderOpenTree();
 
         expect(screen.getAllByRole('treeitem')).toHaveLength(4);
         expect(within(row('Creado')).queryByRole('button', { name: 'Row options' })).toBeNull();

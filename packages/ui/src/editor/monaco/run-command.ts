@@ -1,10 +1,10 @@
-import { editor } from 'monaco-editor/editor/editor.api.js';
+import { editor, KeyCode, KeyMod } from 'monaco-editor/editor/editor.api.js';
 
 import { formattedJsonc } from '../jsonc-format.js';
 import { formattedMarkup } from '../markup-format.js';
 import { replaceText } from './model-text.js';
 
-/** What a button of the app runs on an editor. The keys and the menu of the editor do the rest. */
+/** What a button of the app runs on an editor, or a key of `editor.addEditorAction` below. */
 export type EditorCommandId = 'format';
 
 type Formatter = (text: string) => Promise<string | null> | string | null;
@@ -12,6 +12,8 @@ type Formatter = (text: string) => Promise<string | null> | string | null;
 /** How each language is laid out. Prose has no layout to give, and bytes are never written. */
 const FORMATTERS: Partial<Record<string, Formatter>> = {
     html: (text) => formattedMarkup(text, 'html'),
+    // The schema editor has a language of its own, with its own services, over the same text.
+    json: formattedJsonc,
     jsonc: formattedJsonc,
     xml: (text) => formattedMarkup(text, 'xml'),
 };
@@ -72,3 +74,14 @@ const COMMANDS: Record<EditorCommandId, (shown: editor.ICodeEditor) => Promise<b
 export function runCommand(shown: editor.ICodeEditor, id: EditorCommandId): Promise<boolean> {
     return COMMANDS[id](shown).catch(() => false);
 }
+
+// The key other code editors lay a document out with, in every editor that can be written.
+editor.addEditorAction({
+    id: 'mandor.format',
+    keybindings: [KeyMod.Shift | KeyMod.Alt | KeyCode.KeyF],
+    label: 'Format Document',
+    precondition: '!editorReadonly',
+    run: async (shown) => {
+        await runCommand(shown, 'format');
+    },
+});

@@ -31,9 +31,26 @@ const READS = [
     'list_connections',
     'list_docs',
     'get_doc',
+    'list_origins',
+    'get_folder',
+    'get_globals',
+    'list_graphql_schemas',
 ];
 
-const DELETES = ['delete_items', 'delete_folder', 'import_document'];
+/** Reaches the host it is handed to bring work down. */
+const CONNECTS = ['add_origin'];
+
+const DELETES = [
+    'delete_items',
+    'delete_folder',
+    'delete_example',
+    'import_document',
+    'export_document',
+    'delete_workspace',
+    'delete_environment',
+    'delete_doc',
+    'delete_graphql_schema',
+];
 
 const WRITES = [
     'create_collection',
@@ -50,9 +67,21 @@ const WRITES = [
     'update_graphql_operation',
     'create_connection',
     'update_connection',
+    'add_origin',
+    'save_example',
+    'update_folder',
+    'create_workspace',
+    'update_workspace',
+    'create_environment',
+    'update_environment',
+    'create_doc',
+    'update_doc',
+    'move_node',
+    'update_globals',
+    'save_graphql_schema',
 ];
 
-const SENDS = ['send_request', 'run_collection'];
+const SENDS = ['send_request', 'run_collection', 'test_connection'];
 
 async function toolNames(allow: Partial<McpAllow> = {}): Promise<string[]> {
     const { tools } = await (await served(allow)).client.listTools();
@@ -88,7 +117,9 @@ describe('the tools the server of mandor mcp offers an agent', () => {
 
             expect(annotations?.readOnlyHint, name).toBe(READS.includes(name));
             expect(annotations?.destructiveHint === true, name).toBe(destroys);
-            expect(annotations?.openWorldHint, name).toBe(SENDS.includes(name));
+            expect(annotations?.openWorldHint, name).toBe(
+                SENDS.includes(name) || CONNECTS.includes(name),
+            );
         }
     });
 

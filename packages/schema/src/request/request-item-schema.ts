@@ -22,6 +22,7 @@ export const requestLineSchema = z.object({
     required: z.boolean().optional(),
     description: z.string().optional(),
     meta: keyValueMetaSchema.optional(),
+    explode: z.boolean().optional(),
 }) satisfies z.ZodType<RequestLine>;
 
 /** The validators of the settings, each without its default, for whoever names only some of them. */
@@ -117,6 +118,8 @@ export const requestExampleSchema = z.object({
     status: z.string(),
     contentType: z.string(),
     body: z.string(),
+    description: z.string().optional(),
+    responseDescription: z.string().optional(),
     headers: z.array(z.tuple([z.string(), z.string()])).optional(),
     cookies: z.array(responseCookieSchema).optional(),
     request: requestExampleOverridesSchema.optional(),
@@ -133,6 +136,7 @@ export const requestItemFields = z.object({
     pathParams: z.array(requestLineSchema).default([]),
     body: requestBodySchema.default({ type: 'none' }),
     bodySchema: z.string().optional(),
+    bodyRequired: z.boolean().optional(),
     examples: z.array(requestExampleSchema).default([]),
     /** Where files written before the example owned its schema kept one per status. */
     responseSchemas: z.record(z.string(), z.string()).optional(),

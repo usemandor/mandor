@@ -57,6 +57,12 @@ describe('the parameters of an operation', () => {
         ).toEqual(['query:limit=50', 'header:limit=h', 'query:page=']);
     });
 
+    it('keeps as one text a list the document writes as one', () => {
+        const list = { name: 'a', in: 'query', schema: { type: 'array' }, example: 'x,y' };
+
+        expect(one(list)).toMatchObject({ value: 'x,y', explode: true });
+    });
+
     it('leaves out what it cannot place: no name, or a place the item has no row for', () => {
         expect(
             parametersOf({}, { parameters: [{ in: 'query' }, { name: 'a', in: 'body' }, 'text'] }),

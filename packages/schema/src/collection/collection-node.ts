@@ -36,6 +36,8 @@ export type CollectionItemNode = CollectionNodeBase & {
     itemKind: string;
     /** The short word the item wears beside its name, such as the method of a request. */
     mark?: string | undefined;
+    /** Said of a message the server sends; absent of what the client sends, and of the rest. */
+    direction?: 'incoming' | undefined;
     /** The responses the item shows under it; absent when it has none, never an empty list. */
     examples?: CollectionItemExample[] | undefined;
     tags: string[];

@@ -2,16 +2,21 @@ import {
     type InteropDocument,
     type InteropHttpOperation,
     type InteropOperation,
-    type InteropParameter,
-    type InteropParameterPlace,
     type InteropRequestBody,
+    givenNameOf,
+    NAME_BESIDE,
     parsedSchema,
+    writableExample,
 } from '@mandor/interop-core';
-import { decodedEscapes, readQueryText } from '@mandor/schema';
 
+import { nameBeside } from '../document/operation-name.js';
 import { HTTP_METHODS } from '../http-methods.js';
+import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
-import { exampleValue } from './example-value.js';
+import { serversOfDocument } from './document-servers.js';
+import { bodyExample } from './example-value.js';
+import { operationIds } from './operation-ids.js';
+import { asWritten, type Hoisted } from './schema-components.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the
@@ -19,9 +24,15 @@ import { exampleValue } from './example-value.js';
  * the document cannot name — a method it does not list, a pair already taken — does not come
  * out: the outline of the export says so, by the same two tests.
  */
-export function pathsOfDocument(ir: InteropDocument): Record<string, Record<string, unknown>> {
+export function pathsOfDocument(
+    ir: InteropDocument,
+    hoisted: Hoisted = asWritten,
+    givenNames?: readonly string[],
+): Record<string, Record<string, unknown>> {
     const paths: Record<string, Record<string, unknown>> = {};
     const taken = new Map<string, Set<string>>();
+    const idOf = operationIds(ir.operations);
+    const shared = sharedNames(ir.operations);
 
     for (const operation of ir.operations) {
         const http = operation.http;
@@ -42,10 +53,43 @@ export function pathsOfDocument(ir: InteropDocument): Record<string, Record<stri
 
         const item = (paths[http.path] ??= itemOf(ir, http.path));
 
-        item[method] = operationOf(operation, http);
+        const written = {
+            ...operationOf(operation, http, { hoisted, givenNames }),
+            operationId: idOf(operation.extras, method, http.path),
+        };
+        const where = { method: method.toUpperCase(), path: http.path };
+
+        item[method] = { ...written, ...besideOf(operation, written, where, shared) };
     }
 
     return paths;
+}
+
+/** The name of the item of one operation, where an import would not read it off what is written. */
+function besideOf(
+    operation: InteropOperation,
+    written: Record<string, unknown>,
+    where: { method: string; path: string },
+    shared: ReadonlySet<string>,
+): Record<string, string> {
+    const name = givenNameOf(operation);
+
+    return nameBeside({ name, isShared: shared.has(name) }, written, where);
+}
+
+/**
+ * The names more than one operation of the document was given. A method holds one operation per
+ * path, the first: a twin that does not come out shares its name with nobody.
+ */
+function sharedNames(operations: readonly InteropOperation[]): Set<string> {
+    const routed = new Map(
+        operations
+            .toReversed()
+            .map((each) => [JSON.stringify([each.http?.method, each.http?.path]), each]),
+    );
+    const given = Map.groupBy(routed.values(), givenNameOf);
+
+    return new Set([...given].flatMap(([name, bearers]) => (bearers.length > 1 ? [name] : [])));
 }
 
 /** What the route says of itself, besides the operations that travel it. */
@@ -55,64 +99,50 @@ function itemOf(ir: InteropDocument, path: string): Record<string, unknown> {
     return channel?.description === undefined ? {} : { description: channel.description };
 }
 
+/** What the operations of one document are written with. */
+type Writing = { hoisted: Hoisted; givenNames: readonly string[] | undefined };
+
 /** The operation as the document writes it: the loose keys first, the known ones over them. */
 function operationOf(
     operation: InteropOperation,
     http: InteropHttpOperation,
+    { hoisted, givenNames }: Writing,
 ): Record<string, unknown> {
-    const responses = responsesOf(http.responses);
+    const parameters = parametersOfDocument(http.parameters, http.path, hoisted);
+    const responses = responsesOf(http.responses, hoisted, givenNames);
 
     return {
-        ...operation.extras,
+        ...looseOf(operation.extras),
         ...(http.summary === undefined ? {} : { summary: http.summary }),
         ...(http.description === undefined ? {} : { description: http.description }),
         ...(http.tags.length === 0 ? {} : { tags: [...http.tags] }),
-        ...(http.parameters.length === 0 ? {} : { parameters: http.parameters.map(parameterOf) }),
-        ...(http.requestBody === undefined ? {} : { requestBody: requestBodyOf(http.requestBody) }),
+        ...(parameters.length === 0 ? {} : { parameters }),
+        ...(http.requestBody === undefined
+            ? {}
+            : { requestBody: requestBodyOf(http.requestBody, hoisted) }),
         ...(responses === undefined ? {} : { responses }),
         ...(http.security === null
             ? {}
             : { security: http.security.map((name) => ({ [name]: [] })) }),
+        ...(http.servers === undefined ? {} : { servers: serversOfDocument(http.servers) }),
     };
 }
 
-/** A row of the url is written as it is sent; the document says the value the server reads. */
-const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: string) => string>>> = {
-    query: readQueryText,
-    path: decodedEscapes,
-};
-
-/** The parameter as the document writes it: required when it says so, the example when the read would not find it again. */
-function parameterOf(parameter: InteropParameter): Record<string, unknown> {
-    const schema = parsedSchema(parameter.schema);
-    const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
-    const example = value !== '' || carriesDefault(schema) ? value : undefined;
-
-    return {
-        name: parameter.name,
-        in: parameter.in,
-        ...(parameter.required ? { required: true } : {}),
-        ...(parameter.description === undefined ? {} : { description: parameter.description }),
-        schema: schema ?? {},
-        ...(example === undefined ? {} : { example }),
-    };
-}
-
-/** A parameter without an example falls to the default the schema names, or to its own example. */
-function carriesDefault(schema: Record<string, unknown> | undefined): boolean {
-    return (
-        schema !== undefined && (schema['default'] !== undefined || schema['example'] !== undefined)
-    );
+/** The loose keys but the name beside: that one is written only where an import needs it. */
+function looseOf(extras: Record<string, unknown>): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(extras).filter(([key]) => key !== NAME_BESIDE));
 }
 
 /** The body as the content of one media type: the schema it promises, and the example it sends. */
-function requestBodyOf(body: InteropRequestBody): Record<string, unknown> {
+function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<string, unknown> {
+    const schema = parsedSchema(body.schema);
+
     return {
+        ...(body.required ? { required: true } : {}),
         content: {
             [body.contentType]: bodyMediaTypeOf(
-                parsedSchema(body.schema),
-                body.value,
-                body.contentType,
+                schema === undefined ? undefined : hoisted(schema),
+                writableExample(bodyExample(body, schema), schema),
             ),
         },
     };
@@ -125,8 +155,7 @@ function requestBodyOf(body: InteropRequestBody): Record<string, unknown> {
  */
 function bodyMediaTypeOf(
     schema: Record<string, unknown> | undefined,
-    value: string,
-    contentType: string,
+    value: unknown,
 ): Record<string, unknown> {
-    return { schema: schema ?? {}, example: exampleValue(value, contentType) };
+    return { schema: schema ?? {}, ...(value !== undefined && { example: value }) };
 }

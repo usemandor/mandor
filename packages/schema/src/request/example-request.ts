@@ -22,7 +22,7 @@ export const EXAMPLE_OVERRIDE_KEYS = [
  */
 type ExampleParent<B extends SendableBody> = Omit<
     RequestItem<B>,
-    'method' | 'body' | 'bodySchema'
+    'method' | 'body' | 'bodySchema' | 'bodyRequired'
 > &
     Pick<RequestExampleOverrides<B>, 'body' | 'graphql'>;
 

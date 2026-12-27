@@ -2,6 +2,7 @@ import { redactedText } from '@mandor/runner';
 
 import { exportCommand } from '../export/export-command.js';
 import { importCommand } from '../import/import-command.js';
+import { initCommand } from '../init/init-command.js';
 import { listCommand } from '../list/list-command.js';
 import { mcpCommand } from '../mcp/mcp-command.js';
 import { runCommand } from '../run/run-command.js';
@@ -13,6 +14,13 @@ import { MAIN_USAGE } from './usage.js';
 import { UsageError } from './usage-error.js';
 
 type Command = (io: CliIo, args: readonly string[]) => Promise<number>;
+
+/** What it takes to speak to the server in this process loads with `tool`, and no other command. */
+async function toolCommand(io: CliIo, args: readonly string[]): Promise<number> {
+    const tool = await import('../tool/tool-command.js');
+
+    return tool.toolCommand(io, args);
+}
 
 function help(io: CliIo): number {
     io.out.write(MAIN_USAGE);
@@ -27,11 +35,13 @@ function version(io: CliIo): number {
 }
 
 const COMMANDS = new Map<string, Command>([
+    ['init', initCommand],
     ['run', runCommand],
     ['ls', listCommand],
     ['import', importCommand],
     ['export', exportCommand],
     ['mcp', mcpCommand],
+    ['tool', toolCommand],
     ['validate', validateCommand],
     ['schema', schemaCommand],
 ]);

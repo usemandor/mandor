@@ -139,7 +139,7 @@ describe('a format with no place for what is named', () => {
         expect(refused(asyncapi, both)).toThrow('asyncapi has no place for the connection "Feed".');
         expect(refused(postman, doc)).toThrow('postman has no place for the doc "Errors".');
         expect(refused(openapi, { ...NOBODY, environment: ['Local', 'Bare'] })).toThrow(
-            'openapi has no place for the environment "Bare". A server is an environment with a baseUrl.',
+            'openapi has no place for the environment "Bare". A server is an environment with a value for what goes before the path of a request.',
         );
         expect(refused(openapi, environment)).not.toThrow();
         // What nobody named goes as it always did: the format leaves it out, and that is no mistake.

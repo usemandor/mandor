@@ -74,7 +74,7 @@ describe('a plain press on a line of the collection', () => {
                 tags: [],
             },
         ];
-        const lines = collectionRows(tree, [], []);
+        const lines = collectionRows(tree, [], ['login']);
 
         shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
         shellStore.setState({ activeOriginId: 'local' });

@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { bodiesDir, listHistory } from '@mandor/store-fs';
-import { diskBodySpill } from '@mandor/runner';
-
 import {
     deleteHistory,
+    diskBodySpill,
     forgetWorkspaceHistory,
-} from '../../../../src/main/history/delete-history.js';
-import { historyElsewhere } from '../../../../src/main/history/history-elsewhere.js';
+    historyElsewhere,
+} from '@mandor/runner';
+
 import { historyEntryOf } from '../../../../src/main/history/history-entry-of.js';
 import { HISTORY_MAX_AGE_DAYS } from '../../../../src/main/history/history-limits.js';
 import { recordHistory } from '../../../../src/main/history/history-writer.js';

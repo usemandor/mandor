@@ -1,7 +1,6 @@
-import type { Connection } from '@mandor/schema';
+import { type Connection, type ConnectionDefaults, resolvedRetry } from '@mandor/schema';
 
 import type { ConnectionsSlice } from '../connections.slice.js';
-import { resolvedRetry, type ConnectionDefaults } from './connection-settings.js';
 
 /** Whether the connection comes back by itself at all: reconnecting on, and some try to make. */
 function comesBack(connection: Connection, defaults: ConnectionDefaults): boolean {

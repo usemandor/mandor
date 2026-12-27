@@ -1,6 +1,12 @@
 import type { ScriptsApproveRequest, ScriptStatus } from '@mandor/ipc';
-import { bridge, createPendingWrites, fireAndForget, onOriginLeft } from '@mandor/shell';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+    bridge,
+    createPendingWrites,
+    fireAndForget,
+    onApprovalsChange,
+    onOriginLeft,
+} from '@mandor/shell';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 /** Where a script sits: its workspace, its level and the moment of the send it runs at. */
 export type ScriptPlace = Pick<ScriptsApproveRequest, 'event' | 'level' | 'workspaceId'>;
@@ -196,7 +202,8 @@ function approveShown(editor: Editor): void {
 /**
  * The trust of the script an editor shows. Typing approves only over a text main approved, or an
  * empty one: main judges the text before the burst (`previousSource`) and can refuse. A text from
- * outside never approves by itself, and the band stays until the person presses the button.
+ * outside never approves by itself, and the band stays until the person presses the button. A
+ * workspace trusted, or the approvals forgotten, anywhere in the window asks main again.
  */
 export function useScriptApproval(place: ScriptPlace, key: string, source: string): ScriptApproval {
     const [status, setStatus] = useState<ScriptStatus | null>(null);
@@ -249,6 +256,16 @@ export function useScriptApproval(place: ScriptPlace, key: string, source: strin
             }
         };
     }, [key]);
+
+    useEffect(
+        () =>
+            onApprovalsChange(() => {
+                if (editor.current !== null) {
+                    askStatus(editor.current);
+                }
+            }),
+        [],
+    );
 
     return useMemo(
         () => ({

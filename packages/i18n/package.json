@@ -4,7 +4,11 @@
     "private": true,
     "type": "module",
     "sideEffects": false,
-    "exports": "./src/index.ts",
+    "exports": {
+        ".": "./src/index.ts",
+        "./export-words": "./src/lang/en/export.json",
+        "./given-names": "./src/given-names.ts"
+    },
     "scripts": {
         "i18n": "node tools/build-resources.mjs",
         "typecheck": "tsc --noEmit -p tsconfig.json"

@@ -1,10 +1,9 @@
-import type { RequestExample } from '@mandor/schema';
+import { type RequestExample, statusMatches } from '@mandor/schema';
 import { useSchemaChecker } from '@mandor/ui';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { compareExample, type ExampleComparison } from '../lib/compare/compare-example.js';
-import { statusMatches } from '../lib/compare/compare-status.js';
 import { requestsStore } from '../requests-store.js';
 import { IDLE_SEND, type SendEntry } from '../responses.slice.js';
 

@@ -46,7 +46,7 @@ export function addressBody(
 
 /** The keys of the file any sendable item writes after what it sends. */
 export function closingBody<B extends SendableBody>(
-    item: Omit<RequestItem<B>, 'method' | 'body' | 'bodySchema'>,
+    item: Omit<RequestItem<B>, 'method' | 'body' | 'bodySchema' | 'bodyRequired'>,
 ): Record<string, unknown> {
     const { examples, settings, description } = item;
 
@@ -55,6 +55,8 @@ export function closingBody<B extends SendableBody>(
         settings,
         description,
         scripts: ownScriptsOrNothing(item.scripts),
+        // Last, where an importer that writes its own over these keys has always put it.
+        auth: item.auth,
     };
 }
 
@@ -69,13 +71,14 @@ export function closingBody<B extends SendableBody>(
 export function requestItemBody<B extends SendableBody>(
     request: RequestItem<B>,
 ): Record<string, unknown> {
-    const { method, body, bodySchema } = request;
+    const { method, body, bodySchema, bodyRequired } = request;
 
     return {
         method,
         ...addressBody(request),
         body: bodyOf(body),
         bodySchema,
+        bodyRequired,
         ...closingBody(request),
     };
 }

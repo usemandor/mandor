@@ -74,3 +74,14 @@ describe('a url with its query appended as typed', () => {
         expect(url).toBe('http://h.test/x?a=x;y&key=a%3Bb%26c');
     });
 });
+
+describe('a variable left in the host', () => {
+    it('keeps the name it was written with, though a host is written in lower case', () => {
+        const url = urlWithQuery('http://{{authUrl}}.{{Domain}}/{{path}}?q={{Query}}', {
+            written: [['a', '{{Row}}']],
+            encode: false,
+        });
+
+        expect(url).toBe('http://{{authUrl}}.{{Domain}}/%7B%7Bpath%7D%7D?q={{Query}}&a={{Row}}');
+    });
+});

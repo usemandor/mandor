@@ -5,6 +5,7 @@ import {
     newId,
     parseCollectionItem,
 } from '@mandor/schema';
+import { type WrittenWarnings, writtenWarnings } from '@mandor/runner';
 import {
     createCollectionItem,
     editItem,
@@ -17,14 +18,22 @@ import type { z } from 'zod';
 
 import type { AppName } from '../repos/app-names.js';
 import { asRead } from './as-read.js';
+import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
+import { newExamples } from './example-change.js';
+import { withSchemasLaidOut } from './schema-layout.js';
+import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
+import { withoutRemoved } from './removed-fields.js';
 import { validated } from './validated.js';
 import { assertApp } from './workspace-app.js';
 import { type Committed, writtenInRepo } from './written-in-repo.js';
 
-/** An item written: the id it goes by and the hash its next edit hands back. */
-export type WrittenItem = { id: string; hash: string } & Committed;
+/**
+ * An item written: the id it goes by, the hash its next edit hands back and, only when there is
+ * something to say, what is wrong with the schemas and examples it keeps.
+ */
+export type WrittenItem = { id: string; hash: string } & Committed & WrittenWarnings;
 
 /** Where a new item goes and what it is, already checked: nothing is written for a bad one. */
 export type NewItem = { app: AppName; parent: string; item: CollectionItem };
@@ -42,7 +51,7 @@ export async function createItem(context: McpContext, created: NewItem): Promise
 
     assertApp(place.found, created.app);
 
-    return writtenInRepo({
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: nodePlaces(repo.root, workspace.id, path),
@@ -64,6 +73,8 @@ export async function createItem(context: McpContext, created: NewItem): Promise
             return { id: nodeIdOf(workspace.id, path), hash };
         },
     });
+
+    return { ...written, ...(await writtenWarnings(item.body)) };
 }
 
 /** An edit of an item: the hash of the read it was made from, and what the item becomes. */
@@ -84,7 +95,8 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
 
     assertApp(place.found, update.app);
 
-    return writtenInRepo({
+    let body: CollectionItem['body'] = {};
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: nodePlaces(repo.root, workspace.id, place.path),
@@ -97,9 +109,13 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
                 }),
             );
 
+            body = edited.value.body;
+
             return { id: update.id, hash: edited.hash, name: edited.value.name };
         },
     });
+
+    return { ...written, ...(await writtenWarnings(body)) };
 }
 
 /** The kind with the article it takes, for a sentence an agent reads: «an operation», «a note». */
@@ -135,40 +151,87 @@ export type WrittenKind<T extends { name: string }> = {
 /** What an agent sends for an item: fields its schema checks, and the tags the item wears. */
 type Sent = Record<string, unknown> & { tags?: string[] | undefined };
 
+/** Keys a file keeps beside the fields of its kind: what an API document says of the operation. */
+const DOCUMENT_KEYS = ['operationId', 'summary'] as const;
+
+/** Those keys as sent, for the body of the item: `null` takes one away, unnamed keeps it. */
+function documentKeysOf(sent: Sent): Record<string, unknown> {
+    const named = DOCUMENT_KEYS.filter((key) => sent[key] !== undefined);
+
+    return Object.fromEntries(named.map((key) => [key, sent[key] ?? undefined]));
+}
+
 /** The item what was sent makes over `base`, checked whole as the app checks its files. */
 function itemOf<T extends { name: string }>(
     written: WrittenKind<T>,
     { tags, ...fields }: Sent,
     base: CollectionItem,
 ): CollectionItem {
-    const value = validated(written.schema, fields, written.kind);
+    const value = validated(written.schema, withoutRemoved(fields), written.kind);
 
     return {
         ...base,
         kind: written.kind,
         name: value.name,
         tags: tags ?? base.tags,
-        body: written.bodyOf(value),
+        body: { ...written.bodyOf(value), ...documentKeysOf(fields) },
     };
 }
+
+/** What an edit or a create may say beside the fields of the item. */
+type Writing = { examples?: ExampleSent[] | undefined; keepFormat?: boolean | undefined };
+
+/**
+ * What was sent as it is kept: schemas laid out, and the JSON of bodies, variables and payloads
+ * too unless the write asks to keep them as they came, as a signed body has to be.
+ */
+function asKept<T extends Sent>(sent: T, keepFormat: boolean | undefined, payloadType: unknown): T {
+    const schemas = withSchemasLaidOut(sent);
+
+    return keepFormat === true
+        ? schemas
+        : withPayloadLaidOut(withBlocksLaidOut(schemas), payloadType);
+}
+
+/** What a new item is made of: where it goes, its fields and, for a request, its examples. */
+type Created = Sent & Writing & { parent: string };
 
 /** Makes an item of a kind from what the agent sent, over a blank one. */
 export async function createOfKind<T extends { name: string }>(
     context: McpContext,
     written: WrittenKind<T>,
-    { parent, ...fields }: Sent & { parent: string },
+    { parent, examples, keepFormat, ...fields }: Created,
 ): Promise<WrittenItem> {
     const blank = { kind: written.kind, name: '', tags: [], body: {} };
+    const made = examples && { examples: newExamples(examples, written.kind) };
+    const kept = asKept(fields, keepFormat, fields['payloadType']);
+    const item = itemOf(written, { ...kept, ...made }, blank);
 
-    return createItem(context, { app: written.app, parent, item: itemOf(written, fields, blank) });
+    return createItem(context, { app: written.app, parent, item });
+}
+
+/** What an edit is made of: the read it was made from, its fields and, for a request, its examples. */
+type Changed = Sent & Writing & { id: string; expectedHash: string };
+
+/**
+ * An old file kept a schema per status beside its body, and its examples are read carrying them.
+ * A list of examples sent whole takes the place of both, or the old key would give back what the
+ * list no longer says.
+ */
+function withoutOldSchemas(next: CollectionItem, held: CollectionItem): CollectionItem {
+    return Object.hasOwn(held.body, 'responseSchemas')
+        ? { ...next, body: { ...next.body, responseSchemas: undefined } }
+        : next;
 }
 
 /** Changes only the fields the agent sent, over what the item holds now, and of its kind only. */
 export async function updateOfKind<T extends { name: string }>(
     context: McpContext,
     written: WrittenKind<T>,
-    { id, expectedHash, ...patch }: Sent & { id: string; expectedHash: string },
+    { id, expectedHash, examples, keepFormat, ...patch }: Changed,
 ): Promise<WrittenItem> {
+    const made = examples && { examples: newExamples(examples, written.kind) };
+
     return updateItem(context, {
         app: written.app,
         id,
@@ -176,7 +239,12 @@ export async function updateOfKind<T extends { name: string }>(
         change: (item) => {
             assertKind(item, written.kind, id);
 
-            return itemOf(written, { ...written.parse(item), ...patch }, item);
+            const held: Sent = { ...written.parse(item) };
+            const type = patch['payloadType'] ?? held['payloadType'];
+            const fields = { ...held, ...asKept(patch, keepFormat, type), ...made };
+            const next = itemOf(written, fields, item);
+
+            return made === undefined ? next : withoutOldSchemas(next, item);
         },
     });
 }

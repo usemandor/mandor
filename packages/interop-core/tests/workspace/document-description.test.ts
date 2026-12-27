@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { documentDescriptionOf } from '../../src/workspace/document-description.js';
-import type { WorkspaceDoc } from '../../src/workspace/workspace-data.js';
+import {
+    describedByItsCollection,
+    documentDescriptionOf,
+} from '../../src/workspace/document-description.js';
+import type { WorkspaceData, WorkspaceDoc } from '../../src/workspace/workspace-data.js';
 
 function doc(title: string, body: string): WorkspaceDoc {
     return { name: `${title}.md`, title, text: `---\ntitle: ${title}\n---\n${body}`, body };
@@ -52,5 +55,42 @@ describe('what a document says of itself', () => {
 
     it('starts with the docs when the workspace says nothing', () => {
         expect(documentDescriptionOf({ description: ' \n', docs: [doc('Uno', '')] })).toBe('# Uno');
+    });
+});
+
+function workspaceOf(names: string[], description?: string): WorkspaceData {
+    const collections = names.map((name) => ({
+        name,
+        settings: { variables: [], headers: [], description: 'De la colección.' },
+        folders: [],
+        items: [],
+    }));
+
+    return {
+        name: 'Tienda',
+        ...(description === undefined ? {} : { description }),
+        connections: [],
+        environments: [],
+        globals: [],
+        docs: [],
+        collections,
+    };
+}
+
+describe('a workspace an imported document made', () => {
+    it('is described by its one collection of its name, when it says nothing itself', () => {
+        expect(describedByItsCollection(workspaceOf(['Tienda'])).description).toBe(
+            'De la colección.',
+        );
+    });
+
+    it('keeps what it says, and takes nothing from a collection that is not the whole of it', () => {
+        const said = workspaceOf(['Tienda'], 'Lo propio.');
+        const other = workspaceOf(['Pedidos']);
+        const two = workspaceOf(['Tienda', 'Pedidos']);
+
+        expect(describedByItsCollection(said).description).toBe('Lo propio.');
+        expect(describedByItsCollection(other)).toBe(other);
+        expect(describedByItsCollection(two)).toBe(two);
     });
 });

@@ -29,7 +29,8 @@ function without<T extends object, K extends keyof T>(item: T, keys: readonly K[
 
 /** What a request keeps whatever kind it speaks: all but how it sends, which is the kind's own. */
 const SHARED_OF: { [K in SendableKind]: (item: SendableOf<K>) => SendableBase } = {
-    [REQUEST_ITEM_KIND]: (item) => without(item, ['kind', 'method', 'body', 'bodySchema']),
+    [REQUEST_ITEM_KIND]: (item) =>
+        without(item, ['kind', 'method', 'body', 'bodySchema', 'bodyRequired']),
     [GRAPHQL_REQUEST_ITEM_KIND]: (item) => without(item, ['kind', 'graphql', 'schema']),
 };
 

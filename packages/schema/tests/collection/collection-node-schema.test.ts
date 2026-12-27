@@ -23,6 +23,15 @@ describe('the schema of a node of the collection tree', () => {
         expect(collectionNodeSchema.parse(marked)).toEqual(marked);
     });
 
+    it('takes the direction of a message the server sends, and no other word', () => {
+        const incoming = { ...ITEM, itemKind: 'message', direction: 'incoming' };
+
+        expect(collectionNodeSchema.parse(incoming)).toEqual(incoming);
+        expect(collectionNodeSchema.safeParse({ ...ITEM, direction: 'outgoing' }).success).toBe(
+            false,
+        );
+    });
+
     it('takes the examples an item lists under it', () => {
         const listed = {
             ...ITEM,

@@ -168,7 +168,7 @@
                 "parameters": [
                     {
                         "name": "pedido",
-                        "in": "path",
+                        "in": "query",
                         "required": true,
                         "value": "",
                         "schema": "{\"type\":\"string\"}"

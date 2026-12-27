@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import type { McpAllow } from '../../../src/mcp/mcp-options.js';
@@ -99,15 +99,13 @@ describe('sending one request', () => {
             { signal: cancel.signal },
         );
 
-        await vi.waitFor(() => {
-            expect(urls()).toEqual(['/slow']);
-        });
+        await fixture.arrived('/slow');
+        expect(urls()).toEqual(['/slow']);
         cancel.abort();
 
         await expect(call).rejects.toThrow();
-        await vi.waitFor(() => {
-            expect(fixture.dropped).toEqual(['/slow']);
-        });
+        await fixture.hungUp('/slow');
+        expect(fixture.dropped).toEqual(['/slow']);
     });
 });
 
@@ -276,7 +274,7 @@ describe('running a collection', () => {
     it('refuses a workspace of Realtime, and sends nothing', async () => {
         const refused = await (await served()).refusal('run_collection', { id: 'chat/greetings' });
 
-        expect(refused).toContain('nothing here sends them');
+        expect(refused).toContain('Send them with test_connection');
         expect(urls()).toEqual([]);
     });
 });

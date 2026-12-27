@@ -1,3 +1,5 @@
+import type { Readable } from 'node:stream';
+
 import type { ScriptChain, ScriptChainOptions } from '@mandor/runner';
 import type { Transport } from '@modelcontextprotocol/server';
 
@@ -31,7 +33,13 @@ export type CliIo = {
     appData: string;
     /** Where the scripts of a run go: the worker beside the program, or the engine of a test. */
     startChain: (options: ScriptChainOptions) => ScriptChain;
+    /** All that stdin holds, read to its end; only a command told to read it asks. */
+    stdin: () => Promise<string>;
+    /** Stdin as it comes, for a command that answers it line by line. */
+    stdinStream: () => Readable;
     /** Where `mandor mcp` talks to its agent: the stdio of the process, or one end of a pair in a test. */
     mcpWire: () => Transport;
     version: string;
+    /** Whether the program on disk is no longer the one running: it was installed again. */
+    updated: () => boolean;
 };

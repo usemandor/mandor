@@ -20,6 +20,14 @@ describe('defaultScripts', () => {
             ok: true,
             value: { statuses: ['unapproved', 'unapproved'] },
         });
+        await expect(area.readTrust('ws')).resolves.toEqual({
+            ok: true,
+            value: { trusted: false },
+        });
+        await expect(area.writeTrust({ trusted: true, workspaceId: 'ws' })).resolves.toEqual({
+            ok: true,
+            value: {},
+        });
         await expect(area.forget()).resolves.toEqual({ ok: true, value: {} });
         await expect(area.readSwitch()).resolves.toEqual({ ok: true, value: { enabled: true } });
         await expect(area.writeSwitch(false)).resolves.toEqual({ ok: true, value: {} });

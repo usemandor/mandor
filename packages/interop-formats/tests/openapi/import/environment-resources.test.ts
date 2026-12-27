@@ -98,6 +98,64 @@ describe('the environments of an OpenAPI document', () => {
         expect(names(environments[0]?.fields ?? {})).toEqual(['baseUrl', 'token']);
     });
 
+    it('fills the variables the servers Mandor wrote for single operations were written with', () => {
+        const written = (name: string, url: string, template: string) => ({
+            ...server(name, url),
+            extras: { 'x-mandor-url': template },
+        });
+        const own = [
+            written('Production', 'https://files.test/v1', '{{filesUrl}}'),
+            {
+                ...written('Elsewhere', '{authHost}/token', '{{authHost}}/token'),
+                variables: { authHost: { default: 'https://auth.test' } },
+            },
+            written('Staging', 'https://files.staging.test', '{{filesUrl}}'),
+            server('Production', 'https://plain.test'),
+        ];
+        const environments = environmentResourcesOf({
+            ...documentWith([
+                server('Production', 'https://pets.test'),
+                server('Staging', 'https://staging.test'),
+            ]),
+            operations: [
+                {
+                    name: 'upload',
+                    channel: '/files',
+                    direction: 'outgoing',
+                    security: [],
+                    extras: {},
+                    http: {
+                        method: 'POST',
+                        path: '/files',
+                        tags: [],
+                        parameters: [],
+                        responses: [],
+                        security: null,
+                        servers: own,
+                    },
+                },
+            ],
+        });
+        const values = environments.map((each) =>
+            (each.fields['variables'] as { name: string; value: string }[]).map(
+                ({ name, value }) => [name, value],
+            ),
+        );
+
+        expect(values).toEqual([
+            [
+                ['baseUrl', 'https://pets.test'],
+                ['filesUrl', 'https://files.test/v1'],
+                ['authHost', 'https://auth.test'],
+            ],
+            [
+                ['baseUrl', 'https://staging.test'],
+                ['authHost', 'https://auth.test'],
+                ['filesUrl', 'https://files.staging.test'],
+            ],
+        ]);
+    });
+
     it('makes a default environment with an empty baseUrl when the document has no server', () => {
         const [environment] = environmentResourcesOf(documentWith([]));
 

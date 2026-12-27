@@ -63,7 +63,7 @@ describe('the rows of a request as the parameters the document names', () => {
                 value: '10',
                 schema: '{"type":"integer"}',
             },
-            { name: 'off', in: 'query', required: false, value: '0' },
+            { name: 'off', in: 'query', required: false, value: '0', enabled: false },
             { name: 'X-Otro', in: 'header', required: false, value: 'v' },
             { name: 'a', in: 'cookie', required: false, value: '1' },
             { name: 'b', in: 'cookie', required: false, value: '2' },
@@ -97,6 +97,52 @@ describe('the rows of a request as the parameters the document names', () => {
         expect(parameters).toEqual([
             { name: 'limit', in: 'query', required: false, value: '10', description: 'Cuántas' },
             { name: 'page', in: 'query', required: false, value: '1' },
+        ]);
+    });
+
+    /** A row with only type details promises them; a schema written on the row says it instead. */
+    it('writes the schema the type details of a row promise, unless the row has one written', () => {
+        const meta = { type: 'integer', required: true };
+        const parameters = parametersOf(
+            parseRequestItem(
+                requestItem({
+                    query: [
+                        { key: 'page', value: '1', enabled: true, meta },
+                        {
+                            key: 'size',
+                            value: '9',
+                            enabled: true,
+                            meta,
+                            schema: '{"type":"string"}',
+                        },
+                    ],
+                }),
+            ),
+        );
+
+        expect(parameters.map(({ required, schema }) => [required, schema])).toEqual([
+            [true, '{"type":"integer"}'],
+            [true, '{"type":"string"}'],
+        ]);
+    });
+
+    it('declares a variable of the path as a parameter, once, unless a path row names it', () => {
+        const parameters = parametersOf(
+            parseRequestItem(
+                requestItem({ pathParams: [{ key: 'petId', value: '7', enabled: true }] }),
+            ),
+            ['petId', 'kind'],
+        );
+
+        expect(parameters).toEqual([
+            { name: 'petId', in: 'path', required: true, value: '7' },
+            {
+                name: 'kind',
+                in: 'path',
+                required: true,
+                value: '{{kind}}',
+                schema: '{"type":"string"}',
+            },
         ]);
     });
 });

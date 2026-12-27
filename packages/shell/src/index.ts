@@ -64,6 +64,7 @@ export { createLatestReadPerKey } from './repo/latest-read-per-key.js';
 export { createLatestWorkspaceRead } from './repo/latest-workspace-read.js';
 export { otherWorkspaceIsOpen } from './workspace/other-workspace-is-open.js';
 export { forgetScripts, onScriptsForgotten } from './script/forget-scripts.js';
+export { onApprovalsChange, trustWorkspace } from './script/trust-workspace.js';
 export { saveOnClose } from './writes/save-on-close.js';
 export { selectConflictFor, selectConflicts } from './conflicts.slice.js';
 export { conflictIdOf, conflictResource, conflictTabId } from './conflict/conflict-resource.js';

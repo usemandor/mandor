@@ -6,11 +6,13 @@ import {
     type HttpSend,
 } from '@mandor/schema';
 
-import type { InteropOperation } from '../ir/interop-document.js';
+import type { InteropOperation, InteropServer } from '../ir/interop-document.js';
 import { irEqual } from '../ir/ir-equal.js';
 import { requestBodyOf } from './body-of-request.js';
+import { NAME_BESIDE } from './operation-of-item.js';
 import { parametersOf } from './parameters-of-request.js';
-import { pathOfUrl } from './path-of-url.js';
+import { splitUrl } from './split-url.js';
+import { summaryOfName } from './summary-of-name.js';
 
 /** What one operation needs to name its security: the schemes of the chain and the default. */
 export type RequestSecurity = {
@@ -40,6 +42,7 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'pathParams',
     'body',
     'bodySchema',
+    'bodyRequired',
     'examples',
     'responseSchemas',
     'settings',
@@ -48,6 +51,7 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'graphql',
     'schema',
     'scripts',
+    'summary',
 ]);
 
 /**
@@ -60,9 +64,11 @@ export function operationOfRequest(
     item: CollectionItem,
     folder: RequestFolder | null,
     security: RequestSecurity,
+    servers?: InteropServer[],
 ): InteropOperation {
     const request = parseHttpSend(item);
-    const path = pathOfUrl(request.url);
+    const { path, pathVariables } = splitUrl(request.url);
+    const method = request.method.toUpperCase();
 
     return {
         name: item.name,
@@ -73,25 +79,49 @@ export function operationOfRequest(
         // asks for the scheme it names.
         security: [],
         http: {
-            method: request.method.toUpperCase(),
+            method,
             path,
-            summary: item.name,
+            summary: writtenSummary(item) ?? summaryOfName(item.name, method, path),
             description: request.description,
             // The folder goes first: it is the tag that opens it again on the way back in.
-            tags: [...new Set([...(folder === null ? [] : [folder.name]), ...item.tags])],
-            parameters: parametersOf(request),
+            tags: onceEach([...(folder === null ? [] : [folder.name]), ...item.tags]),
+            parameters: parametersOf(request, pathVariables),
             requestBody: requestBodyOf(request),
             responses: request.examples.map((example) => ({
                 name: example.name,
                 status: example.status,
                 contentType: example.contentType,
                 body: example.body,
+                ...(example.description !== undefined && { description: example.description }),
+                ...(example.responseDescription !== undefined && {
+                    responseDescription: example.responseDescription,
+                }),
+                ...(example.headers !== undefined && { headers: example.headers }),
                 ...(example.schema !== undefined && { schema: example.schema }),
             })),
             security: securityOf(request, folder, security),
+            ...(servers === undefined ? {} : { servers }),
         },
-        extras: extrasOf(item),
+        // The model numbers the name to tell operations apart; this one is the person's.
+        extras: { ...extrasOf(item), [NAME_BESIDE]: item.name },
     };
+}
+
+/** The summary the request keeps of its own, when it says something. */
+function writtenSummary({ body }: CollectionItem): string | undefined {
+    const summary = body['summary'];
+
+    return typeof summary === 'string' && summary.trim() !== '' ? summary : undefined;
+}
+
+/**
+ * Each tag once, however its capitals are written: whoever reads the document would see two groups
+ * of one name. The first spelling stays, so the folder's wins.
+ */
+function onceEach(tags: readonly string[]): string[] {
+    const lower = tags.map((tag) => tag.toLowerCase());
+
+    return tags.filter((_tag, at) => lower.indexOf(lower[at] ?? '') === at);
 }
 
 /**
@@ -104,6 +134,11 @@ function securityOf(
     folder: RequestFolder | null,
     security: RequestSecurity,
 ): string[] | null {
+    // A request that asks for no auth says so, even where that is what it would get anyway.
+    if (concreteOf(request.auth)?.type === 'none') {
+        return [];
+    }
+
     const own = concreteOf(request.auth) ?? concreteOf(folder?.auth);
 
     if (own === null) {

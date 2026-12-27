@@ -20,6 +20,7 @@ describe('the scripts bridge of the preload', () => {
         const ipc = spyBridgeIpc({
             [CHANNELS.scriptsApprove]: { ok: true, value: { approved: true } },
             [CHANNELS.scriptsStatus]: { ok: true, value: { statuses: ['approved'] } },
+            [CHANNELS.scriptsReadTrust]: { ok: true, value: { trusted: true } },
             [CHANNELS.scriptsSwitchRead]: { ok: true, value: { enabled: false } },
             [CHANNELS.scriptsReadVariables]: { ok: true, value: SET },
         });
@@ -33,6 +34,11 @@ describe('the scripts bridge of the preload', () => {
             ok: true,
             value: { statuses: ['approved'] },
         });
+        await expect(bridge.readTrust('ws')).resolves.toEqual({
+            ok: true,
+            value: { trusted: true },
+        });
+        await bridge.writeTrust({ trusted: false, workspaceId: 'ws' });
         await bridge.forget();
         await expect(bridge.readSwitch()).resolves.toEqual({ ok: true, value: { enabled: false } });
         await bridge.writeSwitch(true);
@@ -44,6 +50,8 @@ describe('the scripts bridge of the preload', () => {
         expect(ipc.calls).toEqual([
             [CHANNELS.scriptsApprove, SCRIPT],
             [CHANNELS.scriptsStatus, { scripts: [SCRIPT] }],
+            [CHANNELS.scriptsReadTrust, { workspaceId: 'ws' }],
+            [CHANNELS.scriptsWriteTrust, { trusted: false, workspaceId: 'ws' }],
             [CHANNELS.scriptsForget, undefined],
             [CHANNELS.scriptsSwitchRead, undefined],
             [CHANNELS.scriptsSwitchWrite, { enabled: true }],

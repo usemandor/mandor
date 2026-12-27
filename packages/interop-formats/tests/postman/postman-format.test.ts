@@ -32,13 +32,18 @@ describe('postmanFormat', () => {
 
     it('says what it loses of the rows, the auth, the examples and the GraphQL of a request', () => {
         expect(postmanFormat.unkept.request?.lost).toEqual({
+            operationId: 'operationIdDropped',
+            summary: 'summaryDropped',
             authCookie: 'authDetailsDropped',
             authPlace: 'authDetailsDropped',
             authPrefix: 'authDetailsDropped',
             cookieSameSite: 'exampleDetailsDropped',
+            exampleDescription: 'exampleDetailsDropped',
             exampleSettings: 'exampleDetailsDropped',
             exampleTypeUnsaid: 'exampleTypeAsHeader',
             graphqlSchema: 'graphqlSchemaDropped',
+            bodyOptional: 'bodyOptionalDropped',
+            lineExplode: 'lineDetailsDropped',
             lineMeta: 'lineDetailsDropped',
             lineRequired: 'lineDetailsDropped',
             operationName: 'operationNameDropped',

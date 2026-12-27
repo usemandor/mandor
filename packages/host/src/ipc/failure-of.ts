@@ -1,4 +1,4 @@
-import { GitError } from '@mandor/git';
+import { GitError, OriginForeignError } from '@mandor/git';
 import { failure, type Err, type ErrorCode } from '@mandor/ipc';
 import { failureOfRun } from '@mandor/runner';
 import {
@@ -10,7 +10,6 @@ import {
 
 import { FolderGoneError } from '../collection/folder-gone-error.js';
 import { ConflictOpenError } from '../conflict/conflict-open-error.js';
-import { OriginForeignError } from '../origin/origin-foreign-error.js';
 import { OriginUnreachableError } from '../origin/origin-unreachable-error.js';
 
 /** An error class the bridge reports with one code, whatever the instance says. */

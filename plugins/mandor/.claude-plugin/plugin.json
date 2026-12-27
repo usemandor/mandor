@@ -1,0 +1,21 @@
+{
+    "name": "mandor",
+    "version": "0.1.0-beta.4",
+    "description": "Build, test and document an API in Mandor: requests, examples, tests, environments, docs and OpenAPI or AsyncAPI export.",
+    "author": {
+        "name": "Mandor"
+    },
+    "homepage": "https://usemandor.com/",
+    "repository": "https://github.com/usemandor/mandor",
+    "license": "AGPL-3.0-only",
+    "keywords": ["api", "openapi", "asyncapi", "testing", "documentation", "mcp"],
+    "userConfig": {
+        "permission": {
+            "type": "string",
+            "title": "What the agent may do",
+            "description": "write: read and write what is saved, nothing is sent. send: also send requests to the urls written in them. test: also run their scripts, so tests check the answers. test-secrets: also use the MANDOR_VAR_* values of your environment, secrets included.",
+            "options": ["write", "send", "test", "test-secrets"],
+            "default": "write"
+        }
+    }
+}

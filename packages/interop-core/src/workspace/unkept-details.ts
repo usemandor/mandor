@@ -1,10 +1,11 @@
-import { responseCookieSchema } from '@mandor/schema';
 import { z } from 'zod';
 
-import { plainWordOf } from '../format/media-type-of.js';
 import { isUnreadableSchema } from '../format/parsed-schema.js';
-import { saysCookie } from '../format/set-cookie.js';
 import type { OutlineLoss } from './outline-kind.js';
+import { holdsUnsaidHeader } from './unkept-headers.js';
+import { EXAMPLE_HOLDS, exampleSchema } from './unkept-examples.js';
+import { type Line, type Parts, partsSchema, text } from './unkept-rows.js';
+import { holdsUnwrittenExample } from './unkept-unresolved.js';
 
 /**
  * What a request holds that a format may have no place for, each one a thing the format either
@@ -20,23 +21,33 @@ const REQUEST_DETAILS = [
     'authPrefix',
     'authValues',
     'bodyFile',
+    'bodyOptional',
     'cookieSameSite',
     'exampleAuth',
+    'exampleBodyless',
     'exampleCookiesUnsaid',
+    'exampleDescription',
     'exampleExtras',
     'exampleSettings',
+    'exampleTransmission',
+    'exampleTypeHeader',
     'exampleTypeUnsaid',
-    'formFieldDetails',
+    'formFieldUnsaid',
     'graphqlSchema',
+    'headerNotParameter',
     'lineDescription',
+    'lineExplode',
     'lineMeta',
     'lineRequired',
     'lineSchema',
+    'operationId',
     'operationName',
     'pathParamDescription',
     'pathParamOff',
     'rowsOnOff',
     'schemaUnreadable',
+    'summary',
+    'unresolvedExample',
 ] as const;
 
 type RequestDetail = (typeof REQUEST_DETAILS)[number];
@@ -44,105 +55,18 @@ type RequestDetail = (typeof REQUEST_DETAILS)[number];
 /** What a format says of each detail it loses. A detail not named here is kept. */
 export type LostDetails = Partial<Record<RequestDetail, OutlineLoss>>;
 
-/** What a table row says beyond its key and value; one that does not read says nothing. */
-const lineSchema = z
-    .object({
-        enabled: z.boolean().default(true).catch(true),
-        description: z.string().default('').catch(''),
-        meta: z.unknown().optional(),
-        required: z.boolean().optional().catch(undefined),
-        schema: z.string().default('').catch(''),
-        kind: z.string().optional().catch(undefined),
-    })
-    .catch({ enabled: true, description: '', schema: '' });
-
-const linesSchema = z.array(lineSchema).default([]).catch([]);
-
-const text = z.string().default('').catch('');
-
-/** What a request, or what an example changes of it, holds of what formats lose. */
-const partsSchema = z.object({
-    query: linesSchema,
-    headers: linesSchema,
-    pathParams: linesSchema,
-    body: z.object({ type: text, fields: linesSchema }).catch({ type: '', fields: [] }),
-    auth: z.object({ type: text, in: text, prefix: text }).catch({ type: '', in: '', prefix: '' }),
-    graphql: z.object({ operationName: text }).catch({ operationName: '' }),
-    settings: z.record(z.string(), z.unknown()).catch({}),
-});
-
-type Parts = z.output<typeof partsSchema>;
-
-const NO_PARTS: Parts = {
-    query: [],
-    headers: [],
-    pathParams: [],
-    body: { type: '', fields: [] },
-    auth: { type: '', in: '', prefix: '' },
-    graphql: { operationName: '' },
-    settings: {},
-};
-
-/** A saved answer: its cookies and headers, and what it changes of the request it answers. */
-const exampleSchema = z
-    .object({
-        contentType: text,
-        cookies: z
-            .array(
-                z.looseObject({
-                    name: text,
-                    sameSite: z.string().optional().catch(undefined),
-                }),
-            )
-            .default([])
-            .catch([]),
-        headers: z.array(z.unknown()).default([]).catch([]),
-        request: z.record(z.string(), z.unknown()).default({}).catch({}),
-        schema: text,
-    })
-    .catch({ contentType: '', cookies: [], headers: [], request: {}, schema: '' })
-    .transform(({ contentType, cookies, headers, request, schema }) => ({
-        contentType,
-        cookies,
-        headers,
-        said: saidOf(headers),
-        overrides: request,
-        request: partsSchema.catch(NO_PARTS).parse(request),
-        schema,
-    }));
-
-/** A header of an answer as a name and a value; one that is no pair says nothing. */
-const pairSchema = z.tuple([z.string(), z.string()]).catch(['', '']);
-
-/** What the headers of an example say themselves: whether they name its type, and their `Set-Cookie` lines. */
-function saidOf(headers: readonly unknown[]): { type: boolean; cookies: string[] } {
-    const pairs = headers.map((header) => pairSchema.parse(header));
-    const named = (name: string) => pairs.filter(([key]) => key.toLowerCase() === name);
-
-    return {
-        type: named('content-type').length > 0,
-        cookies: named('set-cookie').map(([, line]) => line),
-    };
-}
-
-/** Whether a line of the headers reads as the cookie, whole; one that does not read is unsaid. */
-function isSaid(cookie: unknown, lines: readonly string[]): boolean {
-    const read = responseCookieSchema.safeParse(cookie);
-
-    return read.success && lines.some((line) => saysCookie(line, read.data));
-}
-
 const requestSchema = z
     .object({
+        bodyRequired: z.boolean().optional().catch(undefined),
         bodySchema: text,
         schema: text,
+        summary: text,
+        operationId: text,
         examples: z.array(exampleSchema).default([]).catch([]),
     })
     .and(partsSchema);
 
 type Held = z.output<typeof requestSchema>;
-
-type Line = z.output<typeof lineSchema>;
 
 /** Every row of every table a request, or an example of it, keeps. */
 function linesOf({ query, headers, pathParams, body }: Parts): Line[] {
@@ -158,16 +82,21 @@ function someLine(held: Held, hasIt: (line: Line) => boolean): boolean {
     return partsOf(held).some((parts) => linesOf(parts).some(hasIt));
 }
 
-/** Whether a field of a form says anything beside its name and its value, or is switched off. */
-function hasFieldDetails(field: Line): boolean {
-    return (
+/**
+ * Whether a schema of the form cannot say what a field holds: the value of one switched off, the
+ * file a field names, and, when the request writes the schema, what the field says of itself
+ * beside it.
+ */
+function isUnsaidField(field: Line, hasSchema: boolean): boolean {
+    const saysOfItself =
         field.description !== '' ||
         field.meta !== undefined ||
         field.schema !== '' ||
-        field.required !== undefined ||
-        !field.enabled ||
-        field.kind === 'file'
-    );
+        field.required !== undefined;
+
+    const notSent = !field.enabled || field.kind === 'file';
+
+    return (notSent && field.value !== '') || (hasSchema && saysOfItself);
 }
 
 /** Every JSON Schema the request keeps as text: of its body, of its answers and of its rows. */
@@ -187,31 +116,18 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     authPrefix: (held) => partsOf(held).some(({ auth }) => auth.prefix !== ''),
     authValues: (held) => held.auth.type !== '' && held.auth.type !== 'none',
     bodyFile: (held) => held.body.type === 'binary',
-    cookieSameSite: (held) =>
-        held.examples.some(({ cookies }) => cookies.some(({ sameSite }) => sameSite !== undefined)),
-    exampleAuth: (held) => held.examples.some(({ request }) => request.auth.type !== ''),
-    exampleCookiesUnsaid: (held) =>
-        held.examples.some(({ cookies, said }) =>
-            cookies.some((cookie) => !isSaid(cookie, said.cookies)),
-        ),
-    exampleExtras: (held) =>
-        held.examples.some(
-            ({ cookies, headers, overrides }) =>
-                cookies.length > 0 || headers.length > 0 || Object.keys(overrides).length > 0,
-        ),
-    exampleSettings: (held) =>
-        held.examples.some(({ request }) => Object.keys(request.settings).length > 0),
-    exampleTypeUnsaid: (held) =>
-        held.examples.some(
-            ({ contentType, said }) =>
-                contentType !== '' && !said.type && plainWordOf(contentType) === undefined,
-        ),
-    formFieldDetails: (held) => held.body.fields.some(hasFieldDetails),
+    bodyOptional: (held) => held.bodyRequired === false,
+    ...EXAMPLE_HOLDS,
+    formFieldUnsaid: (held) =>
+        held.body.fields.some((field) => isUnsaidField(field, held.bodySchema !== '')),
     graphqlSchema: (held) => held.schema !== '',
+    headerNotParameter: holdsUnsaidHeader,
     lineDescription: (held) => someLine(held, ({ description }) => description !== ''),
+    lineExplode: (held) => someLine(held, ({ explode }) => explode === true),
     lineMeta: (held) => someLine(held, ({ meta }) => meta !== undefined),
     lineRequired: (held) => someLine(held, ({ required }) => required !== undefined),
     lineSchema: (held) => someLine(held, ({ schema }) => schema !== ''),
+    operationId: (held) => held.operationId !== '',
     operationName: (held) => partsOf(held).some(({ graphql }) => graphql.operationName !== ''),
     pathParamDescription: (held) =>
         partsOf(held).some(({ pathParams }) =>
@@ -224,6 +140,8 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
             ({ enabled, required }) => enabled !== (required === true),
         ),
     schemaUnreadable: (held) => schemaTextsOf(held).some(isUnreadableSchema),
+    summary: (held) => held.summary !== '',
+    unresolvedExample: holdsUnwrittenExample,
 };
 
 /** What the format says of the details of a row: by what it says of schemas, and of each detail. */

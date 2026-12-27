@@ -1,10 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { basename } from 'node:path';
 
-import { childPath, newId } from '@mandor/schema';
 import {
-    createCollection,
-    createCollectionFolder,
     folderDir,
     nodePlaces,
     orderFile,
@@ -14,9 +11,11 @@ import {
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { createdCollection, createdFolder } from './folder-creation.js';
+import { FOLDER_SETTINGS } from './folder-inputs.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
-import { assertGroup, findNode, type NodePlace, nodeIdOf } from './node-place.js';
-import { findWorkspace } from './served-workspace.js';
+import { assertGroup, findNode, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
 import { writtenInRepo } from './written-in-repo.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -24,55 +23,6 @@ import { TOOL_HINTS } from './tool-hints.js';
 const NAME = z.string().describe('The name a person reads in the app.');
 
 const ID = z.string().describe('The id list_items gives.');
-
-async function collection(
-    context: McpContext,
-    written: string,
-    name: string,
-): Promise<CallToolResult> {
-    const { repo, workspace } = await findWorkspace(context, written);
-    const id = newId();
-
-    return jsonResult(
-        await writtenInRepo({
-            repo,
-            ended: context.ended,
-            paths: nodePlaces(repo.root, workspace.id, id),
-            change: () => ({ kind: 'create-folder', name }),
-            work: async () => ({
-                id: nodeIdOf(
-                    workspace.id,
-                    await createCollection(repo.root, workspace.id, { id, name }),
-                ),
-            }),
-        }),
-    );
-}
-
-async function folder(context: McpContext, parent: string, name: string): Promise<CallToolResult> {
-    const place = await findNode(context, parent);
-    const { repo, workspace } = place.found;
-    const id = newId();
-
-    return jsonResult(
-        await writtenInRepo({
-            repo,
-            ended: context.ended,
-            paths: nodePlaces(repo.root, workspace.id, childPath(place.path, id)),
-            change: () => ({ kind: 'create-folder', name }),
-            work: async () => {
-                await assertGroup(place);
-
-                const path = await createCollectionFolder(repo.root, workspace.id, place.path, {
-                    id,
-                    name,
-                });
-
-                return { id: nodeIdOf(workspace.id, path) };
-            },
-        }),
-    );
-}
 
 /** What the system leaves in a folder somebody opened: nothing anyone put there to keep. */
 const SYSTEM_FILES: ReadonlySet<string> = new Set(['.DS_Store', 'Thumbs.db']);
@@ -136,24 +86,26 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
         {
             title: 'Create a collection',
             description:
-                'A collection at the top of a workspace, where folders and items go. Answers its id.',
-            inputSchema: z.strictObject({
+                'A collection at the top of a workspace, where folders and items go, with its settings if it starts with any. Answers its id and hash.',
+            inputSchema: toolArguments({
                 workspace: z.string().describe('The workspace, by its name or its id.'),
                 name: NAME,
+                ...FOLDER_SETTINGS,
             }),
             annotations: TOOL_HINTS.write,
         },
-        ({ workspace, name }) => collection(context, workspace, name),
+        ({ workspace, ...group }) => createdCollection(context, workspace, group),
     );
     server.registerTool(
         'create_folder',
         {
             title: 'Create a folder',
-            description: 'A folder inside a collection or another folder. Answers its id.',
-            inputSchema: z.strictObject({ parent: ID, name: NAME }),
+            description:
+                'A folder inside a collection or another folder, with its settings if it starts with any. Answers its id and hash.',
+            inputSchema: toolArguments({ parent: ID, name: NAME, ...FOLDER_SETTINGS }),
             annotations: TOOL_HINTS.write,
         },
-        ({ parent, name }) => folder(context, parent, name),
+        ({ parent, ...group }) => createdFolder(context, parent, group),
     );
     server.registerTool(
         'delete_folder',
@@ -161,7 +113,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             title: 'Delete an empty folder',
             description:
                 'Deletes a collection or folder that holds nothing. One that still holds items is refused: delete them with delete_items first.',
-            inputSchema: z.strictObject({ id: ID }),
+            inputSchema: toolArguments({ id: ID }),
             annotations: TOOL_HINTS.remove,
         },
         ({ id }) => emptyFolder(context, id),

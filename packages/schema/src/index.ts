@@ -103,6 +103,27 @@ export { urlForTransport } from './connection/url-for-transport.js';
 export { CONNECTION_MAXIMA } from './connection/connection-maxima.js';
 export { connectionTransportSchema } from './connection/connection-transport-schema.js';
 export {
+    type ConnectionDefaults,
+    FACTORY_CONNECTION_DEFAULTS,
+    namespaceOf,
+    resolvedGraphql,
+    type ResolvedGraphql,
+    resolvedHandshake,
+    type ResolvedHandshake,
+    resolvedKeepalive,
+    type ResolvedKeepalive,
+    resolvedRetry,
+    type ResolvedRetry,
+    resolvedSocketio,
+    type ResolvedSocketio,
+    resolvedWebsocket,
+    type ResolvedWebsocket,
+    type SocketioDefaults,
+    type WebsocketDefaults,
+} from './connection/connection-settings.js';
+export { openFieldsOf, type OpenFields, openParamsOf } from './connection/open-fields.js';
+export { openOptionsOf, type OpenSocketOptions } from './connection/open-options.js';
+export {
     DEFAULT_GRAPHQL_OPTIONS,
     GRAPHQL_PROTOCOL_CHOICES,
     graphqlOptionsSchema,
@@ -170,6 +191,12 @@ export { slugify } from './id/slugify.js';
 export { withinBytes } from './id/within-bytes.js';
 
 export { createMessageItem } from './message/create-message-item.js';
+export {
+    directionBody,
+    directionOfBody,
+    MESSAGE_DIRECTIONS,
+    type MessageDirection,
+} from './message/message-direction.js';
 export { createSocketIoMessageItem } from './message/create-socketio-message-item.js';
 export { keysLeftByRetype } from './message/keys-left-by-retype.js';
 export { eventOfMessage, ownEventOf } from './message/event-of-message.js';
@@ -237,8 +264,10 @@ export {
 } from './request/snippet-target.js';
 export {
     MAX_RESPONSE_SIZE_MIB,
+    requestExampleSchema,
     requestItemSchema,
     requestLineSchema,
+    requestSettingsFieldsSchema,
     requestSettingsSchema,
 } from './request/request-item-schema.js';
 export type { RequestItem, SendableBase } from './request/request-item.js';
@@ -263,6 +292,8 @@ export {
     uniqueExampleName,
     withExamplesApart,
 } from './request/example-keys.js';
+export { statusMatches } from './request/status-matches.js';
+export { answeringExamples, type AnsweringExample } from './request/answering-examples.js';
 export { typedRequestLines, type TextMemory } from './request/typed-request-lines.js';
 export { unchangedEdges } from './request/unchanged-edges.js';
 export type { RequestLine } from './request/request-line.js';
@@ -309,6 +340,7 @@ export {
 } from './response/http-response.js';
 export { charsetOf, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
+export { HTTP_STATUS_PHRASES } from './response/http-status-phrases.js';
 export { type ResponseBody } from './response/response-body.js';
 
 export { type FoldPlace, foldImportedScripts } from './script/fold-imported-scripts.js';

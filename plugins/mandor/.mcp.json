@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "${user_config.permission}"]
+        }
+    }
+}

@@ -19,6 +19,7 @@ const QUIET: StepVerdictInput = {
     status: 200,
     graphqlErrors: undefined,
     graphqlUninspected: false,
+    differs: false,
     strict: false,
 };
 
@@ -125,7 +126,27 @@ describe('why a step fails', () => {
     });
 });
 
-/** Every way the six facts of a step can combine: the rules hold in all, not only in a row. */
+/** What the request documents is one more thing no status says: strict holds an answer to it. */
+describe('an answer that differs from what its request documents', () => {
+    it.each([{ tests: [] }, { tests: PASSING }])(
+        'fails only when the run is strict, with tests $tests.length',
+        ({ tests }) => {
+            expect(verdictOf({ differs: true, tests }).failure).toBeNull();
+            expect(verdictOf({ differs: true, tests, strict: true }).failure).toBe('contract');
+        },
+    );
+
+    it.each<{ changes: Partial<StepVerdictInput>; failure: StepFailure }>([
+        { changes: { errored: true }, failure: 'error' },
+        { changes: { tests: FAILING }, failure: 'tests' },
+        { changes: { status: 500 }, failure: 'status' },
+        { changes: { graphqlErrors: BROKEN }, failure: 'graphql-errors' },
+    ])('is told after $failure', ({ changes, failure }) => {
+        expect(verdictOf({ ...changes, differs: true, strict: true }).failure).toBe(failure);
+    });
+});
+
+/** Every way the seven facts of a step can combine: the rules hold in all, not only in a row. */
 function combinations(): StepVerdictInput[] {
     const tests = [[], PASSING, FAILING];
     const statuses = [200, 404, 500];
@@ -136,14 +157,17 @@ function combinations(): StepVerdictInput[] {
             statuses.flatMap((status) =>
                 errors.flatMap((graphqlErrors) =>
                     [false, true].flatMap((graphqlUninspected) =>
-                        [false, true].map((strict) => ({
-                            errored,
-                            tests: ran,
-                            status,
-                            graphqlErrors,
-                            graphqlUninspected,
-                            strict,
-                        })),
+                        [false, true].flatMap((differs) =>
+                            [false, true].map((strict) => ({
+                                errored,
+                                tests: ran,
+                                status,
+                                graphqlErrors,
+                                graphqlUninspected,
+                                differs,
+                                strict,
+                            })),
+                        ),
                     ),
                 ),
             ),
@@ -157,7 +181,7 @@ describe('every combination of what a step knows', () => {
             ANSWER_FAILURES.has(stepVerdict(input).failure),
         );
 
-        expect(byAnswer).toHaveLength(11);
+        expect(byAnswer).toHaveLength(22);
 
         for (const input of byAnswer) {
             expect(input).toMatchObject({ strict: true, errored: false, tests: [] });
@@ -169,15 +193,15 @@ describe('every combination of what a step knows', () => {
             ({ errored, tests }) => errored || tests.some((test) => !test.passed),
         );
 
-        expect(decided).toHaveLength(96);
+        expect(decided).toHaveLength(192);
 
         for (const input of decided) {
             expect(stepVerdict(input).failure).not.toBeNull();
         }
     });
 
-    it('is the same verdict in both modes for a step with tests, which strict leaves alone', () => {
-        const checked = combinations().filter(({ tests }) => tests.length > 0);
+    it('is the same verdict in both modes for a step with tests whose answer keeps its contract', () => {
+        const checked = combinations().filter(({ tests, differs }) => tests.length > 0 && !differs);
 
         expect(checked).toHaveLength(96);
 

@@ -34,10 +34,10 @@ const MESSAGES: readonly CollectionItem[] = [
     message('imagen', ['binario'], { payload: 'iVBORw0KGgo=', payloadType: 'binary' }),
     socketIoMessage('anunciar-pedido', ['vivo'], {
         event: 'pedido:nuevo',
-        payload: '{"id":1}',
+        payload: jsonText({ id: 1 }),
         payloadType: 'json',
         description: 'Anuncia el pedido.',
-        schema: JSON.stringify({ type: 'object' }),
+        schema: jsonText({ type: 'object' }),
         expectAck: { enabled: true, timeoutMs: 2500 },
     }),
     socketIoMessage('saludar', [], {

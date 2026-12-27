@@ -6,15 +6,21 @@ import {
     type InteropHttpOperation,
     type InteropOperation,
     type InteropSecurityScheme,
+    type InteropServer,
+    givenNameOf,
+    NAME_BESIDE,
+    summaryOfName,
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
 import { requestBodyTypeOf } from './request-body-of.js';
+import { headersOfRequest } from './request-content-type.js';
 import { requestRowsOf } from './request-rows.js';
 
 // The envelope keys the collection owns. An operation key by one of these names would write over the
-// envelope itself, so it is dropped from the loose keys instead of spread into the item.
-const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin']);
+// envelope itself, so it is dropped from the loose keys instead of spread into the item; so is the
+// name said beside, which is the item's own name already.
+const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin', NAME_BESIDE]);
 
 /** What the item needs to know about the document around its operation. */
 export type RequestContext = {
@@ -27,6 +33,8 @@ export type RequestContext = {
     defaultSecurity: string[];
     /** What the url of the request starts with, before its path. */
     base: string;
+    /** What it starts with for an operation with a server of its own. */
+    ownBase: (server: InteropServer) => string;
 };
 
 /**
@@ -44,13 +52,18 @@ export function requestResourceOf(
     const rows = requestRowsOf(http.parameters);
     const { body, degradations } = requestBodyTypeOf(http.requestBody);
     const security = authOfOperation(http.security, context);
+    const own = http.servers?.[0];
+    const base = own === undefined ? context.base : context.ownBase(own);
+    const name = givenNameOf(operation);
     const request: HttpSend = {
-        name: operation.name,
+        name,
         method: http.method,
-        url: `${context.base}${http.path}`,
+        url: `${base}${http.path}`,
         ...rows,
+        headers: headersOfRequest(rows.headers, body, http.requestBody),
         body,
         bodySchema: http.requestBody?.schema,
+        bodyRequired: optionalBody(body.type, http.requestBody),
         examples: http.responses,
         settings: {},
         description: http.description,
@@ -59,6 +72,7 @@ export function requestResourceOf(
         ...looseExtras(operation.extras),
         ...definedOnly({
             ...requestItemBody(request),
+            summary: summaryApart(name, http),
             auth: security.auth,
             tags: tagsAfterFolder(http.tags),
         }),
@@ -68,16 +82,24 @@ export function requestResourceOf(
         place: 'item',
         itemKind: 'request',
         route: context.route,
-        name: operation.name,
+        name,
         fields,
         origin: {
             kind: 'openapi',
             sourceId: context.sourceId,
-            fingerprint: fingerprintOf({ name: operation.name, ...fields }),
+            fingerprint: fingerprintOf({ name, ...fields }),
             key: operationKey(operation, http),
         },
         degradations: [...degradations, ...security.degradations],
     };
+}
+
+/** A document that does not require the body it takes says so; one that does says nothing. */
+function optionalBody(
+    type: HttpSend['body']['type'],
+    body: InteropHttpOperation['requestBody'],
+): false | undefined {
+    return type !== 'none' && body?.required === false ? false : undefined;
 }
 
 /**
@@ -89,6 +111,13 @@ function operationKey(operation: InteropOperation, http: InteropHttpOperation): 
     const id = operation.extras['operationId'];
 
     return typeof id === 'string' && id.trim() !== '' ? id.trim() : `${http.method} ${http.path}`;
+}
+
+/** The summary of the operation, kept only where the name of its request would not say it again. */
+function summaryApart(name: string, http: InteropHttpOperation): string | undefined {
+    const summary = http.summary?.trim();
+
+    return summary === summaryOfName(name, http.method, http.path) ? undefined : summary;
 }
 
 function tagsAfterFolder(tags: readonly string[]): string[] | undefined {

@@ -6,12 +6,13 @@ import {
     type InteropChannel,
     type InteropDocument,
     type InteropOperation,
-    socketResources,
+    givenNameOf,
+    nameSaid,
     type TakenRoutes,
 } from '@mandor/interop-core';
 import { type ItemOrigin, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 
-import { connectionResourceOf } from './import-connection-resource.js';
+import { connectionsOfServers } from './connections-of-servers.js';
 import { itemKindOfOperation, type SendableItemKind } from './item-kind-of-operation.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
 import { operationGroupOf, tagsBesideGroup } from './operation-group.js';
@@ -43,7 +44,10 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
         description: document.description,
         origin: { kind: 'asyncapi', sourceId: document.sourceId },
     });
-    const sendable = document.operations.filter((operation) => operation.direction === 'outgoing');
+    // What only comes in is kept when Mandor wrote it: it was an item of the collection.
+    const sendable = document.operations.filter(
+        (operation) => operation.direction === 'outgoing' || nameSaid(operation) !== undefined,
+    );
     // The folders claim first, so what sits loose beside them never takes the segment of one.
     const taken: TakenRoutes = new Map();
     const folders = foldersOf(sendable, document, (name) =>
@@ -57,16 +61,7 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
     };
     const items = sendable.map((operation) => itemResourceOf(operation, document, placing));
 
-    return [
-        ...socketResources(
-            [{ sourceId: document.sourceId, sockets: document.servers }],
-            (server, sourceId, route) =>
-                connectionResourceOf(server, { sourceId, route, security: document.security }),
-        ),
-        collection,
-        ...folders.values(),
-        ...items,
-    ];
+    return [...connectionsOfServers(document), collection, ...folders.values(), ...items];
 }
 
 /** Where the items of a document go: its folders by the group they hold, and the ids taken in each. */
@@ -96,7 +91,7 @@ function itemResourceOf(
     const group = operationGroupOf(operation);
     const folder = group === undefined ? undefined : folders.get(group);
     const tags = tagsBesideGroup(operation, group);
-    const name = nameOf(operation, document, crowded);
+    const name = nameSaid(operation) ?? nameOf(operation, document, crowded);
     const itemKind = itemKindOfOperation(operation);
     const fields = {
         ...fieldsOf(
@@ -237,15 +232,17 @@ function knownFieldsOf(
 
 /**
  * The keys the workspace answers with when the document leaves again: who guards the operation,
- * and what its message calls itself apart from the item that carries it. The way it flows is
- * not one: only what the client sends becomes an item, and an item that says nothing flows
- * that way.
+ * what its message calls itself apart from the item that carries it, and that it comes in. An
+ * item that says nothing about its way is one the client sends.
  */
 function bookkeepingOf(operation: InteropOperation): Record<string, unknown> {
     const name = operation.message?.name;
-    const messageName = name === undefined || name === operation.name ? undefined : name;
+    const item = givenNameOf(operation);
+    const messageName = name === undefined || name === item ? undefined : name;
+    const comesIn = operation.direction !== 'outgoing';
 
     return {
+        ...(comesIn ? { direction: operation.direction } : {}),
         ...(operation.security.length === 0 ? {} : { security: operation.security }),
         ...(messageName === undefined ? {} : { messageName }),
     };

@@ -13,6 +13,7 @@ export const asyncapiFormat: InteropFormat = {
     reads: ['yaml', 'yml', 'json'],
     marks: ['asyncapi:', '"asyncapi"'],
     writes: ['yaml', 'yml'],
+    json: true,
     scopes: ['collection'],
     beside: ['connection', 'doc'],
     input: 'file',
@@ -27,7 +28,6 @@ export const asyncapiFormat: InteropFormat = {
             folders: 'foldersFlattened',
         },
         message: {
-            named: 'messageNamedByAddress',
             acknowledgement: 'acknowledgementDropped',
             schemaUnreadable: 'schemaUnreadable',
         },

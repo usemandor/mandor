@@ -11,7 +11,10 @@ import {
     type OutlineLoss,
     type UnwrittenKinds,
 } from './outline-kind.js';
+import { requestsOfWorkspace } from './requests-of-workspace.js';
 import { environmentServerNoteOf } from './server-notes.js';
+import { environmentSaysAddressOf } from './servers-of-head.js';
+import { leftOutRoutes, unnamedRoutes } from './unkept-routes.js';
 import {
     connectionNoteOf,
     hasSettings,
@@ -81,8 +84,9 @@ function environmentNode(
     environment: Environment,
     unwritten: UnwrittenKinds,
     unkept: UnkeptLevels,
+    says: boolean,
 ): OutlineNode {
-    const server = environmentServerNoteOf(environment, unkept.asServer);
+    const server = environmentServerNoteOf(unkept.asServer, says);
     const losses = [
         ...server.unkept,
         ...(variablesNoteOf(environment.variables, unkept).unkept ?? []),
@@ -101,15 +105,19 @@ function environmentNode(
     return barredFor(node, server.reason);
 }
 
-const NOTHING_LEFT: ReadonlyMap<string, OutlineLoss> = new Map();
+const NOTHING: ReadonlyMap<string, OutlineLoss> = new Map();
 
 function workspaceNodes(
     data: WorkspaceData,
     unwritten: UnwrittenKinds,
     unkept: UnkeptLevels,
 ): OutlineNode[] {
+    const saysAddress = environmentSaysAddressOf(data, requestsOfWorkspace(data));
+    const left = leftOutRoutes(unkept.request?.routes, data.collections);
+    const unnamed = unnamedRoutes(unkept.request?.routes, data.collections, left);
+
     return [
-        ...settingsNodes(data, { unwritten, unkept, left: NOTHING_LEFT }),
+        ...settingsNodes(data, { unwritten, unkept, left: NOTHING, unnamed: NOTHING }),
         ...data.connections.map((connection) =>
             nodeOf(
                 {
@@ -122,9 +130,11 @@ function workspaceNodes(
                 unwritten,
             ),
         ),
-        ...data.environments.map((environment) => environmentNode(environment, unwritten, unkept)),
+        ...data.environments.map((environment) =>
+            environmentNode(environment, unwritten, unkept, saysAddress(environment)),
+        ),
         ...data.collections.map((collection, index) =>
-            collectionNode(collection, index, { unwritten, unkept, left: NOTHING_LEFT }),
+            collectionNode(collection, index, { unwritten, unkept, left, unnamed }),
         ),
         ...data.docs.map((doc) =>
             nodeOf(

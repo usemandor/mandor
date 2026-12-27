@@ -37,7 +37,8 @@ describe('the body type an OpenAPI media type becomes', () => {
                 type: 'urlencoded',
                 fields: [
                     { key: 'name', value: 'rex', enabled: true },
-                    { key: 'tags', value: '[\n  "a",\n  "b"\n]', enabled: true },
+                    { key: 'tags', value: 'a', enabled: true },
+                    { key: 'tags', value: 'b', enabled: true },
                     { key: 'age', value: '3', enabled: true },
                 ],
             },

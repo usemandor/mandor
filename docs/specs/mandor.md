@@ -262,14 +262,41 @@ test falla si pierde algo sin declararlo.
   una imagen `mandor://` deja sus palabras y pierde la dirección. Se edita el texto por la posición
   de cada nodo: lo que nadie cambia sale como se escribió. Al importar vuelve como descripción de
   la colección, no como docs.
-- **Servidores.** Un entorno lo es por su `baseUrl`; sin ella no sale y el diálogo dice por qué
-  (`noServerAddress`). Una conexión sale con su nombre, su descripción y su dirección, leída contra
-  su propio entorno. En los dos, `{{var}}` se escribe `{var}` y se declara con su valor; de una
-  secreta, apagada o sin definir sale el nombre con el valor vacío. Una conexión que empieza por una
-  variable (`{{baseUrl}}/ws`) toma de su valor el protocolo y el host, que AsyncAPI guarda aparte.
-  Lo que esas partes no dicen (un esquema en una variable sin valor, un Socket.IO por `http`) va
-  en `x-mandor-url`, y al importar vuelve la misma dirección. Headers, params y auth de la conexión
-  no salen.
+- **Servidores de OpenAPI.** Salen de la url de cada request, no de un nombre fijo: con lo que
+  empieza (`{{baseUrl}}`, un host escrito) hay un server por cada entorno marcado que le da valor.
+  Si varios comienzos conviven, `{{baseUrl}}` va en la raíz y los demás en su operación. Lo escrito
+  viaja en `x-mandor-url` y vuelve igual.
+- **Variables: se dejan o se interpretan.** `keep`, de fábrica, escribe cada variable como la norma
+  la nombra (`{var}`) con su valor por `default`; `resolve` escribe el valor del entorno elegido. En
+  los dos, una secreta, apagada o sin definir queda por su nombre y el resumen la dice, igual que una
+  dinámica (`{{$uuid}}`), que solo tiene valor al enviar. `resolve` alcanza también guías y
+  descripciones. Se elige en el diálogo, con `mandor export --variables` y en `export_document`.
+- **Operaciones de OpenAPI.** La descripción de una colección o carpeta va en su `tag`; cada response
+  lleva, por orden, el texto escrito, la descripción de su único ejemplo, los nombres que alguien puso
+  a sus ejemplos o la frase de su estado; `example` sale con su tipo. Un request admite `summary` y
+  `operationId`; sin el primero vale su nombre, salvo que sea la ruta, y sin el segundo sale uno del
+  método y la ruta, único en el documento, que al importar no se guarda. Un body que solo es JSON al
+  resolver sus variables sale como texto y se dice. El archivo es JSON si se llama `.json`.
+- **Contrato de OpenAPI.** Un modelo de título repetido, y cada `$defs`, sale una vez en
+  `components/schemas`; dos distintos con un título llevan `Order` y `Order2`. Las respuestas llevan las
+  cabeceras de sus ejemplos, salvo las de una sola transmisión (`Date`, `Connection`,
+  `Content-Length`…), que la ventana avisa; un 204 no lleva `content`. El nombre que la app pone a un
+  ejemplo no describe su respuesta. El nombre de un
+  request vuelve tal como lo escribió la persona, repetido o no: viaja en `x-mandor-name` cuando el
+  import no lo leería solo, y el número con que el documento distingue dos iguales no sale. Postman, Insomnia y Bruno no tienen sitio para `summary`
+  ni `operationId`: el export lo avisa. El `Content-Type` del request decide el tipo del
+  body, los formularios salen con schema y `required` sale si el body se envía, salvo
+  `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
+  carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
+  rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Un ejemplo
+  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa.
+- **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
+  y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
+  escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query
+  van además en el binding `ws`, y el namespace de Socket.IO en `pathname`. Cada operación lleva
+  `x-mandor-name`. Importar un documento de Mandor devuelve conexiones, entornos y mensajes, los que
+  llegan incluidos, y exportarlo otra vez da el mismo documento. No viajan credenciales, scripts,
+  reconexión, plazos ni la verificación del certificado; lo dice el diálogo.
 - **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
   Mandor: `x-mandor-transport` si el servidor del canal no deja claro el transporte, y
   `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin
@@ -355,10 +382,19 @@ host ni usuario que empiece con guion.
 - Un origen que pide iniciar sesión solo abre la ventana del sistema si la persona lo pidió: al
   añadirlo, al abrirlo por primera vez o con «Comprobar conexión». La sincronización y la
   comprobación al abrir la página no preguntan a nadie: fallan y lo dicen.
-- Lo que alguien escribe por fuera de la app entra en el historial tras 1,5 s de calma, con un
+- Lo que alguien escribe por fuera de la app se ve sin recargar: colecciones, docs, entornos,
+  conexiones, la auth del workspace y los orígenes que añade otro proceso. La primera escritura se lee
+  al momento y una ráfaga se junta, para no releer sin descanso un workspace grande. Una edición sin
+  guardar de la persona gana. Entra en el historial tras 1,5 s de calma, con un
   commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
   cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
   guardar, exportar y sincronizar esperan ese turno.
+- La app, la CLI y el MCP escriben en el mismo repo: quien encuentra el índice de git tomado espera y
+  reintenta, y la lista de orígenes se escribe por turnos entre procesos. Dos que añaden a la vez el
+  mismo origen dejan uno.
+- Una llamada de red sin un byte durante 60 s se abandona, también en el ayudante http de git y en
+  ssh, salvo que la persona tenga su propio comando de ssh. Un https que no termina de negociarse
+  espera el límite de curl.
 - Un commit que git rechaza se reintenta solo a los 2, 10 y 30 s; después espera al siguiente
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.
@@ -369,7 +405,10 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
 
 - QuickJS (WASM) en un `worker_threads`; el broker vive en main. Nunca `vm` ni `eval`.
 - Aprobación por máquina: `sha256(origen, workspace, nivel, evento, texto)` en `userData`. Un
-  script que llega de otro (sincronización, importación) no corre hasta aprobarlo aquí.
+  script que llega de otro (sincronización, importación) no corre hasta aprobarlo aquí. «Confiar
+  en este workspace» (banda del script, diálogo de los que quedaron fuera y Configuración →
+  Scripts) deja correr todos los suyos, también los que lleguen después: una clave más del mismo
+  archivo, `sha256(origen, workspace)`; se quita en Configuración o al olvidar las aprobaciones.
 - Regla de destino: un script no manda a un host que el item no nombra.
 - Lo que un script fija vive aparte, por origen, workspace y entorno: nunca se escribe en el
   entorno, no sincroniza y va por encima de todo lo escrito. Entre scripts gana la última escritura.
@@ -423,6 +462,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `--repo <carpeta>`, repetible.
 - **`ls [dirección]`**: árbol con guías de workspaces, colecciones, carpetas y requests, con
   método, tags e id, de las dos apps.
+- **`init [carpeta] --app request|realtime [--name]`**: un repo vacío como el que crea la app
+  (`mandor.yaml`, `.mandor/` ignorado). No pisa uno que ya existe ni commitea.
 - **`run <dirección>`** (o `--id`): los requests bajo la dirección, en el orden del lateral. La
   dirección son los nombres de la app unidos por `/`, y un nombre guarda su propio `/`
   (`Payments/Orders/GET /orders/{id}`); ambigua, sale 2 con los candidatos. También sale 2 si no
@@ -453,7 +494,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   responda 500: nadie lo comprobó, y el informe lo cuenta como no comprobado (`verified` falso en
   su paso, `totals.unverified`). `--strict` falla el request que ningún test comprobó si
   responde 400 o más (`failure: status`) o con errores de GraphQL dentro de su 200
-  (`failure: graphql-errors`); con tests mandan los tests. Un 200 de GraphQL cuyo cuerpo se
+  (`failure: graphql-errors`); con tests mandan los tests. Cada respuesta se juzga además contra
+  el ejemplo de su estado (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
+  cuentan, y solo `--strict` falla el request por una diferencia (`failure: contract`). Un 200 de GraphQL cuyo cuerpo se
   guardó en disco (más de 1 MiB) se lee igual para buscar `errors`, hasta 16 MiB; por encima no se
   lee y la respuesta lleva `graphqlUninspected`: «sin revisar» no es «sin errores», así que
   `--strict` falla ese paso si ningún test lo comprobó (`failure: graphql-unread`). `--strict` con `--no-scripts` sale 2
@@ -462,7 +505,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **Código de salida**: 0 nada falló (un request sin tests pasa, y la corrida dice cuántos); 1 un
   request o un test falló, o un archivo no se leyó, y con `--strict` también un request sin tests
   con estado de 400 o más, con errores de GraphQL o con una respuesta de GraphQL demasiado grande
-  para revisar; 2
+  para revisar, o una respuesta que difiere de su ejemplo; 2
   comando mal escrito, o dirección que no coincide o no llega a ningún request; 130 Ctrl+C,
   SIGTERM o SIGHUP (la terminal se cerró): la corrida dice lo que corrió, y otro comando cortado antes de escribir no escribió
   nada. Un segundo Ctrl+C sale en el acto. Si quien lee la salida cierra la tubería, el código
@@ -500,7 +543,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `--connection` (repetibles, por nombre o id; un doc, por título o archivo; salen en el orden
   pedido) y `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). Una colección
   lleva solo los docs y conexiones que se nombran; un workspace los lleva todos, o solo los
-  nombrados. Un nombre que nadie tiene, o algo sin sitio en el formato, sale 2. La página para leer
+  nombrados. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool. Un nombre que nadie tiene, o algo sin sitio en el formato, sale 2. La página para leer
   la hace un visor de fuera (`npx @redocly/cli build-docs`), no Mandor. **Salida estable**:
   el mismo workspace da los mismos bytes cada vez, sin fecha ni id sorteado; `--check` se apoya
   en eso: no escribe, compara bytes con lo que hay en `--out` y sale 1 nombrando cada archivo que
@@ -529,20 +572,44 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **Commit**: lo que la CLI escribe en un origen de la máquina queda en un commit, con el
   armador de mensajes de la app y solo la carpeta del workspace: con la app cerrada nadie más
   lo commitea, y la sincronización espera un árbol limpio. Si git lo rechaza, queda escrito y
-  el reporte lo avisa; la app lo toma al abrir. En una carpeta de `--repo`, git es del job.
+  el reporte lo avisa; la app lo toma al abrir. Un bloqueo que un git muerto dejó (vacío, de más de un
+  minuto; con contenido, de más de diez) lo quita la primera escritura que lo encuentra, aquí y en la app. En una carpeta de `--repo`, git es del job.
   Nunca empuja: empuja la app.
+- **`tool [nombre] [json | - | --input archivo]`**: cualquier tool del servidor MCP desde la terminal
+  o un script, con sus mismas flags, alcance, rechazos y secretos ocultos. Sin nombre las lista;
+  `--help` dice qué pide cada una. JSON por stdout, lo demás por stderr. Sale con 0, con 1 si
+  `passed` es falso, con 2 si el comando o el JSON están mal o falta una flag, con 3 si la tool
+  rechaza y con 130 si se cancela; Ctrl+C corta el envío, el socket o el clonado. `--batch` lee una
+  llamada por línea y responde una por línea: la que falla no tapa a las demás. Una escritura que llega
+  al disco y no al historial sale con 0 y lo avisa por stderr.
+- **`--app request|realtime`** en `mcp` y `tool` deja las tools de esa app y las comunes.
+- **Permiso**: `mcp` y `tool` aceptan `--permission write|send|test|test-secrets`, de fábrica
+  `write`: leer y escribir; además enviar; además correr scripts y tests; además leer `MANDOR_VAR_*`.
+  Las flags `--allow-*` dicen lo mismo de una en una; mezclarlas con él es un error.
 - **`mcp`**: servidor MCP por stdio (`@modelcontextprotocol/server`, solo en `apps/cli`) para
   un agente: `claude mcp add mandor -- npx -y @usemandor/cli mcp`. Sirve los orígenes de las dos
   apps, `--origin` o `--repo`, releídos en cada llamada. Sin ningún origen en la máquina arranca
   igual y cada tool pide abrir Mandor una vez; un `--origin` o `--repo` mal escrito falla al
   arrancar. Stdout es del protocolo; lo que se avisa a una persona va a stderr. Los mensajes de
   las tools hablan al agente: nunca le piden una flag ni un comando.
+    - Orígenes: `list_origins` y `add_origin`, con url https, ssh, scp o `file:`, o una carpeta
+      absoluta. Clona donde lo haría la app y sin abrir ventanas. Un repo vacío se inicia; un contenido
+      ajeno, una copia de trabajo o una url con una credencial se rechazan sin dejar nada.
     - Leer: workspaces, árbol de colecciones, item, entornos, conexiones y docs. De una variable
       secreta, nombre y marca: el valor nunca sale, ni el que un archivo traiga a mano.
-    - Registrar: colección y carpeta; crear y editar request, mensaje y conexión, en tools
-      aparte; importar un documento (el mismo import de `import`). Lo enviado se valida con el
-      esquema con que la app lee sus archivos, y el error nombra el campo.
-    - Borrar: items y conexiones en lote; una carpeta, solo vacía.
+    - Registrar: todo lo que una persona edita en las dos apps. Workspaces, entornos, globales, ajustes
+      y auth de colecciones y carpetas, requests con sus ejemplos y schemas, schemas de GraphQL, docs,
+      conexiones, mensajes, mover y reordenar; importar y exportar un documento. Lo enviado se valida
+      con el esquema con que la app lee sus archivos, y el error nombra el campo; uno que no existe se
+      rechaza con el parecido, y si Mandor se actualizó con la sesión abierta, pide reiniciarla. Un JSON
+      en una línea se guarda con un campo por línea, sin tocar números, claves ni variables;
+      `keepFormat` lo deja como llegó. `fields` lee solo una parte de un item o carpeta, y `move_node`
+      mueve varios de un padre. Un test falla si un
+      campo de un archivo no tiene tool ni excepción con su motivo.
+    - Una variable secreta se crea y se edita solo por su nombre: el agente nunca escribe ni lee su
+      valor, no marca como secreta una que ya lo tiene ni quita la marca. Un archivo con el valor de un
+      secreto escrito a mano no se reescribe, y el commit de un import lleva solo lo que su plan cambia.
+    - Borrar: items y conexiones en lote; una carpeta, solo vacía; un workspace, repitiendo su nombre.
     - Ejecutar, solo con `--allow-execute` (sin él las tools no se listan): `send_request`
       envía un request y responde estado, headers, body (cortado a 32 KB de UTF-8 sin partir
       un carácter, con tamaño; binario o grande, solo tamaño y tipo) y tests; `run_collection`
@@ -552,16 +619,38 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       código. `send_request` añade `verified`, los `graphqlErrors` si los hay y `graphqlUninspected` si la
       respuesta de GraphQL era demasiado grande para revisar; cada descripción
       dice qué es `passed`. Sin `--allow-scripts` no corre ningún test y todo request queda sin
-      comprobar. El destino es el que el item tiene escrito. Realtime no ejecuta. Un
+      comprobar. El destino es el que el item tiene escrito. Un
       token de OAuth se pide una vez por servidor, no en cada llamada. `variables` del agente
       valen solo para ese envío, por encima del entorno, pero resuelven como lo que fija un
       script: un nombre marcado secreto sigue secreto, y un destino que muevan no recibe ningún
-      secreto ni token.
+      secreto ni token. Uno marcado secreto en cualquier entorno del workspace y dado en
+      `variables` sale solo a un host que un entorno, una global o `--var` nombra. Los que no salieron
+      van en `secretsWithheld`, con el porqué en `secretsHint`; `request` dice lo que salió de verdad,
+      con los secretos tapados. Un host con una variable sin valor no se envía, y la nombra.
       `MANDOR_VAR_*` se lee solo con `--allow-secrets-env`: sin él un secreto no tiene valor y
       `{{nombre}}` sale tal cual. Scripts solo con `--allow-scripts`; sin él no corren y la
       respuesta los lista en `skippedScripts`. Las dos flags sin `--allow-execute` son error de
       uso. El runner devuelve la respuesta con todo secreto de la sesión oculto en cualquier
       grafía de eco (escapado, base64, url). Cancelar la llamada corta lo que está en vuelo.
+    - Contrato: `send_request` y `run_collection` comparan cada respuesta con el schema del ejemplo de
+      su estado y responden `matches`, `differs` con los campos, `undocumented` o `no-schema`; con
+      `strict`, la que difiere falla. `saveExample` guarda la respuesta real como ejemplo, con los
+      secretos tapados y sin cookies ni headers de sesión.
+    - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
+      veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
+      `bodySchema`). Una escritura que guarda un schema que no es JSON Schema o un ejemplo que no
+      cumple el suyo responde `schemaErrors` o `exampleMismatches`; se guarda igual.
+    - Un mensaje guardado dice quién lo envía con `direction` en su body: `incoming` si es el servidor;
+      sin la clave, el cliente. Lo escriben el import de AsyncAPI y las tools de mensajes, y el export
+      lo convierte en `action`. La app no los distingue: se pueden enviar, también con `test_connection`.
+    - `export_document` exporta un workspace o, con `id`, una colección, carpeta o request, y filtra con
+      `tags` y `excludeTags` como `mandor export`. Con `id` solo salen los docs y las conexiones que se
+      nombran.
+    - `test_connection` abre una conexión guardada de Realtime como la app, envía mensajes u operaciones
+      guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Responde con el mismo
+      veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
+      Con `onMessage` termina tras 2 s de silencio. Cancelar una de Socket.IO que ya abrió su motor se
+      despide del servidor antes de cortar, en 2 s como mucho.
     - Ids `<workspace>/<ruta>`. Todo lo leído lleva el hash de su archivo (sha256, 16 hex) y
       toda edición o borrado lo pide (`expectedHash`): si el archivo cambió desde la lectura, no
       se escribe nada y el agente lee otra vez. En un lote de borrado, si uno cambió no se borra
@@ -575,15 +664,17 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       se rechaza diciendo qué guarda ese workspace. Los hints salen de una tabla por tipo de tool
       (`TOOL_HINTS`): las que quitan algo o envían llevan `destructiveHint`; las que leen,
       `readOnlyHint`; solo las que envían, `openWorldHint`.
-- **Skill `mandor`**: para el agente de quien usa Mandor, no para desarrollarlo. Frases cortas y
-  reglas estrictas, para gastar pocos tokens. `apps/cli/skill/mandor/SKILL.md` enseña cada tool del
-  MCP, la CLI, cómo leer un veredicto, las flags, qué nunca pedir y qué solo hace la app; lo que
-  pide un solo tipo de tarea va en `references/`: el archivo de workspace, los scripts y CI. Se
-  publica en skills.sh: `npx skills add usemandor/mandor` la encuentra por `skills.sh.json`, y las
-  skills de desarrollo de `skills/` llevan `metadata.internal`, así que no las ofrece. La CLI no
-  instala nada en carpetas del usuario: `mandor --help` y `mandor mcp --help` terminan con ese
-  comando. Un test exige que la skill nombre cada tool y que sus archivos de workspace de ejemplo
-  cumplan el formato con `--strict`; otro, que sea la única visible del repo.
+- **Plugin y skill `mandor`**: para el agente de quien usa Mandor, no para desarrollarlo. Viven en
+  `plugins/mandor/`. La skill es un `SKILL.md` corto (reglas, mapa de tools, el ciclo registrar,
+  enviar, comprobar y corregir, cómo leer un veredicto, permisos) y una referencia por trabajo en
+  `references/`. El plugin de Claude Code la trae junto al servidor `npx -y @usemandor/cli mcp` y
+  pregunta el permiso; `.claude-plugin/marketplace.json` lo ofrece como `usemandor/mandor`. Para otros
+  agentes, `npx skills add usemandor/mandor` la encuentra por `skills.sh.json`, y las skills de
+  desarrollo de `skills/` llevan `metadata.internal`, así que no las ofrece. La release de la CLI no
+  publica una versión que `plugin.json` no diga. La CLI no
+  instala nada en carpetas del usuario: `mandor --help` y `mandor mcp --help` terminan con cómo
+  hacerlo. Las pruebas ejecutan en orden cada ejemplo de la skill contra el servidor, exigen que nombre
+  cada tool y ninguna inventada, y que el plugin no salga de su carpeta.
 
 ## Límites vigentes
 

@@ -73,7 +73,7 @@ async function saveActive(raw: unknown): Promise<Result<Empty>> {
  * The choices on disk that still read as one: a workspace and the environment it picked. What
  * a hand or a crash left as anything else is dropped, so it never stands in the way of the rest.
  */
-async function storedChoices(root: string): Promise<ActiveEnvironments> {
+export async function storedChoices(root: string): Promise<ActiveEnvironments> {
     const stored = await readActiveEnvironments(root);
 
     if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) {

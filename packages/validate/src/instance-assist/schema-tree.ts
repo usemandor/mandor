@@ -70,23 +70,54 @@ function objectsIn(value: unknown): SchemaObject[] {
     return isRecord(value) ? [value, ...Object.values(value).flatMap(objectsIn)] : [];
 }
 
-/** The schema a reference of the document reaches: by pointer or by anchor, inside it only. */
+/** A URI as written, read against the `$id` of the document when it has one. */
+function absolute(uri: string, base: unknown): string {
+    return typeof base === 'string' && URL.canParse(uri, base) ? new URL(uri, base).href : uri;
+}
+
+/** The schema of the document a `$id` names, the document itself when it names none. */
+function resourceOf(root: SchemaObject, id: string): SchemaObject | undefined {
+    if (id === '') {
+        return root;
+    }
+
+    const named = absolute(id, root['$id']);
+
+    return objectsIn(root).find(
+        ({ $id }) => typeof $id === 'string' && absolute($id, root['$id']) === named,
+    );
+}
+
+/**
+ * The schema a reference of the document reaches, inside it only: by pointer or by anchor, after
+ * the `$id` it names if it names one.
+ */
 function targetOf(root: SchemaObject, reference: unknown): SchemaObject[] {
-    if (typeof reference !== 'string' || !reference.startsWith('#')) {
+    if (typeof reference !== 'string') {
         return [];
     }
 
-    const fragment = reference.slice(1);
+    const [id = '', fragment = ''] = reference.split('#');
+    const resource = resourceOf(root, id);
+
+    if (resource === undefined) {
+        return [];
+    }
 
     if (fragment.length === 0 || fragment.startsWith('/')) {
         const tokens = fragment.split('/').slice(1).map(unescaped);
 
-        return objectsOf(valueAt(root, tokens));
+        return objectsOf(valueAt(resource, tokens));
     }
 
-    return objectsIn(root).filter(
+    return objectsIn(resource).filter(
         (each) => each['$anchor'] === fragment || each['$dynamicAnchor'] === fragment,
     );
+}
+
+/** The schemas a schema refers to. */
+export function referencedBy(root: SchemaObject, schema: SchemaObject): SchemaObject[] {
+    return REFERENCES.flatMap((keyword) => targetOf(root, schema[keyword]));
 }
 
 function gather(root: SchemaObject, schema: SchemaObject, seen: Set<SchemaObject>): void {
@@ -98,7 +129,7 @@ function gather(root: SchemaObject, schema: SchemaObject, seen: Set<SchemaObject
 
     const members = [
         ...APPLICATORS.flatMap((keyword) => objectsOf(schema[keyword])),
-        ...REFERENCES.flatMap((keyword) => targetOf(root, schema[keyword])),
+        ...referencedBy(root, schema),
     ];
 
     members.forEach((member) => {
@@ -110,7 +141,10 @@ function gather(root: SchemaObject, schema: SchemaObject, seen: Set<SchemaObject
  * The schemas that describe one value: the ones given, and every schema they apply beside
  * themselves — through `allOf`, `anyOf`, `oneOf`, `then`, `else` and the references — each once.
  */
-function expanded(root: SchemaObject, schemas: readonly SchemaObject[]): SchemaObject[] {
+export function expandedSchemas(
+    root: SchemaObject,
+    schemas: readonly SchemaObject[],
+): SchemaObject[] {
     const seen = new Set<SchemaObject>();
 
     schemas.forEach((schema) => {
@@ -124,7 +158,7 @@ function expanded(root: SchemaObject, schemas: readonly SchemaObject[]): SchemaO
  * Whether a name falls under a pattern, read as the checker reads it: with `u` always, a pattern
  * built to backtrack never reached the linear engine, and a long name held the window.
  */
-function matches(pattern: string, key: string): boolean {
+export function matches(pattern: string, key: string): boolean {
     return nameRegex(pattern)?.test(key) === true;
 }
 
@@ -172,7 +206,7 @@ function itemOf(schema: SchemaObject, index: number): SchemaObject[] {
     return objectsOf(Array.isArray(schema['items']) ? schema['additionalItems'] : schema['items']);
 }
 
-function stepOf(schema: SchemaObject, segment: JSONPath[number]): SchemaObject[] {
+export function stepOf(schema: SchemaObject, segment: JSONPath[number]): SchemaObject[] {
     if (typeof segment === 'number') {
         return itemOf(schema, segment);
     }
@@ -183,9 +217,10 @@ function stepOf(schema: SchemaObject, segment: JSONPath[number]): SchemaObject[]
 /** The schemas that describe the value at a path of an instance, expanded. */
 export function schemasAt(root: SchemaObject, path: JSONPath): SchemaObject[] {
     const reached = path.reduce<SchemaObject[]>(
-        (schemas, segment) => expanded(root, schemas).flatMap((schema) => stepOf(schema, segment)),
+        (schemas, segment) =>
+            expandedSchemas(root, schemas).flatMap((schema) => stepOf(schema, segment)),
         [root],
     );
 
-    return expanded(root, reached);
+    return expandedSchemas(root, reached);
 }

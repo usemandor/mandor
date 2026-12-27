@@ -9,7 +9,7 @@ describe('the collection of a window before anything is read', () => {
             treeOf: null,
             reading: false,
             folded: {},
-            examplesClosed: {},
+            examplesOpen: {},
             renaming: null,
             justMade: false,
             selected: [],

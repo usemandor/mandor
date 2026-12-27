@@ -1,7 +1,9 @@
+import { success } from '@mandor/ipc';
 import type { ScriptEntry } from '@mandor/schema';
 import { EMPTY_SCRIPT_CONTEXT } from '@mandor/script';
+import { bridge } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EventScript } from '../../../src/components/scripts/EventScript.js';
@@ -27,6 +29,7 @@ function shown(entry: ScriptEntry | undefined) {
 
 afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
 });
 
 describe('the script of one moment (EventScript)', () => {
@@ -35,6 +38,19 @@ describe('the script of one moment (EventScript)', () => {
 
         expect(await screen.findByText('It does not run until you approve it')).toBeVisible();
         expect((await editorAt(0)).text()).toBe('mandor.socket.send("hi")');
+    });
+
+    it('drops the band of every script once the person trusts the workspace', async () => {
+        const status = vi.spyOn(bridge.scripts, 'status');
+
+        shown({ source: 'mandor.socket.send("hi")' });
+        await screen.findByText('It does not run until you approve it');
+        status.mockResolvedValue(success({ statuses: ['approved'] }));
+        fireEvent.click(screen.getByRole('button', { name: 'Trust this workspace' }));
+
+        await waitFor(() => {
+            expect(screen.queryByText('It does not run until you approve it')).toBeNull();
+        });
     });
 
     it('hands back the text typed, with the switch as the person set it', async () => {

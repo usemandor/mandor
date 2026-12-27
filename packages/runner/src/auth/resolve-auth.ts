@@ -31,6 +31,8 @@ export type ResolvedAuth = {
     from: number | null;
     /** A marked variable went into the parts, or an OAuth2 flow gave them a real token. */
     carriesSecret: boolean;
+    /** The secret names left as `{{name}}`, when it resolved with secrets off. */
+    withheld?: string[];
 };
 
 export type ResolveAuthInput = {
@@ -111,7 +113,14 @@ export async function resolveAuth(input: ResolveAuthInput): Promise<ResolvedAuth
 
     const fetched = token !== undefined && token !== REDACTED;
 
-    return { parts, from: effective.from, carriesSecret: usedSecret || fetched };
+    const { withheld } = resolved;
+
+    return {
+        parts,
+        from: effective.from,
+        carriesSecret: usedSecret || fetched,
+        ...(withheld === undefined ? {} : { withheld }),
+    };
 }
 
 /** The token an OAuth2 level asks for, renewed or cached; any other scheme has none to ask. */

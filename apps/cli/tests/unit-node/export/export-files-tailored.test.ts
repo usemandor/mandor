@@ -61,7 +61,7 @@ describe('an export tailored to a delivery', () => {
 
     it('refuses a version for a format that has no place for it', async () => {
         await expect(textOf('Payments', 'postman', { docVersion: '1.2.3' })).rejects.toThrow(
-            'postman has no place for a version: --doc-version works with openapi and asyncapi.',
+            'postman has no place for a version: only openapi and asyncapi have one.',
         );
         await expect(textOf('Payments', 'mandor', { docVersion: '1.2.3' })).rejects.toBeInstanceOf(
             UsageError,
@@ -179,5 +179,25 @@ describe('a secret in a tailored export', () => {
 
         expect(kept).not.toContain(SECRET);
         expect(chat).not.toContain(SECRET);
+    });
+});
+
+describe('a saved answer under the name the app gave it', () => {
+    it('is described by its status in the OpenAPI, in either language', async () => {
+        const answer = { contentType: '', body: 'ok' };
+
+        await fixture.request('orders/named', {
+            name: 'Named',
+            url: '{{baseUrl}}/named',
+            examples: [
+                { ...answer, name: 'New example', status: '201' },
+                { ...answer, name: 'Nuevo ejemplo (2)', status: '404' },
+            ],
+        });
+
+        const text = await textOf('Payments/Orders', 'openapi');
+
+        expect(text).toContain('description: Created');
+        expect(text).toContain('description: Not Found');
     });
 });

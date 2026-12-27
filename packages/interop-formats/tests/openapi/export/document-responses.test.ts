@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { responsesOf } from '../../../src/openapi/export/document-responses.js';
+import { asWritten } from '../../../src/openapi/export/schema-components.js';
+import { exampleOf } from '../support/answered.js';
 
 const CREATED = {
     name: '201',
@@ -17,7 +19,7 @@ describe('the responses of an operation, with the schema of each example', () =>
     it('puts the schema of the example in its media type', () => {
         expect(responsesOf([{ ...CREATED, schema: '{"type":"object"}' }])).toEqual({
             '201': {
-                description: '',
+                description: 'Created',
                 content: {
                     'application/json': { schema: { type: 'object' }, example: { id: 1 } },
                 },
@@ -30,11 +32,11 @@ describe('the responses of an operation, with the schema of each example', () =>
 
         expect(responsesOf([CREATED, other])).toEqual({
             '201': {
-                description: '',
+                description: 'Created',
                 content: { 'application/json': { schema: {}, example: { id: 1 } } },
             },
             '404': {
-                description: '',
+                description: 'Not Found',
                 content: { 'application/json': { schema: {}, example: { id: 1 } } },
             },
         });
@@ -52,6 +54,21 @@ describe('the responses of an operation, with the schema of each example', () =>
         });
     });
 
+    it('writes no example for a response with nothing to show', () => {
+        const schema = '{"type":"object","properties":{"id":{"type":"integer"}}}';
+        const media = responsesOf([
+            { ...CREATED, name: 'lleno', body: '{"id":1}', schema },
+            { ...CREATED, name: 'vacío', body: '{"id":"{{id}}"}', schema },
+        ]);
+        const response = media?.['201'] as {
+            content: Record<string, { examples?: Record<string, unknown> }>;
+        };
+
+        expect(Object.keys(response.content['application/json']?.examples ?? {})).toEqual([
+            'lleno',
+        ]);
+    });
+
     it('writes the different shapes of one type as any of them', () => {
         const media = responsesOf([
             { ...CREATED, name: 'completo', schema: '{"type":"object"}' },
@@ -63,7 +80,7 @@ describe('the responses of an operation, with the schema of each example', () =>
             '201': {
                 content: {
                     'application/json': {
-                        schema: { oneOf: [{ type: 'object' }, { type: 'array' }] },
+                        schema: { anyOf: [{ type: 'object' }, { type: 'array' }] },
                     },
                 },
             },
@@ -131,5 +148,31 @@ describe('the key of a response in the document', () => {
         const same = { ...UNSAID, name: 'Ok', status: '200' };
 
         expect(labelsOf(responsesOf([same, same]), '200')).toEqual(['Ok', 'Ok 2']);
+    });
+});
+
+describe('the names the app gives an example', () => {
+    const GIVEN = ['New example', 'Nuevo ejemplo'];
+
+    it.each(['New example', 'Nuevo ejemplo', 'Nuevo ejemplo (2)'])(
+        'is never what a response says of itself: %s',
+        (name) => {
+            const answers = [exampleOf({ name, status: '404' })];
+
+            expect(responsesOf(answers, asWritten, GIVEN)).toMatchObject({
+                '404': { description: 'Not Found' },
+            });
+        },
+    );
+
+    it('leaves the phrase when only some answers of a code were named', () => {
+        const answers = [
+            exampleOf({ name: 'New example' }),
+            exampleOf({ name: 'Every pet', body: '[]' }),
+        ];
+
+        expect(responsesOf(answers, asWritten, GIVEN)).toMatchObject({
+            '200': { description: 'OK' },
+        });
     });
 });

@@ -8,9 +8,9 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
+import { createOfKind, updateOfKind } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
-import { messageInputs } from './message-inputs.js';
+import { directed, messageInputs } from './message-inputs.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
@@ -18,24 +18,28 @@ import { TOOL_HINTS } from './tool-hints.js';
 const INPUT = messageInputs({
     event: z
         .string()
+        .nullable()
         .optional()
         .describe(
             'The event it is emitted as. Leave it out when it is the name of the message. May hold {{variables}}.',
         ),
     expectAck: z
         .strictObject({ enabled: z.boolean(), timeoutMs: z.number() })
+        .nullable()
         .optional()
-        .describe('Whether sending it waits for the server to acknowledge it, and how long.'),
+        .describe(
+            'Whether sending it waits for the server to acknowledge it. How long is the "ackTimeoutMs" of the connection that sends it: "timeoutMs" is only kept with the message.',
+        ),
 });
 
 /** A Socket.IO message as the tools write it: checked and stored as the app keeps its files. */
-const SOCKETIO_MESSAGE: WrittenKind<SocketIoMessageItem> = {
+const SOCKETIO_MESSAGE = directed<SocketIoMessageItem>({
     app: 'realtime',
     kind: SOCKETIO_MESSAGE_ITEM_KIND,
     schema: socketIoMessageItemSchema,
     parse: parseSocketIoMessageItem,
     bodyOf: socketIoMessageItemBody,
-};
+});
 
 /** The tools that write the Socket.IO messages of Mandor Realtime. */
 export function registerSocketIoMessageTools(server: McpServer, context: McpContext): void {

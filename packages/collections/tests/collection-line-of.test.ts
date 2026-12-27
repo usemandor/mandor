@@ -49,7 +49,6 @@ describe('the line of the tree a resource stands for', () => {
 describe('showing a line of the tree', () => {
     it('opens what hides it and takes it alone', () => {
         collectionStore.getState().fold('events', 'pedidos', true);
-        collectionStore.getState().openExamples('events', 'pedidos/pagado', false);
         collectionStore.getState().setSelected(['envios']);
 
         showCollectionLine('events', {
@@ -59,7 +58,7 @@ describe('showing a line of the tree', () => {
         });
 
         expect(collectionStore.getState().folded['events']).toEqual([]);
-        expect(collectionStore.getState().examplesClosed['events']).toEqual([]);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual(['pedidos/pagado']);
         expect(collectionStore.getState().selected).toEqual(['pedidos/pagado:ok']);
     });
 });

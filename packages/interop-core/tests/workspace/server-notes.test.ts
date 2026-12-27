@@ -75,11 +75,9 @@ describe('what the outline says of what leaves as a server', () => {
     });
 
     it('writes an environment with no address when the format does not ask for one', () => {
-        const bare = environment('vacio', []);
-
-        expect(environmentServerNoteOf(bare, { environment: 'environmentAsServer' })).toEqual({
+        expect(environmentServerNoteOf({ environment: 'environmentAsServer' })).toEqual({
             unkept: ['environmentAsServer'],
         });
-        expect(environmentServerNoteOf(bare)).toEqual({ unkept: [] });
+        expect(environmentServerNoteOf()).toEqual({ unkept: [] });
     });
 });

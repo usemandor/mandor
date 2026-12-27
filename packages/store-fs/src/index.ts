@@ -78,6 +78,7 @@ export { ChangedOnDiskError } from './disk/changed-on-disk-error.js';
 export { contentHashOf } from './disk/content-hash.js';
 export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
+export { inTurnAcrossProcesses } from './disk/across-processes.js';
 export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
 export { isMissing } from './disk/is-missing.js';
 export type { DiskChange } from './disk/disk-change.js';
@@ -134,6 +135,7 @@ export {
 } from './saved-graphql-schema/saved-graphql-schema-path.js';
 export { SavedGraphqlSchemaTooLargeError } from './saved-graphql-schema/saved-graphql-schema-too-large-error.js';
 export {
+    putSavedGraphqlSchema,
     writeSavedGraphqlSchema,
     type SavedGraphqlSchemaWrite,
 } from './saved-graphql-schema/write-saved-graphql-schema.js';
@@ -175,7 +177,9 @@ export { emptyRepo } from './repo/empty-repo.js';
 export { loadRepo } from './repo/load-repo.js';
 export { mandorDir, globalsFile, repoFile } from './repo/repo-path.js';
 export { migrateRepoFormat, needsFormatMigration } from './repo/migrate-repo-format.js';
+export { originRootBeside } from './origin/origin-root.js';
 export { forgetOrigin, listOrigins, rememberOrigin } from './origin/origins.js';
+export { type OriginsWatcher, watchOrigins } from './origin/watch-origins.js';
 export { toOrigin, type StoredOrigin } from './origin/stored-origin.js';
 
 export { readSession } from './session/read-session.js';
@@ -207,6 +211,7 @@ export {
     type StagedImport,
 } from './import/stage-import-plan.js';
 export { landStage } from './import/land-stage.js';
+export { placesOf } from './import/staged-places.js';
 export { recoverStages } from './import/recover-stages.js';
 export { WorkspaceGoneError } from './import/workspace-gone-error.js';
 export { standingCollections } from './import/standing-collections.js';

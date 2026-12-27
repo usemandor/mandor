@@ -47,3 +47,61 @@ describe('the OpenAPI document of a workspace', () => {
         });
     });
 });
+
+describe('what a collection says of itself', () => {
+    it('leaves with the tag of its own requests when the workspace is exported', () => {
+        const [file] = documentsOf({
+            name: 'Tienda',
+            connections: [],
+            environments: [],
+            globals: [],
+            docs: [],
+            collections: [
+                {
+                    name: 'Pedidos',
+                    settings: {
+                        variables: [],
+                        headers: [],
+                        description: 'Los pedidos de la tienda.',
+                    },
+                    folders: [],
+                    items: [REQUEST],
+                },
+            ],
+        });
+
+        expect(file?.document).toMatchObject({
+            tags: [{ name: 'Pedidos', description: 'Los pedidos de la tienda.' }],
+        });
+    });
+});
+
+describe('a saved answer under a name the app gave it', () => {
+    it('is described by its status, never by that name', () => {
+        const example = { name: 'Nuevo ejemplo', status: '201', contentType: '', body: 'ok' };
+        const item: CollectionItem = {
+            ...REQUEST,
+            body: { ...REQUEST.body, examples: [example] },
+        };
+        const [file] = documentsOf({
+            name: 'Tienda',
+            connections: [],
+            environments: [],
+            globals: [],
+            docs: [],
+            givenExampleNames: ['New example', 'Nuevo ejemplo'],
+            collections: [
+                {
+                    name: 'Tienda',
+                    settings: { variables: [], headers: [] },
+                    folders: [],
+                    items: [item],
+                },
+            ],
+        });
+
+        expect(file?.document).toMatchObject({
+            paths: { '/pets': { get: { responses: { '201': { description: 'Created' } } } } },
+        });
+    });
+});
