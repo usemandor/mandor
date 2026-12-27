@@ -1,4 +1,5 @@
-// `mandor tool --batch`: `tool-batch.ts`, with `tool-options.ts` and `cli/lines-of.ts`.
+// `mandor tool --batch`: `tool-batch.ts`, with `tool-options.ts`, `exit-code-of.ts` and
+// `cli/lines-of.ts`.
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { PassThrough } from 'node:stream';

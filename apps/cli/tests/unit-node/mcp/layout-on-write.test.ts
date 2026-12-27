@@ -1,4 +1,5 @@
-// The JSON an agent sends in one line is kept laid out: `schema-layout.ts`, through the tools.
+// The JSON an agent sends in one line is kept laid out, through the tools: `schema-layout.ts`,
+// `body-layout.ts` and `keep-format.ts`.
 import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';

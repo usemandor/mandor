@@ -1,3 +1,4 @@
+// move_node, one id or several: `move-tools.ts`, `move-many.ts` and `move-places.ts`.
 import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 

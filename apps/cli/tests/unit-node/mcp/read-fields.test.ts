@@ -1,4 +1,5 @@
-// `fields` of `get_item` and `get_folder`, from `picked-fields.ts`: only what was asked for.
+// `fields` of `get_item` and `get_folder`, from `picked-fields.ts` and `item-field-names.ts`:
+// only what was asked for.
 import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';

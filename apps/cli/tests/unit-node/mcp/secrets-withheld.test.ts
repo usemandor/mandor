@@ -1,4 +1,5 @@
-// A send whose destination moved goes out with no secret: what answers says which names stayed.
+// A send whose destination moved goes out with no secret: what answers says which names stayed
+// (`withheld-view.ts`, `run/secrets-hint.ts`).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

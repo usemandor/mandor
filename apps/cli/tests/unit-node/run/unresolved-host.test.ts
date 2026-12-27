@@ -1,4 +1,5 @@
-// `unresolved-host.ts`: which variables a host still holds, and what the person is told of them.
+// `unresolved-host.ts`: which variables a host still holds, and what the person is told of them,
+// as `unresolved-host-error.ts` says it.
 import { describe, expect, it } from 'vitest';
 
 import { hostVariables, unresolvedHostMessage } from '../../../src/run/unresolved-host.js';

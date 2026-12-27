@@ -1,4 +1,5 @@
-// send_request answers what really left, with every secret hidden however it was written.
+// send_request answers what really left, with every secret hidden however it was written:
+// `sent-view.ts`.
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
