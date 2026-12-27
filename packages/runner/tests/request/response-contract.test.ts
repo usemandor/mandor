@@ -53,7 +53,11 @@ describe('an answer against what its request documents', () => {
     });
 
     it('takes the example of its status that has a schema over one without', async () => {
-        const examples = [example({ name: 'Plain', schema: '  ' }), example({ name: 'Shaped' })];
+        const examples = [
+            example({ name: 'Unwritten', schema: undefined }),
+            example({ name: 'Plain', schema: '  ' }),
+            example({ name: 'Shaped' }),
+        ];
         const contract = await responseContract(item(examples), answered('{"id":1,"name":"A"}'));
 
         expect(contract).toEqual({ result: 'matches', example: 'Shaped' });

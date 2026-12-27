@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { GraphqlPayloadError } from '@mandor/graphql';
-import { closeRepo, openRepo } from '@mandor/host/testing';
 import { createEnvironment } from '@mandor/schema';
 import {
     createWorkspace,
@@ -13,7 +12,7 @@ import {
 } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolveWsOperation } from '@mandor/runner/ws-operation';
+import { resolveWsOperation } from '../../src/socket/resolve-ws-operation.js';
 
 const OPERATION_ID = '8f14e45f-ceea-4b7a-9d1a-1b2c3d4e5f60';
 
@@ -56,11 +55,9 @@ beforeEach(async () => {
         }),
     );
     await writeActiveEnvironments(root, { payments: 'local' });
-    openRepo(root);
 });
 
 afterEach(async () => {
-    closeRepo();
     await rm(root, { recursive: true, force: true });
 });
 

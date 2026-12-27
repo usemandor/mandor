@@ -12,8 +12,7 @@ import {
 } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { closeRepo, openRepo } from '@mandor/host/testing';
-import { resolveWsSend } from '@mandor/runner';
+import { resolveWsSend } from '../../src/socket/resolve-ws-send.js';
 
 let root: string;
 
@@ -57,11 +56,9 @@ beforeEach(async () => {
         }),
     );
     await writeActiveEnvironments(root, { payments: 'local' });
-    openRepo(root);
 });
 
 afterEach(async () => {
-    closeRepo();
     await rm(root, { recursive: true, force: true });
 });
 
@@ -92,6 +89,22 @@ describe('a send of a message', () => {
         );
 
         expect(sent.schemaUnmet).toBe(true);
+    });
+
+    it.each([
+        { schema: SCHEMA, template: 'ping' },
+        { schema: '{"type":', template: '{"no": 1}' },
+        { schema: '  ', template: '{"no": 1}' },
+    ])('marks nothing when it cannot judge $template against $schema', async (written) => {
+        const sent = await resolveWsSend(place(), sendOf(written), LOCAL);
+
+        expect(sent.schemaUnmet).toBeUndefined();
+    });
+
+    it('says no origin for a message that came from no item', async () => {
+        const sent = await resolveWsSend(place(), sendOf({ origin: null }), LOCAL);
+
+        expect(sent.origin).toBeUndefined();
     });
 });
 

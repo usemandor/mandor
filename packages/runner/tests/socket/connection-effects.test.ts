@@ -96,9 +96,22 @@ describe('the effects of a script on a handshake', () => {
         expect(writtenKeys(applied)).toEqual(new Set(['param:1:key', 'param:1:value']));
     });
 
+    it('adds to a handshake with no headers and no params, empty when the script gave no value', () => {
+        const applied = applyConnectionEffects({ url: 'wss://a.example' }, [
+            header('set', 'X-Trace'),
+            query('set', 'page'),
+        ]);
+
+        expect(applied.template.headers).toEqual({ 'X-Trace': '' });
+        expect(applied.template.params).toEqual([{ key: 'page', value: '', enabled: true }]);
+    });
+
     it('sets the url, and writes nothing for a value, the socket, the method or the body', () => {
         const applied = applyConnectionEffects(TEMPLATE, [
             { kind: 'var', name: 'a', value: '1' },
+            { kind: 'socket', value: 'ping' },
+            { kind: 'method', value: 'POST' },
+            { kind: 'body', value: '{}' },
             { kind: 'url', value: 'wss://elsewhere.example' },
         ] as Effects);
 

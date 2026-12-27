@@ -118,7 +118,8 @@ function guardedHandshake(
     const first = resolveTemplates(templates, composed, { secretsOff: (key) => keys.has(key) });
     const verdict = scriptGuard({
         base: resolveText(guard.base.url, base).text,
-        final: first.values['url'] ?? '',
+        // `templatesOf` always names the url.
+        final: String(first.values['url']),
         wroteHost: guard.applied.wroteHost,
         hostMoved: hostMoved(guard.applied.template, base, composed),
         written,
@@ -191,7 +192,7 @@ export async function resolveWsOpen(
                   withheld: [],
               }
             : guardedHandshake(guard, templates, input);
-    const url = withDefaultScheme(handshake.values['url'] ?? '', DEFAULT_SCHEME[input.transport]);
+    const url = withDefaultScheme(String(handshake.values['url']), DEFAULT_SCHEME[input.transport]);
 
     gate.assertUrl(input.transport, url);
 
