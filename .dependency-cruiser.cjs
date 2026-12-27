@@ -176,11 +176,11 @@ module.exports = {
         ),
         never(
             'the-cli-loads-only-pure-packages',
-            'The CLI is node on a machine with no Electron and no window: it loads only the pure core, and the sentences of an export, which are data and load no code.',
+            'The CLI is node on a machine with no Electron and no window: it loads only the pure core, and of i18n the sentences of an export and the names the app gives a saved example, which are data.',
             '^apps/cli/',
             {
                 path: `^packages/(?!(${CLASSES.pure.join('|')})/)`,
-                pathNot: '^packages/i18n/src/lang/en/export[.]json$',
+                pathNot: '^packages/i18n/src/(lang/en/export[.]json|given-names[.]ts)$',
             },
         ),
         never(

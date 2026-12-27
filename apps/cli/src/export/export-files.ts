@@ -1,4 +1,5 @@
 import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
+import { GIVEN_EXAMPLE_NAMES } from '@mandor/i18n/given-names';
 import {
     type FormatFile,
     type InteropFormat,
@@ -149,7 +150,9 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
     refuseNoPlace(format, tailored, named);
 
     const documents: FormatFile[] =
-        keep !== undefined && data.collections.length === 0 ? [] : codec.documentsOf(tailored);
+        keep !== undefined && data.collections.length === 0
+            ? []
+            : codec.documentsOf({ ...tailored, givenExampleNames: GIVEN_EXAMPLE_NAMES });
 
     if (documents.length === 0) {
         throw new UsageError('Nothing to export: no request or message matches.');
