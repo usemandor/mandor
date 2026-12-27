@@ -43,6 +43,14 @@ export const SENDABLE_FIELDS = {
             'JavaScript run before the request and on its response; its tests are written here. Mandor runs a script only once the person approves it.',
         ),
     description: DESCRIPTION,
+    operationId: z
+        .string()
+        .min(1)
+        .nullable()
+        .optional()
+        .describe(
+            'What an API document calls this operation, one of a kind in it: export_document writes it. null takes it away.',
+        ),
     tags: z
         .array(z.string())
         .optional()

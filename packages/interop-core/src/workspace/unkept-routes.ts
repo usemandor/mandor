@@ -14,6 +14,11 @@ const routeSchema = z.object({
     url: z.string().default('').catch(''),
 });
 
+/** The name a request gives its operation, when it gives one. */
+const namedSchema = z
+    .object({ operationId: z.string().optional().catch(undefined) })
+    .catch({ operationId: undefined });
+
 type Entry = { id: string; item: CollectionItem };
 
 function itemEntries(holder: string, level: WorkspaceFolderNode): Entry[] {
@@ -79,4 +84,39 @@ export function leftOutRoutes(
     }
 
     return left;
+}
+
+/**
+ * The requests written without the `operationId` they carry, by the id of their node: a document
+ * names each operation once, and the one written first keeps it. `left` are not written at all.
+ */
+export function unnamedRoutes(
+    rule: RoutesRule | undefined,
+    collections: readonly WorkspaceFolderNode[],
+    left: ReadonlyMap<string, OutlineLoss>,
+): ReadonlyMap<string, OutlineLoss> {
+    const unnamed = new Map<string, OutlineLoss>();
+    const loss = rule?.unnamed;
+
+    if (loss === undefined) {
+        return unnamed;
+    }
+
+    const named = new Set<string>();
+
+    for (const { id, item } of routedEntries(collections).filter((entry) => !left.has(entry.id))) {
+        const { operationId } = namedSchema.parse(item.body);
+
+        if (operationId === undefined) {
+            continue;
+        }
+
+        if (named.has(operationId)) {
+            unnamed.set(id, loss);
+        }
+
+        named.add(operationId);
+    }
+
+    return unnamed;
 }

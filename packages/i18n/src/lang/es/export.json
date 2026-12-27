@@ -58,6 +58,7 @@
         "noWorkspaceNotes": "{{format}} no tiene sitio para las notas de un workspace",
         "operationNameDropped": "{{format}} no guarda el nombre de operación de este request",
         "pathParamDetailsDropped": "{{format}} no guarda la descripción ni si están activas las variables de ruta de este request",
+        "operationIdRepeated": "{{format}} nombra cada operación una vez: un request con el operationId de otro sale sin él",
         "routeNotWritten": "{{format}} escribe una operación por método y dirección: un request que repite una, o cuyo método no tiene operación, no sale",
         "rowsOnWhenRequired": "{{format}} no tiene interruptor en las filas: vuelven encendidas si el documento las pide, y apagadas si no",
         "schemaUnreadable": "{{format}} solo lleva esquemas en JSON válido: el que hay aquí no se puede leer y no sale",

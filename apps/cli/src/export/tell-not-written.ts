@@ -7,16 +7,30 @@ import type { ExportReport } from './export-report.js';
 /** Why something does not fit, in the words the window says it with. */
 const SENTENCES: Readonly<Record<string, string>> = words.loss;
 
+/** Of what is written in part, the losses worth saying: what the person wrote and is not there. */
+const SPOKEN: Readonly<Partial<Record<string, string>>> = {
+    operationIdRepeated: 'Written without its operationId',
+};
+
 /** What did not fit in the document, on stderr: by name from the top down, and why. */
 export function tellNotWritten(
     io: CliIo,
     format: InteropFormat,
-    { notWritten }: ExportReport,
+    { notWritten, partly }: ExportReport,
 ): void {
-    for (const { why, names, more } of notWritten) {
+    const told = [
+        ...notWritten.map((each) => ({ ...each, head: 'Not written' })),
+        ...partly.flatMap((each) => {
+            const head = SPOKEN[each.why];
+
+            return head === undefined ? [] : [{ ...each, head }];
+        }),
+    ];
+
+    for (const { head, why, names, more } of told) {
         const rest = more === undefined ? '' : ` and ${String(more)} more`;
         const sentence = (SENTENCES[why] ?? why).replaceAll('{{format}}', format.label);
 
-        io.err.write(`Not written: ${names.join(', ')}${rest}. ${sentence}.\n`);
+        io.err.write(`${head}: ${names.join(', ')}${rest}. ${sentence}.\n`);
     }
 }

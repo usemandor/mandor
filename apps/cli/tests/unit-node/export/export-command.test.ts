@@ -80,6 +80,27 @@ describe('mandor export', () => {
         );
     });
 
+    it('names on stderr the request that loses an operationId another has', async () => {
+        const repeated = [
+            'kind: request',
+            'name: Twice',
+            'url: http://users.test/twice',
+            'operationId: listOrders',
+            '',
+        ];
+
+        await fixture.file('users/collection.yaml', 'name: Users\n');
+        await fixture.file('users/one.yaml', repeated.join('\n'));
+        await fixture.file(
+            'users/two.yaml',
+            repeated.join('\n').replace('/twice', '/again').replace('Twice', 'Again'),
+        );
+
+        const { err } = await run('Payments', '--format', 'openapi');
+
+        expect(err.text()).toMatch(/^Written without its operationId: Users\/(?:Twice|Again)\. /mu);
+    });
+
     it('writes the file --out names, and tells on stderr where it went', async () => {
         const file = join(dir, 'contracts', 'orders.yaml');
         const { code, out, err } = await run(

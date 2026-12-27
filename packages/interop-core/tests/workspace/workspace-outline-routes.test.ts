@@ -91,3 +91,40 @@ describe('the requests of a document that has one operation for each route', () 
         ).toEqual(['messagesNotHttp', 'messagesNotHttp', 'messagesNotHttp']);
     });
 });
+
+describe('the requests of a document that names each operation once', () => {
+    const named = (name: string, url: string): CollectionItem => ({
+        kind: 'request',
+        name,
+        tags: [],
+        body: { method: 'GET', url, operationId: 'list' },
+    });
+    const data: WorkspaceData = {
+        ...DATA,
+        collections: [
+            { name: 'A', settings: NO_SETTINGS, items: [named('first', '/a')], folders: [] },
+            { name: 'B', settings: NO_SETTINGS, items: [named('second', '/b')], folders: [] },
+        ],
+    };
+
+    it('say which one loses the operationId another wrote before it', () => {
+        const nodes = workspaceOutline(
+            data,
+            {},
+            {
+                collection: {},
+                folder: {},
+                request: {
+                    routes: {
+                        loss: 'routeNotWritten',
+                        methods: ['get'],
+                        unnamed: 'operationIdRepeated',
+                    },
+                },
+            },
+        );
+        const unkept = nodes.flatMap((node) => node.children.map((child) => child.unkept));
+
+        expect(unkept).toEqual([undefined, ['operationIdRepeated']]);
+    });
+});

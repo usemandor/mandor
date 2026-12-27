@@ -76,6 +76,7 @@ export const OUTLINE_LOSSES = [
     'noVariables',
     'noWebsocketMessages',
     'noWorkspaceNotes',
+    'operationIdRepeated',
     'operationNameDropped',
     'pathParamDetailsDropped',
     'routeNotWritten',

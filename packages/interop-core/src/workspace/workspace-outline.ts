@@ -14,7 +14,7 @@ import {
 import { requestsOfWorkspace } from './requests-of-workspace.js';
 import { environmentServerNoteOf } from './server-notes.js';
 import { environmentSaysAddressOf } from './servers-of-head.js';
-import { leftOutRoutes } from './unkept-routes.js';
+import { leftOutRoutes, unnamedRoutes } from './unkept-routes.js';
 import {
     connectionNoteOf,
     hasSettings,
@@ -114,9 +114,10 @@ function workspaceNodes(
 ): OutlineNode[] {
     const saysAddress = environmentSaysAddressOf(data, requestsOfWorkspace(data));
     const left = leftOutRoutes(unkept.request?.routes, data.collections);
+    const unnamed = unnamedRoutes(unkept.request?.routes, data.collections, left);
 
     return [
-        ...settingsNodes(data, { unwritten, unkept, left: NOTHING }),
+        ...settingsNodes(data, { unwritten, unkept, left: NOTHING, unnamed: NOTHING }),
         ...data.connections.map((connection) =>
             nodeOf(
                 {
@@ -133,7 +134,7 @@ function workspaceNodes(
             environmentNode(environment, unwritten, unkept, saysAddress(environment)),
         ),
         ...data.collections.map((collection, index) =>
-            collectionNode(collection, index, { unwritten, unkept, left }),
+            collectionNode(collection, index, { unwritten, unkept, left, unnamed }),
         ),
         ...data.docs.map((doc) =>
             nodeOf(
