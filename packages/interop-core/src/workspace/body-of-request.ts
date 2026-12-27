@@ -30,9 +30,8 @@ const BODIES: KeyHandlers<'type', SendableBody, Sample | undefined> = {
 
 /**
  * What the body of a request says, as the content of the document speaks it: the content type it
- * is sent under, the sample as text, and the schema the body promises when the
- * document gave one. The request never says the body is required, so the document does not
- * either.
+ * is sent under, the sample as text, and the schema the body promises when the document gave
+ * one. A body the request sends is required, unless its document said it may be left out.
  */
 export function requestBodyOf(request: HttpSend): InteropRequestBody | undefined {
     const { body } = request;
@@ -46,7 +45,7 @@ export function requestBodyOf(request: HttpSend): InteropRequestBody | undefined
 
     const contentType = sentContentType(request, sample.contentType);
 
-    return { contentType, value: sample.value, schema, required: false };
+    return { contentType, value: sample.value, schema, required: request.bodyRequired ?? true };
 }
 
 /**

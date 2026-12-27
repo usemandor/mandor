@@ -19,6 +19,7 @@
         "authValuesDropped": "{{format}} does not carry the credentials of this auth: they come back as variables to fill in",
         "baseUrlReplaced": "{{format}} writes what goes before the path of this request as a server of the document: read back, it may be written another way",
         "binaryBodyDropped": "{{format}} does not keep the file of this body: it comes back empty",
+        "bodyOptionalDropped": "{{format}} does not say that the body of this request is optional",
         "collectionNameAsFolder": "{{format}} keeps the requests at the top of the collection in a folder of its name",
         "collectionsByName": "{{format}} lists the collections by name, not in the order of the workspace",
         "connectionAsServer": "{{format}} writes this connection as a server: its name, description, address and kind of auth, with its headers, query and Socket.IO settings beside it; of a secret, only the name. Credentials, how it connects and reconnects and its certificate check do not leave",

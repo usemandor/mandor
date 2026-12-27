@@ -48,6 +48,7 @@ const REQUEST = {
     pathParams: [{ key: 'id', value: '7', enabled: true, schema: '{"type":"integer"}' }],
     body: { type: 'json', content: '{"total": 10}' },
     bodySchema: '{"type":"object"}',
+    bodyRequired: false,
     settings: {
         timeoutMs: 1000,
         followRedirects: false,
@@ -164,7 +165,7 @@ const SENT: Sent[] = [
         skip: REQUEST_WRITTEN,
         sent: {
             name: 'Me',
-            ...without(REQUEST, ['method', 'body', 'bodySchema']),
+            ...without(REQUEST, ['method', 'body', 'bodySchema', 'bodyRequired']),
             graphql: GRAPHQL,
             schema: 'shop',
         },

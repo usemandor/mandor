@@ -39,6 +39,7 @@ export const OUTLINE_LOSSES = [
     'authValuesDropped',
     'baseUrlReplaced',
     'binaryBodyDropped',
+    'bodyOptionalDropped',
     'collectionNameAsFolder',
     'collectionsByName',
     'connectionAsServer',

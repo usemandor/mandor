@@ -26,6 +26,10 @@ const REQUEST_FIELDS = {
         .nullable()
         .optional()
         .describe('The JSON Schema of the body, as JSON text. null takes it away.'),
+    bodyRequired: z
+        .boolean()
+        .optional()
+        .describe('false: the body may be left out. A body sent is required otherwise.'),
 };
 
 const CREATE_INPUT = z.strictObject({

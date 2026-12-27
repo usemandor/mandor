@@ -103,6 +103,7 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
     const schema = parsedSchema(body.schema);
 
     return {
+        ...(body.required ? { required: true } : {}),
         content: {
             [body.contentType]: bodyMediaTypeOf(
                 schema === undefined ? undefined : hoisted(schema),

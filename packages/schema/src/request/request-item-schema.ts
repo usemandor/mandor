@@ -135,6 +135,7 @@ export const requestItemFields = z.object({
     pathParams: z.array(requestLineSchema).default([]),
     body: requestBodySchema.default({ type: 'none' }),
     bodySchema: z.string().optional(),
+    bodyRequired: z.boolean().optional(),
     examples: z.array(requestExampleSchema).default([]),
     /** Where files written before the example owned its schema kept one per status. */
     responseSchemas: z.record(z.string(), z.string()).optional(),

@@ -20,6 +20,7 @@ const REQUEST_DETAILS = [
     'authPrefix',
     'authValues',
     'bodyFile',
+    'bodyOptional',
     'cookieSameSite',
     'exampleAuth',
     'exampleBodyless',
@@ -50,6 +51,7 @@ export type LostDetails = Partial<Record<RequestDetail, OutlineLoss>>;
 
 const requestSchema = z
     .object({
+        bodyRequired: z.boolean().optional().catch(undefined),
         bodySchema: text,
         schema: text,
         examples: z.array(exampleSchema).default([]).catch([]),
@@ -101,6 +103,7 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     authPrefix: (held) => partsOf(held).some(({ auth }) => auth.prefix !== ''),
     authValues: (held) => held.auth.type !== '' && held.auth.type !== 'none',
     bodyFile: (held) => held.body.type === 'binary',
+    bodyOptional: (held) => held.bodyRequired === false,
     ...EXAMPLE_HOLDS,
     formFieldDetails: (held) => held.body.fields.some(hasFieldDetails),
     graphqlSchema: (held) => held.schema !== '',

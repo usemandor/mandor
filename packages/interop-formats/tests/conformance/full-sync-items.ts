@@ -158,6 +158,7 @@ const FULL_REQUEST: CollectionItem = {
         pathParams: [line('id', '42', { description: 'El pedido' }), ...sampleLines('p')],
         body: { type: 'json', content: jsonText({ cliente: 'Ñandú', total: 12.5 }) },
         bodySchema: '{"type":"object","properties":{"cliente":{"type":"string"}}}',
+        bodyRequired: false,
         examples: [EXAMPLE_HTTP, EXAMPLE_ERROR, EXAMPLE_SAVED, ...EXAMPLES_BY_BODY],
         settings: SETTINGS,
         description: 'Crea un pedido.\n\nSegundo párrafo con **markdown** y `código`.',

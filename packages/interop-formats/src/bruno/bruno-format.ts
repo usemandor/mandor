@@ -58,6 +58,7 @@ export const brunoFormat: InteropFormat = {
                 exampleTypeUnsaid: 'exampleTypeAsHeader',
                 graphqlSchema: 'graphqlSchemaDropped',
                 lineMeta: 'lineDetailsDropped',
+                bodyOptional: 'bodyOptionalDropped',
                 lineRequired: 'lineDetailsDropped',
                 operationName: 'operationNameDropped',
             },

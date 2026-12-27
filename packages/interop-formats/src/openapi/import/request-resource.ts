@@ -58,6 +58,7 @@ export function requestResourceOf(
         headers: headersOfRequest(rows.headers, body, http.requestBody),
         body,
         bodySchema: http.requestBody?.schema,
+        bodyRequired: optionalBody(body.type, http.requestBody),
         examples: http.responses,
         settings: {},
         description: http.description,
@@ -85,6 +86,14 @@ export function requestResourceOf(
         },
         degradations: [...degradations, ...security.degradations],
     };
+}
+
+/** A document that does not require the body it takes says so; one that does says nothing. */
+function optionalBody(
+    type: HttpSend['body']['type'],
+    body: InteropHttpOperation['requestBody'],
+): false | undefined {
+    return type !== 'none' && body?.required === false ? false : undefined;
 }
 
 /**

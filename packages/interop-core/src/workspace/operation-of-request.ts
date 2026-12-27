@@ -40,6 +40,7 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'pathParams',
     'body',
     'bodySchema',
+    'bodyRequired',
     'examples',
     'responseSchemas',
     'settings',

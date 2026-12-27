@@ -50,6 +50,7 @@ export const insomniaFormat: InteropFormat = {
                 authPlace: 'authDetailsDropped',
                 graphqlSchema: 'graphqlSchemaDropped',
                 lineMeta: 'lineDetailsDropped',
+                bodyOptional: 'bodyOptionalDropped',
                 lineRequired: 'lineDetailsDropped',
                 pathParamDescription: 'pathParamDetailsDropped',
                 pathParamOff: 'pathParamDetailsDropped',
