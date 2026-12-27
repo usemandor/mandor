@@ -76,7 +76,17 @@ it a request with its own test and example:
 | `no-schema`    | example has no `schema`             | add it; fine for an empty body          |
 | `unchecked`    | says why                            | tell the person                         |
 
-The example is picked by the status that came. Headers are not compared.
+The example is picked by the status that came. Its `Content-Type` is compared, the type only:
+another one is `differs`; an example with a JSON shape and none declared expects JSON. A documented
+header that did not come is named in `missingHeaders`; no header value is compared, and `result`
+stays.
+
+Told only when there is something to say:
+
+- `undocumentedFields`: came, and the schema does not name them. Add them, or fix the server.
+- `sentBody`: the body you sent breaks `bodySchema`. Right only if you sent it wrong on purpose.
+- On a write: `schemaErrors` (that schema is no JSON Schema) and `exampleMismatches` (an example
+  does not meet its own schema). Saved as sent: fix it now.
 
 ## Keep the real answer
 

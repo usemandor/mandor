@@ -82,7 +82,7 @@ mandor run Payments --strict --out reports --reporter junit
 ```
 
 - `--strict` always, to say "checked": it fails a request with no test that answers 400 or more, and
-  any answer that differs from the schema of its example.
+  any answer that differs from its example, in body or `Content-Type`.
 - `--var name=value`: for this run only, above every other value. It takes a secret too, and prints it
   nowhere; but it stays in the history of the shell. Better `MANDOR_VAR_<NAME>`.
 - `--no-scripts`: no test runs; nothing is checked. Not with `--strict`.
