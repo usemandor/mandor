@@ -157,9 +157,10 @@ function workspacesWatch(
 
 /**
  * The path worth reporting, spelled as the repo spells it, or nothing. An event without a name is
- * a loss, as Windows says once a burst overflows its buffer: it is marked on `lost`. A path below the watched directory is relative; Windows answers
- * the removal of that directory with events naming it by its absolute path (`\\?\C:\…`), which
- * belong to no file of the repo. The watch above it reports the removal.
+ * a loss, as Windows says once a burst overflows its buffer: it is marked on `lost`. A path below
+ * the watched directory is relative; Windows answers the removal of that directory with events
+ * naming it by its absolute path (`\\?\C:\…`), which belong to no file of the repo. The watch
+ * above it reports the removal.
  */
 function watched(filename: string | Buffer | null, lost: Calm): string[] {
     if (filename === null) {
