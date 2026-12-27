@@ -1,3 +1,4 @@
+// The judgement of the headers of an answer, `header-contract.ts`.
 import { describe, expect, it } from 'vitest';
 
 import type { RequestExample } from '@mandor/schema';

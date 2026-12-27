@@ -1,3 +1,4 @@
+// What `report/contract-lines.ts` tells of a run: the terminal, `--json` and JUnit.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 

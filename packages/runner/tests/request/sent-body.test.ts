@@ -1,3 +1,4 @@
+// `sent-body.ts`, over the body `judged-body.ts` reads for both sides of a send.
 import { describe, expect, it } from 'vitest';
 
 import type { RequestBody } from '@mandor/schema';
