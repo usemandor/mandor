@@ -603,6 +603,12 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       su estado y responden `matches`, `differs` con los campos, `undocumented` o `no-schema`; con
       `strict`, la que difiere falla. `saveExample` guarda la respuesta real como ejemplo, con los
       secretos tapados y sin cookies ni headers de sesión.
+    - Un mensaje guardado dice quién lo envía con `direction` en su body: `incoming` si es el servidor;
+      sin la clave, el cliente. Lo escriben el import de AsyncAPI y las tools de mensajes, y el export
+      lo convierte en `action`. La app no los distingue: se pueden enviar, también con `test_connection`.
+    - `export_document` exporta un workspace o, con `id`, una colección, carpeta o request, y filtra con
+      `tags` y `excludeTags` como `mandor export`. Con `id` solo salen los docs y las conexiones que se
+      nombran.
     - `test_connection` abre una conexión guardada de Realtime como la app, envía mensajes u operaciones
       guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
