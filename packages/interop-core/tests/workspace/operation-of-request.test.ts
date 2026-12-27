@@ -117,7 +117,7 @@ describe('one request as the operation it sends', () => {
         );
 
         expect(operation.http?.responses).toEqual([{ ...example, schema: '{"type":"array"}' }]);
-        expect(operation.extras).toEqual({});
+        expect(operation.extras).toEqual({ 'x-mandor-name': 'listaMascotas' });
     });
 
     it('carries what each example says of itself and of its status', () => {
@@ -230,7 +230,21 @@ describe('one request as the operation it sends', () => {
             context(),
         );
 
-        expect(operation.extras).toEqual({ operationId: 'listPets', 'x-interno': true });
+        expect(operation.extras).toEqual({
+            operationId: 'listPets',
+            'x-interno': true,
+            'x-mandor-name': 'listaMascotas',
+        });
+    });
+
+    it('keeps its name beside as the person wrote it, over a loose key that says another', () => {
+        const operation = operationOfRequest(
+            requestItem({ 'x-mandor-name': 'Old name' }),
+            null,
+            context(),
+        );
+
+        expect(operation.extras).toEqual({ 'x-mandor-name': 'listaMascotas' });
     });
 
     it('lets no field of a GraphQL request ride as a loose key: its operation, its schema, its scripts', () => {
@@ -251,6 +265,6 @@ describe('one request as the operation it sends', () => {
 
         const operation = operationOfRequest(item, null, context());
 
-        expect(operation.extras).toEqual({ operationId: 'consulta' });
+        expect(operation.extras).toEqual({ operationId: 'consulta', 'x-mandor-name': 'consulta' });
     });
 });

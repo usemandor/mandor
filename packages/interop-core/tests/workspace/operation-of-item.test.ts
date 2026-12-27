@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CollectionItem } from '@mandor/schema';
 
+import { givenNameOf } from '../../src/workspace/operation-of-item.js';
 import { workspaceToIr } from '../../src/workspace/workspace-to-interop.js';
 
 function item(overrides: Partial<CollectionItem> = {}): CollectionItem {
@@ -26,6 +27,27 @@ function operationsOf(items: CollectionItem[]): ReturnType<typeof workspaceToIr>
         ],
     }).operations;
 }
+
+describe('what the item of an operation is called', () => {
+    it.each([
+        ['the name said beside it', { 'x-mandor-name': '/users' }, '/users'],
+        ['the name of the operation when none is said', {}, '/users (2)'],
+        [
+            'the name of the operation when the one said is blank',
+            { 'x-mandor-name': ' ' },
+            '/users (2)',
+        ],
+        [
+            'the name of the operation when what is said is no text',
+            { 'x-mandor-name': 7 },
+            '/users (2)',
+        ],
+    ])('is %s', (_case, extras, expected) => {
+        const operation = { name: '/users (2)', extras };
+
+        expect(givenNameOf(operation)).toBe(expected);
+    });
+});
 
 describe('reading a message item as the operation it is', () => {
     it('carries the direction the import wrote, and defaults to what Mandor sends', () => {

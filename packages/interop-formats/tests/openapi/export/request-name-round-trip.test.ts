@@ -55,6 +55,16 @@ function operationAt(document: Record<string, unknown>, path: string): Record<st
     return recordAt(recordAt(recordAt(document, 'paths'), path), 'get');
 }
 
+function namesOf(items: readonly CollectionItem[]): string[] {
+    return items.map((item) => item.name).toSorted();
+}
+
+function namesBesideIn(document: unknown): string[] {
+    const said = JSON.stringify(document).matchAll(/"x-mandor-name":"([^"]*)"/gu);
+
+    return [...said].map(([, name = '']) => name);
+}
+
 /** What the workspace holds of an item an import has just written. */
 function asStored(resource: ImportResource): ExistingResource {
     const { place, route, name, origin, itemKind } = resource;
@@ -95,32 +105,75 @@ describe('the name a person gave a request, out and back in through OpenAPI', ()
         expect(again).toEqual(first);
     });
 
-    it('comes back numbered for the second request of one name, as the export tells them apart', async () => {
-        const data = workspaceOf(
-            request('List', '/roles'),
-            request('Users', '/users'),
-            request('Users', '/roles', { method: 'POST' }),
-        );
-        const { first, again, items } = await roundTrip(data);
+    it.each([
+        [
+            'two methods of one route, called by it',
+            [request('/users', '/users'), request('/users', '/users', { method: 'PATCH' })],
+        ],
+        [
+            'two requests of one name whose summary is that name',
+            [request('List', '/roles'), request('Users', '/users'), request('Users', '/accounts')],
+        ],
+        [
+            'two of one name beside one called like the number a second one takes',
+            [
+                request('Users', '/a'),
+                request('Users (2)', '/a', { method: 'POST' }),
+                request('Users', '/b'),
+            ],
+        ],
+    ])('comes back as it was given for %s', async (_case, given) => {
+        const { first, again, items } = await roundTrip(workspaceOf(...given));
 
-        expect(items.map((item) => item.name).toSorted()).toEqual(['List', 'Users', 'Users (2)']);
+        expect(namesOf(items)).toEqual(namesOf(given));
+        expect(namesOf(given)).toEqual(expect.arrayContaining(namesBesideIn(first)));
+        expect(again).toEqual(first);
+    });
+
+    it('comes back for the requests of one name in two folders', async () => {
+        const folders = ['Store', 'Admin'].map((name) => ({
+            name,
+            settings: { variables: [], headers: [] },
+            folders: [],
+            items: [request('/users', '/users', { method: name === 'Store' ? 'GET' : 'PUT' })],
+        }));
+        const data = workspaceOf();
+        const [collection] = data.collections;
+        const nested = { ...data, collections: [{ ...collection, folders }] } as WorkspaceData;
+        const { first, again, items } = await roundTrip(nested);
+
+        expect(namesOf(items)).toEqual(['/users', '/users']);
+        expect(operationAt(first, '/users')).toMatchObject({ 'x-mandor-name': '/users' });
+        expect(again).toEqual(first);
+    });
+
+    it('writes no name beside for a request whose twin does not come out', async () => {
+        const twin = request('Users', '/users');
+        const { first, again } = await roundTrip(workspaceOf(twin, twin));
+
+        expect(operationAt(first, '/users')).not.toHaveProperty('x-mandor-name');
         expect(again).toEqual(first);
     });
 
     it('is left as it is by importing the same document again', async () => {
         const [written] = documentsOf(
-            workspaceOf(request('Roles', '/roles', { summary: 'Every role' })),
+            workspaceOf(
+                request('/users', '/users'),
+                request('/users', '/users', { method: 'PATCH' }),
+            ),
         );
         const codec = await openapiFormat.load();
-        const files = [{ path: 'roles.json', text: JSON.stringify(written?.document) }];
+        const files = [{ path: 'users.json', text: JSON.stringify(written?.document) }];
         const { resources } = await codec.read(files, 'collection');
         const first = importPlan(resources, [], () => 'minted').entries.flatMap(({ resource }) =>
             resource?.place === 'item' ? [resource] : [],
         );
         const again = importPlan(first, first.map(asStored), () => 'minted').entries;
+        const unchanged = { class: 'update', name: '/users', unchanged: true };
 
         expect(again).toEqual([
-            expect.objectContaining({ class: 'update', name: 'Roles', unchanged: true }),
+            expect.objectContaining(unchanged),
+            expect.objectContaining(unchanged),
         ]);
     });
 

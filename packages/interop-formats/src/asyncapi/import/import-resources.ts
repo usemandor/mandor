@@ -6,11 +6,12 @@ import {
     type InteropChannel,
     type InteropDocument,
     type InteropOperation,
+    givenNameOf,
+    nameSaid,
     type TakenRoutes,
 } from '@mandor/interop-core';
 import { type ItemOrigin, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 
-import { nameSaid } from '../document/transport-beside.js';
 import { connectionsOfServers } from './connections-of-servers.js';
 import { itemKindOfOperation, type SendableItemKind } from './item-kind-of-operation.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
@@ -236,7 +237,7 @@ function knownFieldsOf(
  */
 function bookkeepingOf(operation: InteropOperation): Record<string, unknown> {
     const name = operation.message?.name;
-    const item = nameSaid(operation) ?? operation.name;
+    const item = givenNameOf(operation);
     const messageName = name === undefined || name === item ? undefined : name;
     const comesIn = operation.direction !== 'outgoing';
 

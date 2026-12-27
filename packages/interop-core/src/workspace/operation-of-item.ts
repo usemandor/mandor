@@ -35,6 +35,21 @@ export const CLAIMED_BODY_KEYS: ReadonlySet<string> = new Set([
 /** The key an operation says the name of its item under: the wire calls it another way. */
 export const NAME_BESIDE = 'x-mandor-name';
 
+/** The name an operation says for its item, or undefined when it says none. */
+export function nameSaid({ extras }: Pick<InteropOperation, 'extras'>): string | undefined {
+    const said = extras[NAME_BESIDE];
+
+    return typeof said === 'string' && said.trim() !== '' ? said : undefined;
+}
+
+/**
+ * What the item of an operation is called: the name said beside it, else the one of the operation.
+ * The latter tells the operations of the model apart, so it may carry a number no person wrote.
+ */
+export function givenNameOf(operation: Pick<InteropOperation, 'extras' | 'name'>): string {
+    return nameSaid(operation) ?? operation.name;
+}
+
 /**
  * One message item of the collection as the operation it is, under the channel that groups it.
  * The direction is already Mandor's — the import flipped the document's voice on the way in —

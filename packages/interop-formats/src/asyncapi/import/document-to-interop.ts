@@ -8,6 +8,7 @@ import {
     type InteropPayloadSchema,
     isRecord,
     nameOr,
+    nameSaid,
 } from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
@@ -17,7 +18,6 @@ import { securitySchemesOf } from './map-security.js';
 import { operationsOf } from './map-operations.js';
 import { serversOf } from './map-servers.js';
 import { parseAsyncapiDocument } from '../document/parse-asyncapi-document.js';
-import { nameSaid } from '../document/transport-beside.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 import { wireOfOperation } from '../document/wire-of-operation.js';
 

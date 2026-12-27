@@ -110,7 +110,12 @@ export { soleFileOf, sniffSoleFile } from './format/sole-file.js';
 export { withoutByteOrderMark } from './format/without-byte-order-mark.js';
 export { childrenInOrder, inSequence } from './workspace/children-in-order.js';
 export { CONNECTION_BESIDE, type ConnectionBeside } from './workspace/connection-beside.js';
-export { CLAIMED_BODY_KEYS, NAME_BESIDE } from './workspace/operation-of-item.js';
+export {
+    CLAIMED_BODY_KEYS,
+    givenNameOf,
+    NAME_BESIDE,
+    nameSaid,
+} from './workspace/operation-of-item.js';
 export { workspaceToIr } from './workspace/workspace-to-interop.js';
 export { namesOfTextUntilResolved } from './workspace/text-until-resolved.js';
 export { workspaceWithValues, type WriterAt } from './workspace/workspace-with-values.js';
