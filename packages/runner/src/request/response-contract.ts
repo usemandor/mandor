@@ -15,6 +15,8 @@ import { z } from 'zod';
 import { differencesOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
 import { missingHeaders, typeDifference } from './header-contract.js';
 import { type Judged, judgedText } from './judged-body.js';
+import type { SentRequest } from './send-event.js';
+import { sentBodyContract } from './sent-body.js';
 
 /**
  * How an answer stands against what its request documents: `undocumented` has no example of its
@@ -40,6 +42,14 @@ export const responseContractSchema = z
         undocumentedMore: z.number().int().positive().optional(),
         /** The headers the example documents that did not come; alone they change no result. */
         missingHeaders: z.array(z.string()).optional(),
+        /** How the body that left breaks the schema of its request; it changes no result. */
+        sentBody: z
+            .object({
+                differences: z.array(differenceSchema),
+                more: z.number().int().positive().optional(),
+            })
+            .strict()
+            .optional(),
     })
     .strict();
 
@@ -174,14 +184,17 @@ function withHeaders(verdict: Verdict, example: RequestExample, response: HttpRe
 export async function responseContract(
     item: SendableItem,
     response: HttpResponse,
+    sent?: SentRequest,
 ): Promise<ResponseContract> {
+    const sentBody = await sentBodyContract(item, sent);
+    const beside = sentBody === undefined ? {} : { sentBody };
     const example = exampleFor(item, response.status);
 
     if (example === undefined) {
-        return { result: 'undocumented' };
+        return { result: 'undocumented', ...beside };
     }
 
     const verdict = await bodyVerdict(item, example, response);
 
-    return { ...withHeaders(verdict, example, response), example: example.name };
+    return { ...withHeaders(verdict, example, response), example: example.name, ...beside };
 }
