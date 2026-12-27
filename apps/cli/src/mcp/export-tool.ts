@@ -4,17 +4,41 @@ import { isAbsolute } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { type Exported, exportFiles, type ExportFile } from '../export/export-files.js';
+import {
+    type Exported,
+    type ExportAsk,
+    exportFiles,
+    type ExportFile,
+} from '../export/export-files.js';
 import { exportReport } from '../export/export-report.js';
 import { PARTS } from '../export/tailor-data.js';
 import { targetsOf, writeExport } from '../export/write-export.js';
+import { exportTarget } from './export-target.js';
 import type { McpContext } from './mcp-context.js';
-import { findWorkspace } from './served-workspace.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { jsonResult } from './tool-result.js';
 
 const INPUT = z.strictObject({
-    workspace: z.string().describe('The workspace to export, by its name or its id.'),
+    workspace: z
+        .string()
+        .optional()
+        .describe('The whole workspace to export, by its name or its id. Or pass "id".'),
+    id: z
+        .string()
+        .optional()
+        .describe(
+            'The id of a collection, folder or request, as list_items gives it: only that is exported. Instead of "workspace".',
+        ),
+    tags: z
+        .array(z.string())
+        .optional()
+        .describe('Only the requests and messages that wear one of these tags.'),
+    excludeTags: z
+        .array(z.string())
+        .optional()
+        .describe(
+            'Leaves out the requests and messages that wear one of these tags, such as those made only to test.',
+        ),
     format: z
         .string()
         .describe(
@@ -40,7 +64,9 @@ const INPUT = z.strictObject({
     docs: z
         .array(z.string())
         .optional()
-        .describe('The docs that go into the description, by title, in this order. Absent: all.'),
+        .describe(
+            'The docs that go into the description, by title, in this order. Absent: all of the workspace, and none with "id".',
+        ),
     title: z
         .string()
         .optional()
@@ -85,31 +111,35 @@ function otherwiseOf({ unwritten, generated, asText }: Exported) {
     };
 }
 
+/** What the options of `mandor export` would say for what a call asks. */
+function askOf(input: Input): ExportAsk {
+    const { environment } = input;
+
+    return {
+        format: input.format,
+        tags: input.tags ?? [],
+        excludeTags: input.excludeTags ?? [],
+        title: input.title ?? null,
+        docVersion: input.version ?? null,
+        envs: environment === undefined ? [] : [environment],
+        docs: input.docs ?? [],
+        connections: [],
+        without: input.without ?? [],
+        variables: input.variables ?? 'keep',
+        out: input.path,
+        jsonDocument: false,
+    };
+}
+
 async function exportDocument(context: McpContext, input: Input) {
-    const { path, environment, overwrite } = input;
+    const { path, overwrite } = input;
 
     if (!isAbsolute(path)) {
         throw new Error(`path must be absolute, and "${path}" is not.`);
     }
 
-    const found = await findWorkspace(context, input.workspace);
-    const exported = await exportFiles(
-        { found, path: null },
-        {
-            format: input.format,
-            tags: [],
-            excludeTags: [],
-            title: input.title ?? null,
-            docVersion: input.version ?? null,
-            envs: environment === undefined ? [] : [environment],
-            docs: input.docs ?? [],
-            connections: [],
-            without: input.without ?? [],
-            variables: input.variables ?? 'keep',
-            out: path,
-            jsonDocument: false,
-        },
-    );
+    const target = await exportTarget(context, input);
+    const exported = await exportFiles(target, askOf(input));
     const { files, format } = exported;
 
     if (overwrite !== true) {
@@ -136,7 +166,7 @@ export function registerExportTool(server: McpServer, context: McpContext): void
         {
             title: 'Export a document',
             description:
-                'Writes what a workspace holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why.',
+                'Writes what a workspace, or one collection, folder or request of it, holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why.',
             inputSchema: INPUT,
             annotations: TOOL_HINTS.export,
         },
