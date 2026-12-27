@@ -62,7 +62,9 @@ Strict. Every job.
 4. **Copy ids** exactly as a tool gave them.
 5. **Secrets by name.** Create `secret: true` with no value. The person types it in the app. Never
    ask for it; never write it in an item, variable, script, doc, file or answer. Pasted in chat: do
-   not repeat or store it. Answers show `[redacted]`.
+   not repeat or store it. Answers show `[redacted]`. A login the assignment gives you, a test user's
+   too, is a secret: save its name, hand the value in `variables` of each send or run. That saves
+   nothing.
 6. **No host in a url.** `{{baseUrl}}/orders`, with `baseUrl` in each environment.
 7. **Send only where asked.** A send goes to the url written. A host the person did not name: ask.
 8. **Missing permission: say which.** The person decides. No detour through `mandor run` in a shell
@@ -77,7 +79,8 @@ Strict. Every job.
 
 ## The cycle
 
-Small steps, so the person watches the work grow in the app and can stop you early. Write one
+Say first which workspace you write in, so the person opens it in the app. Small steps, so they
+watch the work grow and can stop you early. Write one
 request, check it, then the next. Not twenty writes and one run at the end.
 
 1. **Register** the request with its description, its examples with schema, and its test.

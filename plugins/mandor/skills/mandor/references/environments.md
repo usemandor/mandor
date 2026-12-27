@@ -98,7 +98,9 @@ is secret: send its name without a value
 - Only the person takes a secret mark off.
 - `delete_environment` or `import_document` refused because the file holds a value typed by hand for
   a secret: the person opens Mandor, which takes it out of the file; then again.
-- To send with a secret, the person sets `MANDOR_VAR_<NAME>` where the server starts (`clientSecret`
+- You were given the value to work with (a test login): save the name alone and pass the value for
+  that send or run, `"variables": { "password": "…" }`. Used, hidden in the answer, never saved.
+- Otherwise, to send with a secret the person sets `MANDOR_VAR_<NAME>` where the server starts (`clientSecret`
   is `MANDOR_VAR_CLIENTSECRET`, `api-key` is `MANDOR_VAR_API_KEY`) and permission `test-secrets`.
   Without it the request carries `{{clientSecret}}` as text, usually a 401. Say that; never ask for
   the value.

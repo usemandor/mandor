@@ -208,7 +208,9 @@
                     "extras": {}
                 },
                 "security": [],
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "recibos/salientes"
+                }
             },
             {
                 "name": "avisos/salientes",
@@ -224,7 +226,9 @@
                     "extras": {}
                 },
                 "security": [],
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "avisos/salientes"
+                }
             }
         ],
         "payloadSchemas": {
