@@ -3878,9 +3878,6 @@
                                                     ]
                                                 }
                                             },
-                                            "bodyRequired": {
-                                                "type": "boolean"
-                                            },
                                             "examples": {
                                                 "default": [],
                                                 "type": "array",
