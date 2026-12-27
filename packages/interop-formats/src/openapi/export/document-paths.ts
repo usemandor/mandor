@@ -78,7 +78,7 @@ function operationOf(
     http: InteropHttpOperation,
     hoisted: Hoisted,
 ): Record<string, unknown> {
-    const parameters = parametersOfDocument(http.parameters, hoisted);
+    const parameters = parametersOfDocument(http.parameters, http.path, hoisted);
     const responses = responsesOf(http.responses, hoisted);
 
     return {

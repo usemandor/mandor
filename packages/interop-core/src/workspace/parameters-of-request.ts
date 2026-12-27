@@ -61,7 +61,13 @@ function variableParametersOf(
 ): InteropParameter[] {
     return names
         .filter((name) => !declared.some((each) => each.name === name))
-        .map((name) => ({ name, in: 'path' as const, required: true, value: `{{${name}}}` }));
+        .map((name) => ({
+            name,
+            in: 'path' as const,
+            required: true,
+            value: `{{${name}}}`,
+            schema: '{"type":"string"}',
+        }));
 }
 
 /** The places whose rows are required by nature, whatever the row says. */
