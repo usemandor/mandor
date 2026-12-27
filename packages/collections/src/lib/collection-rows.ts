@@ -16,37 +16,37 @@ export type CollectionRow = TreeLine & {
 /**
  * The tree as the list draws it: one row per visible node, deepest last. Flat is what a window
  * can draw a part of; the levels travel on the rows so nothing downstream has to walk the tree
- * again to know how deep a row is. An item with examples is a row that opens, and holds its
- * examples one level further in unless somebody closed them.
+ * again to know how deep a row is. An item with examples is a row that opens, and shows its
+ * examples one level further in once somebody opened them.
  *
- * The folded and closed paths are looked up in sets: searched in their lists for every node, a
+ * The folded and open paths are looked up in sets: searched in their lists for every node, a
  * tree of three thousand folded groups took 78 ms each time it was laid out.
  */
 export function collectionRows(
     nodes: readonly CollectionNode[],
     folded: readonly string[],
-    closed: readonly string[],
+    open: readonly string[],
 ): CollectionRow[] {
-    return rowsIn(new Set(folded), new Set(closed), nodes, 1);
+    return rowsIn(new Set(folded), new Set(open), nodes, 1);
 }
 
 function rowsIn(
     folded: ReadonlySet<string>,
-    closed: ReadonlySet<string>,
+    open: ReadonlySet<string>,
     nodes: readonly CollectionNode[],
     level: number,
 ): CollectionRow[] {
-    return nodes.flatMap((node) => nodeRows(folded, closed, node, level));
+    return nodes.flatMap((node) => nodeRows(folded, open, node, level));
 }
 
 function nodeRows(
     folded: ReadonlySet<string>,
-    closed: ReadonlySet<string>,
+    open: ReadonlySet<string>,
     node: CollectionNode,
     level: number,
 ): CollectionRow[] {
     if (!isGroup(node)) {
-        return itemRows(closed, node, level);
+        return itemRows(open, node, level);
     }
 
     const expanded = !folded.has(node.path);
@@ -56,11 +56,11 @@ function nodeRows(
         return [row];
     }
 
-    return [row, ...rowsIn(folded, closed, node.children, level + 1)];
+    return [row, ...rowsIn(folded, open, node.children, level + 1)];
 }
 
 function itemRows(
-    closed: ReadonlySet<string>,
+    open: ReadonlySet<string>,
     node: CollectionItemNode,
     level: number,
 ): CollectionRow[] {
@@ -70,7 +70,7 @@ function itemRows(
         return [{ id: node.path, level, node }];
     }
 
-    const expanded = !closed.has(node.path);
+    const expanded = open.has(node.path);
     const row: CollectionRow = { expanded, id: node.path, level, node };
 
     return expanded ? [row, ...exampleRows(node, examples, level + 1)] : [row];

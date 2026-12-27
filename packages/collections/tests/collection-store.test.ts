@@ -86,20 +86,24 @@ describe('what the collection keeps taken (collectionStore)', () => {
         expect(collectionStore.getState().selected).toEqual(['login:Creado']);
     });
 
-    /** Like the folded ones: what is written down is what somebody closed. */
-    it('writes down the items whose examples someone closed, per workspace, once each', () => {
-        collectionStore.getState().openExamples('events', 'login', false);
-        collectionStore.getState().openExamples('events', 'login', false);
-        collectionStore.getState().openExamples('events', 'logout', false);
+    /** The other way round from the folded ones: an item arrives closed. */
+    it('writes down the items whose examples someone opened, per workspace, once each', () => {
         collectionStore.getState().openExamples('events', 'login', true);
+        collectionStore.getState().openExamples('events', 'login', true);
+        collectionStore.getState().openExamples('events', 'logout', true);
+        collectionStore.getState().openExamples('events', 'login', false);
 
-        expect(collectionStore.getState().examplesClosed).toEqual({ events: ['logout'] });
+        expect(collectionStore.getState().examplesOpen).toEqual({ events: ['logout'] });
     });
 });
 
 describe('what folding a line closes (collectionStore)', () => {
     beforeEach(() => {
         collectionStore.getState().setNodes(DEEP);
+
+        for (const path of ['acceso/logout', 'acceso/viejos/login', 'suelto']) {
+            collectionStore.getState().openExamples('events', path, true);
+        }
     });
 
     /** Closing a line closes what it holds, so opening it again shows only its first level. */
@@ -110,10 +114,7 @@ describe('what folding a line closes (collectionStore)', () => {
             'acceso',
             'acceso/viejos',
         ]);
-        expect(sorted(collectionStore.getState().examplesClosed['events'])).toEqual([
-            'acceso/logout',
-            'acceso/viejos/login',
-        ]);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
 
         collectionStore.getState().fold('events', 'acceso', false);
 
@@ -130,10 +131,7 @@ describe('what folding a line closes (collectionStore)', () => {
             'envios',
             'envios/rutas',
         ]);
-        expect(sorted(collectionStore.getState().examplesClosed['events'])).toEqual([
-            'acceso/logout',
-            'acceso/viejos/login',
-        ]);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
         expect(collectionStore.getState().folded['billing']).toEqual(['facturas']);
     });
 
@@ -142,9 +140,6 @@ describe('what folding a line closes (collectionStore)', () => {
         collectionStore.getState().foldInside('events', 'acceso');
 
         expect(collectionStore.getState().folded['events']).toEqual(['acceso/viejos']);
-        expect(sorted(collectionStore.getState().examplesClosed['events'])).toEqual([
-            'acceso/logout',
-            'acceso/viejos/login',
-        ]);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
     });
 });

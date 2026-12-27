@@ -103,6 +103,7 @@ test('a collection, a folder, a request and its example show up in the tree', as
     });
 
     await expect(treeRow(page, 'Listar')).toBeVisible();
+    await unfold(page, 'Listar');
     await expect(
         page.locator('[data-part="collection-example-row"]').filter({ hasText: 'Vacio' }),
     ).toBeVisible();
@@ -162,6 +163,7 @@ test('an open example tab reads what was written over its file', async () => {
         url: 'http://uno.test/caso',
     });
 
+    await unfold(page, 'Con caso');
     await page.locator('[data-part="collection-example-row"]').filter({ hasText: 'Caso' }).click();
 
     const response = page.locator('[data-part="example-response"]:visible');

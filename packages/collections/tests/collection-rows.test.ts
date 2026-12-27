@@ -84,8 +84,8 @@ describe('flattening the tree into rows', () => {
             { kind: 'collection', name: 'Acceso', path: 'acceso', children: [LOGIN] },
         ];
 
-        it('stands open until somebody closes it, with the chevron saying so', () => {
-            const rows = collectionRows(TREE, [], ['acceso/login']);
+        it('stands closed until somebody opens it, with the chevron saying so', () => {
+            const rows = collectionRows(TREE, [], []);
 
             expect(rows.map(({ expanded, id }) => ({ expanded, id }))).toEqual([
                 { expanded: true, id: 'acceso' },
@@ -94,7 +94,7 @@ describe('flattening the tree into rows', () => {
         });
 
         it('draws one line under it for each example, a level further in', () => {
-            const rows = collectionRows(TREE, [], []);
+            const rows = collectionRows(TREE, [], ['acceso/login']);
 
             expect(rows.map(({ expanded, id, level }) => ({ expanded, id, level }))).toEqual([
                 { expanded: true, id: 'acceso', level: 1 },
@@ -105,14 +105,14 @@ describe('flattening the tree into rows', () => {
         });
 
         it('hands the item and the example to the line of the example', () => {
-            const [, , created] = collectionRows(TREE, [], []);
+            const [, , created] = collectionRows(TREE, [], ['acceso/login']);
 
             expect(created?.node).toBe(LOGIN);
             expect(created?.example).toEqual({ key: 'Creado', name: 'Creado', mark: '201' });
         });
 
         it('leaves them out with their folder when it is folded', () => {
-            const rows = collectionRows(TREE, ['acceso'], []);
+            const rows = collectionRows(TREE, ['acceso'], ['acceso/login']);
 
             expect(rows.map((row) => row.id)).toEqual(['acceso']);
         });

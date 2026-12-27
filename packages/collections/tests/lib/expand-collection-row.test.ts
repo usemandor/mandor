@@ -43,22 +43,27 @@ describe('opening or closing a line of the tree', () => {
     });
 
     it('shows the examples of an item when opened, and hides them when closed', () => {
-        expandCollectionRow('events', ROWS, 'acceso/login', false);
-
-        expect(collectionStore.getState().examplesClosed['events']).toEqual(['acceso/login']);
-
         expandCollectionRow('events', ROWS, 'acceso/login', true);
 
-        expect(collectionStore.getState().examplesClosed['events']).toEqual([]);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual(['acceso/login']);
+
+        expandCollectionRow('events', ROWS, 'acceso/login', false);
+
+        expect(collectionStore.getState().examplesOpen['events']).toEqual([]);
     });
 
     it('does nothing for the line of an example, or for one that is not there', () => {
-        expandCollectionRow('events', collectionRows(TREE, [], []), 'acceso/login:Creado', true);
+        expandCollectionRow(
+            'events',
+            collectionRows(TREE, [], ['acceso/login']),
+            'acceso/login:Creado',
+            true,
+        );
         expandCollectionRow('events', ROWS, 'gone', true);
 
         expect([
             collectionStore.getState().folded,
-            collectionStore.getState().examplesClosed,
+            collectionStore.getState().examplesOpen,
         ]).toEqual([{}, {}]);
     });
 });

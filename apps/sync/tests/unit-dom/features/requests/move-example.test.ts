@@ -136,7 +136,6 @@ describe('an example carried to another request (moveExample)', () => {
     it('takes its tab and its draft along, and opens the destination', async () => {
         files({ crear: [EXAMPLE], listar: [] });
         writes();
-        collectionStore.getState().openExamples('local', 'listar', false);
         const moveResource = vi.spyOn(shellStore.getState(), 'moveResource');
 
         requestsStore.getState().setExampleDraft(CREATED, { example: EXAMPLE });
@@ -146,7 +145,7 @@ describe('an example carried to another request (moveExample)', () => {
         expect(moveResource).toHaveBeenCalledWith(CREATED, LANDED);
         expect(requestsStore.getState().exampleDrafts[CREATED]).toBeUndefined();
         expect(requestsStore.getState().exampleDrafts[LANDED]?.example.name).toBe('Creado');
-        expect(collectionStore.getState().examplesClosed['local'] ?? []).not.toContain('listar');
+        expect(collectionStore.getState().examplesOpen['local']).toContain('listar');
     });
 
     it('leaves it where it was when the destination refuses', async () => {

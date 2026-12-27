@@ -52,13 +52,14 @@ function closedUnder(
     workspaceId: string,
     nodes: readonly CollectionNode[],
     folded: readonly string[],
-): Pick<CollectionSlice, 'examplesClosed' | 'folded'> {
-    const closed = state.examplesClosed[workspaceId] ?? [];
+): Pick<CollectionSlice, 'examplesOpen' | 'folded'> {
+    const closing = new Set(exampleItemPaths(nodes));
+    const open = state.examplesOpen[workspaceId] ?? [];
 
     return {
-        examplesClosed: {
-            ...state.examplesClosed,
-            [workspaceId]: unionOf(closed, exampleItemPaths(nodes)),
+        examplesOpen: {
+            ...state.examplesOpen,
+            [workspaceId]: open.filter((path) => !closing.has(path)),
         },
         folded: { ...state.folded, [workspaceId]: unionOf(folded, groupPaths(nodes)) },
     };
@@ -101,13 +102,9 @@ function actionsFor(set: CollectionStoreApi['setState']): CollectionActions {
         /** Shows or hides the examples of one item, as `fold` does for the children of a folder. */
         openExamples: (workspaceId, path, isOpen) => {
             set((state) => ({
-                examplesClosed: {
-                    ...state.examplesClosed,
-                    [workspaceId]: listedWith(
-                        state.examplesClosed[workspaceId] ?? [],
-                        path,
-                        !isOpen,
-                    ),
+                examplesOpen: {
+                    ...state.examplesOpen,
+                    [workspaceId]: listedWith(state.examplesOpen[workspaceId] ?? [], path, isOpen),
                 },
             }));
         },

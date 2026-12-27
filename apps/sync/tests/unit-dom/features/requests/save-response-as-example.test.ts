@@ -59,9 +59,7 @@ describe('keeping a response as an example', () => {
                 exampleResource('Local', 'local', 'crear-pedido', '201 Created')
             ]?.tabs,
         ).toHaveLength(1);
-        expect(collectionStore.getState().examplesClosed['local'] ?? []).not.toContain(
-            'crear-pedido',
-        );
+        expect(collectionStore.getState().examplesOpen['local']).toContain('crear-pedido');
     });
 
     it('opens it without the draft of a deleted example that had its name', async () => {
