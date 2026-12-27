@@ -48,8 +48,9 @@ What to run:
   --exclude-tags <list>    Leave out the requests with one of these tags
   --bail                   Stop at the first request that does not pass
   --strict                 Fail a request no test checked when it answers 400 or more, with
-                           errors of GraphQL, or with a GraphQL answer too large to check
-                           (default: only a failed test fails it)
+                           errors of GraphQL, or with a GraphQL answer too large to check;
+                           and any request whose answer differs from the schema of its
+                           example (default: only a failed test fails it)
   --no-scripts             Send the requests without running their scripts: no test runs
                            (it cannot go with --strict)
 
@@ -101,7 +102,8 @@ Exit codes:
        and the report counts it as not verified
   1    a request or a test failed, or a file under the address could not be read; with
        --strict, also a request no test checked that answered 400 or more, with errors
-       of GraphQL, or with a GraphQL answer too large to check for errors
+       of GraphQL, or with a GraphQL answer too large to check for errors, and an answer
+       that differs from the schema of its example
   2    the command is written wrong, or the address matches nothing, more than one thing, or
        nothing a run sends
   130  the run was cut with Ctrl+C, a SIGTERM or a closed terminal

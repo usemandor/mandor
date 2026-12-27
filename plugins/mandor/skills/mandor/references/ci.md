@@ -23,7 +23,8 @@ Job needs Node 22.19 or later and a checkout of the repo the work syncs to. No a
 
 - `--repo <dir>`: read that checkout. Always in CI: without it the CLI looks for the folders of the
   app, and a runner has none.
-- `--strict`: always in CI. Without it a request with no test passes on a 500 and the job is green.
+- `--strict`: always in CI. Without it a request with no test passes on a 500 and the job is green. It also fails an
+  answer that differs from the schema of its example.
   Never with `--no-scripts`: exit 2.
 - Secret: `MANDOR_VAR_<NAME>`, in capitals, anything but a letter or digit as `_`. `api-key` is
   `MANDOR_VAR_API_KEY`. The value comes from the secrets of the CI, never from the file. Missing:

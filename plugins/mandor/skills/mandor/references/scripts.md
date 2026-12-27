@@ -58,9 +58,10 @@ One sets a variable; the next ones of the same run use it.
 mandor.variables.set('token', mandor.response.json().token);
 ```
 
-`mandor.variables` has `get`, `has`, `set`, `replaceIn`. Nothing is written to disk, and nothing
-stays between two calls: check a chain with `run_collection` on the folder, or hand the value in
-`variables` of one `send_request`.
+`mandor.variables` has `get`, `has`, `set`, `replaceIn`. In your tools and the CLI a value lasts one
+run: check a chain with `run_collection` on the folder, or hand the value in `variables` of one
+`send_request`. In the app it stays on that machine: the person sends the login once, then any other
+request. Write guides for the app.
 
 Login with password. Login and password live in the environment; the password is a secret.
 

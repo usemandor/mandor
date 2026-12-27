@@ -18,10 +18,11 @@ Tree: origin → workspace → collection → folder → item. A workspace also 
 ## Way in
 
 1. `mandor` MCP tools present: use them.
-2. No tools, shell present: every tool runs as `mandor tool <name> '<json>'`, same input, same
-   answer. `npx -y @usemandor/cli tool` lists them; `... tool <name> --help` shows the input.
-3. Also plain commands: `mandor ls`, `mandor run`, `mandor import`, `mandor export`,
-   `mandor validate`, `mandor schema`.
+2. No tools, shell present: everything works from the CLI, same input, same answers. Read
+   [references/cli.md](references/cli.md) first. Every tool runs as `mandor tool <name>`; plain
+   commands: `mandor ls`, `mandor run`, `mandor import`, `mandor export`, `mandor validate`,
+   `mandor schema`.
+3. Both: write with the tools; `mandor run` and `mandor export --check` for scripts and CI.
 4. Person wants the MCP server and has none: they run one of these, with the
    [permission](#permissions) the job needs.
 
@@ -32,19 +33,20 @@ Tree: origin → workspace → collection → folder → item. A workspace also 
 
 ## Read before the job
 
-| Job                                                           | Read                                                         |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| Build an API and its documentation, from nothing or from code | [references/design-api.md](references/design-api.md)         |
-| Requests: url, params, headers, auth, body, settings, moves   | [references/requests.md](references/requests.md)             |
-| Examples and schemas: the contract of each status             | [references/examples.md](references/examples.md)             |
-| Scripts, tests, chaining requests                             | [references/scripts.md](references/scripts.md)               |
-| Environments, variables, secrets, globals                     | [references/environments.md](references/environments.md)     |
-| Docs and descriptions: getting started, guides                | [references/docs.md](references/docs.md)                     |
-| Realtime: connections, messages, operations, test them        | [references/realtime.md](references/realtime.md)             |
-| Origins: add a local or remote one, create a workspace        | [references/origins.md](references/origins.md)               |
-| Import a document; export OpenAPI or AsyncAPI                 | [references/import-export.md](references/import-export.md)   |
-| Write or fix a `.mandor.yaml` file                            | [references/workspace-file.md](references/workspace-file.md) |
-| Run in CI, parse a saved report                               | [references/ci.md](references/ci.md)                         |
+| Job                                                                 | Read                                                         |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Build an API and its documentation, from nothing or from code       | [references/design-api.md](references/design-api.md)         |
+| Requests: url, params, headers, auth, body, settings, moves         | [references/requests.md](references/requests.md)             |
+| Examples and schemas: the contract of each status                   | [references/examples.md](references/examples.md)             |
+| Scripts, tests, chaining requests                                   | [references/scripts.md](references/scripts.md)               |
+| Environments, variables, secrets, globals                           | [references/environments.md](references/environments.md)     |
+| Docs and descriptions: getting started, guides                      | [references/docs.md](references/docs.md)                     |
+| Realtime: connections, messages, operations, test them              | [references/realtime.md](references/realtime.md)             |
+| Origins: add a local or remote one, create a workspace              | [references/origins.md](references/origins.md)               |
+| Import a document; export OpenAPI or AsyncAPI                       | [references/import-export.md](references/import-export.md)   |
+| Write or fix a `.mandor.yaml` file                                  | [references/workspace-file.md](references/workspace-file.md) |
+| Any work from a shell or a script: `mandor` commands, `mandor tool` | [references/cli.md](references/cli.md)                       |
+| Run in CI, parse a saved report                                     | [references/ci.md](references/ci.md)                         |
 
 ## Rules
 
@@ -64,7 +66,7 @@ Strict. Every job.
    ask for it; never write it in an item, variable, script, doc, file or answer. Pasted in chat: do
    not repeat or store it. Answers show `[redacted]`. A login the assignment gives you, a test user's
    too, is a secret: save its name, hand the value in `variables` of each send or run. That saves
-   nothing.
+   nothing. A doc names the variables and who to ask, not the values: docs travel in the export.
 6. **No host in a url.** `{{baseUrl}}/orders`, with `baseUrl` in each environment.
 7. **Send only where asked.** A send goes to the url written. A host the person did not name: ask.
 8. **Missing permission: say which.** The person decides. No detour through `mandor run` in a shell

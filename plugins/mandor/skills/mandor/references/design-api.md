@@ -129,7 +129,11 @@ Send it now. Read `passed`, `verified`, `contract` before the next request.
 { "id": "<id of Create order>" }
 ```
 
-Error cases you want checked are requests too, each with its example and test.
+Every status the endpoint answers has its example on this request, errors too: export writes one
+operation per method and path, from the first request that has them. What only another request holds
+stays out of the document.
+
+Error cases you want checked are requests too, after the main one, each with its example and test.
 
 ```json create_request
 {
@@ -257,7 +261,7 @@ Green: export.
 
 ## Report back
 
-- Requests, examples, docs: counts and names.
+- The workspace to open in the app. Requests, examples, docs: counts and names.
 - `passed`, `totals.unverified`, `totals.differs` of the last run. Anything not green: which and why.
 - Where the document is, `notWritten` and `partly` from its answer.
 - What the person must do: type `clientSecret` in the app, approve scripts to run them there.

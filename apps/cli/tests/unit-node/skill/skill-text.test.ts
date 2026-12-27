@@ -5,7 +5,17 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { MAIN_USAGE, MCP_USAGE } from '../../../src/cli/usage.js';
+import {
+    IMPORT_USAGE,
+    LIST_USAGE,
+    MAIN_USAGE,
+    MCP_USAGE,
+    RUN_USAGE,
+    SCHEMA_USAGE,
+    VALIDATE_USAGE,
+} from '../../../src/cli/usage.js';
+import { EXPORT_USAGE } from '../../../src/export/export-usage.js';
+import { TOOL_USAGE } from '../../../src/tool/tool-usage.js';
 import { workspaceFileReport } from '../../../src/validate/workspace-file-report.js';
 import { startMcpSession } from '../support/mcp-session.js';
 
@@ -13,6 +23,22 @@ import { startMcpSession } from '../support/mcp-session.js';
 const SKILL_DIR = fileURLToPath(
     new URL('../../../../../plugins/mandor/skills/mandor', import.meta.url),
 );
+
+/** The help of each command: what the reference of the CLI is held against. */
+const USAGES: Record<string, string> = {
+    export: EXPORT_USAGE,
+    import: IMPORT_USAGE,
+    ls: LIST_USAGE,
+    mcp: MCP_USAGE,
+    run: RUN_USAGE,
+    schema: SCHEMA_USAGE,
+    tool: TOOL_USAGE,
+    validate: VALIDATE_USAGE,
+};
+
+function flagsOf(text: string): string[] {
+    return [...new Set(text.match(/--[a-z][a-z-]*[a-z]/gu) ?? [])];
+}
 
 /** The skill as an agent reads it, and the frontmatter that tells the agent when to read it. */
 async function skill(): Promise<{ name: string; description: string; text: string }> {
@@ -94,6 +120,41 @@ describe('the skill an agent learns mandor from', () => {
         expect(['mandor validate', 'mandor schema'].filter((each) => !file.includes(each))).toEqual(
             [],
         );
+    });
+
+    /** A flag the reference leaves out is one an agent without the server does not know it has. */
+    it.each(Object.entries(USAGES))(
+        'teaches the command %s, with every flag its help has',
+        async (command, usage) => {
+            const text = `${await reference('cli.md')}\n${(await skill()).text}`;
+
+            expect(text).toContain(`mandor ${command}`);
+            expect(flagsOf(usage).filter((flag) => !text.includes(flag))).toEqual([]);
+        },
+    );
+
+    it('names every command of the program in the reference of the CLI', () => {
+        const commands = MAIN_USAGE.slice(0, MAIN_USAGE.indexOf('Options:'));
+        const listed = [...commands.matchAll(/^ {2}(?<name>[a-z]+) .{3,}/gmu)].map(
+            ({ groups }) => groups?.['name'] ?? '',
+        );
+
+        expect(listed.sort()).toEqual(Object.keys(USAGES).sort());
+    });
+
+    /** An example with a flag its command does not take is a call that fails. */
+    it('shows only commands, with flags their own help has', async () => {
+        const shown = blocksOf(await reference('cli.md'), 'sh')
+            .flatMap((block) => block.split('\n'))
+            .filter((line) => line.startsWith('mandor '));
+        const wrong = shown.filter((line) => {
+            const usage = USAGES[line.split(' ')[1] ?? ''];
+
+            return usage === undefined || flagsOf(line).some((flag) => !usage.includes(flag));
+        });
+
+        expect(shown.length).toBeGreaterThan(15);
+        expect(wrong).toEqual([]);
     });
 
     /** A pass that nothing checked is not one an agent may report as checked: the skill says so. */
