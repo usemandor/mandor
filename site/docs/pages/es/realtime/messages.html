@@ -1,0 +1,158 @@
+<!--
+title: Mensajes y acks · Docs de Mandor
+description: Guarda mensajes de WebSocket y Socket.IO en tus colecciones, ábrelos en cualquier conexión, usa variables y espera los acks de Socket.IO.
+-->
+<h1>Mensajes y acks</h1>
+<p class="lead">
+    Un mensaje es un elemento guardado de una colección, sin destino. La conexión que tienes abierta
+    decide a dónde va.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-es-light.png"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="Un mensaje abierto por su cuenta, con nombre, tipo, canal y payload"
+        />
+    </picture>
+    <figcaption>Un mensaje sin conexión se abre como una ficha que puedes editar.</figcaption>
+</figure>
+
+<h2 id="create">Crear un mensaje</h2>
+
+<ol class="steps">
+    <li>En <strong>Colecciones</strong>, abre el menú de una colección o carpeta.</li>
+    <li>
+        Elige <strong>Nuevo mensaje WebSocket</strong>, <strong>Nuevo mensaje Socket.IO</strong> o
+        <strong>Nueva operación GraphQL</strong>.
+    </li>
+    <li>Escríbelo en la pestaña <strong>Mensaje</strong>.</li>
+</ol>
+
+<p>
+    En su propia ficha el mensaje se guarda solo. Dentro de una conexión, los cambios se quedan en
+    la pestaña hasta que pulsas <code>Ctrl+S</code> (<code>Cmd+S</code> en macOS), que los guarda en
+    la colección.
+</p>
+
+<h2 id="open">Dónde se abre</h2>
+
+<p>
+    Al abrir un mensaje va a la conexión de la pestaña actual, si puede enviarlo; si no, a otra
+    conexión abierta que pueda. Sin ninguna, se abre como una ficha suelta.
+</p>
+
+<p>
+    En la ficha, pulsa <strong>Editar</strong> para cambiarlo, y <strong>Abrir aquí</strong> o
+    <strong>Nueva conexión WebSocket</strong> para enviarlo. La ficha no envía.
+</p>
+
+<p>Si abres otro mensaje encima de uno que cambiaste y no guardaste, Mandor pregunta antes.</p>
+
+<h2 id="parts">Partes de un mensaje</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Parte</th>
+            <th>Qué es</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td>
+                Con lo que lo encuentras. En Socket.IO también es el evento si no escribes otro.
+            </td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td>WebSocket o Socket.IO. Al cambiarlo, el canal pasa a ser el evento.</td>
+        </tr>
+        <tr>
+            <td>Canal o Evento</td>
+            <td>
+                WebSocket: sirve para elegir el schema de lo que llega. Socket.IO: el evento que se
+                emite.
+            </td>
+        </tr>
+        <tr>
+            <td>Descripción</td>
+            <td>Markdown sobre el mensaje. Mira <a href="{{docs}}apps/docs.html">Docs</a>.</td>
+        </tr>
+        <tr>
+            <td>Schema</td>
+            <td>
+                Cómo debe ser el mensaje. Mira
+                <a href="{{docs}}realtime/message-schema.html">Schema de un mensaje</a>.
+            </td>
+        </tr>
+        <tr>
+            <td>Mensaje</td>
+            <td>El contenido, con su lenguaje: JSON, Texto o Binary.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="send">Enviar</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Acción</th>
+            <th>Cómo</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Enviar</td>
+            <td>
+                <strong>Enviar</strong>, o <code>Ctrl+Enter</code> (<code>Cmd+Enter</code> en
+                macOS).
+            </td>
+        </tr>
+        <tr>
+            <td>Ordenar el JSON</td>
+            <td><strong>Formatear</strong></td>
+        </tr>
+        <tr>
+            <td>Rellenar desde el schema</td>
+            <td><strong>Generar desde el schema</strong></td>
+        </tr>
+        <tr>
+            <td>Esperar ack</td>
+            <td>Solo Socket.IO.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    Las <code>{{variables}}</code> se reemplazan al enviar, con el entorno de la conexión. Una sin
+    definir queda como está escrita. Mira
+    <a href="{{docs}}apps/environments.html">Entornos y variables</a>.
+</p>
+
+<h2 id="acks">Acks</h2>
+
+<p>
+    Con <strong>Esperar ack</strong>, Socket.IO envía el evento y espera a que el servidor lo
+    responda. La respuesta queda en la lista como respuesta a tu evento, con lo que tardó.
+</p>
+
+<p>
+    Pasado el <strong>Tiempo de ack</strong> de la conexión dice <strong>Sin respuesta</strong>. Una
+    respuesta que llega después se muestra marcada como <strong>tardía</strong>.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Revisa los payloads con <a href="{{docs}}realtime/message-schema.html">Schema de un mensaje</a>.
+</p>

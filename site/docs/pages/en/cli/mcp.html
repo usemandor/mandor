@@ -1,0 +1,170 @@
+<!--
+title: mandor mcp: serve your workspaces to AI · Mandor Docs
+description: mandor mcp starts the MCP server for AI agents over stdio: its options, permissions, the origins it serves and its errors.
+-->
+
+<h1>mandor mcp</h1>
+
+<p class="lead">
+    Starts the MCP server an AI agent talks to. The agent starts it; you only add it once.
+</p>
+
+<h2 id="syntax">Syntax</h2>
+
+<pre><code class="language-bash">mandor mcp [options]</code></pre>
+
+<p>It speaks MCP over standard input and output. Add it to your agent, for example:</p>
+
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="options">Options</h2>
+
+<table class="options" data-of="mandor mcp">
+    <thead>
+        <tr>
+            <th>Option</th>
+            <th>Value</th>
+            <th>Default</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--origin &lt;name&gt;</code></td>
+            <td>Name of an origin</td>
+            <td>Every origin</td>
+            <td>Serves only that origin. Not with <code>--repo</code>.</td>
+        </tr>
+        <tr>
+            <td><code>--repo &lt;dir&gt;</code></td>
+            <td>A folder with a <code>mandor.yaml</code>; repeatable</td>
+            <td>The origins of this machine</td>
+            <td>Serves that folder instead. Nothing is committed there.</td>
+        </tr>
+        <tr>
+            <td><code>--app &lt;name&gt;</code></td>
+            <td><code>request</code> or <code>realtime</code></td>
+            <td>Both</td>
+            <td>Offers only the tools of that app and the shared ones.</td>
+        </tr>
+        <tr>
+            <td><code>--permission &lt;value&gt;</code></td>
+            <td>
+                <code>write</code>, <code>send</code>, <code>test</code>, <code>test-secrets</code>
+            </td>
+            <td><code>write</code></td>
+            <td>
+                How far the agent may go: <a href="{{docs}}mcp/permissions.html">permissions</a>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--allow-execute</code></td>
+            <td>Switch</td>
+            <td>Off</td>
+            <td>Lets the agent send requests and run collections.</td>
+        </tr>
+        <tr>
+            <td><code>--allow-secrets-env</code></td>
+            <td>Switch</td>
+            <td>Off</td>
+            <td>
+                Reads <code>MANDOR_VAR_*</code> when sending. Needs <code>--allow-execute</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--allow-scripts</code></td>
+            <td>Switch</td>
+            <td>Off</td>
+            <td>Runs the scripts of what is sent. Needs <code>--allow-execute</code>.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Switch</td>
+            <td>Off</td>
+            <td>Prints the help of the command, in English.</td>
+        </tr>
+    </tbody>
+</table>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>
+        With <code>test-secrets</code> the agent can send a secret to any url it writes in a
+        request.
+    </p>
+</aside>
+
+<p>
+    In an origin of Mandor each change is saved in its history, and Mandor sends it when it syncs;
+    the server never sends anything.
+</p>
+
+<h2 id="errors">Errors</h2>
+
+<p>A wrong option stops it at once, with exit <code>2</code>:</p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>Exit</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: --permission takes write, send, test or test-secrets, not
+                        "admin".</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Write one of the four values.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: --permission says all that is allowed: write it alone, without
+                        --allow-execute, --allow-secrets-env or --allow-scripts.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Keep <code>--permission</code> or the flags.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: --allow-secrets-env and --allow-scripts only apply when sending: add
+                        --allow-execute.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Add <code>--allow-execute</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: No repo in ".": --repo takes a folder with a mandor.yaml.</code>
+                </td>
+                <td><code>2</code></td>
+                <td>Point it at the folder with <code>mandor.yaml</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p>
+    On a machine where Mandor never ran, it starts all the same and says so; each tool asks to open
+    Mandor once:
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor mcp</code></pre>
+    <pre class="output wrap">
+mandor mcp: no origin on this machine yet; open Mandor once to serve it.</pre>
+</figure>
+
+<h2 id="next">Next step</h2>
+
+<p><a href="{{docs}}mcp/install.html">Add it to your agent</a>.</p>

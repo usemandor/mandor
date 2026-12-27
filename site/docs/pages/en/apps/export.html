@@ -1,0 +1,154 @@
+<!--
+title: Export · Mandor Docs
+description: Send a collection or a whole workspace out as Mandor, OpenAPI, AsyncAPI, Postman, Insomnia or Bruno, choose what leaves and see what a format drops.
+-->
+<h1>Export</h1>
+<p class="lead">
+    Take a collection or a whole workspace out as a file. You see exactly what will leave, tick it
+    off and choose the format.
+</p>
+
+<h2 id="what">What you can export</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Exporting</th>
+            <th>How to start</th>
+            <th>Request writes</th>
+            <th>Realtime writes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>A collection</td>
+            <td><strong>Row options</strong> on it, then <strong>Export…</strong></td>
+            <td>OpenAPI, Postman, Insomnia, Bruno</td>
+            <td>AsyncAPI</td>
+        </tr>
+        <tr>
+            <td>A workspace</td>
+            <td>
+                <strong>Workspace options</strong> on the open one, then <strong>Export…</strong>
+            </td>
+            <td>Mandor, Postman, Insomnia, Bruno</td>
+            <td>Mandor, Insomnia, Bruno</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>A folder has no export of its own: export its collection and leave ticked only what you want.</p>
+
+<h2 id="dialog">The dialog</h2>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-en-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="The Export dialog: format OpenAPI, the tree of what would leave and the Resolve variables switch"
+        />
+    </picture>
+    <figcaption>The tree is what goes into the file.</figcaption>
+</figure>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Part</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Format</strong></td>
+            <td>Chooses the file type. It shows when there is more than one.</td>
+        </tr>
+        <tr>
+            <td><strong>Filter</strong></td>
+            <td>Finds a row by name.</td>
+        </tr>
+        <tr>
+            <td><strong>What would leave</strong></td>
+            <td>
+                Untick what should stay. A row the format cannot carry says why in its information
+                icon.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Servers</strong> and <strong>Docs</strong></td>
+            <td>
+                In OpenAPI, environments become servers (ticked) and docs go into the description
+                (unticked). In AsyncAPI, connections and docs.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Resolve variables</strong></td>
+            <td>Writes the values of the environment in use instead of the variable names.</td>
+        </tr>
+        <tr>
+            <td><strong>Export</strong></td>
+            <td>Asks where to save.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="variables">Variables and secrets</h2>
+
+<ul>
+    <li>
+        Switched off, variables stay as variables. OpenAPI writes <code>{name}</code> with the value
+        as its default.
+    </li>
+    <li>
+        A secret value never leaves: it stays as its name. So does a variable that is off or has no
+        value, and dynamic ones like <code>{{$uuid}}</code>.
+    </li>
+</ul>
+
+<h2 id="openapi">OpenAPI</h2>
+
+<ul>
+    <li>OpenAPI 3.1, in YAML. Name the file <code>.json</code> to get JSON.</li>
+    <li>Folders become tags, with their description. Responses saved as examples carry over.</li>
+    <li>Importing the file back keeps your requests recognised.</li>
+    <li>
+        An operation keeps the summary and <code>operationId</code> that an import or an agent
+        wrote. Without them, the summary is the name of the request, unless that is just the route,
+        and the <code>operationId</code> comes from the method and path.
+    </li>
+    <li>
+        Schemas with a <code>title</code> under <code>$defs</code> go once to
+        <code>components/schemas</code>; two different ones with the same title are numbered.
+    </li>
+    <li>A response carries the headers of its example, but those of the transmission.</li>
+    <li>
+        There is one operation for each method and path. Another request with the same one is left
+        out, and you are told.
+    </li>
+    <li>
+        With variables resolved, their values are written in the docs of the description too. A
+        secret is never written.
+    </li>
+</ul>
+
+<h2 id="several">Several documents</h2>
+
+<p>
+    With two or more, a card shows the progress. <strong>Stop</strong> leaves nothing behind. What
+    failed waits under <strong>Not exported</strong> with <strong>Retry</strong>. Exporting again
+    into the same folder writes a second copy beside the first.
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Find anything in your workspace with
+    <a href="{{docs}}apps/search-tabs-keys.html">search, tabs and shortcuts</a>.
+</p>

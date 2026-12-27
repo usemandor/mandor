@@ -1,0 +1,176 @@
+<!--
+title: mandor ls: lista workspaces e ids · Mandor Docs
+description: mandor ls lista los workspaces de Mandor Request y Realtime como un árbol, con métodos, etiquetas e ids, o como JSON para un script.
+-->
+
+<h1>mandor ls</h1>
+
+<p class="lead">
+    Lista los workspaces de las dos apps y lo que tienen, con el id que recibe
+    <code>mandor run --id</code>.
+</p>
+
+<h2 id="syntax">Sintaxis</h2>
+
+<pre><code class="language-bash">mandor ls [address] [options]</code></pre>
+
+<h2 id="options">Opciones</h2>
+
+<table class="options" data-of="mandor ls">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--json</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime la lista como JSON.</td>
+        </tr>
+        <tr>
+            <td><code>--origin &lt;name&gt;</code></td>
+            <td>Nombre de un origen</td>
+            <td>Todos los orígenes</td>
+            <td>Lee solo ese origen. No va con <code>--repo</code>.</td>
+        </tr>
+        <tr>
+            <td><code>--repo &lt;dir&gt;</code></td>
+            <td>Una carpeta con un <code>mandor.yaml</code>; se repite</td>
+            <td>Los orígenes de este equipo</td>
+            <td>Lee esa carpeta en su lugar. No va con <code>--origin</code>.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime la ayuda del comando, en inglés.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="examples">Ejemplos</h2>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor ls</code></pre>
+    <pre class="output">
+Local
+├─ Payments (Request)  e7a7w4vx403y
+│  └─ Orders  e7a7w4vx403y/kkr115sdk5kr
+│     ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
+│     ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
+│     └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke
+└─ Orders live (Realtime)  fszc6y1tg7za
+   └─ Orders  fszc6y1tg7za/tbcjz6yjvjc1
+      └─ Subscribe  fszc6y1tg7za/tbcjz6yjvjc1/6xv56y2cfbvz</pre>
+</figure>
+
+<p>
+    Una línea tiene el método, el nombre, el id y las etiquetas tras <code>#</code>. Con una
+    dirección, solo se lista lo que está debajo:
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor ls Payments/Orders</code></pre>
+    <pre class="output">
+Local
+└─ Payments (Request)  e7a7w4vx403y
+   └─ Orders  e7a7w4vx403y/kkr115sdk5kr
+      ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
+      ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
+      └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke</pre>
+</figure>
+
+<p>Para un script:</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor ls "Payments/Orders/Get order" --json</code></pre>
+    <pre class="output">
+{
+  "origins": [
+    {
+      "origin": "Local",
+      "workspaces": [
+        {
+          "id": "e7a7w4vx403y",
+          "name": "Payments",
+          "app": "request",
+          "collections": [
+            {
+              "id": "e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h",
+              "name": "Get order",
+              "kind": "item",
+              "itemKind": "request",
+              "mark": "GET",
+              "tags": [
+                "smoke"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</figure>
+
+<p>Cada campo está en <a href="{{docs}}cli/json-output.html#ls">salida JSON</a>.</p>
+
+<h2 id="errors">Errores</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Salida</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: Nothing matches "Nope". Run "mandor ls" to see what there is.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Revisa el nombre; las mayúsculas cuentan.</td>
+            </tr>
+            <tr>
+                <td><code>error: No origin is named "Cloud". The origins here: Local.</code></td>
+                <td><code>2</code></td>
+                <td>Usa uno de los nombres listados.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Mandor has no origin on this machine yet. Open Mandor once, or pass
+                        --repo &lt;dir&gt;.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Abre Mandor una vez, o usa <code>--repo</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Unknown option '--verbose'. To specify a positional argument
+                        starting with a '-', place it at the end of the command after '--', as in
+                        '-- "--verbose"</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Quita la opción que el comando no tiene.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p><a href="{{docs}}cli/run.html">Corre lo que listaste</a>.</p>

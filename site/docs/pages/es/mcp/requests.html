@@ -1,0 +1,211 @@
+<!--
+title: Requests HTTP por MCP · Mandor Docs
+description: Cómo un agente de IA crea y cambia requests HTTP de Mandor Request por MCP: url, params, headers, body, auth, scripts y ajustes, campo por campo.
+-->
+
+<h1>Requests</h1>
+
+<p class="lead">
+    Dos tools permiten que un agente escriba y cambie los requests HTTP de un workspace.
+</p>
+
+<p>
+    Cada tool también corre desde una terminal con
+    <code>mandor tool &lt;nombre&gt; '&lt;json&gt;'</code>, con la misma entrada y la misma
+    respuesta. Los mensajes del programa están en inglés.
+</p>
+
+<p>
+    Cada cambio envía el <code>expectedHash</code> de lo que leíste, así que nada que haya cambiado
+    desde entonces se sobrescribe. <code>committed</code> dice que el cambio entró al historial del
+    origen.
+</p>
+
+<p>
+    Lee un request con <code>get_item</code> antes de cambiarlo y envíalo con
+    <a href="{{docs}}mcp/send-and-test.html"><code>send_request</code></a
+    >. Un request de GraphQL tiene <a href="{{docs}}mcp/graphql.html">sus propias tools</a>.
+</p>
+
+<h2 id="create_request">create_request</h2>
+
+<p>
+    Crea un request en una colección o carpeta de un workspace de Request. Solo
+    <code>parent</code> y <code>name</code> son obligatorios; un request nuevo es <code>GET</code>.
+</p>
+
+<!-- tool:create_request -->
+
+<h3 id="create_request-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "e7a7w4vx403y/kkr115sdk5kr",
+  "name": "Search orders",
+  "url": "{{baseUrl}}/orders",
+  "query": [{"key":"status","value":"paid"}]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/wzk1mykdcftw",
+  "hash": "61c615b8d0ee7dd6",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="create_request-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "e7a7w4vx403y/nope" is no collection or folder. list_items gives the
+                        ones there are.</code
+                    >
+                </td>
+                <td>Toma el <code>parent</code> de <code>list_items</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Input validation error: Invalid arguments for tool create_request:
+                        body.type: Invalid discriminator value. Expected 'none' | 'json' | 'text' |
+                        'xml' | 'urlencoded' | 'form' | 'binary'</code
+                    >
+                </td>
+                <td>
+                    El <code>type</code> del body es uno de esos. Para GraphQL, usa
+                    <code>create_graphql_request</code>.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="update_request">update_request</h2>
+
+<p>
+    Cambia solo los campos enviados. Una lista (query, headers, params de path) reemplaza la lista
+    completa: envía todas las líneas.
+</p>
+
+<!-- tool:update_request -->
+
+<h3 id="update_request-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_request</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/wzk1mykdcftw",
+  "expectedHash": "61c615b8d0ee7dd6",
+  "method": "POST",
+  "body": {"type":"json","content":"{ \"status\": \"paid\" }"}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/wzk1mykdcftw",
+  "hash": "60ec624b7ef12514",
+  "name": "Search orders",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="update_request-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "e7a7w4vx403y/kkr115sdk5kr/wzk1mykdcftw" is not what you read: it
+                        changed since, or it is gone. Read it again for its new hash, and
+                        retry.</code
+                    >
+                </td>
+                <td>Léelo otra vez y envía el cambio con el <code>hash</code> nuevo.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="openapi">Escríbelo pensando en el OpenAPI</h2>
+<p>
+    Lo que escribe <a href="{{docs}}mcp/import-export.html">export_document</a> sale de estos
+    campos. Llénalos cuando el documento es lo que entregas.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Campo</th>
+                <th>En el OpenAPI</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>summary</code></td>
+                <td>
+                    El resumen de la operación. Sin él, el nombre, salvo que el nombre sea solo la
+                    ruta.
+                </td>
+            </tr>
+            <tr>
+                <td><code>operationId</code></td>
+                <td>
+                    El id de la operación. Sin él, se arma con el método y la ruta, único en el
+                    documento.
+                </td>
+            </tr>
+            <tr>
+                <td><code>description</code></td>
+                <td>La descripción de la operación.</td>
+            </tr>
+            <tr>
+                <td><code>bodySchema</code>, <code>bodyRequired</code></td>
+                <td>El body del request.</td>
+            </tr>
+            <tr>
+                <td><code>query</code>, <code>pathParams</code>, <code>headers</code></td>
+                <td>Los parámetros, cada uno con su schema y descripción.</td>
+            </tr>
+            <tr>
+                <td><code>examples</code></td>
+                <td>Una respuesta por status, con su descripción, headers y schema.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Los schemas bajo <code>$defs</code> con <code>title</code> van una sola vez a
+    <code>components/schemas</code>; dos distintos con el mismo título se numeran. En
+    <code>update_request</code>, mandar <code>examples</code> reemplaza la lista entera; para
+    cambiar uno, usa <code>save_example</code>.
+</p>
+<p>Un schema que no es válido se guarda igual, y la respuesta lo dice:</p>
+<figure class="example">
+    <figcaption><code>update_request</code></figcaption>
+    <pre
+        class="output"
+    ><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","hash":"…","name":"Create order","committed":true,"schemaErrors":[{"at":"/bodySchema","error":"Invalid schema found at #/type: Keyword 'type' is not a valid JSON Schema type - received 'objekt'. Expected one of null, boolean, number, integer, string, object, array"}]}</code></pre>
+</figure>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Guarda la respuesta de un request como ejemplo:
+    <a href="{{docs}}mcp/examples.html">ejemplos</a>.
+</p>

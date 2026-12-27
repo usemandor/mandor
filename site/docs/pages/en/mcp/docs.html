@@ -1,0 +1,173 @@
+<!--
+title: Workspace docs over MCP · Mandor Docs
+description: Read, create, change and delete the markdown pages of a workspace over MCP, the guides for whoever reads your API: every field and real answers.
+-->
+
+<h1>Docs</h1>
+
+<p class="lead">Five tools let an agent read and write the markdown pages of a workspace.</p>
+
+<p>
+    Every tool also runs from a terminal with <code>mandor tool &lt;name&gt; '&lt;json&gt;'</code>,
+    with the same input and the same answer. The messages of the program are in English.
+</p>
+
+<p>
+    Every change sends the <code>expectedHash</code> of what you read, so nothing that changed since
+    is overwritten. <code>committed</code> says the change went into the history of the origin.
+</p>
+
+<p>
+    These are the pages of the workspace, such as a getting started guide. A collection, folder or
+    request documents itself with its <code>description</code>, set with
+    <a href="{{docs}}mcp/collections.html#update_folder"><code>update_folder</code></a> or
+    <code>update_request</code>.
+</p>
+
+<h2 id="list_docs">list_docs</h2>
+
+<p>
+    The docs of a workspace. <code>name</code> is the name of the file, which the other doc tools
+    take; <code>title</code> is what a person reads.
+</p>
+
+<!-- tool:list_docs -->
+
+<h3 id="list_docs-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>list_docs</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "docs": [
+    {
+      "name": "d1z0sv2rk6bp.md",
+      "title": "Getting started",
+      "hash": "6949e60f8a25591d"
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="get_doc">get_doc</h2>
+
+<p>
+    The markdown of one doc, with its front matter and hash. Take <code>name</code> from
+    <code>list_docs</code>: it is not the title.
+</p>
+
+<!-- tool:get_doc -->
+
+<h3 id="get_doc-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>get_doc</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments","name":"d1z0sv2rk6bp.md"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "name": "d1z0sv2rk6bp.md",
+  "title": "Getting started",
+  "hash": "6949e60f8a25591d",
+  "text": "---\ntitle: Getting started\n---\n# Getting started\n\nSet `baseUrl`, then send **List orders**.\n"
+}</code></pre>
+</figure>
+
+<h2 id="create_doc">create_doc</h2>
+
+<p>
+    A new page. Write the body in markdown, without front matter: the title goes in
+    <code>title</code>.
+</p>
+
+<!-- tool:create_doc -->
+
+<h3 id="create_doc-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>create_doc</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "title": "Getting started",
+  "text": "# Getting started\n\nSet `baseUrl`, then send **List orders**.\n"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "name": "d1z0sv2rk6bp.md",
+  "title": "Getting started",
+  "hash": "6949e60f8a25591d",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="update_doc">update_doc</h2>
+
+<p>Changes the title, the text, or both.</p>
+
+<!-- tool:update_doc -->
+
+<h3 id="update_doc-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>update_doc</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "d1z0sv2rk6bp.md",
+  "expectedHash": "6949e60f8a25591d",
+  "title": "Start here"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "name": "d1z0sv2rk6bp.md",
+  "title": "Start here",
+  "hash": "362430d6bc7a5798",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="delete_doc">delete_doc</h2>
+
+<p>Takes a doc away. The history of the origin keeps it.</p>
+
+<!-- tool:delete_doc -->
+
+<h3 id="delete_doc-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>delete_doc</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "d1z0sv2rk6bp.md",
+  "expectedHash": "362430d6bc7a5798"
+}</code></pre>
+    <pre
+        class="output"
+    ><code class="language-json">{"deleted":"d1z0sv2rk6bp.md","title":"Start here","committed":true}</code></pre>
+</figure>
+
+<h3 id="delete_doc-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "d1z0sv2rk6bp.md" is not what you read: it changed since, or it is
+                        gone. Read it again for its new hash, and retry.</code
+                    >
+                </td>
+                <td>Read it again, and send the change with the new <code>hash</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Export the workspace with its docs:
+    <a href="{{docs}}mcp/import-export.html">import and export</a>.
+</p>

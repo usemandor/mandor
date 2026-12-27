@@ -1,0 +1,163 @@
+<!--
+title: Troubleshooting · Mandor Docs
+description: What to check when a request or connection fails, a variable stays unfilled, a script does not run or the CLI finds nothing.
+-->
+<h1>Troubleshooting</h1>
+<p class="lead">The messages you may see, and what to do about each.</p>
+
+<p>The exact text of each message is in quotes.</p>
+
+<h2 id="unreachable">The server cannot be reached</h2>
+
+<p><q>The server could not be reached. Check the address and your network.</q></p>
+
+<ul>
+    <li>Check the URL after the variables are filled in, and that the server is running.</li>
+    <li>
+        Behind a company proxy, set it under
+        <a href="{{docs}}apps/settings.html#proxy">Settings, Proxy</a>.
+    </li>
+</ul>
+
+<h2 id="certificate">The certificate is refused</h2>
+
+<p><q>The secure connection could not be verified. Check the certificate.</q></p>
+
+<ul>
+    <li>
+        For a company or self-signed certificate, add the authority under
+        <a href="{{docs}}apps/settings.html#certificates">Settings, Certificates</a>.
+    </li>
+    <li>
+        To skip the check for a test server, turn off
+        <strong>Verify the TLS certificate</strong> (Request) or
+        <strong>Verify the server certificate</strong> (Realtime).
+    </li>
+</ul>
+
+<h2 id="timeout">The server does not answer in time</h2>
+
+<p><q>The server did not answer in time.</q></p>
+
+<ul>
+    <li>
+        Raise <strong>Timeout</strong> (Request) or <strong>Handshake timeout</strong> (Realtime).
+    </li>
+    <li>
+        If the message says the server may have applied the change, check before you send again.
+    </li>
+</ul>
+
+<h2 id="large">The response is too large</h2>
+
+<p><q>The response is larger than the limit this request allows.</q></p>
+
+<p>
+    Raise <strong>Largest response</strong> in the settings of the request or the app, or set 0 for
+    no limit.
+</p>
+
+<h2 id="redirect">A redirect is not followed</h2>
+
+<p><q>The server redirected the request somewhere Mandor will not follow.</q></p>
+
+<ul>
+    <li>Raise <strong>Redirect ceiling</strong> if the chain is long.</li>
+    <li>See <a href="{{docs}}request/network.html#redirects">Redirects</a>.</li>
+</ul>
+
+<h2 id="variable">A {{name}} goes out as written</h2>
+
+<ul>
+    <li>Check the environment chosen at the top of the window.</li>
+    <li>Check the variable is defined and turned on at some level.</li>
+    <li>A secret with no value on this computer is left as written: write it again.</li>
+    <li>
+        A variable that points to itself stays as text. See
+        <a href="{{docs}}apps/environments.html#precedence">Which value wins</a>.
+    </li>
+</ul>
+
+<h2 id="file">A file of a body is not read</h2>
+
+<p><q>A file the request names could not be read from this workspace.</q></p>
+
+<p>
+    The path is read from the folder of the origin: see
+    <a href="{{docs}}request/params-headers-body.html#body">Body</a>.
+</p>
+
+<h2 id="script">A script does not run</h2>
+
+<ul>
+    <li>An imported or changed script waits for <strong>Approve</strong>.</li>
+    <li>
+        <strong>Run scripts</strong> in
+        <a href="{{docs}}apps/settings.html#scripts">Settings, Scripts</a> must be on.
+    </li>
+    <li>
+        <q>A script failed, so nothing went out. The console says which one and why.</q> Open the
+        console.
+    </li>
+</ul>
+
+<h2 id="scheme">The address does not fit the connection</h2>
+
+<p>
+    WebSocket and GraphQL take ws or wss addresses; Socket.IO takes http or https. Change the URL or
+    the type of the connection.
+</p>
+
+<h2 id="secrets">Secrets are empty on another computer</h2>
+
+<p>Secret values stay on the computer where you wrote them. Fill them in on each one.</p>
+
+<h2 id="cli">The command line finds nothing</h2>
+
+<p>
+    <code
+        >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+        &lt;dir&gt;.</code
+    >
+</p>
+
+<ul>
+    <li>On a machine without the apps, such as a CI job, point at a folder with --repo.</li>
+    <li>
+        <code>No workspace is named ...</code>: run <code>mandor ls</code> to see the names and ids.
+    </li>
+    <li>
+        <code>Nothing matches "..."</code>: the address names nothing; the same
+        <code>mandor ls</code> shows them.
+    </li>
+    <li>
+        No app at all: <a href="{{docs}}cli/init.html">mandor init</a> starts a folder that
+        <code>--repo</code> takes.
+    </li>
+</ul>
+
+<h2 id="updates">No new version arrives</h2>
+
+<p>
+    Mandor is in beta: pick <strong>Beta</strong> as the channel. See
+    <a href="{{docs}}start/update.html#channel">Update</a>.
+</p>
+
+<h2 id="open">The app does not open the first time</h2>
+
+<p>
+    Windows SmartScreen and macOS warn about unsigned apps: see
+    <a href="{{docs}}start/install.html">Install and verify</a>.
+</p>
+
+<h2 id="report">Report a problem</h2>
+
+<p>
+    In <strong>Settings</strong>, <strong>About</strong>, <strong>Copy diagnostics</strong> copies
+    the version, the system and the last lines of the log, without secret values. Nothing is sent:
+    read it, then paste it into <strong>Report a problem</strong>.
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>The numbers behind these messages are in <a href="{{docs}}reference/limits.html">Limits</a>.</p>

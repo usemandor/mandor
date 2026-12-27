@@ -1,0 +1,238 @@
+<!--
+title: Send an HTTP request · Mandor Docs
+description: Create a request in Mandor Request, paste it as curl, choose the method, send or abort it, and set its timeout, size limit and HTTP version.
+-->
+<h1>Send a request</h1>
+<p class="lead">
+    A request is a method, an address and what goes with them. Here is how to create one, send it
+    and read what happened when it does not arrive.
+</p>
+
+<h2 id="create">Create a request</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Way</th>
+                <th>What you get</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <strong>Row options</strong> of a collection or folder, then
+                    <strong>New request</strong> or <strong>New GraphQL request</strong>
+                </td>
+                <td>A request saved in that place.</td>
+            </tr>
+            <tr>
+                <td>
+                    The <strong>+</strong> button of the tab strip, then
+                    <strong>HTTP request</strong> or <strong>GraphQL request</strong>
+                </td>
+                <td>
+                    A loose request, in no collection. The first save asks
+                    <strong>Save to…</strong> for its name and its place.
+                </td>
+            </tr>
+            <tr>
+                <td>Paste a curl command into <strong>URL</strong></td>
+                <td>The method, address, headers, body and authorization of the command.</td>
+            </tr>
+            <tr>
+                <td>
+                    <strong>Import a document</strong>, then <strong>Paste a curl command</strong>
+                </td>
+                <td>A loose request made from the command.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Right after pasting a curl command, <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>Cmd</kbd>+<kbd>Z</kbd>
+    on macOS) gives the request back as it was. What Mandor cannot take from a command, such as a
+    file it cannot read from here, is listed in the console. A text that is not a readable curl
+    command stays in the address as you pasted it. A GraphQL request does not read curl.
+</p>
+
+<h2 id="method">Method and address</h2>
+<p>
+    Open the method to choose <code>GET</code>, <code>POST</code>, <code>PUT</code>,
+    <code>PATCH</code>, <code>DELETE</code>, <code>HEAD</code>, <code>OPTIONS</code> or
+    <code>QUERY</code>. <strong>Other method…</strong> takes a method of your own, in capital
+    letters, digits and hyphens.
+</p>
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        <code>QUERY</code> is a recent method: it reads like <code>GET</code> and carries a body. A
+        server that does not know it may answer <code>405</code> or <code>501</code>.
+    </p>
+</aside>
+<p>
+    The address is kept as you write it, and encoded once when it is sent; what you already wrote as
+    <code>%20</code> goes out as written. It can hold variables, such as <code>{{baseUrl}}</code>,
+    and path parameters, such as <code>{orderId}</code>. Both are covered in
+    <a href="{{docs}}request/params-headers-body.html">Params, headers and body</a>.
+</p>
+
+<h2 id="send">Send, abort and save</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Action</th>
+                <th>Keys</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <strong>Send</strong>. While it runs, the button reads <strong>Abort</strong>.
+                </td>
+                <td><kbd>Ctrl</kbd>+<kbd>Enter</kbd>, <kbd>Cmd</kbd>+<kbd>Enter</kbd> on macOS</td>
+            </tr>
+            <tr>
+                <td><strong>Save</strong>. A dot on the tab means changes not saved yet.</td>
+                <td><kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Cmd</kbd>+<kbd>S</kbd> on macOS</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Sending does not ask you to save first: what is on screen is what goes out. A variable with no
+    value is sent as written.
+</p>
+
+<h2 id="settings">Settings of the request</h2>
+<p>
+    The <strong>Settings</strong> tab of a request changes how it is sent. What you leave alone
+    follows the defaults in <strong>Settings</strong> of the app, under <strong>Requests</strong>,
+    and each row says when it does.
+</p>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Option</th>
+            <th>Value</th>
+            <th>Default</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Timeout</strong></td>
+            <td>milliseconds</td>
+            <td><code>30000</code></td>
+            <td>How long the send waits for the whole response.</td>
+        </tr>
+        <tr>
+            <td><strong>Largest response</strong></td>
+            <td>MiB</td>
+            <td><code>50</code></td>
+            <td>Past it the send stops and nothing is shown. <code>0</code> takes any size.</td>
+        </tr>
+        <tr>
+            <td><strong>HTTP version</strong></td>
+            <td>Auto, HTTP/1.1, HTTP/2</td>
+            <td>Auto</td>
+            <td>
+                Auto lets the server choose as the connection opens. Held to one, the send fails
+                when the server does not speak it.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Encode the URL when sending</strong></td>
+            <td>on, off</td>
+            <td>on</td>
+            <td>Off, the query and path parameters leave as typed.</td>
+        </tr>
+        <tr>
+            <td><strong>Use the cookie jar</strong></td>
+            <td>on, off</td>
+            <td>on</td>
+            <td>
+                Sends the <a href="{{docs}}request/cookies.html">cookies</a> kept for the address
+                and keeps the ones the response sets.
+            </td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    The options for redirects and TLS are in
+    <a href="{{docs}}request/network.html">Certificates, proxy and redirects</a>.
+</p>
+
+<h2 id="problems">If a send fails</h2>
+<p>
+    The response half says what happened, with the detail of the failure below it, and offers
+    <strong>View in console</strong> and <strong>View in history</strong>.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to check</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >The server could not be reached. Check the address and your network.</code
+                    >
+                </td>
+                <td>
+                    The detail tells them apart: <code>ECONNREFUSED</code> means nothing listens on
+                    that port, <code>ENOTFOUND</code> that the host name does not exist. A name such
+                    as <code>{{baseUrl}}</code> in the detail is a variable with no value: choose
+                    the environment.
+                </td>
+            </tr>
+            <tr>
+                <td><code>The server did not answer in time.</code></td>
+                <td>Raise <strong>Timeout</strong>, or check the server.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>The response is larger than the limit this request allows.</code>
+                </td>
+                <td>Raise <strong>Largest response</strong>, or set it to <code>0</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>The secure connection could not be verified. Check the certificate.</code>
+                </td>
+                <td>See <a href="{{docs}}request/network.html">certificates</a>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >A script failed, so nothing went out. The console says which one and
+                        why.</code
+                    >
+                </td>
+                <td>Fix the script, or choose <strong>Send without scripts</strong>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>
+        When a request that writes, such as a <code>POST</code>, runs out of time, the server may
+        have applied the change. Check before you send it again.
+    </p>
+</aside>
+
+<p>
+    Code that runs before and after a send is in
+    <a href="{{docs}}apps/scripts.html">Scripts and tests</a>.
+</p>
+
+<h2 id="next">Next step</h2>
+<p>
+    Add what travels with the address in
+    <a href="{{docs}}request/params-headers-body.html">Params, headers and body</a>.
+</p>

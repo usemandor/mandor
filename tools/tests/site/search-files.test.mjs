@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SITE_URL } from '../../site/build-site.mjs';
 
-import { CODES, exists, pagesOf } from './support/built-site.mjs';
+import { CODES, exists, landingPagesOf } from './support/built-site.mjs';
 import {
     addressOf,
     buildForSearch,
@@ -23,7 +23,7 @@ describe('what a search engine reads at the root of the site', () => {
 
     beforeAll(async () => {
         outDir = await buildForSearch();
-        pages = await pagesOf(outDir);
+        pages = await landingPagesOf(outDir);
         found = pages.filter((page) => page !== '404.html');
         entries = await sitemapEntriesOf(outDir);
     });
@@ -41,7 +41,7 @@ describe('what a search engine reads at the root of the site', () => {
     it('lists every page in every language once, and nothing else', () => {
         const expected = found.map((page) => addressOf(SITE_URL, page)).sort();
 
-        expect(found.length).toBeGreaterThan(20);
+        expect(found.length).toBeGreaterThan(10);
         expect(entries.map((entry) => entry.loc).sort()).toEqual(expected);
     });
 

@@ -1,0 +1,187 @@
+<!--
+title: Getting started with Realtime · Mandor Docs
+description: Open a WebSocket connection in Mandor Realtime, send a message, keep it, point it at an environment and record what crosses the socket.
+-->
+<h1>Getting started with Realtime</h1>
+<p class="lead">
+    Connect to a server, send a message, keep it in a collection and point it at an environment.
+</p>
+
+<h2 id="before">Before you start</h2>
+
+<p>
+    Install Mandor Realtime from <a href="{{site}}">usemandor.com</a> and open it. You need a server
+    to talk to. The examples use a small ticket feed on your machine. With Node.js installed, run
+    <code>npm install ws</code> in an empty folder, save this there as <code>feed.mjs</code> and run
+    <code>node feed.mjs</code>.
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">Connect</h2>
+
+<p>
+    Mandor Realtime opens in the workspace <strong>Personal</strong> of the origin
+    <strong>Local</strong>, which is your work on this machine.
+</p>
+
+<ol class="steps">
+    <li>
+        In the sidebar, next to <strong>Connections</strong>, choose
+        <strong>New connection</strong> and then <strong>WebSocket</strong>.
+    </li>
+    <li>
+        Open <strong>Connection actions</strong> on the new row, choose <strong>Rename</strong> and
+        call it <code>Tickets feed</code>.
+    </li>
+    <li>
+        Type <code>ws://127.0.0.1:4014/tickets</code> as the URL and choose
+        <strong>Connect</strong>. <strong>Activity</strong> shows the welcome the server sends.
+    </li>
+</ol>
+
+<h2 id="send">Send a message</h2>
+
+<p>A message lives in a collection, so you write it once and send it on any connection.</p>
+
+<ol class="steps">
+    <li>
+        In the sidebar, choose <strong>New collection</strong>, type <code>Tickets</code> and press
+        Enter.
+    </li>
+    <li>
+        Point at <code>Tickets</code>, open <strong>Row options</strong> and choose
+        <strong>New WebSocket message</strong>. Open the row options of the new message, choose
+        <strong>Rename</strong> and call it <code>Subscribe to a ticket</code>.
+    </li>
+    <li>
+        Write <code>{ "action": "subscribe", "ticket": "tk_1" }</code>. <strong>Format</strong>,
+        beside the editor, lays it out.
+    </li>
+    <li>
+        Choose <strong>Send</strong>, or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd
+            >Enter</kbd
+        >
+        on macOS). <strong>Activity</strong> shows what went out and the answer,
+        <code>ticket.changed</code>.
+    </li>
+    <li>Save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>).</li>
+</ol>
+
+<h2 id="environment">Move the address into an environment</h2>
+
+<p>
+    An environment holds variables, so the same message and connection can work against your
+    machine, staging or production.
+</p>
+
+<ol class="steps">
+    <li>
+        At the top of the window, open <strong>Environment: none</strong> and choose
+        <strong>Create environment</strong>.
+    </li>
+    <li>
+        Name it <code>Local</code>. Add the key <code>feedUrl</code> with the value
+        <code>ws://127.0.0.1:4014</code>, and the key <code>ticket</code> with the value
+        <code>tk_1</code>. Close the dialog.
+    </li>
+    <li>
+        Change the URL to <code>{{feedUrl}}/tickets</code> and <code>tk_1</code> in the message to
+        <code>{{ticket}}</code>. Save the message.
+    </li>
+    <li>
+        Choose <strong>Disconnect</strong>, then <strong>Connect</strong>, and send again.
+        <strong>Activity</strong> shows the message with the value in place.
+    </li>
+</ol>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-en-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Realtime connected to the ticket feed: the message with a variable on the left and the activity on the right."
+        />
+    </picture>
+    <figcaption>The message on the left, what crossed the socket on the right.</figcaption>
+</figure>
+
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        The environment chosen at the top applies to the whole window; a connection can have its
+        own, chosen beside its URL. A variable with no value is sent as written.
+    </p>
+</aside>
+
+<h2 id="record">Record the session</h2>
+
+<ol class="steps">
+    <li>
+        In <strong>Activity</strong>, choose <strong>Record</strong> and pick where to save the
+        <code>.jsonl</code> file.
+    </li>
+    <li>
+        Keep sending. The button shows <strong>Recording</strong> and how many entries it has
+        written.
+    </li>
+    <li>Choose it again to stop. <strong>Show in folder</strong> takes you to the file.</li>
+</ol>
+
+<h2 id="problems">If something goes wrong</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>You see</th>
+            <th>Why</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>The connection ends in an error</td>
+            <td>The server is not running. Run <code>node feed.mjs</code> again.</td>
+        </tr>
+        <tr>
+            <td><code>{{feedUrl}}</code> left as written</td>
+            <td>No environment is chosen, or the variable has another name.</td>
+        </tr>
+        <tr>
+            <td>The answer <code>not JSON</code></td>
+            <td>The message is not valid JSON.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Learn the settings of a connection in
+    <a href="{{docs}}realtime/connections.html">Connections</a>, and what each protocol adds in
+    <a href="{{docs}}realtime/websocket.html">WebSocket</a>,
+    <a href="{{docs}}realtime/socketio.html">Socket.IO</a> and
+    <a href="{{docs}}realtime/graphql-ws.html">GraphQL over WebSocket</a>.
+</p>

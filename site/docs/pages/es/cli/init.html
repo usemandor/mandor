@@ -1,0 +1,154 @@
+<!--
+title: mandor init · Docs de Mandor
+description: mandor init empieza un repo vacío de Mandor en una carpeta, sin la app: los archivos que escribe, sus opciones y cómo trabajar en él con --repo.
+-->
+<h1>mandor init</h1>
+<p class="lead">
+    Empieza un repo vacío de Mandor en una carpeta, sin la app: para un proyecto que guarda su API
+    junto al código, o para una máquina sin ventana.
+</p>
+
+<h2 id="syntax">Sintaxis</h2>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor init [folder] --app &lt;request|realtime&gt; [options]</code></pre>
+</figure>
+
+<h2 id="example">Empezar un repo</h2>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor init shop-api --app request</code></pre>
+    <pre class="output"><code>A repo of Mandor Request is ready in "shop-api". A first workspace:
+  mandor tool create_workspace '{"origin":"shop-api","app":"request","name":"My API"}' --repo "shop-api"</code></pre>
+</figure>
+
+<h2 id="files">Qué escribe</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Ruta</th>
+            <th>Qué es</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>mandor.yaml</code></td>
+            <td>El repo: su nombre y sus workspaces.</td>
+        </tr>
+        <tr>
+            <td><code>workspaces/</code></td>
+            <td>Donde va cada workspace.</td>
+        </tr>
+        <tr>
+            <td><code>.mandor/</code></td>
+            <td>Secretos y estado local.</td>
+        </tr>
+        <tr>
+            <td><code>.gitignore</code></td>
+            <td>Deja <code>.mandor/</code> fuera de git.</td>
+        </tr>
+        <tr>
+            <td><code>.gitattributes</code></td>
+            <td>Cómo trata git los archivos.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    No confirma nada ni crea un repositorio git: eso te toca a ti. <code>committed</code> es
+    <code>false</code> en cada escritura ahí.
+</p>
+
+<h2 id="work">Trabajar en él</h2>
+
+<p>Da la carpeta a cualquier comando con <code>--repo</code>:</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor tool create_workspace '{"origin":"shop-api","app":"request","name":"Shop"}' --repo shop-api</code></pre>
+    <pre
+        class="output"
+    ><code>{"id":"b19vn52gcq97","hash":"0da69611114cb56e","name":"Shop","app":"request","origin":"shop-api","committed":false}</code></pre>
+</figure>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor ls --repo shop-api</code></pre>
+    <pre class="output"><code>shop-api
+└─ Shop (Request)  b19vn52gcq97</code></pre>
+</figure>
+
+<h2 id="open">Abrirlo en la app</h2>
+
+<p>
+    La app lee un origen desde un repositorio git compartido: haz commit de la carpeta, publícala y
+    agrega esa dirección en <a href="{{docs}}apps/origins.html">Orígenes</a>.
+</p>
+
+<h2 id="options">Opciones</h2>
+
+<table class="options" data-of="mandor init">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--app &lt;request|realtime&gt;</code></td>
+            <td><code>request</code> o <code>realtime</code></td>
+            <td>Obligatoria</td>
+            <td>La app para la que es el repo.</td>
+        </tr>
+        <tr>
+            <td><code>--name &lt;name&gt;</code></td>
+            <td>Texto</td>
+            <td>Nombre de la carpeta</td>
+            <td>Cómo se llama el repo.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime la ayuda del comando, en inglés.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <code>[folder]</code> es la actual si no escribes ninguna. Una carpeta que ya tiene un repo
+    queda como está.
+</p>
+
+<h2 id="errors">Errores</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Mensaje</th>
+            <th>Qué hacer</th>
+            <th>Código de salida</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>"shop-api" already holds a repo of Mandor: nothing was written.</code></td>
+            <td>Úsalo con <code>--repo</code>.</td>
+            <td><code>1</code></td>
+        </tr>
+        <tr>
+            <td><code>init needs --app request or --app realtime.</code></td>
+            <td>Agrega <code>--app</code>.</td>
+            <td><code>2</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Llénalo con <a href="{{docs}}cli/tool.html">mandor tool</a> o
+    <a href="{{docs}}cli/import.html">mandor import</a>.
+</p>

@@ -1,0 +1,128 @@
+<!--
+title: What is Mandor · Mandor Docs
+description: Two desktop apps, a command line and a server for agents to design, send and test APIs, with your work kept as files on your own machine.
+-->
+<h1>What is Mandor</h1>
+<p class="lead">
+    Mandor is a client for your APIs: two desktop apps, a command line and a server for AI agents,
+    all reading the same files on your machine.
+</p>
+<p>
+    There is no account to create, no Mandor server in between and no telemetry. Your collections,
+    environments and docs are plain files. Syncing is optional, to a repository of your own, with
+    your own credentials.
+</p>
+
+<h2 id="apps">Choose an app</h2>
+<p>
+    Each app is made for one kind of connection. Install one or both:
+    <a href="{{docs}}start/install.html">Install and verify</a>.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>App</th>
+                <th>For</th>
+                <th>Reads and writes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Mandor Request</td>
+                <td>HTTP and GraphQL requests, each with its response</td>
+                <td>
+                    Imports OpenAPI, Postman, Insomnia, Bruno, HAR and curl; exports OpenAPI,
+                    Postman, Insomnia and Bruno
+                </td>
+            </tr>
+            <tr>
+                <td>Mandor Realtime</td>
+                <td>WebSocket, Socket.IO and GraphQL over WebSocket, as a live connection</td>
+                <td>
+                    Imports AsyncAPI, and Insomnia and Bruno as a new workspace; exports AsyncAPI,
+                    Insomnia and Bruno
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="start">Start here</h2>
+<div class="cards">
+    <div class="card card-request">
+        <h3 id="start-request">Request</h3>
+        <p>Send your first request, keep it and test it.</p>
+        <ul>
+            <li><a href="{{docs}}start/request.html">Getting started with Request</a></li>
+        </ul>
+    </div>
+    <div class="card card-realtime">
+        <h3 id="start-realtime">Realtime</h3>
+        <p>Open a connection and follow what comes through it.</p>
+        <ul>
+            <li><a href="{{docs}}start/realtime.html">Getting started with Realtime</a></li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 id="start-cli">Command line and CI</h3>
+        <p>Run a collection from a terminal or a pipeline.</p>
+        <ul>
+            <li><a href="{{docs}}cli/run.html">mandor run</a></li>
+            <li><a href="{{docs}}cli/run-options.html">Options of mandor run</a></li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 id="start-agents">AI agents</h3>
+        <p>Let an agent read your workspaces and, if you allow it, send and test.</p>
+        <ul>
+            <li><a href="{{docs}}mcp/send-and-test.html">Send and test over MCP</a></li>
+        </ul>
+    </div>
+</div>
+
+<h2 id="words">The words Mandor uses</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Word</th>
+                <th>What it is</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Origin</td>
+                <td>
+                    Where your work lives. <code>Local</code> is one, on this machine, and it cannot
+                    be deleted.
+                </td>
+            </tr>
+            <tr>
+                <td>Workspace</td>
+                <td>A project: its collections, environments and docs.</td>
+            </tr>
+            <tr>
+                <td>Collection</td>
+                <td>
+                    A tree of folders with requests in Request, or messages and operations in
+                    Realtime.
+                </td>
+            </tr>
+            <tr>
+                <td>Connection</td>
+                <td>A live session to a server, in Realtime only.</td>
+            </tr>
+            <tr>
+                <td>Environment</td>
+                <td>
+                    A set of variables, written as <code>{{baseUrl}}</code>, to point the same work
+                    at another server.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Next step</h2>
+<p><a href="{{docs}}start/request.html">Send your first request with Mandor Request.</a></p>

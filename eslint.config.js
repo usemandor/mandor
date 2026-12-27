@@ -244,6 +244,11 @@ export default tseslint.config(
         extends: [tseslint.configs.disableTypeChecked],
     },
     {
+        // The scripts the documentation serves: they run in the reader's browser.
+        files: ['site/**/*.js'],
+        languageOptions: { globals: { ...globals.browser } },
+    },
+    {
         // Build tools read their configuration from a default export. The ban on
         // default exports protects our own modules, not the shape a tool demands.
         files: ['eslint.config.js', '**/*.config.{js,mjs,cjs,ts}'],

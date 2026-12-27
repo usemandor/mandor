@@ -1,0 +1,201 @@
+<!--
+title: Activity · Mandor Docs
+description: Read what crosses a connection in Mandor Realtime: search, filter, open a message, record it to a file or export the whole list.
+-->
+<h1>Activity</h1>
+<p class="lead">
+    Everything that crosses a connection, newest first: what you sent, what arrived and what
+    happened to the socket.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-en-light.png"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="The activity list with a reply selected and its detail below"
+        />
+    </picture>
+    <figcaption>Click a row to read the whole message.</figcaption>
+</figure>
+
+<h2 id="read">Reading the list</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Mark</th>
+            <th>What it is</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Violet</td>
+            <td>A message that arrived.</td>
+        </tr>
+        <tr>
+            <td>Blue</td>
+            <td>A message you sent, or an ack.</td>
+        </tr>
+        <tr>
+            <td>Green</td>
+            <td>The connection opened.</td>
+        </tr>
+        <tr>
+            <td>Red</td>
+            <td>A failure.</td>
+        </tr>
+        <tr>
+            <td>Gray</td>
+            <td>Everything else.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Each row shows its mark, its content, its size and its time.</p>
+
+<h2 id="find">Search and filter</h2>
+
+<p>
+    <strong>Search</strong> keeps the rows whose text matches. <strong>Filter</strong> turns kinds
+    on and off, and says how many rows it hides.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Filter</th>
+            <th>Shows or hides</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Received</td>
+            <td>What the server sent.</td>
+        </tr>
+        <tr>
+            <td>Sent</td>
+            <td>What you sent.</td>
+        </tr>
+        <tr>
+            <td>Error</td>
+            <td>Failures and other events.</td>
+        </tr>
+        <tr>
+            <td>Only what breaks its schema</td>
+            <td>
+                Messages that do not meet their
+                <a href="{{docs}}realtime/message-schema.html">schema</a>.
+            </td>
+        </tr>
+        <tr>
+            <td>Keepalive frames</td>
+            <td>Pings and pongs, when there are any.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="detail">Open a message</h2>
+
+<p>
+    Click a row to see its size, its time and, for a reply, how long it took. In
+    <strong>Message format</strong> choose how to read it.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Format</th>
+            <th>What you get</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>JSON, XML, HTML</td>
+            <td>Formatted and colored.</td>
+        </tr>
+        <tr>
+            <td>Raw</td>
+            <td>As it arrived.</td>
+        </tr>
+        <tr>
+            <td>Hex</td>
+            <td>
+                Bytes per row, with <strong>Show text</strong> or <strong>Hide text</strong>. Only
+                the first 1 MiB of a larger one.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="record">Record to a file</h2>
+
+<ol class="steps">
+    <li>Click <strong>Record</strong> and choose a file. It is a <code>.jsonl</code> file.</li>
+    <li>
+        Keep working. The button shows <strong>Recording</strong> and how many messages it has
+        written.
+    </li>
+    <li>Click it again to stop. <strong>Show in folder</strong> takes you to the file.</li>
+</ol>
+
+<p>A recording writes the messages of both directions, one JSON object per line:</p>
+
+<figure class="example">
+    <pre><code class="language-json">{"at":1798349667911,"direction":"out","event":"Subscribe to a ticket","origin":"Subscribe to a ticket","data":"{\n  \"action\": \"subscribe\",\n  \"ticket\": \"tk_1\"\n}"}
+{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\",\"ticket\":\"tk_1\",\"status\":\"open\",\"echo\":47}"}</code></pre>
+</figure>
+
+<p>
+    <code>at</code> is the time in milliseconds and <code>direction</code> is <code>in</code> or
+    <code>out</code>. <code>origin</code> names the saved message you sent, when there is one.
+</p>
+
+<h2 id="export">Export the list</h2>
+
+<p>
+    <strong>Export</strong> writes everything Mandor still holds, oldest first, including what the
+    filter is hiding, as JSON lines. Connection events are included.
+</p>
+
+<p>In both files, the values of secret variables and credentials are written as hidden.</p>
+
+<h2 id="limits">What is kept</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Limit</th>
+            <th>By default</th>
+            <th>Range</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Entries per connection</td>
+            <td>500</td>
+            <td>200 to 2000</td>
+        </tr>
+        <tr>
+            <td>Memory per connection</td>
+            <td>2 MiB</td>
+            <td>2 to 50 MiB</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    Past the limit, the oldest leave the list and it says how many. Change both in
+    <strong>Settings</strong>, <strong>Activity</strong>. <strong>Clear</strong> empties the list.
+    The activity is not saved: it goes when you close the tab.
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>Check what arrives with a <a href="{{docs}}realtime/message-schema.html">schema</a>.</p>

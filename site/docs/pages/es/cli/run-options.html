@@ -1,0 +1,304 @@
+<!--
+title: Opciones de mandor run · Mandor Docs
+description: Cada opción de mandor run con su valor, su valor por defecto y con qué no se mezcla, las variables que lee y el mensaje exacto de cada error de uso.
+-->
+<h1>Opciones de mandor run</h1>
+<p class="lead">
+    Cada opción de <code>mandor run</code>, qué pasa cuando no la escribes y el mensaje exacto de
+    cada forma en que un comando puede estar mal.
+</p>
+
+<h2 id="syntax">Sintaxis</h2>
+<pre><code class="language-bash">mandor run &lt;address&gt; [options]
+mandor run --id &lt;id&gt; [options]</code></pre>
+<p>
+    Nombra lo que se corre de una sola forma: una dirección o <code>--id</code>.
+    <code>mandor run --help</code> imprime esta lista en la terminal, en inglés.
+</p>
+
+<h2 id="options">Opciones</h2>
+<table class="options" data-of="mandor run">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--id &lt;id&gt;</code></td>
+            <td>Un id de <code>mandor ls</code></td>
+            <td>La dirección</td>
+            <td>
+                Nombra el objetivo por su id. Úsalo cuando dos cosas comparten nombre. No va junto
+                con una dirección.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--tags &lt;list&gt;</code></td>
+            <td>Etiquetas, con comas</td>
+            <td>Todos los requests</td>
+            <td>Corre solo los requests con una de estas etiquetas.</td>
+        </tr>
+        <tr>
+            <td><code>--exclude-tags &lt;list&gt;</code></td>
+            <td>Etiquetas, con comas</td>
+            <td>Ninguna</td>
+            <td>Deja fuera los requests con una de estas etiquetas.</td>
+        </tr>
+        <tr>
+            <td><code>--bail</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Para en el primer request que no pasa.</td>
+        </tr>
+        <tr>
+            <td><code>--strict</code></td>
+            <td>Interruptor</td>
+            <td>Apagado: solo fallan un test fallido o un request que no se pudo enviar</td>
+            <td>
+                También falla un request que ningún test comprobó y que responde 400 o más, con
+                errores de GraphQL o con una respuesta GraphQL demasiado grande para revisar, y
+                cualquier request cuya respuesta difiere de su ejemplo, en el body o en el
+                <code>Content-Type</code>. No va con <code>--no-scripts</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--no-scripts</code></td>
+            <td>Interruptor</td>
+            <td>Los scripts corren</td>
+            <td>
+                Envía los requests sin correr sus scripts, así que no corre ningún test. No va con
+                <code>--strict</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--env &lt;name&gt;</code></td>
+            <td>Nombre o id de un entorno</td>
+            <td>El entorno por defecto del workspace</td>
+            <td>Llena las variables desde este entorno.</td>
+        </tr>
+        <tr>
+            <td><code>--var &lt;name=value&gt;</code></td>
+            <td>Repetible</td>
+            <td>Ninguna</td>
+            <td>
+                Fija una variable para esta corrida, por encima de todo valor de los archivos. Un
+                script que fija el mismo nombre le gana.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--cacert &lt;file&gt;</code></td>
+            <td>Archivo PEM, repetible</td>
+            <td>Las autoridades que trae el programa</td>
+            <td>Confía en la autoridad del archivo, además de las que trae.</td>
+        </tr>
+        <tr>
+            <td><code>--insecure</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Envía sin verificar el certificado del servidor.</td>
+        </tr>
+        <tr>
+            <td><code>--json</code></td>
+            <td>Interruptor</td>
+            <td>Reporte para una persona</td>
+            <td>
+                Imprime la corrida como un documento JSON por la salida estándar, para un programa.
+                Mira <a href="{{docs}}cli/run-reports.html#json">sus campos</a>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--out &lt;dir&gt;</code></td>
+            <td>Carpeta</td>
+            <td>Sin archivos</td>
+            <td>
+                Escribe <code>mandor-results.json</code> y <code>mandor-junit.xml</code> en la
+                carpeta.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--reporter &lt;list&gt;</code></td>
+            <td><code>json</code>, <code>junit</code></td>
+            <td>Los dos</td>
+            <td>Escribe solo estos reportes. Necesita <code>--out</code>.</td>
+        </tr>
+        <tr>
+            <td><code>--repo &lt;dir&gt;</code></td>
+            <td>Carpeta con un <code>mandor.yaml</code>, repetible</td>
+            <td>Los orígenes que Mandor muestra en este equipo</td>
+            <td>
+                Lee el trabajo de esa carpeta, como en una máquina sin Mandor. No va con
+                <code>--origin</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--origin &lt;name&gt;</code></td>
+            <td>Nombre de un origen</td>
+            <td>Todos los orígenes</td>
+            <td>Lee solo ese origen. No va con <code>--repo</code>.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime la ayuda y no envía nada.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="variables">De dónde sale un valor</h2>
+<p>Cuando un nombre se fija en más de un lugar, gana el primero de esta lista:</p>
+<ol>
+    <li>Un script de la corrida que fija la variable.</li>
+    <li><code>--var name=value</code>.</li>
+    <li>
+        <code>MANDOR_VAR_&lt;NAME&gt;</code>, solo para una variable que el entorno o las globales
+        declaran.
+    </li>
+    <li>Los archivos: el entorno y las globales del workspace.</li>
+</ol>
+<p>
+    Un secreto no tiene valor en los archivos: solo <code>--var</code> o
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> pueden darle uno. Una variable sin valor sale tal como está
+    escrita, como <code>{{token}}</code>. <code>NO_COLOR</code> con cualquier valor apaga los
+    colores del reporte.
+</p>
+
+<h2 id="errors">Errores del comando</h2>
+<p>
+    Un comando mal escrito no envía nada, imprime un mensaje seguido de
+    <code>Run "mandor run --help" for its options.</code> y termina con 2.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>error: Name what to run: an address, or --id.</code></td>
+                <td>Da una dirección, como <code>"Payments/Orders"</code>.</td>
+            </tr>
+            <tr>
+                <td><code>error: Name what to run once: an address or --id, not both.</code></td>
+                <td>Quita una de las dos.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: run takes one address, not 2: quote one that has spaces.</code>
+                </td>
+                <td>Pon la dirección entre comillas.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Nothing matches "Payments/Order". Run "mandor ls" to see what there
+                        is.</code
+                    >
+                </td>
+                <td>
+                    Copia el nombre de <code>mandor ls</code>. Las colecciones de Realtime no
+                    coinciden: no se corren.
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "Payments" is a workspace: name a collection, folder or request in
+                        it.</code
+                    >
+                </td>
+                <td>Agrega la colección, como en <code>Payments/Orders</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: No environment is named "Prod". The workspace has: Local.</code>
+                </td>
+                <td>Usa uno de los nombres que lista.</td>
+            </tr>
+            <tr>
+                <td><code>error: No origin is named "Staging". The origins here: Local.</code></td>
+                <td>Usa uno de los nombres que lista.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: Write each --var as name=value, with a name before the "=".</code>
+                </td>
+                <td>Escribe <code>--var token=abc</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: --strict checks requests no test verifies; --no-scripts turns the
+                        tests off. Use one.</code
+                    >
+                </td>
+                <td>Quita una de las dos.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: --reporter names the files --out writes: pass --out
+                        &lt;dir&gt;.</code
+                    >
+                </td>
+                <td>Agrega <code>--out reports</code>.</td>
+            </tr>
+            <tr>
+                <td><code>error: Unknown reporter "html". The reporters: json, junit.</code></td>
+                <td>Usa <code>json</code>, <code>junit</code> o los dos.</td>
+            </tr>
+            <tr>
+                <td><code>error: --out cannot hold the reports: not.pem (EEXIST).</code></td>
+                <td>Da una carpeta. Aquí la ruta era un archivo.</td>
+            </tr>
+            <tr>
+                <td><code>error: --cacert cannot read "missing.pem".</code></td>
+                <td>Revisa la ruta del archivo.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: --cacert takes PEM files, and "not.pem" holds no certificate.</code
+                    >
+                </td>
+                <td>Exporta la autoridad como PEM.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: No repo in "nowhere": --repo takes a folder with a
+                        mandor.yaml.</code
+                    >
+                </td>
+                <td>Apunta a la carpeta que tiene <code>mandor.yaml</code>.</td>
+            </tr>
+            <tr>
+                <td><code>error: Pass --repo or --origin, not both.</code></td>
+                <td>Quita una de las dos.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Mandor has no origin on this machine yet. Open Mandor once, or pass
+                        --repo &lt;dir&gt;.</code
+                    >
+                </td>
+                <td>En una máquina de CI, pasa <code>--repo</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+<p>
+    <a href="{{docs}}cli/run-reports.html"
+        >Lee los reportes y los códigos de salida de una corrida.</a
+    >
+</p>

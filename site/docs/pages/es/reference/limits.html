@@ -1,0 +1,158 @@
+<!--
+title: Límites · Docs de Mandor
+description: Los límites de Mandor: los que puedes subir en Configuración, con sus valores por defecto, y los fijos con lo que pasa al superarlos.
+-->
+<h1>Límites</h1>
+<p class="lead">Hasta dónde llega Mandor, qué puedes subir y qué pasa al superarlo.</p>
+
+<h2 id="settings">Límites que puedes cambiar</h2>
+
+<p>
+    Cada uno es un ajuste de una app en este equipo.
+    <a href="{{docs}}apps/settings.html">Configuración</a> los explica todos.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Límite</th>
+            <th>Por defecto</th>
+            <th>Dónde</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Espera de una response completa</td>
+            <td>30 s</td>
+            <td><a href="{{docs}}apps/settings.html#requests">Requests</a></td>
+        </tr>
+        <tr>
+            <td>Response máxima (0 es sin límite)</td>
+            <td>50 MB</td>
+            <td><a href="{{docs}}apps/settings.html#requests">Requests</a></td>
+        </tr>
+        <tr>
+            <td>Redirecciones seguidas</td>
+            <td>5</td>
+            <td><a href="{{docs}}apps/settings.html#requests">Requests</a></td>
+        </tr>
+        <tr>
+            <td>Historial: envíos, días, bodies</td>
+            <td>500, 30 días, 1 GB</td>
+            <td><a href="{{docs}}apps/settings.html#history">Historial</a></td>
+        </tr>
+        <tr>
+            <td>Mensaje de WebSocket y Socket.IO</td>
+            <td>100 MB, hasta 256 MB</td>
+            <td><a href="{{docs}}apps/settings.html#connections">Conexiones</a></td>
+        </tr>
+        <tr>
+            <td>Actividad por conexión</td>
+            <td>500 entradas, 2 MB</td>
+            <td><a href="{{docs}}apps/settings.html#activity">Actividad</a></td>
+        </tr>
+        <tr>
+            <td>Importar: un archivo, todos, por documento</td>
+            <td>256 MB, 1 GB, 1 minuto</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Límites</a></td>
+        </tr>
+        <tr>
+            <td>Formatear y colorear un texto</td>
+            <td>5 MB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Límites</a></td>
+        </tr>
+        <tr>
+            <td>Volcado hexadecimal</td>
+            <td>1 MB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Límites</a></td>
+        </tr>
+        <tr>
+            <td>Dibujar Markdown</td>
+            <td>256 kB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Límites</a></td>
+        </tr>
+        <tr>
+            <td>Schema de GraphQL</td>
+            <td>16 MB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Límites</a></td>
+        </tr>
+        <tr>
+            <td>Búsqueda: tamaño de archivo, resultados</td>
+            <td>1 MB, 500</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Límites</a></td>
+        </tr>
+        <tr>
+            <td>Script: tiempo, body</td>
+            <td>5 s, 2 MB</td>
+            <td><a href="{{docs}}apps/settings.html#scripts">Scripts</a></td>
+        </tr>
+        <tr>
+            <td>Pestañas cerradas recordadas</td>
+            <td>20</td>
+            <td><a href="{{docs}}apps/settings.html#general">General</a></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="fixed">Límites fijos</h2>
+
+<p>Son protecciones; el trabajo normal no se acerca a ellos.</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Límite</th>
+            <th>Valor</th>
+            <th>Al superarlo</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Un archivo de un workspace, leído del disco</td>
+            <td>64 MB</td>
+            <td>No se lee.</td>
+        </tr>
+        <tr>
+            <td>Headers de una response</td>
+            <td>256 KB</td>
+            <td>El request falla.</td>
+        </tr>
+        <tr>
+            <td>Tiempo para abrir la conexión con el servidor</td>
+            <td>10 s, o el timeout si es menor</td>
+            <td>El request falla.</td>
+        </tr>
+        <tr>
+            <td>Variables que apuntan a variables</td>
+            <td>10 niveles</td>
+            <td>El <code>{{nombre}}</code> queda como texto.</td>
+        </tr>
+        <tr>
+            <td>En cuánto puede un request expandir variables</td>
+            <td>100 000 búsquedas, 16 MB</td>
+            <td>Lo demás queda como <code>{{nombre}}</code>.</td>
+        </tr>
+        <tr>
+            <td>Anidamiento de un JSON a formatear</td>
+            <td>100 niveles</td>
+            <td>El texto queda como está.</td>
+        </tr>
+        <tr>
+            <td>Una respuesta del endpoint de token de OAuth 2.0</td>
+            <td>1 MB</td>
+            <td>No se toma el token.</td>
+        </tr>
+        <tr>
+            <td>Responses que una importación de HAR guarda como ejemplos</td>
+            <td>5 por request</td>
+            <td>El resto se informa como descartado.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Cuando un límite te frene,
+    <a href="{{docs}}reference/troubleshooting.html">Problemas frecuentes</a> dice qué cambiar.
+</p>

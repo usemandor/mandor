@@ -847,9 +847,13 @@ las páginas de `site/pages/<idioma>/`, y llena las descargas de cada app y sist
 del repo. Los idiomas son las claves de `i18n.json`, en su orden: el primero (inglés) en `/`, cada
 otro en `/<código en minúsculas>/`, todos con las mismas páginas.
 
-- Landing (las dos apps, los archivos, la CLI y las descargas), Docs (guía corta por app y de
-  la CLI; verificar e instalar) y legales: privacidad, términos, licencias y avisos de terceros,
-  marcas y seguridad. Contacto solo por GitHub.
+- Landing (las dos apps, los archivos, la CLI y las descargas) y legales: privacidad, términos,
+  licencias y avisos de terceros, marcas y seguridad. Contacto solo por GitHub. La documentación
+  es un sitio aparte (abajo), enlazado desde la cabecera, el pie y la landing.
+- Las direcciones que la documentación reemplazó (`docs`, `request-guide`, `realtime-guide`,
+  `cli-guide`, `install` y `open-format`) siguen respondiendo en cada idioma: `moved.mjs` escribe
+  en cada una una página que lleva a la de la documentación (`meta refresh` y `canonical`), fuera
+  del sitemap.
 - Sumar un idioma: una clave en `i18n.json` con `language.name` (en su propia lengua),
   `language.dir` (`ltr` o `rtl`) y `language.locale` (el de Open Graph, `en_US`), y
   `site/pages/<código>/` con las páginas del inglés. El build añade el `hreflang`, el
@@ -871,6 +875,24 @@ otro en `/<código en minúsculas>/`, todos con las mismas páginas.
   workspace o la lista de sus revisiones publicadas, tras un `release` que termina bien (descargas
   nuevas) o a mano.
 
+### Documentación
+
+Sitio aparte, para `https://docs.usemandor.com/` (la dirección es una sola constante, `DOCS_URL`
+en `tools/site/build-docs.mjs`). Fuente en `site/docs/`; el build escribe en `site/out/docs/`,
+con su `canonical`, `hreflang`, sitemap, robots y 404. La landing ya la enlaza y `pages.yml`
+todavía no la publica: tiene que estar en línea antes de publicar la landing.
+
+- `nav.json` es la única lista: de ella salen las secciones de arriba, los grupos de la izquierda,
+  las migas y anterior/siguiente. Una página prevista y sin escribir se nombra sin enlace.
+- Cada página abre con una frase que dice qué hace y cierra con «Siguiente paso». Un comando
+  grande se divide en guía, opciones e informes.
+- JavaScript propio y del mismo sitio (CSP `script-src` y `connect-src` `'self'`): buscador por
+  idioma con `Ctrl+K` y `/` sobre un índice por sección que escribe el build, botón de copiar y
+  marca de la sección en «En esta página». Sin JavaScript todo lo demás se lee igual.
+- Las pruebas de `tools/tests/site/` fallan si un flag de `mandor run` o un campo de
+  `send_request`, `run_collection` o `test_connection` falta en su página en un idioma, o si la
+  página nombra uno que no existe.
+
 ### Formato publicado
 
 La carpeta del contrato y lo que lleva están en §Intercambio; aquí, cómo sale a la web y cómo
@@ -880,7 +902,8 @@ cambia.
   `https://usemandor.com/schemas/workspace/<revisión>/`, que es la dirección del `$id` de su
   `workspace.schema.json`. `schemas/index.json` lista cada una (`revision`, `formatVersion`,
   `schema` y `sums`, con direcciones absolutas) y nombra la última en `latest`. La página
-  `open-format` de la web dice qué es el archivo, cómo validarlo y qué versión lee cada app.
+  `reference/workspace-file` de la documentación dice qué es el archivo, cómo validarlo y qué
+  versión lee cada app.
 - **Tres números, ninguno deriva de otro.** El `formatVersion` que el archivo declara
   (`BUNDLE_FORMAT`, un entero); la revisión del contrato, un semver propio (patch corrige
   descripciones y ejemplos, minor añade claves opcionales o un tipo de ítem: un archivo que no lo
@@ -913,8 +936,8 @@ cambia.
   schema, los ejemplos y las sumas; se copia el `LICENSE` y se escribe el `CHANGELOG.md`, que abre
   con `# <revisión> `; se añade a `PUBLISHED_CONTRACT_REVISIONS` y el sha256 de su `SHA256SUMS`
   a `frozen-revision.test.ts`; y se actualizan en
-  `open-format.html`, en los dos idiomas, la dirección del schema y la tabla de lo que lee cada
-  app (un test exige que la página nombre el schema de la última revisión).
+  `site/docs/pages/<idioma>/reference/workspace-file.html` la dirección del schema y la tabla de
+  lo que lee cada app (un test exige que la página nombre el schema de la última revisión).
 - **Licencia.** El schema, los ejemplos y los casos de conformidad van con Apache-2.0 (el
   `LICENSE` de cada revisión), no con la AGPL de las apps: es un contrato que un tercero copia.
 

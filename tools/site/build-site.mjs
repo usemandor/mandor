@@ -10,6 +10,7 @@ import { writeContract } from './contract-files.mjs';
 import { downloadsMarkup } from './downloads-markup.mjs';
 import { downloadsOf } from './downloads.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
+import { DOCS_URL, writeMoved } from './moved.mjs';
 import { slugsOfAll } from './page-list.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
 import { indexingOf, NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
@@ -92,6 +93,7 @@ async function writeLanguage({
         root: language.root,
         index: './',
         home: '',
+        docs: `${DOCS_URL}${language.folder}`,
         t: escapeWords(words[code]),
         downloads: downloadsMarkup(downloads, { words: words[code].downloads, lang: code }),
         latest: latestOf(downloads),
@@ -143,6 +145,7 @@ async function writeMissing({ siteDir, outDir, layout, words, languages }) {
         root,
         index: root,
         home: root,
+        docs: DOCS_URL,
         t: escapeWords(words[first.code]),
     };
     const place = {
@@ -165,8 +168,8 @@ async function writeSearchFiles({ outDir, languages, slugs }) {
 }
 
 /**
- * Writes the site into `outDir`: the pages of each language around the layout, the 404 page,
- * `robots.txt` and the sitemap, the shared files, the published revisions of the contract of the
+ * Writes the site into `outDir`: the pages of each language around the layout, those that lead to
+ * the documentation, the 404 page, `robots.txt` and the sitemap, the shared files, the published revisions of the contract of the
  * workspace file (its `schemas/` folder) and the icons of the apps.
  *
  * @param {{
@@ -204,6 +207,7 @@ export async function buildSite({
             language,
             slugs,
         });
+        await writeMoved({ outDir, language, words: words[language.code].moved });
     }
 
     await writeMissing({ siteDir, outDir, layout, words, languages });

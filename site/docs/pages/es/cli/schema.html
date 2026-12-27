@@ -1,0 +1,84 @@
+<!--
+title: mandor schema: el JSON Schema del archivo · Mandor Docs
+description: mandor schema imprime o escribe el JSON Schema del archivo de workspace de Mandor, para que tu editor lo revise mientras escribes.
+-->
+
+<h1>mandor schema</h1>
+
+<p class="lead">
+    Imprime el JSON Schema del archivo de workspace, para que tu editor lo revise mientras lo
+    escribes.
+</p>
+
+<h2 id="syntax">Sintaxis</h2>
+
+<pre><code class="language-bash">mandor schema [options]</code></pre>
+
+<h2 id="options">Opciones</h2>
+
+<table class="options" data-of="mandor schema">
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th>Valor</th>
+            <th>Por defecto</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--out &lt;file&gt;</code></td>
+            <td>Una ruta</td>
+            <td>La salida estándar</td>
+            <td>Lo escribe en ese archivo y crea su carpeta.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Interruptor</td>
+            <td>Apagado</td>
+            <td>Imprime la ayuda del comando, en inglés.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="examples">Ejemplos</h2>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor schema</code></pre>
+    <pre class="output">
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://usemandor.com/schemas/workspace/{{revision}}/workspace.schema.json",
+    "title": "Mandor workspace file",
+    "description": "A workspace of Mandor Request or Mandor Realtime in one file, as the apps export it and import it. A key this schema does not list is ignored by the apps, not refused. Rules about a value that a schema cannot say (the name of a doc, the url of a connection, the order of the waits of a retry) are checked by the apps and by \"mandor validate\". So is this one: the id of an environment, of a connection and of a GraphQL schema, and the name of a doc, are each unique in their list, without telling upper from lower case, because each names a file and a file system does not. A file that repeats one validates against this schema, and the apps refuse it, naming the value. Its patterns are regular expressions of ECMA-262 read with the u flag, as Ajv 8 and the editors read them; Draft 7 asks for ECMA-262 and not for the flag. The id of an entity takes letters of any script by their Unicode class (\\p{Ll} and the like), which a validator that reads patterns without the flag, or in another dialect of regular expression, has to translate.",
+    "oneOf": [
+        {
+            "type": "object",
+            "properties": {
+…</pre>
+</figure>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor schema --out editor/workspace.schema.json</code></pre>
+    <pre class="output wrap">
+Wrote the schema of the workspace file, contract {{revision}}, to editor/workspace.schema.json.</pre>
+</figure>
+
+<h2 id="editor">Usarlo en tu editor</h2>
+
+<p>Con la extensión YAML de Red Hat, como en VS Code, escribe esta primera línea en el archivo:</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema=./editor/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        Un schema revisa la forma del archivo, no todas las reglas: el nombre de un doc, la url de
+        una conexión y el orden de los reintentos los revisan <code>mandor validate</code> y las
+        apps.
+    </p>
+</aside>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p><a href="{{docs}}cli/validate.html">Revisa el archivo</a> antes de importarlo.</p>

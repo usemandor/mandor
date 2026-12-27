@@ -1,0 +1,616 @@
+<!--
+title: Enviar y probar por MCP · Mandor Docs
+description: Deja que un agente de IA envíe requests, corra colecciones y pruebe conexiones con Mandor: permisos, cada campo, respuestas reales y errores exactos.
+-->
+<h1>Enviar y probar</h1>
+<p class="lead">
+    Tres tools del servidor de Mandor permiten que un agente de IA envíe un request, corra una
+    colección o pruebe una conexión viva, y lea un veredicto confiable.
+</p>
+
+<h2 id="permissions">Primero, permítelo</h2>
+<p>
+    Un servidor iniciado sin permisos solo lee y edita archivos, y estas tres tools no aparecen.
+    <code>--permission</code> dice hasta dónde puede llegar el agente:
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Permiso</th>
+                <th>El agente puede</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code> (por defecto)</td>
+                <td>Leer y editar archivos. Nada va a la red.</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>
+                    Además, enviar requests, correr colecciones y probar conexiones, a la dirección
+                    escrita en cada elemento. No corre ningún script.
+                </td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>Además, correr los scripts de lo que envía, con sus tests.</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>
+                    Además, dar su valor a cada secreto, desde
+                    <code>MANDOR_VAR_&lt;NAME&gt;</code> en el entorno del servidor.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="example">
+    <pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+</figure>
+<aside class="warning">
+    <strong>Aviso</strong>
+    <p>
+        Con <code>test-secrets</code> el agente puede enviar un secreto a cualquier dirección que
+        escriba en un request. Dáselo solo a un agente en el que confías y con secretos de prueba.
+    </p>
+</aside>
+<p>
+    Cada ejemplo de esta página también corre desde una terminal con <code>mandor tool</code>, que
+    recibe la misma entrada y el mismo permiso. Las respuestas se muestran con formato, y los
+    mensajes del programa están en inglés.
+</p>
+
+<h2 id="send-request">send_request</h2>
+<p>
+    Envía un request de Mandor Request a la dirección que tiene escrita, corre sus scripts y
+    responde con estado, headers, body y tests. Úsalo para probar un request o leer su respuesta.
+    Para una carpeta o colección usa <code>run_collection</code>.
+</p>
+<!-- tool:send_request -->
+
+<h3 id="send-small">La llamada mínima</h3>
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8","environment":"Local"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8",
+  "name": "List orders",
+  "trail": ["Orders","List orders"],
+  "method": "GET",
+  "status": 200,
+  "durationMs": 149,
+  "tests": [
+    {"name":"answers 200","passed":true},
+    {"name":"lists orders","passed":true}
+  ],
+  "logs": [],
+  "error": null,
+  "verified": true,
+  "failure": null,
+  "contract": {"result":"undocumented"},
+  "scriptsSkipped": false,
+  "passed": true,
+  "skippedScripts": [],
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4010/orders",
+    "headers": [
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "headers": [
+      ["content-type","application/json"],
+      ["content-length","151"],
+      ["x-request-id","req_7f3a"],
+      ["Date","Sun, 27 Dec 2026 01:09:10 GMT"],
+      ["Connection","keep-alive"],
+      ["Keep-Alive","timeout=5"]
+    ],
+    "body": {
+      "text": "{\"orders\":[{\"id\":\"ord_1001\",\"customer\":\"Acme Co\",\"total\":129.9,\"status\":\"paid\"},{\"id\":\"ord_1002\",\"customer\":\"Globex\",\"total\":48.5,\"status\":\"pending\"}]}",
+      "bytes": 151,
+      "truncated": false
+    }
+  }
+}</code></pre>
+</figure>
+
+<h3 id="send-save">Guarda la respuesta como ejemplo</h3>
+<p>
+    Envía y guarda en un paso. <code>savedExample</code> dice si se guardó y si el body cumple el
+    schema escrito. En una terminal, la misma llamada es:
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor tool send_request '{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","environment":"Local","saveExample":{"name":"Created"}}' --permission test-secrets</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg",
+  "name": "Create order",
+  "trail": ["Orders","Create order"],
+  "method": "POST",
+  "status": 201,
+  "durationMs": 139,
+  "tests": [{"name":"creates the order","passed":true}],
+  "logs": [],
+  "error": null,
+  "verified": true,
+  "failure": null,
+  "contract": {"result":"undocumented"},
+  "scriptsSkipped": false,
+  "passed": true,
+  "skippedScripts": [],
+  "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4010/orders",
+    "headers": [
+      ["Authorization","[redacted]"],
+      ["content-type","application/json"],
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": {"text":"{\n  \"customer\": \"Initech\",\n  \"total\": 75\n}","bytes":42,"truncated":false}
+  },
+  "response": {
+    "status": 201,
+    "statusText": "Created",
+    "headers": [
+      ["content-type","application/json"],
+      ["content-length","68"],
+      ["x-request-id","req_7f3a"],
+      ["Date","Sun, 27 Dec 2026 01:09:11 GMT"],
+      ["Connection","keep-alive"],
+      ["Keep-Alive","timeout=5"]
+    ],
+    "body": {
+      "text": "{\"id\":\"ord_1003\",\"customer\":\"Initech\",\"total\":75,\"status\":\"pending\"}",
+      "bytes": 68,
+      "truncated": false
+    }
+  },
+  "savedExample": {
+    "saved": true,
+    "id": "e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg",
+    "hash": "6e66fd195f75c6b7",
+    "name": "Created",
+    "committed": true,
+    "contract": {"result":"matches"}
+  }
+}</code></pre>
+</figure>
+<p>
+    La respuesta no se guarda si no llegó, si no es texto, si pasa de 1 MB o si el request cambió
+    mientras tanto. <code>savedExample</code> dice entonces por qué.
+</p>
+
+<h3 id="send-answer">Qué devuelve</h3>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Campo</th>
+                <th>Qué dice</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>passed</code></td>
+                <td>Llegó una respuesta y ningún test falló.</td>
+            </tr>
+            <tr>
+                <td><code>verified</code></td>
+                <td>Corrió algún test. Si es <code>false</code>, nada comprobó la respuesta.</td>
+            </tr>
+            <tr>
+                <td><code>failure</code></td>
+                <td>
+                    <code>error</code>, <code>tests</code>, <code>status</code>,
+                    <code>graphql-errors</code>, <code>graphql-unread</code>,
+                    <code>contract</code> o <code>null</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>status</code>, <code>durationMs</code></td>
+                <td>Estado de la respuesta y tiempo, en milisegundos.</td>
+            </tr>
+            <tr>
+                <td><code>tests</code>, <code>logs</code></td>
+                <td>Cada test con <code>passed</code>, y lo que escribieron los scripts.</td>
+            </tr>
+            <tr>
+                <td><code>contract</code></td>
+                <td>
+                    La respuesta contra el ejemplo de su status, en el body y en el
+                    <code>Content-Type</code>: <code>matches</code>, <code>differs</code>,
+                    <code>undocumented</code>, <code>no-schema</code> o <code>unchecked</code>. En
+                    <code>send_request</code> no cambia <code>passed</code> ni
+                    <code>verified</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>request</code></td>
+                <td>Lo que se envió: método, URL, headers y body, con los secretos ocultos.</td>
+            </tr>
+            <tr>
+                <td><code>secretsWithheld</code></td>
+                <td>
+                    Secretos que salieron como <code>{{nombre}}</code> en vez de su valor, porque
+                    <code>variables</code> o un script movieron el destino.
+                    <code>secretsHint</code> dice qué hacer.
+                </td>
+            </tr>
+            <tr>
+                <td><code>skippedScripts</code></td>
+                <td>Scripts que no corrieron por falta de permiso.</td>
+            </tr>
+            <tr>
+                <td><code>response</code></td>
+                <td>
+                    Texto del estado, headers y body, cortado a 32 KB. Un body que no es texto o es
+                    muy grande lo dice en <code>omitted</code>.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="run-collection">run_collection</h2>
+<p>
+    Corre en orden una colección, carpeta o request, con sus scripts, y responde cada request sin su
+    body. Úsalo para comprobar de una vez una parte de la API y luego lee con
+    <code>send_request</code> el que te interese.
+</p>
+<!-- tool:run_collection -->
+<p>La misma corrida que <code>mandor run --strict</code>, con un id de pedido que no existe:</p>
+<figure class="example">
+    <figcaption><code>run_collection</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr",
+  "environment": "Local",
+  "strict": true,
+  "variables": {"orderId":"ord_9999"}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "passed": false,
+  "totals": {
+    "requests": 3,
+    "failed": 1,
+    "tests": 3,
+    "testsFailed": 0,
+    "unverified": 1,
+    "differs": 0
+  },
+  "durationMs": 204,
+  "stopped": null,
+  "unreadable": [],
+  "requests": [
+    {
+      "id": "e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8",
+      "name": "List orders",
+      "trail": ["Orders","List orders"],
+      "method": "GET",
+      "status": 200,
+      "durationMs": 128,
+      "tests": [
+        {"name":"answers 200","passed":true},
+        {"name":"lists orders","passed":true}
+      ],
+      "logs": [],
+      "error": null,
+      "verified": true,
+      "failure": null,
+      "contract": {"result":"undocumented"},
+      "scriptsSkipped": false,
+      "passed": true,
+      "skippedScripts": []
+    },
+    {
+      "id": "e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg",
+      "name": "Create order",
+      "trail": ["Orders","Create order"],
+      "method": "POST",
+      "status": 201,
+      "durationMs": 48,
+      "tests": [{"name":"creates the order","passed":true}],
+      "logs": [],
+      "error": null,
+      "verified": true,
+      "failure": null,
+      "contract": {"result":"matches","example":"Created"},
+      "scriptsSkipped": false,
+      "passed": true,
+      "skippedScripts": []
+    },
+    {
+      "id": "e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h",
+      "name": "Get order",
+      "trail": ["Orders","Get order"],
+      "method": "GET",
+      "status": 404,
+      "durationMs": 10,
+      "tests": [],
+      "logs": [],
+      "error": null,
+      "verified": false,
+      "failure": "status",
+      "contract": {"result":"undocumented"},
+      "scriptsSkipped": false,
+      "passed": false,
+      "skippedScripts": []
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="test-connection">test_connection</h2>
+<p>
+    Abre una conexión guardada de Mandor Realtime, envía mensajes guardados en orden, escucha y
+    cierra. Úsalo para comprobar que un servidor responde lo que esperas por WebSocket, Socket.IO o
+    GraphQL.
+</p>
+<!-- tool:test_connection -->
+
+<h3 id="connection-small">La llamada mínima</h3>
+<p>Abre y cierra: comprueba que el servidor acepta la conexión.</p>
+<figure class="example">
+    <figcaption><code>test_connection</code></figcaption>
+    <pre><code class="language-json">{"id":"fszc6y1tg7za/zbxbyn24aven","environment":"Local"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "passed": true,
+  "verified": false,
+  "failure": null,
+  "tests": [],
+  "opened": true,
+  "url": "ws://127.0.0.1:4011",
+  "ended": "settled",
+  "environment": "Local",
+  "sent": [],
+  "frames": [],
+  "skippedScripts": ["onMessage"],
+  "durationMs": 36
+}</code></pre>
+</figure>
+
+<h3 id="connection-real">Envía y espera las respuestas</h3>
+<p>
+    Envía el mensaje guardado <code>Subscribe</code> y espera dos mensajes. La conexión tiene un
+    test en cada mensaje entrante.
+</p>
+<figure class="example">
+    <figcaption><code>test_connection</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "fszc6y1tg7za/zbxbyn24aven",
+  "environment": "Local",
+  "send": ["fszc6y1tg7za/tbcjz6yjvjc1/6xv56y2cfbvz"],
+  "waitFor": {"messages":2},
+  "timeoutMs": 5000
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "passed": true,
+  "verified": true,
+  "failure": null,
+  "tests": [{"event":"onMessage","name":"announces the order","passed":true}],
+  "opened": true,
+  "url": "ws://127.0.0.1:4011",
+  "ended": "condition",
+  "environment": "Local",
+  "sent": [{"id":"fszc6y1tg7za/tbcjz6yjvjc1/6xv56y2cfbvz","name":"Subscribe"}],
+  "frames": [
+    {
+      "direction": "out",
+      "origin": "Subscribe",
+      "data": "{\n  \"type\": \"subscribe\",\n  \"channel\": \"orders\"\n}",
+      "ms": 65
+    },
+    {
+      "direction": "in",
+      "data": "{\"type\":\"subscribed\",\"channel\":\"orders\"}",
+      "ms": 67
+    },
+    {
+      "direction": "in",
+      "data": "{\"type\":\"order.created\",\"orderId\":\"ord_1003\"}",
+      "ms": 68
+    }
+  ],
+  "scriptNotes": [
+    {
+      "connectionId": "zbxbyn24aven",
+      "event": "onMessage",
+      "at": 1798333756777,
+      "logs": [],
+      "skipped": [],
+      "dropped": 0,
+      "switchedOff": 0,
+      "variables": [],
+      "withheld": []
+    }
+  ],
+  "durationMs": 181
+}</code></pre>
+</figure>
+<p>
+    <code>ended</code> dice por qué paró: <code>settled</code> (lo enviado tuvo su respuesta; sin
+    nada enviado, apenas abrió o, con un script <code>onMessage</code>, cuando pasan 2 s sin que
+    llegue nada), <code>condition</code> (se cumplió <code>waitFor</code>), <code>closed</code>,
+    <code>timeout</code>, <code>cancelled</code>, <code>max-messages</code> (100 frames) o
+    <code>max-bytes</code> (64 KB). <code>failure</code> es <code>error</code>, <code>send</code>,
+    <code>ack</code>, <code>tests</code>, <code>wait</code> o <code>null</code>.
+</p>
+
+<h2 id="verdict">Lee el veredicto</h2>
+<p>
+    <strong>Que pase no es una prueba.</strong> Lee también <code>verified</code>. Aquí el mismo
+    request corre solo con <code>send</code>: su test no corrió, el servidor lo rechazó y aun así
+    dice <code>passed</code>.
+</p>
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","environment":"Local"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg",
+  "name": "Create order",
+  "trail": ["Orders","Create order"],
+  "method": "POST",
+  "status": 401,
+  "durationMs": 39,
+  "tests": [],
+  "logs": [],
+  "error": null,
+  "verified": false,
+  "failure": null,
+  "contract": {"result":"undocumented"},
+  "scriptsSkipped": false,
+  "passed": true,
+  "skippedScripts": [
+    {
+      "name": "Create order",
+      "level": "request",
+      "event": "onResponse",
+      "bytes": 102
+    }
+  ],
+  "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4010/orders",
+    "headers": [
+      ["Authorization","Bearer {{token}}"],
+      ["content-type","application/json"],
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": {"text":"{\n  \"customer\": \"Initech\",\n  \"total\": 75\n}","bytes":42,"truncated":false}
+  },
+  "response": {
+    "status": 401,
+    "statusText": "Unauthorized",
+    "headers": [
+      ["content-type","application/json"],
+      ["content-length","24"],
+      ["x-request-id","req_7f3a"],
+      ["Date","Sun, 27 Dec 2026 01:09:13 GMT"],
+      ["Connection","keep-alive"],
+      ["Keep-Alive","timeout=5"]
+    ],
+    "body": {"text":"{\"error\":\"unauthorized\"}","bytes":24,"truncated":false}
+  }
+}</code></pre>
+</figure>
+<p>
+    Si <code>verified</code> es <code>false</code>, juzga tú el <code>status</code> y el body, o
+    pide <code>strict</code> a <code>run_collection</code>.
+</p>
+
+<h2 id="errors">Errores</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code>error: send_request needs --allow-execute: add it to this command.</code>
+                </td>
+                <td>
+                    En <code>mandor tool</code>, agrega <code>--permission send</code> o uno mayor.
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "e7a7w4vx403y/kkr115sdk5kr" is a folder: run_collection runs what it
+                        holds.</code
+                    >
+                </td>
+                <td>Usa <code>run_collection</code> o el id de un request.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: No request has the id "e7a7w4vx403y/kkr115sdk5kr/nope12345678".
+                        list_items gives the ids there are.</code
+                    >
+                </td>
+                <td>Toma el id de <code>list_items</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>error: No environment is named "Prod". The workspace has: Local.</code>
+                </td>
+                <td>Usa uno de los nombres que lista.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "Orders live" is a workspace of Mandor Realtime: its messages go
+                        over a connection. Send them with test_connection, which takes the
+                        connection and their ids.</code
+                    >
+                </td>
+                <td>Usa <code>test_connection</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: "waitFor.event" counts the events of Socket.IO, and this connection
+                        is websocket: wait for a number of "messages".</code
+                    >
+                </td>
+                <td>Usa <code>waitFor.messages</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: No connection has the id "fszc6y1tg7za/nope". list_connections gives
+                        their ids.</code
+                    >
+                </td>
+                <td>Toma el id de <code>list_connections</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: No saved item has the id "fszc6y1tg7za/tbcjz6yjvjc1/nope".
+                        list_items gives the ids there are.</code
+                    >
+                </td>
+                <td>Toma los ids de <code>send</code> de <code>list_items</code>.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: Input validation error: Invalid arguments for tool test_connection:
+                        Unknown field "timeout". Did you mean "timeoutMs"?</code
+                    >
+                </td>
+                <td>Revisa cómo se escribe: el campo es <code>timeoutMs</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        Escribe cada campo exactamente como lo nombra la tabla: el entorno va en
+        <code>environment</code>, no en <code>env</code>.
+    </p>
+</aside>
+
+<h2 id="next">Siguiente paso</h2>
+<p>Corre la misma colección en tu pipeline con <a href="{{docs}}cli/run.html">mandor run</a>.</p>

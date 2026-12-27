@@ -1,0 +1,229 @@
+<!--
+title: Connect Mandor to your AI agent (MCP) · Mandor Docs
+description: Add the Mandor MCP server to Claude Code, Claude Desktop, Cursor, VS Code, Codex or any MCP client, with the exact command or file of each one.
+-->
+
+<h1>Install</h1>
+
+<p class="lead">
+    Your agent starts the server itself: you add it once, with the permission you want to give it.
+</p>
+
+<p>
+    You need Node.js 22.19 or later. <code>npx</code> downloads <code>@usemandor/cli</code> the
+    first time. The examples give the permission <code>test</code>; write the one you want instead.
+</p>
+
+<h2 id="claude-code-plugin">Claude Code, with the plugin</h2>
+
+<p>
+    The plugin brings the server and the <a href="{{docs}}mcp/skill.html">skill</a>. Inside Claude
+    Code:
+</p>
+
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+
+<p>
+    It asks what the agent may do; change it later with
+    <code>/plugin configure mandor@usemandor</code>. Or from a terminal, with the permission already
+    chosen:
+</p>
+
+<pre><code class="language-bash">claude plugin install mandor --marketplace usemandor/mandor --config permission=test</code></pre>
+
+<p>With Claude Code older than 2.1.275, add the marketplace first:</p>
+
+<pre><code class="language-bash">claude plugin marketplace add usemandor/mandor
+claude plugin install mandor@usemandor</code></pre>
+
+<h2 id="claude-code">Claude Code, without the plugin</h2>
+
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<p>
+    It is added for the current project. <code>--scope user</code> before <code>--</code> adds it to
+    all your projects, and <code>--scope project</code> writes it in <code>.mcp.json</code> for your
+    team. <code>claude mcp list</code> says whether it connects.
+</p>
+
+<h2 id="claude-desktop">Claude Desktop</h2>
+
+<p>
+    In Settings, open <strong>Developer</strong> and choose <strong>Edit Config</strong>. The file
+    is <code>claude_desktop_config.json</code>:
+</p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>System</th>
+                <th>File</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>macOS</td>
+                <td>
+                    <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>
+                </td>
+            </tr>
+            <tr>
+                <td>Windows</td>
+                <td><code>%APPDATA%\Claude\claude_desktop_config.json</code></td>
+            </tr>
+            <tr>
+                <td>Linux</td>
+                <td><code>~/.config/Claude/claude_desktop_config.json</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@usemandor/cli",
+                "mcp",
+                "--permission",
+                "test"
+            ]
+        }
+    }
+}</code></pre>
+
+<p>Quit Claude Desktop completely and open it again.</p>
+
+<h2 id="cursor">Cursor</h2>
+
+<p>
+    Write it in <code>.cursor/mcp.json</code> for one project, or in
+    <code>~/.cursor/mcp.json</code> for all of them:
+</p>
+
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@usemandor/cli",
+                "mcp",
+                "--permission",
+                "test"
+            ]
+        }
+    }
+}</code></pre>
+
+<h2 id="vscode">VS Code</h2>
+
+<p>In the workspace, a <code>.mcp.json</code> file at its root:</p>
+
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@usemandor/cli",
+                "mcp",
+                "--permission",
+                "test"
+            ]
+        }
+    }
+}</code></pre>
+
+<p>
+    The older <code>.vscode/mcp.json</code> still works with <code>servers</code> as its top key; VS
+    Code announces its removal for February 2027.
+</p>
+
+<pre><code class="language-json">{
+    "servers": {
+        "mandor": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@usemandor/cli",
+                "mcp",
+                "--permission",
+                "test"
+            ]
+        }
+    }
+}</code></pre>
+
+<h2 id="codex">Codex</h2>
+
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<p>Or write it in <code>~/.codex/config.toml</code>:</p>
+
+<pre><code class="language-yaml">[mcp_servers.mandor]
+command = "npx"
+args = ["-y", "@usemandor/cli", "mcp", "--permission", "test"]</code></pre>
+
+<h2 id="other">Any other client</h2>
+
+<p>
+    Any client that starts an MCP server over stdio works: the command is <code>npx</code> and its
+    arguments are <code>-y</code>, <code>@usemandor/cli</code>, <code>mcp</code>,
+    <code>--permission</code> and the value.
+</p>
+
+<p>
+    <a href="{{docs}}cli/mcp.html"><code>mandor mcp</code></a> lists its flags, such as
+    <code>--origin</code> to serve one origin only, and <code>--app request</code> or
+    <code>--app realtime</code> to offer the tools of one app only, which spares the agent the rest.
+</p>
+
+<h2 id="check">Check it works</h2>
+
+<p>Ask the agent: “List my Mandor workspaces”. It calls <code>list_workspaces</code>.</p>
+
+<figure class="example">
+    <figcaption><code>list_workspaces</code></figcaption>
+    <pre><code class="language-json">{}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "workspaces": [
+    {
+      "id": "e7a7w4vx403y",
+      "hash": "7749d6afea47b8e8",
+      "name": "Payments",
+      "app": "request",
+      "origin": "Local"
+    },
+    {
+      "id": "fszc6y1tg7za",
+      "hash": "ff91834974bbdb2a",
+      "name": "Orders live",
+      "app": "realtime",
+      "origin": "Local"
+    }
+  ]
+}</code></pre>
+</figure>
+
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        On a machine where Mandor never ran there is no origin yet, and the server says so:
+        <code>mandor mcp: no origin on this machine yet; open Mandor once to serve it.</code> Open
+        Mandor once, or serve a folder with <code>--repo</code>.
+    </p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    <a href="{{docs}}mcp/permissions.html">Choose the permission</a>, or go straight to a
+    <a href="{{docs}}mcp/first-http-project.html">first project</a>.
+</p>

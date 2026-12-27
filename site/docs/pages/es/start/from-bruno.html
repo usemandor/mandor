@@ -1,0 +1,99 @@
+<!--
+title: Pasar desde Bruno · Docs de Mandor
+description: Trae la carpeta de una colección de Bruno a Mandor Request: qué pasa desde archivos .bru u OpenCollection y qué revisar después.
+-->
+<h1>Pasar desde Bruno</h1>
+<p class="lead">Una colección de Bruno es una carpeta: trae la carpeta, sin exportar nada.</p>
+
+<h2 id="brings">Qué pasa</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Tienes</th>
+            <th>En Mandor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>La carpeta de una colección</td>
+            <td>Una colección, con sus carpetas y requests</td>
+        </tr>
+        <tr>
+            <td>Un entorno</td>
+            <td>Un entorno</td>
+        </tr>
+        <tr>
+            <td>Variables secretas</td>
+            <td>La variable, sin valor</td>
+        </tr>
+        <tr>
+            <td>Scripts y tests</td>
+            <td>Scripts del request, sin aprobar</td>
+        </tr>
+        <tr>
+            <td>Requests de WebSocket</td>
+            <td>Conexiones, en un workspace nuevo de Mandor Realtime</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="app">En la app</h2>
+
+<ol class="steps">
+    <li>Busca la carpeta de la colección: la que tiene bruno.json u opencollection.yml.</li>
+    <li>En la barra lateral, elige <strong>Importar un documento</strong>.</li>
+    <li>Suelta los archivos o la carpeta en el diálogo, o usa <strong>Elegir carpeta</strong>.</li>
+    <li>
+        Desmarca lo que no quieras y elige <strong>Importar</strong>. Lo que no se pudo leer queda
+        en <strong>Sin importar</strong>.
+    </li>
+</ol>
+
+<p>
+    <strong>Importar un documento</strong>, en la barra lateral, trae colecciones al workspace
+    abierto. <strong>Importar</strong>, en la página <strong>Workspaces</strong>, crea un workspace
+    nuevo.
+</p>
+
+<h2 id="cli">Desde la línea de comandos</h2>
+
+<p>
+    <code>mandor import</code> hace lo mismo sin la ventana. El workspace debe existir. Mira
+    <a href="{{docs}}cli/import.html">mandor import</a>.
+</p>
+
+<pre><code class="language-bash">mandor import bruno-orders --workspace Shop</code></pre>
+
+<pre class="output"><code>Imported "Orders" (Bruno) into Shop (Request) · Local
+  5 added · 0 updated · 0 removed</code></pre>
+
+<h2 id="after">Después de importar</h2>
+
+<ul>
+    <li>
+        Los <strong>valores secretos</strong> no entran. Complétalos en la ventana
+        <strong>Entornos</strong> y márcalos con <strong>Variable secreta</strong>.
+    </li>
+    <li>
+        Los scripts llegan sin aprobar y usan los objetos de la otra app. En el editor,
+        <strong>Convertir a mandor.</strong> (<kbd>Ctrl</kbd>+<kbd>.</kbd>, <kbd>Cmd</kbd>+<kbd
+            >.</kbd
+        >
+        en macOS) los reescribe; después apruébalos. Mira
+        <a href="{{docs}}apps/scripts.html#import">Scripts de otras apps</a>.
+    </li>
+    <li>
+        Los archivos de un formulario o de un body binario no vienen. Cópialos a la carpeta del
+        origen: mira <a href="{{docs}}request/params-headers-body.html#body">Body</a>.
+    </li>
+</ul>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Si importas los mismos archivos otra vez, Mandor ofrece
+    <strong>Actualizar y conservar lo editado</strong>, <strong>Reemplazar todo</strong> o
+    <strong>Importar como copia</strong>. Mira
+    <a href="{{docs}}apps/import.html#again">Importar lo que ya está</a>.
+</p>

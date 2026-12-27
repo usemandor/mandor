@@ -1,0 +1,257 @@
+<!--
+title: Orígenes, sincronización y conflictos · Docs de Mandor
+description: Guarda tus workspaces en tu equipo o compártelos con una URL. Cómo funciona la sincronización, cuándo corre y cómo resolver un conflicto.
+-->
+<h1>Orígenes, sincronización y conflictos</h1>
+<p class="lead">
+    Un <strong>origen</strong> es donde vive tu trabajo. <strong>Local</strong> se queda en tu
+    equipo. Cualquier otro origen mantiene tus workspaces al día con una URL que le das, para
+    compartirlos con un equipo.
+</p>
+
+<h2 id="add">Añadir un origen</h2>
+
+<ol class="steps">
+    <li>
+        Pulsa el botón con el nombre del origen, arriba en la ventana, y elige
+        <strong>Administrar orígenes</strong>.
+    </li>
+    <li>Pulsa <strong>Añadir origen</strong>.</li>
+    <li>
+        Escribe un <strong>Nombre</strong> y la <strong>URL</strong>, y pulsa
+        <strong>Añadir</strong>.
+    </li>
+    <li>En su fila, pulsa <strong>Abrir</strong>. Desde ahí trabajas en él.</li>
+</ol>
+
+<p>
+    La URL es la de un espacio privado que guarda archivos, como uno de GitHub, GitLab o un servidor
+    propio. Puede estar vacío o ser uno que Mandor ya usa.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>URL</th>
+            <th>Ejemplo</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>HTTPS</td>
+            <td><code>https://example.com/team/apis</code></td>
+        </tr>
+        <tr>
+            <td>SSH</td>
+            <td>
+                <code>user@example.com:team/apis</code> o
+                <code>ssh://user@example.com/team/apis</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Carpeta</td>
+            <td><code>file:///srv/team-apis</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<ul>
+    <li>
+        Mandor usa el inicio de sesión que tu sistema ya tiene. Cuando hace falta, lo pide tu
+        sistema, solo al añadir el origen, al abrirlo por primera vez o al comprobar la conexión.
+    </li>
+    <li>
+        Un token escrito dentro de la URL se guarda en el llavero de tu sistema, no en los archivos.
+    </li>
+</ul>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-es-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="La página Orígenes con el origen Local"
+        />
+    </picture>
+    <figcaption>Local siempre está.</figcaption>
+</figure>
+
+<h2 id="sync">Qué se sincroniza y cuándo</h2>
+
+<p>Sincronizar trae los cambios de los demás y envía los tuyos. Corre solo:</p>
+
+<ul>
+    <li>al abrir el origen,</li>
+    <li>después de cada cambio que haces,</li>
+    <li>cada minuto mientras puedes ver la ventana,</li>
+    <li>al volver a la ventana.</li>
+</ul>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Se sincroniza</th>
+            <th>Se queda en tu equipo</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Workspaces: colecciones, entornos, docs y conexiones</td>
+            <td>Valores de las variables secretas</td>
+        </tr>
+        <tr>
+            <td>Globales</td>
+            <td>Historial y cookies</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td>Pestañas abiertas y configuración</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td>Valores que fijan los scripts</td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Barra de estado</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Sincronizando…</strong></td>
+            <td>Está ocurriendo ahora.</td>
+        </tr>
+        <tr>
+            <td><strong>No se pudo sincronizar</strong></td>
+            <td>
+                No hubo respuesta. Mandor vuelve a intentarlo solo, esperando cada vez más, hasta un
+                minuto.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Hay conflictos</strong></td>
+            <td>Algo espera tu respuesta.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Sin conexión sigues trabajando. Tus cambios salen cuando la URL vuelve a responder.</p>
+
+<h2 id="conflicts">Resolver un conflicto</h2>
+
+<p>
+    Los cambios en cosas distintas se combinan solos. Cuando tú y otra persona cambian el mismo
+    valor, Mandor te pregunta cuál se queda.
+</p>
+
+<ol class="steps">
+    <li>
+        Pulsa <strong>Resolver</strong> en el aviso, o <strong>Resolver conflicto</strong> en el
+        menú del elemento marcado.
+    </li>
+    <li>
+        En la pestaña <strong>Conflictos</strong>, cada diferencia muestra <strong>Lo mío</strong> y
+        <strong>Lo entrante</strong>. Marca las líneas que se quedan.
+    </li>
+    <li>Revisa <strong>Resultado</strong> y pulsa <strong>Resolver</strong>.</li>
+</ol>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-es-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="La pestaña Conflictos con dos URL del request List orders"
+        />
+    </picture>
+    <figcaption>Cada diferencia es una pregunta.</figcaption>
+</figure>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Botón</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Marcar todo lo mío</strong> / <strong>Marcar todo lo entrante</strong></td>
+            <td>Marca un lado entero.</td>
+        </tr>
+        <tr>
+            <td><strong>Quedarme con lo mío</strong></td>
+            <td>Cierra el conflicto con tu versión.</td>
+        </tr>
+        <tr>
+            <td><strong>Anterior</strong> / <strong>Siguiente</strong></td>
+            <td>Pasa de una diferencia a otra.</td>
+        </tr>
+        <tr>
+            <td><strong>Cerrar sin resolver</strong></td>
+            <td>Lo deja esperando. Lo que marcaste se pierde.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="manage">Administrar un origen</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Línea</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Renombrar</strong></td>
+            <td>Cambia el nombre que se ve aquí.</td>
+        </tr>
+        <tr>
+            <td><strong>Comprobar conexión</strong></td>
+            <td>Vuelve a preguntar a la URL, y te hace iniciar sesión si lo pide.</td>
+        </tr>
+        <tr>
+            <td><strong>Vaciar</strong></td>
+            <td>
+                Quita todos sus workspaces. El origen se queda en la lista. No se puede deshacer.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Quitar de la lista</strong></td>
+            <td>Lo saca de la lista y borra su copia en este equipo.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p><strong>Local</strong> solo tiene <strong>Vaciar</strong>.</p>
+
+<aside class="warning">
+    <strong>Aviso</strong>
+    <p>Vaciar un origen compartido quita sus workspaces para todos cuando se sincroniza.</p>
+</aside>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Organiza el trabajo dentro de un workspace con
+    <a href="{{docs}}apps/collections.html">colecciones y carpetas</a>.
+</p>

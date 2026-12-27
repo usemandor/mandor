@@ -1,0 +1,324 @@
+<!--
+title: Reports and exit codes of mandor run · Mandor Docs
+description: The terminal report, the fields of the JSON, the JUnit file and the exit codes of mandor run, so a person and a pipeline read the same result.
+-->
+<h1>Reports and exit codes of mandor run</h1>
+<p class="lead">
+    One run, told three ways: a report for a person, a JSON document for a program and a JUnit file
+    for your CI service. The exit code says whether to go on.
+</p>
+
+<h2 id="terminal">The report in the terminal</h2>
+<p>
+    It is drawn live in a terminal and printed plain in a pipe or in CI. Each request has one line
+    with its mark, method, place in the collection, status and time, and its tests below.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mark</th>
+                <th>Meaning</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>✓</strong></td>
+                <td>The request passed and a test checked it.</td>
+            </tr>
+            <tr>
+                <td><strong>✗</strong></td>
+                <td>It failed: a test, no answer, or a rule of <code>--strict</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>○</strong></td>
+                <td>It answered, but no test checked it. It passes and counts as not verified.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    After the requests come the failures again, the totals and the verdict. Set
+    <code>NO_COLOR</code> to turn colors off.
+</p>
+
+<h2 id="json">The JSON document</h2>
+<p><code>--json</code> prints the run on standard output instead of the report.</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders/Create order" --env Local --var token=demo-token --json</code></pre>
+    <pre class="output"><code class="language-json">{
+  "reportVersion": 1,
+  "steps": [
+    {
+      "id": "e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg",
+      "name": "Create order",
+      "trail": [
+        "Orders",
+        "Create order"
+      ],
+      "method": "POST",
+      "status": 201,
+      "durationMs": 188,
+      "tests": [
+        {
+          "name": "creates the order",
+          "passed": true
+        }
+      ],
+      "logs": [],
+      "error": null,
+      "verified": true,
+      "failure": null,
+      "contract": {
+        "result": "matches",
+        "example": "Created"
+      },
+      "scriptsSkipped": false,
+      "passed": true
+    }
+  ],
+  "unreadable": [],
+  "totals": {
+    "requests": 1,
+    "failed": 0,
+    "tests": 1,
+    "testsFailed": 0,
+    "unverified": 0,
+    "differs": 0
+  },
+  "durationMs": 221,
+  "stopped": null,
+  "passed": true
+}</code></pre>
+</figure>
+
+<h3 id="json-run">Fields of the run</h3>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>What it says</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>reportVersion</code></td>
+                <td>
+                    Version of the document. A field added keeps it; a field removed or changed in
+                    meaning raises it.
+                </td>
+            </tr>
+            <tr>
+                <td><code>steps</code></td>
+                <td>One entry per request, in the order they ran.</td>
+            </tr>
+            <tr>
+                <td><code>unreadable</code></td>
+                <td>
+                    Files under the address that could not be read, each with <code>id</code>,
+                    <code>name</code> and <code>message</code>. The run cannot pass with one.
+                </td>
+            </tr>
+            <tr>
+                <td><code>totals</code></td>
+                <td>
+                    <code>requests</code>, <code>failed</code>, <code>tests</code>,
+                    <code>testsFailed</code>, <code>unverified</code> and <code>differs</code>: the
+                    requests whose answer differs from their example.
+                </td>
+            </tr>
+            <tr>
+                <td><code>durationMs</code></td>
+                <td>The whole run, in milliseconds.</td>
+            </tr>
+            <tr>
+                <td><code>stopped</code></td>
+                <td>
+                    <code>bail</code> or <code>cancelled</code> when the run ended early; otherwise
+                    <code>null</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>passed</code></td>
+                <td>Every request ran and passed, and no file was left unread.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h3 id="json-step">Fields of a step</h3>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>What it says</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>id</code></td>
+                <td>Its id, as <code>mandor ls</code> prints it; <code>--id</code> takes it.</td>
+            </tr>
+            <tr>
+                <td><code>name</code>, <code>trail</code></td>
+                <td>Its name, and the names from the collection down to it.</td>
+            </tr>
+            <tr>
+                <td><code>method</code></td>
+                <td>Its method, or <code>null</code> when the tree shows none.</td>
+            </tr>
+            <tr>
+                <td><code>status</code></td>
+                <td>The status of the answer, or <code>null</code> when none came.</td>
+            </tr>
+            <tr>
+                <td><code>durationMs</code></td>
+                <td>From its first script to the last, in milliseconds.</td>
+            </tr>
+            <tr>
+                <td><code>tests</code></td>
+                <td>
+                    Each with <code>name</code>, <code>passed</code> and, when it failed,
+                    <code>message</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>logs</code></td>
+                <td>What its scripts wrote to the console, in order.</td>
+            </tr>
+            <tr>
+                <td><code>error</code></td>
+                <td>
+                    <code>code</code> and <code>message</code> when no answer came or a script
+                    failed; otherwise <code>null</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>verified</code></td>
+                <td>Whether a test of it ran.</td>
+            </tr>
+            <tr>
+                <td><code>failure</code></td>
+                <td>
+                    Why it did not pass: <code>error</code>, <code>tests</code>,
+                    <code>status</code>, <code>graphql-errors</code>, <code>graphql-unread</code> or
+                    <code>contract</code>. <code>null</code> when it passed.
+                </td>
+            </tr>
+            <tr>
+                <td><code>contract</code></td>
+                <td>
+                    How the answer stands against the examples of the request.
+                    <code>result</code> is <code>matches</code>, <code>differs</code>,
+                    <code>undocumented</code> (no example of that status), <code>no-schema</code> or
+                    <code>unchecked</code>. <code>example</code> names the one compared,
+                    <code>differences</code> lists <code>field</code>, <code>expected</code> and
+                    <code>got</code>, and <code>undocumentedFields</code> and
+                    <code>missingHeaders</code> say what came without being written and what was
+                    written and did not come.
+                </td>
+            </tr>
+            <tr>
+                <td><code>operationName</code></td>
+                <td>Only for GraphQL: the operation that ran.</td>
+            </tr>
+            <tr>
+                <td><code>scriptsSkipped</code></td>
+                <td>The run sent it without scripts.</td>
+            </tr>
+            <tr>
+                <td><code>passed</code></td>
+                <td>It has no failure.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="files">Files for CI</h2>
+<p>
+    <code>--out</code> writes <code>mandor-results.json</code>, the same document as
+    <code>--json</code>, and <code>mandor-junit.xml</code>. <code>--reporter</code> writes only one
+    of them. The terminal still shows the report.
+</p>
+<figure class="example">
+    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --var token=demo-token --out reports --reporter junit</code></pre>
+    <pre class="output"><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;testsuites name="mandor" tests="6" failures="0" errors="0" time="0.170"&gt;
+  &lt;testsuite name="Orders › List orders" tests="3" failures="0" errors="0" time="0.123"&gt;
+    &lt;properties&gt;
+      &lt;property name="verified" value="true"/&gt;
+      &lt;property name="scriptsSkipped" value="false"/&gt;
+    &lt;/properties&gt;
+    &lt;testcase name="List orders" classname="Orders › List orders" time="0.123"/&gt;
+    &lt;testcase name="answers 200" classname="Orders › List orders" time="0.000"/&gt;
+    &lt;testcase name="lists orders" classname="Orders › List orders" time="0.000"/&gt;
+  &lt;/testsuite&gt;
+  &lt;testsuite name="Orders › Create order" tests="2" failures="0" errors="0" time="0.022"&gt;
+    &lt;properties&gt;
+      &lt;property name="verified" value="true"/&gt;
+      &lt;property name="scriptsSkipped" value="false"/&gt;
+    &lt;/properties&gt;
+    &lt;testcase name="Create order" classname="Orders › Create order" time="0.022"/&gt;
+    &lt;testcase name="creates the order" classname="Orders › Create order" time="0.000"/&gt;
+  &lt;/testsuite&gt;
+  &lt;testsuite name="Orders › Get order" tests="1" failures="0" errors="0" time="0.008"&gt;
+    &lt;properties&gt;
+      &lt;property name="verified" value="false"/&gt;
+      &lt;property name="scriptsSkipped" value="false"/&gt;
+    &lt;/properties&gt;
+    &lt;testcase name="Get order" classname="Orders › Get order" time="0.008"/&gt;
+    &lt;system-out&gt;not verified: no test ran
+&lt;/system-out&gt;
+  &lt;/testsuite&gt;
+&lt;/testsuites&gt;</code></pre>
+</figure>
+<p>
+    Each request is one suite, with one case for the request and one per test. A request no test
+    checked says <em>not verified</em>.
+</p>
+
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>When</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>0</code></td>
+                <td>
+                    Every request answered and every test passed. A request no test checked passes
+                    and is counted as not verified.
+                </td>
+            </tr>
+            <tr>
+                <td><code>1</code></td>
+                <td>
+                    A request or a test failed, or a file under the address could not be read. With
+                    <code>--strict</code>, also its extra rules.
+                </td>
+            </tr>
+            <tr>
+                <td><code>2</code></td>
+                <td>
+                    The command is wrong, or the address matches nothing, more than one thing, or
+                    nothing a run sends.
+                </td>
+            </tr>
+            <tr>
+                <td><code>130</code></td>
+                <td>Cut with Ctrl+C, a SIGTERM or a closed terminal.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Next step</h2>
+<p>
+    <a href="{{docs}}mcp/send-and-test.html">Let an AI agent send and test with the same rules.</a>
+</p>

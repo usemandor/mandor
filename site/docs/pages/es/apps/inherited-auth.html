@@ -1,0 +1,159 @@
+<!--
+title: Auth heredada · Docs de Mandor
+description: Define la auth una vez en un workspace, colección o carpeta y que todos los requests de abajo la usen. Qué nivel gana y cómo dejar un request sin auth.
+-->
+<h1>Auth heredada</h1>
+<p class="lead">
+    Define la auth una vez, arriba, y todo lo de abajo la usa. Cada request o conexión solo dice
+    <strong>Heredar</strong>, así cambiar un token o un tipo es una sola edición.
+</p>
+
+<h2 id="levels">Dónde se define</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Nivel</th>
+            <th>Cómo abrirlo</th>
+            <th>App</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Workspace</td>
+            <td>
+                <strong>Administrar workspaces</strong>, luego
+                <strong>Opciones del workspace</strong> y <strong>Autenticación</strong>.
+            </td>
+            <td>Las dos</td>
+        </tr>
+        <tr>
+            <td>Colección o carpeta</td>
+            <td><strong>Opciones de la fila</strong> en su fila, luego <strong>Auth</strong>.</td>
+            <td>Request</td>
+        </tr>
+        <tr>
+            <td>Request</td>
+            <td>Su pestaña <strong>Auth</strong>.</td>
+            <td>Request</td>
+        </tr>
+        <tr>
+            <td>Conexión</td>
+            <td>Sus ajustes de auth.</td>
+            <td>Realtime</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="rule">Cuál se aplica</h2>
+
+<p>
+    Mandor empieza en el request o la conexión y sube hasta que un nivel dice algo distinto de
+    <strong>Heredar</strong>: primero las carpetas, la más honda antes que las demás, luego la
+    colección y después el workspace.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>En un nivel eliges</th>
+            <th>Qué pasa</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Heredar</strong></td>
+            <td>Decide el nivel de arriba.</td>
+        </tr>
+        <tr>
+            <td><strong>Ninguna</strong></td>
+            <td>No se añade nada, y nada de arriba se aplica.</td>
+        </tr>
+        <tr>
+            <td>Un tipo</td>
+            <td>Se aplica aquí y abajo.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Si ningún nivel define una, el request sale sin credenciales.</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-es-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="La pestaña Auth del request List orders: Heredar, y el texto Usa Bearer de Orders"
+        />
+    </picture>
+    <figcaption>La pestaña dice qué nivel da la auth.</figcaption>
+</figure>
+
+<h2 id="types">Tipos</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Tipo</th>
+            <th>Request</th>
+            <th>Realtime</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Basic</strong></td>
+            <td>Sí</td>
+            <td>Sí</td>
+        </tr>
+        <tr>
+            <td><strong>Bearer</strong></td>
+            <td>Sí</td>
+            <td>Sí</td>
+        </tr>
+        <tr>
+            <td><strong>API key</strong></td>
+            <td>Header, query o cookie</td>
+            <td>Header, query o subprotocolo</td>
+        </tr>
+        <tr>
+            <td><strong>OAuth2 credenciales de cliente</strong></td>
+            <td>Sí</td>
+            <td>Sí</td>
+        </tr>
+        <tr>
+            <td><strong>OAuth2 código con PKCE</strong></td>
+            <td>Sí</td>
+            <td>Sí</td>
+        </tr>
+        <tr>
+            <td><strong>Digest</strong></td>
+            <td>Sí</td>
+            <td>No</td>
+        </tr>
+        <tr>
+            <td><strong>AWS Signature</strong></td>
+            <td>Sí</td>
+            <td>No</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    Los campos de cada tipo se explican en
+    <a href="{{docs}}request/auth.html">Auth en Mandor Request</a>. Para dejar un token fuera de los
+    archivos, escríbelo como variable secreta: ver
+    <a href="{{docs}}apps/environments.html">Entornos y variables</a>.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Comprueba lo que trae una response con
+    <a href="{{docs}}apps/scripts.html">scripts y pruebas</a>.
+</p>

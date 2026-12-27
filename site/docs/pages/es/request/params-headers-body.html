@@ -1,0 +1,201 @@
+<!--
+title: Params, headers y body · Docs de Mandor
+description: Parámetros de query y de ruta, los headers que Mandor añade solo y cómo reemplazarlos, y cada tipo de body con el content type que lleva.
+-->
+<h1>Params, headers y body</h1>
+<p class="lead">
+    Lo que viaja con la URL: la query, las partes de la ruta, los headers y el body. Cada uno tiene
+    su pestaña, y todos aceptan variables.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-es-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La pestaña Path de un request cuya URL lleva orderId, con la response del envío al lado."
+        />
+    </picture>
+    <figcaption>
+        La pestaña <strong>Path</strong> da un valor a cada <code>{nombre}</code> de la URL.
+    </figcaption>
+</figure>
+
+<h2 id="params">Parámetros de query</h2>
+<p>
+    La pestaña <strong>Params</strong> y el campo <strong>URL</strong> muestran la misma query. Lo
+    que escribas después de <code>?</code> en la URL añade filas a la tabla, y editar la tabla
+    reescribe la URL.
+</p>
+<ul>
+    <li>La URL muestra las filas activas. Una fila que desactivas sigue en la tabla.</li>
+    <li>
+        <strong>Edición masiva</strong> convierte la tabla en texto, una línea
+        <code>clave:valor</code> por par. Una línea que empieza con <code>//</code> es una fila
+        desactivada.
+    </li>
+    <li>Cada fila puede llevar un tipo y una descripción, y las filas se reordenan arrastrando.</li>
+</ul>
+
+<h2 id="path">Parámetros de ruta</h2>
+<p>
+    Un nombre entre llaves simples en la ruta, como <code>{{baseUrl}}/orders/{orderId}</code>, es un
+    parámetro de ruta. La pestaña <strong>Path</strong> aparece cuando la URL tiene alguno, con una
+    fila por nombre.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Escribes</th>
+                <th>Es</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{orderId}</code></td>
+                <td>
+                    Un parámetro de ruta de este request. Su valor está en
+                    <strong>Path</strong>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>Una variable. Su valor sale del entorno u otro nivel.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="headers">Headers</h2>
+<p>
+    Mandor añade los headers que un request necesita. <strong>N ocultas</strong>, sobre la tabla de
+    la pestaña <strong>Headers</strong>, los muestra.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Header</th>
+                <th>Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>accept</code></td>
+                <td><code>*/*</code></td>
+            </tr>
+            <tr>
+                <td><code>accept-encoding</code></td>
+                <td><code>gzip, deflate, br, zstd</code></td>
+            </tr>
+            <tr>
+                <td><code>cache-control</code></td>
+                <td><code>no-cache</code></td>
+            </tr>
+            <tr>
+                <td><code>user-agent</code></td>
+                <td><code>Mandor/1.0</code></td>
+            </tr>
+            <tr>
+                <td><code>host</code>, <code>connection</code>, <code>content-length</code></td>
+                <td>Se calculan al enviar el request.</td>
+            </tr>
+            <tr>
+                <td><code>authorization</code></td>
+                <td>De la pestaña <a href="{{docs}}request/auth.html">Auth</a>.</td>
+            </tr>
+            <tr>
+                <td><code>content-type</code></td>
+                <td>Del tipo de body.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Un header que escribas con el mismo nombre, con cualquier uso de mayúsculas, reemplaza al que
+    añadiría Mandor. La carpeta y la colección de un request también pueden tener headers, en su
+    pestaña <strong>Headers</strong>: el request los muestra en <strong>Heredadas</strong> y dice
+    cuáles pisa.
+</p>
+
+<h2 id="body">Body</h2>
+<p>
+    Elige el tipo en la pestaña <strong>Body</strong>. El content type sale con él, salvo que hayas
+    escrito tu propio header <code>Content-Type</code>.
+</p>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Tipo de body</th>
+            <th>Content type</th>
+            <th>Qué escribes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>JSON</strong></td>
+            <td><code>application/json</code></td>
+            <td>Texto. <strong>Formatear</strong> lo ordena.</td>
+        </tr>
+        <tr>
+            <td><strong>XML</strong></td>
+            <td><code>application/xml</code></td>
+            <td>Texto.</td>
+        </tr>
+        <tr>
+            <td><strong>Texto</strong></td>
+            <td><code>text/plain; charset=utf-8</code></td>
+            <td>Texto.</td>
+        </tr>
+        <tr>
+            <td><strong>Form</strong></td>
+            <td><code>multipart/form-data</code></td>
+            <td>Campos de tipo <strong>Texto</strong> o <strong>Archivo</strong>.</td>
+        </tr>
+        <tr>
+            <td><strong>Urlencoded</strong></td>
+            <td><code>application/x-www-form-urlencoded</code></td>
+            <td>Claves y valores.</td>
+        </tr>
+        <tr>
+            <td><strong>Binary</strong></td>
+            <td>ninguno</td>
+            <td>Un archivo, enviado tal cual.</td>
+        </tr>
+        <tr>
+            <td><strong>Ninguno</strong></td>
+            <td>ninguno</td>
+            <td>Sin body.</td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    Cambiar entre JSON, XML y Texto conserva lo que escribiste. Los demás tipos guardan su contenido
+    aparte y lo devuelven cuando vuelves a ellos.
+</p>
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        Un archivo, en un campo de formulario o como body, se nombra por una ruta relativa con
+        <code>/</code>: <code>fixtures/invoice.pdf</code>. Se lee desde la carpeta del origen, y una
+        ruta que sale de ella se rechaza. Para <strong>Local</strong> la carpeta es
+        <code>Documents/Mandor/request/local</code> (mira
+        <a href="{{docs}}reference/files-on-disk.html">Archivos en disco</a>): pon ahí
+        <code>fixtures/invoice.pdf</code>. En la línea de comandos es la carpeta que das en
+        <code>--repo</code>.
+    </p>
+</aside>
+
+<p>
+    Cualquier campo admite variables de tus <a href="{{docs}}apps/environments.html">entornos</a>.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+<p>Firma el request en <a href="{{docs}}request/auth.html">Auth</a>.</p>

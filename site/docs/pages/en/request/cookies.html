@@ -1,0 +1,130 @@
+<!--
+title: Cookies and sessions in Mandor · Mandor Docs
+description: How Mandor Request keeps the cookies a server sets and sends them back, how to see, edit and add them by hand, and how to leave them out of a request.
+-->
+<h1>Cookies</h1>
+<p class="lead">
+    Mandor keeps the cookies a server sets and sends them back with the next requests to that
+    address, as a browser does. Signing in once is enough.
+</p>
+
+<h2 id="jar">One jar per environment</h2>
+<p>
+    Each environment has its own cookies, so a session on your test server does not travel to
+    another. They stay on this machine and do not sync.
+</p>
+
+<h2 id="see">See and edit them</h2>
+<p><strong>Cookies</strong>, beside the tabs of a request, opens the jar.</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-en-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="The Cookies window with one domain and its session cookie open in the line editor."
+        />
+    </picture>
+    <figcaption>A session cookie, open as the line a server would send.</figcaption>
+</figure>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Action</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Choose a cookie</td>
+            <td>Opens it as a <code>Set-Cookie</code> line. <strong>Save</strong> keeps it.</td>
+        </tr>
+        <tr>
+            <td><strong>Add cookie</strong></td>
+            <td>Writes a new one for a domain.</td>
+        </tr>
+        <tr>
+            <td><strong>Add domain</strong></td>
+            <td>Starts a domain that has no cookies yet, such as <code>api.example.com</code>.</td>
+        </tr>
+        <tr>
+            <td>Delete</td>
+            <td>Removes one cookie, or all those of a domain.</td>
+        </tr>
+        <tr>
+            <td><strong>Clear all…</strong></td>
+            <td>Removes every cookie of the environment. It cannot be undone.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="off">Leave them out</h2>
+<p>
+    Switch off <strong>Use the cookie jar</strong> in the <strong>Settings</strong> tab of a
+    request. It then sends no kept cookies and keeps none from its response.
+</p>
+<p>
+    Cookies never cross to another host on a redirect. A run from the command line starts with no
+    cookies, keeps them while it runs and drops them at the end.
+</p>
+
+<h2 id="limits">Limits</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Limit</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Cookies per domain</td>
+                <td>180</td>
+            </tr>
+            <tr>
+                <td>Cookies per jar</td>
+                <td>3300</td>
+            </tr>
+            <tr>
+                <td>Size of a cookie</td>
+                <td>4096 bytes</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="problems">If something goes wrong</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>You see</th>
+                <th>Why</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code>Mandor could not read this line as a cookie of api.example.com.</code>
+                </td>
+                <td>The line is not a valid <code>Set-Cookie</code> value for that domain.</td>
+            </tr>
+            <tr>
+                <td>The server says you are not signed in</td>
+                <td>
+                    Check the environment: the session is in the jar of the one you had when you
+                    signed in.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Next step</h2>
+<p>Query a GraphQL API in <a href="{{docs}}request/graphql.html">GraphQL</a>.</p>

@@ -1,0 +1,228 @@
+<!--
+title: Colecciones y carpetas · Docs de Mandor
+description: Agrupa requests y mensajes en colecciones y carpetas: créalas, muévelas, renómbralas y bórralas, y define lo que una carpeta da a todo lo de dentro.
+-->
+<h1>Colecciones y carpetas</h1>
+<p class="lead">
+    Una <strong>colección</strong> agrupa los requests o mensajes de una API. Las
+    <strong>carpetas</strong> la dividen, y lo que defines en una carpeta vale para todo lo que
+    tiene dentro.
+</p>
+
+<h2 id="create">Crearlas</h2>
+
+<ol class="steps">
+    <li>
+        Pulsa <strong>Nueva colección</strong> en la sección <strong>Colecciones</strong> del
+        lateral.
+    </li>
+    <li>Abre <strong>Opciones de la fila</strong> en su fila.</li>
+    <li>Elige <strong>Nueva carpeta</strong>, o lo que quieras añadir.</li>
+</ol>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>En Mandor Request</th>
+            <th>En Mandor Realtime</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Nuevo request</strong></td>
+            <td><strong>Nuevo mensaje WebSocket</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Nuevo request GraphQL</strong></td>
+            <td><strong>Nuevo mensaje Socket.IO</strong></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td><strong>Nueva operación GraphQL</strong></td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    En Request también puedes enviar primero y guardar después: ver
+    <a href="{{docs}}start/request.html">Primeros pasos</a>.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-es-light.png"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="El menú de la colección Orders, con Nueva carpeta, Nuevo request, Docs, Variables, Auth, Headers y Scripts"
+        />
+    </picture>
+    <figcaption>El menú de una colección en Mandor Request.</figcaption>
+</figure>
+
+<h2 id="settings">Lo que puede llevar una colección o carpeta</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Línea</th>
+            <th>Qué da a todo lo de dentro</th>
+            <th>Apps</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Docs</strong></td>
+            <td>Su descripción, en Markdown.</td>
+            <td>Las dos</td>
+        </tr>
+        <tr>
+            <td><strong>Variables</strong></td>
+            <td><a href="{{docs}}apps/environments.html">Variables</a> bajo la carpeta.</td>
+            <td>Las dos</td>
+        </tr>
+        <tr>
+            <td><strong>Auth</strong></td>
+            <td>
+                <a href="{{docs}}apps/inherited-auth.html">La auth</a> que heredan sus requests.
+            </td>
+            <td>Request</td>
+        </tr>
+        <tr>
+            <td><strong>Headers</strong></td>
+            <td>Headers que se añaden a cada request.</td>
+            <td>Request</td>
+        </tr>
+        <tr>
+            <td><strong>Scripts</strong></td>
+            <td><a href="{{docs}}apps/scripts.html">Scripts</a> que corren con cada request.</td>
+            <td>Request</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    En Realtime, la auth, los headers y los scripts son de la
+    <a href="{{docs}}realtime/connections.html">conexión</a>. Lo que guarda son
+    <a href="{{docs}}realtime/messages.html">mensajes</a>.
+</p>
+
+<h2 id="open">Abrir</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Acción</th>
+            <th>Qué pasa</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Clic</td>
+            <td>
+                Request: una pestaña en vista previa, en cursiva, que la siguiente reemplaza.
+                Realtime: lo abre en una conexión que pueda enviarlo.
+            </td>
+        </tr>
+        <tr>
+            <td>Doble clic o <code>Enter</code></td>
+            <td>Lo abre y conserva la pestaña.</td>
+        </tr>
+        <tr>
+            <td><code>Espacio</code></td>
+            <td>Lo muestra en vista previa.</td>
+        </tr>
+        <tr>
+            <td>Clic derecho u <strong>Opciones de la fila</strong></td>
+            <td>Abre su menú.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <strong>Abrir siempre en una pestaña nueva</strong>, en
+    <a href="{{docs}}apps/settings.html">Configuración</a>, quita las vistas previas.
+</p>
+
+<h2 id="move">Mover y ordenar</h2>
+
+<ul>
+    <li>Arrastra una fila para reordenarla, o suéltala sobre una carpeta.</li>
+    <li>
+        Selecciona varias con <code>Shift</code>+clic o <code>Ctrl</code>+clic (<code>Cmd</code> en
+        macOS) y arrástralas juntas.
+    </li>
+    <li>En Request, arrastra un ejemplo sobre otro request.</li>
+</ul>
+
+<h2 id="keys">Teclas en el árbol</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Tecla</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>↑</code> <code>↓</code> <code>Home</code> <code>End</code></td>
+            <td>Se mueve.</td>
+        </tr>
+        <tr>
+            <td><code>←</code> <code>→</code></td>
+            <td>Cierra y abre una carpeta.</td>
+        </tr>
+        <tr>
+            <td><code>Shift</code>+<code>↑</code> <code>↓</code></td>
+            <td>Amplía la selección.</td>
+        </tr>
+        <tr>
+            <td><code>Ctrl</code>+<code>A</code></td>
+            <td>Selecciona todo.</td>
+        </tr>
+        <tr>
+            <td><code>Esc</code></td>
+            <td>Quita la selección.</td>
+        </tr>
+        <tr>
+            <td><code>F2</code></td>
+            <td>Renombra.</td>
+        </tr>
+        <tr>
+            <td><code>Delete</code></td>
+            <td>Borra la selección. En macOS, <code>Cmd</code>+<code>Backspace</code>.</td>
+        </tr>
+        <tr>
+            <td><code>Alt</code>+<code>↑</code> <code>↓</code></td>
+            <td>Sube o baja el elemento.</td>
+        </tr>
+        <tr>
+            <td><code>Alt</code>+<code>←</code> <code>→</code></td>
+            <td>Lo saca de una carpeta, o lo mete en una.</td>
+        </tr>
+        <tr>
+            <td><code>Ctrl</code>+<code>D</code></td>
+            <td>Duplica un ejemplo.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="delete">Borrar</h2>
+
+<p>
+    Borrar una colección o carpeta quita todo lo que tiene dentro. Mandor pregunta antes. Las
+    pestañas que lo mostraban siguen abiertas.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Haz que un mismo request funcione en varios servidores con
+    <a href="{{docs}}apps/environments.html">entornos y variables</a>.
+</p>

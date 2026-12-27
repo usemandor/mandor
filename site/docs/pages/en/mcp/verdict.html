@@ -1,0 +1,608 @@
+<!--
+title: Reading the verdict of a send over MCP · Mandor Docs
+description: passed, verified, failure and contract: what each field of send_request, run_collection and test_connection means, with real answers of each case.
+-->
+
+<h1>Read a verdict</h1>
+
+<p class="lead">
+    <code>passed</code> says nothing failed; <code>verified</code> says something was checked. Read
+    both.
+</p>
+
+<h2 id="fields">The fields</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Means</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>passed</code></td>
+                <td>
+                    No request erred and no test failed. In a strict run, also no unchecked error
+                    and no broken contract.
+                </td>
+            </tr>
+            <tr>
+                <td><code>verified</code></td>
+                <td>At least one test ran.</td>
+            </tr>
+            <tr>
+                <td><code>failure</code></td>
+                <td>Why it did not pass, or <code>null</code>.</td>
+            </tr>
+            <tr>
+                <td><code>tests</code></td>
+                <td>
+                    Each test with its name, <code>passed</code> and, if it failed, its
+                    <code>message</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>error</code></td>
+                <td><code>code</code> and <code>message</code> when no answer came.</td>
+            </tr>
+            <tr>
+                <td><code>contract</code></td>
+                <td>
+                    The answer against the example of its status, in body and
+                    <code>Content-Type</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>request</code></td>
+                <td>What was sent: method, URL, headers and body, with secrets redacted.</td>
+            </tr>
+            <tr>
+                <td><code>secretsWithheld</code></td>
+                <td>
+                    Secrets that went as <code>{{name}}</code> instead of their value, because
+                    <code>variables</code> or a script moved the destination.
+                    <code>secretsHint</code> says what to do.
+                </td>
+            </tr>
+            <tr>
+                <td><code>skippedScripts</code></td>
+                <td>Scripts that did not run because the permission is below <code>test</code>.</td>
+            </tr>
+            <tr>
+                <td><code>scriptsSkipped</code></td>
+                <td>Whether the call asked not to run scripts.</td>
+            </tr>
+            <tr>
+                <td><code>logs</code></td>
+                <td>What the scripts wrote with <code>console</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="failure"><code>failure</code></h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Value</th>
+                <th>Means</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>error</code></td>
+                <td>No answer, or a script of the answer broke.</td>
+                <td>Read <code>error</code> and <code>logs</code>.</td>
+            </tr>
+            <tr>
+                <td><code>tests</code></td>
+                <td>A test failed.</td>
+                <td>Fix the request or the server.</td>
+            </tr>
+            <tr>
+                <td><code>status</code></td>
+                <td>Strict, no test, 400 or more.</td>
+                <td>Read the answer, add a test.</td>
+            </tr>
+            <tr>
+                <td><code>graphql-errors</code></td>
+                <td>Strict, no test, GraphQL errors inside a 200.</td>
+                <td>Read the answer, add a test.</td>
+            </tr>
+            <tr>
+                <td><code>graphql-unread</code></td>
+                <td>Strict, no test, a GraphQL answer too large to check.</td>
+                <td>Add a test.</td>
+            </tr>
+            <tr>
+                <td><code>contract</code></td>
+                <td>
+                    Strict, the answer differs from its example, in body or
+                    <code>Content-Type</code>.
+                </td>
+                <td>Read <code>contract.differences</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="contract"><code>contract.result</code></h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Value</th>
+                <th>Means</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>matches</code></td>
+                <td>
+                    The answer agrees with the example of its status: body and
+                    <code>Content-Type</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>differs</code></td>
+                <td>
+                    It does not: <code>differences</code> says which field, what was expected and
+                    what came.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undocumented</code></td>
+                <td>No example has that status.</td>
+            </tr>
+            <tr>
+                <td><code>no-schema</code></td>
+                <td>The example of that status has no schema.</td>
+            </tr>
+            <tr>
+                <td><code>unchecked</code></td>
+                <td>It could not be judged; <code>note</code> says why.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field of <code>contract</code></th>
+                <th>Means</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>undocumentedFields</code></td>
+                <td>
+                    Fields that came and the schema does not name. They never change the result.
+                </td>
+            </tr>
+            <tr>
+                <td><code>missingHeaders</code></td>
+                <td>
+                    Headers the example documents that did not come. Alone they change no result.
+                </td>
+            </tr>
+            <tr>
+                <td><code>sentBody</code></td>
+                <td>
+                    How the body that left breaks the schema of the request. It changes no result.
+                </td>
+            </tr>
+            <tr>
+                <td><code>more</code>, <code>undocumentedMore</code></td>
+                <td>How many differences or fields are not listed.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="cases">Real cases</h2>
+
+<h3 id="not-verified">Passed, but nothing was checked</h3>
+
+<p>Sent with the permission <code>send</code>: the test did not run.</p>
+
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"id":"4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z",
+  "name": "Get order",
+  "trail": ["Shop API","Get order"],
+  "method": "GET",
+  "status": 200,
+  "durationMs": 56,
+  "tests": [],
+  "logs": [],
+  "error": null,
+  "verified": false,
+  "failure": null,
+  "contract": {"result":"matches","example":"Found","undocumentedFields":["/customer"]},
+  "scriptsSkipped": false,
+  "passed": true,
+  "skippedScripts": [
+    {
+      "name": "Get order",
+      "level": "request",
+      "event": "onResponse",
+      "bytes": 170
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4010/orders/ord_1001",
+    "headers": [
+      ["Authorization","Bearer {{token}}"],
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "headers": [
+      ["content-type","application/json"],
+      ["content-length","68"],
+      ["x-request-id","req_7f3a"],
+      ["Date","Sun, 27 Dec 2026 02:15:46 GMT"],
+      ["Connection","keep-alive"],
+      ["Keep-Alive","timeout=5"]
+    ],
+    "body": {
+      "text": "{\"id\":\"ord_1001\",\"customer\":\"Acme Co\",\"total\":129.9,\"status\":\"paid\"}",
+      "bytes": 68,
+      "truncated": false
+    }
+  }
+}</code></pre>
+</figure>
+
+<h3 id="tests-failed">A test failed</h3>
+
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"id":"4hxpzv4ct9tj/qq8g86expppg/gs5ydjscaew5"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "4hxpzv4ct9tj/qq8g86expppg/gs5ydjscaew5",
+  "name": "Get a missing order",
+  "trail": ["Shop API","Get a missing order"],
+  "method": "GET",
+  "status": 404,
+  "durationMs": 179,
+  "tests": [
+    {
+      "name": "finds the order",
+      "passed": false,
+      "message": "AssertionError: expected 404 to equal 200"
+    }
+  ],
+  "logs": [],
+  "error": null,
+  "verified": true,
+  "failure": "tests",
+  "contract": {"result":"undocumented"},
+  "scriptsSkipped": false,
+  "passed": false,
+  "skippedScripts": [],
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4010/orders/ord_9999",
+    "headers": [
+      ["Authorization","Bearer {{token}}"],
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "statusText": "Not Found",
+    "headers": [
+      ["content-type","application/json"],
+      ["content-length","27"],
+      ["x-request-id","req_7f3a"],
+      ["Date","Sun, 27 Dec 2026 02:15:52 GMT"],
+      ["Connection","keep-alive"],
+      ["Keep-Alive","timeout=5"]
+    ],
+    "body": {
+      "text": "{\"error\":\"order not found\"}",
+      "bytes": 27,
+      "truncated": false
+    }
+  }
+}</code></pre>
+</figure>
+
+<h3 id="no-answer">No answer</h3>
+
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z",
+  "variables": {"baseUrl":"http://127.0.0.1:4999"}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z",
+  "name": "Get order",
+  "trail": ["Shop API","Get order"],
+  "method": "GET",
+  "status": null,
+  "durationMs": 27,
+  "tests": [],
+  "logs": [],
+  "error": {
+    "code": "request-unreachable",
+    "message": "connect ECONNREFUSED 127.0.0.1:4999"
+  },
+  "verified": false,
+  "failure": "error",
+  "scriptsSkipped": false,
+  "passed": false,
+  "skippedScripts": [],
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4999/orders/ord_1001",
+    "headers": [
+      ["Authorization","Bearer {{token}}"],
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": null
+  },
+  "response": null
+}</code></pre>
+</figure>
+
+<h3 id="differs">The contract differs</h3>
+
+<p>
+    The test passed, so <code>passed</code> is true; the schema of the example does not agree with
+    the answer.
+</p>
+
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"id":"4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z",
+  "name": "Get order",
+  "trail": ["Shop API","Get order"],
+  "method": "GET",
+  "status": 200,
+  "durationMs": 158,
+  "tests": [{"name":"gives the order back","passed":true}],
+  "logs": [],
+  "error": null,
+  "verified": true,
+  "failure": null,
+  "contract": {
+    "result": "differs",
+    "example": "Found",
+    "differences": [
+      {"field":"/total","expected":"must be integer","got":"129.9"},
+      {
+        "field": "/currency",
+        "expected": "must have required property 'currency'",
+        "got": "missing"
+      }
+    ],
+    "undocumentedFields": ["/customer"]
+  },
+  "scriptsSkipped": false,
+  "passed": true,
+  "skippedScripts": [],
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4010/orders/ord_1001",
+    "headers": [
+      ["Authorization","Bearer {{token}}"],
+      ["accept","*/*"],
+      ["accept-encoding","gzip, deflate, br, zstd"],
+      ["cache-control","no-cache"],
+      ["user-agent","Mandor/1.0"]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "headers": [
+      ["content-type","application/json"],
+      ["content-length","68"],
+      ["x-request-id","req_7f3a"],
+      ["Date","Sun, 27 Dec 2026 02:15:54 GMT"],
+      ["Connection","keep-alive"],
+      ["Keep-Alive","timeout=5"]
+    ],
+    "body": {
+      "text": "{\"id\":\"ord_1001\",\"customer\":\"Acme Co\",\"total\":129.9,\"status\":\"paid\"}",
+      "bytes": 68,
+      "truncated": false
+    }
+  }
+}</code></pre>
+</figure>
+
+<h3 id="strict">The same, in a strict run</h3>
+
+<p>
+    <code>run_collection</code> gives each request its verdict and counts them in
+    <code>totals</code>: <code>unverified</code> are the ones no test checked,
+    <code>differs</code> the broken contracts.
+</p>
+
+<figure class="example">
+    <figcaption><code>run_collection</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "4hxpzv4ct9tj/qq8g86expppg",
+  "strict": true,
+  "variables": {"token":"demo-token"}
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "passed": false,
+  "totals": {
+    "requests": 3,
+    "failed": 2,
+    "tests": 3,
+    "testsFailed": 1,
+    "unverified": 0,
+    "differs": 1
+  },
+  "durationMs": 212,
+  "stopped": null,
+  "unreadable": [],
+  "requests": [
+    {
+      "id": "4hxpzv4ct9tj/qq8g86expppg/02szvrv0mf7z",
+      "name": "Get order",
+      "trail": ["Shop API","Get order"],
+      "method": "GET",
+      "status": 200,
+      "durationMs": 151,
+      "tests": [{"name":"gives the order back","passed":true}],
+      "logs": [],
+      "error": null,
+      "verified": true,
+      "failure": "contract",
+      "contract": {
+        "result": "differs",
+        "example": "Found",
+        "differences": [
+          {
+            "field": "/total",
+            "expected": "must be integer",
+            "got": "129.9"
+          },
+          {
+            "field": "/currency",
+            "expected": "must have required property 'currency'",
+            "got": "missing"
+          }
+        ],
+        "undocumentedFields": ["/customer"]
+      },
+      "scriptsSkipped": false,
+      "passed": false,
+      "skippedScripts": []
+    },
+    {
+      "id": "4hxpzv4ct9tj/qq8g86expppg/sm46bddd56k6",
+      "name": "Create order",
+      "trail": ["Shop API","Create order"],
+      "method": "POST",
+      "status": 201,
+      "durationMs": 21,
+      "tests": [{"name":"creates a pending order","passed":true}],
+      "logs": [],
+      "error": null,
+      "verified": true,
+      "failure": null,
+      "contract": {"result":"matches","example":"Created","undocumentedFields":["/customer","/total","/note"]},
+      "scriptsSkipped": false,
+      "passed": true,
+      "skippedScripts": []
+    },
+    {
+      "id": "4hxpzv4ct9tj/qq8g86expppg/gs5ydjscaew5",
+      "name": "Get a missing order",
+      "trail": ["Shop API","Get a missing order"],
+      "method": "GET",
+      "status": 404,
+      "durationMs": 19,
+      "tests": [
+        {
+          "name": "finds the order",
+          "passed": false,
+          "message": "AssertionError: expected 404 to equal 200"
+        }
+      ],
+      "logs": [],
+      "error": null,
+      "verified": true,
+      "failure": "tests",
+      "contract": {"result":"undocumented"},
+      "scriptsSkipped": false,
+      "passed": false,
+      "skippedScripts": []
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="connection">In a connection test</h2>
+
+<p>
+    <code>test_connection</code> gives the same <code>passed</code>, <code>verified</code> and
+    <code>tests</code>. Its <code>failure</code>, in the order it is looked for:
+</p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Value</th>
+                <th>Means</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>error</code></td>
+                <td>The connection did not open, or a script broke or did not finish.</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>A message could not be sent.</td>
+            </tr>
+            <tr>
+                <td><code>ack</code></td>
+                <td>A Socket.IO message waited for an ack that never came.</td>
+            </tr>
+            <tr>
+                <td><code>tests</code></td>
+                <td>A test failed.</td>
+            </tr>
+            <tr>
+                <td><code>wait</code></td>
+                <td>What <code>waitFor</code> asked for never came.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p>
+    <code>ended</code> says why it stopped listening: <code>settled</code>, <code>condition</code>,
+    <code>closed</code>, <code>timeout</code>, <code>cancelled</code>,
+    <code>max-messages</code> (100 frames) or <code>max-bytes</code> (64 KB). It is not a verdict.
+</p>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>
+        <code>passed: true</code> with <code>verified: false</code> is not a proof, even at a 500.
+    </p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    <a href="{{docs}}mcp/examples.html">Write the examples</a> that make
+    <code>contract</code> useful.
+</p>

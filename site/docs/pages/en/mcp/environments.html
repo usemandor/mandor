@@ -1,0 +1,247 @@
+<!--
+title: Environments and globals over MCP · Mandor Docs
+description: The MCP tools for environments and global variables: create, change and delete them; secrets go by name only and their value never reaches the agent.
+-->
+
+<h1>Environments and globals</h1>
+
+<p class="lead">
+    Six tools let an agent manage the variables a request or a connection resolves against.
+</p>
+
+<p>
+    Every tool also runs from a terminal with <code>mandor tool &lt;name&gt; '&lt;json&gt;'</code>,
+    with the same input and the same answer. The messages of the program are in English.
+</p>
+
+<p>
+    Every change sends the <code>expectedHash</code> of what you read, so nothing that changed since
+    is overwritten. <code>committed</code> says the change went into the history of the origin.
+</p>
+
+<p>
+    A secret variable is made by its name alone. The person types its value in the app; no tool ever
+    reads it back.
+</p>
+
+<h2 id="list_environments">list_environments</h2>
+
+<p>The environments of a workspace with their variables and hashes.</p>
+
+<!-- tool:list_environments -->
+
+<h3 id="list_environments-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>list_environments</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "environments": [
+    {
+      "id": "hehsc2hf7gjh",
+      "hash": "7ca0a0784d417108",
+      "name": "Local",
+      "variables": [
+        {
+          "name": "baseUrl",
+          "value": "http://127.0.0.1:4010",
+          "enabled": true
+        },
+        {"name":"token","secret":true,"enabled":true},
+        {"name":"orderId","value":"ord_1001","enabled":true}
+      ]
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h3 id="list_environments-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: No workspace is named "Paymentz". list_workspaces tells the ones
+                        there are.</code
+                    >
+                </td>
+                <td>Call <code>list_workspaces</code> for the names.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="create_environment">create_environment</h2>
+
+<p>A set of variables such as <code>baseUrl</code>, one per place the API runs.</p>
+
+<!-- tool:create_environment -->
+
+<h3 id="create_environment-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Staging",
+  "variables": [
+    {"name":"baseUrl","value":"https://staging.example.com"},
+    {"name":"token","secret":true}
+  ]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "akmnwydnht11",
+  "hash": "367abbe71ea5a940",
+  "name": "Staging",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="create_environment-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "token" is secret: send its name without a value. The person types
+                        the value in the app.</code
+                    >
+                </td>
+                <td>Send the secret by name, with no <code>value</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="update_environment">update_environment</h2>
+
+<p>Renames an environment, sets variables by name without sending the rest, or removes some.</p>
+
+<!-- tool:update_environment -->
+
+<h3 id="update_environment-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>update_environment</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "environment": "Staging",
+  "expectedHash": "367abbe71ea5a940",
+  "set": [{"name":"orderId","value":"ord_2001"}],
+  "remove": ["token"]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "akmnwydnht11",
+  "hash": "a0cad87f285befc8",
+  "name": "Staging",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="delete_environment">delete_environment</h2>
+
+<p>Takes an environment away. The history of the origin keeps it.</p>
+
+<!-- tool:delete_environment -->
+
+<h3 id="delete_environment-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>delete_environment</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "environment": "Staging",
+  "expectedHash": "a0cad87f285befc8"
+}</code></pre>
+    <pre
+        class="output"
+    ><code class="language-json">{"deleted":"akmnwydnht11","name":"Staging","committed":true}</code></pre>
+</figure>
+
+<h3 id="delete_environment-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "Staging" is not what you read: it changed since, or it is gone.
+                        Read it again for its new hash, and retry.</code
+                    >
+                </td>
+                <td>Read it again, and send the change with the new <code>hash</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="get_globals">get_globals</h2>
+
+<p>The variables every workspace of an origin shares. Globals are per app.</p>
+
+<!-- tool:get_globals -->
+
+<h3 id="get_globals-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>get_globals</code></figcaption>
+    <pre><code class="language-json">{"origin":"Local","app":"request"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "hash": "a9081d088ee9602a",
+  "variables": [
+    {"name":"company","value":"acme","enabled":true},
+    {"name":"apiKey","secret":true,"enabled":true}
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="update_globals">update_globals</h2>
+
+<p>Sets or removes global variables by name.</p>
+
+<!-- tool:update_globals -->
+
+<h3 id="update_globals-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>update_globals</code></figcaption>
+    <pre><code class="language-json">{
+  "origin": "Local",
+  "app": "request",
+  "expectedHash": "e3b0c44298fc1c14",
+  "set": [
+    {"name":"company","value":"acme"},
+    {"name":"apiKey","secret":true}
+  ]
+}</code></pre>
+    <pre
+        class="output"
+    ><code class="language-json">{"hash":"a9081d088ee9602a","committed":true}</code></pre>
+</figure>
+
+<h2 id="next">Next step</h2>
+
+<p><a href="{{docs}}mcp/secrets.html">How secrets work</a> with an agent.</p>

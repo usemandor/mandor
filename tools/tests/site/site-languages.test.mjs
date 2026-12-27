@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildSite, SITE_URL } from '../../site/build-site.mjs';
 
-import { brokenOf, CODES, pagesOf, SITE_DIR, WORDS } from './support/built-site.mjs';
+import { brokenOf, CODES, landingPagesOf, SITE_DIR, WORDS } from './support/built-site.mjs';
 import { sitemapEntriesOf } from './support/search-site.mjs';
 
 /** A copy of the site's source with one language more, written right to left from the first one's pages. */
@@ -42,27 +42,27 @@ describe('a language added to the site', () => {
 
     it('gets a folder of its own, its direction, and a place in every head and menu', async () => {
         await buildSite({ siteDir, outDir, releases: [] });
-        const pages = await pagesOf(outDir);
+        const pages = await landingPagesOf(outDir);
         const arabic = await readFile(join(outDir, 'ar/index.html'), 'utf8');
-        const english = await readFile(join(outDir, 'docs.html'), 'utf8');
+        const english = await readFile(join(outDir, 'privacy.html'), 'utf8');
 
         expect(arabic).toContain('<html lang="ar" dir="rtl">');
         expect(arabic).toMatch(
             /<a href="\.\.\/ar\/" hreflang="ar" lang="ar" dir="rtl" aria-current="true">/u,
         );
         expect(english).toContain(
-            `<link rel="alternate" hreflang="ar" href="${SITE_URL}ar/docs.html" />`,
+            `<link rel="alternate" hreflang="ar" href="${SITE_URL}ar/privacy.html" />`,
         );
-        expect(english).toMatch(/<a href="ar\/docs\.html" hreflang="ar" lang="ar" dir="rtl">/u);
+        expect(english).toMatch(/<a href="ar\/privacy\.html" hreflang="ar" lang="ar" dir="rtl">/u);
         expect(english).toContain('<meta property="og:locale:alternate" content="ar_AR" />');
         expect(arabic).toContain('<meta property="og:locale" content="ar_AR" />');
         expect(arabic).toContain('<meta property="og:locale:alternate" content="en_US" />');
 
         const entries = await sitemapEntriesOf(outDir);
-        const docs = entries.find(({ loc }) => loc === `${SITE_URL}docs.html`);
+        const privacy = entries.find(({ loc }) => loc === `${SITE_URL}privacy.html`);
 
-        expect(entries.map(({ loc }) => loc)).toContain(`${SITE_URL}ar/docs.html`);
-        expect(docs.alternates.map(({ hreflang }) => hreflang)).toEqual([
+        expect(entries.map(({ loc }) => loc)).toContain(`${SITE_URL}ar/privacy.html`);
+        expect(privacy.alternates.map(({ hreflang }) => hreflang)).toEqual([
             ...CODES,
             'ar',
             'x-default',
@@ -74,7 +74,7 @@ describe('a language added to the site', () => {
     });
 
     it('stops the build when it lacks a page of the first language', async () => {
-        await rm(join(siteDir, 'pages', 'ar', 'docs.html'));
+        await rm(join(siteDir, 'pages', 'ar', 'privacy.html'));
 
         await expect(buildSite({ siteDir, outDir, releases: [] })).rejects.toThrow(
             'site/pages/ar/ has not the pages of site/pages/en/',

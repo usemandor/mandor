@@ -1,0 +1,289 @@
+<!--
+title: Orígenes y workspaces por MCP · Mandor Docs
+description: Las tools de MCP con las que un agente ve orígenes y workspaces, agrega uno y crea, renombra o borra workspaces: cada campo, respuestas reales y errores.
+-->
+
+<h1>Orígenes y workspaces</h1>
+
+<p class="lead">
+    Seis tools permiten que un agente vea dónde vive el trabajo y cree, renombre y borre workspaces.
+</p>
+
+<p>
+    Cada tool también corre desde una terminal con
+    <code>mandor tool &lt;nombre&gt; '&lt;json&gt;'</code>, con la misma entrada y la misma
+    respuesta. Los mensajes del programa están en inglés.
+</p>
+
+<p>
+    Cada cambio envía el <code>expectedHash</code> de lo que leíste, así que nada que haya cambiado
+    desde entonces se sobrescribe. <code>committed</code> dice que el cambio entró al historial del
+    origen.
+</p>
+
+<h2 id="list_workspaces">list_workspaces</h2>
+
+<p>
+    Llámala primero: da los nombres, ids y hashes que piden las demás tools, y dice a qué app
+    pertenece cada workspace. <code>app</code> es <code>request</code> (HTTP y GraphQL) o
+    <code>realtime</code> (WebSocket y Socket.IO).
+</p>
+
+<!-- tool:list_workspaces -->
+
+<h3 id="list_workspaces-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>list_workspaces</code></figcaption>
+    <pre><code class="language-json">{}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "workspaces": [
+    {
+      "id": "e7a7w4vx403y",
+      "hash": "7749d6afea47b8e8",
+      "name": "Payments",
+      "app": "request",
+      "origin": "Local"
+    },
+    {
+      "id": "fszc6y1tg7za",
+      "hash": "ff91834974bbdb2a",
+      "name": "Orders live",
+      "app": "realtime",
+      "origin": "Local"
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="list_origins">list_origins</h2>
+
+<p>
+    Un origen es donde viven los workspaces. <code>Local</code> siempre está y no tiene
+    <code>url</code>; uno agregado tiene la dirección de su repositorio.
+</p>
+
+<!-- tool:list_origins -->
+
+<h3 id="list_origins-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>list_origins</code></figcaption>
+    <pre><code class="language-json">{}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "origins": [
+    {"app":"request","name":"Local","kind":"local"},
+    {
+      "app": "request",
+      "name": "Team",
+      "kind": "remote",
+      "url": "file:///srv/git/team-api.git"
+    },
+    {"app":"realtime","name":"Local","kind":"local"}
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="add_origin">add_origin</h2>
+
+<p>
+    Agrega un repositorio compartido de git como origen de una app y baja sus workspaces, con el
+    inicio de sesión de git que la persona ya tiene. Úsala cuando la persona pide trabajar con el
+    repositorio del equipo.
+</p>
+
+<!-- tool:add_origin -->
+
+<h3 id="add_origin-example">Ejemplo</h3>
+
+<p>Un repositorio vacío se inicia como uno de Mandor:</p>
+
+<figure class="example">
+    <figcaption><code>add_origin</code></figcaption>
+    <pre><code class="language-json">{
+  "app": "request",
+  "name": "Team",
+  "url": "/srv/git/team-api.git"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "app": "request",
+  "name": "Team",
+  "kind": "remote",
+  "url": "file:///srv/git/team-api.git"
+}</code></pre>
+</figure>
+
+<h3 id="add_origin-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: The url carries a password or a token, so nothing was added. The
+                        person adds this origin in the Mandor app, which keeps it in the store of
+                        the system; do not send it here.</code
+                    >
+                </td>
+                <td>
+                    No pongas una contraseña ni un token en la url: la persona agrega este origen en
+                    la app.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="create_workspace">create_workspace</h2>
+
+<p>
+    Un workspace nuevo empieza vacío. <code>app</code> dice si guarda requests o conexiones y
+    mensajes, y no se puede cambiar después.
+</p>
+
+<!-- tool:create_workspace -->
+
+<h3 id="create_workspace-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_workspace</code></figcaption>
+    <pre><code class="language-json">{"origin":"Local","app":"request","name":"Catalog"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "gqbxzxq8dp5n",
+  "hash": "eee9b9295c7932e8",
+  "name": "Catalog",
+  "app": "request",
+  "origin": "Local",
+  "committed": true
+}</code></pre>
+</figure>
+
+<p>Dos workspaces pueden llamarse igual; entonces las tools piden el id.</p>
+
+<h3 id="create_workspace-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: No origin of Mandor Request is named "Loca". The ones here:
+                        Local.</code
+                    >
+                </td>
+                <td>Usa uno de los orígenes que lista.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="update_workspace">update_workspace</h2>
+
+<p>
+    Renombra un workspace, o fija la auth que hereda todo lo que contiene y el entorno con el que
+    abre. Solo cambian los campos enviados.
+</p>
+
+<!-- tool:update_workspace -->
+
+<h3 id="update_workspace-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_workspace</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Catalog",
+  "expectedHash": "eee9b9295c7932e8",
+  "name": "Product catalog"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "gqbxzxq8dp5n",
+  "hash": "ef3516a92d13fcbc",
+  "name": "Product catalog",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="update_workspace-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "Product catalog" is not what you read: it changed since, or it is
+                        gone. Read it again for its new hash, and retry.</code
+                    >
+                </td>
+                <td>Léelo otra vez y envía el cambio con el <code>hash</code> nuevo.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="delete_workspace">delete_workspace</h2>
+
+<p>
+    Quita un workspace con todo lo que contiene. Pide el nombre dos veces, para asegurar; el
+    historial del origen lo conserva.
+</p>
+
+<!-- tool:delete_workspace -->
+
+<h3 id="delete_workspace-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>delete_workspace</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Product catalog","confirmName":"Product catalog"}</code></pre>
+    <pre
+        class="output"
+    ><code class="language-json">{"deleted":"gqbxzxq8dp5n","name":"Product catalog","committed":true}</code></pre>
+</figure>
+
+<h3 id="delete_workspace-errors">Errores</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Qué hacer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: confirmName must be "Product catalog", the name of the workspace:
+                        deleting it takes everything it holds in Mandor Request.</code
+                    >
+                </td>
+                <td>Escribe el nombre completo del workspace en <code>confirmName</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>Llena el workspace: <a href="{{docs}}mcp/collections.html">colecciones y carpetas</a>.</p>

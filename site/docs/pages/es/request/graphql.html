@@ -1,0 +1,127 @@
+<!--
+title: Consultas GraphQL en Mandor · Docs de Mandor
+description: Escribe una query GraphQL con variables, lee la documentación del schema al lado, elige de dónde sale el schema y entiende sus errores.
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    Un request GraphQL tiene un editor para la query y sus variables, y la documentación del schema
+    al lado. Siempre se envía como <code>POST</code>.
+</p>
+
+<h2 id="write">Escribir y enviar</h2>
+<ol class="steps">
+    <li>
+        Créalo desde el botón <strong>+</strong> con <strong>Request GraphQL</strong>, o desde las
+        <strong>Opciones de la fila</strong> de una colección con
+        <strong>Nuevo request GraphQL</strong>.
+    </li>
+    <li>Escribe la URL del servidor y la query en la pestaña <strong>Query</strong>.</li>
+    <li>Abre <strong>Variables</strong>, bajo el editor, y escríbelas como un objeto JSON.</li>
+    <li>Pulsa <strong>Enviar</strong>.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-es-light.png"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="Un request GraphQL con su query y sus variables, la documentación del schema al lado y la response a la derecha."
+        />
+    </picture>
+    <figcaption>La query, sus variables, la documentación del schema y la response.</figcaption>
+</figure>
+<p>
+    Con varias operaciones en la query corre la que tiene el cursor o, si no, la primera con nombre;
+    <strong>Corre</strong> dice cuál. <strong>Formatear</strong> ordena la query. Una query con
+    errores se envía igual, para que responda el servidor.
+</p>
+
+<h2 id="docs">Documentación del schema</h2>
+<p>
+    <strong>Documentación</strong>, entre los botones junto al editor, la abre y la cierra. Busca
+    tipos y campos, parte de los tipos raíz o recorre todos los tipos del schema. En un panel
+    angosto se abre debajo de los editores.
+</p>
+
+<h2 id="schema">De dónde sale el schema</h2>
+<p>
+    La pestaña <strong>Schema</strong> elige la fuente del autocompletado, las comprobaciones y la
+    documentación.
+</p>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Fuente</th>
+            <th>Qué hace</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Introspección</strong></td>
+            <td>
+                Le pide el schema al servidor. <strong>Obtener schema</strong> lo trae y
+                <strong>Actualizar schema</strong> lo trae de nuevo.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Importar archivo…</strong></td>
+            <td>
+                Lee un archivo en SDL o con el resultado de una introspección y lo guarda en el
+                workspace. Se puede renombrar, reemplazar o borrar.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="problems">Si algo sale mal</h2>
+<p>
+    Una response puede ser <code>200 OK</code> y aun así traer errores:
+    <strong>Errores de GraphQL</strong> con su cantidad los lista. Una response de más de 16 MB no
+    se revisa.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mensaje</th>
+                <th>Por qué</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>Las variables deben ser un objeto JSON.</code></td>
+                <td>Las variables son una lista, un texto o no son JSON válido.</td>
+            </tr>
+            <tr>
+                <td><code>La query tiene un error de sintaxis.</code></td>
+                <td>Busca la marca en el editor.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >El servidor no entregó su schema. Comprueba que sirve GraphQL y permite la
+                        introspección.</code
+                    >
+                </td>
+                <td>Muchos servidores apagan la introspección. Importa un archivo de schema.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>Una suscripción va por un socket. Ábrela en Mandor Realtime.</code>
+                </td>
+                <td>Las suscripciones son de Mandor Realtime.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Siguiente paso</h2>
+<p>
+    Llega a servidores detrás de un proxy o con certificados propios en
+    <a href="{{docs}}request/network.html">Certificados, proxy y redirecciones</a>.
+</p>

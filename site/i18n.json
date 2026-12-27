@@ -15,6 +15,10 @@
             "docs": "Docs",
             "language": "Language"
         },
+        "moved": {
+            "title": "Moved to the documentation",
+            "link": "This page is now in the documentation."
+        },
         "code": "Source code on GitHub",
         "card": "Mandor Request after sending a POST request: the JSON body on the left and the 201 Created response on the right.",
         "seo": {
@@ -87,6 +91,10 @@
             "download": "Descargar",
             "docs": "Docs",
             "language": "Idioma"
+        },
+        "moved": {
+            "title": "Ahora está en la documentación",
+            "link": "Esta página ahora está en la documentación."
         },
         "code": "Código fuente en GitHub",
         "card": "Mandor Request tras enviar un request POST: el body JSON a la izquierda y la respuesta 201 Created a la derecha.",

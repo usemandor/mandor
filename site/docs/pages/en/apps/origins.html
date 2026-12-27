@@ -1,0 +1,254 @@
+<!--
+title: Origins, sync and conflicts · Mandor Docs
+description: Keep workspaces on your computer or share them through an address. How syncing works, when it runs and how to resolve a conflict.
+-->
+<h1>Origins, sync and conflicts</h1>
+<p class="lead">
+    An <strong>origin</strong> is where your work lives. <strong>Local</strong> stays on your
+    computer. Any other origin keeps your workspaces up to date with an address that you give it, so
+    a team can share them.
+</p>
+
+<h2 id="add">Add an origin</h2>
+
+<ol class="steps">
+    <li>
+        Click the button with the origin name, at the top of the window, and choose
+        <strong>Manage origins</strong>.
+    </li>
+    <li>Click <strong>Add origins</strong>.</li>
+    <li>
+        Type a <strong>Name</strong> and the <strong>Address</strong>, and click
+        <strong>Add</strong>.
+    </li>
+    <li>On its row, click <strong>Open</strong>. You work in it from then on.</li>
+</ol>
+
+<p>
+    The address is the one of a private space that stores files, such as one on GitHub, GitLab or a
+    server of your own. It can be empty, or one that Mandor already uses.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Address</th>
+            <th>Example</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>HTTPS</td>
+            <td><code>https://example.com/team/apis</code></td>
+        </tr>
+        <tr>
+            <td>SSH</td>
+            <td>
+                <code>user@example.com:team/apis</code> or
+                <code>ssh://user@example.com/team/apis</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Folder</td>
+            <td><code>file:///srv/team-apis</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<ul>
+    <li>
+        Mandor uses the sign-in your system already has. When it needs one, your system asks you,
+        only when you add the origin, open it for the first time or check the connection.
+    </li>
+    <li>A token written inside the address is kept in your system keychain, not in the files.</li>
+</ul>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-en-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="The Origins page with the Local origin"
+        />
+    </picture>
+    <figcaption>Local is always there.</figcaption>
+</figure>
+
+<h2 id="sync">What syncs and when</h2>
+
+<p>Syncing brings the changes of others and sends yours. It runs by itself:</p>
+
+<ul>
+    <li>when you open the origin,</li>
+    <li>after each change you make,</li>
+    <li>every minute while you can see the window,</li>
+    <li>when you come back to the window.</li>
+</ul>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Syncs</th>
+            <th>Stays on your computer</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Workspaces: collections, environments, docs and connections</td>
+            <td>Values of secret variables</td>
+        </tr>
+        <tr>
+            <td>Globals</td>
+            <td>History and cookies</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td>Open tabs and settings</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td>Values set by scripts</td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Status bar</th>
+            <th>Meaning</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Syncing…</strong></td>
+            <td>It is happening now.</td>
+        </tr>
+        <tr>
+            <td><strong>Could not sync</strong></td>
+            <td>
+                No answer. Mandor tries again by itself, waiting longer each time, up to a minute.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>There are conflicts</strong></td>
+            <td>Something waits for your answer.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Offline you keep working. Your changes go out when the address answers again.</p>
+
+<h2 id="conflicts">Resolve a conflict</h2>
+
+<p>
+    Changes to different things combine by themselves. When you and someone else change the same
+    value, Mandor asks you which one stays.
+</p>
+
+<ol class="steps">
+    <li>
+        Click <strong>Resolve</strong> on the notice, or <strong>Resolve conflict</strong> in the
+        menu of the marked item.
+    </li>
+    <li>
+        In the <strong>Conflicts</strong> tab, each difference shows <strong>Mine</strong> and
+        <strong>Incoming</strong>. Tick the lines to keep.
+    </li>
+    <li>Read <strong>Result</strong>, then click <strong>Resolve</strong>.</li>
+</ol>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-en-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="The Conflicts tab comparing two addresses of the List orders request"
+        />
+    </picture>
+    <figcaption>Each difference is one question.</figcaption>
+</figure>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Button</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Select all of mine</strong> / <strong>Select all incoming</strong></td>
+            <td>Ticks one side whole.</td>
+        </tr>
+        <tr>
+            <td><strong>Keep mine</strong></td>
+            <td>Settles the conflict with your version.</td>
+        </tr>
+        <tr>
+            <td><strong>Previous</strong> / <strong>Next</strong></td>
+            <td>Moves between differences.</td>
+        </tr>
+        <tr>
+            <td><strong>Close without resolving</strong></td>
+            <td>Leaves it waiting. What you ticked is lost.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="manage">Manage an origin</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Line</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Rename</strong></td>
+            <td>Changes the name shown here.</td>
+        </tr>
+        <tr>
+            <td><strong>Check connection</strong></td>
+            <td>Asks the address again, and signs you in if it asks for it.</td>
+        </tr>
+        <tr>
+            <td><strong>Empty</strong></td>
+            <td>
+                Removes every workspace in it. The origin stays in the list. It cannot be undone.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Remove from list</strong></td>
+            <td>Takes it off the list and deletes its copy on this computer.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p><strong>Local</strong> only has <strong>Empty</strong>.</p>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>Emptying a shared origin removes its workspaces for everyone once it syncs.</p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Organize the work inside a workspace with
+    <a href="{{docs}}apps/collections.html">collections and folders</a>.
+</p>

@@ -1,0 +1,334 @@
+<!--
+title: Import and export over MCP · Mandor Docs
+description: Let an AI agent import OpenAPI, Postman and other documents into a Mandor workspace and export it back as a contract: every field and real answers.
+-->
+
+<h1>Import and export</h1>
+
+<p class="lead">Two tools move an API between documents and Mandor workspaces.</p>
+
+<p>
+    Every tool also runs from a terminal with <code>mandor tool &lt;name&gt; '&lt;json&gt;'</code>.
+    The messages of the program are in English.
+</p>
+
+<h2 id="import_document">import_document</h2>
+
+<p>
+    Brings a document into a workspace. Ask for <code>dryRun</code> first to see what it would do.
+</p>
+
+<!-- tool:import_document -->
+
+<h3 id="import_document-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>import_document</code></figcaption>
+    <pre><code class="language-json">{
+  "paths": ["/home/ana/payments-api/refunds.yaml"],
+  "workspace": "Payments",
+  "dryRun": true
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "document": "Refunds API",
+  "format": "OpenAPI",
+  "workspace": {
+    "id": "e7a7w4vx403y",
+    "name": "Payments",
+    "app": "request",
+    "origin": "Local"
+  },
+  "dryRun": true,
+  "entries": [
+    {
+      "class": "add",
+      "place": "collection",
+      "route": "x5k5gwvs4b42",
+      "name": "Refunds API",
+      "outcome": "would-write",
+      "degradations": []
+    },
+    {
+      "class": "add",
+      "place": "item",
+      "route": "x5k5gwvs4b42/list-refunds",
+      "name": "List refunds",
+      "outcome": "would-write",
+      "degradations": []
+    },
+    {
+      "class": "add",
+      "place": "item",
+      "route": "x5k5gwvs4b42/create-refund",
+      "name": "Create refund",
+      "outcome": "would-write",
+      "degradations": []
+    }
+  ],
+  "secretsWithoutValue": [],
+  "committed": false
+}</code></pre>
+</figure>
+
+<figure class="example">
+    <figcaption><code>import_document</code></figcaption>
+    <pre><code class="language-json">{
+  "paths": ["/home/ana/payments-api/refunds.yaml"],
+  "workspace": "Payments"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "document": "Refunds API",
+  "format": "OpenAPI",
+  "workspace": {
+    "id": "e7a7w4vx403y",
+    "name": "Payments",
+    "app": "request",
+    "origin": "Local"
+  },
+  "dryRun": false,
+  "entries": [
+    {
+      "class": "add",
+      "place": "collection",
+      "route": "96w4cxhjh40n",
+      "name": "Refunds API",
+      "outcome": "written",
+      "degradations": []
+    },
+    {
+…</code></pre>
+</figure>
+
+<p>
+    The answer is the one of <code>mandor import --json</code>; each field is in
+    <a href="{{docs}}cli/json-output.html#import">JSON output</a>.
+</p>
+
+<h3 id="import_document-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>import cannot read "/home/ana/payments-api/nothing.yaml".</code></td>
+                <td>Pass the path of a file that is there.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >A Mandor document makes a workspace of its own: import it in Mandor
+                        Request.</code
+                    >
+                </td>
+                <td>A workspace file of Mandor is imported in the app.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="export_document">export_document</h2>
+
+<p>Writes a workspace, or one collection, folder or request, as a document into a file.</p>
+
+<!-- tool:export_document -->
+
+<h3 id="export_document-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "format": "openapi",
+  "path": "/home/ana/payments-api/openapi.yaml",
+  "environment": "Local"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "written": [
+    "/home/ana/payments-api/openapi.yaml"
+  ],
+  "bytes": 1681,
+  "operations": 3,
+  "notWritten": [],
+  "partly": [
+    {
+      "why": "environmentAsServer",
+      "names": [
+        "Local"
+      ]
+    },
+    {
+      "why": "collectionNameAsFolder",
+      "names": [
+        "Orders"
+      ]
+    },
+    {
+      "why": "baseUrlReplaced",
+      "names": [
+        "Orders/List orders",
+…</code></pre>
+</figure>
+
+<p>
+    <code>operations</code> counts the requests that went; <code>partly</code> says what went
+    without a part, or written another way. Here only one collection, with values written:
+</p>
+
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr",
+  "format": "openapi",
+  "path": "/home/ana/payments-api/orders-resolved.yaml",
+  "environment": "Local",
+  "variables": "resolve"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "written": [
+    "/home/ana/payments-api/orders-resolved.yaml"
+  ],
+  "bytes": 1587,
+  "operations": 3,
+  "notWritten": [],
+  "partly": [
+    {
+      "why": "environmentAsServer",
+      "names": [
+        "Local"
+      ]
+    },
+…</code></pre>
+</figure>
+
+<p>
+    What goes into an OpenAPI, field by field, is in
+    <a href="{{docs}}mcp/requests.html#openapi">write it for the OpenAPI</a>. There is one operation
+    for each method and path: another request with the same one is listed in
+    <code>notWritten</code>.
+</p>
+
+<h3 id="export_document-answer">The answer</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>What it says</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>written</code></td>
+                <td>The files written.</td>
+            </tr>
+            <tr>
+                <td><code>bytes</code></td>
+                <td>Their size together.</td>
+            </tr>
+            <tr>
+                <td><code>operations</code></td>
+                <td>Requests, or messages and operations, the document carries.</td>
+            </tr>
+            <tr>
+                <td><code>notWritten</code></td>
+                <td>
+                    What did not go at all: <code>why</code>, the first 20 <code>names</code> and,
+                    with more, how many <code>more</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>partly</code></td>
+                <td>
+                    What went without a part, or written another way, with the same three fields.
+                </td>
+            </tr>
+            <tr>
+                <td><code>leftAsVariables</code></td>
+                <td>
+                    Names <code>resolve</code> left as <code>{{name}}</code>: secret, off or defined
+                    nowhere.
+                </td>
+            </tr>
+            <tr>
+                <td><code>madeOnEverySend</code></td>
+                <td>
+                    Names left as written since each send makes them anew, such as
+                    <code>$uuid</code>.
+                </td>
+            </tr>
+            <tr>
+                <td><code>asText</code></td>
+                <td>
+                    <code>names</code> of the items whose JSON left as text, and a
+                    <code>hint</code> to fix it.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h3 id="export_document-reasons">Reasons of notWritten and partly</h3>
+
+<!-- export-reasons -->
+
+<h3 id="export_document-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >There is a file at /home/ana/payments-api/openapi.yaml already. Pass
+                        overwrite: true to replace it, or another path.</code
+                    >
+                </td>
+                <td>Pass <code>overwrite</code>, or another path.</td>
+            </tr>
+            <tr>
+                <td><code>path must be absolute, and "openapi.yaml" is not.</code></td>
+                <td>Pass an absolute path.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >Pass "workspace" or "id", one of the two: a whole workspace, or one
+                        collection, folder or request by the id list_items gives.</code
+                    >
+                </td>
+                <td>Pass one of the two.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >Mandor Realtime writes no "openapi". It writes: asyncapi, insomnia, bruno,
+                        mandor.</code
+                    >
+                </td>
+                <td>Take a format of that app.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>The value of a secret is never written to the document.</p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p><a href="{{docs}}cli/export.html">The same from a terminal</a>, with every format.</p>

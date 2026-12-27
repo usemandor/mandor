@@ -1,0 +1,309 @@
+<!--
+title: GraphQL over MCP · Mandor Docs
+description: The MCP tools for GraphQL in Mandor: requests in Request, saved operations in Realtime and the schemas a workspace keeps, with real answers and errors.
+-->
+
+<h1>GraphQL</h1>
+
+<p class="lead">
+    Seven tools let an agent write GraphQL requests and operations and keep the schemas they are
+    checked with.
+</p>
+
+<p>
+    Every tool also runs from a terminal with <code>mandor tool &lt;name&gt; '&lt;json&gt;'</code>,
+    with the same input and the same answer. The messages of the program are in English.
+</p>
+
+<p>
+    Every change sends the <code>expectedHash</code> of what you read, so nothing that changed since
+    is overwritten. <code>committed</code> says the change went into the history of the origin.
+</p>
+
+<p>
+    In Mandor Request a GraphQL request is sent over HTTP. In Mandor Realtime an operation goes over
+    a <code>graphql</code> connection, which is how a subscription runs.
+</p>
+
+<h2 id="create_graphql_request">create_graphql_request</h2>
+
+<p>
+    A GraphQL request of Mandor Request: the url, the headers and the operation with its variables
+    as JSON text.
+</p>
+
+<!-- tool:create_graphql_request -->
+
+<h3 id="create_graphql_request-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>create_graphql_request</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "e7a7w4vx403y/kkr115sdk5kr",
+  "name": "Orders query",
+  "url": "{{baseUrl}}/graphql",
+  "graphql": {
+    "query": "query Orders($status: String) { orders(status: $status) { id total } }",
+    "variables": "{ \"status\": \"paid\" }"
+  }
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/9mgsx2k102hf",
+  "hash": "990d64a7050b1dca",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="update_graphql_request">update_graphql_request</h2>
+
+<p>Changes only the fields sent. The <code>graphql</code> object is sent whole.</p>
+
+<!-- tool:update_graphql_request -->
+
+<h3 id="update_graphql_request-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>update_graphql_request</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/9mgsx2k102hf",
+  "expectedHash": "990d64a7050b1dca",
+  "headers": [{"key":"X-Client","value":"docs"}]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/9mgsx2k102hf",
+  "hash": "1b0641dfe2cf1c12",
+  "name": "Orders query",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="update_graphql_request-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "e7a7w4vx403y/kkr115sdk5kr/9mgsx2k102hf" is not what you read: it
+                        changed since, or it is gone. Read it again for its new hash, and
+                        retry.</code
+                    >
+                </td>
+                <td>Read it again, and send the change with the new <code>hash</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="list_graphql_schemas">list_graphql_schemas</h2>
+
+<p>
+    The schemas kept in a workspace. Without <code>id</code> it lists them; with <code>id</code> it
+    gives one with its SDL.
+</p>
+
+<!-- tool:list_graphql_schemas -->
+
+<h3 id="list_graphql_schemas-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>list_graphql_schemas</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "schemas": [
+    {
+      "id": "edw1gfft3f5r",
+      "name": "Orders API",
+      "hash": "eaf67dbc6826fdd3"
+    }
+  ]
+}</code></pre>
+</figure>
+
+<figure class="example">
+    <figcaption><code>list_graphql_schemas</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments","id":"edw1gfft3f5r"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "edw1gfft3f5r",
+  "name": "Orders API",
+  "sdl": "type Order { id: ID! total: Float! }\ntype Query { orders(status: String): [Order!]! }",
+  "hash": "eaf67dbc6826fdd3"
+}</code></pre>
+</figure>
+
+<h2 id="save_graphql_schema">save_graphql_schema</h2>
+
+<p>
+    Keeps a schema to complete and check operations without asking the server. A new one takes
+    <code>name</code> and <code>sdl</code>; a change takes <code>id</code> and
+    <code>expectedHash</code>.
+</p>
+
+<!-- tool:save_graphql_schema -->
+
+<h3 id="save_graphql_schema-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>save_graphql_schema</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Orders API",
+  "sdl": "type Order { id: ID! total: Float! }\ntype Query { orders(status: String): [Order!]! }"
+}</code></pre>
+    <pre
+        class="output"
+    ><code class="language-json">{"id":"edw1gfft3f5r","hash":"eaf67dbc6826fdd3","committed":true}</code></pre>
+</figure>
+
+<h3 id="save_graphql_schema-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: This text holds no GraphQL schema (invalid): Syntax Error: Expected
+                        Name, found "{". (1:6)</code
+                    >
+                </td>
+                <td>Send the SDL, or the JSON of an introspection.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="delete_graphql_schema">delete_graphql_schema</h2>
+
+<p>Takes a saved schema out of its workspace.</p>
+
+<!-- tool:delete_graphql_schema -->
+
+<h3 id="delete_graphql_schema-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>delete_graphql_schema</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "id": "edw1gfft3f5r",
+  "expectedHash": "2b66b6786913b168"
+}</code></pre>
+    <pre
+        class="output"
+    ><code class="language-json">{"deleted":"edw1gfft3f5r","name":"Orders API","committed":true}</code></pre>
+</figure>
+
+<h3 id="delete_graphql_schema-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "edw1gfft3f5r" is not what you read: it changed since, or it is
+                        gone. Read it again for its new hash, and retry.</code
+                    >
+                </td>
+                <td>Read it again, and send the change with the new <code>hash</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="create_graphql_operation">create_graphql_operation</h2>
+
+<p>
+    A query, mutation or subscription saved in a Realtime workspace, sent over a
+    <code>graphql</code> connection with <code>test_connection</code>.
+</p>
+
+<!-- tool:create_graphql_operation -->
+
+<h3 id="create_graphql_operation-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>create_graphql_operation</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "fszc6y1tg7za/tbcjz6yjvjc1",
+  "name": "Order updates",
+  "graphql": {
+    "query": "subscription OrderUpdates { orderUpdated { id status } }"
+  }
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/tt5tcwfggqxc",
+  "hash": "bd447ccc95f19ed4",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h3 id="create_graphql_operation-errors">Errors</h3>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >error: "Payments" is a workspace of Mandor Request: it holds
+                        requests.</code
+                    >
+                </td>
+                <td>In a Request workspace, use <code>create_graphql_request</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="update_graphql_operation">update_graphql_operation</h2>
+
+<p>Changes only the fields sent of a saved operation.</p>
+
+<!-- tool:update_graphql_operation -->
+
+<h3 id="update_graphql_operation-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>update_graphql_operation</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/tt5tcwfggqxc",
+  "expectedHash": "bd447ccc95f19ed4",
+  "description": "Every change of an order."
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "fszc6y1tg7za/tbcjz6yjvjc1/tt5tcwfggqxc",
+  "hash": "fcd0a4e2e65319d1",
+  "name": "Order updates",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="next">Next step</h2>
+
+<p>Send what you wrote: <a href="{{docs}}mcp/send-and-test.html">send and test</a>.</p>

@@ -1,0 +1,214 @@
+<!--
+title: Authentication in Mandor Request · Mandor Docs
+description: Basic, Bearer, API key, Digest, AWS Signature and OAuth2 in a request: what each asks for, how it is inherited and where tokens are kept.
+-->
+<h1>Auth</h1>
+<p class="lead">
+    The <strong>Auth</strong> tab signs a request: you choose a type, fill its fields, and Mandor
+    adds what that type asks for as the request is sent. Every field takes variables.
+</p>
+
+<h2 id="types">Types</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Fields</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Inherit</strong></td>
+            <td>none</td>
+            <td>Uses the auth of the folder, collection or workspace above. It is the default.</td>
+        </tr>
+        <tr>
+            <td><strong>No auth</strong></td>
+            <td>none</td>
+            <td>Sends no authorization, even if a level above has one.</td>
+        </tr>
+        <tr>
+            <td><strong>Basic</strong></td>
+            <td><strong>Username</strong>, <strong>Password</strong></td>
+            <td>Adds an <code>Authorization</code> header with both encoded in Base64.</td>
+        </tr>
+        <tr>
+            <td><strong>Bearer</strong></td>
+            <td><strong>Token</strong>, <strong>Prefix</strong></td>
+            <td>
+                Adds <code>Authorization: Bearer &lt;token&gt;</code>. A prefix of your own takes
+                the place of <code>Bearer</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>API key</strong></td>
+            <td><strong>Name</strong>, <strong>Value</strong>, <strong>Add to</strong></td>
+            <td>
+                Adds the key as a header, a query parameter or a cookie. The name takes no spaces or
+                colons.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Digest</strong></td>
+            <td><strong>Username</strong>, <strong>Password</strong></td>
+            <td>
+                Sends the request, answers the challenge of the server with a hash of both, and
+                sends it again.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>AWS Signature</strong></td>
+            <td>
+                <strong>Access key</strong>, <strong>Secret key</strong>; under
+                <strong>Advanced</strong>, <strong>AWS region</strong>,
+                <strong>Service name</strong> and <strong>Session token</strong>
+            </td>
+            <td>
+                Signs the request as AWS asks. An empty region is read from the AWS host, or is
+                <code>us-east-1</code>; an empty service is read from the host.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>OAuth2 client credentials</strong></td>
+            <td>
+                <strong>Token URL</strong>, <strong>Client ID</strong>,
+                <strong>Client secret</strong>, <strong>Scope</strong>,
+                <strong>Send the secret</strong>; under <strong>Advanced</strong>,
+                <strong>Audience</strong>
+            </td>
+            <td>
+                Gets a token with the credentials of the client and adds it as a Bearer token. The
+                secret goes <strong>In the Basic header</strong> or
+                <strong>In the request body</strong>.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>OAuth2 code with PKCE</strong></td>
+            <td>
+                <strong>Authorization URL</strong>, <strong>Token URL</strong>,
+                <strong>Client ID</strong>, <strong>Client secret</strong> (optional),
+                <strong>Scope</strong>; under <strong>Advanced</strong>,
+                <strong>Audience</strong> and <strong>Redirect port</strong>
+            </td>
+            <td>
+                Signs you in at the provider in your browser and adds the token it gives. An empty
+                port picks a free one; some providers only accept the one you registered.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-en-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="The Auth tab with OAuth2 client credentials filled in and a token valid until an hour later, beside a 200 response."
+        />
+    </picture>
+    <figcaption>A token fetched with client credentials, and the request that used it.</figcaption>
+</figure>
+
+<h2 id="tokens">OAuth2 tokens</h2>
+<p>
+    Sending a request that needs a token gets one by itself. <strong>Get token</strong> does it
+    without sending, and <strong>Forget token</strong> drops it. <strong>Current token</strong> says
+    <code>No token yet</code>, <code>Valid until</code> with a time, or <code>Expired</code>.
+</p>
+<p>
+    The token stays on this machine: ciphered with the keychain of the system, or only in memory
+    until the app closes where there is no keychain. It does not sync.
+</p>
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        <strong>OAuth2 code with PKCE</strong> needs a person at a browser. The command line cannot
+        run it and says so: use client credentials, or a token in a variable.
+    </p>
+</aside>
+
+<h2 id="inherit">Set it once</h2>
+<p>
+    Auth can be set on the workspace, a collection or a folder, and every request below that leaves
+    <strong>Inherit</strong> uses it.
+</p>
+<ol class="steps">
+    <li>
+        For a collection or folder, open its <strong>Row options</strong> and choose
+        <strong>Auth</strong>.
+    </li>
+    <li>
+        For the workspace, open <strong>Manage workspaces</strong> from its name in the title bar,
+        then <strong>Workspace options</strong> and <strong>Authentication</strong>.
+    </li>
+    <li>
+        In the request, leave the type as <strong>Inherit</strong>. The tab says which level it
+        takes it from, and the <strong>Headers</strong> tab shows the header it adds.
+    </li>
+</ol>
+
+<h2 id="secrets">Keep the secret out of the file</h2>
+<p>
+    What you type in these fields is saved with the request, and syncs with it. To keep a password
+    or token on this machine only, mark a variable of an environment as secret and write
+    <code>{{token}}</code> in the field. See
+    <a href="{{docs}}request/copy-as-code.html">Copy as code</a> for how it looks in copied code.
+</p>
+
+<h2 id="problems">If something goes wrong</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>You see</th>
+                <th>Why</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <code
+                        >The server did not hand over a token. Check the endpoint and the
+                        credentials of the client.</code
+                    >
+                </td>
+                <td>The token URL, the client ID or the secret are wrong.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >The authorization was cancelled or timed out, so no token was
+                        obtained.</code
+                    >
+                </td>
+                <td>The sign-in in the browser was closed or took too long.</td>
+            </tr>
+            <tr>
+                <td>A <code>401</code> from the server</td>
+                <td>
+                    Look at the <strong>Headers</strong> tab: what Auth adds is listed with the
+                    hidden headers. A variable with no value is sent as written.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p>
+    Where the inherited one comes from is in
+    <a href="{{docs}}apps/inherited-auth.html">Inherited auth</a>; the variables a field can take,
+    in <a href="{{docs}}apps/environments.html">Environments and variables</a>.
+</p>
+
+<h2 id="next">Next step</h2>
+<p>
+    Say what the response must look like in
+    <a href="{{docs}}request/schema-examples.html">Schema and examples</a>.
+</p>

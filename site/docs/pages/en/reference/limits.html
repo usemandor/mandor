@@ -1,0 +1,158 @@
+<!--
+title: Limits · Mandor Docs
+description: The limits of Mandor: the ones you can raise in Settings, with their defaults, and the fixed ones with what happens past them.
+-->
+<h1>Limits</h1>
+<p class="lead">What Mandor stops at, what you can raise and what happens past it.</p>
+
+<h2 id="settings">Limits you can change</h2>
+
+<p>
+    Each is a setting of one app on this computer.
+    <a href="{{docs}}apps/settings.html">Settings</a> explains all of them.
+</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Limit</th>
+            <th>By default</th>
+            <th>Where</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Wait for a whole response</td>
+            <td>30 s</td>
+            <td><a href="{{docs}}apps/settings.html#requests">Requests</a></td>
+        </tr>
+        <tr>
+            <td>Largest response (0 is no limit)</td>
+            <td>50 MB</td>
+            <td><a href="{{docs}}apps/settings.html#requests">Requests</a></td>
+        </tr>
+        <tr>
+            <td>Redirects followed</td>
+            <td>5</td>
+            <td><a href="{{docs}}apps/settings.html#requests">Requests</a></td>
+        </tr>
+        <tr>
+            <td>History: sends, days, bodies</td>
+            <td>500, 30 days, 1 GB</td>
+            <td><a href="{{docs}}apps/settings.html#history">History</a></td>
+        </tr>
+        <tr>
+            <td>WebSocket and Socket.IO message</td>
+            <td>100 MB, up to 256 MB</td>
+            <td><a href="{{docs}}apps/settings.html#connections">Connections</a></td>
+        </tr>
+        <tr>
+            <td>Activity per connection</td>
+            <td>500 entries, 2 MB</td>
+            <td><a href="{{docs}}apps/settings.html#activity">Activity</a></td>
+        </tr>
+        <tr>
+            <td>Import: one file, all together, per document</td>
+            <td>256 MB, 1 GB, 1 minute</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Limits</a></td>
+        </tr>
+        <tr>
+            <td>Format and color a text</td>
+            <td>5 MB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Limits</a></td>
+        </tr>
+        <tr>
+            <td>Hex dump</td>
+            <td>1 MB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Limits</a></td>
+        </tr>
+        <tr>
+            <td>Draw Markdown</td>
+            <td>256 kB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Limits</a></td>
+        </tr>
+        <tr>
+            <td>GraphQL schema</td>
+            <td>16 MB</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Limits</a></td>
+        </tr>
+        <tr>
+            <td>Search: file size, results</td>
+            <td>1 MB, 500</td>
+            <td><a href="{{docs}}apps/settings.html#limits">Limits</a></td>
+        </tr>
+        <tr>
+            <td>Script: time, body</td>
+            <td>5 s, 2 MB</td>
+            <td><a href="{{docs}}apps/settings.html#scripts">Scripts</a></td>
+        </tr>
+        <tr>
+            <td>Closed tabs remembered</td>
+            <td>20</td>
+            <td><a href="{{docs}}apps/settings.html#general">General</a></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="fixed">Fixed limits</h2>
+
+<p>These are protections; nothing in normal work comes near them.</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Limit</th>
+            <th>Value</th>
+            <th>Past it</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>A file of a workspace, read from disk</td>
+            <td>64 MB</td>
+            <td>It is not read.</td>
+        </tr>
+        <tr>
+            <td>Headers of a response</td>
+            <td>256 KB</td>
+            <td>The request fails.</td>
+        </tr>
+        <tr>
+            <td>Time to open a connection to the server</td>
+            <td>10 s, or the timeout if shorter</td>
+            <td>The request fails.</td>
+        </tr>
+        <tr>
+            <td>Variables that point to variables</td>
+            <td>10 levels</td>
+            <td>The <code>{{name}}</code> stays as text.</td>
+        </tr>
+        <tr>
+            <td>What one request can expand variables into</td>
+            <td>100,000 lookups, 16 MB</td>
+            <td>The rest stays as <code>{{name}}</code>.</td>
+        </tr>
+        <tr>
+            <td>Nesting of a JSON to format</td>
+            <td>100 levels</td>
+            <td>The text is left as it is.</td>
+        </tr>
+        <tr>
+            <td>An answer of an OAuth 2.0 token endpoint</td>
+            <td>1 MB</td>
+            <td>The token is not taken.</td>
+        </tr>
+        <tr>
+            <td>Responses a HAR import keeps as examples</td>
+            <td>5 per request</td>
+            <td>The rest are reported as dropped.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    When a limit stops you,
+    <a href="{{docs}}reference/troubleshooting.html">Troubleshooting</a> says what to change.
+</p>

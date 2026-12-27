@@ -1,0 +1,112 @@
+<!--
+title: Qué puede hacer un agente de IA con Mandor · Mandor Docs
+description: Mandor sirve tus workspaces a un agente de IA por MCP: lee y escribe requests, los prueba y documenta tu API, en los mismos archivos que muestran las apps.
+-->
+
+<h1>Qué puede hacer un agente</h1>
+
+<p class="lead">
+    Con el Model Context Protocol (MCP), un agente de IA construye, prueba y documenta tu API en los
+    mismos workspaces que ves en Mandor.
+</p>
+
+<p>
+    <code>mandor mcp</code> es un servidor local que arranca tu agente. Lee y escribe los archivos
+    de tus workspaces, así que lo que hace el agente aparece en Mandor mientras trabaja. No hay
+    cuenta ni un servidor de Mandor en el medio.
+</p>
+
+<h2 id="ask">Qué pedirle</h2>
+
+<ul>
+    <li>«Registra estos endpoints en un workspace <strong>Shop</strong> y documenta cada uno».</li>
+    <li>«Escribe una prueba para cada request, envíalos y arregla lo que falle».</li>
+    <li>«Escribe la guía de primeros pasos de esta API».</li>
+    <li>«Importa este documento OpenAPI en <strong>Payments</strong>».</li>
+    <li>«Conéctate al feed de órdenes y dime qué llega cuando te suscribes».</li>
+</ul>
+
+<h2 id="tools">Sus tools</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Trabajo</th>
+                <th>Página</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Ver y crear orígenes y workspaces</td>
+                <td><a href="{{docs}}mcp/workspaces.html">Orígenes y workspaces</a></td>
+            </tr>
+            <tr>
+                <td>Leer el árbol, crear carpetas, mover y borrar</td>
+                <td><a href="{{docs}}mcp/collections.html">Colecciones y carpetas</a></td>
+            </tr>
+            <tr>
+                <td>Escribir requests HTTP</td>
+                <td><a href="{{docs}}mcp/requests.html">Requests</a></td>
+            </tr>
+            <tr>
+                <td>Requests, operaciones y schemas de GraphQL</td>
+                <td><a href="{{docs}}mcp/graphql.html">GraphQL</a></td>
+            </tr>
+            <tr>
+                <td>Guardar respuestas de ejemplo con su schema</td>
+                <td><a href="{{docs}}mcp/examples.html">Ejemplos</a></td>
+            </tr>
+            <tr>
+                <td>Entornos, variables y globales</td>
+                <td><a href="{{docs}}mcp/environments.html">Entornos y globales</a></td>
+            </tr>
+            <tr>
+                <td>Páginas de documentación</td>
+                <td><a href="{{docs}}mcp/docs.html">Docs</a></td>
+            </tr>
+            <tr>
+                <td>Conexiones WebSocket, Socket.IO y GraphQL</td>
+                <td><a href="{{docs}}mcp/connections.html">Conexiones y mensajes</a></td>
+            </tr>
+            <tr>
+                <td>Enviar, correr y probar</td>
+                <td><a href="{{docs}}mcp/send-and-test.html">Enviar y probar</a></td>
+            </tr>
+            <tr>
+                <td>Importar y exportar documentos</td>
+                <td><a href="{{docs}}mcp/import-export.html">Importar y exportar</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="rules">Cómo trabaja con tus archivos</h2>
+
+<ul>
+    <li>
+        Lee antes de escribir: cada cambio lleva el hash de lo que leyó, y nada que hayas editado
+        desde entonces se sobrescribe.
+    </li>
+    <li>
+        Cada cambio se guarda en el historial de su origen. La app lo envía cuando sincroniza; el
+        servidor nunca lo envía.
+    </li>
+    <li>Nada se envía a tu API si no lo <a href="{{docs}}mcp/permissions.html">permites</a>.</li>
+    <li>
+        El valor de una <a href="{{docs}}mcp/secrets.html">variable secreta</a> nunca llega al
+        agente.
+    </li>
+</ul>
+
+<h2 id="person">Lo que solo puedes hacer tú</h2>
+
+<ul>
+    <li>Escribir el valor de un secreto, en la app.</li>
+    <li>Aprobar un script para que corra en la app.</li>
+    <li>Mantener abierta una conexión: <code>test_connection</code> abre, escucha y cierra.</li>
+</ul>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p><a href="{{docs}}mcp/install.html">Conecta tu agente</a>.</p>

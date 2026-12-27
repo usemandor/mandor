@@ -1,0 +1,190 @@
+<!--
+title: First realtime project with an AI agent · Mandor Docs
+description: Step by step: an AI agent saves a WebSocket connection with a test and a message, then opens it, sends, listens and reports the verdict.
+-->
+
+<h1>First realtime project</h1>
+
+<p class="lead">
+    An agent saves a WebSocket connection and a message, then checks what the server answers.
+</p>
+
+<p>
+    You need a WebSocket server. This one answers a subscription with a confirmation and an order.
+    Save it as <code>feed.mjs</code>, run <code>npm install ws</code> and then
+    <code>node feed.mjs</code>:
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const feed = new WebSocketServer({ host: '127.0.0.1', port: 4011 });
+
+feed.on('connection', (socket) =&gt; {
+    socket.on('message', (data) =&gt; {
+        const message = JSON.parse(String(data));
+        if (message.type === 'subscribe') {
+            socket.send(JSON.stringify({ type: 'subscribed', channel: message.channel }));
+            socket.send(JSON.stringify({ type: 'order.created', orderId: 'ord_1003' }));
+        }
+    });
+});</code></pre>
+
+<p>
+    Give the agent the permission <code>test</code> and ask it to save the feed and check that a
+    subscription gets an order.
+</p>
+
+<h2 id="workspace">1. A Realtime workspace</h2>
+
+<figure class="example">
+    <figcaption><code>create_workspace</code></figcaption>
+    <pre><code class="language-json">{"origin":"Local","app":"realtime","name":"Shop live"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "cenpyhwz4paa",
+  "hash": "1d2cc71606c47904",
+  "name": "Shop live",
+  "app": "realtime",
+  "origin": "Local",
+  "committed": true
+}</code></pre>
+</figure>
+
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Shop live",
+  "name": "Local",
+  "variables": [{"name":"wsUrl","value":"ws://127.0.0.1:4011"}]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "cj43vy41kwcv",
+  "hash": "fe73c970a86c337b",
+  "name": "Local",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="connection">2. The connection with its test</h2>
+
+<p>A test of <code>onMessage</code> reads each frame in <code>mandor.message.text</code>.</p>
+
+<figure class="example">
+    <figcaption><code>create_connection</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Shop live",
+  "name": "Orders feed",
+  "url": "{{wsUrl}}",
+  "environment": "Local",
+  "scripts": {
+    "onMessage": {
+      "source": "if (mandor.message.text.includes('order.created')) {\n    mandor.test('announces the order', () =&gt; {\n        mandor.expect(JSON.parse(mandor.message.text)).to.have.property('orderId');\n    });\n}"
+    }
+  }
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "cenpyhwz4paa/pcg93ehrkg92",
+  "hash": "2fddacf971fa6e4d",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="message">3. The message</h2>
+
+<p>A message lives in a collection, so the agent makes one first.</p>
+
+<figure class="example">
+    <figcaption><code>create_collection</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Shop live","name":"Messages"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "cenpyhwz4paa/m2n9wk1hsv7n",
+  "hash": "87553ea06632a7ce",
+  "committed": true
+}</code></pre>
+</figure>
+
+<figure class="example">
+    <figcaption><code>create_message</code></figcaption>
+    <pre><code class="language-json">{
+  "parent": "cenpyhwz4paa/m2n9wk1hsv7n",
+  "name": "Subscribe",
+  "payload": "{ \"type\": \"subscribe\", \"channel\": \"orders\" }"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "cenpyhwz4paa/m2n9wk1hsv7n/m69376a5v9ap",
+  "hash": "f8c629efe44a2111",
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="test">4. Open, send and listen</h2>
+
+<p>
+    The answer brings every frame, the tests and why it stopped: here <code>condition</code>, the
+    two messages it waited for.
+</p>
+
+<figure class="example">
+    <figcaption><code>test_connection</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "cenpyhwz4paa/pcg93ehrkg92",
+  "send": ["cenpyhwz4paa/m2n9wk1hsv7n/m69376a5v9ap"],
+  "waitFor": {"messages":2},
+  "timeoutMs": 5000
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "passed": true,
+  "verified": true,
+  "failure": null,
+  "tests": [{"event":"onMessage","name":"announces the order","passed":true}],
+  "opened": true,
+  "url": "ws://127.0.0.1:4011",
+  "ended": "condition",
+  "environment": "Local",
+  "sent": [
+    {
+      "id": "cenpyhwz4paa/m2n9wk1hsv7n/m69376a5v9ap",
+      "name": "Subscribe"
+    }
+  ],
+  "frames": [
+    {
+      "direction": "out",
+      "origin": "Subscribe",
+      "data": "{ \"type\": \"subscribe\", \"channel\": \"orders\" }",
+      "ms": 65
+    },
+    {
+      "direction": "in",
+      "data": "{\"type\":\"subscribed\",\"channel\":\"orders\"}",
+      "ms": 66
+    },
+    {
+      "direction": "in",
+      "data": "{\"type\":\"order.created\",\"orderId\":\"ord_1003\"}",
+      "ms": 67
+    }
+  ],
+  "scriptNotes": [
+    {
+      "connectionId": "pcg93ehrkg92",
+      "event": "onMessage",
+      "at": 1798337698233,
+      "logs": [],
+      "skipped": [],
+      "dropped": 0,
+      "switchedOff": 0,
+      "variables": [],
+      "withheld": []
+    }
+  ],
+  "durationMs": 197
+}</code></pre>
+</figure>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    See every option of <a href="{{docs}}mcp/connections.html">connections and messages</a> and of
+    <a href="{{docs}}mcp/send-and-test.html#test-connection"><code>test_connection</code></a
+    >.
+</p>

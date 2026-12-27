@@ -1,0 +1,242 @@
+<!--
+title: Files on disk · Mandor Docs
+description: Where Mandor keeps your work and its own state on Windows, macOS and Linux, what each file holds and what to copy.
+-->
+<h1>Files on disk</h1>
+<p class="lead">
+    Your work is plain YAML and Markdown files. Secrets and the state of the window stay apart.
+</p>
+
+<h2 id="where">Where the work lives</h2>
+
+<p>Each app keeps one folder per origin, inside your Documents folder:</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>App</th>
+            <th>Local</th>
+            <th>Another origin</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Request</td>
+            <td><code>Documents/Mandor/request/local</code></td>
+            <td><code>Documents/Mandor/request/&lt;id&gt;</code></td>
+        </tr>
+        <tr>
+            <td>Realtime</td>
+            <td><code>Documents/Mandor/realtime/local</code></td>
+            <td><code>Documents/Mandor/realtime/&lt;id&gt;</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    The environment variable <code>MANDOR_DEFAULT_REPO_ROOT</code> puts the
+    <code>Mandor</code> folder somewhere else; set it before you open the app. It does not move what
+    is already written.
+</p>
+
+<h2 id="origin">Inside an origin</h2>
+
+<p>Each origin has the same shape:</p>
+
+<pre class="output"><code>local/
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/
+│  └─ &lt;id&gt;/
+│     ├─ workspace.yaml
+│     ├─ environments/
+│     ├─ collections/
+│     ├─ connections/       (Realtime)
+│     ├─ docs/
+│     └─ graphql-schemas/
+└─ .mandor/</code></pre>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Path</th>
+            <th>What it holds</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>mandor.yaml</code></td>
+            <td>The name of the origin, the format of the folder and the list of workspaces.</td>
+        </tr>
+        <tr>
+            <td><code>globals.yaml</code></td>
+            <td>Globals of the origin, written once you set one.</td>
+        </tr>
+        <tr>
+            <td><code>workspace.yaml</code></td>
+            <td>The name and settings of the workspace.</td>
+        </tr>
+        <tr>
+            <td><code>environments/</code></td>
+            <td>One file per environment. A secret variable has its name and no value.</td>
+        </tr>
+        <tr>
+            <td><code>collections/</code></td>
+            <td>One folder per collection, with a file per request or message and the order.</td>
+        </tr>
+        <tr>
+            <td><code>connections/</code></td>
+            <td>One file per connection.</td>
+        </tr>
+        <tr>
+            <td><code>docs/</code></td>
+            <td>One Markdown file per doc.</td>
+        </tr>
+        <tr>
+            <td><code>graphql-schemas/</code></td>
+            <td>GraphQL schemas you saved.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="private">What stays on this computer</h2>
+
+<p>The folder <code>.mandor</code> of each origin never syncs:</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Path</th>
+            <th>What it holds</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>history/</code></td>
+            <td>What was sent and what came back.</td>
+        </tr>
+        <tr>
+            <td><code>cookies/</code></td>
+            <td>The cookie jar of each workspace.</td>
+        </tr>
+        <tr>
+            <td><code>bodies/</code></td>
+            <td>Large response bodies.</td>
+        </tr>
+        <tr>
+            <td><code>tokens/</code></td>
+            <td>Tokens of OAuth 2.0.</td>
+        </tr>
+        <tr>
+            <td><code>session.yaml</code></td>
+            <td>Open tabs and groups.</td>
+        </tr>
+        <tr>
+            <td><code>active-environments.yaml</code></td>
+            <td>Which environment is chosen.</td>
+        </tr>
+        <tr>
+            <td><code>secret-index.json</code></td>
+            <td>Which variables have a secret value on this computer.</td>
+        </tr>
+        <tr>
+            <td><code>conflicts/</code></td>
+            <td>Sync clashes waiting for you to choose.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="app-data">The app data folder</h2>
+
+<p>Each app also has a data folder, apart from your work:</p>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>System</th>
+            <th>Request</th>
+            <th>Realtime</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Windows</td>
+            <td><code>%APPDATA%\@mandor\sync</code></td>
+            <td><code>%APPDATA%\@mandor\async</code></td>
+        </tr>
+        <tr>
+            <td>macOS</td>
+            <td><code>~/Library/Application Support/@mandor/sync</code></td>
+            <td><code>~/Library/Application Support/@mandor/async</code></td>
+        </tr>
+        <tr>
+            <td>Linux</td>
+            <td><code>~/.config/@mandor/sync</code></td>
+            <td><code>~/.config/@mandor/async</code></td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>File</th>
+            <th>What it holds</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>origins.json</code></td>
+            <td>The origins of the app and where each one is.</td>
+        </tr>
+        <tr>
+            <td><code>secrets.json</code></td>
+            <td>Secret values, encrypted by the operating system.</td>
+        </tr>
+        <tr>
+            <td><code>network.json</code></td>
+            <td>Proxy and certificate settings.</td>
+        </tr>
+        <tr>
+            <td><code>approved-scripts.txt</code></td>
+            <td>The scripts you approved.</td>
+        </tr>
+        <tr>
+            <td><code>script-variables.json</code></td>
+            <td>Variables that scripts set and that persist.</td>
+        </tr>
+        <tr>
+            <td><code>mandor.log</code></td>
+            <td>
+                The log, up to 2 MB, with one older copy in <code>mandor.log.1</code>. Secret values
+                are removed.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="copy">Back up or move</h2>
+
+<ul>
+    <li>Copy the folder of an origin to back up its work.</li>
+    <li>
+        Secret values do not come with it: they are encrypted for this computer. Write them again on
+        the other one.
+    </li>
+    <li>To share work with others, use an origin with an address instead of copying folders.</li>
+</ul>
+
+<aside class="warning">
+    <strong>Warning</strong>
+    <p>
+        Close Mandor before you edit these files by hand, and keep the ids: they are how files refer
+        to each other.
+    </p>
+</aside>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    See what travels between computers in
+    <a href="{{docs}}apps/origins.html#sync">What syncs and when</a>.
+</p>
