@@ -141,7 +141,10 @@ function gather(root: SchemaObject, schema: SchemaObject, seen: Set<SchemaObject
  * The schemas that describe one value: the ones given, and every schema they apply beside
  * themselves — through `allOf`, `anyOf`, `oneOf`, `then`, `else` and the references — each once.
  */
-function expanded(root: SchemaObject, schemas: readonly SchemaObject[]): SchemaObject[] {
+export function expandedSchemas(
+    root: SchemaObject,
+    schemas: readonly SchemaObject[],
+): SchemaObject[] {
     const seen = new Set<SchemaObject>();
 
     schemas.forEach((schema) => {
@@ -155,7 +158,7 @@ function expanded(root: SchemaObject, schemas: readonly SchemaObject[]): SchemaO
  * Whether a name falls under a pattern, read as the checker reads it: with `u` always, a pattern
  * built to backtrack never reached the linear engine, and a long name held the window.
  */
-function matches(pattern: string, key: string): boolean {
+export function matches(pattern: string, key: string): boolean {
     return nameRegex(pattern)?.test(key) === true;
 }
 
@@ -203,7 +206,7 @@ function itemOf(schema: SchemaObject, index: number): SchemaObject[] {
     return objectsOf(Array.isArray(schema['items']) ? schema['additionalItems'] : schema['items']);
 }
 
-function stepOf(schema: SchemaObject, segment: JSONPath[number]): SchemaObject[] {
+export function stepOf(schema: SchemaObject, segment: JSONPath[number]): SchemaObject[] {
     if (typeof segment === 'number') {
         return itemOf(schema, segment);
     }
@@ -214,9 +217,10 @@ function stepOf(schema: SchemaObject, segment: JSONPath[number]): SchemaObject[]
 /** The schemas that describe the value at a path of an instance, expanded. */
 export function schemasAt(root: SchemaObject, path: JSONPath): SchemaObject[] {
     const reached = path.reduce<SchemaObject[]>(
-        (schemas, segment) => expanded(root, schemas).flatMap((schema) => stepOf(schema, segment)),
+        (schemas, segment) =>
+            expandedSchemas(root, schemas).flatMap((schema) => stepOf(schema, segment)),
         [root],
     );
 
-    return expanded(root, reached);
+    return expandedSchemas(root, reached);
 }

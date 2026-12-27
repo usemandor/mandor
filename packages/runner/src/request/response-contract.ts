@@ -7,13 +7,13 @@ import {
 import {
     compileSchema,
     loadSchemaChecker,
-    nestsTooDeep,
     type SchemaIssue,
     validateValue,
 } from '@mandor/validate';
 import { z } from 'zod';
 
-import { differencesOf, WHOLE_BODY } from './contract-differences.js';
+import { differencesOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
+import { type Judged, judgedText } from './judged-body.js';
 
 /**
  * How an answer stands against what its request documents: `undocumented` has no example of its
@@ -32,15 +32,13 @@ export const responseContractSchema = z
             .optional(),
         /** How many differences are not listed. */
         more: z.number().int().positive().optional(),
+        /** The fields that came and the schema does not name; the answer may match all the same. */
+        undocumentedFields: z.array(z.string()).optional(),
+        undocumentedMore: z.number().int().positive().optional(),
     })
     .strict();
 
 export type ResponseContract = z.infer<typeof responseContractSchema>;
-
-/** What a schema judges, or why the body cannot be judged. */
-type Judged = { value: unknown; note?: string } | { unchecked: string } | { empty: true };
-
-const NOT_JSON = 'The body is not JSON: it was judged as a string.';
 
 /** The examples of the status the answer came with, the ones that wrote a shape first. */
 function exampleFor(item: SendableItem, status: number): RequestExample | undefined {
@@ -50,25 +48,6 @@ function exampleFor(item: SendableItem, status: number): RequestExample | undefi
         .map((example, at) => ({ example, key: String(at) }));
 
     return answeringExamples(answers, status, item.query)[0]?.example;
-}
-
-/** A body as the app compares it: JSON when it is, else the text itself. */
-function judgedText(data: string): Judged {
-    const text = data.replace(/^\u{FEFF}/u, '');
-
-    if (text.trim() === '') {
-        return { empty: true };
-    }
-
-    if (nestsTooDeep(text)) {
-        return { unchecked: 'The body nests too deep to be judged.' };
-    }
-
-    try {
-        return { value: JSON.parse(text) as unknown };
-    } catch {
-        return { value: text, note: NOT_JSON };
-    }
 }
 
 function judged(response: HttpResponse): Judged {
@@ -129,9 +108,11 @@ async function verdictOf(
 
     const note = body.note === undefined ? {} : { note: body.note };
 
+    const extra = undocumentedOf(compiled.schema, body.value);
+
     return issues.length === 0
-        ? { result: 'matches', ...note }
-        : { result: 'differs', ...note, ...differencesOf(issues, body.value) };
+        ? { result: 'matches', ...note, ...extra }
+        : { result: 'differs', ...note, ...differencesOf(issues, body.value), ...extra };
 }
 
 /** A text —a frame on its way out— against the schema written for it. */
