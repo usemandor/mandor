@@ -33,7 +33,7 @@ export function answered(text: string | null, fields: Partial<HttpResponse> = {}
         status: 200,
         statusText: 'OK',
         httpVersion: '1.1',
-        headers: [],
+        headers: [['content-type', 'application/json']],
         body: text === null ? null : { kind: 'inline', encoding: 'utf8', text },
         sizes: { transferredBytes: 0, bodyBytes: text?.length ?? 0, decoded: false },
         timings: {
