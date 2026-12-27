@@ -5,6 +5,7 @@ import { useMemo, type PropsWithChildren } from 'react';
 
 import { useGraphqlEditor } from '../../hooks/useGraphqlEditor.js';
 import { livePagesOf, type DocsPage } from '../../lib/live-pages-of.js';
+import { trailNameOf } from '../../lib/trail-name-of.js';
 import { GraphqlSchemaStatus } from '../editor/GraphqlSchemaStatus.js';
 import { DocsEmpty } from './DocsEmpty.js';
 import { DocsRoot } from './DocsRoot.js';
@@ -31,7 +32,7 @@ export function SchemaDocs({ children }: PropsWithChildren) {
         [docs.stack, schema],
     );
     /** The search and the page drawn anew on every step: what they showed starts over. */
-    const step = pages.map(({ field, type }) => `${type}.${field ?? ''}`).join('/');
+    const step = trailNameOf(pages);
 
     return (
         <section

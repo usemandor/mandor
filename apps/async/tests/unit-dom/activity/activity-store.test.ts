@@ -7,6 +7,7 @@ import {
     activityKept,
 } from '../../../src/renderer/activity/activity-kept.js';
 import { createActivityStore } from '../../../src/renderer/activity/activity-store.js';
+import { SHOW_ALL_NARROWING } from '../../../src/renderer/activity/lib/timeline-narrowing.js';
 import { selectNarrowingFor } from '../../../src/renderer/activity/select-narrowing-for.js';
 import { selectActivityFor } from '../../../src/renderer/activity/select-activity-for.js';
 import { selectDroppedFor } from '../../../src/renderer/activity/select-dropped-for.js';
@@ -132,6 +133,19 @@ describe('the activity buffer', () => {
 
         expect(selectActivityFor(ALPHA)(store.getState())).toEqual([]);
         expect(selectActivityFor(BETA)(store.getState())).toHaveLength(2);
+    });
+
+    it('lets go of the operation a view was held to when it is cleared, and of nothing else', () => {
+        const store = createActivityStore();
+        const narrowing = { ...SHOW_ALL_NARROWING, operationId: 'gone', query: 'pago' };
+
+        store.getState().setNarrowing(ALPHA, narrowing);
+        store.getState().appendActivity(ALPHA, batch(1));
+        store.getState().clearActivity(ALPHA);
+        store.getState().clearActivity(BETA);
+
+        expect(store.getState().narrowings[ALPHA]).toEqual({ ...narrowing, operationId: null });
+        expect(store.getState().narrowings[BETA]).toBeUndefined();
     });
 
     it('empties every buffer when the window changes what it is looking at', () => {

@@ -33,7 +33,8 @@ export function ConflictStep({ choices, items, onChoose, onClear, title }: Confl
                 title={title}
             />
             {texts.map((item) => (
-                <div data-item-id={item.id} data-part="conflict-point" key={item.id}>
+                // A question asked over another text starts again: its editor holds the new one.
+                <div data-item-id={item.id} data-part="conflict-point" key={item.id + item.stamp}>
                     <TextChoice
                         choice={choices[item.id]}
                         item={item}

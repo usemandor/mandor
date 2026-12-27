@@ -32,6 +32,16 @@ describe('the defaults of the requests as the app keeps them', () => {
         expect(readRequestDefaults()).toEqual({ ...DEFAULT_REQUEST_SETTINGS, timeoutMs: 5000 });
     });
 
+    it('read a response size kept past its ceiling as the ceiling, not as nothing kept', () => {
+        keep({ maxResponseSizeMiB: 2_000_000, timeoutMs: 5000 });
+
+        expect(readRequestDefaults()).toEqual({
+            ...DEFAULT_REQUEST_SETTINGS,
+            maxResponseSizeMiB: 1_048_576,
+            timeoutMs: 5000,
+        });
+    });
+
     it('fall back to the factory when what was kept does not read', () => {
         keep({ timeoutMs: -1 });
 

@@ -93,3 +93,30 @@ describe('graphqlOperationRequest', () => {
         expect(text).toBe('variables');
     });
 });
+
+/** What the request says of its variables once it is on the wire. */
+function wireVariables(variables: string): string {
+    const request = graphqlOperationRequest({ query: '{ a }', variables }, OVER_A_SOCKET);
+
+    return JSON.stringify(request.variables);
+}
+
+describe('the variables of a request', () => {
+    it.each([
+        ['an integer past 2^53', '{"id": 9007199254740993}', '{"id":9007199254740993}'],
+        [
+            'an id of twenty digits and a decimal with its zero',
+            '{"id": 12345678901234567890, "p": 1.10}',
+            '{"id":12345678901234567890,"p":1.10}',
+        ],
+        ['a number past what a double holds', '{"n": [1e400, -0]}', '{"n":[1e400,-0]}'],
+        ['a key named __proto__', '{"__proto__": {"a": 1}, "b": 2}', '{"__proto__":{"a":1},"b":2}'],
+        [
+            'comments and trailing commas',
+            '{\n  // the one\n  "id": 9007199254740993, /* and */ "s": "a // b",\n}',
+            '{"id":9007199254740993,"s":"a // b"}',
+        ],
+    ])('keeps %s as written', (_name, written, sent) => {
+        expect(wireVariables(written)).toBe(sent);
+    });
+});

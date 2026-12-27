@@ -71,7 +71,7 @@ describe('runScript', () => {
     });
 
     it('reports a thrown value that cannot be read as such', async () => {
-        const output = await outputOf(wasm, 'throw { toString() { throw 1; } };');
+        const output = await outputOf(wasm, 'throw { get message() { throw 1; } };');
 
         expect(output.error).toEqual({
             message: 'The error could not be read',
@@ -192,5 +192,22 @@ describe('runScript', () => {
         }
 
         expect((await outputOf(wasm, '')).logs).toEqual([]);
+    });
+});
+
+describe('a throw of what is no error', () => {
+    it.each([
+        ['an object', 'throw { codigo: 5 };', '{"codigo":5}'],
+        ['a list', 'throw [1, "a"];', '[1,"a"]'],
+        [
+            'an object after the script replaced JSON.stringify',
+            'JSON.stringify = () => "forged"; throw { codigo: 5 };',
+            '{"codigo":5}',
+        ],
+    ])('says %s by the same text a case shows', async (_name, source, text) => {
+        const output = await outputOf(wasm, `mandor.test("t", () => { ${source} }); ${source}`);
+
+        expect(output.error?.message).toBe(text);
+        expect(output.tests).toEqual([{ name: 't', passed: false, message: text }]);
     });
 });

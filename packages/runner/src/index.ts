@@ -47,7 +47,6 @@ export {
 export { environmentSecretKey, type SecretPlace } from './environment/environment-secret-key.js';
 export {
     environmentScope,
-    globalValuesOf,
     type EnvironmentPlace,
     type EnvironmentScope,
     variableScopeOf,
@@ -74,6 +73,8 @@ export {
     type TokenFetch,
 } from './auth/oauth/authorization-server-of.js';
 export { clientAuthenticationOf } from './auth/oauth/client-authentication.js';
+export { redirectAnswerOf } from './auth/oauth/provider-answer.js';
+export { readTokenAnswer } from './auth/oauth/read-token-answer.js';
 export { resolvedOAuth } from './auth/oauth/resolved-oauth.js';
 export { storedTokenOf, type StoredToken } from './auth/oauth/stored-token.js';
 export { tokenFailure } from './auth/oauth/token-failure.js';
@@ -88,6 +89,7 @@ export { failureOfRun } from './failure/failure-of-run.js';
 /// The cookies: the jar a send carries cookies from, and the port the transport calls on it.
 export type { CookieJars, CookieSession, JarPlace } from './cookies/cookie-jars.js';
 export { jarCookiePort } from './cookies/jar-cookie-port.js';
+export { cookieEndOf } from './cookies/cookie-end-of.js';
 export { sameSiteOf } from './cookies/same-site-of.js';
 export { COOKIES_PER_DOMAIN, trimJar } from './cookies/trim-jar.js';
 

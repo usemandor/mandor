@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import type { GraphqlSchemaAsk } from '@mandor/graphql-editor';
 import { failure, success } from '@mandor/ipc';
 import { defaultSavedGraphqlSchemas, windowBridge } from '@mandor/ipc/testing';
@@ -38,6 +39,7 @@ function cacheOf(ask: GraphqlSchemaAsk): unknown {
 
 beforeEach(() => {
     connectionsStore.getState().reset();
+    envStore.getState().reset();
     shellStore.getState().reset();
     shellStore.setState({ activeOriginId: 'demo', activeWorkspaceId: 'events' });
 });
@@ -46,8 +48,24 @@ afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
     connectionsStore.getState().reset();
+    envStore.getState().reset();
     shellStore.getState().reset();
 });
+
+/** The window holds this host in the environment of the connection. */
+function holdHost(value: string): void {
+    act(() => {
+        envStore.setState({
+            environments: [
+                {
+                    id: 'local',
+                    name: 'Local',
+                    variables: [{ enabled: true, name: 'host', secret: false, value }],
+                },
+            ],
+        });
+    });
+}
 
 describe('the schema of the server of a GraphQL connection', () => {
     it('reads the one kept for the url and the environment when the connection is first looked at', async () => {
@@ -57,6 +75,21 @@ describe('the schema of the server of a GraphQL connection', () => {
         await flush();
 
         expect(read).toHaveBeenCalledWith(ASKED);
+    });
+
+    it('reads again when a variable of the url changes value', async () => {
+        holdHost('one.test');
+        const read = vi.spyOn(asyncBridge.ws, 'readGraphqlSchema');
+
+        renderHook(() => useConnectionGraphqlSchema(connectionOf({ url: 'wss://{{host}}' })), {
+            wrapper: AppProviders,
+        });
+        await flush();
+
+        holdHost('two.test');
+        await flush();
+
+        expect(read).toHaveBeenCalledTimes(2);
     });
 
     it('asks the server through the socket only when told to, with the same place', async () => {

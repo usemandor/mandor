@@ -83,11 +83,14 @@ export function registerConflictHandlers(ipc: HandlerIpc): () => void {
     const list = rootedHandler(z.object({}).strict(), (root) => listClashes(root));
     const read = rootedHandler(conflictReadRequestSchema, (root, { id }) => readClash(root, id));
 
-    const resolve = rootedHandler(conflictResolveRequestSchema, async (root, { id, choices }) => {
-        await resolveConflict(root, id, choices);
+    const resolve = rootedHandler(
+        conflictResolveRequestSchema,
+        async (root, { id, choices, seen }) => {
+            await resolveConflict(root, id, choices, seen);
 
-        return {};
-    });
+            return {};
+        },
+    );
     const mine = rootedHandler(conflictKeepMineRequestSchema, async (root, { id }) => {
         await keepMine(root, id);
 

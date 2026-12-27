@@ -34,7 +34,7 @@ describe('composeScope', () => {
     it('keeps a name declared secret as a secret when a script sets it', () => {
         const scope = composeScope({
             script: { TOKEN: 'fr3sh', page: '2' },
-            scriptSecret: ['TOKEN'],
+            markedSecret: ['TOKEN'],
             environment: { TOKEN: 'tok_abcdefgh' },
             secret: ['TOKEN'],
         });
@@ -44,6 +44,19 @@ describe('composeScope', () => {
         expect(used).toEqual([
             { name: 'TOKEN', level: 'script', secret: true },
             { name: 'page', level: 'script', secret: false },
+        ]);
+    });
+
+    it('keeps a name declared secret as a secret when the person hands it', () => {
+        const scope = composeScope({
+            handed: { TOKEN: 'fr3sh', page: '2' },
+            markedSecret: ['TOKEN'],
+        });
+        const { used } = resolveText('{{TOKEN}}/{{page}}', scope);
+
+        expect(used).toEqual([
+            { name: 'TOKEN', level: 'handed', secret: true },
+            { name: 'page', level: 'handed', secret: false },
         ]);
     });
 

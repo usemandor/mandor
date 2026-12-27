@@ -1,4 +1,7 @@
+import { AuthorizationResponseError } from 'oauth4webapi';
+
 import { AuthTokenError } from '../auth-token-error.js';
+import { refusalText } from './refusal-text.js';
 
 /**
  * Names whatever a flow threw as the refusal the interface knows. An abort, however many layers
@@ -13,10 +16,18 @@ export function tokenFailure(error: unknown): AuthTokenError {
         return new AuthTokenError('auth-cancelled', 'the request was aborted');
     }
 
-    return new AuthTokenError(
-        'auth-token-failed',
-        error instanceof Error ? error.message : String(error),
-    );
+    return new AuthTokenError('auth-token-failed', saidBy(error));
+}
+
+/** The refusal a provider sends the browser back with says why; the library only that it is one. */
+function saidBy(error: unknown): string {
+    if (error instanceof AuthorizationResponseError) {
+        const { error: named, error_description: description } = error;
+
+        return refusalText(description === undefined ? named : `${named}, ${description}`);
+    }
+
+    return error instanceof Error ? error.message : String(error);
 }
 
 function isAbort(error: unknown): boolean {

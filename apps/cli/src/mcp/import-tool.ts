@@ -6,7 +6,7 @@ import type { McpContext } from './mcp-context.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
-const INPUT = z.object({
+const INPUT = z.strictObject({
     paths: z
         .array(z.string())
         .min(1)

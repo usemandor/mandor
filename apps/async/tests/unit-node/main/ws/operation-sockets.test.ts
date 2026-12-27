@@ -53,6 +53,23 @@ describe('the operations of an open GraphQL connection', () => {
         });
     });
 
+    it('never starts an operation stopped while it was still being prepared', async () => {
+        const stopped = randomUUID();
+        const next = randomUUID();
+
+        await sockets.openAndWait();
+
+        const starting = sockets.start('subscription { ticks }', stopped);
+
+        await sockets.stopOperation(stopped);
+        await expect(starting).resolves.toEqual({ ok: true, value: {} });
+        await sockets.start('{ hello }', next);
+        await vi.waitFor(() => {
+            answered('world');
+        });
+        expect(sockets.server.operations()).toEqual([next]);
+    });
+
     it('refuses an operation when the connection has no open socket', async () => {
         await expect(sockets.start('{ hello }')).resolves.toMatchObject({
             ok: false,

@@ -1,17 +1,26 @@
 import type { Transform } from 'node:stream';
-import {
-    createBrotliDecompress,
-    createGunzip,
-    createInflate,
-    createZstdDecompress,
-} from 'node:zlib';
+import { constants, createBrotliDecompress, createGunzip, createZstdDecompress } from 'node:zlib';
+
+import { createDeflateDecoder } from './deflate-decoder.js';
+
+/** A body that stops before its end, as a gzip without trailer, still gives what it carried. */
+function createTolerantGunzip(): Transform {
+    return createGunzip({ flush: constants.Z_SYNC_FLUSH, finishFlush: constants.Z_SYNC_FLUSH });
+}
+
+function createTolerantBrotli(): Transform {
+    return createBrotliDecompress({
+        flush: constants.BROTLI_OPERATION_FLUSH,
+        finishFlush: constants.BROTLI_OPERATION_FLUSH,
+    });
+}
 
 /** A map, not an object: the names come from the server, and `constructor` is no encoding. */
 const DECODER_OF = new Map<string, () => Transform>([
-    ['gzip', createGunzip],
-    ['x-gzip', createGunzip],
-    ['deflate', createInflate],
-    ['br', createBrotliDecompress],
+    ['gzip', createTolerantGunzip],
+    ['x-gzip', createTolerantGunzip],
+    ['deflate', createDeflateDecoder],
+    ['br', createTolerantBrotli],
     ['zstd', createZstdDecompress],
 ]);
 

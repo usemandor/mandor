@@ -1,10 +1,11 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { createLocalOrigin, createOrigin } from '@mandor/schema';
 import { bridge, pageViewStore, setPageShape, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -168,6 +169,27 @@ describe('the origins panel', () => {
         });
     });
 
+    /** A check that the channel itself failed is an origin nobody reached, never one still asked. */
+    it('paints as not answering an origin whose check failed, telling only who asked', async () => {
+        vi.spyOn(fakeBridge.origin, 'check').mockResolvedValue(failure('unknown', 'boom'));
+
+        await panel();
+
+        await vi.waitFor(() => {
+            expect(screen.getAllByText('No response')).toHaveLength(2);
+        });
+        expect(screen.queryByText('Mandor could not complete the operation.')).toBeNull();
+
+        rowMenuOf('Team');
+        await act(() => {
+            fireEvent.click(screen.getByRole('menuitem', { name: 'Check connection' }));
+
+            return Promise.resolve();
+        });
+
+        expect(screen.getByText('Mandor could not complete the operation.')).toBeVisible();
+    });
+
     it('renames a remote origin in place', async () => {
         const rename = vi.spyOn(fakeBridge.origin, 'rename');
 
@@ -188,7 +210,11 @@ describe('the origins panel', () => {
 
     it('removes a remote origin, and returns to local when it was the one in use', async () => {
         const remove = vi.spyOn(fakeBridge.origin, 'remove');
-        const onSwitch = vi.fn();
+        const onSwitch = vi.fn((id: string) => {
+            shellStore.setState({ activeOriginId: id });
+
+            return Promise.resolve();
+        });
 
         shellStore.setState({ activeOriginId: 'team' });
         await panel(onSwitch);
@@ -272,5 +298,33 @@ describe('the origins panel', () => {
         await vi.waitFor(() => {
             expect(emptied).toHaveBeenCalledWith({ id: 'team' });
         });
+    });
+});
+
+describe('the origins panel of a tab that another one covered', () => {
+    it('asks no origin again and keeps what the filter said', async () => {
+        const check = vi.spyOn(fakeBridge.origin, 'check');
+        const tab = tabOfTest();
+        const open = async () => {
+            const view = render(
+                <tab.Tab>
+                    <OriginsPanel onSwitch={vi.fn()} />
+                </tab.Tab>,
+                { wrapper: Wrapper },
+            );
+
+            await act(() => Promise.resolve());
+
+            return view;
+        };
+
+        const first = await open();
+
+        search('TEAM/API');
+        tab.away(first.unmount);
+        await open();
+
+        expect(check).toHaveBeenCalledOnce();
+        expect(entryNames()).toEqual(['Team']);
     });
 });

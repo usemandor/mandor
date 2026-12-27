@@ -6,7 +6,7 @@ import { mergeFile } from '@mandor/merge';
 import { atomicWrite, readTextOrNull, writeConflict } from '@mandor/store-fs';
 
 import { announceConflictRecorded } from './conflict-events.js';
-import { knownText, rememberText } from './known-texts.js';
+import { rememberText, windowText } from './known-texts.js';
 import { writeInRepo } from './write-in-repo.js';
 
 /** An edit of a whole entity, as the window made it over the text it had. */
@@ -44,7 +44,7 @@ async function settle(request: GuardedWriteRequest): Promise<void> {
     const { root, path } = request;
     const file = join(root, path);
     const theirs = await readTextOrNull(file);
-    const base = knownText(root, path);
+    const base = windowText(root, path);
 
     await request.beforeWrite?.();
 

@@ -1,5 +1,4 @@
-import { prettyQuery } from '@mandor/graphql';
-import { withGraphqlQuery } from '@mandor/graphql-editor';
+import { useBeautify } from '@mandor/graphql-editor';
 import { useMessages, useOffReasons } from '@mandor/i18n';
 import type { GraphqlBlock } from '@mandor/schema';
 import { EditorRailButton, EditorRailRule, offWhenBlank, type CodeEditorHandle } from '@mandor/ui';
@@ -36,6 +35,7 @@ export function OperationRail({ section, writing, ...tools }: OperationRailProps
 function QueryTools({ block, onChange }: ToolsProps) {
     const graphql = useMessages('graphql');
     const editorWords = useMessages('editor');
+    const beautify = useBeautify(block, onChange);
 
     return (
         <>
@@ -44,13 +44,7 @@ function QueryTools({ block, onChange }: ToolsProps) {
                 icon="format"
                 label={graphql('beautify')}
                 off={offWhenBlank(block.query, editorWords('formatOffBlank'))}
-                onClick={() => {
-                    const pretty = prettyQuery(block.query);
-
-                    if (pretty !== null && pretty !== block.query) {
-                        onChange(withGraphqlQuery(block, pretty));
-                    }
-                }}
+                onClick={beautify}
             />
         </>
     );

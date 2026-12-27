@@ -13,8 +13,7 @@ import { silentReporting } from '../../src/testing/handler-harness.js';
 import { LONG_CALM, runtimeOrigin, tempRepo } from '../repo/support/temp-repo.js';
 import { leaveOut } from '../support/leave-out.js';
 
-/** As many as still get a commit each. */
-const LEFT_OUT = 20;
+const LEFT_OUT = 30;
 
 const repo = tempRepo();
 
@@ -64,7 +63,7 @@ describe('leaving the active origin', () => {
         await openingSettled();
 
         expect(await repo.dirty()).toBe('');
-        expect(await repo.subjects()).toHaveLength(LEFT_OUT + 1);
+        expect(await repo.subjects()).toEqual([`update ${String(LEFT_OUT)} files`, 'init repo']);
         closeOriginRuntime();
     });
 

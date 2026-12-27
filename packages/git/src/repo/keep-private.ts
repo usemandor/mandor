@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
 import { pathsOf } from './paths-of.js';
-import { PRIVATE_DIR } from './private-dir.js';
+import { PRIVATE_PATHSPECS } from './private-dir.js';
 
 // Git takes ignored files for expendable: a commit of the origin that carries a private file
 // writes it over the one on disk when the branch moves, and one that drops it deletes it. The
@@ -37,7 +37,7 @@ async function heldAt(file: string): Promise<Buffer | null> {
  */
 export async function setPrivateAside(root: string): Promise<PrivateAside> {
     const changed = await run(
-        ['diff', '--name-only', '--no-renames', '-z', 'HEAD...@{u}', '--', PRIVATE_DIR],
+        ['diff', '--name-only', '--no-renames', '-z', 'HEAD...@{u}', '--', ...PRIVATE_PATHSPECS],
         root,
     );
     const aside = new Map<string, Buffer | null>();
@@ -68,7 +68,7 @@ export async function restorePrivate(root: string, aside: PrivateAside): Promise
  * stay. Answers whether there was anything to take out.
  */
 export async function untrackPrivate(root: string, message: string): Promise<boolean> {
-    await run(['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', PRIVATE_DIR], root);
+    await run(['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', ...PRIVATE_PATHSPECS], root);
 
     if ((await run(['diff', '--cached', '--name-only'], root)) === '') {
         return false;

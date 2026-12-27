@@ -68,6 +68,24 @@ describe('a resource that moves or disappears on disk', () => {
         });
     });
 
+    /** The section of each strip is remembered by the address of what it draws. */
+    it('keeps the section of what moved, of each of its strips and of what hangs from it', () => {
+        const api = store();
+
+        api.getState().setSection(IN_FOLDER, 'auth');
+        api.getState().setSection(ITEM, 'headers');
+        api.getState().setSection(`${ITEM} response`, 'cookies');
+        api.getState().setSection(NOTES, 'preview');
+        api.getState().moveResource(IN_FOLDER, IN_ARCHIVE);
+
+        expect(api.getState().sections).toEqual({
+            [IN_ARCHIVE]: 'auth',
+            [ARCHIVED]: 'headers',
+            [`${ARCHIVED} response`]: 'cookies',
+            [NOTES]: 'preview',
+        });
+    });
+
     it('says nothing about a resource no tab of the window is looking at', () => {
         const api = store();
 
@@ -109,6 +127,40 @@ describe('a resource that moves or disappears on disk', () => {
 
         expect(api.getState().resources).toEqual({
             [RENAMED]: { missing: false, tabs: ['notes'] },
+        });
+    });
+
+    /** It was deleted and made again, or came back from elsewhere: opening it finds it there. */
+    it('takes the mark off a resource that is opened again', () => {
+        const api = store();
+
+        api.getState().openTab(ROOT_GROUP_ID, tabFor('notes', NOTES));
+        api.getState().removeResource(NOTES);
+        api.getState().openTab(ROOT_GROUP_ID, tabFor('notes', NOTES));
+
+        expect(api.getState().resources).toEqual({ [NOTES]: { missing: false, tabs: ['notes'] } });
+    });
+
+    it('takes the mark off a resource the app puts back where it was', () => {
+        const api = store();
+
+        api.getState().openTab(ROOT_GROUP_ID, tabFor('notes', NOTES));
+        api.getState().removeResource(NOTES);
+        api.getState().restoreResource(NOTES);
+
+        expect(api.getState().resources).toEqual({ [NOTES]: { missing: false, tabs: ['notes'] } });
+    });
+
+    it('takes the mark off a resource another one is renamed onto', () => {
+        const api = store();
+
+        api.getState().openTab(ROOT_GROUP_ID, tabFor('notes', NOTES));
+        api.getState().removeResource(NOTES);
+        api.getState().openTab(ROOT_GROUP_ID, tabFor('other', RENAMED));
+        api.getState().moveResource(RENAMED, NOTES);
+
+        expect(api.getState().resources).toEqual({
+            [NOTES]: { missing: false, tabs: ['notes', 'other'] },
         });
     });
 });

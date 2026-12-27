@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -72,6 +72,20 @@ describe('the log of the host', () => {
 
         expect(await readFile(`${file}.1`, 'utf8')).toBe('x'.repeat(200));
         expect(await readFile(file, 'utf8')).toContain('after the ceiling');
+    });
+
+    /** A folder in its place refuses the rename, the way a program holding it open does. */
+    it('writes the line all the same when the previous file cannot be replaced', async () => {
+        await writeFile(file, 'x'.repeat(200), 'utf8');
+        await mkdir(`${file}.1`);
+        await writeFile(join(`${file}.1`, 'held'), '', 'utf8');
+
+        const logger = createLogger({ file, level: 'info', maxBytes: 128 });
+
+        logger.log('info', 'not lost');
+        await logger.flush();
+
+        expect(await readFile(file, 'utf8')).toContain('not lost');
     });
 
     it('never keeps more than one rotated file', async () => {

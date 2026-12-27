@@ -54,6 +54,7 @@ export const errorCodeSchema = z.enum([
     'request-too-large',
     'request-closed',
     'request-closed-unsure',
+    'request-unreadable',
     'request-timeout-unsure',
     'request-invalid',
     'request-no-url',

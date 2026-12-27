@@ -91,6 +91,8 @@ describe('what main pushes about connections', () => {
 
 describe('a GraphQL connection that the server closed with a code', () => {
     function faultsOf(connectionId: string) {
+        activityStore.getState().flushActivity();
+
         return Object.entries(activityStore.getState().entries)
             .filter(([resource]) => resource.endsWith(`/${connectionId}`))
             .flatMap(([, entries]) => entries)

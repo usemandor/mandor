@@ -1,4 +1,7 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
+
+import { useRemembered } from '../../hooks/useRemembered.js';
+import { isComposing } from '../../lib/is-composing.js';
 
 type TitleInputProps = {
     label: string;
@@ -14,7 +17,7 @@ type TitleInputProps = {
  * written. Enter and leaving save, Escape brings the name back, and a name left empty is not one.
  */
 export function TitleInput({ label, onCommit, value }: TitleInputProps) {
-    const [draft, setDraft] = useState<string | null>(null);
+    const [draft, setDraft] = useRemembered<string | null>(`title:${label}`, null);
     /** What is on its way, so that Enter and then leaving ask for it once. */
     const sent = useRef<string | null>(null);
 
@@ -50,7 +53,7 @@ export function TitleInput({ label, onCommit, value }: TitleInputProps) {
             ],
         ]).get(event.key);
 
-        if (action === undefined || event.nativeEvent.isComposing) {
+        if (action === undefined || isComposing(event)) {
             return;
         }
 

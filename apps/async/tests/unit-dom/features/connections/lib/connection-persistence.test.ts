@@ -124,4 +124,16 @@ describe('connection persistence', () => {
         expect(connectionsStore.getState().connections[0]?.name).toBe('Gateway');
         expect(selectFaultFor('alpha')(connectionsStore.getState())?.code).toBe('fs-write');
     });
+
+    it('puts only the name back when a rename is refused, over what was typed since', async () => {
+        const original = connection('alpha');
+        const typed = { ...original, name: 'Principal', url: 'wss://example.test/typed' };
+
+        connectionsStore.getState().setConnections([typed]);
+        vi.spyOn(asyncBridge.connection, 'update').mockResolvedValue(failure('fs-write', 'no'));
+
+        await renameConnection(SCOPE, original, 'Principal');
+
+        expect(connectionsStore.getState().connections).toEqual([{ ...typed, name: 'alpha' }]);
+    });
 });

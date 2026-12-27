@@ -139,7 +139,11 @@ function secretsOf(
         bodySecret: keys.some((key) => BODY_KEY.test(key)),
         // Every secret of the place, not only the ones the request named: a hop whose address
         // spells one of them is held either way.
-        spellings: answerSpellings([...kept, ...markedSecretValues(secretNames, guard.script)]),
+        spellings: answerSpellings([
+            ...kept,
+            ...markedSecretValues(secretNames, guard.scope.handed ?? {}),
+            ...markedSecretValues(secretNames, guard.script),
+        ]),
     };
 }
 

@@ -1,5 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { UpdatePhase, UpdateState } from '@mandor/ipc';
+import { fireAndForget, useFailureToast } from '@mandor/shell';
 import { Button } from '@mandor/ui';
 import type { ComponentType, PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
@@ -47,6 +48,10 @@ function StatusLine({ children }: PropsWithChildren) {
 /** A version found: an install that can update takes it, any other sends to the page. */
 function FoundVersion({ messages, state }: PhaseLineProps) {
     const byHand = state.support === 'manual-only';
+    const notifyFailure = useFailureToast();
+    const openPage = (): void => {
+        fireAndForget(openUpdatePage(notifyFailure));
+    };
 
     if (state.next === undefined) {
         return null;
@@ -57,7 +62,7 @@ function FoundVersion({ messages, state }: PhaseLineProps) {
             <span className="text-xs text-text-secondary">
                 {messages('statusAvailable', { version: state.next.version })}
             </span>
-            <Button onClick={byHand ? openUpdatePage : downloadUpdate} size="sm" variant="chrome">
+            <Button onClick={byHand ? openPage : downloadUpdate} size="sm" variant="chrome">
                 {byHand ? messages('takeIt') : messages('download')}
             </Button>
         </StatusLine>

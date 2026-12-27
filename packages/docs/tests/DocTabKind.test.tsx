@@ -1,5 +1,5 @@
-import { success } from '@mandor/ipc';
-import { bridge, tabKind, tabKindOf } from '@mandor/shell';
+import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { bridge, shellStore, tabKind, tabKindOf } from '@mandor/shell';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrawnTabPart, translatorIn } from '@mandor/shell/testing/tab-kind';
@@ -50,6 +50,24 @@ describe('the doc tab kind', () => {
         expect(Object.keys(docsStore.getState().texts)).toEqual([
             'mandor://local-apis/events/doc/other.md',
         ]);
+    });
+
+    /** Closed editor first, neither tab saw itself as the last one on the file. */
+    it('keeps nothing of a file once its editor and then its preview are closed', () => {
+        const shell = shellStore.getState();
+
+        shell.openTab(ROOT_GROUP_ID, { id: 'doc-1', kind: 'doc', resource: README });
+        shell.openTab(ROOT_GROUP_ID, { id: 'doc-2', kind: 'doc-preview', resource: README });
+        docsStore.getState().setText(README, '# Readme\n');
+        docsStore.getState().setView('doc-1', { mode: 'write' });
+        shell.closeTab(ROOT_GROUP_ID, 'doc-1');
+
+        expect(docsStore.getState().views).toEqual({});
+        expect(docsStore.getState().texts[README]).toBeDefined();
+
+        shell.closeTab(ROOT_GROUP_ID, 'doc-2');
+
+        expect(docsStore.getState().texts).toEqual({});
     });
 
     it('leaves the window when the app gives the kind back', () => {

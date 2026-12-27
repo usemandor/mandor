@@ -83,7 +83,7 @@ function BoundsFields({ id, meta, onMetaChange }: MetaFieldProps) {
                     onValueChange={(next) => {
                         onMetaChange({ ...meta, min: next });
                     }}
-                    placeholder="<=x"
+                    placeholder=">=x"
                     value={meta.min ?? ''}
                 />
             </Field>
@@ -93,7 +93,7 @@ function BoundsFields({ id, meta, onMetaChange }: MetaFieldProps) {
                     onValueChange={(next) => {
                         onMetaChange({ ...meta, max: next });
                     }}
-                    placeholder=">=x"
+                    placeholder="<=x"
                     value={meta.max ?? ''}
                 />
             </Field>

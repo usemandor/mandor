@@ -1,3 +1,4 @@
+import { envStore, useResolvedKey } from '@mandor/env';
 import {
     useIntrospectedSchema,
     useSavedGraphqlSchema,
@@ -24,10 +25,14 @@ export function useConnectionGraphqlSchema(connection: Connection): GraphqlSchem
     const open = useStore(connectionsStore, selectConnectionStateFor(connection.id)) === 'open';
     const chosen = connection.graphql?.schema;
     const environmentId = useConnectionEnvironmentId(connection);
+    const environment = useStore(envStore, (state) =>
+        state.environments.find((each) => each.id === environmentId),
+    );
+    const server = useResolvedKey(environment, workspaceId ?? null, null, connection.url);
     const place =
         workspaceId === undefined
             ? null
-            : JSON.stringify([connection.id, environmentId, connection.url, workspaceId]);
+            : JSON.stringify([connection.id, environmentId, server, workspaceId]);
     const input = () => ({
         connectionId: connection.id,
         environmentId,

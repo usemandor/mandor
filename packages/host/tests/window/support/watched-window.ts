@@ -67,6 +67,7 @@ export function watchWindow(): WatchedWindow {
                 raise: (code, tone, _params, key) => {
                     watched.raised.push([code, tone, key]);
                 },
+                heard: () => undefined,
                 list: () => [],
             },
             quit: watched.quit,

@@ -1,5 +1,6 @@
 import {
     authConfigSchema,
+    CONNECTION_MAXIMA,
     connectionScriptsSchema,
     connectionTransportSchema,
     connectionUrlSchema,
@@ -9,6 +10,8 @@ import {
     urlMatchesTransport,
 } from '@mandor/schema';
 import { z } from 'zod';
+
+const MAXIMUM_MESSAGE_BYTES = CONNECTION_MAXIMA.websocket.maximumMessageSizeKiB * 1024;
 
 // The url travels as the template the file stores, `{{vars}}` included: what it resolves to is
 // checked once the environment has filled it in, right before the socket dials. The scheme the
@@ -41,15 +44,20 @@ export const wsOpenRequestSchema = z
         // The person asked to connect without running them: what scripts set before still counts.
         skipScripts: z.boolean().optional(),
         subprotocols: z.array(z.string().min(1)).max(8).optional(),
-        maximumMessageSizeBytes: z.number().int().positive().max(268_435_456).optional(),
+        maximumMessageSizeBytes: z.number().int().positive().max(MAXIMUM_MESSAGE_BYTES).optional(),
         verifyCertificate: z.boolean().optional(),
         encodeUrl: z.boolean().optional(),
-        handshakeTimeoutMs: z.number().int().min(1).max(600_000).optional(),
+        handshakeTimeoutMs: z
+            .number()
+            .int()
+            .min(1)
+            .max(CONNECTION_MAXIMA.handshake.timeoutMs)
+            .optional(),
         reconnect: z
             .object({
                 baseMs: z.number().int().min(0),
                 ceilingMs: z.number().int().min(0),
-                maxAttempts: z.number().int().min(0).max(100),
+                maxAttempts: z.number().int().min(0).max(CONNECTION_MAXIMA.retry.attempts),
                 spread: z.number().min(0).max(1).optional(),
             })
             .strict()

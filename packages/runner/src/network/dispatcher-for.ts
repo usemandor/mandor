@@ -1,0 +1,56 @@
+import { Agent, ProxyAgent, Socks5ProxyAgent, type Dispatcher } from 'undici';
+
+import type { DialNetwork, DialTls } from './network-for.js';
+
+/** The TLS one dial carries, as the agents of undici take it: a bundle as a buffer. */
+type AgentTls = Omit<DialTls, 'pfx'> & { pfx?: Buffer; rejectUnauthorized?: false };
+
+/** The agent each proxy scheme dials with, keyed by the scheme of its url. */
+const AGENT_OF_SCHEME: Record<string, (proxy: URL, tls: AgentTls) => Dispatcher> = {
+    'http:': tunnelOf,
+    'https:': tunnelOf,
+    'socks5:': socksOf,
+    'socks5h:': socksOf,
+};
+
+/** An HTTP proxy tunnels with CONNECT; the handshake with the endpoint rides inside, with its TLS. */
+function tunnelOf(proxy: URL, tls: AgentTls): Dispatcher {
+    return new ProxyAgent({ uri: proxy.href, requestTls: tls });
+}
+
+/** A SOCKS5 proxy resolves the name of the endpoint itself, so `socks5h:` dials the same. */
+function socksOf(proxy: URL, tls: AgentTls): Dispatcher {
+    const url = new URL(proxy.href);
+
+    url.protocol = 'socks5:';
+
+    return new Socks5ProxyAgent(url, { requestTls: tls });
+}
+
+function agentTlsOf({ tls: { pfx, ...pem }, insecure }: DialNetwork): AgentTls {
+    const trust = insecure === true ? { rejectUnauthorized: false as const } : {};
+
+    return pfx === undefined ? { ...pem, ...trust } : { ...pem, ...trust, pfx: Buffer.from(pfx) };
+}
+
+/**
+ * The dispatcher one request talks through: the plain agent with the TLS of the network, or the
+ * agent of the scheme of its proxy. A scheme no agent speaks fails instead of going direct: a
+ * network that demands a proxy would be skipped in silence.
+ */
+export function dispatcherFor(network: DialNetwork): Dispatcher {
+    const tls = agentTlsOf(network);
+
+    if (network.proxy === undefined) {
+        return new Agent({ connect: tls });
+    }
+
+    const proxy = new URL(network.proxy.url);
+    const agentOf = AGENT_OF_SCHEME[proxy.protocol];
+
+    if (agentOf === undefined) {
+        throw new Error(`the proxy ${proxy.protocol} is not supported`);
+    }
+
+    return agentOf(proxy, tls);
+}

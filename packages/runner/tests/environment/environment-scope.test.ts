@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
     environmentScope,
     type EnvironmentPlace,
-    globalValuesOf,
     rulingEnvironmentId,
     variableScopeOf,
 } from '../../src/environment/environment-scope.js';
@@ -149,9 +148,9 @@ describe('an origin whose files do not load', () => {
     });
 });
 
-describe('globalValuesOf', () => {
+describe('the globals in a resolution', () => {
     /** A url resolves against the globals too: a kept value has to be there, not its blank. */
-    it('gives the globals with the kept values over their blanks', async () => {
+    it('answers with the kept values over their blanks', async () => {
         await writeGlobals(root, {
             variables: [
                 { name: 'host', value: 'global.test', enabled: true, secret: false },
@@ -162,7 +161,9 @@ describe('globalValuesOf', () => {
         const kept = placeKeeping({ [globalsSecretKey('repo-1', 'key')]: 'global-secret' });
         const scope = await environmentScope(kept, 'payments', null, null);
 
-        expect(globalValuesOf(scope)).toEqual({ host: 'global.test', key: 'global-secret' });
+        const { values } = resolveTemplates({ url: '{{host}}/{{key}}' }, variableScopeOf(scope));
+
+        expect(values).toEqual({ url: 'global.test/global-secret' });
     });
 });
 

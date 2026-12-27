@@ -1,3 +1,4 @@
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -15,7 +16,7 @@ function openBulk(lines: readonly KeyValueLine[]) {
     const written: (readonly KeyValueLine[])[] = [];
     const { rerender, result } = renderHook(
         ({ shown }: { shown: readonly KeyValueLine[] }) =>
-            useKeyValueBulk(shown, (next) => {
+            useKeyValueBulk(shown, 'Params', (next) => {
                 written.push(next);
             }),
         { initialProps: { shown: lines } },
@@ -109,5 +110,28 @@ describe('the bulk text while the rows change behind it', () => {
         });
 
         expect(result.current.bulkDraft).toBe('only:x');
+    });
+});
+
+describe('the bulk text of a table in a tab that another one covered', () => {
+    it('is still open with what was half written in it', () => {
+        const tab = tabOfTest();
+        const open = () =>
+            renderHook(() => useKeyValueBulk(WORDED, 'Params', () => undefined), {
+                wrapper: tab.Tab,
+            });
+        const first = open();
+
+        act(() => {
+            first.result.current.toggleBulk();
+        });
+        act(() => {
+            first.result.current.changeBulk('start:1\n\nextra');
+        });
+        tab.away(first.unmount);
+
+        const { result } = open();
+
+        expect([result.current.bulk, result.current.bulkDraft]).toEqual([true, 'start:1\n\nextra']);
     });
 });

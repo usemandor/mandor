@@ -23,6 +23,32 @@ function writable(shown: editor.ICodeEditor): editor.ITextModel | null {
     return shown.getOption(editor.EditorOption.readOnly) ? null : model;
 }
 
+/**
+ * Writes the layout of the text as it stands when the layout arrives: the library that lays markup
+ * out loads on first use, and the person keeps typing meanwhile. A text that moved is laid out
+ * again while tries are left; after that it is left alone, as is a document that was closed.
+ */
+async function layOut(
+    model: editor.ITextModel,
+    formatter: Formatter,
+    tries: number,
+): Promise<boolean> {
+    const version = model.getVersionId();
+    const formatted = await formatter(model.getValue());
+
+    if (formatted === null || model.isDisposed()) {
+        return false;
+    }
+
+    if (model.getVersionId() !== version) {
+        return tries > 1 && layOut(model, formatter, tries - 1);
+    }
+
+    replaceText(model, formatted);
+
+    return true;
+}
+
 /** Lays the text out, as one step of undo. A text its language cannot read is left as it was. */
 async function format(shown: editor.ICodeEditor): Promise<boolean> {
     const model = writable(shown);
@@ -32,15 +58,7 @@ async function format(shown: editor.ICodeEditor): Promise<boolean> {
         return false;
     }
 
-    const formatted = await formatter(model.getValue());
-
-    if (formatted === null) {
-        return false;
-    }
-
-    replaceText(model, formatted);
-
-    return true;
+    return layOut(model, formatter, 2);
 }
 
 const COMMANDS: Record<EditorCommandId, (shown: editor.ICodeEditor) => Promise<boolean>> = {

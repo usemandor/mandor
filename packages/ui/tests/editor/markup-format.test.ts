@@ -5,7 +5,7 @@ import { formattedMarkup } from '../../src/editor/markup-format.js';
 describe('laying out markup', () => {
     it('indents the children of an xml element by four spaces', async () => {
         await expect(formattedMarkup('<a><b x="1">t</b><c/></a>', 'xml')).resolves.toBe(
-            '<a>\n    <b x="1">t</b>\n    <c />\n</a>',
+            '<a>\n    <b x="1">t</b>\n    <c/>\n</a>',
         );
     });
 

@@ -1,4 +1,3 @@
-import dns from 'node:dns';
 import net from 'node:net';
 import type tls from 'node:tls';
 import { performance } from 'node:perf_hooks';
@@ -7,6 +6,7 @@ import type { SyncHttpVersion, SyncRequest } from '../request/sync-request.js';
 import { httpVersionRefusal } from '../tls/http-version.js';
 import { tlsOptionsOf } from '../tls/tls-options-of.js';
 import type { ConnectionPhases } from './connection-phases.js';
+import { resolveName } from './resolve-name.js';
 import { openSocket, type SocketRuntime } from './timed-socket.js';
 
 /** What undici asks the connector to reach, as the url wrote it. */
@@ -129,7 +129,7 @@ export function timedConnector(
             return;
         }
 
-        dns.lookup(options.hostname, { all: true, order: 'verbatim' }, (error, addresses) => {
+        resolveName(options.hostname, (error, addresses) => {
             if (settled) {
                 return;
             }

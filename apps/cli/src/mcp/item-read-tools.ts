@@ -7,6 +7,7 @@ import { type Address, EVERY_WORKSPACE, idAddress } from '../address/address.js'
 import { addressTargets } from '../address/address-targets.js';
 import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
+import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { findNode } from './node-place.js';
 import { servedWorkspace } from './served-workspace.js';
@@ -53,7 +54,15 @@ async function items(context: McpContext, input: ListInput): Promise<CallToolRes
         );
     }
 
-    return jsonResult({ origins: listingOf(targets) });
+    const unreadable = targets.flatMap(({ found, warnings }) =>
+        unreadableFiles(found.repo.root, warnings).map((each) => ({
+            origin: found.repo.origin,
+            workspace: found.workspace.id,
+            ...each,
+        })),
+    );
+
+    return jsonResult({ origins: listingOf(targets), ...unreadableField(unreadable) });
 }
 
 async function item(context: McpContext, id: string): Promise<CallToolResult> {

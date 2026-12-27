@@ -1,8 +1,8 @@
 type Added = Map<string | undefined, string[]>;
 
 /**
- * What theirs added and the item each one goes right after (`undefined`: the start), oldest
- * first. The neighbour is the last item of theirs the result holds, an added one included.
+ * What the other side added and the item each one goes right after (`undefined`: the start),
+ * oldest first. The neighbour is its last item the result holds, an added one included.
  */
 function addedAfter(
     kept: readonly string[],
@@ -41,10 +41,34 @@ function placeAdded(kept: readonly string[], added: Added): string[] {
     return result;
 }
 
+/** Whether a side moved any of what it kept of the base. */
+function reordered(base: readonly string[], side: readonly string[]): boolean {
+    const inBase = new Set(base);
+    const inSide = new Set(side);
+    const was = base.filter((item) => inSide.has(item));
+    const is = side.filter((item) => inBase.has(item));
+
+    return was.some((item, index) => is[index] !== item);
+}
+
+/**
+ * The side whose order the result takes, and the other one: a side that alone moved what was
+ * there gives its order, and otherwise it is ours.
+ */
+export function leadingFirst(
+    base: readonly string[],
+    ours: readonly string[],
+    theirs: readonly string[],
+): [readonly string[], readonly string[]] {
+    const onlyTheirs = !reordered(base, ours) && reordered(base, theirs);
+
+    return onlyTheirs ? [theirs, ours] : [ours, theirs];
+}
+
 /**
  * Strings that mean the same wherever they stand, such as the order of the items of a folder.
- * What either side removed is gone; what theirs added goes after the item that came before it
- * in theirs, or first. The order is ours, and nobody is asked about it: the answer would not
+ * What either side removed is gone; what the side that does not lead added goes after the item
+ * that came before it there, or first. Nobody is asked about the order: the answer would not
  * change what the list says. Sets and one walk: a folder of thousands of items stays linear.
  */
 export function mergeOrderedSet(
@@ -52,9 +76,10 @@ export function mergeOrderedSet(
     ours: readonly string[],
     theirs: readonly string[],
 ): string[] {
+    const [lead, other] = leadingFirst(base, ours, theirs);
     const inBase = new Set(base);
-    const inTheirs = new Set(theirs);
-    const kept = ours.filter((item) => !inBase.has(item) || inTheirs.has(item));
+    const inOther = new Set(other);
+    const kept = lead.filter((item) => !inBase.has(item) || inOther.has(item));
 
-    return placeAdded(kept, addedAfter(kept, inBase, theirs));
+    return placeAdded(kept, addedAfter(kept, inBase, other));
 }

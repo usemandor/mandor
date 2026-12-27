@@ -1,6 +1,7 @@
 import { failure, type ErrorCode, type GraphqlSchemaKept, type Result } from '@mandor/ipc';
 import { fireAndForget } from '@mandor/shell';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent } from 'react';
+import { useRemembered, useRememberedRef } from '@mandor/ui';
 
 import type { GraphqlSchemaAsk, GraphqlSchemaFacts } from '../lib/graphql-schema-view.js';
 import { sharedAnswer } from '../lib/schema-memo.js';
@@ -105,10 +106,13 @@ export function useIntrospectedSchema({
     place,
     read,
 }: IntrospectedSchemaOptions): GraphqlSchemaAsk & { facts: IntrospectedFacts } {
-    const [learned, setLearned] = useState<PlacedFacts | null>(null);
-    const [wasAskable, setWasAskable] = useState(askable);
+    // The tab keeps what was learned while another one covers it: coming back reads nothing.
+    const [learned, setLearned] = useRemembered<PlacedFacts | null>('schema-learned', null);
+    const [wasAskable, setWasAskable] = useRemembered('schema-askable', askable);
     /** Which ask is the current one: a later answer to an earlier one is dropped. */
-    const turn = useRef(0);
+    const turnRef = useRememberedRef('schema-turn', 0);
+    /** The server that turn is for: its answer is kept, or still on its way. */
+    const askedRef = useRememberedRef<string | null>('schema-asked', null);
 
     // The answer «connect first» is true only while the socket is shut: the render that finds it
     // open drops it, so it is never seen beside an open connection.
@@ -127,9 +131,17 @@ export function useIntrospectedSchema({
     const readKept = useEffectEvent(read);
 
     useEffect(() => {
-        const mine = ++turn.current;
+        const next = asking ? place : null;
 
-        if (!asking || place === null) {
+        if (next === askedRef.current) {
+            return;
+        }
+
+        askedRef.current = next;
+
+        const mine = ++turnRef.current;
+
+        if (next === null) {
             return;
         }
 
@@ -138,24 +150,24 @@ export function useIntrospectedSchema({
                 // A kept schema that cannot be read is no schema: the server can still be asked.
                 .catch(() => failure('unknown', 'The kept schema could not be read'))
                 .then((result) => {
-                    if (turn.current === mine) {
-                        setLearned(learnedAt(place, result.ok ? result.value : null));
+                    if (turnRef.current === mine) {
+                        setLearned(learnedAt(next, result.ok ? result.value : null));
                     }
                 }),
         );
-    }, [asking, place]);
+    }, [askedRef, asking, place, setLearned, turnRef]);
 
     function refresh(): void {
         if (place === null) {
             return;
         }
 
-        const mine = ++turn.current;
+        const mine = ++turnRef.current;
 
         setLearned({ ...facts, error: null, loading: true, place });
         fireAndForget(
             introspected(introspect).then((answer) => {
-                if (turn.current === mine) {
+                if (turnRef.current === mine) {
                     setLearned((now) => answered(now ?? learnedAt(place, null), answer));
                 }
             }),

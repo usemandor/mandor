@@ -25,11 +25,6 @@ const MESSAGE_KINDS: Readonly<Record<ComposedKind, MessageKind | undefined>> = {
     operation: undefined,
 };
 
-/** The transports that send this kind of item. */
-export function admittedBy(kind: ComposedKind): readonly ConnectionTransport[] {
-    return ADMITTED[kind];
-}
-
 /** Whether a connection of this transport can send this kind of item. */
 export function serves(transport: ConnectionTransport, kind: ComposedKind): boolean {
     return ADMITTED[kind].includes(transport);

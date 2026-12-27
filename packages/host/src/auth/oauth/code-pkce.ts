@@ -10,6 +10,8 @@ import {
 import {
     authorizationServerOf,
     clientAuthenticationOf,
+    readTokenAnswer,
+    redirectAnswerOf,
     requestOptionsOf,
     storedTokenOf,
     tokenFailure,
@@ -76,7 +78,7 @@ export async function requestCodePkce(
         const parameters = validateAuthResponse(
             endpoint.server,
             client,
-            await callback.parameters,
+            redirectAnswerOf(await callback.parameters),
             state,
         );
         const response = await authorizationCodeGrantRequest(
@@ -89,10 +91,11 @@ export async function requestCodePkce(
             requestOptionsOf(endpoint, signal, options.fetch),
         );
 
-        return storedTokenOf(
-            await processAuthorizationCodeResponse(endpoint.server, client, response),
-            Date.now(),
+        const result = await readTokenAnswer(response, (answer) =>
+            processAuthorizationCodeResponse(endpoint.server, client, answer),
         );
+
+        return storedTokenOf(result, Date.now());
     } catch (error) {
         throw tokenFailure(error);
     } finally {

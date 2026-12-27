@@ -1,4 +1,5 @@
 import { failure, success, type ErrorCode, type GraphqlSchemaKept, type Result } from '@mandor/ipc';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +21,7 @@ const ASKED: GraphqlSchemaKept = {
 type Place = string | null;
 
 /** The hook as an app wires it: what it reads and what it asks, each a spy. */
-function wire(place: Place, asking = true) {
+function wire(place: Place, asking = true, wrapper?: ReturnType<typeof tabOfTest>['Tab']) {
     const read = vi.fn<() => Promise<Result<GraphqlSchemaKept | null>>>(() =>
         Promise.resolve(success(KEPT)),
     );
@@ -29,7 +30,7 @@ function wire(place: Place, asking = true) {
     );
     const view = renderHook(
         (at: Place) => useIntrospectedSchema({ asking, introspect, place: at, read }),
-        { initialProps: place },
+        { initialProps: place, ...(wrapper !== undefined && { wrapper }) },
     );
 
     return { introspect, read, ...view };
@@ -257,5 +258,42 @@ describe('a schema asked while the socket that answers it is shut', () => {
         rerender(true);
 
         expect(result.current.facts.error).toBe('graphql-introspection');
+    });
+
+    it('is not read again when its tab comes back in front', async () => {
+        const tab = tabOfTest();
+        const first = wire('a', true, tab.Tab);
+
+        await waitFor(() => {
+            expect(first.result.current.facts.loading).toBe(false);
+        });
+        tab.away(first.unmount);
+
+        const again = wire('a', true, tab.Tab);
+
+        expect(again.result.current.facts).toMatchObject({ cache: KEPT.cache, loading: false });
+        expect(again.read).not.toHaveBeenCalled();
+    });
+
+    it('shows the answer of an ask made before another tab covered it', async () => {
+        const tab = tabOfTest();
+        const first = wire('a', true, tab.Tab);
+
+        await waitFor(() => {
+            expect(first.result.current.facts.loading).toBe(false);
+        });
+        act(() => {
+            first.result.current.refresh();
+        });
+        tab.away(first.unmount);
+
+        const again = wire('a', true, tab.Tab);
+
+        await waitFor(() => {
+            expect(again.result.current.facts).toMatchObject({
+                cache: ASKED.cache,
+                loading: false,
+            });
+        });
     });
 });

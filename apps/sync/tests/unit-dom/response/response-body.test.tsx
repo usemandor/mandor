@@ -1,6 +1,6 @@
-import { success } from '@mandor/ipc';
+import { BODY_WINDOW_BYTES, failure, success } from '@mandor/ipc';
 import { shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncBridge } from '../../../src/renderer/app/sync-bridge.js';
@@ -130,6 +130,50 @@ describe('the body of a response', () => {
             expect(screen.getByText('Saved')).toBeVisible();
         });
         expect(save).toHaveBeenCalledTimes(1);
+    });
+});
+
+/** A drawing needs the whole body: nothing but the preview asks for the windows after the first. */
+describe('the preview of a body kept on disk', () => {
+    const total = BODY_WINDOW_BYTES * 2 + 100;
+    const stored = { bytes: total, contentType: 'image/png', kind: 'stored', ref: 'a'.repeat(64) };
+
+    function windowOf(length: number) {
+        return success({ encoding: 'utf8' as const, text: 'x'.repeat(length), total });
+    }
+
+    it('reads one window after another until the whole image is in', async () => {
+        const read = vi
+            .spyOn(syncBridge.request, 'readBody')
+            .mockImplementation(({ length }) => Promise.resolve(windowOf(length)));
+
+        drawBody(stored, 'image/png');
+
+        await waitFor(() => {
+            expect(screen.getByRole('img', { name: 'Image in the response' })).toBeVisible();
+        });
+        expect(read.mock.calls.map(([{ offset }]) => offset)).toEqual([
+            0,
+            BODY_WINDOW_BYTES,
+            BODY_WINDOW_BYTES * 2,
+        ]);
+    });
+
+    it('asks for no more once a window fails', async () => {
+        const read = vi
+            .spyOn(syncBridge.request, 'readBody')
+            .mockImplementation(({ length, offset }) =>
+                Promise.resolve(offset === 0 ? windowOf(length) : failure('fs-read', 'gone')),
+            );
+
+        drawBody(stored, 'image/png');
+
+        await waitFor(() => {
+            expect(screen.getByText('Mandor could not read the requested file.')).toBeVisible();
+        });
+        await act(() => Promise.resolve());
+
+        expect(read).toHaveBeenCalledTimes(2);
     });
 });
 

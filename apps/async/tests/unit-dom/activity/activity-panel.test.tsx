@@ -10,6 +10,7 @@ import type { ActivityEntry } from '../../../src/renderer/activity/activity-entr
 import { activityStore } from '../../../src/renderer/activity/activity-store.js';
 import { liveOperationsStore } from '../../../src/renderer/operation-composer/live-operations-store.js';
 import { ActivityPanel } from '../../../src/renderer/activity/components/panel/ActivityPanel.js';
+import { SHOW_ALL_NARROWING } from '../../../src/renderer/activity/lib/timeline-narrowing.js';
 
 const RESOURCE = 'mandor://demo/payments/connection/alpha' as ResourceUri;
 
@@ -257,5 +258,55 @@ describe('the timeline of a resource', () => {
         draw({ connectionId: 'alpha' });
 
         expect(within(byPart('live-operations')).getByText('Tick')).toBeVisible();
+    });
+});
+
+function frameOfOperation(id: string, operationId: string): ActivityEntry {
+    const record: ActivityRecord = {
+        at: 1,
+        data: `frame of ${operationId}`,
+        direction: 'in',
+        graphql: { message: 'next', operationId },
+    };
+
+    return {
+        at: record.at,
+        bytes: 8,
+        detail: { ...record, environmentId: null },
+        id,
+        kind: 'connection-message',
+    };
+}
+
+describe('the operation a timeline is held to', () => {
+    const connectionId = 'alpha';
+
+    afterEach(() => {
+        cleanup();
+
+        activityStore.getState().reset();
+        liveOperationsStore.getState().reset();
+    });
+
+    function hold(operationId: string): void {
+        activityStore.getState().setNarrowing(RESOURCE, { ...SHOW_ALL_NARROWING, operationId });
+    }
+
+    /** Cleared, or pushed out by the caps: the menu no longer offers it, so it cannot be let go. */
+    it('stops narrowing once it left the list and no longer runs', () => {
+        hold('gone');
+        draw({ connectionId, entries: [frameOfOperation('1', 'other')] });
+
+        expect(screen.getByText('frame of other')).toBeVisible();
+    });
+
+    it('keeps narrowing while it still runs, with no frame of it left', () => {
+        liveOperationsStore
+            .getState()
+            .begin(connectionId, { name: null, operationId: 'alive', startedAt: 1 });
+        hold('alive');
+        draw({ connectionId, entries: [frameOfOperation('1', 'other')] });
+
+        expect(screen.queryByText('frame of other')).toBeNull();
     });
 });

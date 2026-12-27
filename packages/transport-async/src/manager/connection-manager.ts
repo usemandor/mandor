@@ -195,7 +195,7 @@ export class ConnectionManager {
         this.events.onState({ connectionId: connection.request.connectionId, state });
 
         if (state === 'open') {
-            const reopened = beginOpen(connection, Date.now());
+            const reopened = beginOpen(connection, performance.now());
 
             settlePendingOpen(connection);
 
@@ -222,7 +222,7 @@ export class ConnectionManager {
      * server that keeps hanging up at once runs out of them.
      */
     private handleClosed(connection: LiveConnection, closure: SocketClosure): void {
-        const dropped = endOpen(connection, Date.now());
+        const dropped = endOpen(connection, performance.now());
         const reason = socketFailureReasonOf(connection.lastError);
 
         rejectAnswers(connection.operations);

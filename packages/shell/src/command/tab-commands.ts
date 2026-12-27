@@ -1,5 +1,3 @@
-import { leavesOf, type GridNode } from '@mandor/ipc';
-
 import { fireAndForget } from '../fire-and-forget.js';
 import { groupBeside } from '../grid/group-beside.js';
 import { keptTab } from '../grid/leaf-preview.js';
@@ -7,6 +5,7 @@ import { tabKind } from '../tab/tab-kind-registry.js';
 import type { Command } from './command-registry.js';
 import type { ShellStore } from '../shell-store.js';
 import { revealInSidebar } from '../sidebar/reveal-in-sidebar.js';
+import { takenTabIds } from '../workspace/parked-layouts.js';
 import type { Tab } from '../tab/tab.js';
 import {
     closableTabs,
@@ -103,8 +102,7 @@ function closing(
  * the lowest free number the way a new group does, instead of a fresh random name that would
  * grow the session file every time somebody opens something beside.
  */
-function nextViewId(grid: GridNode, tabId: string): string {
-    const taken = new Set(leavesOf(grid).flatMap((leaf) => leaf.tabs.map((tab) => tab.id)));
+function nextViewId(taken: ReadonlySet<string>, tabId: string): string {
     let index = SECOND_VIEW;
 
     while (taken.has(`${tabId}#${String(index)}`)) {
@@ -171,8 +169,15 @@ export const TAB_COMMANDS: readonly Command[] = [
     onShown(
         { icon: 'duplicate', id: 'tab.openAside', title: 'commands:openTabAside', when: hasShown },
         (state, tab) => {
+            const deleted = state.resources[tab.resource]?.missing === true;
+
             // The view beside is asked for, so it is kept: only a look is provisional.
-            state.openTabAside({ ...keptTab(tab), id: nextViewId(state.grid, tab.id) });
+            state.openTabAside({ ...keptTab(tab), id: nextViewId(takenTabIds(state), tab.id) });
+
+            // Another view of what was deleted brings nothing back.
+            if (deleted) {
+                state.removeResource(tab.resource);
+            }
         },
     ),
     onShown(

@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer, request as forward, type Server } from 'node:http';
 import { createServer as createSecureServer, type Server as SecureServer } from 'node:https';
-import { connect, createServer as createNetServer, type AddressInfo } from 'node:net';
+import { connect, createServer as createNetServer, type AddressInfo, type Socket } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -232,6 +232,59 @@ describe('a fetch that goes out by the network of this machine', () => {
         await expect(through({ tls: {} })(url, POST)).rejects.toThrow(
             'the answer is larger than 1 MB',
         );
+    });
+
+    /**
+     * The host takes the connection and says nothing: the dial is still under way at the cancel, and
+     * gives up by itself after ten seconds. A test limit under that is what tells both apart.
+     */
+    it(
+        'fails as soon as it is cancelled, without waiting for the dial to give up',
+        { timeout: 5_000 },
+        async () => {
+            const cancel = new AbortController();
+            const accepted: Socket[] = [];
+            const silent = createNetServer((socket) => {
+                accepted.push(socket);
+                cancel.abort();
+            });
+
+            silent.listen(0, '127.0.0.1');
+            await once(silent, 'listening');
+
+            const url = `https://127.0.0.1:${String((silent.address() as AddressInfo).port)}/token`;
+
+            try {
+                await expect(
+                    through({ tls: {} })(url, { ...POST, signal: cancel.signal }),
+                ).rejects.toMatchObject({ name: 'AbortError' });
+            } finally {
+                accepted.forEach((socket) => socket.destroy());
+                silent.close();
+                await once(silent, 'close');
+            }
+        },
+    );
+
+    /** What the request goes out through loads with the first one: a cancel meanwhile holds. */
+    it('dials nothing when it is cancelled before what it goes out through has loaded', async () => {
+        const cancel = new AbortController();
+        const asked: string[] = [];
+        const url = await listening(
+            createServer((request, response) => {
+                asked.push(request.url ?? '');
+                response.end();
+            }),
+        );
+        const pending = through({ tls: {} })(`http://${url}/token`, {
+            ...POST,
+            signal: cancel.signal,
+        });
+
+        cancel.abort();
+
+        await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+        expect(asked).toEqual([]);
     });
 
     it('refuses a proxy it cannot speak instead of going straight', async () => {

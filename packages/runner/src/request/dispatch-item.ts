@@ -149,12 +149,19 @@ export async function dispatchItem(
         (await cookies?.header(rest.url)) ?? null,
     );
 
-    context.onSent?.({
-        method,
-        url: rest.url,
-        headers: leaving.map(([name, value]) => [name, value]),
-        bytes: sent.bytes,
-    });
+    // Told as it leaves: what only describes the connection is the transport's to write.
+    const tell = (protocol: SyncResponse['httpVersion']): void => {
+        const headers = context.transport.headersOnWire(leaving, sent.bytes, protocol);
+
+        context.onSent?.({
+            method,
+            url: rest.url,
+            headers: headers.map(([name, value]) => [name, value]),
+            bytes: sent.bytes,
+        });
+    };
+
+    tell('1.1');
 
     const dial = dialerOf(context.networkFor, rest.tls);
     const response = await context.transport.sendRequest(
@@ -176,6 +183,11 @@ export async function dispatchItem(
         },
         signal,
     );
+
+    // Which protocol carried it is known only now, and HTTP/2 has no place for a few lines.
+    if (response.httpVersion === '2') {
+        tell(response.httpVersion);
+    }
 
     return success({ bodyType: body.type, response, url: rest.url });
 }

@@ -1,14 +1,40 @@
+import { MessagesProvider } from '@mandor/i18n';
 import { failure, success, type OpenedOrigin, type Result } from '@mandor/ipc';
 import { createLocalOrigin, createOrigin, createRepo, type Origin } from '@mandor/schema';
 import { bridge, shellStore } from '@mandor/shell';
-import { cleanup, renderHook, waitFor } from '@testing-library/react';
+import { ToastProvider, TooltipProvider } from '@mandor/ui';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OriginFailureToast } from '../src/components/notice/OriginFailureToast.js';
 import { useOriginBoot } from '../src/hooks/useOriginBoot.js';
 
 const LOCAL = createLocalOrigin('Local');
 const TEAM = createOrigin({ id: 'team', name: 'Team', url: 'https://github.com/team/api.git' });
 const OPENED: OpenedOrigin = { repo: createRepo({ name: 'Demo' }), workspaces: [] };
+
+const UNREADABLE = 'Mandor could not read the requested file.';
+
+/** As both apps mount it: the boot above the toasts of the window, which are inside the app. */
+function Window({ adopt }: { adopt: Parameters<typeof useOriginBoot>[0] }) {
+    useOriginBoot(adopt);
+
+    return (
+        <TooltipProvider>
+            <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
+                <OriginFailureToast />
+            </ToastProvider>
+        </TooltipProvider>
+    );
+}
+
+function boot(adopt: Parameters<typeof useOriginBoot>[0]) {
+    return render(
+        <MessagesProvider preferences={{ language: 'en' }}>
+            <Window adopt={adopt} />
+        </MessagesProvider>,
+    );
+}
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -26,9 +52,7 @@ describe('opening the origin the window starts in', () => {
         const open = vi.spyOn(bridge.origin, 'switch').mockResolvedValue(success(OPENED));
 
         vi.spyOn(bridge.origin, 'list').mockResolvedValue(success([LOCAL, TEAM]));
-        renderHook(() => {
-            useOriginBoot(adopt);
-        });
+        boot(adopt);
 
         await waitFor(() => {
             expect(adopt).toHaveBeenCalledWith(LOCAL.id, OPENED);
@@ -44,9 +68,7 @@ describe('opening the origin the window starts in', () => {
 
         shellStore.setState({ activeOriginId: 'team' });
         vi.spyOn(bridge.origin, 'list').mockResolvedValue(success([LOCAL, TEAM]));
-        renderHook(() => {
-            useOriginBoot(adopt);
-        });
+        boot(adopt);
 
         await waitFor(() => {
             expect(shellStore.getState().origins).toEqual([LOCAL, TEAM]);
@@ -56,40 +78,32 @@ describe('opening the origin the window starts in', () => {
         expect(adopt).not.toHaveBeenCalled();
     });
 
-    /** Nothing here blocks the window: a failure leaves whatever the app settles on. */
-    it('leaves the window as it was when main cannot list the origins', async () => {
+    /** Nothing here blocks the window: it stays as the app settles it, and says why. */
+    it('leaves the window as it was when main cannot list the origins, and says why', async () => {
         const adopt = vi.fn(() => Promise.resolve());
         const list = vi
             .spyOn(bridge.origin, 'list')
             .mockResolvedValue(failure('fs-read', 'unreadable'));
 
-        renderHook(() => {
-            useOriginBoot(adopt);
-        });
+        boot(adopt);
 
-        await waitFor(() => {
-            expect(list).toHaveBeenCalled();
-        });
-
+        expect(await screen.findByText(UNREADABLE)).toBeVisible();
+        expect(list).toHaveBeenCalled();
         expect(adopt).not.toHaveBeenCalled();
         expect(shellStore.getState().origins).toEqual([]);
     });
 
-    it('adopts nothing when main refuses to open the origin', async () => {
+    it('adopts nothing when main refuses to open the origin, and says why', async () => {
         const adopt = vi.fn(() => Promise.resolve());
         const open = vi
             .spyOn(bridge.origin, 'switch')
             .mockResolvedValue(failure('fs-read', 'unreadable'));
 
         vi.spyOn(bridge.origin, 'list').mockResolvedValue(success([LOCAL]));
-        renderHook(() => {
-            useOriginBoot(adopt);
-        });
+        boot(adopt);
 
-        await waitFor(() => {
-            expect(open).toHaveBeenCalled();
-        });
-
+        expect(await screen.findByText(UNREADABLE)).toBeVisible();
+        expect(open).toHaveBeenCalled();
         expect(adopt).not.toHaveBeenCalled();
     });
 
@@ -104,9 +118,7 @@ describe('opening the origin the window starts in', () => {
             }),
         );
 
-        const { unmount } = renderHook(() => {
-            useOriginBoot(adopt);
-        });
+        const { unmount } = boot(adopt);
 
         unmount();
         answer(success([LOCAL]));

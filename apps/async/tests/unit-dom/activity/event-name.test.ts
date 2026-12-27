@@ -1,7 +1,6 @@
-import type { ActivityRecord } from '@mandor/ipc';
 import { describe, expect, it } from 'vitest';
 
-import { eventNameOf, recordNameOf } from '../../../src/renderer/activity/lib/event-name.js';
+import { eventNameOf } from '../../../src/renderer/activity/lib/event-name.js';
 
 describe('the name a frame carries', () => {
     it('reads the event field of a json object', () => {
@@ -22,13 +21,5 @@ describe('the name a frame carries', () => {
         const big = `{"event":"x","pad":"${'a'.repeat(80 * 1024)}"}`;
 
         expect(eventNameOf(big)).toBeNull();
-    });
-
-    it('names a row by the item that sent the frame, else by what the payload says', () => {
-        const frame: ActivityRecord = { at: 1, data: '{"event":"DeviceLogin"}', direction: 'in' };
-
-        expect(recordNameOf({ ...frame, origin: 'Login' })).toBe('Login');
-        expect(recordNameOf(frame)).toBe('DeviceLogin');
-        expect(recordNameOf({ ...frame, binary: true })).toBeNull();
     });
 });

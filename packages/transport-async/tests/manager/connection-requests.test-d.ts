@@ -5,8 +5,8 @@ import type {
     OpenConnectionRequest,
     RetryNowConnectionRequest,
     SendConnectionRequest,
-    SocketTransport,
 } from '../../src/manager/connection-requests.js';
+import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
     it('holds three transports, and only those', () => {

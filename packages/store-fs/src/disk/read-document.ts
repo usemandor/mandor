@@ -13,7 +13,7 @@ export type DocumentRead<T> =
     { ok: true; document: Document; value: T } | { ok: false; warning: LoadWarning };
 
 /** The text of a file that was read: parsed and validated, or a warning with the name it carries. */
-function parsedRead<T>(
+export function parsedRead<T>(
     path: string,
     source: string,
     parse: (input: unknown) => T,

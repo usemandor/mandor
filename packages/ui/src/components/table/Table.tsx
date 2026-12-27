@@ -25,7 +25,7 @@ type TableProps = PropsWithChildren<{
  */
 export function Table({ children, columns, label, rowHover = true }: TableProps) {
     const root = useRef<HTMLTableElement>(null);
-    const context = useTableColumns(columns, root);
+    const context = useTableColumns(columns, root, label);
 
     return (
         <TableContext.Provider value={context}>

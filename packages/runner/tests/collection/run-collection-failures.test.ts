@@ -1,3 +1,6 @@
+import { writeFile } from 'node:fs/promises';
+
+import { workspaceFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { startRunFixture, type RunFixture } from './support/run-fixture.js';
@@ -151,5 +154,64 @@ describe('a run with files it cannot read', () => {
 
         expect(run).toMatchObject({ ok: true, value: { steps: [], stopped: 'bail' } });
         expect(urls()).toEqual([]);
+    });
+});
+
+/** The auth, the variables and the tests of a level are in its file: a run without them is no pass. */
+describe('a run under a level whose file it cannot read', () => {
+    beforeEach(async () => {
+        await fixture.file('orders/refunds/folder.yaml', 'name: [\n');
+        await fixture.request('orders/refunds/one', {
+            name: 'One',
+            url: '{{baseUrl}}/echo?step=one',
+        });
+    });
+
+    it.each([false, true])(
+        'sends the requests, names the level once and fails (scripts off: %s)',
+        async (skipScripts) => {
+            await fixture.request('orders/refunds/two', {
+                name: 'Two',
+                url: '{{baseUrl}}/echo?step=two',
+            });
+
+            const run = await fixture.run({ path: 'orders', skipScripts });
+
+            expect(run).toMatchObject({
+                ok: true,
+                value: {
+                    unreadable: [{ id: 'orders/refunds' }],
+                    totals: { requests: 4, failed: 0 },
+                    passed: false,
+                },
+            });
+            expect(run.ok && run.value.unreadable).toHaveLength(1);
+            expect(JSON.stringify(run)).not.toContain(fixture.server.root);
+        },
+    );
+
+    it('runs nothing when told to bail', async () => {
+        const run = await fixture.run({ path: 'orders', bail: true });
+
+        expect(run).toMatchObject({ ok: true, value: { steps: [], stopped: 'bail' } });
+        expect(urls()).toEqual([]);
+    });
+
+    it('leaves out a level nothing of the run hangs from', async () => {
+        const run = await fixture.run({ path: 'orders/list' });
+
+        expect(run).toMatchObject({ ok: true, value: { unreadable: [], passed: true } });
+    });
+
+    it('names a collection and a workspace whose files are broken', async () => {
+        await fixture.file('orders/collection.yaml', 'name: [\n');
+        await writeFile(workspaceFile(fixture.server.root, 'payments'), 'name: [\n');
+
+        const run = await fixture.run({ path: 'orders/list' });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: { unreadable: [{ id: 'orders' }, { id: 'workspace' }], passed: false },
+        });
     });
 });

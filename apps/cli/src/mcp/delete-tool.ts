@@ -23,14 +23,14 @@ import { TOOL_HINTS } from './tool-hints.js';
 
 const READ_ENTRIES = z
     .array(
-        z.object({
+        z.strictObject({
             id: z.string(),
             expectedHash: z.string().describe('The hash it had when you read it.'),
         }),
     )
     .optional();
 
-const INPUT = z.object({
+const INPUT = z.strictObject({
     items: READ_ENTRIES.describe('Requests or messages, by the id list_items gives.'),
     connections: READ_ENTRIES.describe(
         'Connections of Realtime, by the id list_connections gives.',

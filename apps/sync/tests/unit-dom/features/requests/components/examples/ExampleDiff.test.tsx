@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ExampleDiff } from '../../../../../../src/renderer/features/requests/components/examples/ExampleDiff.js';
 import { compareExample } from '../../../../../../src/renderer/features/requests/lib/compare/compare-example.js';
 import { AppProviders } from '../../../../support/app-providers.js';
-import { httpResponseWith, textBody } from '../../../../support/http-response.js';
+import { httpResponseWith, STORED_BODY, textBody } from '../../../../support/http-response.js';
 
 afterEach(cleanup);
 
@@ -59,6 +59,21 @@ describe('the Differences tab (ExampleDiff)', () => {
         expect(screen.getByText('Send again to look for new changes.')).toBeVisible();
         expect(document.querySelector('[data-part="example-diff-editor"]')).toBeNull();
         expect(document.querySelector('[data-part="example-diff-bar"]')).toBeNull();
+    });
+
+    it('says the body was not checked instead of saying nothing differs', () => {
+        const response = httpResponseWith({ body: STORED_BODY });
+
+        draw({
+            comparison: compareExample({ ...EXAMPLE, status: '200' }, response),
+            entry: { response, state: 'done' },
+        });
+
+        expect(
+            screen.getByRole('heading', { name: 'The received body was not checked' }),
+        ).toBeVisible();
+        expect(screen.queryByRole('heading', { name: 'No differences' })).toBeNull();
+        expect(document.querySelector('[data-part="example-diff-editor"]')).toBeNull();
     });
 
     it('draws the band and the editor once the answer came', () => {

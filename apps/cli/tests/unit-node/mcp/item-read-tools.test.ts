@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 import { contentHashOf, itemFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -48,6 +48,22 @@ describe('reading the collections of a workspace', () => {
                             ],
                         }),
                     ],
+                },
+            ],
+        });
+    });
+
+    it('names the request file it could not read, with its workspace', async () => {
+        await writeFile(itemFile(fixture.root, WORKSPACE, 'orders/broken'), 'name: [\n');
+
+        const answer = await session.call('list_items', { workspace: 'Payments' });
+
+        expect(JSON.parse(answer.text)).toMatchObject({
+            unreadable: [
+                {
+                    origin: 'Local',
+                    workspace: WORKSPACE,
+                    file: expect.stringMatching(/\/broken\.yaml$/u) as unknown,
                 },
             ],
         });

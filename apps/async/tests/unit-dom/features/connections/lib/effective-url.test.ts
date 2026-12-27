@@ -1,4 +1,5 @@
-import { parseConnection, type Connection, type Environment } from '@mandor/schema';
+import { parseConnection, type Connection } from '@mandor/schema';
+import type { VariableScope } from '@mandor/vars';
 import { describe, expect, it } from 'vitest';
 
 import { FACTORY_CONNECTION_DEFAULTS } from '../../../../../src/renderer/features/connections/lib/connection-settings.js';
@@ -16,7 +17,11 @@ function connectionOf(changes: Record<string, unknown>): Connection {
     });
 }
 
-const NO_ENVIRONMENT = undefined;
+const NO_SCOPE: VariableScope = [];
+
+function environmentOf(values: Record<string, string>): VariableScope {
+    return [{ name: 'environment', values }];
+}
 
 describe('effectiveUrlOf', () => {
     it('rides the enabled params after the query the url already carries', () => {
@@ -29,7 +34,7 @@ describe('effectiveUrlOf', () => {
                 ],
                 url: 'wss://gateway.example/socket?live=1',
             }),
-            NO_ENVIRONMENT,
+            NO_SCOPE,
         );
 
         expect(url).toBe('wss://gateway.example/socket?live=1&room=1&team=a');
@@ -38,7 +43,7 @@ describe('effectiveUrlOf', () => {
     it('shows a param as it leaves: the escape and the plus as written', () => {
         const url = effectiveUrlOf(
             connectionOf({ params: [{ key: 'q', value: 'a%20b+c d', enabled: true }] }),
-            NO_ENVIRONMENT,
+            NO_SCOPE,
         );
 
         expect(url).toBe('wss://gateway.example/socket?q=a%20b+c%20d');
@@ -51,30 +56,18 @@ describe('effectiveUrlOf', () => {
         const off = { ...FACTORY_CONNECTION_DEFAULTS, handshake };
 
         expect(
-            effectiveUrlOf(
-                connectionOf({ handshake: { encodeUrl: false }, params }),
-                NO_ENVIRONMENT,
-            ),
+            effectiveUrlOf(connectionOf({ handshake: { encodeUrl: false }, params }), NO_SCOPE),
         ).toBe(typed);
-        expect(effectiveUrlOf(connectionOf({ params }), NO_ENVIRONMENT, off)).toBe(typed);
+        expect(effectiveUrlOf(connectionOf({ params }), NO_SCOPE, off)).toBe(typed);
     });
 
-    it('resolves the variables against the environment the connection owns', () => {
-        const environment: Environment = {
-            id: 'local',
-            name: 'Local',
-            variables: [
-                { enabled: true, name: 'host', secret: false, value: 'gateway.example' },
-                { enabled: false, name: 'host', secret: false, value: 'other.example' },
-            ],
-        };
-
+    it('resolves the variables against the scope of the window', () => {
         const url = effectiveUrlOf(
             connectionOf({
                 params: [{ key: 'token', value: '{{missing}}', enabled: true }],
                 url: 'wss://{{host}}/socket',
             }),
-            environment,
+            environmentOf({ host: 'gateway.example' }),
         );
 
         expect(url).toBe('wss://gateway.example/socket?token=%7B%7Bmissing%7D%7D');
@@ -82,25 +75,15 @@ describe('effectiveUrlOf', () => {
 
     /** The settings draw this on every change: a loop in the variables must not break them. */
     it('says the url of variables that loop with the name that closes the loop on it', () => {
-        const environment: Environment = {
-            id: 'local',
-            name: 'Local',
-            variables: [
-                { enabled: true, name: 'host', secret: false, value: '{{edge}}' },
-                { enabled: true, name: 'edge', secret: false, value: '{{host}}' },
-            ],
-        };
+        const looping = environmentOf({ edge: '{{host}}', host: '{{edge}}' });
 
-        const url = effectiveUrlOf(connectionOf({ url: 'wss://{{host}}/socket' }), environment);
+        const url = effectiveUrlOf(connectionOf({ url: 'wss://{{host}}/socket' }), looping);
 
         expect(url).toBe('wss://{{host}}/socket');
     });
 
     it('says the url as it is when it does not parse, the placeholders on it', () => {
-        const url = effectiveUrlOf(
-            connectionOf({ url: 'wss://{{host}}/socket?room=1' }),
-            NO_ENVIRONMENT,
-        );
+        const url = effectiveUrlOf(connectionOf({ url: 'wss://{{host}}/socket?room=1' }), NO_SCOPE);
 
         expect(url).toBe('wss://{{host}}/socket?room=1');
     });

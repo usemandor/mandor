@@ -1,6 +1,7 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { success } from '@mandor/ipc';
 import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -84,6 +85,16 @@ describe('the draft of an example', () => {
         expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
     });
 
+    /** Every key pressed comes through here: a body of megabytes must not be written out each time. */
+    it('tells a draft from the file without writing either out as text', () => {
+        const stringify = vi.spyOn(JSON, 'stringify');
+
+        editExample(RESOURCE, { ...CREATED, status: '200' });
+        editExample(RESOURCE, CREATED);
+
+        expect(stringify).not.toHaveBeenCalled();
+    });
+
     it('an edit of a resource that is no example does nothing', () => {
         editExample(ITEM, CREATED);
 
@@ -106,6 +117,34 @@ describe('the draft of an example', () => {
             MISSING,
         ]);
         expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
+    });
+
+    /** Deleted here or by another machine while it was being typed into: saving asks to keep it. */
+    it('saving puts back an example the file no longer holds, and its tab is there again', async () => {
+        fileHolds([MISSING]);
+
+        const writeItem = vi
+            .spyOn(window.mandor.collections, 'writeItem')
+            .mockResolvedValue(success({}));
+        const shell = shellStore.getState();
+
+        shell.reset();
+        shell.openTab(shellStore.getState().activeGroupId, {
+            id: 'creado',
+            kind: 'request-example',
+            resource: RESOURCE,
+        });
+        shellStore.getState().removeResource(RESOURCE);
+        editExample(RESOURCE, { ...CREATED, status: '200' });
+
+        await expect(saveExample(RESOURCE)).resolves.toBeNull();
+
+        expect((writeItem.mock.calls[0]?.[0] as WriteCall).fields?.examples).toEqual([
+            MISSING,
+            { ...CREATED, status: '200' },
+        ]);
+        expect(requestsStore.getState().exampleDrafts[RESOURCE]).toBeUndefined();
+        expect(shellStore.getState().resources[RESOURCE]?.missing).toBe(false);
     });
 
     it('a refusal puts the draft back and answers the code', async () => {
@@ -208,6 +247,37 @@ describe('the draft of an example', () => {
             expect((writeItem.mock.calls[0]?.[0] as WriteCall).fields?.examples?.[0]).toEqual(
                 CREATED,
             );
+        });
+    });
+
+    describe('typed while the write was running', () => {
+        /** Saves a new status, types into the schema while it is written, then answers the write. */
+        async function typedUnder(answer: unknown): Promise<void> {
+            const write = Promise.withResolvers<never>();
+
+            fileHolds([CREATED, MISSING]);
+            vi.spyOn(window.mandor.collections, 'writeItem').mockReturnValue(write.promise);
+            editExample(RESOURCE, { ...CREATED, status: '200' });
+
+            const saving = saveExample(RESOURCE);
+
+            editExampleSchema(RESOURCE, '{}');
+            write.resolve(answer as never);
+            await saving;
+        }
+
+        const NEWER = { example: { ...CREATED, schema: '{}', status: '200' } };
+
+        it('keeps the newer draft when the write is refused, with all the file lacks', async () => {
+            await typedUnder({ error: { code: 'fs-write', message: 'denied' }, ok: false });
+
+            expect(requestsStore.getState().exampleDrafts[RESOURCE]).toEqual(NEWER);
+        });
+
+        it('keeps it as the draft of the rest when the write goes through', async () => {
+            await typedUnder(success({}));
+
+            expect(requestsStore.getState().exampleDrafts[RESOURCE]).toEqual(NEWER);
         });
     });
 });

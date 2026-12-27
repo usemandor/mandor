@@ -16,6 +16,12 @@ export type TabKindLogic = {
     beforeClose?: ((tabId: string) => Promise<boolean>) | undefined;
     closable: boolean;
     /**
+     * Told of every tab of the kind that leaves the window, also while another tab keeps the
+     * resource open: what was held for the tab itself is let go here, since a tab opened later
+     * can take the same id. What is held for the thing belongs in `release`.
+     */
+    closed?: ((tabId: string) => void) | undefined;
+    /**
      * Whether the tab holds work that is not on disk yet. Only a kind that waits to be saved
      * answers: one that writes as it is typed is never dirty, and goes with the saved. Closing a
      * dirty tab by hand asks first whether to save it, let it go, or keep the tab open.
@@ -38,7 +44,7 @@ export type TabKindLogic = {
     inside?: ((tabId: string) => string | null) | undefined;
     /**
      * Lets go of whatever the tab was holding while it was open: a live socket, the buffer of
-     * what arrived through it. Called as the tab leaves the window, and never about disk — what
+     * what arrived through it. Called as the last tab on the resource leaves, and never about disk — what
      * the tab was a view of stays exactly where it was, ready to be opened again. The resource
      * comes along with the id, because what was held is filed under the thing, not under the view.
      */

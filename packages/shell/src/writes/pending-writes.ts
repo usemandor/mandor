@@ -7,17 +7,20 @@ const QUIET = 400;
 /** Every kind of edit on its way to disk, so the window can send them all out at once. */
 const KINDS = new Set<() => Promise<void>>();
 
-type Waiting<Value> = { timer: ReturnType<typeof setTimeout>; value: Value };
+/** With no timer, what waits is held: only a flush or the next edit of its key sends it. */
+type Waiting<Value> = { timer: ReturnType<typeof setTimeout> | undefined; value: Value };
 
 /** The edits of one kind of file on their way to disk, one per key. */
 export type PendingWrites<Key extends string, Value> = {
     /** Waits for the typing to stop: a new edit of the key replaces the one waiting. */
     schedule: (key: Key, value: Value) => void;
+    /** Keeps what could not be written, with no timer of its own: it leaves with what comes next. */
+    hold: (key: Key, value: Value) => void;
     /** What the key waits to write, so a new edit can build on it. */
     waiting: (key: Key) => Value | undefined;
     /** Drops what the key waits to write, so a revert is not undone a moment after it lands. */
     cancel: (key: Key) => void;
-    /** Writes what the key waits to write now, and answers once main has it. */
+    /** Writes what the key waits to write now, and answers once main has it and what left before. */
     flush: (key: Key) => Promise<void>;
     /** The same, for every key that matches. */
     flushWhere: (match: (key: Key) => boolean) => Promise<void>;
@@ -39,6 +42,20 @@ export function createPendingWrites<Key extends string, Value>(
     quiet = QUIET,
 ): PendingWrites<Key, Value> {
     const pending = new Map<Key, Waiting<Value>>();
+    /** The write of each key that left and has not been answered: a flush waits for it too. */
+    const leaving = new Map<Key, Promise<void>>();
+
+    const send = (key: Key, value: Value): Promise<void> => {
+        const sent: Promise<void> = write(key, value).finally(() => {
+            if (leaving.get(key) === sent) {
+                leaving.delete(key);
+            }
+        });
+
+        leaving.set(key, sent);
+
+        return sent;
+    };
 
     const cancel = (key: Key): void => {
         const waiting = pending.get(key);
@@ -51,13 +68,14 @@ export function createPendingWrites<Key extends string, Value>(
 
     const flushWhere = async (match: (key: Key) => boolean): Promise<void> => {
         const due = [...pending].filter(([key]) => match(key));
+        const gone = [...leaving].filter(([key]) => match(key)).map(([, sent]) => sent);
 
         for (const [key] of due) {
             cancel(key);
         }
 
         // Each write leaves now, in this same turn: the window may be gone before the next one.
-        await Promise.all(due.map(([key, { value }]) => write(key, value)));
+        await Promise.all([...gone, ...due.map(([key, { value }]) => send(key, value))]);
     };
 
     KINDS.add(() => flushWhere(() => true));
@@ -75,10 +93,14 @@ export function createPendingWrites<Key extends string, Value>(
 
             const timer = setTimeout(() => {
                 pending.delete(key);
-                fireAndForget(write(key, value));
+                fireAndForget(send(key, value));
             }, quiet);
 
             pending.set(key, { timer, value });
+        },
+        hold: (key, value) => {
+            cancel(key);
+            pending.set(key, { timer: undefined, value });
         },
         waiting: (key) => pending.get(key)?.value,
         cancel,

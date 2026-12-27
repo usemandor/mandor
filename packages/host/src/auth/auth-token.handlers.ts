@@ -69,6 +69,8 @@ async function fetched(level: Level, networkFor: NetworkFor): Promise<AuthTokenS
         ...level,
         oauth: systemOAuthAccess,
         fetch: fetchThrough(networkFor),
+        // Asked again while a sign-in waits at the browser: that one is left for this one.
+        restart: true,
     });
 
     return statusOf(level);

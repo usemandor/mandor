@@ -40,6 +40,9 @@ export {
     writeFolderSettings,
 } from './collection/write-folder-settings.js';
 export { removeCollectionNode } from './collection/remove-collection-node.js';
+export { removeRepoFile } from './collection/remove-repo-file.js';
+export { folderHoldsWork } from './collection/folder-holds-work.js';
+export { COLLECTION_DEFINITION_FILE, FOLDER_FILE } from './collection/collection-path.js';
 export { readCollectionsOf, readCollectionTree } from './collection/read-collection-tree.js';
 export { readItem } from './collection/read-item.js';
 export { editItem, type ItemEdit } from './collection/edit-item.js';
@@ -56,11 +59,12 @@ export { exportFolderName } from './export/export-folder-name.js';
 export { landExport, type ExportPlace } from './export/land-export.js';
 
 export { conflictId } from './conflict/conflict-path.js';
+export { hasConflict } from './conflict/has-conflict.js';
 export { listConflicts } from './conflict/list-conflicts.js';
 export { removeConflict } from './conflict/remove-conflict.js';
 export { writeConflict } from './conflict/write-conflict.js';
 
-export { connectionFile } from './connection/connection-path.js';
+export { connectionFile, connectionsDir } from './connection/connection-path.js';
 export { createConnection } from './connection/create-connection.js';
 export { deleteConnection } from './connection/delete-connection.js';
 export { listConnections } from './connection/list-connections.js';
@@ -75,13 +79,16 @@ export { contentHashOf } from './disk/content-hash.js';
 export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
 export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
+export { isMissing } from './disk/is-missing.js';
 export type { DiskChange } from './disk/disk-change.js';
+export { entriesOrNone } from './disk/directory-entries.js';
 export { documentOf } from './disk/document-of.js';
 export { fileExists } from './disk/file-exists.js';
 export { FileReadError } from './disk/file-read-error.js';
 export type { LoadWarning } from './disk/load-warning.js';
 export { MAX_FILE_BYTES, readFileText } from './disk/read-file-text.js';
 export { readOrThrow } from './disk/read-or-throw.js';
+export { readKept } from './disk/read-kept.js';
 export { readTextOrNull } from './disk/read-text.js';
 export { renameWithRetry } from './disk/rename-with-retry.js';
 export { type RepoWatcher, watchRepo } from './disk/watch-repo.js';
@@ -99,7 +106,7 @@ export { replaceDoc } from './doc/replace-doc.js';
 export { retitleDoc } from './doc/retitle-doc.js';
 export { writeDoc } from './doc/write-doc.js';
 
-export { environmentFile } from './environment/environment-path.js';
+export { environmentFile, environmentsDir } from './environment/environment-path.js';
 export {
     activeEnvironmentsFile,
     readActiveEnvironments,
@@ -121,7 +128,10 @@ export {
 export { readSavedGraphqlSchema } from './saved-graphql-schema/read-saved-graphql-schema.js';
 export { renameSavedGraphqlSchema } from './saved-graphql-schema/rename-saved-graphql-schema.js';
 export { SavedGraphqlSchemaMissingError } from './saved-graphql-schema/saved-graphql-schema-missing-error.js';
-export { savedGraphqlSchemaFiles } from './saved-graphql-schema/saved-graphql-schema-path.js';
+export {
+    savedGraphqlSchemaFiles,
+    savedGraphqlSchemasDir,
+} from './saved-graphql-schema/saved-graphql-schema-path.js';
 export { SavedGraphqlSchemaTooLargeError } from './saved-graphql-schema/saved-graphql-schema-too-large-error.js';
 export {
     writeSavedGraphqlSchema,
@@ -131,8 +141,20 @@ export {
 export { readGraphqlSchemaCache, writeGraphqlSchemaCache } from './graphql/graphql-schema-cache.js';
 export { graphqlSchemaKey } from './graphql/graphql-schema-key.js';
 export { graphqlSchemaDir, graphqlSchemaFile } from './graphql/graphql-schema-path.js';
-export { historyDir, historyEntryFile, historyFileName } from './history/history-path.js';
-export { historyOverBudget, historyToPrune, orphanBodies } from './history/history-to-prune.js';
+export {
+    historyDir,
+    historyEntryFile,
+    historyFileId,
+    historyFileName,
+} from './history/history-path.js';
+export {
+    historyOverBudget,
+    historyToPrune,
+    orphanBodies,
+    storedBodiesOf,
+    storedRefsOf,
+    type StoredBody,
+} from './history/history-to-prune.js';
 export {
     historyFileNames,
     historySpelling,
@@ -140,9 +162,10 @@ export {
     listHistory,
     readHistoryFiles,
     shapeHistory,
+    shapeHistoryFiles,
 } from './history/list-history.js';
 export { readHistoryEntry } from './history/read-history-entry.js';
-export { removeHistoryEntries, removeHistoryFiles } from './history/remove-history-entries.js';
+export { removeHistoryFiles } from './history/remove-history-files.js';
 
 export { entityOfPath } from './repo/entity-of-path.js';
 export { repoRelative } from './repo/repo-relative.js';

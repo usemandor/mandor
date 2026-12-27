@@ -175,3 +175,42 @@ describe('the channels of the network settings', () => {
         expect(other.registered()).toEqual([]);
     });
 });
+
+describe('the passphrase of a certificate no saved one names', () => {
+    const LOOSE = 'network:certificate:loose';
+    const NAMED = 'network:certificate:two';
+
+    it.each([
+        ['the keychain', true],
+        ['memory, without a keychain', false],
+    ])('is let go of by the next read, from %s', async (_where, available) => {
+        keychain.available = available;
+        await ipc.call(CHANNELS.networkWrite, WITH_CERTIFICATES);
+
+        for (const id of ['loose', 'two']) {
+            await ipc.call(CHANNELS.networkSecret, {
+                target: { kind: 'certificate', id },
+                value: 'phrase',
+            });
+        }
+
+        await ipc.call(CHANNELS.networkSecret, { target: { kind: 'proxy' }, value: 'pw' });
+        await ipc.call(CHANNELS.networkRead);
+
+        await expect(readSecret(userData, LOOSE)).resolves.toBeNull();
+        await expect(readSecret(userData, NAMED)).resolves.toBe('phrase');
+        await expect(readSecret(userData, 'network:proxy')).resolves.toBe('pw');
+    });
+
+    /** A certificate without its host never reaches the settings, so there may be no file at all. */
+    it('is let go of where nothing was ever saved', async () => {
+        await ipc.call(CHANNELS.networkSecret, {
+            target: { kind: 'certificate', id: 'loose' },
+            value: 'phrase',
+        });
+
+        await ipc.call(CHANNELS.networkRead);
+
+        await expect(readSecret(userData, LOOSE)).resolves.toBeNull();
+    });
+});

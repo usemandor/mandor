@@ -1,3 +1,5 @@
+import { layoutJson, readJson } from '../../../../response/lib/written-json.js';
+
 export type DiffTexts = {
     /** What the example expects, the left pane. */
     expected: string;
@@ -6,7 +8,7 @@ export type DiffTexts = {
 };
 
 function laidOut(text: string): string {
-    return JSON.stringify(JSON.parse(text), null, 2);
+    return layoutJson(readJson(text));
 }
 
 /**

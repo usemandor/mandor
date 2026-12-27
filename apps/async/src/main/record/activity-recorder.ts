@@ -1,4 +1,5 @@
 import { createWriteStream, type WriteStream } from 'node:fs';
+import { finished } from 'node:stream/promises';
 
 import { redactMessage } from '@mandor/runner';
 import type { ActivityRecord, RecordStatePush, WsActivityPush } from '@mandor/ipc';
@@ -123,11 +124,9 @@ export function createActivityRecorder(deps: ActivityRecorderDeps): ActivityReco
         const { entries, path, stream } = session;
 
         closeGap(session);
-        await new Promise<void>((resolve) => {
-            stream.end(() => {
-                resolve();
-            });
-        });
+        stream.end();
+        // Rejects with what the disk refused: a file left short is not answered as whole.
+        await finished(stream);
 
         return { entries, path };
     }
@@ -188,7 +187,8 @@ export function createActivityRecorder(deps: ActivityRecorderDeps): ActivityReco
 
             running.clear();
 
-            await Promise.all(closing);
+            // Every file is waited for: one the disk refuses does not leave the others half closed.
+            await Promise.allSettled(closing);
         },
     };
 }

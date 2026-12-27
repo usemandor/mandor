@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+import { loadSchemaChecker } from '../../src/schema-checker/schema-checker.js';
 import { schemaToValue } from '../../src/schema-to-value/schema-to-value.js';
+import { validateTemplateText } from '../../src/validate-template/validate-template.js';
 
 const SCHEMA = JSON.stringify({
     properties: {
@@ -177,5 +179,63 @@ describe('schemaToValue', () => {
     it('generates an empty object to edit when the schema cannot be read at all', () => {
         expect(schemaToValue('esto no es un esquema')).toBe('{}');
         expect(schemaToValue('')).toBe('{}');
+    });
+});
+
+const SEEDS = Array.from({ length: 25 }, (_, seed) => seed);
+
+/** What the schema itself says against the bodies generated from it, one seed after another. */
+function refusedBy(schema: string): string[] {
+    return SEEDS.flatMap((seed) => {
+        const body = schemaToValue(schema, { seed });
+
+        return validateTemplateText(schema, body).length > 0 ? [body] : [];
+    });
+}
+
+const LINK = { $ref: '#/$defs/node' };
+
+describe('a schema that refers to itself', () => {
+    beforeAll(async () => {
+        await loadSchemaChecker();
+    });
+
+    it('ends a list of itself empty instead of filling it with what it refuses', () => {
+        const schema = JSON.stringify({
+            type: 'object',
+            properties: {
+                id: { type: 'string' },
+                replies: { type: 'array', items: { $ref: '#' } },
+            },
+            required: ['id', 'replies'],
+        });
+
+        expect(refusedBy(schema)).toEqual([]);
+    });
+
+    it('leaves out an optional property where the cut would fall', () => {
+        const node = { type: 'object', properties: { next: LINK, v: { type: 'number' } } };
+        const schema = JSON.stringify({ $defs: { node }, ...node });
+
+        expect(refusedBy(schema)).toEqual([]);
+        expect(schemaToValue(schema, { seed: 1 })).not.toContain('null');
+    });
+
+    it('keeps a null the schema allows', () => {
+        const node = {
+            type: 'object',
+            properties: { next: { anyOf: [LINK, { type: 'null' }] } },
+            required: ['next'],
+        };
+        const schema = JSON.stringify({ $defs: { node }, ...node });
+
+        expect(refusedBy(schema)).toEqual([]);
+    });
+
+    it('answers as before a recursion the schema demands without end', () => {
+        const node = { type: 'object', properties: { next: LINK }, required: ['next'] };
+        const schema = JSON.stringify({ $defs: { node }, ...node });
+
+        expect(schemaToValue(schema, { seed: 1 })).toContain('"next": null');
     });
 });

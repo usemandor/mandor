@@ -1,3 +1,4 @@
+import { schemaEntriesOf } from '../schema-strictness/schema-spots.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
 /**
@@ -16,13 +17,10 @@ type Placing = {
     parts: (readonly [Record<string, unknown>, string])[];
 };
 
-/** Keywords whose value is data, not schema: nothing below them is a part of the schema. */
-const DATA_KEYWORDS = new Set(['const', 'default', 'enum', 'examples']);
-
 export function schemaPlacesOf(schema: unknown): SchemaPlaces {
     const places: Placing = { byPart: new WeakMap<object, string>(), parts: [] };
 
-    placeAll(schema, '', places);
+    placeAll(schema, '', false, places);
 
     return places;
 }
@@ -43,10 +41,11 @@ export function segmentOf(key: string): string {
     return key.replaceAll('~', '~0').replaceAll('/', '~1');
 }
 
-function placeAll(value: unknown, pointer: string, places: Placing): void {
+/** `named` says the record at this place is read by name, so its keys are no keywords. */
+function placeAll(value: unknown, pointer: string, named: boolean, places: Placing): void {
     if (Array.isArray(value)) {
         value.forEach((each, index) => {
-            placeAll(each, `${pointer}/${String(index)}`, places);
+            placeAll(each, `${pointer}/${String(index)}`, false, places);
         });
 
         return;
@@ -59,9 +58,9 @@ function placeAll(value: unknown, pointer: string, places: Placing): void {
     places.byPart.set(value, pointer);
     places.parts.push([value, pointer]);
 
-    for (const [key, each] of Object.entries(value)) {
-        if (!DATA_KEYWORDS.has(key)) {
-            placeAll(each, `${pointer}/${segmentOf(key)}`, places);
+    for (const entry of schemaEntriesOf(value, named)) {
+        if (!entry.data) {
+            placeAll(entry.value, `${pointer}/${segmentOf(entry.key)}`, entry.named, places);
         }
     }
 }

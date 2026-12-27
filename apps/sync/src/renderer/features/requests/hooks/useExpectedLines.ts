@@ -1,5 +1,5 @@
 import type { KeyValueLine } from '@mandor/env';
-import { useState } from 'react';
+import { useRemembered } from '@mandor/ui';
 
 import { linesOfPairs, pairsOfLines, samePairs, type ExpectedPair } from '../lib/expected-lines.js';
 
@@ -11,8 +11,13 @@ import { linesOfPairs, pairsOfLines, samePairs, type ExpectedPair } from '../lib
 export function useExpectedLines(
     pairs: readonly ExpectedPair[],
     onWrite: (pairs: readonly ExpectedPair[]) => void,
+    table = '',
 ) {
-    const [editing, setEditing] = useState(() => ({ lines: linesOfPairs(pairs), sent: pairs }));
+    // The tab keeps them: a line half written has no name the example could hold yet.
+    const [editing, setEditing] = useRemembered(`expected:${table}`, {
+        lines: linesOfPairs(pairs),
+        sent: pairs,
+    });
 
     if (!samePairs(editing.sent, pairs)) {
         setEditing({ lines: linesOfPairs(pairs), sent: pairs });

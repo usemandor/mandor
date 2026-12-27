@@ -2,13 +2,13 @@ import type { Element } from 'hast';
 import { useMessages } from '@mandor/i18n';
 import { useId, type PropsWithChildren } from 'react';
 
-import { anchorOf, DOC_ID_PREFIX, textOf } from '../../lib/doc-hast.js';
+import { DOC_ID_PREFIX } from '../../lib/doc-hast.js';
 import { DocCopy } from './DocCopy.js';
 
 type DocHeadingProps = PropsWithChildren<{
     className?: string | undefined;
     'data-line'?: number | undefined;
-    /** Only the heading over the footnotes carries one: the references are described by it. */
+    /** The anchor the page gave it, or the one the references name the footnotes by. */
     id?: string | undefined;
     node?: Element | undefined;
 }>;
@@ -51,7 +51,7 @@ export function DocHeading({ children, className, 'data-line': line, id, node }:
         );
     }
 
-    const anchor = anchorOf(textOf(node));
+    const anchor = id?.slice(DOC_ID_PREFIX.length) ?? '';
 
     return (
         <Tag
@@ -59,7 +59,7 @@ export function DocHeading({ children, className, 'data-line': line, id, node }:
             className="group flex items-center gap-gap-icon-text"
             data-line={line}
             data-part="doc-heading"
-            id={`${DOC_ID_PREFIX}${anchor}`}
+            id={id}
         >
             <span className="min-w-0" id={words}>
                 {children}

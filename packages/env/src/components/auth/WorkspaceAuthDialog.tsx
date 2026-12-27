@@ -89,6 +89,7 @@ function OpenAuthDialog({ onClose, placements, schemes }: OpenAuthDialogProps) {
                     environment={environment}
                     environmentId={rulingId}
                     inheritable={false}
+                    level={workspaceId ?? ''}
                     onChange={(next) => {
                         setAuth(next ?? null, fail);
                     }}

@@ -45,7 +45,8 @@ function bodyView({ body, headers, sizes }: HttpResponse): BodyView | null {
         return { omitted: 'binary', bytes, contentType: contentTypeOf(headers) };
     }
 
-    const shown = shownText(body.text);
+    // The byte order mark is bytes of the body, not text of it: an agent parses what it reads.
+    const shown = shownText(body.text.replace(/^\uFEFF/u, ''));
 
     return { text: shown.text, bytes, truncated: shown.truncated };
 }

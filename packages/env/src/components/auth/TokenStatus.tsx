@@ -8,6 +8,9 @@ import type { ReactNode } from 'react';
 import { useTokenStatus } from '../../hooks/useTokenStatus.js';
 import { tokenStateText } from '../../lib/token-state-text.js';
 
+/** The failures whose message is what another server said: it goes under the words of the code. */
+const SAID_BY_SERVER: ReadonlySet<ErrorCode> = new Set<ErrorCode>(['auth-token-failed']);
+
 type TokenStatusProps = {
     /** The level as the editor holds it: the token is asked for before it is saved. */
     own: AuthConfig;
@@ -27,8 +30,8 @@ export function TokenStatus({ own, environmentId, parentPath }: TokenStatusProps
     const notifyFailure = useFailureToast();
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
 
-    const fail = (code: ErrorCode): void => {
-        notifyFailure(code);
+    const fail = (code: ErrorCode, message: string): void => {
+        notifyFailure(code, SAID_BY_SERVER.has(code) ? message : undefined);
     };
 
     const { status, busy, fetch, forget } = useTokenStatus(
@@ -41,6 +44,8 @@ export function TokenStatus({ own, environmentId, parentPath }: TokenStatusProps
     }
 
     const held = status.state !== 'none';
+    // A person at a browser may close it or pick the wrong account: asking again cannot wait.
+    const atBrowser = 'type' in own && own.type === 'oauth2-code-pkce';
 
     return (
         <div
@@ -57,7 +62,7 @@ export function TokenStatus({ own, environmentId, parentPath }: TokenStatusProps
                 <p className="text-sm text-text-secondary" data-part="auth-token-state">
                     {tokenStateText(status, messages, language)}
                 </p>
-                <Button loading={busy} onClick={fetch} variant="secondary">
+                <Button loading={busy && !atBrowser} onClick={fetch} variant="secondary">
                     {messages('getToken')}
                 </Button>
                 <ForgetToken busy={busy} forget={forget} held={held} />

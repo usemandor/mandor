@@ -1,3 +1,5 @@
+import { isJsonNumber, sameNumber } from '../../../../response/lib/written-json.js';
+
 export type Compared = {
     /** Values of the same type with other content, which the example may take but need not. */
     changes: number;
@@ -38,6 +40,10 @@ function pick(side: Map<string, unknown>, key: string): unknown {
 
 /** The type of a scalar the way JSON tells them apart: `null` is its own. */
 function typeOfLeaf(value: unknown): string {
+    if (isJsonNumber(value)) {
+        return 'number';
+    }
+
     return value === null ? 'null' : typeof value;
 }
 
@@ -46,9 +52,15 @@ function leafWalk(expected: unknown, received: unknown): Compared {
         return NONE;
     }
 
-    const sameType = typeOfLeaf(expected) === typeOfLeaf(received);
+    const type = typeOfLeaf(expected);
 
-    return sameType ? { changes: 1, differences: 0 } : { changes: 0, differences: 1 };
+    if (type !== typeOfLeaf(received)) {
+        return { changes: 0, differences: 1 };
+    }
+
+    return type === 'number' && sameNumber(expected, received)
+        ? NONE
+        : { changes: 1, differences: 0 };
 }
 
 function containerWalk(expected: unknown, received: unknown): Compared {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { argumentsOf, messageOf } from '../../src/client/socketio-message.js';
+import { argumentsOf, arrivedSizeOf, messageOf } from '../../src/client/socketio-message.js';
 
 /** What the arguments of an event are made into, before the timeline sees them. */
 describe('the frame of the arguments an event came with', () => {
@@ -50,5 +50,28 @@ describe('the frame of the arguments an event came with', () => {
             data: '["file","[binary · 5 bytes]"]',
             args: 2,
         });
+    });
+
+    it('names bytes by their size at any depth of a value', () => {
+        const payload = { file: new Uint8Array(5), parts: [{ raw: new Uint8Array(2) }], ok: true };
+
+        expect(messageOf([payload])).toEqual({
+            kind: 'text',
+            data: '{"file":"[binary · 5 bytes]","parts":[{"raw":"[binary · 2 bytes]"}],"ok":true}',
+        });
+        expect(messageOf(['file', { raw: new Uint8Array(3) }])).toEqual({
+            kind: 'text',
+            data: '["file",{"raw":"[binary · 3 bytes]"}]',
+            args: 2,
+        });
+    });
+
+    it('weighs what arrived, the bytes it only names included', () => {
+        const args = [{ file: new Uint8Array(1000) }];
+        const bytes = new Uint8Array(7);
+
+        expect(arrivedSizeOf(messageOf(args), args)).toBeGreaterThan(1000);
+        expect(arrivedSizeOf(messageOf([bytes]), [bytes])).toBe(7);
+        expect(arrivedSizeOf(messageOf(['hola']), ['hola'])).toBe(4);
     });
 });

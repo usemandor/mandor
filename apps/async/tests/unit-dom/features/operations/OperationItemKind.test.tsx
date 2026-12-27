@@ -40,7 +40,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     resource = itemResource(originName(), 'events', 'tick');
-    unregister = render(<OperationItemKind />).unmount;
+    unregister = render(<OperationItemKind />, { wrapper: AppProviders }).unmount;
 });
 
 afterEach(() => {

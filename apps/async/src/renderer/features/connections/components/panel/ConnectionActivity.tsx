@@ -27,7 +27,7 @@ export function ConnectionActivity({
     resource,
 }: ConnectionActivityProps) {
     const messages = useMessages('connections');
-    const onExport = useActivityExport(timeline);
+    const onExport = useActivityExport(connectionId, resource);
 
     return (
         <ActivityPanel

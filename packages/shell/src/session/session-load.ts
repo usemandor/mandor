@@ -8,8 +8,9 @@ import { resourceIndexOf } from '../resource/resource-index.js';
 import type { ShellData } from '../shell-data.js';
 import { openSections } from '../sidebar/open-sections.js';
 import type { Tab } from '../tab/tab.js';
+import { everyResourceIndex, type Parked } from '../workspace/parked-layouts.js';
 
-type Restored = Layout & Pick<ShellData, 'sections' | 'tabState'>;
+type Restored = Layout & Pick<ShellData, 'parked' | 'sections' | 'tabState'>;
 
 /**
  * Reads the session main saved for an origin and makes it the state of the window. A session
@@ -52,24 +53,38 @@ function openedSince(before: ReadonlyMap<string, Tab>, grid: GridNode): Tab[] {
 }
 
 function restored(session: UiSession, now: ShellData, meanwhile: readonly Tab[]): Restored {
-    const grid = dropUnknownKinds(flattenedGrid(session.grid));
-    const saved: Layout = {
-        activeGroupId: focusedGroup(grid, session.activeGroupId),
-        grid,
-        resources: resourceIndexOf(grid),
-    };
+    const saved = readLayout(session);
+    const parked = readParked(session.parked ?? {});
     const layout = meanwhile.reduce((at, tab) => tabOpened(at, at.activeGroupId, tab), saved);
     const kept = meanwhile.filter((tab) => tab.id in now.tabState);
 
     return {
         ...layout,
-        // Only the resources the restored grid still opens: a dropped tab takes its section along.
-        sections: openSections(session.sections ?? {}, layout.resources),
+        parked,
+        // Only the resources some restored grid still opens: a dropped tab takes its section along.
+        sections: openSections(session.sections ?? {}, everyResourceIndex({ ...layout, parked })),
         tabState: {
             ...session.tabState,
             ...Object.fromEntries(kept.map((tab) => [tab.id, now.tabState[tab.id]])),
         },
     };
+}
+
+/** A saved arrangement, the one in front or one set aside, read the way it is drawn. */
+function readLayout({ activeGroupId, grid }: Pick<UiSession, 'activeGroupId' | 'grid'>): Layout {
+    const read = dropUnknownKinds(flattenedGrid(grid));
+
+    return {
+        activeGroupId: focusedGroup(read, activeGroupId),
+        grid: read,
+        resources: resourceIndexOf(read),
+    };
+}
+
+function readParked(saved: NonNullable<UiSession['parked']>): Parked {
+    return Object.fromEntries(
+        Object.entries(saved).map(([id, each]) => [id, { ...readLayout(each), closedTabs: [] }]),
+    );
 }
 
 /** The group that had the keyboard, unless dropping a tab closed it and took it with it. */

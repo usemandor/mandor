@@ -1,19 +1,15 @@
 import type { ActivityRecord } from '@mandor/ipc';
-import { onOriginLeft } from '@mandor/shell';
 import { loadSchemaChecker, validateTemplateText, type TemplateIssue } from '@mandor/validate';
 
 import { inboundSchemas } from './inbound-schema.js';
 import { eventNameOf } from './lib/event-name.js';
 import { isParsablePayload } from './lib/parsable-payload.js';
 
-/** One verdict per entry, for as long as the session holds it. */
-const CACHE_LIMIT = 512;
-const CACHE = new Map<string, TemplateIssue[]>();
-
-// What an origin's frames were judged to be is no use to the next one.
-onOriginLeft(() => {
-    CACHE.clear();
-});
+/**
+ * One verdict per entry, held by the entry itself: it lasts as long as the activity keeps the
+ * entry, however many that is, and goes with it.
+ */
+const VERDICTS = new WeakMap<{ id: string }, TemplateIssue[]>();
 
 /**
  * What an inbound frame must look like before the judge reads it: text JSON within the limit.
@@ -26,19 +22,7 @@ export function judgeable(record: ActivityRecord): boolean {
 
 /** The verdict an entry was given, for the views that open it after the row judged it. */
 export function inboundVerdictOf(entry: { id: string }): TemplateIssue[] | undefined {
-    return CACHE.get(entry.id);
-}
-
-function remember(id: string, issues: TemplateIssue[]): void {
-    if (CACHE.size >= CACHE_LIMIT) {
-        const oldest = CACHE.keys().next();
-
-        if (oldest.done !== true) {
-            CACHE.delete(oldest.value);
-        }
-    }
-
-    CACHE.set(id, issues);
+    return VERDICTS.get(entry);
 }
 
 /**
@@ -50,7 +34,7 @@ export async function judgeInbound(
     entry: { id: string },
     record: ActivityRecord,
 ): Promise<TemplateIssue[]> {
-    const kept = CACHE.get(entry.id);
+    const kept = VERDICTS.get(entry);
 
     if (kept !== undefined) {
         return kept;
@@ -61,7 +45,7 @@ export async function judgeInbound(
     const channel = record.event ?? eventNameOf(record.data);
 
     if (schemas === undefined || channel === null) {
-        remember(entry.id, []);
+        VERDICTS.set(entry, []);
 
         return [];
     }
@@ -69,7 +53,7 @@ export async function judgeInbound(
     const schema = await schemas.schemaForChannel(channel, record.event !== undefined);
 
     if (schema === undefined || schema.trim() === '') {
-        remember(entry.id, []);
+        VERDICTS.set(entry, []);
 
         return [];
     }
@@ -78,7 +62,7 @@ export async function judgeInbound(
 
     const issues = validateTemplateText(schema, record.data);
 
-    remember(entry.id, issues);
+    VERDICTS.set(entry, issues);
 
     return issues;
 }

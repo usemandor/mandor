@@ -80,6 +80,36 @@ describe('the first paragraph of a description and what follows it', () => {
         expect(splitDescription(markdown)).toEqual({ lead: 'Asks once[^1].', rest: markdown });
     });
 
+    /** None of these opens a block in the middle of a paragraph: the line goes on with it. */
+    it.each([
+        'uno dos\n2024. fue',
+        'uno\n    code',
+        '<https://x.y>\ndos',
+        'uno\n<https://x.y> dos',
+        'uno\n<b>dos</b>',
+        'uno\n![shot](a.png)',
+        'uno\n| a |',
+        'uno\n+1 persona',
+        'uno\n1.',
+        'uno\n***fuerte***',
+        'uno\n001. x',
+        'uno\n</pre>',
+    ])('leaves %j whole, as Markdown reads it', (markdown) => {
+        expect(splitDescription(markdown)).toEqual({ lead: markdown, rest: '' });
+    });
+
+    it('has no lead when a line further down makes a heading of the paragraph', () => {
+        for (const markdown of ['uno\ndos\n---', 'uno\ndos\n===', 'uno\n-']) {
+            expect(splitDescription(markdown)).toEqual({ lead: '', rest: markdown });
+        }
+    });
+
+    it('has no lead when what follows would not be a table without the paragraph', () => {
+        const markdown = 'uno\n2. b\n|---|';
+
+        expect(splitDescription(markdown)).toEqual({ lead: '', rest: markdown });
+    });
+
     it('has neither for a blank one', () => {
         expect(splitDescription('')).toEqual({ lead: '', rest: '' });
         expect(splitDescription('  \n\n ')).toEqual({ lead: '', rest: '' });

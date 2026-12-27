@@ -28,6 +28,15 @@ describe('the notice handlers', () => {
         expect(outbox.list().at(-1)?.params).toEqual({ count: 1, names: ['Login'] });
     });
 
+    it('drops what the window says it heard', async () => {
+        outbox.raise('keychain-missing', 'warning');
+
+        const id = outbox.list().at(-1)?.id;
+
+        await expect(ipc.call(CHANNELS.noticeHeard, { id })).resolves.toMatchObject({ ok: true });
+        expect(outbox.list().map((notice) => notice.id)).not.toContain(id);
+    });
+
     it('refuses a request that carries anything', async () => {
         await expect(ipc.call(CHANNELS.noticeList, { path: '/etc' })).resolves.toMatchObject({
             ok: false,

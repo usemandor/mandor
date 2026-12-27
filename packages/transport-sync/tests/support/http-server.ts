@@ -59,6 +59,7 @@ function respondGzipped(response: http.ServerResponse): void {
 }
 
 function respondSlow(response: http.ServerResponse, delayMs: number): void {
+    // timing-policy: a server that answers late is the case the timeouts run against.
     setTimeout(() => {
         respond(response, 'slow');
     }, delayMs);

@@ -11,6 +11,8 @@ export type DocsSlice = {
     docs: ListedDoc[];
     /** Whether the list of the open workspace has landed: until then, no doc has a title. */
     listed: boolean;
+    /** The section a followed link asked for, until the page of its doc has gone there. */
+    sought: { resource: string; section: string } | null;
     /** Resources whose text was asked for and has not arrived. */
     reading: string[];
     /** The file name being renamed in place, if any. */
@@ -39,6 +41,7 @@ export function initialDocsSlice(): DocsSlice {
         error: null,
         reading: [],
         renaming: null,
+        sought: null,
         justMade: false,
         texts: {},
         views: {},

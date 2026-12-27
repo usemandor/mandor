@@ -4,7 +4,6 @@ import { cn } from '../../lib/cn.js';
 import { Tooltip } from '../tooltip/Tooltip.js';
 
 type StatusDotProps = {
-    className?: string | undefined;
     /** Left out where a word beside the dot already says the state: it would be read twice. */
     label?: string | undefined;
     state: 'connected' | 'connecting' | 'disconnected' | 'error' | 'warning';
@@ -25,14 +24,14 @@ const STATE_CLASSES = {
  * put a second globe up a second later, beside ours and in another shape. The state is never
  * colour alone — a dot with no word beside it keeps its shape and its label wherever it lands.
  */
-export function StatusDot({ className, label, state }: StatusDotProps) {
+export function StatusDot({ label, state }: StatusDotProps) {
     if (label === undefined) {
-        return <Dot aria-hidden="true" className={className} state={state} />;
+        return <Dot aria-hidden="true" state={state} />;
     }
 
     return (
         <Tooltip content={label}>
-            <Dot aria-label={label} className={className} role="img" state={state} />
+            <Dot aria-label={label} role="img" state={state} />
         </Tooltip>
     );
 }

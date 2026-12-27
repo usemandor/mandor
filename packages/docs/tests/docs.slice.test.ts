@@ -13,6 +13,7 @@ describe('the state of the docs at birth', () => {
             reading: [],
             renaming: null,
             justMade: false,
+            sought: null,
             texts: {},
             views: {},
         });

@@ -7,7 +7,7 @@ import {
     type MergeResult,
     type MergeStep,
 } from '../value/merge-conflict.js';
-import { mergeOrderedSet } from './merge-ordered-set.js';
+import { leadingFirst, mergeOrderedSet } from './merge-ordered-set.js';
 import { keyedRows, type IdentifiedRows } from './row-identity.js';
 
 /**
@@ -27,8 +27,8 @@ function mergeRow(input: MergeInput, merge: MergeStep, decide: Decide): MergeRes
 
 /**
  * Lists of objects the file keeps as one row per item: headers, query, form fields, variables.
- * Rows are matched by identity and occurrence, never by position. The order is ours; a row
- * theirs added goes after the neighbour it had, or first.
+ * Rows are matched by identity and occurrence, never by position. The order is ours unless only
+ * theirs moved rows; a row the other side added goes after the neighbour it had, or first.
  */
 export function mergeRows(
     rows: IdentifiedRows,
@@ -38,7 +38,9 @@ export function mergeRows(
     const base = keyedRows(rows.base, rows.field);
     const ours = keyedRows(rows.ours, rows.field);
     const theirs = keyedRows(rows.theirs, rows.field);
-    const order = mergeOrderedSet([], [...ours.keys()], [...theirs.keys()]);
+    // Every key of both sides stays: a row one side removed and the other edited is a question.
+    const [lead, other] = leadingFirst([...base.keys()], [...ours.keys()], [...theirs.keys()]);
+    const order = mergeOrderedSet([], lead, other);
     const value: unknown[] = [];
     const conflicts: MergeConflict[] = [];
 

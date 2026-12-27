@@ -6,7 +6,10 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useRequest } from '../../../../src/renderer/features/requests/hooks/useRequest.js';
-import { editRequest } from '../../../../src/renderer/features/requests/lib/pending-request-write.js';
+import {
+    editRequest,
+    saveRequest,
+} from '../../../../src/renderer/features/requests/lib/pending-request-write.js';
 import { reloadRequest } from '../../../../src/renderer/features/requests/lib/reload-request.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { AppProviders } from '../../support/app-providers.js';
@@ -67,6 +70,42 @@ describe('reading a request again because its file changed on disk', () => {
         expect(calls).toEqual([]);
         expect(requestsStore.getState().requests[RESOURCE]?.url).toBe('a mitad de tecleo');
         expect(requestsStore.getState().pendings[RESOURCE]?.request.url).toBe('a mitad de tecleo');
+    });
+
+    it('a draft typed while the file was being read is not erased by that read', async () => {
+        const read = Promise.withResolvers<unknown>();
+
+        requestsStore.getState().beginRead(RESOURCE);
+        requestsStore.getState().finishRead(RESOURCE, TYPED);
+        vi.mocked(window.mandor.collections.readItem).mockReturnValue(read.promise as never);
+
+        const reading = reloadRequest(RESOURCE);
+
+        editRequest(RESOURCE, { ...TYPED, url: 'a mitad de tecleo' });
+        read.resolve(onDisk('del disco'));
+        await reading;
+
+        expect(requestsStore.getState().requests[RESOURCE]?.url).toBe('a mitad de tecleo');
+        expect(requestsStore.getState().pendings[RESOURCE]?.request.url).toBe('a mitad de tecleo');
+    });
+
+    it('a draft typed and saved while the file was being read is not erased either', async () => {
+        const read = Promise.withResolvers<unknown>();
+
+        requestsStore.getState().beginRead(RESOURCE);
+        requestsStore.getState().finishRead(RESOURCE, TYPED);
+        vi.mocked(window.mandor.collections.readItem)
+            .mockReturnValueOnce(read.promise as never)
+            .mockResolvedValue(onDisk('guardado') as never);
+
+        const reading = reloadRequest(RESOURCE);
+
+        editRequest(RESOURCE, { ...TYPED, url: 'guardado' });
+        await saveRequest(RESOURCE);
+        read.resolve(onDisk('del disco'));
+        await reading;
+
+        expect(requestsStore.getState().requests[RESOURCE]?.url).toBe('guardado');
     });
 
     it('keeps what the window shows when the file cannot be read', async () => {

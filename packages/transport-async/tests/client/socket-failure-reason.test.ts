@@ -39,6 +39,9 @@ describe('why a socket could not open', () => {
         ['tls', systemError('unable to verify', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE')],
         ['tls', systemError('altname', 'ERR_TLS_CERT_ALTNAME_INVALID')],
         ['tls', systemError('wrong version number', 'ERR_SSL_WRONG_VERSION_NUMBER')],
+        ['tls', systemError('write EPROTO', 'EPROTO')],
+        ['refused', systemError('connect ENETUNREACH 10.0.0.1:443', 'ENETUNREACH')],
+        ['refused', systemError('connect EHOSTUNREACH 10.0.0.1:443', 'EHOSTUNREACH')],
     ])('reads %s from the code of a websocket error', (reason, error) => {
         expect(socketFailureReasonOf(error)).toBe(reason);
     });
@@ -47,6 +50,18 @@ describe('why a socket could not open', () => {
         ['timeout', 'Opening handshake has timed out'],
         ['rejected', 'Unexpected server response: 401'],
     ])('reads %s from what ws says when no code does', (reason, message) => {
+        expect(socketFailureReasonOf(new Error(message))).toBe(reason);
+    });
+
+    /** The SOCKS client words its failures and puts no code on them. */
+    it.each([
+        ['refused', 'connect ECONNREFUSED 127.0.0.1:1080'],
+        ['dns', 'getaddrinfo ENOTFOUND proxy.invalid'],
+        ['timeout', 'Proxy connection timed out'],
+        ['refused', 'Socks5 proxy rejected connection - ConnectionRefused'],
+        ['refused', 'Socks4 Proxy rejected connection - (Rejected)'],
+        ['rejected', 'Socks5 Authentication failed'],
+    ])('reads %s from what a SOCKS proxy says: %s', (reason, message) => {
         expect(socketFailureReasonOf(new Error(message))).toBe(reason);
     });
 

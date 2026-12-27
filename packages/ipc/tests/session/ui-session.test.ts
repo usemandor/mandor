@@ -168,6 +168,21 @@ describe('the UI session contract', () => {
         expect(parsed.panels.collapsedSections).toEqual([]);
     });
 
+    /** The arrangement of each workspace set aside is a grid like the one in front. */
+    it('carries the grid of each workspace set aside, checked like the one in front', () => {
+        const payments = { activeGroupId: 'left', grid: SESSION.grid };
+        const carrying = { ...SESSION, parked: { payments } };
+
+        expect(uiSessionSchema.parse(carrying)).toEqual(carrying);
+        expect(uiSessionSchema.parse(SESSION).parked).toBeUndefined();
+        expect(
+            uiSessionSchema.safeParse({
+                ...SESSION,
+                parked: { payments: { ...payments, activeGroupId: 'nowhere' } },
+            }).success,
+        ).toBe(false);
+    });
+
     it('refuses the previous version of the format', () => {
         const v1 = {
             version: 1,

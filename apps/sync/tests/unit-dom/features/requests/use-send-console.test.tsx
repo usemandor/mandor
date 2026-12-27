@@ -105,6 +105,32 @@ describe('what every send writes to the console of the window', () => {
         });
     });
 
+    /** A server names its headers as it likes: a name every object answers to is a name too. */
+    it('writes a header called like something every object has as the header it is', () => {
+        const { tell } = heard();
+
+        tell({
+            sendId: SEND,
+            answer: {
+                status: 200,
+                statusText: 'OK',
+                totalMs: 3,
+                bodyBytes: 0,
+                headers: [
+                    ['constructor', 'a'],
+                    ['__proto__', 'b'],
+                    ['toString', 'c'],
+                ],
+            },
+        });
+
+        expect(Object.entries(entries()[0]?.sections?.[0]?.value as object)).toEqual([
+            ['constructor', 'a'],
+            ['__proto__', 'b'],
+            ['toString', 'c'],
+        ]);
+    });
+
     it('writes a refusal of the server in red, as Postman does', () => {
         const { tell } = heard();
 

@@ -19,6 +19,7 @@ import {
 import { type RequestRun, runRequest } from './run-request.js';
 import { openRunScratch, type RunScratch } from './run-scratch.js';
 import { type RunTarget, runTargets, type TagFilter } from './run-targets.js';
+import { unreadableAbove } from './unreadable-chain.js';
 import { unreadableUnder } from './unreadable-under.js';
 
 /** What a run asks of whoever runs it: the scripts, the network, the transport and the log. */
@@ -230,7 +231,10 @@ export async function runCollection(
     const { nodes, warnings } = await readCollectionTree(place.root, input.workspaceId);
     const { found, targets } = runTargets(nodes, input.path, input.tags);
     const at = { root: place.root, workspaceId: input.workspaceId };
-    const unreadable = unreadableUnder(warnings, at, input.path);
+    const unreadable = [
+        ...unreadableUnder(warnings, at, input.path),
+        ...(await unreadableAbove(at, targets)),
+    ];
     const variables = runVariables(await scriptPlaceOf(place, input), input.variables ?? {});
 
     const refused = refusalOf({ found, targets }, unreadable, input);

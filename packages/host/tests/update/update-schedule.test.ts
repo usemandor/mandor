@@ -124,6 +124,42 @@ describe('the looks for a version that main makes by itself', () => {
         expect(setChannel.mock.calls).toEqual([['beta'], ['stable']]);
     });
 
+    it('looks at once when the channel changes: what was found belongs to the other one', () => {
+        const { clock, checkForUpdates, schedule } = start();
+
+        schedule.ready();
+        schedule.configure({ mode: 'notify', channel: 'beta' });
+        clock.advance(10 * SECOND);
+        schedule.configure({ mode: 'notify', channel: 'stable' });
+
+        expect(checkForUpdates).toHaveBeenCalledTimes(2);
+    });
+
+    it('looks at once when the person turns to automatic, so a version found is taken', () => {
+        const { clock, checkForUpdates, schedule } = start();
+
+        schedule.ready();
+        schedule.configure({ mode: 'notify', channel: 'stable' });
+        clock.advance(10 * SECOND);
+        schedule.configure({ mode: 'auto', channel: 'stable' });
+
+        expect(checkForUpdates).toHaveBeenCalledTimes(2);
+    });
+
+    it('looks no more than it would for a choice repeated, or made in manual', () => {
+        const { clock, checkForUpdates, schedule } = start();
+
+        schedule.ready();
+        schedule.configure({ mode: 'auto', channel: 'stable' });
+        clock.advance(10 * SECOND);
+        schedule.configure({ mode: 'auto', channel: 'stable' });
+        schedule.configure({ mode: 'notify', channel: 'stable' });
+        schedule.configure({ mode: 'manual', channel: 'beta' });
+        schedule.configure({ mode: 'manual', channel: 'stable' });
+
+        expect(checkForUpdates).toHaveBeenCalledTimes(1);
+    });
+
     /** The window is the one that knows what was chosen: main tells it back in a report of a fault. */
     it('tells what was chosen last, and nothing before the window handed it over', () => {
         const { schedule } = start();

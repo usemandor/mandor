@@ -10,6 +10,7 @@ import { DocOpenContext, type DocOpen } from '../../hooks/useDocOpen.js';
 import { DocTaskContext, type DocTaskToggle } from '../../hooks/useDocTask.js';
 import { DOC_SANITIZE_SCHEMA } from '../../lib/doc-sanitize-schema.js';
 import { docUrl } from '../../lib/doc-url.js';
+import { rehypeDocAnchors } from '../../lib/rehype-doc-anchors.js';
 import { rehypeDocLines } from '../../lib/rehype-doc-lines.js';
 import { rehypeDocMarks } from '../../lib/rehype-doc-marks.js';
 import { DocHeading } from './DocHeading.js';
@@ -28,8 +29,8 @@ export type DocViewProps = {
      */
     onOpenResource?: DocOpen | undefined;
     /**
-     * What to do when a box of a task is pressed: the place of the task in the doc, counted from
-     * the top. Left out, the boxes show what the text says and take no press.
+     * What to do when a box of a task is pressed: the line of the doc its task starts on. Left
+     * out, the boxes show what the text says and take no press.
      */
     onTask?: DocTaskToggle | undefined;
     /** The markdown on disk, as it is. What is rendered is what the repo says, never a copy. */
@@ -56,7 +57,7 @@ const COMPONENTS: MarkdownComponents = {
     pre: DocPre,
 };
 
-const PLUGINS: MarkdownPlugins = [rehypeDocLines, rehypeDocMarks];
+const PLUGINS: MarkdownPlugins = [rehypeDocLines, rehypeDocMarks, rehypeDocAnchors];
 
 /**
  * The whole of the doc surface: text in, render out. It does not know whether it sits in a tab of

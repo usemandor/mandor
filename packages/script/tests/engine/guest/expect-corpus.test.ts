@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { EXPECT_GUEST } from '../../../src/engine/guest/expect-guest.js';
 import { newWasmModule, type WasmModule } from '../../../src/engine/wasm-module.js';
-import { fails, HOLDS, thrownBy, outputOf } from './support.js';
+import { HOLDS, fails, thrownBy, lineOf, outputOf } from './support.js';
 
 let wasm: WasmModule;
 
@@ -47,7 +47,11 @@ describe('expect of the guest: corpus of edge cases', () => {
                 'mandor.expect(1).not.to.equal(1)',
                 fails('expected 1 not to equal 1'),
             ],
-            ['not twice goes back', 'mandor.expect(1).not.not.to.equal(1)', HOLDS],
+            [
+                'not twice stays negated',
+                'mandor.expect(1).not.not.to.equal(1)',
+                fails('expected 1 not to equal 1'),
+            ],
             [
                 'the chain words say nothing',
                 'mandor.expect(1).to.be.that.is.and.have.been.with.of.equal(1)',
@@ -96,13 +100,9 @@ describe('expect of the guest: corpus of edge cases', () => {
             [
                 'a number does not include',
                 'mandor.expect(12).to.include(1)',
-                fails('expected 12 to include 1'),
+                fails('expected 12 to include 1 (include cannot judge it)'),
             ],
-            [
-                'a string does not include a number',
-                'mandor.expect("a1").to.include(1)',
-                fails('expected "a1" to include 1'),
-            ],
+            ['a number read as text in a string', 'mandor.expect("a1").to.include(1)', HOLDS],
             ['not include', 'mandor.expect("hello").not.to.include("z")', HOLDS],
         ])('%s', async (_name, statement, answer) => {
             expect(await answerTo(statement)).toBe(answer);
@@ -117,11 +117,7 @@ describe('expect of the guest: corpus of edge cases', () => {
                 'mandor.expect("abc").to.match(/z/)',
                 fails('expected "abc" to match /z/'),
             ],
-            [
-                'a number is no string',
-                'mandor.expect(12).to.match(/1/)',
-                fails('expected 12 to match /1/'),
-            ],
+            ['a number read as text', 'mandor.expect(12).to.match(/1/)', HOLDS],
             [
                 'the pattern is not a RegExp',
                 'mandor.expect("a").to.match("a")',
@@ -154,6 +150,29 @@ describe('expect of the guest: corpus of edge cases', () => {
             expect(
                 await answerTo(`mandor.expect(${value}).to.be.an(${JSON.stringify(type)})`),
             ).toBe(answer.replace(' a ', ' an '));
+        });
+    });
+
+    describe('a word there is no assertion for', () => {
+        it.each([
+            ['a flag of chai', 'mandor.expect([1]).to.be.empty', 'empty'],
+            ['a word after not', 'mandor.expect(1).not.to.be.ok', 'ok'],
+            ['a word after a verb', 'mandor.expect(1).to.equal(1).and.oneOf([1])', 'oneOf'],
+            ['a verb that is called', 'mandor.expect([1]).to.deep.equal([1])', 'deep'],
+        ])('throws and names it: %s', async (_name, statement, word) => {
+            expect(await answerTo(statement)).toBe(`Error: mandor.expect has no "${word}"`);
+        });
+
+        it('lets a promise, a log and a symbol read an assertion', async () => {
+            expect(await lineOf(wasm, 'mandor.expect(1).to.equal(1)')).toBe('{}');
+            expect(await answerTo('String(mandor.expect(1).to[Symbol.iterator])')).toBe(HOLDS);
+
+            const output = await outputOf(
+                wasm,
+                'mandor.test("a", async () => { await mandor.expect(1).to.equal(1); });',
+            );
+
+            expect(output.tests).toEqual([{ name: 'a', passed: true }]);
         });
     });
 

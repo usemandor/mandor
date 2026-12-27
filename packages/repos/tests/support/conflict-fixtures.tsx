@@ -33,6 +33,7 @@ function pointOf(
         ours: null,
         path,
         shape,
+        stamp: 'first',
         theirs: null,
         ...sides,
     };

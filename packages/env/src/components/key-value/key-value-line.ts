@@ -1,6 +1,6 @@
 import type { KeyValueMeta } from '@mandor/schema';
 
-import { nextLineId, type EntryLine } from '../../lib/entry-line.js';
+import type { EntryLine } from '../../lib/entry-line.js';
 
 /** A line of a key-value table: everything an entry line keeps, plus what the columns add. */
 export type KeyValueLine = EntryLine & {
@@ -24,28 +24,17 @@ export type KeyValueLine = EntryLine & {
 export type KeyValueAutoLine = {
     /** The line that says why the row is there, shown beside it. */
     description?: string | undefined;
-    /** The identity the row keeps while it stands, so leaving it out is said by it. */
+    /** The identity the row keeps while it stands. */
     id: string;
     /** True while nobody knows the value: the request computes it when it goes out. */
     calculated?: boolean | undefined;
     name: string;
-    /** One the app does not let go: its checkbox stays grey. */
-    locked?: boolean | undefined;
-    /** True while the row is left out of the request: unchecked, grey, still said. */
-    left?: boolean | undefined;
     /** The name of the row of the table that takes this one out of the request. */
     overriddenBy?: string | undefined;
     /** The place of the app the row answers to, said the way the app says it. */
     follow?: { label: string } | undefined;
     /** What goes out; a value the app keeps secret arrives here already redacted. */
     value: string;
-};
-
-/** A named group of lines the table can take in whole, kept by whoever owns the table. */
-export type KeyValuePreset = {
-    id: string;
-    lines: readonly KeyValueLine[];
-    name: string;
 };
 
 /** The columns a table shows, beside the key every row always carries. */
@@ -74,25 +63,6 @@ const PATCH_OF_CELL: Readonly<Record<KeyValueCell, (value: string) => Partial<Ke
 /** What writing into the empty last row turns into, per the cell that took it. */
 export function patchOf(cell: KeyValueCell, value: string): Partial<KeyValueLine> {
     return PATCH_OF_CELL[cell](value);
-}
-
-/**
- * The lines with a preset taken in whole at the end, each arrival under an identity none of
- * the lines on the table holds — a preset applies twice and lands twice.
- */
-export function withKeyValuePreset(
-    lines: readonly KeyValueLine[],
-    preset: KeyValuePreset,
-): KeyValueLine[] {
-    const first = Number(nextLineId(lines));
-
-    return [
-        ...lines,
-        ...preset.lines.map((line, at) => ({
-            ...line,
-            id: String(first + at),
-        })),
-    ];
 }
 
 /**

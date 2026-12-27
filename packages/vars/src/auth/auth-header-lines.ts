@@ -47,9 +47,7 @@ function basicLine(auth: BasicAuth): AuthHeaderLine {
 
 /** The headers the bearer token or the API key rides, as configured. */
 function configuredLines(auth: BearerAuth | ApiKeyAuth): AuthHeaderLine[] {
-    return authParts(auth, {})
-        .headers.filter(([name]) => name !== '')
-        .map(([name, value]) => headerOf(name, value));
+    return authParts(auth, {}).headers.map(([name, value]) => headerOf(name, value));
 }
 
 type LinesOf<Type extends ConcreteAuth['type']> = (

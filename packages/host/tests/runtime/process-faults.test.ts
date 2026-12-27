@@ -22,6 +22,7 @@ function setup() {
             raise: (code, tone, params, key) => {
                 raised.push([code, tone, params, key]);
             },
+            heard: () => undefined,
             list: () => [],
         },
     );

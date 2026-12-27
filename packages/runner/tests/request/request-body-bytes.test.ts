@@ -8,16 +8,19 @@ import { GRAPHQL_RESPONSE_ACCEPT } from '@mandor/schema';
 import { requestBodyBytes } from '../../src/request/request-body-bytes.js';
 import type { ResolvedBody } from '../../src/request/request-templates.js';
 
+/** Holds the repo and what sits beside it, outside of it. */
+let base: string;
 let root: string;
 
 beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'mandor-body-bytes-'));
-    await mkdir(join(root, 'files'));
+    base = await mkdtemp(join(tmpdir(), 'mandor-body-bytes-'));
+    root = join(base, 'repo');
+    await mkdir(join(root, 'files'), { recursive: true });
     await writeFile(join(root, 'files', 'logo.png'), Buffer.from([137, 80, 78, 71]));
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(base, { recursive: true, force: true });
 });
 
 function send(body: ResolvedBody, headers: [string, string][] = []) {
@@ -109,9 +112,161 @@ describe('the bytes and the content type of a request body', () => {
         expect(text(sent.bytes)).toContain('Ana');
     });
 
+    it.each([
+        ['files/logo.png', 'image/png'],
+        ['files/PHOTO.JPG', 'image/jpeg'],
+        ['files/a.pdf', 'application/pdf'],
+        ['files/a.json', 'application/json'],
+        ['files/a.weird', 'application/octet-stream'],
+        ['files/constructor', 'application/octet-stream'],
+    ])('sends the file %s of a form as %s', async (file, type) => {
+        await writeFile(join(root, ...file.split('/')), 'x');
+
+        const sent = await send({
+            type: 'form',
+            fields: [{ key: 'f', value: file, kind: 'file' }],
+        });
+
+        expect(text(sent.bytes)).toContain(`Content-Type: ${type}\r\n\r\nx`);
+    });
+
+    it('sends the text of a form field byte for byte, line breaks included', async () => {
+        const sent = await send({
+            type: 'form',
+            fields: [{ key: 'note', value: 'one\ntwo\rthree\r\nfour', kind: 'text' }],
+        });
+        const boundary = sent.headers[0]?.[1].split('boundary=')[1] ?? '';
+
+        expect(text(sent.bytes)).toContain(
+            `name="note"\r\n\r\none\ntwo\rthree\r\nfour\r\n--${boundary}--`,
+        );
+    });
+
+    it('escapes the quotes and line breaks of the names of a form', async () => {
+        await writeFile(join(root, 'files', 'a b.txt'), 'x');
+
+        const sent = await send({
+            type: 'form',
+            fields: [{ key: 'a"b\nc', value: 'files/a b.txt', kind: 'file' }],
+        });
+
+        expect(text(sent.bytes)).toContain('name="a%22b%0D%0Ac"; filename="a b.txt"');
+    });
+
+    it('writes a form the server reads back field by field', async () => {
+        const sent = await send({
+            type: 'form',
+            fields: [
+                { key: 'name', value: 'Añá', kind: 'text' },
+                { key: 'logo', value: 'files/logo.png', kind: 'file' },
+            ],
+        });
+        const read = await new Response(new Uint8Array(sent.bytes ?? []), {
+            headers: sent.headers.map(([name, value]): [string, string] => [name, value]),
+        }).formData();
+        const logo = read.get('logo') as File;
+
+        expect(read.get('name')).toBe('Añá');
+        expect([logo.name, logo.type]).toEqual(['logo.png', 'image/png']);
+        expect([...new Uint8Array(await logo.arrayBuffer())]).toEqual([137, 80, 78, 71]);
+    });
+
+    /** A row whose file was never chosen travels no more than a row switched off. */
+    it('leaves out the file row of a form that has no file, and sends the rest', async () => {
+        const sent = await send({
+            type: 'form',
+            fields: [
+                { key: 'name', value: 'Ana', kind: 'text' },
+                { key: 'logo', value: '', kind: 'file' },
+            ],
+        });
+
+        expect(text(sent.bytes)).toContain('name="name"');
+        expect(text(sent.bytes)).not.toContain('name="logo"');
+    });
+
+    it('sends no bytes for a file body that has no file', async () => {
+        expect(await send({ type: 'binary', file: '' })).toEqual({ bytes: undefined, headers: [] });
+    });
+
+    it('fails when the file a form names does not exist', async () => {
+        await expect(
+            send({ type: 'form', fields: [{ key: 'f', value: 'files/none', kind: 'file' }] }),
+        ).rejects.toThrow();
+    });
+
     it('fails when a file of the form is outside the repo', async () => {
+        await writeFile(join(base, 'x'), 'not of the repo', 'utf8');
+
         await expect(
             send({ type: 'form', fields: [{ key: 'f', value: '../x', kind: 'file' }] }),
-        ).rejects.toThrow();
+        ).rejects.toThrow('outside what a request may send');
+    });
+});
+
+/** The type that travels and the boundary the body was written with. */
+async function formSent(written: string, value = '1') {
+    const sent = await send({ type: 'form', fields: [{ kind: 'text', key: 'a', value }] }, [
+        ['Content-Type', written],
+    ]);
+    const body = text(sent.bytes);
+
+    return {
+        headers: sent.headers,
+        boundary: body.slice(2, body.indexOf('\r\n')),
+        body,
+    };
+}
+
+describe('a form under a multipart type written by hand', () => {
+    it('completes the boundary the written type lacks, and keeps the rest', async () => {
+        const { headers, boundary } = await formSent('multipart/form-data; charset=utf-8;');
+
+        expect(boundary).toMatch(/^----MandorFormBoundary/);
+        expect(headers).toEqual([
+            ['Content-Type', `multipart/form-data; charset=utf-8; boundary=${boundary}`],
+        ]);
+    });
+
+    it.each([
+        ['bare', 'multipart/form-data; boundary=mio', 'mio'],
+        ['quoted', 'multipart/mixed; Boundary="a b:c"; charset=utf-8', 'a b:c'],
+    ])('writes the body with the boundary it brings, %s', async (_how, written, expected) => {
+        const { headers, boundary } = await formSent(written);
+
+        expect(boundary).toBe(expected);
+        expect(headers).toEqual([['Content-Type', written]]);
+    });
+
+    it.each([
+        ['longer than RFC 2046 allows', `multipart/form-data; boundary=${'x'.repeat(71)}`, '1'],
+        ['made of characters it forbids', 'multipart/form-data; boundary="a{b}"', '1'],
+        ['found inside the body', 'multipart/form-data; boundary=mio', 'x\r\n--mio--\r\ny'],
+    ])('swaps a boundary %s for one that holds', async (_why, written, value) => {
+        const { headers, boundary } = await formSent(written, value);
+
+        expect(boundary).toMatch(/^----MandorFormBoundary/);
+        expect(headers).toEqual([['Content-Type', `multipart/form-data; boundary=${boundary}`]]);
+    });
+
+    it('completes only the type, and sends the other lines as written', async () => {
+        const sent = await send(
+            { type: 'form', fields: [{ kind: 'text', key: 'a', value: '1' }] },
+            [
+                ['X-Trace', 'abc'],
+                ['Content-Type', 'multipart/form-data'],
+            ],
+        );
+
+        expect(sent.headers).toEqual([
+            ['X-Trace', 'abc'],
+            ['Content-Type', expect.stringMatching(/^multipart\/form-data; boundary=/)],
+        ]);
+    });
+
+    it('leaves a type that is no multipart as it was written', async () => {
+        const { headers } = await formSent('application/octet-stream');
+
+        expect(headers).toEqual([['Content-Type', 'application/octet-stream']]);
     });
 });

@@ -21,6 +21,7 @@ import { jsonResult } from './tool-result.js';
  */
 const OPERATION_FIELDS = {
     graphql: graphqlBlockSchema
+        .strict()
         .optional()
         .describe(
             '{query, variables, operationName?}: variables is JSON text, operationName picks the operation to run when the query holds several. A query, a mutation or a subscription. An update sends it whole.',
@@ -29,13 +30,13 @@ const OPERATION_FIELDS = {
     tags: z.array(z.string()).optional(),
 };
 
-const CREATE_INPUT = z.object({
+const CREATE_INPUT = z.strictObject({
     parent: z.string().describe('The id of the collection or folder it goes in.'),
     name: z.string(),
     ...OPERATION_FIELDS,
 });
 
-const UPDATE_INPUT = z.object({
+const UPDATE_INPUT = z.strictObject({
     id: z.string(),
     expectedHash: z.string().describe('The hash get_item or the last write answered.'),
     name: z.string().optional(),

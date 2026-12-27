@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { knownText } from './known-texts.js';
+import { notedOnDisk } from './known-texts.js';
 
 /** root → folder an import added → when it landed, in the milliseconds of the disk. */
 const landings = new Map<string, Map<string, number>>();
@@ -42,7 +42,7 @@ export function isLanded(root: string, path: string): boolean {
 export async function isChangedSinceLanded(root: string, path: string): Promise<boolean> {
     const landed = landingOf(root, path) ?? 0;
     const found = await stat(join(root, path)).catch(() => null);
-    const isGone = foldersFrom(path).some((each) => knownText(root, each) === null);
+    const isGone = foldersFrom(path).some((each) => notedOnDisk(root, each) === null);
 
     if (found === null || isGone) {
         return (found === null) !== isGone;

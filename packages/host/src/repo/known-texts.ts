@@ -1,5 +1,28 @@
-/** root → repo path → text the window holds, or `null` when the path is not there for it. */
-const known = new Map<string, Map<string, string | null>>();
+import { createHash } from 'node:crypto';
+
+/** root → repo path → what is noted of it, or `null` when the path is not there. */
+type Notes = Map<string, Map<string, string | null>>;
+
+/** What the window read or wrote: the base its next write is merged from. */
+const inWindow: Notes = new Map();
+
+/**
+ * What main last left on disk or handed out, as a mark of its text: the watcher says nothing of
+ * it, and main keeps no copy of every file an origin brings.
+ */
+const onDisk: Notes = new Map();
+
+function markOf(text: string | null): string | null {
+    return text === null ? null : createHash('sha256').update(text).digest('base64');
+}
+
+function textsOf(notes: Notes, root: string): Map<string, string | null> {
+    const texts = notes.get(root) ?? new Map<string, string | null>();
+
+    notes.set(root, texts);
+
+    return texts;
+}
 
 /**
  * Notes what the window believes a file says. Whatever host hands the window — a read, or the
@@ -8,36 +31,94 @@ const known = new Map<string, Map<string, string | null>>();
  * version it edited, and it does not have to.
  */
 export function rememberText(root: string, path: string, text: string | null): void {
-    const texts = known.get(root) ?? new Map<string, string | null>();
+    textsOf(inWindow, root).set(path, text);
+    rememberLeft(root, path, text);
+}
 
-    texts.set(path, text);
-    known.set(root, texts);
+/**
+ * Notes a text main left on disk without the window reading it: a change brought from the origin,
+ * a merge, a migration. The watcher stays quiet about it, and the window keeps the base it had
+ * until it reads the file again.
+ */
+export function rememberLeft(root: string, path: string, text: string | null): void {
+    textsOf(onDisk, root).set(path, markOf(text));
 }
 
 /**
  * What the window believes `path` says: its text, `null` when it believes there is no such file,
  * and `undefined` when it never heard of it — the one case where nothing can have been missed.
  */
-export function knownText(root: string, path: string): string | null | undefined {
-    return known.get(root)?.get(path);
+export function windowText(root: string, path: string): string | null | undefined {
+    return inWindow.get(root)?.get(path);
 }
 
 /**
- * Notes that `path` is gone for the window, and everything that lived under it: a folder taken
- * away takes its files, and the window must not believe in any of them.
+ * Whether `text` is what main last noted on disk for `path`, `null` standing for no file. A path
+ * it never noted holds nothing as far as it knows.
  */
-export function rememberGone(root: string, path: string): void {
-    const texts = known.get(root) ?? new Map<string, string | null>();
+export function diskHolds(root: string, path: string, text: string | null): boolean {
+    const noted = onDisk.get(root)?.get(path);
 
-    for (const each of [...texts.keys()].filter((key) => key.startsWith(`${path}/`))) {
-        texts.set(each, null);
+    return noted === undefined ? text === null : noted === markOf(text);
+}
+
+/** Whether main noted `path` on disk as a file, `null` as gone; `undefined` when it never did. */
+export function notedOnDisk(root: string, path: string): true | null | undefined {
+    const noted = onDisk.get(root)?.get(path);
+
+    return typeof noted === 'string' ? true : noted;
+}
+
+/** The paths main noted on disk at or under `places`. */
+export function notedUnder(root: string, places: readonly string[]): string[] {
+    const at = new Set(places);
+
+    return [...textsOf(onDisk, root).keys()].filter((path) => at.has(path) || liesUnder(path, at));
+}
+
+/**
+ * Notes that these paths are gone from disk, and everything that lived under them: a folder
+ * taken away takes its files. A batch at once: a move from the origin can delete thousands of
+ * files, and each walk over the notes stops main for as long as it lasts.
+ */
+export function rememberGone(root: string, paths: readonly string[]): void {
+    const texts = textsOf(onDisk, root);
+    const gone = new Set(paths);
+
+    for (const key of texts.keys()) {
+        if (liesUnder(key, gone)) {
+            texts.set(key, null);
+        }
     }
 
-    texts.set(path, null);
-    known.set(root, texts);
+    for (const path of gone) {
+        texts.set(path, null);
+    }
+}
+
+/** What the window believes of every file at or under `places`. */
+export function windowTextsUnder(
+    root: string,
+    places: readonly string[],
+): [string, string | null][] {
+    const at = new Set(places);
+
+    return [...textsOf(inWindow, root)].filter(([path]) => at.has(path) || liesUnder(path, at));
+}
+
+/** Whether a folder above `path` is one of `folders`. */
+function liesUnder(path: string, folders: ReadonlySet<string>): boolean {
+    for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1)) {
+        if (folders.has(path.slice(0, cut))) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /** Forgets every path of the repo: the origin it belonged to is no longer the window's. */
 export function forgetTexts(root: string): void {
-    known.delete(root);
+    inWindow.delete(root);
+    onDisk.delete(root);
 }

@@ -1,5 +1,6 @@
 import type { ErrorCode } from '@mandor/ipc';
 import { freeName, type Connection, type ConnectionTransport } from '@mandor/schema';
+import { otherWorkspaceIsOpen } from '@mandor/shell';
 
 import { connectionsStore } from '../connections-store.js';
 
@@ -51,7 +52,9 @@ export async function startConnection({
         return null;
     }
 
-    openConnection(result.value, scope);
+    if (!otherWorkspaceIsOpen(scope.workspaceId)) {
+        openConnection(result.value, scope);
+    }
 
     return result.value;
 }

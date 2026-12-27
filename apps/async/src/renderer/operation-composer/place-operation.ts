@@ -1,36 +1,40 @@
 import {
     type CollectionItemFields,
     type GraphqlBlock,
+    OPERATION_ITEM_KIND,
     parseCollectionItem,
     parseOperationItem,
 } from '@mandor/schema';
 
 import { operationComposerStore } from './operation-composer-store.js';
 
-/** What a composer opens with when the file could not be read or is not an operation. */
-const EMPTY_GRAPHQL: GraphqlBlock = { query: '', variables: '' };
-
-function graphqlOf(fields: CollectionItemFields | null): GraphqlBlock {
-    if (fields === null) {
-        return EMPTY_GRAPHQL;
-    }
-
+function graphqlOf(fields: CollectionItemFields): GraphqlBlock | null {
     try {
-        return parseOperationItem(parseCollectionItem(fields)).graphql;
+        const item = parseCollectionItem(fields);
+
+        // The schema fills what is missing, so a file of another kind would read as an empty one.
+        return item.kind === OPERATION_ITEM_KIND ? parseOperationItem(item).graphql : null;
     } catch {
-        return EMPTY_GRAPHQL;
+        return null;
     }
 }
 
-/** Mounts on a connection the operation read from a file, as the file has it. */
+/**
+ * Mounts on a connection the operation read from a file, as the file has it. A file that is no
+ * operation mounts nothing, and answers false.
+ */
 export function placeOperation(
     connectionId: string,
     { name, resource }: { name: string; resource: string },
-    fields: CollectionItemFields | null,
-): void {
-    operationComposerStore.getState().select(connectionId, {
-        graphql: graphqlOf(fields),
-        name,
-        resource,
-    });
+    fields: CollectionItemFields,
+): boolean {
+    const graphql = graphqlOf(fields);
+
+    if (graphql === null) {
+        return false;
+    }
+
+    operationComposerStore.getState().select(connectionId, { graphql, name, resource });
+
+    return true;
 }

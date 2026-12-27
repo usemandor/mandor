@@ -25,7 +25,7 @@ export function useExampleSections(
     entry: SendEntry,
 ): ExampleSections {
     const [section, setSection] = useResourceSection(resource, 'body', 'example');
-    const review = useExampleReview(resource, view?.example, entry, {
+    const review = useExampleReview(resource, entry, {
         onSchemaLeft: () => {
             setSection('schema');
         },

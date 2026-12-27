@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CONNECTION_MAXIMA } from './connection-maxima.js';
+
 /**
  * The settings a websocket connection carries beside its url. Every field stands alone: a file
  * may name one and not the others, and what is absent is the default, so a hand-written file
@@ -18,7 +20,11 @@ export type WebsocketOptions = {
 export const SUBPROTOCOL_PATTERN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/u;
 
 /** Largest inbound frame a socket may be set to take, in KiB; past it, memory is the limit. */
-export const maximumMessageSizeKiBSchema = z.number().int().positive().max(262_144);
+export const maximumMessageSizeKiBSchema = z
+    .number()
+    .int()
+    .positive()
+    .max(CONNECTION_MAXIMA.websocket.maximumMessageSizeKiB);
 
 /** The frame a socket takes while nothing says otherwise: the ceiling `ws` ships with. */
 export const DEFAULT_MAXIMUM_MESSAGE_SIZE_KIB = 102_400;

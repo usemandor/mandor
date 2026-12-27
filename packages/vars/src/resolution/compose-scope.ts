@@ -7,9 +7,9 @@ export type ScopeValues = {
     script?: Readonly<Record<string, string>>;
     /**
      * Names the person marked secret in the environment or in the globals: the mark is of the
-     * name, so what a script sets under one of them is a secret too.
+     * name, so what a script sets or a person hands under one of them is a secret too.
      */
-    scriptSecret?: readonly string[];
+    markedSecret?: readonly string[];
     /**
      * Values the person handed the work from outside its files, as `--var` on a command line.
      * They are no script's: a destination they name is the person's, as one written on disk is.
@@ -51,9 +51,11 @@ const CHAIN_SLOT: Record<ChainLevelValues['level'], 'above' | 'below'> = {
 export function composeScope(values: ScopeValues = {}): VariableScope {
     const chain = values.chain ?? [];
 
+    const marked = values.markedSecret ?? [];
+
     return [
-        { name: 'script', values: values.script ?? {}, secret: values.scriptSecret ?? [] },
-        ...handedLevel(values.handed),
+        { name: 'script', values: values.script ?? {}, secret: marked },
+        ...handedLevel(values.handed, marked),
         ...chainLevels(chain, 'above'),
         { name: 'environment', values: values.environment ?? {}, secret: values.secret ?? [] },
         ...chainLevels(chain, 'below'),
@@ -62,8 +64,8 @@ export function composeScope(values: ScopeValues = {}): VariableScope {
     ];
 }
 
-function handedLevel(handed: ScopeValues['handed']): VariableScope {
-    return handed === undefined ? [] : [{ name: 'handed', values: handed, secret: [] }];
+function handedLevel(handed: ScopeValues['handed'], marked: readonly string[]): VariableScope {
+    return handed === undefined ? [] : [{ name: 'handed', values: handed, secret: marked }];
 }
 
 function chainLevels(chain: readonly ChainLevelValues[], slot: 'above' | 'below'): VariableScope {

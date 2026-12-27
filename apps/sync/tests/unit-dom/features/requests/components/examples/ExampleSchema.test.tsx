@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExampleSchema } from '../../../../../../src/renderer/features/requests/components/examples/ExampleSchema.js';
 import { compareExample } from '../../../../../../src/renderer/features/requests/lib/compare/compare-example.js';
 import { AppProviders } from '../../../../support/app-providers.js';
-import { httpResponseWith, textBody } from '../../../../support/http-response.js';
+import { httpResponseWith, STORED_BODY, textBody } from '../../../../support/http-response.js';
 
 afterEach(cleanup);
 
@@ -96,6 +96,15 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         draw({ comparison: answeredAgainst('{"type": "array"}'), text: SCHEMA });
 
         expect(screen.queryByRole('region', { name: /^Received/u })).toBeNull();
+    });
+
+    it('says the received body was not checked, instead of listing no broken rule', () => {
+        const example = { body: '', contentType: 'application/json', name: 'x', status: '401' };
+        const response = httpResponseWith({ body: STORED_BODY, status: 401 });
+
+        draw({ comparison: compareExample(example, response, SCHEMA), text: SCHEMA });
+
+        expect(screen.getByText('The received body was not checked')).toBeVisible();
     });
 
     it('writes the options of the schema into its text', () => {

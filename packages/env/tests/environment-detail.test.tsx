@@ -84,13 +84,19 @@ describe('the variables of the environment on screen (EnvironmentDetail)', () =>
     });
 
     it('marks a key the environment cannot be kept under, and keeps the file as it was', async () => {
-        openWith();
+        const host = { enabled: true, name: 'host', secret: false, value: 'api.test' };
+
+        openWith([host]);
         write(keys()[0], 'two words');
 
         await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
 
         expect(keys()[0]).toHaveAttribute('aria-invalid', 'true');
-        expect(bridge.environment.update).not.toHaveBeenCalled();
+        expect(bridge.environment.update).toHaveBeenLastCalledWith({
+            workspaceId: 'payments',
+            environmentId: 'local',
+            changes: { name: 'Local', variables: [host] },
+        });
     });
 
     it('writes the lines that say something and leaves a wholly empty one out', async () => {

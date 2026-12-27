@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { CONNECTION_MAXIMA } from '@mandor/schema';
 import {
     NumberInput,
     SettingDependents,
@@ -54,6 +55,7 @@ function KeepaliveDependents({ editing }: KeepaliveRowsProps) {
             <SettingRow inherits={inheritanceOf('intervalMs')} label={messages('interval')}>
                 <NumberInput
                     label={messages('interval')}
+                    max={CONNECTION_MAXIMA.keepalive.intervalMs}
                     min={1}
                     onNumber={(intervalMs) => {
                         change({ intervalMs });
@@ -65,6 +67,7 @@ function KeepaliveDependents({ editing }: KeepaliveRowsProps) {
             <SettingRow inherits={inheritanceOf('pongTimeoutMs')} label={messages('pongTimeout')}>
                 <NumberInput
                     label={messages('pongTimeout')}
+                    max={CONNECTION_MAXIMA.keepalive.pongTimeoutMs}
                     min={1}
                     onNumber={(pongTimeoutMs) => {
                         change({ pongTimeoutMs });

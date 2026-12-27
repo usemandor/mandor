@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { CHANNELS, noticePushSchema } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -94,6 +94,37 @@ describe('reporting files that could not be read', () => {
         expect(pushed().at(-1)).toMatchObject({
             params: { count: 2, names: ['Login', 'Staging'] },
         });
+    });
+
+    /** A read of a folder says which files in it no longer fail: they leave the count. */
+    it('stops counting a file that reads again, and tells it if it breaks again', () => {
+        const outbox = createNoticeOutbox(window);
+        const login = broken('login.yaml', 'Login');
+        const folder = dirname(login.path);
+
+        reportUnreadable(outbox, logger, [login], folder);
+        reportUnreadable(outbox, logger, [], folder);
+        reportUnreadable(outbox, logger, [broken('b.yaml', 'Staging')], folder);
+
+        expect(pushed().at(-1)).toMatchObject({ params: { count: 1, names: ['Staging'] } });
+
+        reportUnreadable(outbox, logger, [login, broken('b.yaml', 'Staging')], folder);
+
+        expect(pushed().at(-1)).toMatchObject({
+            params: { count: 2, names: ['Login', 'Staging'] },
+        });
+    });
+
+    it('keeps counting the files of a folder the read did not look at', () => {
+        const outbox = createNoticeOutbox(window);
+        const login = broken('login.yaml', 'Login');
+        const elsewhere = join(ROOT, 'workspaces', 'compras', 'environments');
+
+        reportUnreadable(outbox, logger, [login], dirname(login.path));
+        reportUnreadable(outbox, logger, [], elsewhere);
+        reportUnreadable(outbox, logger, [broken('b.yaml', 'Staging')]);
+
+        expect(pushed().at(-1)).toMatchObject({ params: { count: 2 } });
     });
 
     it('tells again after the origin is opened again', () => {

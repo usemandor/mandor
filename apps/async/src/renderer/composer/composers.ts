@@ -24,15 +24,18 @@ export type Composer = {
     /** What to ask before what is mounted goes; nothing when nothing would be lost. */
     ask: (connectionId: string) => UnsavedAsk | null;
     clear: (connectionId: string) => void;
+    /** What the connection composes now: another value once anything in it changes. */
+    content: (connectionId: string) => unknown;
     /** The file mounted on the connection; null when nothing of the collection is. */
     held: (connectionId: string) => string | null;
     /** Every connection that holds a file of the collection, the hidden ones included. */
     mounted: () => Mounted[];
+    /** Mounts what the file holds; false, and nothing changes, when it is no such item. */
     place: (
         connectionId: string,
         item: { name: string; resource: string },
-        fields: CollectionItemFields | null,
-    ) => void;
+        fields: CollectionItemFields,
+    ) => boolean;
     save: (connectionId: string) => Promise<ErrorCode | null>;
 };
 
@@ -43,11 +46,10 @@ function eventComposer(kind: MessageKind): Composer {
         clear: (connectionId) => {
             EVENT_KINDS[kind].store.getState().clear(connectionId);
         },
+        content: (connectionId) => EVENT_KINDS[kind].store.getState().byConnection[connectionId],
         held: (connectionId) => composedEvent(kind, connectionId),
         mounted: () => mountedEvents(kind),
-        place: (connectionId, item, fields) => {
-            placeEvent(kind, connectionId, item, fields);
-        },
+        place: (connectionId, item, fields) => placeEvent(kind, connectionId, item, fields),
         save: (connectionId) => saveEventInComposer(kind, connectionId),
     };
 }
@@ -61,6 +63,7 @@ export const COMPOSERS: Readonly<Record<ComposedKind, Composer>> = {
         clear: (connectionId) => {
             operationComposerStore.getState().clear(connectionId);
         },
+        content: (connectionId) => operationComposerStore.getState().byConnection[connectionId],
         held: composedOperation,
         mounted: mountedOperations,
         place: placeOperation,

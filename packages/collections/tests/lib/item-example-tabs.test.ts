@@ -55,6 +55,22 @@ describe('the tabs of the examples of an item that moved or left', () => {
         expect(resources[EXAMPLE_CREADO]?.missing).toBe(true);
     });
 
+    it('are reached when the window has moved on to another workspace', () => {
+        openBoth();
+        shellStore.getState().setActiveWorkspace('orders');
+
+        if (NODE !== undefined) {
+            blankItemTabs('events', NODE);
+        }
+
+        shellStore.getState().setActiveWorkspace('events');
+
+        const { resources } = shellStore.getState();
+
+        expect(resources[LOGIN]?.missing).toBe(true);
+        expect(resources[EXAMPLE_CREADO]?.missing).toBe(true);
+    });
+
     it('are not reached through the tabs of an item whose name merely starts the same way', () => {
         shellStore.getState().openTab(ROOT_GROUP_ID, {
             id: 'other',

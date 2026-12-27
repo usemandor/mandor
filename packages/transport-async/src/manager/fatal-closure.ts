@@ -1,6 +1,6 @@
 import { isFatalGraphqlClose } from '../graphql/graphql-fatal-close.js';
 import type { SocketClosure } from './connection-manager-events.js';
-import type { SocketTransport } from './connection-requests.js';
+import type { SocketTransport } from '../url/assert-socket-url.js';
 
 /** Whether a close ends the tries, by what the protocol of the transport says: the rest has no such code. */
 const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {

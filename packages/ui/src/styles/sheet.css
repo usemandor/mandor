@@ -50,9 +50,12 @@
     min-height: calc(var(--sheet-head) + var(--sheet-floor));
 }
 
-/* Written parts want room to type in; a window that has none still takes it back. */
+/*
+ * Written parts want room to type in, and more of it in a taller panel: the percentage is of the
+ * height of the column. A window that has none still takes it back.
+ */
 [data-part='sheet-parts'][data-writing='true'] {
-    --sheet-least: 242px;
+    --sheet-least: max(242px, 50%);
 }
 
 [data-part='sheet-parts'] [data-part='tabs-section'] {

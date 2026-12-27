@@ -35,7 +35,9 @@ export function headSizesOf(
     const bodyBytes = request.body?.byteLength ?? 0;
     const added: [string, string][] = [['host', url.host]];
 
-    if (request.body !== undefined) {
+    const written = request.headers.some(([name]) => name.toLowerCase() === 'content-length');
+
+    if (request.body !== undefined && !written) {
         added.push(['content-length', String(bodyBytes)]);
     }
 

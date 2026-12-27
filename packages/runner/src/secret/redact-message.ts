@@ -1,6 +1,8 @@
-import { answerSpellings, redact, redactSpellings, spellingsToHide } from '@mandor/vars';
+import { spellingsToHide } from '@mandor/vars';
 
-import { sessionSecrets } from './session-secrets.js';
+import { hideSpellings, spellsText } from './hide-spellings.js';
+import { sessionAnswerIndex, sessionHidingIndex } from './session-spellings.js';
+import { createSpellingIndex, type Reach, type SpellingIndex } from './spelling-index.js';
 
 /**
  * Hides every secret value inside a message, however deep it sits. The message on its way out
@@ -14,7 +16,7 @@ import { sessionSecrets } from './session-secrets.js';
  * to hide nothing. It is read first, without copying, and copied only when something must go.
  */
 export function redactMessage(message: unknown): unknown {
-    return hiddenIn(message, spellingsToHide(sessionSecrets()));
+    return hiddenFrom(message, sessionHidingIndex());
 }
 
 /**
@@ -27,27 +29,33 @@ export function redactedDocument(
     document: Record<string, unknown>,
     kept: readonly string[],
 ): Record<string, unknown> {
-    const secrets = new Set([...sessionSecrets(), ...kept]);
-    const spellings = spellingsToHide([...secrets]);
+    const beside = createSpellingIndex();
+
+    for (const spelling of spellingsToHide(kept)) {
+        beside.add(spelling);
+    }
+
+    const reach = either(sessionHidingIndex().reach(), beside.reach());
 
     return Object.fromEntries(
-        Object.entries(document).map(([name, value]) => [name, hiddenIn(value, spellings)]),
+        Object.entries(document).map(([name, value]) => [name, hiddenIn(value, reach)]),
     );
 }
 
 /** The same hiding, for the file that leaves as one text. */
 export function redactedText(text: string): string {
-    return redact(text, sessionSecrets());
+    return hideSpellings(sessionHidingIndex().reach(), text);
 }
 
 /**
  * The hiding for what a server answered, on its way to a file others read: every secret of the
- * session, of any length and however the server wrote it back. The spellings are worked out once.
+ * session, of any length and however the server wrote it back. The list is the one of this
+ * moment, whatever joins the session afterwards.
  */
 export function answerRedactor(): (text: string) => string {
-    const spellings = answerSpellings(sessionSecrets());
+    const reach = sessionAnswerIndex().reach();
 
-    return (text) => redactSpellings(text, spellings);
+    return (text) => hideSpellings(reach, text);
 }
 
 /**
@@ -56,48 +64,59 @@ export function answerRedactor(): (text: string) => string {
  * every one of those spellings goes. An answer that holds none leaves as it came, uncopied.
  */
 export function redactAnswer(answer: unknown): unknown {
-    return hiddenIn(answer, answerSpellings(sessionSecrets()));
+    return hiddenFrom(answer, sessionAnswerIndex());
 }
 
-function hiddenIn(message: unknown, spellings: readonly string[]): unknown {
-    if (spellings.length === 0 || !spellsAny(message, spellings)) {
-        return message;
-    }
+/** With nothing held, no message is even read. */
+function hiddenFrom(message: unknown, index: SpellingIndex): unknown {
+    return index.size === 0 ? message : hiddenIn(message, index.reach());
+}
 
-    return redactAgainst(message, spellings);
+function either(one: Reach, other: Reach): Reach {
+    return {
+        longest: (text, from) => Math.max(one.longest(text, from), other.longest(text, from)),
+        few:
+            one.few === undefined || other.few === undefined
+                ? undefined
+                : [...one.few, ...other.few],
+    };
+}
+
+function hiddenIn(message: unknown, reach: Reach): unknown {
+    return spellsAny(message, reach) ? redactAgainst(message, reach) : message;
 }
 
 /** Whether some text inside the message holds one of the spellings, read without a copy. */
-function spellsAny(message: unknown, spellings: readonly string[]): boolean {
+function spellsAny(message: unknown, reach: Reach): boolean {
     if (typeof message === 'string') {
-        return spellings.some((spelling) => message.includes(spelling));
+        return spellsText(reach, message);
     }
 
     if (Array.isArray(message)) {
-        return message.some((entry: unknown) => spellsAny(entry, spellings));
+        return message.some((entry: unknown) => spellsAny(entry, reach));
     }
 
     if (typeof message === 'object' && message !== null) {
-        return Object.values(message).some((value: unknown) => spellsAny(value, spellings));
+        return Object.values(message).some((value: unknown) => spellsAny(value, reach));
     }
 
     return false;
 }
 
-function redactAgainst(message: unknown, spellings: readonly string[]): unknown {
+function redactAgainst(message: unknown, reach: Reach): unknown {
     if (typeof message === 'string') {
-        return redactSpellings(message, spellings);
+        return hideSpellings(reach, message);
     }
 
     if (Array.isArray(message)) {
-        return message.map((entry: unknown) => redactAgainst(entry, spellings));
+        return message.map((entry: unknown) => redactAgainst(entry, reach));
     }
 
     if (typeof message === 'object' && message !== null) {
         return Object.fromEntries(
             Object.entries(message).map(([name, value]: [string, unknown]) => [
                 name,
-                redactAgainst(value, spellings),
+                redactAgainst(value, reach),
             ]),
         );
     }

@@ -1,7 +1,11 @@
 import { generateSync, type JsonSchema } from 'json-schema-faker';
 import { parse, type ParseError } from 'jsonc-parser';
 
+import { compileSchema } from '../compile-schema/compile-schema.js';
+import { validateValue } from '../validate-value/validate-value.js';
+
 import { fixedForGeneration } from './fixup.js';
+import { withoutCuts } from './prune-cuts.js';
 import { mulberry32 } from './random.js';
 
 /** The knobs of one generation: a seed asks the same schema for the same body again. */
@@ -17,7 +21,8 @@ export type SchemaToValueOptions = { seed?: number };
  * else: what the schema says with `format`, `pattern`, `enum` or `examples` is honored, and
  * nothing is guessed from the names of the properties. A keyword the engine never heard of
  * falls to the type it sits on, never to an error; a schema that cannot be read at all
- * generates an empty object to edit by hand.
+ * generates an empty object to edit by hand. Where a schema that refers to itself was cut, the
+ * cut is taken out once the checker is loaded: see `withoutCuts`.
  */
 export function schemaToValue(schema: string, options?: SchemaToValueOptions): string {
     const errors: ParseError[] = [];
@@ -29,7 +34,20 @@ export function schemaToValue(schema: string, options?: SchemaToValueOptions): s
 
     const seed = options?.seed ?? Math.floor(Math.random() * 2 ** 31);
 
-    return JSON.stringify(generate(read, seed), null, 2);
+    return JSON.stringify(cutOut(schema, generate(read, seed)), null, 2);
+}
+
+/** Judged by the same reading that marks the body in its editor. */
+function cutOut(schema: string, drawn: unknown): unknown {
+    const compiled = compileSchema(schema);
+
+    if (!compiled.ok) {
+        return drawn;
+    }
+
+    return withoutCuts(drawn, (value) =>
+        validateValue(compiled.schema, value).map((issue) => issue.path),
+    );
 }
 
 function generate(schema: object, seed: number): unknown {

@@ -1,202 +1,97 @@
-import { itemResource } from '@mandor/collections';
+import { collectionStore, exampleResource } from '@mandor/collections';
 import { success } from '@mandor/ipc';
-import {
-    formatResourceUri,
-    REQUEST_ITEM_KIND,
-    type RequestExample,
-    type SendableOf,
-} from '@mandor/schema';
+import { REQUEST_ITEM_KIND, type RequestExample } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { writeExampleParts } from '../../../../src/renderer/features/requests/lib/write-example-parts.js';
+import {
+    duplicateExample,
+    removeExamples,
+} from '../../../../src/renderer/features/requests/lib/example-operations.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 
-const RESOURCE = itemResource('Local', 'local', 'crear-pedido');
+const CREATED = exampleResource('Local', 'local', 'crear-pedido', 'Creado');
+const ROTO = exampleResource('Local', 'local', 'crear-pedido', 'Roto');
 
-const CREATED: RequestExample = {
-    body: '{}',
-    contentType: 'application/json',
-    name: 'Creado',
-    status: '201',
-};
-const MISSING: RequestExample = {
-    body: '',
-    contentType: 'text/plain',
-    name: 'Nada',
-    status: '404',
-};
+const EXAMPLES: RequestExample[] = [
+    { body: '{}', contentType: 'application/json', name: 'Creado', status: '201' },
+    { body: '', contentType: 'text/plain', name: 'Roto', status: '500' },
+    { body: '', contentType: 'text/plain', name: 'Vacio', status: '204' },
+];
 
-const REQUEST: SendableOf<'request'> = {
-    kind: REQUEST_ITEM_KIND,
-    body: { type: 'none' },
-    examples: [CREATED],
-    headers: [],
-    method: 'GET',
-    name: 'crear pedido',
-    pathParams: [],
-    query: [],
-    settings: { followRedirects: true, maxRedirects: 5, timeoutMs: 30000, validateTls: true },
-    url: '',
-};
+type WriteCall = { fields?: { examples?: RequestExample[] } };
 
-/** The write the bridge hears, as the caller built it. */
-type WriteCall = { fields?: Record<string, unknown> };
+/** A file that keeps what was written to it, every call taking a turn, as the disk does. */
+function diskWith(examples: RequestExample[]) {
+    let held = examples;
 
-function fileWith(examples: RequestExample[]) {
-    return vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
-        success({
-            examples,
+    vi.spyOn(window.mandor.collections, 'readItem').mockImplementation(async () => {
+        const seen = held;
+
+        await Promise.resolve();
+
+        return success({
+            examples: seen,
             kind: REQUEST_ITEM_KIND,
             method: 'GET',
             name: 'crear pedido',
             url: '',
-        }),
-    );
+        });
+    });
+
+    const writeItem = vi
+        .spyOn(window.mandor.collections, 'writeItem')
+        .mockImplementation(async (request) => {
+            await Promise.resolve();
+            held = (request as WriteCall).fields?.examples ?? [];
+
+            return success({});
+        });
+
+    return { names: () => held.map((each) => each.name), writeItem };
 }
 
-function writes() {
-    return vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(success({}));
-}
-
-describe('writing the examples of a request', () => {
+/** Each change reads what the one before it wrote, or the later write undoes the earlier. */
+describe('two changes to the examples of a request asked for at once', () => {
     beforeEach(() => {
         vi.restoreAllMocks();
         requestsStore.getState().reset();
-        requestsStore.getState().beginRead(RESOURCE);
-        requestsStore.getState().finishRead(RESOURCE, REQUEST);
+        shellStore.getState().reset();
+        collectionStore.getState().reset();
+        shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
+        shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
     });
 
-    it('reads the tree again once the file is written, and not when the write is refused', async () => {
-        fileWith([CREATED]);
+    it('keeps both removals', async () => {
+        const disk = diskWith(EXAMPLES);
 
-        const tree = vi.spyOn(window.mandor.collections, 'tree').mockResolvedValue(success([]));
+        await Promise.all([removeExamples([CREATED]), removeExamples([ROTO])]);
 
-        writes();
-        await writeExampleParts(RESOURCE, (parts) => parts);
-
-        expect(tree).toHaveBeenCalledWith({ workspaceId: 'local' });
-
-        tree.mockClear();
-        vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue({
-            error: { code: 'fs-write', message: 'no' },
-            ok: false,
-        });
-        await writeExampleParts(RESOURCE, (parts) => parts);
-
-        expect(tree).not.toHaveBeenCalled();
+        expect(disk.names()).toEqual(['Vacio']);
     });
 
-    it('reads the file fresh and writes only the examples', async () => {
-        fileWith([CREATED, MISSING]);
+    it('keeps a copy and a removal', async () => {
+        const disk = diskWith(EXAMPLES);
 
-        const writeItem = writes();
+        await Promise.all([duplicateExample(CREATED, 'copy'), removeExamples([ROTO])]);
 
-        await expect(
-            writeExampleParts(RESOURCE, (parts) => ({ examples: parts.examples.slice(0, 1) })),
-        ).resolves.toBeNull();
-
-        expect((writeItem.mock.calls[0]?.[0] as WriteCall).fields).toEqual({
-            examples: [CREATED],
-            kind: REQUEST_ITEM_KIND,
-            name: 'crear pedido',
-        });
+        expect(disk.names()).toEqual(['Creado', 'Creado copy', 'Vacio']);
     });
 
-    it('leaves the key out when no example is left', async () => {
-        fileWith([CREATED]);
+    it('goes on after a change that was refused, and after one that failed', async () => {
+        const disk = diskWith(EXAMPLES);
 
-        const writeItem = writes();
+        disk.writeItem
+            .mockResolvedValueOnce({ error: { code: 'fs-write', message: 'no' }, ok: false })
+            .mockRejectedValueOnce(new Error('the bridge is gone'));
 
-        await writeExampleParts(RESOURCE, () => ({ examples: [] }));
+        const settled = await Promise.allSettled([
+            removeExamples([CREATED]),
+            removeExamples([ROTO]),
+            removeExamples([CREATED]),
+        ]);
 
-        expect((writeItem.mock.calls[0]?.[0] as WriteCall).fields).toHaveProperty(
-            'examples',
-            undefined,
-        );
-    });
-
-    it('carries into its examples the schema an old file kept per status, and drops the old key', async () => {
-        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
-            success({
-                examples: [CREATED],
-                kind: REQUEST_ITEM_KIND,
-                name: 'crear pedido',
-                responseSchemas: { '201': '{"type":"object"}' },
-            }),
-        );
-
-        const writeItem = writes();
-
-        await writeExampleParts(RESOURCE, (parts) => parts);
-
-        const fields = (writeItem.mock.calls[0]?.[0] as WriteCall).fields;
-
-        expect(fields?.['examples']).toEqual([{ ...CREATED, schema: '{"type":"object"}' }]);
-        expect(fields).toHaveProperty('responseSchemas', undefined);
-    });
-
-    it('brings the window to agree with the file, its draft too', async () => {
-        fileWith([CREATED]);
-        writes();
-        requestsStore.getState().setPending(RESOURCE, {
-            before: REQUEST,
-            request: { ...REQUEST, url: '/x' },
-        });
-
-        await writeExampleParts(RESOURCE, (parts) => ({ examples: [...parts.examples, MISSING] }));
-
-        const state = requestsStore.getState();
-
-        expect(state.requests[RESOURCE]?.examples).toEqual([CREATED, MISSING]);
-        expect(state.pendings[RESOURCE]?.before?.examples).toEqual([CREATED, MISSING]);
-        expect(state.pendings[RESOURCE]?.request).toMatchObject({
-            examples: [CREATED, MISSING],
-            url: '/x',
-        });
-    });
-
-    it('answers the code of a read that failed and writes nothing', async () => {
-        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue({
-            error: { code: 'fs-read', message: 'gone' },
-            ok: false,
-        });
-
-        const writeItem = writes();
-
-        await expect(writeExampleParts(RESOURCE, (parts) => parts)).resolves.toBe('fs-read');
-        expect(writeItem).not.toHaveBeenCalled();
-    });
-
-    it('answers a file code for a file that is not a readable request', async () => {
-        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
-            success({ kind: REQUEST_ITEM_KIND, name: '' }),
-        );
-
-        const writeItem = writes();
-
-        await expect(writeExampleParts(RESOURCE, (parts) => parts)).resolves.toBe('fs-read');
-        expect(writeItem).not.toHaveBeenCalled();
-    });
-
-    it('answers the code of a refusal and leaves the window as it was', async () => {
-        fileWith([CREATED]);
-        vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue({
-            error: { code: 'fs-write', message: 'denied' },
-            ok: false,
-        });
-
-        await expect(writeExampleParts(RESOURCE, () => ({ examples: [] }))).resolves.toBe(
-            'fs-write',
-        );
-        expect(requestsStore.getState().requests[RESOURCE]?.examples).toEqual([CREATED]);
-    });
-
-    it('does nothing for a resource that is not an item', async () => {
-        const readItem = fileWith([]);
-
-        await expect(
-            writeExampleParts(formatResourceUri({ scope: 'app', name: 'nada' }), (parts) => parts),
-        ).resolves.toBeNull();
-        expect(readItem).not.toHaveBeenCalled();
+        expect(settled.map((each) => each.status)).toEqual(['fulfilled', 'rejected', 'fulfilled']);
+        expect(disk.names()).toEqual(['Roto', 'Vacio']);
     });
 });

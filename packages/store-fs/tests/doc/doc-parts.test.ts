@@ -30,9 +30,24 @@ describe('splitting a doc into its front matter and its body', () => {
         expect(parts.front).toBe('---\nauthor: Ana\ntitle: Notas\n---\n');
     });
 
-    it('gives no title when the front matter has none or it is not text', () => {
+    it('gives no title when the front matter has none or it is not a value', () => {
         expect(docParts('---\nauthor: Ana\n---\nCuerpo\n').title).toBe('');
-        expect(docParts('---\ntitle: 3\n---\nCuerpo\n').title).toBe('');
+        expect(docParts('---\ntitle:\n---\nCuerpo\n').title).toBe('');
+        expect(docParts('---\ntitle: [a, b]\n---\nCuerpo\n').title).toBe('');
+    });
+
+    it('reads a title written as a number or a truth value as it is written', () => {
+        expect(docParts('---\ntitle: 2024\n---\n').title).toBe('2024');
+        expect(docParts('---\ntitle: 1.50\n---\n').title).toBe('1.50');
+        expect(docParts('---\ntitle: true\n---\n').title).toBe('true');
+    });
+
+    it('reads the front matter behind a byte order mark, and keeps the mark with it', () => {
+        expect(docParts('\uFEFF---\ntitle: Notas\n---\nCuerpo\n')).toEqual({
+            front: '\uFEFF---\ntitle: Notas\n---\n',
+            title: 'Notas',
+            body: 'Cuerpo\n',
+        });
     });
 
     it('takes the whole text as the body when the block does not parse', () => {

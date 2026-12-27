@@ -1,17 +1,10 @@
 import type { Cookie } from 'tough-cookie';
 
 import type { CookieRow } from '@mandor/ipc';
-import { sameSiteOf } from '@mandor/runner';
+import { cookieEndOf, sameSiteOf } from '@mandor/runner';
 
 /** The words of the protocol for each same-site rule, as a `Set-Cookie` line writes them. */
 const SAME_SITE_WORD = { lax: 'Lax', none: 'None', strict: 'Strict' } as const;
-
-/** The end the jar honors, `Max-Age` included; a cookie of the session has none. */
-function endOf(cookie: Cookie): Date | null {
-    const end = cookie.expiryTime();
-
-    return end === undefined || !Number.isFinite(end) ? null : new Date(end);
-}
 
 /**
  * The attributes of a cookie as a `Set-Cookie` line writes them. `Domain` only for a cookie that
@@ -20,7 +13,7 @@ function endOf(cookie: Cookie): Date | null {
  * drift the way a `Max-Age` counted again from each save would.
  */
 function attributesOf(cookie: Cookie): string[] {
-    const end = endOf(cookie);
+    const end = cookieEndOf(cookie);
     const sameSite = sameSiteOf(cookie);
 
     return [
@@ -46,7 +39,7 @@ export function cookieRowOf(cookie: Cookie): CookieRow {
         path: cookie.path ?? '/',
         name: cookie.key,
         value: cookie.value,
-        expires: endOf(cookie)?.toISOString() ?? null,
+        expires: cookieEndOf(cookie)?.toISOString() ?? null,
         httpOnly: cookie.httpOnly,
         secure: cookie.secure,
         sameSite: sameSiteOf(cookie) ?? null,

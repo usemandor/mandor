@@ -36,7 +36,11 @@ export function BearerFields({
                 onVariablesChange={onVariablesChange}
                 value={auth.token}
             />
-            <Disclosure defaultOpen={auth.prefix !== undefined} label={messages('advanced')}>
+            <Disclosure
+                defaultOpen={auth.prefix !== undefined}
+                label={messages('advanced')}
+                name="bearer"
+            >
                 <SchemeField
                     environment={environment}
                     label="prefix"

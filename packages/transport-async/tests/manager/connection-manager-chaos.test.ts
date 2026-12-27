@@ -88,13 +88,13 @@ function writtenRefused(run: ChaosRun, heard: string[]): string[] {
 async function expectAttemptsRestart(watch: ManagerWatch, server: ChaosPeer): Promise<void> {
     const before = reconnections(watch);
 
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.now() + LONG_OPEN_MS);
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(performance.now() + LONG_OPEN_MS);
+
     server.cut();
     await waitFor(() => {
         expect(reconnections(watch)).toBe(before + 1);
     });
-    vi.useRealTimers();
+    clock.mockRestore();
 
     expect(watch.states.filter((push) => push.state === 'reconnecting').at(-1)?.attempt).toBe(1);
 }

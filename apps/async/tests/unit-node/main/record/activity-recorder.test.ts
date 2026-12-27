@@ -198,6 +198,38 @@ describe('the recorder of a connection', () => {
         },
     );
 
+    // skip-policy: /dev/full, the file every write to fails, exists on Linux only.
+    it.skipIf(!existsSync('/dev/full'))(
+        'does not answer a stop as whole when the last lines cannot be written',
+        async () => {
+            const recorder = createActivityRecorder({ onState: vi.fn() });
+
+            await recorder.start('echo', '/dev/full');
+            recorder.write(pushOf('echo', 3));
+
+            await expect(recorder.stop('echo')).rejects.toMatchObject({ code: 'ENOSPC' });
+        },
+    );
+
+    // skip-policy: /dev/full, the file every write to fails, exists on Linux only.
+    it.skipIf(!existsSync('/dev/full'))(
+        'closes the other recordings when one of them cannot be written',
+        async () => {
+            const recorder = createActivityRecorder({ onState: vi.fn() });
+            const path = pathOf('echo.jsonl');
+
+            await recorder.start('full', '/dev/full');
+            await recorder.start('echo', path);
+            recorder.write(pushOf('full', 1));
+            recorder.write(pushOf('echo', 4));
+            await recorder.disposeAll();
+
+            const lines = (await readFile(path, 'utf8')).split('\n').filter((line) => line !== '');
+
+            expect(lines).toHaveLength(4);
+        },
+    );
+
     it('refuses a file the system would not open, and starts nothing', async () => {
         const recorder = createActivityRecorder({ onState: vi.fn() });
 

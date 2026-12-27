@@ -43,8 +43,10 @@ export const NOT_A_TEXT_BORDER = {
         'the docs the user writes by hand, which they put in the workspace to be committed',
     'packages/host/src/repo/guarded-write.ts':
         'the merge of texts the repo already holds, items and docs of the user, which go to git as they are',
-    'packages/host/src/sync/merge-divergence.ts':
-        'the provisional merge of texts the repo already holds, items and docs of the user, which go to git as they are',
+    'packages/host/src/sync/answer-case.ts':
+        'the merge of texts the repo already holds, items and docs of the user, which go to git as they are',
+    'packages/host/src/conflict/folder-files.ts':
+        'the files that name the folders, put back with the text the repo already holds',
     'packages/host/src/conflict/resolve-conflict.ts':
         'the answers of a person over texts the repo already holds, items and docs of the user, which go to git as they are',
     'packages/host/src/origin/secret-store.ts': 'the ciphertext of a secret, which is the point',

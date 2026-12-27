@@ -110,6 +110,17 @@ function follow(autoUpdater: AppUpdater, choices: Choices): void {
 }
 
 /**
+ * With auto download the library starts it and hands it over. Whoever asked to look does not wait
+ * for it; its failure comes as the `error` event, and a rejection nobody takes would be told as a
+ * fault of the app.
+ */
+async function look(autoUpdater: AppUpdater): Promise<void> {
+    const found = await autoUpdater.checkForUpdates();
+
+    found?.downloadPromise?.catch(() => undefined);
+}
+
+/**
  * The port over `electron-updater`, and the only file that names the library.
  *
  * The library is loaded on the first look and not with main: it costs a tenth of a second on a
@@ -182,7 +193,21 @@ export function createElectronUpdaterPort(logger: Logger, currentVersion: string
 
     return {
         currentVersion,
-        checkForUpdates: () => withLibrary((autoUpdater) => autoUpdater.checkForUpdates()),
+        // With auto download the library starts it and hands it over. Whoever asked to look does not
+        // wait for it; its failure comes as the `error` event, and a rejection nobody takes would
+        // be told as a fault of the app.
+        checkForUpdates: () =>
+            withLibrary(async (autoUpdater) => {
+                const asked = choices.channel;
+
+                await look(autoUpdater);
+
+                // While a look runs the library hands that one to whoever asks, and it answers
+                // for the channel it started with.
+                if (choices.channel !== asked) {
+                    await look(autoUpdater);
+                }
+            }),
         downloadUpdate: () => withLibrary((autoUpdater) => autoUpdater.downloadUpdate()),
         hasDownloaded: () => downloaded,
         // Nothing was downloaded while the library was never loaded, so there is nothing to install.

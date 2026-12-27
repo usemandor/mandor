@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ROOT_GROUP_ID } from '@mandor/ipc';
+import { Input } from '@mandor/ui';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerCommand, shellStore, useShortcuts } from '../../src/index.js';
@@ -78,6 +79,19 @@ describe('the shortcuts of the window', () => {
         press('KeyK', window);
 
         expect(RAN).toEqual([]);
+    });
+
+    it('hears a shortcut for editing inside a field that keeps its keys to itself', () => {
+        render(
+            <>
+                <Harness />
+                <Input label="URL" onValueChange={() => undefined} value="" />
+            </>,
+        );
+        press('KeyL', screen.getByRole('textbox', { name: 'URL' }));
+        press('KeyJ', screen.getByRole('textbox', { name: 'URL' }));
+
+        expect(RAN).toEqual(['test.typing']);
     });
 
     it('lets go of the window when it stops being drawn', () => {

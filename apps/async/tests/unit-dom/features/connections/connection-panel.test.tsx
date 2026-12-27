@@ -233,15 +233,16 @@ describe('the connection panel', () => {
         });
     });
 
-    it('does not send an empty composer', () => {
+    it('sends an empty composer: the event leaves with nothing in it', async () => {
         const send = vi.spyOn(asyncBridge.ws, 'send');
 
-        fireEvent.keyDown(screen.getByRole('group', { name: 'Editor de mensaje' }), {
-            key: 'Enter',
-            metaKey: true,
-        });
+        (await editorAt(0)).typeOver('');
+        fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
 
-        expect(send).not.toHaveBeenCalled();
+        await waitFor(() => {
+            expect(send).toHaveBeenCalledOnce();
+        });
+        expect(send).toHaveBeenCalledWith(expect.objectContaining({ template: '' }));
     });
 
     /** Every change of the socket is a line of the activity, the good ones too; newest on top. */
@@ -251,6 +252,7 @@ describe('the connection panel', () => {
             fakeBridge.emitState({ connectionId: 'alpha', state: 'open' });
             fakeBridge.emitState({ connectionId: 'alpha', state: 'closing' });
             fakeBridge.emitState({ connectionId: 'alpha', state: 'closed' });
+            activityStore.getState().flushActivity();
         });
 
         expect(

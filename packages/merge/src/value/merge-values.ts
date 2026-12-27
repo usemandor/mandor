@@ -50,13 +50,29 @@ function mergeStrings(input: MergeInput, ours: string, theirs: string): MergeRes
     return askAboutValue(input);
 }
 
+/**
+ * A `type` says which form an object has (`auth`, `body`). Two forms share field names and mean
+ * other things by them, so their fields are never mixed: the object is one question.
+ */
+function mergeForms(
+    input: MergeInput,
+    ours: Record<string, unknown>,
+    theirs: Record<string, unknown>,
+): MergeResult {
+    if (ownValue(ours, 'type') !== ownValue(theirs, 'type')) {
+        return askAboutValue(input);
+    }
+
+    return mergeObjects(input, ours, theirs);
+}
+
 function mergeDiverged(input: MergeInput): MergeResult {
     if (isObject(input.ours) && isObject(input.theirs)) {
-        return mergeObjects(input, input.ours, input.theirs);
+        return mergeForms(input, input.ours, input.theirs);
     }
 
     if (Array.isArray(input.ours) && Array.isArray(input.theirs)) {
-        return mergeLists(input, input.ours, input.theirs, mergeNode);
+        return mergeLists(input, input.ours, input.theirs, mergeRowFields);
     }
 
     if (typeof input.ours === 'string' && typeof input.theirs === 'string') {
@@ -66,22 +82,29 @@ function mergeDiverged(input: MergeInput): MergeResult {
     return askAboutValue(input);
 }
 
-/**
- * One step of the merge, and the recursion every kind of value comes back through. The shortcuts
- * come first: a side that did not move gives the other one, and two equal sides need no base.
- */
-export function mergeNode(input: MergeInput): MergeResult {
-    const { base, ours, theirs } = input;
-
+/** A side that did not move gives the other one, and two equal sides need no base. */
+function settledOf({ base, ours, theirs }: MergeInput): MergeResult | undefined {
     if (sameValue(ours, theirs) || sameValue(base, theirs)) {
         return { value: ours, conflicts: [] };
     }
 
-    if (sameValue(base, ours)) {
-        return { value: theirs, conflicts: [] };
+    return sameValue(base, ours) ? { value: theirs, conflicts: [] } : undefined;
+}
+
+/** One step of the merge, and the recursion every kind of value comes back through. */
+export function mergeNode(input: MergeInput): MergeResult {
+    return settledOf(input) ?? mergeDiverged(input);
+}
+
+/** A row is one question at most already, so its own `type` is one more field of it. */
+function mergeRowFields(input: MergeInput): MergeResult {
+    const { ours, theirs } = input;
+
+    if (isObject(ours) && isObject(theirs)) {
+        return settledOf(input) ?? mergeObjects(input, ours, theirs);
     }
 
-    return mergeDiverged(input);
+    return mergeNode(input);
 }
 
 /**

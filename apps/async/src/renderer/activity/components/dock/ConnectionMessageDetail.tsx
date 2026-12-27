@@ -1,8 +1,8 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
 import { useCopyText } from '@mandor/shell';
 import { useLimitBytes } from '@mandor/prefs';
-import { IconButton } from '@mandor/ui';
-import { useMemo, useState, type ReactNode } from 'react';
+import { IconButton, useRemembered } from '@mandor/ui';
+import { useMemo, type ReactNode } from 'react';
 
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
 import { inboundVerdictOf } from '../../inbound-verdict.js';
@@ -29,7 +29,7 @@ type ChosenView = { entryId: string; view: FrameView };
  */
 export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps): ReactNode {
     const record = entry.detail;
-    const [chosen, setChosen] = useState<ChosenView | null>(null);
+    const [chosen, setChosen] = useRemembered<ChosenView | null>('message-view', null);
     const limit = useLimitBytes('limits.formatMb');
     // The dock draws again with every frame that crosses; reading a large one each time froze it.
     const format = useMemo(

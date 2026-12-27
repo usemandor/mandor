@@ -39,4 +39,26 @@ describe('the bodies of a comparison (compare-bodies)', () => {
         expect(compareBodies('', '').differences).toBe(0);
         expect(compareBodies('', '').changes).toBe(0);
     });
+
+    it('tells apart two numbers too big for a JavaScript number', () => {
+        const result = compareBodies('{"id":9007199254740993}', '{"id":9007199254740992}');
+
+        expect(result).toEqual({ changes: 1, differences: 0, json: true });
+    });
+
+    it('takes a number written two ways as the same value', () => {
+        const result = compareBodies('[1.10,100,0,12.50]', '[1.1,1e2,-0,1250e-2]');
+
+        expect(result).toEqual({ changes: 0, differences: 0, json: true });
+    });
+});
+
+describe('two bodies nested past what any payload nests', () => {
+    /** Walking them, or laying them out side by side, would overflow the stack. */
+    it('are taken as plain text', () => {
+        const deep = `${'['.repeat(20_000)}${']'.repeat(20_000)}`;
+
+        expect(compareBodies(deep, deep)).toEqual({ changes: 0, differences: 0, json: false });
+        expect(compareBodies(deep, '{}')).toEqual({ changes: 1, differences: 0, json: false });
+    });
 });

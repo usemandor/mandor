@@ -38,6 +38,13 @@ const RESPONSE_WORDS: AssertionWords = {
     ofNumber: new Set(ASSERTION_API.map(({ name }) => name)),
 };
 
+/** The words what `mandor.expect` gives has: a chain with another one is left as it came. */
+export const EXPECT_WORDS: AssertionWords = {
+    own: new Set(ASSERTION_API.map(({ name }) => name)),
+    measures: new Set(),
+    ofNumber: new Set(),
+};
+
 /** The names under `request` and `response` that `mandor` has, by their path below the root. */
 const MESSAGE_RULES: readonly Entry[] = [
     ['variables.replaceIn', renamed('mandor.variables.replaceIn')],
@@ -55,7 +62,7 @@ const MESSAGE_RULES: readonly Entry[] = [
     ['response.headers.has', renamed('mandor.response.headers.has')],
     ['response.to', assertedAs('mandor.response.to', RESPONSE_WORDS)],
     ['test', renamed('mandor.test')],
-    ['expect', renamed('mandor.expect')],
+    ['expect', assertedAs('mandor.expect', EXPECT_WORDS)],
     ['sendRequest', sentAndAwaited('mandor.sendRequest')],
 ];
 

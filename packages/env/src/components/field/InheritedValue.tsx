@@ -5,6 +5,7 @@ import { Input } from '@mandor/ui';
 import type { VariableTrace as Trace } from '@mandor/vars';
 
 import { DropScriptValueButton } from '../commands/DropScriptValueButton.js';
+import { SecretField } from './SecretField.js';
 import { VariableTrace } from './VariableTrace.js';
 
 type InheritedValueProps = {
@@ -18,22 +19,33 @@ type InheritedValueProps = {
  * a script set is in no list a person can open, so its way out is right beside it.
  */
 export function InheritedValue({ environment, name, trace }: InheritedValueProps) {
-    const messages = useMessages('environment');
-
     return (
         <div className="flex flex-col gap-gap-control" data-part="inherited-value">
             <div className="flex items-center gap-gap-tight">
-                <Input
-                    className="min-w-0 flex-1"
-                    disabled
-                    label={messages('variableValue')}
-                    onValueChange={() => undefined}
-                    value={trace.winner.value}
-                />
+                <InheritedText trace={trace} />
                 <ScriptValueWayBack environment={environment} name={name} trace={trace} />
             </div>
             <VariableTrace environment={environment} trace={trace} />
         </div>
+    );
+}
+
+/** The value itself, behind its eye when the name is marked secret. */
+function InheritedText({ trace }: { trace: Trace }) {
+    const messages = useMessages('environment');
+
+    if (trace.winner.secret) {
+        return <SecretField label={messages('variableValue')} value={trace.winner.value} />;
+    }
+
+    return (
+        <Input
+            className="min-w-0 flex-1"
+            disabled
+            label={messages('variableValue')}
+            onValueChange={() => undefined}
+            value={trace.winner.value}
+        />
     );
 }
 

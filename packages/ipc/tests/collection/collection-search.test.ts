@@ -21,13 +21,11 @@ describe('collectionSearchRequestSchema', () => {
         expect(result.success).toBe(false);
     });
 
-    it('refuses a query longer than two hundred characters', () => {
-        const result = collectionSearchRequestSchema.safeParse({
-            workspaceId: 'api-pagos',
-            query: 'a'.repeat(201),
-        });
+    /** A pasted address is a search like any other. */
+    it('takes a query of any length', () => {
+        const request = { workspaceId: 'api-pagos', query: 'a'.repeat(5_000) };
 
-        expect(result.success).toBe(false);
+        expect(collectionSearchRequestSchema.parse(request)).toEqual(request);
     });
 });
 
@@ -72,5 +70,12 @@ describe('collectionSearchResultSchema', () => {
 
         expect(collectionSearchResultSchema.parse(failure)).toEqual(failure);
         expect(collectionSearchResultSchema.safeParse(unknown).success).toBe(false);
+    });
+
+    /** The one shape of an answer of the bridge: nothing beside what it declares. */
+    it('refuses an answer that carries anything else', () => {
+        const answer = { ok: true, value: [], extra: 1 };
+
+        expect(collectionSearchResultSchema.safeParse(answer).success).toBe(false);
     });
 });

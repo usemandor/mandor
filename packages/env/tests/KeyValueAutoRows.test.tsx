@@ -19,7 +19,6 @@ const AUTO: readonly KeyValueAutoLine[] = [
         description: 'La autorización de la pestaña Authorization',
         follow: { label: 'Ir a Authorization' },
         id: 'auth',
-        locked: true,
         name: 'Authorization',
         value: 'Bearer ••••',
     },
@@ -86,31 +85,13 @@ describe('the rows the app adds by itself', () => {
         expect(second?.querySelectorAll('[data-overridden]')).toHaveLength(0);
     });
 
-    it('leave a row out of the request with its checkbox, and tell the owner', () => {
-        const onAutoLinesChange = vi.fn();
-
-        show({ onAutoLinesChange });
-
-        const [, ct] = screen.getAllByRole('checkbox', { name: 'Enviar esta entrada' });
-
-        if (ct === undefined) {
-            throw new Error('el checkbox no esta');
-        }
-
-        fireEvent.click(ct);
-
-        expect(onAutoLinesChange).toHaveBeenCalledWith(
-            AUTO.map((line) => (line.id === 'ct' ? { ...line, left: true } : line)),
-        );
-    });
-
-    it('keep the locked row fixed: its checkbox stays grey', () => {
+    it('keep their checkbox ticked and fixed', () => {
         show();
 
-        const [locked, free] = screen.getAllByRole('checkbox', { name: 'Enviar esta entrada' });
-
-        expect(locked).toBeDisabled();
-        expect(free).toBeEnabled();
+        for (const box of screen.getAllByRole('checkbox', { name: 'Enviar esta entrada' })) {
+            expect(box).toBeChecked();
+            expect(box).toBeDisabled();
+        }
     });
 
     it('send the owner to the place of the app a row answers to', () => {

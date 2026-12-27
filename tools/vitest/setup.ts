@@ -15,6 +15,8 @@ import { preloadMarkdownRuntime } from '@mandor/ui/testing/markdown-runtime';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+import { dropOriginState } from '../../packages/shell/src/origin/origin-scope.js';
+
 import { resetStores } from './stores.js';
 
 // React en desarrollo saluda a React DevTools a través de `__REACT_DEVTOOLS_GLOBAL_HOOK__`,
@@ -96,6 +98,8 @@ document.head.querySelectorAll(':scope > :not(style, link)').forEach((node) => {
 // And every store is the one a fresh module graph would have made: in the state it was born with,
 // whatever the file before put in it, and the text of the window is at the size of the app. A
 // store that writes through to storage on a change does so here, and the storage is cleared after.
+// A write main refused waits in its module for the next chance: it goes with the window that made it.
+dropOriginState();
 resetStores();
 forgetTextZoom();
 localStorage.clear();

@@ -3,11 +3,12 @@ import {
     type FolderChainLevel,
     type FolderSettings,
     parseFolderSettings,
+    parseWorkspace,
 } from '@mandor/schema';
 
 import { fileExists } from '../disk/file-exists.js';
-import { readDocument } from '../disk/read-document.js';
-import { readWorkspace } from '../workspace/read-workspace.js';
+import { readKept } from '../disk/read-kept.js';
+import { workspaceFile } from '../workspace/workspace-path.js';
 import { levelFile, levelOf } from './collection-level.js';
 import { emptyFolderSettings } from './read-folder-settings.js';
 
@@ -45,7 +46,7 @@ async function groupLevel(
     path: string,
 ): Promise<FolderChainLevel> {
     const file = levelFile(root, workspaceId, path);
-    const read = await readDocument(file, parseFolderSettings);
+    const read = await readKept(file, parseFolderSettings);
     const head = { level: levelOf(path), place: { kind: 'folder', path } } as const;
 
     if (read.ok) {
@@ -71,7 +72,7 @@ function namedSettings(value: FolderSettings): {
 }
 
 async function workspaceLevel(root: string, workspaceId: string): Promise<FolderChainLevel> {
-    const read = await readWorkspace(root, workspaceId);
+    const read = await readKept(workspaceFile(root, workspaceId), parseWorkspace);
     const head = { level: 'workspace', place: { kind: 'workspace' } } as const;
 
     if (read.ok) {

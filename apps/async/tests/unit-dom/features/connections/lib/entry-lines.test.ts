@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { parseConnection, type Connection } from '@mandor/schema';
 
-import { withNewLine } from '@mandor/env';
-
 import {
     authRecordsOf,
     linesOf,
@@ -63,15 +61,6 @@ describe('the lines of the entry editor and the records they stand for', () => {
 
         expect(sameRecords(one, { off: {}, on: { Authorization: 'token' } })).toBe(true);
         expect(sameRecords(one, other)).toBe(false);
-    });
-
-    it('hands a new line an identity none of the others holds', () => {
-        const lines = withNewLine([
-            { disabled: false, id: '0', name: 'Authorization', value: 'token' },
-        ]);
-
-        expect(lines).toHaveLength(2);
-        expect(lines[1]?.id).toBe('1');
     });
 
     it('reads the auth records of a socket.io connection from its own group', () => {

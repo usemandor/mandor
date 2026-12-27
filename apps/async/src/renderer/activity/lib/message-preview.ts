@@ -18,6 +18,14 @@ function hexPreview(frame: Frame): string {
 }
 
 /**
+ * The lines of a head as the one line of a row: joined, each run of blank space one space. A
+ * message written indented says what it holds, not just its opening brace.
+ */
+function oneLine(head: string): string {
+    return head.replace(/\s+/g, ' ').trim();
+}
+
+/**
  * The head of a frame, as one line and no longer than a row can hold. A frame is as large as
  * the socket allowed, and the row is a single line: handing the whole payload to the DOM so
  * that `truncate` can hide all but a fraction of it costs the timeline that payload per row.
@@ -31,9 +39,7 @@ export function messagePreview(frame: Frame): string {
         return hexPreview(frame);
     }
 
-    const head = frame.data.slice(0, PREVIEW_LIMIT + 1);
-    const breakAt = head.indexOf('\n');
-    const line = breakAt === -1 ? head : head.slice(0, breakAt);
+    const line = oneLine(frame.data.slice(0, PREVIEW_LIMIT));
 
-    return line.length > PREVIEW_LIMIT ? `${line.slice(0, PREVIEW_LIMIT)}…` : line;
+    return frame.data.length > PREVIEW_LIMIT ? `${line}…` : line;
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     CONSOLE_BYTES,
+    ENTRY_BYTES,
     consoleCounts,
     consoleWritesOf,
     recordsOf,
@@ -25,10 +26,10 @@ describe('the entries of the console', () => {
 
         expect(entry).toMatchObject({ key: '7', at: 50, text: 'ab' });
         // `ab` and `c` are three characters, `{"a":1}` seven: two bytes each.
-        expect(entry?.bytes).toBe(20);
+        expect(entry?.bytes).toBe(ENTRY_BYTES + 20);
     });
 
-    it('weighs nothing for a part that cannot be written out', () => {
+    it('adds nothing for a part that cannot be written out', () => {
         const circle: Record<string, unknown> = {};
 
         circle['self'] = circle;
@@ -39,7 +40,7 @@ describe('the entries of the console', () => {
             0,
         );
 
-        expect(entry?.bytes).toBe(0);
+        expect(entry?.bytes).toBe(ENTRY_BYTES);
     });
 
     it('lets the oldest leave until all fit under the ceiling, never one just written', () => {
@@ -54,6 +55,18 @@ describe('the entries of the console', () => {
 
         expect(writtenEntries(old, fresh).map((entry) => entry.text)).toEqual(['fresh']);
         expect(writtenEntries([], old).map((entry) => entry.text)).toEqual(['old']);
+    });
+
+    /** A script may print empty lines without end: each one is still kept in memory. */
+    it('counts an entry with no text against the ceiling', () => {
+        const lines = Array.from({ length: 40_000 }, () => ({ level: 'log' as const, text: '' }));
+        const kept = writtenEntries(
+            recordsOf(lines, 0, 0),
+            recordsOf([{ level: 'log', text: '' }], lines.length, 0),
+        );
+
+        expect(kept.length).toBeLessThan(lines.length);
+        expect(kept.length * ENTRY_BYTES).toBeLessThanOrEqual(CONSOLE_BYTES);
     });
 
     it('reads every tone of a log as a level of the console, with where it came from', () => {

@@ -77,9 +77,12 @@ export function declaredTypes(schema: Node | undefined): InstanceType[] {
     });
 }
 
-/** A JSON Pointer token: `~` and `/` written as the standard escapes them. */
+/**
+ * A token of a pointer in a `$ref`: `~` and `/` written as JSON Pointer escapes them, and `%` as
+ * a URI does, since a `$ref` is one and a lone `%` resolves to nothing.
+ */
 function tokenOf(segment: string | number): string {
-    return String(segment).replaceAll('~', '~0').replaceAll('/', '~1');
+    return String(segment).replaceAll('~', '~0').replaceAll('/', '~1').replaceAll('%', '%25');
 }
 
 /** Every node of a tree, the root first. */

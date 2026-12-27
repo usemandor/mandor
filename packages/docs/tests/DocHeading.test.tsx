@@ -70,6 +70,23 @@ describe('a heading of a doc', () => {
         expect(scrollIntoView).not.toHaveBeenCalled();
     });
 
+    it('tells two equal titles apart, numbering the second the way GitHub does', async () => {
+        show('[Ir](#uso-1)\n\n## Uso\n\nUno.\n\n## Uso\n\nDos.\n');
+
+        const [first, second] = screen.getAllByRole('heading', { level: 2, name: 'Uso' });
+
+        fireEvent.click(screen.getByRole('link', { name: 'Ir' }));
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Copy link to this section' })[1] ??
+                document.body,
+        );
+
+        expect(await screen.findByRole('button', { name: 'Copied' })).toBeVisible();
+        expect(writeText).toHaveBeenCalledWith('#uso-1');
+        expect(scrollIntoView.mock.contexts[0]).toBe(second);
+        expect(first?.id).not.toBe(second?.id);
+    });
+
     /**
      * The heading over the notes is for screen readers: nobody links to it, so it carries no
      * button, and the references are described by it.

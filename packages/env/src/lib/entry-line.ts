@@ -12,8 +12,3 @@ export function nextLineId(lines: readonly Pick<EntryLine, 'id'>[]): string {
 
     return String(Math.max(-1, ...taken) + 1);
 }
-
-/** The lines with one more at the end, under an identity none of the others holds. */
-export function withNewLine(lines: readonly EntryLine[]): EntryLine[] {
-    return [...lines, { disabled: false, id: nextLineId(lines), name: '', value: '' }];
-}

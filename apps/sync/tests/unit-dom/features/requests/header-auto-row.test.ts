@@ -23,7 +23,6 @@ describe('a header the request adds by itself, as the table says it', () => {
             description: '<headerAutoAuth>',
             follow: { label: '<headerAutoAuthFollow>' },
             id: 'auth',
-            locked: true,
             name: 'Authorization',
             overriddenBy: undefined,
             value: 'Bearer x',

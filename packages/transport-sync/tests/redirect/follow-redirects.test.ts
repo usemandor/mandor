@@ -155,3 +155,18 @@ describe('followRedirects', () => {
         expect((error as SyncSendError).reason).toBe(reason);
     });
 });
+
+describe('a redirect that names no destination that can be read', () => {
+    it.each([
+        ['an empty location', ''],
+        ['a location that is no URL', 'http://['],
+    ])('is the response as it came, with %s', async (_what, location) => {
+        const script = scriptOf(response(302, location));
+
+        const outcome = await followRedirects(request('https://a.test/x'), script.send);
+
+        expect(outcome.response.status).toBe(302);
+        expect(outcome.hops).toEqual([]);
+        expect(script.seen).toHaveLength(1);
+    });
+});

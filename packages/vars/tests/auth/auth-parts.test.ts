@@ -5,6 +5,40 @@ import type { ApiKeyAuth, ConcreteAuth } from '@mandor/schema';
 import { authParts } from '../../src/auth/auth-parts.js';
 
 describe('authParts', () => {
+    it.each([
+        [{ type: 'bearer', token: 'abc\n' }, ['Authorization', 'Bearer abc']],
+        [{ type: 'bearer', token: ' abc\r\n', prefix: '' }, ['Authorization', 'abc']],
+        [{ type: 'apikey', name: 'X-K', value: 'abc\n', in: 'header' }, ['X-K', 'abc']],
+    ] as const)('lays %o as a header written by hand leaves', (auth, header) => {
+        expect(authParts(auth, {}).headers).toEqual([header]);
+    });
+
+    it('takes the line break off what rides a cookie, a subprotocol or an AWS header', () => {
+        const key = { type: 'apikey', name: 'sid', value: 'abc\n' } as const;
+        const aws = {
+            type: 'awsv4',
+            accessKeyId: 'id\n',
+            secretAccessKey: 'secret',
+            sessionToken: 'token\n',
+        } as const;
+
+        expect(authParts({ ...key, in: 'cookie' }, {}).cookies).toEqual([['sid', 'abc']]);
+        expect(authParts({ ...key, in: 'subprotocol' }, {}).subprotocols).toEqual(['abc']);
+        expect(authParts(aws, {}).signing).toMatchObject({
+            accessKeyId: 'id',
+            sessionToken: 'token',
+        });
+    });
+
+    it.each(['header', 'query', 'cookie'] as const)(
+        'leaves out an api key in a %s that has no name yet, as a row with none',
+        (place) => {
+            const parts = authParts({ type: 'apikey', name: '', value: 'abc', in: place }, {});
+
+            expect([...parts.headers, ...parts.query, ...parts.cookies]).toEqual([]);
+        },
+    );
+
     it('produces the Basic header as base64 of the utf-8 pair', () => {
         // base64(utf8('aná:s3cret')) — the credentials travel as the standard says, not as
         // btoa would mangle them in latin1.

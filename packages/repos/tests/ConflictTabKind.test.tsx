@@ -51,7 +51,7 @@ describe('the clash tab kind (conflict-tab-kind, holds-conflict)', () => {
     });
 
     it('asks before a tab with answers goes, and lets go of them when it does', async () => {
-        conflictDrafts.getState().choose('conflict:a', 'method', { pick: 'ours' });
+        conflictDrafts.getState().choose('conflict:a', 'method', { pick: 'ours' }, 'first');
 
         const answer = tabKindOf('conflict').beforeClose?.('conflict:a');
 
@@ -70,6 +70,14 @@ describe('the clash tab kind (conflict-tab-kind, holds-conflict)', () => {
         await expect(holds?.('payments', CLASH.id)).resolves.toBe(true);
         await expect(holds?.('other', CLASH.id)).resolves.toBe(false);
         await expect(holds?.('payments', 'ffffffffffffffff')).resolves.toBe(false);
+    });
+
+    it('holds a link to a clash of the globals under any workspace', async () => {
+        const globals: ConflictSummary = { ...CLASH, entity: { area: 'globals' } };
+
+        vi.spyOn(bridge.conflict, 'list').mockResolvedValue(success([globals]));
+
+        await expect(tabKindOf('conflict').holds?.('payments', CLASH.id)).resolves.toBe(true);
     });
 
     it('holds nothing when the list cannot be read', async () => {

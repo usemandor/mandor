@@ -35,17 +35,28 @@ const STATUS_LOOK: Readonly<Record<SyncNotice | 'ready', StatusLook>> = {
  * layout of the panels, at the far end as in Postman. Where the work lives is not said here — a
  * path in the chrome is of no use to the user and names what the domain hides.
  *
- * The switch owns what it means to hide the lateral: a width of zero, and the width it had back
- * when it returns. Spelling that out in each window would be the same rule written twice.
+ * The switch owns what it means to hide the lateral: a width of zero, with the width it had kept
+ * aside for when it returns. Spelling that out in each window would be the same rule written twice.
  */
 export function StatusLine() {
     const messages = useMessages('shell');
     const sidebarWidth = useShellStore((state) => state.panels.sidebarWidth);
+    const shownWidth = useShellStore((state) => state.panels.shownSidebarWidth);
     const setPanels = useShellStore((state) => state.setPanels);
     const notice = useShellStore((state) => syncNoticeOf(state.syncState)) ?? 'ready';
     const look = STATUS_LOOK[notice];
     const statusItems = useStatusItems();
     const hidden = sidebarWidth === 0;
+
+    function toggleSidebar(): void {
+        if (hidden) {
+            setPanels({ sidebarWidth: shownWidth ?? SIDEBAR_WIDTH.default });
+
+            return;
+        }
+
+        setPanels({ sidebarWidth: 0, shownSidebarWidth: sidebarWidth });
+    }
 
     return (
         <div
@@ -57,9 +68,7 @@ export function StatusLine() {
                 icon="sidebar-left"
                 iconSize="sm"
                 label={messages(hidden ? 'sidebarShow' : 'sidebarHide')}
-                onClick={() => {
-                    setPanels({ sidebarWidth: hidden ? SIDEBAR_WIDTH.default : 0 });
-                }}
+                onClick={toggleSidebar}
                 size="xs"
             />
             <div className="ms-auto flex items-center gap-gap-control">

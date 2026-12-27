@@ -139,6 +139,36 @@ describe('the history of a workspace', () => {
         expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBeNull();
     });
 
+    /** The selector would have no option for it, and the list would be blank without a word. */
+    it('drops a filter on a request once none of its sends is left', () => {
+        const other = summaryOf(ID_B, { itemPath: 'orders/pay' });
+
+        store.getState().setSummaries(WS, [summaryOf(ID_A), other]);
+        store.getState().setFilter(WS, 'orders/pay');
+        store.getState().removeIds(WS, [ID_A]);
+
+        expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBe('orders/pay');
+
+        store.getState().removeIds(WS, [ID_B]);
+
+        expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBeNull();
+    });
+
+    it('drops the picks a filter hides', () => {
+        const other = summaryOf(ID_B, { itemPath: 'orders/pay' });
+
+        store.getState().setSummaries(WS, [summaryOf(ID_A), other]);
+        store.getState().toggleSelected(WS, ID_A);
+        store.getState().toggleSelected(WS, ID_B);
+        store.getState().setFilter(WS, 'orders/pay');
+
+        expect(selectHistoryFor(WS)(store.getState()).selected).toEqual([ID_B]);
+
+        store.getState().setFilter(WS, null);
+
+        expect(selectHistoryFor(WS)(store.getState()).selected).toEqual([ID_B]);
+    });
+
     it('keeps each workspace apart', () => {
         store.getState().append('one', summaryOf(ID_A), []);
 

@@ -116,4 +116,18 @@ describe('committing everything the app just wrote', () => {
         );
         await expect(readFile(join(root, PRIVATE_DIR, 'cookies.json'), 'utf8')).resolves.toBe('{}');
     });
+
+    /** Someone else wrote it in another case: on Windows and macOS it is the same directory. */
+    it('takes a private file committed under another case out of the next commit', async () => {
+        const blob = await run(['rev-parse', 'HEAD:.gitignore'], root);
+        const entry = `100644,${blob.trim()},.MANDOR/session.json`;
+
+        await run(['update-index', '--add', '--cacheinfo', entry], root);
+        await run(['commit', '-q', '-m', 'a commit that carried it'], root);
+        await writeFile(join(root, 'mandor.yaml'), 'name: Mi repo\n', 'utf8');
+
+        await commitAll(root, 'create workspace api-pagos');
+
+        expect(await run(['ls-tree', '-r', '--name-only', 'HEAD'], root)).not.toContain('session');
+    });
 });

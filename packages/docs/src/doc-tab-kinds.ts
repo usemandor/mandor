@@ -2,7 +2,7 @@ import type { Translator } from '@mandor/i18n';
 
 import { docsStore } from './docs-store.js';
 import { docNameOf } from './lib/doc-resource.js';
-import { forgetDocTop } from './lib/doc-scroll-memory.js';
+import { takeReadTurn } from './lib/take-read-turn.js';
 
 /**
  * It reads the title the doc carries, as the row of the list does, so the tab and the row call
@@ -42,12 +42,19 @@ export function docPreviewTitle(resource: string, translate: Translator): string
 }
 
 /**
- * What a tab lets go of on the way out is how it was showing the file — which side, one pane or
- * two, where the page was scrolled to. The text goes with the last tab on the file, which is the
- * only moment this runs for it, and the next tab reads the file again.
+ * What was the tab's own goes with it: how it was showing the file, which side and one pane or
+ * two.
  */
-export function releaseDoc(tabId: string, resource: string): void {
+export function closeDocTab(tabId: string): void {
     docsStore.getState().releaseView(tabId);
+}
+
+/**
+ * The text goes with the last tab on the file, editor or preview, and the next tab reads the
+ * file again.
+ */
+export function releaseDoc(_tabId: string, resource: string): void {
+    // A read still on its way would bring the text back for nobody.
+    takeReadTurn(resource);
     docsStore.getState().forgetText(resource);
-    forgetDocTop(tabId);
 }

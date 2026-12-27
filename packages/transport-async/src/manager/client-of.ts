@@ -3,7 +3,8 @@ import type { WsClientOptions } from '../client/dial-options-of.js';
 import { GraphqlClient, type GraphqlClientOptions } from '../graphql/graphql-client.js';
 import { SocketIoClient, type SocketIoClientOptions } from '../client/socketio-client.js';
 import { WsClient } from '../client/ws-client.js';
-import type { OpenConnectionRequest, SocketTransport } from './connection-requests.js';
+import type { SocketTransport } from '../url/assert-socket-url.js';
+import type { OpenConnectionRequest } from './connection-requests.js';
 
 type ClientFactory = (request: OpenConnectionRequest, events: AsyncClientEvents) => AsyncClient;
 

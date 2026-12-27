@@ -4,10 +4,10 @@ import type { NoticeArea } from '../../src/bridge/notice-area.js';
 import { createFakeBridge } from '../../src/testing/fake-bridge.js';
 
 describe('the notice area of the bridge', () => {
-    it('offers the list of what was raised and the push of what is raised next', () => {
-        const verbs = { list: 1, onRaised: 1 } satisfies Record<keyof NoticeArea, number>;
+    it('offers the list of what was raised, the push of the next and what was heard', () => {
+        const verbs = { heard: 1, list: 1, onRaised: 1 } satisfies Record<keyof NoticeArea, number>;
 
-        expect(Object.keys(verbs)).toHaveLength(2);
+        expect(Object.keys(verbs)).toHaveLength(3);
     });
 
     it('lists nothing until main raises something', async () => {

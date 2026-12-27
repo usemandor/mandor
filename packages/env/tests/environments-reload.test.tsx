@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { envStore } from '../src/env-store.js';
 import { useEnvironments } from '../src/hooks/useEnvironments.js';
 import {
-    cancelEnvironmentWrite,
+    flushPendingEnvironmentWrites,
     scheduleEnvironmentWrite,
 } from '../src/lib/pending-environment-write.js';
 import {
@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-    cancelEnvironmentWrite('pagos', 'prod');
+    await flushPendingEnvironmentWrites('pagos');
     await flushPendingGlobalsWrite();
     cleanup();
     shellStore.getState().reset();
@@ -86,7 +86,7 @@ describe('reading the environments again because their files changed on disk', (
 
         expect(calls).not.toContain('update');
 
-        cancelEnvironmentWrite('otro', 'prod');
+        await flushPendingEnvironmentWrites('otro');
     });
 });
 

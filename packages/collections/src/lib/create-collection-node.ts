@@ -1,5 +1,5 @@
 import { freeName } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
+import { bridge, otherWorkspaceIsOpen } from '@mandor/shell';
 
 import { collectionStore } from '../collection-store.js';
 import { loadCollection } from './load-collection.js';
@@ -40,6 +40,10 @@ export async function createCollectionNode(
     }
 
     await loadCollection(workspaceId, [result.value]);
+
+    if (otherWorkspaceIsOpen(workspaceId)) {
+        return;
+    }
 
     if (itemKind === null) {
         collectionStore.getState().nameJustMade(result.value);

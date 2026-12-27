@@ -8,8 +8,9 @@ import {
     SplitHalf,
     SplitPane,
     type EditorVariables,
+    useRemembered,
 } from '@mandor/ui';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { useGraphqlEditor } from '../../hooks/useGraphqlEditor.js';
 import { followCaret } from '../../lib/follow-caret.js';
@@ -36,7 +37,7 @@ export function GraphqlQueryEditors({ focusQuery = false, variables }: GraphqlQu
     const { block } = useGraphqlEditor();
     const [split, setSplit] = useSplit('graphql', GRAPHQL_SPLIT);
     /** How the variables start is read once, from what the block holds; then the person decides. */
-    const [open, setOpen] = useState(() => block.variables.trim() !== '');
+    const [open, setOpen] = useRemembered('variables-open', block.variables.trim() !== '');
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="graphql-query-editors">

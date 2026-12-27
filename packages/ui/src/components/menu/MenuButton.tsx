@@ -4,8 +4,6 @@ import { Button, type ButtonVariant } from '../button/Button.js';
 import { MenuTrigger } from './MenuTrigger.js';
 
 type MenuButtonProps = {
-    disabled?: boolean | undefined;
-    disabledReason?: string | undefined;
     /** Resolves the icon color in the stylesheet, never in a prop. */
     host?: string | undefined;
     icon: IconName;
@@ -35,28 +33,11 @@ type MenuButtonProps = {
  *
  * A tone is a dot on the corner of the glyph, not a colour on the name: the name stays the
  * contrast of the row, and the dot only says how what it names is doing.
- *
- * Disabled it still stands where it stood. A chrome button that came and went with what it
- * names would move every control beside it, and the row would settle in a different place each
- * time; the reason it cannot be used is said on hover instead.
  */
-export function MenuButton({
-    disabled,
-    disabledReason,
-    host,
-    icon,
-    label,
-    tone,
-    variant,
-}: MenuButtonProps) {
+export function MenuButton({ host, icon, label, tone, variant }: MenuButtonProps) {
     return (
         <MenuTrigger>
-            <Button
-                className="max-w-full"
-                disabled={disabled}
-                disabledReason={disabledReason}
-                variant={variant}
-            >
+            <Button className="max-w-full" variant={variant}>
                 <span
                     aria-hidden="true"
                     className="relative flex shrink-0 items-center"

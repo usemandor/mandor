@@ -21,6 +21,9 @@ export type RepoWatcher = {
 
 type Report = (event: string, path: string) => void;
 
+/** Told when a watch could not be had or was lost: changes made outside go unseen from then on. */
+type Blind = (error: unknown) => void;
+
 /**
  * Watches a repo for changes made outside the app. It emits what happened to each path, never
  * its contents: whoever listens decides what is worth reloading and what is worth following.
@@ -30,11 +33,15 @@ type Report = (event: string, path: string) => void;
  * watch of its own (Linux), Node walks the subtree and keeps every file of it in memory: under
  * the root that would be all of git and of the private directory, which grow with every commit
  * and every send, and whose changes are never reported anyway.
+ *
+ * A system can refuse a watch, as Linux does past its inotify limit. The repo is still usable
+ * without it, so nothing throws: what could be watched is, and `onBlind` hears why.
  */
 export function watchRepo(
     root: string,
     onBatch: (changes: DiskChange[]) => void,
     windowMs: number = WINDOW_MS,
+    onBlind: Blind = () => undefined,
 ): RepoWatcher {
     // Windows reports events against the real path of the directory. A watcher registered on
     // another spelling (an 8.3 short name, a `.` segment) dies on a native libuv assertion
@@ -47,15 +54,15 @@ export function watchRepo(
         batch.add(path, event === 'rename');
     };
 
-    const top = watch(real, { encoding: 'utf8' });
-    const workspaces = workspacesWatch(join(real, WORKSPACES), report);
+    const top = watcherOrNone(() => watch(real, { encoding: 'utf8' }), onBlind);
+    const workspaces = workspacesWatch(join(real, WORKSPACES), report, onBlind);
     const stop = (): void => {
-        top.close();
+        top?.close();
         workspaces.close();
         batch.dispose();
     };
 
-    top.on('change', (event, filename) => {
+    top?.on('change', (event, filename) => {
         // A repo that is gone has nothing left to watch. Windows would otherwise answer its
         // removal with events that never stop, each naming the directory by its absolute path.
         if (event === 'rename' && !existsSync(real)) {
@@ -75,7 +82,10 @@ export function watchRepo(
         }
     });
     // A watcher that failed is no longer usable, and an `error` nobody hears ends the process.
-    top.on('error', stop);
+    top?.on('error', (error) => {
+        stop();
+        onBlind(error);
+    });
 
     return { dispose: stop };
 }
@@ -87,6 +97,7 @@ export function watchRepo(
 function workspacesWatch(
     directory: string,
     report: Report,
+    onBlind: Blind,
 ): { close: () => void; reopen: () => void } {
     let current: FSWatcher | null = null;
 
@@ -102,21 +113,38 @@ function workspacesWatch(
             return;
         }
 
-        const opened = watch(directory, { recursive: true, encoding: 'utf8' });
+        const opened = watcherOrNone(
+            () => watch(directory, { recursive: true, encoding: 'utf8' }),
+            onBlind,
+        );
 
-        opened.on('change', (event, filename) => {
+        opened?.on('change', (event, filename) => {
             for (const path of watched(filename)) {
                 report(event, `${WORKSPACES}/${path}`);
             }
         });
         // A watch that failed is replaced the next time the directory comes back, or never.
-        opened.on('error', close);
+        opened?.on('error', (error) => {
+            close();
+            onBlind(error);
+        });
         current = opened;
     }
 
     reopen();
 
     return { close, reopen };
+}
+
+/** The watcher, or none when the system refuses it. */
+function watcherOrNone(open: () => FSWatcher, onBlind: Blind): FSWatcher | null {
+    try {
+        return open();
+    } catch (error) {
+        onBlind(error);
+
+        return null;
+    }
 }
 
 /**

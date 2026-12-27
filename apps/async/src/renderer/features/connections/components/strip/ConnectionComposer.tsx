@@ -25,12 +25,13 @@ type ConnectionComposerProps = PropsWithChildren<{
 
 /**
  * The event being composed. The text is the event's own — its file is what the composer edits,
- * and a save is what puts the two back together — so the document is keyed by the event, and
- * the same event held by two views of the connection is one text. The schema is not edited
- * here: it lives in the schema tab beside this one, and this editor reads it to say what the
- * payload already breaks while the body is being written. The body it asks for is one button
- * away, under the same protection every generation of the app walks. What is written inside
- * leads the rail of the editor, ahead of how the payload is read and the tools of the text.
+ * and a save is what puts the two back together — so the document is keyed by the connection and
+ * its event: the same event held by two views of the connection is one text, and another
+ * connection composing it has its own. The schema is not edited here: it lives in the schema tab
+ * beside this one, and this editor reads it to say what the payload already breaks while the body
+ * is being written. The body it asks for is one button away, under the same protection every
+ * generation of the app walks. What is written inside leads the rail of the editor, ahead of how
+ * the payload is read and the tools of the text.
  */
 export function ConnectionComposer({
     children,
@@ -54,9 +55,12 @@ export function ConnectionComposer({
     const json = payloadType === 'json';
 
     // The resolver rides the options, so a change of environment reconfigures the editor once.
-    const { payload = '', schema = '' } = event ?? {};
+    const { eventResource = '', payload = '', schema = '' } = event ?? {};
+    // Free text has no resource, before its first key and after it: one document for both.
     const documentKey =
-        event === undefined ? `composer-${connectionId}` : `event-${event.eventResource}`;
+        eventResource === ''
+            ? `composer-${connectionId}`
+            : `event-${connectionId}-${eventResource}`;
     const off = useOffReasons();
     const written = useDraftState(schemaState, schema, documentKey);
 

@@ -1,5 +1,7 @@
 import { shellStore, shownTabId } from '@mandor/shell';
 
+import { requestsStore } from '../requests-store.js';
+
 /** What a tab showing one response example of a request calls itself in the session. */
 export const EXAMPLE_TAB_KIND = 'request-example';
 
@@ -24,4 +26,13 @@ export function openExample(
     }
 
     shell.openTab(shell.activeGroupId, tab, { preview });
+}
+
+/**
+ * Opens an example that was just made, kept. Whatever the window still held under its name, a
+ * draft or an answer, is of a deleted one that had it.
+ */
+export function openNewExample(resource: string): void {
+    requestsStore.getState().forget(resource);
+    openExample(resource, { beside: false, preview: false });
 }

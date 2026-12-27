@@ -1,11 +1,10 @@
-import { resolvePreferenceValues, THEME_IDS } from '@mandor/schema';
+import { resolvePreferenceValues } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import {
     appearanceSourceOf,
     resolveTheme,
     themeChoiceOf,
-    themeFamily,
     type ThemeChoice,
 } from '../../src/theme/resolve-theme.js';
 
@@ -27,10 +26,6 @@ describe('the theme the window is drawn in', () => {
 
         expect(resolveTheme(manual, false)).toBe('dark');
         expect(resolveTheme(manual, true)).toBe('dark');
-    });
-
-    it('puts every theme of the catalogue in one of the two colour schemes', () => {
-        expect(THEME_IDS.map((id) => themeFamily(id))).toEqual(['light', 'light', 'dark', 'dark']);
     });
 });
 

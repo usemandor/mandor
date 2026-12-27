@@ -1,5 +1,6 @@
 import { ItemBody, ItemKind, ItemMark } from '@mandor/collections';
 import type { IconComponent } from '@mandor/icons';
+import { useFailureToast } from '@mandor/shell';
 import { Card } from '@mandor/ui';
 
 import type { MessageKind } from '../../composer/composed-kind.js';
@@ -42,12 +43,14 @@ type MessageKindDeclarationProps = {
  * takes it does it fall through to a tab of its own.
  */
 function MessageKindDeclaration({ glyph: Glyph, kind, newLabel }: MessageKindDeclarationProps) {
+    const notifyFailure = useFailureToast();
+
     return (
         <ItemKind
             component={Glyph}
             kind={kind}
             newLabel={newLabel}
-            open={(resource) => openEventInComposer(kind, resource)}
+            open={(resource) => openEventInComposer(kind, resource, notifyFailure)}
             release={(resource) => {
                 messagesStore.getState().forget(resource);
             }}

@@ -22,6 +22,7 @@ describe('the parts of a handshake', () => {
     it('names every template by key: the url, each header, each side of each param', () => {
         expect(templatesOf(TEMPLATE)).toEqual({
             url: 'wss://echo.example/socket',
+            'headerName:X-Mine': 'X-Mine',
             'header:X-Mine': '{{a}}',
             'param:0:key': 'page',
             'param:0:value': '{{p}}',
@@ -37,6 +38,17 @@ describe('the parts of a handshake', () => {
 
         expect(handshakeHeaders(values)).toEqual({ 'X-Mine': '1' });
         expect(handshakeParams(values, TEMPLATE)).toEqual([['page', '2']]);
+    });
+
+    it('takes the name of a header as it resolved, the last one winning a repeated name', () => {
+        const values = {
+            'headerName:X-{{a}}': 'X-Same',
+            'header:X-{{a}}': 'first',
+            'headerName:X-{{b}}': 'X-Same',
+            'header:X-{{b}}': 'second',
+        };
+
+        expect(handshakeHeaders(values)).toEqual({ 'X-Same': 'second' });
     });
 
     it('lets a header the template wrote win over the auth, in any case', () => {

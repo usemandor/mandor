@@ -6,9 +6,9 @@ import { connectionsStore } from '../connections-store.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /**
- * Persists a rename the store already applied optimistically. A refusal restores the previous
- * connection as-is and lands the code on it; the interface translates the code, never the
- * raw message.
+ * Persists a rename the store already applied optimistically. A refusal puts the previous name
+ * back, over whatever else was written since, and lands the code on the connection; the interface
+ * translates the code, never the raw message.
  */
 export async function renameConnection(
     scope: WorkspaceScope,
@@ -27,6 +27,11 @@ export async function renameConnection(
 
     const store = connectionsStore.getState();
 
-    store.upsertConnection(connection);
+    const now = store.connections.find(({ id }) => id === connection.id);
+
+    if (now?.name === name) {
+        store.upsertConnection({ ...now, name: connection.name });
+    }
+
     store.setConnectionError(connection.id, result.error.code);
 }

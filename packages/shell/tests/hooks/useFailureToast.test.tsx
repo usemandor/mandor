@@ -42,6 +42,41 @@ describe('the toast of a failure', () => {
         expect(told).toEqual([{ title: FS_READ, tone: 'error' }]);
     });
 
+    it('adds what the other side said under the words of the code', () => {
+        const told: ToastRequest[] = [];
+
+        function Window({ children }: PropsWithChildren) {
+            return (
+                <MessagesProvider preferences={{ language: 'es' }}>
+                    <TooltipProvider>
+                        <ToastProvider
+                            messages={{
+                                close: 'Cerrar aviso',
+                                label: 'Notice',
+                                region: 'Notices',
+                            }}
+                            onNotify={(request) => {
+                                told.push(request);
+                            }}
+                        >
+                            {children}
+                        </ToastProvider>
+                    </TooltipProvider>
+                </MessagesProvider>
+            );
+        }
+
+        const { result } = renderHook(() => useFailureToast(), { wrapper: Window });
+
+        act(() => {
+            result.current('fs-read', 'HTTP 400: invalid_client');
+        });
+
+        expect(told).toEqual([
+            { title: FS_READ, detail: 'HTTP 400: invalid_client', tone: 'error' },
+        ]);
+    });
+
     it('stays the same function from one drawing to the next', () => {
         function Window({ children }: PropsWithChildren) {
             return (

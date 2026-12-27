@@ -1,6 +1,7 @@
+import { useMessages } from '@mandor/i18n';
 import { fireAndForget, useTab } from '@mandor/shell';
 import type { RequestExample } from '@mandor/schema';
-import { useState } from 'react';
+import { EmptyState, useRemembered } from '@mandor/ui';
 
 import type { ExampleComparison } from '../../lib/compare/compare-example.js';
 import { sendExampleWithoutScripts } from '../../lib/send-example.js';
@@ -59,7 +60,7 @@ type ComparedProps = Omit<ExampleDiffProps, 'comparison' | 'entry'> & {
 };
 
 function Compared({ comparison, example, onAccept }: ComparedProps) {
-    const [wrap, setWrap] = useState(true);
+    const [wrap, setWrap] = useRemembered('example-wrap', true);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-diff">
@@ -71,7 +72,26 @@ function Compared({ comparison, example, onAccept }: ComparedProps) {
                 wrap={wrap}
             />
             <ExampleDiffFacts facts={comparison.facts} />
-            <ExampleDiffEditor comparison={comparison} example={example} wrap={wrap} />
+            <ComparedBody comparison={comparison} example={example} wrap={wrap} />
         </div>
     );
+}
+
+type ComparedBodyProps = Pick<ComparedProps, 'comparison' | 'example'> & { wrap: boolean };
+
+/** The two bodies line by line, or that the one that came was not read. */
+function ComparedBody({ comparison, example, wrap }: ComparedBodyProps) {
+    const labels = useMessages('requests');
+
+    if (comparison.unread) {
+        return (
+            <EmptyState
+                description={labels('exampleBodyUncheckedHint')}
+                icon="info"
+                title={labels('exampleBodyUnchecked')}
+            />
+        );
+    }
+
+    return <ExampleDiffEditor comparison={comparison} example={example} wrap={wrap} />;
 }

@@ -53,6 +53,10 @@ export async function saveLooseRequest({
     });
 
     if (!written.ok) {
+        // An item with nothing in it would stay in the collection, and a retry would make another.
+        await bridge.collections.delete({ workspaceId, path: made.value });
+        await loadCollection(workspaceId);
+
         return written;
     }
 

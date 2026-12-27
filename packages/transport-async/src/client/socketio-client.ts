@@ -1,10 +1,11 @@
 import { namespacedUrl } from '../url/namespaced-url.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { socketFailureReasonOf } from './socket-failure-reason.js';
+import { emittedArguments } from './socketio-payload.js';
 import { SocketIoSendError } from './socketio-send-error.js';
 import type { AsyncClientEvents, AsyncClientSend } from './async-client.js';
 import { dialSocketIo, type DialedSocket, type SocketIoDialOptions } from './socketio-dial.js';
-import { argumentsOf, messageOf } from './socketio-message.js';
+import { argumentsOf, arrivedSizeOf, messageOf } from './socketio-message.js';
 import { WsClientError } from './ws-client-error.js';
 import type { WsClientState } from './ws-client-state.js';
 import type { WsMessage } from './ws-message.js';
@@ -68,7 +69,9 @@ export class SocketIoClient {
         // Every named event the server sends enters the same report; the reserved ones do not
         // pass through here — they have their own listeners above.
         socket.onAny((event: string, ...raw: unknown[]) => {
-            this.report({ ...messageOf(argumentsOf(raw)), event });
+            const args = argumentsOf(raw);
+
+            this.report({ ...messageOf(args), event }, args);
         });
 
         socket.connect();
@@ -85,18 +88,18 @@ export class SocketIoClient {
             throw new SocketIoSendError();
         }
 
-        const payload = payloadOf(data, send);
+        const args = emittedArguments(data, send);
 
         if (send.ack === undefined) {
-            this.socket.emit(send.event, payload);
+            this.socket.emit(send.event, ...args);
 
             return;
         }
 
         const { id } = send.ack;
 
-        this.socket.emit(send.event, payload, (...reply: unknown[]) => {
-            this.report({ ...messageOf(reply), event: send.event, replyTo: id });
+        this.socket.emit(send.event, ...args, (...reply: unknown[]) => {
+            this.report({ ...messageOf(reply), event: send.event, replyTo: id }, reply);
         });
     }
 
@@ -186,9 +189,9 @@ export class SocketIoClient {
      * the way a websocket ends on a frame that big, whatever carried it. Polling has no frames to
      * stop it, and without this it would take any size.
      */
-    private report(message: WsMessage): void {
+    private report(message: WsMessage, args: unknown[]): void {
         const limit = this.options.maximumPayloadBytes;
-        const size = Buffer.byteLength(message.data);
+        const size = arrivedSizeOf(message, args);
 
         if (limit === undefined || size <= limit) {
             this.events.onMessage(message);
@@ -233,24 +236,6 @@ export class SocketIoClient {
         this.events.onError(error);
         this.setState('closed');
         this.events.onClose(HANGUP_CLOSE_CODE, '');
-    }
-}
-
-/**
- * What an emission puts on the wire. The window hands over text; when it was written as JSON
- * the server expects the value that text spells, as any other Socket.IO client sends it, and
- * not the string that spells it. Text that does not read as JSON leaves as the text it is:
- * nothing blocks the person, and a broken payload is a legitimate thing to send.
- */
-function payloadOf(data: string, send: AsyncClientSend): unknown {
-    if (send.json !== true) {
-        return data;
-    }
-
-    try {
-        return JSON.parse(data);
-    } catch {
-        return data;
     }
 }
 

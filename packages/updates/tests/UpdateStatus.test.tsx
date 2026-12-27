@@ -1,4 +1,4 @@
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -70,6 +70,16 @@ describe('the update in the status line', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Get it' }));
 
         expect(openPage).toHaveBeenCalledTimes(1);
+    });
+
+    it('says it when the page to take a version from cannot be opened', async () => {
+        vi.spyOn(bridge.update, 'openPage').mockResolvedValue(failure('unknown', 'no handler'));
+
+        setUpdateState({ phase: 'available', next: NEXT, support: 'manual-only' });
+        draw();
+        fireEvent.click(screen.getByRole('button', { name: 'Get it' }));
+
+        expect(await screen.findByText('Mandor could not complete the operation.')).toBeVisible();
     });
 
     it('restarts the app to install a version that is ready', () => {

@@ -60,6 +60,7 @@ describe('the timeline of the connection panel', () => {
             .spyOn(asyncBridge.export, 'jsonl')
             .mockImplementation(() => Promise.resolve(success({ path: '/tmp/run.jsonl' })));
 
+        activityStore.getState().appendActivity(RESOURCE, [ENTRY]);
         draw();
 
         fireEvent.click(screen.getByRole('button', { name: 'Exportar' }));

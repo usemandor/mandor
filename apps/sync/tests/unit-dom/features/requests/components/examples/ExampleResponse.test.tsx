@@ -10,7 +10,7 @@ import {
     type ExampleComparison,
 } from '../../../../../../src/renderer/features/requests/lib/compare/compare-example.js';
 import { AppProviders } from '../../../../support/app-providers.js';
-import { httpResponseWith, textBody } from '../../../../support/http-response.js';
+import { httpResponseWith, STORED_BODY, textBody } from '../../../../support/http-response.js';
 
 afterEach(cleanup);
 
@@ -173,6 +173,27 @@ describe('the answer an example promises', () => {
         draw(EXAMPLE, undefined, '{"properties": {"id": {"type": "string"}}}');
 
         expect((await editorAt(0)).marks()).toEqual([expect.stringMatching(/^must be string/u)]);
+    });
+
+    it('fills neither Schema nor Differences for a body that was not checked', () => {
+        const schema = '{"type": "object"}';
+        const response = httpResponseWith({ body: STORED_BODY, status: 201 });
+
+        render(
+            <Harness
+                comparison={compareExample(EXAMPLE, response, schema)}
+                example={EXAMPLE}
+                onChange={vi.fn()}
+                schema={schema}
+            />,
+            { wrapper: AppProviders },
+        );
+
+        for (const name of [/^Schema/u, /^Differences/u]) {
+            expect(
+                screen.getByRole('tab', { name }).querySelector('[data-part="tabs-filled"]'),
+            ).toBeNull();
+        }
     });
 
     it('marks the Schema tab with a dot when the last answer broke a rule under it', () => {

@@ -91,6 +91,27 @@ describe('the lines of a request about its examples', () => {
         });
     });
 
+    it('keeps with the response the query it was sent with', async () => {
+        const writeItem = vi
+            .spyOn(window.mandor.collections, 'writeItem')
+            .mockResolvedValue(success({}));
+        const query = [{ enabled: true, key: 'page', value: '2' }];
+
+        requestsStore.getState().beginSend(ITEM, 's1');
+        requestsStore
+            .getState()
+            .finishSend(ITEM, 's1', { query, response: httpResponseWith(), state: 'done' });
+        menuOf(REQUEST_NODE);
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Save response as example' }));
+
+        await waitFor(() => {
+            expect(writeItem).toHaveBeenCalledOnce();
+        });
+        expect(writeItem.mock.calls[0]?.[0]).toMatchObject({
+            fields: { examples: [{ request: { query } }] },
+        });
+    });
+
     it('draws nothing in the menu of another kind of item', () => {
         menuOf(MESSAGE_NODE);
 

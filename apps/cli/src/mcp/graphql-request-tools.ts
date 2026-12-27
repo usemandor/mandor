@@ -24,6 +24,7 @@ import { jsonResult } from './tool-result.js';
 const GRAPHQL_FIELDS = {
     ...SENDABLE_FIELDS,
     graphql: graphqlBlockSchema
+        .strict()
         .optional()
         .describe(
             '{query, variables, operationName?}: variables is JSON text, operationName picks the operation to run when the query holds several. An update sends it whole.',
@@ -35,13 +36,13 @@ const GRAPHQL_FIELDS = {
         ),
 };
 
-const CREATE_INPUT = z.object({
+const CREATE_INPUT = z.strictObject({
     parent: CREATE_PARENT,
     name: z.string(),
     ...GRAPHQL_FIELDS,
 });
 
-const UPDATE_INPUT = z.object({
+const UPDATE_INPUT = z.strictObject({
     ...UPDATE_TARGET,
     name: z.string().optional(),
     ...GRAPHQL_FIELDS,

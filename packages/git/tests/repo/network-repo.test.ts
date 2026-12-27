@@ -7,6 +7,7 @@ import { GitError } from '../../src/git/git-error.js';
 import { run } from '../../src/git/run.js';
 import { aheadBehind } from '../../src/repo/ahead-behind.js';
 import { cloneRepo } from '../../src/repo/clone-repo.js';
+import { commitAll } from '../../src/repo/commit-all.js';
 import { fastForward } from '../../src/repo/fast-forward.js';
 import { fetchRemote } from '../../src/repo/fetch-remote.js';
 import { initRepo } from '../../src/repo/init-repo.js';
@@ -151,6 +152,22 @@ describe('moving forward to what the origin has', () => {
 
         expect(await fastForward(other)).toEqual(['a b.yaml']);
         expect(await readFile(join(other, 'a b.yaml'), 'utf8')).toBe('a: 1\n');
+    });
+
+    /** The old path has to be named too: what reads the list learns the file is gone. */
+    it('names both paths of a file the origin moved', async () => {
+        repo = await published();
+        await commitFile(repo.root, 'old.yaml', 'a: 1\n', 'add old.yaml');
+        await pushBranch(repo.root, { url: urlOf(repo) });
+
+        const other = await cloneOf(repo, 'other');
+
+        await run(['mv', 'old.yaml', 'new.yaml'], repo.root);
+        await commitAll(repo.root, 'move old.yaml');
+        await pushBranch(repo.root, { url: urlOf(repo) });
+        await fetchRemote(other, { url: urlOf(repo) });
+
+        expect(await fastForward(other)).toEqual(['new.yaml', 'old.yaml']);
     });
 
     it('refuses when the two sides have gone apart, and touches nothing', async () => {

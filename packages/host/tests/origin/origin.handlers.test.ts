@@ -1,3 +1,4 @@
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { CHANNELS, type OpenedOrigin, type Result } from '@mandor/ipc';
@@ -99,6 +100,25 @@ describe('switching the origin from the renderer', () => {
                 ],
             },
         });
+        expect(activeOriginRoot()).toBe(fixture.localRoot);
+    });
+
+    /** Main follows an origin before it reads it: asking for the one before puts it back. */
+    it('goes back to the origin before when the new one fails once it is followed', async () => {
+        const team = { ...teamOrigin(), url: 'https://127.0.0.1:9/org/team.git' };
+
+        await localRepo(team.root);
+        // The records of the clashes are asked for once main follows: a file in the place of
+        // their folder is what that question cannot read.
+        await mkdir(join(team.root, '.mandor'), { recursive: true });
+        await writeFile(join(team.root, '.mandor', 'conflicts'), '', 'utf8');
+        await rememberOrigin(fixture.userData, team);
+        await expect(switchTo({ id: 'local' })).resolves.toMatchObject({ ok: true });
+
+        await expect(switchTo({ id: 'team' })).resolves.toMatchObject({ ok: false });
+        expect(activeOriginRoot()).toBe(team.root);
+
+        await expect(switchTo({ id: 'local' })).resolves.toMatchObject({ ok: true });
         expect(activeOriginRoot()).toBe(fixture.localRoot);
     });
 

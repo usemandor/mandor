@@ -73,17 +73,21 @@ function leafFrom(data: LeafData, tabs: ReadonlyMap<string, Tab>): GridLeaf {
 /**
  * The pixels the view measured, said as shares of the axis.
  *
- * The last share is what the others left over, so the tree that comes back adds up to the whole
- * however the rounding fell. A view that has not been on screen yet measured nothing, and an
- * axis nobody has moved a separator on is shared out evenly.
+ * The widest group takes what the rounding left over, so the tree that comes back adds up to the
+ * whole, and no group rounds down to nothing: the session accepts only positive shares. A view
+ * that has not been on screen yet measured nothing, and an axis nobody has moved a separator on
+ * is shared out evenly.
  */
 function sharesOf(sizes: number[]): number[] {
     const total = sizes.reduce((sum, size) => sum + size, 0);
     const even = WHOLE / sizes.length;
-    const shares = sizes.map((size) => Math.round(total > 0 ? (size / total) * WHOLE : even));
-    const rest = shares.slice(0, -1);
+    const shares = sizes.map((size) =>
+        Math.max(1, Math.round(total > 0 ? (size / total) * WHOLE : even)),
+    );
+    const widest = shares.indexOf(Math.max(...shares));
+    const spare = WHOLE - shares.reduce((sum, share) => sum + share, 0);
 
-    return [...rest, WHOLE - rest.reduce((sum, share) => sum + share, 0)];
+    return shares.map((share, at) => (at === widest ? share + spare : share));
 }
 
 /** The axis a split takes inside another: the one across it. */

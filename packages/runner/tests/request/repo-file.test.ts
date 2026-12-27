@@ -87,3 +87,16 @@ describe('reading a file the request names', () => {
         await expect(readRepoFile(root, 'fixtures/none.bin')).rejects.toBeInstanceOf(RepoFileError);
     });
 });
+
+describe('the refusal of a file', () => {
+    it.each([
+        ['is not there', 'fixtures/none.bin', 'none.bin'],
+        ['climbs out of the repo', '../outside/secret.txt', 'secret.txt'],
+        ['is written with backslashes', 'fixtures\\sub\\none.bin', 'none.bin'],
+    ])('names the file that %s, and never where it is', async (_why, path, name) => {
+        const refusal = await readRepoFile(root, path).catch((error: unknown) => String(error));
+
+        expect(refusal).toContain(`: ${name}`);
+        expect(refusal).not.toMatch(/fixtures|[\\/]/);
+    });
+});

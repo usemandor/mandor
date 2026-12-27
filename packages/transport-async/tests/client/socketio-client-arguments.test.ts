@@ -82,6 +82,36 @@ describe('the arguments an event of a Socket.IO server arrives with', () => {
         client.dispose();
     });
 
+    /** The list of numbers a JSON would make of the bytes is several times their size. */
+    it('takes a file inside an object for its own size, not for how it would be written', async () => {
+        server = await startSocketIoServer();
+        const { client, seen } = await openedSocketIoClient(
+            watchSocketIoClient(server.url, {
+                engineTransport: 'websocket-only',
+                maximumPayloadBytes: 1_024,
+            }),
+        );
+
+        server.broadcast('small', { file: Buffer.alloc(600, 200) });
+
+        await waitFor(() => {
+            expect(seen.messages).toHaveLength(1);
+        });
+        expect(seen.messages[0]).toEqual({
+            kind: 'text',
+            data: '{"file":"[binary · 600 bytes]"}',
+            event: 'small',
+        });
+
+        server.broadcast('big', { file: Buffer.alloc(4_096, 200) });
+
+        await waitFor(() => {
+            expect(seen.states.at(-1)).toBe('closed');
+        });
+        expect(seen.messages).toHaveLength(1);
+        client.dispose();
+    });
+
     /** The callback at the end is the server asking for an answer: it is not data of the event. */
     it('leaves the callback the server asks an answer with out of the arguments', async () => {
         const { client, seen } = await listening();

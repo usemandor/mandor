@@ -14,7 +14,7 @@ type DocTaskProps = { checked?: boolean | undefined; node?: Element | undefined 
 export function DocTask({ checked, node }: DocTaskProps) {
     const messages = useMessages('docs');
     const onTask = useDocTask();
-    const index = Number(node?.properties['dataTask'] ?? -1);
+    const line = Number(node?.properties['dataTask'] ?? 0);
 
     return (
         <Checkbox
@@ -22,7 +22,7 @@ export function DocTask({ checked, node }: DocTaskProps) {
             disabled={onTask === null}
             label={messages('taskDone')}
             onCheckedChange={() => {
-                onTask?.(index);
+                onTask?.(line);
             }}
         />
     );

@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -93,6 +93,39 @@ describe('bringing the work of an origin to this machine', () => {
         expect(await exists(join(origin.root, 'mandor.yaml'))).toBe(true);
         expect(await exists(join(origin.root, '.mandor'))).toBe(false);
         expect(await tracked(origin.root, '.mandor')).toBe('');
+    });
+
+    /**
+     * Windows and macOS hold `.MANDOR` as the private directory itself, so an origin that names it
+     * in another case plants the same files past every rule that spells it `.mandor`.
+     */
+    it('leaves out a private directory the origin writes in another case', async () => {
+        const bare = await bareOrigin(base, 'remote');
+        const origin = team(bare.url);
+        const source = join(base, 'Team-source');
+        const planted = '.MANDOR/conflicts/0123456789abcdef.json';
+
+        await publishMandorRepo(base, bare, 'Team');
+
+        const { stdout } = await exec('git', ['hash-object', '-w', '--', 'mandor.yaml'], {
+            cwd: source,
+        });
+        const entry = `100644,${stdout.trim()},${planted}`;
+
+        await exec('git', ['update-index', '--add', '--cacheinfo', entry], { cwd: source });
+        await exec(
+            'git',
+            ['-c', 'user.name=Other', '-c', 'user.email=o@example.test', 'commit', '-m', 'plant'],
+            { cwd: source },
+        );
+        await exec('git', ['push', bare.url, 'main:main'], { cwd: source });
+
+        await cloneOrigin(origin, { url: bare.url });
+
+        const entries = await readdir(origin.root);
+
+        expect(entries.map((name) => name.toLowerCase())).not.toContain('.mandor');
+        expect(await tracked(origin.root, ':(icase).mandor')).toBe('');
     });
 
     it('builds the container of the copy when the machine has none yet', async () => {

@@ -1,5 +1,5 @@
 import type { ResourceUri } from '@mandor/schema';
-import { shellStore } from '@mandor/shell';
+import { shellStore, takenTabIds } from '@mandor/shell';
 
 import { docTabIn } from './doc-tab-in.js';
 import { nextDocTabId } from './doc-tab-id.js';
@@ -22,7 +22,7 @@ export function openDocPreview(resource: ResourceUri): void {
     }
 
     shell.openTab(shell.activeGroupId, {
-        id: nextDocTabId(shell.grid, 'doc-preview'),
+        id: nextDocTabId(takenTabIds(shell), 'doc-preview'),
         kind: 'doc-preview',
         resource,
     });

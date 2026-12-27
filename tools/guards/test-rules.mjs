@@ -5,29 +5,37 @@
  * The testing skill says every one of them in prose; a gate reads it on every push.
  */
 
+import { clockWaitLines } from './clock-waits.mjs';
+
 const FOCUSED = /\b(?:describe|it|suite|test)\.only\(/u;
 const SKIPPED =
     /\b(?:describe|it|suite|test)\.(?:fails|fixme|runIf|skip|skipIf|todo)\(|\bx(?:describe|it)\(/u;
-const SLEPT = /\bwaitForTimeout\(|\bsetTimeout\(\s*\w+\s*,\s*[1-9]/u;
+const PAUSED = /\bwaitForTimeout\(/u;
 const BRIDGE_MOCK = /\bvi\.(?:doMock|mock)\(\s*['"][^'"]*(?:bridge|@mandor\/ipc)/u;
 const SHAPED = /^\s*(?:describe|it|test)(?:\.\w+)*\(/mu;
 const RUNTIME_EXPECT = /\bexpect(?:\.\w+)*\(/u;
 
+/** The lines of a file, from zero, that the pattern is written on. */
+function linesWith(pattern) {
+    return (file) =>
+        file.text.split('\n').flatMap((line, index) => (pattern.test(line) ? [index] : []));
+}
+
 const LINE_RULES = [
     {
-        pattern: FOCUSED,
+        found: linesWith(FOCUSED),
         policy: null,
         says: 'runs alone: every other test of its run is left out, and the run is still green.',
     },
     {
-        pattern: SKIPPED,
+        found: linesWith(SKIPPED),
         policy: 'skip-policy',
         says:
             'is left out of the run with no reason written, and a test that never runs passes for good. ' +
             'Write why on the line above: `// skip-policy: <reason>`.',
     },
     {
-        pattern: SLEPT,
+        found: (file) => [...linesWith(PAUSED)(file), ...clockWaitLines(file)],
         policy: 'timing-policy',
         says:
             'waits by the clock: slow where the machine is fast, flaky where it is slow. Wait for the ' +
@@ -58,12 +66,11 @@ function excused(lines, index, policy) {
 function lineProblems(file) {
     const lines = file.text.split('\n');
 
-    return lines.flatMap((line, index) =>
-        LINE_RULES.filter(
-            (rule) =>
-                rule.pattern.test(line) &&
-                (rule.policy === null || !excused(lines, index, rule.policy)),
-        ).map((rule) => `${file.path}:${String(index + 1)}: ${rule.says}`),
+    return LINE_RULES.flatMap((rule) =>
+        rule
+            .found(file)
+            .filter((index) => rule.policy === null || !excused(lines, index, rule.policy))
+            .map((index) => `${file.path}:${String(index + 1)}: ${rule.says}`),
     );
 }
 

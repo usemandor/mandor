@@ -96,6 +96,14 @@ function strippedOf(previous: SyncRequest, to: URL): RedirectedRequest['stripped
         .filter((lowered) => dropped.includes(lowered) || guarded.includes(lowered));
 }
 
+/**
+ * The headers the next origin does not get: the stripped ones and, leaving the origin, a `Host`
+ * written by hand, which names the server left behind. It is no credential, so it is not named.
+ */
+function leftBehind(previous: SyncRequest, to: URL, stripped: readonly string[]): string[] {
+    return to.origin === new URL(previous.url).origin ? [...stripped] : [...stripped, 'host'];
+}
+
 /** The method, body and headers the status sends: a rewritten method leaves without the body. */
 function afterStatus(
     request: SyncRequest,
@@ -140,9 +148,9 @@ export function heldByGuard(previous: SyncRequest, status: number, location: str
  * becomes a request). A drop from `https:` to `http:` is followed, as curl, Postman, Bruno and
  * Insomnia follow it, and is a change of origin like any other. Leaving the origin strips the
  * credential headers — `Authorization` stays when the request keeps it — and names them, so the
- * response can show what was not sent. 303 and the classic 301/302 of a POST turn into a bodyless
- * GET — unless the request keeps its method — and the body headers leave with the body; 307 and
- * 308 keep everything.
+ * response can show what was not sent; a `Host` written by hand leaves too, unnamed. 303 and the
+ * classic 301/302 of a POST turn into a bodyless GET — unless the request keeps its method — and
+ * the body headers leave with the body; 307 and 308 keep everything.
  */
 export function redirectedRequest(
     previous: SyncRequest,
@@ -152,7 +160,10 @@ export function redirectedRequest(
     const to = targetOf(previous, location);
     const strippedHeaders = strippedOf(previous, to);
     const { method, body, headers } = afterStatus(
-        { ...previous, headers: withoutHeaders(previous.headers, strippedHeaders) },
+        {
+            ...previous,
+            headers: withoutHeaders(previous.headers, leftBehind(previous, to, strippedHeaders)),
+        },
         status,
     );
 

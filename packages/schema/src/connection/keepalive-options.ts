@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CONNECTION_MAXIMA } from './connection-maxima.js';
+
 /**
  * Whether a connection proves it is still alive while nothing is being said. Every field stands
  * alone: a file may name one and not the others, and what is absent is the default. A pong that
@@ -17,8 +19,13 @@ export type KeepaliveOptions = {
 
 export const keepaliveOptionsSchema = z.object({
     enabled: z.boolean().optional(),
-    intervalMs: z.number().int().min(1).max(86_400_000).optional(),
-    pongTimeoutMs: z.number().int().min(1).max(3_600_000).optional(),
+    intervalMs: z.number().int().min(1).max(CONNECTION_MAXIMA.keepalive.intervalMs).optional(),
+    pongTimeoutMs: z
+        .number()
+        .int()
+        .min(1)
+        .max(CONNECTION_MAXIMA.keepalive.pongTimeoutMs)
+        .optional(),
 });
 
 /**

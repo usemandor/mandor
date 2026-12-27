@@ -40,8 +40,7 @@ describe('one message of the timeline', () => {
         draw({ data: 'first line\nsecond line', event: 'chat:message' });
 
         expect(preview()).toHaveClass('truncate', 'text-text-primary');
-        expect(preview()).toHaveTextContent(/^first line/u);
-        expect(preview().textContent).not.toContain('second');
+        expect(preview().textContent).toBe('first line second line');
         expect(screen.queryByText('chat:message')).toBeNull();
     });
 

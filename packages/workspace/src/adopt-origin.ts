@@ -12,6 +12,17 @@ export async function adoptOrigin(originId: string, opened: OpenedOrigin): Promi
     workspacesStore.getState().setWorkspaces(opened.workspaces);
     await shellStore.getState().loadSession(originId);
     activateWorkspace(opened.workspaces);
+    forgetGone(opened.workspaces);
+}
+
+/** The session may have set tabs aside for a workspace that is no longer on disk. */
+function forgetGone(workspaces: readonly ListedWorkspace[]): void {
+    const { forgetWorkspace, parked } = shellStore.getState();
+    const known = new Set(workspaces.map(({ id }) => id));
+
+    for (const id of Object.keys(parked).filter((each) => !known.has(each))) {
+        forgetWorkspace(id);
+    }
 }
 
 /** The session may name a workspace that is no longer on disk, or none at all. */

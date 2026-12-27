@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe('taking out what the question was answered yes to (removeDoomedRows)', () => {
-    it('hands the examples of one item to the app once, and leaves their tabs pointing at nothing', async () => {
+    it('hands the examples of one item to the app once', async () => {
         const spies = exampleSpies();
 
         undo = declareRequestWithExamples(spies);
@@ -46,7 +46,18 @@ describe('taking out what the question was answered yes to (removeDoomedRows)', 
 
         expect(spies.remove).toHaveBeenCalledTimes(1);
         expect(spies.remove).toHaveBeenCalledWith([EXAMPLE_CREADO, EXAMPLE_ROTO]);
-        expect(shellStore.getState().resources[EXAMPLE_CREADO]?.missing).toBe(true);
+    });
+
+    /** Only the app knows whether its write went in: what it did not take out keeps its tab. */
+    it('leaves the tab of an example to the app, which may have been refused the write', async () => {
+        undo = declareRequestWithExamples(exampleSpies());
+        shellStore
+            .getState()
+            .openTab(ROOT_GROUP_ID, { id: 'one', kind: 'example', resource: EXAMPLE_ROTO });
+
+        await removeDoomedRows('events', splitDeleting(WITH_EXAMPLES, ['acceso/login:Roto']));
+
+        expect(shellStore.getState().resources[EXAMPLE_ROTO]?.missing).toBe(false);
     });
 
     it('reads the tree again after the examples, even when no node was deleted', async () => {

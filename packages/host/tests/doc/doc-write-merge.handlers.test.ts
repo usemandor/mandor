@@ -18,10 +18,12 @@ import { flushAllCommits } from '../../src/repo/commit-scheduler.js';
 import { forgetTexts } from '../../src/repo/known-texts.js';
 import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 import { copiedRepo } from '../support/copied-repo.js';
+import { pulled } from '../support/pulled.js';
 
 const WORKSPACE = { workspaceId: 'api-de-pagos' };
 const DOC = 'notas.md';
 const BASE = 'uno\ndos\ntres\ncuatro\ncinco\nseis\nsiete\n';
+const PATH = `workspaces/${WORKSPACE.workspaceId}/docs/${DOC}`;
 
 let ipc: IpcSpy;
 let dispose: () => void;
@@ -98,5 +100,31 @@ describe('writing a doc the window read before the file changed', () => {
 
         expect(await readDoc(root, WORKSPACE.workspaceId, DOC)).toBe(BASE.replace('uno', 'UNO'));
         expect((await listConflicts(root)).conflicts).toEqual([]);
+    });
+});
+
+describe('writing a doc the origin changed after the window read it', () => {
+    it('keeps the line the origin brought and the line the window edited', async () => {
+        await read();
+        await pulled(root, PATH, BASE.replace('uno', 'ONE'));
+
+        await write(BASE.replace('siete', 'SIETE'));
+
+        expect(await readDoc(root, WORKSPACE.workspaceId, DOC)).toBe(
+            BASE.replace('uno', 'ONE').replace('siete', 'SIETE'),
+        );
+    });
+
+    it('keeps both when the window renamed the doc before reading it again', async () => {
+        await read();
+        await pulled(root, PATH, BASE.replace('uno', 'ONE'));
+        await ipc.call(CHANNELS.docRename, { ...WORKSPACE, name: DOC, title: 'Otro' });
+
+        await write(BASE.replace('siete', 'SIETE'));
+
+        const written = await readDoc(root, WORKSPACE.workspaceId, DOC);
+
+        expect(written).toContain('ONE');
+        expect(written).toContain('SIETE');
     });
 });

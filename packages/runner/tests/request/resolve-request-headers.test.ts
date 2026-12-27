@@ -94,6 +94,18 @@ describe('a request sends the headers of its folders', () => {
         ]);
     });
 
+    /** Over HTTP/2 two `Cookie` lines reach the server joined with a comma. */
+    it('sends every Cookie row in one header, joined the way cookies are', async () => {
+        const { headers: sent } = await resolved(null, {
+            headers: [line('Cookie', 'a=1'), line('X-Other', 'x'), line('cookie', 'b=2')],
+        });
+
+        expect(sent).toEqual([
+            ['X-Other', 'x'],
+            ['Cookie', 'a=1; b=2'],
+        ]);
+    });
+
     it('sends no inherited header when it is saved nowhere', async () => {
         expect((await resolved(null)).headers).toEqual([]);
     });

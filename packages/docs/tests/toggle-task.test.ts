@@ -4,40 +4,34 @@ import { toggledTask } from '../src/lib/toggle-task.js';
 
 describe('ticking a task of a doc', () => {
     it('ticks a box that was empty and empties one that was ticked', () => {
-        expect(toggledTask('- [ ] Probar\n', 0)).toBe('- [x] Probar\n');
-        expect(toggledTask('- [x] Probar\n', 0)).toBe('- [ ] Probar\n');
-        expect(toggledTask('- [X] Probar\n', 0)).toBe('- [ ] Probar\n');
+        expect(toggledTask('- [ ] Probar\n', 1)).toBe('- [x] Probar\n');
+        expect(toggledTask('- [x] Probar\n', 1)).toBe('- [ ] Probar\n');
+        expect(toggledTask('- [X] Probar\n', 1)).toBe('- [ ] Probar\n');
     });
 
-    /** The page counts the boxes it draws, so the text has to count the same ones. */
-    it('counts the tasks in the order the page draws them', () => {
-        const doc = '- [ ] Uno\n- [ ] Dos\n- [ ] Tres\n';
-
-        expect(toggledTask(doc, 1)).toBe('- [ ] Uno\n- [x] Dos\n- [ ] Tres\n');
-    });
-
-    it('finds tasks under any bullet, in a numbered list and in a quote', () => {
+    it('ticks the box of the line asked for, under any bullet, number or quote', () => {
         const doc = '* [ ] Uno\n+ [ ] Dos\n1. [ ] Tres\n2) [ ] Cuatro\n> - [ ] Cinco\n';
 
-        expect(toggledTask(doc, 4)).toBe(
+        expect(toggledTask(doc, 5)).toBe(
             '* [ ] Uno\n+ [ ] Dos\n1. [ ] Tres\n2) [ ] Cuatro\n> - [x] Cinco\n',
         );
-        expect(toggledTask(doc, 3)).toContain('2) [x] Cuatro');
+        expect(toggledTask(doc, 4)).toContain('2) [x] Cuatro');
     });
 
-    /** A list written inside a block of code is code: the page draws no box for it. */
-    it('skips the lines of a fenced block', () => {
-        const doc = '```md\n- [ ] Ejemplo\n```\n\n~~~\n- [ ] Otro\n~~~\n\n- [ ] Real\n';
-
-        expect(toggledTask(doc, 0)).toBe(
-            '```md\n- [ ] Ejemplo\n```\n\n~~~\n- [ ] Otro\n~~~\n\n- [x] Real\n',
+    it('keeps the ends of line the text came with', () => {
+        expect(toggledTask('- [ ] Uno\r\n- [ ] Dos\r- [ ] Tres', 3)).toBe(
+            '- [ ] Uno\r\n- [ ] Dos\r- [x] Tres',
         );
     });
 
-    it('leaves alone a line that only looks like a task, and a task that is not there', () => {
-        const doc = '-[ ] pegado\n- [ ]sin espacio\n- [ ] Uno\n';
+    it('finds the box of an item whose text starts on the line after its bullet', () => {
+        expect(toggledTask('-\n  [ ] Abajo\n', 1)).toBe('-\n  [x] Abajo\n');
+    });
 
-        expect(toggledTask(doc, 0)).toBe('-[ ] pegado\n- [ ]sin espacio\n- [x] Uno\n');
-        expect(toggledTask(doc, 5)).toBe(doc);
+    it('leaves the text alone for a line it does not have', () => {
+        const doc = '- [ ] Uno\n';
+
+        expect(toggledTask(doc, 0)).toBe(doc);
+        expect(toggledTask(doc, 9)).toBe(doc);
     });
 });

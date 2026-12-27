@@ -36,8 +36,9 @@ comandos locales son los del job Linux de `ci.yml`.
 
 `ci.yml` y `qa.yml` corren en el PR y en la cola de fusión. `main` exige dos checks:
 `gate`, que espera a todos los jobs de `ci.yml` (uno saltado por su condición cuenta como
-superado; uno fallido o cancelado lo hace fallar y lo nombra), y `contribution rules`. Se factura
-por minuto y por job: Linux ×1, Windows ×2, macOS ×10.
+superado; cualquier otro resultado lo hace fallar y lo nombra, también el de uno que GitHub nunca
+llegó a correr), y `contribution rules`. Se factura por minuto y por job: Linux ×1, Windows ×2,
+macOS ×10.
 
 El PR corre Linux. La cola, que prueba la fusión exacta antes de que llegue a `main`, corre
 además Windows y macOS, según el alcance. La etiqueta `ci:full` pide en el PR lo mismo que

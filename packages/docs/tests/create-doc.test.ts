@@ -54,6 +54,21 @@ describe('making one doc', () => {
         expect(create).toHaveBeenCalledWith({ workspaceId: 'events', title: 'readme 2' });
     });
 
+    it('opens nothing once the window moved to another workspace', async () => {
+        vi.spyOn(bridge.doc, 'create').mockImplementation(() => {
+            shellStore.setState({ activeWorkspaceId: 'other' });
+
+            return Promise.resolve(success(MINTED));
+        });
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([{ name: MINTED, title: 'notas' }]));
+
+        await createDoc('events', 'notas');
+
+        expect(docsStore.getState().docs).toEqual([{ name: 'readme.md', title: 'readme' }]);
+        expect(selectTabs(shellStore.getState())).toEqual([]);
+        expect(docsStore.getState().renaming).toBeNull();
+    });
+
     /** A refusal is not a doc: nothing opens, and the list stays the one that is on disk. */
     it('says what disk refused and opens nothing', async () => {
         vi.spyOn(bridge.doc, 'create').mockResolvedValue(failure('fs-write', 'no'));

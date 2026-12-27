@@ -1,10 +1,13 @@
 import { examplePartsOf, exampleItemOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { exampleKeys, type RequestExample, type SendableBase } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
+import type { ExampleDraft } from '../examples.slice.js';
 
 import { withSchemaText } from './example-schema.js';
+import { sameDraft } from './same-draft.js';
 import { writeExampleParts } from './write-example-parts.js';
 
 /** The example a key names in a request, or nothing for a request not read or a key it lost. */
@@ -21,12 +24,20 @@ export function exampleAt(
     return index === -1 ? undefined : request.examples[index];
 }
 
+/**
+ * The examples with one in the place of the key's. One the file no longer holds, deleted or
+ * renamed elsewhere, goes back at the end: saving it is asking for it to be kept.
+ */
 function replaced(
     examples: RequestExample[],
     key: string,
     example: RequestExample,
 ): RequestExample[] {
     const index = exampleKeys(examples).indexOf(key);
+
+    if (index === -1) {
+        return [...examples, example];
+    }
 
     return examples.map((each, at) => (at === index ? example : each));
 }
@@ -47,7 +58,7 @@ export function editExample(resource: string, example: RequestExample): void {
     const state = requestsStore.getState();
     const saved = exampleAt(state.requests[item], parts.key);
 
-    if (JSON.stringify(example) === JSON.stringify(saved)) {
+    if (sameDraft(example, saved)) {
         state.clearExampleDraft(resource);
 
         return;
@@ -57,7 +68,7 @@ export function editExample(resource: string, example: RequestExample): void {
 }
 
 /** The example as the window has it: its draft, else what its request was read with. */
-function exampleShown(resource: string): RequestExample | undefined {
+export function exampleShown(resource: string): RequestExample | undefined {
     const state = requestsStore.getState();
     const item = exampleItemOf(resource);
     const parts = examplePartsOf(resource);
@@ -80,10 +91,27 @@ export function editExampleSchema(resource: string, text: string): void {
     }
 }
 
+/** The file holds what was saved: the draft leaves, unless something was typed on it since. */
+function settleDraft(resource: string, written: ExampleDraft): void {
+    const state = requestsStore.getState();
+    const left = state.exampleDrafts[resource];
+
+    if (left === written) {
+        state.clearExampleDraft(resource);
+
+        return;
+    }
+
+    if (left !== undefined) {
+        editExample(resource, left.example);
+    }
+}
+
 /**
  * Puts the draft of the example on its request's file, and only the example: the request's own
- * draft is not carried along. A refusal keeps the draft and answers its code, for whoever saved
- * to tell it as a toast. An example with no draft has nothing to save.
+ * draft is not carried along. The draft stays while the write runs, so what is typed meanwhile is
+ * kept, and leaves once the file holds it. A refusal keeps it and answers its code, for whoever
+ * saved to tell it as a toast. An example with no draft has nothing to save.
  */
 export async function saveExample(resource: string): Promise<ErrorCode | null> {
     const draft = requestsStore.getState().exampleDrafts[resource];
@@ -94,14 +122,14 @@ export async function saveExample(resource: string): Promise<ErrorCode | null> {
         return null;
     }
 
-    requestsStore.getState().clearExampleDraft(resource);
-
     const code = await writeExampleParts(item, (disk) => ({
         examples: replaced(disk.examples, parts.key, draft.example),
     }));
 
-    if (code !== null) {
-        requestsStore.getState().setExampleDraft(resource, draft);
+    if (code === null) {
+        settleDraft(resource, draft);
+        // One that was deleted is back on its request.
+        shellStore.getState().restoreResource(resource);
     }
 
     return code;

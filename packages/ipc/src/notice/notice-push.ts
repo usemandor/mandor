@@ -45,4 +45,7 @@ export const noticePushSchema = z
     })
     .strict() satisfies z.ZodType<NoticePush>;
 
+/** The notice a window says it told the person. */
+export const noticeHeardRequestSchema = z.object({ id: z.number().int().positive() }).strict();
+
 export const noticeListResultSchema = resultSchema(z.array(noticePushSchema));

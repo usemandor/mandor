@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 
 import { cn } from '../../lib/cn.js';
+import { isComposing } from '../../lib/is-composing.js';
 
 type InlineNameInputProps = {
     autoFocus?: boolean;
@@ -52,7 +53,7 @@ export function InlineNameInput({
 
         event.stopPropagation();
 
-        if (action === undefined) {
+        if (action === undefined || isComposing(event)) {
             return;
         }
 

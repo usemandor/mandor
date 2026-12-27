@@ -17,7 +17,7 @@ import {
     type KeyValueTableOptions,
 } from '../../src/components/key-value/useKeyValueTableState.js';
 
-export const FIXTURE: readonly KeyValueLine[] = [
+const FIXTURE: readonly KeyValueLine[] = [
     { disabled: false, id: '0', name: 'start', value: '2024-07-16' },
     { disabled: true, id: '1', name: 'end', value: '2024-08-16' },
     { disabled: false, id: '2', meta: { type: 'number' }, name: 'token', value: '{{token}}' },
@@ -56,8 +56,8 @@ function Holder({ children, onColumns, onLines, options }: HolderProps): ReactNo
             onLines(next);
         },
     });
-    const { autoShown, bulk, managing } = table.context;
-    const said = [autoShown ? 'auto' : '', bulk ? 'bulk' : '', managing ? 'managing' : ''];
+    const { autoShown, bulk } = table.context;
+    const said = [autoShown ? 'auto' : '', bulk ? 'bulk' : ''];
 
     return (
         <KeyValueTableContext.Provider value={table.context}>

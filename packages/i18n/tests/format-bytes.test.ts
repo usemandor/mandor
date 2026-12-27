@@ -15,6 +15,13 @@ describe('a size in the language of the window', () => {
         expect(formatBytes(4_000_000_000, 'en')).toBe('4.0 GB');
     });
 
+    /** Rounding to one decimal can reach a thousand: that is one of the next unit. */
+    it('steps up by the number as it reads once rounded', () => {
+        expect(formatBytes(999_949, 'en')).toBe('999.9 kB');
+        expect(formatBytes(999_950, 'en')).toBe('1.0 MB');
+        expect(formatBytes(999_960_000, 'en')).toBe('1.0 GB');
+    });
+
     it('writes the decimal mark of the language and keeps the unit symbol', () => {
         expect(formatBytes(3100, 'es')).toBe('3,1 kB');
     });

@@ -42,6 +42,14 @@ describe('the fields a schema declares at its first level', () => {
         ]);
     });
 
+    it('keeps together the types of a list whose items are of several', () => {
+        const text = `{ "properties": {
+            "mixed": { "type": "array", "items": { "type": ["number", "string"] } }
+        } }`;
+
+        expect(schemaFields(text)?.[0]?.type).toBe('(number | string)[]');
+    });
+
     it('reads a template written bare where a value goes', () => {
         const text = '{ "properties": { "a": { "type": "string", "default": {{who}} } } }';
 

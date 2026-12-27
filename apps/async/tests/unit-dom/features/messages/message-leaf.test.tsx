@@ -31,7 +31,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    unregister = render(<MessageItemKinds />).unmount;
+    unregister = render(<MessageItemKinds />, { wrapper: AppProviders }).unmount;
 });
 
 afterEach(() => {

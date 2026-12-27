@@ -1,3 +1,4 @@
+import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionItemFields } from '@mandor/schema';
 
 import { asyncBridge } from '../app/async-bridge.js';
@@ -14,22 +15,22 @@ export type ItemForTab = {
 
 /**
  * Reads the item and, when the tab it goes to is still open, brings that tab to the front and
- * hands what the file held to `place`: nothing when it could not be read, so the composer still
- * opens, empty. The tab could have closed while the file was being read, and a composer nobody
- * sees is nobody's to fill.
+ * hands what the file held to `place`. Answers why nothing landed: the file could not be read,
+ * or whatever `place` says of it. The tab could have closed while the file was being read, and a
+ * composer nobody sees is nobody's to fill.
  */
 export async function readItemIntoTab(
     input: ItemForTab,
-    place: (fields: CollectionItemFields | null) => void,
-): Promise<void> {
+    place: (fields: CollectionItemFields) => Promise<ErrorCode | null>,
+): Promise<ErrorCode | null> {
     const result = await asyncBridge.collections.readItem({
         path: input.path,
         workspaceId: input.workspaceId,
     });
 
     if (!showTab(input.connectionId)) {
-        return;
+        return null;
     }
 
-    place(result.ok ? result.value : null);
+    return result.ok ? place(result.value) : result.error.code;
 }

@@ -2,7 +2,7 @@ import type { RequestLine } from '@mandor/schema';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { KeyValueLine, KeyValuePreset } from '../src/components/key-value/key-value-line.js';
+import type { KeyValueLine } from '../src/components/key-value/key-value-line.js';
 import {
     useKeyValueTableState,
     type KeyValueTableOptions,
@@ -14,12 +14,6 @@ const LINES: readonly KeyValueLine[] = [
     { disabled: true, id: '1', name: 'end', value: '2' },
     { disabled: false, id: '2', name: 'token', value: '3' },
 ];
-
-const PRESET: KeyValuePreset = {
-    id: 'web',
-    lines: [{ disabled: false, id: 'x', name: 'Accept', value: 'text/html' }],
-    name: 'web',
-};
 
 function stateOf(options: Partial<KeyValueTableOptions> = {}) {
     const onLinesChange = vi.fn();
@@ -48,7 +42,6 @@ describe('the state a table keeps while it stands', () => {
             bulk: false,
             bulkEdit: true,
             columnMenu: true,
-            managing: false,
             secretable: false,
             variables: true,
         });
@@ -105,19 +98,6 @@ describe('the state a table keeps while it stands', () => {
         expect(onLinesChange).toHaveBeenCalledWith([
             ...LINES,
             { disabled: false, id: '3', name: '', value: 'nuevo' },
-        ]);
-    });
-
-    it('takes a preset in whole, and takes none the book does not hold', () => {
-        const { onLinesChange, result } = stateOf({ presets: [PRESET] });
-
-        result.current.context.applyPreset('nowhere');
-        expect(onLinesChange).not.toHaveBeenCalled();
-
-        result.current.context.applyPreset('web');
-        expect(onLinesChange).toHaveBeenCalledWith([
-            ...LINES,
-            { disabled: false, id: '3', name: 'Accept', value: 'text/html' },
         ]);
     });
 
@@ -255,20 +235,6 @@ describe('the state a table keeps while it stands', () => {
         });
 
         expect(request).toEqual([start, typed]);
-    });
-
-    it('opens the book of presets and puts it away', () => {
-        const { result } = stateOf({ presets: [PRESET] });
-
-        act(() => {
-            result.current.context.openPresets();
-        });
-        expect(result.current.context.managing).toBe(true);
-
-        act(() => {
-            result.current.context.closePresets();
-        });
-        expect(result.current.context.managing).toBe(false);
     });
 
     it('holds the carried line while the drag lasts', () => {

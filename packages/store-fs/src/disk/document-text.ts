@@ -1,4 +1,8 @@
-import { type Document, isScalar, type ToStringOptions } from 'yaml';
+import type { Document, ToStringOptions } from 'yaml';
+
+import { withAliasesWrittenOut } from './aliases-written-out.js';
+import { quoteBlankTexts } from './blank-text.js';
+import { nodeWith } from './node-with.js';
 
 /** No wrapping, two spaces. A wrapped value turns one edited field into a multi-line diff. */
 const STRINGIFY: ToStringOptions = { lineWidth: 0, indent: 2 };
@@ -13,29 +17,25 @@ const STRINGIFY: ToStringOptions = { lineWidth: 0, indent: 2 };
  * the keys of the other app.
  */
 export function documentTextWith(document: Document, changes: Record<string, unknown>): string {
-    for (const [key, value] of Object.entries(changes)) {
-        if (value === undefined) {
-            document.delete(key);
+    withAliasesWrittenOut(document, () => {
+        for (const [key, value] of Object.entries(changes)) {
+            writeKey(document, key, value);
         }
+    });
 
-        if (value !== undefined) {
-            forgetForcedQuotes(document, key);
-            document.set(key, value);
-        }
-    }
+    quoteBlankTexts(document);
 
     return document.toString(STRINGIFY);
 }
 
-/**
- * A set over a scalar keeps its node, and the node keeps its style. An empty text can only be
- * written in quotes, so those quotes say nothing about the value that replaces it: without this,
- * a field born empty would stay quoted for good. Quotes a person chose for a real value stay.
- */
-function forgetForcedQuotes(document: Document, key: string): void {
-    const node = document.get(key, true);
+function writeKey(document: Document, key: string, value: unknown): void {
+    if (value === undefined) {
+        document.delete(key);
 
-    if (isScalar(node) && node.value === '') {
-        delete node.type;
+        return;
     }
+
+    const wanted = document.createNode(value, { aliasDuplicateObjects: false });
+
+    document.set(key, nodeWith(document, document.get(key, true), wanted));
 }

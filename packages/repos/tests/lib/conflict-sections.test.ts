@@ -10,7 +10,9 @@ import {
 } from '../../src/lib/conflict-sections.js';
 
 function item(path: string[], shape: ConflictItem['shape'] = 'value'): ConflictItem {
-    return { base: null, id: path.join('/'), ours: null, path, shape, theirs: null };
+    const sides = { base: null, ours: null, theirs: null };
+
+    return { id: path.join('/'), path, shape, stamp: 'first', ...sides };
 }
 
 describe('the parts of an entity that clash (conflict-sections)', () => {

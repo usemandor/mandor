@@ -1,4 +1,4 @@
-import { originName, shellStore } from '@mandor/shell';
+import { originName } from '@mandor/shell';
 
 import { itemLeaf } from '../item-leaf-registry.js';
 import { exampleResource } from './example-resource.js';
@@ -7,8 +7,8 @@ import type { Doomed, DoomedExample } from './split-deleting.js';
 
 /**
  * Takes out what the question before deleting was answered yes to. The examples go first, each
- * item's together with one write of the app, and the tabs that showed them are left open,
- * pointing at nothing; then the nodes, which read the tree again once at the end.
+ * item's together with one write of the app, which lets go of the rows it could take out: a
+ * refused write leaves their tabs as they were. Then the nodes, which read the tree again once at the end.
  */
 export async function removeDoomedRows(workspaceId: string, doomed: Doomed): Promise<void> {
     const origin = originName();
@@ -19,10 +19,6 @@ export async function removeDoomedRows(workspaceId: string, doomed: Doomed): Pro
         );
 
         await itemLeaf(item.itemKind)?.examples?.remove(resources);
-
-        for (const resource of resources) {
-            shellStore.getState().removeResource(resource);
-        }
     }
 
     await removeCollectionNodes(workspaceId, doomed.nodes);

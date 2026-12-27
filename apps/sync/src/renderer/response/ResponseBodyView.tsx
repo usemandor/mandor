@@ -1,5 +1,6 @@
 import { useLanguage, useMessages, formatBytes } from '@mandor/i18n';
 import { useLimitBytes } from '@mandor/prefs';
+import { useCopyText } from '@mandor/shell';
 import { HexView } from '@mandor/ui';
 
 import { BodyPreview } from './BodyPreview.js';
@@ -56,6 +57,7 @@ type BodyDumpProps = { bytes: Uint8Array; modelKey: string; total: number };
 /** The bytes in the dump, and how much of a body larger than the dump it shows. */
 function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
     const labels = useMessages('requests');
+    const copy = useCopyText();
     const limit = useLimitBytes('limits.hexMb');
 
     return (
@@ -72,6 +74,7 @@ function BodyDump({ bytes, modelKey, total }: BodyDumpProps) {
                 }}
                 limit={limit}
                 modelKey={modelKey}
+                onCopy={copy}
             />
         </div>
     );

@@ -13,6 +13,7 @@ import { MessageItemKinds } from '../../../src/renderer/features/messages/Messag
 import { OperationItemKind } from '../../../src/renderer/features/operations/OperationItemKind.js';
 import { operationComposerStore } from '../../../src/renderer/operation-composer/operation-composer-store.js';
 import { registerOutboundPort } from '../../../src/renderer/outbound/outbound-registry.js';
+import { AppProviders } from '../support/app-providers.js';
 import { portDialing } from '../support/outbound-port-of.js';
 
 const TICK = 'mandor://local/events/item/tick';
@@ -56,8 +57,8 @@ beforeEach(() => {
             ),
         );
     // The kinds as the app declares them: the tree opens through them.
-    render(createElement(MessageItemKinds));
-    render(createElement(OperationItemKind));
+    render(createElement(MessageItemKinds), { wrapper: AppProviders });
+    render(createElement(OperationItemKind), { wrapper: AppProviders });
     UNDO.push(registerOutboundPort(portDialing(DIALED)));
 });
 
@@ -116,7 +117,7 @@ describe('opening from the collection what a connection sends', () => {
         operationComposerStore.getState().setGraphql('alpha', { query: '{ b }', variables: '' });
         connectionTab('beta');
 
-        expect(openInComposer('operation', TICK)).toBe(true);
+        expect(openInComposer('operation', TICK, vi.fn())).toBe(true);
 
         await vi.waitFor(() => {
             expect(selectActiveTabId(shellStore.getState())).toBe('alpha');
@@ -130,6 +131,8 @@ describe('opening from the collection what a connection sends', () => {
     it('says no to a folder or to a path the collection does not hold', () => {
         connectionTab('alpha');
 
-        expect(openInComposer('operation', 'mandor://local/events/item/nothing')).toBe(false);
+        expect(openInComposer('operation', 'mandor://local/events/item/nothing', vi.fn())).toBe(
+            false,
+        );
     });
 });

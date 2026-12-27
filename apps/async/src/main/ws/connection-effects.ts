@@ -143,7 +143,7 @@ export function writtenKeys(applied: AppliedTemplate): Set<string> {
     const { template, written } = applied;
     const headers = Object.keys(template.headers ?? {})
         .filter((name) => written.headers.has(name.toLowerCase()))
-        .map((name) => `header:${name}`);
+        .flatMap((name) => [`headerName:${name}`, `header:${name}`]);
     const params = (template.params ?? []).flatMap((line, index) =>
         written.params.has(line)
             ? [`param:${String(index)}:key`, `param:${String(index)}:value`]

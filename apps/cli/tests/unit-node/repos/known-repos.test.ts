@@ -1,7 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { UsageError } from '../../../src/cli/usage-error.js';
@@ -13,6 +14,15 @@ let appData: string;
 
 function ask(fields: Partial<RepoAsk>): RepoAsk {
     return { appData, apps: ['request', 'realtime'], repos: [], origin: null, ...fields };
+}
+
+async function repoFolder(name: string): Promise<string> {
+    const root = join(appData, name);
+
+    await mkdir(root, { recursive: true });
+    await writeRepoTree(root, 'Demo');
+
+    return root;
 }
 
 async function remember(app: string, id: string, name: string): Promise<void> {
@@ -57,9 +67,26 @@ describe('the repos a command reads', () => {
     });
 
     it('reads the folders handed with --repo instead, and leaves their git to whoever runs it', async () => {
-        const dir = join('some', 'repo');
+        const dir = await repoFolder('repo');
 
         await expect(knownRepos(ask({ repos: [dir] }))).resolves.toEqual([
+            { origin: dir, id: resolve(dir), root: resolve(dir), commits: false },
+        ]);
+    });
+
+    /** A typo would otherwise read as an origin with nothing in it, and exit as if all went well. */
+    it('refuses a folder of --repo that holds no repo, naming it', async () => {
+        const dir = join(appData, 'no-such-repo');
+        const found = knownRepos(ask({ repos: [await repoFolder('repo'), dir] }));
+
+        await expect(found).rejects.toThrow(UsageError);
+        await expect(found).rejects.toThrow(`"${dir}"`);
+    });
+
+    it('reads a folder written twice once', async () => {
+        const dir = await repoFolder('repo');
+
+        await expect(knownRepos(ask({ repos: [dir, `${dir}/.`] }))).resolves.toEqual([
             { origin: dir, id: resolve(dir), root: resolve(dir), commits: false },
         ]);
     });

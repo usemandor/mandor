@@ -17,7 +17,7 @@ import type { Logger } from '../log/create-logger.js';
 import type { NoticeOutbox } from '../notice/raise-notice.js';
 import type { UpdateMenu } from '../menu/update-menu.js';
 import { createUpdateActions } from './update-actions.js';
-import { initialUpdateState, nextUpdateState } from './update-machine.js';
+import { initialUpdateState, nextUpdateState, withoutFound } from './update-machine.js';
 import type { UpdatePort, UpdatePortEvent } from './update-port.js';
 import type { UpdateSchedule } from './update-schedule.js';
 
@@ -79,10 +79,23 @@ export function registerUpdateHandlers(ipc: HandlerIpc, deps: UpdateHandlerDeps)
         deps.announce({ state, run: (action) => void actions[action]() });
     };
 
-    const stopListening = port.onEvent((event) => {
-        state = nextUpdateState(state, event);
+    const publish = (next: UpdateState) => {
+        state = next;
         pushToWindow(target, CHANNELS.updateChanged, state);
         tellMenu();
+    };
+
+    /** What was found on the channel left behind must not be taken as of the one now chosen. */
+    const leaveChannel = (channel: string) => {
+        const before = deps.schedule.chosen();
+
+        if (before !== undefined && before.channel !== channel) {
+            publish(withoutFound(state));
+        }
+    };
+
+    const stopListening = port.onEvent((event) => {
+        publish(nextUpdateState(state, event));
 
         if (event.type === 'error') {
             logger.log('info', `updates: failed with ${event.code}`);
@@ -114,6 +127,7 @@ export function registerUpdateHandlers(ipc: HandlerIpc, deps: UpdateHandlerDeps)
             return Promise.resolve(failure('bad-request', request.error.message));
         }
 
+        leaveChannel(request.data.channel);
         deps.schedule.configure(request.data);
 
         return Promise.resolve(EMPTY);

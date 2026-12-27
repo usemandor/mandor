@@ -11,6 +11,7 @@ function textClash(proposed?: string): ConflictItem {
         path: ['body', 'content'],
         proposed,
         shape: 'text',
+        stamp: 'first',
         theirs: { value: 'theirs\n' },
     };
 }

@@ -95,4 +95,16 @@ describe('sendRequest held to one HTTP version', () => {
 
         await expect(reasonOf(`${server.origin}/`, 'http2')).resolves.toBe('http-version');
     });
+
+    /** Over HTTP/1.1 a cut answer says the connection closed; over h2 it says the same. */
+    it.each(['/reset', '/cut-mid-body', '/dropped'])(
+        'says the connection closed when the h2 server cuts the answer at %s',
+        async (path) => {
+            const server = await startH2Server();
+
+            close = () => server.close();
+
+            await expect(reasonOf(`${server.origin}${path}`, 'http2')).resolves.toBe('closed');
+        },
+    );
 });

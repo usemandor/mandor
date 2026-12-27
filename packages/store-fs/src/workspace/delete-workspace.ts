@@ -25,12 +25,20 @@ export async function deleteWorkspace(
     const read = await readWorkspace(root, workspaceId);
 
     await rm(workspaceDir(root, workspaceId), { recursive: true, force: true });
-    await rm(cookieJarsDir(root, workspaceId), { recursive: true, force: true });
-    await rm(graphqlSchemaDir(root, workspaceId), { recursive: true, force: true });
-    await rm(historyDir(root, workspaceId), { recursive: true, force: true });
+    await removePrivateFiles(root, workspaceId);
     await writeDocument(repoFile(root), repo.document, {
         workspaces: repo.value.workspaces.filter((id) => id !== workspaceId),
     });
 
     return read.ok ? read.value : null;
+}
+
+/**
+ * What `.mandor` keeps of one workspace: the cookie jars of its environments, the schemas its
+ * requests read and the history of its sends.
+ */
+export async function removePrivateFiles(root: string, workspaceId: string): Promise<void> {
+    await rm(cookieJarsDir(root, workspaceId), { recursive: true, force: true });
+    await rm(graphqlSchemaDir(root, workspaceId), { recursive: true, force: true });
+    await rm(historyDir(root, workspaceId), { recursive: true, force: true });
 }

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -10,11 +10,17 @@ import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerEnvironmentHandlers } from '../../src/environment/environment.handlers.js';
+import { createNoticeOutbox } from '../../src/notice/raise-notice.js';
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { flushAllCommits } from '../../src/repo/commit-scheduler.js';
 import { readSecret } from '../../src/origin/secret-store.js';
 import { readSecretIndex } from '../../src/secret/secret-index.js';
-import { silentReporting, spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
+import {
+    silentReporting,
+    spyIpc,
+    spyWindow,
+    type IpcSpy,
+} from '../../src/testing/handler-harness.js';
 import { copiedRepo } from '../support/copied-repo.js';
 
 const keychain = vi.hoisted(() => ({ available: true }));
@@ -142,5 +148,32 @@ describe('updating an environment that declares a secret', () => {
         });
 
         await expect(environmentText()).resolves.toContain('localhost');
+    });
+});
+
+describe('listing environments with a file nobody can read', () => {
+    function file(id: string): string {
+        return join(root, 'workspaces', 'pagos', 'environments', `${id}.yaml`);
+    }
+
+    it('counts only what still fails once one of them was put right', async () => {
+        const window = spyWindow();
+
+        dispose();
+        dispose = registerEnvironmentHandlers(ipc, {
+            userDataDir: userData,
+            scriptVariables: createScriptVariables(),
+            logger: silentReporting().logger,
+            notices: createNoticeOutbox(window),
+        });
+
+        await writeFile(file('roto'), 'name: Roto\nvariables: 7\n');
+        await ipc.call(CHANNELS.environmentList, { workspaceId: 'pagos' });
+        await rm(file('roto'));
+        await ipc.call(CHANNELS.environmentList, { workspaceId: 'pagos' });
+        await writeFile(file('otro'), 'name: Otro\nvariables: 7\n');
+        await ipc.call(CHANNELS.environmentList, { workspaceId: 'pagos' });
+
+        expect(window.sent.at(-1)?.[1]).toMatchObject({ params: { count: 1, names: ['Otro'] } });
     });
 });

@@ -45,14 +45,42 @@ function singleOf(payload: unknown): WsMessage {
         return { kind: 'binary', data: new Uint8Array(payload) };
     }
 
-    return { kind: 'text', data: JSON.stringify(payload) };
+    return { kind: 'text', data: JSON.stringify(shown(payload)) };
 }
 
-/** Bytes inside a list are told by their size: the list is text, and bytes are not. */
-function shown(argument: unknown): unknown {
-    if (argument instanceof Uint8Array) {
-        return `[binary · ${String(argument.byteLength)} bytes]`;
+/**
+ * Bytes inside a value are told by their size, at any depth: the frame is text, and bytes are
+ * not. Written as they are they would be a list of numbers four times their size.
+ */
+function shown(value: unknown): unknown {
+    if (value instanceof Uint8Array) {
+        return `[binary · ${String(value.byteLength)} bytes]`;
     }
 
-    return argument;
+    if (Array.isArray(value)) {
+        return value.map(shown);
+    }
+
+    if (typeof value === 'object' && value !== null) {
+        return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, shown(each)]));
+    }
+
+    return value;
+}
+
+function bytesWithin(value: unknown): number {
+    if (value instanceof Uint8Array) {
+        return value.byteLength;
+    }
+
+    const within = typeof value === 'object' && value !== null ? Object.values(value) : [];
+
+    return within.reduce<number>((total, each) => total + bytesWithin(each), 0);
+}
+
+/** What an event weighed as it arrived: its text, and the bytes the text only tells the size of. */
+export function arrivedSizeOf(message: WsMessage, args: unknown[]): number {
+    const told = message.data instanceof Uint8Array ? 0 : bytesWithin(args);
+
+    return Buffer.byteLength(message.data) + told;
 }

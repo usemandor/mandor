@@ -1,15 +1,11 @@
 import type { HttpResponse } from '@mandor/schema';
+import { valuePathOf } from '@mandor/ui';
 import type { SchemaIssue } from '@mandor/validate';
 
 import { answerVerdict } from './answer-verdict.js';
 
-/** The first rule the schema still holds against the answer, and the dotted path of its value. */
+/** The first rule the schema still holds against the answer, and the path of its value. */
 export type RemainingViolation = { path: string; rule: SchemaIssue };
-
-/** A JSON pointer as a dotted path; the root, which has no name, is `$`. */
-function dottedPath(pointer: string): string {
-    return pointer === '' ? '$' : pointer.slice(1).split('/').join('.');
-}
 
 /**
  * The first rule of the schema the answer still breaks, for whoever takes the answer as the
@@ -22,5 +18,11 @@ export function firstViolation(
 ): RemainingViolation | undefined {
     const first = answerVerdict(schema, response)?.issues[0];
 
-    return first === undefined ? undefined : { path: dottedPath(first.path), rule: first };
+    if (first === undefined) {
+        return undefined;
+    }
+
+    const { leaf, trail } = valuePathOf(first.path);
+
+    return { path: `${trail}${leaf}`, rule: first };
 }

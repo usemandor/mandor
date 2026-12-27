@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { slugSchema } from '../fields/slug-schema.js';
 
+import { CONNECTION_MAXIMA } from './connection-maxima.js';
+
 /**
  * The protocols a GraphQL socket speaks over its subprotocol: `auto` offers both and uses the one
  * the server chose, the modern one first; the other two pin one for a server that takes only it.
@@ -29,7 +31,12 @@ export type GraphqlOptions = {
 export const graphqlOptionsSchema = z.object({
     protocol: z.enum(GRAPHQL_PROTOCOL_CHOICES).optional(),
     connectionParams: z.string().optional(),
-    ackTimeoutMs: z.number().int().positive().max(3_600_000).optional(),
+    ackTimeoutMs: z
+        .number()
+        .int()
+        .positive()
+        .max(CONNECTION_MAXIMA.graphql.ackTimeoutMs)
+        .optional(),
     schema: slugSchema.optional(),
 });
 

@@ -52,7 +52,8 @@ export type OpenTabOptions = {
 
 /**
  * A tab already open anywhere is shown where it is, never opened a second time elsewhere. Asked
- * for to keep, a tab that was open only to look at it is kept.
+ * for to keep, a tab that was open only to look at it is kept. What is opened is there: one that
+ * was marked as deleted, made again or brought back, loses the mark.
  */
 export function tabOpened(
     layout: Layout,
@@ -65,7 +66,11 @@ export function tabOpened(
     const opened = (leaf: GridLeaf) =>
         preview ? withPreviewTab(leaf, tab) : withTab(withKeptTab(leaf, tab.id), keptTab(tab));
 
-    return laidOut(layout, mapLeaf(layout.grid, target, opened), target);
+    return laidOut(
+        resourceFound(layout, tab.resource),
+        mapLeaf(layout.grid, target, opened),
+        target,
+    );
 }
 
 /**
@@ -157,7 +162,8 @@ export function gridResized(layout: Layout, path: number[], index: number, delta
 export function resourceMoved(layout: Layout, from: string, to: string): Layout {
     const grid = mapTabs(layout.grid, (tab) => renamed(tab, movedResource(tab.resource, from, to)));
 
-    return laidOut(layout, grid, layout.activeGroupId);
+    // Whatever was marked as deleted under the name it takes is there again.
+    return laidOut(resourceFound(layout, to), grid, layout.activeGroupId);
 }
 
 /**
@@ -165,6 +171,15 @@ export function resourceMoved(layout: Layout, from: string, to: string): Layout 
  * and letting go of it is the decision of whoever was looking at it.
  */
 export function resourceRemoved(layout: Layout, resource: string): Layout {
+    return markedAs(layout, resource, true);
+}
+
+/** A resource that is back where it was: the tabs looking at it lose the mark. */
+export function resourceFound(layout: Layout, resource: string): Layout {
+    return markedAs(layout, resource, false);
+}
+
+function markedAs(layout: Layout, resource: string, missing: boolean): Layout {
     const entry = layout.resources[resource];
 
     if (entry === undefined) {
@@ -173,7 +188,7 @@ export function resourceRemoved(layout: Layout, resource: string): Layout {
 
     return {
         ...layout,
-        resources: { ...layout.resources, [resource]: { ...entry, missing: true } },
+        resources: { ...layout.resources, [resource]: { ...entry, missing } },
     };
 }
 

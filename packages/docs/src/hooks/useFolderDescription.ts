@@ -3,7 +3,12 @@ import { useEffect } from 'react';
 import { useStore } from 'zustand';
 
 import { docsStore } from '../docs-store.js';
-import { folderKey, keptFolders, loadFolderDescription } from '../lib/folder-description.js';
+import {
+    folderKey,
+    folderReadSettled,
+    knownFolders,
+    loadFolderDescription,
+} from '../lib/folder-description.js';
 import { flushFolderDescriptionWrite } from '../lib/pending-folder-description-write.js';
 
 /**
@@ -19,7 +24,7 @@ export function useFolderDescription(workspaceId: string, path: string): string 
     );
 
     useEffect(() => {
-        fireAndForget(loadFolderDescription(workspaceId, path));
+        fireAndForget(readFolder(workspaceId, path));
     }, [workspaceId, path]);
 
     useRepoChanged(
@@ -32,11 +37,18 @@ export function useFolderDescription(workspaceId: string, path: string): string 
     return text;
 }
 
+/** What waits to be written goes first, so a read never brings back the words it replaced. */
+async function readFolder(workspaceId: string, path: string): Promise<void> {
+    if (await flushFolderDescriptionWrite(workspaceId, path)) {
+        await loadFolderDescription(workspaceId, path);
+    }
+}
+
 async function reloadFolders(workspaceId: string): Promise<void> {
-    await Promise.all(
-        keptFolders(workspaceId).map(async (path) => {
-            await flushFolderDescriptionWrite(workspaceId, path);
-            await loadFolderDescription(workspaceId, path);
-        }),
-    );
+    await Promise.all(knownFolders(workspaceId).map((path) => reloadFolder(workspaceId, path)));
+}
+
+async function reloadFolder(workspaceId: string, path: string): Promise<void> {
+    await folderReadSettled(workspaceId, path);
+    await readFolder(workspaceId, path);
 }

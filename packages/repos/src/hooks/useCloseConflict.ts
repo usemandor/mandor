@@ -10,7 +10,7 @@ import {
 import { useToast } from '@mandor/ui';
 import { useState } from 'react';
 
-import type { ConflictChoices } from '../lib/conflict-drafts.js';
+import type { StandingAnswers } from '../lib/conflict-drafts.js';
 
 type CloseConflict = {
     /** A way out is in flight: both buttons wait for it. */
@@ -27,7 +27,7 @@ type CloseConflict = {
 export function useCloseConflict(
     id: string,
     tabId: string,
-    choices: ConflictChoices,
+    answered: StandingAnswers,
 ): CloseConflict {
     const messages = useMessages('conflicts');
     const notifyFailure = useFailureToast();
@@ -63,7 +63,7 @@ export function useCloseConflict(
             go(bridge.conflict.keepMine({ id }));
         },
         resolve: () => {
-            go(bridge.conflict.resolve({ id, choices }));
+            go(bridge.conflict.resolve({ id, ...answered }));
         },
     };
 }

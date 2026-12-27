@@ -13,7 +13,7 @@ export type GridView = {
     focusGroup: (groupId: string) => void;
     grid: GridNode;
     maximizedGroupId: string | null;
-    rearrangeGrid: (grid: GridNode, focused: string) => void;
+    rearrangeGrid: (grid: GridNode, focused: string, alone: string | null) => void;
     resizeGrid: (path: number[], index: number, delta: number) => void;
     resources: ResourceIndex;
     setActiveTab: (groupId: string, tabId: string | null) => void;

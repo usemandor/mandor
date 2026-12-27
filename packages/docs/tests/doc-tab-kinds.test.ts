@@ -2,13 +2,13 @@ import { translatorIn } from '@mandor/shell/testing/tab-kind';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    closeDocTab,
     docPreviewTitle,
     docTabTitle,
     releaseDoc,
     subscribeDocTitles,
 } from '../src/doc-tab-kinds.js';
 import { docsStore } from '../src/docs-store.js';
-import { rememberDocTop, rememberedDocTop } from '../src/lib/doc-scroll-memory.js';
 
 const README = 'mandor://local-apis/events/doc/k3m9x2q7a4bd.md';
 
@@ -60,12 +60,11 @@ describe('what the shell asks of the tabs of a doc', () => {
     it('lets go of how the tab showed the file and of the text, on the way out', () => {
         docsStore.getState().setText(README, '# Readme\n');
         docsStore.getState().setView('doc-1', { mode: 'write' });
-        rememberDocTop('doc-1', 120);
 
+        closeDocTab('doc-1');
         releaseDoc('doc-1', README);
 
         expect(docsStore.getState().texts).toEqual({});
         expect(docsStore.getState().views).toEqual({});
-        expect(rememberedDocTop('doc-1')).toBe(0);
     });
 });

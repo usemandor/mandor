@@ -1,6 +1,7 @@
-import type { AuthTokenRequest, AuthTokenStatus, ErrorCode } from '@mandor/ipc';
+import type { AuthTokenRequest, AuthTokenStatus, ErrorCode, Result } from '@mandor/ipc';
 import { bridge, fireAndForget } from '@mandor/shell';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useRemembered, useRememberedRef, useViewMemory } from '@mandor/ui';
+import { useEffect, useEffectEvent } from 'react';
 
 /** How long the typing has to stop before the state of the token is asked again. */
 const QUIET = 250;
@@ -18,26 +19,24 @@ export type TokenStatusView = {
 /**
  * The state of the token one level asks for, read through the bridge, with the two things a
  * person can do about it. The window never holds the token: it holds this state and nothing
- * else, and asks again whenever the level it describes changes.
+ * else, and asks again whenever the level it describes changes. An answer that arrives once
+ * another level is shown paints nothing: with a code flow it takes a person at a browser. The
+ * tab keeps it all while another covers it, so a fetch under way ends where it was asked.
  */
 export function useTokenStatus(
     request: AuthTokenRequest,
-    onError: (code: ErrorCode) => void,
+    onError: (code: ErrorCode, message: string) => void,
 ): TokenStatusView {
-    const [status, setStatus] = useState<AuthTokenStatus>(NONE);
-    const [busy, setBusy] = useState(false);
-    const mounted = useRef(true);
+    const memory = useViewMemory();
+    const [status, setStatus] = useRemembered<AuthTokenStatus>('token-status', NONE);
+    const [pending, setPending] = useRemembered<readonly string[]>('token-pending', []);
     const signature = JSON.stringify(request);
+    // The level an answer arrives for; none once the editor of the level is gone.
+    const shownRef = useRememberedRef<string | null>('token-level', null);
+    // The request for a token each level answers to: an older one, asked again, says nothing.
+    const latestRef = useRememberedRef('token-asked', new Map<string, symbol>());
     // The level as it is when the typing stops, not as it was when the wait began.
     const ask = useEffectEvent(() => bridge.auth.tokenStatus(request));
-
-    useEffect(() => {
-        mounted.current = true;
-
-        return () => {
-            mounted.current = false;
-        };
-    }, []);
 
     useEffect(() => {
         let live = true;
@@ -51,46 +50,65 @@ export function useTokenStatus(
             );
         }, QUIET);
 
+        shownRef.current = signature;
+
         return () => {
+            // A tab that covers this one leaves the level as it is, to take what arrives.
+            if (!memory.leaving) {
+                shownRef.current = null;
+            }
+
             live = false;
             clearTimeout(timer);
         };
-    }, [signature]);
+    }, [memory, setStatus, shownRef, signature]);
+
+    /** What an action on the level `asked` ends in: said if it failed, painted if still shown. */
+    function answered<T>(asked: string, result: Result<T>, paint: (value: T) => void): void {
+        if (shownRef.current === null) {
+            return;
+        }
+
+        if (!result.ok) {
+            onError(result.error.code, result.error.message);
+
+            return;
+        }
+
+        if (shownRef.current === asked) {
+            paint(result.value);
+        }
+    }
 
     function fetch(): void {
-        setBusy(true);
+        const asked = signature;
+        const ticket = Symbol();
+
+        latestRef.current.set(asked, ticket);
+        setPending((held) => [...held, asked]);
         fireAndForget(
             bridge.auth.tokenFetch(request).then((result) => {
-                if (!mounted.current) {
+                if (latestRef.current.get(asked) !== ticket) {
                     return;
                 }
 
-                setBusy(false);
-
-                if (result.ok) {
-                    setStatus(result.value);
-                } else {
-                    onError(result.error.code);
-                }
+                setPending((held) => held.filter((one) => one !== asked));
+                answered(asked, result, setStatus);
             }),
         );
     }
 
     function forget(): void {
+        const asked = signature;
+
         fireAndForget(
             bridge.auth.tokenForget(request).then((result) => {
-                if (!mounted.current) {
-                    return;
-                }
-
-                if (result.ok) {
+                answered(asked, result, () => {
                     setStatus(NONE);
-                } else {
-                    onError(result.error.code);
-                }
+                });
             }),
         );
     }
 
-    return { status, busy, fetch, forget };
+    return { status, busy: pending.includes(signature), fetch, forget };
 }

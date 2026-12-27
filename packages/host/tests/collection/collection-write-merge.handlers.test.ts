@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { collectionDir, listConflicts } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
+import { pulled } from '../support/pulled.js';
 import { mountedWorkspace, WORKSPACE } from './support/mounted-workspace.js';
 
 const { readItem, repo, writeItem } = mountedWorkspace();
@@ -54,5 +55,22 @@ describe('writing an item the window read before the file changed', () => {
 
         expect(await readFile(file(), 'utf8')).toContain('channel: pedidos.mio');
         expect((await listConflicts(repo())).conflicts).toEqual([]);
+    });
+});
+
+describe('writing an item the origin changed after the window read it', () => {
+    it('keeps the field the origin brought and the field the window edited', async () => {
+        const path = `workspaces/${WORKSPACE.workspaceId}/collections/${PEDIDO.path}.yaml`;
+        const theirs = 'kind: message\nname: Pedido creado\nchannel: pedidos.creado\n';
+
+        await readItem(PEDIDO);
+        await pulled(repo(), path, theirs);
+
+        await writeItem({ ...PEDIDO, fields: { ...FIELDS, tags: ['pagos'] } });
+
+        const written = await readFile(file(), 'utf8');
+
+        expect(written).toContain('channel: pedidos.creado');
+        expect(written).toContain('pagos');
     });
 });

@@ -4,13 +4,11 @@ import { useToast } from '@mandor/ui';
 import { useCallback } from 'react';
 
 import type { DocOpen } from './useDocOpen.js';
-import { openDocTitled, titleOfLink } from '../lib/doc-title-link.js';
+import { openDocLinked, titleOfLink } from '../lib/doc-title-link.js';
 import { openResourceLink, type LinkRefusal } from '../lib/open-resource-link.js';
 
 function follow(uri: string, aside: boolean): Promise<LinkRefusal | null> {
-    const title = titleOfLink(uri);
-
-    return title === null ? openResourceLink(uri, aside) : openDocTitled(title, aside);
+    return titleOfLink(uri) === null ? openResourceLink(uri, aside) : openDocLinked(uri, aside);
 }
 
 /**

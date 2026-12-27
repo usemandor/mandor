@@ -54,6 +54,24 @@ describe('the edits on their way to disk', () => {
         expect(written).toEqual([['notes', 'two']]);
     });
 
+    /** What main turned down stays for the next edit or the next flush, and never retries alone. */
+    it('holds what it is told to with no timer, until a flush sends it', async () => {
+        const written: Written[] = [];
+        const writes = writingTo(written);
+
+        writes.schedule('notes', 'one');
+        writes.hold('notes', 'kept');
+        vi.advanceTimersByTime(10 * AFTER_THE_PAUSE);
+
+        expect(written).toEqual([]);
+        expect(writes.waiting('notes')).toBe('kept');
+
+        await writes.flush('notes');
+
+        expect(written).toEqual([['notes', 'kept']]);
+        expect(writes.waiting('notes')).toBeUndefined();
+    });
+
     it('waits the pause it was given, when one keystroke is not the end of the typing', () => {
         const written: string[] = [];
         const writes = createPendingWrites<string, string>((_key, text) => {
@@ -127,6 +145,32 @@ describe('the edits on their way to disk', () => {
 
         expect(done.toSorted()).toEqual(['pay/dev', 'pay/prod']);
         expect(writes.waiting('other/prod')).toBe('c');
+    });
+
+    /** Whoever reads the file next would read it before the write reached it. */
+    it('answers a flush only once the write that already left is answered', async () => {
+        const answered: string[] = [];
+        let answer = (): void => undefined;
+        const writes = createPendingWrites<string, string>(
+            () =>
+                new Promise<void>((resolve) => {
+                    answer = () => {
+                        answered.push('write');
+                        resolve();
+                    };
+                }),
+        );
+
+        writes.schedule('notes', 'one');
+        vi.advanceTimersByTime(AFTER_THE_PAUSE);
+
+        const flushed = writes.flush('notes').then(() => answered.push('flush'));
+
+        await Promise.resolve();
+        answer();
+        await flushed;
+
+        expect(answered).toEqual(['write', 'flush']);
     });
 
     /** The window is about to close, or to leave its origin: nothing typed may stay behind. */

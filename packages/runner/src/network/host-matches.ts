@@ -6,8 +6,15 @@ const DEFAULT_PORTS: Record<string, string> = {
     'wss:': '443',
 };
 
-/** The host and the port a pattern names; an IPv6 address keeps its brackets, as a url has it. */
+/**
+ * The host and the port a pattern names; an IPv6 address has its brackets, as a url has it. Written
+ * without them, as `NO_PROXY` lists write `::1`, two colons or more make it an address with no port.
+ */
 function partsOf(pattern: string): { host: string; port: string | undefined } {
+    if (!pattern.startsWith('[') && pattern.indexOf(':') !== pattern.lastIndexOf(':')) {
+        return { host: `[${pattern.toLowerCase()}]`, port: undefined };
+    }
+
     const close = pattern.startsWith('[') ? pattern.indexOf(']') + 1 : 0;
     const colon = pattern.indexOf(':', close);
 

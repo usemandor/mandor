@@ -19,7 +19,7 @@ type ExampleExpectedTableProps = {
  * against an answer.
  */
 export function ExampleExpectedTable({ onWrite, pairs, title }: ExampleExpectedTableProps) {
-    const { lines, onLinesChange } = useExpectedLines(pairs, onWrite);
+    const { lines, onLinesChange } = useExpectedLines(pairs, onWrite, title);
 
     return (
         <div

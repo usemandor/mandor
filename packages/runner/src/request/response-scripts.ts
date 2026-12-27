@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import type { HttpResponse, ResponseBody } from '@mandor/schema';
+import { charsetOf, type HttpResponse, type ResponseBody } from '@mandor/schema';
 import { bodyFile } from '@mandor/store-fs';
 
 import { answerRedactor } from '../secret/redact-message.js';
@@ -12,8 +12,6 @@ import { decodedBytes } from './response-of.js';
 import { runSendChain, varsOf, type ScriptsOutput, type SendRun } from './send-chain.js';
 import type { SentRequest } from './send-event.js';
 
-const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
-
 type Hide = (text: string) => string;
 
 type Line = { name: string; value: string };
@@ -21,23 +19,31 @@ type Line = { name: string; value: string };
 /** A body as a script gets it: its text, or the limit it went past. Neither when it is not text. */
 export type ReadBody = { text?: string; overBytes?: number };
 
-/** What a script may read of some bytes: nothing when they are too many or are not text. */
-function readBytes(bytes: Uint8Array, maxBytes: number): ReadBody {
+/**
+ * What a script may read of some bytes: nothing when they are too many, or are not text in the
+ * charset their type declares, UTF-8 when it declares none.
+ */
+function readBytes(bytes: Uint8Array, maxBytes: number, declaredType = ''): ReadBody {
     if (bytes.byteLength > maxBytes) {
         return { overBytes: maxBytes };
     }
 
     try {
-        return { text: STRICT_UTF8.decode(bytes) };
+        return { text: new TextDecoder(charsetOf(declaredType), { fatal: true }).decode(bytes) };
     } catch {
         return {};
     }
 }
 
 /** A body that cannot be read is one a script cannot read: the answer that came stays. */
-async function storedBody(root: string, ref: string, maxBytes: number): Promise<ReadBody> {
+async function storedBody(
+    root: string,
+    ref: string,
+    maxBytes: number,
+    declaredType: string,
+): Promise<ReadBody> {
     try {
-        return readBytes(await readFile(bodyFile(root, ref)), maxBytes);
+        return readBytes(await readFile(bodyFile(root, ref)), maxBytes, declaredType);
     } catch {
         return {};
     }
@@ -52,6 +58,7 @@ export function responseBody(
     root: string,
     body: ResponseBody | null,
     maxBytes: number,
+    declaredType = '',
 ): Promise<ReadBody> {
     if (body === null) {
         return Promise.resolve({ text: '' });
@@ -60,10 +67,10 @@ export function responseBody(
     if (body.kind === 'stored') {
         return body.bytes > maxBytes
             ? Promise.resolve({ overBytes: maxBytes })
-            : storedBody(root, body.ref, maxBytes);
+            : storedBody(root, body.ref, maxBytes, declaredType);
     }
 
-    return Promise.resolve(readBytes(decodedBytes(body), maxBytes));
+    return Promise.resolve(readBytes(decodedBytes(body), maxBytes, declaredType));
 }
 
 function linesOf(pairs: readonly (readonly [string, string])[], hide: Hide): Line[] {

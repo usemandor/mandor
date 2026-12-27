@@ -12,12 +12,29 @@ function stateWith(state: UpdateState, change: Partial<UpdateState>): UpdateStat
 }
 
 /** A look that starts or ends must not interrupt a download in progress. */
-function whileIdle(state: UpdateState, phase: 'checking' | 'idle'): UpdateState {
+function whileIdle(state: UpdateState, change: Partial<UpdateState>): UpdateState {
     if (state.phase === 'downloading') {
         return state;
     }
 
-    return stateWith(state, { phase });
+    return stateWith(state, change);
+}
+
+/** What a phase that told of a version found becomes once that version is gone. */
+const PHASE_WITHOUT_FOUND: Partial<Record<UpdateState['phase'], UpdateState['phase']>> = {
+    available: 'idle',
+};
+
+/**
+ * The state once another channel is chosen: the version the last one offered is not offered any
+ * more. One being downloaded, or already downloaded, is here and stays.
+ */
+export function withoutFound(state: UpdateState): UpdateState {
+    if (state.phase === 'downloading' || state.phase === 'ready' || state.next === undefined) {
+        return state;
+    }
+
+    return { ...state, phase: PHASE_WITHOUT_FOUND[state.phase] ?? state.phase, next: undefined };
 }
 
 type EventOf<T extends UpdatePortEvent['type']> = Extract<UpdatePortEvent, { type: T }>;
@@ -26,10 +43,11 @@ type EventOf<T extends UpdatePortEvent['type']> = Extract<UpdatePortEvent, { typ
 const NEXT_OF_EVENT: {
     [T in UpdatePortEvent['type']]: (state: UpdateState, event: EventOf<T>) => UpdateState;
 } = {
-    'checking-for-update': (state) => whileIdle(state, 'checking'),
+    // A version already found stays found while another look runs, and if that look fails.
+    'checking-for-update': (state) => whileIdle(state, { phase: 'checking', next: state.next }),
     'update-available': (state, event) =>
         stateWith(state, { phase: 'available', next: event.info }),
-    'update-not-available': (state) => whileIdle(state, 'idle'),
+    'update-not-available': (state) => whileIdle(state, { phase: 'idle' }),
     'download-progress': (state, event) =>
         stateWith(state, {
             phase: 'downloading',

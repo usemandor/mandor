@@ -4,6 +4,7 @@ import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { editExampleSchema } from '../../../../src/renderer/features/requests/lib/example-draft-write.js';
+import { removeExamples } from '../../../../src/renderer/features/requests/lib/example-operations.js';
 import { editRequest } from '../../../../src/renderer/features/requests/lib/pending-request-write.js';
 import {
     requestHasDraft,
@@ -72,6 +73,21 @@ describe('the drafts a request keeps with its examples', () => {
         editRequest(ITEM, { ...REQUEST, url: '/pedidos' });
 
         expect(requestHasDraft(state(), ITEM)).toBe(true);
+    });
+
+    it('does not bring back an example deleted while it had a draft', async () => {
+        const writeItem = vi
+            .spyOn(window.mandor.collections, 'writeItem')
+            .mockResolvedValue(success({}));
+
+        editExampleSchema(PAGED_RESOURCE, SCHEMA);
+        await removeExamples([PAGED_RESOURCE]);
+
+        expect(requestHasDraft(state(), ITEM)).toBe(false);
+        await expect(saveRequestAndExamples(ITEM)).resolves.toBeNull();
+
+        expect(writeItem).toHaveBeenCalledOnce();
+        expect(state().exampleDrafts[PAGED_RESOURCE]?.example.schema).toBe(SCHEMA);
     });
 
     it('saves the request, then each example with a draft, and lets go of every draft', async () => {

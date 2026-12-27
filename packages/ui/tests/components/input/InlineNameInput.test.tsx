@@ -142,4 +142,27 @@ describe('the inline name in place of a row name', () => {
 
         expect(onCancel).toHaveBeenCalledOnce();
     });
+
+    /** The Enter that picks a candidate of an input method is still writing the name. */
+    it('leaves alone the Enter and the Escape of an open composition', () => {
+        const onCancel = vi.fn();
+        const onCommit = vi.fn(() => true);
+
+        render(
+            <InlineNameInput
+                label="Nombre"
+                value="gateway"
+                onCancel={onCancel}
+                onCommit={onCommit}
+            />,
+        );
+
+        const line = screen.getByRole('textbox', { name: 'Nombre' });
+
+        fireEvent.keyDown(line, { isComposing: true, key: 'Enter' });
+        fireEvent.keyDown(line, { isComposing: true, key: 'Escape' });
+
+        expect(onCommit).not.toHaveBeenCalled();
+        expect(onCancel).not.toHaveBeenCalled();
+    });
 });

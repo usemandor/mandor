@@ -4,7 +4,7 @@ import {
     API_BY_EVENT,
     SCRIPT_API,
     isStandardName,
-    scriptPathOf,
+    type ApiEntry,
 } from '../../src/api/script-api.js';
 import { scriptEventSchema } from '../../src/contract/script-run.js';
 import { newWasmModule, type WasmModule } from '../../src/engine/wasm-module.js';
@@ -39,12 +39,17 @@ async function foundIn(event: keyof typeof API_BY_EVENT): Promise<string[]> {
     return JSON.parse(line !== undefined && 'text' in line ? line.text : '[]') as string[];
 }
 
+/** The path as a script writes it: `mandor.request.headers.set`, `console.log`. */
+function pathOf(entry: ApiEntry): string {
+    return isStandardName(entry.owner) ? entry.name : `mandor.${entry.name}`;
+}
+
 function namesOf(event: keyof typeof API_BY_EVENT): string[] {
     const members: readonly string[] = API_BY_EVENT[event].members;
 
     return SCRIPT_API.filter(
         (entry) => isStandardName(entry.owner) || members.includes(entry.owner),
-    ).map(scriptPathOf);
+    ).map(pathOf);
 }
 
 describe('API_BY_EVENT', () => {
@@ -105,7 +110,7 @@ describe('SCRIPT_API', () => {
     });
 
     it('gives the full names, under mandor, and no short one', () => {
-        const paths = SCRIPT_API.map(scriptPathOf);
+        const paths = SCRIPT_API.map(pathOf);
 
         expect(paths).toEqual(
             expect.arrayContaining([

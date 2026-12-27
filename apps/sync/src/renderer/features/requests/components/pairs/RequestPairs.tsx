@@ -1,6 +1,6 @@
 import { KeyValueTable, keyValueLinesOf, requestLinesOf, type KeyValueColumns } from '@mandor/env';
 import type { Environment, RequestLine, Variable } from '@mandor/schema';
-import { useState } from 'react';
+import { useRemembered } from '@mandor/ui';
 
 type RequestPairsProps = {
     environment: Environment | undefined;
@@ -29,7 +29,10 @@ export function RequestPairs({
     onVariablesChange,
     title,
 }: RequestPairsProps) {
-    const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
+    const [columns, setColumns] = useRemembered<KeyValueColumns>(
+        `shown-columns:${title}`,
+        OPENING_COLUMNS,
+    );
 
     return (
         <KeyValueTable

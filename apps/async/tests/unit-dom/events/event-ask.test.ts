@@ -14,7 +14,10 @@ const KINDS: readonly MessageKind[] = ['message', 'socketio'];
 
 function mount(kind: MessageKind): void {
     EVENT_KINDS[kind].store.getState().select('alpha', {
-        ...EVENT_KINDS[kind].empty,
+        event: '',
+        payload: '',
+        payloadType: 'json',
+        schema: '',
         eventName: 'saludo',
         eventResource: 'mandor://local/events/item/saludo',
     });

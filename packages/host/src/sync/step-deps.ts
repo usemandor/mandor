@@ -9,8 +9,8 @@ import type { SyncStepDeps } from './sync-step.js';
 
 /**
  * What a step uses in the app: the clashes kept on disk, what a merge of a divergence uses and
- * the window told what a move forward changed. The disk is taken as what the window believes before it is told, so the
- * watcher does not read the files that arrived as somebody else's edit and commit them again.
+ * the window told what a move forward changed. What arrived is noted as on disk before the window
+ * is told, so the watcher does not read it as somebody else's edit and commit it again.
  */
 export function stepDepsOf(
     origin: Pick<StoredOrigin, 'root'>,

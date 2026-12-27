@@ -1,6 +1,5 @@
 import {
     parseRequestItem,
-    REQUEST_BODY_TYPES,
     REQUEST_ITEM_KIND,
     type RequestItem,
     requestItemBody,
@@ -9,6 +8,7 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { BODY } from './body-schema.js';
 import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { CREATE_PARENT, SENDABLE_FIELDS, UPDATE_TARGET } from './request-fields.js';
@@ -19,22 +19,18 @@ import { TOOL_HINTS } from './tool-hints.js';
 const REQUEST_FIELDS = {
     ...SENDABLE_FIELDS,
     method: z.string().optional().describe('GET when a new request names none.'),
-    body: z
-        .object({ type: z.enum(REQUEST_BODY_TYPES) })
-        .loose()
-        .optional()
-        .describe(
-            'json, text, xml: {type, content}. urlencoded, form: {type, fields: [{key, value}]}. binary: {type, file} (a path in the repo). none: {type}. For a GraphQL operation use create_graphql_request.',
-        ),
+    body: BODY.optional().describe(
+        'json, text, xml: {type, content}. urlencoded, form: {type, fields: [{key, value}]}. binary: {type, file} (a path in the repo). none: {type}. For a GraphQL operation use create_graphql_request.',
+    ),
 };
 
-const CREATE_INPUT = z.object({
+const CREATE_INPUT = z.strictObject({
     parent: CREATE_PARENT,
     name: z.string(),
     ...REQUEST_FIELDS,
 });
 
-const UPDATE_INPUT = z.object({
+const UPDATE_INPUT = z.strictObject({
     ...UPDATE_TARGET,
     name: z.string().optional(),
     ...REQUEST_FIELDS,

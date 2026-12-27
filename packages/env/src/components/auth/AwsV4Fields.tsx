@@ -48,6 +48,7 @@ export function AwsV4Fields({ auth, environment, onChange, onVariablesChange }: 
             <Disclosure
                 defaultOpen={ADVANCED_FIELDS.some((field) => auth[field] !== undefined)}
                 label={messages('advanced')}
+                name="aws-v4"
             >
                 {ADVANCED_FIELDS.map((field) => (
                     <SchemeField

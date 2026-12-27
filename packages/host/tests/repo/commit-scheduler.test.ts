@@ -1,6 +1,3 @@
-import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
 import type { RepoChange } from '@mandor/git';
 import { inTurn } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
@@ -13,7 +10,7 @@ import {
     hasPendingCommit,
     scheduleCommit,
 } from '../../src/repo/commit-scheduler.js';
-import { LONG_CALM as LONG, plainFolder, tempRepo } from './support/temp-repo.js';
+import { LONG_CALM as LONG, tempRepo } from './support/temp-repo.js';
 
 const repo = tempRepo();
 
@@ -138,65 +135,5 @@ describe('asking whether a key is waiting', () => {
         await flushCommits(repo.root());
 
         expect(hasPendingCommit(repo.root(), 'a.yaml')).toBe(false);
-    });
-});
-
-/** A commit each, a folder of thousands copied in kept the repo busy for a quarter of an hour. */
-describe('edits made outside, all at once', () => {
-    /** Writes as many files as asked for and leaves each waiting for its calm. */
-    async function writtenOutside(count: number, root = repo.root()): Promise<string[]> {
-        const paths = Array.from({ length: count }, (_, at) => `${String(at)}.yaml`);
-
-        await Promise.all(paths.map((path) => writeFile(join(root, path), 'x\n', 'utf8')));
-
-        for (const path of paths) {
-            const change = { kind: 'outside-edit', path } as const;
-
-            scheduleCommit({ root, key: `outside:${path}`, paths: [path], change }, LONG);
-        }
-
-        return paths;
-    }
-
-    it('keep a commit each that names its file while they are few', async () => {
-        await writtenOutside(3);
-        await flushCommits(repo.root());
-
-        expect((await repo.subjects()).sort()).toEqual([
-            'init repo',
-            'update 0.yaml',
-            'update 1.yaml',
-            'update 2.yaml',
-        ]);
-    });
-
-    it('go in one commit that says how many they are when there are many', async () => {
-        await writtenOutside(30);
-        await flushCommits(repo.root());
-
-        expect(await repo.subjects()).toEqual(['update 30 files', 'init repo']);
-        expect(await repo.dirty()).toBe('');
-    });
-
-    it('take no edit of the app along', async () => {
-        await writtenOutside(30);
-        await repo.write('mine.yaml', 'one\n');
-        schedule('mine.yaml', ['mine.yaml'], { kind: 'update-item', name: 'mine' }, LONG);
-        await flushCommits(repo.root());
-
-        expect(await repo.subjects()).toEqual(['update item mine', 'update 30 files', 'init repo']);
-        expect(await repo.lastFiles()).toEqual(['mine.yaml']);
-    });
-
-    it('go back to a key each when git refuses them', async () => {
-        const folder = await plainFolder(repo);
-        const paths = await writtenOutside(30, folder);
-
-        await flushCommits(folder);
-
-        const kept = paths.filter((path) => hasPendingCommit(folder, `outside:${path}`));
-
-        forgetCommits(folder);
-        expect(kept).toEqual(paths);
     });
 });

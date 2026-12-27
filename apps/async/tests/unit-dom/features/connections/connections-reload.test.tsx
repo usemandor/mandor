@@ -58,10 +58,70 @@ describe('reading the connections again because their files changed on disk', ()
         expect(calls).toEqual(['update', 'list']);
     });
 
+    /** A write of the workspace left behind lists its connections again, last of all. */
+    it('leaves the open workspace alone when another is read again', async () => {
+        const other = fakeConnection('other', 'Other');
+
+        connectionsStore.getState().setConnections([other]);
+
+        await reloadConnections({ workspaceId: 'left' });
+
+        expect(connectionsStore.getState().connections).toEqual([other]);
+    });
+
     it('only reads when nothing was typed', async () => {
         await reloadConnections(SCOPE);
 
         expect(calls).toEqual(['list']);
+    });
+
+    it('drops what it read of a connection typed into while it was reading', async () => {
+        const other = fakeConnection('other', 'Other');
+        let release: () => void = () => undefined;
+
+        vi.mocked(asyncBridge.connection.list).mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    calls.push('list');
+                    release = () => {
+                        resolve(success([ECHO, { ...other, url: 'ws://example.test/disk' }]));
+                    };
+                }),
+        );
+        connectionsStore.getState().setConnections([ECHO, other]);
+
+        const reread = reloadConnections(SCOPE);
+
+        await vi.waitFor(() => {
+            expect(calls).toEqual(['list']);
+        });
+        scheduleConnectionWrite(SCOPE, ECHO, { url: 'ws://example.test/typed' });
+        release();
+        await reread;
+
+        expect(connectionsStore.getState().connections.map(({ url }) => url)).toEqual([
+            'ws://example.test/typed',
+            'ws://example.test/disk',
+        ]);
+    });
+
+    it('keeps what was created and leaves out what was removed while it was reading', async () => {
+        const other = fakeConnection('other', 'Other');
+        const born = fakeConnection('born', 'Born');
+        const answer =
+            Promise.withResolvers<Awaited<ReturnType<typeof asyncBridge.connection.list>>>();
+
+        vi.mocked(asyncBridge.connection.list).mockReturnValue(answer.promise);
+        connectionsStore.getState().setConnections([ECHO, other]);
+
+        const reread = reloadConnections(SCOPE);
+
+        connectionsStore.getState().removeConnection(other.id);
+        connectionsStore.getState().upsertConnection(born);
+        answer.resolve(success([ECHO, other]));
+        await reread;
+
+        expect(connectionsStore.getState().connections).toEqual([born, ECHO]);
     });
 
     it('keeps what is live as it was', async () => {

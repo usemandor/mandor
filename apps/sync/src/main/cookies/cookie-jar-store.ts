@@ -11,6 +11,8 @@ export type CookieJarStore = CookieJars & {
     jarOf: (place: JarPlace) => Promise<CookieJar>;
     /** Writes the jar as it is now. */
     save: (place: JarPlace) => Promise<void>;
+    /** Whether a jar stands for no file, so what is done to it is never written. */
+    isLent: (jar: CookieJar) => boolean;
 };
 
 /** A jar read from its file, and whether it stands for the file: one that could not be read does not. */
@@ -94,6 +96,7 @@ export function createCookieJarStore(): CookieJarStore {
     return {
         jarOf,
         save,
+        isLent: (jar) => lent.has(jar),
         session: async (place) => {
             const port = jarCookiePort(await jarOf(place));
 

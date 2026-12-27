@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listOrigins } from '@mandor/store-fs';
 
 import { addOrigin } from '../../src/origin/add-origin.js';
+import { originSecretKey } from '../../src/origin/origin-secret-key.js';
+import { readSecret } from '../../src/origin/secret-store.js';
 
 vi.mock('electron', async () => ({
     safeStorage: (await import('../support/safe-storage-double.js')).safeStorageDouble(),
@@ -57,7 +59,7 @@ describe('adding an origin', () => {
             { name: 'Team API', url: 'https://user:tok_secret@github.com/team/api.git' },
         );
 
-        expect(stored.url).toBe('https://github.com/team/api.git');
+        expect(stored.url).toBe('https://user@github.com/team/api.git');
 
         const secrets = JSON.parse(
             await readFile(join(userData, 'secrets.json'), 'utf8'),
@@ -66,6 +68,19 @@ describe('adding an origin', () => {
         expect(secrets[`origin/${stored.id}`]).toBe(
             Buffer.from('enc:tok_secret', 'utf8').toString('base64'),
         );
+    });
+
+    it('writes a token that came as the user to the secrets file and nowhere else', async () => {
+        const stored = await addOrigin(
+            { repoFolder: 'realtime', userDataDir: userData },
+            { name: 'Team API', url: 'https://ghp_secret@github.com/team/api.git' },
+        );
+
+        const origins = await readFile(join(userData, 'origins.json'), 'utf8');
+
+        expect(origins).not.toContain('ghp_secret');
+        expect(stored.url).toBe('https://github.com/team/api.git');
+        await expect(readSecret(userData, originSecretKey(stored.id))).resolves.toBe('ghp_secret');
     });
 
     /** The scp form is not a URL and carries no token: it is stored as it came. */

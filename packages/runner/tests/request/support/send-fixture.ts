@@ -15,7 +15,7 @@ import {
     type Variable,
 } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
-import { sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
+import { headersOnWire, sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
 
 import { memoryTokenStore } from '../../../src/auth/oauth/token-store.js';
 import type { CookieJars } from '../../../src/cookies/cookie-jars.js';
@@ -33,7 +33,12 @@ export const SECRET = 'tok_sync_secret_value';
 export const BIG = Buffer.alloc(1_500_000, 97);
 
 /** The transport Request hands runner: the real one, against the local server. */
-export const TRANSPORT: SyncTransport = { sendRequest, withCookieHeader, sendReasonOf };
+export const TRANSPORT: SyncTransport = {
+    sendRequest,
+    withCookieHeader,
+    headersOnWire,
+    sendReasonOf,
+};
 
 /** What a send carries beside the request: the id a cancel names, and whether scripts run. */
 type SendOptions = Partial<Pick<RequestSendRequest, 'sendId' | 'skipScripts'>>;

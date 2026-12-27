@@ -20,6 +20,7 @@ import { relative } from 'node:path';
 
 import { createVitest } from 'vitest/node';
 
+import { changedFiles } from './check-changed.mjs';
 import { sourcesIn } from './check-sources.mjs';
 import { LINT_NODE_FLAGS } from './workspace/lint-heap.mjs';
 
@@ -33,25 +34,12 @@ const BIN = {
     vitest: 'node_modules/vitest/vitest.mjs',
 };
 
-const CHECKABLE = /\.(?:ts|tsx|css|mjs)$/;
-
 function run(args) {
     execFileSync(process.execPath, args, { stdio: 'inherit' });
 }
 
-/** What the working tree has changed, when the caller named nothing. */
-function changedFiles() {
-    const status = execFileSync('git', ['status', '--porcelain=v1'], { encoding: 'utf8' });
-
-    return status
-        .split('\n')
-        .filter((line) => line.trim().length > 0)
-        .map((line) => line.slice(3).trim())
-        .filter((path) => CHECKABLE.test(path));
-}
-
 const named = process.argv.slice(2);
-const files = named.length > 0 ? named : changedFiles();
+const files = named.length > 0 ? named : changedFiles(process.cwd());
 
 if (files.length === 0) {
     console.log('check: the working tree has changed no file this can check.');

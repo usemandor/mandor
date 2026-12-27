@@ -284,7 +284,9 @@ jobs:
     # earlier commit proved it: the rule is in `tools/ci/changed-scope.mjs`. Each part on its own
     # runner: an app whole outlasts any ceiling worth having on a hosted Mac. One Mac takes twice
     # as long as the next, so the ceiling leaves room to retry the longest test on a slow one: a
-    # retry cut short takes with it the reason the first try failed.
+    # retry cut short takes with it the reason the first try failed. Two at a time: GitHub drops a
+    # job no Mac took in fifteen minutes, and on a busy day it hands out two, so the rest wait for
+    # their turn here and not in that line.
     e2e-macos:
         name: e2e ${{ matrix.app }} ${{ matrix.shard }}/2 (macos-latest)
         needs: [build-linux, checks-linux, tests-linux, coverage-linux]
@@ -293,6 +295,7 @@ jobs:
         timeout-minutes: 20
         strategy:
             fail-fast: false
+            max-parallel: 2
             matrix:
                 include: ${{ fromJSON(needs.build-linux.outputs.e2e-macos) }}
         steps:
@@ -305,9 +308,10 @@ jobs:
                   shard: ${{ matrix.shard }}/2
 
     # The one check `main` requires of this workflow. A job its own condition skipped passes: the
-    # change did not need it, or the pull request did not ask for it. One that failed or was
-    # cancelled fails the gate, and the job is named. A job that never started because one it waits
-    # for failed is skipped as well, and the one that failed is named instead.
+    # change did not need it, or the pull request did not ask for it. Any other result fails the
+    # gate and names the job: one that failed, one that was cancelled, and one GitHub found no
+    # machine for, which it hands over as `abandoned`. A job that never started because one it
+    # waits for failed is skipped as well, and the one that failed is named instead.
     # `needs` reaches the script through the environment and never through its text.
     gate:
         name: gate
@@ -331,7 +335,7 @@ jobs:
                   node -e "
                   const needs = JSON.parse(process.env.NEEDS);
                   const failed = Object.entries(needs)
-                      .filter(([, need]) => ['failure', 'cancelled'].includes(need.result))
+                      .filter(([, need]) => !['success', 'skipped'].includes(need.result))
                       .map(([job, need]) => job + ': ' + need.result);
 
                   if (failed.length > 0) {

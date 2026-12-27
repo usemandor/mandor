@@ -89,6 +89,27 @@ describe('making and taking away the groups items live in', () => {
         await expect(kept).resolves.toBeDefined();
     });
 
+    /** The system leaves these in any folder somebody opened: nobody keeps anything in them. */
+    it('deletes a folder that holds only what the system left in it', async () => {
+        await fixture.file('orders/old/folder.yaml', 'name: Old\n');
+        await fixture.file('orders/old/.DS_Store', 'finder');
+        await fixture.file('orders/old/Thumbs.db', 'explorer');
+
+        expect((await session.call('delete_folder', { id: 'payments/orders/old' })).isError).toBe(
+            false,
+        );
+    });
+
+    it('still refuses one that holds a file of any other name beside them', async () => {
+        await fixture.file('orders/old/folder.yaml', 'name: Old\n');
+        await fixture.file('orders/old/.DS_Store', 'finder');
+        await fixture.file('orders/old/notes.txt', 'mine');
+
+        expect((await session.call('delete_folder', { id: 'payments/orders/old' })).text).toContain(
+            'holds 1 thing.',
+        );
+    });
+
     it('refuses an item where a folder is asked for', async () => {
         const answer = await session.call('delete_folder', { id: 'payments/orders/create' });
 

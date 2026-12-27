@@ -1,13 +1,17 @@
 import { schemaOf, type CompiledSchema } from '../compiled-schema/compiled-schema.js';
+import { valueNestsTooDeep } from '../json-nesting/json-nesting.js';
 
 import { issueOf } from './issue-of.js';
 import type { SchemaIssue } from './schema-issue.js';
 
-/** Every way the value does not meet the schema; none when it does. */
+/**
+ * Every way the value does not meet the schema; none when it does. A value nested past what a
+ * document is read at is not judged: the checker walks it by recursion, and it would overflow.
+ */
 export function validateValue(schema: CompiledSchema, value: unknown): SchemaIssue[] {
     const read = schemaOf(schema);
 
-    if (read === undefined) {
+    if (read === undefined || valueNestsTooDeep(value)) {
         return [];
     }
 

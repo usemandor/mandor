@@ -75,18 +75,31 @@ describe('the alerts of a doc', () => {
     });
 });
 
+/** An item of a list as the parser leaves it: with the line of the text it was read from. */
+function item(line: number, ...children: ElementContent[]): Element {
+    const point = { column: 1, line };
+
+    return { ...element('li', children), position: { end: point, start: point } };
+}
+
 describe('the tasks of a doc', () => {
-    /** Ticking a box on the page ticks the box of the text with the same number. */
-    it('numbers the boxes in the order the page draws them, wherever they are', () => {
+    /** Ticking a box on the page ticks the box of the line its item was read from. */
+    it('marks each box with the line of its item, tight or with gaps', () => {
         const box = (): Element => element('input', [], { type: 'checkbox' });
         const one = box();
         const two = box();
+        const loose = box();
         const field = element('input', [], { type: 'text' });
 
-        marked(element('ul', [element('li', [one])]), field, element('blockquote', [two]));
+        marked(
+            element('ul', [item(3, one), item(5, element('p', [two]))]),
+            item(8, field),
+            element('ul', [element('li', [loose])]),
+        );
 
-        expect(one.properties['dataTask']).toBe(0);
-        expect(two.properties['dataTask']).toBe(1);
+        expect(one.properties['dataTask']).toBe(3);
+        expect(two.properties['dataTask']).toBe(5);
         expect(field.properties['dataTask']).toBeUndefined();
+        expect(loose.properties['dataTask']).toBeUndefined();
     });
 });

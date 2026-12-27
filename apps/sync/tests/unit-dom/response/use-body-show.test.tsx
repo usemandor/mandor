@@ -1,3 +1,4 @@
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -33,5 +34,23 @@ describe('useBodyShow', () => {
         });
 
         expect(result.current).toMatchObject({ preview: false, previewable: false, wrap: false });
+    });
+
+    it('keeps what was asked while another tab covers the response', () => {
+        const tab = tabOfTest();
+        const open = () => renderHook(() => useBodyShow('image', true), { wrapper: tab.Tab });
+        const first = open();
+
+        act(() => {
+            first.result.current.setFormat('base64');
+            first.result.current.setWrap(false);
+        });
+        tab.away(first.unmount);
+
+        expect(open().result.current).toMatchObject({
+            format: 'base64',
+            preview: false,
+            wrap: false,
+        });
     });
 });

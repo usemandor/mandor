@@ -1,4 +1,9 @@
-import { success, type CollectionSearchFound, type CollectionSearchHit } from '@mandor/ipc';
+import {
+    failure,
+    success,
+    type CollectionSearchFound,
+    type CollectionSearchHit,
+} from '@mandor/ipc';
 import { bridge, shellStore, setSidebarSearchQuery } from '@mandor/shell';
 import { SidebarHeader } from '@mandor/shell/testing/sidebar';
 import { declareTabKindSpec } from '@mandor/shell/testing/tab-kind';
@@ -199,6 +204,16 @@ describe('the field of the sidebar search', () => {
         expect(searchStore.getState().hits).toEqual([{ ...ENTRY, matched: 'content' }]);
     });
 
+    it('says why a search of the contents failed', async () => {
+        vi.useFakeTimers();
+        vi.spyOn(bridge.collections, 'search').mockResolvedValue(failure('fs-read', 'busy'));
+        renderField();
+        typeQuery('pedido');
+        await act(() => vi.advanceTimersByTimeAsync(150));
+
+        expect(screen.getByText('Mandor could not read the requested file.')).toBeDefined();
+    });
+
     it('says with the hits what the search of the files left out', async () => {
         const hit: CollectionSearchHit = { line: 4, resource: ENTRY.resource, source: 'item' };
 
@@ -220,5 +235,15 @@ describe('the field of the sidebar search', () => {
         openSearchHit({ ...ENVIRONMENT, matched: 'name' }, false, onOpenEnvironment);
 
         expect(onOpenEnvironment).toHaveBeenCalledWith('events', 'local');
+    });
+
+    it('opens nothing with the Enter that closes a composition', () => {
+        renderField();
+        const before = shellStore.getState().grid;
+        const field = typeQuery('pedido');
+
+        fireEvent.keyDown(field, { isComposing: true, key: 'Enter' });
+
+        expect(shellStore.getState().grid).toBe(before);
     });
 });

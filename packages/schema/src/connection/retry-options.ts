@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CONNECTION_MAXIMA } from './connection-maxima.js';
+
 /**
  * How a connection comes back after the server hangs up. Every field stands alone: a file may
  * name one and not the others, and what is absent is the default. A first attempt that never
@@ -20,11 +22,21 @@ export type RetryOptions = {
 
 export const retryOptionsSchema = z
     .object({
-        attempts: z.number().int().min(1).max(100).optional(),
+        attempts: z.number().int().min(1).max(CONNECTION_MAXIMA.retry.attempts).optional(),
         enabled: z.boolean().optional(),
-        initialWaitMs: z.number().int().min(1).max(3_600_000).optional(),
-        maximumWaitMs: z.number().int().min(1).max(86_400_000).optional(),
-        spread: z.number().min(0).max(1).optional(),
+        initialWaitMs: z
+            .number()
+            .int()
+            .min(1)
+            .max(CONNECTION_MAXIMA.retry.initialWaitMs)
+            .optional(),
+        maximumWaitMs: z
+            .number()
+            .int()
+            .min(1)
+            .max(CONNECTION_MAXIMA.retry.maximumWaitMs)
+            .optional(),
+        spread: z.number().min(0).max(CONNECTION_MAXIMA.retry.spread).optional(),
     })
     // Both ends present, or neither: a ceiling below the first wait would end the growing
     // before it started, and the file that says so means something nobody can dial.

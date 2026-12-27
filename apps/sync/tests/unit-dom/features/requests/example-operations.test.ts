@@ -119,12 +119,57 @@ describe('what the tree does to the examples of a request', () => {
             expect(requestsStore.getState().exampleDrafts[CREATED]).toBeDefined();
         });
 
+        /** `a/b` and `a:b` are one key: the resource stays, and the draft takes the new name. */
+        it('gives the draft the new name even when the key stays the same', async () => {
+            const slashed = exampleResource('Local', 'local', 'crear-pedido', 'a-b');
+
+            fileWith([{ ...FIRST, name: 'a/b' }]);
+            writes();
+            requestsStore.getState().setExampleDraft(slashed, {
+                example: { ...FIRST, body: '[]', name: 'a/b' },
+            });
+
+            await expect(renameExample(slashed, 'a:b')).resolves.toBeNull();
+
+            expect(requestsStore.getState().exampleDrafts[slashed]?.example).toMatchObject({
+                body: '[]',
+                name: 'a:b',
+            });
+        });
+
         it('writes nothing for an empty name', async () => {
             const writeItem = writes();
 
             await expect(renameExample(CREATED, '   ')).resolves.toBeNull();
 
             expect(writeItem).not.toHaveBeenCalled();
+        });
+
+        it('says an example the file lost is not there, and leaves its draft', async () => {
+            const writeItem = writes();
+            const gone = exampleResource('Local', 'local', 'crear-pedido', 'Nada');
+
+            requestsStore.getState().setExampleDraft(gone, { example: FIRST });
+
+            await expect(renameExample(gone, 'Alta')).resolves.toBe('not-found');
+
+            expect(writeItem).not.toHaveBeenCalled();
+            expect(requestsStore.getState().exampleDrafts[gone]).toBeDefined();
+        });
+
+        it('leaves behind the draft of a deleted example whose name it takes', async () => {
+            const alta = exampleResource('Local', 'local', 'crear-pedido', 'Alta');
+
+            writes();
+            openTab(alta);
+            shellStore.getState().removeResource(alta);
+            requestsStore.getState().setExampleDraft(alta, { example: FIRST });
+            openTab(CREATED);
+
+            await renameExample(CREATED, 'Alta');
+
+            expect(requestsStore.getState().exampleDrafts[alta]).toBeUndefined();
+            expect(shellStore.getState().resources[alta]?.missing).toBe(false);
         });
 
         it('answers the refusal and moves nothing', async () => {
@@ -156,15 +201,24 @@ describe('what the tree does to the examples of a request', () => {
             expect(shellStore.getState().resources[copy]?.tabs).toHaveLength(1);
         });
 
-        it('copies nothing the file lost', async () => {
+        it('opens the copy without the draft of a deleted example that had its name', async () => {
+            const copy = exampleResource('Local', 'local', 'crear-pedido', 'Creado copy');
+
+            writes();
+            requestsStore.getState().setExampleDraft(copy, { example: FIRST });
+
+            await duplicateExample(CREATED, 'copy');
+
+            expect(requestsStore.getState().exampleDrafts[copy]).toBeUndefined();
+        });
+
+        it('says an example the file lost is not there, and writes nothing', async () => {
             const writeItem = writes();
+            const gone = exampleResource('Local', 'local', 'crear-pedido', 'Nada');
 
-            await duplicateExample(
-                exampleResource('Local', 'local', 'crear-pedido', 'Nada'),
-                'copy',
-            );
+            await expect(duplicateExample(gone, 'copy')).resolves.toBe('not-found');
 
-            expect(namesWritten(writeItem)).toEqual(['Creado', 'Roto', 'Vacio']);
+            expect(writeItem).not.toHaveBeenCalled();
         });
     });
 
@@ -239,6 +293,20 @@ describe('what the tree does to the examples of a request', () => {
                     exampleResource('Local', 'local', 'crear-pedido', 'New example')
                 ]?.tabs,
             ).toHaveLength(1);
+        });
+
+        it('is born without the draft of a deleted one that had its name', async () => {
+            const made = exampleResource('Local', 'local', 'crear-pedido', 'New example');
+
+            writes();
+            openTab(made);
+            shellStore.getState().removeResource(made);
+            requestsStore.getState().setExampleDraft(made, { example: FIRST });
+
+            await newExample(ITEM, 'New example');
+
+            expect(requestsStore.getState().exampleDrafts[made]).toBeUndefined();
+            expect(shellStore.getState().resources[made]?.missing).toBe(false);
         });
 
         it('numbers the name when one already wears it', async () => {

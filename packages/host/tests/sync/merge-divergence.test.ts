@@ -74,6 +74,30 @@ describe('closing a divergence with a merge (merge-divergence)', () => {
         expect(await pending(machines.mine.root)).toBe('');
     });
 
+    /** The globals live outside the workspaces and are the person's work like any variable. */
+    it('records a variable of the globals that both sides changed', async () => {
+        machines = await seeded();
+
+        const globals = (value: string): string =>
+            `variables:\n  - name: region\n    value: ${value}\n    enabled: true\n`;
+
+        await diverged(
+            machines,
+            { 'globals.yaml': globals('mine') },
+            { 'globals.yaml': globals('theirs') },
+        );
+
+        const { deps, warned } = depsOf();
+
+        await expect(mergeDivergence(machines.mine, deps)).resolves.toEqual({ records: 1 });
+        expect((await listConflicts(machines.mine.root)).conflicts[0]?.record).toMatchObject({
+            path: 'globals.yaml',
+            theirs: globals('theirs'),
+        });
+        expect(await textOf('globals.yaml')).toBe(globals('mine'));
+        expect(warned).toEqual([]);
+    });
+
     it('records a doc that both sides wrote on the same line', async () => {
         machines = await seeded();
         await diverged(

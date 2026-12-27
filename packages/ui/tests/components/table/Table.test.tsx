@@ -72,6 +72,7 @@ function edgeOf(name: string, width: number): HTMLElement {
 
     cell.getBoundingClientRect = () => new DOMRect(0, 0, width, 28);
     edge.setPointerCapture = () => undefined;
+    edge.releasePointerCapture = () => undefined;
 
     return edge;
 }
@@ -144,6 +145,18 @@ describe('a table', () => {
 
         fireEvent.pointerDown(edge, { clientX: 200, pointerId: 1 });
         fireEvent.pointerUp(edge, { pointerId: 1 });
+        fireEvent.pointerMove(edge, { clientX: 300, pointerId: 1 });
+
+        expect(template()).toContain('minmax(9rem, 1fr) minmax(9rem, 1fr)');
+    });
+
+    it('stops following the pointer when the system takes it away mid drag', () => {
+        headers();
+
+        const edge = edgeOf('Name', 200);
+
+        fireEvent.pointerDown(edge, { clientX: 200, pointerId: 1 });
+        fireEvent.lostPointerCapture(edge);
         fireEvent.pointerMove(edge, { clientX: 300, pointerId: 1 });
 
         expect(template()).toContain('minmax(9rem, 1fr) minmax(9rem, 1fr)');

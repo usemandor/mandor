@@ -2,7 +2,7 @@ import { MessagesProvider } from '@mandor/i18n';
 import { defaultSavedGraphqlSchemas, windowBridge } from '@mandor/ipc/testing';
 import { success } from '@mandor/ipc';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -92,6 +92,23 @@ describe('choosing where a GraphQL request reads its schema (SchemaSourceMenu)',
         expect(onChoose).toHaveBeenCalledWith('orders');
         expect(await screen.findByRole('button', { name: 'Orders' })).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Refresh schema' })).toBeNull();
+    });
+
+    /** Changes brought from elsewhere reach a menu already open. */
+    it('lists a schema that arrives while the menu is open', async () => {
+        seed(ORDERS);
+        drawPicker(undefined);
+        openMenu('Server introspection');
+        await screen.findByRole('menuitem', { name: 'Orders' });
+
+        seed(ORDERS, BILLING);
+        act(() => {
+            windowBridge().emitRepoChanged({
+                changes: [{ area: 'graphql-schema', workspaceId: 'w1', id: 'billing' }],
+            });
+        });
+
+        expect(await screen.findByRole('menuitem', { name: 'Billing' })).toBeVisible();
     });
 
     it('chooses a schema imported from a file as soon as it lands', async () => {

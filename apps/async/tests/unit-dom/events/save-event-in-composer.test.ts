@@ -6,6 +6,7 @@ import {
     composerEventsStore,
     socketIoComposerStore,
 } from '../../../src/renderer/events/composer-events-store.js';
+import { placeEvent } from '../../../src/renderer/events/place-event.js';
 import { saveEventInComposer } from '../../../src/renderer/events/save-event-in-composer.js';
 
 const readItem = vi
@@ -17,6 +18,7 @@ const RESOURCE = 'mandor://local/events/item/message/saludo';
 
 beforeEach(() => {
     composerEventsStore.getState().reset();
+    socketIoComposerStore.getState().reset();
     readItem.mockClear();
     writeItem.mockClear();
 });
@@ -41,6 +43,23 @@ describe('saving the event in the composer', () => {
             workspaceId: 'events',
         });
         expect(composerEventsStore.getState().byConnection['alpha']?.dirty).toBe(false);
+    });
+
+    it('writes no wait for an ack that the file never said and nobody touched', async () => {
+        readItem.mockResolvedValueOnce(
+            success({ kind: 'socketio', name: 'saludo', payload: 'viejo' }),
+        );
+        placeEvent(
+            'socketio',
+            'alpha',
+            { name: 'saludo', resource: RESOURCE },
+            { kind: 'socketio', name: 'saludo', payload: 'viejo' },
+        );
+        socketIoComposerStore.getState().setPayload('alpha', 'nuevo');
+
+        expect(await saveEventInComposer('socketio', 'alpha')).toBeNull();
+
+        expect(writeItem.mock.calls[0]?.[0].fields).not.toHaveProperty('expectAck');
     });
 
     it('writes the declared format alongside the payload', async () => {

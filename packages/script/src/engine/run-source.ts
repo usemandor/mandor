@@ -28,6 +28,7 @@ async function pump(
 
     while (
         early === undefined &&
+        !session.clock.exceeded &&
         bridge !== undefined &&
         bridge.pending > 0 &&
         isPending(context, handle)

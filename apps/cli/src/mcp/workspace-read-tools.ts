@@ -11,6 +11,7 @@ import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { APP_OF_KIND } from '../repos/app-names.js';
+import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { nodeIdOf } from './node-place.js';
 import { findWorkspace } from './served-workspace.js';
@@ -54,6 +55,7 @@ async function environments(context: McpContext, written: string): Promise<CallT
             name,
             variables: variables.map(listedVariable),
         })),
+        ...unreadableField(unreadableFiles(repo.root, listed.warnings)),
     });
 }
 
@@ -76,6 +78,7 @@ async function connections(context: McpContext, written: string): Promise<CallTo
             hash,
             connection: value,
         })),
+        ...unreadableField(unreadableFiles(repo.root, listed.warnings)),
     });
 }
 

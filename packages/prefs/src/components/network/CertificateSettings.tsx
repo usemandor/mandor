@@ -1,5 +1,6 @@
 import { useTranslator } from '@mandor/i18n';
 import type { ClientCertificate } from '@mandor/schema';
+import { fireAndForget } from '@mandor/shell';
 import { Button, SettingRow, SettingsGroup } from '@mandor/ui';
 
 import { useNetworkSettings, type NetworkEditing } from '../../network/useNetworkSettings.js';
@@ -62,6 +63,11 @@ function ClientCertificates({ editing }: ClientCertificatesProps) {
             }}
             onRemove={() => {
                 write(settings.clientCertificates.filter((entry) => entry.id !== certificate.id));
+
+                // One that never had a host is on no saved list: no write forgets it.
+                const target = { kind: 'certificate', id: certificate.id } as const;
+
+                fireAndForget(editing.setSecret(target, ''));
             }}
         />
     ));

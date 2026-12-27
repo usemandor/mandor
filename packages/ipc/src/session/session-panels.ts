@@ -6,6 +6,9 @@ import { z } from 'zod';
  */
 export const SIDEBAR_WIDTH = { min: 200, default: 260, max: 420 } as const;
 
+/** A width the lateral can be drawn with. */
+const SHOWN_WIDTH = z.number().min(SIDEBAR_WIDTH.min).max(SIDEBAR_WIDTH.max);
+
 export const CONTENT_SPLIT = { min: 30, default: 50, max: 70 } as const;
 
 /**
@@ -30,11 +33,10 @@ export const panelsSchema = z.preprocess(
     withoutSectionWeights,
     z
         .object({
-            sidebarWidth: z
-                .number()
-                .min(SIDEBAR_WIDTH.min)
-                .max(SIDEBAR_WIDTH.max)
-                .catch(SIDEBAR_WIDTH.default),
+            /** Zero is the lateral hidden. */
+            sidebarWidth: z.union([z.literal(0), SHOWN_WIDTH]).catch(SIDEBAR_WIDTH.default),
+            /** The width a hidden lateral had, for when it is shown again. */
+            shownSidebarWidth: SHOWN_WIDTH.optional().catch(undefined),
             contentSplit: z
                 .number()
                 .min(CONTENT_SPLIT.min)

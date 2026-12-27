@@ -23,15 +23,16 @@ const ERROR_LEVELS: Readonly<Partial<Record<ErrorCode, ConsoleLevel>>> = {
  * both of its values, in the order they went.
  */
 function headerTree(headers: Headers): Record<string, string | string[]> {
-    const tree: Record<string, string | string[]> = {};
+    const tree = new Map<string, string | string[]>();
 
     for (const [name, value] of headers) {
-        const before = tree[name];
+        const before = tree.get(name);
 
-        tree[name] = before === undefined ? value : [before, value].flat();
+        tree.set(name, before === undefined ? value : [before, value].flat());
     }
 
-    return tree;
+    // Defined, not assigned: a header called `__proto__` stays a header.
+    return Object.fromEntries(tree);
 }
 
 function headersSection(title: string, headers: Headers | undefined): ConsoleSection[] {

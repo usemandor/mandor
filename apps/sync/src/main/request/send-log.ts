@@ -28,7 +28,8 @@ function answerBodyOf(body: ResponseBody | null): { body?: string } {
         return {};
     }
 
-    return { body: clipped(body.text) };
+    // The byte order mark is bytes of the body, not text of it: the console reads it as JSON.
+    return { body: clipped(body.text.replace(/^\uFEFF/u, '')) };
 }
 
 /** What the console of the window writes of a send: what left, and what came back or why not. */

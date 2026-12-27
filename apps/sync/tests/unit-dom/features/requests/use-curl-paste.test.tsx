@@ -3,6 +3,7 @@ import { failure, success } from '@mandor/ipc';
 import { createSendableItem, type CurlParse } from '@mandor/schema';
 import { consoleStore } from '@mandor/shell';
 import { applyEditStep } from '@mandor/ui';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import {
     act,
     cleanup,
@@ -252,5 +253,36 @@ describe('a step back in the url after a curl', () => {
 
         expect(current()).toEqual(PREVIOUS);
         expect(field.textContent).toBe('http://old');
+    });
+});
+
+describe('a paste made before another tab covered the request', () => {
+    it('can still be taken back on return', async () => {
+        const tab = tabOfTest();
+        const open = () =>
+            renderHook(() => useCurlPaste(RESOURCE), {
+                wrapper: ({ children }) => (
+                    <Providers>
+                        <tab.Tab>{children}</tab.Tab>
+                    </Providers>
+                ),
+            });
+
+        answers(PARSED);
+
+        const first = open();
+
+        act(() => {
+            first.result.current.paste(CURL, EMPTY);
+        });
+        await filled();
+        tab.away(first.unmount);
+
+        const { result } = open();
+
+        act(() => {
+            expect(result.current.undo()).toBe(true);
+        });
+        expect(current()).toEqual(PREVIOUS);
     });
 });

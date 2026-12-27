@@ -1,10 +1,13 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ExampleDiffSettled } from '../../../../../../src/renderer/features/requests/components/examples/ExampleDiffSettled.js';
 import { AppProviders } from '../../../../support/app-providers.js';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 describe('the Differences tab once nothing differs (ExampleDiffSettled)', () => {
     it('says nothing differs and asks to send again for new changes', () => {
@@ -19,5 +22,13 @@ describe('the Differences tab once nothing differs (ExampleDiffSettled)', () => 
 
         expect(screen.getByText('Ctrl+Enter')).toBeVisible();
         expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('names the key with Cmd where the keyboard has one', () => {
+        vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
+
+        render(<ExampleDiffSettled />, { wrapper: AppProviders });
+
+        expect(screen.getByText('\u2318Enter')).toBeVisible();
     });
 });

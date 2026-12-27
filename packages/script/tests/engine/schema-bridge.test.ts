@@ -50,6 +50,16 @@ describe('schemaCheckOf', () => {
         expect(JSON.parse(schemaCheckOf(SCHEMA, '{"id":7}'))).toEqual({ issues: [] });
     });
 
+    it('does not pass a value nested too deep to be checked', async () => {
+        await loadSchemaChecker();
+
+        const deep = `${'['.repeat(101)}${']'.repeat(101)}`;
+
+        expect(JSON.parse(schemaCheckOf('{"type":"array"}', deep))).toEqual({
+            issues: ['data nests too deep to be checked'],
+        });
+    });
+
     it('words each issue as Postman does: data, the path, the message', async () => {
         await loadSchemaChecker();
 

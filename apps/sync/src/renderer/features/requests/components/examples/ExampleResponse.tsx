@@ -78,6 +78,8 @@ export function ExampleResponse({
     const editor = useRef<CodeEditorHandle>(null);
     const language = exampleLanguageOf(example.contentType);
     const broken = violationsAgainst(comparison, schema.text).length;
+    /** A tab is filled for what holds: of a body that was not read, nothing is known to. */
+    const read = comparison?.unread !== true;
     const issueMessage = useEditorIssueMessage();
     /** The editor compares these by identity: a new object each render would rebuild it. */
     const bodyOptions = useMemo<EditorOptions>(
@@ -93,7 +95,7 @@ export function ExampleResponse({
                         <TabsList label={labels('exampleSections')}>
                             <TabsTab
                                 broken={broken > 0}
-                                filled={schema.text !== undefined && broken === 0}
+                                filled={schema.text !== undefined && broken === 0 && read}
                                 label={labels('exampleSchema')}
                                 value="schema"
                             />
@@ -109,7 +111,7 @@ export function ExampleResponse({
                                 value="headers"
                             />
                             <TabsTab
-                                filled={comparison?.count === 0}
+                                filled={comparison?.count === 0 && read}
                                 label={labels('exampleDiff')}
                                 value="diff"
                             >

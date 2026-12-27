@@ -9,7 +9,7 @@ import { useAnswerSchema } from '../../../../src/renderer/features/requests/hook
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
 import { AppProviders } from '../../support/app-providers.js';
-import { httpResponseWith, textBody } from '../../support/http-response.js';
+import { httpResponseWith, STORED_BODY, textBody } from '../../support/http-response.js';
 
 const ITEM = itemResource('Local', 'local', 'pedidos');
 const LIST: RequestExample = {
@@ -130,6 +130,13 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         });
 
         expect(requestsStore.getState().exampleDrafts).toEqual({});
+    });
+
+    it('says a body that went to disk was not checked', () => {
+        const response = httpResponseWith({ body: STORED_BODY, status: 200 });
+        const result = answer({ query: [], response, state: 'done' });
+
+        expect(result.current).toMatchObject({ issues: [], unread: true });
     });
 
     it('has no schema before the answer came, nor for a status no example has', () => {

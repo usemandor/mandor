@@ -1,15 +1,9 @@
-import {
-    applyEdits,
-    modify,
-    parse,
-    type FormattingOptions,
-    type JSONPath,
-    type ParseError,
-} from 'jsonc-parser';
+import { parse, type FormattingOptions, type JSONPath, type ParseError } from 'jsonc-parser';
 
 import { segmentOf } from '../schema-places/schema-places.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
+import { changedText, type Change } from './changed-text.js';
 import { allSpotsOf, childSpotsOf, type SchemaSpot } from './schema-spots.js';
 
 /** Whether every object the schema describes keeps a rule, none does, or only some. */
@@ -114,19 +108,6 @@ function formattingOf(text: string): FormattingOptions {
     };
 }
 
-/** One change of a value inside the text, every comment and every other key kept. */
-type Change = { path: JSONPath; value: unknown };
-
-function changed(text: string, changes: Change[]): string {
-    const formattingOptions = formattingOf(text);
-
-    return changes.reduce(
-        (current, change) =>
-            applyEdits(current, modify(current, change.path, change.value, { formattingOptions })),
-        text,
-    );
-}
-
 function closingOf(spot: SchemaSpot, closed: boolean, keyword: string): Change[] {
     if (closed) {
         return isClosed(spot.schema) ? [] : [{ path: [...spot.path, keyword], value: false }];
@@ -157,7 +138,7 @@ export function withClosedObjects(text: string, closed: boolean): string {
         closingOf(spot, closed, keyword),
     );
 
-    return changed(text, changes);
+    return changedText(text, changes, formattingOf(text));
 }
 
 function requiringOf(spot: SchemaSpot, required: boolean): Change[] {
@@ -188,5 +169,5 @@ export function withAllRequired(text: string, required: boolean): string {
         .filter((spot) => propertiesOf(spot.schema).length > 0)
         .flatMap((spot) => requiringOf(spot, required));
 
-    return changed(text, changes);
+    return changedText(text, changes, formattingOf(text));
 }

@@ -91,3 +91,11 @@ describe('the context of the scripts of a place of Request', () => {
         expect(requestScriptContextOf(PLACE).sample).toBeUndefined();
     });
 });
+
+describe('the sample of an answer that starts with a byte order mark', () => {
+    it('is read as the JSON it is', () => {
+        const response = responseOf(inline('\uFEFF{"id":1}'));
+
+        expect(requestScriptContextOf({ ...PLACE, response }).sample).toEqual({ id: 1 });
+    });
+});

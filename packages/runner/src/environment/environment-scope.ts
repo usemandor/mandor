@@ -1,6 +1,9 @@
 import {
     effectiveEnvironment,
     markedSecretNames,
+    parseEnvironment,
+    parseGlobals,
+    parseWorkspace,
     type Environment,
     type FolderChainLevel,
     type Variable,
@@ -8,11 +11,12 @@ import {
 } from '@mandor/schema';
 import {
     environmentFile,
-    readEnvironment,
+    FileReadError,
+    globalsFile,
     readFolderChain,
-    readGlobals,
+    readKept,
     readTextOrNull,
-    readWorkspace,
+    workspaceFile,
 } from '@mandor/store-fs';
 import {
     chainValues,
@@ -33,8 +37,8 @@ export type EnvironmentPlace = {
     readSecret: ReadSecretValue;
     /**
      * What the person handed the work from outside its files, as a run's `--var`: above every
-     * level on disk, under what scripts set. A secret is never here: its value answers through
-     * `readSecret`, so it stays marked wherever it resolves.
+     * level on disk, under what scripts set. Under a name marked secret it is a secret, as what
+     * a script sets under it.
      */
     handed?: Readonly<Record<string, string>> | undefined;
 };
@@ -98,17 +102,22 @@ export async function environmentScope(
  * environment with the values this machine keeps for it, the collection, the globals of the origin
  * and the dynamic values, in the order `composeScope` alone knows. The kept names are marked secret, so what a
  * template builds from them — through a folder's value too — is hidden wherever it is shown.
- * What scripts set goes on top of everything, when the caller has it; under a name marked secret it
- * is a secret the session has to know before anything of this resolution leaves the process.
+ * What scripts set goes on top of everything, when the caller has it. Under a name marked secret,
+ * what they set and what the person handed are secrets the session has to know before anything of
+ * this resolution leaves the process.
  */
 export function variableScopeOf(
     scope: EnvironmentScope,
     script?: Readonly<Record<string, string>>,
 ): VariableScope {
-    rememberSessionSecrets(markedSecretValues(scope.secretNames, script ?? {}));
+    rememberSessionSecrets([
+        ...markedSecretValues(scope.secretNames, scope.handed ?? {}),
+        ...markedSecretValues(scope.secretNames, script ?? {}),
+    ]);
 
     return composeScope({
-        ...(script === undefined ? {} : { script, scriptSecret: scope.secretNames }),
+        markedSecret: scope.secretNames,
+        ...(script === undefined ? {} : { script }),
         ...(scope.handed === undefined ? {} : { handed: scope.handed }),
         chain: chainValues(scope.chain),
         dynamic: computeDynamicValues(),
@@ -150,11 +159,6 @@ async function hasEnvironment(
     return (await readTextOrNull(environmentFile(root, workspaceId, environmentId))) !== null;
 }
 
-/** What the globals give a url, the secret values included: the level below the environment. */
-export function globalValuesOf(scope: EnvironmentScope): Record<string, string> {
-    return { ...scope.globals.values, ...scope.globals.secrets };
-}
-
 async function environmentOf(
     root: string,
     workspaceId: string,
@@ -164,7 +168,16 @@ async function environmentOf(
         return null;
     }
 
-    return readEnvironment(root, workspaceId, environmentId);
+    const read = await readKept(
+        environmentFile(root, workspaceId, environmentId),
+        parseEnvironment,
+    );
+
+    if (!read.ok) {
+        throw new FileReadError(read.warning);
+    }
+
+    return read.value;
 }
 
 async function secretsOf(
@@ -204,16 +217,16 @@ function valuesOf(environment: Environment | null): Record<string, string> {
 
 /** The workspace file, or nothing when it does not load: it resolves as one that says nothing. */
 async function workspaceOf(root: string, workspaceId: string): Promise<Workspace | null> {
-    const read = await readWorkspace(root, workspaceId);
+    const read = await readKept(workspaceFile(root, workspaceId), parseWorkspace);
 
     return read.ok ? read.value : null;
 }
 
 /** The globals the origin declares; a file that does not load declares none. */
 export async function globalVariables(root: string): Promise<readonly Variable[]> {
-    const { variables } = await readGlobals(root).catch(() => ({ variables: [] }));
+    const read = await readKept(globalsFile(root), parseGlobals);
 
-    return variables;
+    return read.ok ? read.value.variables : [];
 }
 
 /** The globals as a resolution reads them: plain values from the file, kept ones from here. */

@@ -10,9 +10,16 @@ import {
 } from '../../../../packages/host/tests/support/memory-drift.js';
 import type { MemorySample } from '../../../../packages/host/tests/support/process-memory.js';
 import {
+    cpuPercentAtRest,
+    hiddenTabCost,
+    overBudget,
+    type RunningCost,
+} from '../../../../packages/host/tests/support/running-cost.js';
+import {
     startEchoServer,
     type EchoServer,
 } from '../../../../packages/transport-async/tests/support/echo-server.js';
+import { RUNNING_BUDGETS } from './support/budgets.js';
 import { createEvent, openEvent } from './support/collection-event.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 import {
@@ -77,6 +84,31 @@ async function expectBurstArrived(page: Page): Promise<void> {
     await expect(endRow(page).first()).toBeVisible();
 }
 
+/**
+ * Has every tab of the window shown once, so the four in front leave the other sixteen behind,
+ * and reads what each of those costs and what the window takes at rest.
+ */
+async function measureRunningCost({
+    app,
+    page,
+}: {
+    app: ElectronApplication;
+    page: Page;
+}): Promise<RunningCost> {
+    await expectWorkloadRestored(page);
+
+    const shown = await settledMemory(app, page, until);
+
+    for (let index = 0; index < GROUPS * TABS_PER_GROUP; index += 1) {
+        await bringToFront(page, `seed-${String(index).padStart(2, '0')}`);
+    }
+
+    const visited = await settledMemory(app, page, until);
+    const hidden = hiddenTabCost(shown, visited, GROUPS * (TABS_PER_GROUP - 1));
+
+    return { ...hidden, idleCpuPercent: await cpuPercentAtRest(app) };
+}
+
 /** Closes every tab of the window, the live connections among them, one by one. */
 async function closeEveryTab(page: Page): Promise<void> {
     for (let index = GROUPS * TABS_PER_GROUP - 1; index >= 0; index -= 1) {
@@ -114,7 +146,10 @@ async function liveThroughTheHour(
     return { base, loaded, closed: await settledMemory(app, page, until) };
 }
 
-test('twenty tabs and an hour of messages leave the window where it started', async () => {
+type Running = { app: ElectronApplication; page: Page };
+
+/** The window of the workload over its echo server, both gone when `use` is done with them. */
+async function onWorkload(use: (window: Running, echo: EchoServer) => Promise<void>) {
     const sandbox = await makeSandbox();
     const echo = await startEchoServer();
     let running: ElectronApplication | undefined;
@@ -125,15 +160,7 @@ test('twenty tabs and an hour of messages leave the window where it started', as
         const window = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 
         running = window.app;
-
-        const { base, loaded, closed } = await liveThroughTheHour(window, echo);
-
-        test.info().annotations.push({
-            type: 'measured',
-            description: JSON.stringify({ base, loaded, closed, ceiling: loadCeilingMb(base) }),
-        });
-        expect(loaded.heapUsedMb).toBeLessThanOrEqual(loadCeilingMb(base));
-        await expectBackTo(base, { ...window, noDrift });
+        await use(window, echo);
     } finally {
         if (running !== undefined) {
             await running.close();
@@ -142,4 +169,26 @@ test('twenty tabs and an hour of messages leave the window where it started', as
         await echo.close();
         await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
     }
+}
+
+test('twenty tabs and an hour of messages leave the window where it started', async () => {
+    await onWorkload(async (window, echo) => {
+        const { base, loaded, closed } = await liveThroughTheHour(window, echo);
+
+        test.info().annotations.push({
+            type: 'measured',
+            description: JSON.stringify({ base, loaded, closed, ceiling: loadCeilingMb(base) }),
+        });
+        expect(loaded.heapUsedMb).toBeLessThanOrEqual(loadCeilingMb(base));
+        await expectBackTo(base, { ...window, noDrift });
+    });
+});
+
+test('a tab out of sight and a window at rest cost no more than their budget', async () => {
+    await onWorkload(async (window) => {
+        const cost = await measureRunningCost(window);
+
+        test.info().annotations.push({ type: 'measured', description: JSON.stringify(cost) });
+        expect(overBudget(cost, RUNNING_BUDGETS[process.platform])).toEqual([]);
+    });
 });

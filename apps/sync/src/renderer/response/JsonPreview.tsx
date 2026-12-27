@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
-import { RowLabel, Tree, TreeRow } from '@mandor/ui';
-import { useMemo, useState } from 'react';
+import { RowLabel, Tree, TreeRow, useRemembered } from '@mandor/ui';
+import { useMemo } from 'react';
 
 import {
     containerMark,
@@ -62,7 +62,7 @@ function JsonContent({ document }: { document: ReturnType<typeof parsedJson> }) 
  */
 function JsonDocument({ value }: { value: Record<string, unknown> | unknown[] }) {
     const labels = useMessages('requests');
-    const [open, setOpen] = useState(CLOSED);
+    const [open, setOpen] = useRemembered('json-open', CLOSED);
     const lines = useMemo(() => jsonLines(value, open), [value, open]);
 
     const fold = (id: string, expanded: boolean): void => {

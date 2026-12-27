@@ -16,7 +16,7 @@ import { z } from 'zod';
 
 import { checkedRequest } from '../ipc/checked-request.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
-import { clearSecret, readSecret, storeSecret } from '../origin/secret-store.js';
+import { clearSecret, keptSecretKeys, readSecret, storeSecret } from '../origin/secret-store.js';
 import {
     networkSettingsFile,
     passphraseKey,
@@ -46,8 +46,34 @@ async function isKept(userDataDir: string, key: string): Promise<boolean> {
     return (await readSecret(userDataDir, key).catch(() => null)) !== null;
 }
 
+/**
+ * A passphrase no certificate of the list names is let go of: one typed for a certificate that
+ * never got a host reaches no write that could say it is gone.
+ */
+async function releaseUnnamed(userDataDir: string, ids: readonly string[]): Promise<void> {
+    const named = new Set(ids.map((id) => passphraseKey(id)));
+    const loose = (await keptSecretKeys(userDataDir)).filter(
+        (key) => key.startsWith(passphraseKey('')) && !named.has(key),
+    );
+
+    await Promise.all(loose.map((key) => clearSecret(userDataDir, key)));
+}
+
+/** The saved settings, read in the turn of the writes, so none lands between list and release. */
+function namedSettings(userDataDir: string): Promise<NetworkSettings> {
+    return inTurn(networkSettingsFile(userDataDir), async () => {
+        const settings = await readNetworkSettings(userDataDir);
+        const ids = settings.clientCertificates.map((certificate) => certificate.id);
+
+        // A secrets file that cannot be touched now is no reason to show no settings.
+        await releaseUnnamed(userDataDir, ids).catch(() => undefined);
+
+        return settings;
+    });
+}
+
 async function stateOf(userDataDir: string): Promise<NetworkState> {
-    const settings = await readNetworkSettings(userDataDir);
+    const settings = await namedSettings(userDataDir);
     const ids = settings.clientCertificates.map((certificate) => certificate.id);
     const kept = await Promise.all(ids.map((id) => isKept(userDataDir, passphraseKey(id))));
 

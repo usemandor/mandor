@@ -24,6 +24,7 @@ import { stepDepsOf } from '../sync/step-deps.js';
 import { startSyncLoop, type SyncLoop } from '../sync/sync-loop.js';
 import { onSyncStateChanged, syncStateOf } from '../sync/sync-state.js';
 import { syncStep } from '../sync/sync-step.js';
+import { tracedStep } from '../sync/traced-step.js';
 
 type Running = {
     root: string;
@@ -51,25 +52,37 @@ let running: Running | null = null;
 /** What every origin opened asked of its repo, settled: it never rejects, and outlives a close. */
 let opening: Promise<void> = Promise.resolve();
 let window: PushTarget | null = null;
+/** Whether that window can be looked at; with none bound there is no telling, so it can. */
+let seen = alwaysSeen;
+
+function alwaysSeen(): boolean {
+    return true;
+}
 
 /**
  * Hands the runtime the window it speaks to. Until there is one, what the disk says is heard
  * and dropped; once there is, the window hears the files that changed under it and the clashes
  * that were kept. Answers how to take the window back.
  */
-export function bindRuntimeWindow(target: PushTarget): () => void {
+export function bindRuntimeWindow(
+    target: PushTarget,
+    isSeen: () => boolean = alwaysSeen,
+): () => void {
     window = target;
+    seen = isSeen;
 
     const stopClashes = onConflictRecorded((root, path) => {
         const entity = entityOfPath(path);
 
-        if (entity === null) {
+        // A step of an origin left behind can still be running: what it keeps is not for the
+        // window of the next one, now or once the name has been read.
+        if (entity === null || running?.root !== root) {
             return;
         }
 
         // The name is read as the clash is announced: the window never gets a path to name it by.
         void nameOnDisk(root, path).then((name) => {
-            if (window === target) {
+            if (running?.root === root && window === target) {
                 pushToWindow(target, CHANNELS.conflictRecorded, { entity, name });
             }
         });
@@ -94,6 +107,7 @@ export function bindRuntimeWindow(target: PushTarget): () => void {
 
         if (window === target) {
             window = null;
+            seen = alwaysSeen;
         }
     };
 }
@@ -105,7 +119,10 @@ function pushChanges(changes: ChangedEntity[]): void {
     }
 }
 
-/** Tells the window what an import wrote, when it wrote into the origin on screen. */
+/**
+ * Tells the window that main, or a step, changed entities of the origin on screen: an import, an
+ * emptying, the answer to a clash, what the origin brought. Of another origin it says nothing.
+ */
 export function announceImport(root: string, changes: ChangedEntity[]): void {
     if (running?.root === root) {
         pushChanges(changes);
@@ -126,21 +143,7 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
     // Taken first, so its turns come before any other.
     const ready = readyRepo(root, home, logger);
 
-    const opened: Running = {
-        root,
-        ready,
-        watcher: watchRepo(root, (changes) => {
-            // A batch that could not be followed leaves the window on what it had: worth a line
-            // in the log, not a fault of the process.
-            void followOutsideChanges(root, changes, pushChanges, home).catch((error: unknown) => {
-                logger.log(
-                    'warn',
-                    `an edit made outside the app was not followed: ${String(error)}`,
-                );
-            });
-        }),
-        loop: null,
-    };
+    const opened: Running = { root, ready, watcher: watchOrigin(root, home, logger), loop: null };
 
     running = opened;
 
@@ -159,7 +162,38 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
     opened.loop =
         sync === undefined
             ? null
-            : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows);
+            : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows, logger);
+}
+
+/**
+ * The watcher of the files of the origin. A system that refuses it does not keep the origin shut:
+ * what changes outside is then read the next time the window asks for it.
+ */
+function watchOrigin(root: string, home: SecretsHome, logger: Logger): RepoWatcher {
+    return watchRepo(
+        root,
+        (changes) => {
+            // A batch that could not be followed leaves the window on what it had: worth a line
+            // in the log, not a fault of the process.
+            void followOutsideChanges(
+                root,
+                changes,
+                (entities) => {
+                    announceImport(root, entities);
+                },
+                home,
+            ).catch((error: unknown) => {
+                logger.log(
+                    'warn',
+                    `an edit made outside the app was not followed: ${String(error)}`,
+                );
+            });
+        },
+        undefined,
+        (error) => {
+            logger.log('warn', `changes made outside the app will not be seen: ${String(error)}`);
+        },
+    );
 }
 
 /** The origins whose cut imports were undone: a stage made in one since is of this run. */
@@ -220,11 +254,19 @@ function loopOf(
     origin: Pick<StoredOrigin, 'root' | 'kind' | 'name'>,
     sync: OriginSync,
     follows: Promise<boolean>,
+    logger: Logger,
 ): SyncLoop {
-    const deps = stepDepsOf(origin, sync.access, pushChanges);
+    const deps = stepDepsOf(origin, sync.access, (changes) => {
+        announceImport(origin.root, changes);
+    });
 
     // Nothing is brought over, or sent from, a tree whose history is half written.
-    return startSyncLoop(origin, async () => ((await follows) ? syncStep(origin, deps) : 'clean'));
+    const step = tracedStep(
+        async () => ((await follows) ? syncStep(origin, deps) : 'clean'),
+        logger,
+    );
+
+    return startSyncLoop(origin, step, undefined, () => seen());
 }
 
 /** Asks the loop of the open origin for a step: the window took the focus, or a clash was answered. */

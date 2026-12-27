@@ -12,6 +12,7 @@ function isInside(resource: string, workspaceId: string): boolean {
  * What the window does once a workspace is gone from disk: nothing keeps looking at it. Its tabs
  * close, each letting go of what it held, and none can be reopened onto nothing. If it was the open
  * one, the window moves to the next that is left, or to none, which is what an empty origin shows.
+ * What was set aside for it while another one was in front goes the same way.
  */
 export function leaveWorkspace(workspaceId: string, kept: readonly ListedWorkspace[]): void {
     const state = shellStore.getState();
@@ -31,4 +32,6 @@ export function leaveWorkspace(workspaceId: string, kept: readonly ListedWorkspa
     if (state.activeWorkspaceId === workspaceId) {
         state.setActiveWorkspace(kept[0]?.id ?? null);
     }
+
+    state.forgetWorkspace(workspaceId);
 }

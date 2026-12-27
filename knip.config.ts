@@ -42,11 +42,8 @@ const config: KnipConfig = {
         'apps/sync': {
             entry: ['src/main/start-*.ts', 'src/renderer/app/mount-*.tsx'],
             ignoreDependencies: [
-                // Same reason as `ws` in the other app: external in main, node loads it from
-                // the asar, for the packages that main bundles.
+                // External in main: node loads it from the asar, for the host that main bundles.
                 'electron-updater',
-                'jsonc-parser',
-                'undici',
             ],
         },
         'packages/i18n': {

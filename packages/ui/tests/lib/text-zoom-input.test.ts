@@ -39,6 +39,30 @@ describe('resizing the text from the wheel and the keys (text-zoom-input)', () =
         expect(textZoom()).toBe(1);
     });
 
+    /** A pinch on a trackpad arrives as dozens of turns of the wheel, each a sliver of a notch. */
+    it('adds up the small turns of a pinch and takes a step each time they travel one', () => {
+        const over = listening();
+
+        for (let turn = 0; turn < 12; turn += 1) {
+            expect(fireEvent.wheel(over, { ctrlKey: true, deltaY: -2.5 })).toBe(false);
+        }
+
+        expect(textZoom()).toBe(3);
+    });
+
+    it('starts the travel over when the pinch turns back', () => {
+        const over = listening();
+
+        fireEvent.wheel(over, { ctrlKey: true, deltaY: -8 });
+        fireEvent.wheel(over, { ctrlKey: true, deltaY: 8 });
+
+        expect(textZoom()).toBe(0);
+
+        fireEvent.wheel(over, { ctrlKey: true, deltaY: 8 });
+
+        expect(textZoom()).toBe(-1);
+    });
+
     it('takes the command key of a Mac for the zoom key', () => {
         fireEvent.wheel(listening(), { deltaY: -100, metaKey: true });
 

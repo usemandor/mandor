@@ -1,8 +1,22 @@
+import { connectionFieldsSchema } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { connectionUpdateRequestSchema } from '../../src/index.js';
 
+/** The id is the file name, and nobody edits the other two from the window. */
+const NOT_EDITED = new Set(['id', 'autoConnect', 'origin']);
+
 describe('connection:update payload', () => {
+    /** A field the contract does not name is stripped without a word, and never reaches the file. */
+    it('carries every field of a connection the window edits', () => {
+        const edited = Object.keys(connectionFieldsSchema.shape).filter(
+            (field) => !NOT_EDITED.has(field),
+        );
+        const carried = Object.keys(connectionUpdateRequestSchema.shape.changes.shape);
+
+        expect(carried.toSorted()).toEqual(edited.toSorted());
+    });
+
     it('accepts a change set with a single field', () => {
         const parsed = connectionUpdateRequestSchema.parse({
             root: '/repos/demo',

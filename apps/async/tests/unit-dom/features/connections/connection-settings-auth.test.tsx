@@ -3,7 +3,7 @@ import { success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
 import { createEnvironment, parseConnection, type Connection } from '@mandor/schema';
 import { TooltipProvider } from '@mandor/ui';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConnectionAuthSection } from '../../../../src/renderer/features/connections/components/dialog/ConnectionAuthSection.js';
@@ -51,6 +51,8 @@ describe('the auth of the handshake in the settings dialog', () => {
                 workspaceId="payments"
             />,
         );
+        // What waits to be written goes first: the read leaves a turn after the mount.
+        await act(() => Promise.resolve());
 
         expect(bridge.auth.read).toHaveBeenCalledWith({
             workspaceId: 'payments',

@@ -10,7 +10,8 @@ import {
 } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { useFailureToast, useTab } from '@mandor/shell';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useRemembered } from '@mandor/ui';
 
 /** The columns the table opens with: what each pair carries, without its description. */
 const OPENING_COLUMNS: KeyValueColumns = { description: false, value: true };
@@ -27,7 +28,10 @@ export function FolderHeaders(): ReactNode {
     const workspaceId = place?.workspaceId ?? null;
     const path = place?.path ?? null;
     const own = useFolderChain(workspaceId, path)[0];
-    const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
+    const [columns, setColumns] = useRemembered<KeyValueColumns>(
+        'shown-columns:folder-headers',
+        OPENING_COLUMNS,
+    );
 
     if (own === undefined || workspaceId === null || path === null) {
         return null;

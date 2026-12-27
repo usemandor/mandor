@@ -7,6 +7,12 @@ import { CONTENT_SPLIT, panelsSchema, SIDEBAR_WIDTH } from './session-panels.js'
 /** The group a window always has. Every other group can collapse; this one empties instead. */
 export const ROOT_GROUP_ID = 'root';
 
+/** The arrangement of a workspace the window is not in, checked like the one in front. */
+const parkedSchema = z
+    .object({ activeGroupId: z.string().trim().min(1), grid: gridNodeSchema })
+    .strict()
+    .superRefine(checkLayout);
+
 /**
  * The arrangement of one window over one repo. It is UI, not work: it lives in `.mandor/`,
  * never in git, and restoring it recreates tabs and nothing that was running behind them.
@@ -16,6 +22,9 @@ export const ROOT_GROUP_ID = 'root';
  * what is inside: the app that wrote a key is the one that reads it back.
  *
  * `sections` is keyed by resource, not by tab: two tabs on one item show the same section.
+ *
+ * `grid` is the one of the workspace in front; `parked` holds, by workspace id, those of the
+ * workspaces the window left.
  */
 export const uiSessionSchema = z
     .object({
@@ -27,6 +36,7 @@ export const uiSessionSchema = z
         tabState: z.record(z.string(), z.unknown()).optional(),
         /** The inner section each open resource was left on — `body`, `params`, `schema`… */
         sections: z.record(z.string(), z.string()).optional(),
+        parked: z.record(z.string(), parkedSchema).optional(),
     })
     .strict()
     .superRefine(checkLayout);

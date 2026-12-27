@@ -115,3 +115,42 @@ describe('a request resolves with the chain of its folder', () => {
         expect(headers[0]).toEqual(['X-Level', 's3cr3t-largo']);
     });
 });
+
+describe('the authority of a url is measured against what the send resolves', () => {
+    async function send(url: string, itemPath: string | null) {
+        return resolvedRequestOf(
+            placeOf(root, 's3cr3t-largo'),
+            { ...sendInput({ url }), itemPath },
+            { tokens: 'fetch', networkFor: DIRECT_NETWORK, oauth: { store: memoryTokenStore() } },
+        );
+    }
+
+    async function declare(path: string, value: string): Promise<void> {
+        await writeTreeFile(path, `name: Level\n${variables(['sub', value])}`);
+    }
+
+    it('refuses a variable of the collection that moves it', async () => {
+        await declare('orders/collection.yaml', 'evil.test/');
+
+        await expect(send('http://{{sub}}.api.test/', 'orders/list')).rejects.toThrow(
+            'unsafe authority variable: sub',
+        );
+    });
+
+    it('lets a folder answer over an environment that would move it', async () => {
+        await declare('orders/today/folder.yaml', 'good');
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({
+                id: 'local',
+                name: 'Local',
+                variables: [{ name: 'sub', value: 'evil.test/', enabled: true, secret: false }],
+            }),
+        );
+
+        const result = await send('http://{{sub}}.api.test/', 'orders/today/list');
+
+        expect(result).toMatchObject({ ok: true, value: { url: 'http://good.api.test/' } });
+    });
+});

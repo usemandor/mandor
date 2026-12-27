@@ -89,6 +89,7 @@ describe('the side a doc opens on', () => {
             docsStore.getState().setText(README, '# Lo primero');
         });
         unmount();
+        tabKindOf('doc').closed?.(TAB);
         tabKindOf('doc').release?.(TAB, README);
         onDisk('# Lo primero');
         openTab();

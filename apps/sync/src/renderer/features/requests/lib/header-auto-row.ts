@@ -48,7 +48,6 @@ export function headerAutoRowOf(
     const line = {
         calculated: each.calculated,
         id: each.id,
-        locked: true,
         name: each.name,
         overriddenBy: each.overriddenBy,
         value: each.value,

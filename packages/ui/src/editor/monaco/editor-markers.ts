@@ -7,7 +7,7 @@ import { rangeOf } from './model-text.js';
 const OWNER = 'mandor';
 
 /** Long enough for a word to be finished, short enough to still read as the answer to it. */
-const PAUSE_MS = 300;
+export const PAUSE_MS = 300;
 
 /** The marker each severity of a diagnostic draws. */
 const MARKER_SEVERITY: Readonly<Record<EditorDiagnostic['severity'], MarkerSeverity>> = {

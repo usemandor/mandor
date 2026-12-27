@@ -51,6 +51,7 @@ export function FolderAuthSection(): ReactNode {
                 environmentId={environmentId}
                 inheritable
                 inheritedLabel={rulingFolderOf(owner) === null ? ownerLabel : undefined}
+                level={resource}
                 onChange={(next) => {
                     scheduleFolderSettingsWrite(
                         workspaceId,

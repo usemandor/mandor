@@ -12,7 +12,7 @@ import {
     flushPendingOperationWrite,
     scheduleOperationWrite,
 } from '../../../../src/renderer/features/operations/lib/pending-operation-write.js';
-import { reloadOperation } from '../../../../src/renderer/features/operations/lib/reload-operation.js';
+import { reloadOperation } from '../../../../src/renderer/features/operations/lib/load-operation.js';
 import { operationsStore } from '../../../../src/renderer/features/operations/operations-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 
@@ -28,6 +28,26 @@ let calls: string[];
 
 function onDisk(query: string): unknown {
     return success({ graphql: { query, variables: '' }, kind: 'operation', name: 'tick' });
+}
+
+function onScreen(query: string): typeof TYPED {
+    return { ...TYPED, graphql: { query, variables: '' } };
+}
+
+/** Reads that answer with a query when the test says, in the order they were asked. */
+function gatedReads(): ((query: string) => void)[] {
+    const gates: ((query: string) => void)[] = [];
+
+    vi.mocked(asyncBridge.collections.readItem).mockImplementation(
+        () =>
+            new Promise((resolve) => {
+                gates.push((query) => {
+                    resolve(onDisk(query) as never);
+                });
+            }),
+    );
+
+    return gates;
 }
 
 beforeEach(() => {
@@ -75,6 +95,46 @@ describe('reading an operation again because its file changed on disk', () => {
 
         expect(calls).toEqual(['write', 'read']);
         expect(operationsStore.getState().operations[RESOURCE]?.graphql.query).toBe('{ disco }');
+    });
+
+    it('drops a read that answers after something was typed', async () => {
+        const gates = gatedReads();
+
+        operationsStore.getState().setOperation(RESOURCE, onScreen('antes'));
+
+        const reread = reloadOperation(RESOURCE);
+
+        await vi.waitFor(() => {
+            expect(gates).toHaveLength(1);
+        });
+        scheduleOperationWrite(RESOURCE, TYPED, () => undefined);
+        gates[0]?.('del disco');
+        await reread;
+
+        expect(operationsStore.getState().operations[RESOURCE]).toEqual(TYPED);
+    });
+
+    it.each([
+        ['the earlier one first', [0, 1]],
+        ['the later one first', [1, 0]],
+    ])('paints the read asked for last, with %s to answer', async (_case, order) => {
+        const gates = gatedReads();
+        const answers = ['uno', 'dos'];
+
+        operationsStore.getState().setOperation(RESOURCE, onScreen('antes'));
+
+        const rereads = [reloadOperation(RESOURCE), reloadOperation(RESOURCE)];
+
+        await vi.waitFor(() => {
+            expect(gates).toHaveLength(2);
+        });
+
+        for (const index of order) {
+            gates[index]?.(answers[index] ?? '');
+            await rereads[index];
+        }
+
+        expect(operationsStore.getState().operations[RESOURCE]?.graphql.query).toBe('dos');
     });
 
     it('keeps what the window shows when the file cannot be read', async () => {

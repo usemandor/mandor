@@ -15,6 +15,10 @@ import { openRestoredConnections } from '../../lib/open-restored-connections.js'
  * The read does not belong to the section: a folded section unmounts its body, and a body that
  * read on mount wiped every live state on each unfold, blanked the panel of every open
  * connection until the answer came back and dialled the restored ones a second time.
+ *
+ * Changing workspace changes the list: a socket stays up, and what the window knows of it is
+ * there on the way back, unless the new list holds its id, which is one socket for both. Leaving
+ * the origin is what forgets it all.
  */
 export function WorkspaceConnections(): null {
     const notifyFailure = useEffectEvent(useFailureToast());
@@ -35,7 +39,7 @@ export function WorkspaceConnections(): null {
         let active = true;
         let stopDialling: (() => void) | undefined;
 
-        connectionsStore.getState().reset();
+        connectionsStore.getState().dropList();
 
         if (scope !== null) {
             fireAndForget(

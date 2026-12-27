@@ -18,7 +18,8 @@ import {
     type Variable,
 } from '@mandor/schema';
 import { useShellStore } from '@mandor/shell';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useRemembered } from '@mandor/ui';
 
 import { headerAutoLinesOf } from '../../lib/header-auto-lines.js';
 import {
@@ -59,7 +60,10 @@ export function RequestHeaders({
     resource,
 }: RequestHeadersProps): ReactNode {
     const labels = useMessages('requests');
-    const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
+    const [columns, setColumns] = useRemembered<KeyValueColumns>(
+        'shown-columns:headers',
+        OPENING_COLUMNS,
+    );
     const parts = itemPartsOf(resource);
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
     const levels = useFolderChain(workspaceId, itemParentOf(parts?.path ?? null));

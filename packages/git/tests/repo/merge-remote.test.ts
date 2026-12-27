@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { GitError } from '../../src/git/git-error.js';
@@ -50,6 +53,16 @@ describe('joining what the origin has into the branch (merge-remote)', () => {
 
         await expect(mergeRemote(pair.mine)).resolves.toEqual({ conflicted: ['a.txt'] });
         expect(await isOpen(pair.mine)).toBe(true);
+    });
+
+    it('guesses no rename: a similar file does not take what the other side wrote', async () => {
+        pair = await diverge(
+            { 'a.txt': null, 'c.txt': 'one\ntwo\nthree\nfour\n' },
+            { 'a.txt': 'one\ntwo\nTHREE\n' },
+        );
+
+        await expect(mergeRemote(pair.mine)).resolves.toEqual({ conflicted: ['a.txt'] });
+        expect(await readFile(join(pair.mine, 'c.txt'), 'utf8')).toBe('one\ntwo\nthree\nfour\n');
     });
 
     it('lets git join distant lines of one file by itself', async () => {

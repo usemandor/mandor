@@ -7,7 +7,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { bridge } from '@mandor/shell';
+import { bridge, shellStore } from '@mandor/shell';
 import { useOriginActions } from '../src/hooks/useOriginActions.js';
 
 const fakeBridge = bridge as FakeBridge;
@@ -25,7 +25,7 @@ function Wrapper({ children }: { children: ReactNode }) {
 
 function hookOf(
     activeOriginId: string | null,
-    onSwitch: (id: string) => void,
+    onSwitch: (id: string) => Promise<void>,
     refresh: () => void,
 ) {
     return renderHook(() => useOriginActions({ activeOriginId, onSwitch, refresh }), {
@@ -86,18 +86,64 @@ describe('useOriginActions', () => {
         expect(empty).toHaveBeenCalledWith({ id: TEAM.id });
     });
 
-    it('goes back to the local origin when the one in use is removed', async () => {
-        const onSwitch = vi.fn();
-        const remove = vi.spyOn(fakeBridge.origin, 'remove').mockResolvedValue(success({}));
-        const hook = hookOf(TEAM.id, onSwitch, vi.fn());
+    /** Its saved session still names the workspaces just emptied: main tells the window instead. */
+    it('does not restore the saved session over the origin it just emptied', async () => {
+        const refresh = vi.fn();
+        const load = vi.spyOn(fakeBridge.session, 'load');
+        const hook = hookOf(TEAM.id, vi.fn(), refresh);
 
+        vi.spyOn(fakeBridge.origin, 'empty').mockResolvedValue(success({}));
+        act(() => {
+            hook.result.current.actions.confirmEmpty(TEAM);
+        });
+
+        await waitFor(() => {
+            expect(refresh).toHaveBeenCalled();
+        });
+        expect(load).not.toHaveBeenCalled();
+    });
+
+    /** Main lets go of the origin it removes: the window has to stand elsewhere before. */
+    it('leaves the origin in use for Local before asking to remove it', async () => {
+        const asked: string[] = [];
+        const hook = hookOf(
+            TEAM.id,
+            (id) => {
+                asked.push(`switch ${id}`);
+                shellStore.setState({ activeOriginId: id });
+
+                return Promise.resolve();
+            },
+            vi.fn(),
+        );
+
+        vi.spyOn(fakeBridge.origin, 'remove').mockImplementation(({ id }) => {
+            asked.push(`remove ${id}`);
+
+            return Promise.resolve(success({}));
+        });
+        shellStore.setState({ activeOriginId: TEAM.id });
         act(() => {
             hook.result.current.actions.confirmRemove(TEAM);
         });
 
         await waitFor(() => {
-            expect(onSwitch).toHaveBeenCalledWith('local');
+            expect(asked).toEqual(['switch local', 'remove team']);
         });
-        expect(remove).toHaveBeenCalledWith({ id: TEAM.id });
+    });
+
+    it('removes nothing while the window has not left the origin in use', async () => {
+        const remove = vi.spyOn(fakeBridge.origin, 'remove').mockResolvedValue(success({}));
+        const onSwitch = vi.fn(() => Promise.resolve());
+        const hook = hookOf(TEAM.id, onSwitch, vi.fn());
+
+        shellStore.setState({ activeOriginId: TEAM.id });
+        await act(async () => {
+            hook.result.current.actions.confirmRemove(TEAM);
+            await Promise.resolve();
+        });
+
+        expect(onSwitch).toHaveBeenCalledWith('local');
+        expect(remove).not.toHaveBeenCalled();
     });
 });

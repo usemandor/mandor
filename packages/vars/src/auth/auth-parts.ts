@@ -8,6 +8,8 @@ import type {
     DigestAuth,
 } from '@mandor/schema';
 
+import { trimHeaderValue } from '../resolution/trim-header-value.js';
+
 /**
  * The resolved credentials of a scheme that works its header out against the request itself —
  * after a challenge, or as a signature of the url, the headers and the body — so only the send
@@ -81,7 +83,31 @@ export function authParts(
         return EMPTY_PARTS;
     }
 
-    return partsBy(auth.type, auth, resolved, token);
+    return asSent(partsBy(auth.type, auth, resolved, token));
+}
+
+type Pairs = AuthParts['headers'];
+
+function named(pairs: Pairs): Pairs {
+    return pairs.filter(([name]) => name !== '');
+}
+
+function trimmed(pairs: Pairs): Pairs {
+    return pairs.map(([name, value]) => [name, trimHeaderValue(value)]);
+}
+
+/**
+ * What the auth lays on a request leaves as what is written by hand does: what rides a header
+ * goes without the whitespace around it, and what has no name yet is left out, as a row is.
+ */
+function asSent(parts: AuthParts): AuthParts {
+    return {
+        ...parts,
+        headers: trimmed(named(parts.headers)),
+        query: named(parts.query),
+        cookies: trimmed(named(parts.cookies)),
+        subprotocols: parts.subprotocols.map(trimHeaderValue),
+    };
 }
 
 /** The type and the level travel apart, so the compiler pairs the builder with its own level. */
@@ -153,12 +179,14 @@ function awsSigning(auth: AwsSigV4Auth, resolved: Record<string, string>): AuthS
     const optional = fields.flatMap((field): [string, string][] => {
         const written = auth[field];
 
-        return written === undefined ? [] : [[field, pick(resolved, `auth:${field}`, written)]];
+        return written === undefined
+            ? []
+            : [[field, trimHeaderValue(pick(resolved, `auth:${field}`, written))]];
     });
 
     return {
         scheme: 'awsv4',
-        accessKeyId: pick(resolved, 'auth:accessKeyId', auth.accessKeyId),
+        accessKeyId: trimHeaderValue(pick(resolved, 'auth:accessKeyId', auth.accessKeyId)),
         secretAccessKey: pick(resolved, 'auth:secretAccessKey', auth.secretAccessKey),
         ...Object.fromEntries(optional),
     };

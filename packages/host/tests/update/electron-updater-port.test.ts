@@ -76,6 +76,32 @@ beforeEach(() => {
     logged.length = 0;
 });
 
+describe('a look under way when the channel changes', () => {
+    /** The library hands a second look the one already running, which answers for the old channel. */
+    it('is followed by another, of the channel now chosen', async () => {
+        const { port } = await loadedPort();
+        let answer: (found: null) => void = () => undefined;
+
+        updater.checkForUpdates.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    answer = resolve;
+                }),
+        );
+
+        const look = port.checkForUpdates();
+
+        await vi.waitFor(() => {
+            expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
+        });
+        port.setChannel('beta');
+        answer(null);
+        await look;
+
+        expect(updater.checkForUpdates).toHaveBeenCalledTimes(2);
+    });
+});
+
 describe('the port over electron-updater', () => {
     it('leaves the library unloaded until the first look, and loads it once', async () => {
         const { port } = portWithListener();
@@ -233,6 +259,23 @@ describe('the port over electron-updater', () => {
 
         await expect(port.checkForUpdates()).resolves.toBeUndefined();
         await expect(port.downloadUpdate()).resolves.toBeUndefined();
+    });
+
+    /** With auto download the library hands the download over: nobody else takes its failure. */
+    it('answers a look without waiting for the download it starts, and takes its failure', async () => {
+        const { port } = await loadedPort();
+        const download = Promise.withResolvers<string[]>();
+        const taken = vi.spyOn(download.promise, 'catch');
+
+        updater.checkForUpdates.mockResolvedValueOnce({ downloadPromise: download.promise });
+
+        await expect(port.checkForUpdates()).resolves.toBeUndefined();
+
+        expect(taken).toHaveBeenCalledOnce();
+
+        download.reject(new Error('sha512 checksum mismatch'));
+
+        await expect(taken.mock.results[0]?.value).resolves.toBeUndefined();
     });
 
     it('knows that a version was downloaded once the library says so', async () => {

@@ -64,6 +64,7 @@ describe('the shell store', () => {
             origins: [],
             activeOriginId: null,
             activeWorkspaceId: null,
+            parked: {},
             activeGroupId: ROOT_GROUP_ID,
             grid: { kind: 'leaf', id: ROOT_GROUP_ID, tabs: [], activeTab: null },
             maximizedGroupId: null,

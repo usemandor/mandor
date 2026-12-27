@@ -140,24 +140,6 @@ describe('the control primitives', () => {
         expect(byPart('disabled-control', document.body)).toHaveClass('inline-grid');
     });
 
-    it('replaces field help with the error and wires the control to both', () => {
-        render(
-            <Field id="url" label="URL" help="Usa wss" error="URL inválida">
-                <Input label="URL" onValueChange={() => undefined} value="" />
-            </Field>,
-        );
-
-        const textbox = screen.getByRole('textbox', { name: 'URL' });
-        const message = screen.getByRole('alert');
-
-        expect(textbox).toHaveAttribute('id', 'url');
-        expect(textbox).toHaveAttribute('aria-invalid', 'true');
-        expect(textbox).toHaveAttribute('aria-describedby', message.id);
-        expect(screen.getByText('URL inválida')).toBeVisible();
-        expect(screen.queryByText('Usa wss')).toBeNull();
-        expect(message.querySelector('svg')).toHaveAttribute('width', '14');
-    });
-
     it('hands the id of the field to the list it wraps', () => {
         render(
             <Field id="transport" label="Transporte">

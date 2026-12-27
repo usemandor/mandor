@@ -2,10 +2,11 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ChangedEntity } from '@mandor/schema';
-import type { DiskChange } from '@mandor/store-fs';
+import { writeConflict, type DiskChange } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
+import { onConflictsChanged } from '../../src/repo/conflict-events.js';
 import { rememberText } from '../../src/repo/known-texts.js';
 import { followOutsideChanges } from '../../src/repo/outside-changes.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
@@ -124,6 +125,35 @@ describe('following what changed on disk without the app', () => {
         expect(await repo.subjects()).toEqual(['update notes.txt', 'init repo']);
     });
 
+    it('commits what one batch brings in one commit', async () => {
+        await repo.write('a.txt', 'a\n');
+        await repo.write('b.txt', 'b\n');
+
+        await follow([
+            { kind: 'changed', path: 'a.txt' },
+            { kind: 'changed', path: 'b.txt' },
+        ]);
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual(['update 2 files', 'init repo']);
+        expect(await repo.dirty()).toBe('');
+    });
+
+    it('joins to the commit still waiting what the next batch brings', async () => {
+        await repo.write('a.txt', 'a\n');
+        await follow([{ kind: 'changed', path: 'a.txt' }]);
+        await repo.write('b.txt', 'b\n');
+        await repo.write('a.txt', 'again\n');
+        await follow([
+            { kind: 'changed', path: 'a.txt' },
+            { kind: 'changed', path: 'b.txt' },
+        ]);
+
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual(['update 2 files', 'init repo']);
+    });
+
     it('leaves a folder alone: its files report themselves', async () => {
         await mkdir(join(repo.root(), 'workspaces', 'pagos'), { recursive: true });
 
@@ -131,6 +161,7 @@ describe('following what changed on disk without the app', () => {
     });
 
     it('keeps the name of an edit of the app that is still waiting for its calm', async () => {
+        await mkdir(join(repo.root(), 'workspaces', 'pagos'), { recursive: true });
         await writeInRepo(
             {
                 root: repo.root(),
@@ -144,5 +175,23 @@ describe('following what changed on disk without the app', () => {
         await flushCommits(repo.root());
 
         expect(await repo.subjects()).toEqual(['rename workspace pagos', 'init repo']);
+    });
+
+    it('tells the clashes changed when what changed is a file a clash waits on', async () => {
+        const changed: string[] = [];
+        const stop = onConflictsChanged((where) => changed.push(where));
+
+        await seed('name: Pagos\n');
+        await writeConflict(repo.root(), {
+            path: FILE,
+            source: 'merge',
+            base: 'name: Antes\n',
+            theirs: 'name: Suyo\n',
+            at: '2026-10-01T10:00:00.000Z',
+        });
+        await follow([{ kind: 'changed', path: FILE }]);
+        stop();
+
+        expect(changed).toEqual([repo.root()]);
     });
 });

@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { collectionPlace } from '@mandor/schema';
 
-import { readOrder, writeOrder } from './collection-order.js';
+import { arrangeOrder } from './collection-order.js';
 import { folderDir, itemFile } from './collection-path.js';
 import { orderWithout } from './ordered-names.js';
 
@@ -21,7 +21,5 @@ export async function removeCollectionNode(
     await rm(itemFile(root, workspaceId, path), { force: true });
     await rm(folderDir(root, workspaceId, path), { force: true, recursive: true });
 
-    const order = await readOrder(root, workspaceId, place.parent);
-
-    await writeOrder(root, workspaceId, place.parent, orderWithout(order, place.name));
+    await arrangeOrder(root, workspaceId, place.parent, (order) => orderWithout(order, place.name));
 }

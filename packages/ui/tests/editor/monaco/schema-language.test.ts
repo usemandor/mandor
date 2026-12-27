@@ -1,9 +1,9 @@
 import { editor, Uri } from 'monaco-editor/editor/editor.api.js';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../../src/editor/monaco/monaco-setup.js';
 import '../../../src/editor/monaco/schema-language.js';
-import '../../../src/editor/monaco/schema-service.js';
+import { validate } from '../../../src/editor/monaco/schema-service.js';
 import '../../../src/editor/monaco/schema-grammar.js';
 import { SCHEMA_DOCUMENTS } from '../../../src/editor/monaco/metaschemas/schema-schemas.js';
 
@@ -25,6 +25,10 @@ async function marksOf(text: string, key: string): Promise<readonly editor.IMark
     }
 }
 
+function schemaMarks(uri: Uri): readonly editor.IMarker[] {
+    return editor.getModelMarkers({ owner: 'json', resource: uri });
+}
+
 /** The marks of a document that should come out clean, waited for the run of the service. */
 async function cleanMarks(text: string): Promise<readonly editor.IMarker[]> {
     const model = editor.createModel(text, 'json', Uri.parse('inmemory://mandor/clean-schema'));
@@ -44,9 +48,55 @@ async function cleanMarks(text: string): Promise<readonly editor.IMarker[]> {
 
 describe('the schema language', () => {
     afterEach(() => {
+        vi.useRealTimers();
         editor.getModels().forEach((model) => {
             model.dispose();
         });
+    });
+
+    /** The whole schema is read on the thread of the window: not once for every key. */
+    it('checks what is being written once the writing pauses', async () => {
+        vi.useFakeTimers();
+
+        const uri = Uri.parse('inmemory://mandor/typing');
+        const model = editor.createModel('{}', 'json', uri);
+
+        model.setValue('{ "type": "strin" }');
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(schemaMarks(uri)).toEqual([]);
+
+        await vi.advanceTimersByTimeAsync(300);
+
+        expect(schemaMarks(uri).length).toBeGreaterThan(0);
+    });
+
+    it.each([
+        [
+            'that closed',
+            'closed',
+            (model: editor.ITextModel) => {
+                model.dispose();
+            },
+        ],
+        [
+            'that changed',
+            'changed',
+            (model: editor.ITextModel) => {
+                model.setValue('{}');
+            },
+        ],
+    ])('marks nothing on a document %s while it was read', async (_case, key, then) => {
+        vi.useFakeTimers();
+
+        const uri = Uri.parse(`inmemory://mandor/${key}`);
+        const model = editor.createModel('{ "type": "strin" }', 'plaintext', uri);
+        const reading = validate(model);
+
+        then(model);
+        await reading;
+
+        expect(schemaMarks(uri)).toEqual([]);
     });
 
     it('marks a keyword the metaschema does not know', async () => {

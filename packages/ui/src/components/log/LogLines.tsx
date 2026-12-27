@@ -22,8 +22,6 @@ export type LogLine = {
 type LogLinesProps = {
     /** What the list says while nothing was written. */
     empty: string;
-    /** Opens on the last line and follows what arrives, as a console does; off, it reads from the top. */
-    followsEnd?: boolean | undefined;
     label: string;
     lines: readonly LogLine[];
 };
@@ -58,11 +56,10 @@ const TONE_LOOKS: Readonly<Record<LogTone, ToneLook>> = {
  * DOM, and each one is as tall as its text, which wraps instead of running off the side. The
  * text is drawn as text and never read as markup, so a line that holds a tag shows the tag.
  */
-export function LogLines({ empty, followsEnd = false, label, lines }: LogLinesProps) {
+export function LogLines({ empty, label, lines }: LogLinesProps) {
     const viewport = useRef<HTMLDivElement>(null);
     const view = useRowWindow({
         count: lines.length,
-        followsEnd,
         keyOf: (index) => lines[index]?.key ?? index,
         scroller: () => viewport.current,
     });

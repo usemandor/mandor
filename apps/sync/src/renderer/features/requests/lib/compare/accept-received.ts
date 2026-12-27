@@ -1,11 +1,12 @@
 import type { HttpResponse, RequestExample } from '@mandor/schema';
 
-import { exampleOf } from '../example-of.js';
+import { bodyUnread, exampleOf } from '../example-of.js';
 
 /**
  * The example with what came taken as what it expects: the status, the type, the body, and the
  * headers and cookies when there were any. What names it, what its request changes and what it
- * leaves out of a comparison are the person's, and stay.
+ * leaves out of a comparison are the person's, and stay; so does the expected body when the one
+ * that came was not read.
  */
 export function acceptedExample(example: RequestExample, response: HttpResponse): RequestExample {
     const { body, contentType, cookies, headers, status } = exampleOf(response);
@@ -15,7 +16,7 @@ export function acceptedExample(example: RequestExample, response: HttpResponse)
 
     return {
         ...kept,
-        body,
+        body: bodyUnread(response) ? example.body : body,
         ...(cookies !== undefined && { cookies }),
         contentType,
         ...(headers !== undefined && { headers }),

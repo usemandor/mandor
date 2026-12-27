@@ -230,6 +230,28 @@ describe('the line that is edited in place', () => {
         expect(textbox.querySelector('b')).toBeNull();
     });
 
+    /** A value copied from a terminal or a file ends in the line break that closed it. */
+    it('leaves out the line breaks a paste ends with, and keeps the ones inside', () => {
+        const { onValueChange, textbox } = line({ value: '' });
+
+        fireEvent.paste(textbox, { clipboardData: { getData: () => 'Bearer\ntoken\r\n\n' } });
+
+        expect(onValueChange).toHaveBeenLastCalledWith('Bearer\ntoken');
+        expect(textbox.textContent).toBe('Bearer\ntoken');
+    });
+
+    /** The keys of an open composition are the input method's: Enter picks a candidate. */
+    it('keeps the keys of an open composition from its owner', () => {
+        const onKeyDown = vi.fn();
+        const { textbox } = line({ onKeyDown, value: '' });
+
+        fireEvent.keyDown(textbox, { isComposing: true, key: 'Enter' });
+        fireEvent.keyDown(textbox, { isComposing: true, key: 'Escape' });
+        fireEvent.keyDown(textbox, { isComposing: true, key: 'ArrowDown' });
+
+        expect(onKeyDown).not.toHaveBeenCalled();
+    });
+
     it('paints the variable tokens it was given without changing their text', () => {
         const { textbox } = line({
             segments: [

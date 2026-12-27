@@ -16,6 +16,7 @@ import { useMemo, useRef } from 'react';
 
 import { violationsAgainst, type ExampleComparison } from '../../lib/compare/compare-example.js';
 import { textOfResponse } from '../../lib/example-of.js';
+import { SchemaNote } from '../../../../response/SchemaNote.js';
 
 export type ExampleSchemaTab = {
     /** Why the text of the schema cannot be read, when it cannot. */
@@ -90,9 +91,11 @@ export function ExampleSchema({
         violationsAgainst(comparison, text),
     );
 
+    const unchecked = comparison?.unread ? labels('exampleBodyUnchecked') : undefined;
+
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-schema">
-            <SchemaError error={error} />
+            <SchemaNote>{error ?? unchecked}</SchemaNote>
             <SchemaIssues
                 issues={issues}
                 judged={comparison === undefined ? undefined : textOfResponse(comparison.received)}
@@ -127,20 +130,5 @@ export function ExampleSchema({
                 </EditorRailFrame>
             </SchemaIssues>
         </div>
-    );
-}
-
-function SchemaError({ error }: { error: string | undefined }) {
-    if (error === undefined) {
-        return null;
-    }
-
-    return (
-        <p
-            className="shrink-0 px-pad-panel pb-gap-control text-xs text-text-error"
-            data-part="example-schema-error"
-        >
-            {error}
-        </p>
     );
 }

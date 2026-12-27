@@ -74,6 +74,7 @@ export function forget(uri: string): void {
 
 /** The marks of the model, said where the editor reads them. */
 export async function validate(model: editor.ITextModel): Promise<void> {
+    const version = model.getVersionId();
     const document = documentOf(model);
     const jsonDocument = service.parseJSONDocument(document);
     const found = (await service.doValidation(document, jsonDocument, {
@@ -83,6 +84,11 @@ export async function validate(model: editor.ITextModel): Promise<void> {
         schemaValidation: 'error',
         trailingCommas: 'error',
     })) as ValidationOfService[];
+
+    // A model that closed or changed while it was read takes no marks from that reading.
+    if (model.isDisposed() || model.getVersionId() !== version) {
+        return;
+    }
 
     editor.setModelMarkers(
         model,

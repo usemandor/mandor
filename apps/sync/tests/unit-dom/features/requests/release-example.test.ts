@@ -1,8 +1,10 @@
 import { exampleResource, itemResource } from '@mandor/collections';
+import { success } from '@mandor/ipc';
 import { REQUEST_ITEM_KIND, type SendableOf } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { editRequest } from '../../../../src/renderer/features/requests/lib/pending-request-write.js';
 import {
     releaseExample,
     releaseRequestItem,
@@ -87,6 +89,48 @@ describe('letting go of what a tab of an example read', () => {
         releaseRequestItem(ITEM);
 
         expect(itemIsKnown()).toBe(true);
+    });
+
+    it('closing the tab of a request drops its draft, and the file is read again', async () => {
+        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
+            success({ kind: REQUEST_ITEM_KIND, name: 'crear pedido', url: 'del disco' }),
+        );
+        open(CREATED, 'request-example');
+        open(ITEM, 'item');
+        editRequest(ITEM, { ...REQUEST, url: 'descartado' });
+
+        releaseRequestItem(ITEM);
+
+        expect(requestsStore.getState().pendings[ITEM]).toBeUndefined();
+        expect(requestsStore.getState().requests[ITEM]?.url).not.toBe('descartado');
+        await vi.waitFor(() => {
+            expect(requestsStore.getState().requests[ITEM]?.url).toBe('del disco');
+        });
+    });
+
+    it('drops the drafts of its examples that have no tab, and keeps the one that has it', () => {
+        const draft = { example: { body: '', contentType: '', name: 'x', status: '200' } };
+
+        open(CREATED, 'request-example');
+        open(ITEM, 'item');
+        requestsStore.getState().setExampleDraft(CREATED, draft);
+        requestsStore.getState().setExampleDraft(MISSING, draft);
+
+        releaseRequestItem(ITEM);
+
+        expect(requestsStore.getState().exampleDrafts[MISSING]).toBeUndefined();
+        expect(requestsStore.getState().exampleDrafts[CREATED]).toEqual(draft);
+    });
+
+    it('drops the drafts of its examples when nothing else holds the request', () => {
+        open(ITEM, 'item');
+        requestsStore.getState().setExampleDraft(MISSING, {
+            example: { body: '', contentType: '', name: 'Nada', status: '200' },
+        });
+
+        releaseRequestItem(ITEM);
+
+        expect(requestsStore.getState().exampleDrafts[MISSING]).toBeUndefined();
     });
 
     it('the tab of a request lets go when no tab of an example is open', () => {

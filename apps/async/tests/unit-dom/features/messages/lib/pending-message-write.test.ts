@@ -66,6 +66,38 @@ describe('a message whose write is refused', () => {
     });
 });
 
+describe('a message typed on while its write is refused', () => {
+    /** What the file never took is not what a refusal goes back to, and new typing is not undone. */
+    it('keeps the later text on screen, and goes back to the file if that is refused too', async () => {
+        const answers: (() => void)[] = [];
+
+        vi.spyOn(asyncBridge.collections, 'writeItem').mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    answers.push(() => {
+                        resolve(failure('fs-write', 'no'));
+                    });
+                }),
+        );
+        scheduleMessageWrite(RESOURCE, { ...ON_DISK, payload: 'h' }, vi.fn());
+
+        const first = flushPendingMessageWrite(RESOURCE);
+
+        scheduleMessageWrite(RESOURCE, { ...ON_DISK, payload: 'hola' }, vi.fn());
+        answers[0]?.();
+        await first;
+
+        expect(messagesStore.getState().messages[RESOURCE]).toMatchObject({ payload: 'hola' });
+
+        const second = flushPendingMessageWrite(RESOURCE);
+
+        answers[1]?.();
+        await second;
+
+        expect(messagesStore.getState().messages[RESOURCE]).toEqual(ON_DISK);
+    });
+});
+
 describe('who hears of the write', () => {
     it('is told its tab wrote the item, once it is on the file', async () => {
         const heard = vi.fn();

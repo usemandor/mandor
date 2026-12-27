@@ -1,4 +1,4 @@
-import { mkdir, rm, stat } from 'node:fs/promises';
+import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import {
@@ -6,12 +6,13 @@ import {
     commitMessage,
     hasCommits,
     initRepo as initGitRepo,
+    isPrivateEntry,
     nameFirstBranch,
     pushBranch,
     untrackPrivate,
     type NetworkAccess,
 } from '@mandor/git';
-import { mandorDir, renameWithRetry, type StoredOrigin, writeRepoTree } from '@mandor/store-fs';
+import { renameWithRetry, type StoredOrigin, writeRepoTree } from '@mandor/store-fs';
 
 import { OriginForeignError } from './origin-foreign-error.js';
 
@@ -72,9 +73,13 @@ async function assertMandorRepo(url: string, dir: string): Promise<void> {
  * the origin carries was put there by another hand, past the ignore rule, and this copy takes
  * none of it: a planted conflict would write where it names once resolved, `.git/config`
  * included. It leaves the branch in a commit the next sync sends, as a sync does with one a move
- * brings, and the disk, before the copy is moved into its place.
+ * brings, and the disk, before the copy is moved into its place. Every entry of the root that is
+ * that directory in any case goes: where names ignore case they are all the same one.
  */
 async function dropForeignPrivate(dir: string): Promise<void> {
     await untrackPrivate(dir, commitMessage({ kind: 'untrack-private' }));
-    await rm(mandorDir(dir), { force: true, recursive: true });
+
+    for (const name of (await readdir(dir)).filter(isPrivateEntry)) {
+        await rm(join(dir, name), { force: true, recursive: true });
+    }
 }

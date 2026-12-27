@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RowNameProvider } from '../../../src/components/row/row-name.js';
-import { Checkbox, Field } from '../../../src/index.js';
+import { Checkbox } from '../../../src/index.js';
 import { cssOf } from '../../styles/theme-values.js';
 
 describe('the Checkbox primitive', () => {
@@ -90,25 +90,6 @@ describe('the Checkbox primitive', () => {
         expect(source).not.toContain(' text-text-primary');
         expect(source).not.toContain('border-border');
         expect(source).not.toContain('hover:border');
-    });
-
-    /** The error border is a state fill like the rest: the field it fails in hands it over. */
-    it('paints the error border of the field it fails in', async () => {
-        render(
-            <Field id="headers" label="Cabeceras" error="Elige al menos una">
-                <Checkbox
-                    checked={false}
-                    label="Enviar esta cabecera"
-                    onCheckedChange={() => undefined}
-                />
-            </Field>,
-        );
-
-        expect(screen.getByRole('checkbox', { name: 'Enviar esta cabecera' })).toHaveAttribute(
-            'aria-invalid',
-            'true',
-        );
-        expect(await cssOf('runtime.css')).toContain("[data-part='checkbox'][aria-invalid='true']");
     });
 
     /**

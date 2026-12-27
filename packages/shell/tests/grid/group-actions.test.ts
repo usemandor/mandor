@@ -101,6 +101,62 @@ describe('the group actions of the shell store', () => {
         expect(api.getState().maximizedGroupId).toBeNull();
     });
 
+    /** The root maximised and focused, with `one` waiting in the group beside it. */
+    function besideMaximized(): { api: ShellStoreApi; right: string } {
+        const api = store();
+        const right = api.getState().splitGroup(ROOT_GROUP_ID, 'row');
+
+        api.getState().openTab(right, tab('one', ONE));
+        api.getState().focusGroup(ROOT_GROUP_ID);
+        api.getState().toggleMaximized();
+
+        return { api, right };
+    }
+
+    it('keeps the group maximised while what opens stays in it', () => {
+        const { api } = besideMaximized();
+
+        api.getState().openTab(ROOT_GROUP_ID, tab('two', TWO));
+        api.getState().focusGroup(ROOT_GROUP_ID);
+
+        expect(api.getState().maximizedGroupId).toBe(ROOT_GROUP_ID);
+    });
+
+    const LEAVING: [string, (api: ShellStoreApi, right: string) => void][] = [
+        [
+            'what is already open elsewhere is opened',
+            (api) => {
+                api.getState().openTab(ROOT_GROUP_ID, tab('one', ONE));
+            },
+        ],
+        [
+            'something opens aside',
+            (api) => {
+                api.getState().openTabAside(tab('two', TWO));
+            },
+        ],
+        [
+            'the window splits',
+            (api) => {
+                api.getState().splitGroup(ROOT_GROUP_ID, 'row');
+            },
+        ],
+        [
+            'the focus moves',
+            (api, right) => {
+                api.getState().focusGroup(right);
+            },
+        ],
+    ];
+
+    it.each(LEAVING)('stops maximising when %s', (_when, leave) => {
+        const { api, right } = besideMaximized();
+
+        leave(api, right);
+
+        expect(api.getState().maximizedGroupId).toBeNull();
+    });
+
     it('leaves the root empty when the only group of the window is closed', () => {
         const api = store();
 

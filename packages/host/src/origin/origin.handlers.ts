@@ -23,7 +23,13 @@ import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { setActiveOrigin } from './active-origin.js';
-import { isFollowing, openOriginRuntime, openSyncState, originReady } from './origin-runtime.js';
+import {
+    announceImport,
+    isFollowing,
+    openOriginRuntime,
+    openSyncState,
+    originReady,
+} from './origin-runtime.js';
 import { migrateOrigin } from '../repo/migrate-origin.js';
 import { addOrigin } from './add-origin.js';
 import { ensureOriginCopy } from './ensure-origin-copy.js';
@@ -128,6 +134,8 @@ async function empty(deps: OriginHandlerDeps, raw: unknown): Promise<Result<obje
             },
             () => emptyRepo(origin.root),
         );
+        // The window still shows what it read on opening; it reads again on its own.
+        announceImport(origin.root, [{ area: 'repo' }]);
 
         return success({});
     } catch (error) {

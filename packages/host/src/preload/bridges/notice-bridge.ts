@@ -1,4 +1,10 @@
-import { CHANNELS, noticeListResultSchema, noticePushSchema, type CoreBridge } from '@mandor/ipc';
+import {
+    CHANNELS,
+    emptyResultSchema,
+    noticeListResultSchema,
+    noticePushSchema,
+    type CoreBridge,
+} from '@mandor/ipc';
 
 import type { BridgeCall } from '../bridge-call.js';
 import type { BridgeIpc } from '../bridge-ipc.js';
@@ -12,6 +18,7 @@ import { subscribe } from '../subscribe.js';
 export function createNoticeBridge(call: BridgeCall, ipc: BridgeIpc): CoreBridge['notice'] {
     return {
         list: () => call(CHANNELS.noticeList, noticeListResultSchema),
+        heard: (id) => call(CHANNELS.noticeHeard, emptyResultSchema, { id }),
         onRaised: (handler) =>
             subscribe(ipc, CHANNELS.noticeRaised, (push) => {
                 handler(noticePushSchema.parse(push));

@@ -36,13 +36,15 @@ export async function deliverToNewConnection({
         return null;
     }
 
-    await mountItem(kind, {
+    const item = {
         connectionId: target.id,
         name,
         path: parts.path,
         resource,
         workspaceId: parts.workspace,
-    });
+    };
+
+    await mountItem(kind, item, notify);
 
     return target.id;
 }

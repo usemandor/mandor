@@ -31,21 +31,29 @@ function staysInRepo(path: string): boolean {
     );
 }
 
+const repoPathSchema = z.string().refine(staysInRepo, {
+    error: 'A conflict path is relative to the repo and stays inside it',
+});
+
 /**
  * One clash waiting for a person. It keeps the two texts the file was merged from and nothing
  * else: «mine» is the file on disk, so a copy of it would only be able to go stale. The record
  * lives in `.mandor/conflicts/` and never reaches git. `source` says which step found the clash:
- * an old write from the window, or a merge of the origin.
+ * an old write from the window, or a merge of the origin. A merge adds what names the folders
+ * the file sits in when one side deleted them.
  */
 export const conflictRecordSchema = z
     .object({
-        path: z.string().refine(staysInRepo, {
-            error: 'A conflict path is relative to the repo and stays inside it',
-        }),
+        path: repoPathSchema,
         source: z.enum(['write', 'merge']),
         base: z.string().nullable(),
         theirs: z.string().nullable(),
         at: z.iso.datetime(),
+        /**
+         * The folder files above this one that one side of a merge deleted, with the text the
+         * other side keeps: they go and come back with the answer.
+         */
+        folders: z.record(repoPathSchema, z.string()).optional(),
     })
     .strict();
 

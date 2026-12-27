@@ -134,6 +134,7 @@ function route(request: IncomingMessage, response: ServerResponse, seen: Seen): 
         response.setHeader('Content-Type', 'text/plain');
         response.end(Buffer.alloc(BIG_BODY_BYTES, 'x'));
     } else if (pathname === '/slow') {
+        // timing-policy: a route that answers late is what the cancel cases run against; closing drops it.
         const timer = setTimeout(() => response.end('late'), SLOW_MS);
 
         response.on('close', () => {

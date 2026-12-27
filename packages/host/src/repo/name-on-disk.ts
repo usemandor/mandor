@@ -17,7 +17,9 @@ export async function nameOnDisk(root: string, path: string): Promise<string> {
         return nameOnDisk(root, repoRelative(root, workspaceFile(root, entity.workspaceId)));
     }
 
-    const text = await readFileText(join(root, path)).catch(() => '');
+    // The SDL of a schema is named by the file beside it.
+    const named = path.replace(/\.graphql$/, '.yaml');
+    const text = await readFileText(join(root, named)).catch(() => '');
 
-    return nameInText(path, text);
+    return nameInText(named, text);
 }

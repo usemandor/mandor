@@ -1,7 +1,10 @@
-import type { SendableItem, SendableKind, TextMemory } from '@mandor/schema';
+import type { RequestBody, SendableItem, SendableKind, TextMemory } from '@mandor/schema';
 
 /** What was typed and is on its way to the file: the draft, and what the disk last held. */
 export type PendingRequest = { before: SendableItem | undefined; request: SendableItem };
+
+/** What a kind of body shares its writing with: the text kinds are one text, the rest each its own. */
+export type BodyFamily = 'binary' | 'form' | 'none' | 'text' | 'urlencoded';
 
 export type RequestsSlice = {
     /**
@@ -9,6 +12,8 @@ export type RequestsSlice = {
      * request returns to one. It lives in the window only; no file and no session hold it.
      */
     asides: Record<string, Partial<Record<SendableKind, SendableItem>>>;
+    /** The same for the body of a request and the kinds of body it left, by family. */
+    bodyAsides: Record<string, Partial<Record<BodyFamily, RequestBody>>>;
     /**
      * What the url bar remembers of the query it writes, by resource: the rows it left out, to
      * offer again when it spells them, and the pair being written. It lives in the window, as long
@@ -24,5 +29,5 @@ export type RequestsSlice = {
 };
 
 export function initialRequestsSlice(): RequestsSlice {
-    return { asides: {}, barMemories: {}, pendings: {}, reading: [], requests: {} };
+    return { asides: {}, barMemories: {}, bodyAsides: {}, pendings: {}, reading: [], requests: {} };
 }

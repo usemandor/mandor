@@ -9,7 +9,6 @@ import {
 import type { ReadSecretValue } from '@mandor/runner';
 
 import type { OpenedSocket } from './port-socket.js';
-import { resolveWsOperation } from './resolve-ws-operation.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
@@ -23,6 +22,12 @@ export type OperationDeps = {
     /** What scripts set. Absent: no script runs. */
     scriptVariables?: SetByScripts | undefined;
 };
+
+/**
+ * The operations still being prepared, by their id. The window lists one as alive as soon as it
+ * asks for it, so its stop may arrive before there is anything on the socket to end.
+ */
+const preparing = new Set<string>();
 
 /**
  * Starts the operation a window asked for on the socket of its connection. It resolves against
@@ -46,7 +51,11 @@ export async function startOperationOverSocket(
         return failure('ws-send-failed', 'the socket is not open');
     }
 
-    return socketAttempt('ws-send-failed', async () => {
+    preparing.add(data.operationId);
+
+    const started = await socketAttempt('ws-send-failed', async () => {
+        // It carries `graphql`, which loads with the first operation, not with main.
+        const { resolveWsOperation } = await import('./resolve-ws-operation.js');
         const operation = await resolveWsOperation(place, data, socket, deps.scriptVariables);
 
         // An operation resolved for one socket never falls into the one that took its place.
@@ -54,8 +63,15 @@ export async function startOperationOverSocket(
             throw new Error('the socket the operation was resolved for is gone');
         }
 
-        await deps.manager.startOperation(operation);
+        // Stopped while it was being prepared: it never starts.
+        if (preparing.has(data.operationId)) {
+            await deps.manager.startOperation(operation);
+        }
     });
+
+    preparing.delete(data.operationId);
+
+    return started;
 }
 
 /** Ends an operation. A socket that is not open has none alive, so there is nothing to end. */
@@ -68,6 +84,8 @@ export async function stopOperationOverSocket(
     if (!request.success) {
         return failure('bad-request', request.error.message);
     }
+
+    preparing.delete(request.data.operationId);
 
     if (!deps.opened.has(request.data.connectionId)) {
         return success({});

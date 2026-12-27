@@ -7,7 +7,7 @@ import { fileExists } from '../disk/file-exists.js';
 import { renameWithRetry } from '../disk/rename-with-retry.js';
 import { fileOfLevel, holderOf, levelOf } from './collection-level.js';
 import { folderDir, itemFile } from './collection-path.js';
-import { readOrder, writeOrder } from './collection-order.js';
+import { arrangeOrder } from './collection-order.js';
 import { assertFreeName } from './free-name.js';
 import { orderPlacing, orderRenaming, orderWithout } from './ordered-names.js';
 import { RootItemError } from './root-item-error.js';
@@ -100,31 +100,17 @@ async function moveOrders(
     { source, target }: Places,
 ): Promise<void> {
     if (source.parent === target.parent) {
-        const order = await readOrder(root, workspaceId, source.parent);
-
-        await writeOrder(
-            root,
-            workspaceId,
-            source.parent,
+        await arrangeOrder(root, workspaceId, source.parent, (order) =>
             orderRenaming(order, source.name, target.name),
         );
 
         return;
     }
 
-    await writeOrder(
-        root,
-        workspaceId,
-        source.parent,
-        orderWithout(await readOrder(root, workspaceId, source.parent), source.name),
+    await arrangeOrder(root, workspaceId, source.parent, (order) =>
+        orderWithout(order, source.name),
     );
-    await writeOrder(
-        root,
-        workspaceId,
-        target.parent,
-        orderPlacing(await readOrder(root, workspaceId, target.parent), {
-            name: target.name,
-            before: move.before ?? null,
-        }),
+    await arrangeOrder(root, workspaceId, target.parent, (order) =>
+        orderPlacing(order, { name: target.name, before: move.before ?? null }),
     );
 }

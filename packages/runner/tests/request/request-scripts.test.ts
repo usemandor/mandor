@@ -97,6 +97,14 @@ describe('requestScripts', () => {
         ]);
     });
 
+    /** Both phases of a send list the chain: what one said before the answer is not said again. */
+    it('says a level that could not be read once per send, and not again on the response', () => {
+        const broken = { ...group('folder', 'Broken'), unreadable: true as const };
+        const list = requestScripts([broken, ...CHAIN], REQUEST, 'onResponse');
+
+        expect(list.logs).toEqual([]);
+    });
+
     it('gives nothing to run for a request with no scripts above it or in it', () => {
         const bare = createRequestItem({ name: 'Bare' });
 

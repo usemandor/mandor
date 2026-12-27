@@ -175,4 +175,16 @@ describe('the about section of the settings', () => {
         expect(licenses).toHaveBeenCalledTimes(1);
         expect(website).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+        ['Licenses', () => vi.spyOn(bridge.app, 'openLicenses')],
+        ['Website', () => vi.spyOn(bridge.update, 'openPage')],
+    ])('says it when the system cannot open %s', async (name, spy) => {
+        spy().mockResolvedValue(failure('unknown', 'no handler'));
+
+        await draw();
+        fireEvent.click(screen.getByRole('button', { name }));
+
+        expect(await screen.findByText('Mandor could not complete the operation.')).toBeVisible();
+    });
 });

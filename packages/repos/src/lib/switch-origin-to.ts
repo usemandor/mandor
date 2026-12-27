@@ -1,6 +1,7 @@
 import { dropOriginState, settlePendingWrites, shellStore } from '@mandor/shell';
 
 import type { AdoptOrigin } from './adopt-origin.js';
+import { originFailureStore } from './origin-failure-store.js';
 import { switchOrigin } from './switch-origin.js';
 
 export type OriginSwitch = {
@@ -8,6 +9,23 @@ export type OriginSwitch = {
     /** What the app is holding open on the origin being left. Nothing of it survives. */
     close?: () => Promise<void>;
 };
+
+/**
+ * Main may have followed the origin that did not open: it is asked for the one being left again,
+ * and the window takes it whole. Its state is already gone, so its session alone would leave it
+ * without its workspaces.
+ */
+async function reopen(id: string, adopt: AdoptOrigin): Promise<void> {
+    const back = await switchOrigin(id);
+
+    if (back.ok) {
+        await adopt(id, back.value);
+
+        return;
+    }
+
+    await shellStore.getState().loadSession(id);
+}
 
 /**
  * Switching origin, in the only order that is safe: what was typed and still waits for its pause
@@ -43,8 +61,8 @@ export async function switchOriginTo(id: string, app: OriginSwitch): Promise<voi
             return;
         }
 
-        // The state of the origin being left is already gone: its session brings it back.
-        await shellStore.getState().loadSession(leaving);
+        originFailureStore.setState({ code: opened.error.code });
+        await reopen(leaving, app.adopt);
     } finally {
         shellStore.getState().setSwitchingOrigin(false);
     }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { WsClientError } from '../../src/client/ws-client-error.js';
 import { SocketUrlError } from '../../src/url/socket-url-error.js';
 import { startEchoServer, type EchoServer } from '../support/echo-server.js';
+import { startClosingWsServer } from '../support/closing-ws-server.js';
 import { startMuteWsServer } from '../support/mute-ws-server.js';
 import { watchWsClient } from '../support/ws-client-watch.js';
 import { timeBudget } from '../../../../tools/workspace/coverage-clock.mjs';
@@ -44,7 +45,7 @@ describe('WsClient teardown', () => {
             watched.client.close();
             await watched.closed;
 
-            expect(Date.now() - started).toBeLessThan(timeBudget(10_000));
+            expect(Date.now() - started).toBeLessThan(timeBudget(4_000));
             expect(watched.states.at(-1)).toBe('closed');
         } finally {
             watched.client.dispose();
@@ -135,5 +136,25 @@ describe('WsClient teardown', () => {
 
         expect(watched.states).toEqual(['connecting']);
         expect(watched.client.state).toBe('closed');
+    });
+});
+
+describe('a server that says it is closing and keeps the line', () => {
+    it('ends once, in seconds, with the code of the server', async () => {
+        const closing = await startClosingWsServer();
+        const watched = watchWsClient(closing.url);
+
+        try {
+            const started = Date.now();
+
+            watched.client.open();
+
+            expect((await watched.closed).code).toBe(1012);
+            expect(Date.now() - started).toBeLessThan(timeBudget(4_000));
+            expect(watched.states.filter((state) => state === 'closed')).toEqual(['closed']);
+        } finally {
+            watched.client.dispose();
+            await closing.close();
+        }
     });
 });

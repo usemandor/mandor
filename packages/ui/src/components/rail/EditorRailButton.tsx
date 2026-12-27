@@ -8,8 +8,6 @@ import { EditorRailTip } from './EditorRailTip.js';
 type EditorRailButtonProps = Omit<ComponentProps<'button'>, 'aria-label' | 'title'> & {
     /** Pressed in: the action is on or its layer is open. Without it the button carries no state. */
     active?: boolean | undefined;
-    /** What the action does right now, in the tooltip under the name. */
-    detail?: string | undefined;
     icon: IconName;
     label: string;
     /** Why there is nothing to act on right now: the button is off and its tooltip says this. */
@@ -27,7 +25,6 @@ type EditorRailButtonProps = Omit<ComponentProps<'button'>, 'aria-label' | 'titl
  */
 export function EditorRailButton({
     active,
-    detail,
     icon,
     label,
     off,
@@ -38,7 +35,7 @@ export function EditorRailButton({
     const idle = off !== undefined;
 
     return (
-        <EditorRailTip detail={off ?? detail} label={label} shortcut={shortcut}>
+        <EditorRailTip detail={off} label={label} shortcut={shortcut}>
             <Toolbar.Button asChild>
                 <EditorRailFace
                     {...props}

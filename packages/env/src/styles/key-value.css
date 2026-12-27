@@ -56,7 +56,7 @@
    apartarse solo al llegar el puntero los movería justo cuando se va a por ellos. */
 [data-part='table']
     [data-part='key-value-cell']:has(
-        [data-part='key-value-secret'],
+        [data-part='secret-field'],
         [data-part='key-value-override']
     ):has(+ [data-part='table-row-actions']) {
     --table-cell-covered: var(--table-row-actions-width, 0px);
@@ -72,6 +72,14 @@
 /* El campo se lee sobre el blanco de la tabla, no sobre el fondo propio de un campo suelto. */
 [data-part='key-value-table'] [data-part='input'] {
     background: var(--table-surface);
+}
+
+/* Tres tonos en la tabla: los nombres de la cabecera, lo escrito y, el más apagado, lo que una
+   casilla vacía pide escribir. En los temas de contraste alto ese texto conserva el suyo. */
+:root:not([data-theme$='-contrast'])
+    [data-part='key-value-table']
+    [data-part='editable'][data-placeholder]:empty::before {
+    color: var(--text-disabled);
 }
 
 /* La fila que la app añade sola se lee apagada y sobre un velo apenas más opaco que el

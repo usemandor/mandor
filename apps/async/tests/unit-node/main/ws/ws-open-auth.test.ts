@@ -82,6 +82,7 @@ beforeEach(async () => {
             variables: [
                 { name: 'host', value: 'echo.example', enabled: true, secret: false },
                 { name: 'token', value: '', enabled: true, secret: true },
+                { name: 'keyName', value: '', enabled: true, secret: false },
             ],
         }),
     );
@@ -134,6 +135,20 @@ describe('opening a socket with auth in the chain', () => {
 
         // The written header travels as it was named, and the auth adds nothing around it.
         expect(opened[0]?.headers).toEqual({ authorization: 'Bearer written-aloud' });
+    });
+
+    it('dials a token kept with its line break without it, as a header written by hand', async () => {
+        kept['local/payments/local/token'] = 'tok_abcdefgh\n';
+
+        await call(openRequest({ inherit: true }));
+
+        expect(opened[0]?.headers).toMatchObject({ Authorization: 'Bearer tok_abcdefgh' });
+    });
+
+    it('dials no header for an api key whose name resolves to nothing', async () => {
+        await call(openRequest({ type: 'apikey', name: '{{keyName}}', value: 'k', in: 'header' }));
+
+        expect(opened[0]?.headers).toEqual({ 'x-target': 'echo.example' });
     });
 
     it('refuses an api key placed in a cookie: the handshake carries none', async () => {

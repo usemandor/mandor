@@ -1,9 +1,24 @@
+import { compactJson } from '@mandor/validate';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 
 import { operationsOf } from '../document/operations-of.js';
 import { isRecord } from '../is-record.js';
 import { GraphqlPayloadError } from './graphql-payload-error.js';
 import { chosenOf, sentNameOf } from './operation-to-run.js';
+
+declare global {
+    // Only an interface adds to the one the runtime declares.
+    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+    interface JSON {
+        /** A piece of JSON that `stringify` writes as it is, never read into a value. */
+        rawJSON(text: string): unknown;
+        /** The reviver also reads each primitive as it was written. */
+        parse(
+            text: string,
+            reviver: (key: string, value: unknown, context: { source: string }) => unknown,
+        ): unknown;
+    }
+}
 
 /** What a person wrote of one operation, with every `{{var}}` already filled in. */
 export type GraphqlOperationInput = {
@@ -31,6 +46,11 @@ export type GraphqlOperationRequest = {
  */
 export type GraphqlOperationLimits = { subscriptions: boolean; asWritten: boolean };
 
+/** A number a double cannot hold, or would write another way, stays as the person wrote it. */
+function asTyped(_key: string, value: unknown, { source }: { source: string }): unknown {
+    return typeof value === 'number' && String(value) !== source ? JSON.rawJSON(source) : value;
+}
+
 /**
  * The variables, with the comments and trailing commas the editor lets them have. As written, a
  * value that is not an object goes as it is and a text that is not JSON goes as a string, so the
@@ -45,7 +65,8 @@ function variablesOf(text: string, asWritten: boolean): unknown {
     }
 
     if (errors.length === 0 && isRecord(value)) {
-        return value;
+        // Read again by the runtime: an id past 2^53 and a key named `__proto__` leave as typed.
+        return JSON.parse(compactJson(text), asTyped);
     }
 
     if (!asWritten) {

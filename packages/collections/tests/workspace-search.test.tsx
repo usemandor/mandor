@@ -8,7 +8,7 @@ import {
     windowSurface,
     type WorkspaceEntries,
 } from '@mandor/shell';
-import { TooltipProvider } from '@mandor/ui';
+import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { allByPart } from '@mandor/ui/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,13 +30,15 @@ function window(searching = true) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
-                <SidebarSection id="docs" order={10} title="shell:commandPalette">
-                    <SidebarSectionBody>
-                        <p>the docs</p>
-                    </SidebarSectionBody>
-                </SidebarSection>
-                {searching && <WorkspaceSearch {...SEARCH} />}
-                <Sidebar />
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
+                    <SidebarSection id="docs" order={10} title="shell:commandPalette">
+                        <SidebarSectionBody>
+                            <p>the docs</p>
+                        </SidebarSectionBody>
+                    </SidebarSection>
+                    {searching && <WorkspaceSearch {...SEARCH} />}
+                    <Sidebar />
+                </ToastProvider>
             </TooltipProvider>
         </MessagesProvider>
     );

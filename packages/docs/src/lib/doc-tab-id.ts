@@ -1,5 +1,3 @@
-import { leavesOf, type GridNode } from '@mandor/ipc';
-
 const FIRST = 1;
 
 /**
@@ -11,8 +9,7 @@ const FIRST = 1;
  * long afternoon of opening and closing does not run them away. The prefix keeps the numbering of
  * each kind to itself, so the editor of a file and its preview never collide.
  */
-export function nextDocTabId(grid: GridNode, prefix = 'doc'): string {
-    const taken = new Set(leavesOf(grid).flatMap((leaf) => leaf.tabs.map((tab) => tab.id)));
+export function nextDocTabId(taken: ReadonlySet<string>, prefix = 'doc'): string {
     let index = FIRST;
 
     while (taken.has(`${prefix}-${String(index)}`)) {

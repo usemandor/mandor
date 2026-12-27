@@ -7,9 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
 import { useExampleReview } from '../../../../src/renderer/features/requests/hooks/useExampleReview.js';
+import { editExample } from '../../../../src/renderer/features/requests/lib/example-draft-write.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { AppProviders } from '../../support/app-providers.js';
-import { httpResponseWith, textBody } from '../../support/http-response.js';
+import { httpResponseWith, STORED_BODY, textBody } from '../../support/http-response.js';
 import { httpItemFrom } from '../../support/http-item.js';
 
 const ITEM = itemResource('Local', 'local', 'crear-pedido');
@@ -40,8 +41,8 @@ const DONE = {
     state: 'done',
 } as const;
 
-function review(entry: Parameters<typeof useExampleReview>[2]) {
-    return renderHook(() => useExampleReview(RESOURCE, SAVED, entry), {
+function review(entry: Parameters<typeof useExampleReview>[1]) {
+    return renderHook(() => useExampleReview(RESOURCE, entry), {
         wrapper: ({ children }: PropsWithChildren) => <AppProviders>{children}</AppProviders>,
     }).result;
 }
@@ -95,6 +96,35 @@ describe('what a person does with the differences of an example (useExampleRevie
         });
     });
 
+    /** Main takes its time to hide the secrets, and the tab stays editable meanwhile. */
+    it('keeps what was typed into the example while the answer was on its way', async () => {
+        const gate = Promise.withResolvers<undefined>();
+        const hide = vi
+            .spyOn(syncBridge.request, 'hideSecrets')
+            .mockImplementation(async (received) => {
+                await gate.promise;
+
+                return success(received);
+            });
+        const result = review(DONE);
+
+        act(() => {
+            result.current.accept();
+            editExample(RESOURCE, { ...SAVED, schema: '{"type":"object"}' });
+        });
+        await act(async () => {
+            gate.resolve(undefined);
+            await hide.mock.results[0]?.value;
+        });
+
+        await waitFor(() => {
+            expect(draft()?.example).toMatchObject({
+                body: '{"id":2}',
+                schema: '{"type":"object"}',
+            });
+        });
+    });
+
     it('leaves the example as it was when main does not hide the answer', async () => {
         const hide = vi
             .spyOn(syncBridge.request, 'hideSecrets')
@@ -120,11 +150,27 @@ describe('what a person does with the differences of an example (useExampleRevie
         expect(draft()).toBeUndefined();
     });
 
+    it('keeps the expected body of an answer it did not read, and says so', async () => {
+        const response = httpResponseWith({ body: STORED_BODY, status: 200 });
+        const result = review({ response, state: 'done' });
+
+        act(() => {
+            result.current.accept();
+        });
+
+        expect(
+            await screen.findByText(
+                'The expected body stays: the received one was not checked. Ctrl+S saves it',
+            ),
+        ).toBeInTheDocument();
+        expect(draft()?.example).toMatchObject({ body: '{"id":1}', status: '200' });
+    });
+
     it('tells a person which value the schema still refuses once the answer is taken', async () => {
         const onSchemaLeft = vi.fn();
         const schema = '{"type":"object","properties":{"id":{"type":"string"}}}';
         const result = renderHook(
-            () => useExampleReview(RESOURCE, SAVED, DONE, { onSchemaLeft, schema }),
+            () => useExampleReview(RESOURCE, DONE, { onSchemaLeft, schema }),
             {
                 wrapper: ({ children }: PropsWithChildren) => (
                     <AppProviders>{children}</AppProviders>
@@ -139,7 +185,7 @@ describe('what a person does with the differences of an example (useExampleRevie
         expect(await screen.findByText('Values accepted')).toBeInTheDocument();
         expect(onSchemaLeft).toHaveBeenCalledOnce();
         expect(
-            screen.getByText(/^The schema still refuses id: must be string; it is /u),
+            screen.getByText(/^The schema still refuses \$\.id: must be string; it is /u),
         ).toBeInTheDocument();
     });
 });

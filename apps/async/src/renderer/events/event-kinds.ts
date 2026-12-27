@@ -7,7 +7,7 @@ import {
     parseSocketIoMessageItem,
 } from '@mandor/schema';
 
-import type { MessageKind } from '../composer/composed-kind.js';
+import { composedKindNamed, type MessageKind } from '../composer/composed-kind.js';
 import {
     type ComposerEvent,
     composerEventsStore,
@@ -24,11 +24,7 @@ type EventKind = {
     /** What the composer takes from the file; throws when the file is not such a message. */
     read: (item: CollectionItem) => Held;
     store: typeof composerEventsStore;
-    /** What it opens with when the file could not be read. */
-    empty: Held;
 };
-
-const PLAIN: Held = { event: '', payload: '', payloadType: 'json', schema: '' };
 
 export const NO_WAIT = { enabled: false, timeoutMs: 10_000 };
 
@@ -48,7 +44,7 @@ function readSocketIoMessage(item: CollectionItem): Held {
 
     return {
         event: ownEventOf(message) ?? '',
-        expectAck: message.expectAck ?? NO_WAIT,
+        expectAck: message.expectAck,
         payload: message.payload,
         payloadType: message.payloadType,
         schema: message.schema ?? '',
@@ -66,29 +62,24 @@ function socketIoAddress(event: ComposerEvent, name: string): Record<string, unk
 export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
     message: {
         address: () => ({}),
-        empty: PLAIN,
         read: readMessage,
         store: composerEventsStore,
     },
     socketio: {
         address: socketIoAddress,
-        empty: { ...PLAIN, expectAck: NO_WAIT },
         read: readSocketIoMessage,
         store: socketIoComposerStore,
     },
 };
 
-/** What the composer of a kind opens with for the fields of a file, or for none. */
-export function heldOf(kind: MessageKind, fields: CollectionItemFields | null): Held {
-    const { empty, read } = EVENT_KINDS[kind];
-
-    if (fields === null) {
-        return empty;
-    }
-
+/** What the composer of a kind takes from the fields of a file; nothing when it is no such item. */
+export function heldOf(kind: MessageKind, fields: CollectionItemFields): Held | null {
     try {
-        return read(parseCollectionItem(fields));
+        const item = parseCollectionItem(fields);
+
+        // The schemas fill what is missing, so a file of another kind would read as an empty one.
+        return composedKindNamed(item.kind) === kind ? EVENT_KINDS[kind].read(item) : null;
     } catch {
-        return empty;
+        return null;
     }
 }

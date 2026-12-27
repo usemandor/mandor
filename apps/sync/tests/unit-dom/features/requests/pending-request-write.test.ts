@@ -58,6 +58,17 @@ describe('the draft of a request', () => {
         expect(writeItem).not.toHaveBeenCalled();
     });
 
+    /** Every key pressed comes through here: a body of megabytes must not be written out each time. */
+    it('tells a draft from the file without writing either out as text', () => {
+        const stringify = vi.spyOn(JSON, 'stringify');
+
+        editRequest(RESOURCE, { ...REQUEST, url: '/nueva' });
+        editRequest(RESOURCE, { ...REQUEST, headers: [] });
+
+        expect(stringify).not.toHaveBeenCalled();
+        expect(store.getState().pendings[RESOURCE]).toBeUndefined();
+    });
+
     it('saving keeps the name the item took after the draft was read', async () => {
         const writeItem = writesWith();
 
@@ -139,5 +150,38 @@ describe('the draft of a request', () => {
         await saveRequest(RESOURCE);
 
         expect((writeItem.mock.calls[0]?.[0] as WriteCall).fields).not.toHaveProperty('examples');
+    });
+
+    describe('typed while the write was running, and the write refused', () => {
+        /** Saves `url`, types `next` while it is being written, and then refuses the write. */
+        async function refusedUnder(url: string, next: string): Promise<void> {
+            const write = Promise.withResolvers<never>();
+
+            vi.spyOn(window.mandor.collections, 'writeItem').mockReturnValue(write.promise);
+            editRequest(RESOURCE, { ...REQUEST, url });
+
+            const saving = saveRequest(RESOURCE);
+
+            editRequest(RESOURCE, { ...REQUEST, url: next });
+            write.resolve({ error: { code: 'fs-write', message: 'denied' }, ok: false } as never);
+            await saving;
+        }
+
+        it('keeps the newer draft, with all the file still lacks', async () => {
+            await refusedUnder('uno', 'dos');
+
+            expect(store.getState().requests[RESOURCE]?.url).toBe('dos');
+            expect(store.getState().pendings[RESOURCE]).toEqual({
+                before: REQUEST,
+                request: { ...REQUEST, url: 'dos' },
+            });
+        });
+
+        it('leaves no draft when what was typed is what the file holds', async () => {
+            await refusedUnder('uno', '');
+
+            expect(store.getState().requests[RESOURCE]?.url).toBe('');
+            expect(store.getState().pendings[RESOURCE]).toBeUndefined();
+        });
     });
 });

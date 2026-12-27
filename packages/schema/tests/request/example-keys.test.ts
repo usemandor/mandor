@@ -93,3 +93,26 @@ describe('the examples of a body as an import writes them', () => {
         expect(withExamplesApart(body)).toBe(body);
     });
 });
+
+describe('a name as long as a segment holds, or longer', () => {
+    /** Half a character is no character: `encodeURIComponent` throws on it. */
+    it('is never cut inside a character', () => {
+        const long = `${'a'.repeat(254)}\u{1F600}`;
+
+        expect(exampleKey(long)).toBe('a'.repeat(254));
+    });
+
+    it('is never cut inside a character to make room for the number', () => {
+        const long = `${'a'.repeat(250)}\u{1F600}${'b'.repeat(10)}`;
+
+        expect(exampleKeys(named(long, long))[1]).toBe(`${'a'.repeat(250)} (2)`);
+    });
+
+    it.each([255, 400])('gets a number that fits when %i characters are taken', (length) => {
+        const long = 'y'.repeat(length);
+        const name = uniqueExampleName(named(long), long);
+
+        expect(name).toBe(`${'y'.repeat(251)} (2)`);
+        expect(uniqueExampleName(named(long, name), long)).toBe(`${'y'.repeat(251)} (3)`);
+    });
+});

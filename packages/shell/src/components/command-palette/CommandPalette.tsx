@@ -1,3 +1,4 @@
+import { isComposing } from '@mandor/ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { PALETTE_SURFACE } from '../../command/window-commands.js';
@@ -59,7 +60,7 @@ export function CommandPalette() {
         }
 
         function onKey(event: KeyboardEvent): void {
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' && !isComposing(event)) {
                 close();
             }
         }

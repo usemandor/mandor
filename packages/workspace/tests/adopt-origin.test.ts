@@ -63,6 +63,21 @@ describe('taking an origin that was just opened', () => {
         expect(shellStore.getState().activeWorkspaceId).toBe('events');
     });
 
+    it('forgets the tabs set aside for a workspace that is no longer on disk', async () => {
+        const empty = {
+            activeGroupId: 'root',
+            grid: { kind: 'leaf' as const, id: 'root', tabs: [], activeTab: null },
+        };
+
+        vi.spyOn(window.mandor.session, 'load').mockResolvedValue(
+            success({ ...sessionOn('orders'), parked: { deleted: empty, events: empty } }),
+        );
+
+        await adoptOrigin('local', { repo: null, workspaces: [EVENTS, ORDERS] });
+
+        expect(Object.keys(shellStore.getState().parked)).toEqual(['events']);
+    });
+
     it('opens no tab: the window shows what was left open, and nothing else', async () => {
         vi.spyOn(window.mandor.session, 'load').mockResolvedValue(success(sessionOn(null)));
 

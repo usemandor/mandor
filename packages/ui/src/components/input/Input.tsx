@@ -11,6 +11,7 @@ type LineProps = Pick<
     | 'editableRef'
     | 'label'
     | 'onKeyDown'
+    | 'onLeave'
     | 'onPasteText'
     | 'onUndo'
     | 'onValueChange'
@@ -21,7 +22,6 @@ type LineProps = Pick<
 
 type InputProps = LineProps & {
     className?: string | undefined;
-    describedBy?: string | undefined;
     disabled?: boolean | undefined;
     disabledReason?: string | undefined;
     id?: string | undefined;
@@ -40,13 +40,12 @@ type InputProps = LineProps & {
  * the glyph is part of the field — see `SearchInput` — and it is written here, once, in the
  * component that owns it.
  *
- * Inside a `Field` the id, the message and the invalid state come from it; handed props win.
+ * Inside a `Field` the id and the message come from it; a handed id wins.
  */
 export function Input({
     activeDescendant,
     className,
     controls,
-    describedBy,
     disabled = false,
     disabledReason,
     editableRef,
@@ -55,6 +54,7 @@ export function Input({
     label,
     onValueChange,
     onKeyDown,
+    onLeave,
     onPasteText,
     onUndo,
     placeholder,
@@ -63,7 +63,7 @@ export function Input({
     value,
     variant = 'text',
 }: InputProps) {
-    const wiring = useFieldWiring({ describedBy, id, invalid });
+    const wiring = useFieldWiring({ id, invalid });
 
     return (
         <DisabledControlTooltip reason={disabled ? disabledReason : undefined}>
@@ -84,6 +84,7 @@ export function Input({
                     label={label}
                     onValueChange={onValueChange}
                     onKeyDown={onKeyDown}
+                    onLeave={onLeave}
                     onPasteText={onPasteText}
                     onUndo={onUndo}
                     placeholder={placeholder}

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import type { AdoptOrigin } from '../lib/adopt-origin.js';
 import { listOrigins } from '../lib/list-origins.js';
+import { originFailureStore } from '../lib/origin-failure-store.js';
 import { switchOrigin } from '../lib/switch-origin.js';
 import { useConflictFeed } from './useConflictFeed.js';
 import { useOriginSyncState } from './useOriginSyncState.js';
@@ -10,7 +11,13 @@ import { useOriginSyncState } from './useOriginSyncState.js';
 async function openFirstOrigin(adopt: AdoptOrigin, alive: () => boolean): Promise<void> {
     const listed = await listOrigins();
 
-    if (!listed.ok || !alive()) {
+    if (!alive()) {
+        return;
+    }
+
+    if (!listed.ok) {
+        originFailureStore.setState({ code: listed.error.code });
+
         return;
     }
 
@@ -24,15 +31,24 @@ async function openFirstOrigin(adopt: AdoptOrigin, alive: () => boolean): Promis
 
     const opened = await switchOrigin(first.id);
 
-    if (opened.ok && alive()) {
-        await adopt(first.id, opened.value);
+    if (!alive()) {
+        return;
     }
+
+    if (!opened.ok) {
+        originFailureStore.setState({ code: opened.error.code });
+
+        return;
+    }
+
+    await adopt(first.id, opened.value);
 }
 
 /**
  * Opens the origin the window starts in: `Local`, which main always lists first. The app
  * starts with one whether or not the user ever asked for it, so nothing here blocks the
- * window: a failure leaves whatever the app settles on when nothing opened. It also keeps the
+ * window: a failure leaves whatever the app settles on when nothing opened, and is left for the
+ * toasts of the window to tell, which stand below this hook. It also keeps the
  * state of the synchronization of whichever origin is open, and the clashes it holds for a person.
  *
  * What adopting an origin means is of the app. Both windows boot the same way, and only what

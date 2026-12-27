@@ -199,20 +199,16 @@ describe('buildImportPlan', () => {
             readOf(
                 doc('guia.md', '---\ntitle: Guía de uso\n---\n# Hola', 'Name of the document'),
                 doc('notas.md', '# Sin front matter', 'Name of the document'),
-                doc('vacia.md', '---\ntitle: 7\n---\nx', 'Name of the document'),
+                doc('numero.md', '---\ntitle: 7\n---\nx', 'Name of the document'),
             ),
             { ...KEEPS, scope: 'workspace', held: new Map() },
         );
 
-        expect(built.plan.entries.map(({ name }) => name)).toEqual([
-            'Guía de uso',
-            'notas',
-            'vacia',
-        ]);
+        expect(built.plan.entries.map(({ name }) => name)).toEqual(['Guía de uso', 'notas', '7']);
         expect(built.plan.entries.map(({ resource }) => resource?.name)).toEqual([
             'Guía de uso',
             'notas',
-            'vacia',
+            '7',
         ]);
     });
 

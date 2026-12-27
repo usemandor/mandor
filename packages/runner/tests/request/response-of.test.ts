@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { httpResponseSchema } from '@mandor/schema';
 import type { SyncResponse } from '@mandor/transport-sync';
 
-import { httpResponseOf } from '../../src/request/response-of.js';
+import { decodedBytes, encodingOf, httpResponseOf } from '../../src/request/response-of.js';
 
 const URL_ASKED = 'https://api.test/v1/users';
 const NOW = new Date('2026-09-30T10:00:00.000Z');
@@ -48,6 +48,15 @@ describe('the response that crosses the bridge', () => {
 
         expect(httpResponseOf(syncResponse(), NOW, URL_ASKED).network).toBeUndefined();
         expect(httpResponseOf(syncResponse({ network }), NOW, URL_ASKED).network).toEqual(network);
+    });
+
+    /** A CSV of Excel or an API of .NET starts with it: dropped, the file saved is 3 bytes short. */
+    it('keeps the byte order mark a body starts with', () => {
+        const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0x61, 0x2c, 0x62]);
+        const encoded = encodingOf(bytes);
+
+        expect(encoded).toEqual({ encoding: 'utf8', text: '\uFEFFa,b' });
+        expect([...decodedBytes(encoded)]).toEqual([...bytes]);
     });
 
     it('carries a body that is text as text', () => {
@@ -202,5 +211,27 @@ describe('the response that crosses the bridge', () => {
         expect(response.cookies).toEqual([
             { name: 'sid', value: '1', httpOnly: false, secure: false },
         ]);
+    });
+});
+
+describe('a cookie that ends outside what a date holds', () => {
+    function expiresOf(line: string): string | undefined {
+        const answer = httpResponseOf(
+            syncResponse({ headers: [['set-cookie', line]] }),
+            NOW,
+            URL_ASKED,
+        );
+
+        expect(httpResponseSchema.safeParse(answer).success).toBe(true);
+
+        return answer.cookies[0]?.expires;
+    }
+
+    it('ends at the last date there is, and the answer arrives', () => {
+        expect(expiresOf('a=1; Max-Age=99999999999999')).toBe('9999-12-31T23:59:59.000Z');
+    });
+
+    it.each(['0', '-1'])('has ended already with a Max-Age of %s', (age) => {
+        expect(expiresOf(`a=1; Max-Age=${age}`)).toBe('1970-01-01T00:00:00.000Z');
     });
 });

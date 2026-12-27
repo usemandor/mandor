@@ -68,6 +68,6 @@ describe('the text of a connection with changes', () => {
     });
 
     it('keeps an empty url, the address of a connection just born', () => {
-        expect(() => connectionTextWith(text, { url: '' })).not.toThrow();
+        expect(connectionTextWith(text, { url: '' })).toMatch(/^url: (''|"")$/m);
     });
 });

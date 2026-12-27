@@ -80,20 +80,22 @@ describe('sending what the composer holds', () => {
         expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ origin: null }));
     });
 
-    it('refuses an empty frame', () => {
-        expect(
-            sendComposerMessage({
-                connection: CONNECTION,
-                connectionId: 'alpha',
-                data: '',
-                eventName: 'Saludo',
-                itemPath: null,
-                event: '',
-                payloadType: 'text',
-                scope: SCOPE,
-            }),
-        ).toBe(false);
-        expect(sendMessage).not.toHaveBeenCalled();
+    it('sends a blank message: an event may carry nothing, and so may a frame', () => {
+        const sent = sendComposerMessage({
+            connection: CONNECTION,
+            connectionId: 'alpha',
+            data: '',
+            eventName: 'Saludo',
+            itemPath: null,
+            event: 'ping',
+            payloadType: 'json',
+            scope: SCOPE,
+        });
+
+        expect(sent).toBe(true);
+        expect(sendMessage).toHaveBeenCalledWith(
+            expect.objectContaining({ template: '', event: 'ping' }),
+        );
     });
 
     it('refuses when the workspace scope is not known yet', () => {

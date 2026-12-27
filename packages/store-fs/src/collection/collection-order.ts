@@ -1,3 +1,4 @@
+import { FileReadError } from '../disk/file-read-error.js';
 import { holderOf } from './collection-level.js';
 import { readFolderSettings } from './read-folder-settings.js';
 import { writeFolderSettings } from './write-folder-settings.js';
@@ -36,4 +37,26 @@ export async function writeOrder(
     }
 
     await writeFolderSettings(root, workspaceId, parent, { order });
+}
+
+/**
+ * Changes an order as part of something else done to the tree. An order nobody can read costs the
+ * position and never the operation: its file is left as it is, for the person to repair. A write
+ * that fails is still a failure.
+ */
+export async function arrangeOrder(
+    root: string,
+    workspaceId: string,
+    parent: string,
+    arrange: (order: string[]) => string[],
+): Promise<void> {
+    try {
+        const order = await readOrder(root, workspaceId, parent);
+
+        await writeOrder(root, workspaceId, parent, arrange(order));
+    } catch (error) {
+        if (!(error instanceof FileReadError)) {
+            throw error;
+        }
+    }
 }

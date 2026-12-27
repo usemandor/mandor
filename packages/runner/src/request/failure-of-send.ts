@@ -16,6 +16,7 @@ const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
     refused: 'request-unreachable',
     unreachable: 'request-unreachable',
     closed: 'request-closed',
+    unreadable: 'request-unreadable',
     invalid: 'request-invalid',
     'redirect-scheme': 'request-redirect',
     'redirect-limit': 'request-redirect',

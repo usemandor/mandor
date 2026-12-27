@@ -67,6 +67,18 @@ describe('the domains of the jar', () => {
     });
 });
 
+describe('typing part of an address into the filter', () => {
+    const domains = cookieDomainsOf([], ['127.0.0.1', '10.1.2.3', 'auth.test']);
+
+    it.each([
+        ['127', ['127.0.0.1']],
+        ['10.', ['10.1.2.3']],
+        ['.1.2', ['10.1.2.3']],
+    ])('finds with %s the domains that hold it', (typed, found) => {
+        expect(domainsMatching(domains, typed).map(({ domain }) => domain)).toEqual(found);
+    });
+});
+
 describe('the line open in the editor', () => {
     it('belongs to the cookie it was opened from and to no other', () => {
         const draft = { replaces: { domain: 'api.example.com', name: 'sid', path: '/' } };

@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { isApplePlatform, shortcutLabel } from '@mandor/shell';
 import { EmptyState } from '@mandor/ui';
 
 /**
@@ -8,6 +9,7 @@ import { EmptyState } from '@mandor/ui';
  */
 export function ExampleDiffSettled() {
     const labels = useMessages('requests');
+    const sendKey = shortcutLabel('$mod+Enter', isApplePlatform());
 
     return (
         <EmptyState
@@ -20,7 +22,7 @@ export function ExampleDiffSettled() {
                 data-part="example-diff-settled-key"
             >
                 {labels('exampleStepSend')}
-                <kbd className="font-mono text-text-secondary">Ctrl+Enter</kbd>
+                <kbd className="font-mono text-text-secondary">{sendKey}</kbd>
             </p>
         </EmptyState>
     );

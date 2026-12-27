@@ -67,8 +67,18 @@ function closureOf(push: WsStatePush): WsStatePush['closure'] {
     return push.closure;
 }
 
+/** A socket let go for a namesake of another workspace has nothing to say here any more. */
+function isReleased(connectionId: string): boolean {
+    return connectionsStore.getState().released[connectionId] === true;
+}
+
 function followSocketStates(onFallen: (connectionId: string) => void): () => void {
     return asyncBridge.ws.onState((push) => {
+        // The one dialled next starts by connecting: that push is the first that is not of the old.
+        if (isReleased(push.connectionId) && push.state !== 'connecting') {
+            return;
+        }
+
         const previous = selectConnectionStateFor(push.connectionId)(connectionsStore.getState());
 
         connectionsStore.getState().setConnectionState(push.connectionId, push.state, push.attempt);
@@ -106,7 +116,7 @@ function followActivity(): () => void {
     return asyncBridge.ws.onActivity((push) => {
         const resource = openConnectionResource(push.connectionId);
 
-        if (resource === undefined) {
+        if (resource === undefined || isReleased(push.connectionId)) {
             return;
         }
 

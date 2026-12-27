@@ -1,7 +1,7 @@
 import type { GridNode } from '@mandor/ipc';
 import { describe, expect, it } from 'vitest';
 
-import { groupOfTab, leafOf, mapLeaf, stillOpen } from '../../src/grid/grid-leaf.js';
+import { groupOfTab, leafOf, mapLeaf } from '../../src/grid/grid-leaf.js';
 
 function leaf(id: string, ...tabs: string[]): GridNode {
     return {
@@ -28,12 +28,6 @@ describe('finding groups of the grid', () => {
     it('finds the group that holds a tab', () => {
         expect(groupOfTab(GRID, 'b')?.id).toBe('group-2');
         expect(groupOfTab(GRID, 'z')).toBeUndefined();
-    });
-
-    it('keeps a group that is still in the window and forgets one that left', () => {
-        expect(stillOpen(GRID, 'root')).toBe('root');
-        expect(stillOpen(GRID, 'group-9')).toBeNull();
-        expect(stillOpen(GRID, null)).toBeNull();
     });
 });
 

@@ -39,6 +39,18 @@ describe('the credentials a redirect carries', () => {
         expect(strippedHeaders).toEqual(['authorization', 'cookie']);
     });
 
+    /** A `Host` written by hand names the server left behind; it is no credential to report. */
+    it('drops a Host written by hand on a cross-origin hop, and only there', () => {
+        const from = request(sameOrigin, { headers: [['Host', 'first.test']] });
+
+        const elsewhere = redirectedRequest(from, 307, otherOrigin);
+        const here = redirectedRequest(from, 307, '/next');
+
+        expect(elsewhere.request.headers).toEqual([]);
+        expect(elsewhere.strippedHeaders).toEqual([]);
+        expect(here.request.headers).toEqual([['Host', 'first.test']]);
+    });
+
     /** Postman's `followAuthorizationHeader`: the token goes along, the cookies stay behind. */
     it('keeps Authorization on a cross-origin hop when the request keeps it', () => {
         const from = request(sameOrigin, {

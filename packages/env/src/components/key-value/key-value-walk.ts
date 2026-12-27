@@ -118,10 +118,19 @@ function rowsBy(step: number): (walk: Walk) => void {
     };
 }
 
+/** A bare arrow over a bare caret; with a selection or a modifier it edits what is selected. */
+function movesTheCaretAlone({ event }: Walk): boolean {
+    const modified = event.shiftKey || event.ctrlKey || event.altKey || event.metaKey;
+
+    return !modified && window.getSelection()?.isCollapsed !== false;
+}
+
 /** Across the columns the caret moves inside the text until the edge, so the key stays the line's. */
 function columnsBy(step: number): (walk: Walk) => void {
-    return ({ cell }) => {
-        walkColumns(cell, step);
+    return (walk) => {
+        if (movesTheCaretAlone(walk)) {
+            walkColumns(walk.cell, step);
+        }
     };
 }
 

@@ -1,12 +1,13 @@
 import { searchSchema } from '@mandor/graphql';
 import { useMessages } from '@mandor/i18n';
-import { SearchInput } from '@mandor/ui';
+import { isComposing, SearchInput, useRemembered } from '@mandor/ui';
 import type { GraphQLSchema } from 'graphql';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import { useGraphqlEditor } from '../../hooks/useGraphqlEditor.js';
 import { useSettled } from '../../hooks/useSettled.js';
 import { searchRowsOf, type SearchRow } from '../../lib/search-rows-of.js';
+import { trailNameOf } from '../../lib/trail-name-of.js';
 import { stepHighlight } from '../../lib/step-highlight.js';
 import { DocsSearchResults } from './DocsSearchResults.js';
 
@@ -33,7 +34,7 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
     const listId = useId();
     const line = useRef<HTMLSpanElement>(null);
     const field = useRef<HTMLDivElement>(null);
-    const [text, setText] = useState('');
+    const [text, setText] = useRemembered(`docs-search:${trailNameOf(docs.stack)}`, '');
     /** Whether the field holds the focus: the results show only then, as in GraphiQL. */
     const [open, setOpen] = useState(false);
     const [highlight, setHighlight] = useState(0);
@@ -74,6 +75,10 @@ export function DocsSearch({ current, schema }: DocsSearchProps) {
             ],
         ]).get(event.key);
         const moved = stepHighlight(event.key, highlight, rows.length);
+
+        if (isComposing(event)) {
+            return;
+        }
 
         if (answer !== undefined) {
             event.preventDefault();

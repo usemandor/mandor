@@ -8,11 +8,15 @@ export const conflictChoiceSchema = z.union([
     z.object({ text: z.string() }).strict(),
 ]) satisfies z.ZodType<ConflictChoice>;
 
-/** A clash is resolved with an answer for each of its questions, keyed by the id of each. */
+/**
+ * A clash is resolved with an answer for each of its questions, keyed by the id of each, and in
+ * `seen` the stamp the question had when it was answered.
+ */
 export const conflictResolveRequestSchema = z
     .object({
         id: z.string().min(1),
         choices: z.record(z.string(), conflictChoiceSchema),
+        seen: z.record(z.string(), z.string()),
     })
     .strict();
 

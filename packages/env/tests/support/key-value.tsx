@@ -8,10 +8,9 @@ import type {
     KeyValueAutoLine,
     KeyValueColumns,
     KeyValueLine,
-    KeyValuePreset,
 } from '../../src/components/key-value/key-value-line.js';
 
-export const LINES: KeyValueLine[] = [
+const LINES: KeyValueLine[] = [
     { disabled: false, id: '0', name: 'start', value: '2024-07-16' },
     { disabled: true, id: '1', name: 'end', value: '2024-08-16' },
     {
@@ -24,7 +23,7 @@ export const LINES: KeyValueLine[] = [
     },
 ];
 
-export const COLUMNS: KeyValueColumns = { description: false, value: true };
+const COLUMNS: KeyValueColumns = { description: false, value: true };
 
 type TableProps = {
     autoLines?: readonly KeyValueAutoLine[] | undefined;
@@ -34,10 +33,7 @@ type TableProps = {
     keySuggestions?: readonly string[] | undefined;
     lines?: KeyValueLine[];
     onAutoFollow?: ((id: string) => void) | undefined;
-    onAutoLinesChange?: ((lines: readonly KeyValueAutoLine[]) => void) | undefined;
     onLinesChange?: ((lines: readonly KeyValueLine[]) => void) | undefined;
-    onPresetsChange?: ((presets: readonly KeyValuePreset[]) => void) | undefined;
-    presets?: readonly KeyValuePreset[] | undefined;
     secretable?: boolean | undefined;
     typed?: boolean;
     variables?: boolean | undefined;
@@ -45,29 +41,24 @@ type TableProps = {
 
 /** The table with its lines held by the owner, the way a feature holds them. */
 function Table({
-    autoLines: initialAuto,
+    autoLines,
     bulkEdit = true,
     columns: initialColumns = COLUMNS,
     columnMenu = true,
     keySuggestions,
     lines: initial = LINES,
     onAutoFollow,
-    onAutoLinesChange,
     onLinesChange,
-    onPresetsChange,
-    presets,
     secretable = false,
     typed = false,
     variables = true,
 }: TableProps): ReactNode {
     const [lines, setLines] = useState<KeyValueLine[]>([...initial]);
     const [columns, setColumns] = useState(initialColumns);
-    const [auto, setAuto] = useState<readonly KeyValueAutoLine[] | undefined>(initialAuto);
-    const [book, setBook] = useState<readonly KeyValuePreset[] | undefined>(presets);
 
     return (
         <KeyValueTable
-            autoLines={auto}
+            autoLines={autoLines}
             bulkEdit={bulkEdit}
             columns={columns}
             columnMenu={columnMenu}
@@ -75,21 +66,12 @@ function Table({
             keySuggestions={keySuggestions}
             lines={lines}
             onAutoFollow={onAutoFollow}
-            onAutoLinesChange={(next) => {
-                setAuto(next);
-                onAutoLinesChange?.(next);
-            }}
             onColumnsChange={setColumns}
             onLinesChange={(next) => {
                 setLines([...next]);
                 onLinesChange?.(next);
             }}
-            onPresetsChange={(next) => {
-                setBook(next);
-                onPresetsChange?.(next);
-            }}
             onVariablesChange={() => undefined}
-            presets={book}
             secretable={secretable}
             title="Parámetros de consulta"
             typed={typed}

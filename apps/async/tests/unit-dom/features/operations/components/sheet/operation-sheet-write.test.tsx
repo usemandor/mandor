@@ -3,7 +3,7 @@ import { success } from '@mandor/ipc';
 import { createOperationItem, type OperationItem } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OperationSheet } from '../../../../../../src/renderer/features/operations/components/sheet/OperationSheet.js';
@@ -93,8 +93,11 @@ describe('writing on the sheet of an operation', () => {
         expect(rail()).toEqual(['View it', 'Beautify']);
 
         press('Beautify');
+        const query = await editorAt(0);
 
-        expect((await editorAt(0)).text()).toContain('\n');
+        await waitFor(() => {
+            expect(query.text()).toContain('\n');
+        });
 
         pick('Variables');
 

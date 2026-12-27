@@ -1,6 +1,8 @@
 import { encodeQueryName, encodeQueryValue, typedUrlText } from '@mandor/schema';
 
 import { encodePathValue } from '../path/path-value-text.js';
+import { trimHeaderValue } from '../resolution/trim-header-value.js';
+import { longestFirst } from './longest-first.js';
 import { tooShortToHide } from './too-short-to-hide.js';
 
 /** What stands where a secret was. One fixed marker, so a reader knows what happened. */
@@ -23,36 +25,39 @@ function parsedSpellingsOf(secret: string): string[] {
 
 /**
  * The spellings a secret takes inside a URL, longest first: the value as the keychain keeps it,
- * whole as `encodeURIComponent` writes it, as a literal query value (`URLSearchParams`, where a
- * space is `+`), as the name or the value of a query row writes it, as a path parameter does and
- * as it leaves typed. A shorter spelling can be a piece of a longer one, so the longest goes
- * first and the shorter finds nothing left of it to eat.
+ * as a header carries it, without the whitespace around it, whole as `encodeURIComponent` writes
+ * it, as a literal query value (`URLSearchParams`, where a space is `+`), as the name or the value
+ * of a query row writes it, as a path parameter does and as it leaves typed. A shorter spelling
+ * can be a piece of a longer one, so the longest goes first and the shorter finds nothing left of
+ * it to eat.
  */
 export function spellingsOf(secret: string): string[] {
     const asQuery = new URLSearchParams([['', secret]]).toString().slice(1);
     const asName = encodeQueryName(secret);
     const asValue = encodeQueryValue(secret);
-    const spellings = new Set([
+    const spellings = [
         secret,
+        trimHeaderValue(secret),
         encodeURIComponent(secret),
         asQuery,
         asName,
         asValue,
         encodePathValue(secret),
         ...parsedSpellingsOf(secret),
-    ]);
+    ];
 
-    return [...spellings].sort((first, second) => second.length - first.length);
+    // A value of whitespace alone has nothing left to look for once trimmed.
+    return longestFirst(spellings.filter((spelling) => spelling !== ''));
 }
 
 /**
- * Every text a list of secrets is hidden by: the spellings of each value long enough to hide,
- * the longest of each value first. A value under the threshold is left out: see
- * `tooShortToHide`. Worked out once for a list, so a tree of many texts is searched without
- * spelling every secret again for each one.
+ * Every text a list of secrets is hidden by: the spellings of each value long enough to hide, the
+ * longest of all first, since one value can be the start of another. A value under the threshold
+ * is left out: see `tooShortToHide`. Worked out once for a list, so a tree of many texts is
+ * searched without spelling every secret again for each one.
  */
 export function spellingsToHide(secrets: readonly string[]): string[] {
-    return secrets.filter((secret) => !tooShortToHide(secret)).flatMap(spellingsOf);
+    return longestFirst(secrets.filter((secret) => !tooShortToHide(secret)).flatMap(spellingsOf));
 }
 
 /**

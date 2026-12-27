@@ -4,6 +4,7 @@ import { createPendingWrites, scopeToOrigin, shellStore } from '@mandor/shell';
 import { createStore } from 'zustand/vanilla';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { originFailureStore } from '../../src/lib/origin-failure-store.js';
 import { switchOriginTo } from '../../src/lib/switch-origin-to.js';
 
 const LOCAL = createLocalOrigin('Local');
@@ -49,7 +50,13 @@ beforeEach(async () => {
 
 afterEach(() => {
     vi.restoreAllMocks();
+    originFailureStore.setState({ code: null });
 });
+
+const UNREACHABLE = {
+    ok: false,
+    error: { code: 'origin-unreachable', message: 'no contesta' },
+} as const;
 
 describe('switching origin (switch-origin-to)', () => {
     it('closes what the app holds, writes the session, drops the state and then opens', async () => {
@@ -97,17 +104,32 @@ describe('switching origin (switch-origin-to)', () => {
         expect(events).toEqual([]);
     });
 
-    it('reads the session of the origin it left back when the other one does not open', async () => {
-        vi.spyOn(window.mandor.origin, 'switch').mockResolvedValue({
-            ok: false,
-            error: { code: 'origin-unreachable', message: 'no contesta' },
+    /** Main may already follow the other one: the origin left is opened and taken again. */
+    it('says why the other one did not open and takes back the one it left', async () => {
+        const open = vi.spyOn(window.mandor.origin, 'switch').mockImplementation(({ id }) => {
+            events.push(`origin.switch ${id}`);
+
+            return Promise.resolve(
+                id === TEAM.id ? UNREACHABLE : success({ repo: null, workspaces: [] }),
+            );
         });
+        const adopt = vi.fn(() => Promise.resolve());
 
         fed.setState({ items: ['a'] });
+        await switchOriginTo(TEAM.id, { adopt });
+
+        expect(open).toHaveBeenLastCalledWith({ id: LOCAL.id });
+        expect(adopt).toHaveBeenCalledExactlyOnceWith(LOCAL.id, { repo: null, workspaces: [] });
+        expect(originFailureStore.getState().code).toBe('origin-unreachable');
+        expect(fed.getState().items).toEqual([]);
+    });
+
+    it('reads the session of the origin it left when not even that one opens again', async () => {
+        vi.spyOn(window.mandor.origin, 'switch').mockResolvedValue(UNREACHABLE);
+
         await switchOriginTo(TEAM.id, { adopt: () => Promise.resolve() });
 
         expect(events).toEqual(['session.save', 'session.load']);
-        expect(fed.getState().items).toEqual([]);
         expect(shellStore.getState().activeOriginId).toBe(LOCAL.id);
     });
 });

@@ -1,6 +1,7 @@
+import { prettyQuery } from '@mandor/graphql';
 import type { GraphqlBlock } from '@mandor/schema';
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { drawGraphqlEditor } from '../../support/draw-graphql-editor.js';
@@ -112,38 +113,60 @@ describe('the variables under the query', () => {
 });
 
 /** QueryBeautify: the button over the corner of the query, laying it out as GraphiQL does. */
-describe('laying the query out', () => {
+describe('laying the query out, useBeautify', () => {
     function beautify(): void {
         fireEvent.click(screen.getByRole('button', { name: 'Beautify' }));
     }
 
-    it('prints the query anew, one field to a line', () => {
+    /** The formatter loads on the press: another layout asked after it ends after it. */
+    async function laidOut(): Promise<void> {
+        await act(() => prettyQuery('{ z }'));
+    }
+
+    it('prints the query anew, one field to a line', async () => {
         const onChange = vi.fn<(block: GraphqlBlock) => void>();
 
         drawGraphqlEditor({ query: '{a b{c}}', variables: '' }, { onChange });
         beautify();
 
-        expect(onChange).toHaveBeenLastCalledWith({
-            query: '{\n  a\n  b {\n    c\n  }\n}',
-            variables: '',
+        await waitFor(() => {
+            expect(onChange).toHaveBeenLastCalledWith({
+                query: '{\n  a\n  b {\n    c\n  }\n}',
+                variables: '',
+            });
         });
     });
 
-    it('leaves a query that does not parse as its author wrote it', () => {
+    it('leaves a query that does not parse as its author wrote it', async () => {
         const onChange = vi.fn<(block: GraphqlBlock) => void>();
 
         drawGraphqlEditor({ query: '{ a', variables: '' }, { onChange });
         beautify();
+        await laidOut();
 
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('writes nothing for a query already laid out', () => {
+    it('writes nothing for a query already laid out', async () => {
         const onChange = vi.fn<(block: GraphqlBlock) => void>();
 
         drawGraphqlEditor({ query: '{\n  a\n}', variables: '' }, { onChange });
         beautify();
+        await laidOut();
 
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('does not write over what was typed while the formatter loaded', async () => {
+        const onChange = vi.fn<(block: GraphqlBlock) => void>();
+
+        drawGraphqlEditor({ query: '{a}', variables: '' }, { onChange });
+        const editor = await editorAt(0);
+
+        beautify();
+        editor.typeOver('{b}');
+        await laidOut();
+
+        expect(onChange).toHaveBeenLastCalledWith({ query: '{b}', variables: '' });
     });
 });

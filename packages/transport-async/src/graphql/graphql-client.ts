@@ -1,7 +1,8 @@
-import { CloseCode, MessageType } from 'graphql-ws/client';
+import { MessageType } from 'graphql-ws/client';
 
 import type { AsyncClient, AsyncClientEvents, OperationsChannel } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
+import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
 import {
     startKeepalive,
     type KeepaliveSettings,
@@ -9,7 +10,9 @@ import {
 } from '../client/keepalive-watchdog.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import type { WsMessage } from '../client/ws-message.js';
+import { offerOf } from '../client/offered-subprotocols.js';
 import { WsClient } from '../client/ws-client.js';
+import { ACK_TIMEOUT_CLOSE, reportedClose } from './ack-timeout-close.js';
 import {
     graphqlFrameText,
     OFFERS,
@@ -61,6 +64,7 @@ export class GraphqlClient implements AsyncClient {
     private current: WsClientState = 'idle';
     private speech = speechOf('');
     private ackTimer: Timer | undefined;
+    private ackExpired = false;
     private stopKeepalive: (() => void) | undefined;
     private pongListener: (() => void) | undefined;
 
@@ -69,7 +73,7 @@ export class GraphqlClient implements AsyncClient {
         private readonly events: AsyncClientEvents,
         private readonly options: GraphqlClientOptions = {},
     ) {
-        const { keepalive, ...dial } = options;
+        const { keepalive, headers, ...dial } = options;
 
         this.keepalive = keepalive;
         this.ws = new WsClient(
@@ -82,13 +86,18 @@ export class GraphqlClient implements AsyncClient {
                     this.handleMessage(message);
                 },
                 onClose: (code, reason) => {
-                    events.onClose(code, reason);
+                    events.onClose(...reportedClose(this.ackExpired, code, reason));
                 },
                 onError: (error) => {
                     events.onError(error);
                 },
             },
-            { ...dial, subprotocols: OFFERS[options.protocol ?? 'auto'] },
+            // The protocol is what a GraphQL socket offers: one written as a header stays out.
+            {
+                ...dial,
+                headers: offerOf(headers).headers,
+                subprotocols: OFFERS[options.protocol ?? 'auto'],
+            },
         );
     }
 
@@ -142,10 +151,8 @@ export class GraphqlClient implements AsyncClient {
         this.speech = speechOf(this.ws.protocol);
         this.say('init', MessageType.ConnectionInit, undefined, this.options.connectionParams);
         this.ackTimer = setTimeout(() => {
-            this.ws.close(
-                CloseCode.ConnectionAcknowledgementTimeout,
-                'Connection acknowledgement timeout',
-            );
+            this.ackExpired = true;
+            this.ws.close(ACK_TIMEOUT_CLOSE.code, ACK_TIMEOUT_CLOSE.reason);
         }, this.options.ackTimeoutMs ?? DEFAULT_ACK_TIMEOUT_MS);
     }
 
@@ -206,6 +213,7 @@ export class GraphqlClient implements AsyncClient {
         }
 
         this.stopKeepalive = startKeepalive(this.pinger(ping), this.keepalive, () => {
+            this.events.onError(new KeepaliveExpiredError());
             this.ws.drop();
         });
     }

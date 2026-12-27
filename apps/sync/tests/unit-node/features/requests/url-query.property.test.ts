@@ -12,8 +12,11 @@ const FUZZ = { numRuns: 3_000, seed: 20_261_217 };
 
 const URL = 'http://h/p';
 
+/** With no fragment, with one, and with a `#` that is part of a variable name. */
+const urlArbitrary = fc.constantFrom(URL, `${URL}#top`, `${URL}/{{a#b}}`, `${URL}#/r?s=1`);
+
 const KEYS = ['a', 'b', 'page', 'q', '', 'a=b'];
-const VALUES = ['', '1', '2', 'x&y', '{{v}}', 'a=b', '%20', '+', 'ñ'];
+const VALUES = ['', '1', '2', 'x&y', '{{v}}', 'a=b', '%20', '+', 'ñ', 'c#', '{{a#b}}'];
 
 /** The rows of a request: repeated keys, rows switched off, and what the bar never shows. */
 const rowsArbitrary: fc.Arbitrary<RequestLine[]> = fc.array(
@@ -33,7 +36,7 @@ function isUnseen(row: RequestLine): boolean {
     return !row.enabled || `${row.key}${row.value}` === '';
 }
 
-const EDIT_TEXTS = ['a', 'b', '=', '&', '?', 'x', '1', '%', ' ', '&&', 'a=1'];
+const EDIT_TEXTS = ['a', 'b', '=', '&', '?', 'x', '1', '%', ' ', '&&', 'a=1', '#', '{{', '}}'];
 
 type Edit = { at: number; cut: number; text: string };
 
@@ -54,15 +57,24 @@ function edited(text: string, edits: readonly Edit[]): string {
     }, text);
 }
 
+/** The line before its fragment, and the fragment: a `#` within a variable starts none. */
+const FRAGMENT = /^((?:\{\{[^\s{}]+\}\}|[^#])*)(.*)$/s;
+
+/** A `#` outside any variable: a row that holds one is shown spelled otherwise. */
+function hasBareHash(text: string): boolean {
+    return (FRAGMENT.exec(text)?.[2] ?? '') !== '';
+}
+
 /** What the bar did before it knew about rows: the whole query, again, from the text. */
 function splitAnew(text: string): { query: RequestLine[]; url: string } {
-    const at = text.indexOf('?');
+    const [, line = '', fragment = ''] = FRAGMENT.exec(text) ?? [];
+    const at = line.indexOf('?');
 
     if (at === -1) {
         return { query: [], url: text };
     }
 
-    const query = text
+    const query = line
         .slice(at + 1)
         .split('&')
         .filter((pair) => pair !== '')
@@ -76,15 +88,16 @@ function splitAnew(text: string): { query: RequestLine[]; url: string } {
             };
         });
 
-    return { query, url: text.slice(0, at) };
+    return { query, url: line.slice(0, at) + fragment };
 }
 
-/** A row the bar can spell and read back as it was: one the same key does not repeat, nor an `=` or `&` break. */
+/** A row the bar can spell and read back as it was: one the same key does not repeat, nor `=`, `&` or `#` break. */
 function isEditable(rows: readonly RequestLine[], row: RequestLine): boolean {
     return (
         !isUnseen(row) &&
         !row.key.includes('=') &&
         !row.value.includes('&') &&
+        !hasBareHash(row.value) &&
         rows.filter((each) => each.key === row.key).length === 1
     );
 }
@@ -134,10 +147,10 @@ function pairsOf(rows: readonly RequestLine[]): string[] {
 describe('the rows the url bar leaves', () => {
     it('are the same rows, by reference and in the same order, when the line says what it said', async () => {
         await fc.assert(
-            fc.property(rowsArbitrary, (rows) => {
-                const { query, url } = splitUrlOf(composeUrlOf(URL, rows), rows);
+            fc.property(urlArbitrary, rowsArbitrary, (base, rows) => {
+                const { query, url } = splitUrlOf(composeUrlOf(base, rows), rows);
 
-                expect(url).toBe(URL);
+                expect(url).toBe(base);
                 expect(query).toHaveLength(rows.length);
                 rows.forEach((row, at) => {
                     expect(query[at]).toBe(row);
@@ -149,8 +162,8 @@ describe('the rows the url bar leaves', () => {
 
     it('spell, once composed again, what was written, and keep every row it does not show as it was', async () => {
         await fc.assert(
-            fc.property(rowsArbitrary, editsArbitrary, (rows, edits) => {
-                const text = edited(composeUrlOf(URL, rows), edits);
+            fc.property(urlArbitrary, rowsArbitrary, editsArbitrary, (base, rows, edits) => {
+                const text = edited(composeUrlOf(base, rows), edits);
                 const { query, url } = splitUrlOf(text, rows);
                 const anew = splitAnew(text);
 
@@ -173,7 +186,10 @@ describe('the rows the url bar leaves', () => {
         await fc.assert(
             fc.property(rowsArbitrary, (all) => {
                 const rows = all.filter(
-                    (row) => !row.key.includes('=') && !row.value.includes('&'),
+                    (row) =>
+                        !row.key.includes('=') &&
+                        !row.value.includes('&') &&
+                        !hasBareHash(row.value),
                 );
                 const erased = splitUrlOf(URL, rows);
                 const back = splitUrlOf(composeUrlOf(URL, rows), erased.query, erased.memory);

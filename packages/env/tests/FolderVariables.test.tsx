@@ -49,7 +49,7 @@ function chainOf(level: 'collection' | 'folder', name: string): FolderChainLevel
             level,
             place: { kind: 'folder', path: 'pedidos' },
             name,
-            settings: { variables: [HOST] },
+            settings: { variables: [{ ...HOST }] },
         },
         { level: 'workspace', place: { kind: 'workspace' }, name: 'Events', settings: {} },
     ];
@@ -150,21 +150,26 @@ describe('the variables of a collection or a folder', () => {
 });
 
 describe('the writes and notes behind them', () => {
-    it('keep a list with a name Mandor cannot use on screen, and write nothing', async () => {
-        envStore.setState({
-            folderChains: { [chainKey('events', 'pedidos')]: chainOf('folder', 'P') },
-        });
+    it('keep a renamed row as it was in the file while its name cannot be used', async () => {
+        await show('folder', 'Pedidos');
 
         const write = vi.spyOn(bridge.collections, 'writeSettings');
+        const key = screen.getAllByRole('textbox', { name: 'Key' })[0];
 
-        scheduleFolderVariablesWrite('events', 'pedidos', [{ ...HOST, name: 'bad name' }], vi.fn());
-        await flushFolderVariablesWrite('events', 'pedidos');
+        if (key === undefined) {
+            throw new Error('no key on screen');
+        }
 
-        expect(write).not.toHaveBeenCalled();
-        expect(
-            envStore.getState().folderChains[chainKey('events', 'pedidos')]?.[0]?.settings
-                .variables,
-        ).toEqual([{ ...HOST, name: 'bad name' }]);
+        key.textContent = 'bad name';
+        fireEvent.input(key);
+        await act(() => flushFolderVariablesWrite('events', 'pedidos'));
+
+        expect(write).toHaveBeenCalledWith({
+            workspaceId: 'events',
+            path: 'pedidos',
+            patch: { variables: [HOST] },
+        });
+        expect(screen.getAllByRole('textbox', { name: 'Key' })[0]).toHaveTextContent('bad name');
     });
 
     it('keep a half-typed name on screen while another write reads the chain again', async () => {

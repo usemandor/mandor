@@ -10,7 +10,6 @@ describe('a button of the rail', () => {
         render(
             <EditorRail label="Actions">
                 <EditorRailButton
-                    detail="Pretty prints the text"
                     icon="format"
                     label="Format"
                     onClick={onClick}
@@ -24,15 +23,10 @@ describe('a button of the rail', () => {
         expect(onClick).toHaveBeenCalledOnce();
     });
 
-    it('says its detail and its keys in the tooltip, never in its name', async () => {
+    it('says its keys in the tooltip, never in its name', async () => {
         render(
             <EditorRail label="Actions">
-                <EditorRailButton
-                    detail="Pretty prints the text"
-                    icon="format"
-                    label="Format"
-                    shortcut="Shift+Alt+F"
-                />
+                <EditorRailButton icon="format" label="Format" shortcut="Shift+Alt+F" />
             </EditorRail>,
         );
 
@@ -41,7 +35,6 @@ describe('a button of the rail', () => {
         const tip = await screen.findByRole('tooltip');
 
         expect(tip).toHaveTextContent('Format');
-        expect(tip).toHaveTextContent('Pretty prints the text');
         expect(tip).toHaveTextContent('Shift');
         expect(screen.getByRole('button', { name: 'Format' })).toBeInTheDocument();
     });

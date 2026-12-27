@@ -39,6 +39,15 @@ describe('what an agent reads of an answer', () => {
         });
     });
 
+    /** The mark is bytes of the body, which is saved whole; an agent would parse it as text. */
+    it('reads past the byte order mark a body starts with', () => {
+        expect(answerView(answerOf(text('\uFEFF{"ok":true}'), 14)).body).toEqual({
+            text: '{"ok":true}',
+            bytes: 14,
+            truncated: false,
+        });
+    });
+
     /** A page of HTML would cost the agent more than it tells: it reads the start, and the size. */
     it('cuts a long text, and says it did', () => {
         const long = 'a'.repeat(SHOWN_BYTES + 10);

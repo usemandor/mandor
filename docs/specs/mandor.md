@@ -193,6 +193,11 @@ workspaces/<id>/
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
   aparta y se restauran los locales. La regla vive también en `.git/info/exclude`, donde ningún
   cambio traído la quita.
+- La sesión guarda la rejilla y las pestañas de cada workspace: cambiar de workspace aparta las del
+  que se deja y devuelve las del que entra. Los sockets siguen como estaban, salvo que una conexión
+  automática sin marcar se marca al verse su pestaña, y que dos conexiones con el mismo id no quedan
+  vivas a la vez: entrar en un workspace cierra la del otro. Las páginas de la app y los ajustes se
+  quedan en la ventana; una pestaña cerrada de un workspace se reabre solo en él.
 
 ## Intercambio
 
@@ -321,9 +326,13 @@ activo › colección › globales del origen › dinámicas`. No hay variables 
   100 000 expansiones, 16 MiB), compartido por los campos de una petición o conexión y por las
   variables que ve un script; lo que sobra queda literal.
 - Secreto = variable de entorno marcada. Valor en `safeStorage`, referencia en `.mandor/`, cadena
-  vacía en el YAML. Todo lo que cruza a la ventana, al log, a la grabación o a una exportación
-  pasa por la redacción; una exportación, contra todo secreto que guarda la máquina, se haya usado
-  hoy o no. Un token escrito a mano en una cabecera es texto normal y sincroniza.
+  vacía en el YAML. Todo lo que cruza al log, a la grabación o a una exportación pasa por la
+  redacción; una exportación, contra todo secreto que guarda la máquina, se haya usado hoy o no.
+  Lo que cruza a la ventana también, salvo el trabajo propio que recibe para editar (documentos,
+  colecciones, mensajes, conexiones, entornos, globales, auth, conflictos, schema guardado,
+  cookies, ajustes de red, el curl que se pega y la sesión con sus borradores), que llega como
+  está en disco: tapado, el siguiente guardado escribiría `[redacted]` encima. Un token escrito a
+  mano en una cabecera es texto normal y sincroniza.
   Un valor que alguien escribe a mano en un secreto, fuera de la app, pasa a `safeStorage` y el
   archivo se commitea sin él; si `safeStorage` no lo toma, el archivo no se commitea.
 - Auth: mismos esquemas en las dos apps; cambia dónde se aplican (conexión en Realtime; request,
@@ -463,7 +472,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   de cortarse o escaparse, y otra vez en la última mano, la salida estándar y el archivo de
   reporte. `--var` y `MANDOR_VAR_*` son de la persona (nivel `handed` de `vars`): sobre todo lo
   que dan los archivos y bajo lo que fija un script. Un secreto suyo no lo lee ningún script ni
-  viaja a un destino que un script movió; el destino que mueve `--var` conserva su auth.
+  viaja a un destino que un script movió; el destino que mueve `--var` conserva su auth. Bajo un
+  nombre marcado como secreto en el entorno o en los globales, lo que entrega `--var` es secreto.
 - **Red**: proxy de `HTTP(S)_PROXY` y `NO_PROXY`; autoridades del runtime más
   `NODE_EXTRA_CA_CERTS`. `--cacert` suma las suyas a las incluidas y, como en la app, deja fuera
   `NODE_EXTRA_CA_CERTS` en esa corrida. `--cacert` e `--insecure` valen para todo envío: los
@@ -878,8 +888,8 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   diálogo las tapa. El cuarto saca al más viejo. El de error no se cierra solo; los demás, a los 4
   o 6 s, y el tiempo se detiene con el puntero o el foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
   abierta, retira los flotantes y lo nuevo entra en la lista.
-- Ajustes iguales en las dos apps: General (interfaz: preguntar antes de cerrar sin guardar, abrir
-  siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
+- Ajustes iguales en las dos apps: General (interfaz: idioma, preguntar antes de cerrar sin guardar,
+  abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
   fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
   lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
   los de schemas y búsqueda), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de.

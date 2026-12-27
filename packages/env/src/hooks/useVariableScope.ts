@@ -21,17 +21,25 @@ const NO_SCRIPT_VARIABLES: ScriptVariablePreview[] = [];
  */
 export function useVariableScope(environment: Environment | undefined): VariableScope {
     const parentPath = useContext(ItemPlaceContext);
-    // A field under no item never reads a chain, so it does not follow the workspace either.
-    const workspaceId = useShellStore((state) =>
-        parentPath === null ? null : state.activeWorkspaceId,
-    );
-    const chain = useFolderChain(workspaceId, parentPath);
+    const workspaceId = useShellStore((state) => state.activeWorkspaceId);
+
+    return useScopeAt(environment, workspaceId, parentPath);
+}
+
+/** The same scope for a place named by hand, outside the tree that knows where it stands. */
+export function useScopeAt(
+    environment: Environment | undefined,
+    workspaceId: string | null,
+    parentPath: string | null,
+): VariableScope {
+    // A place under no item never reads a chain.
+    const chain = useFolderChain(parentPath === null ? null : workspaceId, parentPath);
     const globals = useStore(envStore, (state) => state.globals);
-    const inFront = useShellStore((state) => state.activeWorkspaceId);
     const scriptVariables = useStore(
         envStore,
         (state) =>
-            state.scriptVariables[inFront ?? '']?.[environment?.id ?? ''] ?? NO_SCRIPT_VARIABLES,
+            state.scriptVariables[workspaceId ?? '']?.[environment?.id ?? ''] ??
+            NO_SCRIPT_VARIABLES,
     );
 
     return useMemo(

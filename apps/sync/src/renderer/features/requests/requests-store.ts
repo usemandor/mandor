@@ -1,9 +1,14 @@
-import type { SendableItem, TextMemory } from '@mandor/schema';
+import type { RequestBody, SendableItem, TextMemory } from '@mandor/schema';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialExamplesSlice, type ExampleDraft, type ExamplesSlice } from './examples.slice.js';
-import { initialRequestsSlice, type PendingRequest, type RequestsSlice } from './requests.slice.js';
+import {
+    initialRequestsSlice,
+    type BodyFamily,
+    type PendingRequest,
+    type RequestsSlice,
+} from './requests.slice.js';
 import { initialResponsesSlice, type ResponsesSlice, type SendOutcome } from './responses.slice.js';
 
 type RequestsActions = {
@@ -26,6 +31,8 @@ type RequestsActions = {
     setBarMemory: (resource: string, memory: TextMemory) => void;
     /** Keeps what a request held in the kind it leaves, for when it comes back. */
     setAside: (resource: string, request: SendableItem) => void;
+    /** Keeps what was written in a family of body the request leaves. */
+    setBodyAside: (resource: string, family: BodyFamily, body: RequestBody) => void;
     setRequest: (resource: string, request: SendableItem) => void;
 };
 
@@ -83,6 +90,7 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
             set((state) => ({
                 asides: without(state.asides, resource),
                 barMemories: without(state.barMemories, resource),
+                bodyAsides: without(state.bodyAsides, resource),
                 exampleDrafts: without(state.exampleDrafts, resource),
                 pendings: without(state.pendings, resource),
                 reading: state.reading.filter((each) => each !== resource),
@@ -107,6 +115,7 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
         },
         moveExample: (from, to) => {
             set((state) => ({
+                bodyAsides: moved(state.bodyAsides, from, to),
                 exampleDrafts: moved(state.exampleDrafts, from, to),
                 sends: moved(state.sends, from, to),
             }));
@@ -127,6 +136,14 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
                 asides: {
                     ...state.asides,
                     [resource]: { ...state.asides[resource], [request.kind]: request },
+                },
+            }));
+        },
+        setBodyAside: (resource, family, body) => {
+            set((state) => ({
+                bodyAsides: {
+                    ...state.bodyAsides,
+                    [resource]: { ...state.bodyAsides[resource], [family]: body },
                 },
             }));
         },

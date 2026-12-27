@@ -1,6 +1,6 @@
 import { useTranslator } from '@mandor/i18n';
 import { CopyIcon, ExternalLinkIcon } from '@mandor/icons';
-import type { AppAbout } from '@mandor/ipc';
+import type { AppAbout, Result } from '@mandor/ipc';
 import { bridge, fireAndForget, useFailureToast, useMarkedCopy } from '@mandor/shell';
 import { Button } from '@mandor/ui';
 import { useEffect, useId, useState } from 'react';
@@ -132,12 +132,23 @@ function CopyDiagnostics() {
  */
 function AboutLinks() {
     const translate = useTranslator();
+    const notifyFailure = useFailureToast();
+    // What opens outside has no other answer: a system that cannot open it would say nothing.
+    const tellRefusal = (asked: Promise<Result<unknown>>): void => {
+        fireAndForget(
+            asked.then((result) => {
+                if (!result.ok) {
+                    notifyFailure(result.error.code);
+                }
+            }),
+        );
+    };
 
     return (
         <div className="flex flex-col items-center gap-gap-tight" data-part="about-links">
             <Button
                 onClick={() => {
-                    fireAndForget(bridge.update.openPage());
+                    tellRefusal(bridge.update.openPage());
                 }}
                 size="sm"
                 variant="ghost"
@@ -147,7 +158,7 @@ function AboutLinks() {
             </Button>
             <Button
                 onClick={() => {
-                    fireAndForget(bridge.app.openLicenses());
+                    tellRefusal(bridge.app.openLicenses());
                 }}
                 size="sm"
                 variant="ghost"

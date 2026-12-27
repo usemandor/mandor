@@ -40,8 +40,8 @@ type FieldBoxProps = PropsWithChildren<{
  * The box a one-line field lives in: its border, its height and the frame it takes when what is
  * inside has the focus.
  *
- * A click anywhere in it puts the caret in the line it holds, which is what makes the padding
- * part of the field instead of a dead margin around it. A click on a button inside is that
+ * A click anywhere in it puts the caret at the end of the line it holds, which is what makes the
+ * padding part of the field instead of a dead margin around it, and the pointer says so. A click on a button inside is that
  * button's, not the field's.
  */
 export function FieldBox({ children, className, disabled, invalid, variant }: FieldBoxProps) {
@@ -51,7 +51,7 @@ export function FieldBox({ children, className, disabled, invalid, variant }: Fi
             className={cn(
                 'flex min-w-0 items-center gap-gap-icon-text px-pad-control',
                 'font-ui text-sm',
-                'h-field rounded-md border text-text-primary transition-colors duration-fast',
+                'h-field cursor-text rounded-md border text-text-primary transition-colors duration-fast',
                 VARIANT_CLASSES[variant],
                 invalid && 'border-border-error hover:border-border-error',
                 disabled &&

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { onConflictRecorded } from '../../src/repo/conflict-events.js';
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { guardedWrite } from '../../src/repo/guarded-write.js';
-import { knownText, rememberText } from '../../src/repo/known-texts.js';
+import { windowText, rememberText } from '../../src/repo/known-texts.js';
 import { tempRepo } from './support/temp-repo.js';
 
 const repo = tempRepo();
@@ -38,7 +38,7 @@ describe('writing an entity the window may have read long ago', () => {
         await guardedWrite(renamed('B'));
 
         expect(await disk()).toBe('name: B\ncolor: rojo\n');
-        expect(knownText(repo.root(), PATH)).toBe('name: B\ncolor: rojo\n');
+        expect(windowText(repo.root(), PATH)).toBe('name: B\ncolor: rojo\n');
     });
 
     it('writes as always when the file is what the window read', async () => {
@@ -60,7 +60,7 @@ describe('writing an entity the window may have read long ago', () => {
 
         expect(await disk()).toBe('name: B\ncolor: azul\n');
         expect((await listConflicts(repo.root())).conflicts).toEqual([]);
-        expect(knownText(repo.root(), PATH)).toBe('name: B\ncolor: rojo\n');
+        expect(windowText(repo.root(), PATH)).toBe('name: B\ncolor: rojo\n');
     });
 
     it('keeps the window version and records the clash when both touched the same field', async () => {

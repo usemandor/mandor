@@ -90,21 +90,30 @@ export const authConfigSchema = z.union([
     concreteAuthSchema,
 ]) satisfies z.ZodType<AuthConfig>;
 
+function said({ path, message }: { path: PropertyKey[]; message: string }): string {
+    return path.length === 0 ? message : `${path.map(String).join('.')}: ${message}`;
+}
+
 /**
  * The auth a writer that is no person at a form sends, an agent over MCP: a key no scheme lists
  * is a typo to tell it, not a later release to leave alone, and a level that inherits says only
- * that. What it writes is then read like any file, with `authConfigSchema`.
+ * that. What it writes is then read like any file, with `authConfigSchema`. A misspelt field
+ * leaves the right one missing too, which the union would answer with a bare «invalid»: it says
+ * what the schemes said instead, the stray key among it.
  */
-export const agentAuthConfigSchema = z.union([
-    inheritAuthSchema.strict(),
-    z.discriminatedUnion('type', [
-        noAuthSchema.strict(),
-        basicAuthSchema.strict(),
-        bearerAuthSchema.strict(),
-        apiKeyAuthSchema.strict(),
-        digestAuthSchema.strict(),
-        awsSigV4AuthSchema.strict(),
-        clientCredentialsSchema.strict(),
-        codePkceSchema.strict(),
-    ]),
-]) satisfies z.ZodType<AuthConfig>;
+export const agentAuthConfigSchema = z.union(
+    [
+        inheritAuthSchema.strict(),
+        z.discriminatedUnion('type', [
+            noAuthSchema.strict(),
+            basicAuthSchema.strict(),
+            bearerAuthSchema.strict(),
+            apiKeyAuthSchema.strict(),
+            digestAuthSchema.strict(),
+            awsSigV4AuthSchema.strict(),
+            clientCredentialsSchema.strict(),
+            codePkceSchema.strict(),
+        ]),
+    ],
+    { error: ({ errors }) => errors.at(-1)?.map(said).join(', ') },
+) satisfies z.ZodType<AuthConfig>;

@@ -1,5 +1,11 @@
 import { setTextZoom, zoomTextBy } from './text-zoom.js';
 
+/**
+ * The travel of the wheel that makes a step. A notch of a mouse is several times this; a pinch on a
+ * trackpad arrives as dozens of small turns, and this much of them is the fingers opening a tenth.
+ */
+const STEP_TRAVEL = 10;
+
 /** The zoom key held alone: the control key, or the command key of a Mac. */
 function zooming(event: KeyboardEvent | WheelEvent): boolean {
     return (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
@@ -20,7 +26,8 @@ function aimedAt(element: HTMLElement, event: KeyboardEvent): boolean {
 
 /**
  * Lets the reader resize the text read under an element. The wheel turned with the zoom key held
- * moves it a step for each notch, larger away from the reader, and the zoom key with the zero
+ * moves it a step for each notch, larger away from the reader, and no more than one for each turn
+ * heard; smaller turns add up until they travel a step. The zoom key with the zero
  * brings it back to the size of the app. Both are heard before anything inside the element: the
  * editor under the pointer does not scroll, and the window does not zoom the whole interface.
  *
@@ -28,6 +35,9 @@ function aimedAt(element: HTMLElement, event: KeyboardEvent): boolean {
  * the element when what has the focus is inside it or when the pointer rests over it.
  */
 export function listenForTextZoom(element: HTMLElement): () => void {
+    // What the small turns have travelled towards the next step; turning back starts it over.
+    let travel = 0;
+
     const onWheel = (event: WheelEvent): void => {
         if (!zooming(event) || event.deltaY === 0) {
             return;
@@ -35,7 +45,12 @@ export function listenForTextZoom(element: HTMLElement): () => void {
 
         event.preventDefault();
         event.stopPropagation();
-        zoomTextBy(event.deltaY < 0 ? 1 : -1);
+        travel = travel * event.deltaY > 0 ? travel + event.deltaY : event.deltaY;
+
+        if (Math.abs(travel) >= STEP_TRAVEL) {
+            zoomTextBy(travel < 0 ? 1 : -1);
+            travel = 0;
+        }
     };
 
     const onKeyDown = (event: KeyboardEvent): void => {

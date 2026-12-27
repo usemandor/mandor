@@ -52,6 +52,11 @@ export function isHistoryFileName(name: string): boolean {
     return ENTRY_FILE.test(name);
 }
 
+/** The id of the send a file of the history holds, read from its name alone. */
+export function historyFileId(fileName: string): string {
+    return fileName.slice(-'00000000-0000-0000-0000-000000000000.json'.length, -'.json'.length);
+}
+
 /** Path of one entry. The name is checked here, so what a caller joins cannot walk out. */
 export function historyEntryFile(root: string, workspaceId: string, fileName: string): string {
     if (!isHistoryFileName(fileName)) {

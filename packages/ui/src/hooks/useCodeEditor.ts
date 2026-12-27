@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
+import { use, useEffect, useEffectEvent, useRef, type RefObject } from 'react';
 
 import type { EditorTarget, MountedEditor } from '../editor/monaco/mount-editor.js';
 import type { EditorCaret } from '../editor/monaco/watch-caret.js';
+import { ViewMemoryContext } from '../lib/view-memory-context.js';
 import { useEditorRuntime } from './useEditorRuntime.js';
 
 type CodeEditorOptions = {
@@ -27,6 +28,7 @@ export function useCodeEditor({
     target,
 }: CodeEditorOptions): RefObject<MountedEditor | null> {
     const runtime = useEditorRuntime();
+    const memory = use(ViewMemoryContext);
     const mountedRef = useRef<MountedEditor | null>(null);
     // Read when the editor mounts and each time it speaks: none of them is a reason to mount again.
     const targetNow = useEffectEvent((): EditorTarget => target);
@@ -47,9 +49,14 @@ export function useCodeEditor({
             return;
         }
 
-        const mounted = runtime.mountEditor(container, targetNow(), (value) => {
-            changed(value);
-        });
+        const mounted = runtime.mountEditor(
+            container,
+            targetNow(),
+            (value) => {
+                changed(value);
+            },
+            memory,
+        );
 
         const unwatch = mounted.watchScroll(() => {
             scrolled();
@@ -66,7 +73,7 @@ export function useCodeEditor({
             unwatchCaret();
             mounted.dispose();
         };
-    }, [containerRef, runtime]);
+    }, [containerRef, memory, runtime]);
 
     // The editor compares, and changes only what its caller changed.
     useEffect(() => {

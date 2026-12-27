@@ -8,6 +8,17 @@ import { scriptOutputStore } from './script-output-store.js';
 import type { SendOutcome } from '../responses.slice.js';
 import { sendInputOf, type SendInput } from './send-input.js';
 
+/** The sends still waiting for what was typed to be written: nothing of them has left yet. */
+const waiting = new Set<string>();
+
+/** How a send cut before it left ends: the same as one cut on the way. */
+export const CUT_SEND: SendOutcome = { error: 'request-aborted', state: 'failed' };
+
+/** Keeps a send that has not left from ever leaving; false once main has it. */
+export function holdBack(sendId: string): boolean {
+    return waiting.delete(sendId);
+}
+
 /**
  * What the send came to. An answer the bridge refuses to parse is a bug of main, not something
  * the user did: it ends the send as an unknown failure instead of leaving it sending for good.
@@ -17,12 +28,18 @@ async function outcomeOf(input: RequestSendRequest): Promise<SendOutcome> {
     try {
         await settlePendingWrites();
 
+        if (!waiting.delete(input.sendId)) {
+            return CUT_SEND;
+        }
+
         const result = await syncBridge.request.send(input);
 
         return result.ok
             ? { query: input.request.query, response: result.value, state: 'done' }
             : { error: result.error.code, message: result.error.message, state: 'failed' };
     } catch (error) {
+        waiting.delete(input.sendId);
+
         return { error: 'unknown', message: String(error), state: 'failed' };
     }
 }
@@ -42,6 +59,7 @@ export async function sendWith(resource: string, input: SendInput | null): Promi
     const sendId = crypto.randomUUID();
 
     state.beginSend(resource, sendId);
+    waiting.add(sendId);
     // Main tells what the scripts said while the send is still on its way: it is awaited from now.
     scriptOutputStore.getState().expect(sendId, {
         workspaceId: input.workspaceId,

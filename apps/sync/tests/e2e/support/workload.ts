@@ -48,7 +48,7 @@ async function templateFile(repoRoot: string): Promise<string> {
     );
 }
 
-function itemName(index: number): string {
+export function itemName(index: number): string {
     return `req-${String(index).padStart(2, '0')}`;
 }
 

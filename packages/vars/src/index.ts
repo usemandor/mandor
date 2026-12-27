@@ -44,4 +44,5 @@ export { urlWithQuery, type QueryPairs } from './query/url-with-query.js';
 export { globalsSecretKey, secretKey } from './secret/secret-key.js';
 
 export { answerSpellings } from './redaction/answer-spellings.js';
+export { longestFirst } from './redaction/longest-first.js';
 export { redact, REDACTED, redactSpellings, spellingsToHide } from './redaction/redact.js';

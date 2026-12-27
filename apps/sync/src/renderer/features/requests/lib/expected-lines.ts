@@ -26,11 +26,36 @@ export function withExpectedHeaders(
     return next;
 }
 
-function cookieOf(pair: ExpectedPair, kept: readonly ResponseCookie[]): ResponseCookie {
-    const [name, value] = pair;
-    const known = kept.find((cookie) => cookie.name === name);
+function fewerRows(
+    name: string,
+    pairs: readonly ExpectedPair[],
+    kept: readonly ResponseCookie[],
+): boolean {
+    return (
+        pairs.filter((pair) => pair[0] === name).length <
+        kept.filter((cookie) => cookie.name === name).length
+    );
+}
 
-    return { httpOnly: false, secure: false, ...known, name, value };
+/**
+ * The stored cookie each row stands for, none taken twice: the next of its name, in the order
+ * they are kept. With rows of a name gone, a row first takes the one holding its value.
+ */
+function cookiesOf(
+    pairs: readonly ExpectedPair[],
+    kept: readonly ResponseCookie[],
+): ResponseCookie[] {
+    const spare = [...kept];
+
+    return pairs.map(([name, value]) => {
+        const exact = fewerRows(name, pairs, kept)
+            ? spare.findIndex((cookie) => cookie.name === name && cookie.value === value)
+            : -1;
+        const at = exact === -1 ? spare.findIndex((cookie) => cookie.name === name) : exact;
+        const known = at === -1 ? undefined : spare.splice(at, 1)[0];
+
+        return { httpOnly: false, secure: false, ...known, name, value };
+    });
 }
 
 /** The example declaring these cookies, each with the attributes it already had under its name. */
@@ -38,11 +63,7 @@ export function withExpectedCookies(
     example: RequestExample,
     pairs: readonly ExpectedPair[],
 ): RequestExample {
-    const kept = example.cookies ?? [];
-    const next: RequestExample = {
-        ...example,
-        cookies: pairs.map((pair) => cookieOf(pair, kept)),
-    };
+    const next: RequestExample = { ...example, cookies: cookiesOf(pairs, example.cookies ?? []) };
 
     if (pairs.length === 0) {
         delete next.cookies;

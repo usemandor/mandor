@@ -10,7 +10,8 @@ const DETAIL_OF_KIND: ByEntryKind<ReactNode> = {
     'connection-message': (entry) => <ConnectionMessageDetail entry={entry} />,
     'connection-fault': (entry) => <ConnectionFaultDetail entry={entry} />,
     'connection-status': (entry) => <ConnectionStatusDetail entry={entry} />,
-    'connection-script': (entry) => <ConnectionScriptDetail entry={entry} />,
+    // What was reviewed and approved in one note is that note's: another starts from nothing.
+    'connection-script': (entry) => <ConnectionScriptDetail entry={entry} key={entry.id} />,
 };
 
 type ActivityDetailProps = {

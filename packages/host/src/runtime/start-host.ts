@@ -38,6 +38,7 @@ import { watchFocusEvents } from '../window/focus-events.js';
 import { nativeAsk } from '../window/native-ask.js';
 import { createRendererProtocol, registerRendererScheme } from '../window/renderer-protocol.js';
 import { watchWindowFaults } from '../window/window-faults.js';
+import { windowSeen } from '../window/window-seen.js';
 import { applyChromiumLimits } from './chromium-limits.js';
 import { watchProcessFaults } from './process-faults.js';
 import { electronUpdateDeps } from '../update/electron-update-deps.js';
@@ -202,7 +203,7 @@ function open(config: OpenConfig, deps: OpenDeps): CreatedWindow {
                 app.quit();
             },
         }),
-        bindRuntimeWindow(created.window),
+        bindRuntimeWindow(created.window, () => windowSeen(created.window)),
         bindDialogParent(created.window),
         closeOriginRuntime,
         installDevTools(created.window, logger),

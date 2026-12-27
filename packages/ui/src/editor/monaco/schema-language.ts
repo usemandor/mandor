@@ -1,5 +1,6 @@
 import { editor, type IDisposable, languages } from 'monaco-editor/editor/editor.api.js';
 
+import { PAUSE_MS } from './editor-markers.js';
 import { completeSchema, hoverSchema } from './schema-assist.js';
 import { SCHEMA_CONFIGURATION, SCHEMA_MONARCH } from './schema-grammar.js';
 import { forget, validate } from './schema-service.js';
@@ -22,28 +23,36 @@ languages.register({
 languages.setLanguageConfiguration('json', SCHEMA_CONFIGURATION);
 languages.setMonarchTokensProvider('json', SCHEMA_MONARCH);
 
+function validateIfJson(model: editor.ITextModel): void {
+    if (model.getLanguageId() === 'json') {
+        void validate(model);
+    }
+}
+
+/**
+ * A document is read whole, on the thread of the window: at once when it arrives, and once the
+ * writing pauses from then on.
+ */
+function watch(model: editor.ITextModel): void {
+    let pending: ReturnType<typeof setTimeout> | undefined;
+
+    validateIfJson(model);
+    model.onDidChangeContent(() => {
+        clearTimeout(pending);
+        pending = setTimeout(validateIfJson, PAUSE_MS, model);
+    });
+    model.onWillDispose(() => {
+        clearTimeout(pending);
+        forget(model.uri.toString());
+    });
+}
+
 /** Everything the schema language adds to the window. It is added once, as the window loads. */
 function mountJsonLanguage(): IDisposable[] {
     return [
-        editor.onDidCreateModel((model) => {
-            if (model.getLanguageId() === 'json') {
-                void validate(model);
-            }
-
-            model.onDidChangeContent(() => {
-                if (model.getLanguageId() === 'json') {
-                    void validate(model);
-                }
-            });
-
-            model.onWillDispose(() => {
-                forget(model.uri.toString());
-            });
-        }),
+        editor.onDidCreateModel(watch),
         editor.onDidChangeModelLanguage((event) => {
-            if (event.model.getLanguageId() === 'json') {
-                void validate(event.model);
-            }
+            validateIfJson(event.model);
         }),
         languages.registerCompletionItemProvider('json', {
             provideCompletionItems: (model, position) => completeSchema(model, position),

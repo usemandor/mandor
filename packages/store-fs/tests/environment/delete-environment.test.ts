@@ -58,6 +58,12 @@ describe('deleting an environment', () => {
     });
 
     it('refuses an id that climbs out of the workspace', async () => {
+        // The file the id would reach: without the refusal, it is there to be taken.
+        const target = join(root, 'workspaces', 'local.yaml');
+
+        await writeFile(target, 'kept', 'utf8');
+
         await expect(deleteEnvironment(root, 'payments', '../../local')).rejects.toThrow();
+        await expect(access(target)).resolves.toBeUndefined();
     });
 });

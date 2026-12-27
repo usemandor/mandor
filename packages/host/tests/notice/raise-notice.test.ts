@@ -36,6 +36,17 @@ describe('the outbox of a window', () => {
         expect(outbox.list().map((notice) => notice.id)).toEqual([1, 2]);
     });
 
+    /** A window that loads again asks again: what an earlier page heard is not told to it. */
+    it('lets go of what the window says it heard, and keeps what nobody did', () => {
+        const outbox = createNoticeOutbox(spyWindow());
+
+        outbox.raise('files-unreadable', 'warning');
+        outbox.raise('files-unreadable', 'error');
+        outbox.heard(1);
+
+        expect(outbox.list().map((notice) => notice.id)).toEqual([2]);
+    });
+
     it('forgets the oldest past fifty, and keeps counting', () => {
         const outbox = createNoticeOutbox(spyWindow());
 

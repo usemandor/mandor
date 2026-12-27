@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { KeyValueGhostRow } from '../src/components/key-value/KeyValueGhostRow.js';
@@ -11,6 +11,26 @@ function write(cell: HTMLElement, text: string): void {
     fireEvent.focus(cell);
     cell.textContent = text;
     fireEvent.input(cell);
+}
+
+function enter(cell: HTMLElement): void {
+    act(() => {
+        cell.focus();
+    });
+}
+
+function leave(cell: HTMLElement): void {
+    act(() => {
+        cell.blur();
+    });
+}
+
+/** Comes into a cell, types and leaves, as a person does it. */
+function visit(cell: HTMLElement, text: string): void {
+    enter(cell);
+    cell.textContent = text;
+    fireEvent.input(cell);
+    leave(cell);
 }
 
 describe('the empty row at the end of the table', () => {
@@ -68,12 +88,41 @@ describe('the empty row at the end of the table', () => {
         const { onLines } = mountRowsInTable(<KeyValueGhostRow />);
         const key = screen.getByRole('textbox', { name: 'Clave' });
 
-        write(key, 'a');
+        enter(key);
+        key.textContent = 'a';
         fireEvent.input(key);
+        fireEvent.input(key);
+        leave(key);
         expect(onLines).toHaveBeenCalledTimes(1);
 
-        write(key, 'b');
+        visit(key, 'b');
         expect(onLines).toHaveBeenCalledTimes(2);
+    });
+
+    it('takes a new line from whichever cell is visited next', () => {
+        const { onLines } = mountRowsInTable(<KeyValueGhostRow />, { columns: BOTH });
+
+        visit(screen.getByRole('textbox', { name: 'Clave' }), 'a');
+        visit(screen.getByRole('textbox', { name: 'Valor' }), 'uno');
+        visit(screen.getByRole('textbox', { name: 'Descripción' }), 'dos');
+
+        expect(onLines.mock.calls.map(([lines]) => lines.at(-1))).toMatchObject([
+            { name: 'a' },
+            { value: 'uno' },
+            { description: 'dos' },
+        ]);
+    });
+
+    /** A cell may still show what already became a line: passing through it makes no other. */
+    it('does not make the same line again out of what a cell still shows', () => {
+        const { onLines } = mountRowsInTable(<KeyValueGhostRow />);
+        const key = screen.getByRole('textbox', { name: 'Clave' });
+
+        visit(key, 'a');
+        enter(key);
+        leave(key);
+
+        expect(onLines).toHaveBeenCalledTimes(1);
     });
 
     it('speaks plain text in the value when the table speaks no variables', () => {

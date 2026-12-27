@@ -31,3 +31,15 @@ describe('the panels of a session written when the sections were resized by hand
         expect(() => panelsOf({ ...PANELS, sidebarHeight: 3 })).toThrow();
     });
 });
+
+describe('the panels of a session with the lateral hidden', () => {
+    it('keeps it hidden, and the width it had', () => {
+        const hidden = { ...PANELS, shownSidebarWidth: 320, sidebarWidth: 0 };
+
+        expect(panelsOf(hidden)).toEqual(hidden);
+    });
+
+    it('forgets a remembered width that fits no lateral', () => {
+        expect(panelsOf({ ...PANELS, shownSidebarWidth: 9000 })).toEqual(PANELS);
+    });
+});

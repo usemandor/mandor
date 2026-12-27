@@ -76,6 +76,13 @@ describe('errorReasonOf', () => {
         expect(errorReasonOf(error, 'none')).toBe('tls');
     });
 
+    it.each(['ERR_SSL_WRONG_VERSION_NUMBER', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'])(
+        'names %s a TLS failure',
+        (code) => {
+            expect(errorReasonOf(withCode(code), 'none')).toBe('tls');
+        },
+    );
+
     /** The code is the library's text, not ours: a name an object answers to must find nothing. */
     it('names no reason for a code that only an object member answers to', () => {
         expect(errorReasonOf(withCode('constructor'), 'none')).toBe('unknown');

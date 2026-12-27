@@ -10,10 +10,11 @@ import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
 import { silentReporting } from '../../src/testing/handler-harness.js';
 import { runtimeOrigin, tempRepo } from '../repo/support/temp-repo.js';
-import { leaveOut } from '../support/leave-out.js';
+import { LONG_STEM, leaveOut } from '../support/leave-out.js';
+import { dirtyFiles } from '../support/repo-history.js';
 
-/** As many as still get a commit each. */
-const LEFT_OUT = 20;
+/** Enough, with names this long, that git is handed them in several parts. */
+const LEFT_OUT = 800;
 
 const repo = tempRepo();
 
@@ -26,18 +27,18 @@ afterEach(async () => {
 });
 
 describe('what an origin owes its history when it opens', () => {
-    it('lets a save through between two of those commits, and no two of git clash', async () => {
+    it('lets a save through between two parts of that commit, and no two of git clash', async () => {
         const failures: unknown[] = [];
         const stop = onCommitFailed((_root, error) => failures.push(error));
 
-        await leaveOut(repo.root(), LEFT_OUT);
+        await leaveOut(repo.root(), LEFT_OUT, LONG_STEM);
         openOriginRuntime(runtimeOrigin(repo), logger);
-        // The first of them is in: the rest is on its way.
+        // The first of them are in the index: the rest is on its way.
         await vi.waitFor(
             async () => {
-                expect((await repo.subjects()).length).toBeGreaterThan(1);
+                expect(await dirtyFiles(repo.root())).toContainEqual(expect.stringMatching(/^A /u));
             },
-            { timeout: 10_000 },
+            { interval: 10, timeout: 20_000 },
         );
         await writeInRepo(
             {
@@ -48,17 +49,21 @@ describe('what an origin owes its history when it opens', () => {
             () => repo.write('saved.yaml', 'one\n'),
         );
 
-        const pending = await repo.dirty();
+        const made = await repo.subjects();
 
         await openingSettled();
         await flushCommits(repo.root());
         stop();
 
-        expect(pending).toContain('note-');
+        expect(made).toEqual(['init repo']);
         expect(failures).toEqual([]);
         expect(await repo.dirty()).toBe('');
-        // The first commit of the repo, one for each file left out, and the save.
-        expect(await repo.subjects()).toHaveLength(LEFT_OUT + 2);
+        // The first commit of the repo, one for all that was left out, and the save.
+        expect((await repo.subjects()).sort()).toEqual([
+            'init repo',
+            `update ${String(LEFT_OUT)} files`,
+            'update item saved',
+        ]);
     });
 
     /** Nothing is brought over, or sent from, a tree whose history is half written. */

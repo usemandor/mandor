@@ -4,16 +4,21 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { bridge } from './bridge.js';
 import { createSessionSaver, type SessionSaver } from './session/debounced-session-save.js';
 import { groupActionsFor, type GroupActions } from './grid/group-actions.js';
-import { stillOpen } from './grid/grid-leaf.js';
-import { gridResized, resourceRemoved, type Layout } from './grid/grid-changes.js';
+import { gridResized, resourceFound, resourceRemoved, type Layout } from './grid/grid-changes.js';
+import { stillMaximized } from './grid/grid-maximize.js';
 import { tabActionsFor, type TabActions } from './grid/tab-actions.js';
 import { closeRequestsFor, type CloseRequests } from './tab/close-requests.js';
 import { closedAfter, closedMoved, closedWithout } from './tab/closed-tabs.js';
 import { recencyOf } from './tab/tab-recency.js';
 import { tabHistoryActionsFor, type TabHistoryActions } from './tab/tab-history-actions.js';
 import { moveResourceFor } from './resource/resource-move-action.js';
-import { openSections } from './sidebar/open-sections.js';
+import { movedSections, openSections } from './sidebar/open-sections.js';
 import { loadSessionInto } from './session/session-load.js';
+import { everyResourceIndex, parkedMoved, parkedRemoved } from './workspace/parked-layouts.js';
+import {
+    workspaceSwitchActionsFor,
+    type WorkspaceSwitchActions,
+} from './workspace/workspace-actions.js';
 import { initialShellData, type ShellData } from './shell-data.js';
 import { conflictsActionsFor, type ConflictsActions } from './conflicts.slice.js';
 import { noticesActionsFor, type NoticesActions } from './notices.slice.js';
@@ -28,17 +33,19 @@ type ShellActions = CloseRequests &
     OriginsActions &
     TabActions &
     TabHistoryActions &
-    TabStateActions & {
+    TabStateActions &
+    WorkspaceSwitchActions & {
         closeOrigin: () => void;
         /** Writes the session of the origin being left and waits for main to confirm it. */
         flushSession: () => Promise<Result<Empty> | null>;
         loadSession: (originId: string) => Promise<Result<UiSession>>;
         moveResource: (from: string, to: string) => void;
         removeResource: (resource: string) => void;
+        /** The app put back what it had marked as deleted. */
+        restoreResource: (resource: string) => void;
         resizeGrid: (path: number[], index: number, delta: number) => void;
         reset: () => void;
         saveSession: () => void;
-        setActiveWorkspace: (workspaceId: string | null) => void;
         /** Moves one size of the window, leaving the rest of the arrangement as it was. */
         setPanels: (panels: Partial<Panels>) => void;
         setSection: (resource: string, section: string) => void;
@@ -69,7 +76,7 @@ function actionsFor(
             return {
                 ...layout,
                 closedTabs: closedAfter(state.closedTabs, state.grid, state.resources, layout.grid),
-                maximizedGroupId: stillOpen(layout.grid, state.maximizedGroupId),
+                maximizedGroupId: stillMaximized(state.grid, layout, state.maximizedGroupId),
                 recentTabs: walking ? state.recentTabs : recencyOf(state.recentTabs, layout.grid),
             };
         });
@@ -80,7 +87,9 @@ function actionsFor(
 
     /** Forgets the sections of what is no longer open, once a tab has left the window. */
     function pruneSections(): void {
-        set((state) => ({ sections: openSections(state.sections, state.resources) }));
+        set((state) => ({
+            sections: openSections(state.sections, everyResourceIndex(state)),
+        }));
     }
 
     const actions: ShellActions = {
@@ -101,6 +110,7 @@ function actionsFor(
             actions.setActiveTab(groupId, tabId);
         }),
         ...tabStateActionsFor(set, persist),
+        ...workspaceSwitchActionsFor(get, set, persist),
         /**
          * Lets go of the origin the window was working in, leaving the list of known origins
          * and the panel widths alone. Switching to another one takes two round trips to main,
@@ -108,10 +118,12 @@ function actionsFor(
          * replaced: a workspace created in that gap lands in the old origin and disappears
          * from view.
          *
-         * It does not schedule a save. The window is not being left in this state; it is
-         * passing through it.
+         * It schedules no save and drops the one waiting. The window is not being left in this
+         * state; it is passing through it, and emptying the stores of the origin just scheduled
+         * one that would land in the next.
          */
         closeOrigin: () => {
+            saver.cancel();
             set({
                 activeOriginId: null,
                 activeWorkspaceId: null,
@@ -119,6 +131,7 @@ function actionsFor(
                 conflicts: [],
                 maximizedGroupId: null,
                 openedTabId: null,
+                parked: {},
                 recentTabs: {},
                 recentWalk: null,
                 sections: {},
@@ -130,12 +143,22 @@ function actionsFor(
         loadSession: loadSessionInto(mainBridge, get, set),
         moveResource: (from, to) => {
             moveResource(from, to);
-            set((state) => ({ closedTabs: closedMoved(state.closedTabs, from, to) }));
+            set((state) => ({
+                closedTabs: closedMoved(state.closedTabs, from, to),
+                parked: parkedMoved(state.parked, from, to),
+                sections: movedSections(state.sections, from, to),
+            }));
         },
         /** A file deleted under the app leaves its tabs open, marked as looking at nothing. */
         removeResource: (resource) => {
             relaid((layout) => resourceRemoved(layout, resource));
-            set((state) => ({ closedTabs: closedWithout(state.closedTabs, resource) }));
+            set((state) => ({
+                closedTabs: closedWithout(state.closedTabs, resource),
+                parked: parkedRemoved(state.parked, resource),
+            }));
+        },
+        restoreResource: (resource) => {
+            relaid((layout) => resourceFound(layout, resource));
         },
         resizeGrid: (path, index, delta) => {
             relaid((layout) => gridResized(layout, path, index, delta));
@@ -149,10 +172,6 @@ function actionsFor(
             saver.save(get());
         },
         flushSession: () => saver.flush(get()),
-        setActiveWorkspace: (activeWorkspaceId) => {
-            set({ activeWorkspaceId });
-            persist();
-        },
         setPanels: (panels) => {
             set((state) => ({ panels: { ...state.panels, ...panels } }));
             persist();

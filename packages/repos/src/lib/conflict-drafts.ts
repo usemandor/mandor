@@ -1,15 +1,23 @@
-import type { ConflictChoice } from '@mandor/ipc';
+import type { ConflictChoice, ConflictItem, ConflictResolveRequest } from '@mandor/ipc';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 /** The answers of one tab, keyed by the id of each question. */
 export type ConflictChoices = Readonly<Record<string, ConflictChoice>>;
 
+/** One answer as the tab keeps it: with the stamp of the question it was given over. */
+type ConflictAnswer = { choice: ConflictChoice; over: string };
+
+export type ConflictAnswers = Readonly<Record<string, ConflictAnswer>>;
+
+/** What a resolution says: the answers, and what each of them was given over. */
+export type StandingAnswers = Pick<ConflictResolveRequest, 'choices' | 'seen'>;
+
 type LeaveAnswer = (leave: boolean) => void;
 
 type ConflictDrafts = {
     /** The answers each tab has so far, filed under the id of the tab. They live in the window only. */
-    choices: Record<string, ConflictChoices>;
+    answers: Record<string, ConflictAnswers>;
     /** The tabs whose closing waits for a word, each with the way to give it. */
     closing: Record<string, LeaveAnswer>;
     /** Gives the leave an answer: true lets the tab go, false keeps it. */
@@ -17,7 +25,7 @@ type ConflictDrafts = {
     /** Resolves once the person says whether the tab may go; at once when nothing would be lost. */
     askToLeave: (tabId: string) => Promise<boolean>;
     /** Writes one answer, replacing the one the question had. */
-    choose: (tabId: string, itemId: string, choice: ConflictChoice) => void;
+    choose: (tabId: string, itemId: string, choice: ConflictChoice, over: string) => void;
     /** Takes back the answer of one question, which goes back to waiting. */
     clear: (tabId: string, itemId: string) => void;
     /** Lets go of everything a tab had answered; a leave still waiting is told to stay. */
@@ -31,6 +39,26 @@ export type ConflictDraftsApi = StoreApi<ConflictDrafts>;
 /** Which side an answer took, or nothing when it was a text the person wrote or no answer yet. */
 export function pickOf(choice: ConflictChoice | undefined): 'ours' | 'theirs' | null {
     return choice !== undefined && 'pick' in choice ? choice.pick : null;
+}
+
+/**
+ * The answers that are still to the questions as they stand: one whose question was asked again
+ * since, over another text, waits for a new answer.
+ */
+export function standingAnswers(
+    answers: ConflictAnswers,
+    items: readonly Pick<ConflictItem, 'id' | 'stamp'>[],
+): StandingAnswers {
+    const standing = items.flatMap(({ id, stamp }) => {
+        const answer = answers[id];
+
+        return answer?.over === stamp ? [{ answer, id }] : [];
+    });
+
+    return {
+        choices: Object.fromEntries(standing.map(({ answer, id }) => [id, answer.choice])),
+        seen: Object.fromEntries(standing.map(({ answer, id }) => [id, answer.over])),
+    };
 }
 
 function without<Value>(
@@ -68,28 +96,28 @@ export const conflictDrafts: ConflictDraftsApi = scopeToOrigin(
                 }));
             });
         },
-        choices: {},
-        choose: (tabId, itemId, choice) => {
+        answers: {},
+        choose: (tabId, itemId, choice, over) => {
             set((state) => ({
-                choices: {
-                    ...state.choices,
-                    [tabId]: { ...state.choices[tabId], [itemId]: choice },
+                answers: {
+                    ...state.answers,
+                    [tabId]: { ...state.answers[tabId], [itemId]: { choice, over } },
                 },
             }));
         },
         clear: (tabId, itemId) => {
             set((state) => ({
-                choices: { ...state.choices, [tabId]: without(state.choices[tabId] ?? {}, itemId) },
+                answers: { ...state.answers, [tabId]: without(state.answers[tabId] ?? {}, itemId) },
             }));
         },
         closing: {},
         discard: (tabId) => {
             get().closing[tabId]?.(false);
             set((state) => ({
-                choices: without(state.choices, tabId),
+                answers: without(state.answers, tabId),
                 closing: without(state.closing, tabId),
             }));
         },
-        hasDraft: (tabId) => Object.keys(get().choices[tabId] ?? {}).length > 0,
+        hasDraft: (tabId) => Object.keys(get().answers[tabId] ?? {}).length > 0,
     })),
 );

@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { CONNECTION_MAXIMA } from '@mandor/schema';
 import { NumberInput, SettingRow, type SettingsEditing } from '@mandor/ui';
 
 type MessageSizeRowProps = {
@@ -18,6 +19,7 @@ export function MessageSizeRow({ editing }: MessageSizeRowProps) {
         >
             <NumberInput
                 label={messages('maximumMessageSize')}
+                max={CONNECTION_MAXIMA.websocket.maximumMessageSizeKiB}
                 min={1}
                 onNumber={(maximumMessageSizeKiB) => {
                     change({ maximumMessageSizeKiB });

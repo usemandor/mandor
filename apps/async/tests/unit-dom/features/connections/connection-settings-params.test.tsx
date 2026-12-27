@@ -1,3 +1,4 @@
+import { envStore } from '@mandor/env';
 import { MessagesProvider } from '@mandor/i18n';
 import { parseConnection, type Connection, type Environment } from '@mandor/schema';
 import { TooltipProvider } from '@mandor/ui';
@@ -57,7 +58,10 @@ function drawParams(
     );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    envStore.getState().reset();
+});
 
 describe('the params of a connection', () => {
     it('reads the composed url with the on params riding after the query the url carries', () => {
@@ -85,6 +89,16 @@ describe('the params of a connection', () => {
         );
 
         expect(screen.getByText('wss://gateway.example/socket?token=abc')).toBeVisible();
+    });
+
+    it('resolves a global of the origin, as the socket that dials does', () => {
+        envStore.setState({
+            globals: [{ enabled: true, name: 'domain', secret: false, value: 'gateway.test' }],
+        });
+
+        drawParams(connectionOf({ url: 'wss://{{domain}}/socket' }), undefined, vi.fn());
+
+        expect(screen.getByText('wss://gateway.test/socket?room=1')).toBeVisible();
     });
 
     it('writes the table back into the params of the connection', () => {

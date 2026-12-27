@@ -67,6 +67,20 @@ function entriesOf(
     return [{ level, name, event, source: entry.source, enabled: entry.enabled }];
 }
 
+/** Both phases of a send list the chain: what could not be read is told by the first, once. */
+function unreadableNotices(
+    groups: readonly GroupLevel[],
+    event: RequestScriptEvent,
+): RequestScriptList['logs'] {
+    if (event !== 'onBeforeRequest') {
+        return [];
+    }
+
+    return groups
+        .filter((group) => group.unreadable === true)
+        .map((group) => scriptNotice(UNREADABLE_NOTICE[group.level], { name: group.name }));
+}
+
 /**
  * The scripts of the user for one event of a send: the collection first, then each folder down
  * to the request, which comes last. The levels above come from disk, read once with the rest of
@@ -80,9 +94,7 @@ export function requestScripts(
     // The chain comes closest first; scripts run from the top down.
     const groups = [...chain].reverse().filter(isGroup);
     const readable = groups.filter((group) => group.unreadable !== true);
-    const logs = groups
-        .filter((group) => group.unreadable === true)
-        .map((group) => scriptNotice(UNREADABLE_NOTICE[group.level], { name: group.name }));
+    const logs = unreadableNotices(groups, event);
     const entries = [
         ...readable.flatMap((group) =>
             entriesOf(group.level, group.name, event, group.settings.scripts?.[event]),

@@ -1,7 +1,7 @@
 import { envStore } from '@mandor/env';
 import { failure, success, type WsScriptNote } from '@mandor/ipc';
 import { bridge, consoleStore, shellStore } from '@mandor/shell';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { allByPart, byPart } from '@mandor/ui/testing';
@@ -155,6 +155,34 @@ describe('the detail of what the scripts said', () => {
                 title: 'That is not there anymore, so nothing was written.',
             }),
         );
+    });
+
+    /** The dock keeps one detail on screen and hands it whichever entry is picked. */
+    it('keeps what was approved in one note to that note', async () => {
+        vi.spyOn(bridge.scripts, 'approve').mockResolvedValue(success({ approved: true }));
+        const skippedOf = (name: string) => ({
+            name,
+            level: 'connection' as const,
+            event: 'onMessage' as const,
+            bytes: 10,
+            source: `mandor.variables.set('${name}', 1);`,
+        });
+        const first = scriptEntryOf({ at: 1, skipped: [skippedOf('guard')] });
+        const second = scriptEntryOf({ at: 2, skipped: [skippedOf('other')] });
+        const view = render(<ActivityDetail entry={first} />, { wrapper: AppProviders });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+        expect(await screen.findByText('Approved: it runs from the next send')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+        view.rerender(<ActivityDetail entry={second} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+
+        expect(screen.getByRole('button', { name: 'Approve' })).toBeVisible();
+        expect(screen.queryByText('Approved: it runs from the next send')).toBeNull();
+
+        cleanup();
     });
 
     it('is the detail the dock reads for a note of the scripts', () => {

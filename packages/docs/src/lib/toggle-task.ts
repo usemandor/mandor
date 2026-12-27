@@ -1,42 +1,27 @@
-/** A task of a list, in a quote or not: the bullet or number, the box and what is in it. */
-const TASK = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[)([ xX])(\](?=\s|$))/;
+/** A box of a task, empty or ticked. */
+const BOX = /\[(?:\s|x|X)\]/;
 
-const FENCE = /^\s*(?:>\s*)*(?:```|~~~)/;
-
-/** What a box holds once it is pressed. */
-const TICKED: Readonly<Record<string, string>> = { ' ': 'x', X: ' ', x: ' ' };
+/** The ends of line of markdown, kept as parts of their own so that the text goes back as it was. */
+const LINE_END = /(\r\n|\r|\n)/;
 
 /**
- * The text with its task number `index` ticked if it was not, and unticked if it was. Tasks are
- * counted in the order the page draws them, and the lines of a fenced block are code and hold
- * none. The page is not where a doc lives: ticking a box writes the text, and the text is what
- * goes to disk.
+ * The text with the box of the task whose item starts on this line, counted from 1, ticked if it
+ * was not and unticked if it was. The line is the one the parser of the page read the item from,
+ * so the page and the text cannot disagree on which task it is. The page is not where a doc
+ * lives: ticking a box writes the text, and the text is what goes to disk.
  */
-export function toggledTask(text: string, index: number): string {
-    const state = { fenced: false, seen: 0 };
+export function toggledTask(text: string, line: number): string {
+    const parts = text.split(LINE_END);
+    const before = 2 * (line - 1);
 
-    return text
-        .split('\n')
-        .map((line) => {
-            if (FENCE.test(line)) {
-                state.fenced = !state.fenced;
-            }
+    if (before < 0 || before >= parts.length) {
+        return text;
+    }
 
-            if (state.fenced || !TASK.test(line)) {
-                return line;
-            }
+    const start = parts.slice(0, before).join('').length;
+    const rest = text
+        .slice(start)
+        .replace(BOX, (box) => (box === '[x]' || box === '[X]' ? '[ ]' : '[x]'));
 
-            state.seen += 1;
-
-            if (state.seen - 1 !== index) {
-                return line;
-            }
-
-            return line.replace(
-                TASK,
-                (_match, before: string, box: string, after: string) =>
-                    `${before}${TICKED[box] ?? box}${after}`,
-            );
-        })
-        .join('\n');
+    return text.slice(0, start) + rest;
 }

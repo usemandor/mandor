@@ -8,6 +8,7 @@ import {
     type TokenFetch,
 } from './authorization-server-of.js';
 import { clientAuthenticationOf } from './client-authentication.js';
+import { readTokenAnswer } from './read-token-answer.js';
 import { storedTokenOf, type StoredToken } from './stored-token.js';
 import { tokenFailure } from './token-failure.js';
 
@@ -30,7 +31,9 @@ export async function requestClientCredentials(
             parametersOf(auth),
             requestOptionsOf(endpoint, signal, fetch),
         );
-        const result = await processClientCredentialsResponse(endpoint.server, client, response);
+        const result = await readTokenAnswer(response, (answer) =>
+            processClientCredentialsResponse(endpoint.server, client, answer),
+        );
 
         return storedTokenOf(result, Date.now());
     } catch (error) {

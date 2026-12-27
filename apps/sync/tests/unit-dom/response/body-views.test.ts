@@ -51,6 +51,8 @@ describe('bodyKindOf', () => {
         ['application/graphql-response+json', 'json'],
         ['text/html', 'html'],
         ['application/atom+xml', 'xml'],
+        ['application/xml', 'xml'],
+        ['text/xml', 'xml'],
         ['text/plain', 'text'],
         ['application/javascript', 'javascript'],
         ['text/markdown', 'markdown'],
@@ -58,6 +60,15 @@ describe('bodyKindOf', () => {
     ] as const)('trusts %s to be %s', (type, kind) => {
         expect(bodyKindOf(type, '{"a":1}')).toBe(kind);
     });
+
+    it.each(['spreadsheetml.sheet', 'wordprocessingml.document', 'presentationml.presentation'])(
+        'does not take an office %s for XML',
+        (office) => {
+            const type = `application/vnd.openxmlformats-officedocument.${office}`;
+
+            expect(bodyKindOf(type, null)).toBe('binary');
+        },
+    );
 
     it('reads the body when the type says nothing', () => {
         expect(bodyKindOf('', '{"a":1}')).toBe('json');
@@ -80,6 +91,12 @@ describe('responseKindOf', () => {
 
         expect(responseKindOf(responseWith(text))).toBe('json');
         expect(responseKindOf(responseWith(bytes))).toBe('binary');
+    });
+
+    it('guesses past the byte order mark a text starts with', () => {
+        const text = { encoding: 'utf8', kind: 'inline', text: '\uFEFF{"a":1}' };
+
+        expect(responseKindOf(responseWith(text))).toBe('json');
     });
 });
 

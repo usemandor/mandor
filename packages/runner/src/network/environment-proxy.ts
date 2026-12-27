@@ -1,3 +1,5 @@
+import { BlockList, isIP } from 'node:net';
+
 import { hostMatches } from './host-matches.js';
 
 /** The variables of the process, as `process.env` has them. */
@@ -12,7 +14,38 @@ function variable(env: ProcessEnvironment, name: string): string | undefined {
     return value === undefined || value.trim() === '' ? undefined : value.trim();
 }
 
-/** `NO_PROXY` the way curl reads it: `*` is everything, a name covers itself and what is under it. */
+/** An address range as `NO_PROXY` writes it, the address in brackets or bare. */
+const RANGE = /^\[?([^\]/%]+)\]?\/(\d{1,3})$/u;
+
+const FAMILIES = new Map<number, { bits: number; type: 'ipv4' | 'ipv6' }>([
+    [4, { bits: 32, type: 'ipv4' }],
+    [6, { bits: 128, type: 'ipv6' }],
+]);
+
+/**
+ * Whether the address a url dials falls in a range written `address/bits`. A name is never looked
+ * up to find out, and a range that does not parse holds nothing.
+ */
+function rangeHolds(entry: string, target: URL): boolean {
+    const [, base = '', bits = ''] = RANGE.exec(entry) ?? [];
+    const address = target.hostname.replace(/^\[|\]$/gu, '');
+    const family = FAMILIES.get(isIP(base));
+
+    if (family === undefined || isIP(address) !== isIP(base) || Number(bits) > family.bits) {
+        return false;
+    }
+
+    const range = new BlockList();
+
+    range.addSubnet(base, Number(bits), family.type);
+
+    return range.check(address, family.type);
+}
+
+/**
+ * `NO_PROXY` the way curl reads it: `*` is everything, a name covers itself and what is under it,
+ * and a range covers its addresses.
+ */
 function isExcluded(env: ProcessEnvironment, target: URL): boolean {
     const entries = (variable(env, 'no_proxy') ?? '')
         .split(/[\s,]+/u)
@@ -21,6 +54,10 @@ function isExcluded(env: ProcessEnvironment, target: URL): boolean {
     return entries.some((entry) => {
         if (entry === '*') {
             return true;
+        }
+
+        if (entry.includes('/')) {
+            return rangeHolds(entry, target);
         }
 
         const bare = entry.replace(/^\*?\.?/u, '');

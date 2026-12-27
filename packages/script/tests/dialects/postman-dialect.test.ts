@@ -122,6 +122,28 @@ describe('POSTMAN_DIALECT', () => {
         );
     });
 
+    it.each([
+        'pm.expect(a).to.not.be.empty;',
+        'pm.expect(a).to.equal(1).and.oneOf([1]);',
+        'pm.expect(a).to["ke" + "ys"]("b");',
+        'pm.expect.fail("no");',
+        'pm.response.to.have.status(200).and.be.empty;',
+    ])('leaves marked a whole chain with a word mandor has not: %s', (source) => {
+        expect(translateScript(source)).toMatchObject({
+            text: source,
+            untranslated: [{ translatable: false }],
+        });
+    });
+
+    it('writes a chain that goes on past its calls with words mandor has', () => {
+        expect(translated('pm.expect(a).to.have.property("id").that["is"].a("string");')).toBe(
+            'mandor.expect(a).to.have.property("id").that["is"].a("string");',
+        );
+        expect(translated('pm.response.to.have.status(200).and.not.be.error;')).toBe(
+            'mandor.response.to.have.status(200).and.not.be.error;',
+        );
+    });
+
     it('writes the schema, the time and the size of the response on mandor.response.to', () => {
         expect(
             translated(

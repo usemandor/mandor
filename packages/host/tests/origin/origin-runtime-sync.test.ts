@@ -74,6 +74,32 @@ describe('the synchronization of the open origin', () => {
         ]);
     });
 
+    it('leaves one line in the log saying why the steps fail', async () => {
+        const lines: string[] = [];
+
+        openOriginRuntime(
+            runtimeOrigin(repo),
+            {
+                log: (level, message) => lines.push(`${level} ${message}`),
+                flush: () => Promise.resolve(),
+            },
+            {
+                name: 'Team',
+                kind: 'remote',
+                access: () => Promise.reject(new Error('no network')),
+            },
+        );
+        await vi.waitFor(() => {
+            expect(openSyncState()).toEqual({ state: 'error', busy: false });
+        });
+        requestSync();
+        await vi.waitFor(() => {
+            expect(openSyncState()).toEqual({ state: 'error', busy: false });
+        });
+
+        expect(lines).toEqual([expect.stringMatching(/^warn .*no network/)]);
+    });
+
     it('has no state when no loop follows the origin, and forgets it once closed', () => {
         openOriginRuntime(runtimeOrigin(repo), logger);
 

@@ -11,19 +11,6 @@ const TRANSPORTS = [
 ];
 
 describe('the Select trigger', () => {
-    it('paints the error of the field it stands in', () => {
-        render(
-            <Field id="transport" label="Transporte" error="Elige un transporte">
-                <Select label="Transporte" onValueChange={() => undefined} options={TRANSPORTS} />
-            </Field>,
-        );
-
-        const trigger = screen.getByRole('combobox', { name: 'Transporte' });
-
-        expect(trigger).toHaveAttribute('aria-invalid', 'true');
-        expect(trigger).toHaveClass('border-border-error');
-    });
-
     /** Wherever it stands it is a field among fields: the box, the ground and the height of an input. */
     it('draws the box of an input, alone and in a field, and keeps its edge lit while open', () => {
         const { rerender } = render(
