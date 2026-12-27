@@ -600,7 +600,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       token de OAuth se pide una vez por servidor, no en cada llamada. `variables` del agente
       valen solo para ese envío, por encima del entorno, pero resuelven como lo que fija un
       script: un nombre marcado secreto sigue secreto, y un destino que muevan no recibe ningún
-      secreto ni token.
+      secreto ni token. Uno marcado secreto en cualquier entorno del workspace y dado en
+      `variables` sale solo a un host que un entorno, una global o `--var` nombra.
       `MANDOR_VAR_*` se lee solo con `--allow-secrets-env`: sin él un secreto no tiene valor y
       `{{nombre}}` sale tal cual. Scripts solo con `--allow-scripts`; sin él no corren y la
       respuesta los lista en `skippedScripts`. Las dos flags sin `--allow-execute` son error de
@@ -610,6 +611,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       su estado y responden `matches`, `differs` con los campos, `undocumented` o `no-schema`; con
       `strict`, la que difiere falla. `saveExample` guarda la respuesta real como ejemplo, con los
       secretos tapados y sin cookies ni headers de sesión.
+    - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
+      veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
+      `bodySchema`). Una escritura que guarda un schema que no es JSON Schema o un ejemplo que no
+      cumple el suyo responde `schemaErrors` o `exampleMismatches`; se guarda igual.
     - Un mensaje guardado dice quién lo envía con `direction` en su body: `incoming` si es el servidor;
       sin la clave, el cliente. Lo escriben el import de AsyncAPI y las tools de mensajes, y el export
       lo convierte en `action`. La app no los distingue: se pueden enviar, también con `test_connection`.

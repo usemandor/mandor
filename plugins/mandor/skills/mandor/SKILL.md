@@ -21,7 +21,7 @@ Tree: origin → workspace → collection → folder → item. A workspace also 
 2. No tools, shell present: everything works from the CLI, same input, same answers. Read
    [references/cli.md](references/cli.md) first. Every tool runs as `mandor tool <name>`; plain
    commands: `mandor ls`, `mandor run`, `mandor import`, `mandor export`, `mandor validate`,
-   `mandor schema`.
+   `mandor schema`. Work of many writes is one batch, `mandor tool --batch`, not one call each.
 3. Both: write with the tools; `mandor run` and `mandor export --check` for scripts and CI.
 4. Person wants the MCP server and has none: they run one of these, with the
    [permission](#permissions) the job needs.

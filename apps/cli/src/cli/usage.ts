@@ -105,7 +105,7 @@ Exit codes:
   1    a request or a test failed, or a file under the address could not be read; with
        --strict, also a request no test checked that answered 400 or more, with errors
        of GraphQL, or with a GraphQL answer too large to check for errors, and an answer
-       that differs from the schema of its example
+       that differs from its example
   2    the command is written wrong, or the address matches nothing, more than one thing, or
        nothing a run sends
   130  the run was cut with Ctrl+C, a SIGTERM or a closed terminal

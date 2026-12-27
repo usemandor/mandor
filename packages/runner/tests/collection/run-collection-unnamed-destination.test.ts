@@ -38,6 +38,22 @@ describe('a secret handed to a send with no environment', () => {
         expect(sent).toBe('Bearer {{token}}');
     });
 
+    it('is named among the secrets the run withheld', async () => {
+        await fixture.request('orders/list', {
+            name: 'List',
+            url: `${elsewhere()}/echo`,
+            headers: BEARER,
+        });
+
+        const run = await fixture.run({
+            path: 'orders/list',
+            environmentId: null,
+            variables: GIVEN,
+        });
+
+        expect(run.ok && run.value.steps[0]?.secretsWithheld).toEqual(['token']);
+    });
+
     it('stays when the url written in the request is one no environment names', async () => {
         expect(await sentWith(`${elsewhere()}/echo`)).toBe('Bearer {{token}}');
     });
