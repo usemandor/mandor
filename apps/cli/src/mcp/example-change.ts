@@ -9,6 +9,7 @@ import {
     uniqueExampleName,
 } from '@mandor/schema';
 
+import { laidOutExample } from './body-layout.js';
 import type { ExampleSent } from './example-inputs.js';
 import { withoutRemoved } from './removed-fields.js';
 import { withSchemasLaidOut } from './schema-layout.js';
@@ -65,9 +66,10 @@ export function savedExample(
     const patch = Object.fromEntries(
         Object.entries(sent).filter(([, value]) => value !== undefined),
     );
+    const written = laidOutExample(patch, sent.contentType ?? held.contentType);
     const example = validated(
         requestExampleSchema,
-        withoutRemoved({ ...held, ...patch, name: worn }),
+        withoutRemoved({ ...held, ...written, name: worn }),
         'example',
     );
 

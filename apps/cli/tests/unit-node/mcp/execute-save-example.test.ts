@@ -164,7 +164,7 @@ describe('keeping the answer of a send as an example', () => {
         expect(example).toMatchObject({
             status: '201',
             contentType: 'application/json',
-            body: '{"id":1,"seen":""}',
+            body: '{\n  "id": 1,\n  "seen": ""\n}',
             request: { query: [{ key: 'fields' }] },
         });
         expect(example?.headers?.map(([name]) => name)).toEqual(['content-type', 'x-request-id']);
@@ -183,7 +183,7 @@ describe('keeping the answer of a send as an example', () => {
         const sent = await send(id, { name: 'Echo', schema });
         const [example] = (await read(id)).examples;
 
-        expect(example?.body).toBe('{"id":1,"seen":"[redacted]"}');
+        expect(example?.body).toBe('{\n  "id": 1,\n  "seen": "[redacted]"\n}');
         expect(await fileOf(id)).not.toContain(SECRET);
         expect(sent.savedExample.contract?.result).toBe('differs');
     });

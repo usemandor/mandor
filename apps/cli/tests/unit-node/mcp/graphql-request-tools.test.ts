@@ -13,7 +13,7 @@ const WRITTEN = z.object({ id: z.string(), hash: z.string(), committed: z.boolea
 
 const HERO = {
     query: 'query Hero($id: ID!) { hero(id: $id) { name } }',
-    variables: '{"id":"1"}',
+    variables: '{\n  "id": "1"\n}',
     operationName: 'Hero',
 };
 

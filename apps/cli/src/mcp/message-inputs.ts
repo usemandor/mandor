@@ -7,6 +7,7 @@ import {
 import { z } from 'zod';
 
 import type { WrittenKind } from './item-writes.js';
+import { KEEP_FORMAT } from './keep-format.js';
 
 /** Who sends a message, as a tool takes it: the field both kinds of message are sent with. */
 const DIRECTION_FIELD = z
@@ -35,6 +36,7 @@ const SHARED_FIELDS = {
         .optional()
         .describe('What the message is for, in markdown. null takes it away.'),
     tags: z.array(z.string()).optional(),
+    keepFormat: KEEP_FORMAT,
 };
 
 /**

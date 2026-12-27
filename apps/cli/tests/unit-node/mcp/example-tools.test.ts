@@ -87,7 +87,9 @@ describe('the examples an agent writes', () => {
 
         await save(example);
 
-        expect(await examplesAt(ID)).toEqual([example]);
+        const body = '{\n  "title": "Not found"\n}';
+
+        expect(await examplesAt(ID)).toEqual([{ ...example, body }]);
     });
 
     it('writes a schema sent in one line laid out, as a person reads it', async () => {
@@ -102,12 +104,17 @@ describe('the examples an agent writes', () => {
         await save({ name: '404', body: '{"missing":true}', schema: null });
 
         expect(await examplesAt(ID)).toEqual([
-            { name: '200', status: '200', contentType: 'application/json', body: '{"ok":true}' },
+            {
+                name: '200',
+                status: '200',
+                contentType: 'application/json',
+                body: '{\n  "ok": true\n}',
+            },
             {
                 name: '404',
                 status: '404',
                 contentType: 'application/json',
-                body: '{"missing":true}',
+                body: '{\n  "missing": true\n}',
             },
         ]);
     });
@@ -238,7 +245,7 @@ describe('the examples a request is made with', () => {
         { name: 'Missing', status: '404', body: '{}' },
     ];
     const WHOLE = [
-        { name: 'OK', status: '200', contentType: 'application/json', body: '{"id":1}' },
+        { name: 'OK', status: '200', contentType: 'application/json', body: '{\n  "id": 1\n}' },
         { name: 'Missing', status: '404', contentType: 'application/json', body: '{}' },
     ];
 

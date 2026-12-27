@@ -53,7 +53,7 @@ describe('registering messages from an agent', () => {
                 kind: 'message',
                 name: 'Join',
                 channel: 'room:join',
-                payload: '{"room":"{{room}}"}',
+                payload: '{\n  "room": "{{room}}"\n}',
                 payloadType: 'json',
             }) as unknown,
         });
