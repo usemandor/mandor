@@ -95,7 +95,7 @@ describe('the operationId of a request', () => {
         expect(after.item).not.toHaveProperty('operationId');
     });
 
-    it('is told when two requests have the same one: only the first keeps it', async () => {
+    it('is told when two requests have the same one: only the first keeps it, the other takes its route', async () => {
         await created('create_request', 'First', '{{baseUrl}}/first', 'twice');
         await created('create_request', 'Second', '{{baseUrl}}/second', 'twice');
 
@@ -103,6 +103,6 @@ describe('the operationId of a request', () => {
 
         expect(partly).toContainEqual({ why: 'operationIdRepeated', names: ['Orders/Second'] });
         expect(paths['/first']?.['get']?.operationId).toBe('twice');
-        expect(paths['/second']?.['get']).not.toHaveProperty('operationId');
+        expect(paths['/second']?.['get']?.operationId).toBe('getSecond');
     });
 });

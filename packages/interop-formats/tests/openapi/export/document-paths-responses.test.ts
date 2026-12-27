@@ -24,6 +24,7 @@ describe('the responses the operations of the document show', () => {
 
         expect(pathsOfDocument(ir)['/pets']).toEqual({
             get: {
+                operationId: 'getPets',
                 responses: {
                     '200': {
                         description: 'mascota',
@@ -65,6 +66,7 @@ describe('the responses the operations of the document show', () => {
 
         expect(pathsOfDocument(ir)['/pets']).toEqual({
             get: {
+                operationId: 'getPets',
                 responses: {
                     '200': {
                         description: 'OK',
@@ -119,6 +121,7 @@ describe('the responses the operations of the document show', () => {
 
         expect(paths['/pets']).toEqual({
             get: {
+                operationId: 'getPets',
                 summary: undefined,
                 responses: {
                     '200': {
@@ -130,6 +133,7 @@ describe('the responses the operations of the document show', () => {
         });
         expect(paths['/mascotas/{petId}']).toEqual({
             get: {
+                operationId: 'getMascotasByPetId',
                 summary: undefined,
                 responses: {
                     '200': {

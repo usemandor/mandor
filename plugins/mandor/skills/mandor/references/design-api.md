@@ -31,7 +31,8 @@ folders → requests with an example per status → tests → export → validat
   a url does not.
 - One folder level per resource: folder = tag.
 - On each request `operationId` and `summary`: a generated client takes its names from them. Without
-  `summary` the name is used; a name that is the route writes none.
+  `operationId` method and path give one (`patchOrdersById`). Without `summary` the name is used; a
+  name that is the route writes none.
 - `name` says what it does (`List roles`), not the route.
 - Shared shapes of a schema: one `$defs` at its root, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
 - Same method and path twice: only one is written. Keep one request per route, the rest as examples.

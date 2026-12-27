@@ -98,7 +98,9 @@ describe('mandor export', () => {
 
         const { err } = await run('Payments', '--format', 'openapi');
 
-        expect(err.text()).toMatch(/^Written without its operationId: Users\/(?:Twice|Again)\. /mu);
+        expect(err.text()).toMatch(
+            /^Written with an operationId from its route: Users\/(?:Twice|Again)\. /mu,
+        );
     });
 
     it('writes the file --out names, and tells on stderr where it went', async () => {

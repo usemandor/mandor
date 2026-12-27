@@ -113,4 +113,4 @@ why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as t
 file and check it says what you expect.
 
 Same method and path twice: one is written, the others are in `notWritten`. A repeated `operationId`
-is written once. CLI: `mandor export` says both on stderr, with name and place, and exits as before.
+is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before.

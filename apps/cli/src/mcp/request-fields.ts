@@ -57,7 +57,7 @@ export const SENDABLE_FIELDS = {
         .nullable()
         .optional()
         .describe(
-            'What an API document calls this operation, one of a kind in it: export_document writes it. null takes it away.',
+            'What an API document calls this operation, one of a kind in it; without it the export spells one from the method and the path. null takes it away.',
         ),
     tags: z
         .array(z.string())

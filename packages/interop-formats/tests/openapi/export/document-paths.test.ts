@@ -48,9 +48,11 @@ describe('the paths of the document', () => {
         });
         const paths = pathsOfDocument(ir);
 
-        expect(paths['/a']).toEqual({ get: {} });
-        expect(paths['/b']).toEqual({ get: { security: [] } });
-        expect(paths['/c']).toEqual({ get: { security: [{ basicAuth: [] }] } });
+        expect(paths['/a']).toEqual({ get: { operationId: 'getA' } });
+        expect(paths['/b']).toEqual({ get: { operationId: 'getB', security: [] } });
+        expect(paths['/c']).toEqual({
+            get: { operationId: 'getC', security: [{ basicAuth: [] }] },
+        });
     });
 
     it('writes what a parameter is for, when it says', () => {
@@ -75,6 +77,7 @@ describe('the paths of the document', () => {
 
         expect(pathsOfDocument(ir)['/pets']).toEqual({
             get: {
+                operationId: 'getPets',
                 parameters: [
                     { name: 'a', in: 'query', description: 'Cuántas', schema: {} },
                     { name: 'b', in: 'query', schema: {} },

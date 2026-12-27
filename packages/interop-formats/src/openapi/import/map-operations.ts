@@ -8,7 +8,7 @@ import { requestBodyOf } from './map-request-body.js';
 import { serversOf } from './map-servers.js';
 import { responsesOf } from './map-responses.js';
 import { operationSecurityOf } from './map-security.js';
-import { operationName } from './operation-name.js';
+import { looseKeysOf, operationName } from './operation-name.js';
 
 const KNOWN = [
     'summary',
@@ -67,6 +67,6 @@ function operationOf(
             security: operationSecurityOf(operation),
             ...(servers.length === 0 ? {} : { servers }),
         },
-        extras: unknownKeys(operation, KNOWN),
+        extras: looseKeysOf(unknownKeys(operation, KNOWN), where),
     };
 }

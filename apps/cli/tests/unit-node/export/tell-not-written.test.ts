@@ -18,7 +18,7 @@ describe('what an export says did not fit', () => {
         });
 
         expect(err.text()).toMatch(/^Not written: Shop \/ list and 2 more\. OpenAPI writes one/u);
-        expect(err.text()).toContain('Written without its operationId: Shop / copy.');
+        expect(err.text()).toContain('Written with an operationId from its route: Shop / copy.');
         expect(err.text()).not.toContain('Shop / other');
     });
 });

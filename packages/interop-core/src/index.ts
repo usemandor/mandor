@@ -46,6 +46,7 @@ export { environmentResources } from './import/environment-resources.js';
 export { socketResources } from './import/socket-resources.js';
 export { treeResourcesOf, type TreeMakers, type TreeWalk } from './import/tree-resources.js';
 export { summaryOfName } from './workspace/summary-of-name.js';
+export { operationIdOfRoute } from './workspace/operation-id-of-route.js';
 export { collectionsToWrite } from './workspace/collections-to-write.js';
 export { colonPathOf } from './export/colon-path-of.js';
 export { concreteAuthOf } from './export/concrete-auth-of.js';
