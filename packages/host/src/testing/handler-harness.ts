@@ -112,6 +112,7 @@ export function noScripts(): Pick<AppHandlerContext, 'scripts' | 'scriptVariable
             approvals: {
                 isApproved: () => Promise.resolve(false),
                 approve: () => Promise.resolve(),
+                forget: () => Promise.resolve(),
                 forgetAll: () => Promise.resolve(),
             },
             scriptsSwitch: { enabled: () => true, set: () => Promise.resolve() },

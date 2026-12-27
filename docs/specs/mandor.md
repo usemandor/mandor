@@ -390,7 +390,10 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
 
 - QuickJS (WASM) en un `worker_threads`; el broker vive en main. Nunca `vm` ni `eval`.
 - Aprobación por máquina: `sha256(origen, workspace, nivel, evento, texto)` en `userData`. Un
-  script que llega de otro (sincronización, importación) no corre hasta aprobarlo aquí.
+  script que llega de otro (sincronización, importación) no corre hasta aprobarlo aquí. «Confiar
+  en este workspace» (banda del script, diálogo de los que quedaron fuera y Configuración →
+  Scripts) deja correr todos los suyos, también los que lleguen después: una clave más del mismo
+  archivo, `sha256(origen, workspace)`; se quita en Configuración o al olvidar las aprobaciones.
 - Regla de destino: un script no manda a un host que el item no nombra.
 - Lo que un script fija vive aparte, por origen, workspace y entorno: nunca se escribe en el
   entorno, no sincroniza y va por encima de todo lo escrito. Entre scripts gana la última escritura.

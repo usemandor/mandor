@@ -1,7 +1,7 @@
 import { SCRIPT_LIMITS } from '@mandor/script';
 import { describe, expect, it } from 'vitest';
 
-import { approvalKey } from '../../src/script/approval-key.js';
+import { approvalKey, trustKey } from '../../src/script/approval-key.js';
 import { sortEntries, type ChainEntry } from '../../src/script/chain-entries.js';
 
 const PLACE = { origin: 'local', workspaceId: 'ws' };
@@ -45,6 +45,17 @@ describe('sortEntries', () => {
 
         expect(sorted.runnable).toEqual([]);
         expect(sorted.skipped).toHaveLength(1);
+    });
+
+    it('runs every one of a workspace the person trusts, and none of another', async () => {
+        const trusted = trustKey(PLACE);
+        const approvals = { isApproved: (key: string) => Promise.resolve(key === trusted) };
+        const both = [entry('A', 'a()'), entry('B', 'b()', 'request')];
+
+        expect((await sortEntries(both, PLACE, approvals)).runnable).toEqual(both);
+        expect(
+            (await sortEntries(both, { ...PLACE, workspaceId: 'other' }, approvals)).skipped,
+        ).toHaveLength(2);
     });
 
     it('shows the texts while they fit in an output, and the size alone of the rest', async () => {

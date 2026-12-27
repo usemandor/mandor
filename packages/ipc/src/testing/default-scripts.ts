@@ -9,6 +9,8 @@ export function defaultScripts(): ScriptsArea {
             Promise.resolve(
                 success({ statuses: request.scripts.map(() => 'unapproved' as const) }),
             ),
+        readTrust: () => Promise.resolve(success({ trusted: false })),
+        writeTrust: () => Promise.resolve(success({})),
         forget: () => Promise.resolve(success({})),
         readSwitch: () => Promise.resolve(success({ enabled: true })),
         writeSwitch: () => Promise.resolve(success({})),

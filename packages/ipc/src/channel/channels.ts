@@ -158,6 +158,8 @@ export const CHANNELS = {
     scriptsApprove: 'scripts:approve',
     scriptsStatus: 'scripts:status',
     scriptsForget: 'scripts:forget',
+    scriptsReadTrust: 'scripts:read-trust',
+    scriptsWriteTrust: 'scripts:write-trust',
     scriptsSwitchRead: 'scripts:switch-read',
     scriptsSwitchWrite: 'scripts:switch-write',
     scriptsConfigure: 'scripts:configure',

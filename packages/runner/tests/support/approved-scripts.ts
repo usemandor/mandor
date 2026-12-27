@@ -6,7 +6,11 @@ import type { ConnectionScriptDeps } from '../../src/socket/before-connect.js';
 /** The deps of a connection with the whole of what the app holds of its scripts. */
 type ApprovedScripts = ConnectionScriptDeps & {
     scripts: {
-        approvals: { approve: () => Promise<void>; forgetAll: () => Promise<void> };
+        approvals: {
+            approve: () => Promise<void>;
+            forget: () => Promise<void>;
+            forgetAll: () => Promise<void>;
+        };
         scriptsSwitch: { set: () => Promise<void> };
     };
 };
@@ -25,6 +29,7 @@ export function approvedScripts(
             approvals: {
                 isApproved: () => Promise.resolve(true),
                 approve: () => Promise.resolve(),
+                forget: () => Promise.resolve(),
                 forgetAll: () => Promise.resolve(),
             },
             scriptsSwitch: { enabled: switchOn, set: () => Promise.resolve() },

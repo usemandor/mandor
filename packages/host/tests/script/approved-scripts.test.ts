@@ -53,6 +53,19 @@ describe('approvedScripts', () => {
         expect(await restarted.isApproved(hash(3))).toBe(false);
     });
 
+    it('forgets one and keeps the others, in the file too', async () => {
+        const store = approvedScripts(userDataDir);
+
+        await store.approve(hash(1));
+        await store.approve(hash(2));
+        await store.forget(hash(1));
+        await store.forget(hash(9));
+
+        expect(await store.isApproved(hash(1))).toBe(false);
+        expect(await store.isApproved(hash(2))).toBe(true);
+        expect(await lines()).toEqual([hash(2)]);
+    });
+
     it('ignores a broken line and keeps the rest, and cleans the file', async () => {
         await writeFile(file(), `${hash(1)}\nnot a hash\n\n${hash(10).toUpperCase()}\n${hash(3)}`);
 

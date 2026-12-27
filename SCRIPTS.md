@@ -187,12 +187,18 @@ A script that goes past its time or memory is stopped. Messages that arrive whil
 A script you type in Mandor runs. A script that arrives in any other way does not run until you
 approve it on this machine: one imported, pulled from the shared origin, or changed on disk by
 something other than you. The Scripts section shows a band, **It does not run until you approve
-it**, with an **Approve** button. A send runs the approved scripts of its chain and leaves the
+it**, with an **Approve** button and, for all of them at once, **Trust this workspace**. A send runs the approved scripts of its chain and leaves the
 others out, telling you which.
 
 Approval is kept per machine, per workspace, per place and per moment, for that exact text. Editing
 a text you approved keeps it approved; a text you did not approve stays unapproved while you edit
 it. **Forget approvals**, in the Scripts settings, asks for every script again.
+
+**Trust this workspace**, beside **Approve** and in the Scripts settings, approves the workspace
+instead of one text: every script it has, and every one that arrives later by syncing, importing or
+a program that writes its files, runs on this machine without asking. Use it where you trust whoever
+can write there. Turning it off in the settings makes every script ask again, except those you typed
+or approved one by one; **Forget approvals** takes it back too.
 
 **Run scripts**, in the same settings, switches every script off at once without deleting or
 unapproving anything. It is there for a fault in the engine; the console counts what did not run.
@@ -221,6 +227,8 @@ no script chose.
 ## What approval promises, and what it does not
 
 - Approving says who wrote the text on this machine. It does not say the script is harmless.
+- Trusting a workspace says you trust everyone who can write in it: on a shared origin, a script
+  another person pushes runs here with your next send, inside the same limits as any other.
 - An HTTP call that went out cannot be undone. An approved script can delete on a server whatever
   its request is allowed to delete.
 - A token a script saves from a login is a script variable, not a secret, unless the environment or

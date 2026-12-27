@@ -28,7 +28,12 @@ export function EventScript({ context, entry, modelKey, place, onChange }: Event
 
     return (
         <div className="flex h-full min-h-0 flex-col gap-gap-control" data-part="event-script">
-            <ScriptTrustBand onApprove={trust.approve} source={source} status={trust.status} />
+            <ScriptTrustBand
+                onApprove={trust.approve}
+                source={source}
+                status={trust.status}
+                workspaceId={place.workspaceId}
+            />
             <ScriptEditor
                 context={context}
                 event={place.event}

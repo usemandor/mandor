@@ -5,10 +5,12 @@ import {
     scriptsApproveRequestSchema,
     scriptsApproveResultSchema,
     scriptsForgetRequestSchema,
+    scriptsReadTrustRequestSchema,
     scriptsStatusRequestSchema,
     scriptsStatusResultSchema,
     scriptsSwitchReadResultSchema,
     scriptsSwitchWriteRequestSchema,
+    scriptsWriteTrustRequestSchema,
 } from '../../src/index.js';
 
 const REF = {
@@ -69,6 +71,26 @@ describe('scriptsStatusRequestSchema', () => {
             scriptsStatusResultSchema.safeParse({ ok: true, value: { statuses: ['maybe'] } })
                 .success,
         ).toBe(false);
+    });
+});
+
+describe('the trust of a workspace', () => {
+    it('names the workspace and never the origin', () => {
+        const request = { trusted: true, workspaceId: 'events' };
+
+        expect(scriptsWriteTrustRequestSchema.safeParse(request).success).toBe(true);
+        expect(
+            scriptsWriteTrustRequestSchema.safeParse({ ...request, origin: 'local' }).success,
+        ).toBe(false);
+        expect(scriptsWriteTrustRequestSchema.safeParse({ workspaceId: 'events' }).success).toBe(
+            false,
+        );
+        expect(scriptsReadTrustRequestSchema.safeParse({ workspaceId: 'events' }).success).toBe(
+            true,
+        );
+        expect(scriptsReadTrustRequestSchema.safeParse({ workspaceId: '../x' }).success).toBe(
+            false,
+        );
     });
 });
 

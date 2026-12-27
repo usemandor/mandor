@@ -2,6 +2,7 @@ import {
     CHANNELS,
     emptyResultSchema,
     scriptsApproveResultSchema,
+    scriptsReadTrustResultSchema,
     scriptsReadVariablesResultSchema,
     scriptsStatusResultSchema,
     scriptsSwitchReadResultSchema,
@@ -15,6 +16,9 @@ export function createScriptsBridge(call: BridgeCall): CoreBridge['scripts'] {
     return {
         approve: (request) => call(CHANNELS.scriptsApprove, scriptsApproveResultSchema, request),
         status: (request) => call(CHANNELS.scriptsStatus, scriptsStatusResultSchema, request),
+        readTrust: (workspaceId) =>
+            call(CHANNELS.scriptsReadTrust, scriptsReadTrustResultSchema, { workspaceId }),
+        writeTrust: (request) => call(CHANNELS.scriptsWriteTrust, emptyResultSchema, request),
         forget: () => call(CHANNELS.scriptsForget, emptyResultSchema),
         readSwitch: () => call(CHANNELS.scriptsSwitchRead, scriptsSwitchReadResultSchema),
         writeSwitch: (enabled) => call(CHANNELS.scriptsSwitchWrite, emptyResultSchema, { enabled }),

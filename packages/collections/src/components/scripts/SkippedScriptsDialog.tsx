@@ -6,6 +6,7 @@ import { Button, Dialog, DialogBody, DialogNav, DialogNavItem, DialogNavList } f
 import { useState } from 'react';
 
 import { ScriptEditor } from './ScriptEditor.js';
+import { TrustWorkspaceButton } from './TrustWorkspaceButton.js';
 
 const NONE: ReadonlySet<number> = new Set();
 
@@ -67,6 +68,9 @@ export function SkippedScriptsDialog({
                     onApproved={() => {
                         setApproved((before) => new Set(before).add(chosen));
                     }}
+                    onTrusted={() => {
+                        setApproved(new Set(scripts.keys()));
+                    }}
                     script={shown}
                     workspaceId={workspaceId}
                 />
@@ -81,6 +85,7 @@ type SkippedScriptViewProps = {
     script: SkippedScript | undefined;
     workspaceId: string;
     onApproved: () => void;
+    onTrusted: () => void;
 };
 
 /** The script picked: where it sits, and its text with the button, or why its text is not here. */
@@ -90,6 +95,7 @@ function SkippedScriptView({
     script,
     workspaceId,
     onApproved,
+    onTrusted,
 }: SkippedScriptViewProps) {
     const labels = useMessages('collections');
 
@@ -109,6 +115,7 @@ function SkippedScriptView({
                 approved={approved}
                 modelKey={modelKey}
                 onApproved={onApproved}
+                onTrusted={onTrusted}
                 script={script}
                 workspaceId={workspaceId}
             />
@@ -122,6 +129,7 @@ function SkippedSource({
     approved,
     modelKey,
     onApproved,
+    onTrusted,
     script,
     workspaceId,
 }: SkippedSourceProps) {
@@ -138,6 +146,7 @@ function SkippedSource({
             <ApproveSkipped
                 approved={approved}
                 onApproved={onApproved}
+                onTrusted={onTrusted}
                 script={{ ...script, source }}
                 workspaceId={workspaceId}
             />
@@ -157,10 +166,20 @@ type ApproveSkippedProps = {
     script: SkippedScript & { source: string };
     workspaceId: string;
     onApproved: () => void;
+    onTrusted: () => void;
 };
 
-/** Approves the text shown, as it is, in its place; once main took it, it says so instead. */
-function ApproveSkipped({ approved, onApproved, script, workspaceId }: ApproveSkippedProps) {
+/**
+ * Approves the text shown, as it is, in its place, or trusts the whole workspace; once main took
+ * either, it says so instead.
+ */
+function ApproveSkipped({
+    approved,
+    onApproved,
+    onTrusted,
+    script,
+    workspaceId,
+}: ApproveSkippedProps) {
     const labels = useMessages('collections');
     const notifyFailure = useFailureToast();
 
@@ -171,28 +190,32 @@ function ApproveSkipped({ approved, onApproved, script, workspaceId }: ApproveSk
     const { event, level, source } = script;
 
     return (
-        <Button
-            className="self-start"
-            data-part="script-approve"
-            onClick={() => {
-                fireAndForget(
-                    bridge.scripts.approve({ workspaceId, level, event, source }).then((answer) => {
-                        if (!answer.ok) {
-                            notifyFailure(answer.error.code);
+        <div className="flex gap-gap-control" data-part="skipped-actions">
+            <Button
+                data-part="script-approve"
+                onClick={() => {
+                    fireAndForget(
+                        bridge.scripts
+                            .approve({ workspaceId, level, event, source })
+                            .then((answer) => {
+                                if (!answer.ok) {
+                                    notifyFailure(answer.error.code);
 
-                            return;
-                        }
+                                    return;
+                                }
 
-                        if (answer.value.approved) {
-                            onApproved();
-                        }
-                    }),
-                );
-            }}
-            size="sm"
-            variant="secondary"
-        >
-            {labels('scriptApprove')}
-        </Button>
+                                if (answer.value.approved) {
+                                    onApproved();
+                                }
+                            }),
+                    );
+                }}
+                size="sm"
+                variant="secondary"
+            >
+                {labels('scriptApprove')}
+            </Button>
+            <TrustWorkspaceButton onTrusted={onTrusted} workspaceId={workspaceId} />
+        </div>
     );
 }

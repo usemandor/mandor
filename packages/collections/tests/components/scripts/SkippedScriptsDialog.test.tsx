@@ -76,6 +76,22 @@ describe('the scripts a send left out, to review and approve', () => {
         expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
     });
 
+    it('trusts the workspace from any of them, and none asks any more', async () => {
+        const write = vi.spyOn(bridge.scripts, 'writeTrust');
+
+        shown([SEEN, { ...SEEN, name: 'bajas' }]);
+        await editorAt(0);
+        fireEvent.click(screen.getByRole('button', { name: 'Trust this workspace' }));
+
+        expect(await screen.findByText('Approved: it runs from the next send')).toBeVisible();
+        expect(write).toHaveBeenCalledWith({ trusted: true, workspaceId: 'pagos' });
+
+        fireEvent.click(screen.getByRole('option', { name: 'bajas' }));
+
+        expect(screen.getByText('Approved: it runs from the next send')).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    });
+
     it('keeps the button when main does not approve, and says why', async () => {
         vi.spyOn(bridge.scripts, 'approve').mockResolvedValue(failure('fs-write', 'disk full'));
 

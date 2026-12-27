@@ -3,8 +3,10 @@ import {
     scriptsApproveRequestSchema,
     scriptsConfigureRequestSchema,
     scriptsForgetRequestSchema,
+    scriptsReadTrustRequestSchema,
     scriptsStatusRequestSchema,
     scriptsSwitchWriteRequestSchema,
+    scriptsWriteTrustRequestSchema,
     success,
     type Empty,
     type Result,
@@ -29,6 +31,7 @@ import { activeRepo } from '../origin/active-repo.js';
 import { approvedScripts, type ApprovedScripts } from './approved-scripts.js';
 import { type KeptScriptVariables, keptScriptVariables } from './kept-script-variables.js';
 import { createScriptsSwitch, type ScriptsSwitch } from './scripts-switch.js';
+import { isTrusted, readTrust, writeTrust } from './workspace-trust.js';
 
 type ScriptsHandlerDeps = {
     approvals: ApprovedScripts;
@@ -131,8 +134,13 @@ async function approve(
 
     const origin = repo.value.id;
 
-    if (isTooLarge(request.source) || !(await mayContinue(deps, origin, request))) {
+    if (isTooLarge(request.source)) {
         return success({ approved: false });
+    }
+
+    // Trusted, the text runs; it is kept as approved only when it would be without the trust.
+    if (!(await mayContinue(deps, origin, request))) {
+        return success({ approved: await isTrusted(deps.approvals, origin, request.workspaceId) });
     }
 
     await deps.approvals.approve(keyOf(origin, request, request.source));
@@ -149,9 +157,11 @@ async function statusOf(
         return 'tooLarge';
     }
 
-    return (await deps.approvals.isApproved(keyOf(origin, script, script.source)))
-        ? 'approved'
-        : 'unapproved';
+    const runs =
+        (await isTrusted(deps.approvals, origin, script.workspaceId)) ||
+        (await deps.approvals.isApproved(keyOf(origin, script, script.source)));
+
+    return runs ? 'approved' : 'unapproved';
 }
 
 async function status(
@@ -192,7 +202,7 @@ function configure(deps: ScriptsHandlerDeps, settings: ScriptSettings): Result<E
 }
 
 /**
- * The only way a script becomes approved. The origin is the one that is open, never one the
+ * The only way a script becomes approved, or a workspace trusted. The origin is the one that is open, never one the
  * window says; the text is hashed here, when it is asked, and never read again from disk. Copying,
  * moving, importing, a `pull` and the generic write of a collection do not come through here.
  */
@@ -206,6 +216,16 @@ export function registerScriptsHandlers(ipc: HandlerIpc, deps: HandlerScripts): 
         const request = checkedRequest(scriptsStatusRequestSchema, raw);
 
         return request.ok ? status(deps, request.value) : request;
+    });
+    ipc.handle(CHANNELS.scriptsReadTrust, async (_event, raw) => {
+        const request = checkedRequest(scriptsReadTrustRequestSchema, raw);
+
+        return request.ok ? readTrust(deps.approvals, request.value.workspaceId) : request;
+    });
+    ipc.handle(CHANNELS.scriptsWriteTrust, async (_event, raw) => {
+        const request = checkedRequest(scriptsWriteTrustRequestSchema, raw);
+
+        return request.ok ? writeTrust(deps.approvals, request.value) : request;
     });
     ipc.handle(CHANNELS.scriptsForget, async (_event, raw) => {
         const request = checkedRequest(scriptsForgetRequestSchema, raw ?? {});
@@ -233,6 +253,8 @@ export function registerScriptsHandlers(ipc: HandlerIpc, deps: HandlerScripts): 
     return () => {
         ipc.removeHandler(CHANNELS.scriptsApprove);
         ipc.removeHandler(CHANNELS.scriptsStatus);
+        ipc.removeHandler(CHANNELS.scriptsReadTrust);
+        ipc.removeHandler(CHANNELS.scriptsWriteTrust);
         ipc.removeHandler(CHANNELS.scriptsForget);
         ipc.removeHandler(CHANNELS.scriptsSwitchRead);
         ipc.removeHandler(CHANNELS.scriptsSwitchWrite);

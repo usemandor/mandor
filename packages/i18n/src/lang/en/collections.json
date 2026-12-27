@@ -334,6 +334,8 @@
     "scriptHidden_one": "{{count, number}} hidden character",
     "scriptHidden_other": "{{count, number}} hidden characters",
     "scriptTooLarge": "Over the limit: it does not run",
+    "scriptTrust": "Trust this workspace",
+    "scriptTrustHelp": "Every script it has runs on this machine without asking, and so do those that arrive later. Take it back in Settings → Scripts.",
     "scriptUnapproved": "It does not run until you approve it",
     "searchEmpty": "No matches.",
     "searchHeading": "Search",

@@ -48,6 +48,20 @@ export const scriptsStatusResultSchema = resultSchema(
     z.object({ statuses: z.array(z.enum(SCRIPT_STATUSES)) }).strict(),
 );
 
+export const scriptsReadTrustRequestSchema = z.object({ workspaceId: slugSchema }).strict();
+
+const scriptsTrustStateSchema = z.object({ trusted: z.boolean() }).strict();
+
+export const scriptsReadTrustResultSchema = resultSchema(scriptsTrustStateSchema);
+
+/**
+ * Trusting a workspace: every script it has and every one that arrives later runs on this machine
+ * without asking. The origin is never sent, as with one approval.
+ */
+export const scriptsWriteTrustRequestSchema = scriptsReadTrustRequestSchema
+    .extend(scriptsTrustStateSchema.shape)
+    .strict();
+
 export const scriptsForgetRequestSchema = z.object({}).strict();
 
 const scriptsSwitchStateSchema = z.object({ enabled: z.boolean() }).strict();
@@ -57,6 +71,7 @@ export const scriptsSwitchReadResultSchema = resultSchema(scriptsSwitchStateSche
 export const scriptsSwitchWriteRequestSchema = scriptsSwitchStateSchema;
 
 export type ScriptsApproveRequest = z.infer<typeof scriptsApproveRequestSchema>;
+export type ScriptsWriteTrustRequest = z.infer<typeof scriptsWriteTrustRequestSchema>;
 export type ScriptsStatusRequest = z.infer<typeof scriptsStatusRequestSchema>;
 export type ScriptStatus = (typeof SCRIPT_STATUSES)[number];
 export type ScriptsSwitchState = z.infer<typeof scriptsSwitchStateSchema>;
