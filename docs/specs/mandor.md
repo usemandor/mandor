@@ -281,8 +281,9 @@ test falla si pierde algo sin declararlo.
   `components/schemas`; dos distintos con un título llevan `Order` y `Order2`. Las respuestas llevan las
   cabeceras de sus ejemplos, salvo las de una sola transmisión (`Date`, `Connection`,
   `Content-Length`…), que la ventana avisa; un 204 no lleva `content`. El nombre que la app pone a un
-  ejemplo no describe su respuesta. Si el `summary` no dice el nombre del request, ese nombre viaja en
-  `x-mandor-name` y el import lo prefiere. Postman, Insomnia y Bruno no tienen sitio para `summary`
+  ejemplo no describe su respuesta. El nombre de un
+  request vuelve tal como lo escribió la persona, repetido o no: viaja en `x-mandor-name` cuando el
+  import no lo leería solo, y el número con que el documento distingue dos iguales no sale. Postman, Insomnia y Bruno no tienen sitio para `summary`
   ni `operationId`: el export lo avisa. El `Content-Type` del request decide el tipo del
   body, los formularios salen con schema y `required` sale si el body se envía, salvo
   `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
