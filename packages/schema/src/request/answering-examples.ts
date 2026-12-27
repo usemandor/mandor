@@ -7,13 +7,12 @@ export type AnsweringExample = { example: RequestExample; key: string };
 
 type Fit<A> = { answer: A; at: number; matches: number; misses: number; reach: number };
 
-// From the narrowest status to the widest: a code only itself, a family its hundred, `default` any.
-const REACH: RegExp[] = [/^\d{3}$/u, /^[1-5]XX$/iu, /^default$/iu];
+// What covers more than its own code, from narrow to wide: a family its hundred, `default` any.
+const WIDER: RegExp[] = [/^[1-5]XX$/iu, /^default$/iu];
 
+/** How far a status reaches: the narrowest, a code only itself, is 0. */
 function reachOf(status: string): number {
-    const at = REACH.findIndex((shape) => shape.test(status));
-
-    return at === -1 ? REACH.length : at;
+    return WIDER.findIndex((shape) => shape.test(status)) + 1;
 }
 
 /** The lines that count: switched on and with a key. */

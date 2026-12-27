@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -37,6 +37,36 @@ describe('bringing an origin down', () => {
 
         expect(await readdir(root)).toContain('mandor.yaml');
         await expect(run(['rev-list', '--count', 'main'], bare)).resolves.toBe('1');
+    });
+
+    it('brings down a Mandor repository, and takes none of the private folder it carries', async () => {
+        const other = join(base, 'other');
+        const root = join(base, 'copy');
+
+        await run(['clone', '--', url, 'other'], base);
+        await writeFile(join(other, 'mandor.yaml'), 'name: Team\n', 'utf8');
+        await mkdir(join(other, '.mandor'));
+        await writeFile(join(other, '.mandor', 'planted.json'), '{}', 'utf8');
+        await run(['add', '-A'], other);
+        await run(
+            [
+                '-c',
+                'user.name=Other',
+                '-c',
+                'user.email=other@mandor.local',
+                'commit',
+                '-m',
+                'work',
+            ],
+            other,
+        );
+        await run(['push', 'origin', 'HEAD:main'], other);
+
+        await cloneOrigin({ name: 'Team', root }, { url });
+
+        await expect(readdir(root)).resolves.toEqual(['.git', 'mandor.yaml']);
+        await expect(run(['ls-files'], root)).resolves.toBe('mandor.yaml');
+        await expect(run(['status', '--porcelain'], root)).resolves.toBe('');
     });
 
     it('brings nothing of a repository that is not Mandor’s, and leaves no folder', async () => {

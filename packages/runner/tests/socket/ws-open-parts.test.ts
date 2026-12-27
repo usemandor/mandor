@@ -4,6 +4,7 @@ import {
     handshakeHeaders,
     handshakeParams,
     headersWithAuth,
+    socketioFieldsOf,
     templatesOf,
     urlWithAuthQuery,
 } from '../../src/socket/ws-open-parts.js';
@@ -38,6 +39,13 @@ describe('the parts of a handshake', () => {
 
         expect(handshakeHeaders(values)).toEqual({ 'X-Mine': '1' });
         expect(handshakeParams(values, TEMPLATE)).toEqual([['page', '2']]);
+    });
+
+    it('keeps as written what no value was resolved for', () => {
+        expect(handshakeParams({}, TEMPLATE)).toEqual([['page', '{{p}}']]);
+        expect(socketioFieldsOf({ auth: { token: '{{t}}' } }, {})).toEqual({
+            auth: { token: '{{t}}' },
+        });
     });
 
     it('takes the name of a header as it resolved, the last one winning a repeated name', () => {

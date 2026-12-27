@@ -143,10 +143,8 @@ async function stallingSsh(url: string, root: string | null): Promise<Record<str
         return {};
     }
 
-    // Git answers a setting nobody made with a failure and nothing to read.
-    const theirs = await run(['config', '--get', 'core.sshCommand'], root ?? process.cwd()).catch(
-        () => '',
-    );
+    // A setting nobody made comes back empty: git exits 1 with nothing to say, and no error.
+    const theirs = await run(['config', '--get', 'core.sshCommand'], root ?? process.cwd());
 
     return theirs === '' ? { GIT_SSH_COMMAND: sshStallCommand() } : {};
 }

@@ -1,9 +1,14 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createEnvironment, type ConnectionScripts } from '@mandor/schema';
-import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
+import {
+    createWorkspace,
+    environmentFile,
+    writeEnvironment,
+    writeRepoTree,
+} from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -54,17 +59,20 @@ function frame(text: string | undefined, changes: Partial<IncomingFrame> = {}): 
     return { text, binary: false, ...changes };
 }
 
-function run(socket: OpenedSocket, changes: Partial<EventRun> = {}, deps = approvedScripts()) {
-    return runConnectionEvent(
-        {
-            ...deps,
-            opened,
-            send: (request) => {
-                sent.push(request);
+function keep(request: SocketSendRequest): Promise<void> {
+    sent.push(request);
 
-                return Promise.resolve();
-            },
-        },
+    return Promise.resolve();
+}
+
+function run(
+    socket: OpenedSocket,
+    changes: Partial<EventRun> = {},
+    deps = approvedScripts(),
+    send = keep,
+) {
+    return runConnectionEvent(
+        { ...deps, opened, send },
         {
             connectionId: 'echo',
             socket,
@@ -122,6 +130,47 @@ describe('an onMessage on the frame that arrived', () => {
         );
 
         expect(sent.map((one) => one.data)).toEqual(['true:undefined']);
+    });
+
+    it('reads the event a frame came under', async () => {
+        await run(onMessage('mandor.socket.send(mandor.message.event);', 'socketio'), {
+            frame: frame('ping', { event: 'chat' }),
+        });
+
+        expect(sent.map((one) => one.data)).toEqual(['chat']);
+    });
+
+    it('counts as dropped a send the socket refused', async () => {
+        const note = await run(
+            onMessage('mandor.socket.send("pong");'),
+            {},
+            approvedScripts(),
+            () => Promise.reject(new Error('closed')),
+        );
+
+        expect(note?.dropped).toBe(1);
+    });
+
+    it('says why a run could not start, with an environment that does not read', async () => {
+        const socket = onMessage('mandor.socket.send("x");');
+
+        await writeFile(environmentFile(root, 'payments', 'local'), 'variables: [');
+
+        const note = await run(socket);
+
+        expect(note?.error).toMatchObject({ errorName: 'RunFailed' });
+        expect(note?.error?.message).toContain('local');
+        expect(sent).toEqual([]);
+    });
+
+    it('says a failure that is no Error by what it is', async () => {
+        const deps = approvedScripts();
+
+        deps.scripts.approvals.isApproved = vi.fn().mockRejectedValue('keyring locked');
+
+        const note = await run(onMessage('mandor.socket.send("x");'), {}, deps);
+
+        expect(note?.error).toEqual({ errorName: 'RunFailed', message: 'keyring locked' });
     });
 
     it('emits message over Socket.IO, which names every emission', async () => {

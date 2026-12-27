@@ -111,10 +111,8 @@ async function verdictOf(
     const compiled = compileSchema(text);
 
     if (!compiled.ok) {
-        // Loaded above, a schema that does not compile has a message: it never waits.
-        const reason = 'message' in compiled ? compiled.message : '';
-
-        return { result: 'unchecked', note: reason };
+        // Loaded above, a schema that does not compile never waits: it says why.
+        return { result: 'unchecked', ...('message' in compiled && { note: compiled.message }) };
     }
 
     if ('empty' in body) {

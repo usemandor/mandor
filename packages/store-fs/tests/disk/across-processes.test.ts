@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -68,6 +68,32 @@ describe('work on a file two processes write', () => {
         );
 
         expect(age).toBeLessThan(200);
+    });
+
+    it('goes on with the work when another process takes its claim away', async () => {
+        const done = inTurnAcrossProcesses(
+            path,
+            async () => {
+                await rm(`${path}.lock`);
+                // timing-policy: a few renewals of a claim that is no longer there.
+                await pause(60);
+
+                return 'ran';
+            },
+            40,
+        );
+
+        await expect(done).resolves.toBe('ran');
+        await expect(readdir(base)).resolves.toEqual([]);
+    });
+
+    /** A claim no stat can see: what stands there points nowhere. */
+    it('gives up on a claim it is refused and never gets to see', { timeout: 30_000 }, async () => {
+        await symlink(join(base, 'gone'), `${path}.lock`, 'junction');
+
+        await expect(inTurnAcrossProcesses(path, () => Promise.resolve())).rejects.toThrow(
+            'EEXIST',
+        );
     });
 
     it('refuses at once a file whose folder is not there', async () => {
