@@ -62,8 +62,8 @@ describe('the definitions of a schema in an OpenAPI document', () => {
         const other = { type: 'string' };
         const document = written(withRole(), withRole(other), withRole(other));
 
-        expect(document['components']).toEqual({ schemas: { Role: ROLE, Role_2: other } });
-        expect(JSON.stringify(document['paths'])).toContain('#/components/schemas/Role_2');
+        expect(document['components']).toEqual({ schemas: { Role: ROLE, Role2: other } });
+        expect(JSON.stringify(document['paths'])).toContain('#/components/schemas/Role2');
         await expect(errorsOf(document)).resolves.toEqual([]);
     });
 

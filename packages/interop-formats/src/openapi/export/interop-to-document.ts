@@ -5,6 +5,7 @@ import { pathsOfDocument } from './document-paths.js';
 import { securityOfDocument } from './document-security.js';
 import { serversOfDocument } from './document-servers.js';
 import { schemaComponents } from './schema-components.js';
+import { sharedModels } from './shared-models.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
 const DOCUMENT_VERSION = '1.0.0';
@@ -27,9 +28,9 @@ export function irToDocument(ir: InteropDocument): Record<string, unknown> {
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);
     const hoist = schemaComponents();
-    const paths = pathsOfDocument(ir, hoist.hoisted);
+    const { paths, schemas } = sharedModels(pathsOfDocument(ir, hoist.hoisted), hoist.components());
     const components = {
-        ...emptyAside(hoist.components(), 'schemas'),
+        ...emptyAside(schemas, 'schemas'),
         ...(security.securitySchemes !== undefined && {
             securitySchemes: security.securitySchemes,
         }),

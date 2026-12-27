@@ -17,7 +17,7 @@ export type SchemaComponents = {
     components: () => Record<string, unknown>;
 };
 
-const COMPONENTS = '#/components/schemas/';
+export const COMPONENTS = '#/components/schemas/';
 
 /** The characters the name of a component may hold. */
 const UNNAMEABLE = /[^a-zA-Z0-9._-]/gu;
@@ -97,10 +97,11 @@ function namesOf(
     return names;
 }
 
-function freeName(
+/** The name a model takes: the one it wants, or that one with the first number nobody else has. */
+export function freeName<Signature>(
     wanted: string,
-    signature: string,
-    signatures: ReadonlyMap<string, string>,
+    signature: Signature,
+    signatures: ReadonlyMap<string, Signature>,
 ): string {
     const base = wanted.replace(UNNAMEABLE, '_') || 'Schema';
     let counter = 1;
@@ -108,7 +109,7 @@ function freeName(
 
     while ((signatures.get(name) ?? signature) !== signature) {
         counter += 1;
-        name = `${base}_${String(counter)}`;
+        name = `${base}${String(counter)}`;
     }
 
     return name;
@@ -154,7 +155,7 @@ function namedBy(definitions: ReadonlyMap<string, Definition>, node: Schema): De
 }
 
 /** A value as text that does not depend on the order its keys were written in. */
-function canonical(value: unknown): string {
+export function canonical(value: unknown): string {
     return JSON.stringify(value, (_key, each: unknown) =>
         isRecord(each) ? Object.fromEntries(Object.entries(each).toSorted()) : each,
     );
