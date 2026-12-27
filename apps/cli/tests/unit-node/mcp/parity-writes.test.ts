@@ -75,6 +75,8 @@ const EXAMPLE_SENT = {
     status: '404',
     contentType: 'text/plain',
     body: 'Not found',
+    description: 'No such order.',
+    responseDescription: 'The order was not found',
     headers: [['X-Trace', '1']],
     cookies: [
         {
