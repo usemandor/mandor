@@ -64,6 +64,16 @@ describe('the body that left against the shape its request declares', () => {
         expect(verdict?.differences.map(({ field }) => field)).toEqual(['/units']);
     });
 
+    it.each([
+        ['a field that is missing', ORDER, 'units=2', '/sku'],
+        ['a shape no form has', '{"type":"array"}', 'sku=tea', '(the whole body)'],
+    ])('names %s in a form, with no text to read as another type', async (_, shape, text, at) => {
+        const form = sent(text, 'application/x-www-form-urlencoded');
+        const verdict = await sentBodyContract(request('urlencoded', shape), form);
+
+        expect(verdict?.differences.map(({ field }) => field)).toEqual([at]);
+    });
+
     it('reads a multipart form, a file by its name', async () => {
         const line = (name: string, value: string, extra = '') =>
             `--x\r\nContent-Disposition: form-data; name="${name}"${extra}\r\n\r\n${value}\r\n`;
@@ -80,7 +90,9 @@ describe('the body that left against the shape its request declares', () => {
         ['the schema is none', request('json', '{"type":"objetc"}'), sent('{}')],
         ['the schema waits for a variable', request('json', '{{shape}}'), sent('{}')],
         ['there is no schema', request('json', ''), sent('{}')],
+        ['no schema was ever written', { ...request('json'), bodySchema: undefined }, sent('{}')],
         ['the form cannot be read', request('form'), sent('nothing', 'multipart/form-data')],
+        ['the form says no type', request('form'), { ...sent('sku=tea'), headers: [] }],
         ['the body nests too deep', request('json'), sent('['.repeat(3000))],
     ])('judges nothing when %s', async (_, asked, left) => {
         await expect(sentBodyContract(asked, left)).resolves.toBeUndefined();

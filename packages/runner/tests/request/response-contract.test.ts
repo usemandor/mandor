@@ -37,6 +37,24 @@ describe('an answer against what its request documents', () => {
         ]);
     });
 
+    it('says beside the verdict how the body that left breaks its own shape', async () => {
+        const asked = {
+            ...item([example()], 'POST'),
+            body: { type: 'json' as const, content: '{}' },
+            bodySchema: '{"type":"object","required":["name"]}',
+        };
+        const sent = {
+            method: 'POST',
+            url: 'http://localhost/heroes',
+            headers: [],
+            bytes: new TextEncoder().encode('{}'),
+        };
+        const contract = await responseContract(asked, answered('{"id":1,"name":"Ada"}'), sent);
+
+        expect(contract.result).toBe('matches');
+        expect(contract.sentBody?.differences.map(({ field }) => field)).toEqual(['/name']);
+    });
+
     it('is undocumented when no example has its status', async () => {
         const contract = await responseContract(item([example()]), answered('{}', { status: 404 }));
 

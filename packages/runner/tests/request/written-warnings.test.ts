@@ -31,6 +31,15 @@ describe('what a write says of what it wrote', () => {
         ]);
     });
 
+    it('says how many more differences there are than the ones it tells', async () => {
+        const numbers = JSON.stringify({ type: 'array', items: { type: 'integer' } });
+        const body = JSON.stringify(Array.from({ length: 25 }, () => 'x'));
+        const warnings = await writtenWarnings({ examples: [example({ schema: numbers, body })] });
+
+        expect(warnings.exampleMismatches?.[0]?.differences).toHaveLength(20);
+        expect(warnings.exampleMismatches?.[0]?.more).toBe(5);
+    });
+
     it('says what is wrong in a schema that is none, with its pointer', async () => {
         const wrong = JSON.stringify({ type: 'objetc' });
         const warnings = await writtenWarnings({
@@ -56,5 +65,9 @@ describe('what a write says of what it wrote', () => {
         ['an example with no schema', { body: '{"id":"x"}' }],
     ])('judges nothing of %s', async (_, fields) => {
         await expect(writtenWarnings({ examples: [example(fields)] })).resolves.toEqual({});
+    });
+
+    it('judges nothing of what has no examples', async () => {
+        await expect(writtenWarnings({ name: 'Orders' })).resolves.toEqual({});
     });
 });

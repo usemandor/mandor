@@ -25,7 +25,7 @@ const JSON_TYPE = /^[^/]+\/(?:json|[^/]+\+json)$/u;
 
 /** A type as it is compared: without its parameters, in one case. */
 function mediaType(value: string): string {
-    return (value.split(';')[0] ?? '').trim().toLowerCase();
+    return value.replace(/;.*$/su, '').trim().toLowerCase();
 }
 
 function headerOf(headers: readonly (readonly [string, string])[], name: string): string {

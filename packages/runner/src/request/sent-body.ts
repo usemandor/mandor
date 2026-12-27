@@ -28,7 +28,7 @@ const COERCIONS: Record<string, (value: unknown) => unknown> = {
     integer: numberOf,
     number: numberOf,
     boolean: (value) => BOOLEANS.get(value),
-    array: (value) => (Array.isArray(value) ? undefined : [value]),
+    array: (value) => [value],
 };
 
 function numberOf(value: unknown): unknown {
