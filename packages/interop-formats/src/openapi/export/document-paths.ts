@@ -2,17 +2,15 @@ import {
     type InteropDocument,
     type InteropHttpOperation,
     type InteropOperation,
-    type InteropParameter,
-    type InteropParameterPlace,
     type InteropRequestBody,
     parsedSchema,
 } from '@mandor/interop-core';
-import { decodedEscapes, readQueryText } from '@mandor/schema';
 
 import { HTTP_METHODS } from '../http-methods.js';
+import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
-import { exampleValue, typedExample } from './example-value.js';
+import { exampleValue } from './example-value.js';
 import { asWritten, type Hoisted } from './schema-components.js';
 
 /**
@@ -80,6 +78,7 @@ function operationOf(
     http: InteropHttpOperation,
     hoisted: Hoisted,
 ): Record<string, unknown> {
+    const parameters = parametersOfDocument(http.parameters, hoisted);
     const responses = responsesOf(http.responses, hoisted);
 
     return {
@@ -87,9 +86,7 @@ function operationOf(
         ...(http.summary === undefined ? {} : { summary: http.summary }),
         ...(http.description === undefined ? {} : { description: http.description }),
         ...(http.tags.length === 0 ? {} : { tags: [...http.tags] }),
-        ...(http.parameters.length === 0
-            ? {}
-            : { parameters: http.parameters.map((each) => parameterOf(each, hoisted)) }),
+        ...(parameters.length === 0 ? {} : { parameters }),
         ...(http.requestBody === undefined
             ? {}
             : { requestBody: requestBodyOf(http.requestBody, hoisted) }),
@@ -99,36 +96,6 @@ function operationOf(
             : { security: http.security.map((name) => ({ [name]: [] })) }),
         ...(http.servers === undefined ? {} : { servers: serversOfDocument(http.servers) }),
     };
-}
-
-/** A row of the url is written as it is sent; the document says the value the server reads. */
-const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: string) => string>>> = {
-    query: readQueryText,
-    path: decodedEscapes,
-};
-
-/** The parameter as the document writes it: required when it says so, the example when the read would not find it again. */
-function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<string, unknown> {
-    const schema = parsedSchema(parameter.schema);
-    const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
-    const example =
-        value !== '' || carriesDefault(schema) ? typedExample(value, schema) : undefined;
-
-    return {
-        name: parameter.name,
-        in: parameter.in,
-        ...(parameter.required ? { required: true } : {}),
-        ...(parameter.description === undefined ? {} : { description: parameter.description }),
-        schema: schema === undefined ? {} : hoisted(schema),
-        ...(example === undefined ? {} : { example }),
-    };
-}
-
-/** A parameter without an example falls to the default the schema names, or to its own example. */
-function carriesDefault(schema: Record<string, unknown> | undefined): boolean {
-    return (
-        schema !== undefined && (schema['default'] !== undefined || schema['example'] !== undefined)
-    );
 }
 
 /** The body as the content of one media type: the schema it promises, and the example it sends. */

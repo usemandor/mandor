@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** What a table row says beyond its key and value; one that does not read says nothing. */
 export const lineSchema = z
     .object({
+        key: z.string().default('').catch(''),
+        value: z.string().default('').catch(''),
         enabled: z.boolean().default(true).catch(true),
         description: z.string().default('').catch(''),
         meta: z.unknown().optional(),
@@ -10,7 +12,7 @@ export const lineSchema = z
         schema: z.string().default('').catch(''),
         kind: z.string().optional().catch(undefined),
     })
-    .catch({ enabled: true, description: '', schema: '' });
+    .catch({ key: '', value: '', enabled: true, description: '', schema: '' });
 
 const linesSchema = z.array(lineSchema).default([]).catch([]);
 

@@ -2,6 +2,7 @@ import type { SendableBody, HttpSend } from '@mandor/schema';
 
 import { chooseByKey, type KeyHandlers } from '../choose/choose-by-key.js';
 import type { InteropRequestBody } from '../ir/interop-document.js';
+import { sentContentType } from './sent-content-type.js';
 import { isJsonOnlyOnceResolved } from './text-until-resolved.js';
 
 /** What a body type says of itself: its content type and sample, and whether the schema travels. */
@@ -28,8 +29,8 @@ const BODIES: KeyHandlers<'type', SendableBody, Sample | undefined> = {
 };
 
 /**
- * What the body of a request says, as the content of the document speaks it: one content type
- * per shape the request keeps, the sample as text, and the schema the body promises when the
+ * What the body of a request says, as the content of the document speaks it: the content type it
+ * is sent under, the sample as text, and the schema the body promises when the
  * document gave one. The request never says the body is required, so the document does not
  * either.
  */
@@ -43,7 +44,9 @@ export function requestBodyOf(request: HttpSend): InteropRequestBody | undefined
 
     const schema = sample.withSchema === true ? schemaOf(request.bodySchema) : undefined;
 
-    return { contentType: sample.contentType, value: sample.value, schema, required: false };
+    const contentType = sentContentType(request, sample.contentType);
+
+    return { contentType, value: sample.value, schema, required: false };
 }
 
 /**

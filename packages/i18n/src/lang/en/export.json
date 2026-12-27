@@ -42,6 +42,7 @@
         "headersCopied": "{{format}} copies these headers to each request",
         "headersInEachOperation": "{{format}} writes these headers in each operation",
         "headersMovedDown": "{{format}} moves these headers down to the first level",
+        "headersNotParameters": "{{format}} writes no Accept or Authorization parameter, and of Content-Type only the type of the body: the rest of these headers does not leave",
         "itemUnreadable": "The app cannot open this item as it is saved, so {{format}} does not take it",
         "lineDetailsDropped": "{{format}} does not keep the type or whether the rows of this request are required",
         "messageDetailsDropped": "{{format}} keeps only the title of a message and what it sends: the rest does not leave",

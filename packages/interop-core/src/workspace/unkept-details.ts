@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { isUnreadableSchema } from '../format/parsed-schema.js';
 import type { OutlineLoss } from './outline-kind.js';
+import { holdsUnsaidHeader } from './unkept-headers.js';
 import { EXAMPLE_HOLDS, exampleSchema } from './unkept-examples.js';
 import { type Line, type Parts, partsSchema, text } from './unkept-rows.js';
 
@@ -30,6 +31,7 @@ const REQUEST_DETAILS = [
     'exampleTypeUnsaid',
     'formFieldDetails',
     'graphqlSchema',
+    'headerNotParameter',
     'lineDescription',
     'lineMeta',
     'lineRequired',
@@ -102,6 +104,7 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     ...EXAMPLE_HOLDS,
     formFieldDetails: (held) => held.body.fields.some(hasFieldDetails),
     graphqlSchema: (held) => held.schema !== '',
+    headerNotParameter: holdsUnsaidHeader,
     lineDescription: (held) => someLine(held, ({ description }) => description !== ''),
     lineMeta: (held) => someLine(held, ({ meta }) => meta !== undefined),
     lineRequired: (held) => someLine(held, ({ required }) => required !== undefined),
