@@ -29,6 +29,7 @@ const REQUEST_DETAILS = [
     'exampleDescription',
     'exampleExtras',
     'exampleSettings',
+    'exampleTransmission',
     'exampleTypeHeader',
     'exampleTypeUnsaid',
     'formFieldUnsaid',

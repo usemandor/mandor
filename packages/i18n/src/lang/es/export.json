@@ -45,6 +45,7 @@
         "headersInEachOperation": "{{format}} escribe estos headers en cada operación",
         "headersMovedDown": "{{format}} baja estos headers al primer nivel",
         "headersNotParameters": "{{format}} no escribe Accept ni Authorization como parámetros, y de Content-Type solo el tipo del body: lo demás de estos headers no sale",
+        "headersOfTransmission": "{{format}} no escribe en las respuestas los headers que solo cuentan de una transmisión (Date, Connection, Content-Length y similares): los ejemplos guardados los conservan",
         "itemUnreadable": "La app no puede abrir este item tal como está guardado: {{format}} no lo lleva",
         "lineDetailsDropped": "{{format}} no guarda el tipo ni si se piden las filas de este request",
         "messageDetailsDropped": "{{format}} guarda de un mensaje su título y lo que envía: el resto no sale",

@@ -75,3 +75,33 @@ describe('what a collection says of itself', () => {
         });
     });
 });
+
+describe('a saved answer under a name the app gave it', () => {
+    it('is described by its status, never by that name', () => {
+        const example = { name: 'Nuevo ejemplo', status: '201', contentType: '', body: 'ok' };
+        const item: CollectionItem = {
+            ...REQUEST,
+            body: { ...REQUEST.body, examples: [example] },
+        };
+        const [file] = documentsOf({
+            name: 'Tienda',
+            connections: [],
+            environments: [],
+            globals: [],
+            docs: [],
+            givenExampleNames: ['New example', 'Nuevo ejemplo'],
+            collections: [
+                {
+                    name: 'Tienda',
+                    settings: { variables: [], headers: [] },
+                    folders: [],
+                    items: [item],
+                },
+            ],
+        });
+
+        expect(file?.document).toMatchObject({
+            paths: { '/pets': { get: { responses: { '201': { description: 'Created' } } } } },
+        });
+    });
+});

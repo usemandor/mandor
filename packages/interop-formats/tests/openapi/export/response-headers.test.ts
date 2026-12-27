@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { recordAt } from '../../../src/openapi/document/node-access.js';
 import { headersOfResponse } from '../../../src/openapi/export/response-headers.js';
 import { documentAnswering, exampleOf, responsesIn, roundTripped } from '../support/answered.js';
 import { errorsOf } from '../support/strictly-valid.js';
@@ -195,5 +196,35 @@ describe('the headers of an example in an OpenAPI document', () => {
             ['X-Rate', '5'],
             ['X-Unshown', ''],
         ]);
+    });
+});
+
+describe('the headers of one transmission', () => {
+    it('are no headers of the response, however they are written', async () => {
+        const document = documentAnswering(
+            exampleOf({
+                headers: [
+                    ['Date', 'Sat, 26 Dec 2026 10:00:00 GMT'],
+                    ['connection', 'keep-alive'],
+                    ['Keep-Alive', 'timeout=5'],
+                    ['Transfer-Encoding', 'chunked'],
+                    ['CONTENT-LENGTH', '8'],
+                    ['Content-Encoding', 'gzip'],
+                    ['ETag', 'W/"1"'],
+                ],
+            }),
+        );
+
+        expect(responsesIn(document)).toMatchObject({ '200': { headers: { ETag: {} } } });
+        expect(Object.keys(recordAt(recordAt(responsesIn(document), '200'), 'headers'))).toEqual([
+            'ETag',
+        ]);
+        await expect(errorsOf(document)).resolves.toEqual([]);
+    });
+
+    it('leave the response without headers when it has no other', () => {
+        const document = documentAnswering(exampleOf({ headers: [['Date', 'now']] }));
+
+        expect(recordAt(responsesIn(document), '200')).not.toHaveProperty('headers');
     });
 });

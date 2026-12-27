@@ -1,10 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { InteropDocument } from '@mandor/interop-core';
+import { GIVEN_EXAMPLE_NAMES } from '@mandor/i18n/given-names';
+import type { InteropDocument, InteropFormat, WorkspaceData } from '@mandor/interop-core';
 import { CHANNELS } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { fixtureFormat } from '../interop/fixture-format.js';
 import { idsOf, openBench, writeOf, type ExportBench } from './export-bench.js';
 
 let bench: ExportBench;
@@ -87,5 +89,32 @@ describe('writing what was chosen', () => {
         const answer = await writeOf(bench, await idsOf(bench, 'connection'));
 
         expect(answer).toMatchObject({ ok: false, error: { code: 'fs-write' } });
+    });
+});
+
+describe('what the format is handed to write', () => {
+    it('names the names the app gives a saved answer on its own', async () => {
+        const handed: WorkspaceData[] = [];
+        const listening: InteropFormat = {
+            ...fixtureFormat,
+            load: async () => {
+                const codec = await fixtureFormat.load();
+
+                return {
+                    ...codec,
+                    documentsOf: (data) => {
+                        handed.push(data);
+
+                        return codec.documentsOf(data);
+                    },
+                };
+            },
+        };
+
+        await bench.stop();
+        bench = await openBench([listening]);
+        await writeOf(bench, await idsOf(bench, 'connection'));
+
+        expect(handed.map((data) => data.givenExampleNames)).toEqual([GIVEN_EXAMPLE_NAMES]);
     });
 });

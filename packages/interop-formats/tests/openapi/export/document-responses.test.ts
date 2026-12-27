@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { responsesOf } from '../../../src/openapi/export/document-responses.js';
+import { asWritten } from '../../../src/openapi/export/schema-components.js';
+import { exampleOf } from '../support/answered.js';
 
 const CREATED = {
     name: '201',
@@ -146,5 +148,31 @@ describe('the key of a response in the document', () => {
         const same = { ...UNSAID, name: 'Ok', status: '200' };
 
         expect(labelsOf(responsesOf([same, same]), '200')).toEqual(['Ok', 'Ok 2']);
+    });
+});
+
+describe('the names the app gives an example', () => {
+    const GIVEN = ['New example', 'Nuevo ejemplo'];
+
+    it.each(['New example', 'Nuevo ejemplo', 'Nuevo ejemplo (2)'])(
+        'is never what a response says of itself: %s',
+        (name) => {
+            const answers = [exampleOf({ name, status: '404' })];
+
+            expect(responsesOf(answers, asWritten, GIVEN)).toMatchObject({
+                '404': { description: 'Not Found' },
+            });
+        },
+    );
+
+    it('leaves the phrase when only some answers of a code were named', () => {
+        const answers = [
+            exampleOf({ name: 'New example' }),
+            exampleOf({ name: 'Every pet', body: '[]' }),
+        ];
+
+        expect(responsesOf(answers, asWritten, GIVEN)).toMatchObject({
+            '200': { description: 'OK' },
+        });
     });
 });

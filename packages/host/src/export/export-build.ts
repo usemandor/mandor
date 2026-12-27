@@ -1,3 +1,4 @@
+import { GIVEN_EXAMPLE_NAMES } from '@mandor/i18n/given-names';
 import { selectWorkspaceData, type InteropCodec, type InteropFormat } from '@mandor/interop-core';
 import { exportWriteRequestSchema } from '@mandor/ipc';
 import { FormatError } from '@mandor/schema';
@@ -50,7 +51,10 @@ export function documentBuilder({ formats, keptSecrets, reads }: ExportBuildDeps
                 variables === undefined
                     ? cut
                     : await valuesWritten({ root, workspaceId, data }, cut);
-            const files = codec.documentsOf(written);
+            const files = codec.documentsOf({
+                ...written,
+                givenExampleNames: GIVEN_EXAMPLE_NAMES,
+            });
             const [first, ...rest] = files;
 
             if (first === undefined) {

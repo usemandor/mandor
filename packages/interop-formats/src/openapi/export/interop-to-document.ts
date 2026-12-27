@@ -23,12 +23,18 @@ const NEWEST_VERSION = '3.2.0';
  * What the workspace never held is not invented: the sections it cannot name are simply not
  * written, and the paths are there even when they hold nothing — the one section 3.1 asks for.
  */
-export function irToDocument(ir: InteropDocument): Record<string, unknown> {
+export function irToDocument(
+    ir: InteropDocument,
+    givenNames?: readonly string[],
+): Record<string, unknown> {
     const security = securityOfDocument(ir);
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);
     const hoist = schemaComponents();
-    const { paths, schemas } = sharedModels(pathsOfDocument(ir, hoist.hoisted), hoist.components());
+    const { paths, schemas } = sharedModels(
+        pathsOfDocument(ir, hoist.hoisted, givenNames),
+        hoist.components(),
+    );
     const components = {
         ...emptyAside(schemas, 'schemas'),
         ...(security.securitySchemes !== undefined && {

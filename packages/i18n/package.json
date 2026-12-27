@@ -6,7 +6,8 @@
     "sideEffects": false,
     "exports": {
         ".": "./src/index.ts",
-        "./export-words": "./src/lang/en/export.json"
+        "./export-words": "./src/lang/en/export.json",
+        "./given-names": "./src/given-names.ts"
     },
     "scripts": {
         "i18n": "node tools/build-resources.mjs",

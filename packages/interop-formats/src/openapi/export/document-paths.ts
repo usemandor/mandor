@@ -24,6 +24,7 @@ import { asWritten, type Hoisted } from './schema-components.js';
 export function pathsOfDocument(
     ir: InteropDocument,
     hoisted: Hoisted = asWritten,
+    givenNames?: readonly string[],
 ): Record<string, Record<string, unknown>> {
     const paths: Record<string, Record<string, unknown>> = {};
     const taken = new Map<string, Set<string>>();
@@ -49,7 +50,7 @@ export function pathsOfDocument(
         const item = (paths[http.path] ??= itemOf(ir, http.path));
 
         item[method] = {
-            ...operationOf(operation, http, hoisted),
+            ...operationOf(operation, http, { hoisted, givenNames }),
             operationId: idOf(operation.extras, method, http.path),
         };
     }
@@ -64,14 +65,17 @@ function itemOf(ir: InteropDocument, path: string): Record<string, unknown> {
     return channel?.description === undefined ? {} : { description: channel.description };
 }
 
+/** What the operations of one document are written with. */
+type Writing = { hoisted: Hoisted; givenNames: readonly string[] | undefined };
+
 /** The operation as the document writes it: the loose keys first, the known ones over them. */
 function operationOf(
     operation: InteropOperation,
     http: InteropHttpOperation,
-    hoisted: Hoisted,
+    { hoisted, givenNames }: Writing,
 ): Record<string, unknown> {
     const parameters = parametersOfDocument(http.parameters, http.path, hoisted);
-    const responses = responsesOf(http.responses, hoisted);
+    const responses = responsesOf(http.responses, hoisted, givenNames);
 
     return {
         ...operation.extras,

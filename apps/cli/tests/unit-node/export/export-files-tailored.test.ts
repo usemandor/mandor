@@ -181,3 +181,23 @@ describe('a secret in a tailored export', () => {
         expect(chat).not.toContain(SECRET);
     });
 });
+
+describe('a saved answer under the name the app gave it', () => {
+    it('is described by its status in the OpenAPI, in either language', async () => {
+        const answer = { contentType: '', body: 'ok' };
+
+        await fixture.request('orders/named', {
+            name: 'Named',
+            url: '{{baseUrl}}/named',
+            examples: [
+                { ...answer, name: 'New example', status: '201' },
+                { ...answer, name: 'Nuevo ejemplo (2)', status: '404' },
+            ],
+        });
+
+        const text = await textOf('Payments/Orders', 'openapi');
+
+        expect(text).toContain('description: Created');
+        expect(text).toContain('description: Not Found');
+    });
+});

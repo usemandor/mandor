@@ -80,6 +80,7 @@ export { textFault } from './document/text-fault.js';
 export type { TextFault } from './document/text-fault.js';
 export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';
+export { isTransmissionHeader } from './format/transmission-headers.js';
 export { cookieOfSetCookie, saysCookie, setCookieOf } from './format/set-cookie.js';
 export { documentJsonOf } from './format/document-json.js';
 export { documentYamlOf } from './format/document-yaml.js';

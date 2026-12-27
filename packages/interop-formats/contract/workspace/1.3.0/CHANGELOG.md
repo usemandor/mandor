@@ -9,7 +9,9 @@ The same file as 1.2.0, version 1. A minor: it adds optional keys and takes noth
   body the request sends is required.
 - A row of query, headers, path params or fields may carry `explode`: it is one item of a list
   sent by repeating its name, even when it is the only one.
-- A reader of 1.2.0 refuses a file that holds any of these keys: it does not know them.
+- A request of HTTP or GraphQL may carry `summary` and `operationId`, what an API document says
+  of the operation it is. A file could already hold them: now they are declared, and are text.
+- A reader of 1.2.0 accepts a file that holds any of these keys and pays it no attention.
 
 ## What it covers
 

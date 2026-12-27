@@ -11,11 +11,13 @@ const CODE_RANGE = /^[1-5]xx$/iu;
 
 /**
  * The responses by status: the headers its answers carry and their bodies by media type, the
- * answer the status names alone as its example and the named ones as a map.
+ * answer the status names alone as its example and the named ones as a map. `givenNames` are
+ * those the app gives an answer on its own.
  */
 export function responsesOf(
     responses: readonly InteropResponseExample[],
     hoisted: Hoisted = asWritten,
+    givenNames: readonly string[] = [],
 ): Record<string, unknown> | undefined {
     const byKey = new Map<string, InteropResponseExample[]>();
 
@@ -30,21 +32,21 @@ export function responsesOf(
     }
 
     return Object.fromEntries(
-        [...byKey].map(([key, group]) => [key, responseOf(key, group, hoisted)]),
+        [...byKey].map(([key, group]) => [key, responseOf(key, group, { hoisted, givenNames })]),
     );
 }
 
 function responseOf(
     key: string,
     group: readonly InteropResponseExample[],
-    hoisted: Hoisted,
+    { hoisted, givenNames }: { hoisted: Hoisted; givenNames: readonly string[] },
 ): Record<string, unknown> {
     const labelled = labelledOf(key, group);
     const headers = headersOfResponse(labelled);
     const content = contentOf({ key, hoisted, told: toldBy(group) }, labelled);
 
     return {
-        description: descriptionOf(key, group),
+        description: descriptionOf(key, group, givenNames),
         ...(headers !== undefined && { headers }),
         ...(content !== undefined && { content }),
     };
@@ -55,32 +57,42 @@ function responseOf(
  * else what its only answer says, else the names somebody gave its answers, else the phrase of
  * the status.
  */
-function descriptionOf(key: string, group: readonly InteropResponseExample[]): string {
+function descriptionOf(
+    key: string,
+    group: readonly InteropResponseExample[],
+    givenNames: readonly string[],
+): string {
     const written = firstText(...group.map((response) => response.responseDescription));
     const [first, ...others] = group;
     const alone = others.length === 0 ? firstText(first?.description) : undefined;
 
-    return written ?? alone ?? answersNamed(key, group) ?? phraseOfStatus(key);
+    return written ?? alone ?? answersNamed(key, group, givenNames) ?? phraseOfStatus(key);
 }
 
 /**
- * A name nobody wrote: none, the status, or the one the app gives an answer it keeps, the status
- * with its phrase, numbered when another already has it.
+ * A name nobody wrote: none, the status, or one the app gives on its own — to an answer it keeps,
+ * the status with its phrase; to a new example, one of `givenNames` — numbered when another
+ * already has it.
  */
-function isGivenName(name: string, key: string, status: string): boolean {
+function isGivenName(
+    name: string,
+    { key, status }: { key: string; status: string },
+    givenNames: readonly string[],
+): boolean {
     const bare = name.replace(/ \(\d+\)$/u, '');
     const given = ['', key, status, UNSAID_KEY, `${status} ${phraseOfStatus(key)}`];
 
-    return given.includes(bare);
+    return given.includes(bare) || givenNames.includes(bare);
 }
 
 /** The names of the answers of a status, each once; none unless somebody named every one. */
 export function answersNamed(
     key: string,
     group: readonly InteropResponseExample[],
+    givenNames: readonly string[] = [],
 ): string | undefined {
     const names = group.flatMap(({ name, status }) =>
-        isGivenName(name, key, status) ? [] : [name],
+        isGivenName(name, { key, status }, givenNames) ? [] : [name],
     );
 
     return names.length === group.length ? [...new Set(names)].join('; ') : undefined;
