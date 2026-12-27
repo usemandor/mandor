@@ -12,6 +12,9 @@ export type ParameterList = {
 };
 
 /** The name two rows of a place are one by, where it is not the one written. */
+/** Rows of one name: at least the one that names them. */
+export type Rows = readonly [InteropParameter, ...InteropParameter[]];
+
 const SAME_NAME: Readonly<Partial<Record<InteropParameterPlace, (name: string) => string>>> = {
     header: (name) => name.toLowerCase(),
 };
@@ -23,20 +26,22 @@ const LISTED: ReadonlySet<InteropParameterPlace> = new Set(['query', 'header']);
  * The rows of one name in one place, which a document says as one parameter. Of those, the ones
  * that are sent; all of them when none is, an optional somebody documented.
  */
-export function sameNamed(parameters: readonly InteropParameter[]): InteropParameter[][] {
-    const groups = new Map<string, InteropParameter[]>();
+export function sameNamed(parameters: readonly InteropParameter[]): Rows[] {
+    const groups = new Map<string, Rows>();
 
     for (const each of parameters) {
         const name = SAME_NAME[each.in]?.(each.name) ?? each.name;
         const key = JSON.stringify([each.in, name]);
 
-        groups.set(key, [...(groups.get(key) ?? []), each]);
+        const rows = groups.get(key);
+
+        groups.set(key, rows === undefined ? [each] : [...rows, each]);
     }
 
     return [...groups.values()].map((rows) => {
-        const on = rows.filter(({ enabled }) => enabled !== false);
+        const [first, ...others] = rows.filter(({ enabled }) => enabled !== false);
 
-        return on.length === 0 ? rows : on;
+        return first === undefined ? rows : [first, ...others];
     });
 }
 

@@ -8,7 +8,7 @@ import { decodedEscapes, readQueryText } from '@mandor/schema';
 
 import { asRecord } from '../document/node-access.js';
 import { typedExample } from './example-value.js';
-import { listOfRows, type ParameterList, sameNamed } from './parameter-lists.js';
+import { listOfRows, type ParameterList, type Rows, sameNamed } from './parameter-lists.js';
 import type { Hoisted } from './schema-components.js';
 
 /** The headers OpenAPI says with its body, its responses and its security, never as a parameter. */
@@ -41,18 +41,12 @@ export function parametersOfDocument(
     path: string,
     hoisted: Hoisted,
 ): Record<string, unknown>[] {
-    return sameNamed(declaredFor(parameters, path)).flatMap((rows) => {
-        const [first] = rows;
-
-        if (first === undefined) {
-            return [];
-        }
-
+    return sameNamed(declaredFor(parameters, path)).map((rows) => {
         const list = listOfRows(rows);
 
-        return [
-            list === undefined ? parameterOf(first, hoisted) : listParameterOf(rows, list, hoisted),
-        ];
+        return list === undefined
+            ? parameterOf(rows[0], hoisted)
+            : listParameterOf(rows, list, hoisted);
     });
 }
 
@@ -75,12 +69,12 @@ function asText(name: string): InteropParameter {
 }
 
 /** What a parameter says of itself before its schema. */
-function headOf(rows: readonly InteropParameter[]): Record<string, unknown> {
+function headOf(rows: Rows): Record<string, unknown> {
     const description = rows.find((row) => row.description !== undefined)?.description;
 
     return {
-        name: rows[0]?.name,
-        in: rows[0]?.in,
+        name: rows[0].name,
+        in: rows[0].in,
         ...(rows.some((row) => row.required) ? { required: true } : {}),
         ...(description === undefined ? {} : { description }),
     };
@@ -88,11 +82,11 @@ function headOf(rows: readonly InteropParameter[]): Record<string, unknown> {
 
 /** A list, which the query says whether it repeats its name for; a header always joins it. */
 function listParameterOf(
-    rows: readonly InteropParameter[],
+    rows: Rows,
     { schema, values, explode }: ParameterList,
     hoisted: Hoisted,
 ): Record<string, unknown> {
-    const place = rows[0]?.in ?? 'query';
+    const place = rows[0].in;
     const items = asRecord(schema['items']);
     const read = DOCUMENT_TEXT[place];
     const typed = values.map((value) => typedExample(read?.(value) ?? value, items));

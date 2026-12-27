@@ -32,6 +32,17 @@ function shared(schemas: unknown[], components: Record<string, unknown> = {}) {
 }
 
 describe('a model written in several places', () => {
+    it('keeps a component that is only true beside the models', () => {
+        expect(shared([ORDER, ORDER], { Any: true }).schemas).toEqual({ Any: true, Order: ORDER });
+    });
+
+    it('passes over a schema that is only true or false', () => {
+        expect(shared([true, ORDER, ORDER])).toEqual({
+            paths: pathsOf(true, REF, REF),
+            schemas: { Order: ORDER },
+        });
+    });
+
     it('goes once to the components, named by its title, whatever the order of its keys', () => {
         const same = { properties: { id: TEXT }, type: 'object', title: 'Order' };
         const inList = { type: 'array', items: ORDER };

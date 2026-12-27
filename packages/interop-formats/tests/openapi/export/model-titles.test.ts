@@ -16,6 +16,10 @@ describe('the title of a model', () => {
         expect(modelTitle({ title: 'Status', enum: [] }, 'status')).toBe('Status');
     });
 
+    it('finds no address in what is not a schema', () => {
+        expect(hasAddress('text')).toBe(false);
+    });
+
     it('names a component with the letters, figures and marks it may hold', () => {
         expect(titleName('Línea de pedido / v2.1')).toBe('Linea_de_pedido_v2.1');
     });

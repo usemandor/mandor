@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { exampleValue } from '../../../src/openapi/export/example-value.js';
+import { bodyExample, exampleValue } from '../../../src/openapi/export/example-value.js';
 
 describe('the value an example travels as, read the other way', () => {
     it.each([['application/json'], ['application/x-www-form-urlencoded'], ['multipart/form-data']])(
@@ -43,4 +43,22 @@ describe('the value an example travels as, read the other way', () => {
             }
         },
     );
+});
+
+describe('the example of a form', () => {
+    it('keeps what a JSON example already types, and reads each text as its field asks', () => {
+        const body = {
+            value: '{"count":"2","sent":true,"tags":["1","2"]}',
+            contentType: 'multipart/form-data',
+        };
+        const schema = {
+            properties: {
+                count: { type: 'integer' },
+                sent: { type: 'boolean' },
+                tags: { type: 'array', items: { type: 'integer' } },
+            },
+        };
+
+        expect(bodyExample(body, schema)).toEqual({ count: 2, sent: true, tags: [1, 2] });
+    });
 });

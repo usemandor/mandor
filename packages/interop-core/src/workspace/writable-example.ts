@@ -76,7 +76,7 @@ function takesOwn(value: unknown, schema: Record<string, unknown>, walk: Walk): 
 
     return (
         allows(schema, 'object') &&
-        Object.entries(isRecord(value) ? value : {}).every(([key, item]) =>
+        Object.entries(value as object).every(([key, item]) =>
             takes(item, properties[key] ?? schema['additionalProperties'], walk),
         )
     );

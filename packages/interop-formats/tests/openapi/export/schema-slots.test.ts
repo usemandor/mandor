@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { mapSchemaSlots } from '../../../src/openapi/export/schema-slots.js';
 
 describe('the schemas the operations of a document show', () => {
+    it('leaves a response that is no object as it is', () => {
+        const paths = { '/a': { get: { responses: { '200': 'x' } } } };
+
+        expect(mapSchemaSlots(paths, () => 'other')).toEqual(paths);
+    });
+
     it('are those of parameters, bodies, answers and headers, each told its name', () => {
         const paths = {
             '/a': {

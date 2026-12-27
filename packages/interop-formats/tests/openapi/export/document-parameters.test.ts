@@ -23,6 +23,22 @@ describe('the parameters of a document', () => {
         expect(written.map((each) => each['in'])).toEqual(['query']);
     });
 
+    it('give a list with nothing typed no example, one of the query or of a header', () => {
+        const written = parametersOfDocument(
+            [
+                named('tag', 'query'),
+                named('tag', 'query'),
+                named('X-Tag', 'header'),
+                named('x-tag', 'header'),
+            ],
+            '/a',
+            asWritten,
+        );
+
+        expect(written).toHaveLength(2);
+        expect(written.every((each) => !('example' in each))).toBe(true);
+    });
+
     it('say a name of the path once, however often the path and the rows name it', () => {
         const written = parametersOfDocument(
             [named('id', 'path'), named('id', 'path')],

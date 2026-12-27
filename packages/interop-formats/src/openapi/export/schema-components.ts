@@ -42,7 +42,7 @@ export function schemaComponents(): SchemaComponents {
         }
 
         const names = namesOf(definitions, registry.signatures);
-        const address = (owner: Definition) => COMPONENTS + (names.get(owner) ?? owner.name);
+        const address = (owner: Definition) => `${COMPONENTS}${String(names.get(owner))}`;
         const written = (node: Schema) =>
             withReferences(node, (reference) => renamed(definitions, reference, address));
 

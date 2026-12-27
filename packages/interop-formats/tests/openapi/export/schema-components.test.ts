@@ -161,6 +161,40 @@ describe('the references a schema cannot take to components as they are', () => 
         await expect(errorsOf(document)).resolves.toEqual([]);
     });
 
+    it('leaves a reference that is none of its definitions as it was written', () => {
+        const hoist = schemaComponents();
+        const away = { $ref: 'other.json#/Role' };
+
+        expect(hoist.hoisted({ items: away, $defs: { Role: ROLE } })).toEqual({ items: away });
+    });
+
+    it('moves a definition that is only true, and one that names what is elsewhere', () => {
+        const hoist = schemaComponents();
+        const schema = hoist.hoisted({
+            properties: {
+                open: { $ref: '#/$defs/Any', tags: true },
+                away: { $ref: '#/$defs/Away' },
+            },
+            $defs: { Any: true, Away: { $ref: 'other.json#/Role' } },
+        });
+
+        expect(schema).toMatchObject({
+            properties: {
+                open: { $ref: '#/components/schemas/Any' },
+                away: { $ref: '#/components/schemas/Away' },
+            },
+        });
+        expect(hoist.components()).toEqual({ Any: true, Away: { $ref: 'other.json#/Role' } });
+    });
+
+    it('names Schema the definition a reference asks for without saying its name', () => {
+        const hoist = schemaComponents();
+        const schema = hoist.hoisted({ items: { $ref: '#/$defs' }, $defs: { Role: ROLE } });
+
+        expect(schema).toEqual({ items: { $ref: '#/components/schemas/Schema' } });
+        expect(hoist.components()).toEqual({ Role: ROLE, Schema: {} });
+    });
+
     it('keeps a pointer into a definition, and one into the schema beside them', () => {
         const hoist = schemaComponents();
         const schema = hoist.hoisted({
