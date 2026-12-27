@@ -107,6 +107,7 @@ async function main(): Promise<void> {
         appData: appDataDir({ platform: process.platform, env: process.env, home: homedir() }),
         startChain: (options) => startScriptWorker(slots, options),
         stdin: () => stdinText(controller.signal),
+        stdinStream: () => process.stdin,
         mcpWire: () => new StdioServerTransport(),
         version: manifest.version,
     });

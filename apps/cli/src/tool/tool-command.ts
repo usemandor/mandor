@@ -1,24 +1,18 @@
 import { everyTurnOver } from '@mandor/store-fs';
-import { z } from 'zod';
 
 import type { CliIo } from '../cli/cli-io.js';
 import { EXIT_CODE } from '../cli/exit-code.js';
-import { UsageError } from '../cli/usage-error.js';
 import type { McpContext } from '../mcp/mcp-context.js';
 import { hasOrigin } from '../repos/known-repos.js';
-import { namedTool, toolCatalog, type ListedTool } from './tool-catalog.js';
+import { exitCodeOf } from './exit-code-of.js';
+import { toolBatch } from './tool-batch.js';
+import { namedTool, runnableTool, toolCatalog, type ListedTool } from './tool-catalog.js';
 import { toolHelp } from './tool-help.js';
 import { toolInput } from './tool-input.js';
 import { toolList } from './tool-list.js';
 import { type ToolOptions, toolOptions } from './tool-options.js';
 import { startToolSession, type ToolAnswer } from './tool-session.js';
 import { TOOL_USAGE } from './tool-usage.js';
-
-/** How the server of the SDK opens the refusal of an input its schema does not take. */
-const INVALID_INPUT = 'Input validation error';
-
-/** A run that answers this did not go well, however well the tool did its part. */
-const RED = z.object({ passed: z.literal(false) });
 
 /** What is written for a tool named without running it, or for none. */
 function described(io: CliIo, options: ToolOptions, tools: readonly ListedTool[]): number {
@@ -42,26 +36,26 @@ function described(io: CliIo, options: ToolOptions, tools: readonly ListedTool[]
 }
 
 /** Why a tool did not do it, on stderr, and the code that says of what kind the reason is. */
-function refusal(io: CliIo, options: ToolOptions, { text }: ToolAnswer): number {
-    const unmet = text.startsWith(INVALID_INPUT);
+function refusal(io: CliIo, options: ToolOptions, answer: ToolAnswer): number {
+    const code = exitCodeOf(answer);
     const unwritten =
-        unmet && options.input.kind === 'none'
+        code === EXIT_CODE.usage && options.input.kind === 'none'
             ? '\nNo JSON was handed: write it as an argument, with --input <file>, or "-" to read stdin.'
             : '';
 
-    io.err.write(`${io.err.paint('red', 'error')}: ${text}${unwritten}\n`);
+    io.err.write(`${io.err.paint('red', 'error')}: ${answer.text}${unwritten}\n`);
 
-    return unmet ? EXIT_CODE.usage : EXIT_CODE.refused;
+    return code;
 }
 
 /** The answer on stdout, indented for a person, and whether what it tells of passed. */
-function answered(io: CliIo, options: ToolOptions, { text }: ToolAnswer): number {
-    const value: unknown = JSON.parse(text);
+function answered(io: CliIo, options: ToolOptions, answer: ToolAnswer): number {
     const indented = io.out.live && !options.json;
+    const told = indented ? JSON.stringify(JSON.parse(answer.text), null, 2) : answer.text;
 
-    io.out.write(`${indented ? JSON.stringify(value, null, 2) : text}\n`);
+    io.out.write(`${told}\n`);
 
-    return RED.safeParse(value).success ? EXIT_CODE.failed : EXIT_CODE.passed;
+    return exitCodeOf(answer);
 }
 
 /** What a tool cut by Ctrl+C still had to tell, when it answered; the run ends as cut. */
@@ -95,20 +89,6 @@ async function called(context: McpContext, options: ToolOptions, name: string): 
 }
 
 /**
- * A tool the command as written cannot run is told apart from one that is not there: the first
- * is told the flag it needs.
- */
-function runnable(tools: readonly ListedTool[], name: string): string {
-    const { requires } = namedTool(tools, name);
-
-    if (requires !== null) {
-        throw new UsageError(`${name} needs ${requires}: add it to this command.`);
-    }
-
-    return name;
-}
-
-/**
  * `mandor tool`: any tool of `mandor mcp`, run once from the command line. The server is the
  * same one, started with the same flags over the same repos, so a tool it gains is here too.
  */
@@ -126,9 +106,13 @@ export async function toolCommand(io: CliIo, args: readonly string[]): Promise<n
     await hasOrigin({ appData: io.appData, apps: ['request', 'realtime'], repos, origin });
     const tools = await toolCatalog(context);
 
+    if (options.batch !== null && !help) {
+        return toolBatch(context, options.batch, tools);
+    }
+
     if (name === null || help) {
         return described(io, options, tools);
     }
 
-    return called(context, options, runnable(tools, name));
+    return called(context, options, runnableTool(tools, name));
 }

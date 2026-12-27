@@ -9,6 +9,8 @@ const OPTIONS = {
     ...SERVER_OPTIONS,
     input: { type: 'string' },
     json: { type: 'boolean' },
+    batch: { type: 'string' },
+    'stop-on-error': { type: 'boolean' },
 } as const;
 
 /** Where the JSON a tool takes is: written here, in a file, on stdin or nowhere. */
@@ -18,11 +20,15 @@ export type InputSource = {
     value: string;
 };
 
+/** Calls written one a line: the file that holds them, or `-` for stdin. */
+export type BatchAsk = { source: string; stopOnError: boolean };
+
 /** What `mandor tool` was asked: which tool, with what, and how the server it runs in starts. */
 export type ToolOptions = McpOptions & {
     name: string | null;
     input: InputSource;
     json: boolean;
+    batch: BatchAsk | null;
 };
 
 /** `-` is stdin wherever a path or the JSON may stand. */
@@ -46,6 +52,25 @@ function sourceOf(written: string | undefined, file: string | null): InputSource
     return { kind: 'none', value: '' };
 }
 
+/** A batch names each tool and its JSON in its lines: the command names none. */
+function batchOf(source: string | null, stopOnError: boolean, named: boolean): BatchAsk | null {
+    if (source === null) {
+        if (stopOnError) {
+            throw new UsageError('--stop-on-error goes only with --batch.');
+        }
+
+        return null;
+    }
+
+    if (named) {
+        throw new UsageError(
+            'With --batch the tool and its JSON go in each line: pass no name, JSON or --input.',
+        );
+    }
+
+    return { source, stopOnError };
+}
+
 /** Reads the arguments of `mandor tool`: the flags of `mandor mcp`, a name and its JSON. */
 export function toolOptions(args: readonly string[]): ToolOptions {
     const { values, positionals } = usageOf(() =>
@@ -58,6 +83,9 @@ export function toolOptions(args: readonly string[]): ToolOptions {
         throw new UsageError('A tool takes one JSON: quote it, or hand it with --input <file>.');
     }
 
+    const named = name !== undefined || input.kind !== 'none';
+    const batch = batchOf(textOf(values.batch), values['stop-on-error'] === true, named);
+
     if (name === undefined && input.kind !== 'none') {
         throw new UsageError('Name the tool the JSON is for: mandor tool <name>.');
     }
@@ -67,5 +95,6 @@ export function toolOptions(args: readonly string[]): ToolOptions {
         name: name ?? null,
         input,
         json: values.json === true,
+        batch,
     };
 }
