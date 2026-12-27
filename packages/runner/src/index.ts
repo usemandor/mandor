@@ -113,6 +113,7 @@ export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js'
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
 export { textContract } from './request/response-contract.js';
+export { type WrittenWarnings, writtenWarnings } from './request/written-warnings.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
 export { sendItem, type SendItemDeps } from './request/send-item.js';
