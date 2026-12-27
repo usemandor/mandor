@@ -2,7 +2,7 @@ import { type CollectionRunStep, memoryTokenStore, type RequestAnswer } from '@m
 import type { HttpResponse } from '@mandor/schema';
 import { fileExists, isFolder, itemFile } from '@mandor/store-fs';
 import type { McpServer } from '@modelcontextprotocol/server';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { agentRun, type ExecuteContext, RUN_INPUT, type RunInput } from './agent-run.js';
 import { answerKeeper, SAVE_ANSWER } from './answer-example.js';
@@ -60,7 +60,7 @@ function answered(response: HttpResponse | null) {
 }
 
 const SEND_INPUT = toolArguments({
-    id: RUN_INPUT.shape.id,
+    id: z.string().describe('The id of a request, as list_items gives it.'),
     environment: RUN_INPUT.shape.environment,
     variables: RUN_INPUT.shape.variables,
     saveExample: SAVE_ANSWER.optional().describe(

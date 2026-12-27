@@ -42,7 +42,7 @@ const CREATE_INPUT = toolArguments({
 });
 
 const UPDATE_INPUT = toolArguments({
-    id: z.string(),
+    id: z.string().describe('The id of the GraphQL operation, as list_items gives it.'),
     expectedHash: z.string().describe('The hash get_item or the last write answered.'),
     name: z.string().optional(),
     ...OPERATION_FIELDS,

@@ -51,7 +51,7 @@ export function messageInputs<T extends z.ZodRawShape>(own: T) {
             ...SHARED_FIELDS,
         }),
         update: toolArguments({
-            id: z.string(),
+            id: z.string().describe('The id of the saved message, as list_items gives it.'),
             expectedHash: z.string().describe('The hash get_item or the last write answered.'),
             name: z.string().optional(),
             ...own,

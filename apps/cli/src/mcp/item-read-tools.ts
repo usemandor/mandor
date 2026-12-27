@@ -102,7 +102,13 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
             title: 'Read an item',
             description:
                 'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`.',
-            inputSchema: toolArguments({ id: z.string().describe('The id list_items gives.') }),
+            inputSchema: toolArguments({
+                id: z
+                    .string()
+                    .describe(
+                        'The id of a request, message or GraphQL operation, as list_items gives it: not a folder, which get_folder reads.',
+                    ),
+            }),
             annotations: TOOL_HINTS.read,
         },
         ({ id }) => item(context, id),

@@ -70,6 +70,6 @@ export const CREATE_PARENT = z.string().describe('The id of the collection or fo
 
 /** The request an update changes, and the read it was made from. */
 export const UPDATE_TARGET = {
-    id: z.string(),
+    id: z.string().describe('The id of the request, as list_items gives it.'),
     expectedHash: z.string().describe('The hash get_item or the last write answered.'),
 };

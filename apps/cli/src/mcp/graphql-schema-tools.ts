@@ -27,6 +27,7 @@ import { writtenInRepo } from './written-in-repo.js';
 
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 const HASH = z.string().describe('The hash list_graphql_schemas or the last write answered.');
+const SAVED = z.string().describe('The id of the saved schema, as list_graphql_schemas gives it.');
 
 const LIST_INPUT = toolArguments({
     workspace: WORKSPACE,
@@ -41,7 +42,7 @@ const SAVE_INPUT = toolArguments({
     sdl: z.string().optional().describe('The schema as SDL, or the JSON of an introspection.'),
 });
 
-const DELETE_INPUT = toolArguments({ workspace: WORKSPACE, id: z.string(), expectedHash: HASH });
+const DELETE_INPUT = toolArguments({ workspace: WORKSPACE, id: SAVED, expectedHash: HASH });
 
 /** The name a schema is kept under, as the app checks it. */
 const NAMED = savedGraphqlSchemaFileSchema.pick({ name: true });

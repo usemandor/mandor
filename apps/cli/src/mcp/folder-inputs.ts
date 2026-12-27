@@ -44,6 +44,7 @@ export const FOLDER_SETTINGS = {
 /** What update_folder takes: the folder, the hash of its read and what changes. */
 export const UPDATE_FOLDER_INPUT = toolArguments({
     ...UPDATE_TARGET,
+    id: z.string().describe('The id of the collection or folder, as list_items gives it.'),
     expectedHash: z.string().describe('The hash get_folder or the last write answered.'),
     name: z.string().optional(),
     ...FOLDER_SETTINGS,
