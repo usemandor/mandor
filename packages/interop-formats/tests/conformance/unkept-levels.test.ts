@@ -62,8 +62,8 @@ describe('what a format says it does not keep of a level', () => {
         expect(Object.values(notesOf(brunoFormat))).toEqual([undefined, undefined, undefined]);
     });
 
-    it('OpenAPI marks the folder with subfolders, and the collection whose variables it loses', () => {
-        expect(notesOf(openapiFormat)['Con subcarpetas']).toEqual(['foldersFlattened']);
+    it('OpenAPI marks no folder, and the collection whose variables it loses', () => {
+        expect(Object.values(notesOf(openapiFormat))).toEqual([undefined, undefined, undefined]);
         expect(collectionOf(openapiFormat)?.unkept).toEqual(['noVariables']);
     });
 });

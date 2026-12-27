@@ -63,7 +63,7 @@ describe('the rows of a request as the parameters the document names', () => {
                 value: '10',
                 schema: '{"type":"integer"}',
             },
-            { name: 'off', in: 'query', required: false, value: '0' },
+            { name: 'off', in: 'query', required: false, value: '0', enabled: false },
             { name: 'X-Otro', in: 'header', required: false, value: 'v' },
             { name: 'a', in: 'cookie', required: false, value: '1' },
             { name: 'b', in: 'cookie', required: false, value: '2' },
@@ -136,7 +136,13 @@ describe('the rows of a request as the parameters the document names', () => {
 
         expect(parameters).toEqual([
             { name: 'petId', in: 'path', required: true, value: '7' },
-            { name: 'kind', in: 'path', required: true, value: '{{kind}}' },
+            {
+                name: 'kind',
+                in: 'path',
+                required: true,
+                value: '{{kind}}',
+                schema: '{"type":"string"}',
+            },
         ]);
     });
 });

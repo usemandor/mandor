@@ -25,6 +25,8 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
         ...ofRequest(`${table}[].required`, { note: 'lineDetailsDropped' }),
         ...ofRequest(`${table}[].schema`, { note: 'schemasDropped' }),
     ]),
+    row(`${REQUEST}.query[].explode`, { note: 'lineDetailsDropped' }),
+    row(`${REQUEST}.bodyRequired`, { note: 'bodyOptionalDropped' }),
     ...ofRequest('body.fields[].value', { degradation: 'fileFieldToCopy' }),
     ...ofRequest('body.file', { degradation: 'fileToCopy' }),
     ...ofRequest('graphql.operationName', { note: 'operationNameDropped' }),

@@ -40,6 +40,8 @@ describe('postmanFormat', () => {
             exampleSettings: 'exampleDetailsDropped',
             exampleTypeUnsaid: 'exampleTypeAsHeader',
             graphqlSchema: 'graphqlSchemaDropped',
+            bodyOptional: 'bodyOptionalDropped',
+            lineExplode: 'lineDetailsDropped',
             lineMeta: 'lineDetailsDropped',
             lineRequired: 'lineDetailsDropped',
             operationName: 'operationNameDropped',

@@ -152,7 +152,7 @@ describe('the folders of a workspace through an OpenAPI document', () => {
         const folders = foldersOf(await resourcesOfText(documentYamlOf(first)));
         const routes = new Map(folders.map((folder) => [folder.route, folder]));
         const paths = folders.map((folder) => {
-            const parent = routes.get(folder.route.slice(0, folder.route.lastIndexOf('/folders/')));
+            const parent = routes.get(folder.route.slice(0, folder.route.lastIndexOf('/')));
 
             return [parent?.name, folder.name, folder.fields['description']];
         });

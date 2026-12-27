@@ -38,6 +38,8 @@ describe('insomniaFormat', () => {
         expect(insomniaFormat.unkept.request?.lost).toEqual({
             authPlace: 'authDetailsDropped',
             graphqlSchema: 'graphqlSchemaDropped',
+            bodyOptional: 'bodyOptionalDropped',
+            lineExplode: 'lineDetailsDropped',
             lineMeta: 'lineDetailsDropped',
             lineRequired: 'lineDetailsDropped',
             pathParamDescription: 'pathParamDetailsDropped',

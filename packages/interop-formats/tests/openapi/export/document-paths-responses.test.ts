@@ -130,7 +130,9 @@ describe('the responses the operations of the document show', () => {
         });
         expect(paths['/mascotas/{petId}']).toEqual({
             get: {
-                summary: undefined,
+                parameters: [
+                    { name: 'petId', in: 'path', required: true, schema: { type: 'string' } },
+                ],
                 responses: {
                     '200': {
                         description: 'mascota',

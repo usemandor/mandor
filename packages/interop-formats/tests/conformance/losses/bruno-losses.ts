@@ -35,6 +35,8 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
             row(`${holder}.${table}[].schema`, { note: 'schemasDropped' }),
         ]),
     ),
+    row(`${REQUEST}.query[].explode`, { note: 'lineDetailsDropped' }),
+    row(`${REQUEST}.bodyRequired`, { note: 'bodyOptionalDropped' }),
     row(`${REQUEST}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),
     row(`${REQUEST}.body.file`, { degradation: 'fileToCopy' }),
     row(`${EXAMPLE}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),

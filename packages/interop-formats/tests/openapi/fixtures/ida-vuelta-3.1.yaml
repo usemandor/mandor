@@ -90,7 +90,7 @@ paths:
                 - basicAuth: []
             parameters:
                 - name: pedido
-                  in: path
+                  in: query
                   required: true
                   schema:
                       type: string
