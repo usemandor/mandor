@@ -45,9 +45,10 @@ Formats: `openapi` (Request), `asyncapi` (Realtime); also `mandor`, `postman`, `
 | `id`          | one collection, folder or request (`list_items` gives ids), in place of `workspace` |
 | `tags`        | only requests and messages that wear one of these tags                              |
 | `excludeTags` | all but those that wear one of these                                                |
+| `connections` | only these connections as servers of an AsyncAPI, by name or id                     |
 
-With `id`, no doc comes unless `docs` names it. Messages and requests made only to test stay out of
-the contract with `excludeTags: ["check"]`.
+With `id`, no doc and no connection comes unless `docs` or `connections` name it. Messages and
+requests made only to test stay out of the contract with `excludeTags: ["check"]`.
 
 ```json export_document
 { "id": "<id of Orders>", "format": "openapi", "path": "/path/to/shop/orders.yaml" }
