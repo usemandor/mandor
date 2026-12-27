@@ -26,11 +26,13 @@ export async function commitPaths(
     paths: string[],
     message: string,
 ): Promise<boolean> {
-    const parts = pathParts(await livePaths(root, paths));
+    const live = await livePaths(root, paths);
 
-    for (const part of parts) {
+    for (const part of pathParts(live)) {
         await stageFiles(root, part);
     }
+
+    const parts = pathParts([...live, ...(await stagedRemovals(root, paths, live))]);
 
     if (!(await holdsChanges(root, parts))) {
         return false;
@@ -50,6 +52,27 @@ export async function commitPaths(
     }
 
     return false;
+}
+
+/**
+ * The files under paths that are gone whose removal the index holds already, as a commit staged
+ * in parts leaves it, or another program. `add` refuses them by name; the commit takes them.
+ */
+async function stagedRemovals(
+    root: string,
+    paths: readonly string[],
+    live: readonly string[],
+): Promise<string[]> {
+    const staged = new Set(live);
+    const removed: string[] = [];
+
+    for (const part of pathParts(paths.filter((path) => !staged.has(path)))) {
+        const args = ['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=D', '-z'];
+
+        removed.push(...pathsOf(await run([...args, '--', ...part], root)));
+    }
+
+    return removed;
 }
 
 /** Whether the index holds something of these paths that the last commit does not. */

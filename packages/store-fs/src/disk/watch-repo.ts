@@ -1,6 +1,7 @@
 import { existsSync, realpathSync, watch, type FSWatcher } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
+import { afterCalm, type Calm } from './after-calm.js';
 import { batchPaths } from './batch-paths.js';
 import type { DiskChange } from './disk-change.js';
 import { diskChangesOf } from './disk-changes-of.js';
@@ -16,7 +17,15 @@ const WORKSPACES = 'workspaces';
 /** One save fires several events. This window turns them into one batch. */
 const WINDOW_MS = 50;
 
+/** How long the writes have to stop before lost events are told: once for a whole burst. */
+const CALM_MS = 500;
+
 export type RepoWatcher = {
+    /**
+     * Hears that events were lost, after the calm: something under the repo changed and went
+     * unsaid, so only looking at the repo tells what.
+     */
+    onLost: (listener: () => void) => void;
     dispose: () => void;
 };
 
@@ -48,16 +57,22 @@ export function watchRepo(
     const batch = batchPaths(windowMs, (paths) => {
         onBatch(diskChangesOf(paths, (path) => existsSync(join(real, path))));
     });
+    let heardLost: () => void = () => undefined;
+    const lost = afterCalm(CALM_MS, () => {
+        heardLost();
+    });
     const report: Report = (event, path) => {
+        lost.stir();
         batch.add(path, event === 'rename');
     };
 
     const top = watcherOrNone(() => watch(real, { encoding: 'utf8' }), onBlind);
-    const workspaces = workspacesWatch(join(real, WORKSPACES), report, onBlind);
+    const workspaces = workspacesWatch(join(real, WORKSPACES), report, lost, onBlind);
     const stop = (): void => {
         top?.close();
         workspaces.close();
         batch.dispose();
+        lost.dispose();
     };
 
     top?.on('change', (event, filename) => {
@@ -69,7 +84,7 @@ export function watchRepo(
             return;
         }
 
-        for (const path of watched(filename)) {
+        for (const path of watched(filename, lost)) {
             report(event, path);
 
             // The directory came or went (a pull, a restore): its watch follows it. Only then:
@@ -85,7 +100,12 @@ export function watchRepo(
         onBlind(error);
     });
 
-    return { dispose: stop };
+    return {
+        onLost: (listener) => {
+            heardLost = listener;
+        },
+        dispose: stop,
+    };
 }
 
 /**
@@ -95,6 +115,7 @@ export function watchRepo(
 function workspacesWatch(
     directory: string,
     report: Report,
+    lost: Calm,
     onBlind: Blind,
 ): { close: () => void; reopen: () => void } {
     let current: FSWatcher | null = null;
@@ -117,7 +138,7 @@ function workspacesWatch(
         );
 
         opened?.on('change', (event, filename) => {
-            for (const path of watched(filename)) {
+            for (const path of watched(filename, lost)) {
                 report(event, `${WORKSPACES}/${path}`);
             }
         });
@@ -135,12 +156,16 @@ function workspacesWatch(
 }
 
 /**
- * The path worth reporting, spelled as the repo spells it, or nothing: some platforms report a
- * change without saying where. A path below the watched directory is relative; Windows answers
+ * The path worth reporting, spelled as the repo spells it, or nothing. An event without a name is
+ * a loss, as Windows says once a burst overflows its buffer: it is marked on `lost`. A path below the watched directory is relative; Windows answers
  * the removal of that directory with events naming it by its absolute path (`\\?\C:\…`), which
  * belong to no file of the repo. The watch above it reports the removal.
  */
-function watched(filename: string | Buffer | null): string[] {
+function watched(filename: string | Buffer | null, lost: Calm): string[] {
+    if (filename === null) {
+        lost.mark();
+    }
+
     return [filename]
         .filter((name) => typeof name === 'string')
         .filter((name) => !isAbsolute(name))

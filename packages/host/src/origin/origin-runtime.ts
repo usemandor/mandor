@@ -5,7 +5,6 @@ import {
     entityOfPath,
     type RepoWatcher,
     type StoredOrigin,
-    watchRepo,
     inTurn,
     recoverStages,
 } from '@mandor/store-fs';
@@ -17,7 +16,6 @@ import { forgetTexts } from '../repo/known-texts.js';
 import { forgetLandings } from '../repo/landed-folders.js';
 import { commitLeftovers, sweepLeftovers } from '../repo/leftovers.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
-import { followOutsideChanges } from '../repo/outside-changes.js';
 import { recoverOrigin } from '../repo/recover-origin.js';
 import type { SecretsHome } from '../repo/outside-secrets.js';
 import { stepDepsOf } from '../sync/step-deps.js';
@@ -25,6 +23,7 @@ import { startSyncLoop, type SyncLoop } from '../sync/sync-loop.js';
 import { onSyncStateChanged, syncStateOf } from '../sync/sync-state.js';
 import { syncStep } from '../sync/sync-step.js';
 import { tracedStep } from '../sync/traced-step.js';
+import { watchOrigin } from './watch-origin.js';
 
 type Running = {
     root: string;
@@ -148,7 +147,10 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
     // Taken first, so its turns come before any other.
     const ready = readyRepo(root, home, logger);
 
-    const opened: Running = { root, ready, watcher: watchOrigin(root, home, logger), loop: null };
+    const watcher = watchOrigin(root, home, logger, (changes) => {
+        announceImport(root, changes);
+    });
+    const opened: Running = { root, ready, watcher, loop: null };
 
     running = opened;
 
@@ -168,37 +170,6 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
         sync === undefined
             ? null
             : loopOf({ root, kind: sync.kind, name: sync.name }, sync, follows, logger);
-}
-
-/**
- * The watcher of the files of the origin. A system that refuses it does not keep the origin shut:
- * what changes outside is then read the next time the window asks for it.
- */
-function watchOrigin(root: string, home: SecretsHome, logger: Logger): RepoWatcher {
-    return watchRepo(
-        root,
-        (changes) => {
-            // A batch that could not be followed leaves the window on what it had: worth a line
-            // in the log, not a fault of the process.
-            void followOutsideChanges(
-                root,
-                changes,
-                (entities) => {
-                    announceImport(root, entities);
-                },
-                home,
-            ).catch((error: unknown) => {
-                logger.log(
-                    'warn',
-                    `an edit made outside the app was not followed: ${String(error)}`,
-                );
-            });
-        },
-        undefined,
-        (error) => {
-            logger.log('warn', `changes made outside the app will not be seen: ${String(error)}`);
-        },
-    );
 }
 
 /** The origins whose cut imports were undone: a stage made in one since is of this run. */

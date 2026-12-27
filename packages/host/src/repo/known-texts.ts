@@ -69,6 +69,11 @@ export function notedOnDisk(root: string, path: string): true | null | undefined
     return typeof noted === 'string' ? true : noted;
 }
 
+/** Every path main noted on disk, gone ones included. */
+export function notedPaths(root: string): string[] {
+    return [...textsOf(onDisk, root).keys()];
+}
+
 /** The paths main noted on disk at or under `places`. */
 export function notedUnder(root: string, places: readonly string[]): string[] {
     const at = new Set(places);
