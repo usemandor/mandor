@@ -95,7 +95,7 @@ describe('requestItemBody', () => {
             type: 'urlencoded',
         });
 
-        const form = {
+        const form: RequestItem = {
             ...written,
             body: {
                 fields: [
@@ -104,7 +104,7 @@ describe('requestItemBody', () => {
                 ],
                 type: 'form',
             },
-        } satisfies RequestItem;
+        };
 
         expect(requestItemBody(form)['body']).toEqual({
             fields: [{ enabled: true, key: 'cv', kind: 'file', value: 'a.png' }],
