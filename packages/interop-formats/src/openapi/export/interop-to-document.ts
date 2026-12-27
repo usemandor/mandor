@@ -1,4 +1,4 @@
-import type { InteropDocument } from '@mandor/interop-core';
+import { type InteropDocument, TAG_SEPARATOR } from '@mandor/interop-core';
 
 import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
@@ -64,22 +64,22 @@ function versionOf(paths: Record<string, Record<string, unknown>>): string {
 }
 
 /**
- * One tag per group of the first level some operation files under, in the order of the groups and
- * with their doc: deeper ones flatten into it, and only it has a tag to speak in.
+ * One tag per group some operation files under, named by its path, in the order of the groups and
+ * with their doc. A group that only leads to others is listed when it has a doc to say.
  */
 function tagsOf(ir: InteropDocument): Record<string, unknown>[] {
-    const used = new Set(ir.operations.flatMap((operation) => operation.http?.tags ?? []));
+    const used = [...new Set(ir.operations.flatMap((operation) => operation.http?.tags ?? []))];
 
-    return (ir.groups ?? [])
-        .filter(({ path }) => path.length === 1)
-        .flatMap(({ path, description }) =>
-            path
-                .filter((name) => used.has(name))
-                .map((name) => ({
-                    name,
-                    ...(description === undefined ? {} : { description }),
-                })),
-        );
+    return (ir.groups ?? []).flatMap(({ path, description }) => {
+        const name = path.join(TAG_SEPARATOR);
+        const leads = used.some((tag) => tag.startsWith(`${name}${TAG_SEPARATOR}`));
+
+        if (!used.includes(name) && (description === undefined || !leads)) {
+            return [];
+        }
+
+        return [{ name, ...(description === undefined ? {} : { description }) }];
+    });
 }
 
 /** A section the model fills nobody enters: an absent key and an empty one read the same. */

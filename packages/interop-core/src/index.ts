@@ -56,6 +56,7 @@ export { loopbackRedirectOf } from './export/loopback-redirect-of.js';
 export { withoutEmpty } from './export/without-empty.js';
 export { pathParamsOf } from './import/path-params-of.js';
 export { firstNameThat, namedApart } from './import/named-apart.js';
+export { TAG_SEPARATOR, tagPathOf } from './workspace/tag-paths.js';
 export { websocketConnectionOf } from './import/websocket-connection.js';
 export {
     definedOnly,

@@ -63,10 +63,7 @@ export const openapiFormat: InteropFormat = {
     unwritten: { message: 'messagesNotHttp' },
     unkept: {
         collection: { ...LEVEL_SETTINGS, items: 'collectionNameAsFolder' },
-        folder: {
-            ...LEVEL_SETTINGS,
-            folders: 'foldersFlattened',
-        },
+        folder: LEVEL_SETTINGS,
         asServer: { environment: 'environmentAsServer', noAddress: 'noServerAddress' },
         docs: 'docInDescription',
         writesScripts: false,
