@@ -57,12 +57,12 @@ afterEach(async () => {
 });
 
 describe('environmentScope', () => {
-    it('is empty when no environment was chosen', async () => {
+    it('holds no value when no environment was chosen, and still knows the secret names', async () => {
         await expect(environmentScope(place, 'payments', null, null)).resolves.toEqual({
             environment: null,
             values: {},
             secrets: {},
-            secretNames: [],
+            secretNames: ['token'],
             globals: { values: {}, secrets: {} },
             chain: [expect.objectContaining({ level: 'workspace' })],
         });

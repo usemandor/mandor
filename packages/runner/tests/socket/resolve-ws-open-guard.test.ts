@@ -21,10 +21,11 @@ let root: string;
 
 const DIRECT_NETWORK: NetworkFor = () => Promise.resolve({ tls: {} });
 
-function place() {
+function place(asked?: Record<string, string>) {
     return {
         root,
         repo: 'local',
+        asked,
         readSecret: (key: string) =>
             Promise.resolve(key === 'local/payments/local/token' ? 'tok_abcdefgh' : null),
     };
@@ -50,10 +51,10 @@ function socketio(source: string, engineTransport?: WsOpenRequest['socketio']) {
     });
 }
 
-async function resolved(input: WsOpenRequest) {
+async function resolved(input: WsOpenRequest, asked?: Record<string, string>) {
     const before = await scriptsBeforeConnect(
         approvedScripts(),
-        place(),
+        place(asked),
         input,
         new AbortController().signal,
     );
@@ -63,7 +64,7 @@ async function resolved(input: WsOpenRequest) {
     }
 
     return resolveWsOpen(
-        place(),
+        place(asked),
         input,
         {
             assertUrl: (_transport, value) => new URL(value),
@@ -99,6 +100,15 @@ describe('a websocket whose script shaped the handshake', () => {
 
         expect(socket.secretsOff).toBeNull();
         expect(socket.request.headers).toMatchObject({ Auth: 'tok_abcdefgh', 'x-run': '1' });
+    });
+
+    it('lives with them off when a secret was handed and no environment names its host', async () => {
+        const socket = await resolved(open('mandor.variables.set("run", "1");'), {
+            token: 'given-by-a-call',
+        });
+
+        expect(socket.secretsOff).toBe('destination');
+        expect(socket.request.headers?.['Auth']).toBe('{{token}}');
     });
 
     it('lives with them off once a script moved where it goes', async () => {

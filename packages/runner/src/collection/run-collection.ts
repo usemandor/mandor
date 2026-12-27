@@ -170,7 +170,7 @@ function requestRun(
                 told.set(output.sendId, [...(told.get(output.sendId) ?? []), output]);
             },
         },
-        place,
+        place: { ...place, asked: input.variables },
         workspaceId: input.workspaceId,
         environmentId: input.environmentId,
         skipScripts: input.skipScripts === true,
