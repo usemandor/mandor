@@ -181,6 +181,12 @@ describe('what a response says of itself', () => {
         ).toMatchObject({ get: { responses: { '200': { description: 'OK' } } } });
     });
 
+    it('takes for no name the one the app gives an answer it keeps', () => {
+        expect(
+            described({ name: '200 OK', status: '200' }, { name: '200 OK (2)', status: '200' }),
+        ).toMatchObject({ get: { responses: { '200': { description: 'OK' } } } });
+    });
+
     it('is the phrase of its status when no example names it', () => {
         expect(described({ name: '201', status: '201' })).toMatchObject({
             get: { responses: { '201': { description: 'Created' } } },

@@ -234,6 +234,8 @@ describe('the details of a request a format may lose', () => {
 
         expect(noteOf({ enabled: false })).toEqual(told);
         expect(noteOf({ enabled: false, value: '' })).toEqual([]);
+        expect(noteOf({ kind: 'file', value: 'adjuntos/a.png' })).toEqual(told);
+        expect(noteOf({ kind: 'file', value: '' })).toEqual([]);
         expect(noteOf({ description: 'Qué', required: true })).toEqual([]);
         expect(noteOf({ description: 'Qué' }, '{}')).toEqual(told);
         expect(noteOf({ meta: { type: 'string' } }, '{}')).toEqual(told);

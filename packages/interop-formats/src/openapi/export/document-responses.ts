@@ -63,13 +63,24 @@ function descriptionOf(key: string, group: readonly InteropResponseExample[]): s
     return written ?? alone ?? answersNamed(key, group) ?? phraseOfStatus(key);
 }
 
+/**
+ * A name nobody wrote: none, the status, or the one the app gives an answer it keeps, the status
+ * with its phrase, numbered when another already has it.
+ */
+function isGivenName(name: string, key: string, status: string): boolean {
+    const bare = name.replace(/ \(\d+\)$/u, '');
+    const given = ['', key, status, UNSAID_KEY, `${status} ${phraseOfStatus(key)}`];
+
+    return given.includes(bare);
+}
+
 /** The names of the answers of a status, each once; none unless somebody named every one. */
 export function answersNamed(
     key: string,
     group: readonly InteropResponseExample[],
 ): string | undefined {
     const names = group.flatMap(({ name, status }) =>
-        ['', key, status, UNSAID_KEY].includes(name) ? [] : [name],
+        isGivenName(name, key, status) ? [] : [name],
     );
 
     return names.length === group.length ? [...new Set(names)].join('; ') : undefined;

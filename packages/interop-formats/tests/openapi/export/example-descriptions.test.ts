@@ -18,7 +18,7 @@ describe('the description of an example in an OpenAPI document', () => {
         await expect(errorsOf(document)).resolves.toEqual([]);
     });
 
-    it('is told by each example when the code has several, under the phrase of the code', async () => {
+    it('is told by each example when the code has several, under their names', async () => {
         const document = documentAnswering(
             exampleOf({ name: 'one', description: 'First' }),
             exampleOf({ name: 'two', description: 'Second' }),
@@ -26,7 +26,7 @@ describe('the description of an example in an OpenAPI document', () => {
 
         expect(responsesIn(document)).toMatchObject({
             '200': {
-                description: 'OK',
+                description: 'one; two',
                 content: {
                     [JSON_TYPE]: {
                         examples: {

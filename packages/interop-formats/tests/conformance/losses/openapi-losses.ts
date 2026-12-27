@@ -22,7 +22,7 @@ const GRAPHQL_AS_POST = [
 ] as const;
 
 /** What a form field says beyond its name and its value. */
-const FIELD_DETAILS = ['description', 'enabled', 'kind', 'meta', 'required', 'schema'] as const;
+const FIELD_DETAILS = ['description', 'enabled', 'meta', 'required', 'schema', 'value'] as const;
 
 /** What an example says that an answer of the document has no place for. */
 const EXAMPLE_DETAILS = ['cookies', 'request'] as const;
@@ -66,6 +66,14 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     ...FIELD_DETAILS.map((name) =>
         row(`${REQUEST}.body.fields[].${name}`, { note: 'formFieldDetailsDropped' }),
     ),
+    // What a form says of its fields comes back as the schema of its body.
+    row(
+        `${REQUEST}.bodySchema`,
+        { note: 'formFieldDetailsDropped' },
+        ({ was }) => was === undefined,
+    ),
+    // A form with a variable its schema does not take shows no example, and reads back a sample.
+    row(`${REQUEST}.body.fields[].value`, { note: 'unresolvedExamples' }),
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),

@@ -176,7 +176,8 @@ describe('a model written in several places', () => {
 
     it('is shared by every body, answer and parameter of a document that stays valid', async () => {
         const schema = JSON.stringify(ORDER);
-        const answer = { name: 'Ok', status: '200', body: '{"id":"1"}', schema };
+        const json = { contentType: 'application/json', body: '{"id":"1"}', schema };
+        const answer = { name: 'Ok', status: '200', ...json };
         const body = { type: 'json', content: '{"id":"1"}' };
         const document = writtenDocument(
             workspaceOf([

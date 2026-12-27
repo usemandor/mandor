@@ -78,8 +78,9 @@ function someLine(held: Held, hasIt: (line: Line) => boolean): boolean {
 }
 
 /**
- * Whether a schema of the form cannot say what a field holds: the value of one switched off, and,
- * when the request writes the schema, what the field says of itself beside it.
+ * Whether a schema of the form cannot say what a field holds: the value of one switched off, the
+ * file a field names, and, when the request writes the schema, what the field says of itself
+ * beside it.
  */
 function isUnsaidField(field: Line, hasSchema: boolean): boolean {
     const saysOfItself =
@@ -88,7 +89,9 @@ function isUnsaidField(field: Line, hasSchema: boolean): boolean {
         field.schema !== '' ||
         field.required !== undefined;
 
-    return (!field.enabled && field.value !== '') || (hasSchema && saysOfItself);
+    const notSent = !field.enabled || field.kind === 'file';
+
+    return (notSent && field.value !== '') || (hasSchema && saysOfItself);
 }
 
 /** Every JSON Schema the request keeps as text: of its body, of its answers and of its rows. */
