@@ -52,6 +52,21 @@ describe('the responses of an operation, with the schema of each example', () =>
         });
     });
 
+    it('writes no example for a response with nothing to show', () => {
+        const schema = '{"type":"object","properties":{"id":{"type":"integer"}}}';
+        const media = responsesOf([
+            { ...CREATED, name: 'lleno', body: '{"id":1}', schema },
+            { ...CREATED, name: 'vacío', body: '{"id":"{{id}}"}', schema },
+        ]);
+        const response = media?.['201'] as {
+            content: Record<string, { examples?: Record<string, unknown> }>;
+        };
+
+        expect(Object.keys(response.content['application/json']?.examples ?? {})).toEqual([
+            'lleno',
+        ]);
+    });
+
     it('writes the different shapes of one type as any of them', () => {
         const media = responsesOf([
             { ...CREATED, name: 'completo', schema: '{"type":"object"}' },
@@ -63,7 +78,7 @@ describe('the responses of an operation, with the schema of each example', () =>
             '201': {
                 content: {
                     'application/json': {
-                        schema: { oneOf: [{ type: 'object' }, { type: 'array' }] },
+                        schema: { anyOf: [{ type: 'object' }, { type: 'array' }] },
                     },
                 },
             },

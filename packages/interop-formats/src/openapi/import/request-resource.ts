@@ -12,6 +12,7 @@ import {
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
 import { requestBodyTypeOf } from './request-body-of.js';
+import { headersOfRequest } from './request-content-type.js';
 import { requestRowsOf } from './request-rows.js';
 
 // The envelope keys the collection owns. An operation key by one of these names would write over the
@@ -55,8 +56,10 @@ export function requestResourceOf(
         method: http.method,
         url: `${base}${http.path}`,
         ...rows,
+        headers: headersOfRequest(rows.headers, body, http.requestBody),
         body,
         bodySchema: http.requestBody?.schema,
+        bodyRequired: optionalBody(body.type, http.requestBody),
         examples: http.responses,
         settings: {},
         description: http.description,
@@ -85,6 +88,14 @@ export function requestResourceOf(
         },
         degradations: [...degradations, ...security.degradations],
     };
+}
+
+/** A document that does not require the body it takes says so; one that does says nothing. */
+function optionalBody(
+    type: HttpSend['body']['type'],
+    body: InteropHttpOperation['requestBody'],
+): false | undefined {
+    return type !== 'none' && body?.required === false ? false : undefined;
 }
 
 /**

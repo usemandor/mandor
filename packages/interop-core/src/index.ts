@@ -58,6 +58,7 @@ export { loopbackRedirectOf } from './export/loopback-redirect-of.js';
 export { withoutEmpty } from './export/without-empty.js';
 export { pathParamsOf } from './import/path-params-of.js';
 export { firstNameThat, namedApart } from './import/named-apart.js';
+export { TAG_SEPARATOR, tagPathOf } from './workspace/tag-paths.js';
 export { websocketConnectionOf } from './import/websocket-connection.js';
 export {
     definedOnly,
@@ -85,6 +86,7 @@ export { documentYamlOf } from './format/document-yaml.js';
 export { textOfPath } from './format/text-of-path.js';
 export { exactJsonOf } from './format/exact-json.js';
 export { parsedSchema } from './format/parsed-schema.js';
+export { writableExample } from './workspace/writable-example.js';
 export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';

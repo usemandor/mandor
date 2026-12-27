@@ -135,6 +135,9 @@ describe('the responses the operations of the document show', () => {
             get: {
                 operationId: 'getMascotasByPetId',
                 summary: undefined,
+                parameters: [
+                    { name: 'petId', in: 'path', required: true, schema: { type: 'string' } },
+                ],
                 responses: {
                     '200': {
                         description: 'mascota',
@@ -174,16 +177,28 @@ describe('what a response says of itself', () => {
         });
     });
 
-    it('is the phrase of its status when no example names it, or several do', () => {
+    it('joins the names of its answers when somebody named every one', () => {
+        expect(
+            described({ name: 'one', status: '200' }, { name: 'two', status: '200' }),
+        ).toMatchObject({ get: { responses: { '200': { description: 'one; two' } } } });
+        expect(
+            described({ name: 'one', status: '200' }, { name: '200', status: '200' }),
+        ).toMatchObject({ get: { responses: { '200': { description: 'OK' } } } });
+    });
+
+    it('takes for no name the one the app gives an answer it keeps', () => {
+        expect(
+            described({ name: '200 OK', status: '200' }, { name: '200 OK (2)', status: '200' }),
+        ).toMatchObject({ get: { responses: { '200': { description: 'OK' } } } });
+    });
+
+    it('is the phrase of its status when no example names it', () => {
         expect(described({ name: '201', status: '201' })).toMatchObject({
             get: { responses: { '201': { description: 'Created' } } },
         });
         expect(described({ name: '', status: '404' })).toMatchObject({
             get: { responses: { '404': { description: 'Not Found' } } },
         });
-        expect(
-            described({ name: 'one', status: '200' }, { name: 'two', status: '200' }),
-        ).toMatchObject({ get: { responses: { '200': { description: 'OK' } } } });
         expect(described({ name: 'default', status: '' })).toMatchObject({
             get: { responses: { default: { description: 'Any other response' } } },
         });

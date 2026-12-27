@@ -1,0 +1,5 @@
+mandor: workspace
+formatVersion: 1
+app: web
+workspace:
+    name: An app Mandor does not have

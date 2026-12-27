@@ -1,4 +1,10 @@
-import { exactJsonOf } from '@mandor/interop-core';
+import { exactJsonOf, isRecord } from '@mandor/interop-core';
+
+import { followed, propertiesOf } from '../document/followed.js';
+import { recordAt } from '../document/node-access.js';
+
+/** The content types that send their fields as texts, each under its name. */
+const FORM = /^(?:application\/x-www-form-urlencoded|multipart\/form-data)/iu;
 
 /**
  * The value an example carries, read the other way of what an import writes: the content types
@@ -45,4 +51,43 @@ export function typedExample(text: string, schema: Record<string, unknown> | und
     }
 
     return text;
+}
+
+/**
+ * The example of a body: as its content type speaks it, and in a form each field with the type
+ * the property of its name asks for, or the example would contradict its own schema.
+ */
+export function bodyExample(
+    { value, contentType }: { value: string; contentType: string },
+    schema: Record<string, unknown> | undefined,
+): unknown {
+    const example = exampleValue(value, contentType);
+
+    if (!FORM.test(contentType) || !isRecord(example)) {
+        return example;
+    }
+
+    const root = schema ?? {};
+    const property = propertiesOf(root);
+
+    return Object.fromEntries(
+        Object.entries(example).map(([name, held]) => [
+            name,
+            typedField(held, property(name), root),
+        ]),
+    );
+}
+
+function typedField(
+    held: unknown,
+    schema: Record<string, unknown>,
+    root: Record<string, unknown>,
+): unknown {
+    if (Array.isArray(held)) {
+        const items = followed(recordAt(schema, 'items'), root);
+
+        return held.map((item) => typedField(item, items, root));
+    }
+
+    return typeof held === 'string' ? typedExample(held, schema) : held;
 }

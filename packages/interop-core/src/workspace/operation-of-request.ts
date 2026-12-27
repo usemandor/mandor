@@ -41,6 +41,7 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'pathParams',
     'body',
     'bodySchema',
+    'bodyRequired',
     'examples',
     'responseSchemas',
     'settings',
@@ -90,6 +91,11 @@ export function operationOfRequest(
                 status: example.status,
                 contentType: example.contentType,
                 body: example.body,
+                ...(example.description !== undefined && { description: example.description }),
+                ...(example.responseDescription !== undefined && {
+                    responseDescription: example.responseDescription,
+                }),
+                ...(example.headers !== undefined && { headers: example.headers }),
                 ...(example.schema !== undefined && { schema: example.schema }),
             })),
             security: securityOf(request, folder, security),
@@ -126,6 +132,11 @@ function securityOf(
     folder: RequestFolder | null,
     security: RequestSecurity,
 ): string[] | null {
+    // A request that asks for no auth says so, even where that is what it would get anyway.
+    if (concreteOf(request.auth)?.type === 'none') {
+        return [];
+    }
+
     const own = concreteOf(request.auth) ?? concreteOf(folder?.auth);
 
     if (own === null) {

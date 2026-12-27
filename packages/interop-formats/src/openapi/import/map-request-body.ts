@@ -22,6 +22,7 @@ const PREFERENCE: ((type: string) => boolean)[] = [
 export function requestBodyOf(
     operation: Record<string, unknown>,
     document: Record<string, unknown>,
+    named: (contentType: string) => string | undefined = () => undefined,
 ): InteropRequestBody | undefined {
     const body = recordAt(operation, 'requestBody');
     const types = Object.keys(recordAt(body, 'content'));
@@ -41,9 +42,23 @@ export function requestBodyOf(
     return {
         contentType,
         value: exampleText(valueOf(media, schema, document)),
-        schema: Object.keys(schema).length > 0 ? JSON.stringify(schema) : undefined,
+        schema: textOfSchema(contentType, schema, named),
         required: body['required'] === true,
     };
+}
+
+function textOfSchema(
+    contentType: string,
+    schema: Record<string, unknown>,
+    named: (contentType: string) => string | undefined,
+): string | undefined {
+    const bundled = named(contentType);
+
+    if (bundled !== undefined) {
+        return bundled;
+    }
+
+    return Object.keys(schema).length > 0 ? JSON.stringify(schema) : undefined;
 }
 
 function valueOf(

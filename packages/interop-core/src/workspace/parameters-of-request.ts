@@ -61,7 +61,13 @@ function variableParametersOf(
 ): InteropParameter[] {
     return names
         .filter((name) => !declared.some((each) => each.name === name))
-        .map((name) => ({ name, in: 'path' as const, required: true, value: `{{${name}}}` }));
+        .map((name) => ({
+            name,
+            in: 'path' as const,
+            required: true,
+            value: `{{${name}}}`,
+            schema: '{"type":"string"}',
+        }));
 }
 
 /** The places whose rows are required by nature, whatever the row says. */
@@ -72,6 +78,8 @@ function parameterOf(
     row: {
         key: string;
         value: string;
+        enabled?: boolean | undefined;
+        explode?: boolean | undefined;
         required?: boolean | undefined;
         schema?: string | undefined;
         description?: string | undefined;
@@ -88,6 +96,8 @@ function parameterOf(
         required: ALWAYS_REQUIRED.includes(place) || required,
         value: row.value,
         ...(schema === undefined ? {} : { schema }),
+        ...(row.enabled === false ? { enabled: false } : {}),
+        ...(row.explode === true ? { explode: true } : {}),
         ...(row.description === undefined || row.description === ''
             ? {}
             : { description: row.description }),

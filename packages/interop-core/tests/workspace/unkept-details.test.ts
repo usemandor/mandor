@@ -27,7 +27,6 @@ const EACH_ITS_OWN: LostDetails = {
     authValues: 'authValuesDropped',
     bodyFile: 'binaryBodyDropped',
     exampleExtras: 'exampleDetailsDropped',
-    formFieldDetails: 'formFieldDetailsDropped',
     rowsOnOff: 'rowsOnWhenRequired',
     schemaUnreadable: 'schemaUnreadable',
 };
@@ -213,34 +212,36 @@ describe('the details of a request a format may lose', () => {
         expect(noteOf('binary')).toEqual([]);
     });
 
-    it('tells an example that holds cookies, headers or changes to the request', () => {
+    it('tells an example that holds cookies or changes to the request, not its headers', () => {
         const cookie = { name: 'a', value: '1' };
         const noteOf = (example: Record<string, unknown>) =>
             detailLossesOf({ examples: [example] }, EACH_ITS_OWN);
 
         expect(noteOf({ cookies: [cookie] })).toEqual(['exampleDetailsDropped']);
-        expect(noteOf({ headers: [['X-A', '1']] })).toEqual(['exampleDetailsDropped']);
+        expect(noteOf({ headers: [['X-A', '1']] })).toEqual([]);
         expect(noteOf({ request: { description: 'Qué' } })).toEqual(['exampleDetailsDropped']);
         expect(noteOf({ cookies: [], headers: [], request: {} })).toEqual([]);
         expect(noteOf({})).toEqual([]);
     });
 
-    it('tells a form field that says more than its name and value, or is off', () => {
-        const noteOf = (field: Record<string, unknown>) =>
+    it('tells a form field its schema cannot say: a value switched off, or words beside one', () => {
+        const noteOf = (field: Record<string, unknown>, bodySchema?: string) =>
             detailLossesOf(
-                { body: { type: 'form', fields: [{ ...ONLY_MARKS, ...field }] } },
-                EACH_ITS_OWN,
+                { bodySchema, body: { type: 'form', fields: [{ ...ONLY_MARKS, ...field }] } },
+                { formFieldUnsaid: 'formFieldDetailsDropped' },
             );
         const told = ['formFieldDetailsDropped'];
 
-        expect(noteOf({ description: 'Qué' })).toEqual(told);
-        expect(noteOf({ meta: { type: 'string' } })).toEqual(told);
-        expect(noteOf({ schema: '{}' })).toEqual(told);
-        expect(noteOf({ required: false })).toEqual(told);
         expect(noteOf({ enabled: false })).toEqual(told);
-        expect(noteOf({ kind: 'file' })).toEqual(told);
-        expect(noteOf({ kind: 'text' })).toEqual([]);
-        expect(noteOf({})).toEqual([]);
+        expect(noteOf({ enabled: false, value: '' })).toEqual([]);
+        expect(noteOf({ kind: 'file', value: 'adjuntos/a.png' })).toEqual(told);
+        expect(noteOf({ kind: 'file', value: '' })).toEqual([]);
+        expect(noteOf({ description: 'Qué', required: true })).toEqual([]);
+        expect(noteOf({ description: 'Qué' }, '{}')).toEqual(told);
+        expect(noteOf({ meta: { type: 'string' } }, '{}')).toEqual(told);
+        expect(noteOf({ schema: '{}' }, '{}')).toEqual(told);
+        expect(noteOf({ required: false }, '{}')).toEqual(told);
+        expect(noteOf({}, '{}')).toEqual([]);
     });
 
     it('tells a JSON Schema that does not read, wherever the request keeps it', () => {

@@ -1,7 +1,7 @@
 import { type BodyMapping, degradation, type InteropRequestBody } from '@mandor/interop-core';
 import type { RequestBody, RequestFormField, RequestLine } from '@mandor/schema';
 
-import { asRecord, recordAt } from '../document/node-access.js';
+import { propertiesOf, propertyNames } from '../document/followed.js';
 import { exampleText } from './example-text.js';
 import { jsonRecordOf } from './json-record.js';
 
@@ -35,10 +35,7 @@ export function requestBodyTypeOf(body: InteropRequestBody | undefined): BodyMap
 
 /** The media types whose sample is split into rows, and the body each makes. */
 const ROW_BODIES = new Map<string, (body: InteropRequestBody) => RequestBody>([
-    [
-        'application/x-www-form-urlencoded',
-        (body) => ({ type: 'urlencoded', fields: rowsOf(body.value) }),
-    ],
+    ['application/x-www-form-urlencoded', (body) => ({ type: 'urlencoded', fields: rowsOf(body) })],
     ['multipart/form-data', (body) => ({ type: 'form', fields: formRowsOf(body) })],
 ]);
 
@@ -57,12 +54,28 @@ function textTypeOf(type: string): 'json' | 'xml' | 'text' | undefined {
     return TEXT_TYPES.find(([pattern]) => pattern.test(type))?.[1];
 }
 
-function rowsOf(sample: string): RequestLine[] {
-    return Object.entries(jsonRecordOf(sample)).map(([key, value]) => ({
-        key,
-        value: exampleText(value),
-        enabled: true,
-    }));
+/**
+ * A row on for each value the sample sends, and one off for each property the schema names and
+ * the sample leaves out.
+ */
+function rowsOf({ value, schema }: InteropRequestBody): RequestLine[] {
+    const sent = jsonRecordOf(value);
+    const on = Object.entries(sent).flatMap(([key, held]) =>
+        itemsOf(held).map((item) => ({ key, value: exampleText(item), enabled: true })),
+    );
+    const off = propertyNames(jsonRecordOf(schema))
+        .filter((key) => !Object.hasOwn(sent, key))
+        .map((key) => ({ key, value: '', enabled: false }));
+
+    return [...on, ...off];
+}
+
+/** A list of plain values is a name sent once for each; anything else is one value. */
+function itemsOf(value: unknown): unknown[] {
+    const isList =
+        Array.isArray(value) && value.length > 0 && value.every((item) => typeof item !== 'object');
+
+    return isList ? value : [value];
 }
 
 /** How a row of a form reads its kind from the `format` its schema gives the property. */
@@ -71,10 +84,10 @@ const ROW_KINDS = new Map<unknown, (row: RequestLine) => RequestFormField>([
 ]);
 
 function formRowsOf(body: InteropRequestBody): RequestFormField[] {
-    const properties = recordAt(jsonRecordOf(body.schema), 'properties');
+    const property = propertiesOf(jsonRecordOf(body.schema));
 
-    return rowsOf(body.value).map((row) => {
-        const format = asRecord(properties[row.key])['format'];
+    return rowsOf(body).map((row) => {
+        const { format } = property(row.key);
 
         return (ROW_KINDS.get(format) ?? textRow)(row);
     });

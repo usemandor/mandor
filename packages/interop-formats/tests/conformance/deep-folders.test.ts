@@ -87,14 +87,14 @@ describe('three levels of folders in every format that writes them', () => {
         ]);
     });
 
-    it('openapi tags each request with its folder of the first level', () => {
+    it('openapi tags each request with the path of its folder', () => {
         const [file] = openapiOf(DATA);
         const { paths } = file?.document as {
             paths: Record<string, { get: { tags: string[] } }>;
         };
 
-        expect(paths['/de-a']?.get.tags).toEqual(['A']);
-        expect(paths['/de-b']?.get.tags).toEqual(['B']);
+        expect(paths['/de-a']?.get.tags).toEqual(['A / Hondo']);
+        expect(paths['/de-b']?.get.tags).toEqual(['B / Hondo']);
     });
 
     it('the bundle keeps the tree through a write and a read', () => {

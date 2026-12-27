@@ -125,7 +125,13 @@ describe('the addresses of the requests in an OpenAPI document', () => {
 
     it('declares the variable of a path as a parameter of its operation', () => {
         expect(operationAt(document, '/orders/{orderId}').parameters).toEqual([
-            { name: 'orderId', in: 'path', required: true, schema: {}, example: '{{orderId}}' },
+            {
+                name: 'orderId',
+                in: 'path',
+                required: true,
+                schema: { type: 'string' },
+                example: '{{orderId}}',
+            },
         ]);
     });
 

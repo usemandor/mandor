@@ -25,6 +25,8 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
         ...ofRequest(`${table}[].required`, { note: 'lineDetailsDropped' }),
         ...ofRequest(`${table}[].schema`, { note: 'schemasDropped' }),
     ]),
+    row(`${REQUEST}.query[].explode`, { note: 'lineDetailsDropped' }),
+    row(`${REQUEST}.bodyRequired`, { note: 'bodyOptionalDropped' }),
     ...ofRequest('body.fields[].value', { degradation: 'fileFieldToCopy' }),
     ...ofRequest('body.file', { degradation: 'fileToCopy' }),
     ...ofRequest('graphql.operationName', { note: 'operationNameDropped' }),
@@ -32,6 +34,8 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
+    row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),
     // An answer that does not say a type Postman has no preview for gets the header that says it.
     row(
         `${REQUEST}.examples[].headers`,

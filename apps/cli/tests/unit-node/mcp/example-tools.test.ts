@@ -119,6 +119,21 @@ describe('the examples an agent writes', () => {
         ]);
     });
 
+    it('writes what an example says of itself and of its status, and takes it away', async () => {
+        const said = { description: 'The order', responseDescription: 'Every order' };
+
+        await save({ name: 'a', ...said });
+
+        expect(await examplesAt(ID)).toMatchObject([said]);
+
+        await save({ name: 'a', description: null });
+
+        const [kept] = await examplesAt(ID);
+
+        expect(kept).not.toHaveProperty('description');
+        expect(kept?.responseDescription).toBe('Every order');
+    });
+
     it('renames an example, numbering a name another one wears', async () => {
         await save({ name: 'a' });
         await save({ name: 'b' });

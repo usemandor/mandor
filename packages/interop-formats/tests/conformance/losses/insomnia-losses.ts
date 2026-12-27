@@ -17,6 +17,8 @@ export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
         row(`${REQUEST}.${table}[].required`, { note: 'lineDetailsDropped' }),
         row(`${REQUEST}.${table}[].schema`, { note: 'schemasDropped' }),
     ]),
+    row(`${REQUEST}.query[].explode`, { note: 'lineDetailsDropped' }),
+    row(`${REQUEST}.bodyRequired`, { note: 'bodyOptionalDropped' }),
     row(`${REQUEST}.pathParams[].description`, { note: 'pathParamDetailsDropped' }),
     row(`${REQUEST}.pathParams[].enabled`, { note: 'pathParamDetailsDropped' }),
     row(`${REQUEST}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),

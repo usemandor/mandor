@@ -1,0 +1,16 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: A body file whose segments a backslash parts
+collections:
+    - name: Uploads
+      items:
+          - kind: request
+            name: Upload
+            body:
+                method: POST
+                url: https://api.example.test/upload
+                body:
+                    type: binary
+                    file: files\upload.bin

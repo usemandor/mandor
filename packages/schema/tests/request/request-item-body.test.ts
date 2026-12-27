@@ -37,6 +37,7 @@ describe('requestItemBody', () => {
             'pathParams',
             'body',
             'bodySchema',
+            'bodyRequired',
             'examples',
             'settings',
             'description',

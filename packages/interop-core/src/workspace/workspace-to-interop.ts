@@ -13,6 +13,7 @@ import type {
 import { namedApart } from '../import/named-apart.js';
 import { describedByItsCollection, documentDescriptionOf } from './document-description.js';
 import { withFoldersApart } from './folders-apart.js';
+import { collectionsWithItems, TAG_SEPARATOR } from './tag-paths.js';
 import { groupsOfWorkspace } from './groups-of-workspace.js';
 import { operationOfItem } from './operation-of-item.js';
 import {
@@ -40,12 +41,14 @@ import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.
  * always was — the servers of the connections, no security, no default.
  */
 export function workspaceToIr(source: WorkspaceData): InteropDocument {
-    const workspace = describedByItsCollection(withNamesApart(withoutOperations(source)));
+    const sent = withoutOperations(source);
+    const byCollection = isTaggedByCollection(sent);
+    const workspace = describedByItsCollection(withNamesApart(sent, byCollection));
     const schemas: Record<string, InteropPayloadSchema> = {};
     const schemes = schemesOf(authsOfWorkspace(workspace, itemsOf(workspace)));
-    const http = httpOf(workspace, schemes.nameOf);
+    const http = httpOf(workspace, schemes.nameOf, byCollection);
     const operations = namedApart(operationsOf(workspace, http, schemas), workspace.name);
-    const groups = groupsOfWorkspace(workspace, nameOf(http));
+    const groups = groupsOfWorkspace(workspace, nameOf(http), byCollection);
     const description = documentDescriptionOf(workspace);
     const offered = connectionServersOf(workspace, (connection) =>
         defaultSecurityOf(connectionAuthOf(connection, workspace), schemes.nameOf),
@@ -72,10 +75,25 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
     };
 }
 
+/**
+ * A document of requests tags a folder by its path. With several collections every path starts at
+ * its collection, so no two of them say the same.
+ */
+function isTaggedByCollection(workspace: WorkspaceData): boolean {
+    return (
+        itemsOf(workspace).some((item) => isSentOverHttp(item.kind)) &&
+        collectionsWithItems(workspace.collections).length > 1
+    );
+}
+
 /** A document knows its folders and its servers by name: two of one name would be one. */
-function withNamesApart(workspace: WorkspaceData): WorkspaceData {
+function withNamesApart(workspace: WorkspaceData, byCollection: boolean): WorkspaceData {
+    const tagged = byCollection
+        ? { ...workspace, collections: namedApart(workspace.collections, workspace.name) }
+        : withFoldersApart(workspace);
+
     return {
-        ...withFoldersApart(workspace),
+        ...tagged,
         connections: namedApart(workspace.connections, workspace.name),
     };
 }
@@ -87,13 +105,19 @@ type OperationFolder = RequestFolder & { levels: readonly WalkedLevel[] };
 type HttpPart = RequestSecurity & {
     servers: RequestServers;
     defaultSecurity: string[];
+    /** Whether the path of a tag starts at its collection. */
+    byCollection: boolean;
 };
 
 /**
  * The part a workspace with requests adds: its servers speak of environments, and its default is
  * the workspace's own scheme; an operation that answers nothing inherits it.
  */
-function httpOf(workspace: WorkspaceData, nameOf: RequestSecurity['nameOf']): HttpPart | undefined {
+function httpOf(
+    workspace: WorkspaceData,
+    nameOf: RequestSecurity['nameOf'],
+    byCollection: boolean,
+): HttpPart | undefined {
     if (!itemsOf(workspace).some((item) => isSentOverHttp(item.kind))) {
         return undefined;
     }
@@ -102,6 +126,7 @@ function httpOf(workspace: WorkspaceData, nameOf: RequestSecurity['nameOf']): Ht
         defaultSecurity: defaultSecurityOf(workspace.auth, nameOf),
         nameOf,
         servers: requestServersOf(workspace, requestsOfWorkspace(workspace)),
+        byCollection,
     };
 }
 
@@ -137,7 +162,7 @@ function operationsOf(
     return operations;
 }
 
-/** The requests of the folders of one collection, each tagged as its folder of the first level. */
+/** The requests of the folders of one collection, each with the tag of its folder. */
 function folderOperationsOf(
     collection: WorkspaceCollectionSource,
     http: HttpPart | undefined,
@@ -151,7 +176,7 @@ function folderOperationsOf(
         [],
         [collection],
     )) {
-        const tag = folderTag(walked);
+        const tag = folderTag(walked, collection.name, http);
 
         for (const item of walked.folder.items) {
             operations.push(operationOf(item, tag, http, schemas));
@@ -173,12 +198,18 @@ function collectionTag(collection: WorkspaceCollectionSource): OperationFolder {
 }
 
 /**
- * The tag a folder's requests carry: the folder of the first level they hang from, so deeper ones
- * flatten into it and two of one name in different branches never merge. The auth is the closest.
+ * The tag a folder's requests carry: its path in a document of requests; in one of messages, the
+ * folder of the first level, which deeper ones flatten into. The auth is the closest.
  */
-function folderTag({ path, auth, levels }: WalkedFolder): OperationFolder {
+function folderTag(
+    { path, auth, levels }: WalkedFolder,
+    collection: string,
+    http: HttpPart | undefined,
+): OperationFolder {
+    const names = http?.byCollection === true ? [collection, ...path] : path;
+
     return {
-        name: path[0] ?? '',
+        name: http === undefined ? (path[0] ?? '') : names.join(TAG_SEPARATOR),
         ...(auth === undefined ? {} : { auth }),
         levels,
     };

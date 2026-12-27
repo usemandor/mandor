@@ -34,14 +34,18 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
         bodyFile: 'binaryBodyDropped',
         cookieSameSite: 'exampleDetailsDropped',
         exampleAuth: 'exampleDetailsDropped',
+        exampleBodyless: 'exampleDetailsDropped',
         exampleExtras: 'exampleDetailsDropped',
+        exampleTypeHeader: 'exampleDetailsDropped',
         exampleSettings: 'exampleDetailsDropped',
-        formFieldDetails: 'formFieldDetailsDropped',
+        formFieldUnsaid: 'formFieldDetailsDropped',
         graphqlSchema: 'graphqlSchemaDropped',
+        headerNotParameter: 'headersNotParameters',
         lineMeta: 'lineDetailsDropped',
         pathParamOff: 'rowsOnWhenRequired',
         rowsOnOff: 'rowsOnWhenRequired',
         schemaUnreadable: 'schemaUnreadable',
+        unresolvedExample: 'unresolvedExamples',
     },
 };
 
@@ -64,10 +68,7 @@ export const openapiFormat: InteropFormat = {
     unwritten: { message: 'messagesNotHttp' },
     unkept: {
         collection: { ...LEVEL_SETTINGS, items: 'collectionNameAsFolder' },
-        folder: {
-            ...LEVEL_SETTINGS,
-            folders: 'foldersFlattened',
-        },
+        folder: LEVEL_SETTINGS,
         asServer: { environment: 'environmentAsServer', noAddress: 'noServerAddress' },
         docs: 'docInDescription',
         writesScripts: false,

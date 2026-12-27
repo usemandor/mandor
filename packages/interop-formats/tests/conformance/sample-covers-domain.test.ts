@@ -17,11 +17,38 @@ import { FULL_ASYNC_WORKSPACE } from './full-async-workspace.js';
 import { FULL_SYNC_WORKSPACE } from './full-sync-workspace.js';
 import { type SchemaTarget, uncoveredLeaves } from './support/schema-leaves.js';
 
+/** The tables of a request whose rows have the shape of a query row. */
+const ROWS = [
+    'headers[]',
+    'pathParams[]',
+    'body<type=form>.fields[]',
+    'body<type=urlencoded>.fields[]',
+];
+
+/**
+ * How a list of the query repeats its name is a mark of a row of any table, as every row has one
+ * shape; only a query row means something with it, and the sample holds it there.
+ */
+const EXPLODE_ELSEWHERE = [
+    ...ROWS.flatMap((rows) => [`request.${rows}`, `request.examples[].request.${rows}`]),
+    'request.examples[].request.query[]',
+    'graphql.query[]',
+    ...['graphql', 'graphql.examples[].request'].flatMap((holder) => [
+        `${holder}.headers[]`,
+        `${holder}.pathParams[]`,
+    ]),
+    'graphql.examples[].request.query[]',
+    'bundle.collections[].headers[]',
+    'bundle.connections[].headers[]',
+    'bundle.connections[].params[]',
+].map((rows) => `${rows}.explode`);
+
 /**
  * What no sample can hold, and why. A path starts at the name of its schema: `bundle` is what a
  * workspace leaves as, the others the body of an item of that kind.
  */
 const EXEMPT_EVERYWHERE = [
+    ...EXPLODE_ELSEWHERE,
     // The app a bundle names is the one it was made in: a sample is of one app.
     'bundle.app',
     // The variables a workspace had of its own before environments: read and moved, never written.

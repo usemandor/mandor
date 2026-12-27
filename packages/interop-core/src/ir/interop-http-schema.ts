@@ -23,6 +23,7 @@ const interopParameterSchema = z
         schema: z.string().optional(),
         enabled: z.boolean().optional(),
         description: z.string().optional(),
+        explode: z.boolean().optional(),
     })
     .strict() satisfies z.ZodType<InteropParameter>;
 
@@ -52,6 +53,8 @@ const interopResponseExampleSchema = z
         status: z.string(),
         contentType: z.string(),
         body: z.string(),
+        description: z.string().optional(),
+        responseDescription: z.string().optional(),
         schema: z.string().optional(),
         headers: z.array(z.tuple([z.string(), z.string()])).optional(),
         cookies: z.array(responseCookieSchema).optional(),

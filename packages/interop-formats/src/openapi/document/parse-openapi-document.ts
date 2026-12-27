@@ -13,6 +13,8 @@ import { OpenapiParseError } from './openapi-parse-error.js';
 export type ParsedOpenapi = {
     /** OpenAPI 3.1 with every `$ref` followed, except the ones that point back at themselves. */
     document: Record<string, unknown>;
+    /** The same document with its references as written: what a schema calls its parts. */
+    declared: Record<string, unknown>;
     /** What the document as a whole did that the user should read: a conversion, a warning. */
     notes: Degradation[];
 };
@@ -67,6 +69,7 @@ export async function parseOpenapiDocument(text: string): Promise<ParsedOpenapi>
 
     return {
         document: { ...resolved },
+        declared: { ...upgraded(raw) },
         notes: [
             ...conversionNotes(result.specification, raw),
             ...result.warnings.map((warning) =>

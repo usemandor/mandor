@@ -37,7 +37,7 @@ afterEach(async () => {
     await fixture.stop();
 });
 
-const LINES = [{ key: 'page', value: '1', enabled: false, description: 'Page.' }];
+const LINES = [{ key: 'page', value: '1', enabled: false, description: 'Page.', explode: true }];
 
 /** A value for every field of a request the tools write, as far from a default as it goes. */
 const REQUEST = {
@@ -48,6 +48,7 @@ const REQUEST = {
     pathParams: [{ key: 'id', value: '7', enabled: true, schema: '{"type":"integer"}' }],
     body: { type: 'json', content: '{\n  "total": 10\n}' },
     bodySchema: '{\n  "type": "object"\n}',
+    bodyRequired: false,
     settings: {
         timeoutMs: 1000,
         followRedirects: false,
@@ -75,6 +76,8 @@ const EXAMPLE_SENT = {
     status: '404',
     contentType: 'text/plain',
     body: 'Not found',
+    description: 'No such order.',
+    responseDescription: 'The order was not found',
     headers: [['X-Trace', '1']],
     cookies: [
         {
@@ -166,7 +169,7 @@ const SENT: Sent[] = [
         skip: REQUEST_WRITTEN,
         sent: {
             name: 'Me',
-            ...without(REQUEST, ['method', 'body', 'bodySchema']),
+            ...without(REQUEST, ['method', 'body', 'bodySchema', 'bodyRequired']),
             graphql: GRAPHQL,
             schema: 'shop',
         },

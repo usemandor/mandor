@@ -109,6 +109,7 @@ describe('the paths of the document', () => {
             operations: [
                 operationOf({
                     http: httpOf({
+                        path: '/pets/{p}',
                         parameters: [
                             { name: 'p', in: 'path', required: true, value: 'grupo%2Fapi+x' },
                         ],

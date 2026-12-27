@@ -1,4 +1,4 @@
-import { wentWith } from '../support/change-tests.js';
+import { headerWent, wentWith } from '../support/change-tests.js';
 import { row, type LossRow } from '../support/loss-path.js';
 
 /** The request the way a specification keeps it: by name, with the level that holds it. */
@@ -22,17 +22,17 @@ const GRAPHQL_AS_POST = [
 ] as const;
 
 /** What a form field says beyond its name and its value. */
-const FIELD_DETAILS = ['description', 'enabled', 'kind', 'meta', 'required', 'schema'] as const;
+const FIELD_DETAILS = ['description', 'enabled', 'meta', 'required', 'schema', 'value'] as const;
 
 /** What an example says that an answer of the document has no place for. */
-const EXAMPLE_DETAILS = ['cookies', 'headers', 'request'] as const;
+const EXAMPLE_DETAILS = ['cookies', 'request'] as const;
 
 /**
  * What OpenAPI does not keep of the sample of Request, field family by field family: each is a
  * difference between the sample and what is read back, and each is a loss the format declares,
  * in an outline note before the export or in a degradation when it is read. A document has no
- * levels: its folders are tags, only the first one stays, and what a level decides is written in
- * each operation or not at all. It takes along the environments and the docs of the workspace,
+ * levels: its folders are tags, and what a level decides is written in each operation or not at
+ * all. It takes along the environments and the docs of the workspace,
  * which a collection import does not read back.
  */
 export const OPENAPI_LOSSES: readonly LossRow[] = [
@@ -40,11 +40,7 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('environments', { note: 'environmentAsServer' }),
     row('items[]', { note: 'routeNotWritten' }, wentWith('kind', 'request')),
-    row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),
-    row('items[].position', { note: 'foldersFlattened' }),
-    row('items[].position', { note: 'collectionNameAsFolder' }),
-    row('levels[]', { note: 'foldersFlattened' }),
     row('levels[+]', { note: 'collectionNameAsFolder' }),
     row('levels[].settings.auth', { note: 'authInEachOperation' }),
     row('levels[].settings.headers', { note: 'headersInEachOperation' }),
@@ -56,6 +52,8 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     ...PARAMETERS.flatMap((table) => [
         row(`${REQUEST}.${table}[].enabled`, { note: 'rowsOnWhenRequired' }),
         row(`${REQUEST}.${table}[].meta`, { note: 'lineDetailsDropped' }),
+        // A variable where the schema takes a number or a boolean is no example of it.
+        row(`${REQUEST}.${table}[].value`, { note: 'unresolvedExamples' }),
     ]),
     row(`${REQUEST}.auth`, { note: 'authNotWritten' }),
     row(`${REQUEST}.auth`, { note: 'authInEachOperation' }),
@@ -68,9 +66,23 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     ...FIELD_DETAILS.map((name) =>
         row(`${REQUEST}.body.fields[].${name}`, { note: 'formFieldDetailsDropped' }),
     ),
+    // What a form says of its fields comes back as the schema of its body.
+    row(
+        `${REQUEST}.bodySchema`,
+        { note: 'formFieldDetailsDropped' },
+        ({ was }) => was === undefined,
+    ),
+    // A form with a variable its schema does not take shows no example, and reads back a sample.
+    row(`${REQUEST}.body.fields[].value`, { note: 'unresolvedExamples' }),
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),
+    // The media type of the answer says its type: a header that says more has no other place.
+    row(
+        `${REQUEST}.examples[].headers[]`,
+        { note: 'exampleDetailsDropped' },
+        headerWent('content-type'),
+    ),
     ...EXAMPLE_DETAILS.map((name) =>
         row(`${REQUEST}.examples[].${name}`, { note: 'exampleDetailsDropped' }),
     ),

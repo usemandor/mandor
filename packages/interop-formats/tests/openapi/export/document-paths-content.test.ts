@@ -87,7 +87,6 @@ describe('the example of a parameter beside its schema', () => {
         ['{"type":"number"}', '1.0', '1.0'],
         ['{"type":"integer"}', '9223372036854775807', '9223372036854775807'],
         ['{"type":"integer"}', '1.5', '1.5'],
-        ['{"type":"integer"}', '{{page}}', '{{page}}'],
         ['{"type":"boolean"}', 'yes', 'yes'],
         ['{"type":"string"}', '25', '25'],
     ])('writes under %s the text %s as %o', (schema, value, example) => {
@@ -104,6 +103,25 @@ describe('the example of a parameter beside its schema', () => {
         expect(pathsOfDocument(ir)['/pets']).toMatchObject({
             get: { parameters: [{ example }] },
         });
+    });
+});
+
+describe('the example of a parameter left as a variable', () => {
+    it('is none where the schema takes no such text', () => {
+        const schema = '{"type":"integer"}';
+        const ir = documentOf({
+            operations: [
+                operationOf({
+                    http: httpOf({
+                        parameters: [
+                            { name: 'q', in: 'query', required: false, value: '{{page}}', schema },
+                        ],
+                    }),
+                }),
+            ],
+        });
+
+        expect(pathsOfDocument(ir)['/pets']).not.toHaveProperty('get.parameters.0.example');
     });
 });
 
