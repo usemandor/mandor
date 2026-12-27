@@ -22,6 +22,21 @@ Write one thing at a time. The person watches it appear in the app and can corre
 8. **Export** ([import-export.md](import-export.md)).
 9. **Report**: what exists, what was checked, secrets the person still types, scripts to approve.
 
+## Mandor owns the contract
+
+No document to import: the person wants it to come out of Mandor. Order: environment → collection →
+folders → requests with an example per status → tests → export → validate.
+
+- Address in the environment: `{{baseUrl}}`. Each environment comes out as a server. A host written in
+  a url does not.
+- One folder level per resource: folder = tag.
+- On each request `operationId` and `summary`: a generated client takes its names from them. Without
+  `summary` the name is used; a name that is the route writes none.
+- `name` says what it does (`List roles`), not the route.
+- Shared shapes of a schema: one `$defs` at its root, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
+- Same method and path twice: only one is written. Keep one request per route, the rest as examples.
+- Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files only.
+
 ## Example
 
 Calls in order. `<id of X>` and `<hash of X>`: take them from the answer that made X.

@@ -43,7 +43,8 @@ Job needs Node 22.19 or later and a checkout of the repo the work syncs to. No a
 | 130  | Cut: Ctrl+C, a signal, a closed terminal                       |
 
 JSON: `reportVersion`, `steps`, `totals`, `unreadable`, `stopped`, `passed`. Fields stay; new ones are
-only added. `stopped` is `bail` or `cancelled`: not every request ran, say so.
+only added. `stopped` is `bail` or `cancelled`: not every request ran, say so. `id` of each step and of
+each `unreadable` file: the one `mandor run --id` and the tools take.
 
 Check a workspace file: `npx @usemandor/cli validate shop.mandor.yaml --strict`.
 
