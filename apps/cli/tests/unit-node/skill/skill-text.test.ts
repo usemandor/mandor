@@ -15,6 +15,7 @@ import {
     VALIDATE_USAGE,
 } from '../../../src/cli/usage.js';
 import { EXPORT_USAGE } from '../../../src/export/export-usage.js';
+import { INIT_USAGE } from '../../../src/init/init-usage.js';
 import { TOOL_USAGE } from '../../../src/tool/tool-usage.js';
 import { workspaceFileReport } from '../../../src/validate/workspace-file-report.js';
 import { startMcpSession } from '../support/mcp-session.js';
@@ -28,6 +29,7 @@ const SKILL_DIR = fileURLToPath(
 const USAGES: Record<string, string> = {
     export: EXPORT_USAGE,
     import: IMPORT_USAGE,
+    init: INIT_USAGE,
     ls: LIST_USAGE,
     mcp: MCP_USAGE,
     run: RUN_USAGE,

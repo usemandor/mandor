@@ -15,6 +15,7 @@ Many commands in a row: install it, `npx` starts slower. `mandor <command> --hel
 
 | You want                                        | Command                            |
 | ----------------------------------------------- | ---------------------------------- |
+| Start a repo without the app                    | `mandor init`                      |
 | Names and ids of everything                     | `mandor ls`                        |
 | Create, edit, delete, read one thing            | `mandor tool <name>`               |
 | Send and test a request, a folder, a collection | `mandor run`                       |
@@ -27,6 +28,16 @@ Many commands in a row: install it, `npx` starts slower. `mandor <command> --hel
 
 MCP tools in your list: use them to write, they are one process and faster. The CLI fits scripts, CI,
 `ls`, `run` of a big collection and `--check`.
+
+## Start a repo: `mandor init`
+
+```sh
+mandor init api --app request --name "Payments"
+```
+
+`--app` is `request` or `realtime`. It writes `mandor.yaml` and keeps `.mandor/` out of git; a repo
+already there stays as it is, and nothing is committed. Then `mandor tool create_workspace` with
+`--repo api`.
 
 ## Address
 

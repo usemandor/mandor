@@ -24,6 +24,9 @@ work syncs to with `--repo <dir>`.
 
 - `mandor ls [address]` lists the workspaces of Mandor Request and Mandor Realtime as a tree:
   collections, folders and requests, with the method, the tags and the id of each request.
+- `mandor init [folder] --app request|realtime` starts an empty repo of Mandor, without the app:
+  its `mandor.yaml`, with `.mandor/` kept out of git. A folder that holds one is left as it is.
+  Nothing is committed.
 - `mandor run <address>` runs a collection, a folder or a request. The address joins the names the
   app shows with `/`: `"Payments/Orders/Create order"`. A name keeps its own `/`, as in
   `"Payments/Orders/GET /orders/{id}"`. `--id <id>` names it by the id `ls` prints instead.

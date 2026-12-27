@@ -447,6 +447,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `--repo <carpeta>`, repetible.
 - **`ls [dirección]`**: árbol con guías de workspaces, colecciones, carpetas y requests, con
   método, tags e id, de las dos apps.
+- **`init [carpeta] --app request|realtime [--name]`**: un repo vacío como el que crea la app
+  (`mandor.yaml`, `.mandor/` ignorado). No pisa uno que ya existe ni commitea.
 - **`run <dirección>`** (o `--id`): los requests bajo la dirección, en el orden del lateral. La
   dirección son los nombres de la app unidos por `/`, y un nombre guarda su propio `/`
   (`Payments/Orders/GET /orders/{id}`); ambigua, sale 2 con los candidatos. También sale 2 si no

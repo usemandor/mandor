@@ -10,6 +10,7 @@ const SKILL_HINT = `Working with an AI agent? The mandor skill teaches it this C
 export const MAIN_USAGE = `Usage: mandor <command> [options]
 
 Commands:
+  init [folder]   Start a repo in a folder, without the app
   run <address>   Run a collection, a folder or a request of Mandor Request
   ls [address]    List the workspaces of this machine, with what each one holds
   import <path>   Import an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document
