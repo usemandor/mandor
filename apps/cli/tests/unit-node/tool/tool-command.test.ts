@@ -45,6 +45,16 @@ describe('running a tool from the command line', () => {
         expect(run.err).toBe('');
     });
 
+    it('says on stderr that a write stayed out of the history, and still passes', async () => {
+        await writeFile(join(fixture.root, '.git', 'index.lock'), '');
+        const run = await runTool(fixture.appData, ['create_collection', collection('Locked')]);
+
+        expect(run.code, run.err).toBe(EXIT_CODE.passed);
+        expect(JSON.parse(run.out)).toMatchObject({ committed: false });
+        expect(run.err).toContain('written to disk but not saved to the history');
+        expect(run.err).toContain('index.lock');
+    });
+
     it('takes its JSON from a file', async () => {
         const file = join(dirname(fixture.appData), 'input.json');
 

@@ -20,6 +20,9 @@ const INVALID_INPUT = 'Input validation error';
 /** A run that answers this did not go well, however well the tool did its part. */
 const RED = z.object({ passed: z.literal(false) });
 
+/** A write that reached the disk and not the history of its origin. */
+const UNSAVED = z.object({ commitError: z.string() });
+
 /** What is written for a tool named without running it, or for none. */
 function described(io: CliIo, options: ToolOptions, tools: readonly ListedTool[]): number {
     const tool = options.name === null ? null : namedTool(tools, options.name);
@@ -54,12 +57,29 @@ function refusal(io: CliIo, options: ToolOptions, { text }: ToolAnswer): number 
     return unmet ? EXIT_CODE.usage : EXIT_CODE.refused;
 }
 
+/**
+ * A write git refused is said on stderr too, where whoever only looks at the code would miss it. The
+ * code stays green: the files are written, and a repeated create would write them twice.
+ */
+function warnUnsaved(io: CliIo, value: unknown): void {
+    const unsaved = UNSAVED.safeParse(value);
+
+    if (unsaved.success) {
+        const reason = unsaved.data.commitError;
+
+        io.err.write(
+            `${io.err.paint('yellow', 'warning')}: written to disk but not saved to the history: ${reason}\n`,
+        );
+    }
+}
+
 /** The answer on stdout, indented for a person, and whether what it tells of passed. */
 function answered(io: CliIo, options: ToolOptions, { text }: ToolAnswer): number {
     const value: unknown = JSON.parse(text);
     const indented = io.out.live && !options.json;
 
     io.out.write(`${indented ? JSON.stringify(value, null, 2) : text}\n`);
+    warnUnsaved(io, value);
 
     return RED.safeParse(value).success ? EXIT_CODE.failed : EXIT_CODE.passed;
 }
