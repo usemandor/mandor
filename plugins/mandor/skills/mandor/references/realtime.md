@@ -38,6 +38,11 @@ Same cycle as Request: create, `test_connection`, read, fix.
 `payload` is text. `schema` is the JSON Schema it promises: `test_connection` checks it on send and
 AsyncAPI export carries it.
 
+`direction` says who sends it: `outgoing` (default), the client, or `incoming`, the server, as an
+event it pushes. Set it on **every** message the server sends. The AsyncAPI export writes `incoming`
+as `action: send` and `outgoing` as `action: receive`, the voice of the server: unset, the contract
+says the client sends it. `list_items` and `get_item` show `direction: "incoming"`.
+
 ```json create_message
 {
     "parent": "<id of Events>",
@@ -45,6 +50,16 @@ AsyncAPI export carries it.
     "payload": "{ \"type\": \"ping\" }",
     "schema": "{\"type\":\"object\",\"required\":[\"type\"],\"properties\":{\"type\":{\"const\":\"ping\"}}}",
     "description": "Keeps the session alive. The server answers it."
+}
+```
+
+```json create_message
+{
+    "parent": "<id of Events>",
+    "name": "welcome",
+    "payload": "{ \"type\": \"welcome\" }",
+    "direction": "incoming",
+    "description": "First frame the server sends."
 }
 ```
 
@@ -61,6 +76,15 @@ long as the `ackTimeoutMs` of the connection.
 }
 ```
 
+```json create_socketio_message
+{
+    "parent": "<id of Events>",
+    "name": "order.updated",
+    "payload": "{ \"status\": \"paid\" }",
+    "direction": "incoming"
+}
+```
+
 GraphQL operation: `graphql` as in a GraphQL request. No url: the connection sends it. After a drop
 only a subscription resumes.
 
@@ -72,6 +96,19 @@ only a subscription resumes.
         "query": "subscription OrderChanged { orderChanged { id status } }",
         "variables": "{}"
     }
+}
+```
+
+A message made only to test (broken JSON, an unknown type) is no part of the contract: tag it
+`check` and leave the tag out of the export ([import-export.md](import-export.md)).
+
+```json create_message
+{
+    "parent": "<id of Events>",
+    "name": "Error: invalid json",
+    "payload": "{ nope",
+    "payloadType": "text",
+    "tags": ["check"]
 }
 ```
 
@@ -122,7 +159,8 @@ Also `headers`, `params` (query of the dial), `auth`, `websocket`, `retry`, `kee
 ```
 
 `send`: ids of saved items, in order. `waitFor`: keep listening, for answers that come later or a
-subscription.
+subscription. An `incoming` message is what you expect back: it is sent all the same if `send` names
+it, so leave it out, and check what arrives with `onMessage` tests.
 
 ```json test_connection
 { "id": "<id of Order events>", "send": ["<id of Ping>"], "waitFor": { "messages": 1 } }

@@ -37,6 +37,22 @@ YAML. Put it in the project of the API. Export after a green run.
 
 Formats: `openapi` (Request), `asyncapi` (Realtime); also `mandor`, `postman`, `insomnia`, `bruno`.
 
+### All of it or a part
+
+| Option        | What comes out                                                                      |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `workspace`   | the whole workspace                                                                 |
+| `id`          | one collection, folder or request (`list_items` gives ids), in place of `workspace` |
+| `tags`        | only requests and messages that wear one of these tags                              |
+| `excludeTags` | all but those that wear one of these                                                |
+
+With `id`, no doc comes unless `docs` names it. Messages and requests made only to test stay out of
+the contract with `excludeTags: ["check"]`.
+
+```json export_document
+{ "id": "<id of Orders>", "format": "openapi", "path": "/path/to/shop/orders.yaml" }
+```
+
 ### Variables: keep or resolve
 
 | `variables`      | Document holds                                            | Use when                                    |
@@ -79,7 +95,12 @@ overwrite: true
 ```
 
 ```json export_document
-{ "workspace": "Shop live", "format": "asyncapi", "path": "/path/to/shop/asyncapi.yaml" }
+{
+    "workspace": "Shop live",
+    "format": "asyncapi",
+    "path": "/path/to/shop/asyncapi.yaml",
+    "excludeTags": ["check"]
+}
 ```
 
 Other options: `without` (parts to leave out).
