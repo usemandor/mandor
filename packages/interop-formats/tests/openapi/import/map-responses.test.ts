@@ -21,6 +21,16 @@ describe('the responses an operation shows', () => {
         ]);
     });
 
+    it('keeps no description that only joins the names of its examples', () => {
+        const examples = { one: { value: 1 }, two: { value: 2 } };
+        const content = { 'application/json': { examples } };
+        const described = (description: string) =>
+            responsesOf({ responses: { '200': { description, content } } }, NO_DOCUMENT);
+
+        expect(described('one; two')[0]).not.toHaveProperty('responseDescription');
+        expect(described('Lo que hay')[0]).toHaveProperty('responseDescription', 'Lo que hay');
+    });
+
     it('keeps one per named example, under the name the document gave it', () => {
         const responses = responsesOf(
             {

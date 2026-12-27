@@ -1,6 +1,7 @@
 import { isRecord, type InteropResponseExample } from '@mandor/interop-core';
 
 import { asRecord, firstText, recordAt, textAt } from '../document/node-access.js';
+import { answersNamed } from '../export/document-responses.js';
 import { phraseOfStatus } from '../export/status-phrases.js';
 import { exampleText } from './example-text.js';
 import { sampleOf } from './map-request-body.js';
@@ -82,16 +83,14 @@ function described(
     const text = firstText(response['description']);
     const [first, ...others] = examples;
 
-    if (text === undefined || first === undefined || text === phraseOfStatus(key)) {
+    const derived = [phraseOfStatus(key), answersNamed(key, examples)];
+
+    if (text === undefined || first === undefined || derived.includes(text)) {
         return examples;
     }
 
     if (others.length > 0) {
         return [{ ...first, responseDescription: text }, ...others];
-    }
-
-    if (text === first.name) {
-        return examples;
     }
 
     const field = first.description === undefined ? 'description' : 'responseDescription';

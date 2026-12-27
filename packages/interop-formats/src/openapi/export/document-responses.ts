@@ -52,22 +52,27 @@ function responseOf(
 
 /**
  * What a response says of itself, which the format asks for: the text written for its status,
- * else what its only answer says or is named, else the phrase of the status.
+ * else what its only answer says, else the names somebody gave its answers, else the phrase of
+ * the status.
  */
 function descriptionOf(key: string, group: readonly InteropResponseExample[]): string {
     const written = firstText(...group.map((response) => response.responseDescription));
     const [first, ...others] = group;
+    const alone = others.length === 0 ? firstText(first?.description) : undefined;
 
-    if (written !== undefined || first === undefined || others.length > 0) {
-        return written ?? phraseOfStatus(key);
-    }
+    return written ?? alone ?? answersNamed(key, group) ?? phraseOfStatus(key);
+}
 
-    const unnamed = [undefined, '', key, first.status, UNSAID_KEY];
-
-    return (
-        firstText(first.description) ??
-        (unnamed.includes(first.name) ? phraseOfStatus(key) : first.name)
+/** The names of the answers of a status, each once; none unless somebody named every one. */
+export function answersNamed(
+    key: string,
+    group: readonly InteropResponseExample[],
+): string | undefined {
+    const names = group.flatMap(({ name, status }) =>
+        ['', key, status, UNSAID_KEY].includes(name) ? [] : [name],
     );
+
+    return names.length === group.length ? [...new Set(names)].join('; ') : undefined;
 }
 
 /** What each answer of a status tells beside its body: nothing the response already says. */
