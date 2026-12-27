@@ -5,6 +5,7 @@ import { isForcingPush } from './forcing-push.js';
 import { GitError } from './git-error.js';
 import { networkEnv, type NetworkAccess } from './network-access.js';
 import { httpStall, isSshUrl, sshStallCommand } from './stall.js';
+import { removeStaleLocks } from './stale-locks.js';
 import { whileLocked } from './while-locked.js';
 
 // A call to a host ends in a failure instead of hanging: nobody is at the other side to wait.
@@ -92,7 +93,11 @@ export async function runText(args: string[], root: string): Promise<string> {
     });
 
     try {
-        return await whileLocked(() => Promise.resolve(git.raw(args)));
+        return await whileLocked(
+            () => Promise.resolve(git.raw(args)),
+            async () =>
+                removeStaleLocks((await git.raw(['rev-parse', '--absolute-git-dir'])).trim()),
+        );
     } catch (error) {
         throw new GitError(gitErrorCodeOf(error), String(error));
     }
