@@ -145,7 +145,10 @@ Only the person can: type a secret value; approve a script in the app; stay conn
 | `contract.result` `no-schema`    | Example of that status has no schema         | Add the schema                                 |
 | `skippedScripts` not empty       | Permission below `test`: tests never ran     | Say so                                         |
 | `unreadable` not empty           | A file did not load; never sent              | Say which                                      |
+| `secretsWithheld`                | These secrets went as `{{name}}`, on purpose | Do what `secretsHint` says; not a server fault |
 
+- `request` of `send_request`: what really left, secrets hidden. A 401 or 400 you do not understand: read
+  it before touching the request.
 - `test_connection` gives the same verdict: `passed`, `verified`, `failure`, `tests`. Its `failure`:
   `error`, `send`, `ack`, `tests` or `wait`. `ended` is no verdict.
   [references/realtime.md](references/realtime.md).

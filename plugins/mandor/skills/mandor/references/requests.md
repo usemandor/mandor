@@ -60,6 +60,12 @@ separated.
 A field sent replaces it whole. One header more: read, then send all. `examples` too: the whole list,
 `[]` takes them away.
 
+JSON sent in one line is saved laid out, and laid out it travels. A signed body, or JSON broken on
+purpose: `"keepFormat": true`.
+
+Big request: `"fields": ["body"]` in `get_item` answers only that, plus `name` and `hash`. Order of a
+folder: one `move_node` with every `id` in its final order.
+
 ```json get_item
 { "id": "<id of Search orders>" }
 ```
