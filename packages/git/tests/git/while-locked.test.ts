@@ -21,6 +21,19 @@ describe('a git call that meets the index held by another writer', () => {
         expect(call).toHaveBeenCalledTimes(3);
     });
 
+    it.each([
+        "fatal: cannot lock ref 'HEAD': is at 1a2b but expected 3c4d",
+        "fatal: cannot lock ref 'HEAD': Unable to create '/repo/.git/HEAD.lock': File exists.",
+    ])('is asked again when the other writer committed first: %s', async (said) => {
+        const call = vi
+            .fn<() => Promise<string>>()
+            .mockRejectedValueOnce(new Error(said))
+            .mockResolvedValue('saved');
+
+        await expect(whileLocked(call, held, [1])).resolves.toBe('saved');
+        expect(call).toHaveBeenCalledTimes(2);
+    });
+
     it('gives up once a lock outlasts every wait, with what git said', async () => {
         const call = vi.fn<() => Promise<string>>().mockRejectedValue(LOCKED);
 
