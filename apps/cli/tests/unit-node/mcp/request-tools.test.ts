@@ -59,7 +59,7 @@ describe('registering requests from an agent', () => {
             name: 'Refund',
             method: 'POST',
             pathParams: [{ key: 'id', value: '42', enabled: true }],
-            body: { type: 'json', content: '{"reason":"{{reason}}"}' },
+            body: { type: 'json', content: '{\n  "reason": "{{reason}}"\n}' },
         });
         expect(lastCommit(fixture.root)).toBe('create item Refund');
         expect((await session.call('list_items', { under: 'payments/orders' })).text).toContain(

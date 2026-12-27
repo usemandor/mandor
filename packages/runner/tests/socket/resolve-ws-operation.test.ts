@@ -154,6 +154,27 @@ describe('building the operation a GraphQL socket carries', () => {
         expect(operation.payload).toEqual({ query, operationName: 'B' });
     });
 
+    it('names the secrets a socket with its secrets off left as written', async () => {
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({
+                id: 'local',
+                name: 'Local',
+                variables: [{ name: 'orderId', value: '', enabled: true, secret: true }],
+            }),
+        );
+
+        const operation = await resolveWsOperation(
+            { ...place(), readSecret: () => Promise.resolve('order-secret') },
+            startOf({ variables: '{ "id": "{{orderId}}" }' }),
+            { environmentId: 'local', secretsOff: 'destination' },
+        );
+
+        expect(operation.payload.variables).toEqual({ id: '{{orderId}}' });
+        expect(operation.withheld).toEqual(['orderId']);
+    });
+
     it('refuses a query that does not parse', async () => {
         await expect(
             resolveWsOperation(place(), startOf({ query: 'query {' }), LOCAL),

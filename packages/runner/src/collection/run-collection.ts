@@ -24,7 +24,7 @@ import { unreadableUnder } from './unreadable-under.js';
 /** What a run asks of whoever runs it: the scripts, the network, the transport and the log. */
 export type CollectionRunDeps = Pick<
     SendItemDeps,
-    'scripts' | 'logger' | 'networkFor' | 'transport' | 'oauth' | 'warn'
+    'scripts' | 'logger' | 'networkFor' | 'transport' | 'oauth' | 'warn' | 'afterSend'
 > & {
     /** Told as each request starts and as it ends, so a terminal can draw the run live. */
     onEvent: (event: CollectionRunEvent) => void;

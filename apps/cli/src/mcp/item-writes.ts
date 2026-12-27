@@ -17,6 +17,7 @@ import type { z } from 'zod';
 
 import type { AppName } from '../repos/app-names.js';
 import { asRead } from './as-read.js';
+import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
 import { newExamples } from './example-change.js';
 import { withSchemasLaidOut } from './schema-layout.js';
 import type { ExampleSent } from './example-inputs.js';
@@ -156,28 +157,60 @@ function itemOf<T extends { name: string }>(
     };
 }
 
+/** What an edit or a create may say beside the fields of the item. */
+type Writing = { examples?: ExampleSent[] | undefined; keepFormat?: boolean | undefined };
+
+/**
+ * What was sent as it is kept: schemas laid out, and the JSON of bodies, variables and payloads
+ * too unless the write asks to keep them as they came, as a signed body has to be.
+ */
+function asKept<T extends Sent>(sent: T, keepFormat: boolean | undefined, payloadType: unknown): T {
+    const schemas = withSchemasLaidOut(sent);
+
+    return keepFormat === true
+        ? schemas
+        : withPayloadLaidOut(withBlocksLaidOut(schemas), payloadType);
+}
+
 /** What a new item is made of: where it goes, its fields and, for a request, its examples. */
-type Created = Sent & { parent: string; examples?: ExampleSent[] | undefined };
+type Created = Sent & Writing & { parent: string };
 
 /** Makes an item of a kind from what the agent sent, over a blank one. */
 export async function createOfKind<T extends { name: string }>(
     context: McpContext,
     written: WrittenKind<T>,
-    { parent, examples, ...fields }: Created,
+    { parent, examples, keepFormat, ...fields }: Created,
 ): Promise<WrittenItem> {
     const blank = { kind: written.kind, name: '', tags: [], body: {} };
     const made = examples && { examples: newExamples(examples, written.kind) };
-    const item = itemOf(written, { ...withSchemasLaidOut(fields), ...made }, blank);
+    const kept = asKept(fields, keepFormat, fields['payloadType']);
+    const item = itemOf(written, { ...kept, ...made }, blank);
 
     return createItem(context, { app: written.app, parent, item });
+}
+
+/** What an edit is made of: the read it was made from, its fields and, for a request, its examples. */
+type Changed = Sent & Writing & { id: string; expectedHash: string };
+
+/**
+ * An old file kept a schema per status beside its body, and its examples are read carrying them.
+ * A list of examples sent whole takes the place of both, or the old key would give back what the
+ * list no longer says.
+ */
+function withoutOldSchemas(next: CollectionItem, held: CollectionItem): CollectionItem {
+    return Object.hasOwn(held.body, 'responseSchemas')
+        ? { ...next, body: { ...next.body, responseSchemas: undefined } }
+        : next;
 }
 
 /** Changes only the fields the agent sent, over what the item holds now, and of its kind only. */
 export async function updateOfKind<T extends { name: string }>(
     context: McpContext,
     written: WrittenKind<T>,
-    { id, expectedHash, ...patch }: Sent & { id: string; expectedHash: string },
+    { id, expectedHash, examples, keepFormat, ...patch }: Changed,
 ): Promise<WrittenItem> {
+    const made = examples && { examples: newExamples(examples, written.kind) };
+
     return updateItem(context, {
         app: written.app,
         id,
@@ -185,7 +218,12 @@ export async function updateOfKind<T extends { name: string }>(
         change: (item) => {
             assertKind(item, written.kind, id);
 
-            return itemOf(written, { ...written.parse(item), ...withSchemasLaidOut(patch) }, item);
+            const held: Sent = { ...written.parse(item) };
+            const type = patch['payloadType'] ?? held['payloadType'];
+            const fields = { ...held, ...asKept(patch, keepFormat, type), ...made };
+            const next = itemOf(written, fields, item);
+
+            return made === undefined ? next : withoutOldSchemas(next, item);
         },
     });
 }

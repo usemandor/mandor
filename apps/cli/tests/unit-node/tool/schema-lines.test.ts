@@ -40,6 +40,12 @@ describe('the input of a tool, told to a person', () => {
         expect(told).toContain('anything  any');
     });
 
+    it('tells a tuple by what each of its places holds', () => {
+        const told = lines({ headers: z.array(z.tuple([z.string(), z.number()])).nullable() });
+
+        expect(told).toBe('headers  list of [string, number] | null, required');
+    });
+
     it('goes into the fields of an object, of a list of them and of a map of them', () => {
         const line = z.strictObject({ key: z.string() });
         const told = lines({

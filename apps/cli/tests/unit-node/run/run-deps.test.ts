@@ -20,6 +20,7 @@ function hooks(fields: Partial<RunHooks> = {}): RunHooks {
             // Nothing is drawn in place.
         },
         caPaths: [],
+        host: { chosen: null, available: [], choose: 'pass --env', hand: 'pass it with --var' },
         ...fields,
     };
 }

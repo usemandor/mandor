@@ -11,6 +11,9 @@ import { type SetByScripts, socketScope } from './socket-scope.js';
 /** What a frame takes of the socket it rides: the environment it opened with, and its secrets. */
 export type SentThrough = { environmentId: string | null; secretsOff: SecretsOff };
 
+/** The secret names a socket with its secrets off left as `{{name}}`; absent when none. */
+export type Withheld = { withheld?: string[] };
+
 /** A socket that lives with its secrets off resolves every frame with them off. */
 type Resolve = (text: string) => string;
 
@@ -30,14 +33,15 @@ export async function resolveWsSend(
     input: WsSendRequest,
     socket: SentThrough,
     scriptValues?: SetByScripts,
-): Promise<SocketSendRequest> {
+): Promise<SocketSendRequest & Withheld> {
     const at = {
         workspaceId: input.workspaceId,
         environmentId: socket.environmentId,
         parentPath: itemParentOf(input.itemPath),
     };
-    const resolve = resolverOf(await socketScope(place, at, scriptValues), socket.secretsOff);
-    const message = resolve(input.template);
+    const scope = await socketScope(place, at, scriptValues);
+    const withheld = new Set<string>();
+    const message = resolverOf(scope, socket.secretsOff, withheld)(input.template);
 
     // The mark of the frame is the checker's answer, so the frame waits for it the first time.
     await loadSchemaChecker();
@@ -50,14 +54,35 @@ export async function resolveWsSend(
         expectAck: input.expectAck,
         ...(input.asJson === true ? { json: true } : {}),
         ...(schemaUnmetOf(input.schema, message) ? { schemaUnmet: true } : {}),
+        ...withheldIn(withheld),
     };
 }
 
-/** How text resolves for a socket: with its secrets as it lives with them. */
-export function resolverOf(scope: VariableScope, secretsOff: SecretsOff): Resolve {
+/**
+ * How text resolves for a socket: with its secrets as it lives with them. The names it leaves as
+ * written go to `withheld`.
+ */
+export function resolverOf(
+    scope: VariableScope,
+    secretsOff: SecretsOff,
+    withheld: Set<string>,
+): Resolve {
     const options = secretsOff === null ? {} : ({ secrets: 'off' } as const);
 
-    return (text) => resolveText(text, scope, options).text;
+    return (text) => {
+        const resolved = resolveText(text, scope, options);
+
+        for (const name of resolved.withheld ?? []) {
+            withheld.add(name);
+        }
+
+        return resolved.text;
+    };
+}
+
+/** The names a socket left as written, as its request says them: no key when there is none. */
+export function withheldIn(names: ReadonlySet<string>): Withheld {
+    return names.size === 0 ? {} : { withheld: [...names] };
 }
 
 /**

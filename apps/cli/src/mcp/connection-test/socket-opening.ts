@@ -10,6 +10,7 @@ import {
 } from '@mandor/runner';
 import { assertSocketUrl, SocketOpenError } from '@mandor/transport-async';
 
+import { assertResolvedHost } from '../../run/unresolved-host.js';
 import type { Target } from './connection-target.js';
 import { unlessAborted } from './unless-aborted.js';
 import type { Closure, WatchedSocket } from './watched-socket.js';
@@ -84,6 +85,9 @@ async function resolved(run: OpeningRun) {
     const guard = await guardOf(run);
     const gate = { assertUrl: assertSocketUrl, networkFor: scripts.networkFor, oauth };
     const { request, ...rest } = await resolveWsOpen(place, open, gate, guard);
+
+    assertResolvedHost(request.url, run.target.host);
+
     const network = await scripts.networkFor(request.url);
 
     return { ...rest, request, network };

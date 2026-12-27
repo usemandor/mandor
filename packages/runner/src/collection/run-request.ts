@@ -131,6 +131,13 @@ function errorOf(answer: Result<HttpResponse>, outputs: readonly RequestScriptOu
     return chainFailure(ended, SEND_END_CODES).error;
 }
 
+/** The secrets the send left as `{{name}}`, once each: its step has no key when it left none. */
+function withheldOf(outputs: readonly RequestScriptOutput[]): { secretsWithheld?: string[] } {
+    const names = [...new Set(outputs.flatMap((output) => output.withheld))];
+
+    return names.length === 0 ? {} : { secretsWithheld: names };
+}
+
 /** The answer against what its request documents, when the run checks it and one came. */
 async function contractOf(
     run: RequestRun,
@@ -176,6 +183,7 @@ export async function runRequest(run: RequestRun, target: RunTarget): Promise<Re
     const step = {
         ...target,
         ...operationNameOf(item),
+        ...withheldOf(outputs),
         status: answer.ok ? answer.value.status : null,
         durationMs: Math.round(performance.now() - started),
         tests,

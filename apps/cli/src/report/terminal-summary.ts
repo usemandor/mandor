@@ -1,6 +1,7 @@
 import { type CollectionRun, redactedText } from '@mandor/runner';
 
 import type { Output } from '../cli/cli-io.js';
+import { RUN_SECRETS_HINT } from '../run/secrets-hint.js';
 import { scriptsSkippedOf } from './scripts-skipped-of.js';
 import { failureText, markOf } from './terminal-step.js';
 
@@ -87,6 +88,13 @@ function notVerified(run: CollectionRun, output: Output): string {
     return `${count}\n${skipped}\n`;
 }
 
+/** What to do about the secrets some request sent as `{{name}}`, told once; nothing when none. */
+function withheld(run: CollectionRun, output: Output): string {
+    const some = run.steps.some((step) => step.secretsWithheld !== undefined);
+
+    return some ? `${output.paint('yellow', RUN_SECRETS_HINT)}\n\n` : '';
+}
+
 function verdict(run: CollectionRun, output: Output): string {
     const word = run.passed ? output.paint('green', 'Passed') : output.paint('red', 'Failed');
     const stopped = run.stopped === null ? '' : `${output.paint('yellow', STOPPED[run.stopped])}\n`;
@@ -100,6 +108,6 @@ function verdict(run: CollectionRun, output: Output): string {
  */
 export function terminalSummary(run: CollectionRun, output: Output): void {
     output.write(
-        `${failures(run, output)}\n${totals(run, output)}\n${notVerified(run, output)}${verdict(run, output)}`,
+        `${failures(run, output)}\n${totals(run, output)}\n${notVerified(run, output)}${withheld(run, output)}${verdict(run, output)}`,
     );
 }

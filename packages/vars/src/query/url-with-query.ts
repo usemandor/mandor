@@ -20,6 +20,25 @@ function typedPair([name, value]: Pair): string {
     return `${typedUrlText(name)}=${typedUrlText(value)}`;
 }
 
+/** A variable nothing filled, as it is left in the text. */
+const HELD = /\{\{[^{}]*\}\}/gu;
+
+/** The parser writes a host in lower case: a variable left in it keeps the name it was written with. */
+function withWrittenNames(spelled: string, written: string): string {
+    const names = written.match(HELD) ?? [];
+    let next = 0;
+
+    return spelled.replace(HELD, (held) => {
+        const at = names.findIndex(
+            (name, index) => index >= next && name.toLowerCase() === held.toLowerCase(),
+        );
+
+        next = at < 0 ? next : at + 1;
+
+        return names[at] ?? held;
+    });
+}
+
 /**
  * `url` with the pairs after whatever query it already has, which is left as it was:
  * `searchParams` would write all of it again in its own spelling. Throws a `TypeError` on a
@@ -41,5 +60,5 @@ export function urlWithQuery(
         parsed.search = `?${query.join('&')}`;
     }
 
-    return parsed.toString();
+    return withWrittenNames(parsed.toString(), url);
 }

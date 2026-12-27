@@ -58,6 +58,15 @@ mandor tool run_collection --input run.json --permission test
 - Answer: JSON on stdout. Take `id` and `hash` from it for the next call. `--json`: one line.
 - Sends need `--permission send` or `test` in that command. Without it: exit 2, it names the flag.
 - Update and delete need `expectedHash`: read first, as over MCP.
+- Many writes: `--batch`. One process, one call a line, in order:
+  `{"tool":"create_request","input":{…}}`. One answer a line: `line`, `ok`, `value` or `error`.
+  A failed line does not stop the rest; `--stop-on-error` does. Exit not 0 when one failed.
+  `--permission` still needed. Each write is its own commit.
+
+```sh
+mandor tool --batch calls.jsonl
+mandor tool --batch calls.jsonl --stop-on-error
+```
 
 ## Test: `mandor run`
 

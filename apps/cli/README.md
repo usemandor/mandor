@@ -84,6 +84,16 @@ mandor tool create_request --input request.json
 echo '{"id":"payments/orders"}' | mandor tool run_collection - --allow-execute
 ```
 
+Many calls at once go in one process with `--batch <file | ->`: one
+`{"tool": "<name>", "input": {…}}` a line, run in order, and one JSON answer a line on stdout, with
+`line`, `ok` and `value` or `error`. A line that fails does not stop the ones after it, unless
+`--stop-on-error` is given, and the exit code is not `0` when any failed. Each write is still its own
+commit.
+
+```sh
+mandor tool --batch calls.jsonl
+```
+
 `--permission`, `--allow-execute`, `--allow-scripts`, `--allow-secrets-env`, `--repo` and
 `--origin` mean what they mean for [`mandor mcp`](#use-with-agents). `--json` writes the answer on one line even in a
 terminal, and writes the list or the help of a tool as JSON. Ctrl+C cuts what the tool has open:

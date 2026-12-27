@@ -11,7 +11,7 @@ const READ = z.object({ hash: z.string(), item: z.record(z.string(), z.unknown()
 
 const COUNT = {
     query: 'subscription Count($to: Int!) { count(to: $to) }',
-    variables: '{ "to": 3 }',
+    variables: '{\n  "to": 3\n}',
     operationName: 'Count',
 };
 
