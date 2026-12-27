@@ -101,7 +101,6 @@ describe('the responses the operations of the document show', () => {
                     }),
                 }),
                 operationOf({
-                    name: 'muestra',
                     channel: '/mascotas/{petId}',
                     http: {
                         ...httpOf({ path: '/mascotas/{petId}' }),
