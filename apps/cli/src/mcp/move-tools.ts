@@ -12,13 +12,14 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
 
-const MOVE_INPUT = z.strictObject({
+const MOVE_INPUT = toolArguments({
     id: z.string().describe('The collection, folder or item to move, by the id list_items gives.'),
     parent: z
         .string()

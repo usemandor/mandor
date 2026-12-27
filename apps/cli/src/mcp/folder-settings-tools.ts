@@ -21,6 +21,7 @@ import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { assertStillRead } from './as-read.js';
 import { UPDATE_FOLDER_INPUT } from './folder-inputs.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
@@ -155,7 +156,7 @@ export function registerFolderSettingsTools(server: McpServer, context: McpConte
             title: 'Read a collection or folder',
             description:
                 'Its name, description, variables, auth, headers and scripts, with the hash update_folder asks for.',
-            inputSchema: z.strictObject({ id: z.string().describe('The id list_items gives.') }),
+            inputSchema: toolArguments({ id: z.string().describe('The id list_items gives.') }),
             annotations: TOOL_HINTS.read,
         },
         async ({ id }) => jsonResult(await folderRead(context, id)),

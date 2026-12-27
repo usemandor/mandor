@@ -10,6 +10,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { assertStillRead } from './as-read.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -19,9 +20,9 @@ import { originRepo } from './served-workspace.js';
 import { ORIGIN_OF_APP } from './workspace-inputs.js';
 import { writtenInRepo } from './written-in-repo.js';
 
-const READ_INPUT = z.strictObject(ORIGIN_OF_APP);
+const READ_INPUT = toolArguments(ORIGIN_OF_APP);
 
-const UPDATE_INPUT = z.strictObject({
+const UPDATE_INPUT = toolArguments({
     ...ORIGIN_OF_APP,
     expectedHash: z.string().describe('The hash get_globals or the last write answered.'),
     set: z

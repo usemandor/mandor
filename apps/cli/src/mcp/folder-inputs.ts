@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
+import { toolArguments } from './input-schema.js';
 import { LINES, LINES_OUTLINE } from './line-schema.js';
 import { DESCRIPTION, UPDATE_TARGET } from './request-fields.js';
 import { REQUEST_SCRIPTS } from './script-schemas.js';
@@ -41,7 +42,7 @@ export const FOLDER_SETTINGS = {
 };
 
 /** What update_folder takes: the folder, the hash of its read and what changes. */
-export const UPDATE_FOLDER_INPUT = z.strictObject({
+export const UPDATE_FOLDER_INPUT = toolArguments({
     ...UPDATE_TARGET,
     expectedHash: z.string().describe('The hash get_folder or the last write answered.'),
     name: z.string().optional(),

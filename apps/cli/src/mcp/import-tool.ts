@@ -2,11 +2,12 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { importReportOf } from '../import/import-command.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
-const INPUT = z.strictObject({
+const INPUT = toolArguments({
     paths: z
         .array(z.string())
         .min(1)

@@ -23,6 +23,7 @@ import { z } from 'zod';
 import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
+import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { nodeIdOf } from './node-place.js';
 import { findWorkspace } from './served-workspace.js';
@@ -33,7 +34,7 @@ import { TOOL_HINTS } from './tool-hints.js';
 /** Every read: nothing changes, and nothing leaves the machine. */
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 
-const IN_WORKSPACE = z.object({ workspace: WORKSPACE });
+const IN_WORKSPACE = toolArguments({ workspace: WORKSPACE });
 
 /**
  * A variable as an agent may see it. The value of a secret lives on the machine of each person
@@ -152,7 +153,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
             title: 'List workspaces',
             description:
                 'The workspaces of Mandor on this machine: id, name, app (request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO messages and connections), origin, auth, default environment and the hash update_workspace asks for.',
-            inputSchema: z.object({}),
+            inputSchema: toolArguments({}),
             annotations: TOOL_HINTS.read,
         },
         () => workspaces(context),
@@ -168,6 +169,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         },
         ({ workspace }) => environments(context, workspace),
     );
+
     server.registerTool(
         'list_connections',
         {
@@ -179,6 +181,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         },
         ({ workspace }) => connections(context, workspace),
     );
+
     server.registerTool(
         'list_docs',
         {
@@ -196,7 +199,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
             title: 'Read a doc',
             description:
                 'The markdown text of one doc of a workspace, by the name list_docs gives, with its title and hash.',
-            inputSchema: z.object({ workspace: WORKSPACE, name: z.string() }),
+            inputSchema: toolArguments({ workspace: WORKSPACE, name: z.string() }),
             annotations: TOOL_HINTS.read,
         },
         ({ workspace, name }) => doc(context, workspace, name),

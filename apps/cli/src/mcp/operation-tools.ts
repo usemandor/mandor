@@ -9,6 +9,7 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -34,13 +35,13 @@ const OPERATION_FIELDS = {
     tags: z.array(z.string()).optional(),
 };
 
-const CREATE_INPUT = z.strictObject({
+const CREATE_INPUT = toolArguments({
     parent: z.string().describe('The id of the collection or folder it goes in.'),
     name: z.string(),
     ...OPERATION_FIELDS,
 });
 
-const UPDATE_INPUT = z.strictObject({
+const UPDATE_INPUT = toolArguments({
     id: z.string(),
     expectedHash: z.string().describe('The hash get_item or the last write answered.'),
     name: z.string().optional(),

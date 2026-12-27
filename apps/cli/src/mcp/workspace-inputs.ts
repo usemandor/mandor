@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
+import { toolArguments } from './input-schema.js';
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 
 /** How a tool names an origin: by the name the app shows, and which app it is of. */
@@ -11,12 +12,12 @@ export const ORIGIN_OF_APP = {
         .describe('request: HTTP and GraphQL. realtime: WebSocket and Socket.IO.'),
 };
 
-export const CREATE_INPUT = z.strictObject({
+export const CREATE_INPUT = toolArguments({
     ...ORIGIN_OF_APP,
     name: z.string(),
 });
 
-export const UPDATE_INPUT = z.strictObject({
+export const UPDATE_INPUT = toolArguments({
     workspace: WORKSPACE,
     expectedHash: z.string().describe('The hash list_workspaces or the last write answered.'),
     name: z.string().optional(),
@@ -30,7 +31,7 @@ export const UPDATE_INPUT = z.strictObject({
         .describe('The environment it opens on, by name or id. null for none.'),
 });
 
-export const DELETE_INPUT = z.strictObject({
+export const DELETE_INPUT = toolArguments({
     workspace: WORKSPACE,
     confirmName: z.string().describe('The exact name of the workspace, written again.'),
 });

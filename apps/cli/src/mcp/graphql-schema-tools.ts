@@ -17,6 +17,7 @@ import { z } from 'zod';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { assertStillRead } from './as-read.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
@@ -27,12 +28,12 @@ import { writtenInRepo } from './written-in-repo.js';
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 const HASH = z.string().describe('The hash list_graphql_schemas or the last write answered.');
 
-const LIST_INPUT = z.strictObject({
+const LIST_INPUT = toolArguments({
     workspace: WORKSPACE,
     id: z.string().optional().describe('With it, that schema comes with its SDL.'),
 });
 
-const SAVE_INPUT = z.strictObject({
+const SAVE_INPUT = toolArguments({
     workspace: WORKSPACE,
     id: z.string().optional().describe('The schema to change; without it a new one is saved.'),
     expectedHash: HASH.optional(),
@@ -40,7 +41,7 @@ const SAVE_INPUT = z.strictObject({
     sdl: z.string().optional().describe('The schema as SDL, or the JSON of an introspection.'),
 });
 
-const DELETE_INPUT = z.strictObject({ workspace: WORKSPACE, id: z.string(), expectedHash: HASH });
+const DELETE_INPUT = toolArguments({ workspace: WORKSPACE, id: z.string(), expectedHash: HASH });
 
 /** The name a schema is kept under, as the app checks it. */
 const NAMED = savedGraphqlSchemaFileSchema.pick({ name: true });

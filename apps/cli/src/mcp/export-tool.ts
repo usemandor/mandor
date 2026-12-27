@@ -14,11 +14,12 @@ import { exportReport } from '../export/export-report.js';
 import { PARTS } from '../export/tailor-data.js';
 import { targetsOf, writeExport } from '../export/write-export.js';
 import { exportTarget } from './export-target.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { jsonResult } from './tool-result.js';
 
-const INPUT = z.strictObject({
+const INPUT = toolArguments({
     workspace: z
         .string()
         .optional()

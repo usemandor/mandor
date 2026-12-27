@@ -8,13 +8,14 @@ import { addressTargets } from '../address/address-targets.js';
 import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
+import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { findNode } from './node-place.js';
 import { servedWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
-const LIST_INPUT = z.object({
+const LIST_INPUT = toolArguments({
     workspace: z
         .string()
         .optional()
@@ -101,7 +102,7 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
             title: 'Read an item',
             description:
                 'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`.',
-            inputSchema: z.object({ id: z.string().describe('The id list_items gives.') }),
+            inputSchema: toolArguments({ id: z.string().describe('The id list_items gives.') }),
             annotations: TOOL_HINTS.read,
         },
         ({ id }) => item(context, id),

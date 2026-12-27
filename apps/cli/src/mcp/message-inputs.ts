@@ -6,6 +6,7 @@ import {
 } from '@mandor/schema';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import type { WrittenKind } from './item-writes.js';
 
 /** Who sends a message, as a tool takes it: the field both kinds of message are sent with. */
@@ -43,13 +44,13 @@ const SHARED_FIELDS = {
  */
 export function messageInputs<T extends z.ZodRawShape>(own: T) {
     return {
-        create: z.strictObject({
+        create: toolArguments({
             parent: z.string().describe('The id of the collection or folder it goes in.'),
             name: z.string(),
             ...own,
             ...SHARED_FIELDS,
         }),
-        update: z.strictObject({
+        update: toolArguments({
             id: z.string(),
             expectedHash: z.string().describe('The hash get_item or the last write answered.'),
             name: z.string().optional(),

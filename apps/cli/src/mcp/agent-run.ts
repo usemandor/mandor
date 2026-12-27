@@ -11,11 +11,12 @@ import { z } from 'zod';
 import { runDeps } from '../run/run-deps.js';
 import { runEnvironment } from '../run/run-environment.js';
 import { runValues } from '../run/run-values.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
 
 /** What an agent asks a run for: a place, what it resolves against and which requests go. */
-export const RUN_INPUT = z.object({
+export const RUN_INPUT = toolArguments({
     id: z.string().describe('The id of a collection, folder or request, as list_items gives it.'),
     environment: z
         .string()

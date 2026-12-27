@@ -8,6 +8,7 @@ import { agentRun, type ExecuteContext, RUN_INPUT, type RunInput } from './agent
 import { answerKeeper, SAVE_ANSWER } from './answer-example.js';
 import { answerView } from './answer-view.js';
 import { registerConnectionTestTool } from './connection-test/test-connection-tool.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findNode, nodeIdOf, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
@@ -58,7 +59,10 @@ function answered(response: HttpResponse | null) {
     };
 }
 
-const SEND_INPUT = RUN_INPUT.pick({ id: true, environment: true, variables: true }).extend({
+const SEND_INPUT = toolArguments({
+    id: RUN_INPUT.shape.id,
+    environment: RUN_INPUT.shape.environment,
+    variables: RUN_INPUT.shape.variables,
     saveExample: SAVE_ANSWER.optional().describe(
         'Keeps the real answer as an example of the request.',
     ),
@@ -162,5 +166,6 @@ export function registerExecuteTools(server: McpServer, served: McpContext): voi
         },
         async (input, ctx) => jsonResult(await collection(context, input, ctx.mcpReq.signal)),
     );
+
     registerConnectionTestTool(server, context);
 }
