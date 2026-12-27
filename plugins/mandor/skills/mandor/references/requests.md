@@ -57,7 +57,8 @@ separated.
 }
 ```
 
-A field sent replaces it whole. One header more: read, then send all.
+A field sent replaces it whole. One header more: read, then send all. `examples` too: the whole list,
+`[]` takes them away.
 
 ```json get_item
 { "id": "<id of Search orders>" }
