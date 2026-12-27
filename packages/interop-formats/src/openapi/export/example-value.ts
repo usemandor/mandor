@@ -1,6 +1,7 @@
 import { exactJsonOf, isRecord } from '@mandor/interop-core';
 
-import { asRecord, recordAt } from '../document/node-access.js';
+import { followed, propertiesOf } from '../document/followed.js';
+import { recordAt } from '../document/node-access.js';
 
 /** The content types that send their fields as texts, each under its name. */
 const FORM = /^(?:application\/x-www-form-urlencoded|multipart\/form-data)/iu;
@@ -66,21 +67,26 @@ export function bodyExample(
         return example;
     }
 
-    const properties = recordAt(schema ?? {}, 'properties');
+    const root = schema ?? {};
+    const property = propertiesOf(root);
 
     return Object.fromEntries(
         Object.entries(example).map(([name, held]) => [
             name,
-            typedField(held, asRecord(properties[name])),
+            typedField(held, property(name), root),
         ]),
     );
 }
 
-function typedField(held: unknown, schema: Record<string, unknown>): unknown {
+function typedField(
+    held: unknown,
+    schema: Record<string, unknown>,
+    root: Record<string, unknown>,
+): unknown {
     if (Array.isArray(held)) {
-        const items = recordAt(schema, 'items');
+        const items = followed(recordAt(schema, 'items'), root);
 
-        return held.map((item) => typedField(item, items));
+        return held.map((item) => typedField(item, items, root));
     }
 
     return typeof held === 'string' ? typedExample(held, schema) : held;

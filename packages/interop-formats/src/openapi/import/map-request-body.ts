@@ -47,15 +47,12 @@ export function requestBodyOf(
     };
 }
 
-/** The fields of a form are read from its schema with every reference followed. */
-const BY_FIELDS = /^(?:application\/x-www-form-urlencoded|multipart\/)/iu;
-
 function textOfSchema(
     contentType: string,
     schema: Record<string, unknown>,
     named: (contentType: string) => string | undefined,
 ): string | undefined {
-    const bundled = BY_FIELDS.test(contentType) ? undefined : named(contentType);
+    const bundled = named(contentType);
 
     if (bundled !== undefined) {
         return bundled;

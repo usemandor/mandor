@@ -13,17 +13,26 @@ export function headerLabels(response: Record<string, unknown>): string[] {
 
 /**
  * The headers of one answer of a response: what the document shows under its name, else what it
- * shows for all of them. A header that shows no value is none of an example.
+ * shows for all of them. One the document declares with no value at all is named with none; one
+ * that shows values only for other answers is none of this one.
  */
 export function headersShown(
     response: Record<string, unknown>,
     label: string,
 ): [string, string][] | undefined {
     const shown = headersOf(response).flatMap(([name, header]) =>
-        linesOf(name, asRecord(recordAt(header, 'examples')[label])['value'] ?? header['example']),
+        linesOf(name, valueOf(header, label)),
     );
 
     return shown.length > 0 ? shown : undefined;
+}
+
+/** What a header shows under a name; empty for one that shows nothing under any. */
+function valueOf(header: Record<string, unknown>, label: string): unknown {
+    const named = recordAt(header, 'examples');
+    const shown = asRecord(named[label])['value'] ?? header['example'];
+
+    return shown === undefined && Object.keys(named).length === 0 ? '' : shown;
 }
 
 /** The lines a shown value is: one, except for the cookies a response sets, one each. */

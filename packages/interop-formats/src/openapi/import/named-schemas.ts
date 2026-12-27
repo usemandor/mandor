@@ -1,5 +1,6 @@
 import { isRecord } from '@mandor/interop-core';
 
+import { followed } from '../document/followed.js';
 import { asRecord, recordAt } from '../document/node-access.js';
 import {
     pointerOf,
@@ -41,24 +42,6 @@ export function namedSchemaText(
     };
 
     return JSON.stringify(bundled, null, 2);
-}
-
-/** A node of the document with the references that stand for it followed. */
-export function followed(
-    node: Record<string, unknown>,
-    declared: Record<string, unknown>,
-    seen = new Set<unknown>(),
-): Record<string, unknown> {
-    const reference = node['$ref'];
-    const steps = typeof reference === 'string' ? pointerOf(reference) : undefined;
-
-    if (steps === undefined || seen.has(reference)) {
-        return node;
-    }
-
-    const target = steps.reduce<unknown>((at, step) => asRecord(at)[step], declared);
-
-    return followed(asRecord(target), declared, seen.add(reference));
 }
 
 /** The component a reference names, and the steps it takes into it; none for any other. */

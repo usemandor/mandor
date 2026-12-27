@@ -56,13 +56,23 @@ function carriedBy(labelled: readonly LabelledResponse[]): Carried[] {
     );
 }
 
-/** What every answer says alike is told once; anything else, under the answer that said it. */
+/**
+ * What every answer says alike is told once; anything else, under the answer that said it. A
+ * header with no value in any answer is declared, and shows none.
+ */
 function headerOf({ name, lines }: Header, answers: number): Record<string, unknown> {
     const listed = name.toLowerCase() === SET_COOKIE;
     const schema = listed ? LINES : TEXT;
     const values = new Map(
-        [...lines].map(([label, said]) => [label, listed ? said : said.join(', ')]),
+        [...lines]
+            .filter(([, said]) => said.some((value) => value !== ''))
+            .map(([label, said]) => [label, listed ? said : said.join(', ')]),
     );
+
+    if (values.size === 0) {
+        return { schema };
+    }
+
     const [first, ...others] = new Map(
         [...values.values()].map((value) => [JSON.stringify(value), value]),
     ).values();

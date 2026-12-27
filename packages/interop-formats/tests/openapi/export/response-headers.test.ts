@@ -149,6 +149,14 @@ describe('the headers of an example in an OpenAPI document', () => {
         expect(headers).toEqual({ Vary: { schema: TEXT, example: 'Accept, Origin' } });
     });
 
+    it('are declared with no example when no answer says their value', () => {
+        const unsaid = exampleOf({ headers: [['X-Unshown', '']] });
+
+        expect(headersOfResponse([{ response: unsaid, label: 'x' }])).toEqual({
+            'X-Unshown': { schema: TEXT },
+        });
+    });
+
     it('are none for answers that name no header but their type', () => {
         const only = exampleOf({
             headers: [
@@ -160,7 +168,7 @@ describe('the headers of an example in an OpenAPI document', () => {
         expect(headersOfResponse([{ response: only, label: 'x' }])).toBeUndefined();
     });
 
-    it('are read from a document somebody else wrote, when they show a value', async () => {
+    it('are read from a document somebody else wrote, with no value when it shows none', async () => {
         const { examples } = await roundTripped({
             openapi: '3.1.0',
             info: { title: 't', version: '1' },
@@ -183,6 +191,9 @@ describe('the headers of an example in an OpenAPI document', () => {
             },
         });
 
-        expect(examples[0]?.headers).toEqual([['X-Rate', '5']]);
+        expect(examples[0]?.headers).toEqual([
+            ['X-Rate', '5'],
+            ['X-Unshown', ''],
+        ]);
     });
 });

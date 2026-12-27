@@ -1,0 +1,173 @@
+# An invented API, written the way Mandor writes one: an import and an export give it back.
+openapi: 3.1.0
+info: { title: Biblioteca, description: El API de una biblioteca., version: 1.0.0 }
+tags:
+    - { name: Libros, description: Lo de los libros. }
+    - { name: Libros / Préstamos, description: Lo que se presta. }
+servers: [{ url: 'https://biblio.example', description: biblio.example }]
+paths:
+    /books:
+        get:
+            summary: Lista libros
+            tags: [Libros]
+            operationId: listBooks
+            security: [{ bearerAuth: [] }]
+            parameters:
+                - {
+                      name: shelf,
+                      in: query,
+                      style: form,
+                      explode: false,
+                      schema: { type: array, items: { type: string } },
+                      example: [a, b],
+                  }
+                - {
+                      name: X-Trace,
+                      in: header,
+                      required: true,
+                      schema: { type: string },
+                      example: abc,
+                  }
+            responses:
+                '200':
+                    description: OK
+                    headers:
+                        X-Total: { schema: { type: string }, example: '2' }
+                        X-Rate-Limit: { schema: { type: string } }
+                    content:
+                        application/json:
+                            schema: { type: array, items: { $ref: '#/components/schemas/Book' } }
+                            example: [{ id: b1, title: Uno }]
+                '400':
+                    description: Parámetro desconocido; JSON inválido
+                    content:
+                        application/json:
+                            schema:
+                                anyOf:
+                                    - { $ref: '#/components/schemas/Problem' }
+                                    - {
+                                          title: ProblemWithType,
+                                          type: object,
+                                          properties: { type: { type: string } },
+                                      }
+                            examples:
+                                Parámetro desconocido: { value: { type: x } }
+                                JSON inválido: { value: { detail: no } }
+        post:
+            summary: Crea un libro
+            tags: [Libros]
+            operationId: createBook
+            security: [{ bearerAuth: [] }]
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/Book' }
+                        example: { id: b1, title: Uno }
+            responses:
+                '201':
+                    description: Created
+                    headers:
+                        Location: { schema: { type: string }, example: /books/b1 }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Book' }
+                            example: { id: b1, title: Uno }
+                '401':
+                    description: Sin token
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                            example: { detail: no }
+    /books/{id}:
+        patch:
+            summary: Cambia un libro
+            tags: [Libros]
+            operationId: patchBook
+            security: [{ bearerAuth: [] }]
+            parameters:
+                - { name: id, in: path, required: true, schema: { type: string }, example: b1 }
+            requestBody:
+                content:
+                    application/merge-patch+json:
+                        schema: { type: object, properties: { title: { type: string } } }
+                        example: { title: Dos }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Loan' }
+                            example: { book: { id: b1, title: Dos } }
+        delete:
+            summary: Borra un libro
+            tags: [Libros]
+            operationId: deleteBook
+            security: [{ bearerAuth: [] }]
+            parameters:
+                - { name: id, in: path, required: true, schema: { type: string }, example: b1 }
+            responses:
+                '204': { description: No Content }
+    /token:
+        post:
+            summary: Pide un token
+            tags: [Libros / Préstamos]
+            operationId: token
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/x-www-form-urlencoded:
+                        schema: { $ref: '#/components/schemas/TokenRequest' }
+                        example: { grant_type: refresh_token, refresh_token: x }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema: { type: object, properties: { token: { type: string } } }
+                            example: { token: t }
+    /covers:
+        post:
+            summary: Sube una portada
+            tags: [Libros / Préstamos]
+            operationId: cover
+            security: [{ bearerAuth: [] }]
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required: [image]
+                            properties:
+                                image: { type: string, format: binary }
+                                note: { type: string }
+                        example: { note: hola }
+            responses:
+                '204': { description: No Content }
+components:
+    schemas:
+        Book:
+            {
+                title: Book,
+                type: object,
+                required: [id],
+                properties: { id: { type: string }, title: { type: string } },
+            }
+        Problem: { title: Problem, type: object, properties: { detail: { type: string } } }
+        TokenRequest:
+            type: object
+            required: [grant_type]
+            properties: { grant_type: { type: string }, refresh_token: { type: string } }
+        Loan:
+            title: Loan
+            type: object
+            properties:
+                book: { $ref: '#/components/schemas/Book' }
+                holder:
+                    oneOf:
+                        - { type: string }
+                        - { $ref: '#/components/schemas/Problem' }
+    securitySchemes:
+        bearerAuth: { type: http, scheme: bearer }

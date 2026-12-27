@@ -1,7 +1,7 @@
 import { type BodyMapping, degradation, type InteropRequestBody } from '@mandor/interop-core';
 import type { RequestBody, RequestFormField, RequestLine } from '@mandor/schema';
 
-import { asRecord, recordAt } from '../document/node-access.js';
+import { propertiesOf, propertyNames } from '../document/followed.js';
 import { exampleText } from './example-text.js';
 import { jsonRecordOf } from './json-record.js';
 
@@ -63,7 +63,7 @@ function rowsOf({ value, schema }: InteropRequestBody): RequestLine[] {
     const on = Object.entries(sent).flatMap(([key, held]) =>
         itemsOf(held).map((item) => ({ key, value: exampleText(item), enabled: true })),
     );
-    const off = Object.keys(recordAt(jsonRecordOf(schema), 'properties'))
+    const off = propertyNames(jsonRecordOf(schema))
         .filter((key) => !Object.hasOwn(sent, key))
         .map((key) => ({ key, value: '', enabled: false }));
 
@@ -84,10 +84,10 @@ const ROW_KINDS = new Map<unknown, (row: RequestLine) => RequestFormField>([
 ]);
 
 function formRowsOf(body: InteropRequestBody): RequestFormField[] {
-    const properties = recordAt(jsonRecordOf(body.schema), 'properties');
+    const property = propertiesOf(jsonRecordOf(body.schema));
 
     return rowsOf(body).map((row) => {
-        const format = asRecord(properties[row.key])['format'];
+        const { format } = property(row.key);
 
         return (ROW_KINDS.get(format) ?? textRow)(row);
     });
