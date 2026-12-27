@@ -32,6 +32,7 @@ export const collectionNodeSchema: z.ZodType<CollectionNode> = z.lazy(() =>
                 name: z.string(),
                 itemKind: z.string(),
                 mark: z.string().optional(),
+                direction: z.literal('incoming').optional(),
                 examples: z
                     .array(
                         z

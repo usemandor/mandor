@@ -191,6 +191,12 @@ export { slugify } from './id/slugify.js';
 export { withinBytes } from './id/within-bytes.js';
 
 export { createMessageItem } from './message/create-message-item.js';
+export {
+    directionBody,
+    directionOfBody,
+    MESSAGE_DIRECTIONS,
+    type MessageDirection,
+} from './message/message-direction.js';
 export { createSocketIoMessageItem } from './message/create-socketio-message-item.js';
 export { keysLeftByRetype } from './message/keys-left-by-retype.js';
 export { eventOfMessage, ownEventOf } from './message/event-of-message.js';

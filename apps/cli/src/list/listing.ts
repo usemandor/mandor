@@ -10,6 +10,8 @@ export type ListedNode = {
     kind: CollectionNode['kind'];
     itemKind?: string;
     mark?: string;
+    /** `incoming` for a saved message the server sends. */
+    direction?: 'incoming';
     /** The tags a request wears, what `mandor run --tags` picks it by; absent when it wears none. */
     tags?: string[];
     children?: ListedNode[];
@@ -32,6 +34,7 @@ function listedNode(workspaceId: string, node: CollectionNode): ListedNode {
         ...base,
         itemKind: node.itemKind,
         ...(node.mark === undefined ? {} : { mark: node.mark }),
+        ...(node.direction === undefined ? {} : { direction: node.direction }),
         ...(node.tags.length === 0 ? {} : { tags: node.tags }),
     };
 }

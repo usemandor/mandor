@@ -1,10 +1,11 @@
 import type { Degradation } from '../resource/degradation.js';
-import type {
-    AuthConfig,
-    ConnectionTransport,
-    MessagePayloadType,
-    RequestScriptEvent,
-    ResponseCookie,
+import {
+    type AuthConfig,
+    type ConnectionTransport,
+    MESSAGE_DIRECTIONS,
+    type MessagePayloadType,
+    type RequestScriptEvent,
+    type ResponseCookie,
 } from '@mandor/schema';
 
 /**
@@ -101,7 +102,7 @@ export type InteropGroup = {
 };
 
 /** The two sides of the wire, already told from Mandor's point of view. */
-export const INTEROP_DIRECTIONS = ['outgoing', 'incoming'] as const;
+export const INTEROP_DIRECTIONS = MESSAGE_DIRECTIONS;
 
 export type InteropDirection = (typeof INTEROP_DIRECTIONS)[number];
 
