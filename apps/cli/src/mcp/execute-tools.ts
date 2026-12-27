@@ -21,13 +21,13 @@ function skippedView({ skippedScripts }: RequestAnswer): SkippedView[] {
     return skippedScripts.map(({ name, level, event, bytes }) => ({ name, level, event, bytes }));
 }
 
-/** A place that sends: Realtime sends over its connections, in the app, and nowhere else. */
+/** A place that sends by itself: a message of Realtime goes over a connection (`test_connection`). */
 async function sendable(context: McpContext, id: string): Promise<NodePlace> {
     const place = await findNode(context, id);
 
     if (place.found.workspace.kind !== 'sync') {
         throw new Error(
-            `"${place.found.workspace.name}" is a workspace of Mandor Realtime: its messages go over a connection in the app, and nothing here sends them.`,
+            `"${place.found.workspace.name}" is a workspace of Mandor Realtime: its messages go over a connection. Send them with test_connection, which takes the connection and their ids.`,
         );
     }
 

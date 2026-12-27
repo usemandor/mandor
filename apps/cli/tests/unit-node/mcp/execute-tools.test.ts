@@ -274,7 +274,7 @@ describe('running a collection', () => {
     it('refuses a workspace of Realtime, and sends nothing', async () => {
         const refused = await (await served()).refusal('run_collection', { id: 'chat/greetings' });
 
-        expect(refused).toContain('nothing here sends them');
+        expect(refused).toContain('Send them with test_connection');
         expect(urls()).toEqual([]);
     });
 });
