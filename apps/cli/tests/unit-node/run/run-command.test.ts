@@ -140,6 +140,16 @@ describe('mandor run', () => {
         expect(err.text()).toBe('');
     });
 
+    it('names each step by the id the other commands and the tools take', async () => {
+        const { io, out } = run(['Payments/Orders', '--json']);
+
+        await expect(runMandor(io)).resolves.toBe(0);
+        expect(runReportSchema.parse(JSON.parse(out.text())).steps.map(({ id }) => id)).toEqual([
+            `${WORKSPACE}/orders/create`,
+            `${WORKSPACE}/orders/list`,
+        ]);
+    });
+
     it('writes the json and junit reports into the folder named with --out, the terminal kept', async () => {
         const reports = join(fixture.root, 'reports');
         const { io, out } = run(['Payments/Orders', '--out', reports]);

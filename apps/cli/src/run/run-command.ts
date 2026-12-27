@@ -10,6 +10,7 @@ import { terminalSummary } from '../report/terminal-summary.js';
 import { makeReportFolders, writeReports } from '../report/write-reports.js';
 import { knownRepos } from '../repos/known-repos.js';
 import { repoWorkspaces } from '../repos/repo-workspaces.js';
+import { identifiedRun } from './identified-run.js';
 import { caFiles } from './ca-files.js';
 import { runDeps } from './run-deps.js';
 import { runEnvironment } from './run-environment.js';
@@ -96,7 +97,7 @@ async function collectionRun(
         throw USAGE_FAILURES.has(code) ? new UsageError(message) : new Error(message);
     }
 
-    return result.value;
+    return identifiedRun(result.value, workspace.id);
 }
 
 function exitOf(run: CollectionRun): number {
