@@ -75,7 +75,7 @@ describe('the examples an agent writes', () => {
             body: '{"title":"Not found"}',
             headers: [['X-Trace', '1']],
             cookies: [{ name: 'sid', value: 'a', httpOnly: true, secure: false }],
-            schema: '{"type":"object"}',
+            schema: '{\n  "type": "object"\n}',
             request: {
                 pathParams: [{ key: 'id', value: '999', enabled: true }],
                 auth: { type: 'none' },
@@ -88,6 +88,12 @@ describe('the examples an agent writes', () => {
         await save(example);
 
         expect(await examplesAt(ID)).toEqual([example]);
+    });
+
+    it('writes a schema sent in one line laid out, as a person reads it', async () => {
+        await save({ name: 'Created', schema: '{"type":"object"}' });
+
+        expect((await examplesAt(ID))[0]?.schema).toBe('{\n  "type": "object"\n}');
     });
 
     it('changes only the fields sent of one example and leaves the others', async () => {

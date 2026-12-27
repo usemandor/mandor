@@ -11,6 +11,7 @@ import {
 
 import type { ExampleSent } from './example-inputs.js';
 import { withoutRemoved } from './removed-fields.js';
+import { withSchemasLaidOut } from './schema-layout.js';
 import { validated } from './validated.js';
 
 /** The examples of a request as they are left, and the name of the one that was written. */
@@ -103,6 +104,6 @@ export function newExamples(sent: readonly ExampleSent[], kind: string): Request
     return sent.reduce<RequestExample[]>((examples, example) => {
         assertOwnOverride(example, kind);
 
-        return savedExample(examples, example).examples;
+        return savedExample(examples, withSchemasLaidOut(example)).examples;
     }, []);
 }

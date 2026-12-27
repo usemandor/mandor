@@ -18,6 +18,7 @@ import {
 import { EXAMPLE_TARGET, SAVE_EXAMPLE_INPUT } from './example-inputs.js';
 import { updateItem, type WrittenItem } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
+import { withSchemasLaidOut } from './schema-layout.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
@@ -89,7 +90,7 @@ export function registerExampleTools(server: McpServer, context: McpContext): vo
                     change: (examples, kind) => {
                         assertOwnOverride(sent, kind);
 
-                        return savedExample(examples, sent);
+                        return savedExample(examples, withSchemasLaidOut(sent));
                     },
                 }),
             ),

@@ -18,6 +18,7 @@ import type { z } from 'zod';
 import type { AppName } from '../repos/app-names.js';
 import { asRead } from './as-read.js';
 import { newExamples } from './example-change.js';
+import { withSchemasLaidOut } from './schema-layout.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
@@ -166,7 +167,7 @@ export async function createOfKind<T extends { name: string }>(
 ): Promise<WrittenItem> {
     const blank = { kind: written.kind, name: '', tags: [], body: {} };
     const made = examples && { examples: newExamples(examples, written.kind) };
-    const item = itemOf(written, { ...fields, ...made }, blank);
+    const item = itemOf(written, { ...withSchemasLaidOut(fields), ...made }, blank);
 
     return createItem(context, { app: written.app, parent, item });
 }
@@ -184,7 +185,7 @@ export async function updateOfKind<T extends { name: string }>(
         change: (item) => {
             assertKind(item, written.kind, id);
 
-            return itemOf(written, { ...written.parse(item), ...patch }, item);
+            return itemOf(written, { ...written.parse(item), ...withSchemasLaidOut(patch) }, item);
         },
     });
 }

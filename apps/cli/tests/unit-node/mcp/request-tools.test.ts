@@ -115,7 +115,7 @@ describe('registering requests from an agent', () => {
         expect((await requestAt(made.id)).auth).toEqual({ type: 'none' });
     });
 
-    it('writes the schema of the body and the settings the request keeps', async () => {
+    it('writes the schema of the body, laid out, and the settings the request keeps', async () => {
         const made = await session.json(
             'create_request',
             {
@@ -128,7 +128,7 @@ describe('registering requests from an agent', () => {
         );
 
         expect(await requestAt(made.id)).toMatchObject({
-            bodySchema: '{"type":"object"}',
+            bodySchema: '{\n  "type": "object"\n}',
             settings: { timeoutMs: 500, followRedirects: false },
         });
     });

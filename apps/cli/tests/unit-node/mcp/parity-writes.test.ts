@@ -47,7 +47,7 @@ const REQUEST = {
     headers: [{ key: 'X-Trace', value: '{{trace}}', enabled: true, required: true }],
     pathParams: [{ key: 'id', value: '7', enabled: true, schema: '{"type":"integer"}' }],
     body: { type: 'json', content: '{"total": 10}' },
-    bodySchema: '{"type":"object"}',
+    bodySchema: '{\n  "type": "object"\n}',
     settings: {
         timeoutMs: 1000,
         followRedirects: false,
@@ -86,7 +86,7 @@ const EXAMPLE_SENT = {
             secure: false,
         },
     ],
-    schema: '{"type":"string"}',
+    schema: '{\n  "type": "string"\n}',
     request: {
         query: LINES,
         headers: [],
@@ -130,7 +130,7 @@ const MESSAGE = {
     name: 'Join',
     payload: '{"room": "{{room}}"}',
     payloadType: 'text',
-    schema: '{"type":"object"}',
+    schema: '{\n  "type": "object"\n}',
     description: 'Enters a room.',
     tags: ['smoke'],
     direction: 'incoming',

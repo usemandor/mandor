@@ -16,6 +16,7 @@ import { savedExample } from './example-change.js';
 import { editExamples } from './example-tools.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
+import { withSchemasLaidOut } from './schema-layout.js';
 
 /** How a send asks for its answer to be kept as an example of the request. */
 export const SAVE_ANSWER = z.strictObject({
@@ -175,7 +176,12 @@ export async function answerKeeper(context: McpContext, { id, place, wanted }: S
     const { repo, workspace } = place.found;
     const file = itemFile(repo.root, workspace.id, place.path);
     const { value, hash } = await readHashed(file, parseCollectionItem);
-    const read = { id, expectedHash: hash, query: parseSendableItem(value).query, wanted };
+    const read = {
+        id,
+        expectedHash: hash,
+        query: parseSendableItem(value).query,
+        wanted: withSchemasLaidOut(wanted),
+    };
 
     return async (response: HttpResponse | null) => ({
         savedExample: await kept(context, read, response),

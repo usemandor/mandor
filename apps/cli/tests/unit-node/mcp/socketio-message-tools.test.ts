@@ -89,7 +89,7 @@ describe('registering Socket.IO messages from an agent', () => {
             name: 'Join',
             event: 'room:join',
             expectAck: { enabled: true, timeoutMs: 500 },
-            schema: '{"type":"object"}',
+            schema: '{\n  "type": "object"\n}',
             description: 'Enters a room.',
         });
 
