@@ -3641,6 +3641,14 @@
                                                     }
                                                 },
                                                 "additionalProperties": {}
+                                            },
+                                            "summary": {
+                                                "description": "The one line an API document says of this operation. Without it the document says the name of the request.",
+                                                "type": "string"
+                                            },
+                                            "operationId": {
+                                                "description": "What an API document calls this operation, one of a kind in it. Without it an export spells one from the method and the path.",
+                                                "type": "string"
                                             }
                                         }
                                     }
@@ -5110,6 +5118,14 @@
                                                 "type": "string",
                                                 "maxLength": 255,
                                                 "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                            },
+                                            "summary": {
+                                                "description": "The one line an API document says of this operation. Without it the document says the name of the request.",
+                                                "type": "string"
+                                            },
+                                            "operationId": {
+                                                "description": "What an API document calls this operation, one of a kind in it. Without it an export spells one from the method and the path.",
+                                                "type": "string"
                                             }
                                         }
                                     }

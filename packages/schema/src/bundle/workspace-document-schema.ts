@@ -39,6 +39,26 @@ const writtenRequestBodySchema = z.discriminatedUnion('type', [
     oldGraphqlBodySchema,
 ]);
 
+/** What an API document says of the operation a request is, kept beside what it sends. */
+const operationFields = {
+    summary: z
+        .string()
+        .optional()
+        .meta({
+            description:
+                'The one line an API document says of this operation. Without it the document says ' +
+                'the name of the request.',
+        }),
+    operationId: z
+        .string()
+        .optional()
+        .meta({
+            description:
+                'What an API document calls this operation, one of a kind in it. Without it an export ' +
+                'spells one from the method and the path.',
+        }),
+};
+
 /**
  * The kinds of item each app opens, each with the schema its body is read with on the disk, the
  * old GraphQL body of a request included. The name travels in the envelope, so the body does not
@@ -50,13 +70,15 @@ const syncItemSchema = z.discriminatedUnion('kind', [
         itemBodySchemas[REQUEST_ITEM_KIND].extend({
             body: writtenRequestBodySchema.default({ type: 'none' }),
             ...writtenSettingsWith(writtenRequestBodySchema),
+            ...operationFields,
         }),
     ),
     itemOf(
         GRAPHQL_REQUEST_ITEM_KIND,
-        itemBodySchemas[GRAPHQL_REQUEST_ITEM_KIND].extend(
-            writtenSettingsWith(writtenRequestBodySchema),
-        ),
+        itemBodySchemas[GRAPHQL_REQUEST_ITEM_KIND].extend({
+            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...operationFields,
+        }),
     ),
 ]);
 
