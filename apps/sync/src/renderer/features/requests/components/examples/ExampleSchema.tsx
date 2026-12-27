@@ -8,10 +8,12 @@ import {
     EmptyState,
     SchemaIssues,
     SchemaSettings,
+    offWhenBlank,
     withSchemaWords,
     type CodeEditorHandle,
     type EditorOptions,
 } from '@mandor/ui';
+import { fireAndForget } from '@mandor/shell';
 import { useMemo, useRef } from 'react';
 
 import { violationsAgainst, type ExampleComparison } from '../../lib/compare/compare-example.js';
@@ -115,6 +117,15 @@ export function ExampleSchema({
                         value={text}
                     />
                     <EditorRail label={schemaWords.pane.rail}>
+                        <EditorRailButton
+                            icon="format"
+                            label={schemaWords.pane.format}
+                            off={offWhenBlank(text, schemaWords.pane.formatOff)}
+                            onClick={() => {
+                                // The layout is the editor's to run; the rail never waits for it.
+                                fireAndForget(editor.current?.run('format'));
+                            }}
+                        />
                         <EditorRailButton
                             icon="generate"
                             label={labels('exampleRegenerateSchema')}

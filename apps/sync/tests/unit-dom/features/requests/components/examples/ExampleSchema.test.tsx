@@ -1,5 +1,5 @@
 import { editorAt } from '@mandor/ui/testing/editors-in';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ExampleSchema } from '../../../../../../src/renderer/features/requests/components/examples/ExampleSchema.js';
@@ -69,6 +69,17 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Regenerate from the body' }));
 
         expect(onGenerate).toHaveBeenCalledOnce();
+    });
+
+    it('lays the text out from its rail', async () => {
+        const { onChange } = draw({ text: '{"type":"object"}' });
+
+        await editorAt(0);
+        fireEvent.click(screen.getByRole('button', { name: 'Format' }));
+
+        await waitFor(() => {
+            expect(onChange).toHaveBeenLastCalledWith('{\n    "type": "object"\n}');
+        });
     });
 
     it('tells why the text cannot be read, and keeps the editor', () => {
