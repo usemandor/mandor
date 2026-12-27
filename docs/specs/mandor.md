@@ -279,7 +279,9 @@ test falla si pierde algo sin declararlo.
   resolver sus variables sale como texto y se dice. El archivo es JSON si se llama `.json`.
 - **Contrato de OpenAPI.** Un modelo de título repetido, y cada `$defs`, sale una vez en
   `components/schemas`; dos distintos con un título llevan `Order` y `Order2`. Las respuestas llevan las
-  cabeceras de sus ejemplos; un 204 no lleva `content`. El `Content-Type` del request decide el tipo del
+  cabeceras de sus ejemplos, salvo las de una sola transmisión (`Date`, `Connection`,
+  `Content-Length`…), que la ventana avisa; un 204 no lleva `content`. El nombre que la app pone a un
+  ejemplo no describe su respuesta. El `Content-Type` del request decide el tipo del
   body, los formularios salen con schema y `required` sale si el body se envía, salvo
   `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
