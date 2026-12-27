@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { plainWordOf } from '../format/media-type-of.js';
 import { saysCookie } from '../format/set-cookie.js';
+import { isTransmissionHeader } from '../format/transmission-headers.js';
 import { NO_PARTS, partsSchema, text } from './unkept-rows.js';
 
 /** A saved answer: what it says, its cookies and headers, and what it changes of its request. */
@@ -50,14 +51,22 @@ type Examples = { examples: z.output<typeof exampleSchema>[] };
 /** A header of an answer as a name and a value; one that is no pair says nothing. */
 const pairSchema = z.tuple([z.string(), z.string()]).catch(['', '']);
 
-/** What the headers of an example say themselves: the types they name and their `Set-Cookie` lines. */
-function saidOf(headers: readonly unknown[]): { types: string[]; cookies: string[] } {
+/**
+ * What the headers of an example say themselves: the types they name, their `Set-Cookie` lines and
+ * whether any only tells of one transmission.
+ */
+function saidOf(headers: readonly unknown[]): {
+    types: string[];
+    cookies: string[];
+    transmission: boolean;
+} {
     const pairs = headers.map((header) => pairSchema.parse(header));
     const named = (name: string) => pairs.filter(([key]) => key.toLowerCase() === name);
 
     return {
         types: named('content-type').map(([, value]) => value.trim().toLowerCase()),
         cookies: named('set-cookie').map(([, line]) => line),
+        transmission: pairs.some(([key]) => isTransmissionHeader(key)),
     };
 }
 
@@ -106,6 +115,7 @@ export const EXAMPLE_HOLDS = {
         ),
     exampleSettings: ({ examples }: Examples) =>
         examples.some(({ request }) => Object.keys(request.settings).length > 0),
+    exampleTransmission: ({ examples }: Examples) => examples.some(({ said }) => said.transmission),
     exampleTypeHeader: ({ examples }: Examples) =>
         examples.some(({ contentType, said }) =>
             said.types.some((type) => type !== contentType.trim().toLowerCase()),

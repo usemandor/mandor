@@ -65,6 +65,7 @@ export const OUTLINE_LOSSES = [
     'headersInEachOperation',
     'headersMovedDown',
     'headersNotParameters',
+    'headersOfTransmission',
     'itemUnreadable',
     'lineDetailsDropped',
     'messageDetailsDropped',

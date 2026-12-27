@@ -1,4 +1,4 @@
-import type { InteropResponseExample } from '@mandor/interop-core';
+import { isTransmissionHeader, type InteropResponseExample } from '@mandor/interop-core';
 
 /** An example of a response with the name the document files its values under. */
 export type LabelledResponse = { response: InteropResponseExample; label: string };
@@ -22,7 +22,7 @@ type Header = { name: string; lines: Map<string, string[]> };
 
 /**
  * The headers the answers of one code carry, all of them together: a header is one whatever its
- * case. None for answers that name no header but their type.
+ * case. None for answers that name no header but their type and those of the transmission.
  */
 export function headersOfResponse(
     labelled: readonly LabelledResponse[],
@@ -51,9 +51,13 @@ export function headersOfResponse(
 function carriedBy(labelled: readonly LabelledResponse[]): Carried[] {
     return labelled.flatMap(({ response, label }) =>
         (response.headers ?? [])
-            .filter(([name]) => name !== '' && name.toLowerCase() !== CONTENT_TYPE)
+            .filter(([name]) => isContract(name))
             .map(([name, value]) => ({ name, value, label })),
     );
+}
+
+function isContract(name: string): boolean {
+    return name !== '' && name.toLowerCase() !== CONTENT_TYPE && !isTransmissionHeader(name);
 }
 
 /**

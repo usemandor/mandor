@@ -64,3 +64,17 @@ describe('the details of the saved answers a format may lose', () => {
         expect(detailLossesOf({ examples }, lost)).toEqual([]);
     });
 });
+
+describe('the headers of one transmission among those of a saved answer', () => {
+    const lost: LostDetails = { exampleTransmission: 'headersOfTransmission' };
+    const noteOf = (name: string) =>
+        detailLossesOf({ examples: [{ headers: [[name, 'x']] }] }, lost);
+
+    it('are told of an answer that keeps one', () => {
+        expect(noteOf('Content-Length')).toEqual(['headersOfTransmission']);
+    });
+
+    it('are not told of an answer whose headers are of the contract', () => {
+        expect(noteOf('ETag')).toEqual([]);
+    });
+});
