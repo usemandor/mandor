@@ -160,7 +160,7 @@ describe('an agent that designs an API over MCP', () => {
             pathParams: [{ key: 'id', value: '7', description: 'The order.' }],
             scripts: { onResponse: { source: expect.stringContaining('pm.test') as unknown } },
             examples: [
-                { name: 'Found', status: '200', body: '{"id":7}' },
+                { name: 'Found', status: '200', body: '{\n  "id": 7\n}' },
                 { name: 'Missing', status: '404' },
             ],
         });

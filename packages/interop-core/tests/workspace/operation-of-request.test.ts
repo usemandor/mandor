@@ -52,6 +52,26 @@ describe('one request as the operation it sends', () => {
         expect(operation.http?.parameters).toEqual([]);
     });
 
+    it('says the summary the request keeps, which is no loose key of it', () => {
+        const operation = operationOfRequest(
+            requestItem({ summary: 'List every pet' }),
+            null,
+            context(),
+        );
+
+        expect(operation.http?.summary).toBe('List every pet');
+        expect(operation.extras).not.toHaveProperty('summary');
+    });
+
+    it.each(['/pets', 'GET /pets', 'get /Pets'])(
+        'says no summary for a request whose name, "%s", is only its route',
+        (name) => {
+            const operation = operationOfRequest({ ...requestItem(), name }, null, context());
+
+            expect(operation.http?.summary).toBeUndefined();
+        },
+    );
+
     it('says the tag of the folder first, then the ones of the item, once each', () => {
         const item = { ...requestItem(), tags: ['beta', 'mascotas'] };
         const operation = operationOfRequest(item, { name: 'mascotas' }, context());

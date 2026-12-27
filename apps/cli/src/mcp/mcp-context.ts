@@ -12,6 +12,8 @@ export type McpContext = {
     repos: readonly string[];
     /** The origin written with `--origin`; null serves every one. */
     origin: string | null;
+    /** The only app whose own tools are offered (`--app`); null offers those of both. */
+    app: AppName | null;
     allow: McpAllow;
     /**
      * Aborted once the server stops serving, when the agent closes its end or at the first

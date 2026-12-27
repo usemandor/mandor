@@ -16,7 +16,8 @@ OpenAPI.
 | `schema`      | JSON Schema, as JSON **text**                       |
 | `request`     | what the request sends otherwise to get this answer |
 
-A new request takes them all in `examples`. Later: `save_example` changes only the fields sent.
+A new request takes them all in `examples`. Later: `save_example` changes only the fields sent; to
+rewrite the whole list at once, `update_request` with `examples`.
 
 ```json save_example
 {

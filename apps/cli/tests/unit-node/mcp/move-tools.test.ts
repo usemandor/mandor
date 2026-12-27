@@ -1,3 +1,5 @@
+// move_node, one id or several: `move-tools.ts`, `move-many.ts` and `move-places.ts`.
+import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 
 import { initRepo } from '@mandor/git';
@@ -93,6 +95,86 @@ describe('the moves an agent makes', () => {
         const args = { id: `${WORKSPACE}/${id}`, parent };
 
         expect(await session.refusal('move_node', args)).toContain(said);
+        expect(await paths()).toEqual(before);
+    });
+});
+
+const MANY = z.object({
+    into: z.string(),
+    committed: z.boolean(),
+    moved: z.array(z.object({ id: z.string() })),
+});
+
+function moveMany(ids: readonly string[], parent: string, position?: number) {
+    const args = {
+        id: ids.map((id) => `${WORKSPACE}/${id}`),
+        parent: `${WORKSPACE}/${parent}`,
+        ...(position === undefined ? {} : { position }),
+    };
+
+    return session.json('move_node', args, MANY);
+}
+
+/** The paths right under a folder, in the order the lateral lists them. */
+async function under(folder: string): Promise<string[]> {
+    const listed = await paths();
+
+    return listed.filter((path) => path.slice(0, path.lastIndexOf('/')) === folder);
+}
+
+describe('several nodes moved in one call', () => {
+    it('leaves them in the order written, with one commit', async () => {
+        const answer = await moveMany(['orders/list', 'orders/drafts', 'orders/create'], 'orders');
+
+        expect(answer.committed).toBe(true);
+        expect(await under('orders')).toEqual(['orders/list', 'orders/drafts', 'orders/create']);
+        expect(lastCommit(fixture.root)).toBe('reorder folder Orders');
+        expect(execFileSync('git', ['status', '--porcelain'], { cwd: fixture.root })).toHaveLength(
+            0,
+        );
+    });
+
+    it('takes them together to another folder, in that order, at the place asked', async () => {
+        await move('orders/drafts', `${WORKSPACE}/billing`);
+
+        const answer = await moveMany(['orders/list', 'orders/create'], 'billing', 0);
+
+        expect(answer.moved.map(({ id }) => id)).toEqual([
+            `${WORKSPACE}/billing/list`,
+            `${WORKSPACE}/billing/create`,
+        ]);
+        expect(await under('billing')).toEqual([
+            'billing/list',
+            'billing/create',
+            'billing/drafts',
+        ]);
+        expect(lastCommit(fixture.root)).toBe('move item List, Create to Billing');
+    });
+
+    it.each([
+        ['ids of two parents', ['orders/list', 'billing'], 'share one parent'],
+        ['an id written twice', ['orders/list', 'orders/list'], 'twice'],
+        ['one that is not there', ['orders/list', 'orders/nope'], 'Nothing has'],
+    ])('refuses %s and moves nothing', async (_what, ids, said) => {
+        const before = await paths();
+        const args = {
+            id: ids.map((id) => `${WORKSPACE}/${id}`),
+            parent: `${WORKSPACE}/orders/drafts`,
+        };
+
+        expect(await session.refusal('move_node', args)).toContain(said);
+        expect(await paths()).toEqual(before);
+    });
+
+    it('moves none when the folder already has one of the names', async () => {
+        await fixture.request('orders/drafts/create', { name: 'Create', url: 'http://a.test/' });
+        const before = await paths();
+        const args = {
+            id: [`${WORKSPACE}/orders/list`, `${WORKSPACE}/orders/create`],
+            parent: `${WORKSPACE}/orders/drafts`,
+        };
+
+        expect(await session.refusal('move_node', args)).toContain('already');
         expect(await paths()).toEqual(before);
     });
 });

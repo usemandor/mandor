@@ -3,6 +3,7 @@ import {
     type CollectionRunDeps,
     type RequestAnswer,
     runCollection,
+    type SendObserver,
     type TagFilter,
     type TokenStore,
 } from '@mandor/runner';
@@ -11,11 +12,14 @@ import { z } from 'zod';
 import { runDeps } from '../run/run-deps.js';
 import { runEnvironment } from '../run/run-environment.js';
 import { runValues } from '../run/run-values.js';
+import { type HostHint, hostHint, TOOL_WORDS } from '../run/unresolved-host.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
+import type { TellRun } from './run-progress.js';
 
 /** What an agent asks a run for: a place, what it resolves against and which requests go. */
-export const RUN_INPUT = z.object({
+export const RUN_INPUT = toolArguments({
     id: z.string().describe('The id of a collection, folder or request, as list_items gives it.'),
     environment: z
         .string()
@@ -46,6 +50,9 @@ export type RunInput = z.infer<typeof RUN_INPUT>;
  */
 export type Keep = (answer: RequestAnswer) => void;
 
+/** Who is told as a run goes: of each request, and of what each send really put on the wire. */
+export type Watching = { tell?: TellRun | undefined; watch?: SendObserver | undefined };
+
 /**
  * The server as its sends see it: beside what it was started with, the tokens of OAuth2 it holds
  * for as long as it serves, so the calls of one agent ask the endpoint once and not each time.
@@ -53,20 +60,29 @@ export type Keep = (answer: RequestAnswer) => void;
 export type ExecuteContext = McpContext & { tokens: TokenStore };
 
 /** The deps of `mandor run`, but scripts run only if the person allowed them; else they are told. */
-export function executeDeps(context: ExecuteContext, keep: Keep): CollectionRunDeps {
+export function executeDeps(
+    context: ExecuteContext,
+    host: HostHint,
+    keep: Keep,
+    { tell, watch }: Watching = {},
+): CollectionRunDeps {
     const allowed = context.allow.scripts;
     const deps = runDeps(context.io, {
         onEvent: (event) => {
+            tell?.(event);
+
             if (event.kind === 'finished') {
                 keep(event);
             }
         },
         interrupt: () => undefined,
         caPaths: [],
+        host,
     });
 
     return {
         ...deps,
+        afterSend: watch,
         oauth: { store: context.tokens },
         scripts: { ...deps.scripts, approvals: { isApproved: () => Promise.resolve(allowed) } },
     };
@@ -84,16 +100,17 @@ function tagsOf({ tags = [], excludeTags = [] }: RunInput): TagFilter | undefine
  */
 export async function agentRun(
     context: ExecuteContext,
-    { place, input }: { place: NodePlace; input: RunInput },
+    { place, input, ...watching }: { place: NodePlace; input: RunInput } & Watching,
     keep: Keep,
     signal: AbortSignal,
 ): Promise<CollectionRun> {
     const { found, path } = place;
-    const { chosen, environment } = await runEnvironment(found, input.environment ?? null);
+    const resolved = await runEnvironment(found, input.environment ?? null);
+    const { chosen, environment } = resolved;
     const env = context.allow.secretsEnv ? context.io.env : {};
     const values = await runValues({ found, environment, vars: [], env, agent: input.variables });
     const result = await runCollection(
-        executeDeps(context, keep),
+        executeDeps(context, hostHint(resolved, TOOL_WORDS), keep, watching),
         {
             root: found.repo.root,
             repo: found.repo.id,

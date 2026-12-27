@@ -62,9 +62,10 @@ export type UnkeptLevels = {
 
 /**
  * A format that writes one operation for each method and address: the loss it names for a request
- * that has no operation of its own, and the methods it has an operation for, in lower case.
+ * that has no operation of its own, and the methods it has an operation for, in lower case. `unnamed` is what a request is told
+ * whose `operationId` another has.
  */
-export type RoutesRule = { loss: OutlineLoss; methods: readonly string[] };
+export type RoutesRule = { loss: OutlineLoss; methods: readonly string[]; unnamed?: OutlineLoss };
 
 /** What a format loses of a request. `settingsKept` lists the settings it has a place for. */
 export type UnkeptOfRequest = {

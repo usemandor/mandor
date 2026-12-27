@@ -121,6 +121,23 @@ describe('the help of a tool', () => {
         });
     });
 
+    /** A schema the help cannot read shows only for its own tool: each is asked for. */
+    it('is there for every tool of the catalog, readably and as JSON', async () => {
+        const names = (await listed()).map(({ name }) => name);
+        const told = await Promise.all(
+            names.flatMap((name) =>
+                [[], ['--json']].map(async (flags) => {
+                    const run = await runTool(fixture.appData, [name, '--help', ...flags]);
+
+                    return { name, flags, code: run.code, out: run.out, err: run.err };
+                }),
+            ),
+        );
+
+        expect(names).toContain('save_example');
+        expect(told.filter(({ name, code, out }) => code !== 0 || !out.includes(name))).toEqual([]);
+    });
+
     it('is the help of the command when no tool is named', async () => {
         const run = await runTool(fixture.appData, ['--help']);
 

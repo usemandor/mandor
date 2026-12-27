@@ -10,6 +10,8 @@ import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings } from '@mandor/schema';
 import { headersOnWire, sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
 
 import type { CliIo, Output, Tone } from '../cli/cli-io.js';
+import { assertResolvedHost, type HostHint } from './unresolved-host.js';
+import { UnresolvedHostError } from './unresolved-host-error.js';
 
 type Level = Parameters<ChainLogger['log']>[0];
 
@@ -38,7 +40,24 @@ export type RunHooks = {
     interrupt: () => void;
     /** The authority files of `--cacert`, each one already read once. */
     caPaths: readonly string[];
+    /** What is told of a url whose host no variable filled. */
+    host: HostHint;
 };
+
+/** The transport of the CLI: a url whose host no variable filled is refused before it goes out. */
+function transportOf(host: HostHint): CollectionRunDeps['transport'] {
+    return {
+        sendRequest: async (request, signal) => {
+            assertResolvedHost(request.url, host);
+
+            return sendRequest(request, signal);
+        },
+        withCookieHeader,
+        headersOnWire,
+        sendReasonOf: (error) =>
+            error instanceof UnresolvedHostError ? 'invalid' : sendReasonOf(error),
+    };
+}
 
 function told(err: Output, level: Level, message: string): void {
     const { tone, label } = LEVELS[level];
@@ -52,7 +71,7 @@ function told(err: Output, level: Level, message: string): void {
  */
 export function runDeps(
     io: Pick<CliIo, 'err' | 'env' | 'startChain'>,
-    { onEvent, interrupt, caPaths }: RunHooks,
+    { onEvent, interrupt, caPaths, host }: RunHooks,
 ): CollectionRunDeps {
     const settings = settingsOf(caPaths);
     // A script of a folder that fails runs before each of its requests: told once, it says all.
@@ -84,7 +103,7 @@ export function runDeps(
             proxyPassword: () => Promise.resolve(null),
             passphrase: () => Promise.resolve(null),
         }),
-        transport: { sendRequest, withCookieHeader, headersOnWire, sendReasonOf },
+        transport: transportOf(host),
         oauth: { store: memoryTokenStore() },
         warn: (message) => {
             note('warn', message);

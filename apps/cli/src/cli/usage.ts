@@ -252,6 +252,7 @@ Options:
   --repo <dir>          Serve the repo in this folder instead of the origins of this machine;
                         repeatable. Nothing is committed there
   --permission <value>  write, send, test or test-secrets; written without any --allow-*
+  --app <name>          request or realtime: offer only the tools of that app and the shared ones
   --allow-execute       Let the agent send requests and run collections
   --allow-secrets-env   Read MANDOR_VAR_* when sending, secrets included; needs --allow-execute
   --allow-scripts       Run the scripts of what is sent; needs --allow-execute

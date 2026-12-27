@@ -162,6 +162,9 @@ Also `headers`, `params` (query of the dial), `auth`, `websocket`, `retry`, `kee
 subscription. An `incoming` message is what you expect back: it is sent all the same if `send` names
 it, so leave it out, and check what arrives with `onMessage` tests.
 
+Nothing to `send`, `onMessage` script, no `waitFor`: it listens until nothing arrives for 2 s. A server
+that speaks later than that: set `waitFor`.
+
 ```json test_connection
 { "id": "<id of Order events>", "send": ["<id of Ping>"], "waitFor": { "messages": 1 } }
 ```

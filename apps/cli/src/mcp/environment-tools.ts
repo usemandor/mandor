@@ -14,6 +14,7 @@ import { z } from 'zod';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
@@ -29,13 +30,13 @@ const TARGET = {
     expectedHash: z.string().describe('The hash list_environments or the last write answered.'),
 };
 
-const CREATE_INPUT = z.strictObject({
+const CREATE_INPUT = toolArguments({
     workspace: WORKSPACE,
     name: z.string(),
     variables: z.array(VARIABLE_SENT).optional(),
 });
 
-const UPDATE_INPUT = z.strictObject({
+const UPDATE_INPUT = toolArguments({
     ...TARGET,
     name: z.string().optional(),
     set: z
@@ -45,7 +46,7 @@ const UPDATE_INPUT = z.strictObject({
     remove: z.array(z.string()).optional().describe('Names of variables to take away.'),
 });
 
-const DELETE_INPUT = z.strictObject(TARGET);
+const DELETE_INPUT = toolArguments(TARGET);
 
 /** The environment a name or an id names; a name two share asks for the id. */
 export async function namedEnvironment(

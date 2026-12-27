@@ -6,7 +6,9 @@ import {
 } from '@mandor/schema';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import type { WrittenKind } from './item-writes.js';
+import { KEEP_FORMAT } from './keep-format.js';
 
 /** Who sends a message, as a tool takes it: the field both kinds of message are sent with. */
 const DIRECTION_FIELD = z
@@ -35,6 +37,7 @@ const SHARED_FIELDS = {
         .optional()
         .describe('What the message is for, in markdown. null takes it away.'),
     tags: z.array(z.string()).optional(),
+    keepFormat: KEEP_FORMAT,
 };
 
 /**
@@ -43,14 +46,14 @@ const SHARED_FIELDS = {
  */
 export function messageInputs<T extends z.ZodRawShape>(own: T) {
     return {
-        create: z.strictObject({
+        create: toolArguments({
             parent: z.string().describe('The id of the collection or folder it goes in.'),
             name: z.string(),
             ...own,
             ...SHARED_FIELDS,
         }),
-        update: z.strictObject({
-            id: z.string(),
+        update: toolArguments({
+            id: z.string().describe('The id of the saved message, as list_items gives it.'),
             expectedHash: z.string().describe('The hash get_item or the last write answered.'),
             name: z.string().optional(),
             ...own,

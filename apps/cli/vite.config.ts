@@ -24,6 +24,12 @@ function bannerOf(chunk: { name: string }): string {
 // `node22` is the oldest node its manifest accepts, the LTS a CI of somebody else runs. What the
 // build bundles is noted for the notices the package carries: see tools/notices.
 export default defineConfig({
+    // Read by `--version` where the manifest declares no release.
+    define: {
+        __MANDOR_BUILT_AT__: JSON.stringify(
+            new Date().toISOString().replace(/\D/gu, '').slice(0, 12),
+        ),
+    },
     ssr: { noExternal: true, target: 'node' },
     resolve: { alias: libraryFiles },
     plugins: [

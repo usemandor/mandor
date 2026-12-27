@@ -44,15 +44,20 @@ async function isFile(command: string, written: string): Promise<boolean> {
     }
 }
 
+/** Refuses a path written on the command line that names no file. */
+export async function assertGivenFile(command: string, written: string): Promise<void> {
+    if (!(await isFile(command, written))) {
+        throw new UsageError(`${command} takes a file, and "${written}" is not one.`);
+    }
+}
+
 /** The one file a path written on the command line names; a folder is no file, and is not read. */
 export async function readGivenFile(
     command: string,
     written: string,
     signal: AbortSignal,
 ): Promise<InteropFile> {
-    if (!(await isFile(command, written))) {
-        throw new UsageError(`${command} takes a file, and "${written}" is not one.`);
-    }
+    await assertGivenFile(command, written);
 
     const [file] = await readGivenPath(command, written, signal);
 

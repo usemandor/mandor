@@ -43,6 +43,22 @@ export const SENDABLE_FIELDS = {
             'JavaScript run before the request and on its response; its tests are written here. Mandor runs a script only once the person approves it.',
         ),
     description: DESCRIPTION,
+    summary: z
+        .string()
+        .min(1)
+        .nullable()
+        .optional()
+        .describe(
+            'The one line an API document says of this operation; without it the document says the name, unless the name only says the route. null takes it away.',
+        ),
+    operationId: z
+        .string()
+        .min(1)
+        .nullable()
+        .optional()
+        .describe(
+            'What an API document calls this operation, one of a kind in it; without it the export spells one from the method and the path. null takes it away.',
+        ),
     tags: z
         .array(z.string())
         .optional()
@@ -54,6 +70,6 @@ export const CREATE_PARENT = z.string().describe('The id of the collection or fo
 
 /** The request an update changes, and the read it was made from. */
 export const UPDATE_TARGET = {
-    id: z.string(),
+    id: z.string().describe('The id of the request, as list_items gives it.'),
     expectedHash: z.string().describe('The hash get_item or the last write answered.'),
 };

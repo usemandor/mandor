@@ -1,0 +1,26 @@
+import {
+    GRAPHQL_REQUEST_ITEM_KIND,
+    graphqlRequestItemSchema,
+    MESSAGE_ITEM_KIND,
+    messageItemSchema,
+    OPERATION_ITEM_KIND,
+    operationItemSchema,
+    REQUEST_ITEM_KIND,
+    requestItemSchema,
+    SOCKETIO_MESSAGE_ITEM_KIND,
+    socketIoMessageItemSchema,
+} from '@mandor/schema';
+
+/** What the schema of each kind of item names, by the kind its file says. */
+const SHAPES: Partial<Record<string, object>> = {
+    [REQUEST_ITEM_KIND]: requestItemSchema.in.shape,
+    [GRAPHQL_REQUEST_ITEM_KIND]: graphqlRequestItemSchema.in.shape,
+    [MESSAGE_ITEM_KIND]: { ...messageItemSchema.shape, direction: true },
+    [SOCKETIO_MESSAGE_ITEM_KIND]: { ...socketIoMessageItemSchema.shape, direction: true },
+    [OPERATION_ITEM_KIND]: operationItemSchema.shape,
+};
+
+/** The fields `get_item` may be asked for of an item of a kind, held or not. */
+export function itemFieldNames(kind: string): string[] {
+    return ['kind', 'tags', 'origin', ...Object.keys(SHAPES[kind] ?? {})];
+}

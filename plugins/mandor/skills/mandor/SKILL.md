@@ -151,7 +151,10 @@ Only the person can: type a secret value; approve a script in the app; stay conn
 | `committed: false`, `commitError` | On disk, not in the history                  | Stop, tell the person; never create it again   |
 | `skippedScripts` not empty        | Permission below `test`: tests never ran     | Say so                                         |
 | `unreadable` not empty            | A file did not load; never sent              | Say which                                      |
+| `secretsWithheld`                 | These secrets went as `{{name}}`, on purpose | Do what `secretsHint` says; not a server fault |
 
+- `request` of `send_request`: what really left, secrets hidden. A 401 or 400 you do not understand: read
+  it before touching the request.
 - `test_connection` gives the same verdict: `passed`, `verified`, `failure`, `tests`. Its `failure`:
   `error`, `send`, `ack`, `tests` or `wait`. `ended` is no verdict.
   [references/realtime.md](references/realtime.md).
@@ -173,6 +176,8 @@ One value, set by the person: `--permission` of `mandor mcp`, or `permission` of
 
 Same, one flag each: `--allow-execute`, `--allow-scripts`, `--allow-secrets-env`. Not mixed with
 `--permission`.
+
+Only one app in play: `--app request` or `--app realtime` offers its tools and the shared ones.
 
 Permission too low: finish what you can, then tell the person the value the rest needs and why. For
 example: "Registered 6 requests, sent none. To test them, set permission to `test`

@@ -46,3 +46,17 @@ export function namedTool(tools: readonly ListedTool[], name: string): ListedToo
 
     throw new UsageError(`No tool is named "${name}". ${hint}`);
 }
+
+/**
+ * A tool the command as written cannot run is told apart from one that is not there: the first
+ * is told the flag it needs.
+ */
+export function runnableTool(tools: readonly ListedTool[], name: string): string {
+    const { requires } = namedTool(tools, name);
+
+    if (requires !== null) {
+        throw new UsageError(`${name} needs ${requires}: add it to this command.`);
+    }
+
+    return name;
+}

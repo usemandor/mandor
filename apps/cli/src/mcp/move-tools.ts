@@ -1,25 +1,37 @@
-import { childPath, type CollectionNode, collectionPlace, segmentsOf } from '@mandor/schema';
+import { childPath, collectionPlace } from '@mandor/schema';
 import {
-    isFolder,
-    itemFile,
     moveCollectionNode,
     nodePlaces,
     orderPlace,
     readCollectionTree,
-    readTextOrNull,
     reorderCollectionNode,
 } from '@mandor/store-fs';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
-import { assertGroup, findNode, nodeIdOf, type NodePlace } from './node-place.js';
+import { movedMany } from './move-many.js';
+import {
+    assertPlace,
+    kindOf,
+    MOVE_CHANGES,
+    nodeAt,
+    type NodeKind,
+    siblingNames,
+    targetPath,
+} from './move-places.js';
+import { findNode, nodeIdOf } from './node-place.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
 
-const MOVE_INPUT = z.strictObject({
-    id: z.string().describe('The collection, folder or item to move, by the id list_items gives.'),
+const MOVE_INPUT = toolArguments({
+    id: z
+        .union([z.string(), z.array(z.string()).min(1)])
+        .describe(
+            'The collection, folder or item to move, by the id list_items gives; or several ids of one parent, in the order they end in.',
+        ),
     parent: z
         .string()
         .describe(
@@ -30,105 +42,16 @@ const MOVE_INPUT = z.strictObject({
         .int()
         .min(0)
         .optional()
-        .describe('Its place among what is there, from 0. Absent: the end.'),
+        .describe(
+            'Its place among what is there, from 0; of the first one when several. Absent: the end.',
+        ),
 });
 
 type Move = z.infer<typeof MOVE_INPUT>;
 
-type NodeKind = CollectionNode['kind'];
+type MoveOne = Move & { id: string };
 
-/** What a node is, by what stands on disk at its path. */
-async function kindOf({ found, path, id }: NodePlace): Promise<NodeKind> {
-    const { root } = found.repo;
-
-    if (await isFolder(root, found.workspace.id, path)) {
-        return segmentsOf(path).length === 1 ? 'collection' : 'folder';
-    }
-
-    if ((await readTextOrNull(itemFile(root, found.workspace.id, path))) === null) {
-        throw new Error(`Nothing has the id "${id}". list_items gives the ids there are.`);
-    }
-
-    return 'item';
-}
-
-/** The path of the group a move lands in: empty for the top level, which the workspace id names. */
-async function targetPath(context: McpContext, place: NodePlace, parent: string): Promise<string> {
-    const { workspace } = place.found;
-
-    if (parent === workspace.id) {
-        return '';
-    }
-
-    const target = await findNode(context, parent);
-
-    if (target.found.workspace.id !== workspace.id) {
-        throw new Error('A node moves inside its workspace: import or create it in the other one.');
-    }
-
-    await assertGroup(target);
-
-    return target.path;
-}
-
-/** What a kind of node refuses of the group it is taken to, by the path of that group. */
-const PLACE_RULES: Record<NodeKind, (parent: string) => string | undefined> = {
-    collection: (parent) =>
-        parent === ''
-            ? undefined
-            : 'A collection stays at the top level: move its folders and items instead.',
-    folder: () => undefined,
-    item: (parent) =>
-        parent === ''
-            ? 'An item lives inside a collection or folder, never at the top level.'
-            : undefined,
-};
-
-/** How the history tells a move of each kind. */
-const MOVE_CHANGES = {
-    collection: 'move-folder',
-    folder: 'move-folder',
-    item: 'move-item',
-} as const satisfies Record<NodeKind, string>;
-
-/** Refuses the places the tree cannot draw, before anything moves. */
-function assertPlace(kind: NodeKind, from: string, parent: string): void {
-    const refused = PLACE_RULES[kind](parent);
-
-    if (refused !== undefined) {
-        throw new Error(refused);
-    }
-
-    if (parent === from || parent.startsWith(`${from}/`)) {
-        throw new Error('A folder cannot move inside itself.');
-    }
-}
-
-function nodeAt(nodes: readonly CollectionNode[], path: string): CollectionNode | undefined {
-    for (const node of nodes) {
-        if (node.path === path) {
-            return node;
-        }
-
-        if (node.kind !== 'item' && path.startsWith(`${node.path}/`)) {
-            return nodeAt(node.children, path);
-        }
-    }
-
-    return undefined;
-}
-
-/** The names under `parent` as the app lists them, without the node that moves. */
-function siblingNames(nodes: readonly CollectionNode[], parent: string, moving: string): string[] {
-    const holder = parent === '' ? undefined : nodeAt(nodes, parent);
-    const listed = holder === undefined || holder.kind === 'item' ? nodes : holder.children;
-
-    return listed
-        .filter(({ path }) => path !== moving)
-        .map(({ path }) => collectionPlace(path).name);
-}
-
-async function moved(context: McpContext, { id, parent, position }: Move): Promise<object> {
+async function moved(context: McpContext, { id, parent, position }: MoveOne): Promise<object> {
     const place = await findNode(context, id);
     const { repo, workspace } = place.found;
     const from = place.path;
@@ -183,10 +106,15 @@ export function registerMoveTools(server: McpServer, context: McpContext): void 
         {
             title: 'Move or reorder',
             description:
-                'Moves a collection, folder or item to another collection or folder, or changes its position among its siblings. Its id changes with its path: the new one is answered.',
+                'Moves a collection, folder or item to another collection or folder, or changes its position among its siblings. Its id changes with its path: the new one is answered. Several ids of one parent move in one call and end in the order written, answered as `moved`.',
             inputSchema: MOVE_INPUT,
             annotations: TOOL_HINTS.write,
         },
-        async (input) => jsonResult(await moved(context, input)),
+        async ({ id, ...input }) =>
+            jsonResult(
+                await (typeof id === 'string'
+                    ? moved(context, { ...input, id })
+                    : movedMany(context, { ...input, id })),
+            ),
     );
 }

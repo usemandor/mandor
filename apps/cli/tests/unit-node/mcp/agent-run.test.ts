@@ -23,6 +23,7 @@ function context(): ExecuteContext {
         io: testIo(['mcp'], { appData: fixture.appData }).io,
         repos: [],
         origin: null,
+        app: null,
         allow: { ...NOTHING, execute: true },
         ended: new AbortController().signal,
         tokens: memoryTokenStore(),

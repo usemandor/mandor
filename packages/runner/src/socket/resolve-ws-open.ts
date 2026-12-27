@@ -141,6 +141,17 @@ function guardedHandshake(
     return { values: sent.values, composed, secretsOff, withheld: sent.withheld ?? [] };
 }
 
+/** The names the greeting of a GraphQL socket with its secrets off leaves as written. */
+function greetingWithheld(input: WsOpenRequest, { secretsOff, composed }: Handshake): string[] {
+    if (secretsOff === null) {
+        return [];
+    }
+
+    const text = input.graphql?.connectionParams ?? '';
+
+    return resolveText(text, composed, { secrets: 'off' }).withheld ?? [];
+}
+
 type AuthOf = {
     place: EnvironmentPlace;
     input: WsOpenRequest;
@@ -203,12 +214,18 @@ export async function resolveWsOpen(
 
     gate.assertUrl(input.transport, url);
 
-    const { parts } = await authOf({ place, input, scope, handshake, gate }, guard !== undefined);
+    const auth = await authOf({ place, input, scope, handshake, gate }, guard !== undefined);
+    const { parts } = auth;
+    const withheld = new Set([
+        ...handshake.withheld,
+        ...(auth.withheld ?? []),
+        ...greetingWithheld(input, handshake),
+    ]);
 
     return {
         environmentId,
         secretsOff: handshake.secretsOff,
-        withheld: handshake.withheld,
+        withheld: [...withheld],
         request: {
             connectionId: input.connectionId,
             transport: input.transport,

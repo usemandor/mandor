@@ -1,3 +1,4 @@
+import { TOOL_SECRETS_HINT } from '../../run/secrets-hint.js';
 import type { Opening } from './socket-opening.js';
 import type { SentView } from './socket-sends.js';
 import { scriptsOn, type Session } from './test-session.js';
@@ -24,6 +25,13 @@ function scriptsOf({ target, notes, allowed }: Session) {
     return notes.length === 0 ? {} : { scriptNotes: saidBy(notes) };
 }
 
+/** The secrets the test sent as `{{name}}`, in its handshake or in any of its messages. */
+function secretsOf(handshake: readonly string[], sent: readonly SentView[]) {
+    const names = new Set([...handshake, ...sent.flatMap((view) => view.withheld ?? [])]);
+
+    return names.size === 0 ? {} : { secretsWithheld: [...names], secretsHint: TOOL_SECRETS_HINT };
+}
+
 /** The answer of a test, taken before its own close, which is no close of the server. */
 export function reportOf<Ended>(state: Session, opening: Opening & Partial<Heard<Ended>>) {
     const { socket, notes, target } = state;
@@ -45,8 +53,8 @@ export function reportOf<Ended>(state: Session, opening: Opening & Partial<Heard
         ...rest,
         environment: target.environment,
         ...(secretsOff ? { secretsOff } : {}),
-        ...(withheld.length === 0 ? {} : { withheld }),
-        sent,
+        ...secretsOf(withheld, sent),
+        sent: sent.map((view) => ({ ...view, withheld: undefined })),
         frames: [...socket.frames],
         ...(closure === undefined ? {} : { closure }),
         ...scriptsOf(state),

@@ -7,6 +7,7 @@ import {
     type InteropOperation,
     type InteropSecurityScheme,
     type InteropServer,
+    summaryOfName,
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
@@ -64,6 +65,7 @@ export function requestResourceOf(
         ...looseExtras(operation.extras),
         ...definedOnly({
             ...requestItemBody(request),
+            summary: summaryApart(operation.name, http),
             auth: security.auth,
             tags: tagsAfterFolder(http.tags),
         }),
@@ -94,6 +96,13 @@ function operationKey(operation: InteropOperation, http: InteropHttpOperation): 
     const id = operation.extras['operationId'];
 
     return typeof id === 'string' && id.trim() !== '' ? id.trim() : `${http.method} ${http.path}`;
+}
+
+/** The summary of the operation, kept only where the name of its request would not say it again. */
+function summaryApart(name: string, http: InteropHttpOperation): string | undefined {
+    const summary = http.summary?.trim();
+
+    return summary === summaryOfName(name, http.method, http.path) ? undefined : summary;
 }
 
 function tagsAfterFolder(tags: readonly string[]): string[] | undefined {

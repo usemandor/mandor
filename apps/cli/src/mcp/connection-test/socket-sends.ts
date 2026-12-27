@@ -15,6 +15,8 @@ export type SentView = {
     name: string;
     contract?: Awaited<ReturnType<typeof textContract>>;
     error?: string;
+    /** The secrets the item went without: the report says them once, for the whole test. */
+    withheld?: string[] | undefined;
 };
 
 /** The open socket a send goes through. */
@@ -27,7 +29,7 @@ const WIRE_OF: Record<MessagePayloadType, (text: string) => string> = {
     binary: (text) => text,
 };
 
-type Outcome = Pick<SentView, 'contract'>;
+type Outcome = Pick<SentView, 'contract' | 'withheld'>;
 
 async function sendFrame(
     { target, socket, entry }: Through,
@@ -58,7 +60,11 @@ async function sendFrame(
 
     await socket.manager.send(request);
 
-    return schema === undefined ? {} : { contract: await textContract(schema, request.data) };
+    const { withheld, data } = request;
+
+    return schema === undefined
+        ? { withheld }
+        : { withheld, contract: await textContract(schema, data) };
 }
 
 async function sendOperation(
@@ -83,7 +89,7 @@ async function sendOperation(
 
     await socket.manager.startOperation(request);
 
-    return {};
+    return { withheld: request.withheld };
 }
 
 export async function sendPlanned(through: Through, planned: PlannedSend): Promise<SentView> {

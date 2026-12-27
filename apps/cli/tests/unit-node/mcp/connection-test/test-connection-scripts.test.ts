@@ -104,3 +104,37 @@ describe('the environment of a test of a connection', () => {
         ).resolves.toContain('No environment is named "no"');
     });
 });
+
+/** With nothing to send, a test that judges what arrives listens until the server goes quiet. */
+describe('a test that sends nothing to a connection that judges what arrives', () => {
+    async function judged(scripts: Record<string, { source: string }>) {
+        fixture = await startConnectionFixture({ scripts: true });
+        await fixture.connection('judged', { url: echo.url, scripts });
+
+        return fixture.test({ id: 'chat/judged' });
+    }
+
+    it('ends once the server has said nothing for a while, not at its time limit', async () => {
+        const report = await judged({
+            onMessage: { source: 'mandor.test("heard", () => {});' },
+        });
+
+        expect(report.ended).toBe('settled');
+        expect(report.tests).toEqual([]);
+    });
+
+    it('hears every message the server has to say, one after another', async () => {
+        const report = await judged({
+            onConnect: { source: 'mandor.socket.send("a");' },
+            onMessage: {
+                source: [
+                    'mandor.test(mandor.message.text, () => {});',
+                    'if (mandor.message.text === "a") { mandor.socket.send("b"); }',
+                ].join(' '),
+            },
+        });
+
+        expect(report.ended).toBe('settled');
+        expect(report.tests.map(({ name }) => name)).toEqual(['a', 'b']);
+    });
+});

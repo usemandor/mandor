@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
 import { BODY } from './body-schema.js';
+import { toolArguments } from './input-schema.js';
 import { LINES } from './line-schema.js';
 import { outlinedList } from './outlined.js';
 import { SETTINGS, UPDATE_TARGET } from './request-fields.js';
@@ -51,7 +52,7 @@ const EXAMPLE_FIELDS = {
 };
 
 /** What save_example takes: the example by its name, and only the fields it changes. */
-export const SAVE_EXAMPLE_INPUT = z.strictObject({
+export const SAVE_EXAMPLE_INPUT = toolArguments({
     ...EXAMPLE_TARGET,
     newName: z.string().min(1).optional().describe('Renames the example.'),
     ...EXAMPLE_FIELDS,

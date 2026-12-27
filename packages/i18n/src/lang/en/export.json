@@ -58,6 +58,7 @@
         "noWorkspaceNotes": "{{format}} has no place for the notes of a workspace",
         "operationNameDropped": "{{format}} does not keep the operation name of this request",
         "pathParamDetailsDropped": "{{format}} does not keep the description or whether the path variables of this request are on",
+        "operationIdRepeated": "{{format}} names each operation once: a request with the operationId of another is written with one spelled from its route",
         "routeNotWritten": "{{format}} writes one operation for each method and address: a request that repeats one, or whose method it has no operation for, does not leave",
         "rowsOnWhenRequired": "{{format}} has no switch on a row: it comes back on when the document requires it, and off when not",
         "schemaUnreadable": "{{format}} only carries schemas in valid JSON: the one here cannot be read and does not leave",

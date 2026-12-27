@@ -8,6 +8,7 @@ import {
 
 import { DYNAMIC_NAMES } from '../dynamic/dynamic-names.js';
 import { composeScope } from './compose-scope.js';
+import { type FoundVariable, lookupVariable } from './lookup-variable.js';
 import { resolutionBudget, resolveText } from './resolve-text.js';
 
 /** Where a text stands in a workspace, as far as its variables go. */
@@ -23,6 +24,8 @@ type PlaceVariables = {
 export type ValueWriter = {
     /** The writer of the texts that stand at one place. */
     at: (place: PlaceVariables) => (text: string) => string;
+    /** What gives a name its value at one place, as written; nothing for a secret. */
+    lookupAt: (place: PlaceVariables) => (name: string) => FoundVariable | undefined;
     /** The names left as written so far: secret, switched off or defined nowhere. */
     unwritten: () => string[];
     /** The names left as written so far since each send makes their value anew, as `$uuid`. */
@@ -66,9 +69,10 @@ export function valueWriter({
     const environmentOf = (id: string | null | undefined) =>
         environments.find((each) => each.id === id);
 
-    const at = (place: PlaceVariables) => {
+    const scopeAt = (place: PlaceVariables) => {
         const environment = environmentOf(place.environmentId) ?? environmentOf(environmentId);
-        const scope = composeScope({
+
+        return composeScope({
             chain: [
                 ...place.folders.map((each) => ({
                     level: 'folder' as const,
@@ -80,6 +84,10 @@ export function valueWriter({
             environment: told(environment?.variables ?? []),
             globals: told(globals),
         });
+    };
+
+    const at = (place: PlaceVariables) => {
+        const scope = scopeAt(place);
 
         return (text: string): string => {
             // A text that names nothing is left byte for byte, escaped braces included.
@@ -97,5 +105,16 @@ export function valueWriter({
         };
     };
 
-    return { at, unwritten: () => [...left].sort(), generated: () => [...made].sort() };
+    const lookupAt = (place: PlaceVariables) => {
+        const scope = scopeAt(place);
+
+        return (name: string) => lookupVariable(scope, name);
+    };
+
+    return {
+        at,
+        lookupAt,
+        unwritten: () => [...left].sort(),
+        generated: () => [...made].sort(),
+    };
 }

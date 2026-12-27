@@ -56,6 +56,7 @@ export async function mcpCommand(io: CliIo, args: readonly string[]): Promise<nu
         io,
         repos: options.repos,
         origin: options.origin,
+        app: options.app,
         allow: options.allow,
         ended: ending.signal,
     };

@@ -40,7 +40,8 @@ export const REPORT = z.object({
         .object({ reason: z.string(), message: z.string(), closure: CLOSURE.optional() })
         .optional(),
     secretsOff: z.string().optional(),
-    withheld: z.array(z.string()).optional(),
+    secretsWithheld: z.array(z.string()).optional(),
+    secretsHint: z.string().optional(),
     sent: z.array(
         z.object({
             id: z.string(),
@@ -108,7 +109,7 @@ export async function startConnectionFixture(allow: Allow = {}): Promise<Connect
     const cli = await startCliFixture();
     const session = await startMcpSession(cli.appData, {
         allow: { execute: true, secretsEnv: true, ...allow },
-        env: { MANDOR_VAR_TOKEN: SECRET },
+        env: { MANDOR_VAR_TOKEN: SECRET, MANDOR_VAR_PASS: `pass-${SECRET}` },
     });
     const root = cli.realtimeRoot;
 

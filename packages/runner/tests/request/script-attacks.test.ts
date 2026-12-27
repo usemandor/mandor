@@ -208,9 +208,12 @@ describe('a script nobody approved', () => {
 
         await attack.send({ ...request, ...scripts(`mandor.request.headers.set('X-Run', '1');`) });
 
-        for (const key of attack.asked) {
-            attack.approved.add(key);
-        }
+        // What a person approves is the text: the key of the workspace, asked first, trusts them all.
+        const [workspace, ...texts] = attack.asked;
+
+        expect(workspace).toBeDefined();
+        expect(texts).toHaveLength(1);
+        attack.approved.add(texts[0] ?? '');
 
         await attack.send({ ...request, ...scripts(`mandor.request.headers.set('X-Run', '1');`) });
         await attack.send({

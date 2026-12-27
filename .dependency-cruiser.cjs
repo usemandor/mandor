@@ -106,9 +106,15 @@ module.exports = {
         ),
         never(
             'interop-imports-only-schema-and-itself',
-            'interop builds the pipeline: core and schema, nothing else. Its conformance tests read what it writes with validate.',
+            'interop builds the pipeline: core and schema, nothing else, and core the variables of vars, so a document says the address a send resolves. Its conformance tests read what it writes with validate.',
             '^packages/(interop-[^/]+)/(?!tests/conformance/)',
-            '^packages/(?!$1/|schema/|interop-core/)',
+            '^packages/(?!$1/|schema/|interop-core/|vars/)',
+        ),
+        never(
+            'formats-take-variables-from-core',
+            'a format writes what interop-core worked out: only core resolves variables.',
+            '^packages/interop-formats/(?!tests/)',
+            '^packages/vars/',
         ),
         never(
             'codicons-only-in-icons',
@@ -170,9 +176,12 @@ module.exports = {
         ),
         never(
             'the-cli-loads-only-pure-packages',
-            'The CLI is node on a machine with no Electron and no window: it loads only the pure core.',
+            'The CLI is node on a machine with no Electron and no window: it loads only the pure core, and the sentences of an export, which are data and load no code.',
             '^apps/cli/',
-            `^packages/(?!(${CLASSES.pure.join('|')})/)`,
+            {
+                path: `^packages/(?!(${CLASSES.pure.join('|')})/)`,
+                pathNot: '^packages/i18n/src/lang/en/export[.]json$',
+            },
         ),
         never(
             'mcp-sdk-lives-in-the-cli',

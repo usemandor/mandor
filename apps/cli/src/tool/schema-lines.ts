@@ -9,7 +9,9 @@ type Shape = {
     oneOf?: Shape[] | undefined;
     properties?: Record<string, Shape> | undefined;
     required?: string[] | undefined;
-    items?: Shape | Shape[] | undefined;
+    /** A tuple has one shape for each of its places, and `items: false` to take no more. */
+    prefixItems?: Shape[] | undefined;
+    items?: Shape | Shape[] | boolean | undefined;
     additionalProperties?: Shape | boolean | undefined;
     description?: string | undefined;
     default?: unknown;
@@ -24,7 +26,8 @@ const SHAPE: z.ZodType<Shape> = z.lazy(() =>
         oneOf: z.array(SHAPE).optional(),
         properties: z.record(z.string(), SHAPE).optional(),
         required: z.array(z.string()).optional(),
-        items: z.union([SHAPE, z.array(SHAPE)]).optional(),
+        prefixItems: z.array(SHAPE).optional(),
+        items: z.union([SHAPE, z.array(SHAPE), z.boolean()]).optional(),
         additionalProperties: z.union([SHAPE, z.boolean()]).optional(),
         description: z.string().optional(),
         default: z.unknown().optional(),
@@ -45,7 +48,7 @@ function held(shape: Shape): Shape | null {
     const { items, additionalProperties } = shape;
     const [item] = [items].flat();
 
-    if (item !== undefined) {
+    if (typeof item === 'object') {
         return item;
     }
 
@@ -56,6 +59,10 @@ function held(shape: Shape): Shape | null {
 
 function namedType(shape: Shape): string {
     const inside = held(shape);
+
+    if (shape.prefixItems !== undefined) {
+        return `[${shape.prefixItems.map(typeOf).join(', ')}]`;
+    }
 
     if (inside !== null) {
         return `${shape.items === undefined ? 'map' : 'list'} of ${typeOf(inside)}`;

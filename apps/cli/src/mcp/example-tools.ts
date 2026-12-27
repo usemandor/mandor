@@ -6,7 +6,6 @@ import {
     sendableItemBody,
 } from '@mandor/schema';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { z } from 'zod';
 
 import {
     assertOwnOverride,
@@ -16,6 +15,7 @@ import {
     savedExample,
 } from './example-change.js';
 import { EXAMPLE_TARGET, SAVE_EXAMPLE_INPUT } from './example-inputs.js';
+import { toolArguments } from './input-schema.js';
 import { updateItem, type WrittenItem } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { withSchemasLaidOut } from './schema-layout.js';
@@ -100,7 +100,7 @@ export function registerExampleTools(server: McpServer, context: McpContext): vo
         {
             title: 'Delete an example',
             description: 'Takes one example out of a request, by its name.',
-            inputSchema: z.strictObject(EXAMPLE_TARGET),
+            inputSchema: toolArguments(EXAMPLE_TARGET),
             annotations: TOOL_HINTS.remove,
         },
         async ({ id, expectedHash, name }) =>

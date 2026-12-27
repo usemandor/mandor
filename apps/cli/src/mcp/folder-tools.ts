@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 import { createdCollection, createdFolder } from './folder-creation.js';
 import { FOLDER_SETTINGS } from './folder-inputs.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
@@ -86,7 +87,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             title: 'Create a collection',
             description:
                 'A collection at the top of a workspace, where folders and items go, with its settings if it starts with any. Answers its id and hash.',
-            inputSchema: z.strictObject({
+            inputSchema: toolArguments({
                 workspace: z.string().describe('The workspace, by its name or its id.'),
                 name: NAME,
                 ...FOLDER_SETTINGS,
@@ -101,7 +102,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             title: 'Create a folder',
             description:
                 'A folder inside a collection or another folder, with its settings if it starts with any. Answers its id and hash.',
-            inputSchema: z.strictObject({ parent: ID, name: NAME, ...FOLDER_SETTINGS }),
+            inputSchema: toolArguments({ parent: ID, name: NAME, ...FOLDER_SETTINGS }),
             annotations: TOOL_HINTS.write,
         },
         ({ parent, ...group }) => createdFolder(context, parent, group),
@@ -112,7 +113,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             title: 'Delete an empty folder',
             description:
                 'Deletes a collection or folder that holds nothing. One that still holds items is refused: delete them with delete_items first.',
-            inputSchema: z.strictObject({ id: ID }),
+            inputSchema: toolArguments({ id: ID }),
             annotations: TOOL_HINTS.remove,
         },
         ({ id }) => emptyFolder(context, id),

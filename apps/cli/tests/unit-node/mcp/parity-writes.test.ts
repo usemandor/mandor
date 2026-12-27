@@ -46,7 +46,7 @@ const REQUEST = {
     query: LINES,
     headers: [{ key: 'X-Trace', value: '{{trace}}', enabled: true, required: true }],
     pathParams: [{ key: 'id', value: '7', enabled: true, schema: '{"type":"integer"}' }],
-    body: { type: 'json', content: '{"total": 10}' },
+    body: { type: 'json', content: '{\n  "total": 10\n}' },
     bodySchema: '{\n  "type": "object"\n}',
     settings: {
         timeoutMs: 1000,
@@ -136,7 +136,11 @@ const MESSAGE = {
     direction: 'incoming',
 };
 
-const GRAPHQL = { query: 'query Me { me { id } }', variables: '{"a":1}', operationName: 'Me' };
+const GRAPHQL = {
+    query: 'query Me { me { id } }',
+    variables: '{\n  "a": 1\n}',
+    operationName: 'Me',
+};
 
 /** A kind of file, every field of it as sent, and what the file says afterwards. */
 type Sent = {

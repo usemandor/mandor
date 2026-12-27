@@ -19,7 +19,11 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
     settingsKept: [],
     baseUrl: 'baseUrlReplaced',
     graphqlAsHttp: 'graphqlAsPost',
-    routes: { loss: 'routeNotWritten', methods: HTTP_METHODS },
+    routes: {
+        loss: 'routeNotWritten',
+        methods: HTTP_METHODS,
+        unnamed: 'operationIdRepeated',
+    },
     lost: {
         authAws: 'authNotWritten',
         authDigest: 'authNotWritten',

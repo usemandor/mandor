@@ -65,6 +65,19 @@ function reasonLines(step: CollectionRunStep, output: Output): string[] {
     return reason === null ? [] : [`${DETAIL}${output.paint('red', reason)}\n`];
 }
 
+/** The secrets a request sent as `{{name}}`, by their names. */
+function withheldLines(step: CollectionRunStep, output: Output): string[] {
+    const { secretsWithheld } = step;
+
+    if (secretsWithheld === undefined) {
+        return [];
+    }
+
+    const names = redactedText(secretsWithheld.join(', '));
+
+    return [`${DETAIL}${output.paint('yellow', `secrets withheld: ${names}`)}\n`];
+}
+
 /** A request by its mark, its method and its names: how every line that tells of it starts. */
 function headOf(step: CollectionRunStep, output: Output): string {
     const method = output.paint('bold', methodText(step.method));
@@ -126,6 +139,7 @@ export function terminalStep(step: CollectionRunStep, output: Output): void {
         ...testLines(step.tests, output),
         ...errorLines(step, output),
         ...reasonLines(step, output),
+        ...withheldLines(step, output),
         ...noticeLines(step, output),
         ...consoleLines(step, output),
     ];

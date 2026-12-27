@@ -17,7 +17,7 @@ function reads(text: string): boolean {
 }
 
 /** A text of one line laid out; one with lines of its own, or that is no JSON, stays as it is. */
-function laidOut(text: string): string {
+export function laidOut(text: string): string {
     const isOneLine = !text.trim().includes('\n');
 
     return isOneLine && !nestsTooDeep(text) && reads(text) ? laidOutJson(text, INDENT) : text;

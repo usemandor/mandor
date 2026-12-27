@@ -11,16 +11,20 @@ import {
     titleOfDoc,
     unchangedText,
 } from '@mandor/store-fs';
+// jscpd:ignore-start
+// The imports of two tools of one shape: there is no logic in them to share.
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
+// jscpd:ignore-end
 
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 const TITLE = z.string().trim().min(1);
@@ -31,9 +35,9 @@ const TARGET = {
     expectedHash: z.string().describe('The hash get_doc or the last write answered.'),
 };
 
-const CREATE_INPUT = z.strictObject({ workspace: WORKSPACE, title: TITLE, text: TEXT });
-const UPDATE_INPUT = z.strictObject({ ...TARGET, title: TITLE.optional(), text: TEXT.optional() });
-const DELETE_INPUT = z.strictObject(TARGET);
+const CREATE_INPUT = toolArguments({ workspace: WORKSPACE, title: TITLE, text: TEXT });
+const UPDATE_INPUT = toolArguments({ ...TARGET, title: TITLE.optional(), text: TEXT.optional() });
+const DELETE_INPUT = toolArguments(TARGET);
 
 /** Where a doc is written, and the path git knows its file by. */
 function placeOf({ repo, workspace }: FoundWorkspace, name: string) {
