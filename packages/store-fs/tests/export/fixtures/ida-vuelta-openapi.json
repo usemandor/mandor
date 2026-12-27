@@ -616,7 +616,8 @@
                 },
                 "extras": {
                     "operationId": "listaMascotas",
-                    "x-interno": "tramo-1"
+                    "x-interno": "tramo-1",
+                    "x-mandor-name": "Lista mascotas"
                 }
             },
             {
@@ -648,7 +649,9 @@
                     ],
                     "security": []
                 },
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "Muestra mascota"
+                }
             },
             {
                 "name": "Registra pedido",
@@ -677,7 +680,9 @@
                     ],
                     "security": ["basicAuth"]
                 },
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "Registra pedido"
+                }
             },
             {
                 "name": "Reemplaza pedido",
@@ -714,7 +719,9 @@
                     ],
                     "security": ["basicAuth"]
                 },
-                "extras": {}
+                "extras": {
+                    "x-mandor-name": "Reemplaza pedido"
+                }
             }
         ],
         "defaultSecurity": ["bearerAuth"],
