@@ -3,6 +3,24 @@ import type { HttpResponse, RequestExample } from '@mandor/schema';
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ContractDifference } from './contract-differences.js';
 
+/** The lines the transport or whatever stands on the way writes: nobody's promise to keep. */
+const TRANSPORT_HEADERS = new Set([
+    'alt-svc',
+    'connection',
+    'content-encoding',
+    'content-length',
+    'content-type',
+    'date',
+    'keep-alive',
+    'proxy-connection',
+    'server',
+    'te',
+    'trailer',
+    'transfer-encoding',
+    'upgrade',
+    'via',
+]);
+
 const JSON_TYPE = /^[^/]+\/(?:json|[^/]+\+json)$/u;
 
 /** A type as it is compared: without its parameters, in one case. */
@@ -72,4 +90,17 @@ export function typeDifference(
     const shown = got === '' ? 'none' : answerRedactor()(got);
 
     return { field: 'Content-Type', expected: asked.expected, got: shown };
+}
+
+/** The headers the example documents that did not come; their values are not compared. */
+export function missingHeaders(example: RequestExample, response: HttpResponse): string[] {
+    const came = new Set(response.headers.map(([name]) => name.toLowerCase()));
+
+    return (example.headers ?? [])
+        .map(([name]) => name)
+        .filter((name) => {
+            const key = name.trim().toLowerCase();
+
+            return key !== '' && !TRANSPORT_HEADERS.has(key) && !came.has(key);
+        });
 }

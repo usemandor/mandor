@@ -13,7 +13,7 @@ import {
 import { z } from 'zod';
 
 import { differencesOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
-import { typeDifference } from './header-contract.js';
+import { missingHeaders, typeDifference } from './header-contract.js';
 import { type Judged, judgedText } from './judged-body.js';
 
 /**
@@ -38,6 +38,8 @@ export const responseContractSchema = z
         /** The fields that came and the schema does not name; the answer may match all the same. */
         undocumentedFields: z.array(z.string()).optional(),
         undocumentedMore: z.number().int().positive().optional(),
+        /** The headers the example documents that did not come; alone they change no result. */
+        missingHeaders: z.array(z.string()).optional(),
     })
     .strict();
 
@@ -154,17 +156,19 @@ async function bodyVerdict(
 /** What the lines of an answer add to the verdict of its body. */
 function withHeaders(verdict: Verdict, example: RequestExample, response: HttpResponse): Verdict {
     const type = typeDifference(example, response);
+    const missing = missingHeaders(example, response);
 
     return {
         ...verdict,
         ...(type && { result: 'differs', differences: [type, ...(verdict.differences ?? [])] }),
+        ...(missing.length > 0 && { missingHeaders: missing }),
     };
 }
 
 /**
  * The answer of a send against the example its request documents for that status: the body by the
  * schema of the example, with the validator of the app, and its content type by the one the example
- * declares. No header value is compared. The whole
+ * declares. A documented header that did not come is named; no header value is compared. The whole
  * body is judged, not the part of it an agent is shown.
  */
 export async function responseContract(

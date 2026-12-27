@@ -83,3 +83,33 @@ describe('the content type of an answer', () => {
         expect(contract.differences?.map(({ field }) => field) ?? []).not.toContain('Content-Type');
     });
 });
+
+describe('the headers the example documents', () => {
+    const documented: [string, string][] = [
+        ['X-Total', '3'],
+        ['Content-Type', 'application/json'],
+        ['Date', 'today'],
+        ['Connection', 'keep-alive'],
+    ];
+
+    it('names those that did not come, and the result stays', async () => {
+        const contract = await judged({ headers: documented }, [
+            ['content-type', 'application/json'],
+        ]);
+
+        expect(contract).toEqual({
+            result: 'matches',
+            example: 'OK',
+            missingHeaders: ['X-Total'],
+        });
+    });
+
+    it('says nothing when all came, whatever their value', async () => {
+        const contract = await judged({ headers: documented }, [
+            ['content-type', 'application/json'],
+            ['x-total', '9'],
+        ]);
+
+        expect(contract).toEqual({ result: 'matches', example: 'OK' });
+    });
+});
