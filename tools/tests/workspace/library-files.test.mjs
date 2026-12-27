@@ -54,6 +54,13 @@ describe('the files of the libraries the programs of node carry (libraryFiles)',
         expect(yamlOfTheTests.parse).toBe(parse);
     });
 
+    /** Node's own `punycode` warns every person who exports: the program must not ask for it. */
+    it('gives the punycode package in place of the module node deprecated', async () => {
+        const { default: punycode } = await libraryOf('punycode');
+
+        expect(punycode.toASCII('mañana.example')).toBe('xn--maana-pta.example');
+    });
+
     it('leaves the other names of a library to its manifest', () => {
         expect(libraryFiles.filter(({ find }) => find.test('yaml/util'))).toEqual([]);
     });
