@@ -122,6 +122,11 @@ function securityOf(
     folder: RequestFolder | null,
     security: RequestSecurity,
 ): string[] | null {
+    // A request that asks for no auth says so, even where that is what it would get anyway.
+    if (concreteOf(request.auth)?.type === 'none') {
+        return [];
+    }
+
     const own = concreteOf(request.auth) ?? concreteOf(folder?.auth);
 
     if (own === null) {

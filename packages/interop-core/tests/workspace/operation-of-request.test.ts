@@ -151,10 +151,21 @@ describe('one request as the operation it sends', () => {
         expect(operation.http?.security).toEqual(expected);
     });
 
-    it('answers inherit for a no-auth the default already says', () => {
+    it('says the no-auth the item asks for, even when the default says it too', () => {
         const operation = operationOfRequest(
             requestItem({ auth: { type: 'none' } }),
             null,
+            context([], () => 'bearerAuth'),
+        );
+
+        expect(operation.http?.security).toEqual([]);
+    });
+
+    it('keeps quiet for a no-auth the item inherits and the default already says', () => {
+        const folder = { name: 'mascotas', auth: { type: 'none' } satisfies ConcreteAuth };
+        const operation = operationOfRequest(
+            requestItem(),
+            folder,
             context([], () => 'bearerAuth'),
         );
 
