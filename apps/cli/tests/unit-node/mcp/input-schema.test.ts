@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { toolArguments } from '../../../src/mcp/input-schema.js';
+import { toolArguments, watchUpdates } from '../../../src/mcp/input-schema.js';
 
 const SHAPE = { environment: z.string().optional(), tags: z.string().optional() };
 
@@ -10,6 +10,10 @@ function refusalOf(sent: Record<string, unknown>, shape: z.ZodRawShape = SHAPE) 
 }
 
 describe('the arguments of a tool', () => {
+    afterEach(() => {
+        watchUpdates(() => false);
+    });
+
     it.each([
         ['env', 'environment'],
         ['TAGS', 'tags'],
@@ -27,5 +31,13 @@ describe('the arguments of a tool', () => {
 
     it('leaves every other refusal as it was', () => {
         expect(refusalOf({ tags: 1 })).toContain('expected string');
+    });
+
+    it('says the program was installed again once it was', () => {
+        watchUpdates(() => true);
+
+        expect(refusalOf({ zz: 1 })).toContain(
+            'Mandor was updated since this server started: restart the session.',
+        );
     });
 });

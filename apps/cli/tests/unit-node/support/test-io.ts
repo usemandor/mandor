@@ -62,6 +62,7 @@ export function testIo(argv: readonly string[], fields: Partial<CliIo> = {}): Te
                 throw new Error('This test hands no MCP wire.');
             },
             version: '1.2.3',
+            updated: () => false,
             ...fields,
         },
     };

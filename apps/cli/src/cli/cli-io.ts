@@ -36,4 +36,6 @@ export type CliIo = {
     /** Where `mandor mcp` talks to its agent: the stdio of the process, or one end of a pair in a test. */
     mcpWire: () => Transport;
     version: string;
+    /** Whether the program on disk is no longer the one running: it was installed again. */
+    updated: () => boolean;
 };

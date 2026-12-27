@@ -54,3 +54,22 @@ describe('an argument a tool does not know', () => {
         expect(reason).toContain('Unknown field "force". It takes: id.');
     });
 });
+
+describe('a server whose program was installed again', () => {
+    it('says so beside the field it does not know, and only then', async () => {
+        let installed = false;
+        const old = await startMcpSession(fixture.appData, { updated: () => installed });
+        const before = await old.refusal('list_workspaces', { zzUnknown: true });
+
+        installed = true;
+
+        const after = await old.refusal('list_workspaces', { zzUnknown: true });
+
+        await old.close();
+
+        expect(before).not.toContain('Mandor was updated');
+        expect(after).toContain(
+            'Mandor was updated since this server started: restart the session.',
+        );
+    });
+});

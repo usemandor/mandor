@@ -10,6 +10,7 @@ import { registerFolderTools } from './folder-tools.js';
 import { registerGraphqlRequestTools } from './graphql-request-tools.js';
 import { registerGraphqlSchemaTools } from './graphql-schema-tools.js';
 import { registerImportTool } from './import-tool.js';
+import { watchUpdates } from './input-schema.js';
 import { registerItemReadTools } from './item-read-tools.js';
 import type { McpContext } from './mcp-context.js';
 import { registerMessageTools } from './message-tools.js';
@@ -66,6 +67,8 @@ function registerDesignTools(server: McpServer, context: McpContext): void {
  * read the repos again on each call, so the server holds no state of its own between calls.
  */
 export function mandorMcpServer(context: McpContext): McpServer {
+    watchUpdates(context.io.updated);
+
     const server = new McpServer(
         { name: 'mandor', version: context.io.version },
         { capabilities: { tools: {} }, instructions: instructionsOf(context) },

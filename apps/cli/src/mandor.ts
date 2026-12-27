@@ -11,9 +11,14 @@ import manifest from '../package.json' with { type: 'json' };
 import type { Output } from './cli/cli-io.js';
 import { EXIT_CODE } from './cli/exit-code.js';
 import { isLiveStream } from './cli/live-stream.js';
+import { programWatch } from './cli/program-changed.js';
+import { programVersion } from './cli/program-version.js';
 import { runMandor } from './cli/run-mandor.js';
 import { terminalText } from './cli/terminal-text.js';
 import { appDataDir } from './repos/app-data-dir.js';
+
+/** When the build made this file; absent where the sources run as they are. */
+declare const __MANDOR_BUILT_AT__: string | undefined;
 
 /** What a line holds when the stream does not say: a pipe has no width. */
 const COLUMNS = 80;
@@ -84,6 +89,9 @@ async function main(): Promise<void> {
     // Built, the worker is the file beside this one; no worker starts until a script runs.
     const slots = newScriptSlots(fileURLToPath(new URL('script-worker.mjs', import.meta.url)));
 
+    // Asked for before anything runs: it remembers the file as it was when the program started.
+    const updated = programWatch(fileURLToPath(import.meta.url));
+
     function interrupt(): void {
         if (controller.signal.aborted) {
             process.exit(EXIT_CODE.cancelled);
@@ -108,7 +116,11 @@ async function main(): Promise<void> {
         startChain: (options) => startScriptWorker(slots, options),
         stdin: () => stdinText(controller.signal),
         mcpWire: () => new StdioServerTransport(),
-        version: manifest.version,
+        version: programVersion(
+            manifest.version,
+            typeof __MANDOR_BUILT_AT__ === 'string' ? __MANDOR_BUILT_AT__ : undefined,
+        ),
+        updated,
     });
 
     process.off('SIGINT', interrupt);
