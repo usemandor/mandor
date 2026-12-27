@@ -8,6 +8,9 @@ import {
 } from '../collection/collection-path.js';
 import { globalsFile, repoFile, workspacesDir } from './repo-path.js';
 
+/** What a file of a repo can be: the list of origins is no file of one. */
+export type FileEntity = Exclude<ChangedEntity, { area: 'origins' }>;
+
 const SEPARATOR = '/';
 const WORKSPACE_FILE = 'workspace.yaml';
 const YAML = '.yaml';
@@ -30,7 +33,7 @@ function idOfYaml(name: string | undefined): string | undefined {
     return isSegment(id) ? id : undefined;
 }
 
-function inCollection(workspaceId: string, rest: string[]): ChangedEntity | null {
+function inCollection(workspaceId: string, rest: string[]): FileEntity | null {
     const last = rest.at(-1) ?? '';
 
     if (rest.length === 1 && last === COLLECTIONS_FILE) {
@@ -48,7 +51,7 @@ function inCollection(workspaceId: string, rest: string[]): ChangedEntity | null
         : null;
 }
 
-function inDocs(workspaceId: string, tail: string[]): ChangedEntity | null {
+function inDocs(workspaceId: string, tail: string[]): FileEntity | null {
     const name = tail.length === 1 ? tail[0] : undefined;
 
     return name !== undefined && isDocName(name) ? { area: 'doc', workspaceId, name } : null;
@@ -59,21 +62,21 @@ function inYamlFolder(
     area: 'environment' | 'connection',
     workspaceId: string,
     tail: string[],
-): ChangedEntity | null {
+): FileEntity | null {
     const id = tail.length === 1 ? idOfYaml(tail[0]) : undefined;
 
     return id === undefined ? null : { area, workspaceId, id };
 }
 
 /** A saved schema is two files, its name in the yaml and its SDL beside it: either speaks for it. */
-function inSchemas(workspaceId: string, tail: string[]): ChangedEntity | null {
+function inSchemas(workspaceId: string, tail: string[]): FileEntity | null {
     const name = tail.length === 1 ? tail[0] : undefined;
     const id = idOfYaml(name?.replace(SDL_EXTENSION, YAML));
 
     return id === undefined ? null : { area: 'graphql-schema', workspaceId, id };
 }
 
-type EntityIn = (workspaceId: string, tail: string[]) => ChangedEntity | null;
+type EntityIn = (workspaceId: string, tail: string[]) => FileEntity | null;
 
 /**
  * What each name directly inside a workspace holds. A map and not an object: the name comes
@@ -91,7 +94,7 @@ const ENTITY_IN_FOLDER: ReadonlyMap<string, EntityIn> = new Map<string, EntityIn
     ['graphql-schemas', inSchemas],
 ]);
 
-function inWorkspace(workspaceId: string, rest: string[]): ChangedEntity | null {
+function inWorkspace(workspaceId: string, rest: string[]): FileEntity | null {
     const [folder = '', ...tail] = rest;
     const entityIn = ENTITY_IN_FOLDER.get(folder);
 
@@ -103,7 +106,7 @@ function inWorkspace(workspaceId: string, rest: string[]): ChangedEntity | null 
  * `path` is relative to the root with forward slashes, the way git and the watcher name it.
  * A file that is no entity (a body, a cookie jar, something the user dropped there) is `null`.
  */
-export function entityOfPath(path: string): ChangedEntity | null {
+export function entityOfPath(path: string): FileEntity | null {
     const [first, workspaceId, ...rest] = path.split(SEPARATOR);
 
     if (path === REPO_FILE) {

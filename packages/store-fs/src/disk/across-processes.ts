@@ -53,8 +53,10 @@ async function claim(lock: string, deadAfter: number, unseen: number): Promise<v
         await claimed.close();
     } catch (error) {
         const age = await ageOf(lock);
+        // What the disk refuses carries a code.
+        const { code } = error as NodeJS.ErrnoException;
 
-        if (!TAKEN.has(codeOf(error)) || (age === null && unseen === 0)) {
+        if (!TAKEN.has(code) || (age === null && unseen === 0)) {
             throw error;
         }
 
@@ -65,10 +67,6 @@ async function claim(lock: string, deadAfter: number, unseen: number): Promise<v
         await pause(WAIT_MS);
         await claim(lock, deadAfter, age === null ? unseen - 1 : UNSEEN_TRIES);
     }
-}
-
-function codeOf(error: unknown): unknown {
-    return error instanceof Error && 'code' in error ? error.code : undefined;
 }
 
 /** How long ago the claim was last renewed; null while there is none to see. */
