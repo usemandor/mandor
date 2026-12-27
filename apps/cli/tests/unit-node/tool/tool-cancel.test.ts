@@ -130,18 +130,26 @@ describe('cutting a test of a connection', () => {
         const server = await startEchoServer();
 
         await chat.connection('quiet', { url: server.url });
+        const hello = await chat.saved('hello', 'message', {
+            payload: 'hello',
+            payloadType: 'text',
+        });
+        const input = {
+            id: 'chat/quiet',
+            send: [hello],
+            waitFor: { messages: 2 },
+            timeoutMs: 60_000,
+        };
         const run = await cutOnce(
-            [
-                'test_connection',
-                '{"id":"chat/quiet","waitFor":{"messages":1},"timeoutMs":60000}',
-                '--allow-execute',
-            ],
-            () => server.live() === 1,
+            ['test_connection', JSON.stringify(input), '--allow-execute'],
+            // The server holds the socket before the client reads it as open; a message that
+            // arrived left through an open one.
+            () => server.received().length === 1,
             chat.cli.appData,
         );
 
         expect(run.code, run.err).toBe(EXIT_CODE.cancelled);
-        expect(JSON.parse(run.out)).toMatchObject({ ended: 'cancelled' });
+        expect(JSON.parse(run.out)).toMatchObject({ ended: 'cancelled', opened: true });
         await expect.poll(() => server.live()).toBe(0);
         await server.close();
     });
