@@ -139,7 +139,7 @@ export type WrittenKind<T extends { name: string }> = {
 type Sent = Record<string, unknown> & { tags?: string[] | undefined };
 
 /** Keys a file keeps beside the fields of its kind: what an API document says of the operation. */
-const DOCUMENT_KEYS = ['operationId'] as const;
+const DOCUMENT_KEYS = ['operationId', 'summary'] as const;
 
 /** Those keys as sent, for the body of the item: `null` takes one away, unnamed keeps it. */
 function documentKeysOf(sent: Sent): Record<string, unknown> {

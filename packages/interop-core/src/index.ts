@@ -45,6 +45,7 @@ export { clientCredentialsDraft, codeFlowDraft } from './import/oauth2-drafts.js
 export { environmentResources } from './import/environment-resources.js';
 export { socketResources } from './import/socket-resources.js';
 export { treeResourcesOf, type TreeMakers, type TreeWalk } from './import/tree-resources.js';
+export { summaryOfName } from './workspace/summary-of-name.js';
 export { collectionsToWrite } from './workspace/collections-to-write.js';
 export { colonPathOf } from './export/colon-path-of.js';
 export { concreteAuthOf } from './export/concrete-auth-of.js';

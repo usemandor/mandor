@@ -11,6 +11,7 @@ import { irEqual } from '../ir/ir-equal.js';
 import { requestBodyOf } from './body-of-request.js';
 import { parametersOf } from './parameters-of-request.js';
 import { splitUrl } from './split-url.js';
+import { summaryOfName } from './summary-of-name.js';
 
 /** What one operation needs to name its security: the schemes of the chain and the default. */
 export type RequestSecurity = {
@@ -48,6 +49,7 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'graphql',
     'schema',
     'scripts',
+    'summary',
 ]);
 
 /**
@@ -64,6 +66,7 @@ export function operationOfRequest(
 ): InteropOperation {
     const request = parseHttpSend(item);
     const { path, pathVariables } = splitUrl(request.url);
+    const method = request.method.toUpperCase();
 
     return {
         name: item.name,
@@ -74,9 +77,9 @@ export function operationOfRequest(
         // asks for the scheme it names.
         security: [],
         http: {
-            method: request.method.toUpperCase(),
+            method,
             path,
-            summary: item.name,
+            summary: writtenSummary(item) ?? summaryOfName(item.name, method, path),
             description: request.description,
             // The folder goes first: it is the tag that opens it again on the way back in.
             tags: onceEach([...(folder === null ? [] : [folder.name]), ...item.tags]),
@@ -94,6 +97,13 @@ export function operationOfRequest(
         },
         extras: extrasOf(item),
     };
+}
+
+/** The summary the request keeps of its own, when it says something. */
+function writtenSummary({ body }: CollectionItem): string | undefined {
+    const summary = body['summary'];
+
+    return typeof summary === 'string' && summary.trim() !== '' ? summary : undefined;
 }
 
 /**
