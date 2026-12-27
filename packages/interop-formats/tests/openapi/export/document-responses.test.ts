@@ -63,7 +63,7 @@ describe('the responses of an operation, with the schema of each example', () =>
             '201': {
                 content: {
                     'application/json': {
-                        schema: { oneOf: [{ type: 'object' }, { type: 'array' }] },
+                        schema: { anyOf: [{ type: 'object' }, { type: 'array' }] },
                     },
                 },
             },

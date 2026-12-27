@@ -75,7 +75,8 @@ function saysABody({ response }: LabelledResponse): boolean {
 /**
  * The schema the examples of one media type answer to: the open schema when none wrote one or
  * none can be read, the one they share, and any of them when the examples answer to different
- * shapes — the params they send tell them apart, and a document has one schema per media type.
+ * shapes: a document has one schema per media type, and one shape may hold another, so an
+ * example may well answer to several.
  */
 function schemaOf(media: readonly LabelledResponse[], hoisted: Hoisted): Record<string, unknown> {
     const parsed = media.flatMap(({ response }) => {
@@ -86,7 +87,7 @@ function schemaOf(media: readonly LabelledResponse[], hoisted: Hoisted): Record<
     const distinct = [...new Map(parsed.map((schema) => [JSON.stringify(schema), schema]))];
 
     if (distinct.length > 1) {
-        return { oneOf: distinct.map(([, schema]) => schema) };
+        return { anyOf: distinct.map(([, schema]) => schema) };
     }
 
     return distinct[0]?.[1] ?? {};
