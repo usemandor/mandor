@@ -9,6 +9,7 @@ import {
 import type { InteropOperation, InteropServer } from '../ir/interop-document.js';
 import { irEqual } from '../ir/ir-equal.js';
 import { requestBodyOf } from './body-of-request.js';
+import { NAME_BESIDE } from './operation-of-item.js';
 import { parametersOf } from './parameters-of-request.js';
 import { splitUrl } from './split-url.js';
 import { summaryOfName } from './summary-of-name.js';
@@ -101,7 +102,8 @@ export function operationOfRequest(
             security: securityOf(request, folder, security),
             ...(servers === undefined ? {} : { servers }),
         },
-        extras: extrasOf(item),
+        // The model numbers the name to tell operations apart; this one is the person's.
+        extras: { ...extrasOf(item), [NAME_BESIDE]: item.name },
     };
 }
 

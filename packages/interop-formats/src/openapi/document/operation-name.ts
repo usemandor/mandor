@@ -1,4 +1,4 @@
-import { NAME_BESIDE, operationIdOfRoute } from '@mandor/interop-core';
+import { firstNameThat, NAME_BESIDE, operationIdOfRoute } from '@mandor/interop-core';
 
 import { firstText } from './node-access.js';
 
@@ -33,34 +33,44 @@ function candidatesOf(operation: Record<string, unknown>, where: Route): string[
     );
 }
 
+/** Whether an operation says the name of its item beside what the format has a word for. */
+export function saysItsName(operation: Record<string, unknown>): boolean {
+    return firstText(operation[NAME_BESIDE]) !== undefined;
+}
+
 /**
- * What an operation is called: the name written beside it, else its summary, else its id, else the
- * method and the path. A name already taken moves on to the next candidate, because the name is
- * what the request item is called and two of them would read as one. The name beside is the one
- * the person gave, and is taken as it is.
+ * What tells an operation apart in the model: the name written beside it, else its summary, else
+ * its id, else the method and the path. A name already taken moves on, to a number for the one
+ * beside, which the item still takes as the person gave it, and to the next candidate for the
+ * rest, whose item is called by this.
  */
 export function operationName(
     operation: Record<string, unknown>,
     where: Route,
     taken: Set<string>,
 ): string {
+    const said = firstText(operation[NAME_BESIDE]);
     const name =
-        firstText(operation[NAME_BESIDE]) ??
-        candidatesOf(operation, where).find((candidate) => !taken.has(candidate)) ??
-        routeName(where);
+        said === undefined
+            ? (candidatesOf(operation, where).find((candidate) => !taken.has(candidate)) ??
+              routeName(where))
+            : firstNameThat(said, (candidate) => !taken.has(candidate));
 
     taken.add(name);
 
     return name;
 }
 
-/** The name to write beside an operation: none when an import calls it so without being told. */
+/**
+ * The name to write beside an operation: none when an import calls it so without being told. One
+ * that several requests bear is written for each, or the import would tell all but one apart.
+ */
 export function nameBeside(
-    name: string,
+    { name, isShared }: { name: string; isShared: boolean },
     operation: Record<string, unknown>,
     where: Route,
 ): Record<string, string> {
     const [read = routeName(where)] = candidatesOf(operation, where);
 
-    return name === read ? {} : { [NAME_BESIDE]: name };
+    return !isShared && name === read ? {} : { [NAME_BESIDE]: name };
 }

@@ -3,6 +3,8 @@ import {
     type InteropHttpOperation,
     type InteropOperation,
     type InteropRequestBody,
+    givenNameOf,
+    NAME_BESIDE,
     parsedSchema,
     writableExample,
 } from '@mandor/interop-core';
@@ -30,6 +32,7 @@ export function pathsOfDocument(
     const paths: Record<string, Record<string, unknown>> = {};
     const taken = new Map<string, Set<string>>();
     const idOf = operationIds(ir.operations);
+    const shared = sharedNames(ir.operations);
 
     for (const operation of ir.operations) {
         const http = operation.http;
@@ -56,10 +59,37 @@ export function pathsOfDocument(
         };
         const where = { method: method.toUpperCase(), path: http.path };
 
-        item[method] = { ...written, ...nameBeside(operation.name, written, where) };
+        item[method] = { ...written, ...besideOf(operation, written, where, shared) };
     }
 
     return paths;
+}
+
+/** The name of the item of one operation, where an import would not read it off what is written. */
+function besideOf(
+    operation: InteropOperation,
+    written: Record<string, unknown>,
+    where: { method: string; path: string },
+    shared: ReadonlySet<string>,
+): Record<string, string> {
+    const name = givenNameOf(operation);
+
+    return nameBeside({ name, isShared: shared.has(name) }, written, where);
+}
+
+/**
+ * The names more than one operation of the document was given. A method holds one operation per
+ * path, the first: a twin that does not come out shares its name with nobody.
+ */
+function sharedNames(operations: readonly InteropOperation[]): Set<string> {
+    const routed = new Map(
+        operations
+            .toReversed()
+            .map((each) => [JSON.stringify([each.http?.method, each.http?.path]), each]),
+    );
+    const given = Map.groupBy(routed.values(), givenNameOf);
+
+    return new Set([...given].flatMap(([name, bearers]) => (bearers.length > 1 ? [name] : [])));
 }
 
 /** What the route says of itself, besides the operations that travel it. */
@@ -82,7 +112,7 @@ function operationOf(
     const responses = responsesOf(http.responses, hoisted, givenNames);
 
     return {
-        ...operation.extras,
+        ...looseOf(operation.extras),
         ...(http.summary === undefined ? {} : { summary: http.summary }),
         ...(http.description === undefined ? {} : { description: http.description }),
         ...(http.tags.length === 0 ? {} : { tags: [...http.tags] }),
@@ -96,6 +126,11 @@ function operationOf(
             : { security: http.security.map((name) => ({ [name]: [] })) }),
         ...(http.servers === undefined ? {} : { servers: serversOfDocument(http.servers) }),
     };
+}
+
+/** The loose keys but the name beside: that one is written only where an import needs it. */
+function looseOf(extras: Record<string, unknown>): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(extras).filter(([key]) => key !== NAME_BESIDE));
 }
 
 /** The body as the content of one media type: the schema it promises, and the example it sends. */

@@ -7,6 +7,8 @@ import {
     type InteropOperation,
     type InteropSecurityScheme,
     type InteropServer,
+    givenNameOf,
+    NAME_BESIDE,
     summaryOfName,
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
@@ -16,8 +18,9 @@ import { headersOfRequest } from './request-content-type.js';
 import { requestRowsOf } from './request-rows.js';
 
 // The envelope keys the collection owns. An operation key by one of these names would write over the
-// envelope itself, so it is dropped from the loose keys instead of spread into the item.
-const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin']);
+// envelope itself, so it is dropped from the loose keys instead of spread into the item; so is the
+// name said beside, which is the item's own name already.
+const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin', NAME_BESIDE]);
 
 /** What the item needs to know about the document around its operation. */
 export type RequestContext = {
@@ -51,8 +54,9 @@ export function requestResourceOf(
     const security = authOfOperation(http.security, context);
     const own = http.servers?.[0];
     const base = own === undefined ? context.base : context.ownBase(own);
+    const name = givenNameOf(operation);
     const request: HttpSend = {
-        name: operation.name,
+        name,
         method: http.method,
         url: `${base}${http.path}`,
         ...rows,
@@ -68,7 +72,7 @@ export function requestResourceOf(
         ...looseExtras(operation.extras),
         ...definedOnly({
             ...requestItemBody(request),
-            summary: summaryApart(operation.name, http),
+            summary: summaryApart(name, http),
             auth: security.auth,
             tags: tagsAfterFolder(http.tags),
         }),
@@ -78,12 +82,12 @@ export function requestResourceOf(
         place: 'item',
         itemKind: 'request',
         route: context.route,
-        name: operation.name,
+        name,
         fields,
         origin: {
             kind: 'openapi',
             sourceId: context.sourceId,
-            fingerprint: fingerprintOf({ name: operation.name, ...fields }),
+            fingerprint: fingerprintOf({ name, ...fields }),
             key: operationKey(operation, http),
         },
         degradations: [...degradations, ...security.degradations],

@@ -5,6 +5,7 @@ import {
     type InteropDocument,
     type InteropScope,
     type TakenRoutes,
+    givenNameOf,
 } from '@mandor/interop-core';
 
 import { requestResourceOf } from './request-resource.js';
@@ -47,7 +48,7 @@ export function importResourcesOf(
                       route: claimRoute(
                           taken,
                           folders.get(folderTagOf(operation))?.route ?? collection.route,
-                          operation.name,
+                          givenNameOf(operation),
                           'request',
                       ),
                   }),
