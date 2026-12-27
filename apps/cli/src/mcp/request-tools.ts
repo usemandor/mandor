@@ -39,6 +39,7 @@ const UPDATE_INPUT = z.strictObject({
     ...UPDATE_TARGET,
     name: z.string().optional(),
     ...REQUEST_FIELDS,
+    examples: NEW_EXAMPLES,
 });
 
 /** A request as the tools write it: checked and stored as the app keeps its files. */
@@ -68,7 +69,7 @@ export function registerRequestTools(server: McpServer, context: McpContext): vo
         {
             title: 'Update a request',
             description:
-                'Changes only the fields sent and keeps the rest. Refused if the request changed since you read it: get_item again, and retry with the new hash.',
+                'Changes only the fields sent and keeps the rest; "examples" sent replaces the whole list ([] takes them all away). Refused if the request changed since you read it: get_item again, and retry with the new hash.',
             inputSchema: UPDATE_INPUT,
             annotations: TOOL_HINTS.write,
         },

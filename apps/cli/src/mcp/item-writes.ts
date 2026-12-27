@@ -172,12 +172,28 @@ export async function createOfKind<T extends { name: string }>(
     return createItem(context, { app: written.app, parent, item });
 }
 
+/** What an edit is made of: the read it was made from, its fields and, for a request, its examples. */
+type Changed = Sent & { id: string; expectedHash: string; examples?: ExampleSent[] | undefined };
+
+/**
+ * An old file kept a schema per status beside its body, and its examples are read carrying them.
+ * A list of examples sent whole takes the place of both, or the old key would give back what the
+ * list no longer says.
+ */
+function withoutOldSchemas(next: CollectionItem, held: CollectionItem): CollectionItem {
+    return Object.hasOwn(held.body, 'responseSchemas')
+        ? { ...next, body: { ...next.body, responseSchemas: undefined } }
+        : next;
+}
+
 /** Changes only the fields the agent sent, over what the item holds now, and of its kind only. */
 export async function updateOfKind<T extends { name: string }>(
     context: McpContext,
     written: WrittenKind<T>,
-    { id, expectedHash, ...patch }: Sent & { id: string; expectedHash: string },
+    { id, expectedHash, examples, ...patch }: Changed,
 ): Promise<WrittenItem> {
+    const made = examples && { examples: newExamples(examples, written.kind) };
+
     return updateItem(context, {
         app: written.app,
         id,
@@ -185,7 +201,10 @@ export async function updateOfKind<T extends { name: string }>(
         change: (item) => {
             assertKind(item, written.kind, id);
 
-            return itemOf(written, { ...written.parse(item), ...withSchemasLaidOut(patch) }, item);
+            const fields = { ...written.parse(item), ...withSchemasLaidOut(patch), ...made };
+            const next = itemOf(written, fields, item);
+
+            return made === undefined ? next : withoutOldSchemas(next, item);
         },
     });
 }
