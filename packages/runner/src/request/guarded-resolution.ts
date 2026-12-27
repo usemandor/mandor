@@ -201,17 +201,21 @@ export function guardedResolution(
     return { resolved, verdict, secrets: secretsOf(guard, resolved, carrying) };
 }
 
-/** The verdict a send carries to the wire; the lines of an auth that carries a secret count too. */
+/**
+ * The verdict a send carries to the wire; the lines of an auth that carries a secret count too,
+ * and so do the names an auth left as written.
+ */
 export function guardedRequest(
     guarded: GuardedTemplates,
     authHeaders: readonly string[],
+    authWithheld: readonly string[] = [],
 ): GuardedRequest {
     const { influenced, destinationMoved, withheld } = guarded.verdict;
 
     return {
         influenced,
         destinationMoved,
-        withheld,
+        withheld: [...new Set([...withheld, ...authWithheld])],
         ...guarded.secrets,
         headers: [...guarded.secrets.headers, ...authHeaders],
     };

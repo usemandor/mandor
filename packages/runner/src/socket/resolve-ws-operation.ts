@@ -3,7 +3,7 @@ import type { WsOperationStartRequest } from '@mandor/ipc';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { itemParentOf } from '@mandor/schema';
 
-import { resolverOf, type SentThrough } from './resolve-ws-send.js';
+import { resolverOf, type SentThrough, type Withheld, withheldIn } from './resolve-ws-send.js';
 import type { SocketStartOperation } from './socket-requests.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 
@@ -25,13 +25,15 @@ export async function resolveWsOperation(
     input: WsOperationStartRequest,
     socket: SentThrough,
     scriptValues?: SetByScripts,
-): Promise<SocketStartOperation> {
+): Promise<SocketStartOperation & Withheld> {
     const at = {
         workspaceId: input.workspaceId,
         environmentId: socket.environmentId,
         parentPath: itemParentOf(input.itemPath),
     };
-    const resolve = resolverOf(await socketScope(place, at, scriptValues), socket.secretsOff);
+    const scope = await socketScope(place, at, scriptValues);
+    const withheld = new Set<string>();
+    const resolve = resolverOf(scope, socket.secretsOff, withheld);
     const { query, variables, operationName } = input.block;
 
     return {
@@ -43,5 +45,7 @@ export async function resolveWsOperation(
         ),
         origin: input.origin ?? undefined,
         resume: runOperationKind(query, operationName) === 'subscription',
+        // Last: the variables above have resolved by now, so their names are in.
+        ...withheldIn(withheld),
     };
 }

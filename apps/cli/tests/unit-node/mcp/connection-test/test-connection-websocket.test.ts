@@ -212,21 +212,32 @@ describe('a test of a WebSocket connection', () => {
         await fixture.environment([
             { name: 'host', value: 'ws://127.0.0.1:1', enabled: true, secret: false },
             { name: 'token', value: '', enabled: true, secret: true },
+            { name: 'pass', value: '', enabled: true, secret: true },
         ]);
         await fixture.connection('echo', {
             url: '{{host}}',
             headers: [{ enabled: true, key: 'authorization', value: 'Bearer {{token}}' }],
         });
+        const login = await fixture.saved('login', 'message', {
+            payload: '{{pass}}',
+            payloadType: 'text',
+        });
 
-        const report = await fixture.test({ id: 'chat/echo', variables: { host: echo.url } });
+        const report = await fixture.test({
+            id: 'chat/echo',
+            variables: { host: echo.url },
+            send: [login],
+        });
 
         expect(report).toMatchObject({
             opened: true,
             environment: 'Local',
             secretsOff: 'destination',
-            withheld: ['token'],
+            secretsWithheld: ['token', 'pass'],
+            secretsHint: expect.stringContaining('environment') as unknown,
         });
         expect(echo.lastHeaders()['authorization']).toBe('Bearer {{token}}');
+        expect(echo.received()).toEqual(['{{pass}}']);
     });
 
     it('closes the socket when the call is cancelled', async () => {

@@ -44,6 +44,8 @@ export const collectionRunStepSchema = z
         contract: responseContractSchema.optional(),
         /** The run sent without scripts, so no test of it ran. */
         scriptsSkipped: z.boolean(),
+        /** The secrets that went as `{{name}}`, by their names; absent when none did. */
+        secretsWithheld: z.array(z.string()).optional(),
         /** It has no failure: the verdict a terminal, a JSON, a JUnit and an agent all tell. */
         passed: z.boolean(),
     })
