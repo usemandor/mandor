@@ -893,8 +893,7 @@ cambia.
   repite uno se rechaza entero al leer (`refuseRepeatedIds`, en `schema`), nombrando el valor y la
   línea de la segunda aparición: aceptarlo escribiría la segunda entrada sobre el archivo de la
   primera. Un JSON Schema no puede decir «único por campo», así que sus casos van marcados
-  `schemaCannotSay`. La carpeta `1.1.1` está completa y sin publicar: entra en
-  `PUBLISHED_CONTRACT_REVISIONS` cuando salga una versión que la lleve.
+  `schemaCannotSay`.
 - **Congelado.** Una revisión que está en `PUBLISHED_CONTRACT_REVISIONS` no se edita. Una sola vez
   se tocó: al pasar la web a `usemandor.com`, `1.0.0` y `1.1.0` cambiaron su `$id` a la dirección
   nueva y cada `CHANGELOG.md` lo dice; ningún otro byte cambió y los sha256 fijados son los de esa

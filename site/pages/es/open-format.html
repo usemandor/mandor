@@ -63,24 +63,24 @@ collections: []</code></pre>
             </p>
             <ul>
                 <li>
-                    <a href="{{site}}schemas/workspace/1.2.0/examples/request.mandor.yaml"
+                    <a href="{{site}}schemas/workspace/1.3.0/examples/request.mandor.yaml"
                         >Un workspace de Mandor Request</a
                     >
                 </li>
                 <li>
-                    <a href="{{site}}schemas/workspace/1.2.0/examples/realtime.mandor.yaml"
+                    <a href="{{site}}schemas/workspace/1.3.0/examples/realtime.mandor.yaml"
                         >Un workspace de Mandor Realtime</a
                     >
                 </li>
             </ul>
             <p>
                 El schema es
-                <a href="{{site}}schemas/workspace/1.2.0/workspace.schema.json"
+                <a href="{{site}}schemas/workspace/1.3.0/workspace.schema.json"
                     ><code>workspace.schema.json</code></a
                 >, un JSON Schema draft 7 con una rama por app. Los archivos que un lector debe
                 aceptar y los que debe rechazar están junto a él, en la carpeta
                 <code>conformance</code>, y
-                <a href="{{site}}schemas/workspace/1.2.0/conformance/cases.json"
+                <a href="{{site}}schemas/workspace/1.3.0/conformance/cases.json"
                     ><code>cases.json</code></a
                 >
                 dice qué es cada uno; los pocos marcados <code>schemaCannotSay</code> rompen una
@@ -110,7 +110,7 @@ collections: []</code></pre>
                 publicado. Con la extensión YAML de VS Code, un comentario en la primera línea lo
                 hace:
             </p>
-            <pre><code># yaml-language-server: $schema={{site}}schemas/workspace/1.2.0/workspace.schema.json</code></pre>
+            <pre><code># yaml-language-server: $schema={{site}}schemas/workspace/1.3.0/workspace.schema.json</code></pre>
             <p>
                 Un schema no lo dice todo. Estas reglas las comprueban
                 <code>mandor validate</code> y las apps, no un editor:
@@ -176,9 +176,10 @@ collections: []</code></pre>
                 byte a byte, y un cambio es una revisión nueva en una dirección nueva. La revisión
                 <code>1.0.0</code> es la primera; <code>1.1.0</code> añade la clave opcional
                 <code>encodeUrl</code>; <code>1.1.1</code> rechaza un id repetido en su lista, sin
-                distinguir mayúsculas de minúsculas; <code>1.2.0</code>, la más reciente, añade el
-                tipo de ítem <code>socketio</code>, un mensaje de Socket.IO, que un lector de 1.1.x
-                rechaza.
+                distinguir mayúsculas de minúsculas; <code>1.2.0</code> añade el tipo de ítem
+                <code>socketio</code>, un mensaje de Socket.IO, que un lector de 1.1.x rechaza;
+                <code>1.3.0</code>, la más reciente, añade claves opcionales que dicen más del
+                contrato de un request y de sus ejemplos, y un lector de 1.2.0 las pasa por alto.
             </p>
         </section>
 
