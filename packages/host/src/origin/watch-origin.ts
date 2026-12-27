@@ -6,6 +6,13 @@ import { missedChangesOf } from '../repo/missed-changes.js';
 import { followOutsideChanges } from '../repo/outside-changes.js';
 import type { SecretsHome } from '../repo/outside-secrets.js';
 
+/** The repo a watcher follows, and the commit it opens on, which whoever opens it reads. */
+export type WatchedRepo = {
+    root: string;
+    home: SecretsHome;
+    openedOn: Promise<string | null>;
+};
+
 /**
  * The watcher of the files of the origin: what somebody else wrote goes to the history and
  * `push` tells the window, batch by batch, or with a look at the whole repo when events were
@@ -13,12 +20,11 @@ import type { SecretsHome } from '../repo/outside-secrets.js';
  * read the next time the window asks for it.
  */
 export function watchOrigin(
-    root: string,
-    home: SecretsHome,
+    { root, home, openedOn }: WatchedRepo,
     logger: Logger,
     push: (entities: ChangedEntity[]) => void,
 ): RepoWatcher {
-    const lookAgain = missedChangesOf(root, push, home);
+    const lookAgain = missedChangesOf(root, push, home, openedOn);
     const watcher = watchRepo(
         root,
         (changes) => {

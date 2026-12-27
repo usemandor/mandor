@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { commitAll } from '@mandor/git';
+import { commitAll, headCommit } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -30,10 +30,12 @@ type Rescan = { run: () => Promise<void>; pushes: ChangedEntity[][] };
 function opened(): Rescan {
     const { userDataDir, id } = runtimeOrigin(repo);
     const pushes: ChangedEntity[][] = [];
-    const run = missedChangesOf(repo.root(), (entities) => pushes.push(entities), {
-        userDataDir,
-        repo: id,
-    });
+    const run = missedChangesOf(
+        repo.root(),
+        (entities) => pushes.push(entities),
+        { userDataDir, repo: id },
+        headCommit(repo.root()),
+    );
 
     return { run, pushes };
 }

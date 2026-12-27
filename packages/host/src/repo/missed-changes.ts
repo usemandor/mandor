@@ -46,14 +46,15 @@ async function missedSince(root: string, since: string | null): Promise<string[]
  * Looks at the whole repo for what a watch that lost events did not say, and takes it as the
  * batches of the watcher are taken: somebody else's edits wait for their calm on the way to the
  * history, and the window is told. Each look starts at the commit the one before ended on, the
- * first at the one the repo opens on, so what another writer committed itself is told too.
+ * first at `openedOn`, so what another writer committed itself is told too.
  */
 export function missedChangesOf(
     root: string,
     push: (entities: ChangedEntity[]) => void,
     home: SecretsHome,
+    openedOn: Promise<string | null>,
 ): () => Promise<void> {
-    let seenAt = inTurn(root, () => headCommit(root));
+    let seenAt = openedOn;
 
     return () =>
         inTurn(root, async () => {

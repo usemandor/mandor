@@ -1,4 +1,4 @@
-import type { NetworkAccess } from '@mandor/git';
+import { headCommit, type NetworkAccess } from '@mandor/git';
 import { CHANNELS } from '@mandor/ipc';
 import type { ChangedEntity, OriginKind, OriginSyncState } from '@mandor/schema';
 import {
@@ -147,7 +147,9 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
     // Taken first, so its turns come before any other.
     const ready = readyRepo(root, home, logger);
 
-    const watcher = watchOrigin(root, home, logger, (changes) => {
+    const openedOn = inTurn(root, () => headCommit(root));
+
+    const watcher = watchOrigin({ root, home, openedOn }, logger, (changes) => {
         announceImport(root, changes);
     });
     const opened: Running = { root, ready, watcher, loop: null };
@@ -161,7 +163,7 @@ export function openOriginRuntime(origin: RuntimeOrigin, logger: Logger, sync?: 
             logger.log('warn', `what the tree held at opening was not committed: ${String(error)}`);
         });
 
-    opening = Promise.all([opening, history]).then(() => undefined);
+    opening = Promise.all([opening, history, openedOn]).then(() => undefined);
 
     const follows = history.then(() => running === opened);
 

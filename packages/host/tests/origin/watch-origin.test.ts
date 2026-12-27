@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { headCommit } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
 import type { RepoWatcher } from '@mandor/store-fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +36,15 @@ let watcher: RepoWatcher | null = null;
 function watched(push: (entities: ChangedEntity[]) => void, logger = silentReporting().logger) {
     const { userDataDir, id } = runtimeOrigin(repo);
 
-    watcher = watchOrigin(repo.root(), { userDataDir, repo: id }, logger, push);
+    watcher = watchOrigin(
+        {
+            root: repo.root(),
+            home: { userDataDir, repo: id },
+            openedOn: headCommit(repo.root()),
+        },
+        logger,
+        push,
+    );
 }
 
 /** What Windows says once more was written than its buffer holds: an event with no name. */
