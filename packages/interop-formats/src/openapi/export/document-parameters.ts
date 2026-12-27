@@ -5,19 +5,39 @@ import {
 } from '@mandor/interop-core';
 import { decodedEscapes, readQueryText } from '@mandor/schema';
 
+import { asRecord } from '../document/node-access.js';
 import { typedExample } from './example-value.js';
+import { listOfRows, type ParameterList, sameNamed } from './parameter-lists.js';
 import type { Hoisted } from './schema-components.js';
 
 /** The headers OpenAPI says with its body, its responses and its security, never as a parameter. */
 const NOT_PARAMETERS = new Set(['content-type', 'accept', 'authorization']);
 
-/** The parameters of an operation as the document writes them. */
+/** A row of the url is written as it is sent; the document says the value the server reads. */
+const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: string) => string>>> = {
+    query: readQueryText,
+    path: decodedEscapes,
+};
+
+/** The parameters of an operation as the document writes them, one for each name in a place. */
 export function parametersOfDocument(
     parameters: readonly InteropParameter[],
     path: string,
     hoisted: Hoisted,
 ): Record<string, unknown>[] {
-    return declaredFor(parameters, path).map((parameter) => parameterOf(parameter, hoisted));
+    return sameNamed(declaredFor(parameters, path)).flatMap((rows) => {
+        const [first] = rows;
+
+        if (first === undefined) {
+            return [];
+        }
+
+        const list = listOfRows(rows);
+
+        return [
+            list === undefined ? parameterOf(first, hoisted) : listParameterOf(rows, list, hoisted),
+        ];
+    });
 }
 
 /**
@@ -31,15 +51,10 @@ function declaredFor(parameters: readonly InteropParameter[], path: string): Int
             ? names.has(name)
             : place !== 'header' || !NOT_PARAMETERS.has(name.toLowerCase()),
     );
-    const rowed = new Map(
-        said.filter((each) => each.in === 'path').map((each) => [each.name, each]),
-    );
+    const rowed = new Set(said.filter((each) => each.in === 'path').map((each) => each.name));
     const missing = [...names].filter((name) => !rowed.has(name));
 
-    return [
-        ...said.filter((each) => each.in !== 'path' || rowed.get(each.name) === each),
-        ...missing.map(asText),
-    ];
+    return [...said, ...missing.map(asText)];
 }
 
 /** A name of the path no row gives a value to: a text. */
@@ -47,11 +62,36 @@ function asText(name: string): InteropParameter {
     return { name, in: 'path', required: true, value: '', schema: '{"type":"string"}' };
 }
 
-/** A row of the url is written as it is sent; the document says the value the server reads. */
-const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: string) => string>>> = {
-    query: readQueryText,
-    path: decodedEscapes,
-};
+/** What a parameter says of itself before its schema. */
+function headOf(rows: readonly InteropParameter[]): Record<string, unknown> {
+    const description = rows.find((row) => row.description !== undefined)?.description;
+
+    return {
+        name: rows[0]?.name,
+        in: rows[0]?.in,
+        ...(rows.some((row) => row.required) ? { required: true } : {}),
+        ...(description === undefined ? {} : { description }),
+    };
+}
+
+/** A list, which the query says whether it repeats its name for; a header always joins it. */
+function listParameterOf(
+    rows: readonly InteropParameter[],
+    { schema, values, explode }: ParameterList,
+    hoisted: Hoisted,
+): Record<string, unknown> {
+    const place = rows[0]?.in ?? 'query';
+    const items = asRecord(schema['items']);
+    const read = DOCUMENT_TEXT[place];
+    const example = values.map((value) => typedExample(read?.(value) ?? value, items));
+
+    return {
+        ...headOf(rows),
+        ...(place === 'query' ? { style: 'form', explode } : {}),
+        schema: hoisted(schema),
+        ...(values.some((value) => value !== '') ? { example } : {}),
+    };
+}
 
 /** The parameter as the document writes it: required when it says so, the example when the read would not find it again. */
 function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<string, unknown> {
@@ -61,10 +101,7 @@ function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<stri
         value !== '' || carriesDefault(schema) ? typedExample(value, schema) : undefined;
 
     return {
-        name: parameter.name,
-        in: parameter.in,
-        ...(parameter.required ? { required: true } : {}),
-        ...(parameter.description === undefined ? {} : { description: parameter.description }),
+        ...headOf([parameter]),
         schema: schema === undefined ? {} : hoisted(schema),
         ...(example === undefined ? {} : { example }),
     };

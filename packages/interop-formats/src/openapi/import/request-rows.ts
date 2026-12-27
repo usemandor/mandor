@@ -36,6 +36,7 @@ function rowOf(parameter: InteropParameter, enabled: boolean): RequestLine {
         required: parameter.required,
         ...(parameter.schema === undefined ? {} : { schema: parameter.schema }),
         ...(parameter.description === undefined ? {} : { description: parameter.description }),
+        ...(parameter.explode === true ? { explode: true } : {}),
     };
 }
 

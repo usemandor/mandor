@@ -78,6 +78,8 @@ function parameterOf(
     row: {
         key: string;
         value: string;
+        enabled?: boolean | undefined;
+        explode?: boolean | undefined;
         required?: boolean | undefined;
         schema?: string | undefined;
         description?: string | undefined;
@@ -94,6 +96,8 @@ function parameterOf(
         required: ALWAYS_REQUIRED.includes(place) || required,
         value: row.value,
         ...(schema === undefined ? {} : { schema }),
+        ...(row.enabled === false ? { enabled: false } : {}),
+        ...(row.explode === true ? { explode: true } : {}),
         ...(row.description === undefined || row.description === ''
             ? {}
             : { description: row.description }),

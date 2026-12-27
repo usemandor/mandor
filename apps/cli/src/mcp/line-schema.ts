@@ -13,7 +13,7 @@ export const LINE = requestLineSchema
 
 /** What a line holds, told once where lines go. */
 export const LINES_OUTLINE =
-    'Lines {key, value, enabled? (false keeps it unsent), description?, required?, schema? (JSON text), meta?: {type: "string"|"number"|"integer"|"boolean", enumValues, default, min, max, required, deprecated}}: the whole list, in order.';
+    'Lines {key, value, enabled? (false keeps it unsent), description?, required?, explode? (one item of a list sent by repeating its name), schema? (JSON text), meta?: {type: "string"|"number"|"integer"|"boolean", enumValues, default, min, max, required, deprecated}}: the whole list, in order.';
 
 /**
  * A line of query, headers, path params or fields, as an agent sends it. The app adds what the

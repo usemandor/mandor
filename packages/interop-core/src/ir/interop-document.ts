@@ -209,6 +209,8 @@ export type InteropParameter = {
     enabled?: boolean | undefined;
     /** What the row is for, when the document says. */
     description?: string | undefined;
+    /** Whether the row is one item of a list the url repeats its name for. */
+    explode?: boolean | undefined;
 };
 
 export type InteropRequestBody = {

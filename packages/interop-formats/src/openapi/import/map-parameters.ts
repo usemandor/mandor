@@ -17,17 +17,18 @@ export function parametersOf(
     item: Record<string, unknown>,
     operation: Record<string, unknown>,
 ): InteropParameter[] {
-    const merged = new Map<string, InteropParameter>();
+    const merged = new Map<string, InteropParameter[]>();
 
     for (const raw of [...listAt(item, 'parameters'), ...listAt(operation, 'parameters')]) {
-        const parameter = parameterOf(asRecord(raw));
+        const rows = parameterRowsOf(asRecord(raw));
+        const [first] = rows;
 
-        if (parameter !== undefined) {
-            merged.set(`${parameter.in}:${parameter.name}`, parameter);
+        if (first !== undefined) {
+            merged.set(`${first.in}:${first.name}`, rows);
         }
     }
 
-    return [...merged.values()];
+    return [...merged.values()].flat();
 }
 
 /** A value of the url is literal in the document; its row is written so that it is sent so. */
@@ -36,18 +37,19 @@ const ROW_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: string) =>
     path: literalEscapes,
 };
 
-function parameterOf(node: Record<string, unknown>): InteropParameter | undefined {
+/** One parameter of the document as the rows that send it: a list the url repeats takes several. */
+function parameterRowsOf(node: Record<string, unknown>): InteropParameter[] {
     const name = textAt(node, 'name');
     const place = placeOf(node['in']);
     const schema = recordAt(node, 'schema');
 
     if (name === undefined || place === undefined) {
-        return undefined;
+        return [];
     }
 
-    const text = exampleText(valueOf(node, schema));
+    const { texts, explode } = sentAs(node, place, schema);
 
-    return {
+    return texts.map((text) => ({
         name,
         in: place,
         // A path parameter is never optional, whatever the document says: the path breaks without it.
@@ -55,7 +57,35 @@ function parameterOf(node: Record<string, unknown>): InteropParameter | undefine
         value: ROW_TEXT[place]?.(text) ?? text,
         schema: Object.keys(schema).length > 0 ? JSON.stringify(schema) : undefined,
         description: nonEmpty(textAt(node, 'description')),
-    };
+        ...(explode && { explode }),
+    }));
+}
+
+/**
+ * The value of each row a parameter is sent as. A list in the query repeats its name unless its
+ * style says otherwise; where it does not, and in a header or a path, commas join it.
+ */
+function sentAs(
+    node: Record<string, unknown>,
+    place: InteropParameterPlace,
+    schema: Record<string, unknown>,
+): { texts: string[]; explode: boolean } {
+    const value = valueOf(node, schema);
+    const isForm = place === 'query' && (node['style'] ?? 'form') === 'form';
+
+    if (![schema['type']].flat().includes('array') || (place === 'query' && !isForm)) {
+        return { texts: [exampleText(value)], explode: false };
+    }
+
+    const explode = isForm && node['explode'] !== false;
+
+    if (!Array.isArray(value)) {
+        return { texts: [exampleText(value)], explode };
+    }
+
+    const items = value.map(exampleText);
+
+    return { texts: explode && items.length > 0 ? items : [items.join(',')], explode };
 }
 
 function nonEmpty(text: string | undefined): string | undefined {

@@ -1,0 +1,67 @@
+import { type InteropParameter, parsedSchema } from '@mandor/interop-core';
+
+/** A parameter a document says as a list: its schema, the values its rows send and how. */
+export type ParameterList = {
+    schema: Record<string, unknown>;
+    values: string[];
+    explode: boolean;
+};
+
+/**
+ * The rows of one name in one place, which a document says as one parameter. Of those, the ones
+ * that are sent; all of them when none is, an optional somebody documented.
+ */
+export function sameNamed(parameters: readonly InteropParameter[]): InteropParameter[][] {
+    const groups = new Map<string, InteropParameter[]>();
+
+    for (const each of parameters) {
+        const name = each.in === 'header' ? each.name.toLowerCase() : each.name;
+        const key = JSON.stringify([each.in, name]);
+
+        groups.set(key, [...(groups.get(key) ?? []), each]);
+    }
+
+    return [...groups.values()].map((rows) => {
+        const on = rows.filter(({ enabled }) => enabled !== false);
+
+        return on.length === 0 ? rows : on;
+    });
+}
+
+/**
+ * The list the rows of a query or a header send: several of one name, each an item, or the one
+ * whose schema is an array, which the app sends as written, its items joined by commas.
+ */
+export function listOfRows(rows: readonly InteropParameter[]): ParameterList | undefined {
+    const [first] = rows;
+
+    if (first === undefined || (first.in !== 'query' && first.in !== 'header')) {
+        return undefined;
+    }
+
+    const written = parsedSchema(first.schema);
+    const isArray = [written?.['type']].flat().includes('array');
+
+    if (rows.length > 1) {
+        const schema = isArray && written !== undefined ? written : arrayOf(written ?? {});
+
+        return { schema, values: rows.map(({ value }) => value), explode: true };
+    }
+
+    return isArray && written !== undefined ? ofOneRow(first, written) : undefined;
+}
+
+function ofOneRow(
+    { value, explode }: InteropParameter,
+    schema: Record<string, unknown>,
+): ParameterList {
+    const repeats = explode === true && !value.includes(',');
+    const values = repeats ? [value] : value.split(',');
+
+    return { schema, values: value === '' ? [] : values, explode: repeats };
+}
+
+/** A list of what each row promises, its definitions kept where its references look for them. */
+function arrayOf({ $defs, ...items }: Record<string, unknown>): Record<string, unknown> {
+    return { type: 'array', items, ...($defs === undefined ? {} : { $defs }) };
+}

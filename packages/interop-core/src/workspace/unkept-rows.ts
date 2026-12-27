@@ -11,6 +11,7 @@ export const lineSchema = z
         required: z.boolean().optional().catch(undefined),
         schema: z.string().default('').catch(''),
         kind: z.string().optional().catch(undefined),
+        explode: z.boolean().optional().catch(undefined),
     })
     .catch({ key: '', value: '', enabled: true, description: '', schema: '' });
 

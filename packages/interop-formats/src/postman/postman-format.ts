@@ -45,6 +45,7 @@ export const postmanFormat: InteropFormat = {
                 graphqlSchema: 'graphqlSchemaDropped',
                 lineMeta: 'lineDetailsDropped',
                 bodyOptional: 'bodyOptionalDropped',
+                lineExplode: 'lineDetailsDropped',
                 lineRequired: 'lineDetailsDropped',
                 operationName: 'operationNameDropped',
             },

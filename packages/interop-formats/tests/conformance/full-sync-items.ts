@@ -153,7 +153,15 @@ const FULL_REQUEST: CollectionItem = {
     body: {
         method: 'POST',
         url: `{{baseUrl}}/pedidos/{id}${PATH_PARAMS}`,
-        query: sampleLines('q'),
+        query: [
+            ...sampleLines('q'),
+            line('lista', 'a', {
+                enabled: false,
+                required: false,
+                schema: '{"type":"array","items":{"type":"string"}}',
+                explode: true,
+            }),
+        ],
         headers: [...sampleLines('h'), line('Content-Type', 'application/merge-patch+json')],
         pathParams: [line('id', '42', { description: 'El pedido' }), ...sampleLines('p')],
         body: { type: 'json', content: jsonText({ cliente: 'Ñandú', total: 12.5 }) },

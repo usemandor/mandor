@@ -37,7 +37,7 @@ afterEach(async () => {
     await fixture.stop();
 });
 
-const LINES = [{ key: 'page', value: '1', enabled: false, description: 'Page.' }];
+const LINES = [{ key: 'page', value: '1', enabled: false, description: 'Page.', explode: true }];
 
 /** A value for every field of a request the tools write, as far from a default as it goes. */
 const REQUEST = {

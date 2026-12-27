@@ -22,6 +22,7 @@ export const requestLineSchema = z.object({
     required: z.boolean().optional(),
     description: z.string().optional(),
     meta: keyValueMetaSchema.optional(),
+    explode: z.boolean().optional(),
 }) satisfies z.ZodType<RequestLine>;
 
 /** The validators of the settings, each without its default, for whoever names only some of them. */

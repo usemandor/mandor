@@ -51,6 +51,7 @@ export const insomniaFormat: InteropFormat = {
                 graphqlSchema: 'graphqlSchemaDropped',
                 lineMeta: 'lineDetailsDropped',
                 bodyOptional: 'bodyOptionalDropped',
+                lineExplode: 'lineDetailsDropped',
                 lineRequired: 'lineDetailsDropped',
                 pathParamDescription: 'pathParamDetailsDropped',
                 pathParamOff: 'pathParamDetailsDropped',
