@@ -8,7 +8,12 @@ import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { reasonOf } from '../repos/unreadable-files.js';
 
 /** The environment a run resolves against: the one written with `--env`, or none chosen (null). */
-export type RunEnvironment = { chosen: string | null; environment: Environment | null };
+export type RunEnvironment = {
+    chosen: string | null;
+    environment: Environment | null;
+    /** The names of the environments of the workspace, to tell which there are. */
+    available: string[];
+};
 
 type Listed = { environments: Environment[]; warnings: LoadWarning[] };
 
@@ -63,15 +68,17 @@ export async function runEnvironment(
 ): Promise<RunEnvironment> {
     const read = await listEnvironments(found.repo.root, found.workspace.id);
     const fallback = effectiveEnvironment(null, found.workspace);
+    const available = read.environments.map((each) => each.name);
 
     if (written !== null) {
         const environment = writtenEnvironment(read, written);
 
-        return { chosen: environment.id, environment };
+        return { chosen: environment.id, environment, available };
     }
 
     return {
         chosen: null,
         environment: read.environments.find((each) => each.id === fallback) ?? null,
+        available,
     };
 }

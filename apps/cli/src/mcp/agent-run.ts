@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { runDeps } from '../run/run-deps.js';
 import { runEnvironment } from '../run/run-environment.js';
 import { runValues } from '../run/run-values.js';
+import { type HostHint, hostHint, TOOL_WORDS } from '../run/unresolved-host.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
 
@@ -53,7 +54,11 @@ export type Keep = (answer: RequestAnswer) => void;
 export type ExecuteContext = McpContext & { tokens: TokenStore };
 
 /** The deps of `mandor run`, but scripts run only if the person allowed them; else they are told. */
-export function executeDeps(context: ExecuteContext, keep: Keep): CollectionRunDeps {
+export function executeDeps(
+    context: ExecuteContext,
+    host: HostHint,
+    keep: Keep,
+): CollectionRunDeps {
     const allowed = context.allow.scripts;
     const deps = runDeps(context.io, {
         onEvent: (event) => {
@@ -63,6 +68,7 @@ export function executeDeps(context: ExecuteContext, keep: Keep): CollectionRunD
         },
         interrupt: () => undefined,
         caPaths: [],
+        host,
     });
 
     return {
@@ -89,11 +95,12 @@ export async function agentRun(
     signal: AbortSignal,
 ): Promise<CollectionRun> {
     const { found, path } = place;
-    const { chosen, environment } = await runEnvironment(found, input.environment ?? null);
+    const resolved = await runEnvironment(found, input.environment ?? null);
+    const { chosen, environment } = resolved;
     const env = context.allow.secretsEnv ? context.io.env : {};
     const values = await runValues({ found, environment, vars: [], env, agent: input.variables });
     const result = await runCollection(
-        executeDeps(context, keep),
+        executeDeps(context, hostHint(resolved, TOOL_WORDS), keep),
         {
             root: found.repo.root,
             repo: found.repo.id,

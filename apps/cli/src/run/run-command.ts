@@ -16,6 +16,7 @@ import { runEnvironment } from './run-environment.js';
 import { type RunOptions, runOptions } from './run-options.js';
 import { type RunTarget, runTarget } from './run-target.js';
 import { type RunValues, runValues } from './run-values.js';
+import { type HostHint, hostHint, RUN_WORDS } from './unresolved-host.js';
 
 /** The failures of a run that are the command written wrong, not a request that failed. */
 const USAGE_FAILURES = new Set(['not-found', 'bad-request']);
@@ -27,6 +28,7 @@ type Prepared = {
     environment: string | null;
     values: RunValues;
     caPaths: string[];
+    host: HostHint;
 };
 
 /** Everything a run needs before its first request: its target, environment and values. */
@@ -39,7 +41,8 @@ async function prepared(io: CliIo, options: RunOptions): Promise<Prepared> {
         origin: options.origin,
     });
     const target = await runTarget(await repoWorkspaces(repos, io.err), options);
-    const { chosen, environment } = await runEnvironment(target.found, options.env);
+    const resolved = await runEnvironment(target.found, options.env);
+    const { chosen, environment } = resolved;
     const values = await runValues({
         found: target.found,
         environment,
@@ -47,7 +50,14 @@ async function prepared(io: CliIo, options: RunOptions): Promise<Prepared> {
         env: io.env,
     });
 
-    return { target, chosen, environment: environment?.name ?? null, values, caPaths };
+    return {
+        target,
+        chosen,
+        environment: environment?.name ?? null,
+        values,
+        caPaths,
+        host: hostHint(resolved, RUN_WORDS),
+    };
 }
 
 /** The tags a run keeps; none written keeps every request. */
@@ -62,7 +72,7 @@ function tagsOf({ tags, excludeTags }: RunOptions): TagFilter | undefined {
 async function collectionRun(
     io: CliIo,
     terminal: TerminalRun | null,
-    { target, chosen, values, caPaths, options }: Prepared & { options: RunOptions },
+    { target, chosen, values, caPaths, host, options }: Prepared & { options: RunOptions },
 ): Promise<CollectionRun> {
     const { repo, workspace } = target.found;
     const deps = runDeps(io, {
@@ -73,6 +83,7 @@ async function collectionRun(
             terminal?.interrupt();
         },
         caPaths,
+        host,
     });
     const result = await runCollection(
         deps,

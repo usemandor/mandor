@@ -12,6 +12,7 @@ import { connectionFile, fileExists, listEnvironments, readHashed } from '@mando
 import type { FoundWorkspace } from '../../repos/repo-workspaces.js';
 import { runEnvironment, type RunEnvironment } from '../../run/run-environment.js';
 import { runValues } from '../../run/run-values.js';
+import { type HostHint, hostHint, TOOL_WORDS } from '../../run/unresolved-host.js';
 import { type ExecuteContext, executeDeps } from '../agent-run.js';
 import { servedWorkspaces } from '../mcp-context.js';
 import { connectionIdPlace } from '../node-place.js';
@@ -26,6 +27,7 @@ export type Target = {
     place: EnvironmentPlace;
     scripts: ConnectionScriptDeps;
     oauth: OAuthAccess;
+    host: HostHint;
 };
 
 async function savedConnection(context: ExecuteContext, id: string) {
@@ -63,7 +65,9 @@ async function environmentOf(
  */
 export async function connectionTarget(context: ExecuteContext, input: TestInput): Promise<Target> {
     const { found, connection } = await savedConnection(context, input.id);
-    const { chosen, environment } = await environmentOf(found, connection, input.environment);
+    const resolved = await environmentOf(found, connection, input.environment);
+    const { chosen, environment } = resolved;
+    const host = hostHint(resolved, TOOL_WORDS);
     const env = context.allow.secretsEnv ? context.io.env : {};
     const values = await runValues({ found, environment, vars: [], env, agent: input.variables });
     const place = {
@@ -79,7 +83,7 @@ export async function connectionTarget(context: ExecuteContext, input: TestInput
         throw new Error('"variables" holds more than one send takes: send fewer or shorter ones.');
     }
 
-    const { scripts, logger, networkFor, oauth } = executeDeps(context, () => undefined);
+    const { scripts, logger, networkFor, oauth } = executeDeps(context, host, () => undefined);
 
     return {
         found,
@@ -89,5 +93,6 @@ export async function connectionTarget(context: ExecuteContext, input: TestInput
         place,
         scripts: { scripts, logger, networkFor, scriptVariables: variables },
         oauth,
+        host,
     };
 }
