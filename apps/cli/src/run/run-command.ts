@@ -84,6 +84,7 @@ async function collectionRun(
             skipScripts: !options.scripts,
             bail: options.bail,
             strict: options.strict,
+            contract: true,
             tags: tagsOf(options),
             insecure: options.insecure,
         },

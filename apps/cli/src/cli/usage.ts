@@ -50,8 +50,9 @@ What to run:
   --bail                   Stop at the first request that does not pass
   --strict                 Fail a request no test checked when it answers 400 or more, with
                            errors of GraphQL, or with a GraphQL answer too large to check;
-                           and any request whose answer differs from the schema of its
-                           example (default: only a failed test fails it)
+                           and any request whose answer differs from its example, in
+                           body or Content-Type (default: only a failed test fails it).
+                           What differs is told with and without it
   --no-scripts             Send the requests without running their scripts: no test runs
                            (it cannot go with --strict)
 

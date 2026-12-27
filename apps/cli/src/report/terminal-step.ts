@@ -3,6 +3,7 @@ import type { ChainLog } from '@mandor/schema';
 
 import type { Output, Tone } from '../cli/cli-io.js';
 import { consoleText } from './console-text.js';
+import { contractLines, failedByContract } from './contract-lines.js';
 import { statusText } from './status-text.js';
 
 /** How the names from the collection down to a request are joined where a person reads them. */
@@ -50,7 +51,7 @@ const FAILURE_REASONS: Record<StepFailure, (step: CollectionRunStep) => string |
     status: (step) => `HTTP ${String(step.status)}, no test checked it`,
     'graphql-errors': () => 'GraphQL errors, no test checked it',
     'graphql-unread': () => 'GraphQL answer too large to check for errors, no test checked it',
-    contract: () => 'The answer differs from the schema the request documents',
+    contract: () => 'The answer differs from what the request documents',
 };
 
 /** The reason a request failed with no test and no error to say it; null when those say it. */
@@ -87,6 +88,13 @@ function testLines(tests: CollectionRunStep['tests'], output: Output): string[] 
     });
 }
 
+/** What the contract says of a request: red when it failed it, yellow when it only tells. */
+function noticeLines(step: CollectionRunStep, output: Output): string[] {
+    const tone: Tone = failedByContract(step) ? 'red' : 'yellow';
+
+    return contractLines(step).map((line) => `${DETAIL}${output.paint(tone, line)}\n`);
+}
+
 function errorLines(step: CollectionRunStep, output: Output): string[] {
     if (step.error === null) {
         return [];
@@ -118,6 +126,7 @@ export function terminalStep(step: CollectionRunStep, output: Output): void {
         ...testLines(step.tests, output),
         ...errorLines(step, output),
         ...reasonLines(step, output),
+        ...noticeLines(step, output),
         ...consoleLines(step, output),
     ];
 
@@ -134,5 +143,6 @@ export function failureText(step: CollectionRunStep, output: Output): string {
         ...testLines(failed, output),
         ...errorLines(step, output),
         ...reasonLines(step, output),
+        ...(failedByContract(step) ? noticeLines(step, output) : []),
     ].join('');
 }

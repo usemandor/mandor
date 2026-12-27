@@ -479,7 +479,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   responda 500: nadie lo comprobó, y el informe lo cuenta como no comprobado (`verified` falso en
   su paso, `totals.unverified`). `--strict` falla el request que ningún test comprobó si
   responde 400 o más (`failure: status`) o con errores de GraphQL dentro de su 200
-  (`failure: graphql-errors`); con tests mandan los tests. Un 200 de GraphQL cuyo cuerpo se
+  (`failure: graphql-errors`); con tests mandan los tests. Cada respuesta se juzga además contra
+  el ejemplo de su estado (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
+  cuentan, y solo `--strict` falla el request por una diferencia (`failure: contract`). Un 200 de GraphQL cuyo cuerpo se
   guardó en disco (más de 1 MiB) se lee igual para buscar `errors`, hasta 16 MiB; por encima no se
   lee y la respuesta lleva `graphqlUninspected`: «sin revisar» no es «sin errores», así que
   `--strict` falla ese paso si ningún test lo comprobó (`failure: graphql-unread`). `--strict` con `--no-scripts` sale 2
@@ -488,7 +490,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **Código de salida**: 0 nada falló (un request sin tests pasa, y la corrida dice cuántos); 1 un
   request o un test falló, o un archivo no se leyó, y con `--strict` también un request sin tests
   con estado de 400 o más, con errores de GraphQL o con una respuesta de GraphQL demasiado grande
-  para revisar; 2
+  para revisar, o una respuesta que difiere de su ejemplo; 2
   comando mal escrito, o dirección que no coincide o no llega a ningún request; 130 Ctrl+C,
   SIGTERM o SIGHUP (la terminal se cerró): la corrida dice lo que corrió, y otro comando cortado antes de escribir no escribió
   nada. Un segundo Ctrl+C sale en el acto. Si quien lee la salida cierra la tubería, el código
