@@ -23,7 +23,9 @@ describe('the fields of an answer its schema does not name', () => {
     });
 
     it('cuts a long list and says how many are left', async () => {
-        const extra = Object.fromEntries(Array.from({ length: 25 }, (_, at) => [`f${String(at)}`, at]));
+        const extra = Object.fromEntries(
+            Array.from({ length: 25 }, (_, at) => [`f${String(at)}`, at]),
+        );
         const contract = await judged(JSON.stringify({ id: 1, name: 'Ada', ...extra }));
 
         expect(contract.undocumentedFields).toHaveLength(20);
