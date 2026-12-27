@@ -3,6 +3,7 @@ import { type InteropResponseExample, parsedSchema } from '@mandor/interop-core'
 import { exampleValue } from './example-value.js';
 import type { LabelledResponse } from './response-headers.js';
 import type { Hoisted } from './schema-components.js';
+import { writableExample } from './unresolved-example.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
 export const UNSAID_KEY = 'default';
@@ -142,19 +143,30 @@ function mediaTypeOf(
 
     if (lone !== undefined && others.length === 0 && isBare(lone, key)) {
         if (told(lone.response) === undefined) {
-            return { schema, example: exampleValue(lone.response.body, contentType) };
+            const value = shownBy(lone.response, contentType);
+
+            return { schema, ...(value !== undefined && { example: value }) };
         }
     }
 
-    const examples = media.map(({ response, label }) => {
+    const examples = media.flatMap(({ response, label }) => {
         const description = told(response);
+        const value = shownBy(response, contentType);
         const example = {
             ...(description !== undefined && { description }),
-            value: exampleValue(response.body, contentType),
+            ...(value !== undefined && { value }),
         };
 
-        return [label, example];
+        return Object.keys(example).length === 0 ? [] : [[label, example] as const];
     });
 
-    return { schema, examples: Object.fromEntries(examples) };
+    return {
+        schema,
+        ...(examples.length > 0 && { examples: Object.fromEntries(examples) }),
+    };
+}
+
+/** What an answer shows of itself; nothing when a variable left in it breaks its schema. */
+function shownBy({ body, schema }: InteropResponseExample, contentType: string): unknown {
+    return writableExample(exampleValue(body, contentType), parsedSchema(schema));
 }

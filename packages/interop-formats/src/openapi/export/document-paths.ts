@@ -12,6 +12,7 @@ import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
 import { exampleValue } from './example-value.js';
 import { asWritten, type Hoisted } from './schema-components.js';
+import { writableExample } from './unresolved-example.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the
@@ -107,8 +108,7 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
         content: {
             [body.contentType]: bodyMediaTypeOf(
                 schema === undefined ? undefined : hoisted(schema),
-                body.value,
-                body.contentType,
+                writableExample(exampleValue(body.value, body.contentType), schema),
             ),
         },
     };
@@ -121,8 +121,7 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
  */
 function bodyMediaTypeOf(
     schema: Record<string, unknown> | undefined,
-    value: string,
-    contentType: string,
+    value: unknown,
 ): Record<string, unknown> {
-    return { schema: schema ?? {}, example: exampleValue(value, contentType) };
+    return { schema: schema ?? {}, ...(value !== undefined && { example: value }) };
 }

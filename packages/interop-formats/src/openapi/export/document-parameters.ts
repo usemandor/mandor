@@ -9,6 +9,7 @@ import { asRecord } from '../document/node-access.js';
 import { typedExample } from './example-value.js';
 import { listOfRows, type ParameterList, sameNamed } from './parameter-lists.js';
 import type { Hoisted } from './schema-components.js';
+import { writableExample } from './unresolved-example.js';
 
 /** The headers OpenAPI says with its body, its responses and its security, never as a parameter. */
 const NOT_PARAMETERS = new Set(['content-type', 'accept', 'authorization']);
@@ -83,13 +84,16 @@ function listParameterOf(
     const place = rows[0]?.in ?? 'query';
     const items = asRecord(schema['items']);
     const read = DOCUMENT_TEXT[place];
-    const example = values.map((value) => typedExample(read?.(value) ?? value, items));
+    const typed = values.map((value) => typedExample(read?.(value) ?? value, items));
+    const example = values.some((value) => value !== '')
+        ? writableExample(typed, schema)
+        : undefined;
 
     return {
         ...headOf(rows),
         ...(place === 'query' ? { style: 'form', explode } : {}),
         schema: hoisted(schema),
-        ...(values.some((value) => value !== '') ? { example } : {}),
+        ...(example === undefined ? {} : { example }),
     };
 }
 
@@ -98,7 +102,9 @@ function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<stri
     const schema = parsedSchema(parameter.schema);
     const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
     const example =
-        value !== '' || carriesDefault(schema) ? typedExample(value, schema) : undefined;
+        value !== '' || carriesDefault(schema)
+            ? writableExample(typedExample(value, schema), schema)
+            : undefined;
 
     return {
         ...headOf([parameter]),
