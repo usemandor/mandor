@@ -24,6 +24,8 @@ the folder that fits. API document already exists: import it
 | `tags`        | pick requests in a run: `smoke`, `slow`                                       |
 | `settings`    | only what differs from the app: `timeoutMs`, `followRedirects`, `validateTls` |
 | `scripts`     | test lives here ([scripts.md](scripts.md))                                    |
+| `operationId` | name of the operation in OpenAPI. Unique. Absent: from method and path        |
+| `summary`     | its one line there. Without it: the name, unless the name is the route        |
 | `examples`    | one per status ([examples.md](examples.md))                                   |
 
 ## Lines

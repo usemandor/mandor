@@ -9,6 +9,8 @@ import { repoWorkspaces } from '../repos/repo-workspaces.js';
 import { checkExport } from './check-export.js';
 import { exportFiles, type Exported } from './export-files.js';
 import { exportOptions } from './export-options.js';
+import { exportReport } from './export-report.js';
+import { tellNotWritten } from './tell-not-written.js';
 import { writeExport } from './write-export.js';
 
 /**
@@ -60,6 +62,7 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
     const { files } = exported;
 
     io.signal.throwIfAborted();
+    tellNotWritten(io, exported.format, exportReport(exported.data, exported.format));
     tellLeft(io, exported);
 
     if (options.check && options.out !== null) {

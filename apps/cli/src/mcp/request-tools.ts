@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import { BODY } from './body-schema.js';
 import { NEW_EXAMPLES } from './example-inputs.js';
+import { toolArguments } from './input-schema.js';
 import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
 import { KEEP_FORMAT } from './keep-format.js';
 import type { McpContext } from './mcp-context.js';
@@ -29,7 +30,7 @@ const REQUEST_FIELDS = {
         .describe('The JSON Schema of the body, as JSON text. null takes it away.'),
 };
 
-const CREATE_INPUT = z.strictObject({
+const CREATE_INPUT = toolArguments({
     parent: CREATE_PARENT,
     name: z.string(),
     ...REQUEST_FIELDS,
@@ -37,7 +38,7 @@ const CREATE_INPUT = z.strictObject({
     keepFormat: KEEP_FORMAT,
 });
 
-const UPDATE_INPUT = z.strictObject({
+const UPDATE_INPUT = toolArguments({
     ...UPDATE_TARGET,
     name: z.string().optional(),
     ...REQUEST_FIELDS,

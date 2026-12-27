@@ -10,19 +10,30 @@ import { collectionId, folderId, itemId } from './outline-ids.js';
 import { itemKindOf, type OutlineLoss, type UnwrittenKinds } from './outline-kind.js';
 import { barredFor, nodeOf, type OutlineNode } from './outline-node.js';
 import { itemNoteOf } from './unkept-of-item.js';
-import { collectionNoteOf, levelNoteOf, type UnkeptLevels } from './unkept-parts.js';
-import { leftOutRoutes } from './unkept-routes.js';
+import {
+    collectionNoteOf,
+    type LevelNote,
+    levelNoteOf,
+    type UnkeptLevels,
+} from './unkept-parts.js';
 import type { WorkspaceFolderNode } from './workspace-data.js';
 
 /**
  * What the format says of the nodes: which it leaves out, and what it loses of each level. `left`
- * is, for the collection being walked, the requests it leaves out because of their route.
+ * holds the requests it leaves out because of their route, `unnamed` the ones it writes without
+ * their `operationId`.
  */
 export type OutlineRules = {
     unwritten: UnwrittenKinds;
     unkept: UnkeptLevels;
     left: ReadonlyMap<string, OutlineLoss>;
+    unnamed: ReadonlyMap<string, OutlineLoss>;
 };
+
+/** The note of a row with one more loss, the one that depends on the rows before it. */
+function noteWith(note: LevelNote, loss: OutlineLoss | undefined): LevelNote {
+    return loss === undefined ? note : { unkept: [...(note.unkept ?? []), loss] };
+}
 
 function itemNode(
     holder: string,
@@ -38,7 +49,7 @@ function itemNode(
             kind: itemKindOf(item),
             label: item.name,
             ...(mark === undefined ? {} : { mark }),
-            ...itemNoteOf(item, rules.unkept),
+            ...noteWith(itemNoteOf(item, rules.unkept), rules.unnamed.get(id)),
         },
         [],
         rules.unwritten,
@@ -92,7 +103,6 @@ export function collectionNode(
     rules: OutlineRules,
 ): OutlineNode {
     const id = collectionId(index);
-    const left = leftOutRoutes(rules.unkept.request?.routes, id, source);
 
     return nodeOf(
         {
@@ -101,7 +111,7 @@ export function collectionNode(
             label: source.name,
             ...collectionNoteOf(source, rules.unkept),
         },
-        childrenOf(id, source, { ...rules, left }),
+        childrenOf(id, source, rules),
         rules.unwritten,
     );
 }

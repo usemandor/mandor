@@ -2,7 +2,8 @@
 
 ## Import
 
-API document exists: import it. Never retype it request by request.
+API document exists: import it. Never retype it request by request. No document, Mandor owns the
+contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 
 - `import_document`; CLI `mandor import openapi.yaml --workspace Payments --json`.
 - Into Request: OpenAPI, Postman, Insomnia, Bruno, HAR. Into Realtime: AsyncAPI. `.mandor.yaml`:
@@ -61,7 +62,8 @@ requests made only to test stay out of the contract with `excludeTags: ["check"]
 | `keep` (default) | names: servers as `{baseUrl}` variables, the rest `{{…}}` | publishing, sharing, committing             |
 | `resolve`        | values of `environment` (or the default one)              | a reader or tool that cannot fill the names |
 
-Person says nothing: `keep`. A secret is never written, either way.
+`resolve` writes them in guides and descriptions too. Person says nothing: `keep`. A secret is never
+written, either way.
 
 ```json export_document
 {
@@ -109,3 +111,6 @@ Other options: `without` (parts to leave out).
 Read the answer and report: `operations`, `notWritten` and `partly` (did not fit the format, with
 why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as text). Then open the
 file and check it says what you expect.
+
+Same method and path twice: one is written, the others are in `notWritten`. A repeated `operationId`
+is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before.

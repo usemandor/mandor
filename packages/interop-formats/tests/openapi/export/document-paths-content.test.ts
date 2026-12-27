@@ -26,6 +26,7 @@ describe('the content the operations of the document carry', () => {
 
         expect(pathsOfDocument(ir)['/pets']).toEqual({
             get: {
+                operationId: 'getPets',
                 summary: undefined,
                 parameters: [
                     {
@@ -59,6 +60,7 @@ describe('the content the operations of the document carry', () => {
 
         expect(pathsOfDocument(ir)['/pets']).toEqual({
             post: {
+                operationId: 'postPets',
                 summary: undefined,
                 requestBody: {
                     content: {
@@ -106,13 +108,13 @@ describe('the example of a parameter beside its schema', () => {
 });
 
 describe('the operationId two operations carry', () => {
-    it('stays with the first, as a document names each operation once', () => {
+    it('stays with the first, and the other takes the one its route spells', () => {
         const twin = operationOf({ extras: { operationId: 'list' } });
         const ir = documentOf({
             operations: [twin, { ...twin, http: httpOf({ path: '/others' }) }],
         });
 
         expect(pathsOfDocument(ir)['/pets']).toMatchObject({ get: { operationId: 'list' } });
-        expect(pathsOfDocument(ir)['/others']).not.toHaveProperty('get.operationId');
+        expect(pathsOfDocument(ir)['/others']).toMatchObject({ get: { operationId: 'getOthers' } });
     });
 });

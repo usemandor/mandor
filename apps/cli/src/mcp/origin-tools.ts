@@ -6,6 +6,7 @@ import { addOrigin } from '../repos/add-origin.js';
 import type { AppName } from '../repos/app-names.js';
 import { userDataOf } from '../repos/known-repos.js';
 import { NoOriginError } from '../repos/no-origin-error.js';
+import { toolArguments } from './input-schema.js';
 import { type McpContext, NO_ORIGIN_YET } from './mcp-context.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -16,9 +17,9 @@ const APP = z
     .enum(['request', 'realtime'])
     .describe('request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO.');
 
-const LIST_INPUT = z.strictObject({ app: APP.optional() });
+const LIST_INPUT = toolArguments({ app: APP.optional() });
 
-const ADD_INPUT = z.strictObject({
+const ADD_INPUT = toolArguments({
     app: APP,
     name: z.string().trim().min(1).describe('What the app calls it, unlike any other of its own.'),
     url: z

@@ -9,6 +9,7 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { movedMany } from './move-many.js';
 import {
@@ -25,7 +26,7 @@ import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
 
-const MOVE_INPUT = z.strictObject({
+const MOVE_INPUT = toolArguments({
     id: z
         .union([z.string(), z.array(z.string()).min(1)])
         .describe(

@@ -15,6 +15,7 @@ import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
+import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { connectionIdPlace, nodePlaceOf } from './node-place.js';
 import { jsonResult } from './tool-result.js';
@@ -30,7 +31,7 @@ const READ_ENTRIES = z
     )
     .optional();
 
-const INPUT = z.strictObject({
+const INPUT = toolArguments({
     items: READ_ENTRIES.describe('Requests or messages, by the id list_items gives.'),
     connections: READ_ENTRIES.describe(
         'Connections of Realtime, by the id list_connections gives.',

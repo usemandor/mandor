@@ -9,6 +9,7 @@ import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { itemFieldNames } from './item-field-names.js';
+import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { findNode } from './node-place.js';
 import { FIELDS_DESCRIPTION, pickedFields } from './picked-fields.js';
@@ -16,7 +17,7 @@ import { servedWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
-const LIST_INPUT = z.object({
+const LIST_INPUT = toolArguments({
     workspace: z
         .string()
         .optional()
@@ -67,8 +68,12 @@ async function items(context: McpContext, input: ListInput): Promise<CallToolRes
     return jsonResult({ origins: listingOf(targets), ...unreadableField(unreadable) });
 }
 
-const GET_INPUT = z.object({
-    id: z.string().describe('The id list_items gives.'),
+const GET_INPUT = toolArguments({
+    id: z
+        .string()
+        .describe(
+            'The id of a request, message or GraphQL operation, as list_items gives it: not a folder, which get_folder reads.',
+        ),
     fields: z.array(z.string()).optional().describe(FIELDS_DESCRIPTION),
 });
 

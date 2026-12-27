@@ -21,6 +21,7 @@ import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { assertStillRead } from './as-read.js';
 import { UPDATE_FOLDER_INPUT } from './folder-inputs.js';
+import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
@@ -59,7 +60,7 @@ async function held({ found, path }: GroupFile): Promise<Held> {
     return { settings: value, hash };
 }
 
-const FOLDER_INPUT = z.strictObject({
+const FOLDER_INPUT = toolArguments({
     id: z.string().describe('The id list_items gives.'),
     fields: z.array(z.string()).optional().describe(FIELDS_DESCRIPTION),
 });

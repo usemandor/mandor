@@ -171,6 +171,8 @@ One value, set by the person: `--permission` of `mandor mcp`, or `permission` of
 Same, one flag each: `--allow-execute`, `--allow-scripts`, `--allow-secrets-env`. Not mixed with
 `--permission`.
 
+Only one app in play: `--app request` or `--app realtime` offers its tools and the shared ones.
+
 Permission too low: finish what you can, then tell the person the value the rest needs and why. For
 example: "Registered 6 requests, sent none. To test them, set permission to `test`
 (`/plugin configure mandor@usemandor`, or add the server with `--permission test`)."

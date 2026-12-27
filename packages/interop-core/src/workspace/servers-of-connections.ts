@@ -2,9 +2,10 @@ import { type Connection, scanTemplate, type Variable } from '@mandor/schema';
 
 import { firstNameThat } from '../import/named-apart.js';
 import type { InteropServer } from '../ir/interop-document.js';
+import { addressRows, type AddressValues, addressValuesOf } from './address-values.js';
 import { besideExtrasOf, placementsOf, type ServerPlacement } from './connection-beside.js';
 import { namespacedAddress } from './namespaced-address.js';
-import { tellableValueOf, templatedUrlOf } from './templated-url.js';
+import { templatedUrlOf } from './templated-url.js';
 import type { WorkspaceData } from './workspace-data.js';
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//iu;
@@ -79,12 +80,20 @@ export function serverOfConnection(
     variables: readonly Variable[],
     security: string[] = [],
 ): InteropServer {
-    const address = dialedAddressOf(connection, variables);
+    // The globals and then the environment, the last row of a name the one that is sent.
+    const values = addressValuesOf({
+        environments: [],
+        environmentId: null,
+        globals: variables,
+        folders: [],
+        collection: [],
+    });
+    const address = dialedAddressOf(connection, values);
 
     return {
         name: connection.name,
         ...descriptionOf(connection),
-        ...templatedUrlOf(address, variables),
+        ...templatedUrlOf(address, addressRows(address, values)),
         protocol: protocolOf(connection.transport, address),
         security,
         extras: {},
@@ -92,11 +101,8 @@ export function serverOfConnection(
 }
 
 /** What the client dials: with Socket.IO, the namespace rides the path of the address. */
-function dialedAddressOf(
-    { url, transport, socketio }: Connection,
-    variables: readonly Variable[],
-): string {
-    const address = addressOf(url, variables);
+function dialedAddressOf({ url, transport, socketio }: Connection, values: AddressValues): string {
+    const address = addressOf(url, values);
 
     if (transport === 'socketio') {
         return namespacedAddress(address, socketio?.namespace);
@@ -110,15 +116,15 @@ function dialedAddressOf(
  * `{{scheme}}://a.test`) takes its scheme from the value, and a document says the protocol and
  * the host apart: with the variable left in place, the scheme would be read twice, or not at all.
  */
-function addressOf(url: string, variables: readonly Variable[]): string {
+function addressOf(url: string, { aliasOf }: AddressValues): string {
     const [opening] = scanTemplate(url);
 
     if (opening?.kind !== 'variable') {
         return url;
     }
 
-    const value = tellableValueOf(opening.name, variables) ?? '';
-    const written = url.replace(`{{${opening.name}}}`, () => value);
+    const name = `{{${opening.name}}}`;
+    const written = url.replace(name, () => aliasOf(name));
 
     return SCHEME.test(written) ? written : url;
 }

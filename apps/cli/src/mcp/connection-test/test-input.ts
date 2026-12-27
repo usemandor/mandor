@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { RUN_INPUT } from '../agent-run.js';
+import { toolArguments } from '../input-schema.js';
 
 /** How many saved messages one test sends. */
 const MOST_SENDS = 50;
@@ -23,7 +24,7 @@ const WAIT_FOR = z.strictObject({
 export type WaitFor = z.infer<typeof WAIT_FOR>;
 
 /** What an agent asks a connection test for. */
-export const TEST_INPUT = z.strictObject({
+export const TEST_INPUT = toolArguments({
     id: z.string().describe('The id of a connection, as list_connections gives it.'),
     environment: z
         .string()

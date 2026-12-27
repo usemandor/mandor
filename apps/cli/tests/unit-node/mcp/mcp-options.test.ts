@@ -6,7 +6,13 @@ import { NOTHING } from '../support/mcp-session.js';
 
 describe('the options of mandor mcp', () => {
     it('reads nothing as every origin of this machine, and nothing allowed', () => {
-        expect(mcpOptions([])).toEqual({ repos: [], origin: null, allow: NOTHING, help: false });
+        expect(mcpOptions([])).toEqual({
+            repos: [],
+            origin: null,
+            app: null,
+            allow: NOTHING,
+            help: false,
+        });
     });
 
     it('reads every option, --repo as many times as it is written', () => {
@@ -17,6 +23,7 @@ describe('the options of mandor mcp', () => {
         ).toEqual({
             repos: ['a', 'b'],
             origin: 'Local',
+            app: null,
             allow: { execute: true, secretsEnv: true, scripts: true },
             help: true,
         });

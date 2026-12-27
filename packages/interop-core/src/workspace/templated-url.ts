@@ -28,6 +28,13 @@ export function writtenWith(template: string, write: (name: string) => string): 
         .join('');
 }
 
+/** The name of a template that is one variable and nothing else: its value is what it says. */
+export function singleNameOf(template: string): string | undefined {
+    const [only, ...rest] = scanTemplate(template);
+
+    return rest.length === 0 && only?.kind === 'variable' ? only.name : undefined;
+}
+
 /** The variables a template is written with, once each, in the order they come. */
 export function variableNamesIn(template: string): string[] {
     const names = scanTemplate(template).flatMap((segment) =>

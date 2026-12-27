@@ -2,7 +2,7 @@ import type { CollectionItem, Connection, PlainVariable } from '@mandor/schema';
 
 import { isRecord } from '../ir/is-record.js';
 import { splitUrl } from './split-url.js';
-import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
+import type { WorkspaceData, WorkspaceDoc, WorkspaceFolderNode } from './workspace-data.js';
 
 /** Where a text stands in a workspace: what whoever writes values into it needs to know. */
 type WrittenPlace = {
@@ -19,30 +19,45 @@ export type WriterAt = (place: WrittenPlace) => (text: string) => string;
 
 type Write = (text: string) => string;
 
-/** What no value is written into: words about a thing, scripts and the schemas of a payload. */
-const AS_WRITTEN: ReadonlySet<string> = new Set([
-    'description',
-    'meta',
-    'origin',
-    'schema',
-    'scripts',
-]);
+/** What no value is written into: scripts, the schemas of a payload and what names a thing. */
+const AS_WRITTEN: ReadonlySet<string> = new Set(['meta', 'origin', 'schema', 'scripts']);
 
 const NOWHERE: WrittenPlace = { folders: [], collection: [] };
 
 /**
  * The workspace with every text a send or a connection carries written by `writerAt`: the
- * address, rows, bodies, auth and examples. Docs, descriptions, scripts, schemas, the declared
- * variables and what a request url carries before its path stay as they are.
+ * address, rows, bodies, auth and examples, and the words that say them, its docs and
+ * descriptions. Scripts, schemas, the declared variables and what a request url carries before
+ * its path stay as they are.
  */
 export function workspaceWithValues(data: WorkspaceData, writerAt: WriterAt): WorkspaceData {
+    const words = writerAt(placeOfWords(data.collections));
+
     return {
         ...data,
         valuesWritten: true,
+        ...(data.description === undefined ? {} : { description: words(data.description) }),
+        docs: data.docs.map((doc) => docWithValues(doc, words)),
         ...(data.auth === undefined ? {} : { auth: written(data.auth, writerAt(NOWHERE)) }),
         connections: data.connections.map((each) => connectionWithValues(each, writerAt)),
         collections: data.collections.map((each) => folderWithValues(each, writerAt, [])),
     };
+}
+
+/**
+ * Where the words of the workspace as a whole stand. They belong to no collection, and where one
+ * collection alone leaves they are about its requests: they read its variables.
+ */
+function placeOfWords([only, ...others]: readonly WorkspaceFolderNode[]): WrittenPlace {
+    if (only === undefined || others.length > 0) {
+        return NOWHERE;
+    }
+
+    return { ...NOWHERE, collection: only.settings.variables };
+}
+
+function docWithValues(doc: WorkspaceDoc, write: Write): WorkspaceDoc {
+    return { ...doc, title: write(doc.title), text: write(doc.text), body: write(doc.body) };
 }
 
 function connectionWithValues(connection: Connection, writerAt: WriterAt): Connection {
@@ -62,13 +77,14 @@ function folderWithValues(
         .reverse()
         .map(({ settings }) => settings.variables);
     const write = writerAt({ folders: folders.reverse(), collection: collection ?? [] });
-    const { auth, headers } = folder.settings;
+    const { auth, description, headers } = folder.settings;
 
     return {
         ...folder,
         settings: {
             ...folder.settings,
             headers: written(headers, write),
+            ...(description === undefined ? {} : { description: write(description) }),
             ...(auth === undefined ? {} : { auth: written(auth, write) }),
         },
         folders: folder.folders.map((child) => folderWithValues(child, writerAt, levels)),

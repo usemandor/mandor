@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { listOf, textOf } from '../cli/option-value.js';
 import { usageOf } from '../cli/usage-of.js';
 import { UsageError } from '../cli/usage-error.js';
+import type { AppName } from '../repos/app-names.js';
 
 /** The flags that say what a server of tools reaches and may do, whoever starts it. */
 export const SERVER_OPTIONS = {
@@ -12,6 +13,7 @@ export const SERVER_OPTIONS = {
     'allow-secrets-env': { type: 'boolean' },
     'allow-scripts': { type: 'boolean' },
     permission: { type: 'string', multiple: true },
+    app: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
 } as const;
 
@@ -29,6 +31,7 @@ export type McpAllow = {
 export type McpOptions = {
     repos: string[];
     origin: string | null;
+    app: AppName | null;
     allow: McpAllow;
     help: boolean;
 };
@@ -98,11 +101,20 @@ function allowOf(values: ServerValues): McpAllow {
         : permissionAllow(values.permission, flags);
 }
 
+function appOf(written: string | null): AppName | null {
+    if (written === null || written === 'request' || written === 'realtime') {
+        return written;
+    }
+
+    throw new UsageError(`--app takes request or realtime, not "${written}".`);
+}
+
 /** What the flags of a server ask for, as written. */
 export function serverAskOf(values: ServerValues): McpOptions {
     return {
         repos: listOf(values.repo),
         origin: textOf(values.origin),
+        app: appOf(textOf(values.app)),
         allow: allowOf(values),
         help: values.help === true,
     };

@@ -95,8 +95,8 @@ async function called(context: McpContext, options: ToolOptions, name: string): 
  */
 export async function toolCommand(io: CliIo, args: readonly string[]): Promise<number> {
     const options = toolOptions(args);
-    const { repos, origin, allow, name, help } = options;
-    const context = { io, repos, origin, allow, ended: io.signal };
+    const { repos, origin, app, allow, name, help } = options;
+    const context = { io, repos, origin, app, allow, ended: io.signal };
 
     if (help && name === null && !options.json) {
         io.out.write(TOOL_USAGE);

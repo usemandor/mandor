@@ -140,6 +140,16 @@ export type WrittenKind<T extends { name: string }> = {
 /** What an agent sends for an item: fields its schema checks, and the tags the item wears. */
 type Sent = Record<string, unknown> & { tags?: string[] | undefined };
 
+/** Keys a file keeps beside the fields of its kind: what an API document says of the operation. */
+const DOCUMENT_KEYS = ['operationId', 'summary'] as const;
+
+/** Those keys as sent, for the body of the item: `null` takes one away, unnamed keeps it. */
+function documentKeysOf(sent: Sent): Record<string, unknown> {
+    const named = DOCUMENT_KEYS.filter((key) => sent[key] !== undefined);
+
+    return Object.fromEntries(named.map((key) => [key, sent[key] ?? undefined]));
+}
+
 /** The item what was sent makes over `base`, checked whole as the app checks its files. */
 function itemOf<T extends { name: string }>(
     written: WrittenKind<T>,
@@ -153,7 +163,7 @@ function itemOf<T extends { name: string }>(
         kind: written.kind,
         name: value.name,
         tags: tags ?? base.tags,
-        body: written.bodyOf(value),
+        body: { ...written.bodyOf(value), ...documentKeysOf(fields) },
     };
 }
 

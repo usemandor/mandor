@@ -10,6 +10,7 @@ import {
 import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
+import { toolArguments } from './input-schema.js';
 import { LINES, LINES_OUTLINE } from './line-schema.js';
 import { CONNECTION_SCRIPTS } from './script-schemas.js';
 
@@ -96,13 +97,13 @@ const CONNECTION_FIELDS = {
         ),
 };
 
-export const CREATE_CONNECTION_INPUT = z.strictObject({
+export const CREATE_CONNECTION_INPUT = toolArguments({
     workspace: z.string().describe('The Realtime workspace, by its name or its id.'),
     name: z.string(),
     ...CONNECTION_FIELDS,
 });
 
-export const UPDATE_CONNECTION_INPUT = z.strictObject({
+export const UPDATE_CONNECTION_INPUT = toolArguments({
     id: z.string().describe('The id list_connections gives.'),
     expectedHash: z.string().describe('The hash list_connections or the last write answered.'),
     name: z.string().optional(),

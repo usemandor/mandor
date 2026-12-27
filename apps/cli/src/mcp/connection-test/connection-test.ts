@@ -14,6 +14,9 @@ import { unlessAborted } from './unless-aborted.js';
 /** Why the test stopped listening once the socket was open. */
 type Ended = 'settled' | 'condition' | 'closed' | Full | Cut;
 
+/** How long a server is quiet before a test with nothing to send takes it has had its say. */
+const QUIET_MS = 2_000;
+
 const NOT_SENT: Record<Cut, string> = {
     timeout: 'Not sent: the test ran out of time.',
     cancelled: 'Not sent: the test was cancelled.',
@@ -44,6 +47,33 @@ async function sendAll(
     return { sent, from };
 }
 
+/**
+ * Listens until nothing has arrived or left for `QUIET_MS`, and says whether it went quiet: a
+ * socket that closed or filled up, or a test out of time, did not.
+ */
+async function wentQuiet(socket: Through['socket'], signal: AbortSignal): Promise<boolean> {
+    const quiet = new AbortController();
+    let heard = -1;
+    let timer: NodeJS.Timeout | undefined;
+
+    function never(): boolean {
+        if (socket.frames.length !== heard) {
+            heard = socket.frames.length;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                quiet.abort();
+            }, QUIET_MS);
+        }
+
+        return false;
+    }
+
+    await socket.until(never, AbortSignal.any([signal, quiet.signal]));
+    clearTimeout(timer);
+
+    return quiet.signal.aborted;
+}
+
 /** Sends what was asked and listens until there is nothing left to wait for. */
 async function exchanged(
     state: Session,
@@ -58,14 +88,15 @@ async function exchanged(
     await unlessAborted(events.settled(connectionId), signal);
 
     const { sent, from } = await sendAll(through, planned, signal);
-    // A script that judges what arrives is given one frame when there is nothing to send.
+    // With nothing to send, a script that judges what arrives is given all the server has to say.
     const judges = state.allowed && scriptsOn(target.connection).includes('onMessage');
-    const first = judges && planned.length === 0 ? 0 : from;
+    const alone = judges && planned.length === 0 && waitFor === undefined;
+    const heardOut = alone ? await wentQuiet(socket, signal) : true;
     const met = () =>
         waitFor === undefined
-            ? answered(socket.frames, first)
+            ? answered(socket.frames, from)
             : conditionMet(socket.frames, waitFor);
-    const done = () => met() && !socket.awaiting();
+    const done = () => heardOut && met() && !socket.awaiting();
 
     await socket.until(done, signal);
 
