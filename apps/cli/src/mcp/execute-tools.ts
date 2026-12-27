@@ -11,6 +11,7 @@ import { registerConnectionTestTool } from './connection-test/test-connection-to
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findNode, nodeIdOf, type NodePlace } from './node-place.js';
+import { offers } from './app-tools.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
@@ -144,28 +145,32 @@ async function collection(context: ExecuteContext, input: RunInput, signal: Abor
 export function registerExecuteTools(server: McpServer, served: McpContext): void {
     const context: ExecuteContext = { ...served, tokens: memoryTokenStore() };
 
-    server.registerTool(
-        'send_request',
-        {
-            title: 'Send a request',
-            description:
-                'Sends one request of Request to the url written in it and answers its status, headers, body (cut at 32 KB) and the tests of its scripts. `passed` is true when an answer came and no test failed; `verified` is false when no test checked the request, and then its status, its `graphqlErrors` and its `graphqlUninspected` (a GraphQL answer too large to check for errors) are yours to judge. `contract` holds the whole body to the schema of the example of its status: `matches`, `differs` (each field, what was expected, what came), `undocumented` (no example of that status), `no-schema`, or `unchecked` with why; it changes neither `passed` nor `verified`. "saveExample" keeps the answer as an example of the request: status, content type, headers but those of cookies and sessions, and the whole body with every secret hidden. `savedExample` gives its new `hash` and `contract` of the body as kept (hiding a secret can break it), or why it was not kept: no answer, not text, over 1 MB, or the request changed meanwhile.',
-            inputSchema: SEND_INPUT,
-            annotations: TOOL_HINTS.send,
-        },
-        async (input, ctx) => jsonResult(await sent(context, input, ctx.mcpReq.signal)),
-    );
-    server.registerTool(
-        'run_collection',
-        {
-            title: 'Run a collection',
-            description:
-                'Runs a collection, folder or request of Request in order and answers each request: status, tests, logs and why it failed (`failure`). No bodies: send_request one to read its answer. `passed` is true when no request erred and no test failed; `totals.unverified` counts the requests no test checked, passed or failed (one of them that passed rests on nothing but having been sent), and `strict` fails those that answer 400 or more, with errors of GraphQL or with a GraphQL answer too large to check for errors (`graphql-unread`). Each request tells `contract` as send_request does and `totals.differs` counts the ones that differ; `strict` fails those too (`contract`), tests or not.',
-            inputSchema: RUN_INPUT,
-            annotations: TOOL_HINTS.send,
-        },
-        async (input, ctx) => jsonResult(await collection(context, input, ctx.mcpReq.signal)),
-    );
+    if (offers(served, 'request')) {
+        server.registerTool(
+            'send_request',
+            {
+                title: 'Send a request',
+                description:
+                    'Sends one request of Request to the url written in it and answers its status, headers, body (cut at 32 KB) and the tests of its scripts. `passed` is true when an answer came and no test failed; `verified` is false when no test checked the request, and then its status, its `graphqlErrors` and its `graphqlUninspected` (a GraphQL answer too large to check for errors) are yours to judge. `contract` holds the whole body to the schema of the example of its status: `matches`, `differs` (each field, what was expected, what came), `undocumented` (no example of that status), `no-schema`, or `unchecked` with why; it changes neither `passed` nor `verified`. "saveExample" keeps the answer as an example of the request: status, content type, headers but those of cookies and sessions, and the whole body with every secret hidden. `savedExample` gives its new `hash` and `contract` of the body as kept (hiding a secret can break it), or why it was not kept: no answer, not text, over 1 MB, or the request changed meanwhile.',
+                inputSchema: SEND_INPUT,
+                annotations: TOOL_HINTS.send,
+            },
+            async (input, ctx) => jsonResult(await sent(context, input, ctx.mcpReq.signal)),
+        );
+        server.registerTool(
+            'run_collection',
+            {
+                title: 'Run a collection',
+                description:
+                    'Runs a collection, folder or request of Request in order and answers each request: status, tests, logs and why it failed (`failure`). No bodies: send_request one to read its answer. `passed` is true when no request erred and no test failed; `totals.unverified` counts the requests no test checked, passed or failed (one of them that passed rests on nothing but having been sent), and `strict` fails those that answer 400 or more, with errors of GraphQL or with a GraphQL answer too large to check for errors (`graphql-unread`). Each request tells `contract` as send_request does and `totals.differs` counts the ones that differ; `strict` fails those too (`contract`), tests or not.',
+                inputSchema: RUN_INPUT,
+                annotations: TOOL_HINTS.send,
+            },
+            async (input, ctx) => jsonResult(await collection(context, input, ctx.mcpReq.signal)),
+        );
+    }
 
-    registerConnectionTestTool(server, context);
+    if (offers(served, 'realtime')) {
+        registerConnectionTestTool(server, context);
+    }
 }

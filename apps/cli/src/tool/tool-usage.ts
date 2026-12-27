@@ -20,6 +20,7 @@ Options:
                         repeatable. Nothing is committed there
   --permission <value>  write (the default), send, test (send, with scripts) or test-secrets
                         (test, with secrets from MANDOR_VAR_*); written without any --allow-*
+  --app <name>          request or realtime: only the tools of that app and the shared ones
   --allow-execute       Run the tools that send: send_request, run_collection, test_connection
   --allow-secrets-env   Read MANDOR_VAR_* when sending, secrets included; needs --allow-execute
   --allow-scripts       Run the scripts of what is sent; needs --allow-execute

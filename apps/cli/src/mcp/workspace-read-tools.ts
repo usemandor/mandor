@@ -27,6 +27,7 @@ import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { nodeIdOf } from './node-place.js';
 import { findWorkspace } from './served-workspace.js';
+import { offers } from './app-tools.js';
 import { jsonResult } from './tool-result.js';
 import { assertApp } from './workspace-app.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -170,17 +171,19 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         ({ workspace }) => environments(context, workspace),
     );
 
-    server.registerTool(
-        'list_connections',
-        {
-            title: 'List connections',
-            description:
-                'The connections of a Realtime workspace, each with its id and the hash update_connection and delete_items ask for.',
-            inputSchema: IN_WORKSPACE,
-            annotations: TOOL_HINTS.read,
-        },
-        ({ workspace }) => connections(context, workspace),
-    );
+    if (offers(context, 'realtime')) {
+        server.registerTool(
+            'list_connections',
+            {
+                title: 'List connections',
+                description:
+                    'The connections of a Realtime workspace, each with its id and the hash update_connection and delete_items ask for.',
+                inputSchema: IN_WORKSPACE,
+                annotations: TOOL_HINTS.read,
+            },
+            ({ workspace }) => connections(context, workspace),
+        );
+    }
 
     server.registerTool(
         'list_docs',

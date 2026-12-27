@@ -21,6 +21,7 @@ function context(fields: Partial<Omit<McpContext, 'io'>> = {}): McpContext {
         io: testIo(['mcp'], { appData: fixture.appData }).io,
         repos: [],
         origin: null,
+        app: null,
         allow: NOTHING,
         ended: new AbortController().signal,
         ...fields,

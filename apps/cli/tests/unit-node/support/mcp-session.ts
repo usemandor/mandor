@@ -38,6 +38,8 @@ type SessionAsk = {
     env?: Record<string, string>;
     /** Whether the program was installed again since the server started. */
     updated?: () => boolean;
+    /** The only app whose tools are offered; null offers both. */
+    app?: 'request' | 'realtime' | null;
 };
 
 /** Serves the origins remembered under `appData`, or the folders in `repos`, to one client. */
@@ -55,6 +57,7 @@ export async function startMcpSession(
     const test = testIo(['mcp'], { appData, env, updated });
     const server = mandorMcpServer({
         io: test.io,
+        app,
         repos,
         origin,
         allow: { ...NOTHING, ...allow },
