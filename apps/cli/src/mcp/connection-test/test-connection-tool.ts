@@ -25,6 +25,8 @@ const DESCRIPTION = [
     `a frame is cut at ${String(SHOWN_FRAME_BYTES / 1024)} KB).`,
     'To read what a server says on its own, or a subscription, give "waitFor".',
     'A message with a schema answers `contract`: whether what left meets it.',
+    'A saved message with `direction: "incoming"` is one the server sends: it is sent all the',
+    'same when "send" names it, as the app does, so name it only to send it on purpose.',
 ].join(' ');
 
 /** The tool that dials: registered beside those that send, under the same permission. */
