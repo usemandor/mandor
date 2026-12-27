@@ -176,9 +176,12 @@ module.exports = {
         ),
         never(
             'the-cli-loads-only-pure-packages',
-            'The CLI is node on a machine with no Electron and no window: it loads only the pure core.',
+            'The CLI is node on a machine with no Electron and no window: it loads only the pure core, and the sentences of an export, which are data and load no code.',
             '^apps/cli/',
-            `^packages/(?!(${CLASSES.pure.join('|')})/)`,
+            {
+                path: `^packages/(?!(${CLASSES.pure.join('|')})/)`,
+                pathNot: '^packages/i18n/src/lang/en/export[.]json$',
+            },
         ),
         never(
             'mcp-sdk-lives-in-the-cli',
