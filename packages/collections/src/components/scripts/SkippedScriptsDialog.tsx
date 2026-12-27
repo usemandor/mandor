@@ -190,7 +190,7 @@ function ApproveSkipped({
     const { event, level, source } = script;
 
     return (
-        <div className="flex gap-gap-control" data-part="skipped-actions">
+        <div className="flex items-center gap-gap-control" data-part="skipped-actions">
             <Button
                 data-part="script-approve"
                 onClick={() => {

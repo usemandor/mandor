@@ -18,7 +18,7 @@ type ScriptTrustBandProps = {
 type BandProps = Pick<ScriptTrustBandProps, 'onApprove' | 'source' | 'workspaceId'>;
 
 const BAND = cn(
-    'flex h-section shrink-0 items-center gap-gap-control',
+    '@container flex h-section shrink-0 items-center gap-gap-control',
     'rounded-md px-pad-control',
     'bg-surface-warning-tint text-text-primary',
     'text-xs',
@@ -60,7 +60,10 @@ function UnapprovedBand({ onApprove, source, workspaceId }: BandProps) {
             </span>
             <span className="min-w-0 truncate">{labels('scriptUnapproved')}</span>
             <HiddenCount source={source} />
-            <div className="ms-auto flex shrink-0 gap-gap-control" data-part="script-trust-actions">
+            <div
+                className="ms-auto flex shrink-0 items-center gap-gap-control"
+                data-part="script-trust-actions"
+            >
                 <TrustWorkspaceButton workspaceId={workspaceId} />
                 <Button
                     data-part="script-approve"

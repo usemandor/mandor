@@ -335,7 +335,7 @@
     "scriptHidden_other": "{{count, number}} caracteres ocultos",
     "scriptTooLarge": "Sobre el tope: no corre",
     "scriptTrust": "Confiar en este workspace",
-    "scriptTrustHelp": "Todos sus scripts corren en esta máquina sin pedir aprobación, también los que lleguen después. Se quita en Configuración → Scripts.",
+    "scriptTrustHelp": "Confiar en este workspace: todos sus scripts corren en esta máquina sin pedir aprobación, también los que lleguen después. Se quita en Configuración → Scripts.",
     "scriptUnapproved": "No corre hasta que lo apruebes",
     "searchEmpty": "Sin coincidencias.",
     "searchHeading": "Buscar",
