@@ -107,4 +107,19 @@ describe('a value made anew on every send', () => {
         expect(writer.generated()).toEqual(['$randomInt', '$timestamp', '$uuid']);
         expect(writer.unwritten()).toEqual(['gone']);
     });
+
+    it('tells which level gives a name its value, as written, and nothing of a secret', () => {
+        const writer = valueWriter({
+            environments: ENVIRONMENTS,
+            environmentId: 'prod',
+            globals: [],
+        });
+        const find = writer.lookupAt(WHOLE);
+
+        expect(find('authorization')).toMatchObject({
+            level: 'environment',
+            value: 'Bearer {{token}}',
+        });
+        expect(find('token')).toBeUndefined();
+    });
 });

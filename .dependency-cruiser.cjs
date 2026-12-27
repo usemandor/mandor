@@ -106,9 +106,15 @@ module.exports = {
         ),
         never(
             'interop-imports-only-schema-and-itself',
-            'interop builds the pipeline: core and schema, nothing else. Its conformance tests read what it writes with validate.',
+            'interop builds the pipeline: core and schema, nothing else, and core the variables of vars, so a document says the address a send resolves. Its conformance tests read what it writes with validate.',
             '^packages/(interop-[^/]+)/(?!tests/conformance/)',
-            '^packages/(?!$1/|schema/|interop-core/)',
+            '^packages/(?!$1/|schema/|interop-core/|vars/)',
+        ),
+        never(
+            'formats-take-variables-from-core',
+            'a format writes what interop-core worked out: only core resolves variables.',
+            '^packages/interop-formats/(?!tests/)',
+            '^packages/vars/',
         ),
         never(
             'codicons-only-in-icons',

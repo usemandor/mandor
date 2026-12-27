@@ -1,10 +1,12 @@
-import { type Environment, scanTemplate, type Variable } from '@mandor/schema';
+import type { Environment, Variable } from '@mandor/schema';
 
 import { firstNameThat } from '../import/named-apart.js';
 import type { InteropServer } from '../ir/interop-document.js';
 import { urlProtocolOf } from '../ir/url-protocol.js';
+import { addressRows, type AddressValues, addressValuesOf } from './address-values.js';
 import type { PlacedRequest } from './requests-of-workspace.js';
-import { tellableValueOf, templatedUrlOf, variableNamesIn, writtenWith } from './templated-url.js';
+import { splitUrl } from './split-url.js';
+import { templatedUrlOf, variableNamesIn, writtenWith } from './templated-url.js';
 
 /** Where the values of the variables of a head come from, besides the environment asked. */
 export type HeadSources = {
@@ -14,8 +16,6 @@ export type HeadSources = {
     /** The urls say the values where there are some, in place of naming the variables. */
     filled?: boolean | undefined;
 };
-
-type ValueOf = (name: string) => string | undefined;
 
 /** An address with no scheme of its own, as a sender reads it: `http://` goes in front. */
 const UNSCHEMED = /^[^:/]/u;
@@ -32,29 +32,20 @@ export function serversOfHead(head: string, sources: HeadSources): InteropServer
         return [serverOf(withScheme(head, head), undefined)];
     }
 
-    const perEnvironment = environmentServersOf(head, names, sources);
+    const perEnvironment = environmentServersOf(head, sources);
 
     return perEnvironment.length > 0
         ? perEnvironment
-        : [serverOf(addressOf(head, valueIn(sources), sources.filled), undefined, names[0])];
+        : [serverOf(addressOf(head, valuesIn(sources), sources.filled), undefined, names[0])];
 }
 
-function environmentServersOf(
-    head: string,
-    names: readonly string[],
-    sources: HeadSources,
-): InteropServer[] {
-    const folders = sources.levels.slice(0, -1).flatMap((level) => level.settings.variables);
+function environmentServersOf(head: string, sources: HeadSources): InteropServer[] {
     const taken = new Set<string>();
 
     return sources.environments.flatMap((environment) => {
-        const resolves = names.some(
-            (name) =>
-                !folders.some((each) => each.enabled && each.name === name) &&
-                (tellableValueOf(name, environment.variables) ?? '') !== '',
-        );
+        const values = valuesIn(sources, environment);
 
-        if (!resolves) {
+        if (!values.saidByEnvironment(head)) {
             return [];
         }
 
@@ -62,45 +53,51 @@ function environmentServersOf(
 
         taken.add(name);
 
-        const address = addressOf(head, valueIn(sources, environment), sources.filled);
-
-        return [serverOf(address, name)];
+        return [serverOf(addressOf(head, values, sources.filled), name)];
     });
 }
 
-/** Where a variable takes its value: folders, environment, collection and workspace, closest first. */
-function valueIn(sources: HeadSources, environment?: Environment): ValueOf {
-    const { levels, globals } = sources;
-    const layers: (readonly Variable[])[] = [
-        ...levels.slice(0, -1).map((level) => level.settings.variables),
-        environment?.variables ?? [],
-        levels.at(-1)?.settings.variables ?? [],
+/** The values a head is written with: folders, environment, collection and workspace, closest first. */
+function valuesIn(
+    { environments, globals, levels }: HeadSources,
+    environment?: Environment,
+): AddressValues {
+    return addressValuesOf({
+        environments,
+        environmentId: environment?.id ?? null,
         globals,
-    ];
+        folders: levels.slice(0, -1).map((level) => level.settings.variables),
+        collection: levels.at(-1)?.settings.variables ?? [],
+    });
+}
 
-    return (name) => {
-        const layer = layers.find((each) => each.some((row) => row.enabled && row.name === name));
+/**
+ * Whether an environment says some address of the requests, as the servers of a document take
+ * it: one that does is a server. `baseUrl` when no request is written with a variable.
+ */
+export function environmentSaysAddressOf(
+    workspace: Pick<HeadSources, 'environments' | 'globals'>,
+    requests: readonly PlacedRequest[],
+): (environment: Environment) => boolean {
+    const written = requests
+        .map(({ url, levels }) => ({ head: splitUrl(url).head, levels }))
+        .filter(({ head }) => variableNamesIn(head).length > 0);
+    const asked = written.length > 0 ? written : [{ head: '{{baseUrl}}', levels: [] }];
 
-        return layer === undefined ? undefined : tellableValueOf(name, layer);
-    };
+    return (environment) =>
+        asked.some(({ head, levels }) =>
+            valuesIn({ ...workspace, levels }, environment).saidByEnvironment(head),
+        );
 }
 
 type Address = { url: string; variables: InteropServer['variables']; filled: string };
 
 /** The head as a document writes it, with what it stands for once the variables are filled. */
-function addressOf(head: string, valueOf: ValueOf, fill = false): Address {
-    const single = singleNameOf(head);
-    const value = single === undefined ? undefined : valueOf(single);
-    const template = value === undefined || value === '' ? head : value;
-    const written = fill ? filledWhereKnown(template, valueOf) : template;
-    const rows = variableNamesIn(written).map((name) => ({
-        name,
-        value: valueOf(name) ?? '',
-        enabled: true,
-        secret: false,
-    }));
-    const { url, variables } = templatedUrlOf(written, rows);
-    const filled = filledOf(template, valueOf);
+function addressOf(head: string, values: AddressValues, fill = false): Address {
+    const template = values.aliasOf(head);
+    const written = fill ? filledWhereKnown(template, values) : template;
+    const { url, variables } = templatedUrlOf(written, addressRows(written, values));
+    const filled = filledOf(template, values);
 
     return template === head
         ? { ...withScheme(url, filled), variables }
@@ -114,18 +111,11 @@ function withScheme(url: string, filled: string): Address {
     return { url: `${scheme}${url}`, variables: {}, filled: `${scheme}${filled}` };
 }
 
-/** The name of a head that is one variable and nothing else: its value is the address. */
-function singleNameOf(head: string): string | undefined {
-    const [only, ...rest] = scanTemplate(head);
-
-    return rest.length === 0 && only?.kind === 'variable' ? only.name : undefined;
-}
-
-function filledOf(template: string, valueOf: ValueOf): string {
+function filledOf(template: string, { valueOf }: AddressValues): string {
     return writtenWith(template, (name) => valueOf(name) ?? '');
 }
 
-function filledWhereKnown(template: string, valueOf: ValueOf): string {
+function filledWhereKnown(template: string, { valueOf }: AddressValues): string {
     return writtenWith(template, (name) => {
         const value = valueOf(name) ?? '';
 

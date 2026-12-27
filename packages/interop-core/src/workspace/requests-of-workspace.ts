@@ -1,8 +1,6 @@
 import { type CollectionItem, isSentOverHttp } from '@mandor/schema';
 import { z } from 'zod';
 
-import { splitUrl } from './split-url.js';
-import { variableNamesIn } from './templated-url.js';
 import { sentBodyOf } from './unkept-of-item.js';
 import { walkedFolders, type WalkedLevel } from './walked-folders.js';
 import type { WorkspaceData } from './workspace-data.js';
@@ -37,11 +35,4 @@ export function requestsOfWorkspace(workspace: WorkspaceData): PlacedRequest[] {
             .filter(({ item }) => isSentOverHttp(item.kind))
             .map(({ item, levels }) => placedRequestOf(item, levels));
     });
-}
-
-/** The names of the variables that stand before the path of some request. */
-export function serverVariableNamesOf(workspace: WorkspaceData): string[] {
-    const heads = requestsOfWorkspace(workspace).map(({ url }) => splitUrl(url).head);
-
-    return variableNamesIn(heads.join(' '));
 }
