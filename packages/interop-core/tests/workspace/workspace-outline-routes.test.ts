@@ -68,8 +68,10 @@ describe('the requests of a document that has one operation for each route', () 
             ['arriba', 'routeNotWritten'],
             ['otro', undefined],
             ['raro', 'routeNotWritten'],
-            ['Otra', undefined],
-            ['mismo', undefined],
+            // One document holds every collection: the route is taken by the one before, and
+            // nothing under this one is written.
+            ['Otra', ''],
+            ['mismo', 'routeNotWritten'],
         ]);
     });
 

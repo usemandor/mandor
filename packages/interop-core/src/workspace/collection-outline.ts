@@ -11,12 +11,11 @@ import { itemKindOf, type OutlineLoss, type UnwrittenKinds } from './outline-kin
 import { barredFor, nodeOf, type OutlineNode } from './outline-node.js';
 import { itemNoteOf } from './unkept-of-item.js';
 import { collectionNoteOf, levelNoteOf, type UnkeptLevels } from './unkept-parts.js';
-import { leftOutRoutes } from './unkept-routes.js';
 import type { WorkspaceFolderNode } from './workspace-data.js';
 
 /**
  * What the format says of the nodes: which it leaves out, and what it loses of each level. `left`
- * is, for the collection being walked, the requests it leaves out because of their route.
+ * holds the requests it leaves out because of their route.
  */
 export type OutlineRules = {
     unwritten: UnwrittenKinds;
@@ -92,7 +91,6 @@ export function collectionNode(
     rules: OutlineRules,
 ): OutlineNode {
     const id = collectionId(index);
-    const left = leftOutRoutes(rules.unkept.request?.routes, id, source);
 
     return nodeOf(
         {
@@ -101,7 +99,7 @@ export function collectionNode(
             label: source.name,
             ...collectionNoteOf(source, rules.unkept),
         },
-        childrenOf(id, source, { ...rules, left }),
+        childrenOf(id, source, rules),
         rules.unwritten,
     );
 }

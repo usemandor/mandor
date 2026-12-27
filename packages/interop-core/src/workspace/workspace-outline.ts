@@ -14,6 +14,7 @@ import {
 import { requestsOfWorkspace } from './requests-of-workspace.js';
 import { environmentServerNoteOf } from './server-notes.js';
 import { environmentSaysAddressOf } from './servers-of-head.js';
+import { leftOutRoutes } from './unkept-routes.js';
 import {
     connectionNoteOf,
     hasSettings,
@@ -104,7 +105,7 @@ function environmentNode(
     return barredFor(node, server.reason);
 }
 
-const NOTHING_LEFT: ReadonlyMap<string, OutlineLoss> = new Map();
+const NOTHING: ReadonlyMap<string, OutlineLoss> = new Map();
 
 function workspaceNodes(
     data: WorkspaceData,
@@ -112,9 +113,10 @@ function workspaceNodes(
     unkept: UnkeptLevels,
 ): OutlineNode[] {
     const saysAddress = environmentSaysAddressOf(data, requestsOfWorkspace(data));
+    const left = leftOutRoutes(unkept.request?.routes, data.collections);
 
     return [
-        ...settingsNodes(data, { unwritten, unkept, left: NOTHING_LEFT }),
+        ...settingsNodes(data, { unwritten, unkept, left: NOTHING }),
         ...data.connections.map((connection) =>
             nodeOf(
                 {
@@ -131,7 +133,7 @@ function workspaceNodes(
             environmentNode(environment, unwritten, unkept, saysAddress(environment)),
         ),
         ...data.collections.map((collection, index) =>
-            collectionNode(collection, index, { unwritten, unkept, left: NOTHING_LEFT }),
+            collectionNode(collection, index, { unwritten, unkept, left }),
         ),
         ...data.docs.map((doc) =>
             nodeOf(

@@ -1,7 +1,7 @@
 import { isSentOverHttp, type CollectionItem } from '@mandor/schema';
 import { z } from 'zod';
 
-import { folderId, itemId } from './outline-ids.js';
+import { collectionId, folderId, itemId } from './outline-ids.js';
 import type { OutlineLoss } from './outline-kind.js';
 import { splitUrl } from './split-url.js';
 import { sentBodyOf } from './unkept-of-item.js';
@@ -36,16 +36,29 @@ function routeOf(item: CollectionItem): { method: string; key: string } {
     return { method: method.toLowerCase(), key: `${method.toLowerCase()} ${splitUrl(url).path}` };
 }
 
+/** The requests of one collection as its operations are written: its folders first. */
+function collectionEntries(collection: WorkspaceFolderNode, index: number): Entry[] {
+    const holder = collectionId(index);
+
+    return [...folderEntries(holder, collection), ...itemEntries(holder, collection)];
+}
+
+/** The requests of every collection that travel a route, in the order they are written. */
+function routedEntries(collections: readonly WorkspaceFolderNode[]): Entry[] {
+    return collections
+        .flatMap(collectionEntries)
+        .filter((entry) => isSentOverHttp(entry.item.kind));
+}
+
 /**
- * The requests of a collection its document leaves out, by the id of their node, each with the
- * loss that says why: the ones that name a method the document has no operation for, and the
- * ones that repeat the method and address of another written before them. The folders come
- * first, as the operations are written, and the requests at the top of the collection last.
+ * The requests the document leaves out, by the id of their node, each with the loss that says
+ * why: the ones that name a method the document has no operation for, and the ones that repeat
+ * the method and address of another written before them, in any collection: one document holds
+ * them all.
  */
 export function leftOutRoutes(
     rule: RoutesRule | undefined,
-    holder: string,
-    collection: WorkspaceFolderNode,
+    collections: readonly WorkspaceFolderNode[],
 ): ReadonlyMap<string, OutlineLoss> {
     const left = new Map<string, OutlineLoss>();
 
@@ -54,9 +67,8 @@ export function leftOutRoutes(
     }
 
     const taken = new Set<string>();
-    const entries = [...folderEntries(holder, collection), ...itemEntries(holder, collection)];
 
-    for (const { id, item } of entries.filter((entry) => isSentOverHttp(entry.item.kind))) {
+    for (const { id, item } of routedEntries(collections)) {
         const { method, key } = routeOf(item);
 
         if (!rule.methods.includes(method) || taken.has(key)) {
