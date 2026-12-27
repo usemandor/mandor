@@ -4,6 +4,7 @@ import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
 import { securityOfDocument } from './document-security.js';
 import { serversOfDocument } from './document-servers.js';
+import { schemaComponents } from './schema-components.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
 const DOCUMENT_VERSION = '1.0.0';
@@ -23,11 +24,16 @@ const NEWEST_VERSION = '3.2.0';
  */
 export function irToDocument(ir: InteropDocument): Record<string, unknown> {
     const security = securityOfDocument(ir);
-    const components =
-        security.securitySchemes === undefined ? {} : { securitySchemes: security.securitySchemes };
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);
-    const paths = pathsOfDocument(ir);
+    const hoist = schemaComponents();
+    const paths = pathsOfDocument(ir, hoist.hoisted);
+    const components = {
+        ...emptyAside(hoist.components(), 'schemas'),
+        ...(security.securitySchemes !== undefined && {
+            securitySchemes: security.securitySchemes,
+        }),
+    };
 
     return {
         openapi: versionOf(paths),

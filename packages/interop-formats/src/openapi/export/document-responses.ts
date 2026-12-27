@@ -1,6 +1,7 @@
 import { type InteropResponseExample, parsedSchema } from '@mandor/interop-core';
 
 import { exampleValue } from './example-value.js';
+import { asWritten, type Hoisted } from './schema-components.js';
 import { phraseOfStatus } from './status-phrases.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
@@ -29,6 +30,7 @@ function groupedBy(
  */
 export function responsesOf(
     responses: readonly InteropResponseExample[],
+    hoisted: Hoisted = asWritten,
 ): Record<string, unknown> | undefined {
     const byKey = groupedBy(responses, (response) => responseKeyOf(response.status));
 
@@ -39,7 +41,7 @@ export function responsesOf(
     return Object.fromEntries(
         [...byKey].map(([key, group]) => [
             key,
-            { description: descriptionOf(key, group), content: contentOf(key, group) },
+            { description: descriptionOf(key, group), content: contentOf(key, group, hoisted) },
         ]),
     );
 }
@@ -72,11 +74,15 @@ function isUnsaid(status: string): boolean {
     return status === '' || status === UNSAID_KEY;
 }
 
-function contentOf(key: string, group: readonly InteropResponseExample[]): Record<string, unknown> {
+function contentOf(
+    key: string,
+    group: readonly InteropResponseExample[],
+    hoisted: Hoisted,
+): Record<string, unknown> {
     return Object.fromEntries(
         [...groupedBy(group, (response) => response.contentType)].map(([contentType, media]) => [
             contentType,
-            mediaTypeOf(key, media, contentType),
+            mediaTypeOf({ key, contentType, hoisted }, media),
         ]),
     );
 }
@@ -86,11 +92,14 @@ function contentOf(key: string, group: readonly InteropResponseExample[]): Recor
  * none can be read, the one they share, and any of them when the examples answer to different
  * shapes — the params they send tell them apart, and a document has one schema per media type.
  */
-function schemaOf(media: readonly InteropResponseExample[]): Record<string, unknown> {
+function schemaOf(
+    media: readonly InteropResponseExample[],
+    hoisted: Hoisted,
+): Record<string, unknown> {
     const parsed = media.flatMap((response) => {
         const schema = parsedSchema(response.schema);
 
-        return schema === undefined ? [] : [schema];
+        return schema === undefined ? [] : [hoisted(schema)];
     });
     const distinct = [...new Map(parsed.map((schema) => [JSON.stringify(schema), schema]))];
 
@@ -136,13 +145,15 @@ function freeLabel(label: string, taken: ReadonlyMap<string, unknown>): string {
     return free;
 }
 
+/** Where a media type stands: the key of its response, its type and where schemas go. */
+type MediaKind = { key: string; contentType: string; hoisted: Hoisted };
+
 /** One media type of a response: the answer the status names alone as its example, the named ones as a map. */
 function mediaTypeOf(
-    key: string,
+    { key, contentType, hoisted }: MediaKind,
     media: readonly InteropResponseExample[],
-    contentType: string,
 ): Record<string, unknown> {
-    const schema = schemaOf(media);
+    const schema = schemaOf(media, hoisted);
     const lone = media.length === 1 ? media[0] : undefined;
 
     if (lone !== undefined && isBare(lone, key)) {

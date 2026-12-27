@@ -13,6 +13,7 @@ import { HTTP_METHODS } from '../http-methods.js';
 import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
 import { exampleValue, typedExample } from './example-value.js';
+import { asWritten, type Hoisted } from './schema-components.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the
@@ -20,7 +21,10 @@ import { exampleValue, typedExample } from './example-value.js';
  * the document cannot name — a method it does not list, a pair already taken — does not come
  * out: the outline of the export says so, by the same two tests.
  */
-export function pathsOfDocument(ir: InteropDocument): Record<string, Record<string, unknown>> {
+export function pathsOfDocument(
+    ir: InteropDocument,
+    hoisted: Hoisted = asWritten,
+): Record<string, Record<string, unknown>> {
     const paths: Record<string, Record<string, unknown>> = {};
     const taken = new Map<string, Set<string>>();
     const named = new Set<unknown>();
@@ -44,7 +48,7 @@ export function pathsOfDocument(ir: InteropDocument): Record<string, Record<stri
 
         const item = (paths[http.path] ??= itemOf(ir, http.path));
 
-        item[method] = namedOnce(operationOf(operation, http), named);
+        item[method] = namedOnce(operationOf(operation, http, hoisted), named);
     }
 
     return paths;
@@ -74,16 +78,21 @@ function itemOf(ir: InteropDocument, path: string): Record<string, unknown> {
 function operationOf(
     operation: InteropOperation,
     http: InteropHttpOperation,
+    hoisted: Hoisted,
 ): Record<string, unknown> {
-    const responses = responsesOf(http.responses);
+    const responses = responsesOf(http.responses, hoisted);
 
     return {
         ...operation.extras,
         ...(http.summary === undefined ? {} : { summary: http.summary }),
         ...(http.description === undefined ? {} : { description: http.description }),
         ...(http.tags.length === 0 ? {} : { tags: [...http.tags] }),
-        ...(http.parameters.length === 0 ? {} : { parameters: http.parameters.map(parameterOf) }),
-        ...(http.requestBody === undefined ? {} : { requestBody: requestBodyOf(http.requestBody) }),
+        ...(http.parameters.length === 0
+            ? {}
+            : { parameters: http.parameters.map((each) => parameterOf(each, hoisted)) }),
+        ...(http.requestBody === undefined
+            ? {}
+            : { requestBody: requestBodyOf(http.requestBody, hoisted) }),
         ...(responses === undefined ? {} : { responses }),
         ...(http.security === null
             ? {}
@@ -99,7 +108,7 @@ const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: strin
 };
 
 /** The parameter as the document writes it: required when it says so, the example when the read would not find it again. */
-function parameterOf(parameter: InteropParameter): Record<string, unknown> {
+function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<string, unknown> {
     const schema = parsedSchema(parameter.schema);
     const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
     const example =
@@ -110,7 +119,7 @@ function parameterOf(parameter: InteropParameter): Record<string, unknown> {
         in: parameter.in,
         ...(parameter.required ? { required: true } : {}),
         ...(parameter.description === undefined ? {} : { description: parameter.description }),
-        schema: schema ?? {},
+        schema: schema === undefined ? {} : hoisted(schema),
         ...(example === undefined ? {} : { example }),
     };
 }
@@ -123,11 +132,13 @@ function carriesDefault(schema: Record<string, unknown> | undefined): boolean {
 }
 
 /** The body as the content of one media type: the schema it promises, and the example it sends. */
-function requestBodyOf(body: InteropRequestBody): Record<string, unknown> {
+function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<string, unknown> {
+    const schema = parsedSchema(body.schema);
+
     return {
         content: {
             [body.contentType]: bodyMediaTypeOf(
-                parsedSchema(body.schema),
+                schema === undefined ? undefined : hoisted(schema),
                 body.value,
                 body.contentType,
             ),

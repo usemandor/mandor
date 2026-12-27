@@ -16,16 +16,22 @@ type MediaEntry = [contentType: string, media: unknown];
 export function responsesOf(
     operation: Record<string, unknown>,
     document: Record<string, unknown>,
+    named: (key: string, contentType: string) => string | undefined = () => undefined,
 ): InteropResponseExample[] {
     return Object.entries(recordAt(operation, 'responses')).flatMap(([key, response]) => {
         const content = Object.entries(recordAt(asRecord(response), 'content'));
+        const textOf: SchemaText = (contentType, media) =>
+            named(key, contentType) ?? schemaTextOf(media);
         const shown = content.flatMap(([contentType, media]) =>
-            shownOf(key, contentType, asRecord(media)),
+            shownOf(key, contentType, asRecord(media), textOf),
         );
 
-        return shown.length > 0 ? shown : madeUpOf(key, content, document);
+        return shown.length > 0 ? shown : madeUpOf(key, content, { document, textOf });
     });
 }
+
+/** The schema of a media type as the text its examples keep. */
+type SchemaText = (contentType: string, media: Record<string, unknown>) => string | undefined;
 
 /** `default` is the key of what answers no status of its own. */
 function statusOf(key: string): string {
@@ -40,8 +46,9 @@ function shownOf(
     key: string,
     contentType: string,
     media: Record<string, unknown>,
+    textOf: SchemaText,
 ): InteropResponseExample[] {
-    const schema = schemaTextOf(media);
+    const schema = textOf(contentType, media);
 
     return examplesOf(media).map(({ name, value }) => ({
         name: name ?? key,
@@ -64,11 +71,11 @@ function examplesOf(media: Record<string, unknown>): { name?: string; value: unk
 function madeUpOf(
     key: string,
     content: readonly MediaEntry[],
-    document: Record<string, unknown>,
+    { document, textOf }: { document: Record<string, unknown>; textOf: SchemaText },
 ): InteropResponseExample[] {
     for (const [contentType, media] of content) {
         const schema = asRecord(media)['schema'];
-        const text = schemaTextOf(asRecord(media));
+        const text = textOf(contentType, asRecord(media));
 
         if (isRecord(schema) && text !== undefined) {
             const body = exampleText(sampleOf(schema, document));
