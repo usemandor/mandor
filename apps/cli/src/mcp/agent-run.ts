@@ -3,6 +3,7 @@ import {
     type CollectionRunDeps,
     type RequestAnswer,
     runCollection,
+    type SendObserver,
     type TagFilter,
     type TokenStore,
 } from '@mandor/runner';
@@ -48,6 +49,9 @@ export type RunInput = z.infer<typeof RUN_INPUT>;
  */
 export type Keep = (answer: RequestAnswer) => void;
 
+/** Who is told as a run goes: of each request, and of what each send really put on the wire. */
+export type Watching = { tell?: TellRun | undefined; watch?: SendObserver | undefined };
+
 /**
  * The server as its sends see it: beside what it was started with, the tokens of OAuth2 it holds
  * for as long as it serves, so the calls of one agent ask the endpoint once and not each time.
@@ -59,7 +63,7 @@ export function executeDeps(
     context: ExecuteContext,
     host: HostHint,
     keep: Keep,
-    tell?: TellRun,
+    { tell, watch }: Watching = {},
 ): CollectionRunDeps {
     const allowed = context.allow.scripts;
     const deps = runDeps(context.io, {
@@ -77,6 +81,7 @@ export function executeDeps(
 
     return {
         ...deps,
+        afterSend: watch,
         oauth: { store: context.tokens },
         scripts: { ...deps.scripts, approvals: { isApproved: () => Promise.resolve(allowed) } },
     };
@@ -94,7 +99,7 @@ function tagsOf({ tags = [], excludeTags = [] }: RunInput): TagFilter | undefine
  */
 export async function agentRun(
     context: ExecuteContext,
-    { place, input, tell }: { place: NodePlace; input: RunInput; tell?: TellRun | undefined },
+    { place, input, ...watching }: { place: NodePlace; input: RunInput } & Watching,
     keep: Keep,
     signal: AbortSignal,
 ): Promise<CollectionRun> {
@@ -104,7 +109,7 @@ export async function agentRun(
     const env = context.allow.secretsEnv ? context.io.env : {};
     const values = await runValues({ found, environment, vars: [], env, agent: input.variables });
     const result = await runCollection(
-        executeDeps(context, hostHint(resolved, TOOL_WORDS), keep, tell),
+        executeDeps(context, hostHint(resolved, TOOL_WORDS), keep, watching),
         {
             root: found.repo.root,
             repo: found.repo.id,
