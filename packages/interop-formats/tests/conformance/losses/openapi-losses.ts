@@ -31,8 +31,8 @@ const EXAMPLE_DETAILS = ['cookies', 'request'] as const;
  * What OpenAPI does not keep of the sample of Request, field family by field family: each is a
  * difference between the sample and what is read back, and each is a loss the format declares,
  * in an outline note before the export or in a degradation when it is read. A document has no
- * levels: its folders are tags, only the first one stays, and what a level decides is written in
- * each operation or not at all. It takes along the environments and the docs of the workspace,
+ * levels: its folders are tags, and what a level decides is written in each operation or not at
+ * all. It takes along the environments and the docs of the workspace,
  * which a collection import does not read back.
  */
 export const OPENAPI_LOSSES: readonly LossRow[] = [
@@ -40,11 +40,7 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('environments', { note: 'environmentAsServer' }),
     row('items[]', { note: 'routeNotWritten' }, wentWith('kind', 'request')),
-    row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),
-    row('items[].position', { note: 'foldersFlattened' }),
-    row('items[].position', { note: 'collectionNameAsFolder' }),
-    row('levels[]', { note: 'foldersFlattened' }),
     row('levels[+]', { note: 'collectionNameAsFolder' }),
     row('levels[].settings.auth', { note: 'authInEachOperation' }),
     row('levels[].settings.headers', { note: 'headersInEachOperation' }),
@@ -56,6 +52,8 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     ...PARAMETERS.flatMap((table) => [
         row(`${REQUEST}.${table}[].enabled`, { note: 'rowsOnWhenRequired' }),
         row(`${REQUEST}.${table}[].meta`, { note: 'lineDetailsDropped' }),
+        // A variable where the schema takes a number or a boolean is no example of it.
+        row(`${REQUEST}.${table}[].value`, { note: 'unresolvedExamples' }),
     ]),
     row(`${REQUEST}.auth`, { note: 'authNotWritten' }),
     row(`${REQUEST}.auth`, { note: 'authInEachOperation' }),

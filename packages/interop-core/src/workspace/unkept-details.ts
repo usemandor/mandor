@@ -5,6 +5,7 @@ import type { OutlineLoss } from './outline-kind.js';
 import { holdsUnsaidHeader } from './unkept-headers.js';
 import { EXAMPLE_HOLDS, exampleSchema } from './unkept-examples.js';
 import { type Line, type Parts, partsSchema, text } from './unkept-rows.js';
+import { holdsUnwrittenExample } from './unkept-unresolved.js';
 
 /**
  * What a request holds that a format may have no place for, each one a thing the format either
@@ -30,7 +31,6 @@ const REQUEST_DETAILS = [
     'exampleSettings',
     'exampleTypeHeader',
     'exampleTypeUnsaid',
-    'formFieldDetails',
     'formFieldUnsaid',
     'graphqlSchema',
     'headerNotParameter',
@@ -44,6 +44,7 @@ const REQUEST_DETAILS = [
     'pathParamOff',
     'rowsOnOff',
     'schemaUnreadable',
+    'unresolvedExample',
 ] as const;
 
 type RequestDetail = (typeof REQUEST_DETAILS)[number];
@@ -74,18 +75,6 @@ function partsOf(held: Held): Parts[] {
 
 function someLine(held: Held, hasIt: (line: Line) => boolean): boolean {
     return partsOf(held).some((parts) => linesOf(parts).some(hasIt));
-}
-
-/** Whether a field of a form says anything beside its name and its value, or is switched off. */
-function hasFieldDetails(field: Line): boolean {
-    return (
-        field.description !== '' ||
-        field.meta !== undefined ||
-        field.schema !== '' ||
-        field.required !== undefined ||
-        !field.enabled ||
-        field.kind === 'file'
-    );
 }
 
 /**
@@ -121,7 +110,6 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     bodyFile: (held) => held.body.type === 'binary',
     bodyOptional: (held) => held.bodyRequired === false,
     ...EXAMPLE_HOLDS,
-    formFieldDetails: (held) => held.body.fields.some(hasFieldDetails),
     formFieldUnsaid: (held) =>
         held.body.fields.some((field) => isUnsaidField(field, held.bodySchema !== '')),
     graphqlSchema: (held) => held.schema !== '',
@@ -143,6 +131,7 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
             ({ enabled, required }) => enabled !== (required === true),
         ),
     schemaUnreadable: (held) => schemaTextsOf(held).some(isUnreadableSchema),
+    unresolvedExample: holdsUnwrittenExample,
 };
 
 /** What the format says of the details of a row: by what it says of schemas, and of each detail. */

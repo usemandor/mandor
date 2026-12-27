@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** What a table row says beyond its key and value; one that does not read says nothing. */
-export const lineSchema = z
+const lineSchema = z
     .object({
         key: z.string().default('').catch(''),
         value: z.string().default('').catch(''),
@@ -24,7 +24,9 @@ export const partsSchema = z.object({
     query: linesSchema,
     headers: linesSchema,
     pathParams: linesSchema,
-    body: z.object({ type: text, fields: linesSchema }).catch({ type: '', fields: [] }),
+    body: z
+        .object({ type: text, content: text, fields: linesSchema })
+        .catch({ type: '', content: '', fields: [] }),
     auth: z.object({ type: text, in: text, prefix: text }).catch({ type: '', in: '', prefix: '' }),
     graphql: z.object({ operationName: text }).catch({ operationName: '' }),
     settings: z.record(z.string(), z.unknown()).catch({}),
@@ -36,7 +38,7 @@ export const NO_PARTS: Parts = {
     query: [],
     headers: [],
     pathParams: [],
-    body: { type: '', fields: [] },
+    body: { type: '', content: '', fields: [] },
     auth: { type: '', in: '', prefix: '' },
     graphql: { operationName: '' },
     settings: {},

@@ -27,7 +27,6 @@ const EACH_ITS_OWN: LostDetails = {
     authValues: 'authValuesDropped',
     bodyFile: 'binaryBodyDropped',
     exampleExtras: 'exampleDetailsDropped',
-    formFieldDetails: 'formFieldDetailsDropped',
     rowsOnOff: 'rowsOnWhenRequired',
     schemaUnreadable: 'schemaUnreadable',
 };
@@ -222,24 +221,6 @@ describe('the details of a request a format may lose', () => {
         expect(noteOf({ headers: [['X-A', '1']] })).toEqual([]);
         expect(noteOf({ request: { description: 'Qué' } })).toEqual(['exampleDetailsDropped']);
         expect(noteOf({ cookies: [], headers: [], request: {} })).toEqual([]);
-        expect(noteOf({})).toEqual([]);
-    });
-
-    it('tells a form field that says more than its name and value, or is off', () => {
-        const noteOf = (field: Record<string, unknown>) =>
-            detailLossesOf(
-                { body: { type: 'form', fields: [{ ...ONLY_MARKS, ...field }] } },
-                EACH_ITS_OWN,
-            );
-        const told = ['formFieldDetailsDropped'];
-
-        expect(noteOf({ description: 'Qué' })).toEqual(told);
-        expect(noteOf({ meta: { type: 'string' } })).toEqual(told);
-        expect(noteOf({ schema: '{}' })).toEqual(told);
-        expect(noteOf({ required: false })).toEqual(told);
-        expect(noteOf({ enabled: false })).toEqual(told);
-        expect(noteOf({ kind: 'file' })).toEqual(told);
-        expect(noteOf({ kind: 'text' })).toEqual([]);
         expect(noteOf({})).toEqual([]);
     });
 

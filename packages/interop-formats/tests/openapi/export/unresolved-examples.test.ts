@@ -38,7 +38,7 @@ describe('an example that still holds a variable', () => {
         expect(post['parameters']).toMatchObject([{ example: '{{tenantId}}' }]);
     });
 
-    it('is not written for a body whose schema a variable breaks, at any depth', async () => {
+    it('is not written for a body whose schema a variable breaks, at any depth', () => {
         const schema = JSON.stringify({
             type: 'object',
             properties: { ids: { type: 'array', items: { $ref: '#/$defs/Id' } } },
@@ -47,9 +47,9 @@ describe('an example that still holds a variable', () => {
         const body = { type: 'json', content: '{"ids":["{{tenantId}}"]}' };
         const post = postIn({ body, bodySchema: schema });
 
-        expect(recordAt(post, 'requestBody')['content']).toEqual({
-            'application/json': { schema: expect.anything() },
-        });
+        const content = recordAt(recordAt(post, 'requestBody'), 'content');
+
+        expect(Object.keys(recordAt(content, 'application/json'))).toEqual(['schema']);
     });
 
     it('is not written for a body that only reads as JSON once resolved', () => {

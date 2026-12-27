@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { writableExample } from '../../../src/openapi/export/unresolved-example.js';
+import { writableExample } from '../../src/workspace/writable-example.js';
 
 const UUID = { type: 'string', format: 'uuid' };
 const VARIABLE = '{{id}}';

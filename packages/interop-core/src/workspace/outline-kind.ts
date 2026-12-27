@@ -57,6 +57,7 @@ export const OUTLINE_LOSSES = [
     'folderVariablesUnresolved',
     'foldersFlattened',
     'formFieldDetailsDropped',
+    'unresolvedExamples',
     'globalsMovedDown',
     'graphqlAsPost',
     'graphqlSchemaDropped',

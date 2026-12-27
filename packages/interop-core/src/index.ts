@@ -84,6 +84,7 @@ export { documentYamlOf } from './format/document-yaml.js';
 export { textOfPath } from './format/text-of-path.js';
 export { exactJsonOf } from './format/exact-json.js';
 export { parsedSchema } from './format/parsed-schema.js';
+export { writableExample } from './workspace/writable-example.js';
 export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';

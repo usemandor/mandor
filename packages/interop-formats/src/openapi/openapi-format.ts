@@ -41,6 +41,7 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
         pathParamOff: 'rowsOnWhenRequired',
         rowsOnOff: 'rowsOnWhenRequired',
         schemaUnreadable: 'schemaUnreadable',
+        unresolvedExample: 'unresolvedExamples',
     },
 };
 

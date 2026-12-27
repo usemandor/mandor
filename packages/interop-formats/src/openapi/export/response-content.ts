@@ -1,9 +1,8 @@
-import { type InteropResponseExample, parsedSchema } from '@mandor/interop-core';
+import { type InteropResponseExample, parsedSchema, writableExample } from '@mandor/interop-core';
 
 import { exampleValue } from './example-value.js';
 import type { LabelledResponse } from './response-headers.js';
 import type { Hoisted } from './schema-components.js';
-import { writableExample } from './unresolved-example.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
 export const UNSAID_KEY = 'default';

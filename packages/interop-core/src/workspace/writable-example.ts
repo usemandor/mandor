@@ -1,5 +1,6 @@
-import { isRecord } from '@mandor/interop-core';
 import { scanTemplate } from '@mandor/schema';
+
+import { isRecord } from '../ir/is-record.js';
 
 /** How deep a schema that points at itself is followed. */
 const MAX_DEPTH = 32;
@@ -91,12 +92,20 @@ function listOf(value: unknown): unknown[] {
 
 /** What a reference into the schema itself points at; any other one takes nothing. */
 function targetOf(root: Record<string, unknown>, reference: unknown): unknown {
-    const [start, ...steps] = String(reference).split('/');
-    const found = steps.reduce<unknown>(
-        (node, step) =>
-            isRecord(node) ? node[step.replaceAll('~1', '/').replaceAll('~0', '~')] : undefined,
-        root,
-    );
+    const text = String(reference);
 
-    return start === '#' ? (found ?? false) : false;
+    if (text !== '#' && !text.startsWith('#/')) {
+        return false;
+    }
+
+    const found = text
+        .split('/')
+        .slice(1)
+        .reduce<unknown>(
+            (node, step) =>
+                isRecord(node) ? node[step.replaceAll('~1', '/').replaceAll('~0', '~')] : undefined,
+            root,
+        );
+
+    return found ?? false;
 }

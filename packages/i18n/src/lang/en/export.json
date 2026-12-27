@@ -37,6 +37,7 @@
         "folderVariablesUnresolved": "{{format}} does not resolve the variables of a folder",
         "foldersFlattened": "{{format}} flattens the folders below, which lose their doc",
         "formFieldDetailsDropped": "{{format}} does not keep everything of the fields of this body: their description, type, whether they are required or on, or that one is a file",
+        "unresolvedExamples": "{{format}} writes no example for a value that keeps an unresolved variable and breaks its schema",
         "globalsMovedDown": "{{format}} has no global variables: they move down to the first level",
         "graphqlAsPost": "{{format}} keeps this GraphQL request as the POST it sends: it comes back as an HTTP request",
         "graphqlSchemaDropped": "{{format}} does not keep the GraphQL schema of this request",

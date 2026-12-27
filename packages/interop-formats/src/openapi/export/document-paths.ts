@@ -4,6 +4,7 @@ import {
     type InteropOperation,
     type InteropRequestBody,
     parsedSchema,
+    writableExample,
 } from '@mandor/interop-core';
 
 import { HTTP_METHODS } from '../http-methods.js';
@@ -12,7 +13,6 @@ import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
 import { bodyExample } from './example-value.js';
 import { asWritten, type Hoisted } from './schema-components.js';
-import { writableExample } from './unresolved-example.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the

@@ -1,4 +1,8 @@
-import { type InteropParameter, parsedSchema } from '@mandor/interop-core';
+import {
+    type InteropParameter,
+    type InteropParameterPlace,
+    parsedSchema,
+} from '@mandor/interop-core';
 
 /** A parameter a document says as a list: its schema, the values its rows send and how. */
 export type ParameterList = {
@@ -6,6 +10,14 @@ export type ParameterList = {
     values: string[];
     explode: boolean;
 };
+
+/** The name two rows of a place are one by, where it is not the one written. */
+const SAME_NAME: Readonly<Partial<Record<InteropParameterPlace, (name: string) => string>>> = {
+    header: (name) => name.toLowerCase(),
+};
+
+/** The places whose rows of one name a document says as a list. */
+const LISTED: ReadonlySet<InteropParameterPlace> = new Set(['query', 'header']);
 
 /**
  * The rows of one name in one place, which a document says as one parameter. Of those, the ones
@@ -15,7 +27,7 @@ export function sameNamed(parameters: readonly InteropParameter[]): InteropParam
     const groups = new Map<string, InteropParameter[]>();
 
     for (const each of parameters) {
-        const name = each.in === 'header' ? each.name.toLowerCase() : each.name;
+        const name = SAME_NAME[each.in]?.(each.name) ?? each.name;
         const key = JSON.stringify([each.in, name]);
 
         groups.set(key, [...(groups.get(key) ?? []), each]);
@@ -35,7 +47,7 @@ export function sameNamed(parameters: readonly InteropParameter[]): InteropParam
 export function listOfRows(rows: readonly InteropParameter[]): ParameterList | undefined {
     const [first] = rows;
 
-    if (first === undefined || (first.in !== 'query' && first.in !== 'header')) {
+    if (first === undefined || !LISTED.has(first.in)) {
         return undefined;
     }
 

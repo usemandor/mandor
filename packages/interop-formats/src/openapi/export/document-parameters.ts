@@ -2,6 +2,7 @@ import {
     type InteropParameter,
     type InteropParameterPlace,
     parsedSchema,
+    writableExample,
 } from '@mandor/interop-core';
 import { decodedEscapes, readQueryText } from '@mandor/schema';
 
@@ -9,7 +10,6 @@ import { asRecord } from '../document/node-access.js';
 import { typedExample } from './example-value.js';
 import { listOfRows, type ParameterList, sameNamed } from './parameter-lists.js';
 import type { Hoisted } from './schema-components.js';
-import { writableExample } from './unresolved-example.js';
 
 /** The headers OpenAPI says with its body, its responses and its security, never as a parameter. */
 const NOT_PARAMETERS = new Set(['content-type', 'accept', 'authorization']);
@@ -18,6 +18,21 @@ const NOT_PARAMETERS = new Set(['content-type', 'accept', 'authorization']);
 const DOCUMENT_TEXT: Readonly<Partial<Record<InteropParameterPlace, (text: string) => string>>> = {
     query: readQueryText,
     path: decodedEscapes,
+};
+
+/** Which parameters of each place the document declares, by their name and those of the path. */
+const DECLARED: Readonly<
+    Record<InteropParameterPlace, (name: string, inPath: ReadonlySet<string>) => boolean>
+> = {
+    path: (name, inPath) => inPath.has(name),
+    header: (name) => !NOT_PARAMETERS.has(name.toLowerCase()),
+    query: () => true,
+    cookie: () => true,
+};
+
+/** How the place of a list says whether it repeats its name; the others always join it. */
+const REPEATING: Readonly<Partial<Record<InteropParameterPlace, (explode: boolean) => object>>> = {
+    query: (explode) => ({ style: 'form', explode }),
 };
 
 /** The parameters of an operation as the document writes them, one for each name in a place. */
@@ -47,11 +62,7 @@ export function parametersOfDocument(
  */
 function declaredFor(parameters: readonly InteropParameter[], path: string): InteropParameter[] {
     const names = new Set(Array.from(path.matchAll(/\{([^{}]+)\}/gu), ([, name]) => String(name)));
-    const said = parameters.filter(({ name, in: place }) =>
-        place === 'path'
-            ? names.has(name)
-            : place !== 'header' || !NOT_PARAMETERS.has(name.toLowerCase()),
-    );
+    const said = parameters.filter(({ name, in: place }) => DECLARED[place](name, names));
     const rowed = new Set(said.filter((each) => each.in === 'path').map((each) => each.name));
     const missing = [...names].filter((name) => !rowed.has(name));
 
@@ -91,7 +102,7 @@ function listParameterOf(
 
     return {
         ...headOf(rows),
-        ...(place === 'query' ? { style: 'form', explode } : {}),
+        ...REPEATING[place]?.(explode),
         schema: hoisted(schema),
         ...(example === undefined ? {} : { example }),
     };
