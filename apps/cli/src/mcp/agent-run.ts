@@ -14,6 +14,7 @@ import { runValues } from '../run/run-values.js';
 import { type HostHint, hostHint, TOOL_WORDS } from '../run/unresolved-host.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
+import type { TellRun } from './run-progress.js';
 
 /** What an agent asks a run for: a place, what it resolves against and which requests go. */
 export const RUN_INPUT = z.object({
@@ -58,10 +59,13 @@ export function executeDeps(
     context: ExecuteContext,
     host: HostHint,
     keep: Keep,
+    tell?: TellRun,
 ): CollectionRunDeps {
     const allowed = context.allow.scripts;
     const deps = runDeps(context.io, {
         onEvent: (event) => {
+            tell?.(event);
+
             if (event.kind === 'finished') {
                 keep(event);
             }
@@ -90,7 +94,7 @@ function tagsOf({ tags = [], excludeTags = [] }: RunInput): TagFilter | undefine
  */
 export async function agentRun(
     context: ExecuteContext,
-    { place, input }: { place: NodePlace; input: RunInput },
+    { place, input, tell }: { place: NodePlace; input: RunInput; tell?: TellRun | undefined },
     keep: Keep,
     signal: AbortSignal,
 ): Promise<CollectionRun> {
@@ -100,7 +104,7 @@ export async function agentRun(
     const env = context.allow.secretsEnv ? context.io.env : {};
     const values = await runValues({ found, environment, vars: [], env, agent: input.variables });
     const result = await runCollection(
-        executeDeps(context, hostHint(resolved, TOOL_WORDS), keep),
+        executeDeps(context, hostHint(resolved, TOOL_WORDS), keep, tell),
         {
             root: found.repo.root,
             repo: found.repo.id,

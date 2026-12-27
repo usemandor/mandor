@@ -2,6 +2,7 @@ import { Client, InMemoryTransport, type Tool } from '@modelcontextprotocol/clie
 
 import type { McpContext } from '../mcp/mcp-context.js';
 import { mandorMcpServer } from '../mcp/mcp-server.js';
+import type { TellProgress } from './tool-progress.js';
 
 /** A tool may run a whole collection: how long it takes is for it, and Ctrl+C, to say. */
 const NO_TIMEOUT_MS = 2_147_483_647;
@@ -12,7 +13,12 @@ export type ToolAnswer = { refused: boolean; text: string };
 /** The server of `mandor mcp`, spoken to from this process, as an agent speaks to it. */
 export type ToolSession = {
     tools: () => Promise<Tool[]>;
-    call: (name: string, input: Record<string, unknown>) => Promise<ToolAnswer>;
+    /** With `tell`, a tool that says how far it is, is heard as it goes. */
+    call: (
+        name: string,
+        input: Record<string, unknown>,
+        tell?: TellProgress,
+    ) => Promise<ToolAnswer>;
     close: () => Promise<void>;
 };
 
@@ -32,10 +38,10 @@ export async function startToolSession(context: McpContext): Promise<ToolSession
 
     return {
         tools: async () => (await client.listTools()).tools,
-        call: async (name, input) => {
+        call: async (name, input, tell) => {
             const result = await client.callTool(
                 { name, arguments: input },
-                { timeout: NO_TIMEOUT_MS },
+                { timeout: NO_TIMEOUT_MS, ...(tell === undefined ? {} : { onprogress: tell }) },
             );
             const text = result.content
                 .map((block) => ('text' in block ? block.text : ''))

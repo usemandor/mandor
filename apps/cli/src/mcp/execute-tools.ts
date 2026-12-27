@@ -10,6 +10,7 @@ import { answerView } from './answer-view.js';
 import { registerConnectionTestTool } from './connection-test/test-connection-tool.js';
 import type { McpContext } from './mcp-context.js';
 import { findNode, nodeIdOf, type NodePlace } from './node-place.js';
+import { runProgress, type TellRun } from './run-progress.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
@@ -108,12 +109,17 @@ async function sent(
     };
 }
 
-async function collection(context: ExecuteContext, input: RunInput, signal: AbortSignal) {
+async function collection(
+    context: ExecuteContext,
+    input: RunInput,
+    signal: AbortSignal,
+    tell: TellRun | undefined,
+) {
     const place = await sendable(context, input.id);
     const skipped: SkippedView[][] = [];
     const run = await agentRun(
         context,
-        { place, input },
+        { place, input, tell },
         (answer) => {
             skipped.push(skippedView(answer));
         },
@@ -160,7 +166,8 @@ export function registerExecuteTools(server: McpServer, served: McpContext): voi
             inputSchema: RUN_INPUT,
             annotations: TOOL_HINTS.send,
         },
-        async (input, ctx) => jsonResult(await collection(context, input, ctx.mcpReq.signal)),
+        async (input, ctx) =>
+            jsonResult(await collection(context, input, ctx.mcpReq.signal, runProgress(ctx))),
     );
     registerConnectionTestTool(server, context);
 }

@@ -14,6 +14,7 @@ import type { McpContext } from '../mcp/mcp-context.js';
 import { exitCodeOf } from './exit-code-of.js';
 import { type ListedTool, runnableTool } from './tool-catalog.js';
 import type { BatchAsk } from './tool-options.js';
+import type { TellProgress } from './tool-progress.js';
 import { startToolSession, type ToolSession } from './tool-session.js';
 
 const CALL = z.strictObject({
@@ -27,7 +28,12 @@ type Told = { ok: true; value: unknown } | { ok: false; error: string };
 type Outcome = { told: Told; code: number };
 
 /** What running a line needs: the one session of the batch and the tools it lists. */
-type Batch = { context: McpContext; session: ToolSession; tools: readonly ListedTool[] };
+type Batch = {
+    context: McpContext;
+    session: ToolSession;
+    tools: readonly ListedTool[];
+    tell: TellProgress | undefined;
+};
 
 /** How the batch has gone so far: the last line that ran, and the code of the first that failed. */
 type Progress = { ran: number; code: number };
@@ -52,7 +58,7 @@ function callOf(line: string): z.infer<typeof CALL> | string {
 }
 
 /** Runs the call of one line. What keeps it from running fails that line and no other. */
-async function outcomeOf({ session, tools }: Batch, line: string): Promise<Outcome> {
+async function outcomeOf({ session, tools, tell }: Batch, line: string): Promise<Outcome> {
     const call = callOf(line);
 
     if (typeof call === 'string') {
@@ -69,7 +75,7 @@ async function outcomeOf({ session, tools }: Batch, line: string): Promise<Outco
         return unmet(error.message);
     }
 
-    const answer = await session.call(call.tool, call.input);
+    const answer = await session.call(call.tool, call.input, tell);
     const code = exitCodeOf(answer);
 
     return answer.refused
@@ -149,6 +155,7 @@ export async function toolBatch(
     context: McpContext,
     ask: BatchAsk,
     tools: readonly ListedTool[],
+    tell: TellProgress | undefined,
 ): Promise<number> {
     const { io } = context;
     const input = await inputOf(io, ask);
@@ -156,7 +163,7 @@ export async function toolBatch(
     const progress: Progress = { ran: 0, code: EXIT_CODE.passed };
 
     try {
-        await runLines({ context, session, tools }, ask, input, progress);
+        await runLines({ context, session, tools, tell }, ask, input, progress);
     } catch (error) {
         // The read of a stream cut while it waits for more ends as cut.
         if (!io.signal.aborted) {

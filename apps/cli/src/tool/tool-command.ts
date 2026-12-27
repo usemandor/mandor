@@ -11,6 +11,7 @@ import { toolHelp } from './tool-help.js';
 import { toolInput } from './tool-input.js';
 import { toolList } from './tool-list.js';
 import { type ToolOptions, toolOptions } from './tool-options.js';
+import { toolProgress } from './tool-progress.js';
 import { startToolSession, type ToolAnswer } from './tool-session.js';
 import { TOOL_USAGE } from './tool-usage.js';
 
@@ -76,7 +77,7 @@ async function called(context: McpContext, options: ToolOptions, name: string): 
 
     io.signal.throwIfAborted();
     const session = await startToolSession(context);
-    const answer = await session.call(name, input);
+    const answer = await session.call(name, input, toolProgress(io, options.json));
 
     await session.close();
     await everyTurnOver();
@@ -107,7 +108,7 @@ export async function toolCommand(io: CliIo, args: readonly string[]): Promise<n
     const tools = await toolCatalog(context);
 
     if (options.batch !== null && !help) {
-        return toolBatch(context, options.batch, tools);
+        return toolBatch(context, options.batch, tools, toolProgress(io, options.json));
     }
 
     if (name === null || help) {
