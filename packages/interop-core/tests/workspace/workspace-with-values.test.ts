@@ -80,7 +80,7 @@ describe('a workspace with values written into what it sends', () => {
                     value: 'v@inner/outer/root/',
                     enabled: true,
                     schema: 's',
-                    description: 'd',
+                    description: 'd@inner/outer/root/',
                 },
             ],
             scripts: { pre: 'x' },
@@ -122,6 +122,47 @@ describe('a workspace with values written into what it sends', () => {
         // The head is still asked for: a name with no value there is told like any other.
         expect(asked).toContain('{{baseUrl}}');
         expect(tagged.valuesWritten).toBe(true);
+    });
+
+    it('writes the docs and descriptions, with the variables of the one collection', () => {
+        const [only] = WORKSPACE.collections;
+        const said = workspaceWithValues(
+            {
+                ...WORKSPACE,
+                description: 'w',
+                docs: [{ name: 'start.md', title: 't', text: 'x', body: 'b' }],
+                collections: [
+                    {
+                        name: 'API',
+                        settings: {
+                            description: 'c',
+                            variables: [variable('root')],
+                            headers: [],
+                        },
+                        folders: [],
+                        items: only?.items ?? [],
+                    },
+                ],
+            },
+            MARK,
+        );
+
+        expect(said.description).toBe('w@root/');
+        expect(said.docs).toEqual([
+            { name: 'start.md', title: 't@root/', text: 'x@root/', body: 'b@root/' },
+        ]);
+        expect(said.collections[0]?.settings.description).toBe('c@root/');
+    });
+
+    /** With two collections a name of one could be another thing in the other. */
+    it('reads no collection into the words of a workspace that holds several', () => {
+        const [only] = WORKSPACE.collections;
+        const said = workspaceWithValues(
+            { ...WORKSPACE, description: 'w', collections: only ? [only, only] : [] },
+            MARK,
+        );
+
+        expect(said.description).toBe('w@/');
     });
 
     it('writes a connection with the environment it names', () => {
