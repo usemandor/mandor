@@ -10,6 +10,8 @@ const SENTENCES: Readonly<Record<string, string>> = words.loss;
 /** Of what is written in part, the losses worth saying: what the person wrote and is not there. */
 const SPOKEN: Readonly<Partial<Record<string, string>>> = {
     operationIdRepeated: 'Written with an operationId from its route',
+    operationIdDropped: 'Written without its operationId',
+    summaryDropped: 'Written without its summary',
 };
 
 /** What did not fit in the document, on stderr: by name from the top down, and why. */

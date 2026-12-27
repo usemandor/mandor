@@ -36,6 +36,8 @@ describe('insomniaFormat', () => {
             disabledScripts: 'disabledScriptsDropped',
         });
         expect(insomniaFormat.unkept.request?.lost).toEqual({
+            operationId: 'operationIdDropped',
+            summary: 'summaryDropped',
             authPlace: 'authDetailsDropped',
             graphqlSchema: 'graphqlSchemaDropped',
             bodyOptional: 'bodyOptionalDropped',

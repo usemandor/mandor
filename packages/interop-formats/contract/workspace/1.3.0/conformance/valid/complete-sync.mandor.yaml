@@ -1616,6 +1616,8 @@ collections:
         body:
           method: HEAD
           url: "{{baseUrl}}/salud"
+          summary: Si el servicio responde
+          operationId: salud
 docs:
   - name: leeme.md
     title: Léeme de la tienda

@@ -37,6 +37,8 @@ describe('brunoFormat', () => {
             message: { byName: 'messagesInConnectionOfName', details: 'messageDetailsDropped' },
         });
         expect(brunoFormat.unkept.request?.lost).toEqual({
+            operationId: 'operationIdDropped',
+            summary: 'summaryDropped',
             authCookie: 'authDetailsDropped',
             authPlace: 'authDetailsDropped',
             authPrefix: 'authDetailsDropped',

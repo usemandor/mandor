@@ -53,6 +53,8 @@ export const insomniaFormat: InteropFormat = {
                 bodyOptional: 'bodyOptionalDropped',
                 lineExplode: 'lineDetailsDropped',
                 lineRequired: 'lineDetailsDropped',
+                operationId: 'operationIdDropped',
+                summary: 'summaryDropped',
                 pathParamDescription: 'pathParamDetailsDropped',
                 pathParamOff: 'pathParamDetailsDropped',
             },

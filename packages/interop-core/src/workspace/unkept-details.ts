@@ -40,11 +40,13 @@ const REQUEST_DETAILS = [
     'lineMeta',
     'lineRequired',
     'lineSchema',
+    'operationId',
     'operationName',
     'pathParamDescription',
     'pathParamOff',
     'rowsOnOff',
     'schemaUnreadable',
+    'summary',
     'unresolvedExample',
 ] as const;
 
@@ -58,6 +60,8 @@ const requestSchema = z
         bodyRequired: z.boolean().optional().catch(undefined),
         bodySchema: text,
         schema: text,
+        summary: text,
+        operationId: text,
         examples: z.array(exampleSchema).default([]).catch([]),
     })
     .and(partsSchema);
@@ -123,6 +127,7 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     lineMeta: (held) => someLine(held, ({ meta }) => meta !== undefined),
     lineRequired: (held) => someLine(held, ({ required }) => required !== undefined),
     lineSchema: (held) => someLine(held, ({ schema }) => schema !== ''),
+    operationId: (held) => held.operationId !== '',
     operationName: (held) => partsOf(held).some(({ graphql }) => graphql.operationName !== ''),
     pathParamDescription: (held) =>
         partsOf(held).some(({ pathParams }) =>
@@ -135,6 +140,7 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
             ({ enabled, required }) => enabled !== (required === true),
         ),
     schemaUnreadable: (held) => schemaTextsOf(held).some(isUnreadableSchema),
+    summary: (held) => held.summary !== '',
     unresolvedExample: holdsUnwrittenExample,
 };
 

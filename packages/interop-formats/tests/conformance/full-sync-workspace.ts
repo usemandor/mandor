@@ -85,7 +85,12 @@ const UTILITIES: WorkspaceFolderNode = {
             kind: 'request',
             name: 'salud',
             tags: [],
-            body: { method: 'HEAD', url: '{{baseUrl}}/salud' },
+            body: {
+                method: 'HEAD',
+                url: '{{baseUrl}}/salud',
+                summary: 'Si el servicio responde',
+                operationId: 'salud',
+            },
         },
     ],
 };

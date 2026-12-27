@@ -62,6 +62,7 @@
         "noWorkspaceNotes": "{{format}} has no place for the notes of a workspace",
         "operationNameDropped": "{{format}} does not keep the operation name of this request",
         "pathParamDetailsDropped": "{{format}} does not keep the description or whether the path variables of this request are on",
+        "operationIdDropped": "{{format}} has no place for the operationId of this request: it leaves without it",
         "operationIdRepeated": "{{format}} names each operation once: a request with the operationId of another is written with one spelled from its route",
         "routeNotWritten": "{{format}} writes one operation for each method and address: a request that repeats one, or whose method it has no operation for, does not leave",
         "rowsOnWhenRequired": "{{format}} has no switch on a row: it comes back on when the document requires it, and off when not",
@@ -71,6 +72,7 @@
         "secretMarkDropped": "{{format}} has no secret variables: the mark does not leave, and neither does the value",
         "settingsDropped": "{{format}} does not carry every setting of this request",
         "socketioOwnKind": "{{format}} keeps Socket.IO in requests of its own kind",
+        "summaryDropped": "{{format}} has no place for the summary of this request: it leaves without it",
         "tagsDropped": "{{format}} has no tags: the ones on this request do not leave",
         "workspaceNameDropped": "{{format}} has no place for the name of a workspace"
     },
