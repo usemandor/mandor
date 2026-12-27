@@ -87,6 +87,11 @@ export function operationOfRequest(
                 status: example.status,
                 contentType: example.contentType,
                 body: example.body,
+                ...(example.description !== undefined && { description: example.description }),
+                ...(example.responseDescription !== undefined && {
+                    responseDescription: example.responseDescription,
+                }),
+                ...(example.headers !== undefined && { headers: example.headers }),
                 ...(example.schema !== undefined && { schema: example.schema }),
             })),
             security: securityOf(request, folder, security),

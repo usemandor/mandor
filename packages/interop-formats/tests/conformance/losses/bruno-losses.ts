@@ -45,6 +45,8 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.auth.value`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
+    row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),
     // An answer that does not say its type, or a cookie, gets the header that says it.
     row(
         `${REQUEST}.examples[].headers`,

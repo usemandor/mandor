@@ -65,6 +65,7 @@ describe('the responses an operation shows', () => {
         expect(responses.map((response) => `${response.status} ${response.contentType}`)).toEqual([
             '200 application/json',
             '200 text/plain',
+            '404 ',
             ' text/plain',
         ]);
     });

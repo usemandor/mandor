@@ -50,6 +50,8 @@ const EXAMPLE_CHANGES = {
 function exampleFull(request: Record<string, unknown>): Record<string, unknown> {
     return {
         name: 'Pedido creado',
+        description: 'El pedido queda en estado nuevo.',
+        responseDescription: 'Pedido creado y pendiente de pago',
         status: '201',
         contentType: 'application/json',
         body: jsonText({ id: 42, estado: 'nuevo' }),

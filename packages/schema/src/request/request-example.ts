@@ -33,6 +33,10 @@ export type RequestExample<B = RequestBody> = {
     status: string;
     contentType: string;
     body: string;
+    /** What this answer is, in words. */
+    description?: string | undefined;
+    /** What every answer of this status is, when one text says it for all of them. */
+    responseDescription?: string | undefined;
     /** The headers expected, in the shape of the headers of a received response. */
     headers?: [string, string][] | undefined;
     cookies?: ResponseCookie[] | undefined;

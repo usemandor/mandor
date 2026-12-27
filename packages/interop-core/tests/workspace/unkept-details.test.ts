@@ -213,13 +213,13 @@ describe('the details of a request a format may lose', () => {
         expect(noteOf('binary')).toEqual([]);
     });
 
-    it('tells an example that holds cookies, headers or changes to the request', () => {
+    it('tells an example that holds cookies or changes to the request, not its headers', () => {
         const cookie = { name: 'a', value: '1' };
         const noteOf = (example: Record<string, unknown>) =>
             detailLossesOf({ examples: [example] }, EACH_ITS_OWN);
 
         expect(noteOf({ cookies: [cookie] })).toEqual(['exampleDetailsDropped']);
-        expect(noteOf({ headers: [['X-A', '1']] })).toEqual(['exampleDetailsDropped']);
+        expect(noteOf({ headers: [['X-A', '1']] })).toEqual([]);
         expect(noteOf({ request: { description: 'Qué' } })).toEqual(['exampleDetailsDropped']);
         expect(noteOf({ cookies: [], headers: [], request: {} })).toEqual([]);
         expect(noteOf({})).toEqual([]);

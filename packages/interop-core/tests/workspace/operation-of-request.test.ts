@@ -100,6 +100,14 @@ describe('one request as the operation it sends', () => {
         expect(operation.extras).toEqual({});
     });
 
+    it('carries what each example says of itself and of its status', () => {
+        const example = { name: '200', status: '200', contentType: 'application/json', body: '[]' };
+        const said = { ...example, description: 'The list', responseDescription: 'Every answer' };
+        const operation = operationOfRequest(requestItem({ examples: [said] }), null, context());
+
+        expect(operation.http?.responses).toEqual([said]);
+    });
+
     /** The interop schema is strict: what an example grew for the tree must not cross into it. */
     it('leaves out of the responses what only the example knows', () => {
         const operation = operationOfRequest(
@@ -120,7 +128,13 @@ describe('one request as the operation it sends', () => {
         );
 
         expect(operation.http?.responses).toEqual([
-            { name: '200', status: '200', contentType: 'application/json', body: '[]' },
+            {
+                name: '200',
+                status: '200',
+                contentType: 'application/json',
+                body: '[]',
+                headers: [['x-a', '1']],
+            },
         ]);
     });
 

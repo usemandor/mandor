@@ -32,6 +32,8 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
+    row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),
     // An answer that does not say a type Postman has no preview for gets the header that says it.
     row(
         `${REQUEST}.examples[].headers`,

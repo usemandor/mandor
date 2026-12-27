@@ -26,6 +26,11 @@ function pairsOf(side: unknown): string[][] {
         : side.filter((entry) => Array.isArray(entry)).map((entry) => entry.map(String));
 }
 
+/** A difference where what went held a header named `name`, whatever its case. */
+export function headerWent(name: string): ChangeTest {
+    return ({ was }: Change) => pairsOf(was).some(([key = '']) => key.toLowerCase() === name);
+}
+
 /** A difference where what came holds a header named `name`, whatever its case. */
 export function headerCame(name: string): ChangeTest {
     return ({ now }: Change) => pairsOf(now).some(([key = '']) => key.toLowerCase() === name);

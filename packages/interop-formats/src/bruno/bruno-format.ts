@@ -53,6 +53,7 @@ export const brunoFormat: InteropFormat = {
                 authPrefix: 'authDetailsDropped',
                 exampleAuth: 'exampleDetailsDropped',
                 exampleCookiesUnsaid: 'exampleCookiesAsHeaders',
+                exampleDescription: 'exampleDetailsDropped',
                 exampleSettings: 'exampleDetailsDropped',
                 exampleTypeUnsaid: 'exampleTypeAsHeader',
                 graphqlSchema: 'graphqlSchemaDropped',

@@ -1,0 +1,10 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: Two docs that are one file on Windows and macOS
+docs:
+    - name: Notes.md
+      text: '# Notes'
+    - name: notes.md
+      text: '# Notes again'

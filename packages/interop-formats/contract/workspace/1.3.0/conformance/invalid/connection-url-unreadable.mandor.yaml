@@ -1,0 +1,12 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: A url that does not read as one
+connections:
+    - id: chat
+      name: Chat
+      transport: websocket
+      headers: []
+      environmentId: null
+      url: wss://chat example.test/socket

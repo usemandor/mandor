@@ -30,6 +30,18 @@ const EXAMPLE_FIELDS = {
     status: z.string().optional().describe('As text: "200", "404", "default". A new one is 200.'),
     contentType: z.string().optional().describe('A new one is application/json.'),
     body: z.string().optional().describe('The response body, as text.'),
+    description: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('What this response is. An OpenAPI document shows it. null takes it away.'),
+    responseDescription: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(
+            'What every response of this status is, when it has several examples: write it on one of them. null takes it away.',
+        ),
     headers: z
         .array(z.tuple([z.string(), z.string()]))
         .nullable()
@@ -61,7 +73,7 @@ const NEW_EXAMPLE = z.strictObject({ name: z.string().min(1), ...EXAMPLE_FIELDS 
 
 /** The examples a request is made with, told in one line: save_example lists their fields. */
 export const NEW_EXAMPLES = outlinedList(
-    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, headers? [[name, value]], cookies?, schema? (JSON text), request?}.',
+    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [[name, value]], cookies?, schema? (JSON text), request?}.',
     z.array(NEW_EXAMPLE),
 ).optional();
 

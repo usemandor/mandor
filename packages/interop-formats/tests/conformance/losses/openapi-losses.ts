@@ -1,4 +1,4 @@
-import { wentWith } from '../support/change-tests.js';
+import { headerWent, wentWith } from '../support/change-tests.js';
 import { row, type LossRow } from '../support/loss-path.js';
 
 /** The request the way a specification keeps it: by name, with the level that holds it. */
@@ -25,7 +25,7 @@ const GRAPHQL_AS_POST = [
 const FIELD_DETAILS = ['description', 'enabled', 'kind', 'meta', 'required', 'schema'] as const;
 
 /** What an example says that an answer of the document has no place for. */
-const EXAMPLE_DETAILS = ['cookies', 'headers', 'request'] as const;
+const EXAMPLE_DETAILS = ['cookies', 'request'] as const;
 
 /**
  * What OpenAPI does not keep of the sample of Request, field family by field family: each is a
@@ -71,6 +71,12 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),
+    // The media type of the answer says its type: a header that says more has no other place.
+    row(
+        `${REQUEST}.examples[].headers[]`,
+        { note: 'exampleDetailsDropped' },
+        headerWent('content-type'),
+    ),
     ...EXAMPLE_DETAILS.map((name) =>
         row(`${REQUEST}.examples[].${name}`, { note: 'exampleDetailsDropped' }),
     ),

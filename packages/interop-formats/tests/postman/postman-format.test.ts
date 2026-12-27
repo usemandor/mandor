@@ -36,6 +36,7 @@ describe('postmanFormat', () => {
             authPlace: 'authDetailsDropped',
             authPrefix: 'authDetailsDropped',
             cookieSameSite: 'exampleDetailsDropped',
+            exampleDescription: 'exampleDetailsDropped',
             exampleSettings: 'exampleDetailsDropped',
             exampleTypeUnsaid: 'exampleTypeAsHeader',
             graphqlSchema: 'graphqlSchemaDropped',

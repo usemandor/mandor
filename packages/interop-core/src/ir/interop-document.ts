@@ -250,6 +250,9 @@ export type InteropResponseExample = {
     status: string;
     contentType: string;
     body: string;
+    /** What this answer is, and what every answer of its status is. Absent when nobody said. */
+    description?: string | undefined;
+    responseDescription?: string | undefined;
     /** The JSON Schema text the answer keeps. Absent when nobody wrote one. */
     schema?: string | undefined;
     headers?: [string, string][] | undefined;

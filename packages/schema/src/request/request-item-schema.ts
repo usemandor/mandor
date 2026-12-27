@@ -117,6 +117,8 @@ export const requestExampleSchema = z.object({
     status: z.string(),
     contentType: z.string(),
     body: z.string(),
+    description: z.string().optional(),
+    responseDescription: z.string().optional(),
     headers: z.array(z.tuple([z.string(), z.string()])).optional(),
     cookies: z.array(responseCookieSchema).optional(),
     request: requestExampleOverridesSchema.optional(),
