@@ -1,4 +1,5 @@
 import { initRepo } from '@mandor/git';
+import { CLAIMED_BODY_KEYS } from '@mandor/interop-core';
 import {
     collectionItemEnvelopeSchema,
     connectionFieldsSchema,
@@ -45,6 +46,17 @@ const REQUEST_WRITTEN = {
 };
 
 const EXAMPLE = requestExampleSchema.shape;
+
+/**
+ * What the export reads of a message, which is more than its schema names: a key an import wrote
+ * and the export reads is one an agent has to be able to write too.
+ */
+const EXPORTED_MESSAGE = {
+    kind: 'the tool that makes it says it',
+    origin: IMPORTED,
+    security: IMPORTED,
+    messageName: IMPORTED,
+};
 
 const PARITY: Parity[] = [
     {
@@ -101,6 +113,18 @@ const PARITY: Parity[] = [
         what: 'a Socket.IO message',
         keys: Object.keys(socketIoMessageItemSchema.shape),
         tools: ['create_socketio_message', 'update_socketio_message'],
+    },
+    {
+        what: 'a WebSocket message the export reads',
+        keys: [...CLAIMED_BODY_KEYS],
+        tools: ['create_message', 'update_message'],
+        exceptions: { ...EXPORTED_MESSAGE, event: 'of Socket.IO', expectAck: 'of Socket.IO' },
+    },
+    {
+        what: 'a Socket.IO message the export reads',
+        keys: [...CLAIMED_BODY_KEYS],
+        tools: ['create_socketio_message', 'update_socketio_message'],
+        exceptions: { ...EXPORTED_MESSAGE, channel: 'of WebSocket' },
     },
     {
         what: 'a GraphQL operation',

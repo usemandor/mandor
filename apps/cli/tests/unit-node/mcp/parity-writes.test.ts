@@ -133,6 +133,7 @@ const MESSAGE = {
     schema: '{"type":"object"}',
     description: 'Enters a room.',
     tags: ['smoke'],
+    direction: 'incoming',
 };
 
 const GRAPHQL = { query: 'query Me { me { id } }', variables: '{"a":1}', operationName: 'Me' };

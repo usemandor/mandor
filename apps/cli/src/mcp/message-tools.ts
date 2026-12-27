@@ -8,9 +8,9 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
+import { createOfKind, updateOfKind } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
-import { messageInputs } from './message-inputs.js';
+import { directed, messageInputs } from './message-inputs.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
@@ -24,13 +24,13 @@ const INPUT = messageInputs({
 });
 
 /** A message as the tools write it: checked and stored as the app keeps its files. */
-const MESSAGE: WrittenKind<MessageItem> = {
+const MESSAGE = directed<MessageItem>({
     app: 'realtime',
     kind: MESSAGE_ITEM_KIND,
     schema: messageItemSchema,
     parse: parseMessageItem,
     bodyOf: messageItemBody,
-};
+});
 
 /** The tools that write the WebSocket messages of Mandor Realtime. */
 export function registerMessageTools(server: McpServer, context: McpContext): void {

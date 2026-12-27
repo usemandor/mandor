@@ -1,15 +1,11 @@
 import {
     type CollectionItem,
+    directionOfBody,
     MESSAGE_PAYLOAD_TYPES,
     type MessagePayloadType,
 } from '@mandor/schema';
 
-import {
-    INTEROP_DIRECTIONS,
-    type InteropDirection,
-    type InteropMessage,
-    type InteropOperation,
-} from '../ir/interop-document.js';
+import type { InteropMessage, InteropOperation } from '../ir/interop-document.js';
 import { transportOfItem } from './transport-of-item.js';
 
 /**
@@ -17,8 +13,10 @@ import { transportOfItem } from './transport-of-item.js';
  * origin —, the ones the item model owns, and the ones the import writes so the workspace can
  * answer with what it is. Everything else the body holds stays loose and rides back as message
  * extras, which is what makes a key the import kept come out again.
+ *
+ * Exported for what writes messages: a key read here and by no schema has no other list.
  */
-const CLAIMED_BODY_KEYS = new Set([
+export const CLAIMED_BODY_KEYS: ReadonlySet<string> = new Set([
     'kind',
     'name',
     'tags',
@@ -52,7 +50,7 @@ export function operationOfItem(
     return {
         name: item.name,
         channel,
-        direction: directionOf(item),
+        direction: directionOfBody(item.body),
         message: messageOf(item, payloadSchema),
         transport: transportOfItem(item),
         security: securityOf(item),
@@ -92,12 +90,6 @@ function extrasOf(item: CollectionItem): Record<string, unknown> {
     }
 
     return extras;
-}
-
-function directionOf(item: CollectionItem): InteropDirection {
-    const written = item.body['direction'];
-
-    return INTEROP_DIRECTIONS.find((direction) => direction === written) ?? 'outgoing';
 }
 
 function securityOf(item: CollectionItem): string[] {

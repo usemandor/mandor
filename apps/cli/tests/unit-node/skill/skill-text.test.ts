@@ -173,6 +173,23 @@ describe('the skill an agent learns mandor from', () => {
         ).toEqual([]);
     });
 
+    /** Left unsaid, a contract says the client sends what the server does, and keeps the tests. */
+    it('teaches who sends a message, and how to leave some out of an export', async () => {
+        const realtime = await reference('realtime.md');
+        const delivered = await reference('import-export.md');
+
+        expect(
+            ['"direction": "incoming"', 'action: send', '"tags": ["check"]'].filter(
+                (each) => !realtime.includes(each),
+            ),
+        ).toEqual([]);
+        expect(
+            ['"excludeTags": ["check"]', '"id": "<id of', '`tags`'].filter(
+                (each) => !delivered.includes(each),
+            ),
+        ).toEqual([]);
+    });
+
     /** A reference no link reaches is never read, and a link to none leaves the agent guessing. */
     it('sends to each reference it ships, and to no other', async () => {
         const { text } = await skill();
