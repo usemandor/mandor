@@ -24,6 +24,9 @@ work syncs to with `--repo <dir>`.
 
 - `mandor ls [address]` lists the workspaces of Mandor Request and Mandor Realtime as a tree:
   collections, folders and requests, with the method, the tags and the id of each request.
+- `mandor init [folder] --app request|realtime` starts an empty repo of Mandor, without the app:
+  its `mandor.yaml`, with `.mandor/` kept out of git. A folder that holds one is left as it is.
+  Nothing is committed.
 - `mandor run <address>` runs a collection, a folder or a request. The address joins the names the
   app shows with `/`: `"Payments/Orders/Create order"`. A name keeps its own `/`, as in
   `"Payments/Orders/GET /orders/{id}"`. `--id <id>` names it by the id `ls` prints instead.
@@ -55,17 +58,22 @@ work syncs to with `--repo <dir>`.
 
 The main options of `run`:
 
-| Option                                   | What it does                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--env <name>`                           | Resolve against this environment, by name or id                                                                                            |
-| `--var <name=value>`                     | Set a variable for the run, above what the files give; repeatable                                                                          |
-| `--tags <list>`, `--exclude-tags <list>` | Run only, or leave out, the requests with these tags                                                                                       |
-| `--bail`                                 | Stop at the first request that does not pass                                                                                               |
-| `--strict`                               | Fail a request no test checked when it answers 400 or more, with GraphQL errors, or with a GraphQL answer too large to check (over 16 MiB) |
-| `--no-scripts`                           | Send the requests without running their scripts, so no test runs                                                                           |
-| `--cacert <file>`, `--insecure`          | Trust another authority, or skip verifying certificates, in every send                                                                     |
-| `--json`                                 | Print the run as one JSON document, for a program                                                                                          |
-| `--out <dir>`, `--reporter <json,junit>` | Write `mandor-results.json` and `mandor-junit.xml` for CI                                                                                  |
+| Option                                   | What it does                                                                                                                                                                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--env <name>`                           | Resolve against this environment, by name or id                                                                                                                                                                     |
+| `--var <name=value>`                     | Set a variable for the run, above what the files give; repeatable                                                                                                                                                   |
+| `--tags <list>`, `--exclude-tags <list>` | Run only, or leave out, the requests with these tags                                                                                                                                                                |
+| `--bail`                                 | Stop at the first request that does not pass                                                                                                                                                                        |
+| `--strict`                               | Fail a request no test checked when it answers 400 or more, with GraphQL errors, or with a GraphQL answer too large to check (over 16 MiB); and any answer that differs from its example, in body or `Content-Type` |
+| `--no-scripts`                           | Send the requests without running their scripts, so no test runs                                                                                                                                                    |
+| `--cacert <file>`, `--insecure`          | Trust another authority, or skip verifying certificates, in every send                                                                                                                                              |
+| `--json`                                 | Print the run as one JSON document, for a program                                                                                                                                                                   |
+| `--out <dir>`, `--reporter <json,junit>` | Write `mandor-results.json` and `mandor-junit.xml` for CI                                                                                                                                                           |
+
+A run holds each answer to the example of its status, and tells in the terminal, `--json` and
+JUnit, only when there is something to say: what differs, the fields the schema does not name, the
+documented headers that did not come and a body sent that breaks its schema. Only `--strict` fails a
+request for it, and only for what differs.
 
 `mandor run --help`, `mandor ls --help`, `mandor import --help`, `mandor validate --help` and
 `mandor schema --help` list every option.
@@ -288,13 +296,13 @@ place for `--doc-version`, so leave that option out.
 
 ## Exit codes
 
-| Code  | Meaning                                                                                                                                                                                                                                                                                                                                                                    |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`   | No request or test failed; a request no test checked passes, and the report counts it as not verified                                                                                                                                                                                                                                                                      |
-| `1`   | A request or a test failed, a file under the address could not be read, an import could not write an entry, or a workspace file has an error; with `--strict`, also a request no test checked that answered 400 or more, with GraphQL errors or with a GraphQL answer too large to check for errors (over 16 MiB), or a key `validate` finds that the format does not list |
-| `2`   | The command is written wrong, the address matches nothing, more than one or no request, the app does not import the document, or a file to import or validate cannot be read                                                                                                                                                                                               |
-| `3`   | A tool run with `mandor tool` refused: its reason is on stderr                                                                                                                                                                                                                                                                                                             |
-| `130` | Ctrl+C, a SIGTERM or a closed terminal cut the run, the import or the check                                                                                                                                                                                                                                                                                                |
+| Code  | Meaning                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`   | No request or test failed; a request no test checked passes, and the report counts it as not verified                                                                                                                                                                                                                                                                                                               |
+| `1`   | A request or a test failed, a file under the address could not be read, an import could not write an entry, or a workspace file has an error; with `--strict`, also a request no test checked that answered 400 or more, with GraphQL errors or with a GraphQL answer too large to check for errors (over 16 MiB), an answer that differs from its example, or a key `validate` finds that the format does not list |
+| `2`   | The command is written wrong, the address matches nothing, more than one or no request, the app does not import the document, or a file to import or validate cannot be read                                                                                                                                                                                                                                        |
+| `3`   | A tool run with `mandor tool` refused: its reason is on stderr                                                                                                                                                                                                                                                                                                                                                      |
+| `130` | Ctrl+C, a SIGTERM or a closed terminal cut the run, the import or the check                                                                                                                                                                                                                                                                                                                                         |
 
 ## License
 

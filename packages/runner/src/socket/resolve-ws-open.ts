@@ -6,6 +6,7 @@ import {
     environmentScope,
     variableScopeOf,
 } from '../environment/environment-scope.js';
+import { namesDestination } from '../environment/named-destination.js';
 import type { NetworkFor } from '../network/network-for.js';
 import type { WsOpenRequest } from '@mandor/ipc';
 import type { ConnectionTransport } from '@mandor/schema';
@@ -116,15 +117,21 @@ function guardedHandshake(
     const base = variableScopeOf(guard.scope);
     const keys = writtenKeys(guard.applied);
     const first = resolveTemplates(templates, composed, { secretsOff: (key) => keys.has(key) });
-    const verdict = scriptGuard({
+    // `templatesOf` always names the url.
+    const final = String(first.values['url']);
+    const judged = scriptGuard({
         base: resolveText(guard.base.url, base).text,
-        // `templatesOf` always names the url.
-        final: String(first.values['url']),
+        final,
         wroteHost: guard.applied.wroteHost,
         hostMoved: hostMoved(guard.applied.template, base, composed),
         written,
         used: first.used,
     });
+    const verdict = {
+        ...judged,
+        destinationMoved:
+            judged.destinationMoved || !namesDestination(guard.scope, guard.base.url, final),
+    };
     const secretsOff = secretsOffOf(verdict, input);
     const sent =
         secretsOff === null

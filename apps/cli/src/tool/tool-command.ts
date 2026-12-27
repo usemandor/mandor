@@ -14,6 +14,7 @@ import { type ToolOptions, toolOptions } from './tool-options.js';
 import { toolProgress } from './tool-progress.js';
 import { startToolSession, type ToolAnswer } from './tool-session.js';
 import { TOOL_USAGE } from './tool-usage.js';
+import { warnUnsaved } from './unsaved-warning.js';
 
 /** What is written for a tool named without running it, or for none. */
 function described(io: CliIo, options: ToolOptions, tools: readonly ListedTool[]): number {
@@ -55,6 +56,7 @@ function answered(io: CliIo, options: ToolOptions, answer: ToolAnswer): number {
     const told = indented ? JSON.stringify(JSON.parse(answer.text), null, 2) : answer.text;
 
     io.out.write(`${told}\n`);
+    warnUnsaved(io, JSON.parse(answer.text));
 
     return exitCodeOf(answer);
 }

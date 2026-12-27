@@ -7,13 +7,16 @@ import {
 import {
     compileSchema,
     loadSchemaChecker,
-    nestsTooDeep,
     type SchemaIssue,
     validateValue,
 } from '@mandor/validate';
 import { z } from 'zod';
 
-import { differencesOf, WHOLE_BODY } from './contract-differences.js';
+import { differencesOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
+import { missingHeaders, typeDifference } from './header-contract.js';
+import { type Judged, judgedText } from './judged-body.js';
+import type { SentRequest } from './send-event.js';
+import { sentBodyContract } from './sent-body.js';
 
 /**
  * How an answer stands against what its request documents: `undocumented` has no example of its
@@ -21,26 +24,36 @@ import { differencesOf, WHOLE_BODY } from './contract-differences.js';
  */
 const CONTRACT_RESULTS = ['matches', 'differs', 'undocumented', 'no-schema', 'unchecked'] as const;
 
+const differenceSchema = z
+    .object({ field: z.string(), expected: z.string(), got: z.string() })
+    .strict();
+
 export const responseContractSchema = z
     .object({
         result: z.enum(CONTRACT_RESULTS),
         /** The name of the example the answer was read against. */
         example: z.string().optional(),
         note: z.string().optional(),
-        differences: z
-            .array(z.object({ field: z.string(), expected: z.string(), got: z.string() }).strict())
-            .optional(),
+        differences: z.array(differenceSchema).optional(),
         /** How many differences are not listed. */
         more: z.number().int().positive().optional(),
+        /** The fields that came and the schema does not name; the answer may match all the same. */
+        undocumentedFields: z.array(z.string()).optional(),
+        undocumentedMore: z.number().int().positive().optional(),
+        /** The headers the example documents that did not come; alone they change no result. */
+        missingHeaders: z.array(z.string()).optional(),
+        /** How the body that left breaks the schema of its request; it changes no result. */
+        sentBody: z
+            .object({
+                differences: z.array(differenceSchema),
+                more: z.number().int().positive().optional(),
+            })
+            .strict()
+            .optional(),
     })
     .strict();
 
 export type ResponseContract = z.infer<typeof responseContractSchema>;
-
-/** What a schema judges, or why the body cannot be judged. */
-type Judged = { value: unknown; note?: string } | { unchecked: string } | { empty: true };
-
-const NOT_JSON = 'The body is not JSON: it was judged as a string.';
 
 /** The examples of the status the answer came with, the ones that wrote a shape first. */
 function exampleFor(item: SendableItem, status: number): RequestExample | undefined {
@@ -50,25 +63,6 @@ function exampleFor(item: SendableItem, status: number): RequestExample | undefi
         .map((example, at) => ({ example, key: String(at) }));
 
     return answeringExamples(answers, status, item.query)[0]?.example;
-}
-
-/** A body as the app compares it: JSON when it is, else the text itself. */
-function judgedText(data: string): Judged {
-    const text = data.replace(/^\u{FEFF}/u, '');
-
-    if (text.trim() === '') {
-        return { empty: true };
-    }
-
-    if (nestsTooDeep(text)) {
-        return { unchecked: 'The body nests too deep to be judged.' };
-    }
-
-    try {
-        return { value: JSON.parse(text) as unknown };
-    } catch {
-        return { value: text, note: NOT_JSON };
-    }
 }
 
 function judged(response: HttpResponse): Judged {
@@ -101,11 +95,13 @@ function issuesOf(judge: () => SchemaIssue[]): SchemaIssue[] | null {
     }
 }
 
+type Verdict = Omit<ResponseContract, 'example'>;
+
 /** The verdict of a schema that can be read on a body that can be judged. */
 async function verdictOf(
     text: string,
     body: Exclude<Judged, { unchecked: string }>,
-): Promise<Omit<ResponseContract, 'example'>> {
+): Promise<Verdict> {
     await loadSchemaChecker();
 
     const compiled = compileSchema(text);
@@ -128,17 +124,15 @@ async function verdictOf(
     }
 
     const note = body.note === undefined ? {} : { note: body.note };
+    const extra = undocumentedOf(compiled.schema, body.value);
 
     return issues.length === 0
-        ? { result: 'matches', ...note }
-        : { result: 'differs', ...note, ...differencesOf(issues, body.value) };
+        ? { result: 'matches', ...note, ...extra }
+        : { result: 'differs', ...note, ...differencesOf(issues, body.value), ...extra };
 }
 
 /** A text —a frame on its way out— against the schema written for it. */
-export async function textContract(
-    schema: string,
-    text: string,
-): Promise<Omit<ResponseContract, 'example'>> {
+export async function textContract(schema: string, text: string): Promise<Verdict> {
     const body = judgedText(text);
 
     return 'unchecked' in body
@@ -146,38 +140,61 @@ export async function textContract(
         : verdictOf(schema, body);
 }
 
-/**
- * The answer of a send against the example its request documents for that status, judged by the
- * schema of the example with the validator of the app. Headers and content type are not compared:
- * the schema is what the example promises of an answer. The whole body is judged, not the part
- * of it an agent is shown.
- */
-export async function responseContract(
+/** What the body of an answer says of the schema its example wrote. */
+async function bodyVerdict(
     item: SendableItem,
+    example: RequestExample,
     response: HttpResponse,
-): Promise<ResponseContract> {
-    const example = exampleFor(item, response.status);
-
-    if (example === undefined) {
-        return { result: 'undocumented' };
-    }
-
-    const named = { example: example.name };
+): Promise<Verdict> {
     const schema = example.schema ?? '';
 
     if (schema.trim() === '') {
-        return { result: 'no-schema', ...named };
+        return { result: 'no-schema' };
     }
 
     if ('method' in item && item.method.toUpperCase() === 'HEAD') {
-        return { result: 'unchecked', ...named, note: 'A HEAD answer carries no body.' };
+        return { result: 'unchecked', note: 'A HEAD answer carries no body.' };
     }
 
     const body = judged(response);
 
-    if ('unchecked' in body) {
-        return { result: 'unchecked', ...named, note: body.unchecked };
+    return 'unchecked' in body
+        ? { result: 'unchecked', note: body.unchecked }
+        : verdictOf(schema, body);
+}
+
+/** What the lines of an answer add to the verdict of its body. */
+function withHeaders(verdict: Verdict, example: RequestExample, response: HttpResponse): Verdict {
+    const type = typeDifference(example, response);
+    const missing = missingHeaders(example, response);
+
+    return {
+        ...verdict,
+        ...(type && { result: 'differs', differences: [type, ...(verdict.differences ?? [])] }),
+        ...(missing.length > 0 && { missingHeaders: missing }),
+    };
+}
+
+/**
+ * The answer of a send against the example its request documents for that status: the body by the
+ * schema of the example, with the validator of the app, and its content type by the one the example
+ * declares. A documented header that did not come is named; no header value is compared. The whole
+ * body is judged, not the part of it an agent is shown.
+ */
+export async function responseContract(
+    item: SendableItem,
+    response: HttpResponse,
+    sent?: SentRequest,
+): Promise<ResponseContract> {
+    const sentBody = await sentBodyContract(item, sent);
+    const beside = sentBody === undefined ? {} : { sentBody };
+    const example = exampleFor(item, response.status);
+
+    if (example === undefined) {
+        return { result: 'undocumented', ...beside };
     }
 
-    return { ...(await verdictOf(schema, body)), ...named };
+    const verdict = await bodyVerdict(item, example, response);
+
+    return { ...withHeaders(verdict, example, response), example: example.name, ...beside };
 }

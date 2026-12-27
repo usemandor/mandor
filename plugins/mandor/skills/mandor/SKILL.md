@@ -21,7 +21,7 @@ Tree: origin → workspace → collection → folder → item. A workspace also 
 2. No tools, shell present: everything works from the CLI, same input, same answers. Read
    [references/cli.md](references/cli.md) first. Every tool runs as `mandor tool <name>`; plain
    commands: `mandor ls`, `mandor run`, `mandor import`, `mandor export`, `mandor validate`,
-   `mandor schema`.
+   `mandor schema`. Work of many writes is one batch, `mandor tool --batch`, not one call each.
 3. Both: write with the tools; `mandor run` and `mandor export --check` for scripts and CI.
 4. Person wants the MCP server and has none: they run one of these, with the
    [permission](#permissions) the job needs.
@@ -67,7 +67,8 @@ Strict. Every job.
    not repeat or store it. Answers show `[redacted]`. A login the assignment gives you, a test user's
    too, is a secret: save its name, hand the value in `variables` of each send or run. That saves
    nothing. A doc names the variables and who to ask, not the values: docs travel in the export.
-6. **No host in a url.** `{{baseUrl}}/orders`, with `baseUrl` in each environment.
+6. **No host in a url.** `{{baseUrl}}/orders`, with `baseUrl` in each environment. Choose
+   `environment` in every send and run. Another address is another environment, never `variables`.
 7. **Send only where asked.** A send goes to the url written. A host the person did not name: ask.
 8. **Missing permission: say which.** The person decides. No detour through `mandor run` in a shell
    unless they ask. Never edit your own MCP configuration.
@@ -129,23 +130,28 @@ Only the person can: type a secret value; approve a script in the app; stay conn
 `send_request` and each request of `run_collection` answer `status`, `passed`, `verified`,
 `failure`, `tests`, `error`, `logs`, `contract`.
 
-| Answer                           | Means                                        | Do                                             |
-| -------------------------------- | -------------------------------------------- | ---------------------------------------------- |
-| `passed`, `verified`             | Tests ran, all passed                        | Say checked                                    |
-| `passed`, not `verified`         | Sent. No test looked, even at a 500          | Read `status`, `graphqlErrors`; add a test     |
-| `failure: "tests"`               | A test failed                                | Read `tests`; fix request or server            |
-| `failure: "error"`               | No answer, or a script broke                 | Read `error.code`, `error.message`, `logs`     |
-| `failure: "status"`              | Strict, no test, 400 or more                 | Read the answer; fix, add a test               |
-| `failure: "graphql-errors"`      | Strict, no test, GraphQL errors inside a 200 | Read the answer; fix, add a test               |
-| `failure: "graphql-unread"`      | Strict, no test, GraphQL too large to read   | Read it yourself; add a test                   |
-| `failure: "contract"`            | Strict, the body differs from its schema     | Read `contract.differences`                    |
-| `contract.result` `matches`      | Body meets the schema of its status example  | Good                                           |
-| `contract.result` `differs`      | Field, expected, got: in `differences`       | Fix the server, or the example if it was wrong |
-| `contract.result` `undocumented` | No example of that status                    | Add one                                        |
-| `contract.result` `no-schema`    | Example of that status has no schema         | Add the schema                                 |
-| `skippedScripts` not empty       | Permission below `test`: tests never ran     | Say so                                         |
-| `unreadable` not empty           | A file did not load; never sent              | Say which                                      |
-| `secretsWithheld`                | These secrets went as `{{name}}`, on purpose | Do what `secretsHint` says; not a server fault |
+| Answer                            | Means                                        | Do                                             |
+| --------------------------------- | -------------------------------------------- | ---------------------------------------------- |
+| `passed`, `verified`              | Tests ran, all passed                        | Say checked                                    |
+| `passed`, not `verified`          | Sent. No test looked, even at a 500          | Read `status`, `graphqlErrors`; add a test     |
+| `failure: "tests"`                | A test failed                                | Read `tests`; fix request or server            |
+| `failure: "error"`                | No answer, or a script broke                 | Read `error.code`, `error.message`, `logs`     |
+| `failure: "status"`               | Strict, no test, 400 or more                 | Read the answer; fix, add a test               |
+| `failure: "graphql-errors"`       | Strict, no test, GraphQL errors inside a 200 | Read the answer; fix, add a test               |
+| `failure: "graphql-unread"`       | Strict, no test, GraphQL too large to read   | Read it yourself; add a test                   |
+| `failure: "contract"`             | Strict, the answer differs from its example  | Read `contract.differences`                    |
+| `contract.result` `matches`       | Body meets the schema of its status example  | Good                                           |
+| `contract.result` `differs`       | Field, expected, got: in `differences`       | Fix the server, or the example if it was wrong |
+| `contract.result` `undocumented`  | No example of that status                    | Add one                                        |
+| `contract.result` `no-schema`     | Example of that status has no schema         | Add the schema                                 |
+| `contract.undocumentedFields`     | Came, the schema does not name it            | Add it to the schema, or fix the server        |
+| `contract.sentBody`               | The body you sent breaks `bodySchema`        | Fix it, unless wrong on purpose                |
+| `schemaErrors`                    | A write saved a schema that is none          | Fix it now                                     |
+| `exampleMismatches`               | A write saved an example its schema refuses  | Fix it now                                     |
+| `committed: false`, `commitError` | On disk, not in the history                  | Stop, tell the person; never create it again   |
+| `skippedScripts` not empty        | Permission below `test`: tests never ran     | Say so                                         |
+| `unreadable` not empty            | A file did not load; never sent              | Say which                                      |
+| `secretsWithheld`                 | These secrets went as `{{name}}`, on purpose | Do what `secretsHint` says; not a server fault |
 
 - `request` of `send_request`: what really left, secrets hidden. A 401 or 400 you do not understand: read
   it before touching the request.

@@ -140,6 +140,13 @@ async function docHash(
 
 async function doc(context: McpContext, written: string, name: string): Promise<CallToolResult> {
     const { repo, workspace } = await findWorkspace(context, written);
+    const names = (await listDocs(repo.root, workspace.id)).map((each) => each.name);
+
+    if (!names.includes(name)) {
+        const there = names.length === 0 ? 'It has no docs.' : `Its docs are: ${names.join(', ')}.`;
+
+        throw new Error(`There is no doc named "${name}" in this workspace. ${there}`);
+    }
 
     const text = await readDoc(repo.root, workspace.id, name);
 

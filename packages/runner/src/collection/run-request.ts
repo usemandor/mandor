@@ -17,6 +17,7 @@ import { SEND_END_CODES } from '../request/request-scripts.js';
 import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import { responseContract, type ResponseContract } from '../request/response-contract.js';
+import type { SendObserver, SentRequest } from '../request/send-event.js';
 import { sendItem, type SendItemDeps } from '../request/send-item.js';
 import { chainFailure } from '../script/chain-failure.js';
 import { redactAnswer, redactMessage } from '../secret/redact-message.js';
@@ -61,7 +62,12 @@ async function requestOf(run: RequestRun, id: string): Promise<Result<SendableIt
 }
 
 /** What a send came to: the answer, and the request that was read to send it, when it was read. */
-type Sent = { answer: Result<HttpResponse>; item: SendableItem | null };
+type Sent = {
+    answer: Result<HttpResponse>;
+    item: SendableItem | null;
+    /** What left, when the run checks contracts and something did. */
+    request?: SentRequest | undefined;
+};
 
 /**
  * Sends the request of a target, then waits for the scripts of its answer: the send lets them run
@@ -82,7 +88,14 @@ async function sentOf(run: RequestRun, target: RunTarget, sendId: string): Promi
         request: read.value,
         ...(run.skipScripts ? { skipScripts: true } : {}),
     };
-    const answer = await sendItem(run.deps, run.place, input, run.signal);
+
+    let request: SentRequest | undefined;
+    const afterSend: SendObserver = async (event) => {
+        request = event.sent;
+        await run.deps.afterSend?.(event);
+    };
+
+    const answer = await sendItem({ ...run.deps, afterSend }, run.place, input, run.signal);
 
     await run.deps.inFlight.settled(
         await scriptPlaceOf(run.place, input),
@@ -90,7 +103,7 @@ async function sentOf(run: RequestRun, target: RunTarget, sendId: string): Promi
         run.signal,
     );
 
-    return { answer, item: read.value };
+    return { answer, item: read.value, request };
 }
 
 /** The operation each kind of request runs: a request of HTTP none, GraphQL the one its query names. */
@@ -141,13 +154,13 @@ function withheldOf(outputs: readonly RequestScriptOutput[]): { secretsWithheld?
 /** The answer against what its request documents, when the run checks it and one came. */
 async function contractOf(
     run: RequestRun,
-    { answer, item }: Sent,
+    { answer, item, request }: Sent,
 ): Promise<{ contract?: ResponseContract }> {
     if (!run.contract || item === null || !answer.ok) {
         return {};
     }
 
-    return { contract: await responseContract(item, answer.value) };
+    return { contract: await responseContract(item, answer.value, request) };
 }
 
 /** One request of a run as it ended: its step, told, and what came back beside it. */

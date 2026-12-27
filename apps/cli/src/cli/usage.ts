@@ -10,6 +10,7 @@ const SKILL_HINT = `Working with an AI agent? The mandor skill teaches it this C
 export const MAIN_USAGE = `Usage: mandor <command> [options]
 
 Commands:
+  init [folder]   Start a repo in a folder, without the app
   run <address>   Run a collection, a folder or a request of Mandor Request
   ls [address]    List the workspaces of this machine, with what each one holds
   import <path>   Import an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document
@@ -49,8 +50,9 @@ What to run:
   --bail                   Stop at the first request that does not pass
   --strict                 Fail a request no test checked when it answers 400 or more, with
                            errors of GraphQL, or with a GraphQL answer too large to check;
-                           and any request whose answer differs from the schema of its
-                           example (default: only a failed test fails it)
+                           and any request whose answer differs from its example, in
+                           body or Content-Type (default: only a failed test fails it).
+                           What differs is told with and without it
   --no-scripts             Send the requests without running their scripts: no test runs
                            (it cannot go with --strict)
 
@@ -103,7 +105,7 @@ Exit codes:
   1    a request or a test failed, or a file under the address could not be read; with
        --strict, also a request no test checked that answered 400 or more, with errors
        of GraphQL, or with a GraphQL answer too large to check for errors, and an answer
-       that differs from the schema of its example
+       that differs from its example
   2    the command is written wrong, or the address matches nothing, more than one thing, or
        nothing a run sends
   130  the run was cut with Ctrl+C, a SIGTERM or a closed terminal

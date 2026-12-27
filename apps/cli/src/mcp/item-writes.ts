@@ -5,6 +5,7 @@ import {
     newId,
     parseCollectionItem,
 } from '@mandor/schema';
+import { type WrittenWarnings, writtenWarnings } from '@mandor/runner';
 import {
     createCollectionItem,
     editItem,
@@ -28,8 +29,11 @@ import { validated } from './validated.js';
 import { assertApp } from './workspace-app.js';
 import { type Committed, writtenInRepo } from './written-in-repo.js';
 
-/** An item written: the id it goes by and the hash its next edit hands back. */
-export type WrittenItem = { id: string; hash: string } & Committed;
+/**
+ * An item written: the id it goes by, the hash its next edit hands back and, only when there is
+ * something to say, what is wrong with the schemas and examples it keeps.
+ */
+export type WrittenItem = { id: string; hash: string } & Committed & WrittenWarnings;
 
 /** Where a new item goes and what it is, already checked: nothing is written for a bad one. */
 export type NewItem = { app: AppName; parent: string; item: CollectionItem };
@@ -47,7 +51,7 @@ export async function createItem(context: McpContext, created: NewItem): Promise
 
     assertApp(place.found, created.app);
 
-    return writtenInRepo({
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: nodePlaces(repo.root, workspace.id, path),
@@ -69,6 +73,8 @@ export async function createItem(context: McpContext, created: NewItem): Promise
             return { id: nodeIdOf(workspace.id, path), hash };
         },
     });
+
+    return { ...written, ...(await writtenWarnings(item.body)) };
 }
 
 /** An edit of an item: the hash of the read it was made from, and what the item becomes. */
@@ -89,7 +95,8 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
 
     assertApp(place.found, update.app);
 
-    return writtenInRepo({
+    let body: CollectionItem['body'] = {};
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: nodePlaces(repo.root, workspace.id, place.path),
@@ -102,9 +109,13 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
                 }),
             );
 
+            body = edited.value.body;
+
             return { id: update.id, hash: edited.hash, name: edited.value.name };
         },
     });
+
+    return { ...written, ...(await writtenWarnings(body)) };
 }
 
 /** The kind with the article it takes, for a sentence an agent reads: «an operation», «a note». */

@@ -447,6 +447,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `--repo <carpeta>`, repetible.
 - **`ls [dirección]`**: árbol con guías de workspaces, colecciones, carpetas y requests, con
   método, tags e id, de las dos apps.
+- **`init [carpeta] --app request|realtime [--name]`**: un repo vacío como el que crea la app
+  (`mandor.yaml`, `.mandor/` ignorado). No pisa uno que ya existe ni commitea.
 - **`run <dirección>`** (o `--id`): los requests bajo la dirección, en el orden del lateral. La
   dirección son los nombres de la app unidos por `/`, y un nombre guarda su propio `/`
   (`Payments/Orders/GET /orders/{id}`); ambigua, sale 2 con los candidatos. También sale 2 si no
@@ -477,7 +479,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   responda 500: nadie lo comprobó, y el informe lo cuenta como no comprobado (`verified` falso en
   su paso, `totals.unverified`). `--strict` falla el request que ningún test comprobó si
   responde 400 o más (`failure: status`) o con errores de GraphQL dentro de su 200
-  (`failure: graphql-errors`); con tests mandan los tests. Un 200 de GraphQL cuyo cuerpo se
+  (`failure: graphql-errors`); con tests mandan los tests. Cada respuesta se juzga además contra
+  el ejemplo de su estado (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
+  cuentan, y solo `--strict` falla el request por una diferencia (`failure: contract`). Un 200 de GraphQL cuyo cuerpo se
   guardó en disco (más de 1 MiB) se lee igual para buscar `errors`, hasta 16 MiB; por encima no se
   lee y la respuesta lleva `graphqlUninspected`: «sin revisar» no es «sin errores», así que
   `--strict` falla ese paso si ningún test lo comprobó (`failure: graphql-unread`). `--strict` con `--no-scripts` sale 2
@@ -486,7 +490,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **Código de salida**: 0 nada falló (un request sin tests pasa, y la corrida dice cuántos); 1 un
   request o un test falló, o un archivo no se leyó, y con `--strict` también un request sin tests
   con estado de 400 o más, con errores de GraphQL o con una respuesta de GraphQL demasiado grande
-  para revisar; 2
+  para revisar, o una respuesta que difiere de su ejemplo; 2
   comando mal escrito, o dirección que no coincide o no llega a ningún request; 130 Ctrl+C,
   SIGTERM o SIGHUP (la terminal se cerró): la corrida dice lo que corrió, y otro comando cortado antes de escribir no escribió
   nada. Un segundo Ctrl+C sale en el acto. Si quien lee la salida cierra la tubería, el código
@@ -596,7 +600,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       token de OAuth se pide una vez por servidor, no en cada llamada. `variables` del agente
       valen solo para ese envío, por encima del entorno, pero resuelven como lo que fija un
       script: un nombre marcado secreto sigue secreto, y un destino que muevan no recibe ningún
-      secreto ni token.
+      secreto ni token. Uno marcado secreto en cualquier entorno del workspace y dado en
+      `variables` sale solo a un host que un entorno, una global o `--var` nombra.
       `MANDOR_VAR_*` se lee solo con `--allow-secrets-env`: sin él un secreto no tiene valor y
       `{{nombre}}` sale tal cual. Scripts solo con `--allow-scripts`; sin él no corren y la
       respuesta los lista en `skippedScripts`. Las dos flags sin `--allow-execute` son error de
@@ -606,6 +611,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       su estado y responden `matches`, `differs` con los campos, `undocumented` o `no-schema`; con
       `strict`, la que difiere falla. `saveExample` guarda la respuesta real como ejemplo, con los
       secretos tapados y sin cookies ni headers de sesión.
+    - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
+      veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
+      `bodySchema`). Una escritura que guarda un schema que no es JSON Schema o un ejemplo que no
+      cumple el suyo responde `schemaErrors` o `exampleMismatches`; se guarda igual.
     - Un mensaje guardado dice quién lo envía con `direction` en su body: `incoming` si es el servidor;
       sin la clave, el cliente. Lo escriben el import de AsyncAPI y las tools de mensajes, y el export
       lo convierte en `action`. La app no los distingue: se pueden enviar, también con `test_connection`.

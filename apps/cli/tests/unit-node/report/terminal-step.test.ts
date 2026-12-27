@@ -71,7 +71,7 @@ describe('what the terminal tells of a request as it ends', () => {
         {
             what: 'an answer that differs from what it documents',
             step: { ...STRICT_FAILED, status: 200, failure: 'contract' as const },
-            line: 'The answer differs from the schema the request documents',
+            line: 'The answer differs from what the request documents',
             head: '✗ DELETE  Orders › Delete  200 OK  9 ms\n',
         },
     ])('tells a strict run failed a request no test checked for $what', ({ step, line, head }) => {

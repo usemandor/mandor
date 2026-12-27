@@ -74,6 +74,14 @@ async function batch(lines: readonly string[], ...flags: string[]): Promise<Tool
 }
 
 describe('a batch of calls', () => {
+    it('says on stderr that a write of a line stayed out of the history', async () => {
+        await writeFile(join(fixture.root, '.git', 'index.lock'), '');
+        const run = await batch([collection('Locked')]);
+
+        expect(run.code, run.err).toBe(EXIT_CODE.passed);
+        expect(run.err).toContain('written to disk but not saved to the history');
+    });
+
     it('runs each line in order and answers one line of JSON for each', async () => {
         const run = await batch([
             collection('Carts'),

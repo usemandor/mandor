@@ -195,6 +195,25 @@ describe('reading what a workspace holds beside its collections', () => {
         ).toEqual({ name: 'guide.md', title: 'Paying', hash: contentHashOf(guide), text: guide });
     });
 
+    it('names the docs there are, and no folder of the machine, for one that is not', async () => {
+        await mkdir(docsDir(fixture.root, WORKSPACE), { recursive: true });
+        await writeFile(join(docsDir(fixture.root, WORKSPACE), 'guide.md'), 'Plain.\n');
+
+        const answer = await session.call('get_doc', { workspace: 'Payments', name: 'nope.md' });
+
+        expect(answer.isError).toBe(true);
+        expect(answer.text).toBe(
+            'There is no doc named "nope.md" in this workspace. Its docs are: guide.md.',
+        );
+    });
+
+    it('says a workspace has no docs when it has none', async () => {
+        const answer = await session.call('get_doc', { workspace: 'Payments', name: 'nope.md' });
+
+        expect(answer.text).toContain('It has no docs.');
+        expect(answer.text).not.toContain(fixture.root);
+    });
+
     it('names the workspaces there are when it is handed one that is not', async () => {
         const answer = await session.call('list_docs', { workspace: 'Nope' });
 

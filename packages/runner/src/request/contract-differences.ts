@@ -1,9 +1,9 @@
-import type { SchemaIssue } from '@mandor/validate';
+import { type CompiledSchema, type SchemaIssue, undocumentedFields } from '@mandor/validate';
 
 import { answerRedactor, redactAnswer } from '../secret/redact-message.js';
 
 /** One rule the answer breaks: where, what the schema asked and what came. */
-type ContractDifference = { field: string; expected: string; got: string };
+export type ContractDifference = { field: string; expected: string; got: string };
 
 /** The differences an answer is told with, and how many more there were. */
 export type ContractDifferences = { differences: ContractDifference[]; more?: number };
@@ -63,4 +63,21 @@ export function differencesOf(issues: readonly SchemaIssue[], value: unknown): C
     const more = issues.length - differences.length;
 
     return more === 0 ? { differences } : { differences, more };
+}
+
+/** The fields of an answer its schema does not name, told up to the same ceiling. */
+export type UndocumentedFields = { undocumentedFields?: string[]; undocumentedMore?: number };
+
+export function undocumentedOf(schema: CompiledSchema, value: unknown): UndocumentedFields {
+    const found = undocumentedFields(schema, value);
+
+    if (found.length === 0) {
+        return {};
+    }
+
+    const hide = answerRedactor();
+    const told = found.slice(0, TOLD).map(hide);
+    const more = found.length - told.length;
+
+    return { undocumentedFields: told, ...(more === 0 ? {} : { undocumentedMore: more }) };
 }

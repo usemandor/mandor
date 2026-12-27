@@ -15,6 +15,7 @@ Many commands in a row: install it, `npx` starts slower. `mandor <command> --hel
 
 | You want                                        | Command                            |
 | ----------------------------------------------- | ---------------------------------- |
+| Start a repo without the app                    | `mandor init`                      |
 | Names and ids of everything                     | `mandor ls`                        |
 | Create, edit, delete, read one thing            | `mandor tool <name>`               |
 | Send and test a request, a folder, a collection | `mandor run`                       |
@@ -27,6 +28,16 @@ Many commands in a row: install it, `npx` starts slower. `mandor <command> --hel
 
 MCP tools in your list: use them to write, they are one process and faster. The CLI fits scripts, CI,
 `ls`, `run` of a big collection and `--check`.
+
+## Start a repo: `mandor init`
+
+```sh
+mandor init api --app request --name "Payments"
+```
+
+`--app` is `request` or `realtime`. It writes `mandor.yaml` and keeps `.mandor/` out of git; a repo
+already there stays as it is, and nothing is committed. Then `mandor tool create_workspace` with
+`--repo api`.
 
 ## Address
 
@@ -80,7 +91,7 @@ mandor run Payments --strict --out reports --reporter junit
 ```
 
 - `--strict` always, to say "checked": it fails a request with no test that answers 400 or more, and
-  any answer that differs from the schema of its example.
+  any answer that differs from its example, in body or `Content-Type`.
 - `--var name=value`: for this run only, above every other value. It takes a secret too, and prints it
   nowhere; but it stays in the history of the shell. Better `MANDOR_VAR_<NAME>`.
 - `--no-scripts`: no test runs; nothing is checked. Not with `--strict`.

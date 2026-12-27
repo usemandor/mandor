@@ -13,6 +13,7 @@ import {
     environmentFile,
     FileReadError,
     globalsFile,
+    listEnvironments,
     readFolderChain,
     readKept,
     readTextOrNull,
@@ -29,6 +30,7 @@ import {
 import { markedSecretValues, rememberSessionSecrets } from '../secret/session-secrets.js';
 import type { ReadSecretValue } from './read-secret-value.js';
 import { environmentSecretValues, secretValuesAt } from './environment-secret-values.js';
+import type { NamingValues } from './named-destination.js';
 
 /** Where the work lives, which origin it belongs to, and how a kept value is asked for. */
 export type EnvironmentPlace = {
@@ -41,6 +43,11 @@ export type EnvironmentPlace = {
      * a script sets under it.
      */
     handed?: Readonly<Record<string, string>> | undefined;
+    /**
+     * The values the call itself brought, as an agent's `variables`. One under a name marked
+     * secret leaves only for a host the workspace names.
+     */
+    asked?: Readonly<Record<string, string>> | undefined;
 };
 
 /**
@@ -53,8 +60,9 @@ export type EnvironmentScope = {
     values: Record<string, string>;
     secrets: Record<string, string>;
     /**
-     * The names marked secret in the environment and in the globals, switched on or not and with
-     * a value on this machine or without one: what a script sets under one of them is a secret.
+     * The names marked secret in any environment of the workspace and in the globals, switched on
+     * or not and with a value on this machine or without one: what a script sets or a call brings
+     * under one of them is a secret.
      */
     secretNames: readonly string[];
     /** The globals of the origin: plain values from the file, secret ones from this machine. */
@@ -62,6 +70,8 @@ export type EnvironmentScope = {
     chain: FolderChainLevel[];
     /** What the person handed the work, when they handed anything. */
     handed?: Readonly<Record<string, string>>;
+    /** Set when the call brought a value under a secret name: what may name where it goes. */
+    naming?: NamingValues;
 };
 
 /**
@@ -81,6 +91,11 @@ export async function environmentScope(
     const secrets = await secretsOf(place, workspaceId, effective, environment);
     const declared = await globalVariables(place.root);
     const globals = await globalsOf(place, declared);
+    const { environments } = await listEnvironments(place.root, workspaceId);
+    const secretNames = markedSecretNames([
+        ...environments.flatMap((each) => each.variables),
+        ...declared,
+    ]);
 
     // As soon as the values are known, before anything can refuse and write down why: an
     // error message about this resolution is already a border out of the process.
@@ -90,11 +105,25 @@ export async function environmentScope(
         environment,
         values: valuesOf(environment),
         secrets,
-        secretNames: markedSecretNames([...(environment?.variables ?? []), ...declared]),
+        secretNames,
         globals,
         chain: await readFolderChain(place.root, workspaceId, parentPath),
         ...(place.handed === undefined ? {} : { handed: place.handed }),
+        ...namingOf(place, secretNames, [...environments.map(valuesOf), globals.values]),
     };
+}
+
+/** What may name a host for a call that brought a secret of its own; nothing when it did not. */
+function namingOf(
+    place: EnvironmentPlace,
+    secretNames: readonly string[],
+    sources: NamingValues,
+): Pick<EnvironmentScope, 'naming'> {
+    if (markedSecretValues(secretNames, place.asked ?? {}).length === 0) {
+        return {};
+    }
+
+    return { naming: [...sources, place.handed ?? {}] };
 }
 
 /**

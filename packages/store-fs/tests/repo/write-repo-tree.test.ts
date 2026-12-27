@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -57,6 +57,26 @@ describe('initialising a repo', () => {
         expect(await readFile(join(root, '.gitattributes'), 'utf8')).toContain(
             '* text=auto eol=lf',
         );
+    });
+});
+
+describe('initialising a repo in a folder that has its own git files', () => {
+    it.each([
+        ['ends in a line', 'dist/\n', 'dist/\n.mandor/\n'],
+        ['does not', 'dist/', 'dist/\n.mandor/\n'],
+        ['already ignores it', '.mandor/\r\ndist/\r\n', '.mandor/\r\ndist/\r\n'],
+    ])('keeps what it ignores when the file %s', async (_, held, left) => {
+        await writeFile(join(root, '.gitignore'), held);
+        await writeRepoTree(root, 'Mi repo');
+
+        expect(await readFile(join(root, '.gitignore'), 'utf8')).toBe(left);
+    });
+
+    it('leaves its attributes as they are', async () => {
+        await writeFile(join(root, '.gitattributes'), '*.bin binary\n');
+        await writeRepoTree(root, 'Mi repo');
+
+        expect(await readFile(join(root, '.gitattributes'), 'utf8')).toBe('*.bin binary\n');
     });
 });
 

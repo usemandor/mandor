@@ -75,6 +75,7 @@ export async function connectionTarget(context: ExecuteContext, input: TestInput
         repo: found.repo.id,
         readSecret: values.readSecret,
         handed: values.handed,
+        asked: input.variables,
     };
     const at = { workspaceId: found.workspace.id, environmentId: chosen };
     const variables = scriptVariablesHolding(await scriptPlaceOf(place, at), values.variables);

@@ -16,6 +16,7 @@ import { type ListedTool, runnableTool } from './tool-catalog.js';
 import type { BatchAsk } from './tool-options.js';
 import type { TellProgress } from './tool-progress.js';
 import { startToolSession, type ToolSession } from './tool-session.js';
+import { warnUnsaved } from './unsaved-warning.js';
 
 const CALL = z.strictObject({
     tool: z.string(),
@@ -120,6 +121,7 @@ async function runLines(
         }
 
         io.out.write(`${JSON.stringify({ line: number, ...outcome.told })}\n`);
+        warnUnsaved(io, outcome.told.ok ? outcome.told.value : null);
         progress.code ||= outcome.code;
 
         if (ask.stopOnError && outcome.code !== EXIT_CODE.passed) {
