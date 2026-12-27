@@ -80,6 +80,7 @@ export const OUTLINE_LOSSES = [
     'noVariables',
     'noWebsocketMessages',
     'noWorkspaceNotes',
+    'operationIdDropped',
     'operationIdRepeated',
     'operationNameDropped',
     'pathParamDetailsDropped',
@@ -91,6 +92,7 @@ export const OUTLINE_LOSSES = [
     'secretMarkDropped',
     'settingsDropped',
     'socketioOwnKind',
+    'summaryDropped',
     'tagsDropped',
     'workspaceNameDropped',
 ] as const;

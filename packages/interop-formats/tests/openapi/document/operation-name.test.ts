@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { operationName } from '../../../src/openapi/import/operation-name.js';
+import { nameBeside, operationName } from '../../../src/openapi/document/operation-name.js';
 
 const WHERE = { method: 'GET', path: '/pets' };
 
@@ -22,5 +22,19 @@ describe('what an operation is called', () => {
             'GET /pets',
         );
         expect(taken).toEqual(new Set(['Pets', 'b', 'GET /pets']));
+    });
+});
+
+describe('the name written beside an operation', () => {
+    it('is none when the import calls the operation so without being told', () => {
+        expect(nameBeside('Pets', { summary: 'Pets' }, WHERE)).toEqual({});
+        expect(nameBeside('listPets', { operationId: 'listPets' }, WHERE)).toEqual({});
+        expect(nameBeside('GET /pets', { operationId: 'getPets' }, WHERE)).toEqual({});
+    });
+
+    it('is the name of the item when the operation says another', () => {
+        expect(nameBeside('Pets', { summary: 'Every pet' }, WHERE)).toEqual({
+            'x-mandor-name': 'Pets',
+        });
     });
 });

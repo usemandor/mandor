@@ -7,6 +7,7 @@ import {
     writableExample,
 } from '@mandor/interop-core';
 
+import { nameBeside } from '../document/operation-name.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
@@ -49,10 +50,13 @@ export function pathsOfDocument(
 
         const item = (paths[http.path] ??= itemOf(ir, http.path));
 
-        item[method] = {
+        const written = {
             ...operationOf(operation, http, { hoisted, givenNames }),
             operationId: idOf(operation.extras, method, http.path),
         };
+        const where = { method: method.toUpperCase(), path: http.path };
+
+        item[method] = { ...written, ...nameBeside(operation.name, written, where) };
     }
 
     return paths;

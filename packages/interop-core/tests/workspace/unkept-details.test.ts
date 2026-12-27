@@ -278,3 +278,16 @@ describe('the details of a request a format may lose', () => {
         expect(detailLossesOf({ pathParams: [ONLY_MARKS] }, EACH_ITS_OWN)).toEqual([]);
     });
 });
+
+describe('what an API document says of an operation, held by a request', () => {
+    const lost: LostDetails = { summary: 'summaryDropped', operationId: 'operationIdDropped' };
+
+    it('is told, each of the two on its own', () => {
+        expect(detailLossesOf({ summary: 'Every pet' }, lost)).toEqual(['summaryDropped']);
+        expect(detailLossesOf({ operationId: 'listPets' }, lost)).toEqual(['operationIdDropped']);
+    });
+
+    it('is not told of a request that says neither', () => {
+        expect(detailLossesOf({ summary: '' }, lost)).toEqual([]);
+    });
+});

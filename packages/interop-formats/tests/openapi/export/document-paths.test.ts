@@ -9,6 +9,7 @@ describe('the paths of the document', () => {
             channels: [{ name: '/pets', address: '/pets', extras: {} }],
             operations: [
                 operationOf({
+                    name: 'Lista mascotas',
                     extras: { operationId: 'lista', 'x-interno': 1 },
                     http: httpOf({
                         method: 'GET',
@@ -38,10 +39,9 @@ describe('the paths of the document', () => {
     it('writes no security for an operation that inherits, and an empty list for one without', () => {
         const ir = documentOf({
             operations: [
-                operationOf({ name: 'hereda', http: httpOf({ path: '/a', security: null }) }),
-                operationOf({ name: 'sin-auth', http: httpOf({ path: '/b', security: [] }) }),
+                operationOf({ http: httpOf({ path: '/a', security: null }) }),
+                operationOf({ http: httpOf({ path: '/b', security: [] }) }),
                 operationOf({
-                    name: 'propia',
                     http: httpOf({ path: '/c', security: ['basicAuth'] }),
                 }),
             ],

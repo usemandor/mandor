@@ -61,6 +61,8 @@ export const brunoFormat: InteropFormat = {
                 bodyOptional: 'bodyOptionalDropped',
                 lineExplode: 'lineDetailsDropped',
                 lineRequired: 'lineDetailsDropped',
+                operationId: 'operationIdDropped',
+                summary: 'summaryDropped',
                 operationName: 'operationNameDropped',
             },
         },

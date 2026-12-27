@@ -42,7 +42,7 @@ describe('the model as the OpenAPI 3.1 document it describes', () => {
             defaultSecurity: ['bearerAuth'],
             operations: [
                 {
-                    name: 'listaMascotas',
+                    name: 'GET /pets',
                     channel: '/pets',
                     direction: 'outgoing',
                     security: [],

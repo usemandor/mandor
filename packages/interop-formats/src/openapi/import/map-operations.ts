@@ -1,4 +1,4 @@
-import type { InteropOperation } from '@mandor/interop-core';
+import { NAME_BESIDE, type InteropOperation } from '@mandor/interop-core';
 
 import { asRecord, listAt, recordAt, textAt } from '../document/node-access.js';
 import { unknownKeys } from '../document/unknown-keys.js';
@@ -10,7 +10,7 @@ import { requestBodyOf } from './map-request-body.js';
 import { serversOf } from './map-servers.js';
 import { responsesOf } from './map-responses.js';
 import { operationSecurityOf } from './map-security.js';
-import { looseKeysOf, operationName } from './operation-name.js';
+import { looseKeysOf, operationName } from '../document/operation-name.js';
 
 /** What reading one operation needs: the document, followed and as written, and the names taken. */
 type Context = {
@@ -29,6 +29,7 @@ const KNOWN = [
     'responses',
     'security',
     'servers',
+    NAME_BESIDE,
 ];
 
 /**
