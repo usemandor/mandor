@@ -7,6 +7,7 @@ import { importedWith } from '../conformance/support/read-back.js';
 import { seededRandom, seedOf, type SeededRandom } from '../conformance/support/seeded-random.js';
 
 const DOCUMENTS = 150;
+const PER_RUN = 15;
 const CODES = ['200', '401', '4XX', '5XX', 'default'];
 const TAGS = ['', 'A', 'B', 'A / C'];
 
@@ -77,19 +78,26 @@ async function returned(document: unknown): Promise<unknown> {
     return codec.documentsOf(data)[0]?.document;
 }
 
+/** The documents in runs of a few, each with a budget of its own: a busy machine is not a failure. */
+const RUNS = Array.from({ length: DOCUMENTS / PER_RUN }, (_, run) => run * PER_RUN);
+
 describe('an OpenAPI that left Mandor', () => {
-    it('leaves the same again after another import, order included', async () => {
-        const different: number[] = [];
+    it.each(RUNS)(
+        'leaves the same again after another import, order included, from document %i',
+        async (start) => {
+            const different: number[] = [];
 
-        for (let index = 0; index < DOCUMENTS; index += 1) {
-            const first = await returned(documentOf(seedOf(`common responses ${String(index)}`)));
-            const second = await returned(first);
+            for (let index = start; index < start + PER_RUN; index += 1) {
+                const document = documentOf(seedOf(`common responses ${String(index)}`));
+                const first = await returned(document);
+                const second = await returned(first);
 
-            if (JSON.stringify(second) !== JSON.stringify(first)) {
-                different.push(index);
+                if (JSON.stringify(second) !== JSON.stringify(first)) {
+                    different.push(index);
+                }
             }
-        }
 
-        expect(different).toEqual([]);
-    });
+            expect(different).toEqual([]);
+        },
+    );
 });
