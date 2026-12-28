@@ -157,3 +157,39 @@ describe('a run over a request whose documentation calls a model', () => {
         });
     });
 });
+
+describe('a script of a request that checks an answer against a model', () => {
+    it('fails the case when the answer does not meet the model', async () => {
+        await createModel(fixture.server.root, WORKSPACE, {
+            name: 'Echo',
+            schema: '{"type":"object","required":["total"]}',
+        });
+        await fixture.request('orders/kept', {
+            url: '{{baseUrl}}/echo',
+            scripts: {
+                onResponse: {
+                    source: 'mandor.test("shape", () => mandor.response.to.have.jsonSchema({ $ref: "Echo" }));',
+                },
+            },
+        });
+
+        const run = await fixture.run({ path: 'orders/kept' });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [
+                    {
+                        tests: [
+                            {
+                                name: 'shape',
+                                passed: false,
+                                message: expect.stringContaining('total') as unknown,
+                            },
+                        ],
+                    },
+                ],
+            },
+        });
+    });
+});

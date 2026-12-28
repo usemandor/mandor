@@ -113,3 +113,21 @@ describe('addSchemaCheck', () => {
         );
     });
 });
+
+describe('a schema that calls a model', () => {
+    const models = new Map([['Hero', SCHEMA]]);
+    const call = '{"$ref":"Hero"}';
+
+    it('is checked against the model of the workspace', () => {
+        expect(JSON.parse(schemaCheckOf(call, '{}', models))).toEqual({
+            issues: [expect.stringContaining('id')],
+        });
+        expect(JSON.parse(schemaCheckOf(call, '{"id":7}', models))).toEqual({ issues: [] });
+    });
+
+    it('does not pass while the model it calls is not there', () => {
+        expect(JSON.parse(schemaCheckOf(call, '{}'))).toEqual({
+            issues: ['data was not checked against "Hero": no model is called that'],
+        });
+    });
+});

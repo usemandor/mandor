@@ -1,5 +1,6 @@
 import { type RequestSendRequest, type Result, type SendResult, success } from '@mandor/ipc';
 import { declaredTypeOf, httpSendOf, type HttpResponse } from '@mandor/schema';
+import { readModelSchemas } from '@mandor/store-fs';
 
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
 import type { CookieJars } from '../cookies/cookie-jars.js';
@@ -185,6 +186,7 @@ async function sendWithScripts(
         place: at,
         generation: deps.scriptVariables.generation(at),
         signal: trace.signal,
+        models: () => readModelSchemas(place.root, input.workspaceId),
     };
     const before = await scriptsBeforeSend(deps, place, input, run);
     const phase = { sendId: input.sendId, phase: 'before' } as const;

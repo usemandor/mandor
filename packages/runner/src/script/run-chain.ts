@@ -7,6 +7,7 @@ import {
     type ScriptRunInput,
     type ScriptSnapshot,
 } from '@mandor/script';
+import type { NamedSchemas } from '@mandor/validate';
 
 import { sortEntries, type ChainEntry, type ScriptApprovals } from './chain-entries.js';
 import { outputOfRun, redactedResult, type ChainLogger, type ChainResult } from './chain-output.js';
@@ -38,6 +39,8 @@ export type ChainRun = {
     signing?: ((set: Readonly<Record<string, string>>) => SigningLevels) | undefined;
     /** Answers a `sendRequest`; without it a script that sends is cut. */
     send?: ScriptSender | undefined;
+    /** Reads the models a `jsonSchema` may call by name; asked only for a script that names it. */
+    models?: (() => Promise<NamedSchemas>) | undefined;
 };
 
 export type ChainDeps = {
@@ -99,6 +102,13 @@ function endOf(step: Step, error: ScriptError | undefined): ScriptError | undefi
     return error ?? (step.signal.aborted ? CANCELLED : undefined);
 }
 
+/** The models a script goes with: those of the workspace, when it checks a schema. */
+async function modelsFor(run: ChainRun, source: string): Promise<Pick<ScriptRunInput, 'models'>> {
+    const models = source.includes('jsonSchema') ? await run.models?.() : undefined;
+
+    return models === undefined || models.size === 0 ? {} : { models: Object.fromEntries(models) };
+}
+
 /** Runs one script on the photo; keeps what it set only if it ended clean and nothing moved on. */
 async function runOne(step: Step, entry: ChainEntry, snapshot: ChainSnapshot): Promise<Ran> {
     const { run, deps, generation } = step;
@@ -111,6 +121,7 @@ async function runOne(step: Step, entry: ChainEntry, snapshot: ChainSnapshot): P
         source: entry.source,
         snapshot: { ...snapshot, info },
         ...(signing ? { signing } : {}),
+        ...(await modelsFor(run, entry.source)),
     };
     const outcome = await step.chain.run(JSON.stringify(input), step.signal);
     const output = clampOutput(outputOfRun(outcome, entry, deps.logger), entry.event, {

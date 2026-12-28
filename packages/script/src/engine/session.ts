@@ -1,4 +1,5 @@
 import type { ScriptError } from '@mandor/schema';
+import type { NamedSchemas } from '@mandor/validate';
 import type { QuickJSContext, QuickJSHandle, QuickJSRuntime } from 'quickjs-emscripten-core';
 
 import type { EngineFault, SendLink } from '../contract/worker-message.js';
@@ -25,6 +26,8 @@ export type RunOptions = {
     link?: SendLink | undefined;
     /** The memory the script may use; that of the factory when absent. */
     memoryBytes?: number | undefined;
+    /** The schemas a `jsonSchema` of the script may call by name. */
+    models?: NamedSchemas | undefined;
     /** What else the guest finds in its global before the script, when the script names it. */
     hosts?: readonly ((context: QuickJSContext) => void)[];
 };
@@ -252,7 +255,7 @@ export function newSession(wasm: WasmModule, runMs: number, options: RunOptions)
     const describe = context.unwrapResult(context.evalCode(DESCRIBE_THROWN, 'describe.js'));
     const bridge = options.link === undefined ? undefined : newSendBridge(context, options.link);
 
-    addSchemaCheck(context);
+    addSchemaCheck(context, options.models);
     addDynamicValues(context);
     options.hosts?.forEach((add) => {
         add(context);

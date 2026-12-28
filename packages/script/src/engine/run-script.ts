@@ -1,5 +1,5 @@
 import type { ScriptError, ScriptNotice } from '@mandor/schema';
-import { loadSchemaChecker } from '@mandor/validate';
+import { loadSchemaChecker, type NamedSchemas } from '@mandor/validate';
 import { z } from 'zod';
 
 import {
@@ -104,6 +104,11 @@ export type ScriptRunOptions = {
     memoryBytes?: number | undefined;
 };
 
+/** The models the script may call by name, as the check of a schema reads them. */
+function modelsOf({ models = {} }: ScriptRunInput): { models: NamedSchemas } {
+    return { models: new Map(Object.entries(models)) };
+}
+
 /**
  * Runs one script with its API and gives back what it did: the effects it asks for, its console,
  * its cases and the error that ended it. The script is the body of an async function: it may
@@ -119,7 +124,7 @@ export async function runScript(
     const optional = await loadOptionalGuest(input.source);
     const extras = optional?.optionalRunOf(input);
     const hosts = extras?.hosts ?? [];
-    const options = { lines, rescue: `${RESCUE}()`, link, memoryBytes, hosts };
+    const options = { lines, rescue: `${RESCUE}()`, link, memoryBytes, hosts, ...modelsOf(input) };
 
     // The checker of JSON Schema weighs two megabytes: only a script that names jsonSchema loads it.
     if (input.source.includes('jsonSchema')) {
