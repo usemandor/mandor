@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { useCopyText } from '@mandor/shell';
 import {
     CodeEditor,
     Tabs,
@@ -11,7 +12,7 @@ import {
 } from '@mandor/ui';
 
 import { LentBar } from '../LentBar.js';
-import { ResponseHeaders } from '../ResponseHeaders.js';
+import { ResponseTable } from '../ResponseTable.js';
 import { useDocumented } from './documented-context.js';
 import { DocumentedComparisonView } from './DocumentedComparisonView.js';
 import type { DocumentedAnswer, DocumentedRow } from './documented-responses.js';
@@ -75,12 +76,7 @@ function PreviewSections({ against, row }: PreviewSectionsProps) {
                     <PreviewBody row={row} />
                 </TabsPanel>
                 <TabsPanel value="headers">
-                    <ResponseHeaders
-                        headers={(row.example.headers ?? []).map(({ name, value }) => [
-                            name,
-                            value,
-                        ])}
-                    />
+                    <PreviewHeaders row={row} />
                 </TabsPanel>
             </Tabs>
         </div>
@@ -144,5 +140,24 @@ function PreviewBody({ row }: { row: DocumentedRow }) {
             options={OPTIONS}
             value={row.body}
         />
+    );
+}
+
+/** The headers declared, each with what it is and the shape asked of its value, when it says. */
+function PreviewHeaders({ row }: { row: DocumentedRow }) {
+    const messages = useMessages('requests');
+    const copy = useCopyText();
+    const rows = (row.example.headers ?? []).map((header) => ({
+        ...header,
+        copy: `${header.name}: ${header.value}`,
+    }));
+
+    return (
+        <div
+            className="flex h-full min-h-0 min-w-0 flex-col px-pad-panel py-pad-control"
+            data-part="documented-headers"
+        >
+            <ResponseTable label={messages('headers')} onCopy={copy} rows={rows} />
+        </div>
     );
 }

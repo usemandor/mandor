@@ -189,6 +189,36 @@ describe('the responses a request takes from above, on the request', () => {
         expect(screen.queryByRole('button', { name: 'Write your own' })).toBeNull();
     });
 
+    it('says of an inherited header what it is and the shape asked of it', async () => {
+        await show([
+            {
+                ...DENIED,
+                headers: [
+                    {
+                        description: 'How to sign in',
+                        name: 'WWW-Authenticate',
+                        schema: '{"type":"string"}',
+                        value: 'Bearer',
+                    },
+                ],
+            },
+        ]);
+        await openTab(/^Headers/u);
+
+        expect(screen.getByRole('columnheader', { name: 'Description' })).toBeVisible();
+        expect(screen.getByRole('columnheader', { name: 'Schema' })).toBeVisible();
+        expect(screen.getByRole('table')).toHaveTextContent('How to sign in');
+        expect(screen.getByRole('table')).toHaveTextContent('{"type":"string"}');
+    });
+
+    it('keeps to name and value for headers that say nothing more', async () => {
+        await show();
+        await openTab(/^Headers/u);
+
+        expect(screen.queryByRole('columnheader', { name: 'Description' })).toBeNull();
+        expect(screen.queryByRole('columnheader', { name: 'Schema' })).toBeNull();
+    });
+
     it('writes one of its own from an inherited one, which then stands in its place', async () => {
         const write = writes();
 

@@ -335,7 +335,7 @@ workspaces/<id>/
   las heredadas y dicen de qué nivel; editar o aceptar lo recibido nunca escribe el nivel, sino una
   propia. Lo que se escribe en un nivel se ve al instante en los requests abiertos, sin una lectura
   por request. Las cabeceras de una respuesta muestran y editan descripción y schema, y renombrar
-  una fila no los pierde. Todavía no viajan a otros
+  una fila no los pierde; las heredadas los muestran también en el request. Todavía no viajan a otros
   formatos, y el archivo de workspace de Mandor admite la clave pero no la escribe ni la importa.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
