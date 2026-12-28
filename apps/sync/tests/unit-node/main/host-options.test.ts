@@ -43,6 +43,7 @@ describe('what Mandor Request asks of the host', () => {
             'variables',
             'auth',
             'headers',
+            'responses',
         ]);
     });
 

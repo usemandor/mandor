@@ -31,7 +31,7 @@ export const APP_IMPORTS: Record<AppName, AppImport> = {
             mandorFormatFor('sync'),
         ],
         stores: ['request'],
-        folderSettings: ['description', 'variables', 'auth', 'headers'],
+        folderSettings: ['description', 'variables', 'auth', 'headers', 'responses'],
     },
     realtime: {
         formats: [

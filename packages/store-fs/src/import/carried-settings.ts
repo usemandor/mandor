@@ -5,9 +5,12 @@ import {
     plainVariableSchema,
     requestLineSchema,
     requestScriptsSchema,
+    responseCodeOf,
+    responseExampleSchema,
     type FolderSettings,
     type ItemOrigin,
     type RequestLine,
+    type ResponseExample,
 } from '@mandor/schema';
 
 import type { FolderSettingsPatch } from '../collection/write-folder-settings.js';
@@ -17,9 +20,10 @@ import type { WritableEntry } from './writable-entry.js';
 
 const variablesSchema = z.array(plainVariableSchema);
 const headersSchema = z.array(requestLineSchema);
+const responsesSchema = z.array(responseExampleSchema);
 
 /** What the entry brings for its level, each key read the way the file reads it. */
-export function carriedBy(entry: WritableEntry) {
+export function carriedBy(entry: Pick<WritableEntry, 'resource'>) {
     const fields = entry.resource.fields;
     const { description } = fields;
     const rawAuth = fields['auth'];
@@ -31,6 +35,7 @@ export function carriedBy(entry: WritableEntry) {
         auth: ownAuthOf(rawAuth === undefined ? undefined : authConfigSchema.parse(rawAuth)),
         headers: headersSchema.parse(fields['headers'] ?? []),
         scripts: requestScriptsSchema.parse(fields['scripts'] ?? {}),
+        responses: responsesSchema.parse(fields['responses'] ?? []),
     };
 }
 
@@ -46,6 +51,7 @@ export function settingsPatchOf(carried: ReturnType<typeof carriedBy>) {
         auth: carried.auth,
         headers: listOrNone(carried.headers),
         scripts: Object.keys(carried.scripts).length === 0 ? undefined : carried.scripts,
+        responses: listOrNone(carried.responses),
     };
 }
 
@@ -53,9 +59,14 @@ function headerName(line: RequestLine): string {
     return line.key.toLowerCase();
 }
 
+/** The answers of one code are one decision: the document takes the place of all of them. */
+function responseCode(response: ResponseExample): string {
+    return responseCodeOf(response.status);
+}
+
 /**
  * What replacing writes over settings a person set: what the document brings takes their place,
- * and what only they have (a setting, a variable, a header, a script) stays.
+ * and what only they have (a setting, a variable, a header, a script, a response) stays.
  */
 export function replacingPatchOf(
     held: FolderSettings,
@@ -69,6 +80,7 @@ export function replacingPatchOf(
         auth: carried.auth ?? held.auth,
         headers: listOrNone(documentOver(held.headers ?? [], carried.headers, headerName)),
         scripts: Object.keys(scripts).length === 0 ? undefined : scripts,
+        responses: listOrNone(documentOver(held.responses ?? [], carried.responses, responseCode)),
     };
 }
 

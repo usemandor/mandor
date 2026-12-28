@@ -44,6 +44,7 @@ const WORKSPACE: WorkspaceData = {
                 variables: [variable('root')],
                 headers: [{ key: 'X', value: '1', enabled: true }],
                 auth: { type: 'bearer', token: 't' },
+                responses: [{ name: 'a', status: '401', contentType: '', body: 'b', schema: 's' }],
             },
             items: [],
             folders: [
@@ -93,6 +94,10 @@ describe('a workspace with values written into what it sends', () => {
         expect(collection?.settings.headers[0]?.value).toBe('1@root/');
         expect(collection?.settings.auth).toMatchObject({ token: 't@root/' });
         expect(collection?.settings.variables).toEqual([variable('root')]);
+        expect(collection?.settings.responses?.[0]).toMatchObject({
+            body: 'b@root/',
+            schema: 's',
+        });
         expect(written.auth).toMatchObject({ token: 't@/' });
     });
 

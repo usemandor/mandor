@@ -81,7 +81,7 @@ function folderWithValues(
     const place = { folders: folders.reverse(), collection: collection ?? [] };
     const write = writerAt(place);
     const head = writerAt({ ...place, ofServers: true });
-    const { auth, description, headers } = folder.settings;
+    const { auth, description, headers, responses } = folder.settings;
 
     return {
         ...folder,
@@ -90,6 +90,7 @@ function folderWithValues(
             headers: written(headers, write),
             ...(description === undefined ? {} : { description: write(description) }),
             ...(auth === undefined ? {} : { auth: written(auth, write) }),
+            ...(responses === undefined ? {} : { responses: written(responses, write) }),
         },
         folders: folder.folders.map((child) => folderWithValues(child, writerAt, levels)),
         items: folder.items.map((item) => itemWithValues(item, write, head)),

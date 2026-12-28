@@ -13,7 +13,7 @@ type Asking = {
 };
 
 /** A status as two are compared: `4xx` and `4XX` are one. */
-function codeOf(status: string): string {
+export function responseCodeOf(status: string): string {
     return status.trim().toUpperCase();
 }
 
@@ -23,7 +23,7 @@ function handedBy<L extends ResponseLevel>(
     taken: ReadonlySet<string>,
 ): RequestResponse<L>[] {
     return (level.settings.responses ?? [])
-        .filter((example) => !taken.has(codeOf(example.status)))
+        .filter((example) => !taken.has(responseCodeOf(example.status)))
         .map((example) => ({ example, from: level }));
 }
 
@@ -41,7 +41,9 @@ export function requestResponses<L extends ResponseLevel>(
 ): RequestResponse<L>[] {
     const responses: RequestResponse<L>[] = examples.map((example) => ({ example, from: null }));
     const taken = new Set(
-        [...examples.map((example) => example.status), ...notInheritedResponses].map(codeOf),
+        [...examples.map((example) => example.status), ...notInheritedResponses].map(
+            responseCodeOf,
+        ),
     );
 
     for (const level of levels) {
@@ -50,7 +52,7 @@ export function requestResponses<L extends ResponseLevel>(
         responses.push(...handed);
 
         for (const { example } of handed) {
-            taken.add(codeOf(example.status));
+            taken.add(responseCodeOf(example.status));
         }
     }
 

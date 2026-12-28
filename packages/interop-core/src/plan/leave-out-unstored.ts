@@ -17,7 +17,13 @@ const LEFT_OUT: Record<StorableKind, DegradationCode> = {
 /** A setting a collection or a folder may declare, and that an app may keep or not. */
 export type FolderSetting = keyof WorkspaceFolderSettings;
 
-const FOLDER_SETTINGS: readonly FolderSetting[] = ['description', 'variables', 'auth', 'headers'];
+const FOLDER_SETTINGS: readonly FolderSetting[] = [
+    'description',
+    'variables',
+    'auth',
+    'headers',
+    'responses',
+];
 
 /** What a folder or a collection says of a setting this app keeps no place for. */
 const NOT_KEPT: Partial<
@@ -27,12 +33,14 @@ const NOT_KEPT: Partial<
         auth: 'collectionKeepsNoAuth',
         description: 'collectionKeepsNoDescription',
         headers: 'collectionKeepsNoHeaders',
+        responses: 'collectionKeepsNoResponses',
         variables: 'collectionKeepsNoVariables',
     },
     folder: {
         auth: 'folderKeepsNoAuth',
         description: 'folderKeepsNoDescription',
         headers: 'folderKeepsNoHeaders',
+        responses: 'folderKeepsNoResponses',
         variables: 'folderKeepsNoVariables',
     },
 };

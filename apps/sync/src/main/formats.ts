@@ -26,5 +26,5 @@ export const SYNC_FORMATS: StartHostConfig['formats'] = [
 export const SYNC_KEEPS = {
     // Requests carry their own destination: connections and their messages have no place here.
     stores: ['request'],
-    folderSettings: ['description', 'variables', 'auth', 'headers'],
+    folderSettings: ['description', 'variables', 'auth', 'headers', 'responses'],
 } satisfies Pick<StartHostConfig, 'stores' | 'folderSettings'>;

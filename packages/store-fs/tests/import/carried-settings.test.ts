@@ -58,6 +58,7 @@ describe('settingsPatchOf', () => {
             auth: undefined,
             headers: undefined,
             scripts: undefined,
+            responses: undefined,
         });
     });
 });
@@ -78,6 +79,24 @@ describe('replacingPatchOf', () => {
         ]);
     });
 
+    it('puts the answers of the document over all the person had under that code', () => {
+        const answer = (name: string, status: string) => ({
+            name,
+            status,
+            contentType: '',
+            body: '',
+        });
+        const held = [answer('mine', '401'), answer('other', '401'), answer('kept', '404')];
+        const theirs = [answer('theirs', '401'), answer('new', '500')];
+        const carried = carriedBy(folderEntry('demo/a', 'A', { responses: theirs }));
+
+        expect(replacingPatchOf({ ...mine, responses: held }, carried).responses).toEqual([
+            answer('theirs', '401'),
+            answer('kept', '404'),
+            answer('new', '500'),
+        ]);
+    });
+
     it('keeps what only the person set', () => {
         const held = {
             description: 'mine',
@@ -85,6 +104,7 @@ describe('replacingPatchOf', () => {
             auth: AUTH,
             headers: [HEADER],
             scripts: { onResponse: { source: 'a()' } },
+            responses: [{ name: 'a', status: '401', contentType: '', body: '' }],
         };
 
         expect(
