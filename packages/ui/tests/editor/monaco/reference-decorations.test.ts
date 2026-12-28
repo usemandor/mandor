@@ -111,6 +111,25 @@ describe('the names a document writes of things kept elsewhere', () => {
         expect(marks(model)).toEqual([]);
     });
 
+    it('keeps a note of two words on one line where the text wraps', () => {
+        const host = document.body.appendChild(document.createElement('div'));
+        const model = editor.createModel('"Lost"', 'plaintext');
+        const shown = editor.create(host, { model });
+        const paint = paintReferences(shown, {
+            onOpen: vi.fn(),
+            referencesOf: () => [{ from: 0, name: 'Lost', note: 'not there', to: 6 }],
+        });
+
+        onDisposal.push(() => {
+            paint.dispose();
+            shown.dispose();
+            model.dispose();
+            host.remove();
+        });
+
+        expect(marks(model)).toContainEqual(['not\u00a0there', '']);
+    });
+
     it('marks again as the text is written, without writing into it', () => {
         const { model } = mounted('[]');
 

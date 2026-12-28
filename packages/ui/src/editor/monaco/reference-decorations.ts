@@ -25,7 +25,8 @@ function decorationsOf(
     const after: editor.IModelDeltaDecoration = {
         options: {
             after: {
-                content: note,
+                // Word wrap breaks written text at its spaces: the note goes down whole.
+                content: note.replaceAll(' ', '\u00a0'),
                 inlineClassName: 'mandor-reference-note',
                 inlineClassNameAffectsLetterSpacing: true,
             },
