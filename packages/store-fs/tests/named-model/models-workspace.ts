@@ -16,6 +16,6 @@ export async function modelsWorkspace(files: Record<string, string> = {}) {
         root,
         at,
         read: (path: string) => readFile(at(path), 'utf8'),
-        dispose: () => rm(root, { force: true, recursive: true }),
+        dispose: () => rm(root, { force: true, recursive: true, maxRetries: 10 }),
     };
 }

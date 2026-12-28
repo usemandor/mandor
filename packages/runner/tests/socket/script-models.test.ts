@@ -48,7 +48,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     server.close();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('a script of a socket that calls a model', () => {

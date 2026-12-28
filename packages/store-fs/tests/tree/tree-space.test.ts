@@ -41,7 +41,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(space.root, { force: true, recursive: true });
+    await rm(space.root, { force: true, recursive: true, maxRetries: 10 });
 });
 
 async function note(path: string): Promise<void> {
