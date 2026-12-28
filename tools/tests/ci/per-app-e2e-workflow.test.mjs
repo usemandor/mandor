@@ -12,12 +12,12 @@ const { jobs } = parse(await readFile('.github/workflows/ci.yml', 'utf8'));
  * One job per system, each a matrix of the parts the scope listed: an app on its own runner, so
  * Windows keeps the focus and the clipboard of each app apart, and a hosted Mac runs half an app
  * inside the ceiling. The runner of Linux is `ubuntu-latest`, and its job `e2e-linux`. The Macs
- * are asked for two at a time: GitHub cancels a job that none took in fifteen minutes.
+ * are asked for one at a time: GitHub cancels a job that none took in fifteen minutes.
  */
 const SYSTEMS = [
     ['linux', 'ubuntu', {}],
     ['windows', 'windows', {}],
-    ['macos', 'macos', { 'max-parallel': 2 }],
+    ['macos', 'macos', { 'max-parallel': 1 }],
 ];
 
 /** What the job reports under for one entry of its matrix, as GitHub renders the name. */
