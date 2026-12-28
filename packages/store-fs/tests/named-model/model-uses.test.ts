@@ -25,6 +25,7 @@ describe('where a model is used', () => {
                 entity: { area: 'collections', workspaceId: 'w1', path: 'shop' },
                 name: 'Shop',
                 at: ['/headers/X-Shop/schema'],
+                rewritten: true,
             },
             {
                 entity: { area: 'collections', workspaceId: 'w1', path: 'shop/create' },
@@ -36,24 +37,54 @@ describe('where a model is used', () => {
                     '/examples/Created/request/query/0/schema',
                     '/responseSchemas/404',
                 ],
+                rewritten: true,
             },
             {
                 entity: { area: 'connection', workspaceId: 'w1', id: 'chat' },
                 name: 'Chat',
                 at: ['/headers/X-Chat/schema'],
+                rewritten: true,
             },
             {
                 entity: { area: 'model', workspaceId: 'w1', name: 'Cart' },
                 name: 'Cart',
                 at: ['/schema'],
+                rewritten: true,
             },
             {
                 entity: { area: 'model', workspaceId: 'w1', name: 'Order' },
                 name: 'Order',
                 at: ['/schema'],
+                rewritten: true,
             },
         ]);
         expect(await modelUses(workspace.root, 'w1', 'Nobody')).toEqual([]);
+    });
+
+    it('answers the scripts that name it as uses a rename leaves as they are', async () => {
+        const script = 'mandor.response.to.have.jsonSchema({ $ref: "Line" });';
+        const scripts = `scripts:\n  onResponse:\n    source: '${script}'\n`;
+
+        await workspace.dispose();
+        workspace = await modelsWorkspace({
+            'collections/shop/collection.yaml': `name: Shop\n${scripts}`,
+            'collections/shop/add.yaml': `kind: request\nname: Add\nbodySchema: '{"$ref": "Line"}'\n${scripts}`,
+        });
+
+        const collections = { area: 'collections', workspaceId: 'w1' };
+        const source = ['/scripts/onResponse/source'];
+        const add = { entity: { ...collections, path: 'shop/add' }, name: 'Add' };
+
+        expect(await modelUses(workspace.root, 'w1', 'Line')).toEqual([
+            { ...add, at: ['/bodySchema'], rewritten: true },
+            { ...add, at: source, rewritten: false },
+            {
+                entity: { ...collections, path: 'shop' },
+                name: 'Shop',
+                at: source,
+                rewritten: false,
+            },
+        ]);
     });
 
     it('reads the texts that are schemas and no other, through the aliases of a hand', () => {

@@ -12,6 +12,7 @@ import { renameInTreeLevel } from '../tree/tree-order.js';
 import { folderOfTreeFile, posixRelative, treeFileAt, treeLevelFile } from '../tree/tree-path.js';
 import { type CallingFile, callingFiles } from './calling-files.js';
 import { isModelNameTaken } from './model-names.js';
+import { type ModelUse, usesOf } from './model-uses.js';
 import { ModelRenameError } from './model-rename-error.js';
 import { modelsSpace } from './models-space.js';
 
@@ -49,6 +50,18 @@ function rewriteOf(calling: CallingFile, from: string, to: string): Change {
     };
 }
 
+/** What a rename did: the uses it rewrote, and the scripts that still write the old name. */
+export type ModelRenamed = { renamed: number; review: ModelUse[] };
+
+function renamedOf(calling: readonly CallingFile[]): ModelRenamed {
+    const uses = usesOf(calling);
+
+    return {
+        renamed: uses.filter((use) => use.rewritten).flatMap((use) => use.at).length,
+        review: uses.filter((use) => !use.rewritten),
+    };
+}
+
 /**
  * Gives a model another name and makes every schema of the workspace call it by it. The new name
  * is refused before anything is written, and every new text is made before the first one lands.
@@ -59,11 +72,11 @@ export async function renameModel(
     workspaceId: string,
     from: string,
     to: string,
-): Promise<void> {
+): Promise<ModelRenamed> {
     assertModelName(to);
 
     if (from === to) {
-        return;
+        return { renamed: 0, review: [] };
     }
 
     const { space, folder, file, fileName } = await standingFile(root, workspaceId, from);
@@ -74,7 +87,9 @@ export async function renameModel(
     }
 
     const calling = await callingFiles(root, workspaceId, from);
-    const rewrites = calling.map((each) => rewriteOf(each, from, to));
+    const rewrites = calling
+        .filter((each) => each.calls.length > 0)
+        .map((each) => rewriteOf(each, from, to));
     const toName = modelFileName(to);
     const toFile = treeFileAt(space, childPath(folder, toName));
     const named: Change = {
@@ -93,4 +108,6 @@ export async function renameModel(
     if (stopped !== undefined) {
         throw new ModelRenameError(stopped);
     }
+
+    return renamedOf(calling);
 }

@@ -1,9 +1,32 @@
 import { entityOfPath, type FileEntity } from '../repo/entity-of-path.js';
 import { nameInText } from '../repo/name-in-text.js';
-import { callingFiles } from './calling-files.js';
+import { type CallingFile, callingFiles } from './calling-files.js';
 
-/** A place a model is used: the thing of the workspace, by its name, and where inside it. */
-export type ModelUse = { entity: FileEntity; name: string; at: string[] };
+/**
+ * A place a model is used: the thing of the workspace, by its name, and where inside it. A rename
+ * rewrites the calls of a schema and leaves those of a script as they are.
+ */
+export type ModelUse = { entity: FileEntity; name: string; at: string[]; rewritten: boolean };
+
+function usesIn({ path, text, calls, scripts }: CallingFile): ModelUse[] {
+    const entity = entityOfPath(path);
+
+    if (entity === null) {
+        return [];
+    }
+
+    const use = { entity, name: nameInText(path, text) };
+
+    return [
+        { ...use, at: calls.map(({ at }) => at), rewritten: true },
+        { ...use, at: scripts, rewritten: false },
+    ].filter(({ at }) => at.length > 0);
+}
+
+/** The uses the files that call a model hold, a file at a time. */
+export function usesOf(files: readonly CallingFile[]): ModelUse[] {
+    return files.flatMap(usesIn);
+}
 
 /** Where a model is used: every item, connection and model that calls it. */
 export async function modelUses(
@@ -11,13 +34,5 @@ export async function modelUses(
     workspaceId: string,
     name: string,
 ): Promise<ModelUse[]> {
-    const files = await callingFiles(root, workspaceId, name);
-
-    return files.flatMap(({ path, text, calls }) => {
-        const entity = entityOfPath(path);
-
-        return entity === null
-            ? []
-            : [{ entity, name: nameInText(path, text), at: calls.map(({ at }) => at) }];
-    });
+    return usesOf(await callingFiles(root, workspaceId, name));
 }

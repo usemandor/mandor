@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { NameTakenError } from '../../src/collection/name-taken-error.js';
@@ -67,5 +69,33 @@ describe('renaming a model', () => {
         await expect(renameModel(root, 'w1', 'Order', 'a b')).rejects.toThrow('a b');
         await expect(renameModel(root, 'w1', 'Nobody', 'Purchase')).rejects.toThrow(FileReadError);
         expect(await workspace.read('collections/shop/create.yaml')).toBe(REQUEST);
+    });
+
+    it('answers how many uses it changed and the scripts left to review', async () => {
+        const { root } = workspace;
+        const script =
+            'kind: request\nname: Check\nscripts:\n  onResponse:\n' +
+            '    source: |\n      mandor.response.to.have.jsonSchema({ $ref: "Order" });\n';
+
+        await writeFile(workspace.at('collections/shop/check.yaml'), script);
+
+        const answer = await renameModel(root, 'w1', 'Order', 'Purchase');
+
+        expect(answer).toEqual({
+            renamed: 9,
+            review: [
+                {
+                    entity: { area: 'collections', workspaceId: 'w1', path: 'shop/check' },
+                    name: 'Check',
+                    at: ['/scripts/onResponse/source'],
+                    rewritten: false,
+                },
+            ],
+        });
+        expect(await workspace.read('collections/shop/check.yaml')).toBe(script);
+        await expect(renameModel(root, 'w1', 'Cart', 'Cart')).resolves.toEqual({
+            renamed: 0,
+            review: [],
+        });
     });
 });

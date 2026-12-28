@@ -47,7 +47,7 @@ async function setWritable(folder: string, file: string, writable: boolean): Pro
     await chmod(workspace.at(`${folder}/${file}`), writable ? 0o644 : 0o444);
 }
 
-async function failureOf(rename: Promise<void>): Promise<ModelRenameError> {
+async function failureOf(rename: Promise<unknown>): Promise<ModelRenameError> {
     const error: unknown = await rename.catch((thrown: unknown) => thrown);
 
     expect(error).toBeInstanceOf(ModelRenameError);

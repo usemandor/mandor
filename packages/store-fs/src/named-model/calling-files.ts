@@ -10,17 +10,22 @@ import { readTextOrNull } from '../disk/read-text.js';
 import { treeFilePaths } from '../tree/tree-entries.js';
 import { workspaceDir } from '../workspace/workspace-path.js';
 import { type SchemaText, schemaTextsOf } from './schema-texts.js';
+import { scriptRefsIn } from './script-refs.js';
 
 /** What of a workspace writes a schema down. */
 const HOLDING_FOLDERS = ['collections', 'connections', 'models'];
 
-/** A file that calls a model, with its schemas that do. `path` is relative to the repo. */
+/**
+ * A file that calls a model, with its schemas that do and the places of its scripts that write a
+ * call to it. `path` is relative to the repo.
+ */
 export type CallingFile = {
     file: string;
     path: string;
     text: string;
     document: Document;
     calls: SchemaText[];
+    scripts: string[];
 };
 
 function isYaml(fileName: string): boolean {
@@ -60,11 +65,13 @@ async function callingFile(root: string, path: string, name: string): Promise<Ca
     const calls = schemaTextsOf(read.document).filter(({ node }) =>
         namedRefsIn(node.value).includes(name),
     );
+    const scripts = scriptRefsIn(read.value, name);
+    const found = calls.length + scripts.length > 0;
 
-    return calls.length === 0 ? [] : [{ file, path, text, document: read.document, calls }];
+    return found ? [{ file, path, text, document: read.document, calls, scripts }] : [];
 }
 
-/** Every file of a workspace with a schema that calls a model. */
+/** Every file of a workspace with a schema or a script that calls a model. */
 export async function callingFiles(
     root: string,
     workspaceId: string,
