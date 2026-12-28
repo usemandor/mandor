@@ -88,6 +88,11 @@ export function violationsAgainst(
     return comparison !== undefined && comparison.schema === schema ? comparison.violations : [];
 }
 
+/** Whether all of the answer was read and set against the example; also while none came. */
+export function isWhole(comparison: ExampleComparison | undefined): boolean {
+    return comparison?.unread !== true && comparison?.unapplied !== true;
+}
+
 /** What of the answer a schema was not set against: said of that schema, not of one typed since. */
 export function uncheckedOf(
     comparison: ExampleComparison | undefined,

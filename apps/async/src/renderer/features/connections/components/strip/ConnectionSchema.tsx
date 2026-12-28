@@ -1,13 +1,15 @@
 import { useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
-import { useModelReferences, UseModelButton } from '@mandor/models';
+import { useModelNote, useModelReferences, UseModelButton } from '@mandor/models';
 import type { MessagePayloadType } from '@mandor/schema';
 import {
     applyGeneratedSchema,
     payloadState,
     schemaOfDraft,
     type TemplateIssue,
+    type UncheckedModel,
 } from '@mandor/validate';
 import {
+    SchemaNote,
     SchemaPane,
     useDraftState,
     useToast,
@@ -26,6 +28,8 @@ type ConnectionSchemaProps = PropsWithChildren<{
     event: ComposerEvent | undefined;
     onSchemaChange: (schema: string) => void;
     payloadType: MessagePayloadType;
+    /** The models of the schema the payload was not set against. */
+    unchecked?: readonly UncheckedModel[] | undefined;
 }>;
 
 const OPTIONS: EditorOptions = { wordWrap: 'on' };
@@ -44,6 +48,7 @@ export function ConnectionSchema({
     event,
     onSchemaChange,
     payloadType,
+    unchecked = [],
 }: ConnectionSchemaProps) {
     const messages = useMessages('connections');
     const editorWords = useMessages('editor');
@@ -59,6 +64,7 @@ export function ConnectionSchema({
     const off = useOffReasons();
     const read = useDraftState(payloadState, payload, documentKey);
     const options = useModelReferences(OPTIONS);
+    const note = useModelNote(unchecked);
     const pane = useRef<SchemaPaneHandle>(null);
 
     function onGenerateClick(): void {
@@ -72,31 +78,36 @@ export function ConnectionSchema({
     }
 
     return (
-        <SchemaPane
-            editor={{
-                key: documentKey,
-                language: 'json',
-                onValueChange: onSchemaChange,
-                value: schema,
-            }}
-            issues={schemaWords.issues(editorWords('schemaSubjectPayload'), broken)}
-            judged={payload}
-            labels={{
-                ...schemaWords.pane,
-                editor: messages('schemaEditor'),
-                generate: messages('schemaPaneGenerate'),
-            }}
-            generateOff={off.payload[read]}
-            onGenerate={event === undefined || payloadType !== 'json' ? undefined : onGenerateClick}
-            options={options}
-            ref={pane}
-        >
-            <UseModelButton
-                editorOf={() => pane.current?.editor ?? null}
-                onChange={onSchemaChange}
-                text={schema}
-            />
-            {children}
-        </SchemaPane>
+        <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="connection-schema">
+            <SchemaNote>{note}</SchemaNote>
+            <SchemaPane
+                editor={{
+                    key: documentKey,
+                    language: 'json',
+                    onValueChange: onSchemaChange,
+                    value: schema,
+                }}
+                issues={schemaWords.issues(editorWords('schemaSubjectPayload'), broken)}
+                judged={payload}
+                labels={{
+                    ...schemaWords.pane,
+                    editor: messages('schemaEditor'),
+                    generate: messages('schemaPaneGenerate'),
+                }}
+                generateOff={off.payload[read]}
+                onGenerate={
+                    event === undefined || payloadType !== 'json' ? undefined : onGenerateClick
+                }
+                options={options}
+                ref={pane}
+            >
+                <UseModelButton
+                    editorOf={() => pane.current?.editor ?? null}
+                    onChange={onSchemaChange}
+                    text={schema}
+                />
+                {children}
+            </SchemaPane>
+        </div>
     );
 }

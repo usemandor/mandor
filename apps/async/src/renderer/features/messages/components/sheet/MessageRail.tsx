@@ -101,7 +101,7 @@ function JsonTools({ editor, message, onEdit, resource }: ToolsProps) {
     const off = useOffReasons();
     const toast = useToast();
     const limit = useLimitBytes('limits.formatMb');
-    const judged = useCalledSchema(message.schema);
+    const judged = useCalledSchema(message.schema).text;
     const read = useDraftState(schemaState, judged, resource);
 
     if (payloadLanguage(message.payloadType, message.payload, limit) !== 'jsonc') {

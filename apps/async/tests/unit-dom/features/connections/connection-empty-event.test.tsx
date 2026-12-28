@@ -147,3 +147,20 @@ describe('the Schema tab of the event being composed', () => {
         });
     });
 });
+
+describe('the Schema tab of an event calling a model there is none of', () => {
+    it('says it was not checked, and by which model, never that the payload meets it', async () => {
+        vi.spyOn(window.mandor.model, 'schemas').mockResolvedValue(success([]));
+        composerEventsStore.getState().select('alpha', { ...EVENT, schema: '{"$ref": "Pedido"}' });
+        show();
+
+        const tab = screen.getByRole('tab', { name: 'Schema' });
+
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+
+        fireEvent.mouseDown(tab);
+
+        expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+    });
+});

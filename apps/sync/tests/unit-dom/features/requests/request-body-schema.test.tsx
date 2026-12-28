@@ -1,6 +1,7 @@
 import { itemResource } from '@mandor/collections';
+import { success } from '@mandor/ipc';
 import type { SendableItem, SendableOf } from '@mandor/schema';
-import { shellStore } from '@mandor/shell';
+import { bridge, shellStore } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -42,6 +43,22 @@ describe('the schema of the body of a request', () => {
     afterEach(() => {
         cleanup();
         shellStore.getState().reset();
+    });
+
+    it('names a model there is none of, with no dot saying the body keeps it', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        shellStore.setState({ activeWorkspaceId: 'bodies' });
+        draw(json('{"id": 1}', '{"$ref": "Pedido"}'));
+
+        const tab = screen.getByRole('tab', { name: 'Schema' });
+
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+
+        fireEvent.mouseDown(tab);
+
+        expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+        vi.restoreAllMocks();
     });
 
     it('writes the schema the json body tells from its own tab', async () => {

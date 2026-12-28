@@ -28,7 +28,7 @@ export function MessagePayloadPart({
     const sheet = useMessages('sheet');
     const issueMessage = useEditorIssueMessage();
     const limit = useLimitBytes('limits.formatMb');
-    const judged = useCalledSchema(message.schema);
+    const judged = useCalledSchema(message.schema).text;
     const options = useMemo<EditorOptions>(() => {
         const schemaLint = schemaLintOf(judged);
 

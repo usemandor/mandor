@@ -4,8 +4,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ResponseSchema } from '../../../src/renderer/response/ResponseSchema.js';
+import { ResponsePanel } from '../../../src/renderer/response/ResponsePanel.js';
+import {
+    ResponseSchema,
+    type AnswerSchema,
+} from '../../../src/renderer/response/ResponseSchema.js';
 import { AppProviders } from '../support/app-providers.js';
+import { httpResponseWith, textBody } from '../support/http-response.js';
 
 afterEach(cleanup);
 
@@ -80,6 +85,12 @@ describe('the schema an answer answers to (ResponseSchema)', () => {
         ).toBeVisible();
     });
 
+    it('names the model it could not check the received body by', () => {
+        draw({ modelNote: 'Not checked: no model is called Pedido', unproven: true });
+
+        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
+    });
+
     it('is written where it is read, and written again from the response', async () => {
         const { onChange, onGenerate } = draw();
         const editor = await editorAt(0);
@@ -122,5 +133,42 @@ describe('the schema an answer answers to (ResponseSchema)', () => {
 
         expect(generate).toHaveAttribute('aria-disabled', 'true');
         expect(onGenerate).not.toHaveBeenCalled();
+    });
+});
+
+describe('the dot of the Schema section of an answer', () => {
+    const schema: AnswerSchema = {
+        chosen: 'lista',
+        examples: [{ key: 'lista', name: 'Lista' }],
+        issues: [],
+        judged: '{}',
+        modelKey: 'r1#schema',
+        onChange: vi.fn(),
+        onChoose: vi.fn(),
+        onGenerate: vi.fn(),
+        text: SCHEMA,
+    };
+
+    function dot(changes: Partial<AnswerSchema>): Element | null {
+        render(
+            <ResponsePanel
+                resource="r1"
+                response={httpResponseWith({ body: textBody('{}') })}
+                schema={{ ...schema, ...changes }}
+            />,
+            { wrapper: AppProviders },
+        );
+
+        return screen
+            .getByRole('tab', { name: 'Schema' })
+            .querySelector('[data-part="tabs-filled"]');
+    }
+
+    it('is green once the answer was checked and kept every rule', () => {
+        expect(dot({})).not.toBeNull();
+    });
+
+    it('is not there for an answer the schema proves nothing of', () => {
+        expect(dot({ unproven: true })).toBeNull();
     });
 });

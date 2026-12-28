@@ -1,12 +1,14 @@
-// What a schema that calls a model by name reads as: `useCalledSchema` and `calledSchema`.
+// What a schema that calls a model by name reads as: `useCalledSchema`, `calledSchema` and what
+// `useModelNote` says of the models neither could judge by.
 
 import { success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { calledSchema, useCalledSchema } from '../src/index.js';
+import { calledSchema, useCalledSchema, useModelNote } from '../src/index.js';
 import { modelsStore } from '../src/models-store.js';
+import { AppProviders } from './support/app-providers.js';
 import { openWorkspace } from './support/model-tree.js';
 
 const PLAIN = '{"type":"object"} // nothing called';
@@ -33,23 +35,63 @@ describe('a schema as what judges by it reads it (useCalledSchema)', () => {
         const read = diskHolds(ORDER);
         const { result } = renderHook(() => useCalledSchema(PLAIN));
 
-        expect(result.current).toBe(PLAIN);
+        expect(result.current).toEqual({ text: PLAIN, unchecked: [], whole: true });
         expect(read).not.toHaveBeenCalled();
     });
 
-    it('puts the model it calls inside, and follows what is typed in it', async () => {
+    it('says nothing while the models are read, then puts them inside and follows them', async () => {
         diskHolds(ORDER);
         const { result } = renderHook(() => useCalledSchema(CALLING));
 
+        expect(result.current).toEqual({ text: '', unchecked: [], whole: false });
+
         await waitFor(() => {
-            expect(result.current).toContain('"required":["lines"]');
+            expect(result.current.text).toContain('"required":["lines"]');
         });
+
+        expect(result.current.whole).toBe(true);
 
         act(() => {
             modelsStore.getState().setSchema('events', 'Order', '{"required":["total"]}');
         });
 
-        expect(result.current).toContain('"required":["total"]');
+        expect(result.current.text).toContain('"required":["total"]');
+    });
+
+    it('names the models it cannot judge by, and is then not whole', async () => {
+        diskHolds('not a schema');
+        const calling = '{"allOf": [{"$ref": "Order"}, {"$ref": "Ghost"}]}';
+        const { result } = renderHook(() => useCalledSchema(calling));
+
+        await waitFor(() => {
+            expect(result.current.unchecked).toHaveLength(2);
+        });
+
+        expect(result.current.unchecked).toEqual([
+            { name: 'Order', why: 'unreadable' },
+            { name: 'Ghost', why: 'missing' },
+        ]);
+        expect(result.current.whole).toBe(false);
+    });
+});
+
+describe('what is said of the models not judged by (useModelNote)', () => {
+    it('names each one and why, and says nothing when there is none', () => {
+        const { result } = renderHook(
+            () =>
+                useModelNote([
+                    { name: 'Ghost', why: 'missing' },
+                    { name: 'Order', why: 'unreadable' },
+                ]),
+            { wrapper: AppProviders },
+        );
+
+        expect(result.current).toBe(
+            'Not checked: no model is called Ghost · Not checked: the model Order cannot be used',
+        );
+        expect(
+            renderHook(() => useModelNote([]), { wrapper: AppProviders }).result.current,
+        ).toBeUndefined();
     });
 });
 
@@ -62,16 +104,19 @@ describe('the same outside a component (calledSchema)', () => {
         ]);
         const later = await calledSchema('events', CALLING);
 
-        expect(one).toContain('"required":["lines"]');
-        expect(other).toBe(one);
-        expect(later).toBe(one);
+        expect(one.text).toContain('"required":["lines"]');
+        expect(other).toEqual(one);
+        expect(later).toEqual(one);
         expect(read).toHaveBeenCalledTimes(1);
     });
 
     it('gives back the text of a schema that calls nothing', async () => {
         const read = diskHolds(ORDER);
 
-        await expect(calledSchema('events', PLAIN)).resolves.toBe(PLAIN);
+        await expect(calledSchema('events', PLAIN)).resolves.toEqual({
+            text: PLAIN,
+            unchecked: [],
+        });
         expect(read).not.toHaveBeenCalled();
     });
 });

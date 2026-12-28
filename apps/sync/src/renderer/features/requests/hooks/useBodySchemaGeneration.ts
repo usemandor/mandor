@@ -38,7 +38,7 @@ export function useBodySchemaGeneration(
     const schema = request.bodySchema ?? '';
     const content = 'content' in body ? body.content : '';
     // What a body is written from, with the models it calls inside; what is replaced is `schema`.
-    const judged = useCalledSchema(schema);
+    const judged = useCalledSchema(schema).text;
     const schemaRead = useDraftState(schemaState, judged, resource);
     const bodyRead = useDraftState(payloadState, content, resource);
 

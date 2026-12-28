@@ -81,7 +81,7 @@ describe('what the strip says about each section', () => {
             scripts: { onResponse: { source: 'pm.response.to.have.status(200)' } },
         };
 
-        expect(marksOf(written, 'scripts', true)).toEqual({ broken: true, filled: false });
+        expect(marksOf(written, 'scripts', 'broken')).toEqual({ broken: true, filled: false });
     });
 
     it('nothing about the file travels in a section: the draft is the tab of the request to say', () => {
@@ -90,6 +90,12 @@ describe('what the strip says about each section', () => {
 
         expect(marksOf(draft, 'params')).toEqual({ filled: true });
         expect(marksOf(before, 'params')).toEqual({ filled: false });
+    });
+
+    it('leaves no dot on a schema nothing proves the body keeps', () => {
+        const written = { ...httpItem({ name: 'unproven' }), bodySchema: '{"$ref":"Pedido"}' };
+
+        expect(marksOf(written, 'schema', 'unproven')).toEqual({ broken: false, filled: false });
     });
 
     it('marks the schema green while the body keeps it, and broken once the body breaks it', () => {
@@ -103,7 +109,7 @@ describe('what the strip says about each section', () => {
             filled: false,
         });
         expect(marksOf(written, 'schema')).toEqual({ broken: false, filled: true });
-        expect(marksOf(written, 'schema', true)).toEqual({ broken: true, filled: false });
-        expect(marksOf(written, 'headers', true)).toEqual({ filled: false });
+        expect(marksOf(written, 'schema', 'broken')).toEqual({ broken: true, filled: false });
+        expect(marksOf(written, 'headers', 'broken')).toEqual({ filled: false });
     });
 });

@@ -48,7 +48,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
     const edit = useMessageEdit(resource, message, keep);
     const retype = useMessageRetype(resource, { ...message, name }, edit);
     const editor = useRef<CodeEditorHandle>(null);
-    const broken = usePayloadBreaks(message, resource);
+    const breaks = usePayloadBreaks(message, resource);
     const description = message.description ?? '';
     const { lead, rest } = splitDescription(description);
     const schema = message.schema ?? '';
@@ -80,7 +80,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                 <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
                     <SheetStrip>
                         <Sections
-                            broken={broken.length > 0}
+                            broken={breaks.broken.length > 0}
                             described={described}
                             fields={fields}
                             typed={typed}
@@ -105,7 +105,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                     </TabsPanel>
                     <TabsPanel value="schema">
                         <MessageSchemaPart
-                            broken={broken}
+                            broken={breaks.broken}
                             editor={editor}
                             fields={fields}
                             judged={message.payload}
@@ -114,6 +114,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                             }}
                             resource={resource}
                             text={schema}
+                            unchecked={breaks.unchecked}
                             writing={writing}
                         />
                     </TabsPanel>

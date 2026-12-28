@@ -1,7 +1,8 @@
-import { namedRefsIn, resolvedSchema } from '@mandor/validate';
+import { namedRefsIn, resolvedSchema, type ResolvedSchema } from '@mandor/validate';
 
 import { modelsStore } from '../models-store.js';
 import { loadModelSchemas } from './load-model-schemas.js';
+import { withoutModels } from './without-models.js';
 
 /** The read of each workspace still on its way: a burst of askers shares it. */
 const asking = new Map<string, Promise<void>>();
@@ -31,18 +32,22 @@ function heldSchemas(workspaceId: string): Record<string, string> | null {
 
 /**
  * `useCalledSchema` for what judges outside a component: the schema with the models it calls by
- * name inside, read once if nothing holds them yet.
+ * name inside, read once if nothing holds them yet, and the ones it could not be judged by.
  */
-export async function calledSchema(workspaceId: string, text: string): Promise<string> {
+export async function calledSchema(workspaceId: string, text: string): Promise<ResolvedSchema> {
     if (namedRefsIn(text).length === 0) {
-        return text;
+        return { text, unchecked: [] };
     }
 
     if (heldSchemas(workspaceId) === null) {
         await askSchemas(workspaceId);
     }
 
-    const schemas = new Map(Object.entries(heldSchemas(workspaceId) ?? {}));
+    const held = heldSchemas(workspaceId);
 
-    return resolvedSchema(text, schemas).text;
+    if (held === null) {
+        return withoutModels(text);
+    }
+
+    return resolvedSchema(text, new Map(Object.entries(held)));
 }

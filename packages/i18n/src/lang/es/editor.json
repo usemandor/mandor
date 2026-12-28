@@ -1,4 +1,6 @@
 {
+    "modelMissingUnchecked": "Sin revisar: no hay ningún modelo llamado {{name}}",
+    "modelUnusableUnchecked": "Sin revisar: el modelo {{name}} no se puede usar",
     "schemaAdditionalItems": "tiene más elementos que la tupla",
     "schemaAdditionalProperties": "la propiedad '{{property}}' no está declarada",
     "schemaAnyOf": "no cumple ninguna de las opciones de anyOf",

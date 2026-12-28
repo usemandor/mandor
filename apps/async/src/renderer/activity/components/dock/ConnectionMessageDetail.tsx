@@ -1,11 +1,12 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useModelNote } from '@mandor/models';
 import { useCopyText } from '@mandor/shell';
 import { useLimitBytes } from '@mandor/prefs';
 import { IconButton, useRemembered } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
-import { inboundVerdictOf } from '../../inbound-verdict.js';
+import { inboundVerdictOf, NOTHING_JUDGED, type InboundVerdict } from '../../inbound-verdict.js';
 import { frameFormat, type Frame } from '../../lib/frame-payload.js';
 import { frameText } from '../../lib/frame-text.js';
 import { defaultViewOf, type FrameView } from '../../lib/frame-views.js';
@@ -38,7 +39,7 @@ export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps)
     );
     const view = chosen?.entryId === entry.id ? chosen.view : defaultViewOf(format);
     // The row judged the frame when it was painted; the dock reads the same verdict.
-    const verdict = inboundVerdictOf(entry);
+    const verdict = inboundVerdictOf(entry) ?? NOTHING_JUDGED;
 
     return (
         <>
@@ -88,11 +89,17 @@ function FrameCopy({ frame, view }: { frame: Frame; view: FrameView }) {
     );
 }
 
-function SchemaVerdict({ verdict }: { verdict: ReturnType<typeof inboundVerdictOf> }) {
+/** What the frame broke of its schema, or else the models of it that nothing checked. */
+function SchemaVerdict({ verdict }: { verdict: InboundVerdict }) {
     const messages = useMessages('connections');
     const say = useEditorIssueMessage();
+    const note = useModelNote(verdict.unchecked);
+    const broken = verdict.issues.map(
+        (issue) => `${issue.path || '/'} ${say(issue.message, issue)}`,
+    );
+    const said = note === undefined ? broken : [...broken, note];
 
-    if (verdict === undefined || verdict.length === 0) {
+    if (said.length === 0) {
         return null;
     }
 
@@ -101,12 +108,10 @@ function SchemaVerdict({ verdict }: { verdict: ReturnType<typeof inboundVerdictO
             className="flex h-row shrink-0 items-center gap-gap-control px-pad-panel"
             data-part="activity-detail-schema"
         >
-            <span className="font-semibold text-text-warning">{messages('schemaUnmetTitle')}</span>
-            <span className="truncate text-text-secondary">
-                {verdict
-                    .map((issue) => `${issue.path || '/'} ${say(issue.message, issue)}`)
-                    .join(', ')}
+            <span className="font-semibold text-text-warning">
+                {messages(broken.length > 0 ? 'schemaUnmetTitle' : 'schemaUncheckedTitle')}
             </span>
+            <span className="truncate text-text-secondary">{said.join(', ')}</span>
         </div>
     );
 }

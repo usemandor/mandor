@@ -69,7 +69,7 @@ export function ConnectionComposer({
             : `event-${connectionId}-${eventResource}`;
     const off = useOffReasons();
     // The payload is judged and written with the models the schema calls inside.
-    const judged = useCalledSchema(schema);
+    const judged = useCalledSchema(schema).text;
     const written = useDraftState(schemaState, judged, documentKey);
 
     const options = useMemo(

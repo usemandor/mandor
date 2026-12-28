@@ -1,4 +1,6 @@
 {
+    "modelMissingUnchecked": "Not checked: no model is called {{name}}",
+    "modelUnusableUnchecked": "Not checked: the model {{name}} cannot be used",
     "schemaAdditionalItems": "has more items than the tuple",
     "schemaAdditionalProperties": "property '{{property}}' is not declared",
     "schemaAnyOf": "matches none of the options of anyOf",

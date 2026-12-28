@@ -179,3 +179,19 @@ describe('the schema on the sheet of a message', () => {
         expect(write.mock.calls.at(-1)?.[0].fields).toMatchObject({ payloadType: 'text' });
     });
 });
+
+describe('a schema on the sheet calling a model there is none of', () => {
+    it('says the body was not checked, and by which model, written and read', async () => {
+        vi.spyOn(window.mandor.model, 'schemas').mockResolvedValue(success([]));
+        shellStore.setState({ activeWorkspaceId: 'events' });
+
+        await draw({ schema: '{"$ref": "Pedido"}' });
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
+
+        expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
+
+        fireEvent.click(button('View it'));
+
+        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
+    });
+});

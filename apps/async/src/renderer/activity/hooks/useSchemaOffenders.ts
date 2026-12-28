@@ -73,7 +73,7 @@ export function useSchemaOffenders(
             // in flight, so the next pass skips it, and a closed connection brings no next pass.
             fireAndForget(
                 judgeInbound(entry, entry.detail)
-                    .then((issues) => {
+                    .then(({ issues }) => {
                         if (issues.length > 0) {
                             setCondemned((current) =>
                                 withCondemned(stillShown(current, shown), entry.id),

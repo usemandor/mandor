@@ -193,4 +193,14 @@ describe('the Schema tab of an example and the models', () => {
 
         expect(JSON.parse(String(onChange.mock.lastCall?.[0]))).toEqual({ $ref: 'Pedido' });
     });
+
+    it('says why the schema proves nothing when a model is missing', () => {
+        draw({
+            modelNote: 'Not checked: no model is called Pedido',
+            text: '{"$ref": "Pedido"}',
+            unproven: true,
+        });
+
+        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
+    });
 });

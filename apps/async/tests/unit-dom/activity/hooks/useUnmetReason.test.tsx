@@ -1,4 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
+import { success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -47,5 +49,26 @@ describe('why a frame did not meet its schema', () => {
         const { result } = renderHook(() => useUnmetReason(entry), { wrapper: Wrapper });
 
         expect(result.current).toBeUndefined();
+    });
+
+    it('says a frame calling a model there is none of was not checked, and which', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        shellStore.setState({ activeWorkspaceId: 'reason' });
+
+        const off = registerInboundSchemas({
+            schemaForChannel: vi.fn().mockResolvedValue('{"$ref": "Pedido"}'),
+        });
+        const entry = messageEntryOf({ data: '{"event": "pedidos", "id": 1}' }, 'reason-model');
+        const { result } = renderHook(() => useUnmetReason(entry), { wrapper: Wrapper });
+
+        await waitFor(() => {
+            expect(result.current).toBe(
+                'Sin revisar contra su schema · Sin revisar: no hay ningún modelo llamado Pedido',
+            );
+        });
+
+        off();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
     });
 });

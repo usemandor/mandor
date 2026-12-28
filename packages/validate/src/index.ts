@@ -62,7 +62,7 @@ export {
     instanceSuggestionsAt,
     type InstanceHover,
 } from './instance-assist/instance-assist.js';
-export { resolvedSchema } from './named-schemas/resolved-schema.js';
+export { resolvedSchema, type ResolvedSchema } from './named-schemas/resolved-schema.js';
 export type { NamedSchemas } from './named-schemas/reached-models.js';
 export { uncheckedReason, type UncheckedModel } from './named-schemas/unchecked-model.js';
 export { namePlaceAt, type NamePlace } from './named-schemas/name-place.js';

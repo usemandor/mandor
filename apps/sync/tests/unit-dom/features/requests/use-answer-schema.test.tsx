@@ -1,10 +1,11 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor/schema';
-import { shellStore } from '@mandor/shell';
+import { success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { loadSchemaChecker } from '@mandor/validate';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAnswerSchema } from '../../../../src/renderer/features/requests/hooks/useAnswerSchema.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
@@ -169,6 +170,22 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         const result = answer({ query: [], response, state: 'done' }, UNAPPLIABLE);
 
         expect(result.current).toMatchObject({ issues: [], unapplied: true });
+    });
+
+    it('names a model there is none of, and proves nothing of the answer', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+
+        const calling = { ...REQUEST, examples: [{ ...LIST, schema: '{"$ref": "Pedido"}' }] };
+        const result = answer(done('[]', false), calling);
+
+        expect(result.current?.unproven).toBe(true);
+
+        await waitFor(() => {
+            expect(result.current?.modelNote).toBe('Not checked: no model is called Pedido');
+        });
+
+        expect(result.current).toMatchObject({ issues: [], unproven: true });
+        vi.restoreAllMocks();
     });
 
     it('has no schema before the answer came, nor for a status no example has', () => {

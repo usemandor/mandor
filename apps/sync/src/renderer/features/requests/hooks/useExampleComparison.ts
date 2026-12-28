@@ -37,7 +37,7 @@ export function useExampleComparison(
             example,
             entry.response,
             schemed ? example.schema : undefined,
-            schemed ? judged : undefined,
+            schemed ? judged.text : undefined,
         );
     }, [checked, example, entry, judged]);
 

@@ -4,14 +4,14 @@ import { TabsList, TabsStrip, TabsTab } from '@mandor/ui';
 
 import { CookiesButton } from '../../../cookies/index.js';
 import type { RequestSection } from '../../lib/request-section.js';
-import { marksOf } from '../../lib/section-marks.js';
+import { marksOf, type SectionVerdict } from '../../lib/section-marks.js';
 
 type RequestSectionStripProps = {
     request: SendableItem;
     /** The sections the request has something to say in, in the order of the strip. */
     sections: readonly RequestSection[];
-    /** The sections a check found broken: their mark says so. */
-    verdicts: Partial<Record<RequestSection, boolean>>;
+    /** What a check found of each section it judged: their mark says so. */
+    verdicts: Partial<Record<RequestSection, SectionVerdict | undefined>>;
 };
 
 /**

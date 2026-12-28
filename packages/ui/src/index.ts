@@ -201,6 +201,7 @@ export { DiffCodeEditor } from './components/editor/DiffCodeEditor.js';
 export { HexView } from './components/editor/HexView.js';
 export { SchemaIssues } from './components/editor/SchemaIssues.js';
 export type { SchemaIssueRow } from './editor/schema-issue-list.js';
+export { SchemaNote } from './components/editor/SchemaNote.js';
 export { SchemaPane, type SchemaPaneHandle } from './components/editor/SchemaPane.js';
 export { SchemaSettings, type SchemaSettingsLabels } from './components/editor/SchemaSettings.js';
 export { applyEditStep } from './editor/edit-step.js';

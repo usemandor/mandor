@@ -1,7 +1,13 @@
+import type { CalledSchema } from '@mandor/models';
 import type { MessagePayloadType } from '@mandor/schema';
 import { validateTemplateText, type TemplateIssue } from '@mandor/validate';
 
 import { wirePayload } from '../events/wire-payload.js';
+
+/** What a payload breaks of its schema, and how much of that schema it was set against. */
+export type PayloadBreaks = Pick<CalledSchema, 'unchecked' | 'whole'> & {
+    broken: TemplateIssue[];
+};
 
 /**
  * What the text about to leave promises against its schema, checked exactly as it will

@@ -43,7 +43,7 @@ export function RequestBodyEditor({
     onVariablesChange,
 }: RequestBodyEditorProps) {
     // The schema is read on every check of the margin; one read per schema written keeps the identity.
-    const judged = useCalledSchema(bodySchema);
+    const judged = useCalledSchema(bodySchema).text;
     const schemaLint = useMemo(() => schemaLintOf(judged), [judged]);
     const variables = useEditorVariables({ environment, onVariablesChange });
     // Every mark of the margin is read by whoever writes the body, in their language.

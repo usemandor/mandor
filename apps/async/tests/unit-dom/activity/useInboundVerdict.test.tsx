@@ -23,10 +23,10 @@ describe('the verdict of an inbound frame', () => {
         const { result } = renderHook(() => useInboundVerdict(entry));
 
         await waitFor(() => {
-            expect(result.current).toHaveLength(1);
+            expect(result.current.issues).toHaveLength(1);
         });
 
-        expect(result.current[0]?.path).toBe('/id');
+        expect(result.current.issues[0]?.path).toBe('/id');
         off();
     });
 
@@ -40,7 +40,7 @@ describe('the verdict of an inbound frame', () => {
         const { result } = renderHook(() => useInboundVerdict(entry));
 
         await waitFor(() => {
-            expect(result.current).toEqual([]);
+            expect(result.current.issues).toEqual([]);
         });
 
         off();
@@ -56,7 +56,7 @@ describe('the verdict of an inbound frame', () => {
         const { result } = renderHook(() => useInboundVerdict(entry));
 
         await waitFor(() => {
-            expect(result.current).toEqual([]);
+            expect(result.current.issues).toEqual([]);
         });
 
         off();

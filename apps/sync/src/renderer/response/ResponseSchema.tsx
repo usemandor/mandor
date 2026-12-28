@@ -3,6 +3,7 @@ import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { SchemaIssue } from '@mandor/validate';
 import {
     EditorRailPalette,
+    SchemaNote,
     SchemaPane,
     type EditorOptions,
     type SchemaPaneHandle,
@@ -10,7 +11,6 @@ import {
 import { useRef } from 'react';
 
 import { useUncheckedNote } from './hooks/useUncheckedNote.js';
-import { SchemaNote } from './SchemaNote.js';
 
 /**
  * The schema an answer answers to: the one of the example it stands for, among those of the
@@ -29,6 +29,10 @@ export type AnswerSchema = {
     incomplete?: boolean | undefined;
     /** The body of the answer, read for what came where a rule broke. */
     judged: string;
+    /** What is said of the models of the schema that could not be judged by. */
+    modelNote?: string | undefined;
+    /** Nothing says the answer keeps the schema: part of it was not set against the body. */
+    unproven?: boolean | undefined;
     /** Who owns the text: the schema of the example is one document in every view of it. */
     modelKey: string;
     onChange: (text: string) => void;
@@ -98,6 +102,7 @@ export function ResponseSchema({
     issues,
     judged,
     modelKey,
+    modelNote,
     onChange,
     onChoose,
     onGenerate,
@@ -108,7 +113,7 @@ export function ResponseSchema({
 }: ResponseSchemaProps) {
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
-    const unchecked = useUncheckedNote({ incomplete, unapplied, unread });
+    const unchecked = useUncheckedNote({ incomplete, model: modelNote, unapplied, unread });
     const options = useModelReferences(OPTIONS);
     const pane = useRef<SchemaPaneHandle>(null);
 

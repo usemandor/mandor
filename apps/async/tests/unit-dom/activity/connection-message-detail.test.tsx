@@ -1,5 +1,7 @@
 import { MessagesProvider } from '@mandor/i18n';
+import { success } from '@mandor/ipc';
 import { PreferencesProvider } from '@mandor/prefs';
+import { bridge, shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
@@ -9,6 +11,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ConnectionMessageEntry } from '../../../src/renderer/activity/activity-entry.js';
 import { ConnectionMessageDetail } from '../../../src/renderer/activity/components/dock/ConnectionMessageDetail.js';
+import { registerInboundSchemas } from '../../../src/renderer/activity/inbound-schema.js';
+import { judgeInbound } from '../../../src/renderer/activity/inbound-verdict.js';
 import { formattedPayload } from '../../../src/renderer/activity/lib/formatted-payload.js';
 
 function Wrapper({ children }: { children: ReactNode }) {
@@ -220,5 +224,29 @@ describe('the detail of a chosen frame', () => {
         expect((await editorAt(0, byPart('activity-detail'))).text()).toBe(
             formattedPayload('{"id":8}', 'json'),
         );
+    });
+});
+
+describe('the detail of a frame that could not be checked', () => {
+    it('names the model missing, instead of saying nothing', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        shellStore.setState({ activeWorkspaceId: 'detail' });
+
+        const off = registerInboundSchemas({
+            schemaForChannel: vi.fn().mockResolvedValue('{"$ref": "Pedido"}'),
+        });
+        const entry = frameEntry({ data: '{"event": "pedidos"}' }, 'unchecked-frame');
+
+        await judgeInbound(entry, entry.detail);
+        render(<ConnectionMessageDetail entry={entry} />, { wrapper: Wrapper });
+
+        expect(screen.getByText('Sin revisar contra su schema')).toBeVisible();
+        expect(byPart('activity-detail-schema')).toHaveTextContent(
+            'no hay ningún modelo llamado Pedido',
+        );
+
+        off();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
     });
 });

@@ -11,6 +11,17 @@ import type { RequestSection } from './request-section.js';
 
 type SectionMarks = { broken?: boolean; filled?: boolean };
 
+/** What a check found of a section: something wrong, or part of it set against nothing. */
+export type SectionVerdict = 'broken' | 'unproven';
+
+export function verdictOf(broken: boolean, proven = true): SectionVerdict | undefined {
+    if (broken) {
+        return 'broken';
+    }
+
+    return proven ? undefined : 'unproven';
+}
+
 /** The lines a send would carry: a disabled row is kept on disk and is not counted. */
 function enabledIn(lines: readonly { enabled: boolean }[]): number {
     return lines.filter((line) => line.enabled).length;
@@ -68,12 +79,13 @@ const JUDGED: ReadonlySet<RequestSection> = new Set(['schema', 'scripts']);
  * quiet green dot. Whether what was typed is on the file yet is the tab of the request's to
  * say — the draft is of the whole item, and never of one section. Settings say nothing about
  * content: they always have a value. The schema says, besides, whether the body
- * breaks it, and the scripts whether one of them stopped: then the dot is the broken one.
+ * breaks it, and the scripts whether one of them stopped: then the dot is the broken one. A
+ * schema the body could not be wholly set against has no dot at all.
  */
 export function marksOf(
     request: SendableItem,
     section: RequestSection,
-    broken = false,
+    verdict?: SectionVerdict,
 ): SectionMarks {
     const holds = kindFill(request, section);
 
@@ -85,5 +97,5 @@ export function marksOf(
         return { filled: holds(request) };
     }
 
-    return { broken, filled: holds(request) && !broken };
+    return { broken: verdict === 'broken', filled: holds(request) && verdict === undefined };
 }

@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SchemaNote } from '../../../src/renderer/response/SchemaNote.js';
+import { SchemaNote } from '../../../src/components/editor/SchemaNote.js';
 
 afterEach(cleanup);
 
