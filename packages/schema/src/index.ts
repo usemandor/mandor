@@ -392,7 +392,12 @@ export {
     type ResponseCookie,
 } from './response/http-response.js';
 export { bodyTextOf } from './response/body-text.js';
-export { type ResponseHeader, responseHeaderSchema } from './response/response-header.js';
+export {
+    type ResponseHeader,
+    responseHeaderRowSchema,
+    responseHeaderSchema,
+} from './response/response-header.js';
+export { withHeaderDetails } from './response/with-header-details.js';
 export { charsetOf, declaredAsUtf8, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
 export { HTTP_STATUS_PHRASES } from './response/http-status-phrases.js';

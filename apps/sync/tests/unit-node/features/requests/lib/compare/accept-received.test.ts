@@ -40,6 +40,18 @@ describe('the received response taken as the expected one (acceptedExample)', ()
         expect(accepted.request).toEqual({ description: 'with a body' });
     });
 
+    it('keeps what was said of a header that came again, with its new value', () => {
+        const described = {
+            ...EXAMPLE,
+            headers: [{ name: 'X-Trace', value: '1', description: 'Who.', schema: '{}' }],
+        };
+        const response = httpResponseWith({ headers: [['x-trace', '2']], status: 200 });
+
+        expect(acceptedExample(described, response).headers).toEqual([
+            { name: 'x-trace', value: '2', description: 'Who.', schema: '{}' },
+        ]);
+    });
+
     it('takes the headers and the cookies, and drops the ones that no longer came', () => {
         const withHeaders = {
             ...EXAMPLE,
