@@ -23,6 +23,7 @@ export const postmanFormat: InteropFormat = {
         message: 'messagesNotHttp',
     },
     unkept: {
+        responsesOnRequests: true,
         collection: { headers: 'headersCopied' },
         workspaceAuth: 'authMovedDown',
         workspaceName: 'workspaceNameDropped',

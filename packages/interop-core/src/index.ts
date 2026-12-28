@@ -159,6 +159,7 @@ export { besideKindOf, type OutlineKind, type OutlineLoss } from './workspace/ou
 export { type UnkeptParts } from './workspace/unkept-parts.js';
 export { type OutlineNode } from './workspace/outline-node.js';
 export { outlineNodeSchema, workspaceOutline } from './workspace/workspace-outline.js';
+export { withTakenResponses } from './workspace/with-taken-responses.js';
 export {
     type WorkspaceCollectionSource,
     type WorkspaceData,
@@ -189,14 +190,24 @@ export {
 } from './resource/degradation.js';
 export { withDocumentNotes } from './resource/with-document-notes.js';
 
+export { answeredOnRequests } from './plan/answered-on-requests.js';
 export { fingerprintOf } from './plan/fingerprint-of.js';
 export { collectionFingerprint, folderFingerprint } from './resource/collection-fingerprint.js';
+export {
+    CLAIM_PARTS,
+    claimTaking,
+    followedClaim,
+    followsSomePart,
+    partsApart,
+    type ClaimPart,
+} from './resource/level-claim.js';
 export { connectionClaimFingerprint } from './resource/connection-claim-fingerprint.js';
 export { connectionWrittenOf } from './resource/connection-written.js';
 export { environmentFingerprint } from './resource/environment-fingerprint.js';
 export { workspaceFingerprint } from './resource/workspace-fingerprint.js';
 export {
     importPlan,
+    planRewritten,
     type ImportPlan,
     type ImportPlanEntry,
     type ImportPlanEntryClass,

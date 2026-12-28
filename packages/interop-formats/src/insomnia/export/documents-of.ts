@@ -3,6 +3,7 @@ import {
     collectionsToWrite,
     type FormatFile,
     type WorkspaceData,
+    withTakenResponses,
 } from '@mandor/interop-core';
 
 import { collectionDocumentOf } from './workspace-to-v5.js';
@@ -14,7 +15,8 @@ const EXTENSION = '.insomnia.yaml';
  * named after it. Every file carries the environments of the workspace; the connections are in
  * the first one only, since they belong to the workspace and not to a collection.
  */
-export function documentsOf(data: WorkspaceData): FormatFile[] {
+export function documentsOf(workspace: WorkspaceData): FormatFile[] {
+    const data = withTakenResponses(workspace);
     const stems: string[] = [];
 
     return collectionsToWrite(data).map((collection, index) => {

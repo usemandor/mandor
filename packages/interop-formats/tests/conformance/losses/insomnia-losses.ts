@@ -37,6 +37,8 @@ export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
     row(`${REQUEST}.notInheritedResponses`, { note: 'examplesDropped' }),
+    // Insomnia keeps no answers, and those of a level would have gone on its requests.
+    row('collections[].…settings.responses', { note: 'examplesDropped' }),
     row('collections[].…items[].tags', { note: 'tagsDropped' }),
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.settings.followAuthorizationOnRedirect`, { note: 'settingsDropped' }),

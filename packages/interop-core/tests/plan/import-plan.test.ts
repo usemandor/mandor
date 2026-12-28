@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { importPlan } from '../../src/plan/import-plan.js';
+import { importPlan, planRewritten } from '../../src/plan/import-plan.js';
 import type { ImportResource } from '../../src/resource/import-resource.js';
 
 const origin = { kind: 'asyncapi', sourceId: 'pasarela@1' } as const;
@@ -147,5 +147,22 @@ describe('planning an import', () => {
 
         expect(plan.identity).toBeNull();
         expect(plan.entries).toEqual([]);
+    });
+});
+
+describe('a plan with some resources written otherwise', () => {
+    it('compares each of those again where the plan settled it, and keeps the rest', () => {
+        const existing = [{ place: 'item', route: 'a', name: 'a', origin } as const];
+        const plan = importPlan(
+            [resource({ route: 'a' }), resource({ route: 'b' })],
+            existing,
+            () => 'minted',
+        );
+        const made = planRewritten(plan, existing, (each) =>
+            each.map((one) => (one.route === 'a' ? { ...one, name: 'other' } : one)),
+        );
+
+        expect(made.entries[0]).toMatchObject({ class: 'update', name: 'other' });
+        expect(made.entries[1]).toBe(plan.entries[1]);
     });
 });

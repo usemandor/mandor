@@ -7,7 +7,10 @@ import { fingerprintOf } from './fingerprint-of.js';
 const PATH_ROWS = requestLineSchema.array().default([]);
 
 /** The resource with other fields, hashed again as the mappers hash an item. */
-function rewritten(resource: ImportResource, fields: Record<string, unknown>): ImportResource {
+export function withFields(
+    resource: ImportResource,
+    fields: Record<string, unknown>,
+): ImportResource {
     return {
         ...resource,
         fields,
@@ -27,7 +30,7 @@ function inCurrentKind(resource: ImportResource): ImportResource {
         resource.itemKind === null ? undefined : currentItemOf(resource.itemKind, resource.fields);
 
     return current?.converted
-        ? rewritten({ ...resource, itemKind: current.kind }, current.fields)
+        ? withFields({ ...resource, itemKind: current.kind }, current.fields)
         : resource;
 }
 
@@ -44,7 +47,7 @@ function withPathRows(resource: ImportResource): ImportResource {
 
     return all.length === rows.data.length
         ? resource
-        : rewritten(resource, { ...resource.fields, pathParams: all });
+        : withFields(resource, { ...resource.fields, pathParams: all });
 }
 
 /**

@@ -1,5 +1,6 @@
 import { cameWith, headerCame, wentWith } from '../support/change-tests.js';
 import { row, type LossRow } from '../support/loss-path.js';
+import { HANDED_DOWN_ROWS } from '../support/handed-down-rows.js';
 
 const REQUEST = 'collections[].…items[].body';
 const EXAMPLE = `${REQUEST}.examples[].request`;
@@ -28,6 +29,7 @@ const SETTINGS = [
  * an outline note before the export or in a degradation when it is read.
  */
 export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
+    ...HANDED_DOWN_ROWS,
     // A document has no place for a model: its models leave with the schemas.
     row('models', { note: 'schemasDropped' }),
     ...HOLDERS.flatMap((holder) =>

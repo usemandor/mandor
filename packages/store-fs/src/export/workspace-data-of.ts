@@ -167,6 +167,7 @@ function settingsOf(file: FolderSettings): WorkspaceFolderSettings {
         auth: concreteOf(file.auth),
         headers: file.headers ?? [],
         ...(file.scripts === undefined ? {} : { scripts: file.scripts }),
+        ...(file.responses === undefined ? {} : { responses: file.responses }),
     };
 }
 

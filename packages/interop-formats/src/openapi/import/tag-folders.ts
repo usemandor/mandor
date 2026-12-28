@@ -7,6 +7,7 @@ import {
     type TakenRoutes,
     tagPathOf,
 } from '@mandor/interop-core';
+import type { ResponseExample } from '@mandor/schema';
 
 /** The path of the folder a request is filed in: the one its first tag names; none, without one. */
 export function folderTagOf(operation: InteropOperation): string {
@@ -23,6 +24,7 @@ export function tagFoldersOf(
     document: InteropDocument,
     collection: string,
     taken: TakenRoutes,
+    responses: ReadonlyMap<string, ResponseExample[]> = new Map(),
 ): Map<string, ImportResource> {
     const folders = new Map<string, ImportResource>();
     const docs = docsOf(document);
@@ -35,10 +37,11 @@ export function tagFoldersOf(
             const path = names.slice(0, at + 1).join(TAG_SEPARATOR);
             const folder =
                 folders.get(path) ??
-                folderResource(name, claimRoute(taken, parent, name, 'folder'), docs.get(path), {
-                    kind: 'openapi',
-                    sourceId: document.sourceId,
-                });
+                folderResource(
+                    claimRoute(taken, parent, name, 'folder'),
+                    { name, description: docs.get(path), responses: responses.get(path) },
+                    { kind: 'openapi', sourceId: document.sourceId },
+                );
 
             folders.set(path, folder);
             parent = folder.route;
@@ -72,17 +75,26 @@ function tagsInOrder(document: InteropDocument, docs: ReadonlyMap<string, unknow
 }
 
 function folderResource(
-    name: string,
     route: string,
-    description: string | undefined,
+    said: {
+        name: string;
+        description: string | undefined;
+        responses?: ResponseExample[] | undefined;
+    },
     origin: ImportResource['origin'],
 ): ImportResource {
+    const { name, description, responses } = said;
+
     return {
         place: 'folder',
         itemKind: null,
         route,
         name,
-        fields: { name, ...(description === undefined ? {} : { description }) },
+        fields: {
+            name,
+            ...(description === undefined ? {} : { description }),
+            ...(responses === undefined ? {} : { responses }),
+        },
         origin,
         degradations: [],
     };

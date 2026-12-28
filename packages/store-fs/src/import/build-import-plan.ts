@@ -24,6 +24,8 @@ import { withGlobalClashes } from './global-clashes.js';
 import { holdSecrets, type HeldSecrets } from './held-secrets.js';
 import { existingModelsOf, existingResourcesOf } from './import-existing.js';
 import { keepCalledModels } from './keep-called-models.js';
+import { answeringKeptLevels } from './kept-level-responses.js';
+import { readTaken } from './leaning-read.js';
 
 /** What an app keeps of an import: the kinds of leaf it stores and the settings of its folders. */
 export type ImportKeeps = {
@@ -38,6 +40,8 @@ export type ImportPlanAsk = ImportKeeps & {
     half?: ImportHalf | undefined;
     /** The workspace the plan is compared with; none compares with nothing, as a new one. */
     workspaceId?: string | undefined;
+    /** Set when the plan writes over what a person set, which only replacing does. */
+    overEdits?: boolean | undefined;
     /** Takes the values of the secrets the document brings, which the plan carries blank. */
     held: HeldSecrets;
     /** The collections of the workspace compared with; all of them without. */
@@ -110,27 +114,34 @@ export async function buildImportPlan(
     ask: ImportPlanAsk,
 ): Promise<BuiltImportPlan> {
     const { workspaceId, stores, folderSettings, held, as = asItIs } = ask;
+    const { read: taken, scope } = await readTaken(root, read, ask);
     // The scope cuts both sides of the diff: what the document brings beyond it is not written,
     // and what the workspace holds beyond it is not a removal.
     const standing =
         workspaceId === undefined
             ? []
             : await existingResourcesOf(root, workspaceId, {
-                  places: placesInScope(ask.scope, ask.half),
+                  places: placesInScope(scope, ask.half),
                   collections: ask.collections,
               });
     // Asked for as a copy first: a copy is a source of its own, with no model found by it.
-    const told = await withModelsTold(root, as(read.resources), workspaceId);
-    const arriving = resourcesInScope(told, ask.scope, ask.half);
-    const placed = withFreeRoutes(withNamesApart(arriving, standing, read.name), standing);
+    const told = await withModelsTold(root, as(taken.resources), workspaceId);
+    const arriving = resourcesInScope(told, scope, ask.half);
+    const placed = withFreeRoutes(withNamesApart(arriving, standing, taken.name), standing);
     // Held once each resource is where it will be written, which is how its values are found again.
     const brought = holdSecrets(placed, held);
-    const plan = importPlan(brought, standing, newId, sourcesOf(read.resources));
+    const plan = importPlan(brought, standing, newId, sourcesOf(taken.resources));
     const globals = brought.some(({ place }) => place === 'globals')
         ? (await readGlobals(root)).variables
         : [];
 
-    const shown = docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings));
+    const shown = docsNamedAsStored(
+        leaveOutUnstored(
+            await answeringKeptLevels(root, ask, plan, standing),
+            stores,
+            folderSettings,
+        ),
+    );
     const whole = async (): Promise<ImportPlan> =>
         ask.half === undefined
             ? shown

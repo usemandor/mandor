@@ -2,7 +2,7 @@ import type { WorkspaceData, WorkspaceFolderNode } from '@mandor/interop-core';
 
 import { SECRET } from './all-formats.js';
 import { SYNC_ITEMS } from './full-sync-items.js';
-import { AUTHS, line, sampleLines, script } from './support/sample-parts.js';
+import { AUTHS, levelResponse, line, sampleLines, script } from './support/sample-parts.js';
 
 /** How a folder places its items among its folders: `before` items, the folder, `after` items. */
 function mixed(before: number, after: number): ('folder' | 'item')[] {
@@ -35,6 +35,7 @@ const AUTH_FOLDER: WorkspaceFolderNode = {
         ],
         auth: AUTHS.apikeyHeader,
         headers: sampleLines('a2'),
+        responses: [levelResponse('403', 'Prohibido')],
         scripts: { onResponse: script('// nivel dos, después') },
     },
     folders: [GRAPHQL_FOLDER],
@@ -66,6 +67,7 @@ const STORE: WorkspaceFolderNode = {
         ],
         auth: AUTHS.awsv4,
         headers: [line('X-Tienda', '{{baseUrl}}'), line('X-Apagada', 'no', { enabled: false })],
+        responses: [levelResponse('401', 'SinSesion')],
         scripts: {
             onBeforeRequest: script("mandor.variables.set('inicio', Date.now());"),
             onResponse: script('// colección, después', false),
@@ -78,7 +80,11 @@ const STORE: WorkspaceFolderNode = {
 
 const UTILITIES: WorkspaceFolderNode = {
     name: 'Utilidades',
-    settings: { variables: [], headers: [] },
+    settings: {
+        variables: [],
+        headers: [],
+        responses: [levelResponse('404', 'NoEsta'), levelResponse('503', 'Caido')],
+    },
     folders: [],
     items: [
         {

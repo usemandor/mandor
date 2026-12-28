@@ -45,7 +45,7 @@ function responseOf(
     { hoisted, givenNames }: { hoisted: Hoisted; givenNames: readonly string[] },
 ): Record<string, unknown> {
     const labelled = labelledOf(key, group);
-    const headers = headersOfResponse(labelled);
+    const headers = headersOfResponse(labelled, hoisted);
     const content = contentOf({ key, hoisted, told: toldBy(group) }, labelled);
 
     return {
@@ -77,7 +77,7 @@ function descriptionOf(
  * the status with its phrase; to a new example, one of `givenNames` — numbered when another
  * already has it.
  */
-function isGivenName(
+export function isGivenName(
     name: string,
     { key, status }: { key: string; status: string },
     givenNames: readonly string[],
@@ -112,7 +112,7 @@ function toldBy(
 }
 
 /** A code, a range of codes, or `default` for anything else, no status included. */
-function responseKeyOf(status: string): string {
+export function responseKeyOf(status: string): string {
     if (HTTP_CODE.test(status)) {
         return status;
     }

@@ -16,6 +16,14 @@ describe('the fingerprint of what a level owns', () => {
         );
     });
 
+    it('tells the responses apart from the rest, which hashes as without them', () => {
+        const responses = [{ status: '401' }];
+
+        expect(folderFingerprint({ auth: AUTH, responses })).toBe(
+            `${fingerprintOf({ auth: AUTH })}.${fingerprintOf({ responses })}`,
+        );
+    });
+
     it.each([
         ['description', { description: 'd' }],
         ['variables', { variables: [{ name: 'a' }] }],

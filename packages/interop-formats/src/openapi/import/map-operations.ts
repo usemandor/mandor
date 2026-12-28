@@ -15,6 +15,7 @@ import { followed } from '../document/followed.js';
 import { asWritten } from './as-written.js';
 import { requestBodyOf } from './map-request-body.js';
 import { serversOf } from './map-servers.js';
+import { componentResponsesOf } from './component-responses.js';
 import { responsesOf } from './map-responses.js';
 import { operationSecurityOf } from './map-security.js';
 import { looseKeysOf, operationName, saysItsName } from '../document/operation-name.js';
@@ -109,6 +110,7 @@ function operationOf(
     { document, declared, calling }: Context,
 ): HttpOperation {
     const servers = serversOf(operation);
+    const commonResponses = componentResponsesOf(written);
 
     return {
         name,
@@ -133,6 +135,7 @@ function operationOf(
             responses: responsesOf(operation, document, (key) =>
                 asWritten(recordAt(written, 'responses')[key], declared, calling),
             ),
+            ...(commonResponses !== undefined && { commonResponses }),
             security: operationSecurityOf(operation),
             ...(servers.length === 0 ? {} : { servers }),
         },

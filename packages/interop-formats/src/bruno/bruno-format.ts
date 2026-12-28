@@ -25,6 +25,7 @@ export const brunoFormat: InteropFormat = {
         socketioMessage: 'noSocketio',
     },
     unkept: {
+        responsesOnRequests: true,
         collection: {},
         folder: {},
         collectionOrder: 'collectionsByName',

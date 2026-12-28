@@ -110,7 +110,7 @@ describe('the headers of an example in an OpenAPI document', () => {
     });
 
     it('join a list another document shows for any other header', async () => {
-        const { examples } = await roundTripped({
+        const { examples, again } = await roundTripped({
             openapi: '3.1.0',
             info: { title: 't', version: '1' },
             paths: {
@@ -132,7 +132,16 @@ describe('the headers of an example in an OpenAPI document', () => {
             },
         });
 
-        expect(examples[0]?.headers).toEqual([{ name: 'Vary', value: 'Accept, Origin' }]);
+        expect(examples[0]?.headers).toEqual([
+            {
+                name: 'Vary',
+                value: 'Accept, Origin',
+                schema: JSON.stringify({ type: 'array', items: TEXT }, null, 2),
+            },
+        ]);
+        expect(responsesIn(again)).toMatchObject({
+            '200': { headers: { Vary: { example: ['Accept', 'Origin'] } } },
+        });
     });
 
     it('put together a name an answer repeats', () => {
@@ -194,7 +203,7 @@ describe('the headers of an example in an OpenAPI document', () => {
         });
 
         expect(examples[0]?.headers).toEqual([
-            { name: 'X-Rate', value: '5' },
+            { name: 'X-Rate', value: '5', schema: JSON.stringify({ type: 'integer' }, null, 2) },
             { name: 'X-Unshown', value: '' },
         ]);
     });

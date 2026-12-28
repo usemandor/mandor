@@ -17,6 +17,7 @@ import { slugify } from '@mandor/schema';
 type Fixture = {
     document: InteropDocument;
     resources: ImportResource[];
+    leaning?: ImportResource[];
     held?: InteropDocument;
 };
 
@@ -31,7 +32,9 @@ const codec: InteropCodec = {
     read: (files) => {
         const fixture = JSON.parse(files[0]?.text ?? '{}') as Fixture;
 
-        return Promise.resolve({ name: fixture.document.name, resources: fixture.resources });
+        const { document, resources, leaning } = fixture;
+
+        return Promise.resolve({ name: document.name, resources, ...(leaning && { leaning }) });
     },
     documentsOf: (data) => [
         {

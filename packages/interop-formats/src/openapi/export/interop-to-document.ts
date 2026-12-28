@@ -2,6 +2,7 @@ import { schemaComponents, type InteropDocument, TAG_SEPARATOR } from '@mandor/i
 
 import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
+import { sharedResponses } from './shared-responses.js';
 import { securityOfDocument } from './document-security.js';
 import { serversOfDocument } from './document-servers.js';
 import { sharedModels } from './shared-models.js';
@@ -37,6 +38,7 @@ export function irToDocument(
     );
     const components = {
         ...emptyAside(schemas, 'schemas'),
+        ...emptyAside(sharedResponses(ir.operations, paths, givenNames), 'responses'),
         ...(security.securitySchemes !== undefined && {
             securitySchemes: security.securitySchemes,
         }),

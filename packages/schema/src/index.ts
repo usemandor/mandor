@@ -72,6 +72,7 @@ export {
 export {
     type RequestResponse,
     requestResponses,
+    responseCodeOf,
     type ResponseLevel,
 } from './collection/request-responses.js';
 export { parseFolderSettings } from './collection/parse-folder-settings.js';

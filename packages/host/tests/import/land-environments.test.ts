@@ -68,4 +68,19 @@ describe('the environments of the documents that go into a workspace that stands
 
         await expect(environments()).resolves.toEqual({ Prod: ['mine'], 'Prod (One)': ['a', 'c'] });
     });
+
+    it('brings what leans on the workspace where the document wrote its environment', async () => {
+        const origin = { kind: 'postman', sourceId: 'One' } as const;
+        const written = createEnvironment({ id: 'prod', name: 'Prod' });
+        const { resources } = JSON.parse(documentText('One')) as { resources: unknown[] };
+        const leaning = [...resources, environment('One', 'Prod', { base: 'b' })];
+
+        await writeEnvironment(repo.root(), 'shop', { ...written, origin });
+        await desk.add({
+            'a.json': JSON.stringify({ document: { name: 'One' }, resources, leaning }),
+        });
+        await desk.start();
+
+        await expect(environments()).resolves.toEqual({ Prod: ['b'] });
+    });
 });

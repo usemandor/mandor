@@ -62,6 +62,7 @@ export async function planDocument(
     const { name, plan } = await buildImportPlan(root, read, {
         ...ask,
         held,
+        overEdits,
         collections: homes,
         as: as?.(copyName),
     });
