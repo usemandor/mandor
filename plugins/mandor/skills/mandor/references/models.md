@@ -1,0 +1,98 @@
+# Models
+
+A model is a JSON Schema with a name, kept by the workspace. Any schema of that workspace calls it
+by the name alone: `{"$ref": "Order"}`. That is the `bodySchema` of a request, the `schema` of a
+header, a param, an example or a message, and another model. A type used twice is a model: define
+it once and call it.
+
+- A name is unique in the workspace, in whatever folder: letters, digits, `.`, `_` and `-`, never a
+  dot first. Moving a model never breaks a call.
+- `$ref` with `#/$defs/Name` still means a definition of that same schema, not a model.
+
+## Make them
+
+One call for all of them: the types of an API go together and may call each other in any order.
+
+```json create_models
+{
+    "workspace": "Shop",
+    "models": [
+        {
+            "name": "Money",
+            "schema": "{\"type\":\"object\",\"required\":[\"amount\"],\"properties\":{\"amount\":{\"type\":\"number\"}}}",
+            "description": "An amount of the currency of the shop."
+        },
+        {
+            "name": "Line",
+            "schema": "{\"type\":\"object\",\"properties\":{\"price\":{\"$ref\":\"Money\"}}}"
+        }
+    ]
+}
+```
+
+Read `missingModels` in the answer of any write: a name no model has, with `similar` when one
+resembles it. It is saved all the same, and nothing is judged by that call until the name is right.
+`schemaErrors` says a schema that does not read.
+
+## Read and change
+
+```json list_models
+{ "workspace": "Shop" }
+```
+
+```json get_model
+{ "workspace": "Shop", "name": "Money" }
+```
+
+`usedBy` lists what calls it. `get_item` of a request names in `models` the ones it calls: read
+each with `get_model` only if you need its shape.
+
+```json update_model
+{
+    "workspace": "Shop",
+    "name": "Money",
+    "expectedHash": "<hash of Money>",
+    "newName": "Amount"
+}
+```
+
+`newName` rewrites every schema that calls it (`renamed` says how many). Scripts are left as they
+are: `review` names those that still write the old name, so fix them.
+
+```json get_model
+{ "workspace": "Shop", "name": "Line" }
+```
+
+```json delete_model
+{ "workspace": "Shop", "name": "Line", "expectedHash": "<hash of Line>" }
+```
+
+One in use is deleted all the same, and `usedBy` says where the calls to it were left.
+
+## Folders
+
+As the docs: `list_models` answers them nested in their folders, with the `id` of the top,
+`<workspace id>/_models`: below, `<id of Shop>`. `create_folder` makes one under it,
+`create_models` takes `folder` (of the call or of each model), `move_node` moves and orders,
+`delete_folder` takes an empty one.
+
+```json list_models
+{ "workspace": "Shop" }
+```
+
+```json create_folder
+{ "parent": "<id of Shop>", "name": "Billing types" }
+```
+
+```json get_model
+{ "workspace": "Shop", "name": "Amount" }
+```
+
+```json move_node
+{ "id": "<id of Amount>", "parent": "<id of Billing types>" }
+```
+
+## Check
+
+`mandor validate <origin folder>` names every `$ref` to a model that is not there, with its file and
+place; `--strict` makes it fail.

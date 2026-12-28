@@ -17,8 +17,8 @@ description: mandor validate revisa un archivo .mandor.yaml contra el formato, c
     Con un archivo, lee solo ese, como lo leen las apps. Con una carpeta, revisa cada archivo
     <code>*.mandor.yaml</code>, <code>*.mandor.yml</code> y <code>*.mandor.json</code> que hay
     debajo y, en una carpeta donde Mandor guarda workspaces (tiene un <code>mandor.yaml</code>),
-    dice qué archivos guardados no se pueden leer. No envía, escribe ni abre nada. Lo que pasa aquí
-    se importa.
+    dice qué archivos guardados no se pueden leer y cada <code>$ref</code> a un modelo que su
+    workspace no tiene. No envía, escribe ni abre nada. Lo que pasa aquí se importa.
 </p>
 
 <h2 id="options">Opciones</h2>
@@ -37,7 +37,9 @@ description: mandor validate revisa un archivo .mandor.yaml contra el formato, c
             <td><code>--strict</code></td>
             <td>Interruptor</td>
             <td>Apagado</td>
-            <td>Una clave que el formato no lista es un error, no un aviso.</td>
+            <td>
+                Una clave que el formato no lista, o un modelo que falta, es un error, no un aviso.
+            </td>
         </tr>
         <tr>
             <td><code>--json</code></td>
@@ -129,6 +131,18 @@ broken.mandor.yaml has 2 errors.</pre>
 </figure>
 
 <p>Cada campo está en <a href="{{docs}}cli/json-output.html#validate">salida JSON</a>.</p>
+
+<p>
+    Una llamada a un modelo que no está, en un origen, se dice con el archivo y el sitio que la
+    escriben:
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor validate .</code></pre>
+    <pre class="output wrap">
+workspaces/e7a7w4vx403y/collections/kkr115sdk5kr/m82t06nbzdcg.yaml  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?
+. is valid.</pre>
+</figure>
 
 <h2 id="errors">Errores y códigos de salida</h2>
 

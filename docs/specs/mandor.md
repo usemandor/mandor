@@ -281,6 +281,10 @@ workspaces/<id>/
   docs/<id>.md
   docs/<id>/folder.yaml            carpeta de documentos: nombre y orden
   docs/<id>/<id>.md
+  models/models.yaml               orden
+  models/<Nombre>.model.yaml       modelo: su JSON Schema, como texto, y su descripción
+  models/<id>/folder.yaml          carpeta de modelos: nombre y orden
+  models/<id>/<Nombre>.model.yaml
   graphql-schemas/<id>.yaml        esquema guardado: su nombre; el SDL, tal cual llegó, en <id>.graphql
 .mandor/                           privado: historial, cookies, sesión, referencias de secretos
 ```
@@ -297,6 +301,15 @@ workspaces/<id>/
   acaban con el mismo nombre de archivo (a mano o por una fusión), el documento es el de arriba o, si
   ninguno lo está, el de la primera carpeta por id; el otro sale en el árbol con un aviso, no se abre,
   no se exporta y solo se puede borrar o mover.
+- **Modelos**: un JSON Schema con nombre del workspace. Cualquier schema de ese workspace (body,
+  header, parámetro, ejemplo, mensaje u otro modelo, ciclos incluidos) lo llama con
+  `{"$ref": "Nombre"}`; `#/$defs/…` sigue siendo del propio schema. El nombre es único en el
+  workspace (letras, dígitos, `.`, `_` y `-`, sin punto inicial); carpetas y orden como los
+  documentos, y moverlo no rompe ninguna llamada. Renombrar reescribe cada schema que lo llama en
+  un solo cambio y nombra los scripts que aún escriben el nombre anterior. Uno en uso se borra
+  igual y se dice dónde se usa. Un nombre que ningún modelo tiene se avisa, con el parecido; nada
+  se bloquea, y lo que ese `$ref` diría no se juzga. Las dos apps los listan, leen, editan, mueven,
+  renombran, borran y deshacen por el puente; todavía no tienen pantalla.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
@@ -766,7 +779,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   Electron. `--origin <nombre>` deja uno. En una máquina sin la app, como un CI,
   `--repo <carpeta>`, repetible.
 - **`ls [dirección]`**: árbol con guías de workspaces, colecciones, carpetas y requests, con
-  método, tags e id, de las dos apps.
+  método, tags e id, de las dos apps. Un workspace listado entero termina con sus modelos, por
+  nombre (`models` en `--json`).
 - **`init [carpeta] --app request|realtime [--name]`**: un repo vacío como el que crea la app
   (`mandor.yaml`, `.mandor/` ignorado). No pisa uno que ya existe ni commitea.
 - **`run <dirección>`** (o `--id`): los requests bajo la dirección, en el orden del lateral. La
@@ -898,8 +912,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **`validate <archivo o carpeta>`**: dice si un archivo de workspace (`.mandor.yaml`) cumple
   el formato, leído como lo leen las apps (`parseMandorDocument`): lo que pasa aquí se importa. De
   una carpeta comprueba cada `*.mandor.yaml`, `.yml` y `.json` que tenga dentro y, si tiene
-  `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer; el `--json` es
-  entonces `{ reportVersion, valid, files, unreadable }`. Una carpeta sin nada de eso sale 2.
+  `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer y cada `$ref` a un
+  modelo que no está, con archivo, sitio y el parecido; el `--json` es entonces
+  `{ reportVersion, valid, files, unreadable, missingModels }`. Un modelo que falta es un aviso y
+  `--strict` lo vuelve error. Una carpeta sin nada de eso sale 2.
   Lee eso y nada más, con el tope de tamaño del import: ni red, ni orígenes, ni secretos, y no
   escribe. Cada problema sale como `archivo:línea:columna  severidad  ruta  mensaje`. Una clave
   que el formato no lista es un aviso (las apps la dejan fuera); `--strict` la vuelve error.
@@ -949,12 +965,14 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       ajeno, una copia de trabajo o una url con una credencial se rechazan sin dejar nada. Con `--repo`,
       el origen se nombra por la carpeta o por el nombre de su `mandor.yaml`, y `list_origins` lista
       las carpetas.
-    - Leer: workspaces, árbol de colecciones, item, entornos, conexiones y docs. De una variable
+    - Leer: workspaces, árbol de colecciones, item, entornos, conexiones, docs y modelos. De una variable
       secreta, nombre y marca: el valor nunca sale, ni el que un archivo traiga a mano.
     - Registrar: todo lo que una persona edita en las dos apps. Workspaces, entornos, globales, ajustes
       y auth de colecciones y carpetas, requests con sus ejemplos y schemas, schemas de GraphQL, docs,
       conexiones, mensajes, mover y reordenar, también documentos y sus carpetas (`list_docs` los da
-      anidados y en orden de lectura, con el id `<workspace>/_docs/…`, que admite títulos); importar y
+      anidados y en orden de lectura, con el id `<workspace>/_docs/…`, que admite títulos), modelos y
+      sus carpetas (`list_models`, `<workspace>/_models/…`; `create_models` crea varios en un commit,
+      y `get_item` nombra en `models` los que llama un request); importar y
       exportar un documento. Lo enviado se valida
       con el esquema con que la app lee sus archivos, y el error nombra el campo; uno que no existe se
       rechaza con el parecido, y si Mandor se actualizó con la sesión abierta, pide reiniciarla. Un JSON

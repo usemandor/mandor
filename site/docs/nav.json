@@ -452,6 +452,11 @@
                     "es": "Docs"
                 },
                 {
+                    "slug": "mcp/models",
+                    "en": "Models",
+                    "es": "Modelos"
+                },
+                {
                     "slug": "mcp/connections",
                     "en": "Connections and messages",
                     "es": "Conexiones y mensajes"

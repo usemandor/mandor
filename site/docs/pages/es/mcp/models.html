@@ -1,0 +1,180 @@
+<!--
+title: Modelos del workspace por MCP · Mandor Docs
+description: Lee, crea, renombra y borra por MCP los modelos de un workspace, los JSON Schemas con nombre que llaman requests y mensajes: campos y respuestas reales.
+-->
+
+<h1>Modelos</h1>
+
+<p class="lead">
+    Cinco herramientas dejan a un agente leer y escribir los modelos de un workspace.
+</p>
+
+<p>
+    Un modelo es un JSON Schema con nombre. Cualquier schema de su workspace lo llama con
+    <code>{"$ref": "Order"}</code>: un body, un header, un parámetro, un ejemplo, un mensaje u otro
+    modelo. El nombre es único en el workspace.
+</p>
+
+<p>
+    Cada herramienta corre también desde una terminal con
+    <code>mandor tool &lt;name&gt; '&lt;json&gt;'</code>, con la misma entrada y la misma respuesta.
+    Los mensajes del programa están en inglés.
+</p>
+
+<p>
+    Cada cambio envía el <code>expectedHash</code> de lo que leíste, así que nada que cambió desde
+    entonces se sobrescribe. <code>committed</code> dice que el cambio entró en el historial del
+    origen.
+</p>
+
+<p>
+    Un schema que llama un nombre que ningún modelo tiene se guarda igual: la respuesta de la
+    escritura lo dice en <code>missingModels</code>, con <code>similar</code> cuando un nombre se le
+    parece. Vale para toda herramienta que escribe un schema, también las de requests, ejemplos y
+    mensajes. <a href="{{docs}}cli/validate.html"><code>mandor validate</code></a> los nombra todos.
+</p>
+
+<h2 id="list_models">list_models</h2>
+
+<p>Los modelos de un workspace, en sus carpetas y en su orden.</p>
+
+<!-- tool:list_models -->
+
+<h3 id="list_models-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>list_models</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models",
+  "models": [
+    { "id": "vygz3kwd638a/_models/Money.model.yaml", "name": "Money", "hash": "ad6e9baa43e4a1ff" },
+    { "id": "vygz3kwd638a/_models/Order.model.yaml", "name": "Order", "hash": "f1a3a1787ae1c1a8" }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="get_model">get_model</h2>
+
+<p>Un modelo, con su schema y, en <code>usedBy</code>, lo que lo llama.</p>
+
+<!-- tool:get_model -->
+
+<h3 id="get_model-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>get_model</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments","name":"Money"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Money.model.yaml",
+  "name": "Money",
+  "hash": "ad6e9baa43e4a1ff",
+  "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"amount\": {\n      \"type\": \"number\"\n    }\n  }\n}",
+  "usedBy": [{ "model": "Order", "at": ["/schema"] }]
+}</code></pre>
+</figure>
+
+<h2 id="create_models">create_models</h2>
+
+<p>
+    Uno o muchos en una llamada y un commit, así los tipos de una API van juntos y pueden llamarse
+    entre sí. Aquí una llamada está mal escrita.
+</p>
+
+<!-- tool:create_models -->
+
+<h3 id="create_models-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>create_models</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "models": [
+    {
+      "name": "Money",
+      "schema": "{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"number\"}}}"
+    },
+    {
+      "name": "Order",
+      "schema": "{\"type\":\"object\",\"properties\":{\"total\":{\"$ref\":\"Mony\"}}}"
+    }
+  ]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "created": [
+    { "id": "vygz3kwd638a/_models/Money.model.yaml", "name": "Money", "hash": "ad6e9baa43e4a1ff" },
+    { "id": "vygz3kwd638a/_models/Order.model.yaml", "name": "Order", "hash": "f8bcc5b9ae89ec6e" }
+  ],
+  "committed": true,
+  "missingModels": [{ "at": "/Order/schema", "name": "Mony", "similar": "Money" }]
+}</code></pre>
+</figure>
+
+<h2 id="update_model">update_model</h2>
+
+<p>
+    Cambia el schema, la descripción o el nombre. Con <code>newName</code>, se reescribe cada schema
+    que llama al modelo; los scripts no, y <code>review</code> lista los que aún escriben el nombre
+    anterior.
+</p>
+
+<!-- tool:update_model -->
+
+<h3 id="update_model-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>update_model</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Money",
+  "expectedHash": "ad6e9baa43e4a1ff",
+  "newName": "Amount"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Amount.model.yaml",
+  "name": "Amount",
+  "hash": "ad6e9baa43e4a1ff",
+  "renamed": 1,
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="delete_model">delete_model</h2>
+
+<p>Quita un modelo, se use o no. Lo que lo llamaba queda como estaba.</p>
+
+<!-- tool:delete_model -->
+
+<h3 id="delete_model-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>delete_model</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Amount",
+  "expectedHash": "ad6e9baa43e4a1ff"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "deleted": "Amount",
+  "usedBy": [{ "model": "Order", "at": ["/schema"] }],
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="folders">Carpetas y orden</h2>
+
+<p>
+    Los modelos van en carpetas como los <a href="{{docs}}mcp/docs.html">docs</a>.
+    <a href="{{docs}}mcp/collections.html#create_folder"><code>create_folder</code></a> crea una
+    bajo <code>&lt;workspace id&gt;/_models</code>,
+    <a href="{{docs}}mcp/collections.html#move_node"><code>move_node</code></a> mueve y ordena, y
+    <a href="{{docs}}mcp/collections.html#delete_folder"><code>delete_folder</code></a> borra una
+    vacía.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+
+<p>
+    Comprueba que no quedó nada suelto:
+    <a href="{{docs}}cli/validate.html">mandor validate</a>.
+</p>

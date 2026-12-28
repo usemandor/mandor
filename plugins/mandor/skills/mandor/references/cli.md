@@ -25,7 +25,7 @@ Many commands in a row: install it, `npx` starts slower. `mandor <command> --hel
 | Bring an OpenAPI, Postman, AsyncAPI... in       | `mandor import`                    |
 | Write openapi.json, asyncapi.json, Postman...   | `mandor export`                    |
 | Know if the contract file is out of date        | `mandor export` with `--check`     |
-| Check a `.mandor.yaml`                          | `mandor validate`, `mandor schema` |
+| Check a `.mandor.yaml`, or a whole origin       | `mandor validate`, `mandor schema` |
 | Give the tools to an agent                      | `mandor mcp`                       |
 
 MCP tools in your list: use them to write, they are one process and faster. The CLI fits scripts, CI,

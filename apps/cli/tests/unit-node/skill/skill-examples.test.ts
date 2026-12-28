@@ -25,6 +25,7 @@ const ORDER = [
     'design-api',
     'requests',
     'examples',
+    'models',
     'scripts',
     'environments',
     'docs',
