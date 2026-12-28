@@ -41,3 +41,54 @@ describe('an example a variable is left in', () => {
         expect(writableExample({ id: 'no' }, { type: 'string' })).toEqual({ id: 'no' });
     });
 });
+
+describe('an example of one of several shapes', () => {
+    const LOWER = { type: 'string', pattern: '^[a-z]+$' };
+
+    function branch(kind: string, properties: Record<string, unknown>) {
+        return {
+            type: 'object',
+            required: ['kind', ...Object.keys(properties)],
+            properties: { kind: { const: kind }, ...properties },
+        };
+    }
+
+    const SHAPES = [branch('x', { v: LOWER }), branch('y', { other: LOWER })];
+
+    it.each([
+        ['oneOf', { oneOf: SHAPES }],
+        ['anyOf', { anyOf: SHAPES }],
+        ['a union held by reference', { $ref: '#/$defs/U', $defs: { U: { oneOf: SHAPES } } }],
+    ])('leaves when its own branch of %s does not take the variable', (_name, schema) => {
+        expect(writableExample({ kind: 'x', v: VARIABLE }, schema)).toBeUndefined();
+    });
+
+    it('stays when its own branch takes it, whatever the others ask', () => {
+        const value = { kind: 'x', v: VARIABLE };
+        const oneOf = [branch('x', { v: { type: 'string' } }), branch('y', { other: LOWER })];
+
+        expect(writableExample(value, { oneOf })).toBe(value);
+    });
+
+    it('leaves when no branch is its own', () => {
+        const value = { kind: 'z', v: VARIABLE };
+
+        expect(writableExample(value, { oneOf: SHAPES })).toBeUndefined();
+    });
+
+    it.each([
+        ['a required key', {}, { required: ['w'] }],
+        ['a closed object', {}, { properties: { w: {} }, additionalProperties: false }],
+        ['a type', { n: 1 }, { properties: { n: { type: 'string' } } }],
+        [
+            'an enum inside a list',
+            { list: [{ t: 'a' }] },
+            { properties: { list: { items: { properties: { t: { enum: ['b'] } } } } } },
+        ],
+    ])('is not excused by a branch another %s rules out', (_name, told, foreign) => {
+        const value = { v: VARIABLE, ...told };
+        const own = { properties: { v: LOWER } };
+
+        expect(writableExample(value, { oneOf: [own, foreign] })).toBeUndefined();
+    });
+});
