@@ -10,7 +10,7 @@ const COMMENTS = [
 ] as const;
 
 /** Everything written in a text, in order; what is half written is a token too. */
-export function jsonTokensOf(text: string): JsonToken[] {
+function jsonTokensOf(text: string): JsonToken[] {
     const scanner = createScanner(text, false);
     const tokens: JsonToken[] = [];
 

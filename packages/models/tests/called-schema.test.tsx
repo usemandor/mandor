@@ -1,5 +1,5 @@
 // What a schema that calls a model by name reads as: `useCalledSchema`, `calledSchema` and what
-// `useModelNote` says of the models neither could judge by (`withoutModels` when none is read).
+// `useModelNote` says of the models neither could judge by (`lib/without-models` when none is read).
 
 import { failure, success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
