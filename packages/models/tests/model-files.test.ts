@@ -14,14 +14,12 @@ import type { ModelLeaf } from '../src/lib/model-nodes.js';
 import { modelTreeView } from '../src/lib/model-tree-view.js';
 import { modelTree } from '../src/lib/model-tree.js';
 import { openModel } from '../src/lib/open-model.js';
-import { openUse } from '../src/lib/open-use.js';
 import {
     cancelModelWrite,
     flushModelWrite,
     holdModelWrite,
     scheduleModelWrite,
 } from '../src/lib/pending-model-write.js';
-import { READING_STRIP } from '../src/lib/reading-strip.js';
 import { refreshModels } from '../src/lib/refresh-models.js';
 import { renameModelLine } from '../src/lib/rename-model.js';
 import { takeReadTurn } from '../src/lib/take-read-turn.js';
@@ -270,34 +268,5 @@ describe('the tree of models', () => {
         await modelTreeView.cancelNaming('events', LEAF);
 
         expect(remove).toHaveBeenCalled();
-    });
-});
-
-describe('opening what uses a model', () => {
-    const actions = { onOpenFolder: vi.fn(), onOpenItem: vi.fn(), onOpenConnection: vi.fn() };
-    const opening = { actions, aside: false, workspaceId: 'events' };
-
-    it('asks the app for what is not a model, and opens a model itself', () => {
-        openUse({ kind: 'folder', path: 'b', section: 'scripts' }, opening);
-        openUse({ kind: 'item', path: 'a', itemKind: 'http', section: 'body' }, opening);
-        openUse({ kind: 'connection', id: 'c1' }, opening);
-        openUse({ kind: 'model', name: 'Order' }, opening);
-
-        expect(actions.onOpenItem).toHaveBeenCalledWith({
-            workspaceId: 'events',
-            path: 'a',
-            itemKind: 'http',
-            section: 'body',
-            aside: false,
-        });
-        expect(actions.onOpenFolder).toHaveBeenCalledWith({
-            workspaceId: 'events',
-            path: 'b',
-            section: 'scripts',
-            aside: false,
-        });
-        expect(actions.onOpenConnection).toHaveBeenCalledWith('events', 'c1', false);
-        expect(open()).toEqual([ORDER]);
-        expect(READING_STRIP).toBe('read');
     });
 });

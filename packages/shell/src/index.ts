@@ -47,6 +47,7 @@ export { usePaneLayout } from './hooks/usePaneLayout.js';
 export { useWindowReady } from './hooks/useWindowReady.js';
 export { useFollowedResource } from './hooks/useFollowedResource.js';
 export { useEditorArrival } from './hooks/useEditorArrival.js';
+export { useTabResource } from './hooks/useTabResource.js';
 export {
     askArrival,
     takeArrival,

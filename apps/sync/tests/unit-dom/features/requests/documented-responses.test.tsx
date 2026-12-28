@@ -7,7 +7,7 @@ import {
     type FolderChainLevel,
     type ResponseExample,
 } from '@mandor/schema';
-import { bridge, originName, shellStore } from '@mandor/shell';
+import { bridge, originName, sectionKey, shellStore } from '@mandor/shell';
 import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -159,13 +159,14 @@ describe('the responses a request takes from above, on the request', () => {
         expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveTextContent('1');
     });
 
-    it('opens the level on its responses from its name', async () => {
+    it('opens the level on the response in sight from its name', async () => {
         await show();
         await press('From Pedidos');
 
         const level = folderResource(originName(), 'local', 'pedidos');
 
         expect(shellStore.getState().sections[level]).toBe('responses');
+        expect(shellStore.getState().sections[sectionKey(level, 'folder-response')]).toBe('Denied');
     });
 
     it('sets one aside and takes it back on the same row, at once', async () => {

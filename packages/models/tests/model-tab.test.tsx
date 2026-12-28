@@ -6,6 +6,7 @@
 
 import { success } from '@mandor/ipc';
 import {
+    askArrival,
     bridge,
     selectOpenResources,
     shellStore,
@@ -18,6 +19,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ModelTabKind, useModelSchemas } from '../src/index.js';
+import type { ModelUseActions } from '../src/model-use-actions.js';
 import { modelsStore } from '../src/models-store.js';
 import { AppProviders } from './support/app-providers.js';
 import { modelNode, openWorkspace, resourceOf } from './support/model-tree.js';
@@ -52,7 +54,7 @@ function Count() {
     return <output aria-label="schemas">{useModelSchemas('events').size}</output>;
 }
 
-const onOpenItem = vi.fn();
+const onOpenItem = vi.fn<ModelUseActions['onOpenItem']>();
 const onOpenFolder = vi.fn();
 
 async function renderTab(part: 'body' | 'indicator' = 'body'): Promise<void> {
@@ -168,7 +170,7 @@ describe('the tab of a model', () => {
         await renderTab();
 
         fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
-        fireEvent.click(await screen.findByText('script'));
+        fireEvent.click(await screen.findByText('script after the response'));
 
         expect(onOpenFolder).toHaveBeenCalledWith({
             workspaceId: 'events',
@@ -179,13 +181,56 @@ describe('the tab of a model', () => {
         expect(onOpenItem).not.toHaveBeenCalled();
     });
 
-    it('opens a use beside when asked with Alt', async () => {
+    it('takes the caret of its schema to the call of a model asked for', async () => {
+        askArrival({ resource: ORDER, part: 'schema', name: 'Line' });
+        await renderTab();
+
+        const editor = await editorAt(0);
+
+        await waitFor(() => {
+            expect(editor.caret()).toBe(SCHEMA.indexOf('Line') + 'Line'.length);
+        });
+    });
+
+    it('takes each place of a line to its own, and the line to the first', async () => {
+        vi.spyOn(bridge.model, 'uses').mockResolvedValue(
+            success([
+                {
+                    entity: { area: 'collections', workspaceId: 'events', path: 'sales/create' },
+                    name: 'create',
+                    at: ['/bodySchema', '/query/page/schema', '/scripts/onResponse/source'],
+                    rewritten: false,
+                },
+            ]),
+        );
         await renderTab();
 
         fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
-        fireEvent.click(await screen.findByText('Create order'), { altKey: true });
+        fireEvent.click(await screen.findByText('Create order'));
+        fireEvent.click(screen.getByRole('button', { name: 'parameter page' }));
+        fireEvent.click(screen.getByRole('button', { name: 'script after the response' }), {
+            altKey: true,
+        });
 
-        expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ aside: true }));
+        expect(onOpenItem.mock.calls.map(([use]) => [use.section, use.aside])).toEqual([
+            ['schema', false],
+            ['params', false],
+            ['scripts', true],
+        ]);
+    });
+
+    it('opens a use beside when asked with Alt, Ctrl or Cmd', async () => {
+        await renderTab();
+
+        fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
+        const row = await screen.findByText('Create order');
+
+        for (const held of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+            onOpenItem.mockClear();
+            fireEvent.click(row, held);
+
+            expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ aside: true }));
+        }
     });
 
     it('writes its schema and its description behind the typing', async () => {

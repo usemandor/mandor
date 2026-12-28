@@ -49,6 +49,7 @@ export function FolderHeaders(): ReactNode {
         >
             <ItemPlaceContext value={path}>
                 <KeyValueTable
+                    arrival={{ resource, part: 'headers' }}
                     columns={columns}
                     environment={environment}
                     headers

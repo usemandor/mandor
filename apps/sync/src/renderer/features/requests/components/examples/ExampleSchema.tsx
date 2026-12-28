@@ -15,7 +15,7 @@ import {
     type CodeEditorHandle,
     type EditorOptions,
 } from '@mandor/ui';
-import { fireAndForget } from '@mandor/shell';
+import { fireAndForget, useEditorArrival, useTabResource } from '@mandor/shell';
 import { useMemo, useRef } from 'react';
 
 import {
@@ -85,6 +85,9 @@ export function ExampleSchema({
         ...uncheckedOf(comparison, text),
         model: modelNote,
     });
+    const resource = useTabResource();
+
+    useEditorArrival(() => editor.current, { resource, part: 'response-schema' }, text);
 
     if (text === undefined) {
         return (

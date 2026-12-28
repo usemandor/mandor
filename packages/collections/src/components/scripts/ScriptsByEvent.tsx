@@ -1,8 +1,17 @@
 import { useMessages } from '@mandor/i18n';
 import type { SCRIPT_EVENTS, ScriptEntry, ScriptLevel } from '@mandor/schema';
 import type { ScriptContext } from '@mandor/script';
-import { useResourceSection } from '@mandor/shell';
-import { Switch, Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '@mandor/ui';
+import { useEditorArrival, useResourceSection } from '@mandor/shell';
+import {
+    Switch,
+    Tabs,
+    TabsList,
+    TabsPanel,
+    TabsStrip,
+    TabsTab,
+    type CodeEditorHandle,
+} from '@mandor/ui';
+import { useRef } from 'react';
 
 import type { ScriptPlace } from '../../hooks/useScriptApproval.js';
 import { momentMarksOf, switchedScript, withScript } from '../../lib/script-entries.js';
@@ -104,6 +113,9 @@ function Moment<Event extends ScriptEvent>(props: MomentProps<Event>) {
     const { context, event, onChange, place, resource, scripts } = props;
     const entry = scripts?.[event];
     const name: MomentLabel = LABEL_OF[event];
+    const editor = useRef<CodeEditorHandle>(null);
+
+    useEditorArrival(() => editor.current, { resource, part: 'script', row: event }, entry?.source);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="script-moment">
@@ -128,6 +140,7 @@ function Moment<Event extends ScriptEvent>(props: MomentProps<Event>) {
                     onChange(withScript(scripts, event, next));
                 }}
                 place={{ ...place, event }}
+                ref={editor}
             />
         </div>
     );

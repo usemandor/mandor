@@ -1,6 +1,7 @@
 import { useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
 import { useModelNote, useModelReferences, UseModelButton } from '@mandor/models';
 import type { MessagePayloadType } from '@mandor/schema';
+import { useEditorArrival } from '@mandor/shell';
 import {
     applyGeneratedSchema,
     payloadState,
@@ -66,6 +67,12 @@ export function ConnectionSchema({
     const options = useModelReferences(OPTIONS);
     const note = useModelNote(unchecked);
     const pane = useRef<SchemaPaneHandle>(null);
+
+    useEditorArrival(
+        () => pane.current?.editor ?? null,
+        { resource: event?.eventResource, part: 'schema' },
+        schema,
+    );
 
     function onGenerateClick(): void {
         applyGeneratedSchema({

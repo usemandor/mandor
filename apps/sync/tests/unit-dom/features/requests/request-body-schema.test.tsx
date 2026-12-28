@@ -1,8 +1,10 @@
 import { itemResource } from '@mandor/collections';
 import { success } from '@mandor/ipc';
 import type { SendableItem, SendableOf } from '@mandor/schema';
-import { bridge, shellStore } from '@mandor/shell';
+import { askArrival, bridge, shellStore } from '@mandor/shell';
+import { editorAt } from '@mandor/ui/testing/editors-in';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RequestBodySchema } from '../../../../src/renderer/features/requests/components/body/RequestBodySchema.js';
@@ -42,7 +44,25 @@ describe('the schema of the body of a request', () => {
 
     afterEach(() => {
         cleanup();
+        // Any act of the person drops what was asked for.
+        fireEvent.pointerDown(window);
         shellStore.getState().reset();
+    });
+
+    it('lands the caret on the call somebody asked to be taken to', async () => {
+        const schema = '{ "$ref": "Pedido" }';
+
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        draw(json('{}', schema));
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
+        const editor = await editorAt(0);
+
+        act(() => {
+            askArrival({ resource: RESOURCE, part: 'schema', name: 'Pedido' });
+        });
+
+        expect(editor.caret()).toBe(schema.indexOf('Pedido') + 'Pedido'.length);
+        vi.restoreAllMocks();
     });
 
     it('names a model there is none of, with no dot saying the body keeps it', async () => {

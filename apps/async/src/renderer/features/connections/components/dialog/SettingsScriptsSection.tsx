@@ -1,8 +1,10 @@
 import { ScriptsByEvent } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
 import { CONNECTION_SCRIPT_EVENTS, type Connection, type Environment } from '@mandor/schema';
+import { originName } from '@mandor/shell';
 
 import { useConnectionScriptContext } from '../../hooks/useConnectionScriptContext.js';
+import { connectionResource } from '../../lib/connection-resource.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 
 type SettingsScriptsSectionProps = {
@@ -40,7 +42,7 @@ export function SettingsScriptsSection({
                     onConnectionChange({ scripts });
                 }}
                 place={{ level: 'connection', workspaceId }}
-                resource={`connection:${workspaceId}/${connection.id}`}
+                resource={connectionResource(originName(), workspaceId, connection.id)}
                 scripts={connection.scripts}
             />
         </div>

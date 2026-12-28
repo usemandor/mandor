@@ -152,7 +152,7 @@ describe('the uses of a model', () => {
     });
     const uses = [
         at('collections', { path: 'sales/create' }, 'create', ['/body', '/responseSchemas/201']),
-        at('collections', { path: 'sales/create' }, 'create', ['/scripts/pre']),
+        at('collections', { path: 'sales/create' }, 'create', ['/scripts/onResponse/source']),
         at('connection', { id: 'c1' }, 'Feed', ['/headers/x-a']),
         at('model', { name: 'Line' }, 'Line', ['/properties/next']),
         at('env', { name: 'dev' }, 'dev', ['/x']),
@@ -163,8 +163,20 @@ describe('the uses of a model', () => {
             word: 'whereResponse',
             name: '201',
         });
-        expect(whereOfUse('/query/page')).toMatchObject({ word: 'whereParam', section: 'params' });
-        expect(whereOfUse('/elsewhere').word).toBeUndefined();
+        expect(whereOfUse('/query/page')).toMatchObject({
+            word: 'whereParam',
+            spot: { section: 'params' },
+        });
+        expect(whereOfUse('/pathParams/id')).toMatchObject({ word: 'wherePath', name: 'id' });
+        expect(whereOfUse('/responses/Gone/schema')).toMatchObject({
+            word: 'whereResponse',
+            name: 'Gone',
+        });
+        expect(whereOfUse('/scripts/onBeforeRequest/source').word).toBe(
+            'whereScript-onBeforeRequest',
+        );
+        expect(whereOfUse('/scripts/onResponse/source').word).toBe('whereScript-onResponse');
+        expect(whereOfUse('/elsewhere')).toMatchObject({ word: undefined, spot: undefined });
     });
 
     it('names the fields of a model that call another', () => {
@@ -187,7 +199,9 @@ describe('the uses of a model', () => {
         expect(groups[0]?.lines).toHaveLength(1);
         expect(groups[0]?.lines[0]).toMatchObject({ name: 'Create order', mark: 'POST' });
         expect(groups[0]?.lines[0]?.places).toHaveLength(3);
-        expect(groups[2]?.lines[0]?.fields).toEqual(['next']);
+        expect(groups[2]?.lines[0]?.places).toEqual([
+            { word: 'whereField', name: 'next', spot: { part: 'schema', after: 'next' } },
+        ]);
         expect(countUses(groups)).toBe(3);
     });
 });

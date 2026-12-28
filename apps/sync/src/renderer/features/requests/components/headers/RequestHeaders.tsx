@@ -74,6 +74,7 @@ export function RequestHeaders({
     return (
         <div className="flex min-h-0 flex-col gap-gap-group" data-part="request-headers">
             <KeyValueTable
+                arrival={{ resource, part: 'headers' }}
                 autoLines={autoLines}
                 columns={columns}
                 environment={environment}

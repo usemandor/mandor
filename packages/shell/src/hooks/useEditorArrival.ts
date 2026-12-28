@@ -1,10 +1,11 @@
 import type { CodeEditorHandle } from '@mandor/ui';
-import { useEffect, type RefObject } from 'react';
+import { useEffect } from 'react';
 
 import { takeArrival, useArrival, type ArrivalPart } from '../arrival/arrival.js';
 
 type EditorPlace = {
-    resource: string;
+    /** Nothing outside a tab, where nobody asks to be taken. */
+    resource: string | undefined;
     part: ArrivalPart;
     /** For editors that share a part, like the two moments of a script. */
     row?: string | undefined;
@@ -16,7 +17,7 @@ type EditorPlace = {
  * no longer calls the model is left where it was.
  */
 export function useEditorArrival(
-    editor: RefObject<CodeEditorHandle | null>,
+    editorOf: () => CodeEditorHandle | null,
     { resource, part, row }: EditorPlace,
     text: string | undefined,
 ): void {
@@ -27,8 +28,8 @@ export function useEditorArrival(
             return;
         }
 
-        if (editor.current?.selectReference(arrival.name, arrival.after) === true) {
+        if (editorOf()?.selectReference(arrival.name, arrival.after) === true) {
             takeArrival(arrival);
         }
-    }, [arrival, editor, row, text]);
+    }, [arrival, editorOf, row, text]);
 }

@@ -50,6 +50,7 @@ function drawParams(
 ): void {
     draw(
         <SettingsParamsSection
+            workspaceId="events"
             connection={connection}
             environment={environment}
             onConnectionChange={onChange}

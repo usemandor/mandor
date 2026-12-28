@@ -152,6 +152,7 @@ export function ExampleResponse({
                             onWrite={(rows) => {
                                 onChange(withExpectedHeaders(example, rows));
                             }}
+                            part="response-headers"
                             rows={expectedHeadersOf(example)}
                             scope={modelKey}
                             title={labels('headers')}

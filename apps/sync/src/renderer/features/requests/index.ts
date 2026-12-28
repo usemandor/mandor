@@ -9,6 +9,7 @@ export { FolderResponses } from './components/folder/FolderResponses.js';
 export { FolderScripts } from './components/folder/FolderScripts.js';
 export { registerLooseRequests } from './lib/loose-requests-session.js';
 export { LooseRequestTabKind } from './LooseRequestTabKind.js';
+export { openUsedExample } from './lib/open-used-example.js';
 export { RequestExampleRowActions } from './components/examples/RequestExampleRowActions.js';
 export { requestsStore } from './requests-store.js';
 export { RequestDefaultsSettings } from './RequestDefaultsSettings.js';

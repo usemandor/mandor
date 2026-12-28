@@ -35,7 +35,7 @@ function mount(editor: ReturnType<typeof editorRef>, text: string | undefined, r
 
     return renderHook(
         (shown: string | undefined) => {
-            useEditorArrival(ref, { resource: 'item:a', part: 'schema', row }, shown);
+            useEditorArrival(() => ref.current, { resource: 'item:a', part: 'schema', row }, shown);
         },
         { initialProps: text },
     );

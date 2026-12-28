@@ -3,6 +3,7 @@ import type { Connection } from '@mandor/schema';
 
 import type { ConnectionFault } from '../../activity/activity-entry.js';
 
+import type { AskedSettings } from './lib/asked-settings.js';
 import type { DialedTarget } from './lib/dialed-target.js';
 
 /** One making or deletion of a connection on its way to disk. */
@@ -20,6 +21,8 @@ export const RESTING_RECORDING: RecordStatus = Object.freeze({ active: false, en
 
 export type ConnectionsSlice = {
     activeConnectionId: string | null;
+    /** The settings asked for from outside the list, shown until closed; never saved. */
+    askedSettings: AskedSettings | undefined;
     attempts: Record<string, number>;
     connections: Connection[];
     /** What each live connection was dialed with, to tell when the address was edited after. */
@@ -50,6 +53,7 @@ export type ConnectionsSlice = {
 export function initialConnectionsSlice(): ConnectionsSlice {
     return {
         activeConnectionId: null,
+        askedSettings: undefined,
         attempts: {},
         connections: [],
         dialed: {},

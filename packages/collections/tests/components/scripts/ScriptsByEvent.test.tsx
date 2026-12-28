@@ -5,7 +5,7 @@ import {
     type RequestScripts,
 } from '@mandor/schema';
 import { EMPTY_SCRIPT_CONTEXT } from '@mandor/script';
-import { shellStore } from '@mandor/shell';
+import { askArrival, sectionKey, shellStore } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -72,6 +72,25 @@ describe('the scripts of one place, by moment (ScriptsByEvent)', () => {
 
         await waitFor(() => {
             expect(moment('Before the request')).toHaveAttribute('aria-selected', 'true');
+        });
+    });
+
+    it('takes the caret to the call of a model asked for in the script of a moment', async () => {
+        const source = "const order = { $ref: 'Order' };";
+
+        shellStore.getState().setSection(sectionKey(RESOURCE, 'scripts'), 'onResponse');
+        askArrival({
+            resource: RESOURCE,
+            part: 'script',
+            name: 'Order',
+            row: 'onResponse',
+        });
+        shown({ onResponse: { source } });
+
+        const editor = await editorAt(0);
+
+        await waitFor(() => {
+            expect(editor.caret()).toBe(source.indexOf('Order') + 'Order'.length);
         });
     });
 

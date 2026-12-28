@@ -21,17 +21,17 @@ type OpenItemOptions = {
  * no tab of its own opens.
  *
  * `preview` only looks at the item, in the tab the group keeps for a look; without it the tab is
- * kept, also when it was only being looked at.
+ * kept, also when it was only being looked at. Answers the resource of the item.
  */
 export function openItem(
     workspaceId: string,
     path: string,
     { itemKind, preview = false, section, aside = false }: OpenItemOptions = {},
-): void {
+): string {
     const resource = itemResource(originName(), workspaceId, path);
 
     if (itemKind !== undefined && itemLeaf(itemKind)?.open?.(resource) === true) {
-        return;
+        return resource;
     }
 
     showCollectionTab(
@@ -46,4 +46,6 @@ export function openItem(
     if (section !== undefined) {
         shellStore.getState().setSection(resource, section);
     }
+
+    return resource;
 }

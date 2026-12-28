@@ -6,7 +6,13 @@ import {
     type HttpResponse,
     type ResponseExample,
 } from '@mandor/schema';
-import { fireAndForget, originName, useResourceSection } from '@mandor/shell';
+import {
+    fireAndForget,
+    originName,
+    sectionKey,
+    shellStore,
+    useResourceSection,
+} from '@mandor/shell';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
@@ -70,6 +76,25 @@ function useShownResponse(
     return { ...shown, against };
 }
 
+/** Opens a level on the response of it in sight, or else on the first it hands down. */
+function openLevel(
+    workspaceId: string,
+    level: string,
+    groups: readonly DocumentedGroup[],
+    inSight: DocumentedRow | undefined,
+): void {
+    const rows = groups.find((group) => group.path === level)?.rows ?? [];
+    const row = rows.find((each) => each.key === inSight?.key) ?? rows[0];
+    const resource = openFolderTab(workspaceId, level, 'responses');
+
+    if (row !== undefined) {
+        // A row is keyed by its level and by the key its tab knows it by.
+        const key = row.key.slice(`${level}:`.length);
+
+        shellStore.getState().setSection(sectionKey(resource, 'folder-response'), key);
+    }
+}
+
 /**
  * What a request says of the responses it may get, its own and those of the levels above it.
  * Nothing while no level hands one down: then its own are only the examples of the tree.
@@ -103,7 +128,7 @@ export function useDocumentedResponses(
         groups,
         modelKey: `${resource}#documented`,
         onOpenLevel: (level) => {
-            openFolderTab(workspaceId, level, 'responses');
+            openLevel(workspaceId, level, groups, shown?.row);
         },
         onOpenOwn: (key) => {
             openExample(exampleResource(originName(), workspaceId, path, key), {

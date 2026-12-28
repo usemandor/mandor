@@ -11,14 +11,15 @@ export function folderTabId(workspaceId: string, path: string): string {
 
 /**
  * Opens the tab of a collection or a folder, or brings it forward when it is open. A section
- * asked for becomes the one in sight; without one the tab keeps the one it had.
+ * asked for becomes the one in sight; without one the tab keeps the one it had. Answers the
+ * resource of the tab.
  */
 export function openFolderTab(
     workspaceId: string,
     path: string,
     section?: string,
     { aside = false }: { aside?: boolean } = {},
-): void {
+): string {
     const resource = folderResource(originName(), workspaceId, path);
     const id = shownTabId(FOLDER_TAB_KIND, resource, folderTabId(workspaceId, path));
 
@@ -28,4 +29,6 @@ export function openFolderTab(
     if (section !== undefined) {
         shellStore.getState().setSection(resource, section);
     }
+
+    return resource;
 }
