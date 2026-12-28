@@ -97,24 +97,27 @@ export function holdsSettings(level: OwnedSettings): boolean {
     );
 }
 
-function isMine(file: FolderSettings, origin: ItemOrigin | undefined, hash: string): boolean {
+/** What this source last wrote of the level, by the claim its file keeps; none without one. */
+function claimBy(file: FolderSettings, origin: ItemOrigin | undefined): string | undefined {
     const written = file.importOrigin;
+    const same = written?.kind === origin?.kind && written?.sourceId === origin?.sourceId;
 
-    return (
-        origin !== undefined &&
-        written?.kind === origin.kind &&
-        written.sourceId === origin.sourceId &&
-        written.fingerprint === hash
-    );
+    return same ? written?.fingerprint : undefined;
 }
 
-/** Settings the file holds that this import did not put there, or that someone changed since. */
-export function setByHand(
+/**
+ * Whether a person edited the level, the one answer every part of an import takes. What this
+ * source claimed and no longer reads the same was edited, emptied too; with no claim of this
+ * source, whatever the file holds is theirs.
+ */
+export function editedByHand(
     file: FolderSettings,
     origin: ItemOrigin | undefined,
     hash: string,
 ): boolean {
-    return holdsSettings(file) && !isMine(file, origin, hash);
+    const claim = claimBy(file, origin);
+
+    return claim === undefined ? holdsSettings(file) : claim !== hash;
 }
 
 /** The claim written beside what the import owns, hashed the way the next import will. */

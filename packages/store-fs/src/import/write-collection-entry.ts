@@ -5,7 +5,7 @@ import {
     claimOf,
     holdsSettings,
     replacingPatchOf,
-    setByHand,
+    editedByHand,
     settingsPatchOf,
 } from './carried-settings.js';
 import { newGroupKeys } from './new-group-keys.js';
@@ -30,7 +30,7 @@ export async function writeCollectionEntry(
     const origin = entry.resource.origin;
 
     const carried = carriedBy(entry);
-    const byHand = setByHand(collection, origin, ownFingerprint(collection));
+    const byHand = editedByHand(collection, origin, ownFingerprint(collection));
 
     if (byHand && !(overEdits && holdsSettings(carried))) {
         await writeFolderSettings(root, workspaceId, entry.route, { name: entry.name });

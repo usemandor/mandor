@@ -9,7 +9,7 @@ import {
 import type { FolderSettings, ResponseExample } from '@mandor/schema';
 
 import { readFolderSettings } from '../collection/read-folder-settings.js';
-import { carriedBy, setByHand } from './carried-settings.js';
+import { carriedBy, editedByHand } from './carried-settings.js';
 import { ownFingerprint, ownFolderFingerprint, type OwnedSettings } from './own-collection.js';
 
 /** The hash an import claims the settings of each kind of level with. */
@@ -31,7 +31,8 @@ function staysBehind(
     const brought = claim({ name: resource.name, ...carriedBy({ resource }) });
 
     return (
-        setByHand(file, resource.origin, claim(file)) && file.importOrigin?.fingerprint !== brought
+        editedByHand(file, resource.origin, claim(file)) &&
+        file.importOrigin?.fingerprint !== brought
     );
 }
 

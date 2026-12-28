@@ -5,7 +5,7 @@ import {
     claimOf,
     holdsSettings,
     replacingPatchOf,
-    setByHand,
+    editedByHand,
     settingsPatchOf,
 } from '../../src/import/carried-settings.js';
 import { folderEntry, ORIGIN } from './support/folder-entry.js';
@@ -135,17 +135,23 @@ describe('holdsSettings', () => {
     });
 });
 
-describe('setByHand', () => {
+describe('editedByHand', () => {
     const file = { name: 'A', order: [], description: 'd' };
 
-    it('is false for a level that declares nothing', () => {
-        expect(setByHand({ name: 'A', order: [] }, undefined, 'hash')).toBe(false);
+    it('is false for a level that declares nothing and that nobody claimed', () => {
+        expect(editedByHand({ name: 'A', order: [] }, ORIGIN, 'hash')).toBe(false);
+    });
+
+    it('is true for a claimed level a person emptied: what reads is not what was claimed', () => {
+        const emptied = { name: 'A', order: [], importOrigin: { ...ORIGIN, fingerprint: 'hash' } };
+
+        expect(editedByHand(emptied, ORIGIN, 'empty')).toBe(true);
     });
 
     it('is true for a level with no claim, or the claim of another source', () => {
-        expect(setByHand(file, ORIGIN, 'hash')).toBe(true);
+        expect(editedByHand(file, ORIGIN, 'hash')).toBe(true);
         expect(
-            setByHand(
+            editedByHand(
                 { ...file, importOrigin: { kind: 'bruno', sourceId: 'x', fingerprint: 'hash' } },
                 ORIGIN,
                 'hash',
@@ -156,9 +162,9 @@ describe('setByHand', () => {
     it('is false while the file still hashes as it was claimed, and true once it does not', () => {
         const claimed = { ...file, importOrigin: { ...ORIGIN, fingerprint: 'hash' } };
 
-        expect(setByHand(claimed, ORIGIN, 'hash')).toBe(false);
-        expect(setByHand(claimed, ORIGIN, 'other')).toBe(true);
-        expect(setByHand(claimed, undefined, 'hash')).toBe(true);
+        expect(editedByHand(claimed, ORIGIN, 'hash')).toBe(false);
+        expect(editedByHand(claimed, ORIGIN, 'other')).toBe(true);
+        expect(editedByHand(claimed, undefined, 'hash')).toBe(true);
     });
 });
 

@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { ImportResource } from '@mandor/interop-core';
+import type { ImportPlan, ImportResource } from '@mandor/interop-core';
 import type { ResponseExample } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -15,7 +15,7 @@ import {
     writeRepoTree,
 } from '../../src/index.js';
 import { keptLevelResponses } from '../../src/import/kept-level-responses.js';
-import { bring, collection, item } from './shop-import.js';
+import { bring, collection, everyTicked, item } from './shop-import.js';
 
 let root: string;
 
@@ -103,6 +103,18 @@ describe('a level whose responses the document changes', () => {
         await bring(root, shop(answer('NoSession', '401')), 'update');
 
         expect([await atCollection(), await atRequest()]).toEqual([[], []]);
+    });
+
+    // Emptying a level is an edit, and the plan and what writes it say so alike: an entry a person
+    // ticks anyway still finds it emptied by hand.
+    it('stays emptied when a person deleted them all, ticked or not', async () => {
+        await writeFolderSettings(root, 'shop', await collectionId(), { responses: undefined });
+
+        for (const settle of [(plan: ImportPlan) => plan, everyTicked]) {
+            await bring(root, shop(answer('Expired', '401')), 'update', settle);
+
+            expect([await atCollection(), await atRequest()]).toEqual([[], ['Expired']]);
+        }
     });
 
     it('is written over when replacing, so the request takes nothing', async () => {
