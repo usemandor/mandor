@@ -1,5 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
-import { useModelReferences, UseModelButton } from '@mandor/models';
+import { useModelReferences, UseModelAction, UseModelButton } from '@mandor/models';
 import {
     Button,
     CodeEditor,
@@ -92,6 +92,7 @@ export function ExampleSchema({
                 >
                     {labels('exampleGenerateSchema')}
                 </Button>
+                <UseModelAction editorOf={() => editor.current} onChange={onChange} />
             </EmptyState>
         );
     }
