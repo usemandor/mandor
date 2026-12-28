@@ -520,20 +520,21 @@ test falla si pierde algo sin declararlo.
 - **Respuestas comunes al importar y exportar.** El archivo de Mandor lleva `responses` de colección
   y carpeta y `notInheritedResponses` del request, con sus cabeceras completas; una carpeta o un
   request que sale solo se lleva escrito en lo que viaja lo que heredaba de un nivel que se queda.
-  Al importar un OpenAPI, una respuesta de `components/responses` que más de la mitad de las
-  operaciones de un nivel responden con el mismo código, llamándola o escribiéndola igual, se
-  escribe una vez, en la colección o, si no llega, en la carpeta, con el primer nombre que le da el
-  documento. Quien declara otra de ese código conserva la suya y quien no declara el código lo lista
-  en `notInheritedResponses`, así cada operación documenta lo que el documento dice de ella. Al
-  exportar, cada una sale una vez en `components/responses` y la llaman con `$ref` las operaciones
-  que la toman; dos distintas con un mismo nombre salen numeradas, y la que ningún request toma no
-  se escribe. Lo exportado, importado y exportado otra vez es el mismo documento. Un componente con
-  varios `examples` con nombre sale con el nombre del primero y no con el suyo: el archivo no guarda
-  el del componente. La descripción y el schema de una cabecera de respuesta van y vuelven, también
-  si el documento los llama de `components/headers`, que vuelven escritos en su respuesta; una
-  cabecera de texto sin más no guarda schema. Postman, Bruno e Insomnia no tienen dónde declarar una
-  respuesta por carpeta: cada request sale con las que toma, y donde no hay ejemplos se cuenta como
-  cualquier ejemplo perdido. AsyncAPI no las lleva.
+  Al importar un OpenAPI, una respuesta de `components/responses` que dos o más operaciones de un
+  nivel, y más de la mitad de ellas, responden con el mismo código, llamándola o escribiéndola
+  igual, se escribe una vez, en la colección o, si no llega, en la carpeta, con el primer nombre que
+  le da el documento. Quien declara otra de ese código conserva la suya y quien no declara el código
+  lo lista en `notInheritedResponses`, así cada operación documenta lo que el documento dice de
+  ella. Al exportar, cada una sale una vez en `components/responses` y la llaman con `$ref` las
+  operaciones que la toman; dos distintas con un mismo nombre salen numeradas, y la que ningún
+  request toma no se escribe. Lo exportado, importado y exportado otra vez es el mismo documento,
+  salvo la común que toma una sola operación: vuelve a su request y sale escrita en él. Un
+  componente con varios `examples` con nombre sale con el nombre del primero y no con el suyo: el
+  archivo no guarda el del componente. La descripción y el schema de una cabecera de respuesta van y
+  vuelven, también si el documento los llama de `components/headers`, que vuelven escritos en su
+  respuesta; una cabecera de texto sin más no guarda schema. Postman, Bruno e Insomnia no tienen
+  dónde declarar una respuesta por carpeta: cada request sale con las que toma, y donde no hay
+  ejemplos se cuenta como cualquier ejemplo perdido. AsyncAPI no las lleva.
 - **Reimportar respuestas comunes.** El mismo documento no escribe nada, una respuesta que cambia
   cambia una vez y la que se quita se va. De una colección o carpeta se sabe por separado si alguien
   editó sus respuestas o el resto de sus ajustes: quien pone un token en ella sigue recibiendo las

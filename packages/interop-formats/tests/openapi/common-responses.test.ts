@@ -260,6 +260,22 @@ describe('the responses the operations of a document share', () => {
         expect(namesOf(data.collections[0])).toEqual(['Failure']);
     });
 
+    // Else whoever opens the one request would read as inherited what only it says.
+    it('are not made of what a single operation calls, alone in its folder or not', async () => {
+        const data = await imported({
+            openapi: '3.1.0',
+            info: { title: 'Shop', version: '1' },
+            paths: {
+                '/one': { get: { tags: ['Alone'], responses: { 400: shared('Failure') } } },
+                '/two': { get: { tags: ['Other'], responses: { 200: { description: 'ok' } } } },
+            },
+            components: { responses: { Failure: answer('failed') } },
+        });
+
+        expect(data.collections[0]?.settings.responses).toBeUndefined();
+        expect(data.collections[0]?.folders.map(namesOf)).toEqual([[], []]);
+    });
+
     it('are read off a Swagger 2 document too', async () => {
         const reference = { $ref: '#/responses/BadRequest' };
         const swagger = await imported({

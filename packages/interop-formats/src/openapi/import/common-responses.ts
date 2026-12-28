@@ -65,13 +65,18 @@ function mostSaid(members: readonly Member[]): Map<string, { one: Declared; coun
     return most;
 }
 
+/** One operation alone says a response for itself: it is shared from two on. */
+const SHARED_FROM = 2;
+
 /** What a level writes: what more than half of the operations under it answer, and none above. */
 function sharedBy(members: readonly Member[], above: Handed): Map<string, Declared> {
     return new Map(
         [...mostSaid(members)]
             .filter(
                 ([code, { one, count }]) =>
-                    count * 2 > members.length && above.get(code)?.said !== one.said,
+                    count >= SHARED_FROM &&
+                    count * 2 > members.length &&
+                    above.get(code)?.said !== one.said,
             )
             .map(([code, { one }]) => [code, one]),
     );
