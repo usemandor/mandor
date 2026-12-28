@@ -22,6 +22,12 @@ describe('the two rows that answer for one', () => {
         expect([one?.[1], two?.[1]]).toEqual([{ name: 'ok 3', body: 'x' }, { name: 'ok 4' }]);
     });
 
+    it('give the second response of a collection or folder a name nobody uses', () => {
+        const pair = rowPair('responses', { name: 'ok' }, { name: 'ok' }, ['ok']);
+
+        expect(pair?.[1]).toEqual({ name: 'ok 2' });
+    });
+
     it('are none where a name is one, or where a side took the row away', () => {
         expect(rowPair('variables', OURS, THEIRS, [])).toBeUndefined();
         expect(rowPair('pathParams', OURS, THEIRS, [])).toBeUndefined();

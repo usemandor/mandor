@@ -159,7 +159,7 @@ describe('collectionToInterop: the fixture', () => {
                 status: '200',
                 contentType: 'application/json',
                 body: '{"id":7}',
-                headers: [['Content-Type', 'application/json']],
+                headers: [{ name: 'Content-Type', value: 'application/json' }],
                 sentWith: { parameters: [] },
             },
         ]);

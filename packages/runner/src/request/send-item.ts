@@ -1,5 +1,10 @@
 import { type RequestSendRequest, type Result, type SendResult, success } from '@mandor/ipc';
-import { declaredTypeOf, httpSendOf, type HttpResponse } from '@mandor/schema';
+import {
+    declaredTypeOf,
+    type FolderChainLevel,
+    httpSendOf,
+    type HttpResponse,
+} from '@mandor/schema';
 
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
 import type { CookieJars } from '../cookies/cookie-jars.js';
@@ -53,6 +58,7 @@ type Trace = {
     signal: AbortSignal;
     sent: SentRequest | undefined;
     unfilled?: Unfilled;
+    chain?: FolderChainLevel[];
     /** The root whose store the bodies of the send go to, and are read from. */
     bodies: string;
     hold: BodyHold;
@@ -200,6 +206,9 @@ async function sendWithScripts(
     }
 
     const guarded = { input, guard: before.result.value };
+
+    trace.chain = guarded.guard.scope.chain;
+
     let answer: Result<HttpResponse>;
 
     try {
@@ -250,6 +259,7 @@ export async function sendItem(
             startedAt,
             sent: trace.sent,
             unfilled: trace.unfilled,
+            chain: trace.chain,
             outcome,
             hold: trace.hold,
         });

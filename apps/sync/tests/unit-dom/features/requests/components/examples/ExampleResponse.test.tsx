@@ -19,8 +19,8 @@ const EXAMPLE: RequestExample = {
     contentType: 'application/json',
     cookies: [{ httpOnly: true, name: 'sid', secure: false, value: 'abc' }],
     headers: [
-        ['Content-Type', 'application/json'],
-        ['X-Trace', 't1'],
+        { name: 'Content-Type', value: 'application/json' },
+        { name: 'X-Trace', value: 't1' },
     ],
     name: 'Creado',
     status: '201',

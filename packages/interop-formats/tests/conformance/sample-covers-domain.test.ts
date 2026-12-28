@@ -70,6 +70,8 @@ const EXEMPT_EVERYWHERE = [
     'bundle.workspace.variables',
     // The claim of the import that wrote an environment: not the user's, the file never carries it.
     'bundle.environments[].origin',
+    // The file of Mandor does not export the responses a collection writes for all below it.
+    'bundle.collections[].responses',
 ];
 
 type AppSample = {
@@ -92,6 +94,8 @@ const SAMPLES: readonly AppSample[] = [
             // The way files kept the schema of a response before the example owned it: read, never written.
             'request.responseSchemas',
             'graphql.responseSchemas',
+            // A response header written as a `[name, value]` pair: read, never written.
+            'request.examples[].headers[]<array>',
             // An example answers in the shape of its item: a form body on an HTTP request, a
             // GraphQL query on a GraphQL one. The schema of the example is one for both, but the
             // other kind's field is no state an item can be in.

@@ -1,4 +1,4 @@
-import { responseCookieSchema } from '@mandor/schema';
+import { responseCookieSchema, responseHeaderSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { plainWordOf } from '../format/media-type-of.js';
@@ -48,8 +48,8 @@ export const exampleSchema = z
 
 type Examples = { examples: z.output<typeof exampleSchema>[] };
 
-/** A header of an answer as a name and a value; one that is no pair says nothing. */
-const pairSchema = z.tuple([z.string(), z.string()]).catch(['', '']);
+/** A header of an answer, whichever way it is written; one that is none says nothing. */
+const headerSchema = responseHeaderSchema.catch({ name: '', value: '' });
 
 /**
  * What the headers of an example say themselves: the types they name, their `Set-Cookie` lines and
@@ -60,13 +60,13 @@ function saidOf(headers: readonly unknown[]): {
     cookies: string[];
     transmission: boolean;
 } {
-    const pairs = headers.map((header) => pairSchema.parse(header));
-    const named = (name: string) => pairs.filter(([key]) => key.toLowerCase() === name);
+    const rows = headers.map((header) => headerSchema.parse(header));
+    const named = (name: string) => rows.filter((row) => row.name.toLowerCase() === name);
 
     return {
-        types: named('content-type').map(([, value]) => value.trim().toLowerCase()),
-        cookies: named('set-cookie').map(([, line]) => line),
-        transmission: pairs.some(([key]) => isTransmissionHeader(key)),
+        types: named('content-type').map(({ value }) => value.trim().toLowerCase()),
+        cookies: named('set-cookie').map(({ value }) => value),
+        transmission: rows.some((row) => isTransmissionHeader(row.name)),
     };
 }
 

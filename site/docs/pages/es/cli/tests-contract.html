@@ -28,9 +28,10 @@ description: Qué hace pasar o fallar una corrida: pruebas, requests sin verific
     request, con pruebas o sin ellas, falla si su respuesta difiere de
     <a href="#contract">su ejemplo</a> (<code>contract</code>), tenía schema y no se juzgó
     (<code>contract-unchecked</code>; a un <code>HEAD</code> no se le pide), tiene un status sin
-    ejemplo cuando otros sí tienen schema (<code>contract-undocumented</code>) o es un 2xx a un body
-    que su <code>bodySchema</code> rechaza (<code>contract-sent-body</code>). Un 4xx a un body roto
-    a propósito no falla por eso.
+    ejemplo en un request con ejemplos propios y con schema en alguna de sus respuestas, propia o
+    heredada (<code>contract-undocumented</code>) o es un 2xx a un body que su
+    <code>bodySchema</code> rechaza (<code>contract-sent-body</code>). Un 4xx a un body roto a
+    propósito no falla por eso.
 </p>
 
 <h2 id="no-scripts">Enviar sin pruebas</h2>

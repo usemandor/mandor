@@ -9,6 +9,7 @@ type OwnedSettings = {
     variables?: unknown;
     headers?: unknown;
     scripts?: unknown;
+    responses?: unknown;
 };
 
 /** None and an empty list are the same level: a file with no key says there are none. */
@@ -23,6 +24,7 @@ function ownedOf(settings: OwnedSettings): Record<string, unknown> {
         variables: listed(settings.variables),
         headers: listed(settings.headers),
         scripts: ownScriptsOrNothing(settings.scripts),
+        responses: listed(settings.responses),
     };
 }
 

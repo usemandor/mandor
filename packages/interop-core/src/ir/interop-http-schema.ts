@@ -1,4 +1,4 @@
-import { authConfigSchema, responseCookieSchema } from '@mandor/schema';
+import { authConfigSchema, responseCookieSchema, responseHeaderSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import {
@@ -64,7 +64,7 @@ const interopResponseExampleSchema = z
         description: z.string().optional(),
         responseDescription: z.string().optional(),
         schema: z.string().optional(),
-        headers: z.array(z.tuple([z.string(), z.string()])).optional(),
+        headers: z.array(responseHeaderSchema).optional(),
         cookies: z.array(responseCookieSchema).optional(),
         sentWith: interopExampleRequestSchema.optional(),
     })

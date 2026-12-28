@@ -12,9 +12,11 @@ OpenAPI.
 | `status`      | **text**: `"200"`, `"404"`, `"default"`             |
 | `contentType` | `application/json` when none                        |
 | `body`        | the response body, as **text**                      |
-| `headers`     | `[["Location", "/orders/1"]]`                       |
+| `headers`     | `[{"name": "Location", "value": "/orders/1"}]`      |
 | `schema`      | JSON Schema, as JSON **text**                       |
 | `request`     | what the request sends otherwise to get this answer |
+
+A header also takes `description` and `schema`; `["Location", "/orders/1"]` is read too.
 
 A new request takes them all in `examples`. Later: `save_example` changes only the fields sent; to
 rewrite the whole list at once, `update_request` with `examples`.
@@ -26,7 +28,7 @@ rewrite the whole list at once, `update_request` with `examples`.
     "name": "Not found",
     "status": "404",
     "body": "{ \"error\": \"not found\" }",
-    "headers": [["Cache-Control", "no-store"]],
+    "headers": [{ "name": "Cache-Control", "value": "no-store" }],
     "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}",
     "request": { "pathParams": [{ "key": "orderId", "value": "nope" }] }
 }
@@ -60,6 +62,34 @@ it a request with its own test and example:
 ```json send_request
 { "id": "<id of Get unknown order>" }
 ```
+
+## Written once for many requests
+
+A `401` or a `500` every request under a collection answers the same way is written on the
+collection or folder, not in each request. `save_example` and `delete_example` take its id, with
+the hash of `get_folder`. There it has no `request`.
+
+```json get_folder
+{ "id": "<id of Orders>" }
+```
+
+```json save_example
+{
+    "id": "<id of Orders>",
+    "expectedHash": "<hash of Orders>",
+    "name": "Unauthorized",
+    "status": "401",
+    "body": "{ \"error\": \"token\" }",
+    "schema": "{\"type\":\"object\",\"required\":[\"error\"]}"
+}
+```
+
+- A request takes it by status code. Its own example of that code wins; so does a closer folder.
+- `4XX` and `default` are codes too. The most exact one judges an answer.
+- `get_item` lists what a request takes in `inherited`, and `get_folder` of `fromId` reads one.
+- A request that does not answer one: `update_request` with `notInheritedResponses: ["401"]`.
+  `[]` takes them all again.
+- `contract` says `from` when the example that judged was one of these.
 
 ## Schema that catches things
 

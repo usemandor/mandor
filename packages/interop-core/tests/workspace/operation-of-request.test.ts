@@ -138,7 +138,7 @@ describe('one request as the operation it sends', () => {
                         status: '200',
                         contentType: 'application/json',
                         body: '[]',
-                        headers: [['x-a', '1']],
+                        headers: [{ name: 'x-a', value: '1' }],
                         request: { headers: [] },
                     },
                 ],
@@ -153,7 +153,7 @@ describe('one request as the operation it sends', () => {
                 status: '200',
                 contentType: 'application/json',
                 body: '[]',
-                headers: [['x-a', '1']],
+                headers: [{ name: 'x-a', value: '1' }],
             },
         ]);
     });

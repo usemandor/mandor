@@ -56,6 +56,19 @@ describe('what a write says of what it wrote', () => {
         expect(warnings.exampleMismatches?.[0]?.more).toBe(5);
     });
 
+    it('checks the responses a collection or folder writes as it checks examples', async () => {
+        const responses = [example({ schema: ORDER, body: '{"id":5}' })];
+        const warnings = await writtenWarnings({ kind: 'folder', body: { responses } }, NOWHERE);
+        const wrong = [example({ schema: '{"type":"objetc"}' })];
+        const broken = await writtenWarnings(
+            { kind: 'folder', body: { responses: wrong } },
+            NOWHERE,
+        );
+
+        expect(warnings.exampleMismatches).toEqual([expect.objectContaining({ example: 'ok' })]);
+        expect(broken.schemaErrors?.map(({ at }) => at)).toEqual(['/responses/ok/schema']);
+    });
+
     it('says what is wrong in a schema that is none, with its pointer', async () => {
         const wrong = JSON.stringify({ type: 'objetc' });
         const warnings = await warningsOf({

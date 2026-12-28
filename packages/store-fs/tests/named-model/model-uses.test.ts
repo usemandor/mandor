@@ -24,7 +24,11 @@ describe('where a model is used', () => {
             {
                 entity: { area: 'collections', workspaceId: 'w1', path: 'shop' },
                 name: 'Shop',
-                at: ['/headers/X-Shop/schema'],
+                at: [
+                    '/headers/X-Shop/schema',
+                    '/responses/Unauthorized/schema',
+                    '/responses/Unauthorized/headers/X-Trace/schema',
+                ],
                 rewritten: true,
             },
             {

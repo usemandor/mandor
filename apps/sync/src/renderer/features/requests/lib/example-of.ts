@@ -28,7 +28,9 @@ export function exampleOf(response: HttpResponse): RequestExample {
         body: textOfResponse(response),
         ...(response.cookies.length > 0 && { cookies: response.cookies }),
         contentType: contentTypeOf(response),
-        ...(response.headers.length > 0 && { headers: response.headers }),
+        ...(response.headers.length > 0 && {
+            headers: response.headers.map(([name, value]) => ({ name, value })),
+        }),
         name: [status, response.statusText].filter((part) => part !== '').join(' '),
         status,
     };

@@ -65,6 +65,7 @@ const REQUEST = {
         tlsCiphers: 'HIGH',
     },
     description: 'Changes an order.',
+    notInheritedResponses: ['401', '5XX'],
     auth: { type: 'bearer', token: '{{token}}' },
     scripts: {
         onBeforeRequest: { source: 'console.log(1);', enabled: false },
@@ -78,7 +79,7 @@ const EXAMPLE_SENT = {
     body: 'Not found',
     description: 'No such order.',
     responseDescription: 'The order was not found',
-    headers: [['X-Trace', '1']],
+    headers: [{ name: 'X-Trace', value: '1', description: 'Who asked.', schema: '{}' }],
     cookies: [
         {
             name: 'session',
@@ -207,7 +208,7 @@ const SENT: Sent[] = [
     {
         what: 'a collection',
         keys: Object.keys(folderSettingsSchema.shape),
-        skip: ['order', 'importOrigin'],
+        skip: ['order', 'importOrigin', 'responses'],
         sent: {
             name: 'Orders',
             description: 'Everything about orders.',

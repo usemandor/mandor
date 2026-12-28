@@ -1,7 +1,10 @@
 import {
     answeringExamples,
+    type FolderChainLevel,
     type HttpResponse,
     type RequestExample,
+    type RequestResponse,
+    requestResponses,
     type SendableItem,
 } from '@mandor/schema';
 import {
@@ -43,6 +46,8 @@ export const responseContractSchema = z
         result: z.enum(CONTRACT_RESULTS),
         /** The name of the example the answer was read against. */
         example: z.string().optional(),
+        /** The collection or folder that wrote that example; absent when the request did. */
+        from: z.string().optional(),
         note: z.string().optional(),
         differences: z.array(differenceSchema).optional(),
         /** How many differences are not listed. */
@@ -73,21 +78,33 @@ function shaped(example: RequestExample): boolean {
     return (example.schema ?? '').trim() !== '';
 }
 
-/** Whether a request wrote the shape of any of its answers. */
-export function documentsAShape(item: SendableItem): boolean {
-    return item.examples.some(shaped);
+/** Whether a request wrote the shape of any of its answers, or a level above it did for it. */
+export function documentsAShape(
+    item: SendableItem,
+    chain: readonly FolderChainLevel[] = [],
+): boolean {
+    return requestResponses(chain, item).some(({ example }) => shaped(example));
 }
 
-/** The examples of the status the answer came with, the ones that wrote a shape first. */
-function exampleFor(item: SendableItem, status: number): RequestExample | undefined {
-    const answers = [...item.examples]
-        .sort((one, other) => Number(shaped(other)) - Number(shaped(one)))
-        .map((example, at) => ({ example, key: String(at) }));
+/** The responses of the status the answer came with, the ones that wrote a shape first. */
+function responseFor(
+    item: SendableItem,
+    status: number,
+    chain: readonly FolderChainLevel[],
+): RequestResponse<FolderChainLevel> | undefined {
+    const answers = requestResponses(chain, item)
+        .sort((one, other) => Number(shaped(other.example)) - Number(shaped(one.example)))
+        .map(({ example, from }, at) => ({ example, from, key: String(at) }));
 
-    return answeringExamples(answers, status, item.query)[0]?.example;
+    return answeringExamples(answers, status, item.query)[0];
 }
 
-type Verdict = Omit<ResponseContract, 'example'>;
+/** What the verdict names of the response it read the answer against. */
+function readAgainst({ example, from }: RequestResponse<FolderChainLevel>) {
+    return { example: example.name, ...(from !== null && { from: from.name }) };
+}
+
+type Verdict = Omit<ResponseContract, 'example' | 'from'>;
 
 const PARTLY_CHECKED = 'What was checked matches; the patterns listed were not.';
 
@@ -179,6 +196,8 @@ type Beside = {
     root?: string | undefined;
     /** The models the schemas of the request call by name. */
     models?: NamedSchemas | undefined;
+    /** The levels above the request, whose responses it takes. */
+    chain?: readonly FolderChainLevel[] | undefined;
 };
 
 /** What the body of an answer says of the schema its example wrote. */
@@ -218,7 +237,8 @@ function withHeaders(verdict: Verdict, example: RequestExample, response: HttpRe
 }
 
 /**
- * The answer of a send against the example its request documents for that status: the body by the
+ * The answer of a send against the example that documents that status, of its request or of a level
+ * above it: the body by the
  * schema of the example, with the validator of the app, and its content type by the one the example
  * declares. A documented header that did not come is named; no header value is compared. The whole
  * body is judged, not the part of it an agent is shown, and one that went to disk is read back.
@@ -231,13 +251,14 @@ export async function responseContract(
 ): Promise<ResponseContract> {
     const sentBody = await sentBodyContract(item, sent, read.models);
     const beside = sentBody === undefined ? {} : { sentBody };
-    const example = exampleFor(item, response.status);
+    const found = responseFor(item, response.status, read.chain ?? []);
 
-    if (example === undefined) {
+    if (found === undefined) {
         return { result: 'undocumented', ...beside };
     }
 
+    const { example } = found;
     const verdict = await bodyVerdict(item, example, response, read);
 
-    return { ...withHeaders(verdict, example, response), example: example.name, ...beside };
+    return { ...withHeaders(verdict, example, response), ...readAgainst(found), ...beside };
 }

@@ -46,6 +46,8 @@ const EXAMPLE_CHANGES = {
     description: 'El pedido que produjo esta respuesta.',
 } as const;
 
+const LOCATION_SAID = { description: 'Dónde queda.', schema: jsonText({ type: 'string' }) };
+
 /** A saved response with all it can say, and the overrides of the request it answers. */
 function exampleFull(request: Record<string, unknown>): Record<string, unknown> {
     return {
@@ -56,8 +58,8 @@ function exampleFull(request: Record<string, unknown>): Record<string, unknown> 
         contentType: 'application/json',
         body: jsonText({ id: 42, estado: 'nuevo' }),
         headers: [
-            ['X-Request-Id', 'abc'],
-            ['Location', '/pedidos/42'],
+            { name: 'X-Request-Id', value: 'abc' },
+            { name: 'Location', value: '/pedidos/42', ...LOCATION_SAID },
         ],
         cookies: [
             { ...COOKIE, sameSite: 'strict' },
@@ -99,10 +101,10 @@ const EXAMPLE_SAVED = {
     contentType: 'application/json',
     body: jsonText({ id: 42 }),
     headers: [
-        ['Content-Type', 'application/json; charset=utf-8'],
-        ['Set-Cookie', 'carrito=7; Domain=tienda.test; Path=/; HttpOnly'],
-        ['Set-Cookie', 'sesion=9; Path=/; Max-Age=3600; Secure'],
-        ['X-Request-Id', 'def'],
+        { name: 'Content-Type', value: 'application/json; charset=utf-8' },
+        { name: 'Set-Cookie', value: 'carrito=7; Domain=tienda.test; Path=/; HttpOnly' },
+        { name: 'Set-Cookie', value: 'sesion=9; Path=/; Max-Age=3600; Secure' },
+        { name: 'X-Request-Id', value: 'def' },
     ],
     cookies: [
         {
@@ -177,6 +179,7 @@ const FULL_REQUEST: CollectionItem = {
         bodySchema: '{"type":"object","properties":{"cliente":{"type":"string"}}}',
         bodyRequired: false,
         examples: [EXAMPLE_HTTP, EXAMPLE_ERROR, EXAMPLE_SAVED, ...EXAMPLES_BY_BODY],
+        notInheritedResponses: ['401'],
         settings: SETTINGS,
         description: 'Crea un pedido.\n\nSegundo párrafo con **markdown** y `código`.',
         auth: AUTHS.bearer,
@@ -261,6 +264,7 @@ const GRAPHQL_REQUEST: CollectionItem = {
         },
         schema: 'tienda',
         examples: [EXAMPLE_GRAPHQL],
+        notInheritedResponses: ['401'],
         settings: SETTINGS,
         description: 'Los pedidos, por GraphQL.',
         auth: AUTHS.bearer,

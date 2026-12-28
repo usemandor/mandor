@@ -2,6 +2,7 @@ import { plainWordOf, saysCookie, setCookieOf, type FormatDocument } from '@mand
 import {
     exampleRequest,
     type RequestExample,
+    type ResponseHeader,
     type HttpSend,
     type SendableBody,
 } from '@mandor/schema';
@@ -17,8 +18,8 @@ function bodyTypeOf(contentType: string): (typeof BODY_TYPES)[number] | 'text' {
 }
 
 /** The headers of the answer that are named `name`, whatever their case. */
-function headersNamed(headers: readonly [string, string][], name: string): string[] {
-    return headers.filter(([key]) => key.toLowerCase() === name).map(([, value]) => value);
+function headersNamed(headers: readonly ResponseHeader[], name: string): string[] {
+    return headers.filter((row) => row.name.toLowerCase() === name).map((row) => row.value);
 }
 
 /**
@@ -37,7 +38,7 @@ function answerHeadersOf({
 
     return [
         ...(plain || says ? [] : [{ name: 'Content-Type', value: contentType }]),
-        ...headers.map(([name, value]) => ({ name, value })),
+        ...headers.map(({ name, value }) => ({ name, value })),
         ...cookies
             .filter((cookie) => !set.some((line) => saysCookie(line, cookie)))
             .map((cookie) => ({ name: 'Set-Cookie', value: setCookieOf(cookie) })),

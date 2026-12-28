@@ -128,7 +128,7 @@ mandor run Payments --strict --out reports --reporter junit
 
 - `--strict` always, to say "checked": it fails a request with no test that answers 400 or more, and
   any answer that differs from its example, was not judged against its schema, has a status with no
-  example while others have a schema, or accepts a body `bodySchema` refuses.
+  example on a request with own examples and a schema, or accepts a body `bodySchema` refuses.
 - A workspace alone (`mandor run Payments`) runs every collection of it.
 - `--var name=value`: for this run only, above every other value. It takes a secret too, and prints it
   nowhere; but it stays in the history of the shell. Better `MANDOR_VAR_<NAME>`.

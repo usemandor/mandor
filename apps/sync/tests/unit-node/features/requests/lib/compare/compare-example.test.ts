@@ -1,3 +1,4 @@
+import type { ResponseHeader } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -33,9 +34,9 @@ describe('an example against a response (compare-example)', () => {
         const example = {
             ...EXAMPLE,
             headers: [
-                ['x-gone', '1'],
-                ['x-kept', 'old'],
-            ] as [string, string][],
+                { name: 'x-gone', value: '1' },
+                { name: 'x-kept', value: 'old' },
+            ] as ResponseHeader[],
         };
         const response = httpResponseWith({
             body: textBody(EXAMPLE.body),

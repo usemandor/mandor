@@ -8,6 +8,8 @@ import {
     parseSendableItem,
     type RequestExample,
     type RequestLine,
+    type ResponseHeader,
+    withHeaderDetails,
 } from '@mandor/schema';
 import { itemFile, readHashed } from '@mandor/store-fs';
 import { schemaOfDraft } from '@mandor/validate';
@@ -68,14 +70,14 @@ function textOf(response: HttpResponse): { text: string } | { reason: string } {
         : { text };
 }
 
-function keptHeaders(headers: HttpResponse['headers']): HttpResponse['headers'] | null {
+function keptHeaders(headers: HttpResponse['headers']): ResponseHeader[] | null {
     const kept = headers.filter(([name]) => {
         const lower = name.toLowerCase();
 
         return !SESSION_HEADER.test(lower) && !EXCHANGE_HEADERS.has(lower);
     });
 
-    return kept.length === 0 ? null : kept;
+    return kept.length === 0 ? null : kept.map(([name, value]) => ({ name, value }));
 }
 
 function contentTypeOf(headers: HttpResponse['headers']): string {
@@ -93,20 +95,22 @@ type Answer = {
 };
 
 /**
- * What the answer writes over the example of its name, `held`: a schema it already has stays, and
- * a new one gets the params it was sent with, pinned, as the app keeps a response.
+ * What the answer writes over the example of its name, `held`: a schema it already has stays, as
+ * does what was said of a header, and a new one gets the params it was sent with, pinned, as the
+ * app keeps a response.
  */
 function sentOf({ response, text, query, wanted }: Answer, held: RequestExample | undefined) {
     const schema =
         wanted.schema ?? held?.schema ?? schemaOfDraft(text, { required: true }) ?? undefined;
     const pinned = query.filter((line) => line.enabled && line.key.trim() !== '');
+    const headers = keptHeaders(response.headers);
 
     return {
         name: wanted.name,
         status: String(response.status),
         contentType: contentTypeOf(response.headers),
         body: text,
-        headers: keptHeaders(response.headers),
+        headers: headers === null ? null : withHeaderDetails(headers, held?.headers),
         ...(schema === undefined ? {} : { schema }),
         ...(held === undefined && pinned.length > 0 ? { request: { query: pinned } } : {}),
     };

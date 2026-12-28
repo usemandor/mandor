@@ -169,7 +169,7 @@ describe('parseRequestItem', () => {
 
         expect(parsed.examples[0]).toEqual(old);
         expect(parsed.examples[1]?.request?.headers).toEqual([{ ...headers[0], enabled: true }]);
-        expect(parsed.examples[1]?.headers).toEqual([['x-a', '1']]);
+        expect(parsed.examples[1]?.headers).toEqual([{ name: 'x-a', value: '1' }]);
     });
 
     it('lets go of the paths an older file left out of a comparison: an example takes all or none', () => {

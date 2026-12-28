@@ -247,6 +247,26 @@ describe('what the terminal tells of a contract', () => {
         expect(out.text()).not.toContain('Read as a string.');
     });
 
+    it('says whose response judged it when the request did not write it', () => {
+        const out = captured();
+        const differences = [{ field: '/code', expected: 'a value', got: 'missing' }];
+
+        terminalStep(
+            {
+                ...PASSED,
+                contract: {
+                    result: 'differs',
+                    example: 'Unauthorized',
+                    from: 'Payments',
+                    differences,
+                },
+            },
+            out,
+        );
+
+        expect(out.text()).toContain('contract read against "Unauthorized" of "Payments"\n');
+    });
+
     /** A verdict that skipped a pattern must not read as a whole one. */
     it('tells each pattern the contract did not check, and its field', () => {
         const out = captured();

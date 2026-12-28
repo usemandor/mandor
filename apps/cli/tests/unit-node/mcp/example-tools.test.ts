@@ -73,7 +73,7 @@ describe('the examples an agent writes', () => {
             status: '404',
             contentType: 'application/problem+json',
             body: '{"title":"Not found"}',
-            headers: [['X-Trace', '1']],
+            headers: [{ name: 'X-Trace', value: '1', description: 'Who asked.' }],
             cookies: [{ name: 'sid', value: 'a', httpOnly: true, secure: false }],
             schema: '{\n  "type": "object"\n}',
             request: {

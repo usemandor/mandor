@@ -16,6 +16,7 @@ import {
     requestExampleSchema,
     requestItemFields,
     requestSettingsFieldsSchema,
+    writtenResponseHeaders,
 } from '../request/request-item-schema.js';
 
 /**
@@ -29,6 +30,7 @@ export function writtenSettingsWith<Body extends z.ZodType>(body: Body) {
         examples: z
             .array(
                 requestExampleSchema.extend({
+                    ...writtenResponseHeaders,
                     request: requestExampleOverridesSchema
                         .extend({
                             settings: requestSettingsFieldsSchema.optional(),

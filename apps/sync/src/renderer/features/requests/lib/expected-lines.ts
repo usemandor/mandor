@@ -1,15 +1,52 @@
 import type { KeyValueLine } from '@mandor/env';
-import type { RequestExample, ResponseCookie } from '@mandor/schema';
+import type { RequestExample, ResponseCookie, ResponseHeader } from '@mandor/schema';
 
 /** What an example declares of its answer, as a table of pairs shows it. */
 export type ExpectedPair = [name: string, value: string];
 
 export function expectedHeadersOf(example: RequestExample): readonly ExpectedPair[] {
-    return example.headers ?? [];
+    return (example.headers ?? []).map(({ name, value }) => [name, value]);
 }
 
 export function expectedCookiesOf(example: RequestExample): readonly ExpectedPair[] {
     return (example.cookies ?? []).map((cookie) => [cookie.name, cookie.value]);
+}
+
+/** The first spare row that fits, which no other pair can take afterwards. */
+function taken(
+    spare: Set<ResponseHeader>,
+    fits: (row: ResponseHeader) => boolean,
+): ResponseHeader | undefined {
+    const found = [...spare].find(fits);
+
+    if (found !== undefined) {
+        spare.delete(found);
+    }
+
+    return found;
+}
+
+/**
+ * The row each pair stands for, with what it already says of itself, none taken twice: the one of
+ * its name and value, else the next of its name. A name being typed over matches neither, so with
+ * as many rows as before it takes the one still free in its place.
+ */
+function headersOf(
+    pairs: readonly ExpectedPair[],
+    kept: readonly ResponseHeader[],
+): ResponseHeader[] {
+    const spare = new Set(kept);
+    const exact = pairs.map(([name, value]) =>
+        taken(spare, (row) => row.name === name && row.value === value),
+    );
+    const named = pairs.map(([name], at) => exact[at] ?? taken(spare, (row) => row.name === name));
+    const inPlace = pairs.length === kept.length;
+
+    return pairs.map(([name, value], at) => {
+        const placed = inPlace ? (named[at] ?? taken(spare, (row) => row === kept[at])) : named[at];
+
+        return { ...placed, name, value };
+    });
 }
 
 /** The example declaring these headers; with none, it says nothing of them. */
@@ -17,7 +54,7 @@ export function withExpectedHeaders(
     example: RequestExample,
     pairs: readonly ExpectedPair[],
 ): RequestExample {
-    const next: RequestExample = { ...example, headers: [...pairs] };
+    const next: RequestExample = { ...example, headers: headersOf(pairs, example.headers ?? []) };
 
     if (pairs.length === 0) {
         delete next.headers;

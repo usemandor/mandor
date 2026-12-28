@@ -78,6 +78,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
 | Pestaña suelta            | no hay                                                                                                                                                                                          | request suelto con «Guardar en…» y pegado de curl                                                                                   |
 | Ejemplos de respuesta     | no hay: un flujo no tiene una respuesta                                                                                                                                                         | hijos del request en el lateral, con pestaña propia                                                                                 |
+| Respuestas comunes        | no hay: comparte el contrato y el disco, y no gana nada a la vista                                                                                                                              | en colección y carpeta, valen para todos los requests de abajo                                                                      |
 | Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman, Insomnia, Bruno, HAR y un curl pegado entran; OpenAPI, Postman, Insomnia y Bruno salen                            |
 | Intercambio de workspace  | Mandor, Insomnia, Bruno, con conexiones WebSocket; Postman no entra                                                                                                                             | Mandor, Postman, Insomnia, Bruno, con requests HTTP                                                                                 |
 | Ajustes de carpeta        | docs y variables; auth y cabeceras viven en la conexión                                                                                                                                         | docs, variables, auth y cabeceras, heredadas por los requests                                                                       |
@@ -313,6 +314,20 @@ workspaces/<id>/
   modelos que llama y no sirven para juzgar; un bucle de referencias que no avanza en el valor se
   dice en los que lo forman. Al enviar o correr cuenta todo lo que alcanza. Las dos apps los listan, leen, editan, mueven,
   renombran, borran y deshacen por el puente; todavía no tienen pantalla.
+- **Respuestas comunes** (Request): una colección o carpeta declara `responses`, con la forma de un
+  ejemplo sin `request`: lo que puede responder cualquier request de abajo, como un `401`, escrito
+  una vez. Un request tiene las suyas, siempre y primero, y toma por código de estado (`401`,
+  `4XX`, `default`) las del nivel más cercano que tenga ese código, con todos sus ejemplos de él; un
+  código propio no baja, ni uno que el request liste en `notInheritedResponses` (ausente, ninguno).
+  Para juzgar manda el más exacto, así que un `4XX` propio no tapa un `401` heredado. La regla es
+  una función de `schema` (`requestResponses`) y la usan veredicto, `--strict`, CLI y MCP; el
+  veredicto dice de qué nivel salió el ejemplo (`from`). No encienden solas el control de estados sin
+  documentar: con `--strict`, un request sin ejemplos propios no falla por su estado, y uno que los
+  tiene sí, aunque el único schema sea común. `validate` revisa sus schemas donde están escritos,
+  una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
+  las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
+  la forma `[nombre, valor]` se sigue leyendo. Todavía no tienen pantalla ni viajan a otros
+  formatos, y el archivo de workspace de Mandor admite la clave pero no la escribe ni la importa.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
@@ -865,10 +880,11 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   su paso, `totals.unverified`). `--strict` falla el request que ningún test comprobó si
   responde 400 o más (`failure: status`) o con errores de GraphQL dentro de su 200
   (`failure: graphql-errors`); en esos dos, con tests mandan los tests. Cada respuesta se juzga además contra
-  el ejemplo de su estado (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
+  el ejemplo de su estado, propio o común (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
   cuentan, y solo `--strict` falla el request, con tests o sin ellos, cuando difiere
   (`contract`), cuando había schema y no se juzgó (`contract-unchecked`; un HEAD no), cuando su
-  estado no tiene ejemplo y otros sí tienen schema (`contract-undocumented`) o cuando un 2xx
+  estado no tiene ejemplo en un request con ejemplos propios y alguna de sus respuestas, propia o
+  común, tiene schema (`contract-undocumented`) o cuando un 2xx
   acepta un body que su `bodySchema` rechaza (`contract-sent-body`). No fallan `no-schema`, un
   request que no documenta nada, un 4xx a un body roto a propósito ni un header que falta. Un body
   que fue a disco se lee hasta 16 MiB para juzgarlo. Un 200 de GraphQL cuyo cuerpo se
@@ -1041,6 +1057,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       `unchecked` con el motivo; con
       `strict` fallan como en `--strict`. `saveExample` guarda la respuesta real como ejemplo, con los
       secretos tapados y sin cookies ni headers de sesión.
+    - Respuestas comunes: `save_example` y `delete_example` toman también el id de una colección o
+      carpeta, y `get_item` lista aparte en `inherited` las que un request toma, por estado, nombre y
+      origen.
     - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
       veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
       `bodySchema`). Un patrón que ningún motor revisa se nombra con su campo en

@@ -79,14 +79,14 @@ function requestPartOf(request: HttpSend, chain: readonly WorkspaceFolderNode[])
  * preview, which Postman reads it back from, and any other first among the headers.
  */
 function answerOf({ contentType, headers = [] }: RequestExample<SendableBody>): FormatDocument {
-    const says = headers.some(([key]) => key.toLowerCase() === 'content-type');
+    const says = headers.some(({ name }) => name.toLowerCase() === 'content-type');
     const preview = plainWordOf(contentType);
     const unsaid = contentType !== '' && !says && preview === undefined;
 
     return {
         header: [
             ...(unsaid ? [{ key: 'Content-Type', value: contentType }] : []),
-            ...headers.map(([key, value]) => ({ key, value })),
+            ...headers.map(({ name, value }) => ({ key: name, value })),
         ],
         ...(preview === undefined ? {} : { _postman_previewlanguage: preview }),
     };

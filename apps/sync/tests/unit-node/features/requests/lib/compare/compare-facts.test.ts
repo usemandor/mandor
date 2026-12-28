@@ -16,10 +16,12 @@ function cookie(name: string, value: string): ResponseCookie {
 }
 
 function factsOf(
-    declared: Pick<RequestExample, 'cookies' | 'headers'>,
+    { headers = [], ...declared }: { cookies?: ResponseCookie[]; headers?: [string, string][] },
     came: { cookies?: ResponseCookie[]; headers?: [string, string][] },
 ) {
-    return compareFacts({ ...EXAMPLE, ...declared }, httpResponseWith(came));
+    const rows = headers.map(([name, value]) => ({ name, value }));
+
+    return compareFacts({ ...EXAMPLE, ...declared, headers: rows }, httpResponseWith(came));
 }
 
 describe('what an example declares of its answer, against what came (compareFacts)', () => {

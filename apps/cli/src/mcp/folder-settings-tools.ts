@@ -39,13 +39,13 @@ type GroupFile = Pick<NodePlace, 'found' | 'path'>;
 const FOLDER_READ = folderSettingsSchema.omit({ order: true, importOrigin: true });
 
 /** What only Request sends from a collection: a folder of Realtime holds no requests. */
-const REQUEST_ONLY = ['auth', 'headers', 'scripts'] as const;
+const REQUEST_ONLY = ['auth', 'headers', 'scripts', 'responses'] as const;
 
 /**
  * The settings of a collection or folder and the hash of its file. A file nobody can read is
  * refused, never answered as an empty one; a group with no file says what an empty one would.
  */
-async function held({ found, path }: GroupFile): Promise<Held> {
+export async function heldSettings({ found, path }: GroupFile): Promise<Held> {
     const { repo, workspace } = found;
     const file = orderFile(repo.root, workspace.id, path);
 
@@ -73,7 +73,7 @@ async function folderRead(
 
     await assertGroup(place);
 
-    const { settings, hash } = await held(place);
+    const { settings, hash } = await heldSettings(place);
     const folder = pickedFields(
         FOLDER_READ.parse(settings),
         fields,
@@ -120,7 +120,7 @@ export function newSettings(
 
 /** The hash the next update of a collection or folder hands back. */
 export async function heldHash(place: GroupFile): Promise<string> {
-    return (await held(place)).hash;
+    return (await heldSettings(place)).hash;
 }
 
 type Update = z.infer<typeof UPDATE_FOLDER_INPUT>;
@@ -143,7 +143,7 @@ async function folderUpdated(
         work: async () => {
             await assertGroup(place);
 
-            const before = await held(place);
+            const before = await heldSettings(place);
             const keys = writtenKeys(patch);
 
             assertStillRead(id, { now: before.hash, read: expectedHash });
@@ -156,7 +156,7 @@ async function folderUpdated(
 
             await writeFolderSettings(repo.root, workspace.id, place.path, keys);
 
-            return { id: place.id, hash: (await held(place)).hash, name };
+            return { id: place.id, hash: (await heldSettings(place)).hash, name };
         },
     });
 }
@@ -168,7 +168,7 @@ export function registerFolderSettingsTools(server: McpServer, context: McpConte
         {
             title: 'Read a collection or folder',
             description:
-                'Its name, description, variables, auth, headers and scripts, with the hash update_folder asks for.',
+                'Its name, description, variables, auth, headers, scripts and the responses every request below it may get, with the hash update_folder and save_example ask for.',
             inputSchema: FOLDER_INPUT,
             annotations: TOOL_HINTS.read,
         },

@@ -7,9 +7,14 @@ import { bodyFilePathSchema } from './body-file-path-schema.js';
 import { localFileSchema } from './local-file.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { responseCookieSchema } from '../response/http-response.js';
+import { responseHeaderSchema, writtenResponseHeaderSchema } from '../response/response-header.js';
 import { METHOD_PATTERN } from './request-methods.js';
 import { keyValueMetaSchema } from './request-line-meta.js';
-import type { RequestExample, RequestExampleOverrides } from './request-example.js';
+import type {
+    RequestExample,
+    RequestExampleOverrides,
+    ResponseExample,
+} from './request-example.js';
 import type { RequestItem } from './request-item.js';
 import type { RequestLine } from './request-line.js';
 import { HTTP_VERSIONS, TLS_VERSIONS, type RequestSettingsOverrides } from './request-settings.js';
@@ -122,17 +127,34 @@ export const requestExampleOverridesSchema = z.object({
     description: z.string().optional(),
 }) satisfies z.ZodType<RequestExampleOverrides>;
 
-export const requestExampleSchema = z.object({
+const responseHead = {
     name: z.string(),
     status: z.string(),
     contentType: z.string(),
     body: z.string(),
     description: z.string().optional(),
     responseDescription: z.string().optional(),
-    headers: z.array(z.tuple([z.string(), z.string()])).optional(),
+    headers: z.array(responseHeaderSchema).optional(),
     cookies: z.array(responseCookieSchema).optional(),
+};
+
+const responseShape = z.string().optional();
+
+/** The headers of a response as a file may hold them, for a schema that rewrites nothing. */
+export const writtenResponseHeaders = {
+    headers: z.array(writtenResponseHeaderSchema).optional(),
+};
+
+/** A response as a collection or a folder keeps it for every request below. */
+export const responseExampleSchema = z.object({
+    ...responseHead,
+    schema: responseShape,
+}) satisfies z.ZodType<ResponseExample>;
+
+export const requestExampleSchema = z.object({
+    ...responseHead,
     request: requestExampleOverridesSchema.optional(),
-    schema: z.string().optional(),
+    schema: responseShape,
 }) satisfies z.ZodType<RequestExample>;
 
 /** The fields of a request before the old schemas move into its examples; a GraphQL request shares most. */
@@ -147,6 +169,14 @@ export const requestItemFields = z.object({
     bodySchema: z.string().optional(),
     bodyRequired: z.boolean().optional(),
     examples: z.array(requestExampleSchema).default([]),
+    notInheritedResponses: z
+        .array(z.string())
+        .optional()
+        .meta({
+            description:
+                'The status codes of the responses of the collection and folders above that this ' +
+                'request does not take.',
+        }),
     /** Where files written before the example owned its schema kept one per status. */
     responseSchemas: z.record(z.string(), z.string()).optional(),
     settings: requestSettingsSchema.default({}),

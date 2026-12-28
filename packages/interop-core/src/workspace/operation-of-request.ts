@@ -46,6 +46,7 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'bodySchema',
     'bodyRequired',
     'examples',
+    'notInheritedResponses',
     'responseSchemas',
     'settings',
     'description',

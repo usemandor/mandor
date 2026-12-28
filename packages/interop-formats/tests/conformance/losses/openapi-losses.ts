@@ -93,6 +93,9 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.notInheritedResponses`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     // The media type of the answer says its type: a header that says more has no other place.
     row(
         `${REQUEST}.examples[].headers[]`,

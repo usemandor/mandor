@@ -1,4 +1,10 @@
-import type { HttpSend, RequestExample, ResponseCookie, SendableBody } from '@mandor/schema';
+import type {
+    HttpSend,
+    RequestExample,
+    ResponseCookie,
+    SendableBody,
+    ResponseHeader,
+} from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { examplesOfOpenCollection } from '../../../src/bruno/document/read-oc-example.js';
@@ -73,7 +79,7 @@ describe('the examples of a request in OpenCollection', () => {
     });
 
     it('does not repeat a type the headers already say, and says none when it has none', () => {
-        const headers: [string, string][] = [['content-type', 'text/csv']];
+        const headers: ResponseHeader[] = [{ name: 'content-type', value: 'text/csv' }];
 
         expect(documentOf({ ...EXAMPLE, headers })['response']).toMatchObject({
             headers: [{ name: 'content-type', value: 'text/csv' }],
@@ -122,7 +128,9 @@ describe('the examples of a request in OpenCollection', () => {
             { name: 'sid', value: '1', domain: 'x', httpOnly: true, secure: false },
             { name: 'otra', value: '2', httpOnly: false, secure: false },
         ];
-        const headers: [string, string][] = [['set-cookie', 'sid=1; Domain=x; HttpOnly']];
+        const headers: ResponseHeader[] = [
+            { name: 'set-cookie', value: 'sid=1; Domain=x; HttpOnly' },
+        ];
         const { response } = documentOf({ ...EXAMPLE, headers, cookies }) as {
             response: { headers: { name: string; value: string }[] };
         };
@@ -151,9 +159,9 @@ describe('the examples of a request in OpenCollection', () => {
                 secure: false,
             },
         ];
-        const headers: [string, string][] = [
-            ['Set-Cookie', 'sid=1; Path=/; HttpOnly'],
-            ['Set-Cookie', 'carro=7; Path=/; Max-Age=3600'],
+        const headers: ResponseHeader[] = [
+            { name: 'Set-Cookie', value: 'sid=1; Path=/; HttpOnly' },
+            { name: 'Set-Cookie', value: 'carro=7; Path=/; Max-Age=3600' },
         ];
         const { response } = documentOf({ ...EXAMPLE, headers, cookies }) as {
             response: { headers: { name: string; value: string }[] };
@@ -201,7 +209,7 @@ describe('the examples of a request in OpenCollection', () => {
     it('reads back what it wrote', () => {
         const example: RequestExample<SendableBody> = {
             ...EXAMPLE,
-            headers: [['x-a', '1']],
+            headers: [{ name: 'x-a', value: '1' }],
             request: { query: [{ key: 'q', value: '1', enabled: true }], description: 'Otra' },
         };
         const { examples: written } = examplesDocumentOf(withExamples(example));

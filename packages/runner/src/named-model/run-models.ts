@@ -1,4 +1,4 @@
-import type { SendableItem } from '@mandor/schema';
+import { requestResponses, type ResponseLevel, type SendableItem } from '@mandor/schema';
 import type { NamedSchemas } from '@mandor/validate';
 
 import { readModelSchemas } from '@mandor/store-fs';
@@ -26,18 +26,23 @@ export function modelsReadOnce(
 }
 
 /** The schemas an answer and the body that left are judged by. */
-function schemasOf(item: SendableItem): (string | undefined)[] {
+function schemasOf(item: SendableItem, chain: readonly ResponseLevel[]): (string | undefined)[] {
     const sent = 'bodySchema' in item ? item.bodySchema : undefined;
+    const answers = requestResponses(chain, item).map(({ example }) => example.schema);
 
-    return [sent, ...item.examples.map((example) => example.schema)];
+    return [sent, ...answers];
 }
 
 /**
  * The models a request of a run is judged by, when it calls one. They are read once for the whole
  * run: every request of it is judged by the same.
  */
-export async function modelsOfRun(run: Run, item: SendableItem): Promise<NamedSchemas | undefined> {
-    return callsAModel(schemasOf(item))
+export async function modelsOfRun(
+    run: Run,
+    item: SendableItem,
+    chain: readonly ResponseLevel[] = [],
+): Promise<NamedSchemas | undefined> {
+    return callsAModel(schemasOf(item, chain))
         ? modelsReadOnce(run, run.place.root, run.workspaceId)
         : undefined;
 }

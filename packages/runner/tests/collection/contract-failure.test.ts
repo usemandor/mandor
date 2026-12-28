@@ -63,6 +63,36 @@ describe('what a strict run holds against an answer', () => {
         expect(failureOf(undocumented, { asked: item([example({ schema: ' ' })]) })).toBeNull();
     });
 
+    const ABOVE = {
+        level: 'collection' as const,
+        place: { kind: 'folder' as const, path: 'payments' },
+        name: 'Payments',
+        settings: { responses: [example({ status: '401' })] },
+    };
+
+    /** A response written once on a collection does not turn on the check of its requests. */
+    it('asks nothing of the status of a request with no example of its own', () => {
+        const failure = contractFailureOf({
+            item: item([]),
+            status: 200,
+            contract: { result: 'undocumented' },
+            chain: [ABOVE],
+        });
+
+        expect(failure).toBeNull();
+    });
+
+    it('counts a shape written above for a request with examples of its own', () => {
+        const failure = contractFailureOf({
+            item: item([example({ schema: '' })]),
+            status: 500,
+            contract: { result: 'undocumented' },
+            chain: [ABOVE],
+        });
+
+        expect(failure).toBe('contract-undocumented');
+    });
+
     it('does not fail a HEAD for the body it never carries', () => {
         const asked = item([example()], 'HEAD');
 

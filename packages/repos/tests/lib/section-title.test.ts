@@ -11,6 +11,11 @@ describe('what a part of an entity is called (section-title)', () => {
         expect(sectionTitle(messages, 'body')).toBe('Body');
     });
 
+    it('names the responses of a group and the ones a request does not take', () => {
+        expect(sectionTitle(messages, 'responses')).toBe('Respuestas');
+        expect(sectionTitle(messages, 'notInheritedResponses')).toBe('Respuestas que no aplican');
+    });
+
     it('never shows a key nobody named', () => {
         expect(sectionTitle(messages, 'brandNew')).toBe('Otros cambios');
     });

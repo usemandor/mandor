@@ -1,4 +1,5 @@
 import type { ResponseCookie } from '../response/http-response.js';
+import type { ResponseHeader } from '../response/response-header.js';
 import type { AuthConfig } from '../auth/auth-config.js';
 import type { GraphqlBlock } from '../graphql/graphql-block.js';
 import type { RequestBody } from './request-body.js';
@@ -23,12 +24,11 @@ export type RequestExampleOverrides<B = RequestBody> = {
 };
 
 /**
- * The response a request is expected to answer with, and what its request changes to get it:
- * the status, the type and the body as written, the headers and cookies when they are known, the
- * overrides of the request that provoke it, and the shape every answer like it must keep. Two
- * examples of one status may answer to different shapes: the params they send tell them apart.
+ * A response somebody expects: the status, the type and the body as written, the headers and
+ * cookies when they are known, and the shape every answer like it must keep. A collection or a
+ * folder keeps these for every request below it.
  */
-export type RequestExample<B = RequestBody> = {
+export type ResponseExample = {
     name: string;
     status: string;
     contentType: string;
@@ -37,10 +37,17 @@ export type RequestExample<B = RequestBody> = {
     description?: string | undefined;
     /** What every answer of this status is, when one text says it for all of them. */
     responseDescription?: string | undefined;
-    /** The headers expected, in the shape of the headers of a received response. */
-    headers?: [string, string][] | undefined;
+    headers?: ResponseHeader[] | undefined;
     cookies?: ResponseCookie[] | undefined;
-    request?: RequestExampleOverrides<B> | undefined;
     /** The JSON Schema of the answer, as text. Absent until somebody writes one. */
     schema?: string | undefined;
+};
+
+/**
+ * The response a request is expected to answer with, and what its request changes to get it: the
+ * overrides of the request that provoke it. Two examples of one status may answer to different
+ * shapes: the params they send tell them apart.
+ */
+export type RequestExample<B = RequestBody> = ResponseExample & {
+    request?: RequestExampleOverrides<B> | undefined;
 };

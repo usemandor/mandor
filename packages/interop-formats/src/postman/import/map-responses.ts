@@ -1,5 +1,5 @@
 import { mediaTypeOf, PLAIN_BODY_TYPES, type InteropResponseExample } from '@mandor/interop-core';
-import type { ResponseCookie } from '@mandor/schema';
+import type { ResponseCookie, ResponseHeader } from '@mandor/schema';
 
 import type { PostmanResponse } from '../document/postman-collection-schema.js';
 import { exampleRequestOf } from './example-request-of.js';
@@ -44,11 +44,11 @@ function detailsOf(response: PostmanResponse): ExampleDetails {
 }
 
 /** The headers it answered with, as they came: the type is read of them, not taken out. */
-function headersOf(response: PostmanResponse): [string, string][] {
-    return (response.header ?? []).flatMap((row): [string, string][] => {
+function headersOf(response: PostmanResponse): ResponseHeader[] {
+    return (response.header ?? []).flatMap((row) => {
         const key = row.key ?? '';
 
-        return key.trim() === '' ? [] : [[key, row.value ?? '']];
+        return key.trim() === '' ? [] : [{ name: key, value: row.value ?? '' }];
     });
 }
 

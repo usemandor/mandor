@@ -103,12 +103,15 @@ describe('holdsSettings', () => {
         ['variables', { variables: [VARIABLE] }],
         ['an auth', { auth: AUTH }],
         ['headers', { headers: [HEADER] }],
+        ['responses', { responses: [{ name: 'a', status: '401', contentType: '', body: '' }] }],
     ])('says yes for %s', (_name, level) => {
         expect(holdsSettings(level)).toBe(true);
     });
 
     it('says no for empty lists', () => {
-        expect(holdsSettings({ variables: [], headers: [], scripts: {} })).toBe(false);
+        expect(holdsSettings({ variables: [], headers: [], scripts: {}, responses: [] })).toBe(
+            false,
+        );
     });
 });
 

@@ -39,7 +39,7 @@ export type SchemaWarnings = Pick<
     'schemaErrors' | 'uncheckedPatterns' | 'missingModels' | 'uncheckedModels'
 >;
 
-/** An item as it was written: its kind says what each of its fields holds. */
+/** An item, or what a collection or folder writes, as written: its kind says what each field holds. */
 export type WrittenBody = { kind: string; body: Record<string, unknown> };
 
 /** The kind is the one the item reads as: an old file kept a request of GraphQL as one of HTTP. */
@@ -54,10 +54,18 @@ function judgeable(text: unknown): text is string {
     return typeof text === 'string' && text.trim() !== '' && !text.includes('{{');
 }
 
-function examplesOf(body: Record<string, unknown>): Example[] {
-    const { examples } = body;
+/** The keys that hold examples: a request's own, and the responses of a collection or folder. */
+const EXAMPLE_KEYS = ['examples', 'responses'];
 
-    return Array.isArray(examples) ? (examples as Example[]) : [];
+function examplesOf(body: Record<string, unknown>): { at: string; example: Example }[] {
+    return EXAMPLE_KEYS.flatMap((key) => {
+        const list = body[key];
+
+        return (Array.isArray(list) ? (list as Example[]) : []).map((example) => ({
+            at: `/${key}/${String(example.name)}`,
+            example,
+        }));
+    });
 }
 
 /** The shape of the payload of a message; of a request of GraphQL the key is an id, no schema. */
@@ -71,9 +79,9 @@ function writtenSchemas(item: WrittenBody): { at: string; text: string }[] {
     const written: [string, unknown][] = [
         ['/bodySchema', body['bodySchema']],
         ...payloadSchema(item),
-        ...examplesOf(body).map((each): [string, unknown] => [
-            `/examples/${String(each.name)}/schema`,
-            each.schema,
+        ...examplesOf(body).map(({ at, example }): [string, unknown] => [
+            `${at}/schema`,
+            example.schema,
         ]),
     ];
 
@@ -187,7 +195,7 @@ export async function writtenWarnings(
     const texts = written.map(({ text }) => text);
     const models = await calledModels(place.root, place.workspaceId, texts);
     const mismatches = await Promise.all(
-        examplesOf(item.body).map((example) => mismatchOf(example, models)),
+        examplesOf(item.body).map(({ example }) => mismatchOf(example, models)),
     );
 
     return told({
