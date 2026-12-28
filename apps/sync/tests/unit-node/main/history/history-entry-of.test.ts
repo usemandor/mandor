@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,7 +8,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { historyEntryOf } from '../../../../src/main/history/history-entry-of.js';
 import { HISTORY_INLINE_BYTES } from '../../../../src/main/history/history-limits.js';
-import { failedSendOf, graphqlSendOf, idOf, responseOf, sendOf } from './history-fixture.js';
+import {
+    cutSendOf,
+    failedSendOf,
+    graphqlSendOf,
+    idOf,
+    responseOf,
+    sendOf,
+    streamedOf,
+} from './history-fixture.js';
 
 let root: string;
 
@@ -17,7 +25,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 const BIG = HISTORY_INLINE_BYTES + 1;
@@ -166,6 +174,34 @@ describe('the entry of a send', () => {
         });
     });
 
+    it('reads a streamed body once more into the store', async () => {
+        async function* pieces() {
+            yield await Promise.resolve(new TextEncoder().encode('one '));
+            yield new TextEncoder().encode('two');
+        }
+
+        const send = sendOf(root, 1, { bytes: streamedOf(pieces, 7) });
+        const body = (await historyEntryOf(root, send)).request.body;
+
+        expect(body).toMatchObject({ kind: 'stored', bytes: 7 });
+        const ref = body?.kind === 'stored' ? body.ref : '';
+
+        await expect(readFile(bodyFile(root, ref), 'utf8')).resolves.toBe('one two');
+    });
+
+    it('keeps the entry without a streamed body its file no longer gives', async () => {
+        async function* pieces() {
+            yield await Promise.resolve(new TextEncoder().encode('one '));
+            throw new Error('the file changed');
+        }
+
+        const send = sendOf(root, 1, { bytes: streamedOf(pieces, 7) });
+        const entry = await historyEntryOf(root, send);
+
+        expect(entry.request.body).toBeNull();
+        await expect(readdir(join(root, '.mandor', 'bodies'))).resolves.toEqual([]);
+    });
+
     it('keeps the code and the message of a send that ended without a response', async () => {
         const entry = await historyEntryOf(root, failedSendOf(root, 1, 'request-timeout'));
 
@@ -174,5 +210,20 @@ describe('the entry of a send', () => {
             code: 'request-timeout',
             message: 'it failed',
         });
+    });
+
+    it('keeps what arrived of the response beside the failure, a big body stored', async () => {
+        const text = { kind: 'inline', encoding: 'utf8', text: 'x'.repeat(BIG) } as const;
+        const entry = await historyEntryOf(
+            root,
+            cutSendOf(root, 1, 'request-closed', responseOf(text)),
+        );
+
+        expect(entry.outcome).toMatchObject({
+            kind: 'failure',
+            code: 'request-closed',
+            response: { incomplete: true, body: { kind: 'stored', bytes: BIG } },
+        });
+        expect(historyEntrySchema.parse(entry)).toEqual(entry);
     });
 });

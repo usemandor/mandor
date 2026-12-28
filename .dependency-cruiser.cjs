@@ -106,9 +106,15 @@ module.exports = {
         ),
         never(
             'interop-imports-only-schema-and-itself',
-            'interop builds the pipeline: core and schema, nothing else, and core the variables of vars, so a document says the address a send resolves. Its conformance tests read what it writes with validate.',
-            '^packages/(interop-[^/]+)/(?!tests/conformance/)',
+            'interop builds the pipeline: core and schema, nothing else, and core the variables of vars, so a document says the address a send resolves. Its conformance tests read what it writes with validate, and the AsyncAPI format has a rule of its own.',
+            '^packages/(interop-[^/]+)/(?!tests/conformance/|(src|tests)/asyncapi/)',
             '^packages/(?!$1/|schema/|interop-core/|vars/)',
+        ),
+        never(
+            'asyncapi-imports-only-schema-itself-and-the-sample-generator',
+            'the AsyncAPI format imports what the rest of interop does, plus validate: a message that ships no sample opens with one validate generates from its schema.',
+            '^packages/(interop-formats)/(src|tests)/asyncapi/',
+            '^packages/(?!$1/|schema/|interop-core/|vars/|validate/)',
         ),
         never(
             'formats-take-variables-from-core',

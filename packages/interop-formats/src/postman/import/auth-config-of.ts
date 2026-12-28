@@ -82,7 +82,54 @@ function awsv4(extras: Extras, type: string): AuthDraft {
     };
 }
 
+/** A token already given, with neither addresses nor a client to get another with. */
+function isHeldToken(extras: Extras): boolean {
+    const asked = ['authUrl', 'accessTokenUrl', 'clientId'];
+
+    return textOf(extras['accessToken']) !== '' && asked.every((key) => textOf(extras[key]) === '');
+}
+
+/** The prefix of the header the token travels in; Postman writes `Bearer` when none is said. */
+function prefixOf(extras: Extras): string {
+    return textOf(extras['headerPrefix'] ?? 'Bearer').trim();
+}
+
+/** An OAuth 2.0 that only holds a token is what it sends: a bearer, a header or a parameter. */
+function heldToken(extras: Extras): AuthDraft {
+    const token = textOf(extras['accessToken']);
+    const prefix = prefixOf(extras);
+
+    if (textOf(extras['addTokenTo']) === 'queryParams') {
+        return keyed('access_token', token, 'query');
+    }
+
+    if (prefix === 'Bearer') {
+        return { auth: { type: 'bearer', token }, degradations: [] };
+    }
+
+    return keyed('Authorization', `${prefix} ${token}`.trim(), 'header');
+}
+
+function keyed(name: string, value: string, place: 'header' | 'query'): AuthDraft {
+    return { auth: { type: 'apikey', name, value, in: place }, degradations: [] };
+}
+
+/** Where and behind what a token of a flow travels, which Mandor does not choose. */
+function lostOfToken(extras: Extras): Degradation[] {
+    const prefix = prefixOf(extras);
+    const inUrl = textOf(extras['addTokenTo']) === 'queryParams';
+
+    return [
+        ...(['', 'Bearer'].includes(prefix) ? [] : [degradation('tokenPrefixNotKept', { prefix })]),
+        ...(inUrl ? [degradation('tokenPlaceNotKept')] : []),
+    ];
+}
+
 function oauth2(extras: Extras): AuthDraft | undefined {
+    if (isHeldToken(extras)) {
+        return heldToken(extras);
+    }
+
     const grant = textOf(extras['grant_type']);
 
     if (grant === 'client_credentials') {
@@ -111,7 +158,7 @@ function clientCredentials(extras: Extras): AuthDraft {
             ...optionalField('scope', textOf(extras['scope'])),
             ...optionalField('audience', textOf(extras['audience'])),
         },
-        degradations: [],
+        degradations: lostOfToken(extras),
     };
 }
 
@@ -139,6 +186,6 @@ function codeFlow(extras: Extras, grant: string): AuthDraft {
             ...optionalField('scope', textOf(extras['scope'])),
             ...(port === undefined ? {} : { redirectPort: port }),
         },
-        degradations,
+        degradations: [...degradations, ...lostOfToken(extras)],
     };
 }

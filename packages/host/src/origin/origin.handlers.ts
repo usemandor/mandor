@@ -6,39 +6,44 @@ import {
     originEmptyRequestSchema,
     originSwitchRequestSchema,
     success,
+    type ActiveOrigin,
     type OpenedOrigin,
     type Result,
 } from '@mandor/ipc';
 import { OriginUrlError, splitOriginUrl, type Origin, type OriginSyncState } from '@mandor/schema';
 import {
     emptyRepo,
+    globalsFile,
     listOrigins,
     loadRepo,
     rememberOrigin,
+    repoRelative,
     type StoredOrigin,
     toOrigin,
     watchOrigins,
+    writeActiveOrigin,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
-import { setActiveOrigin } from './active-origin.js';
+import { trackWrite } from '../runtime/write-drain.js';
+import { activeOrigin } from './active-origin.js';
 import {
     announceImport,
     isFollowing,
     announceOrigins,
-    openOriginRuntime,
     openSyncState,
     originReady,
 } from './origin-runtime.js';
 import { migrateOrigin } from '../repo/migrate-origin.js';
 import { addOrigin } from './add-origin.js';
 import { ensureOriginCopy } from './ensure-origin-copy.js';
+import { followOrigin } from './follow-origin.js';
 import { leaveActiveOrigin } from './leave-active-origin.js';
-import { forgetUnreadable, reportUnreadable } from '../notice/unreadable-files.js';
+import { forgetToldFiles } from '../notice/file-notice.js';
+import { reportUnreadable } from '../notice/unreadable-files.js';
 import type { OriginHandlerDeps } from './origin-handler-deps.js';
-import { originAccess } from './origin-access.js';
 import { listedWorkspaces } from '../workspace/listed-workspace.js';
 import { checkOrigin, removeOrigin, renameOrigin } from './origin-manage.js';
 import { storedOriginById } from './stored-origin-by-id.js';
@@ -49,6 +54,9 @@ import { storedOriginById } from './stored-origin-by-id.js';
  * answers, renames and forgets them, and switches between them by id.
  */
 export function registerOriginHandlers(ipc: HandlerIpc, deps: OriginHandlerDeps): () => void {
+    ipc.handle(CHANNELS.originActive, () =>
+        Promise.resolve(success<ActiveOrigin>({ id: activeOrigin()?.id ?? null })),
+    );
     ipc.handle(CHANNELS.originAdd, (_event, raw) => add(deps, raw));
     ipc.handle(CHANNELS.originCheck, (_event, raw) => checkOrigin(deps, raw));
     ipc.handle(CHANNELS.originEmpty, (_event, raw) => empty(deps, raw));
@@ -67,6 +75,7 @@ export function registerOriginHandlers(ipc: HandlerIpc, deps: OriginHandlerDeps)
 
     return () => {
         listed.dispose();
+        ipc.removeHandler(CHANNELS.originActive);
         ipc.removeHandler(CHANNELS.originAdd);
         ipc.removeHandler(CHANNELS.originCheck);
         ipc.removeHandler(CHANNELS.originEmpty);
@@ -117,7 +126,10 @@ async function add(deps: OriginHandlerDeps, raw: unknown): Promise<Result<Origin
     }
 }
 
-/** Emptying removes the workspaces of an origin and keeps the origin. Local can be emptied. */
+/**
+ * Emptying removes the workspaces and the global variables of an origin and keeps the origin.
+ * Local can be emptied.
+ */
 async function empty(deps: OriginHandlerDeps, raw: unknown): Promise<Result<object>> {
     const request = originEmptyRequestSchema.safeParse(raw);
 
@@ -134,16 +146,19 @@ async function empty(deps: OriginHandlerDeps, raw: unknown): Promise<Result<obje
 
         const origin = found.value;
 
+        const globals = repoRelative(origin.root, globalsFile(origin.root));
+
         await reshapeRepo(
             {
                 root: origin.root,
-                paths: ['mandor.yaml', 'workspaces'],
+                paths: ['mandor.yaml', globals, 'workspaces'],
                 change: { kind: 'empty-repo' },
             },
             () => emptyRepo(origin.root),
         );
+        deps.scriptVariables.clear({ origin: origin.id });
         // The window still shows what it read on opening; it reads again on its own.
-        announceImport(origin.root, [{ area: 'repo' }]);
+        announceImport(origin.root, [{ area: 'repo' }, { area: 'globals' }]);
 
         return success({});
     } catch (error) {
@@ -175,31 +190,45 @@ async function switchTo(deps: OriginHandlerDeps, raw: unknown): Promise<Result<O
         }
 
         await rememberOrigin(deps.userDataDir, origin);
-        // What a crash left half done is put right before the repo is read.
-        await originReady();
-        // An origin an older build saved is brought to the current format before it is read.
-        await migrateOrigin(origin.root);
+        const opened = await readOrigin(deps, origin.root);
 
-        const opened = await loadRepo(origin.root);
+        await keepForNextStart(deps, origin.id);
 
-        forgetUnreadable(deps.notices);
-        reportUnreadable(deps.notices, deps.logger, opened.warnings);
-
-        const workspaces = await listedWorkspaces(origin.root, opened.workspaces);
-
-        return success({ repo: opened.repo, workspaces });
+        return success(opened);
     } catch (error) {
         return failureOf(error);
     }
 }
 
+/** What the origin main now follows holds, for the window to open. */
+async function readOrigin(deps: OriginHandlerDeps, root: string): Promise<OpenedOrigin> {
+    // What a crash left half done is put right before the repo is read.
+    await originReady();
+    // An origin an older build saved is brought to the current format before it is read.
+    await migrateOrigin(root);
+
+    const opened = await loadRepo(root);
+
+    forgetToldFiles(deps.notices);
+    reportUnreadable(deps.notices, deps.logger, opened.warnings);
+
+    const workspaces = await listedWorkspaces(root, opened.workspaces);
+
+    return { repo: opened.repo, workspaces };
+}
+
 /** Leaves the origin the window worked in and follows this one instead. */
 async function follow(deps: OriginHandlerDeps, origin: StoredOrigin): Promise<void> {
     await leaveActiveOrigin();
-    setActiveOrigin(origin);
-    openOriginRuntime({ ...origin, userDataDir: deps.userDataDir }, deps.logger, {
-        name: origin.name,
-        kind: origin.kind,
-        access: () => originAccess(deps.userDataDir, origin),
+    followOrigin(deps.userDataDir, deps.logger, origin);
+}
+
+/**
+ * Written once a switch went well, and held against a quit that comes right after. A write that
+ * fails costs the next start only its place: the switch stands.
+ */
+function keepForNextStart(deps: OriginHandlerDeps, id: string): Promise<void> {
+    return trackWrite(writeActiveOrigin(deps.userDataDir, id)).catch((error: unknown) => {
+        deps.logger.log('warn', `the origin to reopen could not be kept: ${String(error)}`);
     });
 }

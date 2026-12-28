@@ -12,10 +12,12 @@ export const MAIN_USAGE = `Usage: mandor <command> [options]
 Commands:
   init [folder]   Start a repo in a folder, without the app
   run <address>   Run a collection, a folder or a request of Mandor Request
+  send <url>      Send a url or a curl command, without creating anything
+  curl <address>  Print a saved request as a curl command
   ls [address]    List the workspaces of this machine, with what each one holds
   import <path>   Import an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document
   export <address> Write a workspace, collection or folder as OpenAPI, AsyncAPI, Postman...
-  validate <file> Check a workspace file of Mandor against the format
+  validate <path> Check a workspace file of Mandor, or a folder, against the format
   schema [--out]  Print the JSON Schema of the workspace file, for an editor
   mcp             Serve the workspaces of this machine to an agent, over MCP
   tool [name]     Run a tool of "mandor mcp" from here, or list them
@@ -30,86 +32,6 @@ without Mandor, like a CI job, point it at a repo with --repo <dir>.
 Run "mandor <command> --help" for the options of a command.
 
 ${SKILL_HINT}`;
-
-/** What `mandor run --help` prints. */
-export const RUN_USAGE = `Usage: mandor run <address> [options]
-       mandor run --id <id> [options]
-
-Sends the requests under the address one after the other, in the order the app shows them,
-runs their scripts and tests, and exits with a code that says how it went. Only the
-collections of Mandor Request run.
-
-The address names a workspace, a collection, its folders and a request by the names the app
-shows, joined with "/": "Payments/Orders/Create order". A name keeps its own "/", as in
-"Payments/Orders/GET /orders/{id}". "mandor ls" prints every name and id.
-
-What to run:
-  --id <id>                Name the target by its id instead, as "mandor ls" prints it
-  --tags <list>            Run only the requests with one of these tags
-  --exclude-tags <list>    Leave out the requests with one of these tags
-  --bail                   Stop at the first request that does not pass
-  --strict                 Fail a request no test checked when it answers 400 or more, with
-                           errors of GraphQL, or with a GraphQL answer too large to check;
-                           and any request whose answer differs from its example, in
-                           body or Content-Type (default: only a failed test fails it).
-                           What differs is told with and without it
-  --no-scripts             Send the requests without running their scripts: no test runs
-                           (it cannot go with --strict)
-
-Values:
-  --env <name>             Resolve against this environment, by name or id
-                           (default: the default environment of the workspace)
-  --var <name=value>       Set a variable for the run, above every value the files give;
-                           a script that sets the same name wins over it
-
-Network:
-  --cacert <file>          Trust the authority in this PEM file, beside the bundled ones
-  --insecure               Send without verifying the certificate of the server
-
-Output:
-  --json                   Print the run as one JSON document on stdout, for a program,
-                           instead of the report for a person
-  --out <dir>              Write the reports for CI into this folder:
-                           mandor-results.json and mandor-junit.xml
-  --reporter <list>        Write only these of them: json, junit
-
-Where the collections are (default: the origins Mandor shows on this machine):
-  --origin <name>          Read only the origin with this name
-  --repo <dir>             Read the repo in this folder instead, as on a machine without
-                           Mandor, like a CI job
-
-  -h, --help               Show this help
-
---var, --cacert and --repo repeat; --tags, --exclude-tags and --reporter also take several
-names with commas. The report for a person is drawn live in a terminal, and plain in a pipe
-or a CI job; NO_COLOR turns its colors off.
-
-Examples:
-  mandor run "Payments/Orders"
-  mandor run Payments/Orders --env Staging --var token=$API_TOKEN
-  mandor run Payments --tags smoke --exclude-tags slow --bail
-  mandor run --id payments/orders/create --json
-  mandor run Payments/Orders --out reports --reporter junit
-
-Variables from the process:
-  A variable the environment or the globals declare can also come from the environment of the
-  process, as MANDOR_VAR_<NAME>: the name in capitals, every character that is not a letter or
-  a digit turned into "_" (api-key is MANDOR_VAR_API_KEY). --var wins over it.
-  A value marked secret stays in the app that keeps it: a run gets it only from --var or from
-  MANDOR_VAR_<NAME>. No script reads it, no report prints it, and it never goes where a script
-  moved a request. Without one, {{name}} is sent as written.
-
-Exit codes:
-  0    every request answered and every test passed; a request no test checked passes,
-       and the report counts it as not verified
-  1    a request or a test failed, or a file under the address could not be read; with
-       --strict, also a request no test checked that answered 400 or more, with errors
-       of GraphQL, or with a GraphQL answer too large to check for errors, and an answer
-       that differs from its example
-  2    the command is written wrong, or the address matches nothing, more than one thing, or
-       nothing a run sends
-  130  the run was cut with Ctrl+C, a SIGTERM or a closed terminal
-`;
 
 /** What `mandor ls --help` prints. */
 export const LIST_USAGE = `Usage: mandor ls [address] [options]
@@ -133,11 +55,16 @@ Examples:
 
 /** What `mandor import --help` prints. */
 export const IMPORT_USAGE = `Usage: mandor import <file or folder>... --workspace <name> [options]
+       mandor import <file or folder>... --new-workspace [name] [options]
 
 Imports a document into a workspace that is there, as importing a collection does in the app:
 OpenAPI, Postman, Insomnia, Bruno or HAR into a workspace of Mandor Request, and AsyncAPI into
 one of Mandor Realtime. The workspace says which app it belongs to. A folder is read whole.
-A workspace file of Mandor makes a workspace of its own: import it in its app.
+
+With --new-workspace the import makes a workspace of its own, as the app does: what the document
+says of its servers becomes environments, the requests start with {{baseUrl}} and the workspace
+carries the auth. The document says which app it is for. A workspace file of Mandor comes in only
+this way.
 
 Importing the same document again updates what it wrote before, and counts what it left as it
 was apart, as unchanged. What a person edited since stays as it is, and what the document no
@@ -145,6 +72,11 @@ longer carries stays unless --prune removes it.
 
 Options:
   --workspace <name>   The workspace to import into, by name or id, as "mandor ls" prints it
+  --new-workspace [name]
+                       Make a workspace for the document; without a name it takes the document's.
+                       Write it after the files, or with "="
+  --convert-scripts    Write in mandor. what the scripts name of Postman, Insomnia, Bruno,
+                       CryptoJS or Node, and say what is left to convert by hand
   --prune              Also remove what the document wrote before and no longer carries; what
                        a person edited since is never pruned
   --dry-run            Tell what the import would do, and write nothing
@@ -157,9 +89,11 @@ Options:
 In an origin of Mandor the import is saved as one change, and Mandor sends it with the rest
 when it syncs. In a folder handed with --repo nothing is committed: that is the job's to do.
 The value of a secret the document brings is left out; fill it in Mandor.
+Scripts of another app come in as they were unless --convert-scripts is given.
 
 Examples:
   mandor import openapi.yaml --workspace Payments
+  mandor import openapi.yaml --new-workspace Payments
   mandor import ./bruno-collection --workspace Payments --prune
   mandor import openapi.yaml --workspace Payments --repo . --dry-run --json
 
@@ -171,12 +105,16 @@ Exit codes:
 `;
 
 /** What `mandor validate --help` prints. */
-export const VALIDATE_USAGE = `Usage: mandor validate <file> [options]
+export const VALIDATE_USAGE = `Usage: mandor validate <file|folder> [options]
 
 Checks a workspace file of Mandor Request or Mandor Realtime against the format, the way the
 apps read it when they import it: what passes here imports. It prints each problem with the
-line and the column it is at. It reads only that file: it sends nothing to the network,
+line and the column it is at. It reads only what it is given: it sends nothing to the network,
 writes nothing and opens no origin or secret.
+
+Given a folder, it checks every *.mandor.yaml, *.mandor.yml and *.mandor.json file in it and,
+in one with a mandor.yaml, names the stored files the apps cannot read. A folder with neither is
+a mistake of the command.
 
 A key the format does not list is a warning: the apps leave it out and read the rest.
 
@@ -187,12 +125,15 @@ Options:
 
 --json prints { reportVersion, valid, formatVersion, app, problems }. Each problem has a
 severity ("error" or "warning"), its path (the keys down to the field, joined with "."; empty
-for the file itself), a message, and its line and column, from 1.
+for the file itself), a message, and its line and column, from 1. For a folder it prints
+{ reportVersion, valid, files, unreadable }: each file with its report, and each stored file that
+cannot be read with its reason.
 
 Examples:
   mandor validate shop.mandor.yaml
   mandor validate shop.mandor.yaml --strict
   mandor validate shop.mandor.yaml --json
+  mandor validate .
 
 Exit codes:
   0    the file meets the format; a warning is told and does not fail it

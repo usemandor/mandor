@@ -1,6 +1,7 @@
 import type { InteropDocument } from '../ir/interop-document.js';
 import type { ImportResource } from '../resource/import-resource.js';
 import { withDocumentNotes } from '../resource/with-document-notes.js';
+import { maskNumbers } from './exact-numbers.js';
 import type { InteropFile, InteropRead } from './interop-format.js';
 import { soleFileOf } from './sole-file.js';
 
@@ -20,7 +21,10 @@ export async function readSoleDocument(
     files: readonly InteropFile[],
     steps: ReadSteps,
 ): Promise<InteropRead> {
-    const document = await steps.parse(soleFileOf(files).text);
+    const { text } = soleFileOf(files);
+    // A number with more digits than a double keeps crosses the parser as one that stands for it.
+    const mask = maskNumbers(text);
+    const document = mask.restore(await steps.parse(mask.text));
 
     return {
         name: document.name,

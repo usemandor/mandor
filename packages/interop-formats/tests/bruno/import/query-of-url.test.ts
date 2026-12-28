@@ -74,7 +74,7 @@ describe('queryOfUrl', () => {
     it('keeps the escapes as written and a name with no value', () => {
         expect(queryOfUrl('u?q=a%20b&flag&&x=%E0%A4%A', []).rows).toEqual([
             rowOf('q', 'a%20b'),
-            rowOf('flag'),
+            { ...rowOf('flag'), bare: true },
             rowOf('x', '%E0%A4%A'),
         ]);
     });

@@ -101,7 +101,8 @@ export async function exportCollection(
     name: string,
     exportsDir: string,
 ): Promise<string> {
-    const collection = page.getByRole('treeitem', { level: 1 }).first();
+    const collections = page.locator('[data-part="collection-tree"]');
+    const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
     await page.getByRole('menuitem', { name: 'Export…' }).click();

@@ -10,7 +10,7 @@ const CURRENT: SendableOf<'request'> = {
     ...BLANK,
     description: 'What this is for',
     method: 'DELETE',
-    url: 'http://old/{id}',
+    url: 'http://old/:id',
     pathParams: [{ key: 'id', value: '7', enabled: true }],
     bodySchema: '{"type":"object"}',
     examples: [{ name: 'ok', status: '200', contentType: 'application/json', body: '{}' }],
@@ -72,5 +72,16 @@ describe('filling a request from a pasted curl', () => {
 
     it('makes a request the schema accepts', () => {
         expect(requestItemSchema.safeParse(applyCurl(CURRENT, PARSED)).success).toBe(true);
+    });
+});
+
+describe('the path parameters of a pasted curl', () => {
+    it('gives each name of its url a row of its own', () => {
+        const pasted = { ...PARSED, url: 'http://api.test/users/:id/:kind/{x}' };
+
+        expect(applyCurl(BLANK, pasted).pathParams).toEqual([
+            { enabled: true, key: 'id', value: '' },
+            { enabled: true, key: 'kind', value: '' },
+        ]);
     });
 });

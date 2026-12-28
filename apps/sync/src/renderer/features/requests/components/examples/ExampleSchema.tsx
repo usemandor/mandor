@@ -16,9 +16,14 @@ import {
 import { fireAndForget } from '@mandor/shell';
 import { useMemo, useRef } from 'react';
 
-import { violationsAgainst, type ExampleComparison } from '../../lib/compare/compare-example.js';
+import {
+    uncheckedOf,
+    violationsAgainst,
+    type ExampleComparison,
+} from '../../lib/compare/compare-example.js';
 import { textOfResponse } from '../../lib/example-of.js';
 import { SchemaNote } from '../../../../response/SchemaNote.js';
+import { useUncheckedNote } from '../../../../response/hooks/useUncheckedNote.js';
 
 export type ExampleSchemaTab = {
     /** Why the text of the schema cannot be read, when it cannot. */
@@ -69,6 +74,7 @@ export function ExampleSchema({
         () => withSchemaWords(OPTIONS, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
+    const unchecked = useUncheckedNote(uncheckedOf(comparison, text));
 
     if (text === undefined) {
         return (
@@ -92,8 +98,6 @@ export function ExampleSchema({
         labels('exampleSchemaReceived', { status: String(comparison?.received.status ?? '') }),
         violationsAgainst(comparison, text),
     );
-
-    const unchecked = comparison?.unread ? labels('exampleBodyUnchecked') : undefined;
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-schema">

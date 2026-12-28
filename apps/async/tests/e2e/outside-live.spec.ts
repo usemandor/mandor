@@ -136,7 +136,7 @@ test('a doc, a workspace and an origin made outside are offered by the window', 
     await createDoc(place.root, place.workspaceId, { name, title: 'guia-agente' });
     await writeDoc(place.root, place.workspaceId, name, '# Primera version');
 
-    const option = page.getByRole('option', { name: 'guia-agente' });
+    const option = page.getByRole('treeitem', { name: 'guia-agente' });
 
     await expect(option).toBeVisible();
     await option.click();

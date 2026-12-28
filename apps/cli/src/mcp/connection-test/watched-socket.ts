@@ -1,7 +1,9 @@
 import { answerRedactor } from '@mandor/runner';
+import { judgeableFrame } from '@mandor/schema';
 import { type ActivityRecord, ConnectionManager } from '@mandor/transport-async';
 
 import { type FrameView, frameView } from './frame-view.js';
+import type { ArrivedFrame } from './received-contracts.js';
 import { type Full, fullOf } from './stop-rule.js';
 
 /** How a server closed, as it said it. */
@@ -16,6 +18,8 @@ type Dial = Parameters<ConnectionManager['open']>[0];
 export type WatchedSocket = {
     manager: ConnectionManager;
     frames: readonly FrameView[];
+    /** The frames a schema can judge, as they arrived. */
+    arrived: readonly ArrivedFrame[];
     closed: () => boolean;
     closure: () => Closure | undefined;
     full: () => Full | undefined;
@@ -38,6 +42,7 @@ export function watchedSocket(
     heard: (connectionId: string, records: readonly ActivityRecord[]) => void,
 ): WatchedSocket {
     const frames: FrameView[] = [];
+    const arrived: ArrivedFrame[] = [];
     let bytes = 0;
     let dialed = false;
     let closed = false;
@@ -71,6 +76,12 @@ export function watchedSocket(
         }
 
         const frame = frameView(record, startedAt, answerRedactor());
+
+        if (judgeableFrame(record)) {
+            const { direction, data, event } = record;
+
+            arrived.push({ at: frames.length, direction, data, event });
+        }
 
         frames.push(frame);
         bytes += Buffer.byteLength(frame.data);
@@ -142,6 +153,7 @@ export function watchedSocket(
     return {
         manager,
         frames,
+        arrived,
         closed: () => closed,
         closure: () => closure,
         full,

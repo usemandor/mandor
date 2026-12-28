@@ -2,7 +2,7 @@ import { CollectionSidebar, collectionStore, itemLeaf } from '@mandor/collection
 import { success } from '@mandor/ipc';
 import { MESSAGE_ITEM_KIND, SOCKETIO_MESSAGE_ITEM_KIND, type CollectionNode } from '@mandor/schema';
 import { selectGroupOfTab, shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -12,7 +12,7 @@ import {
 import { MessageItemKinds } from '../../../../src/renderer/features/messages/index.js';
 import { AppProviders } from '../../support/app-providers.js';
 
-function message(path: string, name: string): CollectionNode {
+function message(path: string, name: string): Extract<CollectionNode, { kind: 'item' }> {
     return { kind: 'item', itemKind: MESSAGE_ITEM_KIND, name, path, tags: [] };
 }
 
@@ -63,6 +63,36 @@ describe('the message leaf in the collection', () => {
         expect(itemLeaf(kind)?.newLabel).toBe(newLabel);
         expect(container.firstChild).toHaveAttribute('data-transport', transport);
     });
+
+    it.each([
+        [MESSAGE_ITEM_KIND, 'websocket', 'WebSocket'],
+        [SOCKETIO_MESSAGE_ITEM_KIND, 'socketio', 'Socket.IO'],
+    ])(
+        'wears on a %s the server sends the mark of what comes in',
+        async (kind, transport, name) => {
+            const nodes: CollectionNode[] = [
+                { ...message('enviado', 'Enviado'), direction: 'incoming', itemKind: kind },
+                { ...message('crear', 'Crear'), itemKind: kind },
+            ];
+
+            vi.spyOn(window.mandor.collections, 'tree').mockResolvedValue(success(nodes));
+            collectionStore.getState().setNodes(nodes);
+            render(<CollectionSidebar />, { wrapper: AppProviders });
+
+            const comes = await screen.findByRole('treeitem', { name: /Enviado/u });
+            const goes = screen.getByRole('treeitem', { name: 'Crear' });
+
+            expect(
+                within(comes).getByRole('img', { name: `Sent by the server over ${name}` }),
+            ).toHaveClass('text-text-iris');
+            expect(comes.querySelector('[data-part="message-glyph"]')).toBeNull();
+            expect(goes.querySelector('[data-part="message-glyph"]')).toHaveAttribute(
+                'data-transport',
+                transport,
+            );
+            expect(within(goes).queryByRole('img')).toBeNull();
+        },
+    );
 
     it('opens a tab of the item when the row is picked', async () => {
         render(<CollectionSidebar />, { wrapper: AppProviders });

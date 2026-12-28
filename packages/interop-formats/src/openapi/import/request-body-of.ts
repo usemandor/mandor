@@ -1,4 +1,9 @@
-import { type BodyMapping, degradation, type InteropRequestBody } from '@mandor/interop-core';
+import {
+    type BodyMapping,
+    degradation,
+    ExactNumber,
+    type InteropRequestBody,
+} from '@mandor/interop-core';
 import type { RequestBody, RequestFormField, RequestLine } from '@mandor/schema';
 
 import { propertiesOf, propertyNames } from '../document/followed.js';
@@ -63,8 +68,11 @@ function rowsOf({ value, schema }: InteropRequestBody): RequestLine[] {
     const on = Object.entries(sent).flatMap(([key, held]) =>
         itemsOf(held).map((item) => ({ key, value: exampleText(item), enabled: true })),
     );
-    const off = propertyNames(jsonRecordOf(schema))
-        .filter((key) => !Object.hasOwn(sent, key))
+    const record = jsonRecordOf(schema);
+    const property = propertiesOf(record);
+    // What only the server writes is nothing to send, not even off.
+    const off = propertyNames(record)
+        .filter((key) => !Object.hasOwn(sent, key) && property(key)['readOnly'] !== true)
         .map((key) => ({ key, value: '', enabled: false }));
 
     return [...on, ...off];
@@ -72,10 +80,14 @@ function rowsOf({ value, schema }: InteropRequestBody): RequestLine[] {
 
 /** A list of plain values is a name sent once for each; anything else is one value. */
 function itemsOf(value: unknown): unknown[] {
-    const isList =
-        Array.isArray(value) && value.length > 0 && value.every((item) => typeof item !== 'object');
+    const isList = Array.isArray(value) && value.length > 0 && value.every(isPlain);
 
     return isList ? value : [value];
+}
+
+/** A text, a number or a yes: a long number too, which is held apart from its digits. */
+function isPlain(value: unknown): boolean {
+    return typeof value !== 'object' || value instanceof ExactNumber;
 }
 
 /** How a row of a form reads its kind from the `format` its schema gives the property. */
@@ -86,10 +98,14 @@ const ROW_KINDS = new Map<unknown, (row: RequestLine) => RequestFormField>([
 function formRowsOf(body: InteropRequestBody): RequestFormField[] {
     const property = propertiesOf(jsonRecordOf(body.schema));
 
+    const types = new Map(Object.entries(body.partTypes ?? {}));
+
     return rowsOf(body).map((row) => {
         const { format } = property(row.key);
+        const contentType = types.get(row.key);
+        const field = (ROW_KINDS.get(format) ?? textRow)(row);
 
-        return (ROW_KINDS.get(format) ?? textRow)(row);
+        return contentType === undefined ? field : { ...field, contentType };
     });
 }
 

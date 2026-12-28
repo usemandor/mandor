@@ -124,6 +124,44 @@ description: Let an AI agent send requests, run collections and test live connec
 }</code></pre>
 </figure>
 
+<h3 id="send-curl">Send a curl without saving it</h3>
+<p>
+    <code>curl</code> takes the place of <code>id</code>: a url or a curl command, sent without
+    saving anything, with the variables of a <code>workspace</code> if one is named. It never names
+    a file, and a secret goes only to a destination an environment names. To keep it, use
+    <code>create_request</code>.
+</p>
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"curl":"curl http://127.0.0.1:4010/health"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "method": "GET",
+  "status": 200,
+  "durationMs": 27,
+  "serverMs": 14,
+  "tests": [],
+  "logs": [],
+  "error": null,
+  "verified": false,
+  "failure": null,
+  "scriptsSkipped": false,
+  "passed": true,
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4010/health",
+    "headers": [["accept","*/*"],["user-agent","Mandor/1.0"]],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "headers": [["content-type","application/json"]],
+    "body": {"text":"{\"status\":\"ok\"}","bytes":15,"truncated":false}
+  },
+  "warnings": []
+}</code></pre>
+</figure>
+
 <h3 id="send-save">Keep the answer as an example</h3>
 <p>
     Send and save in one step. <code>savedExample</code> says whether it was kept and whether the
@@ -214,13 +252,28 @@ description: Let an AI agent send requests, run collections and test live connec
                 <td><code>failure</code></td>
                 <td>
                     <code>error</code>, <code>tests</code>, <code>status</code>,
-                    <code>graphql-errors</code>, <code>graphql-unread</code>,
-                    <code>contract</code> or <code>null</code>.
+                    <code>graphql-errors</code>, <code>graphql-unread</code>, <code>contract</code>,
+                    <code>contract-unchecked</code>, <code>contract-undocumented</code>,
+                    <code>contract-sent-body</code> or <code>null</code>.
                 </td>
             </tr>
             <tr>
                 <td><code>status</code>, <code>durationMs</code></td>
                 <td>Status of the answer and time, in milliseconds.</td>
+            </tr>
+            <tr>
+                <td><code>serverMs</code></td>
+                <td>
+                    The time of the exchange with the server alone; <code>durationMs</code> counts
+                    the scripts too.
+                </td>
+            </tr>
+            <tr>
+                <td><code>redirects</code></td>
+                <td>
+                    Only when it was redirected: each hop with <code>status</code>,
+                    <code>from</code>, <code>to</code> and the <code>method</code> it went on with.
+                </td>
             </tr>
             <tr>
                 <td><code>tests</code>, <code>logs</code></td>
@@ -244,8 +297,16 @@ description: Let an AI agent send requests, run collections and test live connec
                 <td><code>secretsWithheld</code></td>
                 <td>
                     Secrets that went as <code>{{name}}</code> instead of their value, because
-                    <code>variables</code> or a script moved the destination.
-                    <code>secretsHint</code> says what to do.
+                    <code>variables</code> or a script moved the destination, or because nothing
+                    gave them one. <code>secretsHint</code> says what to do.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undefinedVariables</code></td>
+                <td>
+                    What nothing defines and so went as written: a <code>{{name}}</code> of the URL,
+                    query, headers, body or auth, and a <code>:name</code> of the path with no
+                    value. Names only, and only when there is something to say.
                 </td>
             </tr>
             <tr>
@@ -256,7 +317,9 @@ description: Let an AI agent send requests, run collections and test live connec
                 <td><code>response</code></td>
                 <td>
                     Status text, headers and body, cut at 32 KB. A body that is not text or is too
-                    large says so in <code>omitted</code>.
+                    large says so in <code>omitted</code>. When the send failed after the status
+                    arrived, it holds what came, with <code>incomplete</code> set to
+                    <code>true</code>.
                 </td>
             </tr>
         </tbody>
@@ -443,7 +506,15 @@ description: Let an AI agent send requests, run collections and test live connec
     with nothing arriving), <code>condition</code> (<code>waitFor</code> met), <code>closed</code>,
     <code>timeout</code>, <code>cancelled</code>, <code>max-messages</code> (100 frames) or
     <code>max-bytes</code> (64 KB). <code>failure</code> is one of <code>error</code>,
-    <code>send</code>, <code>ack</code>, <code>tests</code>, <code>wait</code> or <code>null</code>.
+    <code>send</code>, <code>ack</code>, <code>tests</code>, <code>contract</code> (only with
+    <code>strict</code>), <code>wait</code> or <code>null</code>.
+</p>
+
+<p>
+    A frame that arrives is checked against the schema of the saved message that owns its event
+    (Socket.IO) or channel, as the activity of the app does, and carries <code>contract</code> with
+    the name of that message and the result. A message saved as incoming is asked before the rest.
+    With <code>strict</code>, something sent or received that differs fails the test.
 </p>
 
 <h2 id="verdict">Read the verdict</h2>

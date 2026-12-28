@@ -1,4 +1,5 @@
 import { parseWith } from '../format/parse-with.js';
+import type { BinaryEncoding } from './binary-encoding.js';
 import type { MessageItem } from './message-item.js';
 import { messageItemSchema } from './message-item-schema.js';
 import type { MessagePayloadType } from './message-payload-type.js';
@@ -9,6 +10,7 @@ export type CreateMessageItemInput = {
     payload?: string | undefined;
     description?: string | undefined;
     payloadType?: MessagePayloadType | undefined;
+    binaryEncoding?: BinaryEncoding | undefined;
     schema?: string | undefined;
 };
 

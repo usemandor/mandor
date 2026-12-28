@@ -42,7 +42,7 @@ export function OperationItemKind() {
                 </Card>
             </ItemBody>
             <ItemMark>
-                <GraphqlGlyph size="sm" />
+                <GraphqlGlyph size="md" />
             </ItemMark>
         </ItemKind>
     );

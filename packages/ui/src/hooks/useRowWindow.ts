@@ -6,8 +6,9 @@ import {
     type Rect,
     type Virtualizer,
 } from '@tanstack/react-virtual';
-import { useEffect, useRef } from 'react';
+import { use, useEffect, useRef } from 'react';
 
+import { ViewMemoryContext } from '../lib/view-memory-context.js';
 import { scaleTokenValues } from '../styles/token-scale-values.js';
 import { useRowHeight } from './useRowHeight.js';
 
@@ -70,9 +71,34 @@ function observeScroller(
     });
 }
 
-/** A row nothing laid out yet is worth what one never measured is. */
-function measuredOr(rowHeight: number): (element: Element) => number {
-    return (element) => element.getBoundingClientRect().height || rowHeight;
+/** The rows that stood taller or shorter than counted, by their key. */
+type Heights = Map<number | string, number>;
+
+/**
+ * How tall a drawn row stands, filed when it is not what was counted. A row nothing laid out yet
+ * is worth what it was filed as, or what one never measured is.
+ */
+function measuredInto(
+    heights: Heights | undefined,
+    keyOf: (index: number) => number | string,
+    rowHeight: number,
+): (element: Element) => number {
+    return (element) => {
+        const key = keyOf(Number(element.getAttribute('data-index')));
+        const { height } = element.getBoundingClientRect();
+
+        if (height === 0) {
+            return heights?.get(key) ?? rowHeight;
+        }
+
+        if (height === rowHeight) {
+            heights?.delete(key);
+        } else {
+            heights?.set(key, height);
+        }
+
+        return height;
+    };
 }
 
 /** The rows on screen, and the kept ones wherever they scrolled to. */
@@ -99,6 +125,9 @@ function rangeKeeping(kept: readonly number[]): (range: Range) => number[] {
  *
  * The row that holds the focus stays drawn when it scrolls out of sight. Taking it out of the
  * DOM would throw the focus to the page, and the next arrow would reach nothing.
+ *
+ * A view that is remembered keeps the heights measured: drawn again, the list counts them as
+ * they stood, so the place the reader left is still the same row.
  */
 export function useRowWindow({
     count,
@@ -113,12 +142,14 @@ export function useRowWindow({
     // under it: the rows counted at the old height are counted again.
     const lineHeight = useRowHeight();
     const rowHeight = givenHeight ?? lineHeight;
+    const memory = use(ViewMemoryContext);
+    const heights = memory?.read<Heights>(`row-heights:${String(rowHeight)}`, new Map());
     const virtualizer = useVirtualizer({
         count,
-        estimateSize: () => rowHeight,
+        estimateSize: (index) => heights?.get(keyOf(index)) ?? rowHeight,
         getItemKey: keyOf,
         getScrollElement: scroller,
-        measureElement: measuredOr(rowHeight),
+        measureElement: measuredInto(heights, keyOf, rowHeight),
         observeElementRect: observeScroller,
         overscan: OVERSCAN,
         anchorTo: followsEnd ? 'end' : 'start',

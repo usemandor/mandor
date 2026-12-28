@@ -8,6 +8,6 @@ import { success } from '../result/success.js';
 export function defaultCodegen(): CodegenArea {
     return {
         fromCurl: () => Promise.resolve(success({ kind: 'invalid', reason: 'noUrl' })),
-        snippet: () => Promise.resolve(success({ code: '', leftOutFile: null })),
+        snippet: () => Promise.resolve(success({ code: '', leftOutFile: null, leftOutAuth: null })),
     };
 }

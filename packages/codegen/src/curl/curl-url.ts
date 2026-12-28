@@ -11,8 +11,9 @@ const WRAPPING_QUOTES = /^["']|["']$/g;
 /** Who the URL itself names, before the host. */
 export type UrlUser = { username: string; password: string };
 
-function row(key: string, value: string): RequestLine {
-    return { key: key.trim(), value, enabled: true };
+/** A row of the query; `bare` is a name the command wrote with no `=`. */
+function row(key: string, value: string, bare: boolean): RequestLine {
+    return { key: key.trim(), value, enabled: true, ...(bare ? { bare } : {}) };
 }
 
 /** An address has no line breaks and no backslashes: what a shell or a page left there goes. */
@@ -64,8 +65,18 @@ export function writtenRows(query: string): RequestLine[] {
         .map((pair) => {
             const [name = '', ...value] = pair.split('=');
 
-            return row(name, value.join('='));
+            return row(name, value.join('='), value.length === 0);
         });
+}
+
+/** The URL curl was given, clean and without its fragment, cut where its query starts. */
+function cutUrl(raw: string): { written: string; params: string } {
+    const [withoutFragment = ''] = plainAddress(raw).split('#', 1);
+    const mark = withoutFragment.indexOf('?');
+
+    return mark < 0
+        ? { written: withoutFragment, params: '' }
+        : { written: withoutFragment.slice(0, mark), params: withoutFragment.slice(mark + 1) };
 }
 
 /**
@@ -74,10 +85,7 @@ export function writtenRows(query: string): RequestLine[] {
  * own. The fragment is never sent, so it goes.
  */
 export function curlUrl(raw: string): { url: string; query: RequestLine[]; user?: UrlUser } {
-    const [withoutFragment = ''] = plainAddress(raw).split('#', 1);
-    const mark = withoutFragment.indexOf('?');
-    const written = mark < 0 ? withoutFragment : withoutFragment.slice(0, mark);
-    const params = mark < 0 ? '' : withoutFragment.slice(mark + 1);
+    const { written, params } = cutUrl(raw);
     const { address, user } = splitUser(written);
     const complete = HAS_SCHEME.test(address) || address.startsWith('{{');
 
@@ -97,12 +105,16 @@ function urlQueryRow(option: string): RequestLine {
     const [name = '', ...rest] = option.slice(asWritten ? 1 : 0).split('=');
     const value = rest.join('=');
 
-    return row(name, asWritten ? value : literalQueryText(value));
+    return row(name, asWritten ? value : literalQueryText(value), rest.length === 0);
+}
+
+function urlQueryValues(args: readonly CurlArg[]): string[] {
+    return args.flatMap((arg) =>
+        arg.name === 'url-query' && arg.value !== null ? [arg.value] : [],
+    );
 }
 
 /** The params the command adds to its URL one by one with `--url-query`. */
 export function urlQueryRows(args: readonly CurlArg[]): RequestLine[] {
-    return args.flatMap((arg) =>
-        arg.name === 'url-query' && arg.value !== null ? [urlQueryRow(arg.value)] : [],
-    );
+    return urlQueryValues(args).map(urlQueryRow);
 }

@@ -2,6 +2,7 @@ import { GitError, OriginForeignError } from '@mandor/git';
 import { failure, type Err, type ErrorCode } from '@mandor/ipc';
 import { failureOfRun } from '@mandor/runner';
 import {
+    FolderIntoItselfError,
     NameTakenError,
     RootItemError,
     SavedGraphqlSchemaMissingError,
@@ -32,6 +33,7 @@ const CODE_OF_CLASS: readonly CodedBy[] = [
     { error: NameTakenError, code: 'name-taken' },
     // A move the shape of the collection refuses came from the renderer: the request was bad.
     { error: RootItemError, code: 'bad-request' },
+    { error: FolderIntoItselfError, code: 'bad-request' },
     // The schema asked for is not in the workspace any more: nothing was read or written.
     { error: SavedGraphqlSchemaMissingError, code: 'graphql-schema-missing' },
     // The SDL on disk weighs more than main reads: it was refused by its size, never loaded.

@@ -32,6 +32,7 @@ describe('the bridge a preload exposes', () => {
             [
                 'app',
                 'auth',
+                'changes',
                 'collections',
                 'conflict',
                 'notice',
@@ -46,6 +47,7 @@ describe('the bridge a preload exposes', () => {
                 'menu',
                 'network',
                 'origin',
+                'pins',
             ]
                 .concat(['repo', 'savedGraphqlSchemas', 'scripts', 'secret', 'session'])
                 .concat(['window', 'workspace'])

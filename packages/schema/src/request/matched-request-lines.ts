@@ -2,6 +2,8 @@ import type { RequestLine } from './request-line.js';
 
 /** A pair as somebody wrote it, in a url or in a text: what it says, and nothing the row carries. */
 export type SpelledLine = {
+    /** Whether the pair was written with no `=`. Absent leaves the row as it was. */
+    bare?: boolean | undefined;
     /** Absent leaves the description of the row as it was; empty takes it away. */
     description?: string | undefined;
     /** Absent leaves the switch of the row as it was. */
@@ -131,6 +133,11 @@ function descriptionOf(written: string | undefined, kept: string | undefined): s
     return written === '' ? undefined : written;
 }
 
+/** Whether the pair has no `=`: only with no value, as the text says or as the row had it. */
+function bareOf(spelled: SpelledLine, row?: RequestLine): boolean {
+    return spelled.value === '' && (spelled.bare ?? row?.bare === true);
+}
+
 function freshLine(spelled: SpelledLine): RequestLine {
     const description = descriptionOf(spelled.description, undefined);
 
@@ -138,6 +145,7 @@ function freshLine(spelled: SpelledLine): RequestLine {
         enabled: spelled.enabled ?? true,
         key: spelled.key,
         value: spelled.value,
+        ...(bareOf(spelled) ? { bare: true } : {}),
         ...(description === undefined ? {} : { description }),
     };
 }
@@ -145,6 +153,18 @@ function freshLine(spelled: SpelledLine): RequestLine {
 /** Whether a document gave the row more than its pair: the shape of its value, or that it is asked for. */
 function hasContract(row: RequestLine): boolean {
     return row.schema !== undefined || row.required !== undefined;
+}
+
+type Written = Pick<RequestLine, 'description' | 'enabled' | 'key' | 'value'> & { bare: boolean };
+
+function saysTheSame(written: Written, row: RequestLine): boolean {
+    return (
+        written.key === row.key &&
+        written.value === row.value &&
+        written.enabled === row.enabled &&
+        written.description === row.description &&
+        written.bare === (row.bare === true)
+    );
 }
 
 /**
@@ -157,24 +177,25 @@ function leavesContract(spelled: SpelledLine, row: RequestLine): boolean {
 
 /** The row with what was written on it, or the row itself when the writing changes nothing. */
 function writtenLine<T extends RequestLine>(spelled: SpelledLine, row: T): T {
-    const enabled = spelled.enabled ?? row.enabled;
-    const description = descriptionOf(spelled.description, row.description);
+    const written = {
+        bare: bareOf(spelled, row),
+        description: descriptionOf(spelled.description, row.description),
+        enabled: spelled.enabled ?? row.enabled,
+        key: spelled.key,
+        value: spelled.value,
+    };
 
-    if (
-        spelled.key === row.key &&
-        spelled.value === row.value &&
-        enabled === row.enabled &&
-        description === row.description
-    ) {
+    if (saysTheSame(written, row)) {
         return row;
     }
 
     return {
         ...row,
-        enabled,
-        key: spelled.key,
-        value: spelled.value,
-        ...(description === row.description ? {} : { description }),
+        enabled: written.enabled,
+        key: written.key,
+        value: written.value,
+        ...(written.bare === (row.bare === true) ? {} : { bare: written.bare || undefined }),
+        ...(written.description === row.description ? {} : { description: written.description }),
         ...(leavesContract(spelled, row) ? { required: undefined, schema: undefined } : {}),
     };
 }

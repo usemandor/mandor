@@ -4,6 +4,7 @@ import type { Environment } from '@mandor/schema';
 import { Button, DialogNavItem, DialogNavList, IconButton } from '@mandor/ui';
 
 import { GLOBALS_ROW } from '../../lib/globals-row.js';
+import { EnvironmentConflict } from './EnvironmentConflict.js';
 
 type EnvironmentListProps = {
     /** The environment that rules the workspace when nobody chose one. */
@@ -12,8 +13,10 @@ type EnvironmentListProps = {
     onCreate: () => void;
     onMakeDefault: (environmentId: string) => void;
     onRemove: (environmentId: string) => void;
+    onResolve: (conflictId: string) => void;
     onSelect: (environmentId: string) => void;
     selectedId: string | null;
+    workspaceId: string;
 };
 
 /**
@@ -27,8 +30,10 @@ export function EnvironmentList({
     onCreate,
     onMakeDefault,
     onRemove,
+    onResolve,
     onSelect,
     selectedId,
+    workspaceId,
 }: EnvironmentListProps) {
     const messages = useMessages('environment');
 
@@ -44,7 +49,9 @@ export function EnvironmentList({
                             onSelect(GLOBALS_ROW);
                         }}
                         selected={selectedId === GLOBALS_ROW}
-                    />
+                    >
+                        <EnvironmentConflict entity={{ area: 'globals' }} onResolve={onResolve} />
+                    </DialogNavItem>
                 </DialogNavList>
             </div>
             <DialogNavList label={messages('list')}>
@@ -62,6 +69,10 @@ export function EnvironmentList({
                         }}
                         selected={environment.id === selectedId}
                     >
+                        <EnvironmentConflict
+                            entity={{ area: 'environment', workspaceId, id: environment.id }}
+                            onResolve={onResolve}
+                        />
                         <IconButton
                             className="opacity-0 transition-opacity duration-fast group-focus-within:opacity-100 group-hover:opacity-100"
                             icon={environment.id === defaultId ? 'pinned' : 'pin'}

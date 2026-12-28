@@ -76,4 +76,30 @@ describe('the answer of request:send', () => {
 
         expect(requestSendResultSchema.parse(answer)).toEqual(answer);
     });
+
+    it('brings what arrived of a response beside the failure, and nothing unknown', () => {
+        const response = {
+            status: 200,
+            statusText: 'OK',
+            httpVersion: '1.1',
+            headers: [],
+            body: null,
+            sizes: { transferredBytes: 0, bodyBytes: 0, decoded: true },
+            timings: {
+                dnsMs: 0,
+                connectMs: 0,
+                tlsMs: 0,
+                firstByteMs: 1,
+                totalMs: 2,
+                viaProxy: false,
+            },
+            redirects: [],
+            cookies: [],
+            incomplete: true,
+        };
+        const answer = { ok: false, error: { code: 'request-closed', message: 'cut' }, response };
+
+        expect(requestSendResultSchema.parse(answer)).toEqual(answer);
+        expect(requestSendResultSchema.safeParse({ ...answer, more: 1 }).success).toBe(false);
+    });
 });

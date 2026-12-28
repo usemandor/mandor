@@ -1,5 +1,7 @@
 import { Popover as PopoverPrimitive } from 'radix-ui';
 
+import { revealOption } from './reveal-option.js';
+
 export type SuggestOption = {
     /** What the field may show of the variable beyond its name: never the value of a secret. */
     hint?: string | undefined;
@@ -56,6 +58,7 @@ export function SuggestList({
                                 data-active={active ? 'true' : undefined}
                                 data-part="suggest-option"
                                 key={option.name}
+                                ref={active ? revealOption : undefined}
                                 onClick={() => {
                                     onPick(option.name);
                                 }}

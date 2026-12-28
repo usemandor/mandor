@@ -6,7 +6,16 @@ import { selectConflictFor, selectConflicts } from '../src/index.js';
 import { createShellStore } from '../src/shell-store.js';
 
 function clash(id: string, entity: ConflictSummary['entity']): ConflictSummary {
-    return { at: '2026-10-07T10:00:00.000Z', entity, id, name: id, sections: [], source: 'merge' };
+    return {
+        at: '2026-10-07T10:00:00.000Z',
+        entity,
+        id,
+        name: id,
+        open: 1,
+        place: {},
+        sections: [],
+        source: 'merge',
+    };
 }
 
 const DOC = clash('aaaaaaaaaaaaaaaa', { area: 'doc', name: 'guia.md', workspaceId: 'payments' });
@@ -32,6 +41,14 @@ describe('the clashes the window knows about (conflicts.slice)', () => {
         given.pop();
 
         expect(selectConflicts(store.getState())).toEqual([DOC, ITEM]);
+    });
+
+    it('keeps the file somebody asked the page to show', () => {
+        const store = createShellStore(createFakeBridge());
+
+        store.getState().showConflict(ITEM.id);
+
+        expect(store.getState().shownConflict).toBe(ITEM.id);
     });
 
     it('finds the clash an entity is part of', () => {

@@ -17,11 +17,15 @@ type ConnectionFaultRowProps = {
 export function ConnectionFaultRow({ entry }: ConnectionFaultRowProps) {
     const errorMessages = useMessages('errors');
     const { hint } = useEntryWords(entry);
+    const words = errorMessages(entry.detail.code);
+    // What the server said goes first: the row cuts its end, and that part is the particular one.
+    const said = entry.detail.answer?.split('\n', 1)[0];
+    const line = said === undefined ? words : `${said} · ${words}`;
 
     return (
         <ActivityLine at={entry.at} part="activity-fault-row">
             <EntryMark entry={entry} label={hint} />
-            <ActivityDetailText ink="note">{errorMessages(entry.detail.code)}</ActivityDetailText>
+            <ActivityDetailText ink="note">{line}</ActivityDetailText>
         </ActivityLine>
     );
 }

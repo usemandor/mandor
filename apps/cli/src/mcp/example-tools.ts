@@ -7,6 +7,7 @@ import {
 } from '@mandor/schema';
 import type { McpServer } from '@modelcontextprotocol/server';
 
+import { withoutAgentFiles } from './agent-files.js';
 import {
     assertOwnOverride,
     deletedExample,
@@ -50,11 +51,13 @@ export async function editExamples(
 
         name = left.name;
 
+        const written = sendableItemBody({ ...read, examples: left.examples });
+
         return {
             ...item,
             kind,
             body: {
-                ...sendableItemBody({ ...read, examples: left.examples }),
+                ...withoutAgentFiles(written, item.body),
                 // An old file kept a schema per status here; its examples were read carrying them.
                 ...(Object.hasOwn(item.body, 'responseSchemas') && { responseSchemas: undefined }),
             },

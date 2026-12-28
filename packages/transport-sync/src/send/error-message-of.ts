@@ -1,7 +1,11 @@
+/** Advice Node appends about its own flags, which nobody can follow from here. */
+const NODE_ADVICE =
+    /; if the root CA is installed locally, try running Node\.js with --use-system-ca/u;
+
 /** The words an error carries, trimmed; a value that is not an error or a text carries none. */
 function wordsOf(value: unknown): string {
     if (value instanceof Error) {
-        return value.message.trim();
+        return value.message.replace(NODE_ADVICE, '').trim();
     }
 
     return typeof value === 'string' ? value.trim() : '';

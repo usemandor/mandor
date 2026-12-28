@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { detailLossesOf } from '../../src/workspace/unkept-details.js';
 import { holdsUnsaidHeader } from '../../src/workspace/unkept-headers.js';
 import { partsSchema } from '../../src/workspace/unkept-rows.js';
 
@@ -31,5 +32,21 @@ describe('the headers a document has no parameter for', () => {
         ['json', 'X-Trace', '1'],
     ])('keep on a %s body %s: %s', (type, key, value) => {
         expect(held(type, key, value)).toBe(false);
+    });
+});
+
+describe('a header and the on and off of the rows', () => {
+    const lost = { rowsOnOff: 'rowsOnWhenRequired' } as const;
+    const enabledRow = (key: string) => ({ headers: [{ key, value: 'a/b', enabled: true }] });
+
+    it.each(['Content-Type', 'Accept', 'authorization'])(
+        'leaves the %s header to its own note',
+        (key) => {
+            expect(detailLossesOf(enabledRow(key), lost)).toEqual([]);
+        },
+    );
+
+    it('tells it of a header written as a parameter', () => {
+        expect(detailLossesOf(enabledRow('constructor'), lost)).toEqual(['rowsOnWhenRequired']);
     });
 });

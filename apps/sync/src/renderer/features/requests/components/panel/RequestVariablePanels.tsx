@@ -1,4 +1,3 @@
-import { useMessages } from '@mandor/i18n';
 import type { Environment, SendableBase, SendableItem, Variable } from '@mandor/schema';
 import { TabsPanel } from '@mandor/ui';
 import type { ReactNode } from 'react';
@@ -6,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { HeaderAutoSection } from '../../lib/header-auto-row.js';
 import { RequestAuth } from '../auth/RequestAuth.js';
 import { RequestHeaders } from '../headers/RequestHeaders.js';
-import { RequestPairs } from '../pairs/RequestPairs.js';
+import { RequestParams } from '../pairs/RequestParams.js';
 import { RequestSectionBody } from './RequestSectionBody.js';
 
 type RequestVariablePanelsProps = {
@@ -22,7 +21,7 @@ type RequestVariablePanelsProps = {
 };
 
 /**
- * The panels whose fields speak variables, query, path, headers and auth: each reads its
+ * The panels whose fields speak variables, params, headers and auth: each reads its
  * names against the environment in force and hands the ones nobody declared to the same place,
  * so the popover of a name offers the declaration the same way wherever the name stands.
  */
@@ -34,33 +33,15 @@ export function RequestVariablePanels({
     request,
     resource,
 }: RequestVariablePanelsProps): ReactNode {
-    const labels = useMessages('requests');
-
     return (
         <>
             <TabsPanel value="params">
                 <RequestSectionBody>
-                    <RequestPairs
+                    <RequestParams
                         environment={environment}
-                        lines={request.query}
-                        onChange={(query) => {
-                            onChange({ query });
-                        }}
+                        onChange={onChange}
                         onVariablesChange={onVariablesChange}
-                        title={labels('params')}
-                    />
-                </RequestSectionBody>
-            </TabsPanel>
-            <TabsPanel value="path">
-                <RequestSectionBody>
-                    <RequestPairs
-                        environment={environment}
-                        lines={request.pathParams}
-                        onChange={(pathParams) => {
-                            onChange({ pathParams });
-                        }}
-                        onVariablesChange={onVariablesChange}
-                        title={labels('path')}
+                        request={request}
                     />
                 </RequestSectionBody>
             </TabsPanel>

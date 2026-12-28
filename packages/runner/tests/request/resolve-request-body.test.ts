@@ -17,7 +17,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function place(secret: string | null = null) {
@@ -40,8 +40,9 @@ describe('resolving the body and the settings of a request', () => {
                 body: {
                     type: 'form',
                     fields: [
-                        { ...line('n', '{{page}}'), kind: 'text' },
+                        { ...line('n', '{{page}}'), kind: 'text', contentType: 'v{{page}}/json' },
                         { ...line('f', 'a/{{page}}.bin'), kind: 'file' },
+                        { ...line('c', ''), kind: 'file', local: { id: 'f1' } },
                     ],
                 },
             }),
@@ -54,8 +55,9 @@ describe('resolving the body and the settings of a request', () => {
                 body: {
                     type: 'form',
                     fields: [
-                        { key: 'n', value: '2', kind: 'text' },
+                        { key: 'n', value: '2', kind: 'text', contentType: 'v2/json' },
                         { key: 'f', value: 'a/2.bin', kind: 'file' },
+                        { key: 'c', value: '', kind: 'file', local: { id: 'f1' } },
                     ],
                 },
             },

@@ -1,10 +1,14 @@
-import type { Instruction } from '@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item';
 import { describe, expect, it } from 'vitest';
 
-import { spotOfInstruction } from '../src/lib/collection-instruction.js';
+import { spotOfDrop } from '@mandor/shell';
+
+import { spotHoldsShape } from '../src/lib/collection-spot.js';
 import { nodeAt } from '../src/lib/node-at.js';
 
 import { TWO_FOLDERS } from './support/two-folders.js';
+
+/** The instruction of the drag library, as the tree reads it. */
+type Instruction = Parameters<typeof spotOfDrop>[1];
 
 const INDENT = 12;
 
@@ -20,7 +24,10 @@ function drop(dragged: string | string[], target: string, instruction: Instructi
     const carried = from.filter((node) => node !== null);
 
     return carried.length === from.length && onto
-        ? spotOfInstruction(TWO_FOLDERS, carried, onto, instruction)
+        ? spotOfDrop(
+              { nodes: TWO_FOLDERS, dragged: carried, target: onto, allows: spotHoldsShape },
+              instruction,
+          )
         : undefined;
 }
 

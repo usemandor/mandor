@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
@@ -44,7 +44,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('going over the collections of a workspace', () => {
@@ -70,6 +70,25 @@ describe('going over the collections of a workspace', () => {
         });
 
         expect(made).toEqual(['pedidos/pedido-creado']);
+    });
+});
+
+describe('an item the disk does not give', () => {
+    it('is left out when its file went between the listing and its read', async () => {
+        vi.mocked(readFileText).mockImplementation(async (path) => {
+            if (path.endsWith('pedido-creado.yaml')) {
+                throw Object.assign(new Error('gone'), { code: 'ENOENT' });
+            }
+
+            return readFile(path, 'utf8');
+        });
+
+        const { made, warnings } = await walkCollections(root, WORKSPACE, LINES);
+
+        vi.mocked(readFileText).mockReset();
+
+        expect(made[0]).toBe('pedidos[pedidos/pedido-pagado]');
+        expect(warnings).toEqual([]);
     });
 });
 

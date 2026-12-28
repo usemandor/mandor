@@ -30,6 +30,7 @@ describe('the limits of the settings that main holds to', () => {
             schemaMb: 16,
             searchFileMb: 1,
             searchResults: 500,
+            compareMb: 2,
         });
 
         view.rerender(resolvePreferenceValues({ app: { 'limits.schemaMb': '64' } }));

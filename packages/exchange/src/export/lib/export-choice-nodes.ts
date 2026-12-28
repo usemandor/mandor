@@ -9,6 +9,7 @@ const KIND_ICONS: Record<OutlineKind, IconName> = {
     collection: 'collection',
     connection: 'transport-websocket',
     doc: 'doc',
+    docFolder: 'folder',
     environment: 'environment',
     folder: 'folder',
     graphql: 'graphql',
@@ -48,6 +49,7 @@ export function exportChoiceNodes(
 ): ChoiceNode[] {
     return nodes.map((node) => ({
         children: exportChoiceNodes(node.children, words, lossWords),
+        direction: node.direction,
         icon: KIND_ICONS[node.kind],
         transport: KIND_TRANSPORTS[node.kind],
         id: node.id,

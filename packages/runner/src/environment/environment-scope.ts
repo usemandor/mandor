@@ -28,6 +28,7 @@ import {
 } from '@mandor/vars';
 
 import { markedSecretValues, rememberSessionSecrets } from '../secret/session-secrets.js';
+import type { FileSupply } from '../request/body-file-bytes.js';
 import type { ReadSecretValue } from './read-secret-value.js';
 import { environmentSecretValues, secretValuesAt } from './environment-secret-values.js';
 import type { NamingValues } from './named-destination.js';
@@ -48,6 +49,13 @@ export type EnvironmentPlace = {
      * secret leaves only for a host the workspace names.
      */
     asked?: Readonly<Record<string, string>> | undefined;
+    /**
+     * The url is one the call wrote, as a curl an agent hands over: a secret leaves only for a
+     * host the workspace names, as with a value of the call that moves the destination.
+     */
+    urlByCall?: boolean | undefined;
+    /** What the caller says of the files the fields of a request send. */
+    files?: FileSupply | undefined;
 };
 
 /**
@@ -68,9 +76,14 @@ export type EnvironmentScope = {
     /** The globals of the origin: plain values from the file, secret ones from this machine. */
     globals: { values: Record<string, string>; secrets: Record<string, string> };
     chain: FolderChainLevel[];
+    /**
+     * The dynamic values of this send, each made when first read: the URL, the headers, the auth
+     * and what scripts are judged against all read the same ones.
+     */
+    dynamic: Readonly<Record<string, string>>;
     /** What the person handed the work, when they handed anything. */
     handed?: Readonly<Record<string, string>>;
-    /** Set when the call brought a value under a secret name: what may name where it goes. */
+    /** Set when the call brought a secret or wrote the url: what may name where it goes. */
     naming?: NamingValues;
 };
 
@@ -108,18 +121,21 @@ export async function environmentScope(
         secretNames,
         globals,
         chain: await readFolderChain(place.root, workspaceId, parentPath),
+        dynamic: computeDynamicValues(),
         ...(place.handed === undefined ? {} : { handed: place.handed }),
         ...namingOf(place, secretNames, [...environments.map(valuesOf), globals.values]),
     };
 }
 
-/** What may name a host for a call that brought a secret of its own; nothing when it did not. */
+/** What may name a host for a call that brought a secret or a url; nothing when it did not. */
 function namingOf(
     place: EnvironmentPlace,
     secretNames: readonly string[],
     sources: NamingValues,
 ): Pick<EnvironmentScope, 'naming'> {
-    if (markedSecretValues(secretNames, place.asked ?? {}).length === 0) {
+    const brought = markedSecretValues(secretNames, place.asked ?? {}).length > 0;
+
+    if (!brought && place.urlByCall !== true) {
         return {};
     }
 
@@ -149,7 +165,7 @@ export function variableScopeOf(
         ...(script === undefined ? {} : { script }),
         ...(scope.handed === undefined ? {} : { handed: scope.handed }),
         chain: chainValues(scope.chain),
-        dynamic: computeDynamicValues(),
+        dynamic: scope.dynamic,
         environment: { ...scope.values, ...scope.secrets },
         secret: Object.keys(scope.secrets),
         globals: { ...scope.globals.values, ...scope.globals.secrets },

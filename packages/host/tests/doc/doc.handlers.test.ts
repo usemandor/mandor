@@ -2,8 +2,9 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { initRepo } from '@mandor/git';
-import { CHANNELS, type ListedDoc, type Result } from '@mandor/ipc';
-import { createWorkspace, docsDir, writeRepoTree } from '@mandor/store-fs';
+import { CHANNELS, type Result } from '@mandor/ipc';
+import type { DocNode } from '@mandor/schema';
+import { createWorkspace, docsDir, writeRepoTree, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerDocHandlers } from '../../src/doc/doc.handlers.js';
@@ -32,10 +33,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function writeDoc(name: string, text: string): Promise<void> {
@@ -43,8 +45,8 @@ async function writeDoc(name: string, text: string): Promise<void> {
     await writeFile(join(docsDir(root, WORKSPACE.workspaceId), name), text, 'utf8');
 }
 
-function list(payload: unknown): Promise<Result<ListedDoc[]>> {
-    return ipc.call(CHANNELS.docList, payload) as Promise<Result<ListedDoc[]>>;
+function list(payload: unknown): Promise<Result<DocNode[]>> {
+    return ipc.call(CHANNELS.docList, payload) as Promise<Result<DocNode[]>>;
 }
 
 function read(payload: unknown): Promise<Result<string>> {
@@ -59,8 +61,13 @@ describe('listing the docs of a workspace from the renderer', () => {
         await expect(list(WORKSPACE)).resolves.toEqual({
             ok: true,
             value: [
-                { name: 'k3m9x2q7a4bd.md', title: 'Alfa' },
-                { name: 'zeta.md', title: 'zeta' },
+                {
+                    kind: 'doc',
+                    path: 'k3m9x2q7a4bd.md',
+                    name: 'k3m9x2q7a4bd.md',
+                    title: 'Alfa',
+                },
+                { kind: 'doc', path: 'zeta.md', name: 'zeta.md', title: 'zeta' },
             ],
         });
     });
@@ -115,6 +122,31 @@ describe('a window between origins', () => {
         await expect(list(WORKSPACE)).resolves.toMatchObject({
             ok: false,
             error: { code: 'bad-request' },
+        });
+    });
+});
+
+describe('making a doc the window already shows', () => {
+    it('files it under the name the window drew, and refuses one already taken', async () => {
+        const request = { ...WORKSPACE, name: 'p8w2n5c7e1fg.md', title: 'Notas' };
+
+        await expect(ipc.call(CHANNELS.docCreate, request)).resolves.toEqual({
+            ok: true,
+            value: 'p8w2n5c7e1fg.md',
+        });
+        await expect(
+            ipc.call(CHANNELS.docCreate, { ...request, title: 'Otra' }),
+        ).resolves.toMatchObject({ ok: false });
+        await expect(list(WORKSPACE)).resolves.toEqual({
+            ok: true,
+            value: [
+                {
+                    kind: 'doc',
+                    path: 'p8w2n5c7e1fg.md',
+                    name: 'p8w2n5c7e1fg.md',
+                    title: 'Notas',
+                },
+            ],
         });
     });
 });

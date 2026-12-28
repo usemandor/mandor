@@ -16,6 +16,12 @@ description: Deja que un agente de IA importe OpenAPI, Postman y otros documento
 
 <p>Trae un documento a un workspace. Pide primero <code>dryRun</code> para ver qué haría.</p>
 
+<p>
+    Con <code>newWorkspace</code> en lugar de <code>workspace</code> crea uno para todo el contrato,
+    con un entorno por servidor y la auth que declara, como
+    <code>mandor import --new-workspace</code>.
+</p>
+
 <!-- tool:import_document -->
 
 <h3 id="import_document-example">Ejemplo</h3>
@@ -121,10 +127,23 @@ description: Deja que un agente de IA importe OpenAPI, Postman y otros documento
                 <td>
                     <code
                         >A Mandor document makes a workspace of its own: import it in Mandor
-                        Request.</code
+                        Request, or into a new workspace (--new-workspace, or newWorkspace from an
+                        agent).</code
                     >
                 </td>
-                <td>Un archivo de workspace de Mandor se importa en la app.</td>
+                <td>
+                    Un archivo de workspace de Mandor se importa en la app, o con
+                    <code>newWorkspace</code>.
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >Pass "workspace" or "newWorkspace", one of the two: a workspace that is
+                        there, or one to make for the document.</code
+                    >
+                </td>
+                <td>Pasa uno de los dos.</td>
             </tr>
         </tbody>
     </table>

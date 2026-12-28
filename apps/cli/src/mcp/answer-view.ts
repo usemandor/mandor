@@ -1,4 +1,4 @@
-import type { HttpResponse } from '@mandor/schema';
+import { bodyTextOf, type HttpResponse } from '@mandor/schema';
 
 /**
  * How much of a body an agent is handed, in bytes of UTF-8: enough to judge an answer by, while a
@@ -17,6 +17,8 @@ export type AnswerView = {
     statusText: string;
     headers: [string, string][];
     body: BodyView | null;
+    /** The send failed once the head had arrived: the body is only what came of it. */
+    incomplete?: true;
 };
 
 /** The start of a text that fits in `SHOWN_BYTES`: whole characters only, never half of one. */
@@ -30,7 +32,8 @@ function contentTypeOf(headers: readonly [string, string][]): string | null {
     return headers.find(([name]) => name.toLowerCase() === 'content-type')?.[1] ?? null;
 }
 
-function bodyView({ body, headers, sizes }: HttpResponse): BodyView | null {
+function bodyView(response: HttpResponse): BodyView | null {
+    const { body, headers, sizes } = response;
     const bytes = sizes.bodyBytes;
 
     if (body === null) {
@@ -41,12 +44,13 @@ function bodyView({ body, headers, sizes }: HttpResponse): BodyView | null {
         return { omitted: 'large', bytes, contentType: body.contentType };
     }
 
-    if (body.encoding === 'base64') {
+    const text = bodyTextOf(response);
+
+    if (text === undefined) {
         return { omitted: 'binary', bytes, contentType: contentTypeOf(headers) };
     }
 
-    // The byte order mark is bytes of the body, not text of it: an agent parses what it reads.
-    const shown = shownText(body.text.replace(/^\uFEFF/u, ''));
+    const shown = shownText(text);
 
     return { text: shown.text, bytes, truncated: shown.truncated };
 }
@@ -61,5 +65,25 @@ export function answerView(response: HttpResponse): AnswerView {
         statusText: response.statusText,
         headers: response.headers,
         body: bodyView(response),
+        ...(response.incomplete ? { incomplete: true } : {}),
+    };
+}
+
+/**
+ * What the agent reads of an answer: the answer itself, the errors of GraphQL it carried inside a
+ * 200 when it carried any, and whether it was too large to be read for them, so a pass nobody
+ * checked does not hide what it says, nor that nobody looked.
+ */
+export function answered(response: HttpResponse | null) {
+    if (response === null) {
+        return { response: null };
+    }
+
+    const { graphqlErrors, graphqlUninspected } = response;
+
+    return {
+        response: answerView(response),
+        ...(graphqlErrors === undefined ? {} : { graphqlErrors }),
+        ...(graphqlUninspected === undefined ? {} : { graphqlUninspected }),
     };
 }

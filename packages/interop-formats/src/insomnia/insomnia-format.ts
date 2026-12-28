@@ -48,6 +48,7 @@ export const insomniaFormat: InteropFormat = {
             settingsKept: ['followRedirects', 'useCookieJar', 'encodeUrl'],
             lost: {
                 authPlace: 'authDetailsDropped',
+                fileFieldContentType: 'fileFieldTypeDropped',
                 graphqlSchema: 'graphqlSchemaDropped',
                 lineMeta: 'lineDetailsDropped',
                 bodyOptional: 'bodyOptionalDropped',

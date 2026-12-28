@@ -1,91 +1,65 @@
-import { EntryLineRow } from '@mandor/env';
-import { AddIcon } from '@mandor/icons';
+import { type FileChoices, KeyValueTable, type KeyValueColumns } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import type { Environment, RequestFormField, Variable } from '@mandor/schema';
-import { Button, Select } from '@mandor/ui';
+import { useRemembered } from '@mandor/ui';
 
-import { formFieldsOf, formRowsOf, type FormFieldRow } from '../../lib/form-rows.js';
+import {
+    formFieldsOf,
+    formRowsOf,
+    pickedColumns,
+    shownColumnsOf,
+    switchedKinds,
+} from '../../lib/form-rows.js';
 
 type RequestFormFieldsProps = {
     environment: Environment | undefined;
     fields: RequestFormField[];
+    files: FileChoices;
     onChange: (fields: RequestFormField[]) => void;
     /** The variables a value names and nobody declared, handed over to be declared. */
     onVariablesChange: (variables: readonly Variable[]) => void;
 };
 
+/** What the reader turned on or off by hand; the rest follows the fields. */
+const NOTHING_PICKED: Partial<KeyValueColumns> = {};
+
 /**
- * The rows of a form body: what each entry is called, what it says, and whether the value is
- * written here or names a file of the repo.
+ * The fields of a multipart body as the table of pairs: each row says whether it is a text or a
+ * file, and may say the type its part is sent as.
  */
 export function RequestFormFields({
     environment,
     fields,
+    files,
     onChange,
     onVariablesChange,
 }: RequestFormFieldsProps) {
     const labels = useMessages('requests');
+    const [picked, setPicked] = useRemembered('shown-columns:form', NOTHING_PICKED);
+    const columns = shownColumnsOf(picked, fields);
     const rows = formRowsOf(fields);
-    const kindOptions = [
-        { label: labels('formText'), value: 'text' as const },
-        { label: labels('formFile'), value: 'file' as const },
-    ];
-
-    function edit(id: string, part: Partial<FormFieldRow>): void {
-        onChange(
-            formFieldsOf(
-                rows.map((row) => (row.id === id ? { ...row, ...part } : row)),
-                fields,
-            ),
-        );
-    }
 
     return (
-        <div className="flex min-h-0 flex-col gap-gap-control" data-part="request-form-fields">
-            {rows.map((row) => (
-                <div className="flex min-w-0 items-center gap-gap-control" key={row.id}>
-                    <Select
-                        className="w-24 shrink-0"
-                        label={labels('formKind')}
-                        onValueChange={(kind) => {
-                            edit(row.id, { kind });
-                        }}
-                        options={kindOptions}
-                        value={row.kind}
-                    />
-                    <EntryLineRow
-                        environment={environment}
-                        invalid={false}
-                        line={row}
-                        onEdit={(part) => {
-                            edit(row.id, part);
-                        }}
-                        onRemove={() => {
-                            onChange(
-                                formFieldsOf(
-                                    rows.filter((each) => each.id !== row.id),
-                                    fields,
-                                ),
-                            );
-                        }}
-                        onVariablesChange={onVariablesChange}
-                    />
-                </div>
-            ))}
-            <div className="flex min-w-0 items-center gap-gap-control">
-                <div className="w-24 shrink-0" />
-                <Button
-                    className="self-end"
-                    onClick={() => {
-                        onChange([...fields, { enabled: true, key: '', kind: 'text', value: '' }]);
-                    }}
-                    size="sm"
-                    variant="secondary"
-                >
-                    <AddIcon size="sm" />
-                    {labels('addEntry')}
-                </Button>
-            </div>
-        </div>
+        <KeyValueTable
+            columns={columns}
+            environment={environment}
+            files={files}
+            lines={rows}
+            multipart
+            onColumnsChange={(next) => {
+                setPicked(pickedColumns(picked, columns, next));
+            }}
+            onLinesChange={(next) => {
+                // A column shown because a field carries a type stays while the reader writes in it.
+                if (columns.contentType === true && picked.contentType === undefined) {
+                    setPicked({ ...picked, contentType: true });
+                }
+
+                onChange(formFieldsOf(switchedKinds(next, rows), fields));
+            }}
+            onVariablesChange={onVariablesChange}
+            title={labels('bodyForm')}
+            typed={false}
+        />
     );
 }

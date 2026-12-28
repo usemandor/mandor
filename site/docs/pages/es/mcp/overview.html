@@ -85,6 +85,13 @@ description: Mandor sirve tus workspaces a un agente de IA por MCP: lee y escrib
 
 <ul>
     <li>
+        Una colección, carpeta o petición se nombra por el id que da <code>list_items</code>, o por
+        la misma dirección por nombres que acepta
+        <a href="{{docs}}cli/run.html"><code>mandor run</code></a
+        >, como <code>Payments/Orders/List</code>. Una dirección que comparten dos se rechaza, con
+        el id de cada una.
+    </li>
+    <li>
         Lee antes de escribir: cada cambio lleva el hash de lo que leyó, y nada que hayas editado
         desde entonces se sobrescribe.
     </li>

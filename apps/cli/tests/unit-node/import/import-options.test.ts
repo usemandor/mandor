@@ -20,6 +20,8 @@ describe('the options of mandor import', () => {
         ).toEqual({
             paths: ['openapi.yaml', 'more.yaml'],
             workspace: 'Payments',
+            newWorkspace: null,
+            convertScripts: false,
             prune: true,
             dryRun: true,
             json: true,
@@ -38,6 +40,28 @@ describe('the options of mandor import', () => {
             repos: ['a', 'b'],
             origin: null,
         });
+    });
+
+    it('takes --new-workspace alone, for the name the document says, or with one', () => {
+        expect(importOptions(['spec.json', '--new-workspace']).newWorkspace).toBe('');
+        expect(importOptions(['spec.json', '--new-workspace', '--json'])).toMatchObject({
+            newWorkspace: '',
+            json: true,
+            paths: ['spec.json'],
+        });
+        expect(importOptions(['spec.json', '--new-workspace', 'Shop']).newWorkspace).toBe('Shop');
+        expect(importOptions(['spec.json', '--new-workspace=Shop']).newWorkspace).toBe('Shop');
+    });
+
+    it('refuses to import into a workspace and make one at once', () => {
+        expect(() =>
+            importOptions(['spec.json', '--workspace', 'A', '--new-workspace', 'B']),
+        ).toThrow('not both');
+    });
+
+    it('converts scripts only when asked', () => {
+        expect(importOptions(['spec.json']).convertScripts).toBe(false);
+        expect(importOptions(['spec.json', '--convert-scripts']).convertScripts).toBe(true);
     });
 
     it('takes --help alone', () => {

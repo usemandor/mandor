@@ -69,7 +69,7 @@ function removeShown(): void {
 beforeEach(() => {
     vi.useFakeTimers();
     envStore.getState().reset();
-    envStore.setState({ environments: [LOCAL], readWorkspaceId: 'payments' });
+    envStore.setState({ environments: [LOCAL], onDisk: [LOCAL], readWorkspaceId: 'payments' });
     vi.spyOn(bridge.environment, 'list').mockResolvedValue(success([]));
     vi.spyOn(bridge.environment, 'update').mockResolvedValue(success(LOCAL));
 });

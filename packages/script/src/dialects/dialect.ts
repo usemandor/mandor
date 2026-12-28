@@ -1,7 +1,10 @@
-import type { AnyNode, CallExpression, Expression, Property, SpreadElement } from 'acorn';
+import type { AnyNode, CallExpression, Expression, Program, Property, SpreadElement } from 'acorn';
 
-/** The apps whose scripts Mandor reads: each one names its API under roots of its own. */
-export type Dialect = 'postman' | 'insomnia' | 'bruno';
+/**
+ * Whose names a script writes: the apps whose scripts Mandor reads, each with roots of its own,
+ * and the two libraries such a script signs with.
+ */
+export type Dialect = 'postman' | 'insomnia' | 'bruno' | 'cryptojs' | 'node';
 
 /** A stretch of a script, by offsets, the end not included. */
 export type ScriptRange = { from: number; to: number };
@@ -29,20 +32,49 @@ export type ForeignMatch = {
     awaited: boolean;
     /** Whether an `await` may be written where the call sits: at the top, or in an async function. */
     awaitable: boolean;
+    /** The script, as it came: the offsets of the nodes are in it. */
+    source: string;
+    /** The script, parsed. */
+    program: Program;
+    /** The nodes from the program down to `named`, which is the last. */
+    ancestors: readonly AnyNode[];
 };
 
 /** How one name of another app is written in `mandor.`, or nothing when this use has no match. */
 export type DialectRule = (match: ForeignMatch) => readonly ScriptEdit[] | undefined;
+
+/** What a script may keep under a name of its own, as `const res = pm.response`. */
+export type Held = 'response' | 'variables';
+
+/**
+ * A name whose value a script may keep: what it holds, and how `mandor` writes it. A send has no
+ * `written`: the rule of its name writes it.
+ */
+export type HeldSource = { held: Held; written?: string };
 
 /** What one app names, from its roots: each key is the whole path, root included. */
 export type DialectTable = {
     dialect: Dialect;
     roots: readonly string[];
     rules: ReadonlyMap<string, DialectRule>;
+    held?: ReadonlyMap<string, HeldSource>;
 };
 
 function edit(node: AnyNode, text: string): ScriptEdit {
     return { from: node.start, text, to: node.end };
+}
+
+/**
+ * The edits, unless one of them would take a comment away: what the script wrote there is brackets
+ * and signs, so two slashes or a slash and a star start one.
+ */
+export function uncommented(
+    source: string,
+    edits: readonly ScriptEdit[],
+): readonly ScriptEdit[] | undefined {
+    const cut = edits.some(({ from, to }) => /\/[/*]/u.test(source.slice(from, to)));
+
+    return cut ? undefined : edits;
 }
 
 /** A function or an object that `mandor` names otherwise. Nothing past it has a match. */
@@ -76,7 +108,8 @@ export type AssertionWords = {
     ofNumber: ReadonlySet<string>;
 };
 
-function isKnownChain(rest: readonly string[], words: AssertionWords): boolean {
+/** Whether every word of a chain is one `mandor` has. */
+export function isKnownChain(rest: readonly string[], words: AssertionWords): boolean {
     const at = rest.findIndex((word) => words.measures.has(word));
     const head = at < 0 ? rest : rest.slice(0, at);
     const tail = at < 0 ? [] : rest.slice(at + 1);

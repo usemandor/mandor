@@ -13,13 +13,14 @@ import { NoticeTitle } from './NoticeTitle.js';
 const TONE_URGENCY: Record<ToastTone, 'background' | 'foreground'> = {
     error: 'foreground',
     info: 'background',
+    removed: 'background',
     success: 'background',
     warning: 'background',
 };
 
-/** A layer that floats over the window: the edge, the round and the shadow of a menu. */
+/** A layer that floats over the window: the edge and the shadow of a menu. Its round is in runtime.css. */
 const ROOT_STYLES =
-    'flex rounded-panel border border-border-subtle bg-surface-raised ps-pad-panel pe-pad-control shadow-popover';
+    'flex border border-border-subtle bg-surface-raised ps-pad-panel pe-pad-control shadow-popover';
 
 type ToastItemProps = {
     closeLabel: string;

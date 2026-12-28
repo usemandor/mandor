@@ -57,7 +57,9 @@ export function TreeRow({ checked, children, description, unavailable }: TreeRow
             aria-expanded={line.expanded}
             aria-labelledby={nameId}
             aria-level={line.level}
+            aria-posinset={line.position}
             aria-selected={line.selected}
+            aria-setsize={line.setSize}
             className={cn(
                 'group relative flex min-w-0 cursor-pointer items-center gap-gap-icon-text pe-pad-control',
                 'h-row border border-transparent text-sm text-text-primary',

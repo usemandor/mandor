@@ -82,3 +82,48 @@ describe('the segments a variable field paints', () => {
         ]);
     });
 });
+
+describe('the path params a url field paints', () => {
+    const URL = '{{baseUrl}}/a/:id/{kind}.json?x=/:no';
+    const ROW = { enabled: true, key: 'id', value: '7' };
+    const ROWS = [ROW, { enabled: false, key: 'kind', value: 'dog' }];
+
+    it('paints each name in the tone its row earns it, among the variables of the url', () => {
+        expect(fieldSegments(URL, windowScope(ENVIRONMENT, [], []), ROWS)).toEqual([
+            { text: '{{baseUrl}}', tone: 'resolved', name: 'baseUrl' },
+            { text: '/a/' },
+            { text: ':id', tone: 'resolved', param: 'id' },
+            { text: '/{kind}.json?x=/:no' },
+        ]);
+    });
+
+    it.each([
+        ['a row that is on, with a value', [ROW], '{{baseUrl}}', 'resolved'],
+        ['a row that is on, with no value', [{ ...ROW, value: '' }], '{{token}}', 'empty'],
+        ['a row switched off', [{ ...ROW, enabled: false }], '{{off}}', 'missing'],
+        ['no row, as the table shows it', [], '{{token}}', 'empty'],
+    ])('paints %s in the tone of a variable in the same state', (_state, rows, variable, tone) => {
+        const scope = windowScope(ENVIRONMENT, [], []);
+        const param = fieldSegments('/:id', scope, rows).at(-1);
+
+        expect(param?.tone).toBe(tone);
+        expect(fieldSegments(variable, scope)[0]?.tone).toBe(tone);
+    });
+
+    it('takes the first row of the name that is on, as a send does', () => {
+        const rows = [
+            { ...ROW, enabled: false },
+            { ...ROW, value: '' },
+        ];
+
+        expect(fieldSegments('/:id', windowScope(ENVIRONMENT, [], []), rows).at(-1)?.tone).toBe(
+            'empty',
+        );
+    });
+
+    it('leaves them plain in a field that has no path', () => {
+        expect(fieldSegments('/a/:id', windowScope(ENVIRONMENT, [], []))).toEqual([
+            { text: '/a/:id' },
+        ]);
+    });
+});

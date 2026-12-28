@@ -33,6 +33,29 @@ describe('sending the request the window shows', () => {
         expect(fixture.inflight.size).toBe(0);
     });
 
+    it('sends a part of a form under the content type its field names', async () => {
+        await fixture.send({
+            method: 'POST',
+            url: '{{baseUrl}}/echo',
+            body: {
+                type: 'form',
+                fields: [
+                    {
+                        key: 'data',
+                        value: '{}',
+                        enabled: true,
+                        kind: 'text',
+                        contentType: 'application/json',
+                    },
+                ],
+            },
+        });
+
+        expect(fixture.received[0]?.body).toContain(
+            'name="data"\r\nContent-Type: application/json\r\n\r\n{}\r\n',
+        );
+    });
+
     it('answers a body that is not text as base64, whole', async () => {
         const answer = await fixture.send({ url: '{{baseUrl}}/binary' });
 

@@ -43,7 +43,7 @@ describe('request-document: a request as the item Postman lists', () => {
 
     it('writes a path variable as Postman reads it', () => {
         const item = requestOf('una', {
-            url: '{{baseUrl}}/pets/{petId}/photos/{{size}}',
+            url: '{{baseUrl}}/pets/:petId/photos/{{size}}',
             pathParams: [{ key: 'petId', value: '7', enabled: true }],
         });
         const { url } = requestOfDocument(requestDocumentOf(item)) as {
@@ -58,7 +58,7 @@ describe('request-document: a request as the item Postman lists', () => {
 
     it('says of a path variable what it is for, and that it is switched off', () => {
         const item = requestOf('una', {
-            url: '{{baseUrl}}/pets/{petId}/photos/{size}',
+            url: '{{baseUrl}}/pets/:petId/photos/:size',
             pathParams: [
                 { key: 'petId', value: '7', enabled: true, description: 'La mascota' },
                 { key: 'size', value: 'xl', enabled: false },

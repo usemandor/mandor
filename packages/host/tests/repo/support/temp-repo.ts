@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 import { initRepo } from '@mandor/git';
+import { turnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach } from 'vitest';
 
 import { flushCommits, forgetCommits } from '../../../src/repo/commit-scheduler.js';
@@ -19,8 +20,10 @@ export type TempRepo = {
     root: () => string;
     /** Writes a file under the repo, the way a handler writes before it asks for a commit. */
     write: (path: string, text: string) => Promise<void>;
-    /** Subjects of the history, newest first. */
+    /** Subjects of the history, newest first, once the turns asked of the repo are over. */
     subjects: () => Promise<string[]>;
+    /** The same as it stands this instant, for a look taken from inside a turn. */
+    subjectsNow: () => Promise<string[]>;
     /** What `git status --porcelain` says: empty when every write is committed. */
     dirty: () => Promise<string>;
     /** Paths the newest commit touched. */
@@ -69,8 +72,15 @@ export function tempRepo(): TempRepo {
         return stdout.split('\n').filter((line) => line !== '');
     }
 
+    /** A change of shape is answered before its commit, so a look at the history waits for it. */
+    async function history(args: string[]): Promise<string[]> {
+        await turnOver(root);
+
+        return git(args);
+    }
+
     function filesOf(commit: string): Promise<string[]> {
-        return git(['show', '--name-only', '--pretty=format:', commit]);
+        return history(['show', '--name-only', '--pretty=format:', commit]);
     }
 
     beforeEach(async () => {
@@ -90,9 +100,11 @@ export function tempRepo(): TempRepo {
     return {
         root: () => root,
         write: (path, text) => writeFile(join(root, path), text, 'utf8'),
-        subjects: () => git(['log', '--pretty=%s']),
+        subjects: () => history(['log', '--pretty=%s']),
+        subjectsNow: () => git(['log', '--pretty=%s']),
         // Without a lock: a commit on its way must not be refused because a test was looking.
-        dirty: async () => (await git(['--no-optional-locks', 'status', '--porcelain'])).join('\n'),
+        dirty: async () =>
+            (await history(['--no-optional-locks', 'status', '--porcelain'])).join('\n'),
         lastFiles: () => filesOf('HEAD'),
         filesOf,
     };

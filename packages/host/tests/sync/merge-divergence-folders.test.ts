@@ -2,10 +2,15 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { commitAll, fastForward, fetchRemote, pushBranch } from '@mandor/git';
-import { createCollectionItem, listConflicts, removeCollectionNode } from '@mandor/store-fs';
+import {
+    createCollectionItem,
+    listConflicts,
+    removeCollectionNode,
+    everyTurnOver,
+} from '@mandor/store-fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { keepMine, resolveConflict } from '../../src/conflict/resolve-conflict.js';
+import { resolveConflict } from '../../src/conflict/resolve-conflict.js';
 import { stampsOf } from '../conflict/stamps-of.js';
 import { forgetTexts } from '../../src/repo/known-texts.js';
 import { mergeDivergence } from '../../src/sync/merge-divergence.js';
@@ -34,6 +39,7 @@ const seeded = machinesOf({
 let machines: TwoMachines;
 
 afterEach(async () => {
+    await everyTurnOver();
     forgetTexts(machines.mine.root);
     announceImport.mockClear();
     vi.unstubAllEnvs();
@@ -102,15 +108,10 @@ async function shared(): Promise<string[]> {
 type Answer = (root: string, id: string) => Promise<void>;
 
 const ANSWERS: Record<string, Answer> = {
-    keepMine,
     mine: (root, id) =>
-        stampsOf(root, id).then((seen) =>
-            resolveConflict(root, id, { '': { pick: 'ours' } }, seen),
-        ),
+        stampsOf(root, id).then((seen) => resolveConflict(root, id, { '': 'ours' }, seen)),
     theirs: (root, id) =>
-        stampsOf(root, id).then((seen) =>
-            resolveConflict(root, id, { '': { pick: 'theirs' } }, seen),
-        ),
+        stampsOf(root, id).then((seen) => resolveConflict(root, id, { '': 'theirs' }, seen)),
 };
 
 /** Answers the question of one file of the clash. */
@@ -137,10 +138,9 @@ const EDITED = writes({ [ITEM]: request('PATCH', '/login') });
 
 describe('what one side keeps under a folder the other deleted (keep-folders, folder-files)', () => {
     it.each([
-        ['c1/f2', 'keepMine', BARE],
         ['c1/f2', 'mine', BARE],
         ['c1/f2', 'theirs', WHOLE],
-        ['c1', 'keepMine', GONE],
+        ['c1', 'mine', GONE],
         ['c1', 'theirs', WHOLE],
     ])('I deleted %s and they edited inside, answered %s', async (node, how, expected) => {
         await expect(merged(removes(node), EDITED)).resolves.toBe(1);
@@ -150,10 +150,9 @@ describe('what one side keeps under a folder the other deleted (keep-folders, fo
     });
 
     it.each([
-        ['c1/f2', 'keepMine', WHOLE],
         ['c1/f2', 'mine', WHOLE],
         ['c1/f2', 'theirs', BARE],
-        ['c1', 'keepMine', WHOLE],
+        ['c1', 'mine', WHOLE],
         ['c1', 'theirs', GONE],
     ])('they deleted %s and I edited inside, answered %s', async (node, how, expected) => {
         await expect(merged(EDITED, removes(node))).resolves.toBe(1);

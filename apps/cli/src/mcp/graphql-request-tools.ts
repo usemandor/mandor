@@ -69,7 +69,7 @@ export function registerGraphqlRequestTools(server: McpServer, context: McpConte
         {
             title: 'Create a GraphQL request',
             description:
-                'A GraphQL request in a collection or folder of a Request workspace, with its url, headers and operation. Answers its id and hash.',
+                'A GraphQL request in a collection or folder of a Request workspace, with its url, headers and operation. Answers its id and hash. Also `undefinedVariables`, the names nothing defines; a script may still give one a value.',
             inputSchema: CREATE_INPUT,
             annotations: TOOL_HINTS.write,
         },
@@ -80,7 +80,7 @@ export function registerGraphqlRequestTools(server: McpServer, context: McpConte
         {
             title: 'Update a GraphQL request',
             description:
-                'Changes only the fields sent and keeps the rest; "examples" sent replaces the whole list ([] takes them all away). Refused if the request changed since you read it: get_item again, and retry with the new hash.',
+                'Changes only the fields sent and keeps the rest; "examples" sent replaces the whole list ([] takes them all away). Refused if the request changed since you read it: get_item again, and retry with the new hash. Also `undefinedVariables`, the names nothing defines; a script may still give one a value.',
             inputSchema: UPDATE_INPUT,
             annotations: TOOL_HINTS.write,
         },

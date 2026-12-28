@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parametersOfDocument } from '../../../src/openapi/export/document-parameters.js';
-import { asWritten } from '../../../src/openapi/export/schema-components.js';
+import { asWritten } from '@mandor/interop-core';
 
 function named(name: string, place: 'header' | 'path' | 'query') {
     return { name, in: place, required: false, value: '' };
@@ -39,13 +39,13 @@ describe('the parameters of a document', () => {
         expect(written.every((each) => !('example' in each))).toBe(true);
     });
 
-    it('say a name of the path once, however often the path and the rows name it', () => {
+    it('say a name of the path once, a text while its row names no schema', () => {
         const written = parametersOfDocument(
             [named('id', 'path'), named('id', 'path')],
             '/a/{id}/b/{id}',
             asWritten,
         );
 
-        expect(written).toEqual([{ name: 'id', in: 'path', schema: {} }]);
+        expect(written).toEqual([{ name: 'id', in: 'path', schema: { type: 'string' } }]);
     });
 });

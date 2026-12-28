@@ -1,10 +1,14 @@
 import { Agent, Pool, ProxyAgent, Socks5ProxyAgent, type Dispatcher } from 'undici';
 
+import { headReadingConnector } from '../head/head-reading-connector.js';
 import type { SyncRequest } from '../request/sync-request.js';
 import { SyncSendError } from '../send/sync-send-error.js';
 import type { ConnectionPhases } from '../timing/connection-phases.js';
 import { timedConnector, type TimedConnector } from '../timing/timed-connector.js';
+import { assertUsableTls } from '../tls/assert-usable-tls.js';
 import { tlsOptionsOf, type RequestTlsOptions } from '../tls/tls-options-of.js';
+import { proxyUrlOf } from './proxy-url-of.js';
+import { quietSocksAgent } from './quiet-socks-agent.js';
 
 /**
  * What a response may carry in headers, the cap of Chrome. Undici admits 16 KB on its own, which a
@@ -43,7 +47,7 @@ function socksOf({ proxy, allowH2, connect, requestTls }: ProxyDial): Dispatcher
 
     url.protocol = 'socks5:';
 
-    return new Socks5ProxyAgent(url, { allowH2, connect, requestTls });
+    return quietSocksAgent(() => new Socks5ProxyAgent(url, { allowH2, connect, requestTls }));
 }
 
 /** The agent each proxy scheme dials with, keyed by the scheme of its url. */
@@ -67,17 +71,28 @@ export function dispatcherOf(request: SyncRequest, phases: ConnectionPhases): Di
     const httpVersion = request.httpVersion ?? 'auto';
     const allowH2 = httpVersion !== 'http1';
     const connect = timedConnector(request.tls, request.timeouts.connectMs, phases, httpVersion);
+    const requestTls = tlsOptionsOf(request.tls, httpVersion);
 
-    if (request.proxy === undefined) {
-        return new Agent({ allowH2, connect, maxHeaderSize: MAX_HEADER_BYTES });
+    // Plain HTTP shakes no hands: what TLS settings it carries are never read.
+    if (new URL(request.url).protocol === 'https:') {
+        assertUsableTls(requestTls);
     }
 
-    const proxy = new URL(request.proxy.url);
+    if (request.proxy === undefined) {
+        // A proxy answers with heads of its own: only a direct dial has its server's to read.
+        return new Agent({
+            allowH2,
+            connect: headReadingConnector(connect, phases, MAX_HEADER_BYTES),
+            maxHeaderSize: MAX_HEADER_BYTES,
+        });
+    }
+
+    const proxy = proxyUrlOf(request.proxy.url);
     const agentOf = AGENT_OF_SCHEME[proxy.protocol];
 
     if (agentOf === undefined) {
         throw new SyncSendError('proxy-scheme', `the proxy ${proxy.protocol} is not supported`);
     }
 
-    return agentOf({ proxy, allowH2, connect, requestTls: tlsOptionsOf(request.tls, httpVersion) });
+    return agentOf({ proxy, allowH2, connect, requestTls });
 }

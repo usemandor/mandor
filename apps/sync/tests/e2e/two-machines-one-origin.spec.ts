@@ -5,20 +5,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { INTERFACE_VOCABULARY } from '../../../../packages/i18n/tests/support/interface-vocabulary.js';
 import {
     editHeaderAndBody,
+    pickSide,
     pressResolve,
     pressResolveInNotice,
+    readResult,
     statusOf,
 } from './support/conflict-flow.js';
 import { launch, makeSandbox } from './support/launch-app.js';
-import {
-    bringToFront,
-    linkTo,
-    LOCAL,
-    makeSharedRepo,
-    remoteLog,
-    switchToOrigin,
-    unlink,
-} from './support/origin-flow.js';
+import { bringToFront, linkTo, makeSharedRepo, remoteLog, unlink } from './support/origin-flow.js';
 import { expectPlainWords } from './support/plain-words.js';
 import { expectFields } from './support/spanish-flow.js';
 import {
@@ -116,8 +110,8 @@ async function bComesBackWithAClash(b: Machine, bare: string): Promise<void> {
     await linkTo(bare, b.link);
     await b.app.close();
     Object.assign(b, await launch(b.sandbox.userDataDir, b.sandbox.defaultRepoRoot));
-    // The window opens where every machine starts; opening the origin again is what brings it up to date.
-    await switchToOrigin(b.page, LOCAL, 'Equipo');
+    // The window opens in the origin it was left in, and opening it is what brings it up to date.
+    await expect(b.page.getByRole('button', { exact: true, name: 'Equipo' })).toBeVisible();
 
     const notice = b.page.getByText('Hay un conflicto en Crear pedido').first();
 
@@ -130,20 +124,23 @@ async function bComesBackWithAClash(b: Machine, bare: string): Promise<void> {
     await expectPlainWords(b.page);
 }
 
-/** The notice opens the tab; the header takes the incoming value and the body keeps what B wrote. */
+/** The notice opens the page; both headers are kept and the body keeps what B wrote. */
 async function bResolvesInTheTab(b: Machine, bare: string): Promise<void> {
     await pressResolveInNotice(b.page);
 
     const page = b.page;
 
-    await expect(page.getByRole('columnheader', { name: 'Lo entrante' })).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Marcar todo lo entrante' }).check();
+    await pickSide(page, 'both', 'Headers');
     await expectPlainWords(page);
-    await page.getByRole('button', { exact: true, name: 'Siguiente' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('(Body)');
-    await page.getByRole('checkbox', { name: 'Marcar todo lo mío' }).check();
-    await expectPlainWords(b.page);
-    await pressResolve(b.page);
+    await pickSide(page, 'mine', 'Body');
+
+    const result = await readResult(page);
+
+    expect(result.indexOf('X-Canal: app')).toBeLessThan(result.indexOf('X-Canal: tienda'));
+    expect(result).toContain(BODY_B);
+    expect(result).toContain('/v2');
+    await expectPlainWords(page);
+    await pressResolve(page);
     await expect(statusOf(b.page)).toHaveText('Listo', { timeout: 60_000 });
     await expect(mark(b.page)).toHaveCount(0);
 
@@ -154,6 +151,7 @@ async function bResolvesInTheTab(b: Machine, bare: string): Promise<void> {
 
     const item = await remoteItem(bare);
 
+    expect(item.match(/key: X-Canal/gu)).toHaveLength(2);
     expect(item).toContain('tienda');
     expect(item).toContain(BODY_B);
     expect(item).toContain('/v2');
@@ -176,7 +174,7 @@ async function aSeesTheAnswer(a: Machine): Promise<void> {
     await bringToFront(a.app);
     await expectFields(a.page, {
         body: BODY_B,
-        header: ['X-Canal', 'tienda'],
+        header: ['X-Canal', 'app'],
         url: URL_V2,
     });
     await expectPlainWords(a.page);

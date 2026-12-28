@@ -26,6 +26,7 @@ export function SuggestionsPopover({ anchor, suggestions }: SuggestionsPopoverPr
                 onHighlight={suggestions.setActive}
                 onPick={suggestions.pick}
                 options={suggestions.options}
+                scrollable
             />
         </Popover>
     );

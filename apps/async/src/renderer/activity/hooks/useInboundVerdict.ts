@@ -1,9 +1,10 @@
 import type { ActivityRecord } from '@mandor/ipc';
+import { judgeableFrame } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import type { TemplateIssue } from '@mandor/validate';
 import { useEffect, useState } from 'react';
 
-import { inboundVerdictOf, judgeable, judgeInbound } from '../inbound-verdict.js';
+import { inboundVerdictOf, judgeInbound } from '../inbound-verdict.js';
 
 /**
  * What an inbound frame owes the schema of the item it pairs with, judged once and remembered:
@@ -18,7 +19,7 @@ export function useInboundVerdict(entry: { id: string; detail: ActivityRecord })
     );
 
     useEffect(() => {
-        if (!judgeable(record)) {
+        if (!judgeableFrame(record)) {
             return;
         }
 

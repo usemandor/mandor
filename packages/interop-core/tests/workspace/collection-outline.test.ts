@@ -51,4 +51,14 @@ describe('a collection of the outline', () => {
         expect(folder?.unkept).toEqual(['foldersFlattened']);
         expect(message?.reason).toBe('messagesNotHttp');
     });
+
+    it('says which messages the server sends, and nothing of the ones that go out', () => {
+        const items = [
+            item('message', 'pedidoCreado', { direction: 'incoming' }),
+            item('message', 'crearPedido'),
+        ];
+        const node = collectionNode({ ...SOURCE, folders: [], items }, 0, RULES);
+
+        expect(node.children.map(({ direction }) => direction)).toEqual(['incoming', undefined]);
+    });
 });

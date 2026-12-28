@@ -1,19 +1,28 @@
 import { join } from 'node:path';
 
-import type { ConflictItem } from '@mandor/ipc';
-import { mergeFile } from '@mandor/merge';
+import { type FileInput, questionsOf } from '@mandor/merge';
 import type { ChangedEntity, ConflictRecord } from '@mandor/schema';
 import { entityOfPath, nameInText, readTextOrNull } from '@mandor/store-fs';
 
 import { nameOnDisk } from '../repo/name-on-disk.js';
-import { questionStamp } from './question-stamp.js';
 
-/** A clash that still has a question: the entity it belongs to, its name and its questions. */
-export type Clash = {
+/** The least a reading of a clash says: what there is to answer. */
+export type AskedUnits = { units: readonly { id: string; asks: string }[] };
+
+/** A clash that still has a question: its entity, its name, its texts and what was read. */
+export type Clash<Reading extends AskedUnits = AskedUnits> = {
     entity: ChangedEntity;
     name: string;
-    conflicts: ConflictItem[];
+    sides: FileInput;
+    reading: Reading;
 };
+
+/** Only what a clash asks: the list counts it and reads nothing for a person. */
+export function askedOf(sides: FileInput): AskedUnits | undefined {
+    const units = questionsOf(sides);
+
+    return units.length === 0 ? undefined : { units };
+}
 
 /**
  * The name a person knows the clashed file by: the one it carries on disk now, as the other side
@@ -38,25 +47,22 @@ async function nameOfClash(
  * answered has none left: it answers `null`. A file that is gone is a side that is not there;
  * one that is there and cannot be read is a failure, never a side that was deleted.
  */
-export async function clashOfRecord(root: string, record: ConflictRecord): Promise<Clash | null> {
+export async function clashOfRecord<Reading extends AskedUnits>(
+    root: string,
+    record: ConflictRecord,
+    read: (sides: FileInput) => Reading | undefined,
+): Promise<Clash<Reading> | null> {
     const ours = await readTextOrNull(join(root, record.path));
-    const { conflicts } = mergeFile({
-        path: record.path,
-        base: record.base,
-        ours,
-        theirs: record.theirs,
-    });
+    const { path, base, theirs } = record;
+    const sides = { path, base, ours, theirs };
+    const reading = read(sides);
 
-    if (conflicts.length === 0) {
+    if (reading === undefined) {
         return null;
     }
 
     // A file out of the shape of a repo is still a clash: it is listed as the repo's own.
     const entity = entityOfPath(record.path) ?? { area: 'repo' as const };
 
-    return {
-        entity,
-        name: await nameOfClash(root, record, ours),
-        conflicts: conflicts.map((each) => ({ ...each, stamp: questionStamp(each) })),
-    };
+    return { entity, name: await nameOfClash(root, record, ours), sides, reading };
 }

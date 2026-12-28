@@ -1,8 +1,6 @@
-import { itemPartsOf } from '@mandor/collections';
+import { itemPartsOf, readItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { createLatestReadPerKey } from '@mandor/shell';
-
-import { asyncBridge } from '../app/async-bridge.js';
 
 /** What the window holds of the items of one kind, and how one is read off its file. */
 type Screen<Item> = {
@@ -30,12 +28,12 @@ export function createItemReads<Item>(screen: Screen<Item>): ItemReads {
     async function read(resource: string, { path, workspaceId }: ItemParts) {
         screen.beginRead(resource);
 
-        const result = await asyncBridge.collections.readItem({ path, workspaceId });
+        const result = await readItemFile({ path, workspaceId });
 
-        if (!result.ok) {
+        if (result?.ok !== true) {
             screen.finishRead(resource, null);
 
-            return result.error.code;
+            return result?.error.code ?? null;
         }
 
         const item = screen.parse(result.value);
@@ -93,12 +91,9 @@ export function createItemReads<Item>(screen: Screen<Item>): ItemReads {
 
         await screen.flush(resource);
 
-        const result = await asyncBridge.collections.readItem({
-            path: parts.path,
-            workspaceId: parts.workspaceId,
-        });
+        const result = await readItemFile(parts);
 
-        if (!result.ok || !latest() || screen.shown(resource) !== shown) {
+        if (result?.ok !== true || !latest() || screen.shown(resource) !== shown) {
             return;
         }
 

@@ -50,10 +50,23 @@ describe('the body a message opens with', () => {
         expect(payloadOf(message({ payloadSchema: 'saludo' }), spoken)).toBe('"hola"');
     });
 
-    it('opens blank when the text of the schema is no JSON', () => {
+    it('takes the example of a schema of text as it is written, with no quotes', () => {
+        const spoken = {
+            ...document(),
+            payloadSchemas: {
+                saludo: { text: '{"type":"string","examples":["hey"]}', extras: {} },
+            },
+        };
+
+        expect(payloadOf(message({ payloadSchema: 'saludo', payloadType: 'text' }), spoken)).toBe(
+            'hey',
+        );
+    });
+
+    it('opens an empty object when the text of the schema is no JSON', () => {
         const broken = { ...document(), payloadSchemas: { roto: { text: '{', extras: {} } } };
 
-        expect(payloadOf(message({ payloadSchema: 'roto' }), broken)).toBe('');
+        expect(payloadOf(message({ payloadSchema: 'roto' }), broken)).toBe('{}');
     });
 
     it('opens blank when the message promises neither example nor schema', () => {

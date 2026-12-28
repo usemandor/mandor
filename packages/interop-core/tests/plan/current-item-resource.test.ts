@@ -59,6 +59,28 @@ describe('the items an import writes, in the form they are read in', () => {
         );
     });
 
+    it('gives each `:name` of a url with no row an empty one, whatever format brought it', () => {
+        const brought: ImportResource = {
+            ...oldRequest('GET'),
+            fields: {
+                method: 'GET',
+                url: '{{api}}/users/:id/posts/:post',
+                pathParams: [{ enabled: true, key: 'post', value: '7' }],
+            },
+        };
+
+        const current = currentItemResource(brought);
+
+        expect(current.fields['pathParams']).toEqual([
+            { enabled: true, key: 'post', value: '7' },
+            { enabled: true, key: 'id', value: '' },
+        ]);
+        expect(current.origin.fingerprint).toBe(
+            fingerprintOf({ name: 'Heroe', ...current.fields }),
+        );
+        expect(currentItemResource(current)).toBe(current);
+    });
+
     it('leaves alone what reads as it is written, its fingerprint as its mapper drew it', () => {
         const message: ImportResource = {
             ...oldRequest('POST'),

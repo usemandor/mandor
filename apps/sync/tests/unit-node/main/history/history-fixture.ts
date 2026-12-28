@@ -36,7 +36,7 @@ export function responseOf(
 
 type Options = {
     sentAt?: Date;
-    bytes?: Uint8Array | undefined;
+    bytes?: RecordedSend['sent']['bytes'];
     headers?: [string, string][];
     response?: HttpResponse;
 };
@@ -61,6 +61,11 @@ export function sendOf(root: string, n: number, options: Options = {}): Recorded
         },
         outcome: { ok: true, value: options.response ?? responseOf(null) },
     };
+}
+
+/** A body that is read while it goes: the pieces of its files, and what was typed beside them. */
+export function streamedOf(pieces: () => AsyncIterable<Uint8Array>, byteLength: number) {
+    return { byteLength, chunks: pieces, outline: new TextEncoder().encode('typed') };
 }
 
 /** The same send, but it ended without a response. */
@@ -88,4 +93,21 @@ export function graphqlSendOf(root: string, n: number, graphql: GraphqlBlock): R
     const send = sendOf(root, n);
 
     return { ...send, input: { ...send.input, request: graphqlItemOf(graphql) } };
+}
+
+/** A send that failed once the head had arrived: the error, and what came of the response. */
+export function cutSendOf(
+    root: string,
+    n: number,
+    code: ErrorCode,
+    response: HttpResponse = responseOf({ kind: 'inline', encoding: 'utf8', text: 'half' }),
+): RecordedSend {
+    return {
+        ...sendOf(root, n),
+        outcome: {
+            ok: false,
+            error: { code, message: 'it failed' },
+            response: { ...response, incomplete: true },
+        },
+    };
 }

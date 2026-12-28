@@ -34,6 +34,10 @@ async function sendNow(request: WsSendRequest): Promise<void> {
     const result = await asyncBridge.ws.send(request);
 
     if (!result.ok) {
-        connectionsStore.getState().setConnectionError(request.connectionId, result.error.code);
+        const { code, answer } = result.error;
+
+        connectionsStore
+            .getState()
+            .setConnectionError(request.connectionId, code, undefined, answer);
     }
 }

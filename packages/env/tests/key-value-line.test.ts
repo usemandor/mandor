@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     cellColumnsOf,
+    filledKeyValueLines,
     moveKeyValueLine,
     type KeyValueLine,
 } from '../src/components/key-value/key-value-line.js';
@@ -43,5 +44,27 @@ describe('the lines of a key-value table', () => {
         ]);
         expect(cellColumnsOf({ description: false, value: true })).toEqual(['key', 'value']);
         expect(cellColumnsOf({ description: true, value: false })).toEqual(['key', 'description']);
+    });
+});
+
+describe('a line filled with several parts at once', () => {
+    it('takes the first and leaves a line like it after it for each of the others', () => {
+        const lines = [
+            line('0', 'upload', '', { contentType: 'image/png', kind: 'file' }),
+            line('1', 'note', 'x'),
+        ];
+
+        expect(filledKeyValueLines(lines, '0', [{ value: 'a' }, { value: 'b' }])).toEqual([
+            line('0', 'upload', 'a', { contentType: 'image/png', kind: 'file' }),
+            line('2', 'upload', 'b', { contentType: 'image/png', kind: 'file' }),
+            line('1', 'note', 'x'),
+        ]);
+    });
+
+    it('leaves the lines as they are for a line that is gone', () => {
+        const lines = [line('0', 'note', 'x')];
+
+        expect(filledKeyValueLines(lines, '7', [{ value: 'a' }])).toBe(lines);
+        expect(filledKeyValueLines(lines, '0', [])).toBe(lines);
     });
 });

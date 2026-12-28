@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
-import { focusedPathOf } from '../src/lib/focused-path.js';
 import { useCollectionRenameKey } from '../src/hooks/useCollectionRenameKey.js';
 
 function Tree(): null {
@@ -33,21 +32,6 @@ afterEach(() => {
 });
 
 describe('renaming from the keyboard', () => {
-    it('says where a keypress stands: the line of the tree it came from', () => {
-        expect(focusedPathOf(lineOf('pedidos'))).toBe('pedidos');
-        expect(focusedPathOf(null)).toBeNull();
-    });
-
-    /** Alt and an arrow inside the rename field move the caret, never the node around it. */
-    it('stands nowhere when the key comes from a field inside the line', () => {
-        const field = document.createElement('span');
-
-        field.setAttribute('role', 'textbox');
-        lineOf('pedidos').appendChild(field);
-
-        expect(focusedPathOf(field)).toBeNull();
-    });
-
     /** F2 names the row the reader stands on; a keypress away from the tree names nothing. */
     it('opens the rename field of the pressed row on F2', () => {
         render(<Tree />);

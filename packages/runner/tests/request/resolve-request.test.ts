@@ -20,7 +20,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function place(secret: string | null = null) {
@@ -52,12 +52,12 @@ describe('resolving the request the window shows', () => {
         });
     });
 
-    it('leaves out the rows switched off and the ones with no name', async () => {
+    it('leaves out the rows switched off and the ones with neither name nor value', async () => {
         const result = await resolveRequest(
             place(),
             input({
                 url: 'http://api.test/',
-                query: [line('off', '1', false), line('', 'x')],
+                query: [line('off', '1', false), line('', '')],
                 headers: [line('X-Off', '1', false)],
             }),
             direct(),
@@ -97,7 +97,7 @@ describe('resolving the request the window shows', () => {
         const result = await resolveRequest(
             place(),
             input({
-                url: '{{baseUrl}}/pets/{petId}?sort=asc',
+                url: '{{baseUrl}}/pets/:petId?sort=asc',
                 pathParams: [line('petId', 'a b'), line('off', '1', false)],
             }),
             direct(),
@@ -109,15 +109,12 @@ describe('resolving the request the window shows', () => {
         });
     });
 
-    it('refuses a path parameter with no value, or switched off', async () => {
-        const url = '{{baseUrl}}/pets/{petId}';
+    it('sends a path param with no row on as it is written, and refuses nothing', async () => {
+        const url = '{{baseUrl}}/pets/:petId';
 
         expect(await resolveRequest(place(), input({ url }), direct())).toMatchObject({
-            ok: false,
-            error: {
-                code: 'request-path-param',
-                message: 'the path parameter "petId" has no value',
-            },
+            ok: true,
+            value: { url: 'http://api.test/pets/:petId' },
         });
         expect(
             await resolveRequest(
@@ -125,13 +122,13 @@ describe('resolving the request the window shows', () => {
                 input({ url, pathParams: [line('petId', '7', false)] }),
                 direct(),
             ),
-        ).toMatchObject({ ok: false, error: { code: 'request-path-param' } });
+        ).toMatchObject({ ok: true, value: { url: 'http://api.test/pets/:petId' } });
     });
 
     it('puts a variable nobody defined in a path row as the text it was written', async () => {
         const result = await resolveRequest(
             place(),
-            input({ url: '{{baseUrl}}/pets/{petId}', pathParams: [line('petId', '{{nowhere}}')] }),
+            input({ url: '{{baseUrl}}/pets/:petId', pathParams: [line('petId', '{{nowhere}}')] }),
             direct(),
         );
 

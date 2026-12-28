@@ -5,8 +5,8 @@ import { useStore } from 'zustand';
 import { collectionStore } from '../collection-store.js';
 import type { ItemLeaf } from '../item-leaf-registry.js';
 import { isGroup } from '../lib/group-nodes.js';
+import { isOnItsWay, tabNode } from '../lib/drawn-tree.js';
 import { itemPartsOf } from '../lib/item-resource.js';
-import { nodeAt } from '../lib/node-at.js';
 import { useItemLeaf } from './useItemLeaf.js';
 
 type TabItem = {
@@ -23,9 +23,15 @@ type TabItem = {
 export function useTabItem(): TabItem {
     const { resource } = useTab();
     const parts = itemPartsOf(resource);
-    const node = useStore(collectionStore, (state) => nodeAt(state.nodes, parts?.path ?? ''));
-    const read = useStore(collectionStore, (state) => state.treeOf === parts?.workspaceId);
-    const item = node === null || isGroup(node) ? undefined : node;
+    const path = parts?.path ?? '';
+    const node = useStore(collectionStore, (state) => tabNode(state, path));
+    // Not on disk yet: nothing is read for it, and it is not called gone.
+    const coming = useStore(collectionStore, (state) => isOnItsWay(state, path));
+    const read = useStore(
+        collectionStore,
+        (state) => !coming && state.treeOf === parts?.workspaceId,
+    );
+    const item = coming || node === null || isGroup(node) ? undefined : node;
     const leaf = useItemLeaf(item?.itemKind);
 
     return { item, leaf, read, resource };

@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { useRef, useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CARD_LINE_HEIGHT } from '../../src/components/card/card-line-height.js';
 import { TABLE_ROW_HEIGHT } from '../../src/components/table/table-row-height.js';
 import { RowLabel, Tree, TreeRow, useRowWindow, type TreeLine } from '../../src/index.js';
 import { scaleTokenValues } from '../../src/styles/token-scale-values.js';
+import { tabOfTest } from '../../src/testing/view-memory.js';
 
 /** One line of the tree is one row of the scale, whatever it measures today. */
 const ROW = Number.parseFloat(scaleTokenValues['mandor-height-row']);
@@ -57,6 +58,31 @@ function TallRows({ rowHeight }: { rowHeight?: number }) {
     });
 
     return <output aria-label="Total">{view.total}</output>;
+}
+
+/** A list that measures the rows it draws; without its scroller it draws none. */
+function Measured({ scrolls }: { scrolls: boolean }) {
+    const box = useRef<HTMLDivElement>(null);
+    const view = useRowWindow({
+        count: 500,
+        keyOf: (index) => index,
+        scroller: () => (scrolls ? box.current : null),
+    });
+
+    return (
+        <div data-part="measured-box" ref={box}>
+            <output aria-label="Total">{view.total}</output>
+            <ul>
+                {view.drawn.map(({ index, key }) => (
+                    <li data-index={index} key={key} ref={view.measure} />
+                ))}
+            </ul>
+        </div>
+    );
+}
+
+function total(): string {
+    return screen.getByRole('status', { name: 'Total' }).textContent;
 }
 
 describe('the window of a long list of rows, under a tree (useRowWindow)', () => {
@@ -125,6 +151,31 @@ describe('the window of a long list of rows, under a tree (useRowWindow)', () =>
         render(<TallRows />);
 
         expect(screen.getByRole('status', { name: 'Total' })).toHaveTextContent(String(500 * ROW));
+    });
+
+    /** Scrolled back to where the reader was, the rows above are counted, not drawn. */
+    it('counts at its height a row measured before in the same view, drawn or not', () => {
+        const tab = tabOfTest();
+        const measured = vi
+            .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+            .mockReturnValue(new DOMRect(0, 0, 200, 60));
+        const { unmount } = render(
+            <tab.Tab>
+                <Measured scrolls />
+            </tab.Tab>,
+        );
+        const left = total();
+
+        tab.away(unmount);
+        measured.mockRestore();
+        render(
+            <tab.Tab>
+                <Measured scrolls={false} />
+            </tab.Tab>,
+        );
+
+        expect(left).not.toBe(String(500 * ROW));
+        expect(total()).toBe(left);
     });
 
     /** The compact density packs the lines tighter, and a list already open follows it. */

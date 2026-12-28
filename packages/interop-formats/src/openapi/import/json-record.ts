@@ -1,4 +1,4 @@
-import { asRecord } from '../document/node-access.js';
+import { asRecord, exactParse } from '@mandor/interop-core';
 
 /**
  * A sample or a schema travels as text; this is the way back to its keys. A text that is not a
@@ -11,7 +11,7 @@ export function jsonRecordOf(text: string | undefined): Record<string, unknown> 
     }
 
     try {
-        return asRecord(JSON.parse(text));
+        return asRecord(exactParse(text));
     } catch {
         return {};
     }

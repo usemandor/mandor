@@ -17,7 +17,19 @@ nobody defines goes out as that literal text.
 ## Where it lives
 
 Strongest first: `variables` of a send or a script → `MANDOR_VAR_<NAME>` → folder → environment →
-collection → globals. Built in: `{{$uuid}}`, `{{$timestamp}}`, `{{$randomInt}}`.
+collection → globals.
+
+Built in, one value per name within a send and a new one on the next; person, place and company
+agree with each other: `{{$uuid}}`, `{{$timestamp}}`, `{{$isoTimestamp}}`, `{{$randomInt}}`,
+`{{$randomBoolean}}`, `{{$randomHexColor}}`, `{{$randomAlphaNumeric}}`, `{{$randomPassword}}`,
+`{{$randomFirstName}}`, `{{$randomLastName}}`, `{{$randomFullName}}`, `{{$randomUserName}}`,
+`{{$randomEmail}}`, `{{$randomPhoneNumber}}`, `{{$randomCity}}`, `{{$randomStreetAddress}}`,
+`{{$randomCountry}}`, `{{$randomCountryCode}}`, `{{$randomLatitude}}`, `{{$randomLongitude}}`,
+`{{$randomCompanyName}}`, `{{$randomJobTitle}}`, `{{$randomProductName}}`, `{{$randomPrice}}`,
+`{{$randomCurrencyCode}}`, `{{$randomUrl}}`, `{{$randomDomainName}}`, `{{$randomIP}}`,
+`{{$randomIPV6}}`, `{{$randomUserAgent}}`, `{{$randomDatePast}}`, `{{$randomDateFuture}}`,
+`{{$randomDateRecent}}`, `{{$randomLoremWord}}`, `{{$randomLoremSentence}}`,
+`{{$randomLoremParagraph}}`.
 
 | Level       | Use for                                                                |
 | ----------- | ---------------------------------------------------------------------- |

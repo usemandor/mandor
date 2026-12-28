@@ -13,9 +13,16 @@ import {
 } from '@mandor/ui';
 import { useState } from 'react';
 import { useStore } from 'zustand';
-import { fireAndForget } from '@mandor/shell';
+import {
+    ConflictMenuItem,
+    fireAndForget,
+    useDeletedTitle,
+    useFailureToast,
+    useUndoToast,
+} from '@mandor/shell';
 
 import { connectionsStore } from '../../connections-store.js';
+import { connectionEntity } from '../../lib/connection-entity.js';
 import { deleteConnection } from '../../lib/delete-connection.js';
 import { isLive } from '../../lib/live-state.js';
 import { selectConnectionStateFor } from '../../selectors.js';
@@ -38,7 +45,10 @@ type ConnectionRowMenuProps = {
  */
 export function ConnectionRowMenu({ connection, onRename, scope }: ConnectionRowMenuProps) {
     const messages = useMessages('connections');
+    const notifyFailure = useFailureToast();
     const toast = useToast();
+    const deletedTitle = useDeletedTitle();
+    const tellDeleted = useUndoToast();
     const [confirming, setConfirming] = useState(false);
     const [settings, setSettings] = useState(false);
     const wsState = useStore(connectionsStore, selectConnectionStateFor(connection.id));
@@ -58,6 +68,7 @@ export function ConnectionRowMenu({ connection, onRename, scope }: ConnectionRow
                     <IconButton icon="more-horizontal" label={messages('rowOptions')} size="sm" />
                 </MenuTrigger>
                 <MenuContent>
+                    <ConflictMenuItem entity={connectionEntity(scope.workspaceId, connection.id)} />
                     <MenuItem onSelect={onRename}>
                         <RenameIcon />
                         {messages('rename')}
@@ -113,7 +124,22 @@ export function ConnectionRowMenu({ connection, onRename, scope }: ConnectionRow
                 }}
                 onConfirm={() => {
                     setConfirming(false);
-                    fireAndForget(deleteConnection(scope, connection.id));
+                    fireAndForget(
+                        deleteConnection(scope, connection.id, notifyFailure).then((removed) => {
+                            if (removed) {
+                                tellDeleted({
+                                    title: deletedTitle([connection.name]),
+                                    things: [
+                                        {
+                                            area: 'connection',
+                                            workspaceId: scope.workspaceId,
+                                            id: connection.id,
+                                        },
+                                    ],
+                                });
+                            }
+                        }),
+                    );
                 }}
                 onOpenChange={setConfirming}
                 open={confirming}

@@ -22,6 +22,8 @@ flowchart LR
     Worker -->|started, waiting, send, done, failed| Main
 ```
 
+Lo que un script solo usa a veces (`mandor.crypto`, `URL`, los codificadores, los temporizadores, `structuredClone`) entra en el guest solo si su texto lo nombra. Las firmas se calculan en el Worker, fuera de QuickJS: es donde el texto a firmar se rellena como lo rellena un envío, secretos incluidos.
+
 Los topes los pone el motor: la memoria del WASM tiene un máximo, el reloj del invitado alimenta el manejador de interrupción y la recursión y el bucle se cortan. Lo que el manejador no alcanza (una función nativa larga) lo corta main con su propio reloj y `terminate`.
 
 ## Fronteras

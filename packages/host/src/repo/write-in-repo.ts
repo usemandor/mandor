@@ -2,7 +2,7 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { RepoChange } from '@mandor/git';
-import { inTurn } from '@mandor/store-fs';
+import { inRepoTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
 import { scheduleCommit } from './commit-scheduler.js';
@@ -16,8 +16,10 @@ import { commitOwed } from './leftovers.js';
  */
 export type WriteInRepoRequest = {
     root: string;
-    path: string;
-    change: RepoChange | Promise<RepoChange>;
+    /** A function for a file that can move: asked in the turn, so a write follows the move. */
+    path: string | (() => string);
+    /** A function is asked in the turn too, with the path the write landed on. */
+    change: RepoChange | Promise<RepoChange> | ((path: string) => Promise<RepoChange>);
 };
 
 /**
@@ -43,27 +45,28 @@ async function assertWorkspaceStands(root: string, path: string): Promise<void> 
  */
 export async function writeInRepo<T>(
     request: WriteInRepoRequest,
-    work: () => Promise<T>,
+    work: (path: string) => Promise<T>,
 ): Promise<T> {
     // The turn of the repo is also what keeps two git writes apart: git takes `.git/index.lock`
     // for every commit, restore or merge and refuses a second writer.
-    const result = await trackWrite(
-        inTurn(request.root, async () => {
-            await assertWorkspaceStands(request.root, request.path);
-            // What the tree already held at the path lands first, under its own message.
-            await commitOwed(request.root, [request.path]);
+    const { result, path, change } = await trackWrite(
+        inRepoTurn(request.root, async () => {
+            const path = typeof request.path === 'function' ? request.path() : request.path;
 
-            return work();
+            await assertWorkspaceStands(request.root, path);
+            // What the tree already held at the path lands first, under its own message.
+            await commitOwed(request.root, [path]);
+
+            const result = await work(path);
+            const change =
+                typeof request.change === 'function' ? await request.change(path) : request.change;
+
+            return { result, path, change };
         }),
     );
 
-    await announceIfClashed(request.root, request.path);
-    scheduleCommit({
-        root: request.root,
-        key: request.path,
-        paths: [request.path],
-        change: await request.change,
-    });
+    await announceIfClashed(request.root, path);
+    scheduleCommit({ root: request.root, key: path, paths: [path], change: await change });
 
     return result;
 }

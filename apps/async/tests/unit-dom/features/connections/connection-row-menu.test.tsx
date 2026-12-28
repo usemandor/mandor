@@ -102,6 +102,7 @@ describe('the menu of one row of the collection', () => {
     it('deletes through the asyncBridge when the question is answered yes', async () => {
         const remove = vi.spyOn(fakeBridge.connection, 'delete').mockResolvedValue(success({}));
 
+        connectionsStore.getState().upsertConnection(ECHO);
         draw();
         openRowMenu();
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete connection' }));

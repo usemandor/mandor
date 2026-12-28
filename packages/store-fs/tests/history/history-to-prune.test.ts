@@ -1,3 +1,4 @@
+import type { HistoryEntry } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -60,6 +61,19 @@ describe('orphanBodies', () => {
         const kept = entryOf(2, { response: stored(REF_B) });
 
         expect(orphanBodies([removed], [kept])).toEqual([REF_A]);
+    });
+
+    it('counts the body of a response that was cut as one its entry names', () => {
+        const answered = entryOf(1, { response: stored(REF_A) });
+        const { outcome } = answered;
+        const response = outcome.kind === 'response' ? outcome.response : undefined;
+        const cut: HistoryEntry = {
+            ...answered,
+            outcome: { kind: 'failure', code: 'request-closed', message: 'cut', response },
+        };
+
+        expect(orphanBodies([cut], [])).toEqual([REF_A]);
+        expect(orphanBodies([entryOf(2, { response: stored(REF_A) })], [cut])).toEqual([]);
     });
 
     it('ignores inline bodies and entries without a body', () => {

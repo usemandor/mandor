@@ -67,7 +67,9 @@ export function SettingsParamsSection({
                 lines={keyValueLinesOf(params)}
                 onColumnsChange={setColumns}
                 onLinesChange={(lines) => {
-                    onConnectionChange({ params: requestLinesOf(lines, params) });
+                    onConnectionChange({
+                        params: requestLinesOf(lines, params, { bareWhenNew: true }),
+                    });
                 }}
                 onVariablesChange={onVariablesChange}
                 title={messages('sectionParams')}

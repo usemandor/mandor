@@ -39,7 +39,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(appData, { recursive: true, force: true });
+    await rm(appData, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the repos a command reads', () => {

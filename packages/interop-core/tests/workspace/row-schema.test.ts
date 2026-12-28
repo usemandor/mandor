@@ -73,3 +73,28 @@ describe('a strict bound', () => {
         });
     });
 });
+
+describe('a number of a row that a double cannot hold', () => {
+    const LONG = '9223372036854775807';
+
+    it('is a number in the schema, every digit of it', () => {
+        const meta = {
+            type: 'integer',
+            default: LONG,
+            enumValues: `${LONG}, 1`,
+            max: LONG,
+        } as const;
+
+        expect(schemaOfMeta(meta)).toBe(
+            `{"type":"integer","default":${LONG},"enum":[${LONG},1],"maximum":${LONG}}`,
+        );
+    });
+
+    it('stays a text when it is not written as a number of its type', () => {
+        const meta = { type: 'integer', default: `+${LONG}`, enumValues: '1.2345678901234567890' };
+
+        expect(schemaOfMeta({ ...meta, type: 'integer' })).toBe(
+            `{"type":"integer","default":"+${LONG}","enum":["1.2345678901234567890"]}`,
+        );
+    });
+});

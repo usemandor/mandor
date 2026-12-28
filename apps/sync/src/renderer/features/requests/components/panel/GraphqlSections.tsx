@@ -58,7 +58,7 @@ export function GraphqlSections({
     }
 
     return (
-        <Tabs onValueChange={setSection} value={section}>
+        <Tabs name="request" onValueChange={setSection} value={section}>
             <RequestSectionStrip
                 request={request}
                 sections={sectionsOf(request)}

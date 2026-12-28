@@ -1,4 +1,9 @@
-import { collectionHomes, type ImportWay, type InteropScope } from '@mandor/interop-core';
+import {
+    batchName,
+    collectionHomes,
+    type ImportWay,
+    type InteropScope,
+} from '@mandor/interop-core';
 import type { Language } from '@mandor/i18n';
 import { newId } from '@mandor/schema';
 
@@ -59,11 +64,8 @@ async function namesIn(
 }
 
 /** The folder that was picked, or else the first document, names the workspace of a batch. */
-function batchName({ source, row }: TrayEntry): string {
-    const path = 'files' in source ? (source.files[0]?.path ?? '') : '';
-    const [folder = '', ...rest] = path.split('/');
-
-    return rest.length > 0 ? folder : row.name;
+function nameOfBatch({ source, row }: TrayEntry): string {
+    return batchName('files' in source ? source.files : [], row.name);
 }
 
 /** Whether a document goes into the one workspace its batch makes in an origin. */
@@ -107,7 +109,7 @@ function targetsOf(
         const first = starting.find(
             (each) => each.entry.origin.root === origin.root && sharesNew(each.entry),
         );
-        const target = shared.get(origin.root) ?? madeFor(batchName(first?.entry ?? entry));
+        const target = shared.get(origin.root) ?? madeFor(nameOfBatch(first?.entry ?? entry));
 
         shared.set(origin.root, target);
 

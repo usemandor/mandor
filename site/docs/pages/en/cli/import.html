@@ -12,7 +12,8 @@ description: mandor import brings OpenAPI, Postman, Insomnia, Bruno, HAR and Asy
 
 <h2 id="syntax">Syntax</h2>
 
-<pre><code class="language-bash">mandor import &lt;file or folder&gt;... --workspace &lt;name&gt; [options]</code></pre>
+<pre><code class="language-bash">mandor import &lt;file or folder&gt;... --workspace &lt;name&gt; [options]
+mandor import &lt;file or folder&gt;... --new-workspace [name] [options]</code></pre>
 
 <div class="table-wrap">
     <table>
@@ -36,8 +37,15 @@ description: mandor import brings OpenAPI, Postman, Insomnia, Bruno, HAR and Asy
 </div>
 
 <p>
-    The workspace must exist. A folder is read whole, as a Bruno collection is. A workspace file of
-    Mandor (<code>.mandor.yaml</code>) makes a new workspace: import it in the app.
+    With <code>--workspace</code> the workspace must exist. A folder is read whole, as a Bruno
+    collection is.
+</p>
+
+<p>
+    With <code>--new-workspace</code> the import makes one, as the <strong>Workspaces</strong> page
+    of the app does: the servers of the document become environments, the requests start with
+    <code>{{baseUrl}}</code> and the workspace carries the auth. The document says which app it is
+    for. A workspace file of Mandor (<code>.mandor.yaml</code>) comes in only this way.
 </p>
 
 <h2 id="options">Options</h2>
@@ -55,8 +63,26 @@ description: mandor import brings OpenAPI, Postman, Insomnia, Bruno, HAR and Asy
         <tr>
             <td><code>--workspace &lt;name&gt;</code></td>
             <td>Name or id of a workspace</td>
-            <td>Required</td>
+            <td>Required, or <code>--new-workspace</code></td>
             <td>Where it lands.</td>
+        </tr>
+        <tr>
+            <td><code>--new-workspace [name]</code></td>
+            <td>Name of the workspace to make</td>
+            <td>Off; with no name, the one the document says</td>
+            <td>
+                Makes a workspace for the document. A taken name gets a number. Write it after the
+                files, or with <code>=</code>.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--convert-scripts</code></td>
+            <td>Switch</td>
+            <td>Off</td>
+            <td>
+                Writes in <code>mandor.</code> what the scripts name of Postman, Insomnia, Bruno,
+                CryptoJS or Node, and says which request still uses what.
+            </td>
         </tr>
         <tr>
             <td><code>--prune</code></td>
@@ -253,7 +279,10 @@ Would import "Refunds API" (OpenAPI) into Payments (Request) · Local
 
 <aside class="warning">
     <strong>Warning</strong>
-    <p>Imported scripts do not run in the app until you approve them there.</p>
+    <p>
+        Imported scripts do not run in the app until you approve them there. The import says how
+        many came from another app and which still use its API.
+    </p>
 </aside>
 
 <h2 id="errors">Errors</h2>

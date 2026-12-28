@@ -57,6 +57,12 @@ describe('stretching a template into tones', () => {
         ]);
     });
 
+    it.each(['$guid', '$randomUUID'])('paints %s, another name of $uuid, as known', (name) => {
+        expect(templateStretches(`{{${name}}}`, SCOPE)).toEqual([
+            { text: `{{${name}}}`, tone: 'known', name },
+        ]);
+    });
+
     /** A secret keeps its tone: the interface hides the value, not the name. */
     it('paints a secret variable with the tone its value earns', () => {
         const filled = composeScope({ environment: { host: 'example.com' }, secret: ['host'] });
@@ -74,7 +80,24 @@ describe('stretching a template into tones', () => {
     it('paints an escaped placeholder as plain text', () => {
         expect(templateStretches('Bearer \\{{token}}', SCOPE)).toEqual([
             { text: 'Bearer ', tone: 'plain' },
-            { text: '{{token}}', tone: 'plain' },
+            { text: '\\{{token}}', tone: 'plain' },
+        ]);
+    });
+
+    /** The field paints the stretches back into itself: a character left out would be lost. */
+    it.each(['\\{{host}}', 'C:\\\\{{host}}', 'a\\\\\\{{host}}b', '\\{{first {{se'])(
+        'holds every character of %s',
+        (written) => {
+            const painted = templateStretches(written, SCOPE).map(({ text }) => text);
+
+            expect(painted.join('')).toBe(written);
+        },
+    );
+
+    it('paints the variable after an even run of backslashes as a token', () => {
+        expect(templateStretches('C:\\\\{{host}}', SCOPE)).toEqual([
+            { text: 'C:\\\\', tone: 'plain' },
+            expect.objectContaining({ text: '{{host}}', name: 'host' }),
         ]);
     });
 

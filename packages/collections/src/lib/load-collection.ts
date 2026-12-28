@@ -120,7 +120,8 @@ async function readPart(
     workspaceId: string,
     changed: ReadonlySet<string>,
 ): Promise<Result<CollectionNode[]>> {
-    const held = collectionStore.getState().nodes;
+    // What is read is merged with what was read: what only waits for main is drawn over it.
+    const held = collectionStore.getState().read;
     const kept = held.map(({ path }) => path).filter((path) => !changed.has(path));
     const part = await bridge.collections.part({ kept, workspaceId });
 
@@ -129,7 +130,7 @@ async function readPart(
     }
 
     const { nodes, standing } = part.value;
-    const onScreen = [...held, ...collectionStore.getState().nodes, ...nodes];
+    const onScreen = [...held, ...collectionStore.getState().read, ...nodes];
     const known = new Map(onScreen.map((node) => [node.path, node]));
 
     return success(standing.map((path) => known.get(path)).filter((node) => node !== undefined));

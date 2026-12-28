@@ -44,8 +44,8 @@ afterEach(async () => {
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
-    await rm(picks, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
+    await rm(picks, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The user picks a file with this name and text in the dialog of the system. */

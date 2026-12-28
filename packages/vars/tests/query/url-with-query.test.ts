@@ -85,3 +85,18 @@ describe('a variable left in the host', () => {
         expect(url).toBe('http://{{authUrl}}.{{Domain}}/%7B%7Bpath%7D%7D?q={{Query}}&a={{Row}}');
     });
 });
+
+describe('a pair with no value at all', () => {
+    it.each([true, false])('is written without the equals sign, encode %s', (encode) => {
+        const url = urlWithQuery('http://h.test/x', {
+            written: [
+                ['wsdl', null],
+                ['a', ''],
+                ['', 'c'],
+            ],
+            encode,
+        });
+
+        expect(url).toBe('http://h.test/x?wsdl&a=&=c');
+    });
+});

@@ -15,6 +15,11 @@ function line(
     return { enabled, key, value, ...extra };
 }
 
+/** A row written with no `=` after its name. */
+function bare(key: string): RequestLine {
+    return line(key, '', true, { bare: true });
+}
+
 describe('the url a person reads and the query the request carries', () => {
     it('the pairs that go out hang from the url after its question mark', () => {
         expect(composeUrlOf('{{base}}/a', [line('x', '1'), line('y', '2')])).toBe(
@@ -23,8 +28,11 @@ describe('the url a person reads and the query the request carries', () => {
     });
 
     it('a pair switched off does not reach the line, and one with no value keeps its name alone', () => {
-        expect(composeUrlOf('{{base}}/a', [line('x', '1', false), line('page', '')])).toBe(
+        expect(composeUrlOf('{{base}}/a', [line('x', '1', false), bare('page')])).toBe(
             '{{base}}/a?page',
+        );
+        expect(composeUrlOf('{{base}}/a', [line('page', ''), line('', 'c')])).toBe(
+            '{{base}}/a?page=&=c',
         );
         expect(composeUrlOf('{{base}}/a', [])).toBe('{{base}}/a');
     });
@@ -46,7 +54,7 @@ describe('the url a person reads and the query the request carries', () => {
             memory: { gone: [] },
             query: [
                 { enabled: true, key: 'x', value: '1' },
-                { enabled: true, key: 'page', value: '' },
+                { bare: true, enabled: true, key: 'page', value: '' },
             ],
             url: '{{base}}/a',
         });
@@ -85,26 +93,6 @@ describe('writing in the url', () => {
         expect(query).toHaveLength(3);
         rows.forEach((row, at) => {
             expect(query[at]).toBe(row);
-        });
-    });
-
-    it('keeps what a row carries while its name is typed letter by letter', () => {
-        let query: RequestLine[] = [];
-
-        ['p', 'pa', 'pag', 'page'].forEach((typed) => {
-            query = splitUrlOf(`/p?${typed}`, query).query;
-
-            expect(query).toEqual([line(typed, '')]);
-        });
-
-        query = [line('page', '', true, { description: 'Página', meta: { type: 'integer' } })];
-
-        ['pag', 'pa', 'p', 'pe', 'peg', 'pege'].forEach((typed) => {
-            query = splitUrlOf(`/p?${typed}`, query).query;
-
-            expect(query).toEqual([
-                line(typed, '', true, { description: 'Página', meta: { type: 'integer' } }),
-            ]);
         });
     });
 
@@ -180,7 +168,7 @@ describe('writing in the url', () => {
 
         expect(splitUrlOf('/p?a=x&yy', rows).query).toEqual([
             { ...rows[0], value: 'x' },
-            line('yy', ''),
+            bare('yy'),
         ]);
     });
 

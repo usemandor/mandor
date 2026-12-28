@@ -111,6 +111,14 @@ describe('committing only the paths a write touched', () => {
         expect((await status(root)).clean).toBe(true);
     });
 
+    it.each(['.', 'folder/', './folder'])('commits a folder written as %s', async (place) => {
+        await mkdir(join(root, 'folder'));
+        await write('folder/one.yaml', 'name: uno\n');
+
+        await expect(commitPaths(root, [place], 'create folder')).resolves.toBe(true);
+        expect((await status(root)).clean).toBe(true);
+    });
+
     /** A moved item hands over two paths and one of them is gone: git must not choke on it. */
     it('skips a path seen neither on disk nor in the history', async () => {
         await write('mine.yaml', 'name: mio\n');

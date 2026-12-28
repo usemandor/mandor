@@ -1,14 +1,16 @@
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { commitAll } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
 import { writeConflict, type DiskChange } from '@mandor/store-fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { onConflictsChanged } from '../../src/repo/conflict-events.js';
 import { rememberText } from '../../src/repo/known-texts.js';
 import { followOutsideChanges } from '../../src/repo/outside-changes.js';
+import { reshapeRepo } from '../../src/repo/reshape-repo.js';
 import { writeInRepo } from '../../src/repo/write-in-repo.js';
 import { landFiles } from './support/land-files.js';
 import { runtimeOrigin, tempRepo } from './support/temp-repo.js';
@@ -193,5 +195,94 @@ describe('following what changed on disk without the app', () => {
         stop();
 
         expect(changed).toEqual([repo.root()]);
+    });
+});
+
+describe('following what was deleted without the app, of files nobody opened', () => {
+    const FOLDER = 'workspaces/pagos/collections/pedidos';
+    const ITEM = `${FOLDER}/alta.yaml`;
+    const GROUP = `${FOLDER}/collection.yaml`;
+
+    function at(path: string): ChangedEntity {
+        return { area: 'collections', workspaceId: 'pagos', path };
+    }
+
+    /** A collection the history holds and nobody has read: what an origin is opened with. */
+    beforeEach(async () => {
+        await mkdir(join(repo.root(), FOLDER), { recursive: true });
+        await repo.write(GROUP, 'name: Pedidos\n');
+        await repo.write(ITEM, 'kind: request\nname: Alta\n');
+        await commitAll(repo.root(), 'collections');
+    });
+
+    async function newest(): Promise<string[]> {
+        await flushCommits(repo.root());
+
+        return (await repo.lastFiles()).sort();
+    }
+
+    it('tells the window about a deleted file and takes it to the history, once', async () => {
+        await rm(join(repo.root(), ITEM));
+
+        expect(await follow([{ kind: 'removed', path: ITEM }])).toEqual([[at('pedidos/alta')]]);
+        expect(await follow([{ kind: 'removed', path: ITEM }])).toEqual([]);
+        expect(await newest()).toEqual([ITEM]);
+    });
+
+    /** Some systems name only the folder that went. */
+    it('takes a deleted folder as every file that was in it', async () => {
+        await rm(join(repo.root(), FOLDER), { recursive: true, maxRetries: 10 });
+
+        expect(await follow([{ kind: 'removed', path: FOLDER }])).toEqual([
+            [at('pedidos/alta'), at('pedidos')],
+        ]);
+        expect(await newest()).toEqual([ITEM, GROUP]);
+        expect(await repo.dirty()).toBe('');
+    });
+
+    it('takes a renamed folder as what left and what arrived, in one commit', async () => {
+        const to = 'workspaces/pagos/collections/cobros';
+
+        await rename(join(repo.root(), FOLDER), join(repo.root(), to));
+
+        const pushes = await follow([{ kind: 'moved', from: FOLDER, to }]);
+
+        expect(pushes).toEqual([
+            [at('pedidos/alta'), at('pedidos'), at('cobros/alta'), at('cobros')],
+        ]);
+        await flushCommits(repo.root());
+        expect(await repo.dirty()).toBe('');
+    });
+
+    it('tells the end of a file it told the window about, committed or not', async () => {
+        const made = `${FOLDER}/baja.yaml`;
+
+        await repo.write(made, 'kind: request\nname: Baja\n');
+        await follow([{ kind: 'changed', path: made }]);
+        await rm(join(repo.root(), made));
+
+        expect(await follow([{ kind: 'removed', path: made }])).toEqual([[at('pedidos/baja')]]);
+    });
+
+    it('stays quiet about a file made and deleted that nobody ever had', async () => {
+        const passing = `${FOLDER}/paso.yaml`;
+
+        expect(await follow([{ kind: 'removed', path: passing }])).toEqual([]);
+        await flushCommits(repo.root());
+        expect(await repo.subjects()).toEqual(['collections', 'init repo']);
+    });
+
+    it('stays quiet about what the app itself removed', async () => {
+        await reshapeRepo(
+            { root: repo.root(), paths: [FOLDER], change: { kind: 'delete-item', name: 'x' } },
+            () => rm(join(repo.root(), FOLDER), { recursive: true, maxRetries: 10 }),
+        );
+
+        expect(
+            await follow([
+                { kind: 'removed', path: ITEM },
+                { kind: 'removed', path: FOLDER },
+            ]),
+        ).toEqual([]);
     });
 });

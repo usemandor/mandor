@@ -33,3 +33,17 @@ export function charsetOf(declaredType: string): string {
         return 'utf-8';
     }
 }
+
+/** The whole parameter, its closing quote included. */
+const CHARSET_PARAMETER = /;\s*charset\s*=\s*(?:"[^"]*"|[^;\s]*)/iu;
+
+/** The headers of a body kept as text: the charset its type named is no longer the one it is in. */
+export function declaredAsUtf8(headers: HttpResponse['headers']): HttpResponse['headers'] {
+    return headers.map(([name, value]) => {
+        if (name.toLowerCase() !== 'content-type') {
+            return [name, value];
+        }
+
+        return [name, value.replace(CHARSET_PARAMETER, '; charset=utf-8')];
+    });
+}

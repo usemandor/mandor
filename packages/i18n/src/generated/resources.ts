@@ -2,6 +2,7 @@ import type { ErrorCode } from '@mandor/ipc';
 
 import enAsync from '../lang/en/async.json';
 import enAuth from '../lang/en/auth.json';
+import enChanges from '../lang/en/changes.json';
 import enChoice from '../lang/en/choice.json';
 import enCollections from '../lang/en/collections.json';
 import enCommands from '../lang/en/commands.json';
@@ -32,6 +33,7 @@ import enUpdates from '../lang/en/updates.json';
 import enWorkspace from '../lang/en/workspace.json';
 import esAsync from '../lang/es/async.json';
 import esAuth from '../lang/es/auth.json';
+import esChanges from '../lang/es/changes.json';
 import esChoice from '../lang/es/choice.json';
 import esCollections from '../lang/es/collections.json';
 import esCommands from '../lang/es/commands.json';
@@ -77,6 +79,7 @@ const EN_ERRORS = enErrors satisfies Record<ErrorCode, string>;
 export const EN_RESOURCE = {
     async: enAsync,
     auth: enAuth,
+    changes: enChanges,
     choice: enChoice,
     collections: enCollections,
     commands: enCommands,
@@ -110,6 +113,7 @@ export const EN_RESOURCE = {
 const ES_RESOURCE = {
     async: esAsync,
     auth: esAuth,
+    changes: esChanges,
     choice: esChoice,
     collections: esCollections,
     commands: esCommands,
@@ -146,6 +150,7 @@ export const LANGUAGE_CODES = ['en', 'es'] as const;
 export const NAMESPACES = [
     'async',
     'auth',
+    'changes',
     'choice',
     'collections',
     'commands',

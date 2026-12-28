@@ -10,7 +10,14 @@ import {
 
 import type { LoadWarning } from '../disk/load-warning.js';
 import type { CollectionLevel } from './collection-level.js';
-import { walkCollections, type WalkedLevel, type WalkMakers } from './walk-collections.js';
+import { collectionDir } from './collection-path.js';
+import { nodeListingOf } from './listed-items.js';
+import {
+    walkCollections,
+    type Walked,
+    type WalkedLevel,
+    type WalkMakers,
+} from './walk-collections.js';
 
 export type ListedCollection = {
     nodes: CollectionNode[];
@@ -47,7 +54,7 @@ export async function readCollectionTree(
     root: string,
     workspaceId: string,
 ): Promise<ListedCollection> {
-    const { made, warnings } = await walkCollections(root, workspaceId, NODES);
+    const { made, warnings } = await listed(root, workspaceId, () => true);
 
     return { nodes: made, warnings };
 }
@@ -58,9 +65,24 @@ export async function readCollectionsOf(
     workspaceId: string,
     isWanted: (name: string) => boolean,
 ): Promise<ListedPart> {
-    const { made, standing, warnings } = await walkCollections(root, workspaceId, NODES, isWanted);
+    const { made, standing, warnings } = await listed(root, workspaceId, isWanted);
 
     return { standing, nodes: made, warnings };
+}
+
+/** A walk for the lateral, which parses only the items whose text is not the one last listed. */
+async function listed(
+    root: string,
+    workspaceId: string,
+    isWanted: (name: string) => boolean,
+): Promise<Walked<CollectionNode>> {
+    const listing = nodeListingOf(collectionDir(root, workspaceId));
+    const makers = { ...NODES, kept: listing.items };
+    const walked = await walkCollections(root, workspaceId, makers, isWanted);
+
+    listing.settle(walked.standing, isWanted);
+
+    return walked;
 }
 
 function itemNode(path: string, item: CollectionItem): CollectionNode {

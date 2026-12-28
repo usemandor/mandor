@@ -59,17 +59,16 @@ const MOVE_CHANGES = {
     item: 'move-item',
 } as const;
 
-const move = rootedHandler(collectionMoveRequestSchema, async (root, request) => {
+const move = rootedHandler(collectionMoveRequestSchema, (root, request) => {
     const { workspaceId, from, kind, to, before } = request;
-    const name = await nodeName(root, workspaceId, from);
-    const holder = await holderName(root, workspaceId, collectionPlace(to).parent);
+    const change = async (): Promise<RepoChange> => ({
+        kind: MOVE_CHANGES[kind],
+        name: await nodeName(root, workspaceId, from),
+        to: await holderName(root, workspaceId, collectionPlace(to).parent),
+    });
 
     return reshapeRepo(
-        {
-            root,
-            paths: nodePlaces(root, workspaceId, from, to),
-            change: { kind: MOVE_CHANGES[kind], name, to: holder },
-        },
+        { root, paths: nodePlaces(root, workspaceId, from, to), change },
         async () => {
             await moveCollectionNode(root, workspaceId, { before, from, kind, to });
 
@@ -78,14 +77,18 @@ const move = rootedHandler(collectionMoveRequestSchema, async (root, request) =>
     );
 });
 
-const reorder = rootedHandler(collectionReorderRequestSchema, async (root, request) => {
+const reorder = rootedHandler(collectionReorderRequestSchema, (root, request) => {
     const { workspaceId, parent, name, before } = request;
 
     return writeInRepo(
         {
             root,
             path: orderPlace(root, workspaceId, parent),
-            change: { kind: 'reorder-folder', name: await holderName(root, workspaceId, parent) },
+            // Started here, awaited after the turn: what is asked next must not queue ahead.
+            change: holderName(root, workspaceId, parent).then((holder): RepoChange => ({
+                kind: 'reorder-folder',
+                name: holder,
+            })),
         },
         async () => {
             await reorderCollectionNode(root, workspaceId, parent, { name, before });
@@ -111,7 +114,8 @@ function renamer(kind: 'rename-folder' | 'rename-item', rename: typeof renameFol
 
 const create = rootedHandler(collectionCreateRequestSchema, (root, request) => {
     const { workspaceId, parent, name, itemKind } = request;
-    const id = newId();
+    // The window draws it when it paints the node before asking; a taken one is refused.
+    const id = request.id ?? newId();
     const paths = nodePlaces(root, workspaceId, childPath(parent, id));
 
     if (itemKind === undefined) {
@@ -165,18 +169,17 @@ const writeOneItem = rootedHandler(collectionWriteItemRequestSchema, (root, requ
     }).then(() => EMPTY);
 });
 
-const remove = rootedHandler(collectionDeleteRequestSchema, async (root, { workspaceId, path }) => {
-    const kind = (await isFolder(root, workspaceId, path)) ? 'delete-folder' : 'delete-item';
-    const name = await nodeName(root, workspaceId, path);
+const remove = rootedHandler(collectionDeleteRequestSchema, (root, { workspaceId, path }) => {
+    const change = async (): Promise<RepoChange> => ({
+        kind: (await isFolder(root, workspaceId, path)) ? 'delete-folder' : 'delete-item',
+        name: await nodeName(root, workspaceId, path),
+    });
 
-    return reshapeRepo(
-        { root, paths: nodePlaces(root, workspaceId, path), change: { kind, name } },
-        async () => {
-            await removeCollectionNode(root, workspaceId, path);
+    return reshapeRepo({ root, paths: nodePlaces(root, workspaceId, path), change }, async () => {
+        await removeCollectionNode(root, workspaceId, path);
 
-            return EMPTY;
-        },
-    );
+        return EMPTY;
+    });
 });
 
 function handlersOf(reporting: UnreadableDeps) {

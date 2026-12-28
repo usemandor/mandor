@@ -75,7 +75,10 @@ describe('mandor run against a server whose certificate no bundled authority sig
         const ran = run(['--json']);
 
         await expect(runMandor(ran.io)).resolves.toBe(1);
-        expect(stepOf(ran)).toMatchObject({ status: null, error: { code: 'request-tls' } });
+        expect(stepOf(ran)).toMatchObject({
+            status: null,
+            error: { code: 'network-tls-authority' },
+        });
     });
 
     it('sends without verifying the certificate with --insecure', async () => {

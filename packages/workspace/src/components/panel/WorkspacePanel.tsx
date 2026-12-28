@@ -1,5 +1,5 @@
 import type { ListedWorkspace } from '@mandor/ipc';
-import { useFailureToast, useShellStore } from '@mandor/shell';
+import { useFailureToast, useShellStore, useDeletedTitle, useUndoToast } from '@mandor/shell';
 import { Page } from '@mandor/ui';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { useStore } from 'zustand';
@@ -19,6 +19,8 @@ import { WorkspaceListing } from './WorkspaceListing.js';
  */
 export function WorkspacePanel() {
     const notifyFailure = useFailureToast();
+    const deletedTitle = useDeletedTitle();
+    const tellDeleted = useUndoToast();
     const workspaces = useStore(workspacesStore, selectWorkspaces);
     const activeOriginId = useShellStore((state) => state.activeOriginId);
     const setActiveWorkspace = useShellStore((state) => state.setActiveWorkspace);
@@ -63,7 +65,12 @@ export function WorkspacePanel() {
                 }}
                 onConfirm={(workspace) => {
                     setDeleting(null);
-                    deleteWorkspace(workspace, notifyFailure);
+                    deleteWorkspace(workspace, notifyFailure, () => {
+                        tellDeleted({
+                            title: deletedTitle([workspace.name]),
+                            things: [{ area: 'workspace', workspaceId: workspace.id }],
+                        });
+                    });
                 }}
                 workspace={deleting}
             />

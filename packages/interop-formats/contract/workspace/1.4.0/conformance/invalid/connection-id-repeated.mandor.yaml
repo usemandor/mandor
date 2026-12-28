@@ -1,0 +1,18 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: Two connections that are one file
+connections:
+    - id: chat
+      name: Chat
+      transport: websocket
+      url: wss://example.test/socket
+      headers: []
+      environmentId: null
+    - id: chat
+      name: Chat again
+      transport: websocket
+      url: wss://example.test/other
+      headers: []
+      environmentId: null

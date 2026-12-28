@@ -8,6 +8,7 @@ import type {
 
 import { arrangeAdded } from './arrange-added.js';
 import { FolderImportTakenError } from './folder-import-taken-error.js';
+import { type ImportedDocs, importedDocs } from './imported-docs.js';
 import { isWritable, type WritableEntry } from './writable-entry.js';
 import { removeEntry, writeEntry } from './write-entry.js';
 
@@ -23,7 +24,11 @@ export type ApplyImportOptions = {
     overEdits?: boolean;
 };
 
-type Applying = { root: string; workspaceId: string } & Required<ApplyImportOptions>;
+type Applying = {
+    root: string;
+    workspaceId: string;
+    docs: ImportedDocs;
+} & Required<ApplyImportOptions>;
 
 type Answers = Map<ImportPlanEntry, AppliedResource>;
 
@@ -38,7 +43,8 @@ function tellNobody(): void {
 /**
  * Writes what the user accepted, in an order that cannot orphan anything: the workspace and its
  * environments first, then collections and folders, then their items, all at once, then the
- * order of each holder, the connections, the notes, and the removals last of all. A conflict
+ * order of each holder, the connections, the notes, the removals, and the order of the notes
+ * once per level. A conflict
  * writes nothing and says so, and so does an update the plan marked as changing nothing: its
  * file is left as it is, and it answers `unchanged`. A write or removal that fails answers with
  * its reason and the rest still go. Everything answers as an `AppliedResource`, in the order of
@@ -50,7 +56,8 @@ export async function applyImportPlan(
     plan: ImportPlan,
     { keep = keepNothing, wrote = tellNobody, overEdits = false }: ApplyImportOptions = {},
 ): Promise<AppliedResource[]> {
-    const applying: Applying = { root, workspaceId, keep: oneAtATime(keep), wrote, overEdits };
+    const docs = importedDocs(root, workspaceId);
+    const applying = { root, workspaceId, docs, keep: oneAtATime(keep), wrote, overEdits };
     const entries = inApplyOrder(plan);
     const tree = entries.filter((entry) => turnOf(entry) <= TREE_TURN);
     const rest = entries.filter((entry) => turnOf(entry) > TREE_TURN);
@@ -62,6 +69,7 @@ export async function applyImportPlan(
     await atOnce(applying, items, answers);
     await arrange(applying, tree, answers);
     await inTurnEach(applying, rest, answers);
+    await arrangeDocs(applying, entries, answers);
 
     return entries.map((entry) => answers.get(entry)).filter((answer) => answer !== undefined);
 }
@@ -153,6 +161,26 @@ async function arrange(
     }
 }
 
+/**
+ * Orders the notes as the document writes them; one whose order cannot be written answers with the
+ * reason, like any entry the disk does not take.
+ */
+async function arrangeDocs(
+    { docs }: Applying,
+    entries: readonly ImportPlanEntry[],
+    answers: Answers,
+): Promise<void> {
+    const listed = entries.filter((entry) => entry.place === 'doc');
+
+    try {
+        await docs.arrange(listed.map((entry) => entry.route));
+    } catch (error) {
+        for (const entry of listed.filter((each) => answers.get(each)?.ok === true)) {
+            answers.set(entry, { ...refused(entry, reasonOf(error)), ...codeOf(error) });
+        }
+    }
+}
+
 /** The values are kept one entry at a time: whoever keeps them reads and writes one store. */
 function oneAtATime(keep: KeepSecretsOf): KeepSecretsOf {
     let last: Promise<unknown> = Promise.resolve();
@@ -222,7 +250,7 @@ async function answered(
 /** The secrets of the entry go somewhere safe before its file is written over. */
 async function written(applying: Applying, entry: WritableEntry): Promise<void> {
     await applying.keep(entry);
-    await writeEntry(applying.root, applying.workspaceId, entry, applying.overEdits);
+    await writeEntry(applying.root, applying.workspaceId, entry, applying);
 }
 
 function codeOf(error: unknown): { code?: string } {

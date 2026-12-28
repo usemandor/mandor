@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { javaCommandOf } from '../../src/snippet/java-command.js';
 import type { SnippetRequest } from '../../src/snippet/snippet-request.js';
+import { TYPED_FORM } from './typed-form.js';
 
 const get: SnippetRequest = {
     method: 'GET',
@@ -249,5 +250,16 @@ describe('the Java a request is copied as', () => {
 
         expect(code).toContain('RequestBody body = RequestBody.create("{\\"a\\":1}"');
         expect(code).toContain('  .method("QUERY", body)\n');
+    });
+});
+
+describe('the type a form field names', () => {
+    it('is said on its part', () => {
+        const code = javaCommandOf(TYPED_FORM);
+
+        expect(code).toContain(
+            '.addFormDataPart("data", null, RequestBody.create("{}".getBytes(java.nio.charset.StandardCharsets.UTF_8), MediaType.parse("application/json")))',
+        );
+        expect(code).toContain('MediaType.parse("image/x-me")');
     });
 });

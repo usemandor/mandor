@@ -31,7 +31,7 @@ const LEFT_OUT: Record<Protocol, (name: string, value: string) => boolean> = {
  */
 export function headersOnWire(
     headers: readonly Header[],
-    body: Uint8Array | undefined,
+    body: { byteLength: number } | undefined,
     protocol: Protocol = '1.1',
 ): Header[] {
     const bytes = body?.byteLength ?? 0;

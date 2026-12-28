@@ -1,19 +1,34 @@
 import type { CookiePort } from '@mandor/transport-sync';
-import { Cookie, type CookieJar } from 'tough-cookie';
+import { cookieCompare, getPublicSuffix, type Cookie, type CookieJar } from 'tough-cookie';
 
+import { cookieBytes, cookieOfLine, isSendable } from './cookie-bytes.js';
 import { trimJar } from './trim-jar.js';
 
 /** What a browser keeps of one cookie, name and value together, in bytes (RFC 6265bis, 5.7). */
 export const COOKIE_BYTES = 4096;
 
 /**
- * Whether one `Set-Cookie` line fits what a browser keeps. Past it, a server could fill the jar
- * with cookies as large as a header allows, and every later send would carry them all.
+ * Whether a cookie fits what a browser keeps. Past it, a server could fill the jar with cookies
+ * as large as a header allows, and every later send would carry them all.
  */
-function fitsBrowser(line: string): boolean {
-    const cookie = Cookie.parse(line);
+function fitsBrowser(cookie: Cookie): boolean {
+    // One character a byte, and the `=` between name and value.
+    return cookieBytes(cookie).length <= COOKIE_BYTES + 1;
+}
 
-    return cookie === undefined || Buffer.byteLength(cookie.key + cookie.value) <= COOKIE_BYTES;
+/**
+ * A `Domain` that is a public suffix and the very host that answered — a one-word name of an
+ * intranet or of a Docker service — leaves a cookie of that host alone (RFC 6265 §5.3): without
+ * the attribute, which the jar would refuse. A suffix above the host stays to be refused.
+ */
+function ofItsHost(cookie: Cookie, url: string): Cookie {
+    const host = new URL(url).hostname;
+
+    if (cookie.domain === host && !getPublicSuffix(host, { ignoreError: true })) {
+        cookie.domain = null;
+    }
+
+    return cookie;
 }
 
 /** A port over a jar that also says whether the answers it saw changed the jar. */
@@ -31,17 +46,27 @@ export function jarCookiePort(jar: CookieJar): JarCookiePort {
 
     return {
         header: async (url) => {
-            const header = await jar.getCookieString(url);
+            // What `getCookieString` does, each cookie written with its own bytes.
+            const header = (await jar.getCookies(url))
+                .sort(cookieCompare)
+                .map(cookieBytes)
+                .filter(isSendable)
+                .join('; ');
 
             return header === '' ? null : header;
         },
         store: async (url, setCookies) => {
             let set = false;
 
-            for (const line of setCookies.filter(fitsBrowser)) {
-                // Sequential on purpose: when a server sets one name twice, the last line wins.
+            for (const cookie of setCookies.map(cookieOfLine)) {
+                if (cookie === undefined || !fitsBrowser(cookie)) {
+                    continue;
+                }
 
-                const kept = await jar.setCookie(line, url, { ignoreError: true });
+                // Sequential on purpose: when a server sets one name twice, the last line wins.
+                const kept = await jar.setCookie(ofItsHost(cookie, url), url, {
+                    ignoreError: true,
+                });
 
                 set ||= kept !== undefined;
             }

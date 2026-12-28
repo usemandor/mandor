@@ -32,11 +32,7 @@ export function historyToPrune(
 
 /** The bodies an entry names: what it sent, and what came back when anything did. */
 function bodiesOf(entry: HistoryEntry): (ResponseBody | null)[] {
-    if (entry.outcome.kind !== 'response') {
-        return [entry.request.body];
-    }
-
-    return [entry.request.body, entry.outcome.response.body];
+    return [entry.request.body, entry.outcome.response?.body ?? null];
 }
 
 /** A body the app spilled to disk: the file it lives in and the bytes it holds. */

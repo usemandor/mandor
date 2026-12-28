@@ -2,22 +2,27 @@ import { encodeQueryName, encodeQueryValue, typedUrlText } from '@mandor/schema'
 
 type Pair = readonly [string, string];
 
-type Pairs = readonly Pair[];
+/** A query row on its way out: a `null` value is a name written with no `=`. */
+type WrittenPair = readonly [string, string | null];
 
 /** The pairs to append: `written` are query rows, `literal` are values such as a credential. */
 export type QueryPairs = {
-    written: Pairs;
-    literal?: Pairs | undefined;
+    written: readonly WrittenPair[];
+    literal?: readonly Pair[] | undefined;
     /** False sends the rows as typed: only what a request cannot hold is encoded. */
     encode?: boolean | undefined;
 };
 
-function encodedPair([name, value]: Pair): string {
-    return `${encodeQueryName(name)}=${encodeQueryValue(value)}`;
+function encodedPair([name, value]: WrittenPair): string {
+    const spelled = encodeQueryName(name);
+
+    return value === null ? spelled : `${spelled}=${encodeQueryValue(value)}`;
 }
 
-function typedPair([name, value]: Pair): string {
-    return `${typedUrlText(name)}=${typedUrlText(value)}`;
+function typedPair([name, value]: WrittenPair): string {
+    const spelled = typedUrlText(name);
+
+    return value === null ? spelled : `${spelled}=${typedUrlText(value)}`;
 }
 
 /** A variable nothing filled, as it is left in the text. */

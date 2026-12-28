@@ -127,7 +127,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     closeRepo();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('sending a frame from the renderer', () => {
@@ -178,7 +178,7 @@ describe('sending a frame from the renderer', () => {
         await send(frame());
         events.onActivity({
             connectionId: 'echo',
-            records: [{ direction: 'out', data: sent[0]?.data ?? '', at: 1 }],
+            records: [{ direction: 'out', data: String(sent[0]?.data ?? ''), at: 1 }],
         });
 
         expect(JSON.stringify(window.sent)).not.toContain('un-secreto-muy-largo');

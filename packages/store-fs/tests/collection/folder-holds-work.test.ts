@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function put(name: string): Promise<void> {
@@ -28,6 +28,12 @@ async function put(name: string): Promise<void> {
 describe('whether a folder holds work (folder-holds-work)', () => {
     it('counts an item and a file further down', async () => {
         await put('f2/folder.yaml');
+
+        await expect(folderHoldsWork(root, FOLDER)).resolves.toBe(true);
+    });
+
+    it('counts a doc', async () => {
+        await put('notes.md');
 
         await expect(folderHoldsWork(root, FOLDER)).resolves.toBe(true);
     });

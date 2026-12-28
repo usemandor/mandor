@@ -10,7 +10,6 @@ import type { WorkspaceKind } from '@mandor/schema';
 import {
     dropStage,
     fileExists,
-    inTurn,
     landStage,
     openStage,
     repoFile,
@@ -20,6 +19,7 @@ import {
     type ImportStage,
     type SettledImport,
     type StagedImport,
+    inRepoTurn,
 } from '@mandor/store-fs';
 
 import type { Logger } from '../log/create-logger.js';
@@ -105,7 +105,7 @@ export async function landDocument(
 
         // Behind whatever a person saves meanwhile: nobody waits looking at this one.
         return await trackWrite(
-            inTurn(root, () => settleAndLand(landing, ready, together), { behind: true }),
+            inRepoTurn(root, () => settleAndLand(landing, ready, together), { behind: true }),
         );
     } finally {
         // Past the landing this only clears the stage: a document in is never one that failed.

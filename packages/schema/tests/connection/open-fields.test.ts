@@ -79,3 +79,11 @@ describe('openParamsOf', () => {
         expect(openParamsOf([line('a', '1', false)])).toEqual([line('a', '1', false)]);
     });
 });
+
+describe('the params of a connection with a name alone', () => {
+    it('travel with the mark that leaves their equals sign out', () => {
+        const params = [{ bare: true, enabled: true, key: 'wsdl', value: '' }];
+
+        expect(openParamsOf(params)).toEqual(params);
+    });
+});

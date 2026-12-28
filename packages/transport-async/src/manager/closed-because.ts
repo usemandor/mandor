@@ -1,0 +1,29 @@
+import { serverAnswerOf } from '../client/server-answer.js';
+import type { SocketFailureReason } from '../client/socket-failure-reason.js';
+import type { ConnectionStatePush } from './connection-manager-events.js';
+
+/** The reasons a live socket ends that are told with it: a drop that names one says so. */
+const TOLD: ReadonlySet<SocketFailureReason> = new Set([
+    'keepalive',
+    'too-large',
+    'protocol',
+    'foreign',
+]);
+
+/**
+ * What the retry push says of why the attempt before it ended, and what the server said of it
+ * when it said anything. A live socket that only dropped says nothing: there is nothing to know.
+ */
+export function closedBecause(
+    dropped: boolean,
+    reason: SocketFailureReason,
+    error: unknown,
+): Pick<ConnectionStatePush, 'answer' | 'reason'> {
+    const answer = serverAnswerOf(error);
+
+    if (dropped && !TOLD.has(reason)) {
+        return {};
+    }
+
+    return { reason, ...(answer === undefined ? {} : { answer }) };
+}

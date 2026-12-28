@@ -5,11 +5,14 @@ import type { ReactNode } from 'react';
 
 import { useKeyValueTable } from './key-value-context.js';
 import type { KeyValueLine } from './key-value-line.js';
+import { KeyValueCell } from './KeyValueCell.js';
 import { KeyValueCommand } from './KeyValueCommand.js';
+import { KeyValueContentTypeCell } from './KeyValueContentTypeCell.js';
 import { KeyValueDescriptionCell } from './KeyValueDescriptionCell.js';
 import { KeyValueDragHandle } from './KeyValueDragHandle.js';
-import { KeyValueKeyInput } from './KeyValueKeyInput.js';
+import { KeyValueLineKey } from './KeyValueLineKey.js';
 import { KeyValueOverride } from './KeyValueOverride.js';
+import { KeyValuePartKind } from './KeyValuePartKind.js';
 import { KeyValueValueCell } from './KeyValueValueCell.js';
 import { TypePopover } from './TypePopover.js';
 
@@ -31,7 +34,6 @@ type KeyValueRowProps = KeyValueLineProps & {
  * keep is the order the pairs go out in.
  */
 export function KeyValueRow({ index, line, measure }: KeyValueRowProps): ReactNode {
-    const messages = useMessages('environment');
     const table = useKeyValueTable();
 
     return (
@@ -46,40 +48,71 @@ export function KeyValueRow({ index, line, measure }: KeyValueRowProps): ReactNo
         >
             <KeyValueDragHandle line={line} />
             <LineSwitch line={line} />
-            <td data-kv-cell="key" data-part="key-value-cell">
-                <KeyValueKeyInput
-                    invalid={table.keyInvalid(line)}
-                    label={messages('keyValueColumnKey')}
-                    onValueChange={(name) => {
-                        table.editLine(line.id, { name });
-                    }}
-                    value={line.name}
-                />
+            <KeyValueCell column="key" text={line.name}>
+                <KeyValueLineKey line={line} />
                 <KeyValueTypeBadge line={line} />
-            </td>
+                <KeyValuePartKind
+                    kind={line.kind ?? 'text'}
+                    onKindChange={(kind) => {
+                        table.editLine(line.id, { kind });
+                    }}
+                />
+            </KeyValueCell>
             <KeyValueValueColumn line={line} />
+            <KeyValueContentTypeCell
+                onChange={(contentType) => {
+                    table.editLine(line.id, { contentType });
+                }}
+                value={line.contentType ?? ''}
+            />
             <KeyValueDescriptionCell
                 onChange={(description) => {
                     table.editLine(line.id, { description });
                 }}
                 value={line.description ?? ''}
             />
-            <TableRowActions>
-                <KeyValueSecretToggle line={line} />
-                <KeyValueTypeAction line={line} />
-                <Tooltip content={messages('entryRemove')}>
-                    <IconButton
-                        className="text-text-secondary"
-                        icon="delete"
-                        label={messages('entryRemove')}
-                        onClick={() => {
-                            table.removeLine(line.id);
-                        }}
-                        size="sm"
-                    />
-                </Tooltip>
-            </TableRowActions>
+            <LineActions line={line} />
         </tr>
+    );
+}
+
+/** The ways out of a line; a row with none has no cell for them to lie over its last column. */
+function LineActions({ line }: KeyValueLineProps) {
+    const { fixedKeys, secretable, typed } = useKeyValueTable();
+
+    if (fixedKeys && !secretable && !typed) {
+        return null;
+    }
+
+    return (
+        <TableRowActions>
+            <KeyValueSecretToggle line={line} />
+            <KeyValueTypeAction line={line} />
+            <LineRemove line={line} />
+        </TableRowActions>
+    );
+}
+
+function LineRemove({ line }: KeyValueLineProps) {
+    const messages = useMessages('environment');
+    const table = useKeyValueTable();
+
+    if (table.fixedKeys) {
+        return null;
+    }
+
+    return (
+        <Tooltip content={messages('entryRemove')}>
+            <IconButton
+                className="text-text-secondary"
+                icon="delete"
+                label={messages('entryRemove')}
+                onClick={() => {
+                    table.removeLine(line.id);
+                }}
+                size="sm"
+            />
+        </Tooltip>
     );
 }
 
@@ -102,11 +135,13 @@ function KeyValueValueColumn({ line }: KeyValueLineProps) {
         return null;
     }
 
+    const hidden = (line.secret === true && table.secretable) || line.kind === 'file';
+
     return (
-        <td data-kv-cell="value" data-part="key-value-cell">
+        <KeyValueCell column="value" text={hidden ? undefined : line.value}>
             <KeyValueValueCell line={line} />
             <KeyValueOverride line={line} />
-        </td>
+        </KeyValueCell>
     );
 }
 
@@ -165,6 +200,10 @@ function LineSwitch({ line }: { line: KeyValueLine }) {
 
     if (!table.checkable) {
         return null;
+    }
+
+    if (table.fixedKeys) {
+        return <TableLeadCell />;
     }
 
     return (

@@ -11,7 +11,7 @@ import type { WsMessage } from './ws-message.js';
 export type AsyncClient = {
     readonly state: WsClientState;
     open(): void;
-    send(data: string, send?: AsyncClientSend): void;
+    send(data: string | Uint8Array, send?: AsyncClientSend): void;
     close(): void;
     dispose(): void;
     /** What only a GraphQL socket has: the way to open and stop the operations it carries. */

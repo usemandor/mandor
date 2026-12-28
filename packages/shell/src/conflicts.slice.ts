@@ -4,15 +4,18 @@ import type { ChangedEntity } from '@mandor/schema';
 export type ConflictsSlice = {
     /** The clashes of the open origin that wait for a person, newest first as main lists them. */
     conflicts: ConflictSummary[];
+    /** The file the conflicts page shows, as whoever opened it asked; none lets it choose. */
+    shownConflict: string | null;
 };
 
 export function initialConflictsSlice(): ConflictsSlice {
-    return { conflicts: [] };
+    return { conflicts: [], shownConflict: null };
 }
 
 /** What the window does to the list of clashes it was told about. */
 export type ConflictsActions = {
     setConflicts: (conflicts: readonly ConflictSummary[]) => void;
+    showConflict: (id: string) => void;
 };
 
 export function conflictsActionsFor(
@@ -21,6 +24,9 @@ export function conflictsActionsFor(
     return {
         setConflicts: (conflicts) => {
             set({ conflicts: [...conflicts] });
+        },
+        showConflict: (shownConflict) => {
+            set({ shownConflict });
         },
     };
 }

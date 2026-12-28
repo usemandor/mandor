@@ -1,7 +1,6 @@
-import { collectionStore } from '@mandor/collections';
 import { envStore, reloadFolderChains } from '@mandor/env';
 import { failure, success } from '@mandor/ipc';
-import type { AuthConfig, FolderChainLevel } from '@mandor/schema';
+import type { AuthConfig, FolderChainLevel, Variable } from '@mandor/schema';
 import { bridge, selectTabs, settlePendingWrites, shellStore, TabProvider } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,11 +53,32 @@ function pickScheme(name: string): void {
     fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name }));
 }
 
+function holdEnvironment(variables: Variable[]): void {
+    envStore.setState({
+        environments: [{ id: 'dev', name: 'dev', variables }],
+        activeEnvironmentIds: { local: 'dev' },
+    });
+}
+
+function token(name: string): HTMLElement {
+    const found = document.querySelector<HTMLElement>(`[data-variable="${name}"]`);
+
+    if (found === null) {
+        throw new Error(`the token ${name} is not painted`);
+    }
+
+    return found;
+}
+
+function toneOf(name: string): string | undefined {
+    return token(name).dataset['tone'];
+}
+
 beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
-    envStore.setState({ folderChains: {} });
+    envStore.getState().reset();
 });
 
 afterEach(async () => {
@@ -116,7 +136,7 @@ describe('the auth of a collection or a folder, in its tab', () => {
         const [opened] = selectTabs(shellStore.getState());
 
         expect(opened?.resource).toContain('pedidos');
-        expect(collectionStore.getState().folderSections[opened?.id ?? '']).toBe('auth');
+        expect(shellStore.getState().sections[opened?.resource ?? '']).toBe('auth');
     });
 
     it('says the workspace rules in words: it has no tab to lead to', async () => {
@@ -170,6 +190,49 @@ describe('the auth of a collection or a folder, in its tab', () => {
 
         expect(onNotify).toHaveBeenCalledOnce();
         expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('Bearer');
+    });
+
+    it('paints a name of the environment in force and one of the folder chain as known', async () => {
+        const chain = chainOf({ type: 'basic', username: '{{user}}{{area}}', password: '' });
+
+        holdEnvironment([{ name: 'user', value: 'ana', enabled: true, secret: false }]);
+        await show(
+            chain.map((level) =>
+                level.level === 'collection'
+                    ? {
+                          ...level,
+                          settings: {
+                              variables: [
+                                  { name: 'area', value: 'a', enabled: true, secret: false },
+                              ],
+                          },
+                      }
+                    : level,
+            ),
+        );
+
+        expect(toneOf('user')).toBe('resolved');
+        expect(toneOf('area')).toBe('resolved');
+    });
+
+    it('declares in the environment in force a name its auth leaves unknown', async () => {
+        const update = vi
+            .spyOn(bridge.environment, 'update')
+            .mockResolvedValue(success({ id: 'dev', name: 'dev', variables: [] }));
+
+        holdEnvironment([]);
+        await show(chainOf({ type: 'basic', username: '{{nobody}}', password: '' }));
+        fireEvent.pointerOver(token('nobody'));
+        fireEvent.click(await screen.findByRole('button', { name: 'Create it in dev' }));
+        await act(() => settlePendingWrites());
+
+        expect(update).toHaveBeenCalledWith({
+            workspaceId: 'local',
+            environmentId: 'dev',
+            changes: {
+                variables: [{ name: 'nobody', value: '', enabled: true, secret: false }],
+            },
+        });
     });
 
     it('draws nothing for a tab that looks at no folder', () => {

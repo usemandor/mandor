@@ -15,6 +15,7 @@ describe('the starting point of the connections slice', () => {
             faults: {},
             homes: {},
             openedAt: {},
+            pending: [],
             recordings: {},
             released: {},
             renaming: null,

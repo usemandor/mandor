@@ -13,6 +13,7 @@ import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import type { ScriptVariables } from '../script/script-variables.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
+import { signingScopeOf } from '../script/signing-scope.js';
 import { success, type ErrorCode, type Result, type WsOpenRequest } from '@mandor/ipc';
 import { scriptNotice } from '@mandor/schema';
 
@@ -126,6 +127,7 @@ function runBefore(deps: ConnectionScriptDeps, run: BeforeRun): Promise<ChainRes
             signal,
             place: at,
             secretNames: scope.secretNames,
+            signing: (set) => signingScopeOf(scope, set),
             send: chainSenderOf(deps),
         },
         { ...deps.scripts, variables: deps.scriptVariables, logger: deps.logger },

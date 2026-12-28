@@ -1,18 +1,22 @@
+import { isEscaped } from './is-escaped.js';
+
 /** What the sweep of a template finds: literal stretches and `{{name}}` placeholders. */
 export type TemplateSegment =
-    | { kind: 'literal'; text: string }
+    /** `escaped` marks braces a backslash kept literal: the text is them, without the backslash. */
+    | { kind: 'literal'; text: string; escaped?: boolean }
     /** `index` is the offset of the opening `{{`: where the interface underlines it. */
     | { kind: 'variable'; name: string; index: number };
 
 // The placeholder syntax, same as Postman: `{{name}}`, escaped as `\{{name}}` for a literal
-// brace. The name holds no whitespace and no braces, so `{{ a }}` never matches and an
+// brace (see `isEscaped`). The name holds no whitespace and no braces, so `{{ a }}` never matches and an
 // unclosed `{{` stays plain text. `$name` matches on purpose: `$` is banned in declarations
 // (variableNameSchema) but is how a text references a dynamic variable.
-const PLACEHOLDER = /\\?\{\{(?:[^\s{}]+)\}\}/g;
+const PLACEHOLDER = /\{\{[^\s{}]+\}\}/g;
 
 /**
  * Splits a template into literal stretches and placeholders. An escaped `\{{name}}` comes
- * out as the literal `{{name}}` without the backslash, so the resolver never looks it up.
+ * out as the literal `{{name}}` without its backslash, so the resolver never looks it up; the
+ * backslashes before it that spell themselves stay.
  */
 export function scanTemplate(template: string): TemplateSegment[] {
     const segments: TemplateSegment[] = [];
@@ -20,9 +24,10 @@ export function scanTemplate(template: string): TemplateSegment[] {
 
     for (const match of template.matchAll(PLACEHOLDER)) {
         const raw = match[0];
+        const escaped = isEscaped(template, match.index);
 
-        pushLiteral(segments, template.slice(cursor, match.index));
-        segments.push(segmentOf(raw, match.index));
+        pushLiteral(segments, template.slice(cursor, escaped ? match.index - 1 : match.index));
+        segments.push(segmentOf(raw, match.index, escaped));
         cursor = match.index + raw.length;
     }
 
@@ -31,9 +36,9 @@ export function scanTemplate(template: string): TemplateSegment[] {
     return segments;
 }
 
-function segmentOf(raw: string, index: number): TemplateSegment {
-    if (raw.startsWith('\\')) {
-        return { kind: 'literal', text: raw.slice(1) };
+function segmentOf(raw: string, index: number, escaped: boolean): TemplateSegment {
+    if (escaped) {
+        return { kind: 'literal', text: raw, escaped };
     }
 
     return { kind: 'variable', name: raw.slice(2, -2), index };

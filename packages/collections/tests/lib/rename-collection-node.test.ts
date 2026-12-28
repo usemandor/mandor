@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionStore } from '../../src/collection-store.js';
 import { renameCollectionNode } from '../../src/lib/rename-collection-node.js';
 
+import { treeOnDisk } from '../support/tree-on-disk.js';
 import { TWO_FOLDERS } from '../support/two-folders.js';
 
 const WORKSPACE = 'events';
@@ -18,7 +19,7 @@ const RENAMED: CollectionNode[] = [{ ...COLLECTION, name: 'Órdenes' }, ...TWO_F
 beforeEach(() => {
     vi.restoreAllMocks();
     collectionStore.getState().reset();
-    collectionStore.getState().setNodes(TWO_FOLDERS);
+    collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
 });
 
 afterEach(() => {
@@ -32,7 +33,7 @@ describe('renaming a node of the collection', () => {
             .mockResolvedValue(success({}));
         const renameItem = vi.spyOn(bridge.collections, 'renameItem');
 
-        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(RENAMED));
+        treeOnDisk(RENAMED);
 
         await renameCollectionNode(WORKSPACE, COLLECTION, 'Órdenes');
 
@@ -51,7 +52,7 @@ describe('renaming a node of the collection', () => {
             .mockResolvedValue(success({}));
         const renameFolder = vi.spyOn(bridge.collections, 'renameFolder');
 
-        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
+        treeOnDisk(TWO_FOLDERS);
 
         await renameCollectionNode(WORKSPACE, ITEM, 'Pedido nuevo');
 
@@ -63,15 +64,13 @@ describe('renaming a node of the collection', () => {
         expect(renameFolder).not.toHaveBeenCalled();
     });
 
-    it('says what refused it, and reads nothing again', async () => {
+    it('says what refused it, and takes the name back off the row', async () => {
         vi.spyOn(bridge.collections, 'renameItem').mockResolvedValue(failure('fs-write', 'denied'));
-
-        const tree = vi.spyOn(bridge.collections, 'tree');
+        treeOnDisk(TWO_FOLDERS);
 
         await renameCollectionNode(WORKSPACE, ITEM, 'Otro');
 
         expect(collectionStore.getState().error).toBe('fs-write');
-        expect(tree).not.toHaveBeenCalled();
         expect(collectionStore.getState().nodes).toEqual(TWO_FOLDERS);
     });
 });

@@ -2,7 +2,6 @@ import { leavesOf, type GridNode } from '@mandor/ipc';
 import type { DockviewGroupPanel, IDockviewGroupPanel } from 'dockview';
 
 import { dockviewLayoutOf } from './dockview-layout.js';
-import type { Tab } from '../tab/tab.js';
 
 /** What pointing reads of a group: its tabs, the one in front, and how to bring either forward. */
 type PointableGroup = Pick<IDockviewGroupPanel, 'activePanel' | 'panels'> & {
@@ -25,12 +24,20 @@ function unpointed(node: GridNode): GridNode {
     return { ...node, children: node.children.map(unpointed) };
 }
 
+/** The structure of a grid says nothing of names: each tab drawn keeps its own one told. */
+function unnamed(): string {
+    return '';
+}
+
 /**
- * What the grid is built from, as text: the groups, their tabs and their titles, and nothing a
- * click changes. Two trees that differ only in what is in front build the same grid.
+ * What the grid is built from, as text: the groups and their tabs, and nothing a click or a name
+ * changes. Two trees that differ only in what is in front build the same grid.
+ *
+ * A name is left out because it can arrive late, when the workspace is read after the window
+ * opened: building for it on the next press would take the tab from under the pointer.
  */
-export function gridStructureOf(grid: GridNode, titleOf: (tab: Tab) => string): string {
-    return JSON.stringify(dockviewLayoutOf(unpointed(grid), '', titleOf));
+export function gridStructureOf(grid: GridNode): string {
+    return JSON.stringify(dockviewLayoutOf(unpointed(grid), '', unnamed));
 }
 
 /** What a click changes, as text: the tab each group has in front, and the group in front. */

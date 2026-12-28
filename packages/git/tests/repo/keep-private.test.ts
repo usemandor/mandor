@@ -7,7 +7,7 @@ import { run } from '../../src/git/run.js';
 import { commitMessage } from '../../src/repo/commit-message.js';
 import { fastForward } from '../../src/repo/fast-forward.js';
 import { fetchRemote } from '../../src/repo/fetch-remote.js';
-import { restorePrivate, setPrivateAside, untrackPrivate } from '../../src/repo/keep-private.js';
+import { restoreAside, setPrivateAside, untrackPrivate } from '../../src/repo/keep-private.js';
 import { withFixedIdentity } from '../support/git-environment.js';
 import { cloneOf, publishedRepos, urlOf } from '../support/remote.js';
 import { removeRepo, type Repo } from '../support/repo.js';
@@ -63,7 +63,7 @@ describe('the private files of this copy, across a move from the origin', () => 
 
         await fastForward(mine);
         expect(await heldHere()).toBe('theirs\n');
-        await restorePrivate(mine, aside);
+        await restoreAside(mine, aside);
 
         expect(await heldHere()).toBe('mine\n');
     });
@@ -74,7 +74,7 @@ describe('the private files of this copy, across a move from the origin', () => 
         const aside = await setPrivateAside(mine);
 
         await fastForward(mine);
-        await restorePrivate(mine, aside);
+        await restoreAside(mine, aside);
 
         expect(await heldHere()).toBeNull();
     });
@@ -111,7 +111,7 @@ describe('the private files of this copy, across a move from the origin', () => 
         const aside = await setPrivateAside(mine);
 
         await fastForward(mine);
-        await restorePrivate(mine, aside);
+        await restoreAside(mine, aside);
 
         expect([...aside.keys()]).toEqual([planted]);
         await expect(readFile(join(mine, planted))).rejects.toThrow('ENOENT');
@@ -128,7 +128,7 @@ describe('the private files of this copy, across a move from the origin', () => 
         const aside = await setPrivateAside(mine);
 
         await fastForward(mine);
-        await restorePrivate(mine, aside);
+        await restoreAside(mine, aside);
 
         expect([...aside.keys()]).toEqual([planted]);
         await expect(readFile(join(mine, planted))).rejects.toThrow('ENOENT');

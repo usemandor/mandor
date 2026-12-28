@@ -1,3 +1,4 @@
+import type { FileChoices } from '@mandor/env';
 import { MessagesProvider } from '@mandor/i18n';
 import { createEnvironment, type Environment, type RequestBody } from '@mandor/schema';
 import { TooltipProvider } from '@mandor/ui';
@@ -22,6 +23,13 @@ const EMPTY = createEnvironment({
     variables: [{ enabled: true, name: 'email', secret: false, value: '' }],
 });
 
+const NO_FILES: FileChoices = {
+    absent: new Set(),
+    chosen: new Map(),
+    forget: () => undefined,
+    pick: () => Promise.resolve([]),
+};
+
 function draw(
     body: RequestBody,
     environment: Environment | undefined,
@@ -33,6 +41,7 @@ function draw(
                 <RequestBodyEditor
                     body={body}
                     environment={environment}
+                    files={NO_FILES}
                     modelKey="r1"
                     onChange={() => undefined}
                     onVariablesChange={onVariablesChange}

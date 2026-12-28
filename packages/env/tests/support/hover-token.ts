@@ -1,8 +1,10 @@
 import type { PointerEvent } from 'react';
 
-/** A move of the pointer as the handler reads it: nothing but the target. */
-export function event(target: Element): Pick<PointerEvent<HTMLElement>, 'target'> {
-    return { target };
+/** A move of the pointer as the handler reads it: the page that heard it, and what it came over. */
+export function event(
+    target: Element,
+): Pick<PointerEvent<HTMLElement>, 'currentTarget' | 'target'> {
+    return { currentTarget: document.body, target };
 }
 
 /** A painted variable token, on the page for a pointer to come over. */

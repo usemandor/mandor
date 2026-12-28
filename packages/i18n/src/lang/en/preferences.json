@@ -216,6 +216,8 @@
     "limitHexHelp": "Of larger content only the start is shown.",
     "limitMarkdown": "Draw Markdown up to",
     "limitMarkdownHelp": "A larger doc is shown as text.",
+    "limitCompare": "Compare changes up to",
+    "limitCompareHelp": "A larger file is not compared line by line.",
     "limitSchema": "Largest GraphQL schema",
     "limitSchemaHelp": "A larger one is not read, from a server or from a file.",
     "limitSearchFile": "Search files up to",

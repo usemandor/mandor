@@ -1,4 +1,10 @@
-import { type Connection, type MessagePayloadType, resolvedSocketio } from '@mandor/schema';
+import {
+    type BinaryEncoding,
+    type Connection,
+    type MessagePayloadType,
+    resolvedSocketio,
+    sentBinaryEncoding,
+} from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
 import { wirePayload } from '../../../events/wire-payload.js';
@@ -26,17 +32,26 @@ type Input = {
     data: string;
     /** How the composer reads what it holds, so a json draft leaves without its comments. */
     payloadType: MessagePayloadType;
+    /** How a binary draft is written; nothing said is plain text. */
+    binaryEncoding?: BinaryEncoding | undefined;
     /** The schema the draft promises to meet, when its event carries one. */
     schema?: string | undefined;
     scope: WorkspaceScope | null;
 };
 
-/** What each way of writing a payload tells the transport: only JSON spells a value. */
+/** What each way of writing a payload tells main beside its type: only JSON spells a value. */
 const MARK_OF_TYPE: Readonly<Record<MessagePayloadType, { asJson?: true }>> = {
     json: { asJson: true },
     text: {},
     binary: {},
 };
+
+/** A binary payload names how its bytes are written; presence is what makes the frame binary. */
+function bytesMarkOf(input: Input): { binary?: BinaryEncoding } {
+    const binary = sentBinaryEncoding(input.payloadType, input.binaryEncoding);
+
+    return binary === undefined ? {} : { binary };
+}
 
 function ackTimeoutOf(connection: Connection): number {
     return resolvedSocketio(connection, connectionDefaultsStore.getState().defaults).ackTimeoutMs;
@@ -61,6 +76,7 @@ export function sendComposerMessage(input: Input): boolean {
             template: wirePayload(input.data, input.payloadType),
             workspaceId: input.scope.workspaceId,
             ...MARK_OF_TYPE[input.payloadType],
+            ...bytesMarkOf(input),
             ...(input.schema === undefined ? {} : { schema: input.schema }),
             ...(input.event === '' ? {} : { event: input.event }),
             ...(input.expectAck?.enabled === true

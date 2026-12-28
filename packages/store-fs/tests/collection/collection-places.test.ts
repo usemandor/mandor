@@ -66,7 +66,7 @@ describe('telling a folder from an item on disk', () => {
             expect(await isFolder(root, WORKSPACE, 'pedidos/crear')).toBe(false);
             expect(await isFolder(root, WORKSPACE, 'pedidos/nada')).toBe(false);
         } finally {
-            await rm(root, { recursive: true, force: true });
+            await rm(root, { recursive: true, maxRetries: 10, force: true });
         }
     });
 });

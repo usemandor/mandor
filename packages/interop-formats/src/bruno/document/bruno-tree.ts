@@ -1,10 +1,17 @@
 import type { RequestScripts } from '@mandor/schema';
 
 /** A header, a parameter or a field of a form, as Bruno lists it; the note is empty when it says none. */
-export type BrunoRow = { name: string; value: string; description: string; disabled: boolean };
+export type BrunoRow = {
+    name: string;
+    value: string;
+    description: string;
+    disabled: boolean;
+    /** A pair of the query the url writes with no `=`. */
+    bare?: boolean | undefined;
+};
 
-/** A field of a form: `file` names the file it sends, and is empty when the field sends text. */
-export type BrunoFormRow = BrunoRow & { file: string };
+/** A field of a form: one that sends a file has `file`, empty while nobody chose which. */
+export type BrunoFormRow = BrunoRow & { file?: string; contentType?: string | undefined };
 
 export type BrunoBody = {
     /** The kind Bruno names: json, text, xml, sparql, form-urlencoded, multipart-form, file or graphql. */

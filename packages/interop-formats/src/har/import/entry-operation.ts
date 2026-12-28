@@ -1,7 +1,8 @@
-import type {
-    InteropOperation,
-    InteropParameter,
-    InteropResponseExample,
+import {
+    type InteropOperation,
+    type InteropParameter,
+    type InteropResponseExample,
+    writtenPairOf,
 } from '@mandor/interop-core';
 
 import type { HarEntry } from '../document/har-schema.js';
@@ -75,14 +76,15 @@ function queryOf(url: URL): InteropParameter[] {
         .split('&')
         .filter((pair) => pair !== '')
         .map((pair) => {
-            const [name = '', ...value] = pair.split('=');
+            const { key, value, bare } = writtenPairOf(pair);
 
             return {
-                name,
+                name: key,
                 in: 'query',
                 required: false,
-                value: value.join('='),
+                value,
                 enabled: true,
+                ...(bare ? { bare } : {}),
             };
         });
 }

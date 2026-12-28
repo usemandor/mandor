@@ -20,11 +20,7 @@ let root: string;
 let place: EnvironmentPlace;
 
 function placeKeeping(kept: Record<string, string>): EnvironmentPlace {
-    return {
-        root,
-        repo: 'repo-1',
-        readSecret: (key) => Promise.resolve(kept[key] ?? null),
-    };
+    return { root, repo: 'repo-1', readSecret: (key) => Promise.resolve(kept[key] ?? null) };
 }
 
 beforeEach(async () => {
@@ -53,7 +49,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('environmentScope', () => {
@@ -65,6 +61,7 @@ describe('environmentScope', () => {
             secretNames: ['token'],
             globals: { values: {}, secrets: {} },
             chain: [expect.objectContaining({ level: 'workspace' })],
+            dynamic: expect.any(Object) as unknown,
         });
     });
 

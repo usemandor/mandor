@@ -42,7 +42,7 @@ describe('the shape of a notice', () => {
     });
 
     /** The action and the way out stand beside the text, never under it. */
-    it('keeps the action and the way out on the line of the title, at one height', () => {
+    it('keeps the action and the way out beside the text, both at half its height', () => {
         const { onClose, onSelect } = draw();
         const form = byPart('notice-shape');
         const action = screen.getByRole('button', { name: 'Reintentar' });
@@ -51,9 +51,11 @@ describe('the shape of a notice', () => {
         expect(action.parentElement).toBe(form);
         expect(close.parentElement).toContainElement(action);
         expect(byPart('notice-text')).not.toContainElement(action);
-        expect(action).toHaveAttribute('data-variant', 'secondary');
+        expect(action).toHaveAttribute('data-variant', 'link');
         expect(action).toHaveClass('h-control-sm');
         expect(close).toHaveClass('size-control-sm');
+        expect(action).toHaveClass('self-center');
+        expect(close).toHaveClass('self-center');
 
         fireEvent.click(action);
         fireEvent.click(close);

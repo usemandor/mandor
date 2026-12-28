@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { paintSegments, type InputSegment } from '../../src/lib/paint-segments.js';
+import { paintSegments, tokenAt, type InputSegment } from '../../src/lib/paint-segments.js';
 
 function painted(segments: readonly InputSegment[]): HTMLDivElement {
     const node = document.createElement('div');
@@ -84,5 +84,18 @@ describe('painting the segments of a field', () => {
         paintSegments(node, [{ text: 'wss://' }, { text: '{{host}}', tone: 'missing' }]);
 
         expect(node.querySelector('span')?.dataset['tone']).toBe('missing');
+    });
+});
+
+describe('painting a path param', () => {
+    it('names its token after the param, and reaches the caret inside or beside it', () => {
+        const node = painted([{ text: '/a/' }, { text: ':id', tone: 'resolved', param: 'id' }]);
+        const token = node.querySelector('span');
+
+        expect(token?.dataset['pathParam']).toBe('id');
+        expect(token?.dataset['variable']).toBeUndefined();
+        expect(tokenAt(node, 4)).toBe(token);
+        expect(tokenAt(node, 6)).toBe(token);
+        expect(tokenAt(node, 2)).toBeUndefined();
     });
 });

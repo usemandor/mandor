@@ -8,6 +8,7 @@ import { DocsSidebar } from '../src/components/sidebar/DocsSidebar.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
 
@@ -20,7 +21,7 @@ async function renderListed(): Promise<HTMLElement> {
         { wrapper: AppProviders },
     );
 
-    return screen.findByRole('option', { name: 'readme' });
+    return screen.findByRole('treeitem', { name: 'readme' });
 }
 
 beforeEach(() => {
@@ -30,10 +31,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([
-            { name: 'notas.md', title: 'notas' },
-            { name: 'readme.md', title: 'readme' },
-        ]),
+        success([docNode('notas.md', 'notas'), docNode('readme.md', 'readme')]),
     );
 });
 
@@ -48,7 +46,7 @@ afterEach(() => {
 describe('opening a doc from the list', () => {
     it('opens one tab per file kept with a double click', async () => {
         fireEvent.click(await renderListed(), { detail: 2 });
-        fireEvent.click(screen.getByRole('option', { name: 'notas' }), { detail: 2 });
+        fireEvent.click(screen.getByRole('treeitem', { name: 'notas' }), { detail: 2 });
 
         expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
             README,
@@ -59,7 +57,7 @@ describe('opening a doc from the list', () => {
     /** A single click only looks: the next look takes the same tab, as in an editor. */
     it('looks at a doc with a single click, in the one tab the next look replaces', async () => {
         fireEvent.click(await renderListed(), { detail: 1 });
-        fireEvent.click(screen.getByRole('option', { name: 'notas' }), { detail: 1 });
+        fireEvent.click(screen.getByRole('treeitem', { name: 'notas' }), { detail: 1 });
 
         const tabs = selectTabs(shellStore.getState());
 

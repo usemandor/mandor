@@ -179,6 +179,24 @@ describe('sending the item of a resource', () => {
         });
     });
 
+    it('keeps what arrived of the response of a send that was cut', async () => {
+        const response = { ...RESPONSE, incomplete: true as const };
+
+        vi.spyOn(syncBridge.request, 'send').mockResolvedValue({
+            ...failure('request-closed', 'cut'),
+            response,
+        });
+
+        await sendItem(RESOURCE);
+
+        expect(requestsStore.getState().sends[RESOURCE]).toMatchObject({
+            error: 'request-closed',
+            query: [],
+            response,
+            state: 'failed',
+        });
+    });
+
     it('takes an answer out of contract for an unknown failure', async () => {
         vi.spyOn(syncBridge.request, 'send').mockRejectedValue(new Error('not a response'));
 

@@ -1,3 +1,4 @@
+import { optionalField } from '@mandor/interop-core';
 import type { z } from 'zod';
 
 import type { BruRow, bruRequestSchema } from './bru-schema.js';
@@ -19,7 +20,8 @@ function rowOf(row: BruRow): BrunoFormRow {
         value: isFile ? '' : value,
         description: '',
         disabled: row.enabled === false,
-        file: isFile ? value : '',
+        ...(isFile ? { file: value } : {}),
+        ...optionalField('contentType', row.contentType ?? ''),
     };
 }
 

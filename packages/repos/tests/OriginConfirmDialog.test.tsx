@@ -30,7 +30,7 @@ describe('the question asked before something irreversible is done to an origin'
         );
 
         expect(await screen.findByRole('alertdialog', { name: 'Empty Team?' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Empty Team' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Empty Team' })).toBeEnabled();
     });
 
     it('words the question of removing with the name of the origin', async () => {
@@ -44,6 +44,8 @@ describe('the question asked before something irreversible is done to an origin'
             { wrapper: Wrapper },
         );
 
-        expect(await screen.findByRole('alertdialog', { name: 'Remove Team?' })).toBeVisible();
+        expect(
+            await screen.findByRole('alertdialog', { name: 'Remove Team from the list?' }),
+        ).toBeVisible();
     });
 });

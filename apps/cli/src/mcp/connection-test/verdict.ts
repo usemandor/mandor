@@ -19,6 +19,8 @@ export type Happened = {
     unfinished: boolean;
     /** `waitFor` was given and never came. */
     missed: boolean;
+    /** `strict` was asked and something sent or received differs from its schema. */
+    broken: boolean;
 };
 
 type Judged = Happened & { tests: readonly Test[] };
@@ -40,6 +42,7 @@ const FAILURES = [
     ],
     ['ack', (judged: Judged) => judged.unacked],
     ['tests', (judged: Judged) => judged.tests.some((each) => !each.passed)],
+    ['contract', (judged: Judged) => judged.broken],
     ['wait', (judged: Judged) => judged.missed],
 ] as const;
 

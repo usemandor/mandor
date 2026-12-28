@@ -1,6 +1,14 @@
 import { HeadersIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
-import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger } from '@mandor/ui';
+import {
+    Button,
+    IconButton,
+    Menu,
+    MenuCheckItem,
+    MenuContent,
+    MenuLabel,
+    MenuTrigger,
+} from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import { useKeyValueTable } from './key-value-context.js';
@@ -82,7 +90,8 @@ function KeyValueColumnsMenu() {
                 />
             </MenuTrigger>
             <MenuContent>
-                <MenuItem
+                <MenuLabel>{messages('keyValueShowColumns')}</MenuLabel>
+                <MenuCheckItem
                     checked={table.columns.value}
                     onSelect={() => {
                         table.onColumnsChange({
@@ -92,8 +101,9 @@ function KeyValueColumnsMenu() {
                     }}
                 >
                     {messages('keyValueColumnValue')}
-                </MenuItem>
-                <MenuItem
+                </MenuCheckItem>
+                <ContentTypeColumnItem />
+                <MenuCheckItem
                     checked={table.columns.description}
                     onSelect={() => {
                         table.onColumnsChange({
@@ -103,8 +113,29 @@ function KeyValueColumnsMenu() {
                     }}
                 >
                     {messages('keyValueColumnDescription')}
-                </MenuItem>
+                </MenuCheckItem>
             </MenuContent>
         </Menu>
+    );
+}
+
+function ContentTypeColumnItem() {
+    const messages = useMessages('environment');
+    const table = useKeyValueTable();
+    const shown = table.columns.contentType === true;
+
+    if (!table.multipart) {
+        return null;
+    }
+
+    return (
+        <MenuCheckItem
+            checked={shown}
+            onSelect={() => {
+                table.onColumnsChange({ ...table.columns, contentType: !shown });
+            }}
+        >
+            {messages('keyValueColumnContentType')}
+        </MenuCheckItem>
     );
 }

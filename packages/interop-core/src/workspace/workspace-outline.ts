@@ -2,7 +2,8 @@ import type { Environment } from '@mandor/schema';
 import { z } from 'zod';
 
 import { collectionNode, type OutlineRules } from './collection-outline.js';
-import { connectionId, docId, environmentId, SETTINGS_ID } from './outline-ids.js';
+import { docNodes } from './doc-outline.js';
+import { connectionId, environmentId, SETTINGS_ID } from './outline-ids.js';
 import { barredFor, nodeOf, type OutlineNode } from './outline-node.js';
 import {
     connectionKindOf,
@@ -14,9 +15,9 @@ import {
 import { requestsOfWorkspace } from './requests-of-workspace.js';
 import { environmentServerNoteOf } from './server-notes.js';
 import { environmentSaysAddressOf } from './servers-of-head.js';
+import { connectionNoteOf } from './unkept-connection.js';
 import { leftOutRoutes, unnamedRoutes } from './unkept-routes.js';
 import {
-    connectionNoteOf,
     hasSettings,
     settingsNoteOf,
     unkeptIn,
@@ -30,6 +31,7 @@ export const outlineNodeSchema: z.ZodType<OutlineNode> = z.lazy(() =>
     z
         .object({
             children: z.array(outlineNodeSchema),
+            direction: z.literal('incoming').optional(),
             id: z.string().min(1),
             kind: z.enum(OUTLINE_KINDS),
             label: z.string(),
@@ -136,17 +138,6 @@ function workspaceNodes(
         ...data.collections.map((collection, index) =>
             collectionNode(collection, index, { unwritten, unkept, left, unnamed }),
         ),
-        ...data.docs.map((doc) =>
-            nodeOf(
-                {
-                    id: docId(doc),
-                    kind: 'doc',
-                    label: doc.title,
-                    ...(unkept.docs === undefined ? {} : { unkept: [unkept.docs] }),
-                },
-                [],
-                unwritten,
-            ),
-        ),
+        ...docNodes(data.docs, { unwritten, loss: unkept.docs }),
     ];
 }

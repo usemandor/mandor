@@ -75,9 +75,25 @@ describe('one send in full', () => {
     it('says why a send got no answer, in the words of its error, with no panel under it', () => {
         draw(failedEntryOf(ID_A));
 
-        expect(screen.getByText('The server did not answer in time.')).toBeVisible();
+        expect(
+            screen.getByText('The request ran out of time before the whole answer came.'),
+        ).toBeVisible();
         expect(screen.getByText('timed out')).toBeVisible();
         expect(screen.queryByRole('tab')).toBeNull();
+    });
+
+    it('draws what arrived of a response under why the send failed', () => {
+        const answered = entryOf(ID_A);
+        const { outcome } = answered;
+        const response = outcome.kind === 'response' ? outcome.response : undefined;
+
+        draw({
+            ...answered,
+            outcome: { kind: 'failure', code: 'request-closed', message: 'cut', response },
+        });
+
+        expect(document.querySelector('[data-part="history-entry-failure"]')).not.toBeNull();
+        expect(screen.getAllByRole('tab')).toHaveLength(3);
     });
 
     it('says a send had no url once, with nothing repeated under it', () => {

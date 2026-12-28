@@ -20,6 +20,20 @@ describe('the row of a network failure', () => {
         expect(byPart('activity-fault-row')).toHaveTextContent('No se pudo abrir la conexión.');
     });
 
+    it('says the first line of what the server answered, ahead of the words of the code', () => {
+        const entry = faultEntryOf('ws-open-rejected');
+        const answer = 'HTTP 401 Unauthorized\ncontent-type: text/plain';
+
+        render(<ConnectionFaultRow entry={{ ...entry, detail: { ...entry.detail, answer } }} />, {
+            wrapper: Wrapper,
+        });
+
+        expect(byPart('activity-fault-row')).toHaveTextContent(
+            'HTTP 401 Unauthorized · El servidor rechazó la conexión. Revisa la URL, los headers y la autenticación.',
+        );
+        expect(byPart('activity-fault-row')).not.toHaveTextContent('content-type');
+    });
+
     it('marks the row with the error state of the connection', () => {
         render(<ConnectionFaultRow entry={faultEntryOf()} />, { wrapper: Wrapper });
 

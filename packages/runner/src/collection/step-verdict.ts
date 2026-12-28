@@ -1,5 +1,7 @@
 import type { HttpResponse, ScriptTest } from '@mandor/schema';
 
+import { CONTRACT_FAILURES, type ContractFailure } from './contract-failure.js';
+
 /** Why a request of a run did not pass, in the order the rules look for it. */
 export const STEP_FAILURES = [
     'error',
@@ -7,7 +9,7 @@ export const STEP_FAILURES = [
     'status',
     'graphql-errors',
     'graphql-unread',
-    'contract',
+    ...CONTRACT_FAILURES,
 ] as const;
 
 export type StepFailure = (typeof STEP_FAILURES)[number];
@@ -22,11 +24,11 @@ export type StepVerdictInput = {
     graphqlErrors: HttpResponse['graphqlErrors'];
     /** The answer is GraphQL and was too large to read for its errors: nobody looked. */
     graphqlUninspected: boolean;
-    /** The answer breaks the schema its request documents for that status. */
-    differs: boolean;
+    /** How the answer falls short of what its request documents, or null when it does not. */
+    contract: ContractFailure | null;
     /**
      * A request no test checked fails on its status and on what its GraphQL answer says, and any
-     * request on an answer that differs from what it documents.
+     * request on what its contract says.
      */
     strict: boolean;
 };
@@ -83,7 +85,7 @@ function failureOf(input: StepVerdictInput): StepFailure | null {
         return null;
     }
 
-    return uncheckedFailureOf(input) ?? (input.differs ? 'contract' : null);
+    return uncheckedFailureOf(input) ?? input.contract;
 }
 
 /**

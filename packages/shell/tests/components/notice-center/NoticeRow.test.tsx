@@ -61,7 +61,7 @@ describe('a row of the notice centre', () => {
     });
 
     /** The same shape as a floating notice, with the age closing the text. */
-    it('wears the shape of a notice, the age last in grey and the action beside the title', () => {
+    it('wears the shape of a notice, the age last in grey and the action beside the text', () => {
         draw(notice({ action: { label: 'Reintentar', onSelect: vi.fn() }, detail: 'Lleno' }));
 
         const text = byPart('notice-text');
@@ -71,7 +71,7 @@ describe('a row of the notice centre', () => {
         expect(text).not.toContainElement(screen.getByRole('button', { name: 'Reintentar' }));
         expect(screen.getByRole('button', { name: 'Reintentar' })).toHaveAttribute(
             'data-variant',
-            'secondary',
+            'link',
         );
     });
 

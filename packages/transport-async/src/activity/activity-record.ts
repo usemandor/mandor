@@ -27,6 +27,8 @@ export type ActivityRecord = {
     timedOut?: boolean | undefined;
     /** Whether the frame left without meeting the schema its item promised. */
     schemaUnmet?: boolean | undefined;
+    /** Whether nothing could check the frame that left against its schema. */
+    schemaUnchecked?: boolean | undefined;
     /** How long the answer took, measured from the emission it answers. */
     elapsedMs?: number | undefined;
     /**

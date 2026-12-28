@@ -128,8 +128,16 @@ describe('running a collection', () => {
         const run = await fixture.run({ path: 'orders/readme' });
 
         expect(run).toMatchObject({ ok: false, error: { code: 'not-found' } });
-        expect(run.ok ? '' : run.error.message).toContain('holds no request');
+        expect(run.ok ? '' : run.error.message).toBe('orders/readme holds no request to send.');
         expect(urls()).toEqual([]);
+    });
+
+    it('names a refused target as the person asked for it', async () => {
+        const run = await fixture.run({ path: 'orders/missing', asked: 'Orders/Missing' });
+
+        expect(run.ok ? '' : run.error.message).toBe(
+            'The collections hold nothing at Orders/Missing.',
+        );
     });
 
     it('leaves out the items that are not requests', async () => {

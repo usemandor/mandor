@@ -16,7 +16,9 @@ export function useEnvironments(): readonly Environment[] {
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
 
     useEffect(() => {
-        if (workspaceId !== null) {
+        if (workspaceId === null) {
+            envStore.getState().release();
+        } else {
             fireAndForget(envStore.getState().load(workspaceId));
         }
     }, [workspaceId]);
@@ -37,7 +39,10 @@ export function useEnvironments(): readonly Environment[] {
             ((entity.area === 'environment' || entity.area === 'workspace') &&
                 entity.workspaceId === workspaceId),
         () => {
-            if (workspaceId !== null) {
+            // With no workspace only the globals can have changed, and letting go reads them.
+            if (workspaceId === null) {
+                envStore.getState().release();
+            } else {
                 fireAndForget(reloadEnvironments(workspaceId));
             }
         },

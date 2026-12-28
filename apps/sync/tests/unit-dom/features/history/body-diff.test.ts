@@ -133,3 +133,19 @@ describe('comparing the bodies of two responses', () => {
         expect(bodyNoteOf({ kind: 'opaque', same: false })).toBe('bodyDifferent');
     });
 });
+
+describe('comparing bodies in another charset than utf-8', () => {
+    it('lays out the text each one reads as in the charset it declares', () => {
+        const latin = (value: string) =>
+            httpResponseWith({
+                body: { kind: 'inline', encoding: 'base64', data: btoa(value) },
+                headers: [['content-type', 'text/plain; charset=iso-8859-1']],
+            });
+
+        expect(bodyDiff(latin('año'), latin('años'), LIMIT)).toMatchObject({
+            after: 'años',
+            before: 'año',
+            kind: 'text',
+        });
+    });
+});

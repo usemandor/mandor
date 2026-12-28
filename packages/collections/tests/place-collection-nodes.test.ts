@@ -7,6 +7,7 @@ import { collectionStore } from '../src/index.js';
 import { nodeAt } from '../src/lib/node-at.js';
 import { placeCollectionNodes } from '../src/lib/place-collection-nodes.js';
 
+import { treeOnDisk } from './support/tree-on-disk.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const ENVIO = 'mandor://local-apis/events/item/envios/envio-creado';
@@ -42,7 +43,7 @@ function nodesAt(...paths: string[]): CollectionNode[] {
 beforeEach(() => {
     vi.restoreAllMocks();
     collectionStore.getState().reset();
-    collectionStore.getState().setNodes(TWO_FOLDERS);
+    collectionStore.getState().setNodes(TWO_FOLDERS, 'events');
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
@@ -57,7 +58,8 @@ describe('placing many entries of the collection at once (placeCollectionNodes)'
     it('puts them one after another at the same spot, and reads the tree once at the end', async () => {
         const reorder = vi.spyOn(bridge.collections, 'reorder').mockResolvedValue(success({}));
         const move = vi.spyOn(bridge.collections, 'move').mockResolvedValue(success({}));
-        const tree = vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
+
+        treeOnDisk(TWO_FOLDERS);
         const spot = { parent: 'pedidos', before: 'pedido-pagado' };
 
         await placeCollectionNodes(
@@ -82,14 +84,15 @@ describe('placing many entries of the collection at once (placeCollectionNodes)'
         expect(reorder.mock.invocationCallOrder[0]).toBeLessThan(
             move.mock.invocationCallOrder[0] ?? 0,
         );
-        expect(tree).toHaveBeenCalledTimes(1);
+        expect(bridge.collections.part).toHaveBeenCalledTimes(1);
     });
 
     it('stops at the first refusal, says why, and still reads the tree again', async () => {
         const move = vi
             .spyOn(bridge.collections, 'move')
             .mockResolvedValue(failure('name-taken', 'taken'));
-        const tree = vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
+
+        treeOnDisk(TWO_FOLDERS);
         const spot = { parent: '', before: null };
 
         await placeCollectionNodes(
@@ -100,12 +103,13 @@ describe('placing many entries of the collection at once (placeCollectionNodes)'
 
         expect(move).toHaveBeenCalledTimes(1);
         expect(collectionStore.getState().error).toBe('name-taken');
-        expect(tree).toHaveBeenCalledTimes(1);
+        expect(bridge.collections.part).toHaveBeenCalledTimes(1);
     });
 
     it('walks the tabs of what a folder carried over to where it landed', async () => {
         vi.spyOn(bridge.collections, 'move').mockResolvedValue(success({}));
-        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(ENVIOS_INSIDE));
+
+        treeOnDisk(ENVIOS_INSIDE);
         shellStore.getState().openTab(ROOT_GROUP_ID, { id: 'one', kind: 'item', resource: ENVIO });
 
         await placeCollectionNodes('events', nodesAt('envios'), {
@@ -119,7 +123,8 @@ describe('placing many entries of the collection at once (placeCollectionNodes)'
     /** Taken before the move, taken after it: the selection follows the nodes, not the paths. */
     it('keeps what was taken taken, at the paths it landed on', async () => {
         vi.spyOn(bridge.collections, 'move').mockResolvedValue(success({}));
-        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(ENVIOS_INSIDE));
+
+        treeOnDisk(ENVIOS_INSIDE);
         collectionStore
             .getState()
             .setSelected(['envios', 'envios/envio-creado', 'pedidos/pedido-pagado']);

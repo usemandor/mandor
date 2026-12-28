@@ -84,7 +84,7 @@ function faultLines(
         return [];
     }
 
-    const message = fault.message ?? '';
+    const message = fault.answer ?? fault.message ?? '';
     const text = `${connection.url} · ${labels.errors(fault.code)}`;
 
     return [

@@ -1,6 +1,7 @@
 import type { ErrorCode } from '@mandor/ipc';
 import { LOCAL_ORIGIN_ID, type Origin } from '@mandor/schema';
-import { fireAndForget, shellStore, useFailureToast } from '@mandor/shell';
+import { useMessages } from '@mandor/i18n';
+import { fireAndForget, shellStore, useFailureToast, useUndoToast } from '@mandor/shell';
 import { useState } from 'react';
 
 import { emptyOrigin } from '../lib/empty-origin.js';
@@ -21,7 +22,9 @@ type OriginActionsOptions = {
  * answered lives here. A failed channel speaks through the toast, never a live region.
  */
 export function useOriginActions({ activeOriginId, onSwitch, refresh }: OriginActionsOptions) {
+    const messages = useMessages('origins');
     const notifyFailure = useFailureToast();
+    const tellEmptied = useUndoToast();
     const [adding, setAdding] = useState(false);
     const [renamingId, setRenamingId] = useState<string | null>(null);
     const [emptying, setEmptying] = useState<Origin | null>(null);
@@ -60,11 +63,18 @@ export function useOriginActions({ activeOriginId, onSwitch, refresh }: OriginAc
         fireAndForget(
             emptyOrigin(origin.id).then((result) => {
                 // The window hears from main what was emptied, and reads it again.
-                if (result.ok) {
-                    refresh();
-                } else {
+                if (!result.ok) {
                     reportFailure(result.error.code);
+
+                    return;
                 }
+
+                refresh();
+                tellEmptied({
+                    title: messages('emptied', { name: origin.name }),
+                    id: origin.id,
+                    things: [{ area: 'repo' }],
+                });
             }),
         );
     };

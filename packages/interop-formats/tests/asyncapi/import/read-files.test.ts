@@ -21,6 +21,8 @@ describe('reading an AsyncAPI import', () => {
             'collection',
             'folder',
             'folder',
+            'folder',
+            'item',
             'item',
             'item',
         ]);

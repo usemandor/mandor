@@ -15,12 +15,19 @@ describe('an answer against the schema it answers to (answerVerdict)', () => {
             issues: [expect.objectContaining({ path: '/id', schemaPath: '/properties/id/type' })],
             judged: '{"id":1}',
             text: SCHEMA,
+            unapplied: false,
         });
     });
 
     it('breaks nothing under a schema it keeps, or one that cannot be read', () => {
         expect(answerVerdict(SCHEMA, answer('{"id":"a"}'))?.issues).toEqual([]);
         expect(answerVerdict('{"type":', answer('{"id":1}'))?.issues).toEqual([]);
+    });
+
+    it('judges no body that did not arrive whole', () => {
+        const response = httpResponseWith({ body: textBody('{}'), incomplete: true });
+
+        expect(answerVerdict('{"type":"array"}', response)).toBeUndefined();
     });
 
     it('answers nothing without a schema', () => {

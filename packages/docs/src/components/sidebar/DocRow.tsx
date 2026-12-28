@@ -1,95 +1,100 @@
-import { DocIcon } from '@mandor/icons';
+import { FolderIcon, MarkdownIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
-import { InlineNameInput, ListRow, RowActions, RowLabel } from '@mandor/ui';
+import type { DocNode } from '@mandor/schema';
+import { EntityConflictMark, fireAndForget, PinMark, treeItemMode } from '@mandor/shell';
+import { InlineNameInput, RowActions, RowLabel, TreeRow } from '@mandor/ui';
+import { useState } from 'react';
 import { useStore } from 'zustand';
-import {
-    fireAndForget,
-    originName,
-    selectFrontResource,
-    shellStore,
-    useShellStore,
-} from '@mandor/shell';
 
 import { docsStore } from '../../docs-store.js';
+import { useDocDrag } from '../../hooks/useDocDrag.js';
+import { useDrawnDocs } from '../../hooks/useDrawnDocs.js';
 import { cancelDocNaming } from '../../lib/cancel-doc-naming.js';
-import { docResource } from '../../lib/doc-resource.js';
-import { openDoc } from '../../lib/open-doc.js';
-import { renameDoc } from '../../lib/rename-doc.js';
+import { docEntity } from '../../lib/doc-entity.js';
+import { docPinKey } from '../../lib/doc-pins.js';
+import { renameDocLine } from '../../lib/rename-doc.js';
+import { CopyMark } from './CopyMark.js';
 import { DocRowMenu } from './DocRowMenu.js';
 
-type DocRowProps = { name: string; title: string; workspaceId: string };
+type DocRowProps = {
+    expanded: boolean | undefined;
+    level: number;
+    node: DocNode;
+    workspaceId: string;
+};
+
+const GLYPHS = { doc: MarkdownIcon, folder: FolderIcon } as const;
 
 /**
- * One doc of the list: the glyph, the title — or the field that renames it, in the same place —
- * and the menu of what can be done to it.
- *
- * The row is named by the title the doc carries; the file it lives in is its address and is never
- * drawn. It is marked while the tab in front shows the doc, as an explorer follows the editor in
- * front; the focus stays where it was.
+ * One doc or folder of the tree: its glyph, its name — or the field that renames it, in the same
+ * place — and the menu of what can be done to it. The file of a doc is its address and is never
+ * drawn. While its name is being typed it cannot be dragged.
  */
-export function DocRow({ name, title, workspaceId }: DocRowProps) {
-    const renaming = useStore(docsStore, (state) => state.renaming === name);
-    const resource = docResource(originName(), workspaceId, name);
-    const revealed = useShellStore((state) => state.revealing === resource);
-    const selected = useShellStore((state) => selectFrontResource(state) === resource);
+export function DocRow({ expanded, level, node, workspaceId }: DocRowProps) {
+    const renaming = useStore(docsStore, (state) => state.renaming === node.path);
+    const nodes = useDrawnDocs();
+    const [element, setElement] = useState<HTMLDivElement | null>(null);
+    const mode = treeItemMode(nodes, node, expanded === false);
+    const drop = useDocDrag(renaming ? null : element, { level, mode, node, workspaceId });
+    const Glyph = GLYPHS[node.kind];
+
+    return (
+        <div
+            data-drop={drop ?? undefined}
+            data-level={String(level)}
+            data-part="doc-row"
+            data-path={node.path}
+            ref={setElement}
+            role="presentation"
+        >
+            <TreeRow>
+                <Glyph size="md" />
+                <DocRowName node={node} renaming={renaming} workspaceId={workspaceId} />
+                <CopyMark node={node} />
+                <DocClashMark node={node} workspaceId={workspaceId} />
+                <DocPinMark node={node} />
+                <RowActions>
+                    <DocRowMenu node={node} workspaceId={workspaceId} />
+                </RowActions>
+            </TreeRow>
+        </div>
+    );
+}
+
+function DocPinMark({ node }: { node: DocNode }) {
+    const pinKey = docPinKey(node);
+
+    if (pinKey === null) {
+        return null;
+    }
+
+    return <PinMark area="docs" pinKey={pinKey} />;
+}
+
+function DocRowName({
+    node,
+    renaming,
+    workspaceId,
+}: {
+    node: DocNode;
+    renaming: boolean;
+    workspaceId: string;
+}) {
+    const messages = useMessages('docs');
+    const shellWords = useMessages('shell');
 
     function commit(value: string): boolean {
-        const renamed = value.trim();
+        const name = value.trim();
 
-        if (renamed.length === 0) {
+        if (name.length === 0) {
             return false;
         }
 
         docsStore.getState().setRenaming(null);
-        fireAndForget(renameDoc(workspaceId, name, renamed));
+        fireAndForget(renameDocLine(workspaceId, node, name));
 
         return true;
     }
-
-    return (
-        <ListRow
-            level={1}
-            onRevealed={() => {
-                shellStore.getState().setRevealing(null);
-            }}
-            onSelect={(activation) => {
-                openDoc(workspaceId, name, {
-                    aside: activation.altKey,
-                    preview: !activation.keep,
-                });
-            }}
-            revealed={revealed}
-            selected={selected}
-        >
-            <DocIcon size="sm" />
-            <DocRowName
-                onCommit={commit}
-                onEscape={() => {
-                    fireAndForget(cancelDocNaming(workspaceId, name));
-                }}
-                renaming={renaming}
-                title={title}
-            />
-            <RowActions>
-                <DocRowMenu name={name} />
-            </RowActions>
-        </ListRow>
-    );
-}
-
-function DocRowName({
-    onCommit,
-    onEscape,
-    renaming,
-    title,
-}: {
-    onCommit: (value: string) => boolean;
-    onEscape: () => void;
-    renaming: boolean;
-    title: DocRowProps['title'];
-}) {
-    const messages = useMessages('docs');
-    const shellWords = useMessages('shell');
 
     if (renaming) {
         return (
@@ -98,13 +103,24 @@ function DocRowName({
                 onCancel={() => {
                     docsStore.getState().setRenaming(null);
                 }}
-                onCommit={onCommit}
-                onEscape={onEscape}
-                value={title}
+                onCommit={commit}
+                onEscape={() => {
+                    fireAndForget(cancelDocNaming(workspaceId, node));
+                }}
+                value={node.title}
             />
         );
     }
 
     // A doc nothing could be read from still has a row: it says it has no name.
-    return <RowLabel>{title === '' ? shellWords('untitled') : title}</RowLabel>;
+    return <RowLabel>{node.title === '' ? shellWords('untitled') : node.title}</RowLabel>;
+}
+
+/** A doc whose changes clash wears the mark; a folder is never a file in conflict of its own. */
+function DocClashMark({ node, workspaceId }: { node: DocNode; workspaceId: string }) {
+    if (node.kind !== 'doc') {
+        return null;
+    }
+
+    return <EntityConflictMark entity={docEntity(workspaceId, node.name)} />;
 }

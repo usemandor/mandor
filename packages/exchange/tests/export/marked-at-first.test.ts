@@ -12,6 +12,7 @@ const OUTLINE: OutlineNode[] = [
     node('environment', 'environment/b'),
     node('collection', 'collection/0', { children: [node('request', 'collection/0/item/0')] }),
     node('doc', 'doc/d.md'),
+    node('docFolder', 'doc-folder/0/e.md', { children: [node('doc', 'doc/e.md')] }),
 ];
 
 describe('what an export opens with unmarked', () => {
@@ -20,6 +21,8 @@ describe('what an export opens with unmarked', () => {
             'connection/a',
             'connection/a/message/0',
             'doc/d.md',
+            'doc-folder/0/e.md',
+            'doc/e.md',
         ]);
     });
 

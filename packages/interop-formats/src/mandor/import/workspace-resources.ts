@@ -78,16 +78,14 @@ function connectionOf(connection: Connection, sourceId: string): ImportResource 
     };
 }
 
-function docOf(
-    doc: { name: string; title?: string | undefined; text: string },
-    sourceId: string,
-): ImportResource {
+function docOf(doc: WorkspaceBundle['docs'][number], sourceId: string): ImportResource {
     return {
         place: 'doc',
         itemKind: null,
         route: doc.name,
         name: doc.title ?? docTitle(doc.name),
-        fields: { text: doc.text },
+        fields: { text: doc.text, ...(doc.folder === undefined ? {} : { folder: doc.folder }) },
+        // Where a doc is filed is not what it says: moving it does not make it another.
         origin: mandorOrigin(sourceId, fingerprintOf({ text: doc.text })),
         degradations: [],
     };

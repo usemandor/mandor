@@ -1,37 +1,41 @@
-import { leavesOf } from '@mandor/ipc';
-import { originName, shellStore } from '@mandor/shell';
+import type { DocNode } from '@mandor/schema';
+import { originName } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
 
-import { deleteDoc } from './delete-doc.js';
+import { closeDocTabs } from './close-doc-tabs.js';
+import { deleteDocLines } from './delete-doc.js';
 import { docResource } from './doc-resource.js';
 
+/** Whether a line made a moment ago still holds nothing of anybody. */
+function isUntouched(workspaceId: string, node: DocNode): boolean {
+    if (node.kind === 'folder') {
+        return node.children.length === 0;
+    }
+
+    const resource = docResource(originName(), workspaceId, node.name);
+
+    return (docsStore.getState().texts[resource] ?? '') === '';
+}
+
 /**
- * Escape on the name field of a doc. The field of a doc made a moment ago, with nothing written
- * in it, takes the making back: the doc goes, and so does the tab it opened, as if it had never
- * been asked for. Any other field only closes, and the doc keeps the title it had.
+ * Escape on the name field. The field of a doc or a folder made a moment ago, with nothing in it,
+ * takes the making back: it goes, and so does the tab a doc opened, as if it had never been asked
+ * for. Any other field only closes, and the line keeps the name it had.
  */
-export async function cancelDocNaming(workspaceId: string, name: string): Promise<void> {
+export async function cancelDocNaming(workspaceId: string, node: DocNode): Promise<void> {
     const store = docsStore.getState();
-    const resource = docResource(originName(), workspaceId, name);
-    const untouched = store.justMade && (store.texts[resource] ?? '') === '';
+    const takenBack = store.justMade && isUntouched(workspaceId, node);
 
     store.setRenaming(null);
 
-    if (!untouched) {
+    if (!takenBack) {
         return;
     }
 
-    const shell = shellStore.getState();
-    const tabs = leavesOf(shell.grid).flatMap((leaf) =>
-        leaf.tabs
-            .filter((tab) => tab.resource === resource)
-            .map((tab) => ({ group: leaf.id, tab: tab.id })),
-    );
-
-    for (const { group, tab } of tabs) {
-        shellStore.getState().closeTab(group, tab);
+    if (node.kind === 'doc') {
+        closeDocTabs(docResource(originName(), workspaceId, node.name));
     }
 
-    await deleteDoc(workspaceId, name);
+    await deleteDocLines(workspaceId, [node]);
 }

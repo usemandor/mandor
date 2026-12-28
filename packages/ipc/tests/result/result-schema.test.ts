@@ -20,6 +20,16 @@ describe('the answer schema of a channel', () => {
         ).toBe(false);
     });
 
+    /** What a server said for itself rides beside the code, for the person to read. */
+    it('takes a refusal that carries what the server answered', () => {
+        const refused = {
+            ok: false,
+            error: { code: 'ws-open-rejected', message: 'closed', answer: 'HTTP 401' },
+        };
+
+        expect(emptyResultSchema.parse(refused)).toEqual(refused);
+    });
+
     it('refuses what main added beyond the contract', () => {
         const answer = resultSchema(z.string());
 

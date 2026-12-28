@@ -72,6 +72,6 @@ describe('a schema that refers to itself', () => {
             ? validateValue(compiled.schema, { child: { child: { id: 'x' } } })
             : [];
 
-        expect(issues.map(({ path }) => path)).toEqual(['/child/child/id']);
+        expect(issues?.map(({ path }) => path)).toEqual(['/child/child/id']);
     });
 });

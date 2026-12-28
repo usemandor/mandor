@@ -20,4 +20,21 @@ describe('fingerprintOf', () => {
         expect(fingerprintOf({ a: { b: 1, c: 2 } })).toBe(fingerprintOf({ a: { c: 2, b: 1 } }));
         expect(fingerprintOf({ a: { b: 1 } })).not.toBe(fingerprintOf({ a: { b: 2 } }));
     });
+
+    it('is FNV-1a over sixty-four bits, the same every earlier import wrote', () => {
+        const content = { name: 'Ünïcødé 🚀', payload: '\uffff'.repeat(50) + 'x'.repeat(5000) };
+        const written = JSON.stringify({ name: content.name, payload: content.payload });
+
+        expect(fingerprintOf(content)).toBe(byBigInt(written));
+    });
 });
+
+function byBigInt(written: string): string {
+    let hash = 0xcbf29ce484222325n;
+
+    for (const index of Array.from({ length: written.length }, (_, at) => at)) {
+        hash = BigInt.asUintN(64, (hash ^ BigInt(written.charCodeAt(index))) * 0x100000001b3n);
+    }
+
+    return hash.toString(16).padStart(16, '0');
+}

@@ -6,6 +6,9 @@ import {
 } from 'oauth4webapi';
 
 import { AuthTokenError } from '../auth-token-error.js';
+import { reachFailure } from './reach-failure.js';
+import { refusalText } from './refusal-text.js';
+import { withoutCredentials } from './without-credentials.js';
 
 /** A token endpoint that does not answer in this long is not going to. */
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -29,9 +32,11 @@ export type EndpointServer = {
  * Plain http is their call, as it is in Postman, Bruno and Insomnia.
  */
 export function authorizationServerOf(endpoints: OAuthEndpoints): EndpointServer {
-    const token = endpointUrl(endpoints.tokenUrl);
+    const token = tokenEndpointUrl(endpoints.tokenUrl);
     const authorization =
-        endpoints.authorizationUrl === undefined ? null : endpointUrl(endpoints.authorizationUrl);
+        endpoints.authorizationUrl === undefined
+            ? null
+            : endpointUrl(endpoints.authorizationUrl, 'authorization');
     const server: AuthorizationServer = {
         issuer: token.origin,
         token_endpoint: token.href,
@@ -43,6 +48,20 @@ export function authorizationServerOf(endpoints: OAuthEndpoints): EndpointServer
         insecure: token.protocol === 'http:' || authorization?.protocol === 'http:',
     };
 }
+
+/** The same fetch, which says which host gave no answer and why. */
+function reaching(send: TokenFetch): TokenFetch {
+    return async (url, options) => {
+        try {
+            return await send(url, options);
+        } catch (error) {
+            throw reachFailure(url, error) ?? error;
+        }
+    };
+}
+
+/** The global one, asked for at each request: whoever replaces it is heard. */
+const runtimeFetch: TokenFetch = (url, options) => globalThis.fetch(url, options);
 
 /**
  * The options one token request carries: the abort of the caller, a deadline, the network it
@@ -57,25 +76,50 @@ export function requestOptionsOf(
 
     return {
         signal: signal === undefined ? deadline : AbortSignal.any([signal, deadline]),
-        ...(fetch === undefined ? {} : { [customFetch]: fetch }),
+        [customFetch]: reaching(fetch ?? runtimeFetch),
         // Deprecated by the library to stand out: it is reached for an endpoint written in http.
         ...(endpoint.insecure ? { [allowInsecureRequests]: true } : {}),
     };
 }
 
-/** An endpoint the person wrote, once it is known to be one the web answers: http or https. */
-export function endpointUrl(raw: string): URL {
-    let url: URL;
+/** Which endpoint of a level a refusal is about. */
+export type EndpointName = 'token' | 'authorization';
 
-    try {
-        url = new URL(raw);
-    } catch {
-        throw new AuthTokenError('auth-token-failed', 'an endpoint is not an absolute url');
+function refusedEndpoint(name: EndpointName, why: string): AuthTokenError {
+    return new AuthTokenError('auth-token-failed', refusalText(`the ${name} endpoint ${why}`));
+}
+
+/** The token request is made by the app, and no request can carry credentials in its url. */
+function tokenEndpointUrl(raw: string): URL {
+    const url = endpointUrl(raw, 'token');
+
+    if (url.username !== '' || url.password !== '') {
+        throw refusedEndpoint(
+            'token',
+            `carries a user or a password in its url, which cannot be sent: write them as client id and client secret (${withoutCredentials(url.href)})`,
+        );
+    }
+
+    return url;
+}
+
+/**
+ * An endpoint the person wrote, once it is known to be one the web answers: http or https. The
+ * refusal shows what was left of it once resolved, so a variable without a value is in sight.
+ */
+export function endpointUrl(raw: string, name: EndpointName): URL {
+    const url = URL.parse(raw);
+
+    if (url === null) {
+        throw refusedEndpoint(
+            name,
+            raw === '' ? 'is empty' : `is not an absolute url: ${withoutCredentials(raw)}`,
+        );
     }
 
     if (url.protocol === 'https:' || url.protocol === 'http:') {
         return url;
     }
 
-    throw new AuthTokenError('auth-token-failed', `an endpoint cannot be ${url.protocol}`);
+    throw refusedEndpoint(name, `is neither http nor https: ${withoutCredentials(raw)}`);
 }

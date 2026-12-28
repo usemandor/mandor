@@ -1,4 +1,4 @@
-import { mediaTypeOf, pathParamsOf, type Degradation } from '@mandor/interop-core';
+import { mediaTypeOf, readablePathParams, type Degradation } from '@mandor/interop-core';
 import {
     exampleOverrides,
     type HttpSend,
@@ -54,7 +54,7 @@ function requestOf(
         ...parent,
         query: linesOf(query.rows),
         headers: linesOf(headers),
-        pathParams: pathParamsOf(query.url, pathParams).lines,
+        pathParams: readablePathParams(url, pathParams).pathParams,
         body: body.body,
         description: example.description === '' ? parent.description : example.description,
     });

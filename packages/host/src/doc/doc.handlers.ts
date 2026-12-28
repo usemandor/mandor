@@ -19,11 +19,12 @@ import {
     docParts,
     docRepoPath,
     docTextWith,
-    inTurn,
-    listDocs,
+    folderOfDoc,
     readDoc,
+    readDocTree,
     retitleDoc,
     writeDoc,
+    inRepoTurn,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
@@ -36,6 +37,8 @@ import { commitOwed } from '../repo/leftovers.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { trackWrite } from '../runtime/write-drain.js';
+import { levelPlace, linePlace } from './doc-places.js';
+import { DOC_TREE_HANDLERS } from './doc-tree.handlers.js';
 
 /** The channels of the docs of a workspace, and the order they are taken down in. */
 const CHANNEL_NAMES = [
@@ -46,6 +49,7 @@ const CHANNEL_NAMES = [
     CHANNELS.docRename,
     CHANNELS.docWrite,
     CHANNELS.docRevert,
+    ...DOC_TREE_HANDLERS.map(([channel]) => channel),
 ] as const;
 
 /** Nothing comes back from a write: the answer is that it happened. */
@@ -66,10 +70,11 @@ function readFailure(error: unknown): Err {
  * undoing, and landing after the revert would bring it back.
  */
 function revertDoc(root: string, request: { name: string; workspaceId: string }) {
-    const path = docRepoPath(root, request.workspaceId, request.name);
-
     return trackWrite(
-        inTurn(root, async () => {
+        inRepoTurn(root, async () => {
+            // Asked in the turn: a move queued ahead of this has landed by now.
+            const path = docRepoPath(root, request.workspaceId, request.name);
+
             // What the tree held before this session is not what the user undoes: it is committed
             // first, or the revert would throw it away too.
             await commitOwed(root, [path]);
@@ -95,42 +100,40 @@ async function readAndRemember(root: string, workspaceId: string, name: string):
     return docParts(text).body;
 }
 
-const createDocHandler = rootedHandler(docCreateRequestSchema, (root, { workspaceId, title }) => {
-    const name = docFileName(newId());
+const createDocHandler = rootedHandler(docCreateRequestSchema, (root, request) => {
+    const { workspaceId, title, folder = '', name = docFileName(newId()) } = request;
+    const paths = [
+        linePlace(root, workspaceId, folder, name),
+        levelPlace(root, workspaceId, folder),
+    ];
 
-    return reshapeRepo(
-        {
-            root,
-            paths: [docRepoPath(root, workspaceId, name)],
-            change: { kind: 'create-doc', name: title },
-        },
-        async () => {
-            await createDoc(root, workspaceId, { name, title });
+    return reshapeRepo({ root, paths, change: { kind: 'create-doc', name: title } }, async () => {
+        await createDoc(root, workspaceId, { name, title, folder });
 
-            return name;
-        },
-    );
+        return name;
+    });
 });
 
-const deleteDocHandler = rootedHandler(
-    docDeleteRequestSchema,
-    async (root, { workspaceId, name }) => {
-        const path = docRepoPath(root, workspaceId, name);
-        const title = await nameOnDisk(root, path);
+const deleteDocHandler = rootedHandler(docDeleteRequestSchema, (root, request) => {
+    const { workspaceId, name } = request;
+    // The folder told, or the one that holds it, wherever a move queued ahead has left it.
+    const holder = (): string => request.folder ?? folderOfDoc(root, workspaceId, name);
+    const file = (): string => linePlace(root, workspaceId, holder(), name);
+    const found = (): string[] => [file(), levelPlace(root, workspaceId, holder())];
+    const change = async (): Promise<RepoChange> => ({
+        kind: 'delete-doc',
+        name: await nameOnDisk(root, file()),
+    });
 
-        return reshapeRepo(
-            { root, paths: [path], change: { kind: 'delete-doc', name: title } },
-            async () => {
-                await deleteDoc(root, workspaceId, name);
+    return reshapeRepo({ root, paths: [], found, change }, async () => {
+        await deleteDoc(root, workspaceId, name, holder());
 
-                return NOTHING;
-            },
-        );
-    },
-);
+        return NOTHING;
+    });
+});
 
 const listDocsHandler = rootedHandler(docListRequestSchema, (root, { workspaceId }) =>
-    listDocs(root, workspaceId),
+    readDocTree(root, workspaceId),
 );
 
 const readDocHandler = rootedHandler(
@@ -142,33 +145,25 @@ const readDocHandler = rootedHandler(
 const retitleDocHandler = rootedHandler(
     docRenameRequestSchema,
     (root, { workspaceId, name, title }) => {
-        const path = docRepoPath(root, workspaceId, name);
+        const found = (): string[] => [docRepoPath(root, workspaceId, name)];
+        const change: RepoChange = { kind: 'rename-doc', name: title };
 
-        return reshapeRepo(
-            { root, paths: [path], change: { kind: 'rename-doc', name: title } },
-            async () => {
-                await retitleDoc(root, workspaceId, name, title);
+        return reshapeRepo({ root, paths: [], found, change }, async () => {
+            await retitleDoc(root, workspaceId, name, title);
 
-                return NOTHING;
-            },
-        );
+            return NOTHING;
+        });
     },
 );
 
 const writeDocHandler = rootedHandler(
     docWriteRequestSchema,
     async (root, { workspaceId, name, text }) => {
-        const path = docRepoPath(root, workspaceId, name);
-
         await guardedWrite({
             root,
-            path,
-            // Started here, awaited after the turn: a revert sent after this edit must not slip
-            // in front of it while the title is being read.
-            change: nameOnDisk(root, path).then((title): RepoChange => ({
-                kind: 'update-doc',
-                name: title,
-            })),
+            // Asked in the turn: the doc may be moved while the typing waits for it.
+            path: () => docRepoPath(root, workspaceId, name),
+            change: async (path) => ({ kind: 'update-doc', name: await nameOnDisk(root, path) }),
             oursFrom: (base) => docTextWith(base ?? '', { body: text }),
             write: () => writeDoc(root, workspaceId, name, text),
         });
@@ -180,7 +175,7 @@ const writeDocHandler = rootedHandler(
 const revertDocHandler = rootedHandler(docRevertRequestSchema, revertDoc, readFailure);
 
 /**
- * The seven channels a renderer uses over the docs of a workspace. Markdown belongs to whoever
+ * The channels a renderer uses over the docs of a workspace and their folders. Markdown belongs to whoever
  * wrote the repo, so it crosses as text and main neither parses it nor rewrites it.
  *
  * Creating, retitling and deleting commit in the act; writing commits once the typing calms. A revert
@@ -194,6 +189,10 @@ export function registerDocHandlers(ipc: HandlerIpc): () => void {
     ipc.handle(CHANNELS.docRename, (_event, raw) => retitleDocHandler(raw));
     ipc.handle(CHANNELS.docWrite, (_event, raw) => writeDocHandler(raw));
     ipc.handle(CHANNELS.docRevert, (_event, raw) => revertDocHandler(raw));
+
+    for (const [channel, handler] of DOC_TREE_HANDLERS) {
+        ipc.handle(channel, (_event, raw) => handler(raw));
+    }
 
     return () => {
         for (const channel of CHANNEL_NAMES) {

@@ -1,6 +1,9 @@
-import { readFile, realpath } from 'node:fs/promises';
+import { realpath } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep, win32 } from 'node:path';
 
+import type { SendBody } from '@mandor/transport-sync';
+
+import { fileBody } from './file-body.js';
 import { RepoFileError } from './repo-file-error.js';
 
 /**
@@ -33,8 +36,8 @@ function servable(root: string, target: string): boolean {
  * A refusal that says which file, by its name alone: the person has several, and a path says
  * where they live. Windows rules split at either separator, whichever system wrote the path.
  */
-function refused(why: string, path: string): RepoFileError {
-    return new RepoFileError(`the file of the body ${why}: ${win32.basename(path)}`);
+function refused(slot: string, why: string, path: string): RepoFileError {
+    return new RepoFileError(`the file of ${slot} ${why}: ${win32.basename(path)}`);
 }
 
 const OUTSIDE = 'is outside what a request may send';
@@ -46,26 +49,58 @@ const OUTSIDE = 'is outside what a request may send';
  * name any file as a body and send it where they choose, so the folders of the app are refused
  * the same way, by name or through a link.
  */
-export async function readRepoFile(root: string, path: string): Promise<Uint8Array> {
+export async function readRepoFile(
+    root: string,
+    path: string,
+    slot = 'the body',
+): Promise<SendBody> {
     const candidate = resolve(root, path);
 
     if (isAbsolute(path) || !servable(resolve(root), candidate)) {
-        throw refused(OUTSIDE, path);
+        throw refused(slot, OUTSIDE, path);
     }
 
     try {
         const real = await realpath(candidate);
 
         if (!servable(await realpath(root), real)) {
-            throw refused(OUTSIDE, path);
+            throw refused(slot, OUTSIDE, path);
         }
 
-        return await readFile(real);
+        return await fileBody(real, path);
     } catch (error) {
         if (error instanceof RepoFileError) {
             throw error;
         }
 
-        throw refused('cannot be read', path);
+        throw refused(slot, 'cannot be read', path);
+    }
+}
+
+/**
+ * Reads a file of this machine that the person chose for a request, or handed to a run. It may
+ * be anywhere but in the folders of the app. `unreadable` is what is said when it cannot be read.
+ */
+export async function readMachineFile(
+    root: string,
+    path: string,
+    slot: string,
+    unreadable: string,
+): Promise<SendBody> {
+    try {
+        const real = await realpath(path);
+        const base = await realpath(root);
+
+        if (inside(base, real) && inAppFolder(base, real)) {
+            throw refused(slot, OUTSIDE, path);
+        }
+
+        return await fileBody(real, win32.basename(path));
+    } catch (error) {
+        if (error instanceof RepoFileError) {
+            throw error;
+        }
+
+        throw new RepoFileError(unreadable);
     }
 }

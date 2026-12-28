@@ -1,5 +1,6 @@
 import type { CookiePort } from '../cookie/cookie-port.js';
 import type { BodySpill } from '../response/body-spill.js';
+import type { SendBody } from './streamed-body.js';
 
 /**
  * The HTTP a send speaks. `auto` offers `h2` and `http/1.1` by ALPN and takes what the server
@@ -55,7 +56,7 @@ export type SyncRequest = {
     /** Already-resolved absolute URL: `assertHttpUrl` lets only `http:` and `https:` through. */
     url: string;
     headers: readonly (readonly [string, string])[];
-    body?: Uint8Array | undefined;
+    body?: SendBody | undefined;
     timeouts: {
         connectMs: number;
         totalMs: number;

@@ -1,14 +1,14 @@
+import { FileField, type FileChoices } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import {
-    bodyFilePathSchema,
-    type Environment,
-    type RequestBody,
-    type RequestBodyOf,
-    type RequestBodyType,
-    type Variable,
+import type {
+    Environment,
+    RequestBody,
+    RequestBodyOf,
+    RequestBodyType,
+    Variable,
 } from '@mandor/schema';
-import { CodeEditor, Input, type CodeEditorHandle, type EditorOptions } from '@mandor/ui';
-import type { ComponentType, PropsWithChildren, ReactNode, RefObject } from 'react';
+import { CodeEditor, type CodeEditorHandle, type EditorOptions } from '@mandor/ui';
+import type { ComponentType, PropsWithChildren, RefObject } from 'react';
 
 import { RequestPairs } from '../pairs/RequestPairs.js';
 import { LANGUAGE_OF_BODY } from './body-kinds.js';
@@ -19,11 +19,10 @@ export type BodyViewProps<T extends RequestBodyType> = {
     body: RequestBodyOf<T>;
     editor: RefObject<CodeEditorHandle | null>;
     environment: Environment | undefined;
-    /** The path being typed, which reaches the body only once the workspace keeps it. */
-    file: string;
+    /** Where the files of a form field or of a binary body are chosen. */
+    files: FileChoices;
     modelKey: string;
     onChange: (body: RequestBody) => void;
-    onFileChange: (next: string) => void;
     onVariablesChange: (variables: readonly Variable[]) => void;
     options: EditorOptions;
 };
@@ -43,33 +42,26 @@ function BodyFields({ children }: PropsWithChildren) {
     );
 }
 
-/**
- * The one line of a binary body: a path inside the workspace, said in place when what was
- * typed would leave it.
- */
-function BinaryBody({
-    file,
-    onFileChange,
-}: {
-    file: string;
-    onFileChange: (next: string) => void;
-}): ReactNode {
-    const labels = useMessages('requests');
-    const refused = file !== '' && !bodyFilePathSchema.safeParse(file).success;
-
+/** A binary body is one file, the one each person chooses on their computer. */
+function BinaryBody({ body, files, onChange }: BodyViewProps<'binary'>) {
     return (
         <BodyFields>
-            <div className="flex flex-col gap-gap-tight" data-part="request-body-file">
-                <Input
-                    className="font-mono"
-                    invalid={refused}
-                    label={labels('binaryFile')}
-                    onValueChange={onFileChange}
-                    value={file}
+            <div className="flex min-w-0 items-center" data-part="request-body-file">
+                <FileField
+                    files={files}
+                    multiple={false}
+                    named={{ local: body.local, value: body.file }}
+                    onChange={([chosen]) => {
+                        if (chosen === undefined) {
+                            return;
+                        }
+
+                        const { local, value } = chosen;
+                        const field = local === undefined ? {} : { local };
+
+                        onChange({ file: value, type: 'binary', ...field });
+                    }}
                 />
-                <span className="text-xs text-text-secondary">
-                    {refused ? labels('binaryFileRefused') : labels('binaryFileHelp')}
-                </span>
             </div>
         </BodyFields>
     );
@@ -129,12 +121,19 @@ function UrlencodedBody({
 }
 
 /** The fields of a multipart form, text and files alike. */
-function FormBody({ body, environment, onChange, onVariablesChange }: BodyViewProps<'form'>) {
+function FormBody({
+    body,
+    environment,
+    files,
+    onChange,
+    onVariablesChange,
+}: BodyViewProps<'form'>) {
     return (
         <BodyFields>
             <RequestFormFields
                 environment={environment}
                 fields={body.fields}
+                files={files}
                 onChange={(fields) => {
                     onChange({ fields, type: 'form' });
                 }}

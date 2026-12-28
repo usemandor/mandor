@@ -118,7 +118,7 @@ describe('an OpenAPI document as the resources of a workspace', () => {
         const upload = byRoute(resources, 'item', 'sample-shop/files/upload-a-file');
 
         expect(get?.fields).toMatchObject({
-            url: '{{baseUrl}}/orders/{orderId}',
+            url: '{{baseUrl}}/orders/:orderId',
             pathParams: [{ key: 'orderId', enabled: true, required: true }],
             auth: { type: 'none' },
         });

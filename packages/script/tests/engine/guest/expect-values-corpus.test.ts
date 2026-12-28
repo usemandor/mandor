@@ -25,7 +25,7 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'a property that is not there',
                 'mandor.expect({ a: 1 }).to.have.property("b")',
-                fails('expected {"a":1} to have property "b"'),
+                fails("expected { a: 1 } to have property 'b'"),
             ],
             [
                 'a property with its value',
@@ -35,7 +35,7 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'a property with another value',
                 'mandor.expect({ a: 1 }).to.have.property("a", 2)',
-                fails('expected {"a":1} to have property "a" of 2'),
+                fails("expected { a: 1 } to have property 'a' of 2, but got 1"),
             ],
             [
                 'a property that holds undefined',
@@ -46,12 +46,12 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'null has none',
                 'mandor.expect(null).to.have.property("a")',
-                fails('expected null to have property "a" (property cannot judge it)'),
+                fails('Target cannot be null or undefined.'),
             ],
             [
                 'undefined has none',
                 'mandor.expect(undefined).to.have.property("a")',
-                fails('expected undefined to have property "a" (property cannot judge it)'),
+                fails('Target cannot be null or undefined.'),
             ],
             ['not property', 'mandor.expect({ a: 1 }).to.not.have.property("b")', HOLDS],
         ])('%s', async (_name, statement, answer) => {
@@ -69,7 +69,7 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'not the type of the object',
                 'mandor.expect({ id: 5 }).to.have.property("id").that.is.an("object")',
-                fails('expected 5 to be an "object"'),
+                fails('expected 5 to be an object'),
             ],
             [
                 'the value after one given',
@@ -79,17 +79,17 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'a property of the value',
                 'mandor.expect({ a: { b: 1 } }).to.have.property("a").with.property("b", 2)',
-                fails('expected {"b":1} to have property "b" of 2'),
+                fails("expected { b: 1 } to have property 'b' of 2, but got 1"),
             ],
             [
                 'not after the value',
                 'mandor.expect({ a: 1 }).to.have.property("a").and.not.equal(1)',
-                fails('expected 1 not to equal 1'),
+                fails('expected 1 to not equal 1'),
             ],
             [
-                'not property stays on the object',
-                'mandor.expect({ a: 1 }).to.not.have.property("b").and.eql({ a: 1 })',
-                fails('expected {"a":1} not to deeply equal {"a":1}'),
+                'not property goes on about its value',
+                'mandor.expect({ a: 1 }).to.not.have.property("b").and.eql(undefined)',
+                fails('expected undefined to not deeply equal undefined'),
             ],
         ])('%s', async (_name, statement, answer) => {
             expect(await answerTo(statement)).toBe(answer);
@@ -103,17 +103,17 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'another length',
                 'mandor.expect([1]).to.have.lengthOf(2)',
-                fails('expected [1] to have length of 2'),
+                fails('expected [ 1 ] to have a length of 2 but got 1'),
             ],
             [
                 'an object with no length',
                 'mandor.expect({}).to.have.lengthOf(0)',
-                fails('expected {} to have length of 0 (lengthOf cannot judge it)'),
+                fails("expected {} to have property 'length'"),
             ],
             [
                 'null has no length',
                 'mandor.expect(null).to.have.lengthOf(0)',
-                fails('expected null to have length of 0 (lengthOf cannot judge it)'),
+                fails('Target cannot be null or undefined.'),
             ],
             ['above', 'mandor.expect(2).to.be.above(1)', HOLDS],
             [
@@ -130,12 +130,12 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             [
                 'NaN is neither',
                 'mandor.expect(NaN).to.be.above(0)',
-                fails('expected NaN to be above 0'),
+                fails('expected NaN to be above +0'),
             ],
             [
                 'a string is no number',
                 'mandor.expect("5").to.be.above(1)',
-                fails('expected "5" to be above 1 (above cannot judge it)'),
+                fails("expected '5' to be a number or a date"),
             ],
         ])('%s', async (_name, statement, answer) => {
             expect(await answerTo(statement)).toBe(answer);
@@ -143,21 +143,25 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
     });
 
     describe('a value a word cannot judge fails, with not or without it', () => {
-        it.each([
-            ['include over undefined', 'undefined', 'include("x")', 'include "x"'],
-            ['above over undefined', 'undefined', 'be.above(3)', 'be above 3'],
-            ['below over a string', '"1"', 'be.below(3)', 'be below 3'],
-            ['lengthOf over undefined', 'undefined', 'have.lengthOf(2)', 'have length of 2'],
-            ['property over undefined', 'undefined', 'have.property("a")', 'have property "a"'],
-        ])('%s', async (_name, value, chain, said) => {
-            const verb = /(\w+)\(/u.exec(chain)?.[1] ?? '';
+        const COMBINATION =
+            'the given combination of arguments (undefined and string) is invalid for this assertion. ' +
+            'You can use an array, a map, an object, a set, a string, or a weakset instead of a string';
+        const NO_TARGET = 'Target cannot be null or undefined.';
 
-            expect(await answerTo(`mandor.expect(${value}).to.${chain}`)).toBe(
-                fails(`expected ${value} to ${said} (${verb} cannot judge it)`),
-            );
-            expect(await answerTo(`mandor.expect(${value}).to.not.${chain}`)).toBe(
-                fails(`expected ${value} not to ${said} (${verb} cannot judge it)`),
-            );
+        it.each([
+            ['include over undefined', 'undefined', 'include("x")', COMBINATION],
+            [
+                'above over undefined',
+                'undefined',
+                'be.above(3)',
+                'expected undefined to be a number or a date',
+            ],
+            ['below over a string', '"1"', 'be.below(3)', "expected '1' to be a number or a date"],
+            ['lengthOf over undefined', 'undefined', 'have.lengthOf(2)', NO_TARGET],
+            ['property over undefined', 'undefined', 'have.property("a")', NO_TARGET],
+        ])('%s', async (_name, value, chain, message) => {
+            expect(await answerTo(`mandor.expect(${value}).to.${chain}`)).toBe(fails(message));
+            expect(await answerTo(`mandor.expect(${value}).to.not.${chain}`)).toBe(fails(message));
         });
     });
 
@@ -168,7 +172,11 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             ['an item of a Set', 'mandor.expect(new Set([1])).to.include(1)', HOLDS],
             ['a value of a Map', 'mandor.expect(new Map([["a", 1]])).to.include(1)', HOLDS],
             ['not an item of a Set', 'mandor.expect(new Set([1])).to.not.include(2)', HOLDS],
-            ['a BigInt above', 'mandor.expect(2n).to.be.above(1)', HOLDS],
+            [
+                'a BigInt above',
+                'mandor.expect(2n).to.be.above(1)',
+                fails('expected 2 to be a number or a date'),
+            ],
             ['a date below', 'mandor.expect(new Date(0)).to.be.below(new Date(1))', HOLDS],
             ['a type named in capitals', 'mandor.expect([]).to.be.an("Array")', HOLDS],
             ['a string named in capitals', 'mandor.expect("a").to.be.a("String")', HOLDS],
@@ -188,7 +196,7 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
             ['true', 'mandor.expect(true).to.be.true', HOLDS],
             ['true is no 1', 'mandor.expect(1).to.be.true', fails('expected 1 to be true')],
             ['false', 'mandor.expect(false).to.be.false', HOLDS],
-            ['false is no 0', 'mandor.expect(0).to.be.false', fails('expected 0 to be false')],
+            ['false is no 0', 'mandor.expect(0).to.be.false', fails('expected +0 to be false')],
             ['null', 'mandor.expect(null).to.be.null', HOLDS],
             [
                 'null is no undefined',
@@ -209,11 +217,7 @@ describe('expect of the guest: corpus of properties, sizes and flags', () => {
                 fails('expected null to exist'),
             ],
             ['not exist', 'mandor.expect(undefined).to.not.exist', HOLDS],
-            [
-                'not true',
-                'mandor.expect(true).to.not.be.true',
-                fails('expected true not to be true'),
-            ],
+            ['not true', 'mandor.expect(true).to.not.be.true', fails('expected true to be false')],
         ])('%s', async (_name, statement, answer) => {
             expect(await answerTo(statement)).toBe(answer);
         });

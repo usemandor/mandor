@@ -1,11 +1,12 @@
-import type { HttpSend, KeyValueMeta } from '@mandor/schema';
+import { type HttpSend, type KeyValueMeta, readQueryText } from '@mandor/schema';
 
+import { writtenAddressOf } from '../export/written-address.js';
 import type { InteropParameter } from '../ir/interop-document.js';
 import { declaredSchemaOf } from './row-schema.js';
 
 /**
  * The rows of the request as the parameters the document names, in the order the read will
- * ask them back: the path, the query, the written headers, and the cookie last — one written
+ * ask them back: the path, the query of the url and of its rows, the written headers, and the cookie last — one written
  * header is many of the document's. A row half typed is not a row, and a row switched off
  * still speaks: it is an optional the person documented.
  */
@@ -25,6 +26,7 @@ export function parametersOf(
     }
 
     parameters.push(...variableParametersOf(pathVariables, parameters));
+    parameters.push(...urlParametersOf(request.url));
 
     for (const row of request.query) {
         if (row.key === '') {
@@ -68,6 +70,15 @@ function variableParametersOf(
             value: `{{${name}}}`,
             schema: '{"type":"string"}',
         }));
+}
+
+/** What the url writes after its `?` goes with every request: required rows of the query. */
+function urlParametersOf(url: string): InteropParameter[] {
+    return writtenAddressOf(url)
+        .pairs.filter(({ key }) => key !== '')
+        .map(({ key, value }) =>
+            parameterOf({ key: readQueryText(key), value, required: true }, 'query'),
+        );
 }
 
 /** The places whose rows are required by nature, whatever the row says. */

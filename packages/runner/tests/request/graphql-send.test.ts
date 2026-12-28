@@ -9,6 +9,7 @@ import { failureOfSend } from '../../src/request/failure-of-send.js';
 import { requestBodyBytes } from '../../src/request/request-body-bytes.js';
 import { resolveRequest } from '../../src/request/resolve-request.js';
 import { direct, placeOf, repoWithEnvironment, sendInput } from './support/resolve-fixture.js';
+import { heldOf } from './support/streamed.js';
 
 let root: string;
 
@@ -17,7 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('resolving a graphql body', () => {
@@ -67,12 +68,12 @@ describe('resolving a graphql body', () => {
 describe('the bytes of a graphql body', () => {
     it('is a JSON post with the content type the user did not write', async () => {
         const sent = await requestBodyBytes(
-            root,
+            { itemPath: null, root, workspaceId: 'w1' },
             { type: 'graphql', query: '{ a }', variables: '{"id":1}', operationName: undefined },
             [],
         );
 
-        expect(JSON.parse(new TextDecoder().decode(sent.bytes))).toEqual({
+        expect(JSON.parse(new TextDecoder().decode(heldOf(sent.bytes)))).toEqual({
             query: '{ a }',
             variables: { id: 1 },
         });
@@ -84,7 +85,7 @@ describe('the bytes of a graphql body', () => {
 
     it('keeps the content type the user wrote', async () => {
         const sent = await requestBodyBytes(
-            root,
+            { itemPath: null, root, workspaceId: 'w1' },
             { type: 'graphql', query: '{ a }', variables: '' },
             [['Content-Type', 'application/graphql-response+json']],
         );
@@ -97,7 +98,7 @@ describe('the bytes of a graphql body', () => {
 
     it('does not send a subscription: the bytes are never made', async () => {
         const send = requestBodyBytes(
-            root,
+            { itemPath: null, root, workspaceId: 'w1' },
             { type: 'graphql', query: 'subscription { t }', variables: '' },
             [],
         );

@@ -138,7 +138,7 @@ describe('a pattern with a length', () => {
     });
 
     it('leaves to the type a class it cannot read, instead of writing it as text', () => {
-        const [drawn] = drawnUnder({ type: 'string', pattern: '^\\p{Lu}+$' });
+        const [drawn] = drawnUnder({ type: 'string', pattern: '^\\p{Cs}+$' });
 
         expect(drawn).toEqual({ type: 'string' });
     });

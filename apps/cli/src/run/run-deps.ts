@@ -7,7 +7,13 @@ import {
     redactedText,
 } from '@mandor/runner';
 import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings } from '@mandor/schema';
-import { headersOnWire, sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
+import {
+    cutResponseOf,
+    headersOnWire,
+    sendReasonOf,
+    sendRequest,
+    withCookieHeader,
+} from '@mandor/transport-sync';
 
 import type { CliIo, Output, Tone } from '../cli/cli-io.js';
 import { assertResolvedHost, type HostHint } from './unresolved-host.js';
@@ -54,6 +60,7 @@ function transportOf(host: HostHint): CollectionRunDeps['transport'] {
         },
         withCookieHeader,
         headersOnWire,
+        cutResponseOf,
         sendReasonOf: (error) =>
             error instanceof UnresolvedHostError ? 'invalid' : sendReasonOf(error),
     };

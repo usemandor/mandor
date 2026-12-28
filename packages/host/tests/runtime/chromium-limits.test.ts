@@ -1,10 +1,7 @@
+import { REGEX_FLAGS } from '@mandor/runner';
 import { describe, expect, it } from 'vitest';
 
-import {
-    applyChromiumLimits,
-    CHROMIUM_LIMITS,
-    REGEX_FLAGS,
-} from '../../src/runtime/chromium-limits.js';
+import { applyChromiumLimits, CHROMIUM_LIMITS } from '../../src/runtime/chromium-limits.js';
 
 type Appended = [name: string, value: string | undefined];
 

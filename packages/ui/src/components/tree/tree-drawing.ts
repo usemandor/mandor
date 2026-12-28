@@ -1,4 +1,4 @@
-import type { TreeLine } from './tree-line.js';
+import type { TreeLine, TreePlace } from './tree-line.js';
 import type { TreeLineScope } from './tree-scope.js';
 import type { TreeCommands } from './useTreeCommands.js';
 import type { TreeFocus } from './useTreeFocus.js';
@@ -10,14 +10,17 @@ export type TreeDrawing = {
     commands: TreeCommands;
     focus: TreeFocus;
     lines: readonly TreeLine[];
+    /** One per line: `placesOf` of them. */
+    places: readonly TreePlace[];
     selected: ReadonlySet<string> | undefined;
     tabStop: number;
 };
 
 /** The scope one line of the drawing reads: where it sits, its state, and whom it tells. */
 export function lineScopeOf(drawing: TreeDrawing, index: number): TreeLineScope {
-    const { chevrons, commands, flat, focus, lines, selected } = drawing;
+    const { chevrons, commands, flat, focus, lines, places, selected } = drawing;
     const line = lines[index] ?? { id: '', level: 1 };
+    const place = places[index] ?? { position: 1, siblings: { size: 1 } };
 
     return {
         chevrons,
@@ -25,6 +28,8 @@ export function lineScopeOf(drawing: TreeDrawing, index: number): TreeLineScope 
         expanded: line.expanded,
         flat,
         level: line.level,
+        position: place.position,
+        setSize: place.siblings.size,
         onClaimed: focus.claimed,
         onFocus: () => {
             focus.take(line.id);

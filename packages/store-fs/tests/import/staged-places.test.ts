@@ -37,10 +37,14 @@ describe('the places a plan changes', () => {
     it.each([
         ['connection', 'live', ['connections', 'live.yaml']],
         ['environment', 'prod', ['environments', 'prod.yaml']],
-        ['doc', 'a.md', ['docs', 'a.md']],
         ['workspace', 'ws', ['workspace.yaml']],
     ] as const)('takes the file of a %s', (place, route, file) => {
         expect(paths([entry(place, route)])).toEqual([join('workspaces', 'ws', ...file)]);
+    });
+
+    /** A new doc may bring folders and the order of each level with it. */
+    it('takes the whole tree of docs for one of them', () => {
+        expect(paths([entry('doc', 'a.md')])).toEqual([join('workspaces', 'ws', 'docs')]);
     });
 
     it('takes the globals from the origin and not from the workspace', () => {

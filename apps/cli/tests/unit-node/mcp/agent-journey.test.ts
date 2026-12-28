@@ -88,7 +88,7 @@ async function designed(): Promise<{ workspace: string; group: string; request: 
     const request = await hashed('create_request', {
         parent: folder.id,
         name: 'Get order',
-        url: '{{baseUrl}}/orders/{id}',
+        url: '{{baseUrl}}/orders/:id',
         pathParams: [{ key: 'id', value: '7', description: 'The order.' }],
         query: [{ key: 'expand', value: 'lines', enabled: false }],
         bodySchema: '{"type":"object","properties":{"id":{"type":"integer"}}}',
@@ -156,7 +156,7 @@ describe('an agent that designs an API over MCP', () => {
 
         expect(item).toMatchObject({
             name: 'Get order',
-            url: '{{baseUrl}}/orders/{id}',
+            url: '{{baseUrl}}/orders/:id',
             pathParams: [{ key: 'id', value: '7', description: 'The order.' }],
             scripts: { onResponse: { source: expect.stringContaining('pm.test') as unknown } },
             examples: [

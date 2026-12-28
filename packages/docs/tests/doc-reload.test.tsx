@@ -11,6 +11,7 @@ import { cancelDocWrite, scheduleDocWrite } from '../src/lib/pending-doc-write.j
 import { reloadDocText } from '../src/lib/reload-doc-text.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const NOTAS = docResource('local', 'events', 'notas.md');
 const OTRA = docResource('local', 'events', 'otra.md');
@@ -24,10 +25,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([
-            { name: 'notas.md', title: 'notas' },
-            { name: 'otra.md', title: 'otra' },
-        ]),
+        success([docNode('notas.md', 'notas'), docNode('otra.md', 'otra')]),
     );
     vi.spyOn(bridge.doc, 'write').mockImplementation(() => {
         calls.push('write');

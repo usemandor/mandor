@@ -8,6 +8,7 @@ import { DocPreviewTabKind, DocTabKind } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
 
@@ -16,6 +17,7 @@ let unregister: (() => void)[] = [];
 beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
+    shellStore.getState().reset();
     unregister = [render(<DocTabKind />).unmount, render(<DocPreviewTabKind />).unmount];
 });
 
@@ -33,7 +35,7 @@ describe('the doc tab kind', () => {
     it('titles a tab with the title its row carries, and follows the list', () => {
         const resource = 'mandor://local-apis/events/doc/k3m9x2q7a4bd.md';
 
-        docsStore.getState().setDocs([{ name: 'k3m9x2q7a4bd.md', title: 'Guía de uso' }]);
+        docsStore.getState().setTree([docNode('k3m9x2q7a4bd.md', 'Guía de uso')]);
 
         expect(tabKindOf('doc').title(resource, translatorIn())).toBe('Guía de uso');
         expect(tabKind('doc')?.subscribeTitles).toBeTypeOf('function');
@@ -59,10 +61,8 @@ describe('the doc tab kind', () => {
         shell.openTab(ROOT_GROUP_ID, { id: 'doc-1', kind: 'doc', resource: README });
         shell.openTab(ROOT_GROUP_ID, { id: 'doc-2', kind: 'doc-preview', resource: README });
         docsStore.getState().setText(README, '# Readme\n');
-        docsStore.getState().setView('doc-1', { mode: 'write' });
         shell.closeTab(ROOT_GROUP_ID, 'doc-1');
 
-        expect(docsStore.getState().views).toEqual({});
         expect(docsStore.getState().texts[README]).toBeDefined();
 
         shell.closeTab(ROOT_GROUP_ID, 'doc-2');

@@ -63,6 +63,41 @@ describe('opening the origin the window starts in', () => {
         expect(shellStore.getState().origins).toEqual([LOCAL, TEAM]);
     });
 
+    it('opens the one the app was left in, without going through the first', async () => {
+        const adopt = vi.fn(() => Promise.resolve());
+        const open = vi.spyOn(bridge.origin, 'switch').mockResolvedValue(success(OPENED));
+
+        vi.spyOn(bridge.origin, 'list').mockResolvedValue(success([LOCAL, TEAM]));
+        vi.spyOn(bridge.origin, 'active').mockResolvedValue(success({ id: TEAM.id }));
+        boot(adopt);
+
+        await waitFor(() => {
+            expect(adopt).toHaveBeenCalledWith(TEAM.id, OPENED);
+        });
+
+        expect(open.mock.calls).toEqual([[{ id: TEAM.id }]]);
+        expect(adopt).toHaveBeenCalledTimes(1);
+    });
+
+    it('falls back to the first one when that one does not open, and says why', async () => {
+        const adopt = vi.fn(() => Promise.resolve());
+        const open = vi
+            .spyOn(bridge.origin, 'switch')
+            .mockResolvedValueOnce(failure('fs-read', 'unreadable'))
+            .mockResolvedValue(success(OPENED));
+
+        vi.spyOn(bridge.origin, 'list').mockResolvedValue(success([LOCAL, TEAM]));
+        vi.spyOn(bridge.origin, 'active').mockResolvedValue(success({ id: TEAM.id }));
+        boot(adopt);
+
+        expect(await screen.findByText(UNREADABLE)).toBeVisible();
+        await waitFor(() => {
+            expect(adopt).toHaveBeenCalledWith(LOCAL.id, OPENED);
+        });
+
+        expect(open.mock.calls).toEqual([[{ id: TEAM.id }], [{ id: LOCAL.id }]]);
+    });
+
     it('lists the origins and opens nothing when one is already open', async () => {
         const adopt = vi.fn(() => Promise.resolve());
         const open = vi.spyOn(bridge.origin, 'switch').mockResolvedValue(success(OPENED));

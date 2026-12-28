@@ -9,6 +9,7 @@ import { docsStore } from '../src/docs-store.js';
 import { DocsSidebar } from '../src/components/sidebar/DocsSidebar.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const MINTED = 'k3m9x2q7a4bd.md';
 const REFUSED = 'Mandor could not save the requested file.';
@@ -26,7 +27,7 @@ function renderSection(): void {
 
 async function make(): Promise<void> {
     renderSection();
-    await screen.findByRole('option', { name: 'readme' });
+    await screen.findByRole('treeitem', { name: 'readme' });
     // The making settles in act: what disk answers lands while the test still holds the window.
     await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'New doc' }));
@@ -40,9 +41,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([{ name: 'readme.md', title: 'readme' }]),
-    );
+    vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([docNode('readme.md', 'readme')]));
 });
 
 afterEach(() => {
@@ -60,7 +59,9 @@ describe('making a doc', () => {
         await make();
 
         await waitFor(() => {
-            expect(create).toHaveBeenCalledWith({ title: 'New doc', workspaceId: 'events' });
+            expect(create).toHaveBeenCalledWith(
+                expect.objectContaining({ title: 'New doc', workspaceId: 'events' }),
+            );
         });
     });
 
@@ -75,37 +76,34 @@ describe('making a doc', () => {
         const create = vi.spyOn(bridge.doc, 'create').mockResolvedValue(success(MINTED));
 
         vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-            success([{ name: 'p8w2n5c7e1fg.md', title: 'New doc' }]),
+            success([docNode('p8w2n5c7e1fg.md', 'New doc')]),
         );
         renderSection();
-        await screen.findByRole('option', { name: 'New doc' });
+        await screen.findByRole('treeitem', { name: 'New doc' });
         fireEvent.click(screen.getByRole('button', { name: 'New doc' }));
 
         await waitFor(() => {
-            expect(create).toHaveBeenCalledWith({ title: 'New doc 2', workspaceId: 'events' });
+            expect(create).toHaveBeenCalledWith(
+                expect.objectContaining({ title: 'New doc 2', workspaceId: 'events' }),
+            );
         });
     });
 
     /** Making one is for writing in it, so the tab opens while its row is still being named. */
     it('opens the doc it made and leaves its row naming it', async () => {
-        vi.spyOn(bridge.doc, 'create').mockResolvedValue(success(MINTED));
-        vi.spyOn(bridge.doc, 'list')
-            .mockResolvedValueOnce(success([{ name: 'readme.md', title: 'readme' }]))
-            .mockResolvedValue(
-                success([
-                    { name: MINTED, title: 'New doc' },
-                    { name: 'readme.md', title: 'readme' },
-                ]),
-            );
+        const create = vi.spyOn(bridge.doc, 'create').mockResolvedValue(success(MINTED));
 
         await make();
 
         await waitFor(() => {
-            expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
-                `mandor://local-apis/events/doc/${MINTED}`,
-            ]);
+            expect(create).toHaveBeenCalled();
         });
-        expect(docsStore.getState().renaming).toBe(MINTED);
+
+        const name = create.mock.calls[0]?.[0].name ?? '';
+
+        expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
+            `mandor://local-apis/events/doc/${name}`,
+        ]);
     });
 
     it('says what disk refused, without losing the list', async () => {
@@ -114,6 +112,6 @@ describe('making a doc', () => {
         await make();
 
         expect(await screen.findByText(REFUSED)).toBeVisible();
-        expect(screen.getByRole('option', { name: 'readme' })).toBeVisible();
+        expect(screen.getByRole('treeitem', { name: 'readme' })).toBeVisible();
     });
 });

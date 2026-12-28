@@ -51,7 +51,7 @@ const UPDATE_INPUT = toolArguments({
 });
 
 /** A request as the tools write it: checked and stored as the app keeps its files. */
-const REQUEST: WrittenKind<RequestItem> = {
+export const REQUEST: WrittenKind<RequestItem> = {
     app: 'request',
     kind: REQUEST_ITEM_KIND,
     schema: requestItemSchema,
@@ -66,7 +66,7 @@ export function registerRequestTools(server: McpServer, context: McpContext): vo
         {
             title: 'Create a request',
             description:
-                'A request of HTTP in a collection or folder of a Request workspace. Answers its id and hash. A GraphQL request is create_graphql_request.',
+                'A request of HTTP in a collection or folder of a Request workspace. Answers its id and hash. A GraphQL request is create_graphql_request. Also `undefinedVariables`, the names nothing defines; a script may still give one a value.',
             inputSchema: CREATE_INPUT,
             annotations: TOOL_HINTS.write,
         },
@@ -77,7 +77,7 @@ export function registerRequestTools(server: McpServer, context: McpContext): vo
         {
             title: 'Update a request',
             description:
-                'Changes only the fields sent and keeps the rest; "examples" sent replaces the whole list ([] takes them all away). Refused if the request changed since you read it: get_item again, and retry with the new hash.',
+                'Changes only the fields sent and keeps the rest; "examples" sent replaces the whole list ([] takes them all away). Refused if the request changed since you read it: get_item again, and retry with the new hash. Also `undefinedVariables`, the names nothing defines; a script may still give one a value.',
             inputSchema: UPDATE_INPUT,
             annotations: TOOL_HINTS.write,
         },

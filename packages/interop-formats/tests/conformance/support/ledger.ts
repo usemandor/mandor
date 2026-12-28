@@ -74,7 +74,11 @@ function unsaidBy(
     const declared = declaredNotes(format);
 
     return rows
-        .filter((row) => ('note' in row ? !declared.has(row.note) : !isSaid(row, degradations)))
+        .filter((row) =>
+            'note' in row
+                ? !declared.has(row.note)
+                : 'degradation' in row && !isSaid(row, degradations),
+        )
         .map((row) => String(row.path));
 }
 

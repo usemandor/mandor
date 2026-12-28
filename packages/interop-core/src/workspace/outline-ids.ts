@@ -21,6 +21,11 @@ export function docId(doc: WorkspaceDoc): string {
     return `doc/${doc.name}`;
 }
 
+/** A folder of docs by its depth and the first doc it holds, which no other folder starts with. */
+export function docFolderId(first: WorkspaceDoc, depth: number): string {
+    return `doc-folder/${String(depth)}/${first.name}`;
+}
+
 export function collectionId(index: number): string {
     return `collection/${String(index)}`;
 }

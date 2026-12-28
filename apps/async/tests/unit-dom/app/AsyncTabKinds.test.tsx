@@ -41,7 +41,7 @@ describe('the async tab kinds', () => {
             'workspaces',
         );
         expect(tabKind('doc')).toBeDefined();
-        expect(tabKind('conflict')).toBeDefined();
+        expect(tabKind('conflicts')).toBeDefined();
         expect(tabKind('workspaces')).toBeDefined();
         // The settings open as a dialog over the window, never as a tab of it.
         expect(tabKind('settings')).toBeUndefined();

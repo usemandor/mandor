@@ -34,6 +34,8 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ECONNRESET', 'closed'],
     ['ECONNABORTED', 'closed'],
     ['EPIPE', 'closed'],
+    // What Windows calls a write that was under way when the connection was cut.
+    ['ECANCELED', 'closed'],
     ['UND_ERR_SOCKET', 'closed'],
     ['UND_ERR_CLOSED', 'closed'],
     // An h2 server that resets the stream or ends the session cuts the answer the same way.
@@ -49,6 +51,19 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ERR_HTTP_VERSION_REFUSED', 'http-version'],
     // A server that speaks ALPN and shares no protocol with the offer ends the handshake so.
     ['ERR_SSL_TLSV1_ALERT_NO_APPLICATION_PROTOCOL', 'http-version'],
+    // The handshake failed for a cause the person can act on.
+    ['ERR_SSL_WRONG_VERSION_NUMBER', 'tls-plain'],
+    ['ERR_SSL_PACKET_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
+    ['ERR_SSL_NO_PROTOCOLS_AVAILABLE', 'tls-versions'],
+    ['ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION', 'tls-mismatch'],
+    ['ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
+    ['ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
+    ['ERR_SSL_UNSUPPORTED_PROTOCOL', 'tls-mismatch'],
+    ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'tls-authority'],
+    ['SELF_SIGNED_CERT_IN_CHAIN', 'tls-authority'],
+    ['DEPTH_ZERO_SELF_SIGNED_CERT', 'tls-authority'],
+    ['UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'tls-authority'],
 ]);
 
 /** The text `code` an error carries, when it carries one. */
@@ -62,7 +77,7 @@ function codeIn(value: unknown): string | undefined {
  * The system or undici code, following undici's habit of wrapping the real error in `cause`
  * and Node's of failing a name with several addresses with one aggregate of every attempt.
  */
-function codeOf(error: unknown): string | undefined {
+export function codeOf(error: unknown): string | undefined {
     const firstAttempt: unknown = error instanceof AggregateError ? error.errors[0] : undefined;
 
     return (

@@ -8,7 +8,7 @@ describe('the url a request is sent to', () => {
     it('fills the path, appends the query and takes a url without scheme as http', () => {
         expect(
             sentUrlOf({
-                url: 'api.test/pets/{petId}',
+                url: 'api.test/pets/:petId',
                 path: [['petId', 'a b']],
                 query: { written: [['q', 'x;y']] },
             }),
@@ -18,20 +18,17 @@ describe('the url a request is sent to', () => {
     it('writes path and query as typed with encoding off', () => {
         expect(
             sentUrlOf({
-                url: 'http://api.test/pets/{petId}',
+                url: 'http://api.test/pets/:petId',
                 path: [['petId', 'a;b']],
                 query: { written: [['q', 'x;y']], encode: false },
             }),
         ).toEqual({ ok: true, value: 'http://api.test/pets/a;b?q=x;y' });
     });
 
-    it('refuses a path parameter with no value, by its name', () => {
-        expect(sentUrlOf({ url: 'http://api.test/{petId}', path: [], query: NOTHING })).toEqual({
-            ok: false,
-            error: {
-                code: 'request-path-param',
-                message: 'the path parameter "petId" has no value',
-            },
+    it('sends a path param with no value as it is written', () => {
+        expect(sentUrlOf({ url: 'http://api.test/:petId', path: [], query: NOTHING })).toEqual({
+            ok: true,
+            value: 'http://api.test/:petId',
         });
     });
 

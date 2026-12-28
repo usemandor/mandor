@@ -47,7 +47,7 @@ describe('a folder an import added', () => {
     });
 
     it('holds a change when a file is taken away, unless the app took it', async () => {
-        await rm(join(repo.root(), 'orders', 'old'), { recursive: true });
+        await rm(join(repo.root(), 'orders', 'old'), { recursive: true, maxRetries: 10 });
         await expect(isChanged()).resolves.toBe(true);
 
         rememberGone(repo.root(), ['orders/old']);

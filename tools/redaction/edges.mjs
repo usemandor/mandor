@@ -73,6 +73,10 @@ export const NOT_A_TEXT_BORDER = {
         'the cookies a server set, in `.mandor/cookies`, which is never committed: a marker inside a value would break the session it keeps',
     'apps/sync/src/main/request/save-body.ts':
         'the body of a response the user chose to save, as it arrived: it may be a file, and a marker inside would corrupt it',
+    'apps/cli/src/repos/owed-commits.ts':
+        'the writes the CLI still owes a commit, in `.mandor`, which is never committed: the words of the commit, each path and the mark of its file, never what it says',
+    'apps/cli/src/send/out-file.ts':
+        'the body of a response written where the person asked, as it arrived: it may be a file, and a marker inside would corrupt it; what the terminal prints of it is redacted',
     'apps/cli/src/validate/schema-command.ts':
         'the JSON Schema of the workspace file, the same text for everyone, written where the person chose: it holds nothing of a session',
 };

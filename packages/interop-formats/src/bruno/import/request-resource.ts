@@ -2,8 +2,9 @@ import {
     definedOnly,
     distinct,
     fingerprintOf,
-    pathParamsOf,
+    readablePathParams,
     type ImportResource,
+    withDynamicFields,
 } from '@mandor/interop-core';
 import { requestItemBody, type HttpSend } from '@mandor/schema';
 
@@ -19,7 +20,7 @@ import { requestSettingsOf } from './request-settings-of.js';
 
 /**
  * One request of the collection as a request of the workspace: the url without its query, which
- * goes to the rows, with its path parameters in braces, the headers, the body, and its own auth
+ * goes to the rows, the values of its path parameters, the headers, the body, and its own auth
  * when it asks for one, its settings, its examples and its scripts, as they came and not yet
  * approved. What Bruno kept that no field claims is said.
  */
@@ -31,15 +32,15 @@ export function requestResourceOf(
     const body = requestBodyOf(request.body);
     const auth = authOf(request.auth, 'request');
     const query = queryOfUrl(request.url, request.params, request.settings);
-    const path = pathParamsOf(query.url, request.pathParams);
     const settings = requestSettingsOf(request.settings);
+    const path = readablePathParams(query.url, request.pathParams);
     const parent: HttpSend = {
         name: request.name,
         method: request.method,
         url: path.url,
         query: linesOf(query.rows),
         headers: linesOf(request.headers),
-        pathParams: path.lines,
+        pathParams: path.pathParams,
         body: body.body,
         examples: [],
         settings,
@@ -50,11 +51,13 @@ export function requestResourceOf(
     const examples = examplesOf(request.examples, parent, request.settings);
     const item: HttpSend = { ...parent, examples: examples.examples };
     const tags = request.tags.filter((tag) => tag.trim() !== '');
-    const fields = definedOnly({
-        ...requestItemBody(item),
-        auth: auth.auth,
-        tags: tags.length === 0 ? undefined : tags,
-    });
+    const { fields, notes } = withDynamicFields(
+        definedOnly({
+            ...requestItemBody(item),
+            auth: auth.auth,
+            tags: tags.length === 0 ? undefined : tags,
+        }),
+    );
 
     return {
         place: 'item',
@@ -68,6 +71,7 @@ export function requestResourceOf(
             ...body.degradations,
             ...examples.degradations,
             ...leftOutText('request', request.leftOut),
+            ...notes,
         ]),
     };
 }

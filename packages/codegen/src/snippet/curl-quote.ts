@@ -1,3 +1,5 @@
+import { goesAsLatin1 } from './latin-header.js';
+
 /** The shells a curl command is written for: bash and its kin, and the Windows command prompt. */
 export type CurlShell = 'bash' | 'cmd';
 
@@ -44,6 +46,21 @@ function quoteBash(text: string): string {
     return `$'${text.replace(ANSI_C_CHANGED, ansiCOf)}'`;
 }
 
+/** What `$'…'` spells by its code when a word has to leave as bytes. */
+const BYTE_CHANGED = /[\\'!\p{Cc}\u0080-\u00ff]/gu;
+
+function byteOf(char: string): string {
+    return ANSI_C_LETTERS[char] ?? `\\x${char.charCodeAt(0).toString(16).padStart(2, '0')}`;
+}
+
+/**
+ * A header for bash. Past ASCII its bytes are spelled: typed as they read, a UTF-8 shell would
+ * send two for each.
+ */
+function headerBash(text: string): string {
+    return goesAsLatin1(text) ? `$'${text.replace(BYTE_CHANGED, byteOf)}'` : quoteBash(text);
+}
+
 /**
  * A word for cmd, the way DevTools quotes it. Two parsers read it: cmd, then the C runtime of
  * curl.exe. The backslash and the quote are escaped for the runtime first; then every character
@@ -65,5 +82,11 @@ function quoteCmd(text: string): string {
 /** How each shell takes a word as one argument, whatever it holds. */
 export const QUOTE_OF_SHELL: Readonly<Record<CurlShell, (text: string) => string>> = {
     bash: quoteBash,
+    cmd: quoteCmd,
+};
+
+/** The same for a header. cmd hands curl.exe its arguments in the code page of the system. */
+export const HEADER_QUOTE_OF_SHELL: Readonly<Record<CurlShell, (text: string) => string>> = {
+    bash: headerBash,
     cmd: quoteCmd,
 };

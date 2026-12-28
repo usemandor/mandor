@@ -1,4 +1,4 @@
-import type { MessagePayloadType } from '@mandor/schema';
+import type { BinaryEncoding, MessagePayloadType } from '@mandor/schema';
 import { movedResource, scopeToOrigin } from '@mandor/shell';
 import { createStore } from 'zustand';
 
@@ -14,6 +14,8 @@ export type ComposerEvent = {
     eventResource: string;
     payload: string;
     payloadType: MessagePayloadType;
+    /** How a binary payload is written; nothing said is plain text. */
+    binaryEncoding?: BinaryEncoding | undefined;
     /** The JSON Schema the event carries, edited beside the payload and saved with it. */
     schema: string;
     /** Whether an emission of this event waits for the ack of the server, and for how long.
@@ -34,6 +36,7 @@ type State = {
     setPayload: (connectionId: string, payload: string) => void;
     setSchema: (connectionId: string, schema: string) => void;
     setPayloadType: (connectionId: string, payloadType: MessagePayloadType) => void;
+    setBinaryEncoding: (connectionId: string, binaryEncoding: BinaryEncoding) => void;
     setExpectAck: (connectionId: string, enabled: boolean) => void;
 };
 
@@ -128,6 +131,15 @@ function createComposerEventsStore() {
                         ...event,
                         dirty: true,
                         payloadType,
+                    })),
+                }));
+            },
+            setBinaryEncoding: (connectionId, binaryEncoding) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        binaryEncoding,
                     })),
                 }));
             },

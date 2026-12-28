@@ -5,9 +5,9 @@ import {
     type InteropDocument,
     slugFor,
     variablesOf,
+    withDynamicFields,
 } from '@mandor/interop-core';
 
-import { withDynamicFields } from './dynamic-variables.js';
 import { originOf } from './origin-of.js';
 
 /**

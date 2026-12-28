@@ -7,12 +7,16 @@ import { DocsSection, WorkspaceDocs } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
-const README = { name: 'readme.md', title: 'readme' };
+const README = docNode('readme.md', 'readme');
 
-const BORN = { name: 'new-doc.md', title: 'New doc' };
+/** The doc the button made, under the name the window drew for it. */
+let born = '';
 
-const BORN_RESOURCE = 'mandor://local-apis/events/doc/new-doc.md';
+function bornResource(): string {
+    return `mandor://local-apis/events/doc/${born}`;
+}
 
 function renderDocs(): void {
     render(
@@ -29,13 +33,14 @@ function renderDocs(): void {
 async function makeDoc(): Promise<HTMLElement> {
     const list = vi.mocked(bridge.doc.list);
 
-    vi.spyOn(bridge.doc, 'create').mockImplementation(() => {
-        list.mockResolvedValue(success([README, BORN]));
+    vi.spyOn(bridge.doc, 'create').mockImplementation(({ name = '', title }) => {
+        born = name;
+        list.mockResolvedValue(success([README, docNode(name, title)]));
 
-        return Promise.resolve(success(BORN.name));
+        return Promise.resolve(success(name));
     });
     renderDocs();
-    await screen.findByRole('option', { name: 'readme' });
+    await screen.findByRole('treeitem', { name: 'readme' });
     fireEvent.click(screen.getByRole('button', { name: 'New doc' }));
 
     return screen.findByRole('textbox', { name: 'New name' });
@@ -67,17 +72,17 @@ describe('Escape on the name of a doc just made', () => {
         });
         const field = await makeDoc();
 
-        expect(selectOpenResources(shellStore.getState())).toContain(BORN_RESOURCE);
+        expect(selectOpenResources(shellStore.getState())).toContain(bornResource());
 
         fireEvent.keyDown(field, { key: 'Escape' });
 
         await waitFor(() => {
-            expect(remove).toHaveBeenCalledWith({ name: BORN.name, workspaceId: 'events' });
+            expect(remove).toHaveBeenCalledWith({ name: born, workspaceId: 'events' });
         });
         await waitFor(() => {
-            expect(screen.queryByRole('option', { name: 'New doc' })).toBeNull();
+            expect(screen.queryByRole('treeitem', { name: 'New doc' })).toBeNull();
         });
-        expect(selectOpenResources(shellStore.getState())).not.toContain(BORN_RESOURCE);
+        expect(selectOpenResources(shellStore.getState())).not.toContain(bornResource());
     });
 
     it('keeps it, and its tab, when the focus leaves the field instead', async () => {
@@ -89,8 +94,8 @@ describe('Escape on the name of a doc just made', () => {
             field.blur();
         });
 
-        expect(await screen.findByRole('option', { name: 'New doc' })).toBeVisible();
-        expect(selectOpenResources(shellStore.getState())).toContain(BORN_RESOURCE);
+        expect(await screen.findByRole('treeitem', { name: 'New doc' })).toBeVisible();
+        expect(selectOpenResources(shellStore.getState())).toContain(bornResource());
         expect(remove).not.toHaveBeenCalled();
     });
 });

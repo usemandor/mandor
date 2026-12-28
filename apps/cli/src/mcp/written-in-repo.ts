@@ -1,8 +1,10 @@
-import type { RepoChange } from '@mandor/git';
-import { inTurn } from '@mandor/store-fs';
+import { resolve } from 'node:path';
 
-import { commitChange } from '../repos/commit-change.js';
+import type { RepoChange } from '@mandor/git';
+import { inRepoTurn } from '@mandor/store-fs';
+
 import type { KnownRepo } from '../repos/known-repos.js';
+import { savedWrite } from '../repos/saved-write.js';
 
 /** A write of a tool: the work, where it lands in the repo and how its commit reads. */
 export type RepoWrite<T> = {
@@ -16,8 +18,11 @@ export type RepoWrite<T> = {
 /** A write of a tool of the server: one still waiting for its turn when the server stops never starts. */
 export type ServedWrite<T> = RepoWrite<T> & { ended: AbortSignal };
 
-/** Whether the write went to the history of its origin, and why not when git refused. */
-export type Committed = { committed: boolean; commitError?: string };
+/**
+ * Whether the write went to the history of its origin, why not when git refused, and whether the
+ * end of its batch saves it.
+ */
+export type Committed = { committed: boolean; commitError?: string; commitPending?: true };
 
 /**
  * Runs the write in the turn of its repo and saves it in one commit before the turn is over: two
@@ -28,15 +33,42 @@ export function writtenInRepo<T extends object>(write: ServedWrite<T>): Promise<
     return inRepoTurns(write.ended, [write.repo.root], () => committedWrite(write));
 }
 
-/** Runs `work` once it holds the turn of every key, taken one after the other in this order. */
-function inTurns<T>(keys: readonly string[], work: () => Promise<T>): Promise<T> {
-    const [first, ...rest] = keys;
+/** Runs `work` once it holds the turn of every repo, taken one after the other in this order. */
+function inTurns<T>(roots: readonly string[], work: () => Promise<T>): Promise<T> {
+    const [first, ...rest] = roots;
 
     if (first === undefined) {
         return work();
     }
 
-    return inTurn(first, () => inTurns(rest, work));
+    return inRepoTurn(first, () => inTurns(rest, work));
+}
+
+function withoutCase(path: string): string {
+    return path.toLowerCase();
+}
+
+/** Where the disk ignores the case of a name, two spellings of a folder are one. */
+const SPELLED: Partial<Record<NodeJS.Platform, (path: string) => string>> = {
+    darwin: withoutCase,
+    win32: withoutCase,
+};
+
+/** The same folder however it is spelled. */
+function folderOf(root: string): string {
+    const path = resolve(root);
+
+    return SPELLED[process.platform]?.(path) ?? path;
+}
+
+/**
+ * Each repo once, in an order every process agrees on: a repo asked for twice would wait on
+ * itself.
+ */
+function oneOrder(roots: readonly string[]): string[] {
+    return [...new Map(roots.map((root) => [folderOf(root), root]))]
+        .toSorted(([left], [right]) => (left < right ? -1 : 1))
+        .map(([, root]) => root);
 }
 
 /**
@@ -49,7 +81,7 @@ export function inRepoTurns<T>(
     roots: readonly string[],
     work: () => Promise<T>,
 ): Promise<T> {
-    return inTurns([...new Set(roots)].toSorted(), async () => {
+    return inTurns(oneOrder(roots), async () => {
         ended.throwIfAborted();
 
         return work();
@@ -64,12 +96,12 @@ export function inRepoTurns<T>(
 export async function committedWrite<T extends object>(
     write: RepoWrite<T>,
 ): Promise<T & Committed> {
-    const result = await write.work();
-    const outcome = await commitChange(write.repo, write.paths, write.change(result));
+    const { result, outcome } = await savedWrite(write.repo, write);
 
     return {
         ...result,
         committed: outcome.committed,
         ...(outcome.error === undefined ? {} : { commitError: outcome.error }),
+        ...(outcome.pending === undefined ? {} : { commitPending: outcome.pending }),
     };
 }

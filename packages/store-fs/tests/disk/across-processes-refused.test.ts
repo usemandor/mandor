@@ -9,16 +9,22 @@ import { inTurnAcrossProcesses } from '../../src/disk/across-processes.js';
  * folder can be laid out to say this on every system: a junction that points nowhere refuses it
  * on Linux, and on Windows lets the claim be made at the other side.
  */
-const asked = vi.hoisted(() => ({ code: 'EEXIST', claims: 0 }));
+const asked = vi.hoisted(() => ({ code: 'EEXIST', claims: 0, dead: false }));
 
 vi.mock('node:fs/promises', async () => ({
     ...(await vi.importActual<typeof Disk>('node:fs/promises')),
-    open: () => {
+    open: (path: string) => {
+        const code = asked.dead && !path.endsWith('.taking') ? 'EEXIST' : asked.code;
+
         asked.claims += 1;
 
-        return Promise.reject(Object.assign(new Error(asked.code), { code: asked.code }));
+        return Promise.reject(Object.assign(new Error(code), { code }));
     },
-    stat: () => Promise.reject(Object.assign(new Error('ENOENT'), { code: 'ENOENT' })),
+    // A claim nobody can see, or one that was written at the start of time.
+    stat: () =>
+        asked.dead
+            ? Promise.resolve({ mtimeMs: 0 })
+            : Promise.reject(Object.assign(new Error('ENOENT'), { code: 'ENOENT' })),
 }));
 
 describe('a claim the disk refuses', () => {
@@ -45,5 +51,17 @@ describe('a claim the disk refuses', () => {
             inTurnAcrossProcesses('/claimed/EACCES', () => Promise.resolve()),
         ).rejects.toThrow('EACCES');
         expect(asked.claims).toBe(1);
+    });
+
+    it('says what the disk says when a dead claim may not be taken over', async () => {
+        asked.code = 'EACCES';
+        asked.claims = 0;
+        asked.dead = true;
+
+        await expect(
+            inTurnAcrossProcesses('/claimed/dead', () => Promise.resolve()),
+        ).rejects.toThrow('EACCES');
+        expect(asked.claims).toBe(2);
+        asked.dead = false;
     });
 });

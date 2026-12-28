@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SyncSendError } from '../../src/send/sync-send-error.js';
 import { sendRequest } from '../../src/send/send-request.js';
 import type { SyncRequest } from '../../src/request/sync-request.js';
 import { type EchoServer, startEchoServer } from '../support/http-server.js';
@@ -52,6 +51,7 @@ describe('sendRequest redirects over the wire', () => {
             status: 307,
             from: `${server.origin}/redirect?status=307&to=${encodeURIComponent(to)}`,
             to,
+            method: 'POST',
             strippedHeaders: [],
         });
         expect(response).not.toHaveProperty('heldAt');
@@ -96,17 +96,23 @@ describe('sendRequest redirects over the wire', () => {
         expect(response.status).toBe(200);
         expect(asked).toEqual([from, to]);
     });
-    it('cuts a redirect to file: with redirect-scheme', async () => {
-        server = await startEchoServer();
-        const to = 'file:///etc/passwd';
-        const error = await sendRequest(
-            request(`${server.origin}/redirect?status=302&to=${encodeURIComponent(to)}`),
-            new AbortController().signal,
-        ).catch((caught: unknown) => caught);
+    it.each(['file:///etc/passwd', 'miapp://cb?code=1', 'mailto:a@b'])(
+        'answers the 3xx that leads to %s, without going there',
+        async (to) => {
+            server = await startEchoServer();
+            const response = await sendRequest(
+                request(`${server.origin}/redirect?status=302&to=${encodeURIComponent(to)}`),
+                new AbortController().signal,
+            );
 
-        expect(error).toBeInstanceOf(SyncSendError);
-        expect((error as SyncSendError).reason).toBe('redirect-scheme');
-    });
+            expect(response).toMatchObject({
+                status: 302,
+                redirects: [],
+                redirectNotFollowed: to,
+            });
+            expect(response.headers).toContainEqual(['location', to]);
+        },
+    );
     it('follows a https to http redirect', async () => {
         server = await startEchoServer({ https: true });
         const plain = await startEchoServer();

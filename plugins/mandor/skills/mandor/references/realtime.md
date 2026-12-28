@@ -35,8 +35,9 @@ Same cycle as Request: create, `test_connection`, read, fix.
 
 ## Messages
 
-`payload` is text. `schema` is the JSON Schema it promises: `test_connection` checks it on send and
-AsyncAPI export carries it.
+`payload` is text. `schema` is the JSON Schema it promises: `test_connection` checks what it sends,
+and what arrives on the channel or event of an `incoming` message, and AsyncAPI export carries it.
+`strict: true` fails the test when either differs.
 
 `direction` says who sends it: `outgoing` (default), the client, or `incoming`, the server, as an
 event it pushes. Set it on **every** message the server sends. The AsyncAPI export writes `incoming`
@@ -60,6 +61,20 @@ says the client sends it. `list_items` and `get_item` show `direction: "incoming
     "payload": "{ \"type\": \"welcome\" }",
     "direction": "incoming",
     "description": "First frame the server sends."
+}
+```
+
+`payloadType` `binary` goes out as a binary frame, or a binary argument in Socket.IO.
+`binaryEncoding` says how `payload` is written: `text` (default, sent as UTF-8), `base64` or `hex`;
+one that cannot be read is not sent, and `test_connection` says so.
+
+```json create_message
+{
+    "parent": "<id of Events>",
+    "name": "Magic bytes",
+    "payload": "ca fe ba be",
+    "payloadType": "binary",
+    "binaryEncoding": "hex"
 }
 ```
 
@@ -204,7 +219,7 @@ Tests live in the scripts of the connection, on each message. Same rules as
 | ---------- | -------------------------------------------------------------------------- |
 | `passed`   | opened, all sent, `waitFor` met, tests green                               |
 | `verified` | a test looked. Not: judge `frames` yourself                                |
-| `failure`  | `error` (open or script), `send`, `ack` (none came), `tests`, `wait`       |
+| `failure`  | `error`, `send`, `ack` (none came), `tests`, `contract` (strict), `wait`   |
 | `tests`    | each test, with its event                                                  |
 | `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut |
 | `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`       |

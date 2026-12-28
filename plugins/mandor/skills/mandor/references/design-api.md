@@ -200,13 +200,13 @@ Error cases you want checked are requests too, after the main one, each with its
 }
 ```
 
-Path param: `{orderId}` in the url, its value in `pathParams`.
+Path param: `:orderId` in the url, a whole segment of the path, its value in `pathParams`.
 
 ```json create_request
 {
     "parent": "<id of Orders>",
     "name": "Get order",
-    "url": "{{baseUrl}}/orders/{orderId}",
+    "url": "{{baseUrl}}/orders/:orderId",
     "pathParams": [{ "key": "orderId", "value": "{{orderId}}", "description": "Id of the order." }],
     "description": "One order by its id.",
     "scripts": {
@@ -236,7 +236,7 @@ Sent alone, `orderId` has no value yet. Hand one for this send:
     "parent": "<id of Orders>",
     "name": "Delete order",
     "method": "DELETE",
-    "url": "{{baseUrl}}/orders/{orderId}",
+    "url": "{{baseUrl}}/orders/:orderId",
     "pathParams": [{ "key": "orderId", "value": "{{orderId}}" }],
     "description": "Cancels and removes an order.",
     "scripts": {

@@ -44,14 +44,17 @@ describe('the request of codegen:snippet', () => {
 });
 
 describe('the answer of codegen:snippet', () => {
-    it('carries the code and the file of the body it left out', () => {
-        const answer = { ok: true, value: { code: 'curl https://h', leftOutFile: 'a.bin' } };
+    it('carries the code and what it left out', () => {
+        const answer = {
+            ok: true,
+            value: { code: 'curl https://h', leftOutFile: 'a.bin', leftOutAuth: 'digest' },
+        };
 
         expect(codegenSnippetResultSchema.parse(answer)).toEqual(answer);
     });
 
     it('says null when no file was left out', () => {
-        const answer = { ok: true, value: { code: '', leftOutFile: null } };
+        const answer = { ok: true, value: { code: '', leftOutFile: null, leftOutAuth: null } };
 
         expect(codegenSnippetResultSchema.parse(answer)).toEqual(answer);
     });

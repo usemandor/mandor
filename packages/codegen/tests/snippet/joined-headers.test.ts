@@ -16,3 +16,14 @@ describe('the headers of a snippet, one per name', () => {
         ]);
     });
 });
+
+describe('two Cookie headers', () => {
+    it('are joined as cookies are, with ;', () => {
+        expect(
+            joinedHeaders([
+                ['Cookie', 'a=1'],
+                ['cookie', 'b=2'],
+            ]),
+        ).toEqual([['Cookie', 'a=1; b=2']]);
+    });
+});

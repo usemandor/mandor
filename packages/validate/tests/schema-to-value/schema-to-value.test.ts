@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { compileSchema } from '../../src/compile-schema/compile-schema.js';
 import { loadSchemaChecker } from '../../src/schema-checker/schema-checker.js';
 import { schemaToValue } from '../../src/schema-to-value/schema-to-value.js';
+import { validateValue } from '../../src/validate-value/validate-value.js';
 import { validateTemplateText } from '../../src/validate-template/validate-template.js';
 
 const SCHEMA = JSON.stringify({
@@ -237,5 +239,50 @@ describe('a schema that refers to itself', () => {
         const schema = JSON.stringify({ $defs: { node }, ...node });
 
         expect(schemaToValue(schema, { seed: 1 })).toContain('"next": null');
+    });
+});
+
+/** What the checker says of the bodies drawn of a schema, seed after seed. */
+function refusedOverSeeds(schema: string): unknown[] {
+    const compiled = compileSchema(schema);
+
+    if (!compiled.ok) {
+        throw new Error('the schema of this test has to compile');
+    }
+
+    return Array.from({ length: 40 }, (_, seed) =>
+        validateValue(compiled.schema, JSON.parse(schemaToValue(schema, { seed }))),
+    ).flat();
+}
+
+describe('what is generated for a format the checker reads', () => {
+    it.each([
+        '{"type": "string", "format": "byte"}',
+        '{"type": "string", "format": "byte", "maxLength": 8}',
+        '{"type": "integer", "format": "int32"}',
+        '{"type": "integer", "format": "int64"}',
+    ])('meets %s', (schema) => {
+        expect(refusedOverSeeds(schema)).toEqual([]);
+    });
+});
+
+describe('what a schema asks for without describing it', () => {
+    it.each([
+        '{"type": "array", "minItems": 2}',
+        '{"minItems": 3}',
+        '{"type": "array", "prefixItems": [{"type": "string"}], "minItems": 3}',
+        '{"type": "array", "items": [{"type": "string"}], "minItems": 3, "$schema": "http://json-schema.org/draft-07/schema#"}',
+        '{"type": "object", "properties": {"a": {"type": "array", "minItems": 2}}, "required": ["a"]}',
+        '{"type": "object", "required": ["id"]}',
+        '{"type": "object", "properties": {"a": {"type": "string"}}, "required": ["b"]}',
+        '{"required": ["constructor", "toString"], "type": "object"}',
+    ])('meets %s', (schema) => {
+        expect(refusedOverSeeds(schema)).toEqual([]);
+    });
+
+    it('writes the key a schema requires and gives no property', () => {
+        const body = bodyOf('{"type": "object", "required": ["constructor", "id"]}', { seed: 1 });
+
+        expect(Object.keys(body).sort()).toEqual(['constructor', 'id']);
     });
 });

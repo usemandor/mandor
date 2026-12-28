@@ -35,6 +35,7 @@ describe('an action that makes a workspace, declared in the tree', () => {
         );
 
         expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+            'Changes',
             'Import',
             'New workspace',
         ]);

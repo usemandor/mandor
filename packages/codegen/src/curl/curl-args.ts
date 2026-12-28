@@ -7,7 +7,13 @@ import { withoutShellEscapes } from './shell-escapes.js';
 /** An option that changes the request, with the text as it was written (`flag`) for the notices. */
 export type CurlArg = { name: string; flag: string; value: string | null };
 
-type Reading = { options: CurlArg[]; urls: string[]; notices: CurlNotice[] };
+type Reading = {
+    options: CurlArg[];
+    urls: string[];
+    notices: CurlNotice[];
+    /** The options a saved request has no use for and a send would have followed. */
+    unheeded: CurlArg[];
+};
 
 /** The options whose value is a field and not a body: an escape left there is not part of it. */
 const FIELD_OPTIONS: ReadonlySet<string> = new Set([
@@ -42,13 +48,18 @@ function keepArg(arg: CurlArg, reading: Reading): void {
     );
 }
 
+function keepUnheeded(arg: CurlArg, reading: Reading): void {
+    reading.unheeded.push(arg);
+}
+
 /** What an option leaves once read: a notice, a part of the request, or nothing at all. */
 const RECORD_OF_KIND: Readonly<
     Record<CurlOption['kind'], (arg: CurlArg, reading: Reading) => void>
 > = {
     unsupported: noticeUnsupported,
     read: keepArg,
-    silent: () => undefined,
+    unheeded: keepUnheeded,
+    inert: () => undefined,
 };
 
 function record(option: CurlOption, flag: string, value: string | null, reading: Reading): void {
@@ -189,7 +200,7 @@ function readWord(words: readonly string[], index: number, word: string, reading
  * unknown option does not consume the word after it, so a URL is not lost to a letter nobody knew.
  */
 export function curlArgs(words: readonly string[]): Reading {
-    const reading: Reading = { options: [], urls: [], notices: [] };
+    const reading: Reading = { options: [], urls: [], notices: [], unheeded: [] };
 
     let consumed = 0;
 

@@ -7,6 +7,7 @@ import {
     rememberLeft,
     rememberText,
     windowText,
+    windowTextsUnder,
 } from '../../src/repo/known-texts.js';
 
 describe('what the window believes a file says', () => {
@@ -21,6 +22,20 @@ describe('what the window believes a file says', () => {
 
         expect(windowText('/r2', 'a.yaml')).toBe('two\n');
         expect(windowText('/r2', 'b.yaml')).toBeNull();
+    });
+
+    it('gives back a long text whole, asked by its path or by its folder', () => {
+        const long = 'name: Pagos y envíos\n'.repeat(5000);
+
+        rememberText('/r10', 'dir/a.yaml', long);
+        rememberText('/r10', 'dir/b.yaml', null);
+        rememberText('/r10', 'other.yaml', 'short\n');
+
+        expect(windowText('/r10', 'dir/a.yaml')).toBe(long);
+        expect([...windowTextsUnder('/r10', ['dir'])]).toEqual([
+            ['dir/a.yaml', long],
+            ['dir/b.yaml', null],
+        ]);
     });
 
     it('keeps one repo apart from another', () => {

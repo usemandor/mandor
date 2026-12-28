@@ -116,3 +116,12 @@ describe('bodyFileName', () => {
         expect(bodyFileName(type, kind)).toBe(name);
     });
 });
+
+describe('responseKindOf, for bytes of another charset', () => {
+    it('guesses from the text they read as in the one their type names', () => {
+        const body = { data: btoa('{"n":"año"}'), encoding: 'base64', kind: 'inline' };
+        const headers = [['content-type', 'application/octet-stream; charset=iso-8859-1']];
+
+        expect(responseKindOf({ ...responseWith(body), headers } as never)).toBe('json');
+    });
+});

@@ -1,4 +1,6 @@
 import {
+    asRecord,
+    type Hoisted,
     type InteropParameter,
     type InteropParameterPlace,
     parsedSchema,
@@ -6,10 +8,8 @@ import {
 } from '@mandor/interop-core';
 import { decodedEscapes, readQueryText } from '@mandor/schema';
 
-import { asRecord } from '../document/node-access.js';
 import { typedExample } from './example-value.js';
 import { listOfRows, type ParameterList, type Rows, sameNamed } from './parameter-lists.js';
-import type { Hoisted } from './schema-components.js';
 
 /** The headers OpenAPI says with its body, its responses and its security, never as a parameter. */
 const NOT_PARAMETERS = new Set(['content-type', 'accept', 'authorization']);
@@ -63,10 +63,15 @@ function declaredFor(parameters: readonly InteropParameter[], path: string): Int
     return [...said, ...missing.map(asText)];
 }
 
-/** A name of the path no row gives a value to: a text. */
+/** A name of the path no row gives a value to. */
 function asText(name: string): InteropParameter {
-    return { name, in: 'path', required: true, value: '', schema: '{"type":"string"}' };
+    return { name, in: 'path', required: true, value: '' };
 }
+
+/** The schema of a parameter that names none: a piece of the path is a text, the rest say nothing. */
+const UNSAID_SCHEMA: Partial<Record<InteropParameter['in'], Record<string, unknown>>> = {
+    path: { type: 'string' },
+};
 
 /** What a parameter says of itself before its schema. */
 function headOf(rows: Rows): Record<string, unknown> {
@@ -113,7 +118,7 @@ function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<stri
 
     return {
         ...headOf([parameter]),
-        schema: schema === undefined ? {} : hoisted(schema),
+        schema: schema === undefined ? (UNSAID_SCHEMA[parameter.in] ?? {}) : hoisted(schema),
         ...(example === undefined ? {} : { example }),
     };
 }

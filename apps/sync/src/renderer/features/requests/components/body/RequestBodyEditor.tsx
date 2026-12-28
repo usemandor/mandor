@@ -1,17 +1,10 @@
-import { useEditorVariables } from '@mandor/env';
+import { type FileChoices, useEditorVariables } from '@mandor/env';
 import { useEditorIssueMessage } from '@mandor/i18n';
-import {
-    bodyFilePathSchema,
-    type Environment,
-    type RequestBody,
-    type RequestBodyType,
-    type Variable,
-} from '@mandor/schema';
-import { EditorRailFrame, schemaLintOf, type CodeEditorHandle, useRemembered } from '@mandor/ui';
+import type { Environment, RequestBody, RequestBodyType, Variable } from '@mandor/schema';
+import { EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
 import { useMemo, useRef, type PropsWithChildren } from 'react';
 
 import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
-import { bodyFileOf } from '../../lib/body-file.js';
 import { changeBodyKind } from './change-body-kind.js';
 import { RequestBodyChoices } from './RequestBodyChoices.js';
 import { RequestBodyRail } from './RequestBodyRail.js';
@@ -21,6 +14,8 @@ type RequestBodyEditorProps = {
     body: RequestBody;
     /** The environment in force: the `{{var}}` of the body read their tone from it. */
     environment: Environment | undefined;
+    /** Where the files of a form field or of a binary body are chosen. */
+    files: FileChoices;
     /** The JSON Schema the body promises, as text; the margin checks the content against it. */
     bodySchema?: string | undefined;
     /** The resource that owns the text: two views of one request share the document and its undo. */
@@ -40,6 +35,7 @@ export function RequestBodyEditor({
     body,
     bodySchema,
     environment,
+    files,
     generation,
     modelKey,
     onChange,
@@ -61,27 +57,6 @@ export function RequestBodyEditor({
         [issueMessage, schemaLint, variables.editor],
     );
     const editor = useRef<CodeEditorHandle>(null);
-    const diskFile = bodyFileOf(body);
-    /** The path as typed: it reaches the disk only once it is a path the disk takes. */
-    const [file, setFile] = useRemembered(`body-file:${modelKey}`, diskFile);
-    /** The path on disk the typed one was last set from. */
-    const [seenFile, setSeenFile] = useRemembered(`body-file-seen:${modelKey}`, diskFile);
-
-    // The disk wins when another view changed the path behind this one's back. Set while
-    // drawing, so no frame shows the stale path.
-    if (seenFile !== diskFile) {
-        setSeenFile(diskFile);
-        setFile(diskFile);
-    }
-
-    function onFileChange(next: string): void {
-        setFile(next);
-
-        if (bodyFilePathSchema.safeParse(next).success) {
-            onChange({ type: 'binary', file: next });
-        }
-    }
-
     const onTypeChange = (type: RequestBodyType) => {
         onChange(changeBodyKind(modelKey, body, type));
     };
@@ -93,10 +68,9 @@ export function RequestBodyEditor({
                     body={body}
                     editor={editor}
                     environment={environment}
-                    file={file}
+                    files={files}
                     modelKey={modelKey}
                     onChange={onChange}
-                    onFileChange={onFileChange}
                     onVariablesChange={onVariablesChange}
                     options={options}
                     type={body.type}

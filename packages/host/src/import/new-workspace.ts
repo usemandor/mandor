@@ -1,20 +1,16 @@
-import { cp } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 
 import type { WorkspaceKind } from '@mandor/schema';
 import {
-    createWorkspace,
     fileExists,
+    freeWorkspaceName,
     loadRepo,
-    repoFile,
-    repoRelative,
+    stageNewWorkspace,
     workspaceDir,
     workspaceFile,
     WorkspaceGoneError,
     type ImportStage,
 } from '@mandor/store-fs';
-
-import { freeWorkspaceName } from './free-workspace-name.js';
 
 /** The workspace a document lands in. */
 export type LandingTarget = {
@@ -76,11 +72,5 @@ export async function stageWorkspace(
         creating.name,
     );
 
-    await cp(repoFile(root), repoFile(stage.new));
-    await createWorkspace(stage.new, { id: workspaceId, name, kind });
-
-    return [
-        repoRelative(root, repoFile(root)),
-        repoRelative(root, workspaceFile(root, workspaceId)),
-    ];
+    return stageNewWorkspace(root, stage, { id: workspaceId, name, kind });
 }

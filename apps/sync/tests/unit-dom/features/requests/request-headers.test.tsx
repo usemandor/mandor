@@ -145,6 +145,20 @@ describe('the headers table of a request', () => {
         expect(onChange).toHaveBeenCalledWith([{ enabled: true, key: 'Accept', value: '' }]);
     });
 
+    it('writes a header said in the bulk text without the space after its colon', () => {
+        const onChange = vi.fn();
+
+        draw(REQUEST, () => undefined, onChange);
+        fireEvent.click(screen.getByRole('button', { name: 'Bulk edit' }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Bulk edit of pairs' }), {
+            target: { value: 'Accept: application/json' },
+        });
+
+        expect(onChange).toHaveBeenCalledWith([
+            { enabled: true, key: 'Accept', value: 'application/json' },
+        ]);
+    });
+
     /** A header promises a type for its value, the way a param does. */
     it('offers a type for each header written', async () => {
         draw({ ...REQUEST, headers: [{ enabled: true, key: 'X-Retries', value: '3' }] });

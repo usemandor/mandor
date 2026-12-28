@@ -28,6 +28,9 @@ const BOX_START =
 /** Where it closes: the same inset short of the end, so it never runs into the edge. */
 const BOX_END = 'calc(var(--mandor-pad-inline-panel) - var(--mandor-pad-inline-control))';
 
+/** The rows of the lateral that can be dropped on: the collections' and the docs'. */
+const DROPPABLE = ":is([data-part='collection-row'], [data-part='doc-row'])";
+
 /**
  * A row of the lateral lights a box of its own, the way the sidebar of Postman draws it, instead
  * of a band from edge to edge: the box opens on the column of the row and stops a little short of
@@ -56,9 +59,9 @@ describe('the box a row of the lateral lights', () => {
         const runtime = await cssOf('runtime.css');
         const lines = ruleFor(
             runtime,
-            "[data-part='collection-row'][data-drop='above']::after,\n[data-part='collection-row'][data-drop='below']::after",
+            `${DROPPABLE}[data-drop='above']::after,\n${DROPPABLE}[data-drop='below']::after`,
         );
-        const inside = ruleFor(runtime, "[data-part='collection-row'][data-drop='inside']::before");
+        const inside = ruleFor(runtime, `${DROPPABLE}[data-drop='inside']::before`);
 
         expect(valueOf(lines, 'inset-inline')).toBe(`${BOX_START} ${BOX_END}`);
         expect(valueOf(inside, 'inset-inline')).toBe(`${BOX_START} ${BOX_END}`);

@@ -32,7 +32,7 @@ export function importWorkspace(
     if (named.length > 1) {
         throw new UsageError(
             `"${written}" names ${String(named.length)} workspaces. Name one by its id, with ` +
-                `--origin too when two share it:\n${named.map(candidateLine).join('\n')}`,
+                `the origin too when two share it (--origin, or origin from an agent):\n${named.map(candidateLine).join('\n')}`,
         );
     }
 

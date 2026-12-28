@@ -137,7 +137,7 @@ describe('the zones of the window', () => {
     it('moves through the tabs the way the text of the window runs', async () => {
         render(
             <TextDirection dir="rtl">
-                <Tabs onValueChange={() => undefined} value="headers">
+                <Tabs name="sections" onValueChange={() => undefined} value="headers">
                     <TabsStrip>
                         <TabsList label="Secciones">
                             <TabsTab label="Descripción" value="description" />

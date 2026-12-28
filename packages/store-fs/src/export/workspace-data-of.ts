@@ -1,9 +1,10 @@
-import type {
-    AuthConfig,
-    CollectionItem,
-    ConcreteAuth,
-    FolderSettings,
-    SavedGraphqlSchema,
+import {
+    docsInTree,
+    type AuthConfig,
+    type CollectionItem,
+    type ConcreteAuth,
+    type FolderSettings,
+    type SavedGraphqlSchema,
 } from '@mandor/schema';
 import type {
     WorkspaceData,
@@ -19,8 +20,8 @@ import {
 } from '../collection/walk-collections.js';
 import { listConnections } from '../connection/list-connections.js';
 import { docParts } from '../doc/doc-parts.js';
-import { listDocs } from '../doc/list-docs.js';
-import { readDoc } from '../doc/read-doc.js';
+import { readDocAt } from '../doc/read-doc.js';
+import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { readGlobals } from '../globals/read-globals.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
@@ -81,15 +82,19 @@ export async function workspaceDataOf(
     };
 }
 
-/** Every doc with the text it has on disk and the title it is known by: a note leaves as it is. */
+/**
+ * Every doc in reading order, with the text it has on disk, the title it is known by and the
+ * folders it is in: a note leaves as it is.
+ */
 async function docsOf(root: string, workspaceId: string): Promise<WorkspaceDoc[]> {
-    const listed = await listDocs(root, workspaceId);
+    const listed = docsInTree(await readDocTree(root, workspaceId));
 
     return Promise.all(
-        listed.map(async ({ name, title }) => {
-            const text = await readDoc(root, workspaceId, name);
+        listed.map(async ({ name, title, folder, path }) => {
+            const text = await readDocAt(root, workspaceId, path);
+            const filed = folder.length === 0 ? {} : { folder };
 
-            return { name, title, text, body: docParts(text).body };
+            return { name, title, text, body: docParts(text).body, ...filed };
         }),
     );
 }

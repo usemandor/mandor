@@ -1,4 +1,5 @@
 import { isObject, ownValue } from '../value/plain-object.js';
+import { sameValue } from '../value/same-value.js';
 
 export type Row = Record<string, unknown>;
 
@@ -62,4 +63,67 @@ export function keyedRows(rows: readonly Row[], field: string): Map<string, Row>
     }
 
     return keyed;
+}
+
+/** The rows of a list still free under their keys, together with those of the same identity. */
+type Free = Map<string, Map<string, Row>>;
+
+/** By identity, so a row is looked for among its namesakes and not along the whole list. */
+function freeRows(known: ReadonlyMap<string, Row>, field: string): Free {
+    const groups = Map.groupBy(known, ([, row]) => String(ownValue(row, field)));
+
+    return new Map([...groups].map(([identity, rows]) => [identity, new Map(rows)]));
+}
+
+/** Takes the first row still free that shares the identity and fits, and says its key. */
+function claim(free: Free, identity: string, fits: (other: Row) => boolean): string | undefined {
+    const namesakes = free.get(identity) ?? new Map<string, Row>();
+
+    for (const [key, other] of namesakes) {
+        if (fits(other)) {
+            namesakes.delete(key);
+
+            return key;
+        }
+    }
+
+    return undefined;
+}
+
+function unusedKey(identity: string, used: ReadonlySet<string>): string {
+    let occurrence = 0;
+
+    while (used.has(`${identity}#${String(occurrence)}`)) {
+        occurrence += 1;
+    }
+
+    return `${identity}#${String(occurrence)}`;
+}
+
+/**
+ * The rows under the keys of the rows they come from: one equal to a known row is that row, the
+ * rest follow the order of their identity, and what is left over is new. Counting rows alone
+ * would read the removal of the first of two `Accept` headers as the removal of the second.
+ */
+export function alignedRows(
+    rows: readonly Row[],
+    field: string,
+    known: ReadonlyMap<string, Row>,
+): Map<string, Row> {
+    const free = freeRows(known, field);
+    const used = new Set(known.keys());
+    const identified = rows.map((row) => ({ row, identity: String(ownValue(row, field)) }));
+    const equal = identified.map(({ row, identity }) =>
+        claim(free, identity, (other) => sameValue(other, row)),
+    );
+    const aligned = new Map<string, Row>();
+
+    for (const [at, { row, identity }] of identified.entries()) {
+        const key = equal[at] ?? claim(free, identity, () => true) ?? unusedKey(identity, used);
+
+        used.add(key);
+        aligned.set(key, row);
+    }
+
+    return aligned;
 }

@@ -10,6 +10,11 @@ import {
 } from 'json-schema-library';
 import { addFormats } from 'json-schema-library/formats';
 
+import { withOwnChildren } from './checker-children.js';
+import { withEvaluatingConditions } from './checker-conditions.js';
+import { withOwnFormats } from './checker-formats.js';
+import { withFollowedRefs } from './checker-refs.js';
+
 /**
  * Every dialect the checker reads, the newest last: a schema that names none with `$schema` is
  * read as 2020-12, the dialect of OpenAPI 3.1, and one that names an older draft is read as that
@@ -18,6 +23,10 @@ import { addFormats } from 'json-schema-library/formats';
 const DRAFTS = [draft04, draft06, draft07, draft2019, draft2020];
 
 addFormats(DRAFTS);
+DRAFTS.forEach((draft) => {
+    draft.formats = withOwnFormats(draft.formats);
+    draft.keywords = withEvaluatingConditions(withFollowedRefs(withOwnChildren(draft.keywords)));
+});
 
 /**
  * The checker's node for the schema, or why the schema is none. A format is asserted, not only

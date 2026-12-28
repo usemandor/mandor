@@ -49,7 +49,9 @@ describe('committing paths that are no longer on disk', () => {
         );
         await commitAll(root, 'add items');
         await Promise.all(
-            [...files, 'old'].map((path) => rm(join(root, path), { recursive: true })),
+            [...files, 'old'].map((path) =>
+                rm(join(root, path), { recursive: true, maxRetries: 10 }),
+            ),
         );
         vi.mocked(run).mockClear();
 
@@ -72,6 +74,19 @@ describe('committing paths that are no longer on disk', () => {
         await expect(
             commitPaths(root, ['gone.yaml', 'old', 'never-was.yaml'], 'delete items'),
         ).resolves.toBe(true);
+        expect(await run(['status', '--porcelain'], root)).toBe('');
+    });
+
+    /** An emptied origin keeps its folder of workspaces, with nothing git knows in it. */
+    it('saves the rest beside a folder that holds nothing', async () => {
+        await mkdir(join(root, 'emptied'));
+        await writeFile(join(root, 'gone.yaml'), 'name: fuera\n', 'utf8');
+        await commitAll(root, 'add item');
+        await rm(join(root, 'gone.yaml'));
+
+        await expect(commitPaths(root, ['gone.yaml', 'emptied'], 'delete item')).resolves.toBe(
+            true,
+        );
         expect(await run(['status', '--porcelain'], root)).toBe('');
     });
 

@@ -73,7 +73,12 @@ function updateAnswers(): void {
 beforeEach(() => {
     vi.useFakeTimers();
     envStore.getState().reset();
-    envStore.setState({ environments: [LOCAL], globals: [BASE], readWorkspaceId: 'payments' });
+    envStore.setState({
+        environments: [LOCAL],
+        onDisk: [LOCAL],
+        globals: [BASE],
+        readWorkspaceId: 'payments',
+    });
     vi.spyOn(bridge.environment, 'list').mockResolvedValue(success([LOCAL]));
 });
 
@@ -92,7 +97,7 @@ describe('what arrives from outside while the environments dialog is open', () =
         open('local');
         typeFirst('Value', '10');
         await calm();
-        arrive({ environments: [arrived] });
+        arrive({ environments: [arrived], onDisk: [arrived] });
 
         expect(screen.getAllByRole('textbox', { name: 'Key' })[1]).toHaveTextContent('brought');
 

@@ -71,3 +71,38 @@ describe('the kinds of message of a workspace that leaves and comes back', () =>
         ]);
     });
 });
+
+describe('a binary message that leaves and comes back', () => {
+    it('keeps how its bytes are written', async () => {
+        const bytes: CollectionItem = {
+            kind: 'message',
+            name: 'bytes',
+            tags: [],
+            body: {
+                channel: 'pagos',
+                direction: 'outgoing',
+                payload: '00 ff',
+                payloadType: 'binary',
+                binaryEncoding: 'hex',
+            },
+        };
+        const data: WorkspaceData = {
+            name: 'Pasarela',
+            connections: [connection('websocket', 'websocket')],
+            environments: [],
+            globals: [],
+            docs: [],
+            collections: [{ name: 'Tráfico', settings: SETTINGS, items: [bytes], folders: [] }],
+        };
+        const document = JSON.stringify(irToDocument(workspaceToIr(data)));
+        const resources = importResourcesOf(await documentToInterop(document));
+        const [back] = resources.filter(({ place }) => place === 'item');
+
+        expect(document).toContain('"x-mandor-binary-encoding":"hex"');
+        expect(back?.fields).toMatchObject({
+            payload: '00 ff',
+            payloadType: 'binary',
+            binaryEncoding: 'hex',
+        });
+    });
+});

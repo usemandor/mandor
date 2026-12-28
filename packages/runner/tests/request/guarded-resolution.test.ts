@@ -41,6 +41,7 @@ const SCOPE: EnvironmentScope = {
     secrets: { token: 's3cr3t' },
     secretNames: ['token', 'globalKey'],
     globals: { values: {}, secrets: { globalKey: 'g10bal' } },
+    dynamic: {},
     chain: [
         level('folder', 'Orders', [line('X-Folder', 'f')]),
         level('collection', 'Store', [line('X-Store', '{{token}}')]),

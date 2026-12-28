@@ -1,5 +1,5 @@
 {
-    "heading": "Docs",
+    "heading": "Documentos",
     "linkInvalid": "Ese enlace no nombra nada que Mandor pueda abrir.",
     "linkMissing": "Mandor no encontró nada en ese enlace.",
     "linkOtherRepo": "Ese enlace es de otro origen, así que se deja como está.",
@@ -13,6 +13,7 @@
     "deleteCancel": "Cancelar",
     "deleteConfirm": "Borrar",
     "rename": "Renombrar",
+    "copyMark": "Otro documento usa el mismo nombre de archivo",
     "renameField": "Nombre nuevo",
     "rowOptions": "Opciones de la fila",
     "splitHandle": "Ancho del editor",
@@ -44,5 +45,13 @@
     "diagramDrawing": "Dibujando el diagrama…",
     "diagramFailed": "No se pudo dibujar el diagrama:",
     "diagramStale": "El diagrama tiene un error; se muestra la última versión buena:",
-    "folderDescription": "Descripción de la carpeta"
+    "folderDescription": "Descripción de la carpeta",
+    "newFolder": "Nueva carpeta",
+    "deleteFolderTitle": "Borrar carpeta",
+    "deleteEmptyFolderBody": "«{{name}}» sale del workspace. No tiene ningún doc dentro.",
+    "deleteFolderBody_one": "«{{name}}» y el {{count, number}} doc que tiene dentro salen del workspace. Las pestañas que lo miran se quedan abiertas, apuntando a nada.",
+    "deleteFolderBody_other": "«{{name}}» y los {{count, number}} docs que tiene dentro salen del workspace. Las pestañas que los miran se quedan abiertas, apuntando a nada.",
+    "deleteManyTitle": "Borrar de los documentos",
+    "deleteManyBody_one": "{{count, number}} entrada y todo lo que tenga dentro sale del workspace. Las pestañas que la miran se quedan abiertas, apuntando a nada.",
+    "deleteManyBody_other": "{{count, number}} entradas y todo lo que tengan dentro salen del workspace. Las pestañas que las miran se quedan abiertas, apuntando a nada."
 }

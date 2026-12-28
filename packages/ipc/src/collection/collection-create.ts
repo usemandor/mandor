@@ -18,6 +18,11 @@ export const collectionCreateRequestSchema = z.object({
     name: entityNameSchema,
     /** The kind of the leaf. Absent makes a folder; present hands the body to whoever owns it. */
     itemKind: slugSchema.optional(),
+    /**
+     * The id the new node is filed under, drawn by a window that painted it before asking. Main
+     * draws one when there is none, and refuses one already taken.
+     */
+    id: slugSchema.optional(),
 });
 
 export type CollectionCreateRequest = z.infer<typeof collectionCreateRequestSchema>;

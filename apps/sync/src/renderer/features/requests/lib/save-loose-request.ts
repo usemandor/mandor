@@ -1,7 +1,7 @@
-import { itemResource, loadCollection } from '@mandor/collections';
+import { itemResource, loadCollection, writeItemFile } from '@mandor/collections';
 import { failure, success, type Result } from '@mandor/ipc';
 import { sendableItemBody } from '@mandor/schema';
-import { bridge, originName } from '@mandor/shell';
+import { bridge, onceOnDisk, originName } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 import { loosePartsOf } from './loose-resource.js';
@@ -18,13 +18,14 @@ type SaveTo = {
  * the folder chosen; a name left blank keeps the one it wore. The name goes as it was written:
  * the item is filed under an id, so a sibling that reads the same is no clash. Answers the path
  * the item took; the request saved nowhere lets go of its draft, so the tab that held it closes
- * without asking.
+ * without asking. A folder still on its way is waited for; one that never got there saves
+ * nothing and answers nothing, and the draft stays.
  */
 export async function saveLooseRequest({
     name,
     parent,
     resource,
-}: SaveTo): Promise<Result<string>> {
+}: SaveTo): Promise<Result<string> | null> {
     const workspaceId = loosePartsOf(resource)?.workspaceId;
     const request = requestsStore.getState().requests[resource];
 
@@ -34,29 +35,27 @@ export async function saveLooseRequest({
 
     const typed = name.trim();
     const chosen = typed.length > 0 ? typed : request.name;
-    const made = await bridge.collections.create({
-        itemKind: request.kind,
-        name: chosen,
-        parent,
-        workspaceId,
-    });
+    const made = await onceOnDisk(workspaceId, parent, (now) =>
+        bridge.collections.create({
+            itemKind: request.kind,
+            name: chosen,
+            parent: now,
+            workspaceId,
+        }),
+    );
 
-    if (!made.ok) {
+    if (!made?.ok) {
         return made;
     }
 
     const kept = { ...request, name: chosen };
-    const written = await bridge.collections.writeItem({
-        fields: { kind: kept.kind, name: chosen, ...sendableItemBody(kept) },
-        path: made.value,
-        workspaceId,
+    const written = await writeMade(workspaceId, made.value, {
+        kind: kept.kind,
+        name: chosen,
+        ...sendableItemBody(kept),
     });
 
-    if (!written.ok) {
-        // An item with nothing in it would stay in the collection, and a retry would make another.
-        await bridge.collections.delete({ workspaceId, path: made.value });
-        await loadCollection(workspaceId);
-
+    if (!written?.ok) {
         return written;
     }
 
@@ -65,4 +64,24 @@ export async function saveLooseRequest({
     await loadCollection(workspaceId, [made.value]);
 
     return success(made.value);
+}
+
+/**
+ * Writes the item just made, or takes it back: one with nothing in it would stay in the
+ * collection, and a retry would make another. Nothing for one taken away with its folder before
+ * it was written.
+ */
+async function writeMade(
+    workspaceId: string,
+    path: string,
+    fields: Parameters<typeof writeItemFile>[0]['fields'],
+) {
+    const written = await writeItemFile({ fields, path, workspaceId });
+
+    if (written !== null && !written.ok) {
+        await bridge.collections.delete({ workspaceId, path });
+        await loadCollection(workspaceId);
+    }
+
+    return written;
 }

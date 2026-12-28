@@ -4,19 +4,20 @@ import {
     type Degradation,
     type InteropDocument,
     type InteropGroup,
-    type InteropOperation,
     type InteropPayloadSchema,
     isRecord,
     nameOr,
-    nameSaid,
 } from '@mandor/interop-core';
+import { loadSchemaToValue } from '@mandor/validate';
 
 import { documentSourceId } from '../document/document-source-id.js';
 import { domainOfTag } from '../document/group-tag.js';
+import { parameterNotes } from './channel-parameters.js';
 import { channelsOf } from './map-channels.js';
 import { securitySchemesOf } from './map-security.js';
 import { operationsOf } from './map-operations.js';
 import { serversOf } from './map-servers.js';
+import { selfContainedSchemas } from './self-contained-schemas.js';
 import { parseAsyncapiDocument } from '../document/parse-asyncapi-document.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 import { wireOfOperation } from '../document/wire-of-operation.js';
@@ -37,7 +38,10 @@ const COMPONENTS_KNOWN = ['messages', 'securitySchemes'];
  * — the plan, the apply — reads this and never learns which format it came from.
  */
 export async function documentToInterop(text: string): Promise<InteropDocument> {
-    const { document, raw } = await parseAsyncapiDocument(text);
+    // The samples of the items are written in the same turn they are placed: see `payloadOf`.
+    await loadSchemaToValue();
+
+    const { document, raw, declared } = await parseAsyncapiDocument(text);
     const schemes = securitySchemesOf(raw);
     const payloadSchemas: Record<string, InteropPayloadSchema> = {};
     const groups = groupsOf(document);
@@ -46,10 +50,12 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const description = info.description();
     const servers = serversOf(document, raw, schemes);
     const channels = channelsOf(document, raw);
-    const operations = operationsOf(document, raw, schemes, payloadSchemas).map((operation) => ({
+    const written = operationsOf(document, raw, schemes, payloadSchemas).map((operation) => ({
         ...operation,
         ...wireOfOperation(operation, { channels, servers }),
     }));
+    const messages = selfContainedSchemas({ operations: written, payloadSchemas }, declared);
+    const { operations } = messages;
 
     return {
         name,
@@ -60,25 +66,11 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         channels,
         operations,
         defaultSecurity: [],
-        payloadSchemas,
-        notes: [...incomingNotesOf(operations), ...namespaceNotesOf({ channels, operations })],
+        payloadSchemas: messages.payloadSchemas,
+        notes: [...parameterNotes(document), ...namespaceNotesOf({ channels, operations })],
         extras: extrasOf(raw),
         ...(groups.length === 0 ? {} : { groups }),
     };
-}
-
-/**
- * How many messages stay out because the server is who sends them: a collection holds what the
- * client sends, and a document that only listens to its server would enter empty without a word.
- */
-function incomingNotesOf(operations: readonly InteropOperation[]): Degradation[] {
-    const incoming = operations.filter(
-        (operation) => operation.direction === 'incoming' && nameSaid(operation) === undefined,
-    );
-
-    return incoming.length === 0
-        ? []
-        : [degradation('incomingLeftOut', { count: String(incoming.length) })];
 }
 
 /**

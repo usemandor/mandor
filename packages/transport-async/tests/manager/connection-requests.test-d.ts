@@ -38,7 +38,7 @@ describe('the requests the connection manager accepts', () => {
 
     it('needs an id and the resolved frame to send, and lets an answer be awaited', () => {
         expectTypeOf<SendConnectionRequest['connectionId']>().toEqualTypeOf<string>();
-        expectTypeOf<SendConnectionRequest['data']>().toEqualTypeOf<string>();
+        expectTypeOf<SendConnectionRequest['data']>().toEqualTypeOf<string | Uint8Array>();
         expectTypeOf<SendConnectionRequest['expectAck']>().toEqualTypeOf<
             { timeoutMs: number } | undefined
         >();

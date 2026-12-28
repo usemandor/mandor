@@ -2,10 +2,12 @@ import { useEditorVariables } from '@mandor/env';
 import { useEditorIssueMessage, useMessages, useOffReasons } from '@mandor/i18n';
 import { useLimitBytes } from '@mandor/prefs';
 import { applyGeneratedPayload, schemaState, withSchemaToValue } from '@mandor/validate';
-import type { Environment, MessagePayloadType, Variable } from '@mandor/schema';
+import type { BinaryEncoding, Environment, MessagePayloadType, Variable } from '@mandor/schema';
 import { SchemaPane, schemaLintOf, useDraftState, useToast } from '@mandor/ui';
 import { useMemo, type PropsWithChildren, type ReactNode } from 'react';
 
+import { BinaryEncodingPalette } from '../../../../editor/BinaryEncodingPalette.js';
+import { BinaryPayloadNote } from '../../../../editor/BinaryPayloadNote.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
@@ -17,6 +19,8 @@ type ConnectionComposerProps = PropsWithChildren<{
     onVariablesChange: (variables: readonly Variable[]) => void;
     /** The event being composed, or nothing while the composer holds free text. */
     event: ComposerEvent | undefined;
+    /** How the bytes of a binary payload are written. */
+    onBinaryEncodingChange: (binaryEncoding: BinaryEncoding) => void;
     onPayloadChange: (payload: string) => void;
     /** How the panel reads what the composer holds; the palette of the rail writes it. */
     onPayloadTypeChange: (payloadType: MessagePayloadType) => void;
@@ -38,6 +42,7 @@ export function ConnectionComposer({
     connectionId,
     environment,
     event,
+    onBinaryEncodingChange,
     onVariablesChange,
     onPayloadChange,
     onPayloadTypeChange,
@@ -129,7 +134,17 @@ export function ConnectionComposer({
                     onValueChange={onPayloadTypeChange}
                     payloadType={payloadType}
                 />
+                <BinaryEncodingPalette
+                    encoding={event?.binaryEncoding}
+                    onValueChange={onBinaryEncodingChange}
+                    payloadType={payloadType}
+                />
             </SchemaPane>
+            <BinaryPayloadNote
+                encoding={event?.binaryEncoding}
+                payload={payload}
+                payloadType={payloadType}
+            />
             {variables.popover}
         </div>
     );

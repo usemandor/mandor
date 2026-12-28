@@ -108,6 +108,24 @@ describe('an export with its variables resolved', () => {
         expect(text).not.toContain(SECRET);
     });
 
+    /** The row of a `{{name}}` of the path says it is a param: its value is the example. */
+    it('leaves as a param a variable of the path that has a path row, and resolves the rest', async () => {
+        await writeItem(fixture.root, WORKSPACE, 'orders/public/pair', {
+            kind: 'request',
+            name: 'Pair',
+            tags: [],
+            body: {
+                method: 'GET',
+                url: '{{baseUrl}}/{{page}}/m/{{page}},{{size}}',
+                pathParams: [{ key: 'size', value: '', enabled: true }],
+            },
+        });
+
+        const { text } = await exported('resolve', ['Production']);
+
+        expect(text).toMatch(/^ +\/25\/m\/25,\{size\}:$/mu);
+    });
+
     it('leaves every variable as written when not asked', async () => {
         const { text, unwritten } = await exported('keep', ['Production']);
 

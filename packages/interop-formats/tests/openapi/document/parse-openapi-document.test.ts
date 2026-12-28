@@ -73,11 +73,11 @@ describe('reading an OpenAPI document', () => {
         expect(JSON.stringify(document)).not.toContain('"$ref"');
     });
 
-    it('keeps a circular schema as a $ref and says which one', async () => {
+    it('keeps a circular schema as a $ref, and says nothing of it', async () => {
         const { document, notes } = await parseOpenapiDocument(fixtureText('sample-3.1.yaml'));
 
-        expect(notes).toContainEqual(degradation('circularSchema', { name: 'Node' }));
-        expect(() => JSON.stringify(document)).not.toThrow();
+        expect(notes).toEqual([]);
+        expect(JSON.stringify(document)).toContain('"$ref"');
     });
 
     it('turns what the validator only warns about into notes and still reads the document', async () => {

@@ -57,6 +57,24 @@ describe('a test left out of the run', () => {
     });
 });
 
+describe('a test that clears its folder', () => {
+    const CLEAR = 'rm';
+
+    it('is caught when it gives up at the first try', () => {
+        expect(problemsOf(`await ${CLEAR}(root, { recursive: true, force: true });`)).toHaveLength(
+            1,
+        );
+        expect(problemsOf(`${CLEAR}Sync(root, { force: true, recursive: true });`)).toHaveLength(1);
+    });
+
+    it('passes when it tries again, and when it clears one file', () => {
+        const again = `${CLEAR}(root, { recursive: true, maxRetries: 10, force: true });`;
+
+        expect(problemsOf(again)).toEqual([]);
+        expect(problemsOf(`${CLEAR}(file, { force: true });`)).toEqual([]);
+    });
+});
+
 describe('a test that waits by the clock', () => {
     it('is caught, in a window and in a promise alike', () => {
         expect(problemsOf(`await page.${PAUSE}(300);`)[0]).toMatch('waits by the clock');

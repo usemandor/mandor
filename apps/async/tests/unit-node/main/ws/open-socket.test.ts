@@ -83,7 +83,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     closeRepo();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the network a socket opens through', () => {

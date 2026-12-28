@@ -2,6 +2,7 @@ import type { InteropCodec, InteropFile, InteropRead, WorkspaceData } from '@man
 import { describe, expect, it } from 'vitest';
 
 import { brunoCodec } from '../src/bruno/bruno-codec.js';
+import { harCodec } from '../src/har/har-codec.js';
 import { insomniaCodec } from '../src/insomnia/insomnia-codec.js';
 import { postmanCodec } from '../src/postman/postman-codec.js';
 
@@ -119,5 +120,107 @@ describe('a request with url encoding off through the files of another client', 
         expect(textOfFiles(filesOf(codec, TYPED, OFF))).toContain(
             'https://h.test/x?q=a;b[1]&s=x%20y%20{{last}}',
         );
+    });
+});
+
+/** A name written alone, a name with an empty value and a value with no name. */
+const ALONE = [
+    { bare: true, enabled: true, key: 'wsdl', value: '' },
+    { enabled: true, key: 'a', value: '' },
+    { enabled: true, key: '', value: 'c' },
+];
+
+describe('a name written alone and a value with no name', () => {
+    it.each([
+        ['Bruno', brunoCodec],
+        ['Postman', postmanCodec],
+    ])('are written into the url of %s as they go out', (_name, codec) => {
+        expect(textOfFiles(filesOf(codec, ALONE))).toContain('https://h.test/x?wsdl&a=&=c');
+    });
+
+    it('are listed by Postman the same when the url itself writes them', () => {
+        const workspace = workspaceOf([]);
+        const [item] = workspace.collections[0]?.items ?? [];
+
+        Object.assign(item?.body ?? {}, { url: 'https://h.test/x?wsdl&a=&=c' });
+
+        const files = postmanCodec.documentsOf(workspace);
+        const text = files.map((file) => postmanCodec.textOf(file.document)).join('\n');
+
+        expect(JSON.parse(text)).toMatchObject({
+            item: [
+                {
+                    request: {
+                        url: {
+                            query: [
+                                { key: 'wsdl', value: null },
+                                { key: 'a', value: '' },
+                                { key: '', value: 'c' },
+                            ],
+                        },
+                    },
+                },
+            ],
+        });
+    });
+
+    it.each([
+        ['Bruno', brunoCodec],
+        ['Postman', postmanCodec],
+    ])('come back from %s as they were', async (_name, codec) => {
+        expect(await queryAfter(codec, ALONE)).toEqual(ALONE);
+    });
+
+    it('come back from Insomnia as they were, a value with no name apart', async () => {
+        const named = ALONE.filter((line) => line.key !== '');
+
+        expect(await queryAfter(insomniaCodec, named)).toEqual(named);
+    });
+
+    async function queryOfText(codec: InteropCodec, path: string, text: string) {
+        const read = await codec.read([{ path, text }], 'workspace');
+
+        return read.resources.find((resource) => resource.place === 'item')?.fields['query'];
+    }
+
+    const collection = (url: unknown): string =>
+        JSON.stringify({
+            info: {
+                name: 'C',
+                schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
+            },
+            item: [{ name: 'r', request: { method: 'GET', url } }],
+        });
+
+    it.each([
+        ['a url written as text', 'https://h.test/x?wsdl&a=&=c'],
+        [
+            'rows whose value is null',
+            {
+                raw: 'https://h.test/x?wsdl&a=&=c',
+                query: [
+                    { key: 'wsdl', value: null },
+                    { key: 'a', value: '' },
+                    { key: null, value: 'c' },
+                ],
+            },
+        ],
+    ])('come in from a Postman collection with %s', async (_name, url) => {
+        expect(await queryOfText(postmanCodec, 'c.json', collection(url))).toEqual(ALONE);
+    });
+
+    it('come in from the url of a HAR entry', async () => {
+        const entry = {
+            request: {
+                method: 'GET',
+                url: 'https://h.test/x?wsdl&a=&=c',
+                headers: [],
+                queryString: [],
+            },
+            response: { status: 200, headers: [], content: {} },
+        };
+        const har = JSON.stringify({ log: { version: '1.2', entries: [entry] } });
+
+        expect(await queryOfText(harCodec, 'c.har', har)).toEqual(ALONE);
     });
 });

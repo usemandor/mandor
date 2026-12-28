@@ -112,7 +112,8 @@ export function validateTemplateText(schemaText: string, text: string): Template
     }
 
     const templates = templateRanges(text);
-    const issues = validateValue(compiled.schema, getNodeValue(root));
+    // What could not be checked marks nothing: the editor refuses only what it saw.
+    const issues = validateValue(compiled.schema, getNodeValue(root)) ?? [];
 
     return issues.flatMap((issue) => {
         if (aboutTemplate(root, issue, issues, templates)) {

@@ -1,4 +1,6 @@
 import {
+    BINARY_ENCODINGS,
+    type BinaryEncoding,
     type CollectionItem,
     directionOfBody,
     MESSAGE_PAYLOAD_TYPES,
@@ -25,6 +27,7 @@ export const CLAIMED_BODY_KEYS: ReadonlySet<string> = new Set([
     'event',
     'payload',
     'payloadType',
+    'binaryEncoding',
     'schema',
     'expectAck',
     'direction',
@@ -82,6 +85,7 @@ function messageOf(item: CollectionItem, payloadSchema: string | undefined): Int
         name: stringOf(item.body, 'messageName') ?? item.name,
         payload,
         payloadType: payloadTypeOf(item.body),
+        ...encodingSaid(item.body),
         payloadSchema,
         headers: undefined,
         examples: payload === '' ? [] : [payload],
@@ -121,6 +125,13 @@ function payloadTypeOf(body: Record<string, unknown>): MessagePayloadType | unde
     const payloadType = body['payloadType'];
 
     return MESSAGE_PAYLOAD_TYPES.find((each) => each === payloadType);
+}
+
+/** Said only when the file says it, so a message with plain text keeps the shape it had. */
+function encodingSaid(body: Record<string, unknown>): { binaryEncoding?: BinaryEncoding } {
+    const said = BINARY_ENCODINGS.find((each) => each === body['binaryEncoding']);
+
+    return said === undefined ? {} : { binaryEncoding: said };
 }
 
 function stringOf(body: Record<string, unknown>, key: string): string | undefined {

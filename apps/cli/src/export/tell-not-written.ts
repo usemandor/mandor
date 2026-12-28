@@ -1,5 +1,5 @@
 import words from '@mandor/i18n/export-words';
-import type { InteropFormat } from '@mandor/interop-core';
+import type { InteropFormat, OutlineLoss } from '@mandor/interop-core';
 
 import type { CliIo } from '../cli/cli-io.js';
 import type { ExportReport } from './export-report.js';
@@ -7,12 +7,98 @@ import type { ExportReport } from './export-report.js';
 /** Why something does not fit, in the words the window says it with. */
 const SENTENCES: Readonly<Record<string, string>> = words.loss;
 
-/** Of what is written in part, the losses worth saying: what the person wrote and is not there. */
-const SPOKEN: Readonly<Partial<Record<string, string>>> = {
-    operationIdRepeated: 'Written with an operationId from its route',
+/** Written another way, or elsewhere in the document: nothing the person wrote is missing. */
+const KEPT = null;
+
+/** Only ever why something is left out, which is always said, with its own head. */
+const BARRED = null;
+
+/**
+ * Of what is written in part, how each loss is told: it is when something the person wrote is not
+ * there. Every loss is named here, so a new one does not compile until it is decided.
+ *
+ * `rowsOnWhenRequired` is kept: the row is written, and every optional row switched on would say
+ * it. So are the servers a document makes of connections and environments, which say it for all
+ * of them whatever they hold.
+ */
+const SPOKEN: Readonly<Record<OutlineLoss, string | null>> = {
+    acknowledgementDropped: 'Written without its acknowledgement',
+    authDetailsDropped: 'Written without part of its auth',
+    authInEachOperation: 'Written in each operation without its credentials',
+    authMovedDown: KEPT,
+    authNotWritten: 'Written without its auth',
+    authOauthDropped: 'Written without part of its auth',
+    authValuesDropped: 'Written without its credentials',
+    baseUrlReplaced: KEPT,
+    binaryBodyDropped: 'Written without the file of its body',
+    bodyOptionalDropped: 'Written without its body being optional',
+    bodyTextRewritten: 'Written with its body as a value',
+    collectionNameAsFolder: KEPT,
+    collectionsByName: KEPT,
+    connectionAsServer: KEPT,
+    connectionAuthDropped: 'Written without its auth',
+    connectionCredentialsDropped: 'Written without its credentials',
+    connectionDialingDropped: 'Written without its connection settings',
+    connectionQueryOffDropped: 'Written without the parameters switched off',
+    connectionSettingsDropped: 'Written without its connection settings',
+    connectionsInFirstCollection: KEPT,
+    disabledScriptsDropped: 'Written without the scripts switched off',
+    disabledVariablesDropped: 'Written without the variables switched off',
+    docFoldersDropped: 'Written without its folder of docs',
+    docInDescription: KEPT,
+    environmentAsServer: KEPT,
+    exampleCookiesAsHeaders: KEPT,
+    exampleDetailsDropped: 'Written without part of its examples',
+    exampleTypeAsHeader: KEPT,
+    examplesDropped: 'Written without its examples',
+    fileFieldTypeDropped: 'Written without the content type of its files',
+    folderVariablesUnresolved: KEPT,
+    foldersFlattened: 'Written without its folders below and their docs',
+    formFieldDetailsDropped: 'Written without part of its body fields',
+    globalsMovedDown: KEPT,
+    graphqlAsPost: KEPT,
+    graphqlSchemaDropped: 'Written without its GraphQL schema',
+    headersCopied: KEPT,
+    headersInEachOperation: KEPT,
+    headersMovedDown: KEPT,
+    headersNotParameters: 'Written without some of its headers',
+    headersOfTransmission: KEPT,
+    itemUnreadable: BARRED,
+    lineDetailsDropped: 'Written without part of its rows',
+    messageDetailsDropped: 'Written without part of its messages',
+    messagesInConnectionOfName: KEPT,
+    messagesNeedConnection: BARRED,
+    messagesNotHttp: BARRED,
+    noConnections: BARRED,
+    noGraphqlOperations: BARRED,
+    noGraphqlSockets: BARRED,
+    noServerAddress: BARRED,
+    noSocketio: BARRED,
+    noVariables: 'Written without its variables',
+    noWebsocketMessages: BARRED,
+    noWorkspaceNotes: BARRED,
     operationIdDropped: 'Written without its operationId',
+    operationIdRepeated: 'Written with an operationId from its route',
+    operationNameDropped: 'Written without its operation name',
+    pathParamDetailsDropped: 'Written without part of its path variables',
+    repeatedNamesGrouped: 'Written with its repeated names together',
+    routeNotWritten: BARRED,
+    rowsOnWhenRequired: KEPT,
+    schemaUnreadable: 'Written without a schema that does not read',
+    schemasDropped: 'Written without its schemas',
+    scriptsNotCarried: 'Written without its scripts',
+    secretMarkDropped: 'Written without its secret mark and value',
+    settingsDropped: 'Written without some of its settings',
+    socketioOwnKind: KEPT,
     summaryDropped: 'Written without its summary',
+    tagsDropped: 'Written without its tags',
+    unresolvedExamples: 'Written without some of its examples',
+    // A format has no file for it: said of every export, whatever the workspace holds.
+    workspaceNameDropped: KEPT,
 };
+
+/** The heads by the code a report carries. */
+const HEADS = new Map<string, string | null>(Object.entries(SPOKEN));
 
 /** What did not fit in the document, on stderr: by name from the top down, and why. */
 export function tellNotWritten(
@@ -23,9 +109,9 @@ export function tellNotWritten(
     const told = [
         ...notWritten.map((each) => ({ ...each, head: 'Not written' })),
         ...partly.flatMap((each) => {
-            const head = SPOKEN[each.why];
+            const head = HEADS.get(each.why) ?? null;
 
-            return head === undefined ? [] : [{ ...each, head }];
+            return head === null ? [] : [{ ...each, head }];
         }),
     ];
 

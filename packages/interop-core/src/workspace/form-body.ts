@@ -1,5 +1,7 @@
 import type { RequestFormField, RequestLine } from '@mandor/schema';
 
+import { exactJsonText } from '../format/exact-json-text.js';
+import { exactParse } from '../format/exact-parse.js';
 import { declaredSchemaOf } from './row-schema.js';
 
 /** A row of a form: a line, and in a multipart one whether it names a file. */
@@ -29,7 +31,7 @@ export function formSchemaOf(fields: readonly FormRow[]): string | undefined {
 
     const required = named.filter(([, rows]) => rows.some(isRequired)).map(([name]) => name);
 
-    return JSON.stringify({
+    return exactJsonText({
         type: 'object',
         properties: Object.fromEntries(named.map(([name, rows]) => [name, propertyOf(rows)])),
         ...(required.length > 0 && { required }),
@@ -64,7 +66,7 @@ function itemOf(row: FormRow): object {
         return { type: 'string', format: 'binary' };
     }
 
-    const declared: unknown = JSON.parse(declaredSchemaOf(row) ?? '{"type":"string"}');
+    const declared = exactParse(declaredSchemaOf(row) ?? '{"type":"string"}');
 
     return typeof declared === 'object' && declared !== null ? declared : {};
 }

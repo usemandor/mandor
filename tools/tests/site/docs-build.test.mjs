@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await Promise.all(made.map((folder) => rm(folder, { force: true, recursive: true })));
+    await Promise.all(
+        made.map((folder) => rm(folder, { force: true, recursive: true, maxRetries: 10 })),
+    );
 });
 
 /** The address a page of the documentation has, `index.html` being the folder it sits in. */

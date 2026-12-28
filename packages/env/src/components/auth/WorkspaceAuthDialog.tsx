@@ -3,13 +3,11 @@ import type { ErrorCode } from '@mandor/ipc';
 import type { ApiKeyPlacement, ConcreteAuth } from '@mandor/schema';
 import { useFailureToast, useShellStore } from '@mandor/shell';
 import { Dialog, DialogBody } from '@mandor/ui';
-import { useStore } from 'zustand';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { envStore } from '../../env-store.js';
 import { useEnvironments } from '../../hooks/useEnvironments.js';
 import { useWorkspaceAuth } from '../../hooks/useWorkspaceAuth.js';
-import { rulingEnvironmentId } from '../../lib/ruling-environment.js';
+import { useRulingEnvironment } from '../../hooks/useRulingEnvironment.js';
 import { onWorkspaceAuthRequested } from '../../lib/workspace-auth-request.js';
 import { AuthEditor } from './AuthEditor.js';
 
@@ -57,20 +55,14 @@ function OpenAuthDialog({ onClose, placements, schemes }: OpenAuthDialogProps) {
     const messages = useMessages('auth');
     const notifyFailure = useFailureToast();
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
-    const environments = useEnvironments();
-    const rulingId = useStore(envStore, (state) =>
-        workspaceId === null ? null : rulingEnvironmentId(state, workspaceId, undefined),
-    );
-    const environment = environments.find((entry) => entry.id === rulingId);
+    const { environment, environmentId, declare } = useRulingEnvironment(workspaceId);
     const { auth, setAuth } = useWorkspaceAuth(workspaceId);
+
+    useEnvironments();
 
     const fail = (code: ErrorCode): void => {
         notifyFailure(code);
     };
-
-    // The fields of the auth suggest variables of the active environment; they declare nothing
-    // from here: the variables are edited where the environments are.
-    const variablesChanged = (): void => undefined;
 
     return (
         // modal-policy: short-config-form
@@ -87,13 +79,13 @@ function OpenAuthDialog({ onClose, placements, schemes }: OpenAuthDialogProps) {
             <DialogBody>
                 <AuthEditor
                     environment={environment}
-                    environmentId={rulingId}
+                    environmentId={environmentId}
                     inheritable={false}
                     level={workspaceId ?? ''}
                     onChange={(next) => {
                         setAuth(next ?? null, fail);
                     }}
-                    onVariablesChange={variablesChanged}
+                    onVariablesChange={declare}
                     parentPath={null}
                     placements={placements}
                     schemes={schemes}

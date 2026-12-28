@@ -1,6 +1,6 @@
-import { ViewMemoryContext } from '@mandor/ui';
+import { useKeptScroll, ViewMemoryContext } from '@mandor/ui';
 import type { DockviewGroupPanel, DockviewPanelApi } from 'dockview';
-import type { PropsWithChildren } from 'react';
+import { useRef, type PropsWithChildren } from 'react';
 
 import type { TabParams } from '../../grid/dockview-layout.js';
 import { useGroupGrid } from '../../grid/group-grid-scope.js';
@@ -52,9 +52,21 @@ export function GroupTabContent({ api, params }: GroupTabContentProps) {
     );
 }
 
-/** The body on screen, over the memory its tab keeps for the next time. */
+/**
+ * The body on screen, over the memory its tab keeps for the next time: what was written and where
+ * it was scrolled to. The box around it takes no part in the layout.
+ */
 function ShownTab({ children, panel }: PropsWithChildren<{ panel: PanelApi }>) {
     const memory = useTabMemory(panel.id, panel);
+    const view = useRef<HTMLDivElement>(null);
 
-    return <ViewMemoryContext value={memory}>{children}</ViewMemoryContext>;
+    useKeptScroll(view, memory, 'tab');
+
+    return (
+        <ViewMemoryContext value={memory}>
+            <div className="contents" data-part="tab-view" ref={view}>
+                {children}
+            </div>
+        </ViewMemoryContext>
+    );
 }

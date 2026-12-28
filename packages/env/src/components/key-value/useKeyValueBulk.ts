@@ -1,6 +1,11 @@
 import { useRemembered } from '@mandor/ui';
 
-import { bulkTextOf, linesOfBulk, type BulkMemory } from './key-value-bulk-rows.js';
+import {
+    bulkTextOf,
+    linesOfBulk,
+    type BulkMemory,
+    type BulkReading,
+} from './key-value-bulk-rows.js';
 import type { KeyValueLine } from './key-value-line.js';
 
 /** The bulk text of a table, whether it is open, and the two ways it changes. */
@@ -24,6 +29,7 @@ export function useKeyValueBulk(
     lines: readonly KeyValueLine[],
     table: string,
     onLinesChange: (lines: readonly KeyValueLine[]) => void,
+    reading: BulkReading = {},
 ): KeyValueBulk {
     const [bulk, setBulk] = useRemembered(`bulk:${table}`, false);
     const [bulkDraft, setBulkDraft] = useRemembered(`bulk-text:${table}`, '');
@@ -49,7 +55,7 @@ export function useKeyValueBulk(
 
     /** Every change of the text is the table changing: the lines it says are written at once. */
     function changeBulk(text: string): void {
-        const written = linesOfBulk(text, lines, memory);
+        const written = linesOfBulk(text, lines, memory, reading);
 
         setBulkDraft(text);
         setMemory(written.memory);

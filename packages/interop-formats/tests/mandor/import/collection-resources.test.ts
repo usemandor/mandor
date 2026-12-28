@@ -1,6 +1,7 @@
 import {
     collectionFingerprint,
     collectionResourceOf,
+    degradation,
     documentYamlOf,
     fingerprintOf,
 } from '@mandor/interop-core';
@@ -185,6 +186,24 @@ describe('collectionResourcesOf', () => {
             'item:pets/admin-2',
             'item:pets/admin-3',
         ]);
+    });
+
+    it('says on the row of a request which files of an older version stay behind', () => {
+        const body = {
+            type: 'form',
+            fields: [{ key: 'photo', value: 'adjuntos/foto.png', enabled: true, kind: 'file' }],
+        };
+        const [, upload] = collectionResourcesOf(
+            bundleWith([
+                { name: 'Pets', items: [{ kind: 'request', name: 'Up', body: { body } }] },
+            ]),
+            'Tienda',
+        );
+
+        const advice = degradation('fileFieldToCopy', { name: 'foto.png', key: 'photo' });
+
+        expect(upload?.degradations).toEqual([advice]);
+        expect(JSON.stringify(upload?.fields)).not.toContain('adjuntos');
     });
 
     it('lets two folders each file an item of the same name', () => {

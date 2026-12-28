@@ -46,6 +46,18 @@ mandor --version</code></pre>
             </tr>
             <tr>
                 <td>
+                    <a href="{{docs}}cli/send.html"><code>mandor send &lt;url&gt;</code></a>
+                </td>
+                <td>Envía una url o un comando curl, sin crear nada.</td>
+            </tr>
+            <tr>
+                <td>
+                    <a href="{{docs}}cli/curl.html"><code>mandor curl &lt;address&gt;</code></a>
+                </td>
+                <td>Imprime un request guardado como comando curl.</td>
+            </tr>
+            <tr>
+                <td>
                     <a href="{{docs}}cli/ls.html"><code>mandor ls [address]</code></a>
                 </td>
                 <td>Lista los workspaces y lo que tienen, con sus ids.</td>
@@ -110,6 +122,8 @@ Usage: mandor &lt;command&gt; [options]
 Commands:
   init [folder]   Start a repo in a folder, without the app
   run &lt;address&gt;   Run a collection, a folder or a request of Mandor Request
+  send &lt;url&gt;      Send a url or a curl command, without creating anything
+  curl &lt;address&gt;  Print a saved request as a curl command
   ls [address]    List the workspaces of this machine, with what each one holds
   import &lt;path&gt;   Import an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document
   export &lt;address&gt; Write a workspace, collection or folder as OpenAPI, AsyncAPI, Postman...

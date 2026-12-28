@@ -5,8 +5,10 @@ import { fromCmdText } from './cmd-text.js';
 import { authOf } from './curl-auth.js';
 import { curlArgs, type CurlArg } from './curl-args.js';
 import { curlBody } from './curl-body.js';
+import type { CurlFile } from './curl-body-part.js';
 import { bodyPartsOf } from './curl-body-parts.js';
-import { headerRowsOf } from './curl-header-rows.js';
+import { headerRowsOf, removedHeaders } from './curl-header-rows.js';
+import { keptHeaderNotices, withoutRemoved } from './curl-kept-headers.js';
 import { methodOf } from './curl-method.js';
 import { CurlParseError } from './curl-parse-error.js';
 import { settingsOf } from './curl-settings.js';
@@ -36,17 +38,33 @@ function sentHeaders(headers: RequestLine[], body: RequestBody): RequestLine[] {
     );
 }
 
-function parsedOf(options: readonly CurlArg[], first: string, notices: CurlNotice[]): CurlParse {
+/** What a command says: the request, the files it names and the options only a send misses. */
+export type CurlReading = { parsed: CurlParse; files: CurlFile[]; unheeded: CurlArg[] };
+
+/** The options of a command, its address, what reading it already said and the files read. */
+type Args = {
+    options: readonly CurlArg[];
+    first: string;
+    notices: CurlNotice[];
+    contents: ReadonlyMap<string, string>;
+};
+
+function parsedOf({
+    options,
+    first,
+    notices,
+    contents,
+}: Args): Pick<CurlReading, 'parsed' | 'files'> {
     const url = curlUrl(first);
     const written = headerRowsOf(options);
     const { parts, get } = bodyPartsOf(options);
-    const body = curlBody({ parts, get, headers: written.rows });
+    const body = curlBody({ parts, get, headers: written.rows, contents });
     const method = methodOf(options, parts.length > 0);
     const auth = authOf(options, url.user);
     const settings = settingsOf(options);
-    const implied = [...written.rows, ...body.headers];
-
-    return {
+    const removed = removedHeaders(options);
+    const implied = [...written.rows, ...withoutRemoved(body.headers, removed, body.body)];
+    const parsed: CurlParse = {
         kind: 'parsed',
         request: {
             method: method.method,
@@ -60,11 +78,14 @@ function parsedOf(options: readonly CurlArg[], first: string, notices: CurlNotic
         notices: [
             ...notices,
             ...written.notices,
+            ...keptHeaderNotices(removed, written.rows, body.body),
             ...body.notices,
             ...method.notices,
             ...settings.notices,
         ],
     };
+
+    return { parsed, files: body.files };
 }
 
 /** What was copied, as bash would read it: what a page or another shell left there is gone. */
@@ -74,14 +95,29 @@ function asBashWouldRead(text: string): string {
     return joinContinuations(expandAnsiCQuotes(command));
 }
 
-function readCurl(text: string): CurlParse {
-    const tokens = curlTokens(asBashWouldRead(text));
-    const [command = '', ...words] = tokens.words;
+/** The words of a command and what splitting it said: a text is split, a list already is. */
+function wordsOf(command: string | readonly string[]): { words: string[]; notices: CurlNotice[] } {
+    if (typeof command !== 'string') {
+        const [first = ''] = command;
 
-    if (!isCurlCommand(command)) {
+        return { words: command.slice(isCurlCommand(first) ? 1 : 0), notices: [] };
+    }
+
+    const tokens = curlTokens(asBashWouldRead(command));
+    const [name = '', ...words] = tokens.words;
+
+    if (!isCurlCommand(name)) {
         throw new CurlParseError('notCurl');
     }
 
+    return { words, notices: tokens.notices };
+}
+
+function readCurl(
+    command: string | readonly string[],
+    contents: ReadonlyMap<string, string>,
+): CurlReading {
+    const { words, notices } = wordsOf(command);
     const args = curlArgs(words);
     const first = args.urls.find(isAddress) ?? args.urls[0];
 
@@ -93,7 +129,40 @@ function readCurl(text: string): CurlParse {
         .filter((word) => word !== first)
         .map((subject) => ({ code: 'extraUrl', subject }));
 
-    return parsedOf(args.options, first, [...tokens.notices, ...args.notices, ...extraUrls]);
+    const parsed = parsedOf({
+        options: args.options,
+        first,
+        notices: [...notices, ...args.notices, ...extraUrls],
+        contents,
+    });
+
+    return { ...parsed, unheeded: args.unheeded };
+}
+
+function invalidOf({ reason, subject }: CurlParseError): CurlParse {
+    return subject === undefined
+        ? { kind: 'invalid', reason }
+        : { kind: 'invalid', reason, subject };
+}
+
+/**
+ * The request a curl command describes and the files it names. A text is split as bash would,
+ * `curl` first; a list is the words a shell already split, taken as they are, `curl` or not.
+ * The files in `contents`, by path, are read into the request. Never throws.
+ */
+export function curlReadingOf(
+    command: string | readonly string[],
+    contents: ReadonlyMap<string, string> = new Map(),
+): CurlReading {
+    try {
+        return readCurl(command, contents);
+    } catch (error) {
+        if (!(error instanceof CurlParseError)) {
+            throw error;
+        }
+
+        return { parsed: invalidOf(error), files: [], unheeded: [] };
+    }
 }
 
 /**
@@ -101,15 +170,5 @@ function readCurl(text: string): CurlParse {
  * Never throws: a command that cannot be read is a result that says why.
  */
 export function curlRequestOf(text: string): CurlParse {
-    try {
-        return readCurl(text);
-    } catch (error) {
-        if (!(error instanceof CurlParseError)) {
-            throw error;
-        }
-
-        return error.subject === undefined
-            ? { kind: 'invalid', reason: error.reason }
-            : { kind: 'invalid', reason: error.reason, subject: error.subject };
-    }
+    return curlReadingOf(text).parsed;
 }

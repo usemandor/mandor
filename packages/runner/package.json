@@ -15,6 +15,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
+        "@mandor/codegen": "0.0.0",
         "@mandor/graphql": "0.0.0",
         "@mandor/ipc": "0.0.0",
         "@mandor/schema": "0.0.0",

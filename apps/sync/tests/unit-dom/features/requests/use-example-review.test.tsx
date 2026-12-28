@@ -23,6 +23,15 @@ const EXAMPLE = {
     status: '201',
 };
 
+/** An answer nested past what the checker walks: no schema can be applied to it. */
+const TOO_DEEP = {
+    response: httpResponseWith({
+        body: textBody(`${'['.repeat(101)}${']'.repeat(101)}`),
+        status: 200,
+    }),
+    state: 'done',
+} as const;
+
 const REQUEST = httpItemFrom(
     parseCollectionItem({
         examples: [EXAMPLE],
@@ -164,6 +173,23 @@ describe('what a person does with the differences of an example (useExampleRevie
             ),
         ).toBeInTheDocument();
         expect(draft()?.example).toMatchObject({ body: '{"id":1}', status: '200' });
+    });
+
+    it('does not call an answer accepted by a schema that could not check it', async () => {
+        const schema = '{"type":"array"}';
+        const result = renderHook(() => useExampleReview(RESOURCE, TOO_DEEP, { schema }), {
+            wrapper: ({ children }: PropsWithChildren) => <AppProviders>{children}</AppProviders>,
+        }).result;
+
+        act(() => {
+            result.current.accept();
+        });
+
+        expect(
+            await screen.findByText(
+                'The schema could not check the received body. Ctrl+S saves it',
+            ),
+        ).toBeInTheDocument();
     });
 
     it('tells a person which value the schema still refuses once the answer is taken', async () => {

@@ -1,11 +1,12 @@
 import {
+    firstText,
+    listAt,
     type InteropServer,
     isRecord,
     readServerVariables,
     urlProtocolOf,
 } from '@mandor/interop-core';
 
-import { firstText, listAt } from '../document/node-access.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 const KNOWN = ['url', 'description', 'variables'];

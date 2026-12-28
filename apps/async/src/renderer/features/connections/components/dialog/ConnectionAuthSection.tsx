@@ -27,11 +27,13 @@ export function ConnectionAuthSection({
     onVariablesChange,
 }: ConnectionAuthSectionProps): ReactNode {
     const messages = useMessages('auth');
+    const connections = useMessages('connections');
     const { auth } = useWorkspaceAuth(workspaceId);
     const environmentId = useConnectionEnvironmentId(connection);
 
     return (
-        <div className="flex min-w-0 flex-col" data-part="connection-auth">
+        <div className="flex min-w-0 flex-col gap-gap-control" data-part="connection-auth">
+            <p className="py-1 text-xs text-text-secondary">{connections('handshakeAuthHelp')}</p>
             <AuthEditor
                 environment={environment}
                 environmentId={environmentId}

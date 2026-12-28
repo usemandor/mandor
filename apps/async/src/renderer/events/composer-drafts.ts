@@ -1,5 +1,5 @@
 import { fireAndForget, shellStore } from '@mandor/shell';
-import { MESSAGE_PAYLOAD_TYPES, parseMessagePayloadType } from '@mandor/schema';
+import { BINARY_ENCODINGS, MESSAGE_PAYLOAD_TYPES, parseMessagePayloadType } from '@mandor/schema';
 import { z } from 'zod';
 
 import type { MessageKind } from '../composer/composed-kind.js';
@@ -22,6 +22,7 @@ const draftSchema = z.object({
     payload: z.string(),
     payloadType: z.enum(MESSAGE_PAYLOAD_TYPES).or(z.string().transform(parseMessagePayloadType)),
     schema: z.string(),
+    binaryEncoding: z.enum(BINARY_ENCODINGS).optional().catch(undefined),
     expectAck: z.object({ enabled: z.boolean(), timeoutMs: z.number() }).optional(),
 });
 

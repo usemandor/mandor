@@ -5,8 +5,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { GRAPHQL_RESPONSE_ACCEPT } from '@mandor/schema';
 
+import type { SendBody } from '@mandor/transport-sync';
 import { requestBodyBytes } from '../../src/request/request-body-bytes.js';
 import type { ResolvedBody } from '../../src/request/request-templates.js';
+import { heldOf } from './support/streamed.js';
+
+const ASKING = { workspaceId: 'w1', itemPath: 'shop/upload' };
 
 /** Holds the repo and what sits beside it, outside of it. */
 let base: string;
@@ -20,15 +24,15 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(base, { recursive: true, force: true });
+    await rm(base, { recursive: true, maxRetries: 10, force: true });
 });
 
 function send(body: ResolvedBody, headers: [string, string][] = []) {
-    return requestBodyBytes(root, body, headers);
+    return requestBodyBytes({ root, ...ASKING }, body, headers);
 }
 
-function text(bytes: Uint8Array | undefined): string {
-    return new TextDecoder().decode(bytes);
+function text(bytes: SendBody | undefined): string {
+    return new TextDecoder().decode(bytes && heldOf(bytes));
 }
 
 describe('the bytes and the content type of a request body', () => {
@@ -93,7 +97,7 @@ describe('the bytes and the content type of a request body', () => {
     it('sends the file of the repo a binary body names, with no type of its own', async () => {
         const sent = await send({ type: 'binary', file: 'files/logo.png' });
 
-        expect([...(sent.bytes ?? [])]).toEqual([137, 80, 78, 71]);
+        expect([...heldOf(sent.bytes)]).toEqual([137, 80, 78, 71]);
         expect(sent.headers).toEqual([]);
     });
 
@@ -161,7 +165,7 @@ describe('the bytes and the content type of a request body', () => {
                 { key: 'logo', value: 'files/logo.png', kind: 'file' },
             ],
         });
-        const read = await new Response(new Uint8Array(sent.bytes ?? []), {
+        const read = await new Response(new Uint8Array(heldOf(sent.bytes)), {
             headers: sent.headers.map(([name, value]): [string, string] => [name, value]),
         }).formData();
         const logo = read.get('logo') as File;
@@ -171,22 +175,19 @@ describe('the bytes and the content type of a request body', () => {
         expect([...new Uint8Array(await logo.arrayBuffer())]).toEqual([137, 80, 78, 71]);
     });
 
-    /** A row whose file was never chosen travels no more than a row switched off. */
-    it('leaves out the file row of a form that has no file, and sends the rest', async () => {
-        const sent = await send({
-            type: 'form',
-            fields: [
-                { key: 'name', value: 'Ana', kind: 'text' },
-                { key: 'logo', value: '', kind: 'file' },
-            ],
-        });
+    /** Nothing is sent empty in silence: the send says which field has no file. */
+    it('refuses a file field with no file, by its name', async () => {
+        const fields = [
+            { key: 'name', value: 'Ana', kind: 'text' as const },
+            { key: 'logo', value: '', kind: 'file' as const },
+        ];
 
-        expect(text(sent.bytes)).toContain('name="name"');
-        expect(text(sent.bytes)).not.toContain('name="logo"');
-    });
-
-    it('sends no bytes for a file body that has no file', async () => {
-        expect(await send({ type: 'binary', file: '' })).toEqual({ bytes: undefined, headers: [] });
+        await expect(send({ type: 'form', fields })).rejects.toThrow(
+            'no file is chosen for the field "logo"',
+        );
+        await expect(send({ type: 'binary', file: '' })).rejects.toThrow(
+            'no file is chosen for the body',
+        );
     });
 
     it('fails when the file a form names does not exist', async () => {

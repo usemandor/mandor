@@ -5,7 +5,7 @@ import { degradation, type Degradation } from '../../src/resource/degradation.js
 import { withDocumentNotes } from '../../src/resource/with-document-notes.js';
 
 const NOTA = degradation('pkceAlways');
-const PROPIA = degradation('fileBodyWithoutFile');
+const PROPIA = degradation('audienceNotKept');
 
 function resource(
     place: ImportResource['place'],

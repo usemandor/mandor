@@ -3,6 +3,7 @@ import { EmptyGroup, TabBody, TabIndicator, TabKind, TabStatus, useTab } from '@
 import { ConnectionPanel } from './components/panel/ConnectionPanel.js';
 import { NoConnectionOpen } from './components/panel/NoConnectionOpen.js';
 import { CONNECTIONS_SECTION_ID } from './components/sidebar/ConnectionsSection.js';
+import { TabConflictMark } from './components/tab/TabConflictMark.js';
 import { ConnectionStatusDot } from './components/tab/ConnectionStatusDot.js';
 import { ConnectionTransportMark } from './components/tab/ConnectionTransportMark.js';
 import { connectionTitle, subscribeConnectionTitles } from './connection-tab-kind.js';
@@ -75,6 +76,7 @@ export function ConnectionTabKind() {
             >
                 <TabIndicator>
                     <TabTransportMark />
+                    <TabConflictMark />
                 </TabIndicator>
                 <TabBody>
                     <TabConnectionPanel />

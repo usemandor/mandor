@@ -38,11 +38,26 @@ describe('the parts of a handshake', () => {
         const values = { 'header:X-Mine': '1', 'param:0:value': '2', url: 'wss://x' };
 
         expect(handshakeHeaders(values)).toEqual({ 'X-Mine': '1' });
-        expect(handshakeParams(values, TEMPLATE)).toEqual([['page', '2']]);
+        expect(handshakeParams(values, TEMPLATE)).toEqual([
+            ['page', '2'],
+            ['', 'blank'],
+        ]);
     });
 
     it('keeps as written what no value was resolved for', () => {
-        expect(handshakeParams({}, TEMPLATE)).toEqual([['page', '{{p}}']]);
+        expect(handshakeParams({}, TEMPLATE)).toEqual([
+            ['page', '{{p}}'],
+            ['', 'blank'],
+        ]);
+        expect(
+            handshakeParams({}, { url: '', params: [{ key: 'page', value: '', enabled: true }] }),
+        ).toEqual([['page', '']]);
+        expect(
+            handshakeParams(
+                {},
+                { url: '', params: [{ bare: true, key: 'wsdl', value: '', enabled: true }] },
+            ),
+        ).toEqual([['wsdl', null]]);
         expect(socketioFieldsOf({ auth: { token: '{{t}}' } }, {})).toEqual({
             auth: { token: '{{t}}' },
         });

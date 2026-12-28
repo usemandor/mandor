@@ -46,6 +46,15 @@ describe('requestPhoto', () => {
         });
     });
 
+    it('shows a JSON body as it goes on the wire, without its comments', () => {
+        const content = '{\n    "a": "{{a}}", // the id\n}';
+        const commented = { ...REQUEST, body: { type: 'json' as const, content } };
+
+        expect(requestPhoto(CHAIN, noEffects(commented)).body?.text).toBe(
+            '{\n    "a": "{{a}}" \n}',
+        );
+    });
+
     it('shows a body that is not text by its type alone', () => {
         const binary = { ...REQUEST, body: { type: 'binary' as const, file: 'secret.bin' } };
 

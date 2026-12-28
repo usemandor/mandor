@@ -45,7 +45,7 @@ describe('registering requests from an agent', () => {
                 parent: 'payments/orders',
                 name: 'Refund',
                 method: 'POST',
-                url: '{{baseUrl}}/orders/{id}/refund',
+                url: '{{baseUrl}}/orders/:id/refund',
                 pathParams: [{ key: 'id', value: '42' }],
                 body: { type: 'json', content: '{"reason":"{{reason}}"}' },
                 tags: ['smoke'],
@@ -65,6 +65,24 @@ describe('registering requests from an agent', () => {
         expect((await session.call('list_items', { under: 'payments/orders' })).text).toContain(
             '"name":"Refund"',
         );
+    });
+
+    it('keeps the content type a field of a form names', async () => {
+        const fields = [
+            { key: 'data', value: '{}', kind: 'text', contentType: 'application/json' },
+        ];
+        const written = await session.json(
+            'create_request',
+            {
+                parent: 'payments/orders',
+                name: 'Upload',
+                method: 'POST',
+                body: { type: 'form', fields },
+            },
+            WRITTEN,
+        );
+
+        expect(await requestAt(written.id)).toMatchObject({ body: { type: 'form', fields } });
     });
 
     it('changes only the fields an update names, with the hash it read', async () => {

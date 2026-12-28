@@ -16,6 +16,8 @@ export const requestScriptOutputSchema = z
         destinationMoved: z.boolean(),
         /** Where a redirect stopped, because going on would have taken a secret along. */
         heldAt: z.string().optional(),
+        /** Where a redirect led that is not http(s), and so was not followed. */
+        redirectNotFollowed: z.string().optional(),
         error: scriptErrorSchema.optional(),
     })
     .strict();

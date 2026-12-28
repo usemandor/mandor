@@ -1,25 +1,28 @@
 import { useMessages } from '@mandor/i18n';
-import { fireAndForget } from '@mandor/shell';
+import { fireAndForget, topmostNodes, useDeletedTitle, useUndoToast } from '@mandor/shell';
 import { ConfirmDialog } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { docsStore } from '../../docs-store.js';
-import { deleteDoc } from '../../lib/delete-doc.js';
+import { deleteDocQuestion } from '../../lib/delete-doc-question.js';
+import { deleteDocLines } from '../../lib/delete-doc.js';
+import { docThing } from '../../lib/doc-thing.js';
 
 type DocDeleteDialogProps = { workspaceId: string };
 
 /**
- * The one question before a doc leaves the workspace. It stands beside the list and not in a
- * row, because the row that asked may scroll out of the window. It names the doc the way the
- * row does, by its title.
+ * The one question before docs or folders leave the workspace, from the menu of a row or with the
+ * Delete key. It stands beside the tree and not in a row, because the row that asked may scroll
+ * out of the window.
  */
 export function DocDeleteDialog({ workspaceId }: DocDeleteDialogProps) {
     const messages = useMessages('docs');
     const deleting = useStore(docsStore, (state) => state.deleting);
-    const title = useStore(
-        docsStore,
-        (state) => state.docs.find((doc) => doc.name === state.deleting)?.title ?? '',
-    );
+    const nodes = useStore(docsStore, (state) => state.nodes);
+    const doomed = topmostNodes(nodes, deleting ?? []);
+    const { title, body } = deleteDocQuestion(doomed, messages);
+    const deletedTitle = useDeletedTitle();
+    const tellDeleted = useUndoToast();
 
     function close(): void {
         docsStore.getState().setDeleting(null);
@@ -30,22 +33,28 @@ export function DocDeleteDialog({ workspaceId }: DocDeleteDialogProps) {
         <ConfirmDialog
             cancelLabel={messages('deleteCancel')}
             confirmLabel={messages('deleteConfirm')}
-            description={messages('deleteBody', { name: title })}
+            description={body}
             onCancel={close}
             onConfirm={() => {
                 close();
-
-                if (deleting !== null) {
-                    fireAndForget(deleteDoc(workspaceId, deleting));
-                }
+                fireAndForget(
+                    deleteDocLines(workspaceId, doomed).then((removed) => {
+                        if (removed) {
+                            tellDeleted({
+                                title: deletedTitle(doomed.map((node) => node.title)),
+                                things: doomed.map((node) => docThing(workspaceId, node)),
+                            });
+                        }
+                    }),
+                );
             }}
             onOpenChange={(open) => {
                 if (!open) {
                     close();
                 }
             }}
-            open={deleting !== null}
-            title={messages('deleteTitle')}
+            open={doomed.length > 0}
+            title={title}
         />
     );
 }

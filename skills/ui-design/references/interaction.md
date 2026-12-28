@@ -106,12 +106,12 @@ Dos canales, y ninguno más:
 
 **El aviso tiene una sola forma**, flotando y en la lista de la campana: icono de 16 en el color
 de su tono, sin caja; título normal; detalle en gris; `×N` tras el título; como mucho **una**
-acción (botón secundario pequeño, nunca un enlace ni bajo el texto) y el cierre, los dos en la
-línea del título. Icono, primera línea, acción y cierre comparten centro; un aviso de una línea
-mide lo que una cabecera (40). Flotando corta el título a dos líneas y el detalle a tres; la lista
+acción (un enlace de la altura del control pequeño, nunca un botón relleno ni bajo el texto) y el
+cierre, los dos centrados en la altura del aviso; el icono, en la línea del título. Un aviso de una
+línea mide lo que una cabecera (40). Flotando corta el título a dos líneas y el detalle a tres; la lista
 los enseña enteros y termina con la hora.
 
-- **Flotante**: 380 de ancho, superficie, borde, radio y sombra de menú; a 8 del borde de la
+- **Flotante**: 380 de ancho, superficie, borde y sombra de menú, radio 6; a 8 del borde de la
   ventana y de la barra de título o de estado, que nunca tapa.
 - **Pila**: columna simple, 8 entre avisos, tres como mucho, el nuevo del lado de la esquina. El
   cuarto saca al más viejo. Con el puntero o el foco dentro, los tiempos se detienen.

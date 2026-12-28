@@ -56,6 +56,17 @@ describe('watching the faults of the process', () => {
         expect(raised).toHaveLength(1);
     });
 
+    /** A turn of a repo taken from a writer is told this way: it happened, nothing failed. */
+    it('writes what Node warns of, and tells nobody', () => {
+        const { logged, raised, target } = setup();
+        const warning = Object.assign(new Error('the turn was taken'), { name: 'LostTurnWarning' });
+
+        target.emit('warning', warning);
+
+        expect(logged).toEqual([['warn', 'LostTurnWarning: the turn was taken']]);
+        expect(raised).toEqual([]);
+    });
+
     it('leaves no listener behind when it is disposed', () => {
         const { dispose, raised, target } = setup();
 
@@ -63,6 +74,7 @@ describe('watching the faults of the process', () => {
 
         expect(target.listenerCount('uncaughtException')).toBe(0);
         expect(target.listenerCount('unhandledRejection')).toBe(0);
+        expect(target.listenerCount('warning')).toBe(0);
         expect(raised).toEqual([]);
     });
 });

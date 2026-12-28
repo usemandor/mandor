@@ -1,6 +1,6 @@
 import { relative, sep } from 'node:path';
 
-import { collectionDir, type LoadWarning } from '@mandor/store-fs';
+import { collectionDir, isLevelFile, type LoadWarning } from '@mandor/store-fs';
 
 import type { CollectionRun } from './collection-run.js';
 import { underTarget } from './run-targets.js';
@@ -16,8 +16,9 @@ function idOf(dir: string, file: string): string {
 }
 
 /**
- * The files under a target the tree could not read, named by their place in the collections and
- * the name they carry, or the last part of their place when they carry none.
+ * The items under a target the tree could not read, named by their place in the collections and
+ * the name they carry, or the last part of their place when they carry none. The file of a level
+ * is not one: only the levels a run sends from count, and `unreadableAbove` names those.
  */
 export function unreadableUnder(
     warnings: readonly LoadWarning[],
@@ -27,6 +28,7 @@ export function unreadableUnder(
     const dir = collectionDir(place.root, place.workspaceId);
 
     return warnings
+        .filter(({ path }) => !isLevelFile(path))
         .map((warning) => ({ ...warning, id: idOf(dir, warning.path) }))
         .filter(({ id }) => underTarget(id, target))
         .map(({ id, name, message }) => ({

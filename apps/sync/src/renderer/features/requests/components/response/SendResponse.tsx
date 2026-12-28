@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 
 import { ResponsePanel } from '../../../../response/ResponsePanel.js';
 import type { AnswerSchema } from '../../../../response/ResponseSchema.js';
+import { type SendWithResponse, answeredOf } from '../../lib/answered.js';
 import { scriptOutputStore } from '../../lib/script-output-store.js';
 import { sendWithoutScripts } from '../../lib/send-item.js';
 import type { SendEntry } from '../../responses.slice.js';
@@ -35,8 +36,12 @@ export function SendResponse({ entry, onClear, resource, schema }: SendResponseP
 }
 
 function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
-    if (entry.state === 'done') {
-        return <SendAnswer entry={entry} onClear={onClear} resource={resource} schema={schema} />;
+    const answered = answeredOf(entry);
+
+    if (answered !== undefined) {
+        return (
+            <SendAnswer entry={answered} onClear={onClear} resource={resource} schema={schema} />
+        );
     }
 
     return (
@@ -49,13 +54,12 @@ function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
     );
 }
 
-type SendAnswerProps = Omit<SendResponseProps, 'entry'> & {
-    entry: Extract<SendEntry, { state: 'done' }>;
-};
+type SendAnswerProps = Omit<SendResponseProps, 'entry'> & { entry: SendWithResponse };
 
 /**
  * The answer that came, checked against the schema of the example it stands for, under what the
- * scripts changed on the way and with the cases they checked among its sections.
+ * scripts changed on the way and with the cases they checked among its sections. One the send
+ * failed on stands under the line that says why, as far as it arrived.
  */
 function SendAnswer({ entry, onClear, resource, schema }: SendAnswerProps) {
     const sendId = entry.sendId;

@@ -51,6 +51,30 @@ describe('the list of variable suggestions', () => {
         );
     });
 
+    /** A long list moves inside itself, so the option the keyboard reaches has to stay in sight. */
+    it('brings the active option into view as the keyboard moves', async () => {
+        const reveal = vi.spyOn(HTMLDivElement.prototype, 'scrollIntoView');
+        const list = (activeName: string) => (
+            <Popover open>
+                <SuggestList
+                    activeName={activeName}
+                    label="Variables"
+                    onPick={vi.fn()}
+                    options={[{ name: 'host' }, { name: 'port' }]}
+                    scrollable
+                />
+            </Popover>
+        );
+        const { rerender } = render(list('host'));
+
+        await screen.findByRole('listbox');
+        reveal.mockClear();
+        rerender(list('port'));
+
+        expect(reveal.mock.contexts).toEqual([screen.getByRole('option', { name: 'port' })]);
+        reveal.mockRestore();
+    });
+
     it('hands the picked name back without taking the focus off the field', async () => {
         const onPick = vi.fn();
         const onHighlight = vi.fn();

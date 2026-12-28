@@ -6,6 +6,7 @@ import {
     TabsScopeProvider,
     useChooseSection,
     useOpenSection,
+    useStripName,
     useTabsOrientation,
 } from '../../../src/components/tabs/tabs-scope.js';
 
@@ -13,7 +14,9 @@ const choose = vi.fn();
 
 function Strip({ children }: PropsWithChildren) {
     return (
-        <TabsScopeProvider value={{ choose, open: 'payload', orientation: 'vertical' }}>
+        <TabsScopeProvider
+            value={{ choose, name: 'request', open: 'payload', orientation: 'vertical' }}
+        >
             {children}
         </TabsScopeProvider>
     );
@@ -38,6 +41,12 @@ describe('the open section of a strip', () => {
         const { result } = renderHook(() => useTabsOrientation(), { wrapper: Strip });
 
         expect(result.current).toBe('vertical');
+    });
+
+    it('tells a panel the name of the strip it files under', () => {
+        const { result } = renderHook(() => useStripName(), { wrapper: Strip });
+
+        expect(result.current).toBe('request');
     });
 
     /** A panel mounted outside a strip has no section to show; failing beats guessing. */

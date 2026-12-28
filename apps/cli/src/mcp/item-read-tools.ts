@@ -5,13 +5,15 @@ import { z } from 'zod';
 
 import { type Address, EVERY_WORKSPACE, idAddress } from '../address/address.js';
 import { addressTargets } from '../address/address-targets.js';
+import { cappedListing } from '../list/capped-listing.js';
 import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
+import { itemCurl, leftOutNotes } from '../send/item-curl.js';
 import { itemFieldNames } from './item-field-names.js';
 import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
-import { findNode } from './node-place.js';
+import { findNode, isNodeId, type NodePlace, writtenNodePlace } from './node-place.js';
 import { FIELDS_DESCRIPTION, pickedFields } from './picked-fields.js';
 import { servedWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
@@ -30,6 +32,15 @@ const LIST_INPUT = toolArguments({
 
 type ListInput = z.infer<typeof LIST_INPUT>;
 
+/** The id of what "under" names, by its id or by the names `mandor run` takes. */
+async function underId(found: readonly FoundWorkspace[], under: string): Promise<string> {
+    if (isNodeId(found, under)) {
+        return under;
+    }
+
+    return (await writtenNodePlace(found, under)).id;
+}
+
 /** Where a listing looks: under a node, in one workspace, or everywhere. */
 function scopeOf(
     found: readonly FoundWorkspace[],
@@ -47,7 +58,9 @@ function scopeOf(
 }
 
 async function items(context: McpContext, input: ListInput): Promise<CallToolResult> {
-    const scope = scopeOf(await servedWorkspaces(context), input);
+    const found = await servedWorkspaces(context);
+    const under = input.under === undefined ? undefined : await underId(found, input.under);
+    const scope = scopeOf(found, { ...input, under });
     const targets = await addressTargets(scope.found, scope.address);
     const reached = targets.some(({ places }) => places.some(({ nodes }) => nodes.length > 0));
 
@@ -65,7 +78,11 @@ async function items(context: McpContext, input: ListInput): Promise<CallToolRes
         })),
     );
 
-    return jsonResult({ origins: listingOf(targets), ...unreadableField(unreadable) });
+    const listed = listingOf(targets);
+    // A listing of one node is what a person asked for by its id: it comes whole.
+    const shown = input.under === undefined ? cappedListing(listed) : { origins: listed };
+
+    return jsonResult({ ...shown, ...unreadableField(unreadable) });
 }
 
 const GET_INPUT = toolArguments({
@@ -75,13 +92,42 @@ const GET_INPUT = toolArguments({
             'The id of a request, message or GraphQL operation, as list_items gives it: not a folder, which get_folder reads.',
         ),
     fields: z.array(z.string()).optional().describe(FIELDS_DESCRIPTION),
+    as: z
+        .enum(['curl'])
+        .optional()
+        .describe('Answers a request of Request as a curl command instead of its fields.'),
+    environment: z
+        .string()
+        .optional()
+        .describe('With "as": the environment, by name or id. Absent takes the default one.'),
 });
 
-async function item(
-    context: McpContext,
-    { id, fields }: z.infer<typeof GET_INPUT>,
-): Promise<CallToolResult> {
-    const { found, path } = await findNode(context, id);
+type GetInput = z.infer<typeof GET_INPUT>;
+
+/** The request written as curl, resolved against an environment; a secret stays as `{{name}}`. */
+async function asCurl(
+    { found, path }: NodePlace,
+    { id, fields, environment }: GetInput,
+): Promise<{ curl: string; leftOut?: string[] }> {
+    if (fields !== undefined) {
+        throw new Error('"fields" picks fields of the item, and "as" answers none: pass one.');
+    }
+
+    if (found.workspace.kind !== 'sync') {
+        throw new Error(`"${id}" is of Mandor Realtime: it has no curl.`);
+    }
+
+    const ask = { found, path, environment: environment ?? null, vars: [] };
+    const printed = await itemCurl(ask);
+    const leftOut = leftOutNotes(printed);
+
+    return { curl: printed.curl, ...(leftOut.length === 0 ? {} : { leftOut }) };
+}
+
+async function item(context: McpContext, input: GetInput): Promise<CallToolResult> {
+    const { id, fields } = input;
+    const place = await findNode(context, id);
+    const { found, path, id: nodeId } = place;
     const file = itemFile(found.repo.root, found.workspace.id, path);
 
     if (await isFolder(found.repo.root, found.workspace.id, path)) {
@@ -94,10 +140,18 @@ async function item(
 
     const { value, hash } = await readHashed(file, parseCollectionItem);
 
+    if (input.as !== undefined) {
+        return jsonResult({ id: nodeId, hash, ...(await asCurl(place, input)) });
+    }
+
+    if (input.environment !== undefined) {
+        throw new Error('"environment" goes with "as".');
+    }
+
     const valid = itemFieldNames(effectiveItemKind(value.kind, value.body));
     const held = collectionItemFields(value);
 
-    return jsonResult({ id, hash, item: pickedFields(held, fields, valid) });
+    return jsonResult({ id: nodeId, hash, item: pickedFields(held, fields, valid) });
 }
 
 /** The tools that read the collections of a workspace: its tree, and one item whole. */
@@ -107,7 +161,7 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
         {
             title: 'List collections and items',
             description:
-                'The tree of collections, folders and items (requests in Request, messages and GraphQL operations in Realtime) by origin and workspace. Each node has the id the other tools take; an item has its kind and method mark, and `direction: "incoming"` when it is a message the server sends.',
+                'The tree of collections, folders and items (requests in Request, messages and GraphQL operations in Realtime) by origin and workspace. Each node has the id the other tools take; an item has its kind and method mark, and `direction: "incoming"` when it is a message the server sends. Without "under", past 500 items the folders say how many of theirs were left out (`omitted`, `itemsOmitted` in all).',
             inputSchema: LIST_INPUT,
             annotations: TOOL_HINTS.read,
         },
@@ -118,7 +172,7 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
         {
             title: 'Read an item',
             description:
-                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`.',
+                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`. With "as": "curl", a request comes written as a curl command, its variables resolved and every secret left as `{{name}}`.',
             inputSchema: GET_INPUT,
             annotations: TOOL_HINTS.read,
         },

@@ -3,6 +3,8 @@ import { TooltipProvider } from '@mandor/ui';
 import { render } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 
+import type { FileChoices } from '../../src/lib/file-choices.js';
+
 import { KeyValueTable } from '../../src/components/key-value/KeyValueTable.js';
 import type {
     KeyValueAutoLine,
@@ -30,8 +32,11 @@ type TableProps = {
     bulkEdit?: boolean | undefined;
     columns?: KeyValueColumns;
     columnMenu?: boolean | undefined;
+    files?: FileChoices | undefined;
+    fixedKeys?: boolean | undefined;
     keySuggestions?: readonly string[] | undefined;
     lines?: KeyValueLine[];
+    multipart?: boolean | undefined;
     onAutoFollow?: ((id: string) => void) | undefined;
     onLinesChange?: ((lines: readonly KeyValueLine[]) => void) | undefined;
     secretable?: boolean | undefined;
@@ -45,8 +50,11 @@ function Table({
     bulkEdit = true,
     columns: initialColumns = COLUMNS,
     columnMenu = true,
+    files,
+    fixedKeys,
     keySuggestions,
     lines: initial = LINES,
+    multipart = false,
     onAutoFollow,
     onLinesChange,
     secretable = false,
@@ -63,8 +71,11 @@ function Table({
             columns={columns}
             columnMenu={columnMenu}
             environment={undefined}
+            files={files}
+            fixedKeys={fixedKeys}
             keySuggestions={keySuggestions}
             lines={lines}
+            multipart={multipart}
             onAutoFollow={onAutoFollow}
             onColumnsChange={setColumns}
             onLinesChange={(next) => {

@@ -4,7 +4,8 @@ import { CHANNELS, noticePushSchema } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createNoticeOutbox } from '../../src/notice/raise-notice.js';
-import { forgetUnreadable, reportUnreadable } from '../../src/notice/unreadable-files.js';
+import { forgetToldFiles } from '../../src/notice/file-notice.js';
+import { directlyIn, reportUnreadable } from '../../src/notice/unreadable-files.js';
 import {
     closeRepo,
     openRepo,
@@ -96,11 +97,11 @@ describe('reporting files that could not be read', () => {
         });
     });
 
-    /** A read of a folder says which files in it no longer fail: they leave the count. */
+    /** A read says which files it looked at: those of them that no longer fail leave the count. */
     it('stops counting a file that reads again, and tells it if it breaks again', () => {
         const outbox = createNoticeOutbox(window);
         const login = broken('login.yaml', 'Login');
-        const folder = dirname(login.path);
+        const folder = directlyIn(dirname(login.path));
 
         reportUnreadable(outbox, logger, [login], folder);
         reportUnreadable(outbox, logger, [], folder);
@@ -120,8 +121,8 @@ describe('reporting files that could not be read', () => {
         const login = broken('login.yaml', 'Login');
         const elsewhere = join(ROOT, 'workspaces', 'compras', 'environments');
 
-        reportUnreadable(outbox, logger, [login], dirname(login.path));
-        reportUnreadable(outbox, logger, [], elsewhere);
+        reportUnreadable(outbox, logger, [login], directlyIn(dirname(login.path)));
+        reportUnreadable(outbox, logger, [], directlyIn(elsewhere));
         reportUnreadable(outbox, logger, [broken('b.yaml', 'Staging')]);
 
         expect(pushed().at(-1)).toMatchObject({ params: { count: 2 } });
@@ -132,7 +133,7 @@ describe('reporting files that could not be read', () => {
         const login = broken('login.yaml', 'Login');
 
         reportUnreadable(outbox, logger, [login]);
-        forgetUnreadable(outbox);
+        forgetToldFiles(outbox);
         reportUnreadable(outbox, logger, [login]);
 
         expect(window.sent).toHaveLength(2);

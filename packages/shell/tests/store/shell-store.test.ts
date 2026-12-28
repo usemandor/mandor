@@ -26,6 +26,8 @@ const CLASH: ConflictSummary = {
     name: 'guia.md',
     sections: [],
     source: 'merge',
+    place: {},
+    open: 1,
 };
 
 /** A window draws these; a session naming a kind nobody registered comes back without it. */
@@ -68,6 +70,7 @@ describe('the shell store', () => {
             activeGroupId: ROOT_GROUP_ID,
             grid: { kind: 'leaf', id: ROOT_GROUP_ID, tabs: [], activeTab: null },
             maximizedGroupId: null,
+            changesOriginId: null,
             closedTabs: [],
             listingGroupId: null,
             openedTabId: null,
@@ -76,6 +79,7 @@ describe('the shell store', () => {
             resources: {},
             revealing: null,
             sections: {},
+            shownConflict: null,
             tabState: {},
             panels: {
                 sidebarWidth: 260,

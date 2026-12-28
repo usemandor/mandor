@@ -1,6 +1,13 @@
-import { CheckIcon, ErrorIcon, InfoIcon, WarningIcon, type IconComponent } from '@mandor/icons';
+import {
+    CheckIcon,
+    DeleteIcon,
+    ErrorIcon,
+    InfoIcon,
+    WarningIcon,
+    type IconComponent,
+} from '@mandor/icons';
 
-export type ToastTone = 'error' | 'info' | 'success' | 'warning';
+export type ToastTone = 'error' | 'info' | 'removed' | 'success' | 'warning';
 
 export type ToastAction = {
     label: string;
@@ -13,6 +20,8 @@ export type ToastRequest = {
     detail?: string | undefined;
     /** What makes two notices the same one. Without it, the tone and the title do. */
     key?: string | undefined;
+    /** It says where something stands, whole: a newer one takes its place and is not counted. */
+    replaces?: boolean | undefined;
     title: string;
     tone: ToastTone;
 };
@@ -26,6 +35,8 @@ const VISIBLE_LIMIT = 3;
 const TONE_DURATIONS: Record<ToastTone, number> = {
     success: 4000,
     info: 4000,
+    // Its notice carries the way back: it stays long enough to read it and reach for it.
+    removed: 8000,
     warning: 6000,
     // A failure the user has not read yet is not a failure they have been told about.
     error: Number.POSITIVE_INFINITY,
@@ -34,6 +45,7 @@ const TONE_DURATIONS: Record<ToastTone, number> = {
 export const TOAST_ICONS: Record<ToastTone, IconComponent> = {
     error: ErrorIcon,
     info: InfoIcon,
+    removed: DeleteIcon,
     success: CheckIcon,
     warning: WarningIcon,
 };
@@ -57,7 +69,7 @@ export function enqueueToast(
     const present = standing.find((toast) => toast.key === key);
 
     if (present !== undefined) {
-        const count = present.count + 1;
+        const count = request.replaces === true ? 1 : present.count + 1;
 
         return standing.map((toast) =>
             toast === present ? { ...request, count, id, key, open: true } : toast,

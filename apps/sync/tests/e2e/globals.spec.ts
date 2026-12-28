@@ -142,7 +142,7 @@ test('an origin with variables of the workspace migrates and every send stays as
         await page.getByRole('treeitem', { name: 'Pedir' }).click();
 
         // No environment chosen on this machine: Base, born with the variables, is the default.
-        await expect(pickerOf(page)).toContainText('Base (default)');
+        await expect(pickerOf(page)).toHaveText('Base');
         expect((await sentQuery(page)).get('level')).toBe('ws');
 
         await pickerOf(page).click();

@@ -106,7 +106,7 @@ beforeEach(() => {
             remove: () => Promise.resolve(),
             rename: () => Promise.resolve(),
         },
-        newLabel: 'collections:newItem',
+        newLabel: 'requests:newRequest',
     });
 });
 

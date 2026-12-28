@@ -6,7 +6,7 @@ import type { RequestBodySaveRequest } from './request-body-save.js';
 import type { RequestCancelRequest } from './request-cancel.js';
 import type { RequestScriptOutput } from './request-script-output.js';
 import type { RequestSendLog } from './request-send-log.js';
-import type { RequestSendRequest } from './request-send.js';
+import type { RequestSendRequest, SendResult } from './request-send.js';
 
 /**
  * What a window of Sync asks of main to send a request and read what came back. Only Sync
@@ -14,7 +14,7 @@ import type { RequestSendRequest } from './request-send.js';
  */
 export type RequestArea = {
     /** Resolves the request against the environment, sends it and answers the response. */
-    send: (input: RequestSendRequest) => Promise<Result<HttpResponse>>;
+    send: (input: RequestSendRequest) => Promise<SendResult>;
     /** Cuts the send in flight with this id. */
     cancel: (input: RequestCancelRequest) => Promise<Result<Empty>>;
     /** Reads one window of a body that went to disk. */

@@ -47,6 +47,7 @@ describe('errorReasonOf', () => {
         ['ECONNRESET', 'closed'],
         ['ECONNABORTED', 'closed'],
         ['EPIPE', 'closed'],
+        ['ECANCELED', 'closed'],
         ['UND_ERR_SOCKET', 'closed'],
         ['UND_ERR_CLOSED', 'closed'],
         ['UND_ERR_INVALID_ARG', 'invalid'],
@@ -67,7 +68,7 @@ describe('errorReasonOf', () => {
     });
 
     it.each([
-        ['DEPTH_ZERO_SELF_SIGNED_CERT', 'self-signed certificate'],
+        ['CERT_HAS_EXPIRED', 'certificate has expired'],
         ['ERR_TLS_CERT_ALTNAME_INVALID', 'host name mismatch'],
         [undefined, 'unable to verify the first certificate'],
     ])('maps the certificate failure %s to tls', (code, message) => {
@@ -76,12 +77,21 @@ describe('errorReasonOf', () => {
         expect(errorReasonOf(error, 'none')).toBe('tls');
     });
 
-    it.each(['ERR_SSL_WRONG_VERSION_NUMBER', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'])(
-        'names %s a TLS failure',
-        (code) => {
-            expect(errorReasonOf(withCode(code), 'none')).toBe('tls');
-        },
-    );
+    it.each([
+        ['ERR_SSL_WRONG_VERSION_NUMBER', 'tls-plain'],
+        ['ERR_SSL_PACKET_LENGTH_TOO_LONG', 'tls-plain'],
+        ['ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
+        ['ERR_SSL_NO_PROTOCOLS_AVAILABLE', 'tls-versions'],
+        ['ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION', 'tls-mismatch'],
+        ['ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
+        ['ERR_SSL_UNSUPPORTED_PROTOCOL', 'tls-mismatch'],
+        ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'tls-authority'],
+        ['SELF_SIGNED_CERT_IN_CHAIN', 'tls-authority'],
+        ['DEPTH_ZERO_SELF_SIGNED_CERT', 'tls-authority'],
+        ['UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'tls-authority'],
+    ])('names %s as %s', (code, reason) => {
+        expect(errorReasonOf(withCode(code), 'none')).toBe(reason);
+    });
 
     /** The code is the library's text, not ours: a name an object answers to must find nothing. */
     it('names no reason for a code that only an object member answers to', () => {

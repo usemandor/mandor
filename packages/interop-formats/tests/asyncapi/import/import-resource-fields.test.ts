@@ -66,11 +66,14 @@ describe('the fields an imported item carries', () => {
         expect(fields?.['x-interno']).toEqual({ cola: 'primaria' });
     });
 
-    it('writes no direction: what the client sends is what an item says when it says nothing', async () => {
+    it('writes no direction on what the client sends, and incoming on what the server does', async () => {
         const fields = await fieldsOfFixture('pasarela-3.yaml');
 
-        expect(fields).toHaveLength(2);
-        expect(fields.every((field) => !('direction' in field))).toBe(true);
+        expect(fields.map((field) => field['direction'])).toEqual([
+            undefined,
+            undefined,
+            'incoming',
+        ]);
     });
 
     it('reads as text and as binary what the content type of the message says', () => {

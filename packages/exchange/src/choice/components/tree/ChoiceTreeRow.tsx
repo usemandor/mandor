@@ -1,4 +1,5 @@
 import { CircleSlashIcon, Icon } from '@mandor/icons';
+import { IncomingMessageMark } from '@mandor/shell';
 import { Checkbox, cn, MethodMark, RowLabel, RowNote, TreeRow, TreeRowIndent } from '@mandor/ui';
 
 import { LineMark } from '../../../sheet/components/list/LineMark.js';
@@ -100,6 +101,14 @@ function ChoiceGlyph({ dimmed, node }: { dimmed: boolean; node: ChoiceNode }) {
         return (
             <span className={cn('flex w-11 shrink-0 items-center', dimmed && 'opacity-55')}>
                 <MethodMark compact method={node.mark} />
+            </span>
+        );
+    }
+
+    if (node.direction === 'incoming' && node.transport !== undefined) {
+        return (
+            <span className={cn('flex shrink-0 items-center', dimmed && 'opacity-55')}>
+                <IncomingMessageMark transport={node.transport} />
             </span>
         );
     }

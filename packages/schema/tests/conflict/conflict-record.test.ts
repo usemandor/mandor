@@ -21,6 +21,15 @@ describe('conflictRecordSchema', () => {
         expect(conflictRecordSchema.parse(gone)).toEqual(gone);
     });
 
+    it('keeps who made each side, with the date as git writes it', () => {
+        const by = { theirs: { author: 'Ana', at: '2026-10-01T10:40:00+02:00' } };
+
+        expect(conflictRecordSchema.parse({ ...record, by })).toEqual({ ...record, by });
+        expect(conflictRecordSchema.safeParse({ ...record, by: { base: by.theirs } }).success).toBe(
+            false,
+        );
+    });
+
     it.each(['', '/etc/passwd', '../fuera.yaml', 'a/../b.yaml', 'a//b.yaml', 'a\\b.yaml', 'C:/x'])(
         'refuses `%s` as a path',
         (path) => {

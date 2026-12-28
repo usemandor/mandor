@@ -15,13 +15,17 @@ import {
     GraphqlConnectionParamsError,
     graphqlPayloadCode,
     NetworkFileError,
+    PayloadUnreadableError,
     UnsupportedProxyError,
 } from '@mandor/runner';
 import {
     OperationError,
     SocketOpenCancelledError,
+    SocketIoReservedEventError,
     SocketOpenError,
     SocketUrlError,
+    UnsendableValueError,
+    type UnsendablePart,
 } from '@mandor/transport-async';
 
 /** The failures with a code of their own: the interface says why, not just that. */
@@ -57,6 +61,12 @@ const CODE_OF_URL: Record<SocketUrlError['reason'], ErrorCode> = {
     scheme: 'ws-url-scheme',
 };
 
+/** A value of the connection that cannot be written, told by what it was written as. */
+const CODE_OF_PART: Record<UnsendablePart, ErrorCode> = {
+    header: 'ws-header-invalid',
+    subprotocol: 'ws-subprotocol-invalid',
+};
+
 /**
  * What a socket refuses with a code of its own: parameters that are no object stop the open, an
  * address of a scheme the connection type does not take never reaches a socket, a payload that
@@ -67,9 +77,12 @@ const CODE_OF_URL: Record<SocketUrlError['reason'], ErrorCode> = {
 const CODE_OF_CLASS: readonly CodeOf[] = [
     ofClass(SocketOpenCancelledError, () => 'ws-open-cancelled'),
     ofClass(SocketUrlError, ({ reason }) => CODE_OF_URL[reason]),
+    ofClass(PayloadUnreadableError, () => 'ws-payload-unreadable'),
     ofClass(GraphqlConnectionParamsError, () => 'graphql-connection-params-invalid'),
     ofClass(GraphqlPayloadError, graphqlPayloadCode),
     ofClass(OperationError, ({ reason }) => CODE_OF_OPERATION[reason]),
+    ofClass(SocketIoReservedEventError, () => 'ws-event-reserved'),
+    ofClass(UnsendableValueError, ({ part }) => CODE_OF_PART[part]),
 ];
 
 /** The code a failure of one of the classes above is told with, if it is one of them. */
@@ -88,6 +101,15 @@ function openFailureCode(error: SocketOpenError): ErrorCode {
     return closed ?? WS_FAILURE_CODE[error.reason];
 }
 
+/** The classes whose failure names something the code alone cannot: which value, which name. */
+const NAMING = [SocketIoReservedEventError, UnsendableValueError];
+
+function namedBy(error: unknown): string | undefined {
+    return NAMING.some((known) => error instanceof known)
+        ? (error as { answer: string }).answer
+        : undefined;
+}
+
 /** The socket channels give nothing back, so only the refusal ever carries anything. */
 export async function socketAttempt(
     code: ErrorCode,
@@ -102,13 +124,15 @@ export async function socketAttempt(
 
         // A socket that ended before it opened says why: the window words each reason apart.
         if (error instanceof SocketOpenError) {
-            return failure(openFailureCode(error), error.message);
+            return failure(openFailureCode(error), error.message, error.answer);
         }
 
         const coded = codeOfClass(error);
 
         if (coded !== undefined) {
-            return failure(coded, error instanceof Error ? error.message : String(error));
+            const message = error instanceof Error ? error.message : String(error);
+
+            return failure(coded, message, namedBy(error));
         }
 
         return said ? failureOf(error) : failure(code, String(error));

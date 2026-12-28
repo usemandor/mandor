@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { compileSchema } from '../../src/compile-schema/compile-schema.js';
 import { MAX_NESTING } from '../../src/json-nesting/json-nesting.js';
 import { validateValue } from '../../src/validate-value/validate-value.js';
 import { issuesOf } from '../support/issues-of.js';
@@ -56,7 +57,7 @@ describe('validateValue', () => {
     });
 
     it('checks nothing with a box this package did not make', () => {
-        expect(validateValue({ source: '{}' }, 1)).toEqual([]);
+        expect(validateValue({ source: '{}' }, 1)).toBeNull();
     });
 
     it('says once what draft 4 reads twice', () => {
@@ -109,8 +110,33 @@ describe('validateValue of a value nested past what a document is read at', () =
         expect(issuesOf(RECURSIVE, buried(MAX_NESTING))).toHaveLength(1);
     });
 
-    it('says nothing of one that passes it, however far, instead of overflowing', () => {
-        expect(issuesOf(RECURSIVE, buried(MAX_NESTING + 1))).toEqual([]);
-        expect(issuesOf(RECURSIVE, buried(20_000))).toEqual([]);
+    it('says one that passes it, however far, was not checked, instead of overflowing', () => {
+        expect(checked(JSON.stringify(RECURSIVE), buried(MAX_NESTING + 1))).toBeNull();
+        expect(checked(JSON.stringify(RECURSIVE), buried(20_000))).toBeNull();
+    });
+});
+
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const NEVER_ENDS = JSON.stringify({
+    $ref: 'https://example.com/dir/a',
+    $defs: {
+        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+    },
+});
+
+function checked(schema: string, value: unknown) {
+    const compiled = compileSchema(schema);
+
+    if (!compiled.ok) {
+        throw new Error('the schema of this test has to compile');
+    }
+
+    return validateValue(compiled.schema, value);
+}
+
+describe('validateValue when the checker fails on a value', () => {
+    it('says it was not checked, and does not throw', () => {
+        expect(checked(NEVER_ENDS, {})).toBeNull();
     });
 });

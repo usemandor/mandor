@@ -29,7 +29,11 @@ function Wrapper({ children }: { children: ReactNode }) {
 function open(variables: Variable[]): void {
     const environment = createEnvironment({ id: 'local', name: 'Local', variables });
 
-    envStore.setState({ environments: [environment], readWorkspaceId: 'payments' });
+    envStore.setState({
+        environments: [environment],
+        onDisk: [environment],
+        readWorkspaceId: 'payments',
+    });
     vi.spyOn(bridge.environment, 'list').mockResolvedValue(success([environment]));
     vi.spyOn(bridge.environment, 'update').mockResolvedValue(success(environment));
     render(

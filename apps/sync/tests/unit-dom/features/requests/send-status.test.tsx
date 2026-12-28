@@ -68,7 +68,9 @@ describe('the line over a response that has not come', () => {
             wrapper: AppProviders,
         });
 
-        expect(screen.getByText('The server did not answer in time.')).toBeVisible();
+        expect(
+            screen.getByText('The request ran out of time before the whole answer came.'),
+        ).toBeVisible();
         expect(screen.getByRole('button', { name: 'View in history' })).toBeVisible();
     });
 });
@@ -168,6 +170,15 @@ describe('the marks of what the scripts changed on the way out', () => {
         ).toBeNull();
         expect(
             screen.getByText('Redirect stopped: it carried a secret to another site'),
+        ).toBeVisible();
+    });
+
+    it('says a redirect was not followed, and where it led', () => {
+        told({ redirectNotFollowed: 'miapp://cb?code=1' });
+        render(<SendStatus entry={DONE} />, { wrapper: AppProviders });
+
+        expect(
+            screen.getByText('Redirect to miapp://cb?code=1 not followed: it is not HTTP'),
         ).toBeVisible();
     });
 

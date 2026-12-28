@@ -17,6 +17,12 @@ describe('clampOutput', () => {
         expect(clampOutput(OUTPUT, 'onBeforeRequest')).toEqual(OUTPUT);
     });
 
+    it('carries what the script made of a secret, for main to hide', () => {
+        const out = clampOutput({ ...OUTPUT, derived: ['abc'] }, 'onBeforeRequest');
+
+        expect(out.derived).toEqual(['abc']);
+    });
+
     it('cuts a line over the limit of the spec, in bytes, with text on the edge', () => {
         const edge = 'é'.repeat(SCRIPT_LIMITS.lineBytes / 2);
         const out = clampOutput(

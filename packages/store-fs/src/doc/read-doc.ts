@@ -1,5 +1,5 @@
 import { readFileText } from '../disk/read-file-text.js';
-import { docFile } from './doc-path.js';
+import { docFile, docFileAt } from './doc-path.js';
 
 /**
  * The text of one doc, exactly as it sits on disk. Markdown is not a document Mandor parses:
@@ -10,4 +10,9 @@ import { docFile } from './doc-path.js';
  */
 export async function readDoc(root: string, workspaceId: string, name: string): Promise<string> {
     return readFileText(docFile(root, workspaceId, name));
+}
+
+/** The text of the doc at a path of the tree: whoever holds the tree reads without looking for it. */
+export async function readDocAt(root: string, workspaceId: string, path: string): Promise<string> {
+    return readFileText(docFileAt(root, workspaceId, path));
 }

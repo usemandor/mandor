@@ -44,11 +44,26 @@ const EXPLODE_ELSEWHERE = [
 ].map((rows) => `${rows}.explode`);
 
 /**
+ * A pair written with no `=` is a mark of a query row, and of nothing else a row is in: the sample
+ * holds it in every query and in the params of a connection.
+ */
+const BARE_ELSEWHERE = [
+    ...ROWS.flatMap((rows) => [`request.${rows}`, `request.examples[].request.${rows}`]),
+    ...['graphql', 'graphql.examples[].request'].flatMap((holder) => [
+        `${holder}.headers[]`,
+        `${holder}.pathParams[]`,
+    ]),
+    'bundle.collections[].headers[]',
+    'bundle.connections[].headers[]',
+].map((rows) => `${rows}.bare`);
+
+/**
  * What no sample can hold, and why. A path starts at the name of its schema: `bundle` is what a
  * workspace leaves as, the others the body of an item of that kind.
  */
 const EXEMPT_EVERYWHERE = [
     ...EXPLODE_ELSEWHERE,
+    ...BARE_ELSEWHERE,
     // The app a bundle names is the one it was made in: a sample is of one app.
     'bundle.app',
     // The variables a workspace had of its own before environments: read and moved, never written.
@@ -82,6 +97,8 @@ const SAMPLES: readonly AppSample[] = [
             // other kind's field is no state an item can be in.
             'request.examples[].request.graphql',
             'graphql.examples[].request.body',
+            // The empty `file` of a binary body says that none is written: it is no data.
+            'request.body<type=binary>.file<string>',
         ],
     },
     {

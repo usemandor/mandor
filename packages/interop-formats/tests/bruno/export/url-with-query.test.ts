@@ -14,9 +14,18 @@ describe('urlWithQuery', () => {
         expect(
             written('wss://x.test/chat', [
                 { key: 'off', value: '1', enabled: false },
-                { key: '', value: 'x', enabled: true },
+                { key: '', value: '', enabled: true },
             ]),
         ).toBe('wss://x.test/chat');
+    });
+
+    it('writes a value with no name and a name with no `=` as they are sent', () => {
+        expect(
+            written('wss://x.test/chat', [
+                { key: 'wsdl', value: '', enabled: true, bare: true },
+                { key: '', value: 'c', enabled: true },
+            ]),
+        ).toBe('wss://x.test/chat?wsdl&=c');
     });
 
     it('appends the rows that are sent after a question mark', () => {

@@ -60,7 +60,11 @@ describe('websocketResourceOf', () => {
         ['what would end the segment', 'a/b?c#d', 'a%2Fb%3Fc%23d'],
         ['an escape, which is encoded again', 'a%20b', 'a%2520b'],
         ['a space', 'a b', 'a%20b'],
-        ['around a reference and a tag, kept', 'x/{{ _.y }}/{% uuid %}', 'x%2F{{y}}%2F{% uuid %}'],
+        [
+            'around a reference and a tag, kept',
+            'x/{{ _.y }}/{% cookie %}',
+            'x%2F{{y}}%2F{% cookie %}',
+        ],
         ['half a character, which no url holds', 'a\uD800', 'a%EF%BF%BD'],
     ])('encodes a path value as Insomnia sends it: %s', (_case, value, sent) => {
         expect(dialed('ws://h.test/:id', [rowOf('id', value)])).toBe(`ws://h.test/${sent}`);
@@ -110,14 +114,14 @@ describe('websocketResourceOf', () => {
 
     it('says a template of Insomnia it cannot run, since it would stay as text', () => {
         const resource = websocketResourceOf(
-            websocketNode({ url: 'ws://localhost/{% uuid %}' }),
+            websocketNode({ url: 'ws://localhost/{% cookie %}' }),
             'workspace:wrk_1',
             'chat',
         );
 
         expect(resource.degradations).toEqual(
             expect.arrayContaining([
-                degradation('templateUnsupported', { template: '{% uuid %}' }),
+                degradation('templateUnsupported', { template: '{% cookie %}' }),
             ]),
         );
     });

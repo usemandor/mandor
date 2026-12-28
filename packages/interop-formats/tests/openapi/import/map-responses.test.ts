@@ -31,6 +31,19 @@ describe('the responses an operation shows', () => {
         expect(described('Lo que hay')[0]).toHaveProperty('responseDescription', 'Lo que hay');
     });
 
+    it('keeps one for each type it offers, shown or made up', () => {
+        const content = {
+            'application/json': { example: { id: 1 } },
+            'text/csv': { schema: { type: 'string' } },
+        };
+        const responses = responsesOf({ responses: { '200': { content } } }, NO_DOCUMENT);
+
+        expect(responses.map(({ name, contentType }) => [name, contentType])).toEqual([
+            ['200', 'application/json'],
+            ['200', 'text/csv'],
+        ]);
+    });
+
     it('keeps one per named example, under the name the document gave it', () => {
         const responses = responsesOf(
             {
@@ -95,7 +108,10 @@ describe('the responses an operation shows', () => {
             NO_DOCUMENT,
         );
 
-        expect(responses.map(({ name, status }) => [name, status])).toEqual([['default', '']]);
+        expect(responses.map(({ name, status }) => [name, status])).toEqual([
+            ['default', ''],
+            ['default', ''],
+        ]);
     });
 
     it('is empty when the operation shows none', () => {
@@ -177,5 +193,24 @@ describe('the schema each example answers to', () => {
                 NO_DOCUMENT,
             ),
         ).toEqual([{ name: '200', status: '200', contentType: 'a/b', body: 'x' }]);
+    });
+});
+
+describe('an XML response whose example is data', () => {
+    const answered = (media: Record<string, unknown>): string | undefined =>
+        responsesOf(
+            { responses: { '200': { content: { 'application/xml': media } } } },
+            NO_DOCUMENT,
+        )[0]?.body;
+
+    it('is written as XML where a schema says how', () => {
+        const schema = { type: 'object', properties: { id: { type: 'integer' } } };
+
+        expect(answered({ schema, example: { id: 7 } })).toContain('<id>7</id>');
+    });
+
+    /** Nothing says how to name the elements: the data stays as the document gave it. */
+    it('stays as the data it is where no schema says how', () => {
+        expect(answered({ example: { id: 7 } })).toBe('{\n  "id": 7\n}');
     });
 });

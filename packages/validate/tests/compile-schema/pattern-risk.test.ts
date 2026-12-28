@@ -16,7 +16,13 @@ describe('the patterns a schema keeps but no check reads', () => {
         ['a negative lookahead', '^(?!admin).+$'],
         ['a backreference', '^(a+)\\1$'],
         ['a named backreference', '^(?<q>[\'"]).*\\k<q>$'],
-        ['a property escape, read only with u', '^\\p{L}+$'],
+        ['a u pattern that may start anywhere', '\\p{L}+$'],
+        ['a u pattern with a branch that may start anywhere', '^\\p{L}$|\\p{N}+$'],
+        ['a u pattern with two endless repetitions', '^\\p{L}+\\p{N}*$'],
+        ['a u pattern with an endless repetition of a repetition', '^(?:\\p{L}+ ?)+$'],
+        ['a u pattern with two wide repetitions', '^\\p{L}{1,200}\\p{L}{1,200}$'],
+        ['a u pattern with a chain of optional pieces', `^${'\\p{L}?'.repeat(9)}$`],
+        ['a u pattern that redoes long work at each place', '^\\p{L}+a{600}b{600}$'],
         ['a quantified group of quantifiers the linear engine cannot repeat', '^(a{1,100})+$'],
         ['a quantified alternation the linear engine cannot repeat', '^(a|aa){1,40}$'],
         ['a group that repeats inside an optional one, repeated', '^((a+)?b){1,40}$'],
@@ -25,6 +31,12 @@ describe('the patterns a schema keeps but no check reads', () => {
     });
 
     it.each([
+        ['a u pattern anchored with one endless repetition', '^\\p{L}+$'],
+        ['a name with accents', "^\\p{L}[\\p{L} .'-]{0,99}$"],
+        ['a u pattern with an optional piece before its repetition', '^\\p{Lu}?\\p{Ll}+$'],
+        ['a u pattern with a few branches around its repetition', '^(?:a|b)\\p{L}+(?:c|d)?$'],
+        ['a u pattern with one wide repetition', '^\\p{L}{1,255}$'],
+        ['a u pattern whose group is repeated and holds no choice', '^(?:\\p{L}\\p{N})+$'],
         ['a nested quantifier the linear engine takes over', '^(a+)+$'],
         ['a long repetition of one thing', '^.{1,255}$'],
         ['a lookbehind', '(?<=@)[a-z]+'],
@@ -57,6 +69,7 @@ describe('the regex property names are read with', () => {
     it('reads without u a pattern that does not need it', () => {
         expect(nameRegex('^(a+)+$')?.flags).toBe('');
         expect(nameRegex('^\\p{L}+$')?.flags).toBe('u');
+        expect(nameRegex('\\p{L}+')?.flags).toBe('u');
     });
 
     it('gives none for a text that is no regex, or for a pattern the checker leaves out', () => {

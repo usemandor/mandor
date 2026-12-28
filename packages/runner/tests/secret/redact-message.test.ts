@@ -200,3 +200,32 @@ describe('a session that holds many secrets', () => {
         expect(answerRedactor()('learnt-later')).toBe(REDACTED);
     });
 });
+
+/** A binary frame is recorded as base64, where no spelling of a value lines up. */
+describe('the hiding inside recorded bytes', () => {
+    const base64 = (text: string): string => Buffer.from(text).toString('base64');
+
+    it('reads the bytes of a binary record and hides the value inside them', () => {
+        const record = { binary: true, data: base64('x=tok_abcdefgh;'), size: 15 };
+
+        expect(redactMessage({ records: [record] })).toEqual({
+            records: [{ binary: true, data: base64(`x=${REDACTED};`), size: 15 }],
+        });
+    });
+
+    it('keeps the bytes of a record that holds no value beside a text that does', () => {
+        const data = Buffer.from([0xff, 0xfe, 0x00]).toString('base64');
+        const message = { text: 'tok_abcdefgh', record: { binary: true, data } };
+
+        expect(redactMessage(message)).toEqual({
+            text: REDACTED,
+            record: { binary: true, data },
+        });
+    });
+
+    it('leaves a binary record that holds no value as it came', () => {
+        const record = { binary: true, data: base64('plain bytes') };
+
+        expect(redactMessage(record)).toBe(record);
+    });
+});

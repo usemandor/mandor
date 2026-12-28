@@ -122,14 +122,20 @@ describe('importResourcesOf the request', () => {
         });
     });
 
-    it('turns a multipart body into a form and says the file to copy', () => {
+    it('turns a multipart body into a form with no file and says which one to choose', () => {
         const upload = at('example-app/cdn-example-test/post-upload');
 
         expect(upload.fields['body']).toEqual({
             type: 'form',
             fields: [
                 { key: 'title', value: 'Logo', enabled: true, kind: 'text' },
-                { key: 'file', value: 'logo.png', enabled: true, kind: 'file' },
+                {
+                    key: 'file',
+                    value: '',
+                    enabled: true,
+                    kind: 'file',
+                    contentType: 'image/png',
+                },
             ],
         });
         expect(upload.degradations).toContainEqual(

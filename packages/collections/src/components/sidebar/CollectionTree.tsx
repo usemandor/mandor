@@ -8,6 +8,7 @@ import { collectionStore } from '../../collection-store.js';
 import { useCollectionDuplicateKey } from '../../hooks/useCollectionDuplicateKey.js';
 import { useCollectionRenameKey } from '../../hooks/useCollectionRenameKey.js';
 import { useCollectionSteps } from '../../hooks/useCollectionSteps.js';
+import { useDrawnCollections } from '../../hooks/useDrawnCollections.js';
 import { useFollowedLine } from '../../hooks/useFollowedLine.js';
 import { useRevealedLine } from '../../hooks/useRevealedLine.js';
 import { activateCollectionRow } from '../../lib/activate-collection-row.js';
@@ -38,7 +39,7 @@ type CollectionTreeProps = { workspaceId: string };
 export function CollectionTree({ workspaceId }: CollectionTreeProps) {
     const messages = useMessages('collections');
     const around = useRef<HTMLDivElement>(null);
-    const nodes = useStore(collectionStore, (state) => state.nodes);
+    const nodes = useDrawnCollections();
     const folded = useStore(
         collectionStore,
         (state) => state.folded[workspaceId] ?? NOTHING_FOLDED,

@@ -1,6 +1,6 @@
 import type { RepoChange } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
-import { type DiskChange, inTurn, isWriteTemporary, readTextOrNull } from '@mandor/store-fs';
+import { type DiskChange, distrustListed, inRepoTurn } from '@mandor/store-fs';
 import { join } from 'node:path';
 
 import {
@@ -11,9 +11,9 @@ import {
 } from './commit-scheduler.js';
 import { announceIfClashed } from './conflict-events.js';
 import { entitiesOfPaths } from './entities-of-paths.js';
-import { diskHolds, notedOnDisk } from './known-texts.js';
-import { isChangedSinceLanded, isLanded } from './landed-folders.js';
+import { foreignPaths } from './foreign-paths.js';
 import { committable, type SecretsHome, takeOutSecretValues } from './outside-secrets.js';
+import { rememberDisk } from './remember-disk.js';
 
 /** The paths a batch of the watcher talks about: both ends of a move. */
 function pathsOf(change: DiskChange): string[] {
@@ -22,25 +22,6 @@ function pathsOf(change: DiskChange): string[] {
     }
 
     return [change.path];
-}
-
-/**
- * Whether the disk holds something main has not noted. A path nobody has read and that
- * is not there stays quiet — nothing can have been missed — unless an import brought it, and a
- * path that cannot be read as text (a folder) is left out: its files report themselves.
- */
-export async function isForeign(root: string, path: string): Promise<boolean> {
-    if (isWriteTemporary(path)) {
-        return false;
-    }
-
-    if (notedOnDisk(root, path) === undefined && isLanded(root, path)) {
-        return isChangedSinceLanded(root, path);
-    }
-
-    const text = await readTextOrNull(join(root, path)).catch(() => undefined);
-
-    return text !== undefined && !diskHolds(root, path, text);
 }
 
 /**
@@ -109,6 +90,9 @@ export async function takeForeign(
         await announceIfClashed(root, path);
     }
 
+    // Noted as they are now: what happens to them next is told from this, and only once.
+    await rememberDisk(root, [...foreign]);
+
     if (owed.length > 0) {
         scheduleCommit(outsideCommit(root, owed, home));
     }
@@ -132,14 +116,13 @@ export function followOutsideChanges(
     push: (entities: ChangedEntity[]) => void,
     home: SecretsHome,
 ): Promise<void> {
-    return inTurn(root, async () => {
-        const foreign: string[] = [];
+    const named = changes.flatMap(pathsOf);
 
-        for (const path of changes.flatMap(pathsOf)) {
-            if (await isForeign(root, path)) {
-                foreign.push(path);
-            }
-        }
+    // Before anything waits: the window may ask for its tree at any moment.
+    distrustListed(named.map((path) => join(root, path)));
+
+    return inRepoTurn(root, async () => {
+        const foreign = await foreignPaths(root, named);
 
         await takeForeign(root, foreign, push, home);
     });

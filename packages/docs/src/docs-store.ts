@@ -1,34 +1,33 @@
-import type { ErrorCode, ListedDoc } from '@mandor/ipc';
-import { scopeToOrigin } from '@mandor/shell';
+import type { ErrorCode } from '@mandor/ipc';
+import { scopeToOrigin, type PendingOf } from '@mandor/shell';
+import type { DocNode } from '@mandor/schema';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import type { DocViewState } from './doc-view-state.js';
-import { initialDocsSlice, type DocsSlice } from './docs.slice.js';
-import { sideOfText, viewsWith, viewsWithout } from './lib/doc-views.js';
+import { initialDocsSlice, type DocChange, type DocsSlice } from './docs.slice.js';
+import { drawnDocs } from './lib/drawn-docs.js';
 
 type DocsActions = {
     beginRead: (resource: string) => boolean;
     endRead: (resource: string) => void;
     /** Lets go of the text of a file once its last tab is gone; the next tab reads it again. */
     forgetText: (resource: string) => void;
-    /** Lets go of how one tab was showing its doc, once the tab is gone. */
-    releaseView: (tabId: string) => void;
     reset: () => void;
     /** Asks the page of a doc to go to a section of it; none lets go of what was asked. */
     seekSection: (resource: string, section: string | null) => void;
-    setDeleting: (name: string | null) => void;
-    setDocs: (docs: ListedDoc[]) => void;
+    setDeleting: (paths: readonly string[] | null) => void;
+    setSelected: (paths: readonly string[]) => void;
+    /** Opens or closes a folder of a workspace. */
+    fold: (workspaceId: string, path: string, folded: boolean) => void;
+    setTree: (nodes: DocNode[]) => void;
+    /** Keeps what waits for main and draws the tree with it. */
+    setPending: (pending: readonly PendingOf<DocChange>[]) => void;
     /** The workspace changed: the list of the last one is not the list of this one. */
     forgetDocs: () => void;
-    setError: (error: ErrorCode | null) => void;
-    setRenaming: (name: string | null) => void;
-    /** Opens the name field of a doc made a moment ago, the one field Escape can take back. */
-    nameJustMade: (name: string) => void;
-    /** Writes down which side a tab opened on, from the text it first saw. Once, per tab. */
-    settleSide: (tabId: string, text: string) => void;
+    setError: (error: ErrorCode | null, detail?: string) => void;
+    setRenaming: (path: string | null) => void;
+    /** Opens the name field of a line made a moment ago, the one field Escape can take back. */
+    nameJustMade: (path: string) => void;
     setText: (resource: string, text: string) => void;
-    /** Changes part of how one tab is showing its doc, leaving the rest of it where it was. */
-    setView: (tabId: string, patch: Partial<DocViewState>) => void;
 };
 
 type DocsStore = DocsActions & DocsSlice;
@@ -63,50 +62,53 @@ function actionsFor(set: DocsStoreApi['setState'], get: () => DocsStore): DocsAc
                 ),
             }));
         },
-        releaseView: (tabId) => {
-            set((state) => ({ views: viewsWithout(state.views, tabId) }));
-        },
         reset: () => {
             set({ ...initialDocsSlice(), ...actions }, true);
         },
         seekSection: (resource, section) => {
             set({ sought: section === null ? null : { resource, section } });
         },
-        setDeleting: (name) => {
-            set({ deleting: name });
+        setDeleting: (paths) => {
+            set({ deleting: paths });
         },
-        setDocs: (docs) => {
-            set({ docs: [...docs], listed: true });
+        setSelected: (paths) => {
+            set({ selected: paths });
+        },
+        fold: (workspaceId, path, folded) => {
+            set((state) => {
+                const rest = (state.folded[workspaceId] ?? []).filter((each) => each !== path);
+                const next = folded ? [...rest, path] : rest;
+
+                return { folded: { ...state.folded, [workspaceId]: next } };
+            });
+        },
+        setTree: (onDisk) => {
+            set((state) => ({ onDisk, ...drawnDocs(onDisk, state.pending), listed: true }));
+        },
+        setPending: (pending) => {
+            set((state) => ({ pending, ...drawnDocs(state.onDisk, pending) }));
         },
         forgetDocs: () => {
-            set({ docs: [], listed: false });
+            set((state) => ({
+                onDisk: [],
+                ...drawnDocs([], state.pending),
+                selected: [],
+                listed: false,
+                justMade: false,
+                renaming: null,
+            }));
         },
-        setError: (error) => {
-            set({ error });
+        setError: (error, detail) => {
+            set({ error, errorDetail: detail });
         },
-        setRenaming: (name) => {
-            set({ justMade: false, renaming: name });
+        setRenaming: (path) => {
+            set({ justMade: false, renaming: path });
         },
-        nameJustMade: (name) => {
-            set({ justMade: true, renaming: name });
+        nameJustMade: (path) => {
+            set({ justMade: true, renaming: path });
         },
         setText: (resource, text) => {
             set((state) => ({ texts: { ...state.texts, [resource]: text } }));
-        },
-        /**
-         * The side is read off the text the first time the tab sees it and never again. A doc
-         * that arrived empty is one being written in, and the first letter typed into it must
-         * not turn the tab into the page under the hands of whoever typed it.
-         */
-        settleSide: (tabId, text) => {
-            if ((get().views[tabId]?.mode ?? null) !== null) {
-                return;
-            }
-
-            set((state) => ({ views: viewsWith(state.views, tabId, { mode: sideOfText(text) }) }));
-        },
-        setView: (tabId, patch) => {
-            set((state) => ({ views: viewsWith(state.views, tabId, patch) }));
         },
     };
 

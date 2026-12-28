@@ -1,4 +1,4 @@
-import { bridge, createPendingWrites } from '@mandor/shell';
+import { bridge, createPendingWrites, onceOnDisk } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
 import { folderKey, keepFolderDescription } from './folder-description.js';
@@ -46,18 +46,20 @@ async function writeNow(
     key: string,
     { workspaceId, path, description }: DescriptionWrite,
 ): Promise<void> {
-    const result = await bridge.collections.writeSettings({
-        workspaceId,
-        path,
-        patch: { description },
-    });
+    const result = await onceOnDisk(workspaceId, path, (now) =>
+        bridge.collections.writeSettings({ workspaceId, path: now, patch: { description } }),
+    );
 
-    if (!result.ok) {
-        REFUSED.add(key);
-        docsStore.getState().setError(result.error.code);
+    if (result?.ok) {
+        REFUSED.delete(key);
 
         return;
     }
 
-    REFUSED.delete(key);
+    REFUSED.add(key);
+
+    // With no answer the folder never got there, and whoever lost it already said so.
+    if (result !== null) {
+        docsStore.getState().setError(result.error.code);
+    }
 }

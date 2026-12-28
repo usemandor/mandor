@@ -3,8 +3,10 @@ import { addAbortSignal } from 'node:stream';
 import { text } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
+// eslint-disable-next-line no-restricted-imports -- plain Node starts a worker after it, Electron's main does not
+import { setFlagsFromString } from 'node:v8';
 
-import { newScriptSlots, redactedText, startScriptWorker } from '@mandor/runner';
+import { newScriptSlots, redactedText, REGEX_FLAGS, startScriptWorker } from '@mandor/runner';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 
 import manifest from '../package.json' with { type: 'json' };
@@ -91,6 +93,9 @@ async function main(): Promise<void> {
 
     // Asked for before anything runs: it remembers the file as it was when the program started.
     const updated = programWatch(fileURLToPath(import.meta.url));
+
+    // Before any schema is read: a regex compiled earlier would not have the linear engine.
+    setFlagsFromString(REGEX_FLAGS);
 
     function interrupt(): void {
         if (controller.signal.aborted) {

@@ -1,3 +1,4 @@
+import type { FileChoices } from '@mandor/env';
 import { MessagesProvider } from '@mandor/i18n';
 import { TooltipProvider } from '@mandor/ui';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -12,13 +13,25 @@ afterEach(() => {
     requestsStore.getState().reset();
 });
 
-function tree(body: RequestBody, onChange: (body: RequestBody) => void): React.ReactElement {
+const NO_FILES: FileChoices = {
+    absent: new Set(),
+    chosen: new Map(),
+    forget: () => undefined,
+    pick: () => Promise.resolve([]),
+};
+
+function tree(
+    body: RequestBody,
+    onChange: (body: RequestBody) => void,
+    files: FileChoices = NO_FILES,
+): React.ReactElement {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
             <TooltipProvider>
                 <RequestBodyEditor
                     body={body}
                     environment={undefined}
+                    files={files}
                     modelKey="r1"
                     onChange={onChange}
                     onVariablesChange={() => undefined}
@@ -93,31 +106,35 @@ describe('the editor of the body: the RequestBodyChoices, then the RequestBodyVi
         expect(screen.getAllByRole('textbox', { name: 'Key' })[0]).toHaveTextContent('user');
     });
 
-    it('a binary body names a file of the workspace, and refuses one that climbs out', () => {
+    it('a binary body shows the name of its file, never where it is', () => {
+        draw({ file: 'files/0a1b/a.png', type: 'binary' });
+
+        expect(screen.getByRole('button', { name: 'a.png' })).toBeVisible();
+        expect(document.body).not.toHaveTextContent('files/');
+        expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('a binary body names the file chosen on this computer by its field, one alone', async () => {
+        const onChange = vi.fn();
+        const local = { id: 'f1' };
+        const pick = vi.fn(() => Promise.resolve([local]));
+
+        render(tree({ file: '', type: 'binary' }, onChange, { ...NO_FILES, pick }));
+        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
+
+        await waitFor(() => {
+            expect(onChange).toHaveBeenCalledWith({ file: '', local, type: 'binary' });
+        });
+        expect(pick).toHaveBeenCalledWith(false, undefined);
+    });
+
+    it('a binary body lets go of its file', () => {
         const onChange = vi.fn();
 
         draw({ file: 'files/a.png', type: 'binary' }, onChange);
+        fireEvent.click(screen.getByRole('button', { name: 'Remove the file' }));
 
-        const field = screen.getByRole('textbox', { name: 'File' });
-
-        expect(field).toHaveTextContent('files/a.png');
-
-        fireEvent.input(field, { target: { textContent: '../etc/passwd' } });
-
-        expect(onChange).not.toHaveBeenCalledWith({ file: '../etc/passwd', type: 'binary' });
-        expect(screen.getByText(/stays inside the workspace/)).toBeVisible();
-    });
-
-    it('a path half typed gives way to the one another view wrote on disk', () => {
-        const onChange = vi.fn();
-        const { rerender } = render(tree({ file: 'files/a.png', type: 'binary' }, onChange));
-
-        fireEvent.input(screen.getByRole('textbox', { name: 'File' }), {
-            target: { textContent: '../a' },
-        });
-        rerender(tree({ file: 'files/b.png', type: 'binary' }, onChange));
-
-        expect(screen.getByRole('textbox', { name: 'File' })).toHaveTextContent('files/b.png');
+        expect(onChange).toHaveBeenCalledWith({ file: '', type: 'binary' });
     });
 });
 

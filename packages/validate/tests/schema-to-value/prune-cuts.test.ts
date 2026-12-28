@@ -50,9 +50,26 @@ describe('what is taken out where a recursion was cut (prune-cuts)', () => {
         expect(withoutCuts(drawn, () => ['/id/name'])).toEqual(drawn);
     });
 
+    it('takes the fillers of a required level out where the schema refers to itself', () => {
+        const drawn = { next: { id: '', n: 0, of: {}, list: [] }, kept: 1 };
+        const refusals = refusing('/next/id');
+
+        expect(withoutCuts(drawn, refusals, true)).not.toHaveProperty('next.id');
+        expect(withoutCuts(drawn, refusals)).toEqual(drawn);
+    });
+
     it('leaves alone a refusal that is no cut', () => {
         const drawn = { id: 'a' };
 
         expect(withoutCuts(drawn, refusing('/id'))).toEqual(drawn);
+    });
+});
+
+describe('what a recursion that was cut leaves in place (prune-cuts)', () => {
+    it('takes a refused filler out, and keeps a refused value that is none', () => {
+        const drawn = { next: null, of: {}, list: [], depth: 5 };
+        const refusals = refusing('/next', '/of', '/list', '/depth');
+
+        expect(withoutCuts(drawn, refusals, true)).toEqual({ depth: 5 });
     });
 });

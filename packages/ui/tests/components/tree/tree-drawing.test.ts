@@ -1,17 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { lineScopeOf, type TreeDrawing } from '../../../src/components/tree/tree-drawing.js';
+import { placesOf, type TreeLine } from '../../../src/components/tree/tree-line.js';
 
 function drawing(): TreeDrawing {
+    const lines: TreeLine[] = [
+        { id: 'a', level: 1, expanded: true },
+        { id: 'b', level: 2 },
+    ];
+
     return {
         chevrons: true,
         flat: false,
         commands: { keyDown: vi.fn(), press: vi.fn(), toggle: vi.fn() },
         focus: { claim: vi.fn(), claimed: vi.fn(), id: 'b', pending: true, take: vi.fn() },
-        lines: [
-            { id: 'a', level: 1, expanded: true },
-            { id: 'b', level: 2 },
-        ],
+        lines,
+        places: placesOf(lines),
         selected: new Set(['a']),
         tabStop: 1,
     };
@@ -26,7 +30,9 @@ describe('the scope a line of the tree reads', () => {
             claimsFocus: false,
             expanded: true,
             level: 1,
+            position: 1,
             selected: true,
+            setSize: 1,
             tabStop: false,
         });
         expect(lineScopeOf(drawn, 1)).toMatchObject({

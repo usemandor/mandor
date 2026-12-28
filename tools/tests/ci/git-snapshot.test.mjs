@@ -10,7 +10,9 @@ import { restoreGitSnapshot } from '../../ci/restore-git-snapshot.mjs';
 const roots = [];
 
 afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(
+        roots.splice(0).map((root) => rm(root, { recursive: true, maxRetries: 10, force: true })),
+    );
 });
 
 function git(cwd, args) {

@@ -32,18 +32,24 @@ function contractOf({ required, schema }: RequestLine): Pick<RequestLine, 'requi
  * back from outside the table needs, and else from the row found by the identity it was drawn
  * under; the id travels with the row through a drag. What a line says is nothing, like a type
  * cleared in the table or a contract left behind by a rename, leaves it.
+ *
+ * A name with no value and no `=` stays so until a value is written. `bareWhenNew` is for a table
+ * of the query: a row it makes with no value goes out as its name alone.
  */
 export function requestLinesOf(
     lines: readonly KeyValueLine[],
     previous: readonly RequestLine[],
+    { bareWhenNew = false }: { bareWhenNew?: boolean | undefined } = {},
 ): RequestLine[] {
     return lines.map((line) => {
         const before = previous[Number(line.id)];
+        const bare = line.value === '' && (before === undefined ? bareWhenNew : before.bare);
 
         return {
             ...plainOf(before),
             ...carriedOf(line, before),
             ...(line.description === undefined ? {} : { description: line.description }),
+            ...(bare === true ? { bare } : {}),
             enabled: !line.disabled,
             key: line.name,
             value: line.value,
@@ -71,6 +77,7 @@ function carriedOf(
 function plainOf(line: RequestLine | undefined): Partial<RequestLine> {
     const rest: Partial<RequestLine> = { ...line };
 
+    delete rest.bare;
     delete rest.meta;
     delete rest.required;
     delete rest.schema;

@@ -55,6 +55,10 @@ export function KeyValueDragHandle({ line }: KeyValueDragHandleProps): ReactNode
         table.setDragId(undefined);
     };
 
+    if (table.fixedKeys) {
+        return <TableLeadCell />;
+    }
+
     return (
         <TableLeadCell>
             <IconButton

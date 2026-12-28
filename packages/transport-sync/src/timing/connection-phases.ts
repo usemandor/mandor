@@ -16,4 +16,6 @@ export type ConnectionPhases = {
     alpnProtocol: string | null;
     /** Both ends of the socket that connected, and its handshake; null until one does. */
     network: SyncNetwork | null;
+    /** The headers as the server wrote them, when its head was mended for the parser to read it. */
+    receivedHeaders?: Buffer[] | undefined;
 };

@@ -41,6 +41,24 @@ describe('the query a server receives', () => {
         expect(target()).toBe(`/x?q=${sent}`);
     });
 
+    it.each([true, false])(
+        'sends a name with no equals sign, an empty value and a value with no name, encode %s',
+        async (encodeUrl) => {
+            await fixture.send({
+                url: '{{baseUrl}}/x',
+                query: [
+                    { key: 'wsdl', value: '', bare: true, enabled: true },
+                    { key: 'a', value: '', enabled: true },
+                    { key: '', value: 'c', enabled: true },
+                    { key: '', value: '', enabled: true },
+                ],
+                settings: { encodeUrl },
+            });
+
+            expect(target()).toBe('/x?wsdl&a=&=c');
+        },
+    );
+
     /** A credential is a value, not a piece of a url someone wrote: it arrives as it is. */
     it('sends an api key of the query literally', async () => {
         await fixture.send({
@@ -82,7 +100,7 @@ describe('the query a server receives with encoding off', () => {
 
     it('sends a path param as typed, its `#` aside', async () => {
         await fixture.send({
-            url: '{{baseUrl}}/users/{id}/x',
+            url: '{{baseUrl}}/users/:id/x',
             pathParams: [{ key: 'id', value: 'a;b[1]%2F#c', enabled: true }],
             settings,
         });

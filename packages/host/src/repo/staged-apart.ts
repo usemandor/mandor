@@ -1,5 +1,5 @@
 import { stageFiles, unstagedParts } from '@mandor/git';
-import { inTurn } from '@mandor/store-fs';
+import { inRepoTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
 
@@ -14,7 +14,7 @@ export type ApartFiles = {
 
 /** A turn of the repo behind whoever else asks for one, held by the drain of writes. */
 export function inTurnBehind<T>(root: string, work: () => Promise<T>): Promise<T> {
-    return trackWrite(inTurn(root, work, { behind: true }));
+    return trackWrite(inRepoTurn(root, work, { behind: true }));
 }
 
 /**

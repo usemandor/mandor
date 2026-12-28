@@ -5,6 +5,8 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { VariableInput } from '../field/VariableInput.js';
 import { useKeyValueTable } from './key-value-context.js';
 import type { KeyValueCell } from './key-value-line.js';
+import { KeyValueContentTypeCell } from './KeyValueContentTypeCell.js';
+import { KeyValuePartKind } from './KeyValuePartKind.js';
 import { KeyValueDescriptionCell } from './KeyValueDescriptionCell.js';
 import { KeyValueKeyInput } from './KeyValueKeyInput.js';
 import { walkGrid } from './key-value-walk.js';
@@ -46,6 +48,10 @@ export function KeyValueGhostRow(): ReactNode {
         };
     }, []);
 
+    if (table.fixedKeys) {
+        return null;
+    }
+
     const spawn = (cell: KeyValueCell, value: string): void => {
         if (value.trim() === '' || delivered.current) {
             return;
@@ -68,9 +74,22 @@ export function KeyValueGhostRow(): ReactNode {
                     placeholder={messages('keyValueColumnKey')}
                     value=""
                 />
+                <KeyValuePartKind
+                    kind="text"
+                    onKindChange={(kind) => {
+                        table.spawnLine('key', '', { kind });
+                    }}
+                />
             </td>
             <GhostValueCell spawn={spawn} />
+            <KeyValueContentTypeCell
+                onChange={(value) => {
+                    spawn('contentType', value);
+                }}
+                value=""
+            />
             <KeyValueDescriptionCell
+                asks={table.multipart}
                 onChange={(value) => {
                     spawn('description', value);
                 }}

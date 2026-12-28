@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { spotOfStep } from '../src/lib/collection-step.js';
+import { spotOfKey, type KeyStep } from '@mandor/shell';
 import type { CollectionNode } from '@mandor/schema';
 
+import { spotHoldsShape } from '../src/lib/collection-spot.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
+
+function spotOfStep(nodes: CollectionNode[], path: string, step: KeyStep) {
+    return spotOfKey({ nodes, path, step, allows: spotHoldsShape });
+}
 
 /** One collection with a folder in it: the steps a node inside a collection can take. */
 const WITH_FOLDER: CollectionNode[] = [

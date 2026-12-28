@@ -1,28 +1,18 @@
 import { z } from 'zod';
 
-/** What a person answered to one question of a clash: one of the two sides, or a text. */
-export type ConflictChoice = { pick: 'ours' | 'theirs' } | { text: string };
-
-export const conflictChoiceSchema = z.union([
-    z.object({ pick: z.enum(['ours', 'theirs']) }).strict(),
-    z.object({ text: z.string() }).strict(),
-]) satisfies z.ZodType<ConflictChoice>;
+import { conflictPickSchema } from './conflict-reading.js';
 
 /**
- * A clash is resolved with an answer for each of its questions, keyed by the id of each, and in
- * `seen` the stamp the question had when it was answered.
+ * A clash is resolved with a side for each thing it asks, keyed by the id of each, and in `seen`
+ * the stamp it had when it was picked. The window sends which side, never a text: the file is
+ * written from the texts main holds.
  */
 export const conflictResolveRequestSchema = z
     .object({
         id: z.string().min(1),
-        choices: z.record(z.string(), conflictChoiceSchema),
+        picks: z.record(z.string(), conflictPickSchema),
         seen: z.record(z.string(), z.string()),
     })
     .strict();
 
 export type ConflictResolveRequest = z.infer<typeof conflictResolveRequestSchema>;
-
-/** Keeping this copy as it is asks only for the clash. */
-export const conflictKeepMineRequestSchema = z.object({ id: z.string().min(1) }).strict();
-
-export type ConflictKeepMineRequest = z.infer<typeof conflictKeepMineRequestSchema>;

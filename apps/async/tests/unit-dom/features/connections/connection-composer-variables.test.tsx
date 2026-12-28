@@ -29,6 +29,7 @@ describe('the variables of the composed payload', () => {
                     connectionId="alpha"
                     environment={inForce}
                     event={{ ...EVENT, payload: '{"type":"{{deviceType}}"}' }}
+                    onBinaryEncodingChange={() => undefined}
                     onPayloadChange={() => undefined}
                     onPayloadTypeChange={() => undefined}
                     onVariablesChange={() => undefined}

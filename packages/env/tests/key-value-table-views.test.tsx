@@ -63,7 +63,7 @@ describe('the other faces of the key-value table', () => {
 
         fireEvent.pointerDown(screen.getByRole('button', { name: 'Más acciones' }));
 
-        fireEvent.click(at(screen.getAllByRole('menuitem', { name: 'Descripción' }), 0));
+        fireEvent.click(at(screen.getAllByRole('menuitemcheckbox', { name: 'Descripción' }), 0));
 
         expect(screen.getByText('Descripción')).toBeVisible();
     });
@@ -88,5 +88,18 @@ describe('the other faces of the key-value table', () => {
         fireEvent.click(at(screen.getAllByRole('option', { name: 'string' }), 0));
 
         expect(screen.getAllByText('string')[0]).toBeVisible();
+    });
+
+    it('paints the key column the same where the keys are given', () => {
+        const given = mount(undefined, { fixedKeys: true });
+        const written = mount(undefined, {});
+        const keyColumnOf = (table: HTMLElement) => [
+            table.querySelector('th[data-column="key"]'),
+            table.querySelector('[data-kv-row="0"] [data-kv-cell="key"]'),
+        ];
+
+        expect(keyColumnOf(given).map((cell) => cell?.className)).toEqual(
+            keyColumnOf(written).map((cell) => cell?.className),
+        );
     });
 });

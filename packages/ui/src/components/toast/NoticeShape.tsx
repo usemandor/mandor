@@ -7,6 +7,7 @@ import { TOAST_ICONS, type ToastTone } from '../../lib/toast-queue.js';
 const TONE_COLORS: Record<ToastTone, string> = {
     error: 'text-text-error',
     info: 'text-text-info',
+    removed: 'text-text-secondary',
     success: 'text-text-success',
     warning: 'text-text-warning',
 };
@@ -16,8 +17,8 @@ type NoticeShapeProps = PropsWithChildren<{
 }>;
 
 /**
- * The one shape of a notice, floating or listed: the glyph of its tone, the text, then the action
- * and the way out on the line of the title.
+ * The one shape of a notice, floating or listed: the glyph of its tone on the line of the title,
+ * the text, then the action and the way out, centred on the whole of it however many lines it has.
  */
 export function NoticeShape({ children, tone }: NoticeShapeProps) {
     const Glyph = TOAST_ICONS[tone];

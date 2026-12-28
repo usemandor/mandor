@@ -14,8 +14,8 @@ type SettingsAuthSectionProps = {
 };
 
 /**
- * The auth entries the Socket.IO handshake carries, each one on or off. The entries travel in
- * the connection's socketio group, so the rest of that group stays as it was.
+ * The entries of the `auth` object Socket.IO sends when it connects, each one on or off. The
+ * entries travel in the connection's socketio group, so the rest of that group stays as it was.
  */
 export function SettingsAuthSection({
     connection,
@@ -42,7 +42,7 @@ export function SettingsAuthSection({
                 {...table}
                 environment={environment}
                 onVariablesChange={onVariablesChange}
-                title={messages('sectionConnectionAuth')}
+                title={messages('sectionAuth')}
                 typed={false}
             />
         </div>

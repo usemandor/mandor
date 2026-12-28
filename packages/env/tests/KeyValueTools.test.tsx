@@ -65,11 +65,11 @@ describe('the ways to work a whole table', () => {
 
         openMenu('Más acciones');
 
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Valor' }));
+        fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Valor' }));
         expect(onColumns).toHaveBeenLastCalledWith({ description: true, value: false });
 
         openMenu('Más acciones');
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Descripción' }));
+        fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Descripción' }));
         expect(onColumns).toHaveBeenLastCalledWith({ description: false, value: false });
     });
 

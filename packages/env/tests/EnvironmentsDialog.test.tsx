@@ -1,6 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { success } from '@mandor/ipc';
-import { createEnvironment } from '@mandor/schema';
+import { failure, success, type Result } from '@mandor/ipc';
+import { createEnvironment, type Environment } from '@mandor/schema';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { cleanup, act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -60,7 +60,11 @@ function typeFirst(label: string, value: string): void {
 beforeEach(() => {
     vi.useFakeTimers();
     envStore.getState().reset();
-    envStore.setState({ environments: [environment], readWorkspaceId: 'payments' });
+    envStore.setState({
+        environments: [environment],
+        onDisk: [environment],
+        readWorkspaceId: 'payments',
+    });
     vi.spyOn(bridge.environment, 'create');
     vi.spyOn(bridge.environment, 'delete');
     vi.spyOn(bridge.environment, 'update').mockImplementation(({ changes }) =>
@@ -88,25 +92,57 @@ describe('the environments dialog', () => {
 
         await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
 
-        expect(bridge.environment.create).toHaveBeenCalledWith({
-            workspaceId: 'payments',
-            name: 'New environment',
-        });
+        expect(bridge.environment.create).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceId: 'payments', name: 'New environment' }),
+        );
     });
 
-    it('opens the environment it just created, empty as it is', async () => {
-        const created = createEnvironment({ id: 'new-environment', name: 'New environment' });
+    it('opens the environment it just created, empty as it is, before main answers', async () => {
+        const answer = Promise.withResolvers<Result<Environment>>();
 
-        vi.mocked(bridge.environment.create).mockResolvedValue(success(created));
-        vi.mocked(bridge.environment.list).mockResolvedValue(success([environment, created]));
+        vi.mocked(bridge.environment.create).mockReturnValue(answer.promise);
         open('local');
         fireEvent.click(screen.getByRole('button', { name: 'Create environment' }));
 
-        await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
-
+        expect(screen.getByRole('option', { name: 'New environment' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
         expect(screen.getByRole('textbox', { name: 'Environment name' })).toHaveTextContent(
             'New environment',
         );
+        await act(async () => {
+            answer.resolve(failure('fs-write', 'no'));
+            await vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE);
+        });
+    });
+
+    it('keeps the name typed in a new one that disk refuses, and writes nothing in it', async () => {
+        const answer = Promise.withResolvers<Result<Environment>>();
+
+        vi.mocked(bridge.environment.create).mockReturnValue(answer.promise);
+        open('local');
+        fireEvent.click(screen.getByRole('button', { name: 'Create environment' }));
+        type('Environment name', 'Staging');
+
+        await act(async () => {
+            answer.resolve(failure('fs-write', 'no'));
+            await vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE);
+        });
+
+        expect(envStore.getState().errorDetail).toBe('Staging');
+        expect(screen.queryByRole('option', { name: 'Staging' })).toBeNull();
+        expect(bridge.environment.update).not.toHaveBeenCalled();
+    });
+
+    it('names the row of the column as it is typed, before anything is written', async () => {
+        open();
+        type('Environment name', 'Staging');
+
+        expect(screen.getByRole('option', { name: 'Staging' })).toBeVisible();
+        expect(bridge.environment.update).not.toHaveBeenCalled();
+
+        await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
     });
 
     it('renames the environment on screen after typing stops', async () => {
@@ -150,6 +186,7 @@ describe('the environments dialog', () => {
     it('deletes another environment from its cross, and the one on screen stays', async () => {
         envStore.setState({
             environments: [environment, createEnvironment({ id: 'staging', name: 'Staging' })],
+            onDisk: [environment, createEnvironment({ id: 'staging', name: 'Staging' })],
         });
         open();
 
@@ -159,7 +196,10 @@ describe('the environments dialog', () => {
 
         expect(bridge.environment.delete).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+            await vi.advanceTimersByTimeAsync(0);
+        });
 
         expect(bridge.environment.delete).toHaveBeenCalledWith({
             workspaceId: 'payments',

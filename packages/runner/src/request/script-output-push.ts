@@ -3,10 +3,11 @@ import type { RequestScriptOutput } from '@mandor/ipc';
 import type { GuardedRequest } from './guarded-resolution.js';
 import type { ScriptsOutput } from './send-chain.js';
 
-/** What the send itself says beside its scripts: what it withheld, and where a redirect stopped. */
+/** What the send itself says beside its scripts: what it withheld, and why a redirect stopped. */
 export type SendMarks = {
     guarded?: GuardedRequest | undefined;
     heldAt?: string | undefined;
+    redirectNotFollowed?: string | undefined;
 };
 
 /** A phase whose scripts did not run, because the send skipped them: it still says its marks. */
@@ -42,6 +43,9 @@ export function scriptOutputPush(
         withheld,
         destinationMoved,
         ...(marks.heldAt === undefined ? {} : { heldAt: marks.heldAt }),
+        ...(marks.redirectNotFollowed === undefined
+            ? {}
+            : { redirectNotFollowed: marks.redirectNotFollowed }),
         ...(error === undefined ? {} : { error }),
     };
 }

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -15,7 +16,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function leftWith(journal: string): Promise<string> {
@@ -27,7 +28,33 @@ async function leftWith(journal: string): Promise<string> {
     return dir;
 }
 
+/** A stage that has not begun to land, put together by the process of this id. */
+async function stageOf(pid: number): Promise<string> {
+    const dir = join(root, '.mandor', 'import', `${String(pid)}-stage`);
+
+    await mkdir(join(dir, 'new'), { recursive: true });
+
+    return dir;
+}
+
 describe('recoverStages', () => {
+    /** The command line stages apart while the app opens the same repo. */
+    it('leaves alone the stage another process, still running, is putting together', async () => {
+        const dir = await stageOf(process.ppid);
+
+        await recoverStages(root);
+
+        expect(await fileExists(dir)).toBe(true);
+    });
+
+    it('throws away the stage of a process that is gone', async () => {
+        const dir = await stageOf(spawnSync(process.execPath, ['-e', '']).pid);
+
+        await recoverStages(root);
+
+        expect(await fileExists(dir)).toBe(false);
+    });
+
     it('does nothing in a repo that never staged', async () => {
         await expect(recoverStages(root)).resolves.toBeUndefined();
     });

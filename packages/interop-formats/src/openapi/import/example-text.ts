@@ -1,3 +1,5 @@
+import { exactJsonText } from '@mandor/interop-core';
+
 /**
  * The text an example travels as: the value of a parameter, a body, a response. The only place
  * an example becomes text, because the export reads it back with the inverse and a round trip
@@ -13,5 +15,5 @@ export function exampleText(value: unknown): string {
         return value;
     }
 
-    return value === undefined ? '' : JSON.stringify(value, null, 2);
+    return value === undefined ? '' : exactJsonText(value, '  ');
 }

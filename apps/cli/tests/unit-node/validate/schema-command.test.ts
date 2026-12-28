@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function run(argv: string[], fields: Parameters<typeof testIo>[1] = {}) {
@@ -56,7 +56,7 @@ describe('mandor schema', () => {
 
     it('is listed in the help of the program, beside validate', () => {
         expect(MAIN_USAGE).toContain('schema [--out]');
-        expect(MAIN_USAGE).toContain('validate <file>');
+        expect(MAIN_USAGE).toContain('validate <path>');
     });
 
     it.each([

@@ -1,10 +1,12 @@
 import { touchedSince, headCommit, status } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
-import { inTurn, isWriteTemporary } from '@mandor/store-fs';
+import { distrustListed, isWriteTemporary, inRepoTurn } from '@mandor/store-fs';
+import { join } from 'node:path';
 
+import { isForeign } from './foreign-paths.js';
 import { notedOnDisk, notedPaths } from './known-texts.js';
 import { isLanded } from './landed-folders.js';
-import { isForeign, takeForeign } from './outside-changes.js';
+import { takeForeign } from './outside-changes.js';
 import type { SecretsHome } from './outside-secrets.js';
 
 /**
@@ -23,11 +25,13 @@ async function pathsToLookAt(root: string, since: string | null): Promise<Set<st
  * even when it is gone: its removal is what was missed.
  */
 async function isMissed(root: string, path: string): Promise<boolean> {
-    if (notedOnDisk(root, path) === undefined && !isLanded(root, path)) {
-        return !isWriteTemporary(path);
+    if (isWriteTemporary(path)) {
+        return false;
     }
 
-    return isForeign(root, path);
+    const isNew = notedOnDisk(root, path) === undefined && !isLanded(root, path);
+
+    return isNew || isForeign(root, path);
 }
 
 async function missedSince(root: string, since: string | null): Promise<string[]> {
@@ -57,11 +61,15 @@ export function missedChangesOf(
     let seenAt = openedOn;
 
     return () =>
-        inTurn(root, async () => {
+        inRepoTurn(root, async () => {
             const since = await seenAt;
             const head = await headCommit(root);
 
-            await takeForeign(root, await missedSince(root, since), push, home);
+            const missed = await missedSince(root, since);
+
+            // The window lists its tree again once told: none of these may come as it was.
+            distrustListed(missed.map((path) => join(root, path)));
+            await takeForeign(root, missed, push, home);
             seenAt = Promise.resolve(head);
         });
 }

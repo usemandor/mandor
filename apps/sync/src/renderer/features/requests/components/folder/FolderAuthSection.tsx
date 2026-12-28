@@ -1,18 +1,17 @@
 import { openFolderTab } from '@mandor/collections';
 import {
     AuthEditor,
-    envStore,
     folderOfResource,
-    rulingEnvironmentId,
+    ItemPlaceContext,
     scheduleFolderSettingsWrite,
     useFolderChain,
+    useRulingEnvironment,
 } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { authChainOf, itemParentOf } from '@mandor/schema';
 import { useFailureToast, useTab } from '@mandor/shell';
 import { SettingInheritanceLine } from '@mandor/ui';
 import type { ReactNode } from 'react';
-import { useStore } from 'zustand';
 
 import { useInheritedAuthLabel } from '../../hooks/useInheritedAuthLabel.js';
 import { inheritedAuth, rulingFolderOf, type InheritedAuth } from '../../lib/inherited-auth.js';
@@ -28,9 +27,7 @@ export function FolderAuthSection(): ReactNode {
     const workspaceId = place?.workspaceId ?? null;
     const path = place?.path ?? null;
     const chain = useFolderChain(workspaceId, path);
-    const environmentId = useStore(envStore, (state) =>
-        workspaceId === null ? null : rulingEnvironmentId(state, workspaceId, undefined),
-    );
+    const { environment, environmentId, declare } = useRulingEnvironment(workspaceId);
     const owner = inheritedAuth(authChainOf(chain.slice(1)));
     const ownerLabel = useInheritedAuthLabel(owner);
     const own = chain[0];
@@ -46,25 +43,28 @@ export function FolderAuthSection(): ReactNode {
             className="grid min-h-0 content-start gap-gap-group p-pad-panel"
             data-part="folder-auth"
         >
-            <AuthEditor
-                environment={undefined}
-                environmentId={environmentId}
-                inheritable
-                inheritedLabel={rulingFolderOf(owner) === null ? ownerLabel : undefined}
-                level={resource}
-                onChange={(next) => {
-                    scheduleFolderSettingsWrite(
-                        workspaceId,
-                        path,
-                        { auth: next ?? null },
-                        notifyFailure,
-                    );
-                }}
-                onVariablesChange={() => undefined}
-                parentPath={itemParentOf(path)}
-                placements={['header', 'query', 'cookie']}
-                value={auth}
-            />
+            {/* The fields resolve with the chain of this folder, as a request under it does. */}
+            <ItemPlaceContext value={path}>
+                <AuthEditor
+                    environment={environment}
+                    environmentId={environmentId}
+                    inheritable
+                    inheritedLabel={rulingFolderOf(owner) === null ? ownerLabel : undefined}
+                    level={resource}
+                    onChange={(next) => {
+                        scheduleFolderSettingsWrite(
+                            workspaceId,
+                            path,
+                            { auth: next ?? null },
+                            notifyFailure,
+                        );
+                    }}
+                    onVariablesChange={declare}
+                    parentPath={itemParentOf(path)}
+                    placements={['header', 'query', 'cookie']}
+                    value={auth}
+                />
+            </ItemPlaceContext>
             <FolderOwnerLine
                 inherits={auth === undefined}
                 owner={owner}

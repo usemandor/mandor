@@ -16,6 +16,7 @@ describe('LimitsArea', () => {
                 schemaMb: 16,
                 searchFileMb: 1,
                 searchResults: 500,
+                compareMb: 2,
             }),
         ).resolves.toEqual({ ok: true, value: {} });
     });

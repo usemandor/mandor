@@ -33,6 +33,7 @@ describe('SyncSendError', () => {
         expect(error.name).toBe('SyncSendError');
         expect(error.reason).toBe('refused');
         expect(error.message).toContain('refused');
+        expect(error.response).toBeUndefined();
     });
 
     it('carries a message of its own when one is given', () => {

@@ -1,4 +1,5 @@
 import {
+    BINARY_ENCODINGS,
     collectionPathSchema,
     CONNECTION_MAXIMA,
     entityNameSchema,
@@ -38,6 +39,11 @@ export const wsSendRequestSchema = z
          * string; main reads it only after the variables are in.
          */
         asJson: z.boolean().optional(),
+        /**
+         * The frame leaves as bytes, read this way from the resolved text. Absent, it leaves as
+         * the text it is.
+         */
+        binary: z.enum(BINARY_ENCODINGS).optional(),
         expectAck: z
             .object({
                 timeoutMs: z.number().int().positive().max(CONNECTION_MAXIMA.socketio.ackTimeoutMs),

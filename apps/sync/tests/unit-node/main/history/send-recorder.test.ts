@@ -14,7 +14,7 @@ import { HISTORY_MAX_AGE_DAYS } from '../../../../src/main/history/history-limit
 import { createHistoryRetention } from '../../../../src/main/history/history-retention.js';
 import { recordHistory } from '../../../../src/main/history/history-writer.js';
 import { createSendRecorder } from '../../../../src/main/history/send-recorder.js';
-import { failedSendOf, idOf, sendOf } from './history-fixture.js';
+import { cutSendOf, failedSendOf, idOf, sendOf } from './history-fixture.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -30,7 +30,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     forgetSecrets();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function recorder() {
@@ -106,6 +106,12 @@ describe('what the recorder remembers of the sends it is told of', () => {
 
         expect(await filed()).toEqual([]);
         expect(window.sent).toEqual([]);
+    });
+
+    it('files a send the user cut once part of the answer had come', async () => {
+        await recorder()(justSent(cutSendOf(root, 1, 'request-aborted')));
+
+        expect(await filed()).toHaveLength(1);
     });
 
     it('forgets a send that ended before anything was resolved, as no request ever existed', async () => {

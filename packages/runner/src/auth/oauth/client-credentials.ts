@@ -2,12 +2,13 @@ import { clientCredentialsGrantRequest, processClientCredentialsResponse } from 
 
 import type { OAuth2ClientCredentials } from '@mandor/schema';
 
+import { askedFor } from './asked-for.js';
 import {
     authorizationServerOf,
     requestOptionsOf,
     type TokenFetch,
 } from './authorization-server-of.js';
-import { clientAuthenticationOf } from './client-authentication.js';
+import { clientAuthenticationOf, oauthClientOf } from './client-authentication.js';
 import { readTokenAnswer } from './read-token-answer.js';
 import { storedTokenOf, type StoredToken } from './stored-token.js';
 import { tokenFailure } from './token-failure.js';
@@ -23,7 +24,7 @@ export async function requestClientCredentials(
 ): Promise<StoredToken> {
     try {
         const endpoint = authorizationServerOf({ tokenUrl: auth.tokenUrl });
-        const client = { client_id: auth.clientId };
+        const client = oauthClientOf(auth);
         const response = await clientCredentialsGrantRequest(
             endpoint.server,
             client,
@@ -43,13 +44,15 @@ export async function requestClientCredentials(
 
 function parametersOf(auth: OAuth2ClientCredentials): URLSearchParams {
     const parameters = new URLSearchParams();
+    const scope = askedFor(auth.scope);
+    const audience = askedFor(auth.audience);
 
-    if (auth.scope !== undefined) {
-        parameters.set('scope', auth.scope);
+    if (scope !== undefined) {
+        parameters.set('scope', scope);
     }
 
-    if (auth.audience !== undefined) {
-        parameters.set('audience', auth.audience);
+    if (audience !== undefined) {
+        parameters.set('audience', audience);
     }
 
     return parameters;

@@ -48,8 +48,12 @@ import type { SecretClearRequest } from '../secret/secret-clear.js';
 import type { SecretKeptRequest } from '../secret/secret-kept.js';
 import type { RevealedSecret, SecretRevealRequest } from '../secret/secret-reveal.js';
 import type { SecretSetRequest } from '../secret/secret-set.js';
+import type { PinSetRequest } from '../pins/pin-set.js';
+import type { PinsLoadRequest } from '../pins/pins-load.js';
+import type { Pins } from '../pins/pins-schema.js';
 import type { SessionSaveRequest } from '../session/session-save.js';
 import type { UiSession } from '../session/ui-session.js';
+import type { ChangesArea } from './changes-area.js';
 import type { ConflictArea } from './conflict-area.js';
 import type { LimitsArea } from './limits-area.js';
 import type { LogArea } from '../log/log-write.js';
@@ -79,6 +83,7 @@ export type Unsubscribe = () => void;
  */
 export type CoreBridge = {
     origin: OriginArea;
+    changes: ChangesArea;
     workspace: WorkspaceArea;
     auth: AuthArea;
     /** The globals of the active origin: an environment every workspace of it shares. */
@@ -162,6 +167,11 @@ export type CoreBridge = {
     doc: DocBridge;
     /** The GraphQL schemas the workspace keeps, which either app reads to build and check a query. */
     savedGraphqlSchemas: SavedGraphqlSchemaArea;
+    /** What this person keeps on top of the lateral. It stays on this machine. */
+    pins: {
+        load: (input: PinsLoadRequest) => Promise<Result<Pins>>;
+        set: (input: PinSetRequest) => Promise<Result<Empty>>;
+    };
     session: {
         load: () => Promise<Result<UiSession>>;
         save: (input: SessionSaveRequest) => Promise<Result<Empty>>;

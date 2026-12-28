@@ -4,6 +4,7 @@ import {
     type LevelSettings,
     listOrNone,
     variablesOf,
+    withDynamicFields,
 } from '@mandor/interop-core';
 
 import type { BrunoFolder } from '../document/bruno-tree.js';
@@ -26,14 +27,16 @@ export function folderSettingsOf(
     const auth = authOf(level.auth, place);
     const variables = variablesOf(interopVariablesOf([level.variables]), place);
 
+    const { fields, notes } = withDynamicFields({
+        description: level.description === '' ? undefined : level.description,
+        variables: listOrNone(variables.variables),
+        auth: auth.auth,
+        headers: listOrNone(linesOf(level.headers)),
+        scripts: level.scripts,
+    });
+
     return {
-        settings: {
-            description: level.description === '' ? undefined : level.description,
-            variables: listOrNone(variables.variables),
-            auth: auth.auth,
-            headers: listOrNone(linesOf(level.headers)),
-            scripts: level.scripts,
-        },
-        degradations: distinct([...variables.degradations, ...auth.degradations]),
+        settings: fields,
+        degradations: distinct([...variables.degradations, ...auth.degradations, ...notes]),
     };
 }

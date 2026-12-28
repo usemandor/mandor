@@ -18,7 +18,7 @@ export function EnvironmentFailures() {
             return;
         }
 
-        notifyFailure(error);
+        notifyFailure(error, envStore.getState().errorDetail);
         envStore.getState().clearError();
     }, [error]);
 

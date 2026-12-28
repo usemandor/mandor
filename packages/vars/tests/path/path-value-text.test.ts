@@ -11,3 +11,19 @@ describe('the value of a path parameter as it is sent', () => {
         expect(encodePathValue('100% %ZZ %4')).toBe('100%25%20%25ZZ%20%254');
     });
 });
+
+describe('a matrix or a label expansion as the value of a path parameter', () => {
+    it('travels with its marks as written, and the rest encoded', () => {
+        expect(encodePathValue(';color=blue,black;size=a b/c')).toBe(
+            ';color=blue,black;size=a%20b%2Fc',
+        );
+    });
+
+    it('keeps them in a label one as well', () => {
+        expect(encodePathValue('.R=100.G=a b,c')).toBe('.R=100.G=a%20b,c');
+    });
+
+    it('is only a value that opens as one', () => {
+        expect(encodePathValue('a;b=c,d')).toBe('a%3Bb%3Dc%2Cd');
+    });
+});

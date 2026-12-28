@@ -1,5 +1,4 @@
 import {
-    colonPathOf,
     concreteAuthOf,
     describedRowsOf,
     listedRows,
@@ -48,7 +47,7 @@ export function requestDocumentOf(
     const auth = concreteAuthOf(request.auth) ?? inherited;
     const body = bodyDocumentOf(request.body);
     const content: FormatDocument = {
-        url: colonPathOf(request.url),
+        url: request.url,
         name: item.name,
         meta: {
             id: insomniaIdOf('req', ...where, item.name),

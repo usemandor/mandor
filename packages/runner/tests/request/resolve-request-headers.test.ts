@@ -28,7 +28,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function writeTreeFile(path: string, contents: string): Promise<void> {
@@ -119,7 +119,11 @@ describe('a request sends the headers of its folders', () => {
         const request = await resolved('orders/list', {
             body: { type: 'json', content: '{}' },
         });
-        const wire = await requestBodyBytes(root, request.body, request.headers);
+        const wire = await requestBodyBytes(
+            { itemPath: null, root, workspaceId: 'w1' },
+            request.body,
+            request.headers,
+        );
 
         expect(wire.headers).toEqual([['Content-Type', 'application/vnd.api+json']]);
     });

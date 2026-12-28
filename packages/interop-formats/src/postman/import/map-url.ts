@@ -1,18 +1,17 @@
-import type { InteropParameter } from '@mandor/interop-core';
+import { pathPlaceholdersOf, readableColonPath, type InteropParameter } from '@mandor/interop-core';
 
 import type { PostmanUrl } from '../document/postman-collection-schema.js';
 import { described } from './description-of.js';
 
 type QueryRow = NonNullable<PostmanUrl['query']>[number];
 
+type PathVariable = NonNullable<PostmanUrl['variable']>[number];
+
 export type UrlParts = {
     url: string;
     parameters: InteropParameter[];
     hash?: string;
 };
-
-/** `:name` as a whole segment of the path, and not the `:8080` of a host. */
-const PATH_VARIABLE = /(^|\/):([A-Za-z_][\w.-]*)(?=\/|$)/g;
 
 /**
  * The address of a request in the three parts Mandor keeps apart: the url with no query and
@@ -21,11 +20,11 @@ const PATH_VARIABLE = /(^|\/):([A-Za-z_][\w.-]*)(?=\/|$)/g;
 export function urlOf(url: PostmanUrl | undefined): UrlParts {
     const [beforeHash, hash] = splitAt(rawUrlOf(url), '#');
     const [base, query] = splitAt(beforeHash, '?');
-    const names = [...new Set([...base.matchAll(PATH_VARIABLE)].map((found) => String(found[2])))];
+    const { address, variables } = readablePathOf(base, url?.variable ?? []);
     const parts: UrlParts = {
-        url: base.replace(PATH_VARIABLE, '$1{$2}'),
+        url: address,
         parameters: [
-            ...names.map((name) => pathParameter(name, url)),
+            ...pathPlaceholdersOf(address).map((name) => pathParameter(name, variables)),
             ...queryParameters(url?.query ?? rowsOfQuery(query)),
         ],
     };
@@ -66,8 +65,24 @@ function listOf(value: string | string[] | null | undefined): string[] {
     return Array.isArray(value) ? value : [value];
 }
 
-function pathParameter(name: string, url: PostmanUrl | undefined): InteropParameter {
-    const variable = url?.variable?.find((each) => each.key === name);
+/** A segment a variable of the document is named after, whole, is that variable. */
+function readablePathOf(
+    base: string,
+    declared: readonly PathVariable[],
+): { address: string; variables: PathVariable[] } {
+    const { url, named } = readableColonPath(
+        base,
+        declared.map((each) => each.key),
+    );
+
+    return {
+        address: url,
+        variables: declared.map((each) => ({ ...each, key: named(each.key) })),
+    };
+}
+
+function pathParameter(name: string, variables: readonly PathVariable[]): InteropParameter {
+    const variable = variables.find((each) => each.key === name);
 
     return {
         name,
@@ -81,29 +96,34 @@ function pathParameter(name: string, url: PostmanUrl | undefined): InteropParame
 
 /**
  * The rows of the query as text, for a url written as text: `name=value` split at the first `=`,
- * a name alone with an empty value, and the value as written, encoded or not.
+ * a name alone with no value, as Postman keeps it, and the value as written, encoded or not.
  */
 function rowsOfQuery(query: string | undefined): QueryRow[] {
     return (query ?? '').split('&').map((pair) => {
         const [key, value] = splitAt(pair, '=');
 
-        return { key, value: value ?? '' };
+        return { key, value: value ?? null };
     });
 }
 
+/** A row with neither name nor value is nothing; `value: null` is a name with no `=`. */
 function queryParameters(rows: readonly QueryRow[]): InteropParameter[] {
-    return rows.flatMap((row) => {
-        if (row.key === undefined || row.key === null || row.key.trim() === '') {
+    return rows.flatMap((row): InteropParameter[] => {
+        const name = row.key ?? '';
+        const value = row.value ?? '';
+
+        if (name.trim() === '' && value === '') {
             return [];
         }
 
         return [
             {
-                name: row.key,
+                name,
                 in: 'query',
                 required: false,
                 enabled: row.disabled !== true,
-                value: row.value ?? '',
+                value,
+                ...(row.value === null ? { bare: true } : {}),
                 ...described(row.description),
             },
         ];

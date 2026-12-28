@@ -1,7 +1,7 @@
 import { collectionStore } from '../collection-store.js';
+import { tabNode } from './drawn-tree.js';
 
 import { itemPartsOf } from './item-resource.js';
-import { nodeAt } from './node-at.js';
 
 /**
  * What the strip calls a tab on an item: the name in the file, and nothing while the tree of that
@@ -16,5 +16,5 @@ export function itemTitle(resource: string): string {
         return '';
     }
 
-    return nodeAt(collectionStore.getState().nodes, parts.path)?.name ?? '';
+    return tabNode(collectionStore.getState(), parts.path)?.name ?? '';
 }

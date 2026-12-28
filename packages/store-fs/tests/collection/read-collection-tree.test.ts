@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -36,7 +36,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('reading the collection of a workspace', () => {
@@ -181,6 +181,38 @@ describe('reading the collection of a workspace', () => {
         expect(pedidos?.children.map((child) => child.path)).toEqual(['pedidos/pedido-creado']);
         expect(warnings).toHaveLength(1);
         expect(warnings[0]?.path).toContain('roto.yaml');
+    });
+
+    it('lists a group whose file cannot be read by its directory, and names that file', async () => {
+        await mountCollection(root, WORKSPACE, {
+            'pedidos/collection.yaml': 'name: [',
+            'pedidos/pasarela/folder.yaml': 'name: Pasarela\norder: nada\n',
+            'pedidos/pasarela/login.yaml': 'kind: request\nname: Login\n',
+        });
+
+        const { nodes, warnings } = await readCollectionTree(root, WORKSPACE);
+        const [pedidos] = nodes as CollectionSetNode[];
+
+        expect(pedidos).toMatchObject({ name: 'pedidos', children: [{ name: 'pasarela' }] });
+        expect(warnings.map(({ path, name }) => [path, name])).toEqual([
+            [join(collectionDir(root, WORKSPACE), 'pedidos', 'collection.yaml'), undefined],
+            [
+                join(collectionDir(root, WORKSPACE), 'pedidos', 'pasarela', 'folder.yaml'),
+                'Pasarela',
+            ],
+        ]);
+    });
+
+    it('names a group file the disk does not give', async () => {
+        await mountCollection(root, WORKSPACE, { 'pedidos/login.yaml': 'kind: request\n' });
+
+        const file = join(collectionDir(root, WORKSPACE), 'pedidos', 'collection.yaml');
+
+        await mkdir(file);
+
+        const { warnings } = await readCollectionTree(root, WORKSPACE);
+
+        expect(warnings.map(({ path }) => path)).toContain(file);
     });
 
     it('says about the collection what its file says', async () => {

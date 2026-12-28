@@ -99,3 +99,14 @@ describe('the sample of an answer that starts with a byte order mark', () => {
         expect(requestScriptContextOf({ ...PLACE, response }).sample).toEqual({ id: 1 });
     });
 });
+
+describe('the sample of an answer in another charset than utf-8', () => {
+    it('is read in the one its type declares', () => {
+        const response = responseOf(
+            { kind: 'inline', encoding: 'base64', data: btoa('{"name":"año"}') },
+            [['content-type', 'application/json; charset=iso-8859-1']],
+        );
+
+        expect(requestScriptContextOf({ ...PLACE, response }).sample).toEqual({ name: 'año' });
+    });
+});

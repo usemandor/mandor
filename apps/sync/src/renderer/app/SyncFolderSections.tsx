@@ -2,7 +2,7 @@ import { FolderSection, FolderSectionBody } from '@mandor/collections';
 import { FolderDocs } from '@mandor/docs';
 import { FolderVariables } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import { BracesIcon, CodeIcon, DocIcon, HeadersIcon, KeyIcon } from '@mandor/icons';
+import { BracesIcon, CodeIcon, HeadersIcon, KeyIcon, MarkdownIcon } from '@mandor/icons';
 
 import { FolderAuthSection, FolderHeaders, FolderScripts } from '../features/requests/index.js';
 
@@ -20,7 +20,7 @@ export function SyncFolderSections() {
 
     return (
         <>
-            <FolderSection icon={DocIcon} id="docs" label={messages('folderDocs')}>
+            <FolderSection icon={MarkdownIcon} id="docs" label={messages('folderDocs')}>
                 <FolderSectionBody>
                     <FolderDocs />
                 </FolderSectionBody>

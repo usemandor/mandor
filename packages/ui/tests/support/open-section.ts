@@ -38,3 +38,10 @@ async function openOnce(tab: Locator, name: string | RegExp): Promise<void> {
     await tab.page().getByRole('menuitem', { name }).click();
     await expect(tab.page().getByRole('menu')).toBeHidden();
 }
+
+/** The section of that name is the one the strip of the scope stands on. */
+export async function expectSection(scope: Page | Locator, name: RegExp): Promise<void> {
+    const tab = scope.locator('[data-part="tabs-list"]').getByRole('tab', { name }).first();
+
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+}

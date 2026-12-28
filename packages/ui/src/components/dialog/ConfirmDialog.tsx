@@ -15,6 +15,8 @@ type ConfirmDialogProps = {
      * for the name of what it destroys, not for a click.
      */
     confirmationName?: string | undefined;
+    /** What the box of that name says of itself; the name alone when nothing else is given. */
+    confirmationLabel?: string | undefined;
     description: string;
     onCancel: () => void;
     onConfirm: () => void;
@@ -53,6 +55,7 @@ function ConfirmAnswers({
     cancelLabel,
     confirmLabel,
     confirmationName,
+    confirmationLabel,
     description,
     onCancel,
     onConfirm,
@@ -66,7 +69,12 @@ function ConfirmAnswers({
                 <AlertDialog.Description className="leading-5 text-text-secondary">
                     {description}
                 </AlertDialog.Description>
-                <ConfirmationName name={confirmationName} onValueChange={setTyped} value={typed} />
+                <ConfirmationName
+                    label={confirmationLabel}
+                    name={confirmationName}
+                    onValueChange={setTyped}
+                    value={typed}
+                />
             </DialogBody>
             <DialogFooter>
                 <AlertDialog.Cancel asChild>
@@ -92,15 +100,18 @@ function ConfirmAnswers({
 }
 
 type ConfirmationNameProps = {
+    label: ConfirmDialogProps['confirmationLabel'];
     name: ConfirmDialogProps['confirmationName'];
     onValueChange: (value: string) => void;
     value: string;
 };
 
-function ConfirmationName({ name, onValueChange, value }: ConfirmationNameProps) {
+function ConfirmationName({ label, name, onValueChange, value }: ConfirmationNameProps) {
     if (name === undefined) {
         return null;
     }
 
-    return <Input label={name} onValueChange={onValueChange} value={value} variant="text" />;
+    return (
+        <Input label={label ?? name} onValueChange={onValueChange} value={value} variant="text" />
+    );
 }

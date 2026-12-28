@@ -1,10 +1,11 @@
 import { useMessages } from '@mandor/i18n';
+import type { CodegenSnippet } from '@mandor/ipc';
 import { SNIPPET_TARGETS, type SnippetTarget } from '@mandor/schema';
 import { CodeEditor, Dialog, DialogBody, IconButton, Select, type EditorOptions } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import type { SnippetState } from '../../hooks/useRequestSnippet.js';
-import { snippetFailure, snippetLeftOutFile } from '../../lib/snippet-state.js';
+import { snippetFailure, snippetLeftOutAuth, snippetLeftOutFile } from '../../lib/snippet-state.js';
 import { SNIPPET_TARGET_LABELS } from '../../lib/snippet-target-label.js';
 import { SNIPPET_TARGET_LANGUAGES } from '../../lib/snippet-target-language.js';
 
@@ -15,6 +16,14 @@ const TARGET_OPTIONS = SNIPPET_TARGETS.map((target) => ({
     label: SNIPPET_TARGET_LABELS[target],
     value: target,
 }));
+
+type LeftOutAuth = NonNullable<CodegenSnippet['leftOutAuth']>;
+
+/** The name the Auth tab gives each scheme only the send applies. */
+const LEFT_OUT_AUTH_NAMES = {
+    digest: 'digest',
+    awsv4: 'awsV4',
+} as const satisfies Record<LeftOutAuth, string>;
 
 type RequestCodeDialogProps = {
     onCopy: () => void;
@@ -74,6 +83,7 @@ export function RequestCodeDialog({
 }: RequestCodeDialogProps): ReactNode {
     const labels = useMessages('requests');
     const leftOutFile = snippetLeftOutFile(snippet);
+    const leftOutAuth = snippetLeftOutAuth(snippet);
 
     return (
         // modal-policy: short-config-form — one choice, the language; the code is read, not typed.
@@ -109,6 +119,7 @@ export function RequestCodeDialog({
                     <CodeView snippet={snippet} target={target} />
                     <p className="text-xs text-text-secondary">{labels('codeRedacted')}</p>
                     <LeftOutNotice file={leftOutFile} />
+                    <LeftOutAuthNotice auth={leftOutAuth} />
                 </div>
             </DialogBody>
         </Dialog>
@@ -123,4 +134,19 @@ function LeftOutNotice({ file }: { file: string | null }) {
     }
 
     return <p className="text-xs text-text-secondary">{labels('codeLeftOutFile', { file })}</p>;
+}
+
+function LeftOutAuthNotice({ auth }: { auth: LeftOutAuth | null }) {
+    const labels = useMessages('requests');
+    const schemes = useMessages('auth');
+
+    if (auth === null) {
+        return null;
+    }
+
+    return (
+        <p className="text-xs text-text-secondary">
+            {labels('codeLeftOutAuth', { scheme: schemes(LEFT_OUT_AUTH_NAMES[auth]) })}
+        </p>
+    );
 }

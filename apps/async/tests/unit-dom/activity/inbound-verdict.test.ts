@@ -2,11 +2,7 @@ import { loadSchemaChecker } from '@mandor/validate';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { registerInboundSchemas } from '../../../src/renderer/activity/inbound-schema.js';
-import {
-    inboundVerdictOf,
-    judgeable,
-    judgeInbound,
-} from '../../../src/renderer/activity/inbound-verdict.js';
+import { inboundVerdictOf, judgeInbound } from '../../../src/renderer/activity/inbound-verdict.js';
 
 const SCHEMA = '{"type": "object", "properties": {"id": {"type": "number"}}}';
 const WRONG = '{"event": "pedidos", "id": "uno"}';
@@ -36,12 +32,6 @@ describe('judging the frames that arrive', () => {
 
         return schemaForChannel;
     }
-
-    it('judges only a frame that came in as a small json object', () => {
-        expect(judgeable(recordOf(WRONG))).toBe(true);
-        expect(judgeable(recordOf(WRONG, 'out'))).toBe(false);
-        expect(judgeable(recordOf('hola'))).toBe(false);
-    });
 
     it('refuses what the schema of its channel refuses', async () => {
         const schemaForChannel = provide(SCHEMA);

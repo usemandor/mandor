@@ -14,8 +14,8 @@ export type RawEngineScript = {
 
 export type RawEngineServer = {
     url: string;
-    /** Sends a packet to the client, as it is. */
-    say: (packet: string) => void;
+    /** Sends a packet to the client, as it is: a string as text, bytes as binary. */
+    say: (packet: string | Uint8Array) => void;
     /** Every packet the client wrote, as it wrote it. */
     heard: () => string[];
     close: () => Promise<void>;

@@ -28,6 +28,7 @@ const EVERY_SORT = [
     node('environment'),
     node('collection'),
     node('doc'),
+    node('docFolder'),
 ];
 
 function shape(scope: 'collection' | 'workspace'): unknown[] {
@@ -42,7 +43,7 @@ describe('what stands beside the collections', () => {
     it('is the servers and the docs when a collection takes them along', () => {
         expect(shape('collection')).toEqual([
             ['Servers', 'connection', ['connection/1', 'graphql/1', 'socketio/1', 'environment/1']],
-            ['Docs', 'doc', ['doc/1']],
+            ['Docs', 'doc', ['doc/1', 'docFolder/1']],
         ]);
     });
 
@@ -50,8 +51,14 @@ describe('what stands beside the collections', () => {
         expect(shape('workspace')).toEqual([
             ['Environments', 'environment', ['environment/1']],
             ['Connections', 'connection', ['connection/1', 'graphql/1', 'socketio/1']],
-            ['Docs', 'doc', ['doc/1']],
+            ['Docs', 'doc', ['doc/1', 'docFolder/1']],
         ]);
+    });
+
+    it('wears the glyph of a doc on the docs branch, though a folder comes first', () => {
+        const [docs] = offered([node('docFolder'), node('doc')]);
+
+        expect(docs?.icon).toBe('doc');
     });
 
     it('wears no mark of a protocol on the branch of the connections', () => {

@@ -58,6 +58,11 @@ async function writtenProxy({ deps, settings, target }: ProxyContext): Promise<s
         return undefined;
     }
 
+    // One that is no URL goes on as written: the transport refuses it and says it is the proxy.
+    if (!URL.canParse(url)) {
+        return url;
+    }
+
     const proxy = new URL(url);
 
     if (username !== '') {

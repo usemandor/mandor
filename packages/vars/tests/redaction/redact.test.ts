@@ -126,3 +126,11 @@ describe('redacting a secret sent in a path parameter', () => {
         );
     });
 });
+
+describe('redacting a secret sent inside a matrix value', () => {
+    it('hides it with the marks it carries as written', () => {
+        const wire = 'http://h.test/x/;key=clave%20larga;c=1';
+
+        expect(redact(wire, ['clave larga;c=1'])).toBe(`http://h.test/x/;key=${REDACTED}`);
+    });
+});

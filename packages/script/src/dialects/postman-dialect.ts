@@ -10,7 +10,10 @@ import {
     type AssertionWords,
     type DialectRule,
     type DialectTable,
+    type HeldSource,
 } from './dialect.js';
+import { LEGACY_GLOBAL_RULES, LEGACY_GLOBALS } from './legacy-globals.js';
+import { replacedNames } from './replaced-names.js';
 
 /** Where Postman keeps variables. `mandor` reads them all as the one resolved view. */
 export const POSTMAN_SCOPES = ['environment', 'variables', 'collectionVariables', 'globals'];
@@ -30,7 +33,7 @@ function variablesOf(root: string, scopes: readonly string[]): Entry[] {
 }
 
 /** The words `mandor.response.to` has: a chain of Postman made of them alone runs as it is. */
-const RESPONSE_WORDS: AssertionWords = {
+export const RESPONSE_WORDS: AssertionWords = {
     own: new Set(RESPONSE_ASSERTION_API.map(({ name }) => name)),
     measures: new Set(
         RESPONSE_ASSERTION_API.filter(({ kind }) => kind === 'measure').map(({ name }) => name),
@@ -47,7 +50,7 @@ export const EXPECT_WORDS: AssertionWords = {
 
 /** The names under `request` and `response` that `mandor` has, by their path below the root. */
 const MESSAGE_RULES: readonly Entry[] = [
-    ['variables.replaceIn', renamed('mandor.variables.replaceIn')],
+    ['variables.replaceIn', replacedNames('mandor.variables.replaceIn')],
     ['request.headers.add', headerAdded('mandor.request.headers.set')],
     ['request.headers.upsert', headerAdded('mandor.request.headers.set')],
     ['request.headers.get', renamed('mandor.request.headers.get')],
@@ -62,6 +65,7 @@ const MESSAGE_RULES: readonly Entry[] = [
     ['response.headers.has', renamed('mandor.response.headers.has')],
     ['response.to', assertedAs('mandor.response.to', RESPONSE_WORDS)],
     ['test', renamed('mandor.test')],
+    ['expect.fail', renamed('mandor.expect.fail')],
     ['expect', assertedAs('mandor.expect', EXPECT_WORDS)],
     ['sendRequest', sentAndAwaited('mandor.sendRequest')],
 ];
@@ -77,6 +81,18 @@ export function postmanShaped(root: string, scopes: readonly string[]): Map<stri
     ]);
 }
 
+/** The values of such an API a script may keep under a name of its own. */
+export function heldShaped(root: string, scopes: readonly string[]): Map<string, HeldSource> {
+    return new Map<string, HeldSource>([
+        [`${root}.sendRequest`, { held: 'response' }],
+        [`${root}.response`, { held: 'response', written: 'mandor.response' }],
+        ...scopes.map((scope): [string, HeldSource] => [
+            `${root}.${scope}`,
+            { held: 'variables', written: 'mandor.variables' },
+        ]),
+    ]);
+}
+
 /** What the older API of Postman wrote under `postman.`, before `pm` came. */
 const LEGACY_RULES: readonly Entry[] = [
     ['postman.getEnvironmentVariable', renamed('mandor.variables.get')],
@@ -88,6 +104,11 @@ const LEGACY_RULES: readonly Entry[] = [
 /** What a script of Postman names, and how `mandor.` writes it. */
 export const POSTMAN_DIALECT: DialectTable = {
     dialect: 'postman',
-    roots: ['pm', 'postman'],
-    rules: new Map([...postmanShaped('pm', POSTMAN_SCOPES), ...LEGACY_RULES]),
+    roots: ['pm', 'postman', ...LEGACY_GLOBALS],
+    rules: new Map([
+        ...postmanShaped('pm', POSTMAN_SCOPES),
+        ...LEGACY_RULES,
+        ...LEGACY_GLOBAL_RULES,
+    ]),
+    held: heldShaped('pm', POSTMAN_SCOPES),
 };

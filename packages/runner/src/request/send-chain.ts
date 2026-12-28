@@ -37,7 +37,7 @@ export type SendRun = { place: ScriptVariablesPlace; generation: number; signal:
 
 /** One chain of a send: its scripts, the photo the first one starts on, and how the photo moves. */
 type SendChain = SendRun &
-    Pick<ChainRun, 'snapshot' | 'advance' | 'secretNames'> & {
+    Pick<ChainRun, 'snapshot' | 'advance' | 'secretNames' | 'signing'> & {
         list: RequestScriptList;
     };
 

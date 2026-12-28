@@ -1,3 +1,4 @@
+import { ExactNumber } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import { pathsOfDocument } from '../../../src/openapi/export/document-paths.js';
@@ -85,7 +86,7 @@ describe('the example of a parameter beside its schema', () => {
         ['{"type":"boolean"}', 'false', false],
         ['{"type":"integer"}', '007', '007'],
         ['{"type":"number"}', '1.0', '1.0'],
-        ['{"type":"integer"}', '9223372036854775807', '9223372036854775807'],
+        ['{"type":"integer"}', '9223372036854775807', new ExactNumber('9223372036854775807')],
         ['{"type":"integer"}', '1.5', '1.5'],
         ['{"type":"boolean"}', 'yes', 'yes'],
         ['{"type":"string"}', '25', '25'],

@@ -1,14 +1,26 @@
-import { isRecord } from '@mandor/interop-core';
-
-import { followed } from '../document/followed.js';
-import { asRecord, recordAt } from '../document/node-access.js';
 import {
+    asRecord,
+    recordAt,
     pointerOf,
     referencesOf,
     type Schema,
     stepText,
     withReferences,
-} from '../document/schema-walk.js';
+    isRecord,
+} from '@mandor/interop-core';
+
+import { followed } from '../document/followed.js';
+
+/** The schema of a media type of a request or a response as the document wrote it. */
+export function declaredSchema(
+    holder: unknown,
+    contentType: string,
+    declared: Record<string, unknown>,
+): unknown {
+    const media = recordAt(recordAt(followed(asRecord(holder), declared), 'content'), contentType);
+
+    return media['schema'];
+}
 
 /**
  * The schema of a request or a response that names schemas of `components`, as the text its
@@ -21,8 +33,7 @@ export function namedSchemaText(
     contentType: string,
     declared: Record<string, unknown>,
 ): string | undefined {
-    const media = recordAt(recordAt(followed(asRecord(holder), declared), 'content'), contentType);
-    const schema = media['schema'];
+    const schema = declaredSchema(holder, contentType, declared);
 
     if (!isRecord(schema)) {
         return undefined;

@@ -1,4 +1,5 @@
 import type { ErrorCode } from '@mandor/ipc';
+import { storedBinaryEncoding } from '@mandor/schema';
 
 import type { MessageKind } from '../composer/composed-kind.js';
 import { rewriteItem } from '../composer/rewrite-item.js';
@@ -25,6 +26,7 @@ export async function saveEventInComposer(
         ...current,
         payload: event.payload,
         payloadType: event.payloadType,
+        binaryEncoding: storedBinaryEncoding(event.payloadType, event.binaryEncoding),
         // An emptied schema is a schema the file no longer has, so it goes out undefined:
         // the writer drops the key instead of keeping the text somebody just erased.
         schema: event.schema === '' ? undefined : event.schema,

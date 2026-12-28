@@ -17,7 +17,7 @@ const RESOURCE = itemResource('Local', 'local', 'crear-pedido');
 const PLACES = [
     { name: 'inUrl', place: 'the address bar', tab: null },
     { name: 'inQuery', place: 'the query', tab: 'Params' },
-    { name: 'inPath', place: 'the path', tab: 'Path' },
+    { name: 'inPath', place: 'the path', tab: 'Params' },
     { name: 'inHeader', place: 'the headers', tab: 'Headers' },
     { name: 'inAuth', place: 'the auth', tab: 'Auth' },
 ];

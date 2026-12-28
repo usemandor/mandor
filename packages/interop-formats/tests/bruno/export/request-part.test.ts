@@ -6,7 +6,7 @@ import { requestPartOf } from '../../../src/bruno/export/request-part.js';
 const REQUEST: RequestItem = {
     name: 'Pide',
     method: 'POST',
-    url: 'https://x/{id}',
+    url: 'https://x/:id',
     query: [{ key: 'q', value: '1', enabled: true }],
     headers: [{ key: 'a', value: 'b', enabled: true }],
     pathParams: [

@@ -48,7 +48,7 @@ describe('requestDocumentOf', () => {
                 query: [
                     { key: 'page', value: '1', enabled: true },
                     { key: 'debug', value: '1', enabled: false },
-                    { key: '', value: 'x', enabled: true },
+                    { key: '', value: '', enabled: true },
                 ],
             }),
             SEQ,
@@ -80,7 +80,7 @@ describe('requestDocumentOf', () => {
     it('writes a path parameter after a colon, with its value apart', () => {
         const document = requestDocumentOf(
             requestOf('uno', {
-                url: '{{baseUrl}}/pets/{id}',
+                url: '{{baseUrl}}/pets/:id',
                 pathParams: [
                     { key: 'id', value: '7', enabled: true },
                     { key: '', value: 'x', enabled: true },

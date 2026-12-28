@@ -268,3 +268,20 @@ describe('one request as the operation it sends', () => {
         expect(operation.extras).toEqual({ operationId: 'consulta', 'x-mandor-name': 'consulta' });
     });
 });
+
+describe('the path of an operation with `:name` parameters', () => {
+    it('writes in braces the ones a row names, and leaves the rest as written', () => {
+        const item = requestItem({
+            url: '{{baseUrl}}/pets/:petId/:other/x:batchGet',
+            pathParams: [{ key: 'petId', value: '7', enabled: true }],
+        });
+
+        const operation = operationOfRequest(item, null, {
+            nameOf: () => null,
+            defaultSecurity: [],
+        });
+
+        expect(operation.http?.path).toBe('/pets/{petId}/:other/x:batchGet');
+        expect(operation.channel).toBe('/pets/{petId}/:other/x:batchGet');
+    });
+});

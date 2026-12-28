@@ -133,7 +133,14 @@ const sharedFields = {
     environments: z.array(environmentSchema).default([]),
     globals: z.array(variableSchema).default([]),
     docs: z
-        .array(z.object({ name: docNameSchema, title: z.string().optional(), text: z.string() }))
+        .array(
+            z.object({
+                name: docNameSchema,
+                title: z.string().optional(),
+                text: z.string(),
+                folder: z.array(z.string().min(1)).optional(),
+            }),
+        )
         .default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
 };

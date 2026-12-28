@@ -12,9 +12,17 @@ export function defaultConflict(handlers: Set<ConflictChangedHandler>): Conflict
     return {
         list: () => Promise.resolve(success([])),
         read: ({ id }) =>
-            Promise.resolve(success({ id, entity: { area: 'repo' }, name: id, conflicts: [] })),
+            Promise.resolve(
+                success({
+                    id,
+                    entity: { area: 'repo' },
+                    name: id,
+                    parts: [],
+                    units: [],
+                    result: [],
+                }),
+            ),
         resolve: () => Promise.resolve(success({})),
-        keepMine: () => Promise.resolve(success({})),
         onChanged: (handler) => {
             handlers.add(handler);
 

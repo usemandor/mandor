@@ -26,6 +26,8 @@ const CLASH: ConflictSummary = {
     entity: { area: 'collections', path: 'pedidos/pedido-creado', workspaceId: WORKSPACE },
     id: 'aaaaaaaaaaaaaaaa',
     name: 'Pedido creado',
+    open: 1,
+    place: { collection: 'Pedidos', workspace: 'Events' },
     sections: ['method'],
     source: 'merge',
 };
@@ -53,7 +55,7 @@ function setClashes(conflicts: ConflictSummary[]): void {
     });
 }
 
-describe('the row of an item whose changes clash (ConflictMark)', () => {
+describe('the row of an item whose changes clash (EntityConflictMark)', () => {
     it('wears the mark while a clash names it, and loses it once answered', async () => {
         render(
             <>
@@ -66,16 +68,16 @@ describe('the row of an item whose changes clash (ConflictMark)', () => {
         const row = await screen.findByRole('treeitem', { name: 'Pedido creado' });
         const other = await screen.findByRole('treeitem', { name: 'Pedido pagado' });
 
-        expect(within(row).queryByRole('img', { name: 'Conflict' })).toBeNull();
+        expect(within(row).queryByRole('img', { name: 'Has a conflict' })).toBeNull();
 
         setClashes([CLASH]);
 
-        expect(within(row).getByRole('img', { name: 'Conflict' })).toBeVisible();
-        expect(within(other).queryByRole('img', { name: 'Conflict' })).toBeNull();
+        expect(within(row).getByRole('img', { name: 'Has a conflict' })).toBeVisible();
+        expect(within(other).queryByRole('img', { name: 'Has a conflict' })).toBeNull();
 
         setClashes([]);
 
-        expect(within(row).queryByRole('img', { name: 'Conflict' })).toBeNull();
+        expect(within(row).queryByRole('img', { name: 'Has a conflict' })).toBeNull();
     });
 });
 
@@ -87,7 +89,7 @@ describe('the menu of that row (CollectionRowMenu)', () => {
         });
     }
 
-    it('offers going to the clash, and going opens its tab', async () => {
+    it('offers going to the clash, and going opens the conflicts page on it', async () => {
         render(<CollectionRowMenu node={ITEM} workspaceId={WORKSPACE} />, {
             wrapper: AppProviders,
         });
@@ -95,9 +97,8 @@ describe('the menu of that row (CollectionRowMenu)', () => {
         openRowMenu();
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Resolve conflict' }));
 
-        expect(selectTabs(shellStore.getState()).map((tab) => tab.id)).toEqual([
-            `conflict:${CLASH.id}`,
-        ]);
+        expect(selectTabs(shellStore.getState()).map((tab) => tab.id)).toEqual(['conflicts']);
+        expect(shellStore.getState().shownConflict).toBe(CLASH.id);
     });
 
     it('offers nothing of the kind while nothing clashes', async () => {
@@ -126,17 +127,17 @@ describe('the tab of that item (ItemConflictMark)', () => {
         openItemTab();
         render(<ItemConflictMark tabId="item-tab" />, { wrapper: AppProviders });
 
-        expect(screen.queryByRole('img', { name: 'Conflict' })).toBeNull();
+        expect(screen.queryByRole('img', { name: 'Has a conflict' })).toBeNull();
 
         setClashes([CLASH]);
 
-        expect(screen.getByRole('img', { name: 'Conflict' })).toBeVisible();
+        expect(screen.getByRole('img', { name: 'Has a conflict' })).toBeVisible();
     });
 
     it('shows nothing for a tab that is not open', () => {
         render(<ItemConflictMark tabId="nowhere" />, { wrapper: AppProviders });
         setClashes([CLASH]);
 
-        expect(screen.queryByRole('img', { name: 'Conflict' })).toBeNull();
+        expect(screen.queryByRole('img', { name: 'Has a conflict' })).toBeNull();
     });
 });

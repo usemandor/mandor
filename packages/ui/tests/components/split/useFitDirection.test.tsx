@@ -144,7 +144,7 @@ describe('how the halves of a split stand', () => {
     /** The moments of a script stand in a column only while the script beside them reads. */
     it('puts a column of sections over its panels once the room is too narrow for both', () => {
         render(
-            <Tabs onValueChange={vi.fn()} orientation="fit" value="before">
+            <Tabs name="sections" onValueChange={vi.fn()} orientation="fit" value="before">
                 <TabsStrip>
                     <TabsList label="Moments">
                         <TabsTab label="Before" value="before" />

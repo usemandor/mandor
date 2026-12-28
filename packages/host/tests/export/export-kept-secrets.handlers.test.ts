@@ -40,7 +40,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await bench.stop();
-    await rm(userData, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function written(): Promise<string> {

@@ -74,7 +74,7 @@ function stop(lifetime: Lifetime): void {
 
 /**
  * The service of scripts, alive while a script is open. The first script brings it up, and the
- * last one to go lets it stop after `idleMs`: it weighs megabytes, and a window with no script
+ * last one to go, or to be left with no editor, lets it stop after `idleMs`: it weighs megabytes, and a window with no script
  * open carries none of them. With no `load`, the window has no threads to run it in, and
  * scripts get their grammar alone.
  */
@@ -116,9 +116,23 @@ export function mountScriptLanguage(
         start(lifetime, load);
     };
 
+    // A written document outlives its editors for its history, and nobody reads it meanwhile.
+    const follow = (model: editor.ITextModel): void => {
+        if (model.isAttachedToEditor()) {
+            open(model);
+
+            return;
+        }
+
+        close(model);
+    };
+
     const heard = [
         editor.onDidCreateModel((model) => {
             open(model);
+            model.onDidChangeAttached(() => {
+                follow(model);
+            });
             model.onWillDispose(() => {
                 close(model);
             });

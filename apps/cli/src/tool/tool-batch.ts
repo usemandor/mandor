@@ -11,6 +11,8 @@ import { linesOf } from '../cli/lines-of.js';
 import { assertGivenFile } from '../cli/read-given-path.js';
 import { UsageError } from '../cli/usage-error.js';
 import type { McpContext } from '../mcp/mcp-context.js';
+import { saveBatch } from '../repos/save-batch.js';
+import { startWriteBatch, type WriteBatch } from '../repos/write-batch.js';
 import { exitCodeOf } from './exit-code-of.js';
 import { type ListedTool, runnableTool } from './tool-catalog.js';
 import type { BatchAsk } from './tool-options.js';
@@ -149,9 +151,17 @@ function cancelled(io: CliIo, { ran }: Progress): number {
     return EXIT_CODE.cancelled;
 }
 
+/** Saves what the lines wrote, once an origin, however the batch ended. */
+async function saveWrites(io: CliIo, batch: WriteBatch): Promise<void> {
+    for (const refusal of await saveBatch(batch)) {
+        warnUnsaved(io, { commitError: refusal });
+    }
+}
+
 /**
  * `mandor tool --batch`: one call a line, in order, over one server, each answered by one line of
  * JSON as soon as it is done. A line that fails leaves the others to run, unless told otherwise.
+ * What they write is saved in the history of its origin once, when the batch ends.
  */
 export async function toolBatch(
     context: McpContext,
@@ -161,7 +171,8 @@ export async function toolBatch(
 ): Promise<number> {
     const { io } = context;
     const input = await inputOf(io, ask);
-    const session = await startToolSession(context);
+    const batch = startWriteBatch();
+    const session = await startToolSession({ ...context, batch });
     const progress: Progress = { ran: 0, code: EXIT_CODE.passed };
 
     try {
@@ -174,6 +185,7 @@ export async function toolBatch(
     } finally {
         await session.close();
         await everyTurnOver();
+        await saveWrites(io, batch);
     }
 
     return io.signal.aborted ? cancelled(io, progress) : progress.code;

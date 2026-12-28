@@ -9,8 +9,8 @@ type EmptyOriginDialogProps = {
 };
 
 /**
- * Emptying an origin cannot be undone, so the dialog asks for the name typed by hand, like
- * everything that cannot be undone.
+ * Emptying an origin takes its workspaces and global variables and can be taken back from its
+ * history, so the dialog says what goes and asks for a click.
  */
 export function EmptyOriginDialog({ origin, onCancel, onConfirm }: EmptyOriginDialogProps) {
     return (

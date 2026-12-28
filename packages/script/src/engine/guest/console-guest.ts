@@ -1,12 +1,16 @@
 /**
- * `console` of the script, and `show`, the one way the guest turns a value into a line of text:
- * vars use it too. A value that cannot be shown does not break the run: it shows as what it is.
- * A `Map`, a `Set`, a regex and a `BigInt` show what they hold, which JSON would not write.
- * A line longer than `LINE_UNITS` UTF-16 units is cut here, only so a huge line costs no memory:
- * a unit is at least one byte of UTF-8, so a line that fits the limit in bytes is never cut, and
- * main makes the real cut, in bytes. Needs `I`, `OUT`, `LINE_UNITS` and `CUT_MARK`.
+ * `show`, the one way the guest turns a value into a text, which variables use too; `display`,
+ * the one of the console, which also names what JSON would leave out (`undefined`, a function, a
+ * symbol) and the errors inside a value; and `write`, which adds a line to the console. A value
+ * that cannot be shown does not break the run: it shows as what it is. A `Map`, a `Set`, a regex
+ * and a `BigInt` show what they hold, which JSON would not write. A line longer than
+ * `LINE_UNITS` UTF-16 units is cut here, only so a huge line costs no memory: a unit is at least
+ * one byte of UTF-8, so a line that fits the limit in bytes is never cut, and main makes the real
+ * cut, in bytes. Needs `I`, `OUT`, `LINE_UNITS` and `CUT_MARK`.
  */
 export const CONSOLE_GUEST = String.raw`
+const HIDDEN = '[redacted]';
+
 // The number of a BigInt when one holds it exactly, else its digits.
 function numberOf(value) {
     const number = I.Number(value);
@@ -38,14 +42,73 @@ function contentsOf(item) {
     return type === 'regexp' ? I.toText(item) : item;
 }
 
-function safeJson(value) {
+// The buffers of signatures made of a secret: their bytes are one more spelling of them, which
+// no main can find in a list of numbers, so the console writes none, however they are viewed.
+const secretBuffers = new I.WeakMap();
+
+function holdsSecretBytes(value) {
+    if (typeof value !== 'object' || value === null) {
+        return false;
+    }
+
+    return I.mapGet(secretBuffers, I.isView(value) ? value.buffer : value) === true;
+}
+
+// What a replaced value leaves in the JSON until it is written over: two characters of private use.
+const MARK_OPEN = '\uE000\uE001';
+const MARK_CLOSE = '\uE001\uE000';
+
+// What JSON writes nothing for, or an error it writes as an empty object, as the console names it.
+function namedOf(item) {
+    if (item === undefined) {
+        return 'undefined';
+    }
+
+    if (typeof item === 'symbol') {
+        return I.toText(item);
+    }
+
+    if (typeof item === 'function') {
+        return item.name === '' ? '[Function]' : '[Function ' + item.name + ']';
+    }
+
+    return undefined;
+}
+
+function markOf(marks, text) {
+    I.push(marks, text);
+
+    return MARK_OPEN + (marks.length - 1) + MARK_CLOSE;
+}
+
+// A value that holds no other, or one the console names, as the replacer writes it.
+function leafOf(item, marks) {
+    const named = marks === undefined ? undefined : namedOf(item);
+
+    return named === undefined ? contentsOf(item) : markOf(marks, named);
+}
+
+function isNestedError(item, marks) {
+    return marks !== undefined && I.tag(item) === '[object Error]';
+}
+
+// The JSON of a value. With a list of marks it is the one of the console, which fills it.
+function safeJson(value, marks) {
     // The objects being written, as the script has them and as they are written, root first.
     const originals = [];
     const writing = [];
 
     return I.stringify(value, function (key, item) {
         if (typeof item !== 'object' || item === null) {
-            return contentsOf(item);
+            return leafOf(item, marks);
+        }
+
+        if (marks !== undefined && holdsSecretBytes(item)) {
+            return markOf(marks, HIDDEN);
+        }
+
+        if (isNestedError(item, marks)) {
+            return I.toText(item.name) + ': ' + item.message;
         }
 
         while (writing.length > 0 && writing[writing.length - 1] !== this) {
@@ -68,7 +131,27 @@ function safeJson(value) {
     });
 }
 
-function textOf(value) {
+// Each mark written over with what it stands for; they come in the order the JSON holds them.
+function unmarked(json, marks) {
+    const parts = [];
+    let from = 0;
+
+    for (let index = 0; index < marks.length; index += 1) {
+        const mark = '"' + MARK_OPEN + index + MARK_CLOSE + '"';
+        const at = I.indexOf(json, mark, from);
+
+        if (at >= 0) {
+            I.push(parts, I.slice(json, from, at), marks[index]);
+            from = at + mark.length;
+        }
+    }
+
+    I.push(parts, I.slice(json, from));
+
+    return I.join(parts, '');
+}
+
+function textOf(value, marks) {
     if (typeOf(value) === 'regexp') {
         return I.toText(value);
     }
@@ -78,23 +161,24 @@ function textOf(value) {
             return I.toText(value.name) + ': ' + value.message;
         }
 
-        const json = safeJson(value);
+        const json = safeJson(value, marks);
 
         if (json !== undefined) {
-            return json;
+            return marks === undefined ? json : unmarked(json, marks);
         }
     }
 
     return I.toText(value);
 }
 
-function show(value) {
+// A value as text; one that cannot be read shows as what it is.
+function rendered(value, marks) {
     if (typeof value === 'string') {
         return value;
     }
 
     try {
-        return textOf(value);
+        return textOf(value, marks);
     } catch {
         try {
             return I.toText(value);
@@ -104,24 +188,39 @@ function show(value) {
     }
 }
 
+// The digests of mandor.crypto, which are their hex where a value is wanted as text: each with
+// what reads it.
+const digests = new I.WeakMap();
+
+function show(value) {
+    const readHex = I.mapGet(digests, value);
+
+    return readHex === undefined ? rendered(value) : readHex();
+}
+
+function display(value) {
+    return rendered(value, []);
+}
+
 function cut(text) {
     return text.length > LINE_UNITS ? I.slice(text, 0, LINE_UNITS) + CUT_MARK : text;
+}
+
+// How far in a line of the console starts: two spaces for each open group. Only the start of a
+// line moves: spaces written after each break of a value would keep main from finding a secret in it.
+let indent = '';
+
+function shift(levels) {
+    indent = levels > 0 ? indent + '  ' : I.slice(indent, 0, -2);
 }
 
 function write(level, args) {
     const parts = [];
 
     for (let index = 0; index < args.length; index += 1) {
-        I.push(parts, show(args[index]));
+        I.push(parts, display(args[index]));
     }
 
-    I.push(OUT.logs, { level, text: cut(I.join(parts, ' ')) });
+    I.push(OUT.logs, { level, text: cut(indent + I.join(parts, ' ')) });
 }
-
-const consoleApi = {
-    log(...args) { write('log', args); },
-    info(...args) { write('info', args); },
-    warn(...args) { write('warn', args); },
-    error(...args) { write('error', args); },
-};
 `;

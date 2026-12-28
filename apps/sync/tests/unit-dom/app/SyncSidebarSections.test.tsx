@@ -55,7 +55,7 @@ describe('the lateral of the sync window', () => {
     it('draws its two sections in the order the window gives them, and no connections', async () => {
         await renderApp();
 
-        expect(sectionTitles()).toEqual(['Docs', 'Colecciones']);
+        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones']);
         expect(
             allByPart('sidebar-slot').find((slot) => slot.dataset['fills'] === 'true'),
         ).toHaveTextContent('Colecciones');

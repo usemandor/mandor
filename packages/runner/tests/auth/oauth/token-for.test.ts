@@ -219,7 +219,7 @@ describe('tokenFor with the authorization code flow', () => {
         await store.write(ROOT, key, stale);
         await server.close();
 
-        await expect(tokenFor(request)).rejects.toMatchObject({ code: 'auth-token-failed' });
+        await expect(tokenFor(request)).rejects.toMatchObject({ code: 'request-unreachable' });
         expect(signIn).not.toHaveBeenCalled();
         expect(await store.read(ROOT, key)).toEqual(stale);
     });

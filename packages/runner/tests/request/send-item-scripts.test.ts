@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -68,6 +69,34 @@ describe('a send whose scripts run before it leaves', () => {
 
         expect(fixture.received[0]?.headers['x-run']).toBe('1');
         expect(fixture.received[1]?.headers['x-page']).toBe('2');
+    });
+
+    it('lets a script sign with the values of the send', async () => {
+        await fixture.send({
+            url: '{{baseUrl}}/echo',
+            ...before(
+                "mandor.request.headers.set('X-Sig', mandor.crypto.hash('sha256', '{{baseUrl}}').hex);",
+            ),
+        });
+
+        expect(fixture.received[0]?.headers['x-sig']).toBe(
+            createHash('sha256').update(fixture.origin).digest('hex'),
+        );
+    });
+
+    it('lets a script that reads the answer sign with them too', async () => {
+        const source =
+            "mandor.variables.set('sig', mandor.crypto.hash('sha256', '{{baseUrl}}').hex);";
+
+        await fixture.send({
+            url: '{{baseUrl}}/echo',
+            scripts: { onResponse: { source } },
+        });
+        await fixture.send({ url: '{{baseUrl}}/echo', headers: [line('X-Sig', '{{sig}}')] });
+
+        expect(fixture.received.at(-1)?.headers['x-sig']).toBe(
+            createHash('sha256').update(fixture.origin).digest('hex'),
+        );
     });
 
     /** The environment declares `page`: what a script sets over it rules, and in this very send. */

@@ -9,17 +9,39 @@ type Refusals = (value: unknown) => readonly string[];
  * optional property is left out, and so is whatever cannot stand without what was taken. A schema
  * that asks for the recursion without end cannot be met either way, and keeps what was drawn.
  */
-export function withoutCuts(drawn: unknown, refusals: Refusals): unknown {
-    return pruned(drawn, refusals, new Set()) ?? drawn;
+export function withoutCuts(drawn: unknown, refusals: Refusals, recursive = false): unknown {
+    const cut = recursive ? isFiller : isNull;
+
+    return pruned(drawn, { refusals, cut, emptied: new Set() }) ?? drawn;
 }
 
-/** `emptied` holds the paths something was taken from. Nothing when the whole cannot stand. */
-function pruned(value: unknown, refusals: Refusals, emptied: Set<string>): unknown {
+function isNull(value: unknown): boolean {
+    return value === null;
+}
+
+/**
+ * What the engine writes for a property it may not go down into: `null`, and in an object cut at
+ * its last level, the empty value of each type it owes.
+ */
+function isFiller(value: unknown): boolean {
+    const empty = typeof value === 'object' && value !== null && Object.keys(value).length === 0;
+
+    return value === null || value === '' || value === 0 || empty;
+}
+
+/** One pruning: `emptied` holds the paths something was taken from. */
+type Pruning = {
+    refusals: Refusals;
+    cut: (value: unknown) => boolean;
+    emptied: Set<string>;
+};
+
+/** Nothing when the whole cannot stand. */
+function pruned(value: unknown, pruning: Pruning): unknown {
+    const { refusals, cut, emptied } = pruning;
     const refused = refusals(value);
     const cuts = new Set(
-        refused.filter(
-            (path) => path !== '' && (emptied.has(path) || valueAt(value, path) === null),
-        ),
+        refused.filter((path) => path !== '' && (emptied.has(path) || cut(valueAt(value, path)))),
     );
 
     if (cuts.size === 0) {
@@ -28,10 +50,11 @@ function pruned(value: unknown, refusals: Refusals, emptied: Set<string>): unkno
 
     cuts.forEach((path) => emptied.add(path.slice(0, path.lastIndexOf('/'))));
 
-    return pruned(without(value, '', cuts), refusals, emptied);
+    return pruned(without(value, '', cuts), pruning);
 }
 
-function valueAt(value: unknown, path: string): unknown {
+/** What stands at a JSON Pointer inside a value, or nothing. */
+export function valueAt(value: unknown, path: string): unknown {
     return path
         .split('/')
         .slice(1)

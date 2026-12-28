@@ -54,7 +54,7 @@ describe('the structured data of the home page', () => {
     });
 
     afterAll(async () => {
-        await rm(outDir, { recursive: true, force: true });
+        await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('is a script of JSON in each language with the organization, the site and both apps', async () => {

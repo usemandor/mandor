@@ -1,5 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { createLocalOrigin, createOrigin } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { TooltipProvider } from '@mandor/ui';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -44,14 +45,28 @@ describe('the menu of one origin (OriginRowMenu)', () => {
     it('offers everything to a remote origin, and parts what takes things away', () => {
         open(TEAM);
 
-        expect(lines()).toEqual(['Rename', 'Check connection', 'Empty', 'Remove from list']);
+        expect(lines()).toEqual([
+            'View changes',
+            'Rename',
+            'Check connection',
+            'Empty',
+            'Remove from list',
+        ]);
+        expect(screen.getAllByRole('separator')).toHaveLength(2);
+    });
+
+    it('offers the local origin its history and emptying, parted', () => {
+        open(LOCAL);
+
+        expect(lines()).toEqual(['View changes', 'Empty']);
         expect(screen.getAllByRole('separator')).toHaveLength(1);
     });
 
-    it('offers the local origin only emptying, with nothing to part it from', () => {
-        open(LOCAL);
+    it('opens the history of the origin of the row', () => {
+        shellStore.getState().reset();
+        open(TEAM);
+        fireEvent.click(screen.getByRole('menuitem', { name: 'View changes' }));
 
-        expect(lines()).toEqual(['Empty']);
-        expect(screen.queryByRole('separator')).toBeNull();
+        expect(shellStore.getState().changesOriginId).toBe('team');
     });
 });

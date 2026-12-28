@@ -25,6 +25,7 @@ export const formEntrySchema = z.object({
     name: text,
     value: z.union([z.string(), z.array(z.string())]).nullish(),
     type: text,
+    contentType: text,
     description: descriptionSchema,
     disabled: flag,
 });

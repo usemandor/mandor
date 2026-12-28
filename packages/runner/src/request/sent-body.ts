@@ -7,15 +7,20 @@ import {
     validateValue,
 } from '@mandor/validate';
 
-import { type ContractDifferences, differencesOf } from './contract-differences.js';
-import { judgedText } from './judged-body.js';
+import {
+    type ContractDifferences,
+    differencesOf,
+    uncheckedOf,
+    type UncheckedPatterns,
+} from './contract-differences.js';
+import { type Judged, judgedText } from './judged-body.js';
 import type { SentRequest } from './send-event.js';
 
-/** The value a schema judges of what left; `undefined` when it cannot be read. */
-type Read = (sent: SentRequest, bytes: Uint8Array) => Promise<unknown>;
+/** What a schema judges of what left; `undefined` when it cannot be read. */
+type Read = (sent: SentRequest, bytes: Uint8Array) => Promise<Judged | undefined>;
 
 /** The texts of a form, read as the types its schema asks once it refuses them as texts. */
-type Judge = (schema: CompiledSchema, value: unknown) => SchemaIssue[];
+type Judge = (schema: CompiledSchema, value: unknown) => SchemaIssue[] | null;
 
 const NUMBER = /^-?\d+(?:\.\d+)?$/u;
 
@@ -35,13 +40,11 @@ function numberOf(value: unknown): unknown {
     return typeof value === 'string' && NUMBER.test(value) ? Number(value) : undefined;
 }
 
-function json(_: SentRequest, bytes: Uint8Array): Promise<unknown> {
-    const body = judgedText(new TextDecoder().decode(bytes));
-
-    return Promise.resolve('value' in body ? body.value : undefined);
+function json(_: SentRequest, bytes: Uint8Array): Promise<Judged> {
+    return Promise.resolve(judgedText(new TextDecoder().decode(bytes)));
 }
 
-async function form(sent: SentRequest, bytes: Uint8Array): Promise<unknown> {
+async function form(sent: SentRequest, bytes: Uint8Array): Promise<Judged | undefined> {
     const type = sent.headers.find(([name]) => name.toLowerCase() === 'content-type')?.[1] ?? '';
     const read = new Response(bytes as BodyInit, { headers: { 'content-type': type } });
     const data = await read.formData().catch(() => undefined);
@@ -56,7 +59,7 @@ async function form(sent: SentRequest, bytes: Uint8Array): Promise<unknown> {
         return [name, values.length === 1 ? values[0] : values] as const;
     });
 
-    return Object.fromEntries(fields);
+    return { value: Object.fromEntries(fields) };
 }
 
 /** The place a pointer names, as the object that holds it and its key there. */
@@ -102,9 +105,9 @@ function coerced(value: unknown, issue: SchemaIssue): boolean {
     return true;
 }
 
-function typedForm(schema: CompiledSchema, value: unknown): SchemaIssue[] {
+function typedForm(schema: CompiledSchema, value: unknown): SchemaIssue[] | null {
     const issues = validateValue(schema, value);
-    const changed = issues.map((issue) => coerced(value, issue));
+    const changed = (issues ?? []).map((issue) => coerced(value, issue));
 
     return changed.includes(true) ? typedForm(schema, value) : issues;
 }
@@ -136,31 +139,68 @@ function declared(item: SendableItem): { format: Format; text: string } | undefi
     return { format, text };
 }
 
+/** How the body that left stands against its schema: the differences, or why it was not judged. */
+type SentVerdict = ContractDifferences & UncheckedPatterns & { note?: string };
+
+/** A body nobody checked is told as such: silence would read as one that meets its schema. */
+function notJudged(note: string): SentVerdict {
+    return { differences: [], note };
+}
+
+/** What the schema says of a value it reads; nothing when the value keeps the whole of it. */
+function verdictOf(
+    format: Format,
+    schema: CompiledSchema,
+    value: unknown,
+    text: string,
+): SentVerdict | undefined {
+    const issues = format.judge(schema, value);
+
+    if (issues === null) {
+        return notJudged('The schema could not be applied to the body.');
+    }
+
+    const left = uncheckedOf(text);
+
+    if (issues.length === 0 && left.uncheckedPatterns === undefined) {
+        return undefined;
+    }
+
+    return { ...differencesOf(issues, value), ...left };
+}
+
+/** The bytes judged: of a streamed body what was typed, since its files are part of no schema. */
+function judgedBytes(body: SentRequest['bytes']): Uint8Array | undefined {
+    return body instanceof Uint8Array ? body : body?.outline;
+}
+
 /**
  * How the body that left breaks the shape its request declares, told apart from the verdict on the
  * answer: a test may send a wrong body on purpose. JSON and forms are judged; nothing is said of a
- * body that meets its schema, or of one that cannot be judged.
+ * body that meets the whole of its schema, or of one that is no JSON or form to read, and one that
+ * could not be checked says why.
  */
 export async function sentBodyContract(
     item: SendableItem,
     sent: SentRequest | undefined,
-): Promise<ContractDifferences | undefined> {
+): Promise<SentVerdict | undefined> {
     const asked = declared(item);
+    const bytes = judgedBytes(sent?.bytes);
 
-    if (asked === undefined || sent?.bytes === undefined) {
+    if (asked === undefined || sent === undefined || bytes === undefined) {
         return undefined;
     }
 
     await loadSchemaChecker();
 
     const compiled = compileSchema(asked.text);
-    const value = compiled.ok ? await asked.format.read(sent, sent.bytes) : undefined;
+    const body = compiled.ok ? await asked.format.read(sent, bytes) : undefined;
 
-    if (!compiled.ok || value === undefined) {
+    if (!compiled.ok || body === undefined || 'empty' in body) {
         return undefined;
     }
 
-    const issues = asked.format.judge(compiled.schema, value);
-
-    return issues.length === 0 ? undefined : differencesOf(issues, value);
+    return 'unchecked' in body
+        ? notJudged(body.unchecked)
+        : verdictOf(asked.format, compiled.schema, body.value, asked.text);
 }

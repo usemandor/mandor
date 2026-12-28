@@ -1,3 +1,4 @@
+import { optionalField } from '@mandor/interop-core';
 import type { z } from 'zod';
 
 import type { BrunoBody, BrunoFormRow } from './bruno-tree.js';
@@ -40,7 +41,8 @@ function rowOf(entry: Entry): BrunoFormRow {
         value: isFile ? '' : value,
         description: descriptionTextOf(entry.description),
         disabled: entry.disabled === true,
-        file: isFile ? value : '',
+        ...(isFile ? { file: value } : {}),
+        ...optionalField('contentType', entry.contentType ?? ''),
     };
 }
 

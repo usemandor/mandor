@@ -18,6 +18,7 @@ import { cancelItem } from '../../lib/cancel-item.js';
 import { declareVariables } from '../../lib/declare-variables.js';
 import { graphqlBlockOf } from '../../lib/graphql-block-of.js';
 import { keepResponse } from '../../lib/keep-when-done.js';
+import { withPathValue } from '../../lib/path-rows.js';
 import { keyIntent } from '../../lib/send-shortcut.js';
 import { sendItem } from '../../lib/send-item.js';
 import { splitBarUrl } from '../../lib/split-bar-url.js';
@@ -113,6 +114,14 @@ export function RequestPanel() {
                         }}
                         onVariablesChange={declare}
                         operation={graphqlBlockOf(current)}
+                        path={{
+                            onValueChange: (name, value) => {
+                                edit({
+                                    pathParams: withPathValue(current.pathParams, name, value),
+                                });
+                            },
+                            rows: current.pathParams,
+                        }}
                         resource={resource}
                         sending={sending}
                         url={composeUrlOf(current.url, current.query)}

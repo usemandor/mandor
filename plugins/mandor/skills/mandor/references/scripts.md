@@ -11,8 +11,9 @@ reference: [SCRIPTS.md](https://github.com/usemandor/mandor/blob/main/SCRIPTS.md
 | Connection | `onConnect`       | `socket`, `sendRequest`                                  |
 | Connection | `onMessage`       | `message`, `socket`                                      |
 
-Every moment: `mandor.variables`, `mandor.test`, `mandor.expect`, `console`, `atob`, `btoa`,
-`URLSearchParams`. One send runs the scripts of its collection, its folders, then its own.
+Every moment: `mandor.variables`, `mandor.test`, `mandor.expect`, `mandor.crypto`, `console`,
+`atob`, `btoa`, `URLSearchParams`, `URL`, `TextEncoder`, `TextDecoder`, `crypto`, timers,
+`structuredClone`. One send runs the scripts of its collection, its folders, then its own.
 
 `scripts` is one group: send every moment the item has, or the missing one is lost. `enabled: false`
 keeps one without running it.
@@ -38,10 +39,10 @@ mandor.test('creates the order', () => {
   test only the status and that the body parses, and tell the person what is left open.
 - `mandor.response`: `status`, `time` (ms), `headers.get(name)`, `headers.has(name)`, `text()`,
   `json()`.
-- `mandor.expect` is a small part of chai. Checks: `equal` (`===`), `eql` (deep), `include`, `match`,
-  `a`, `an`, `property`, `lengthOf`, `above`, `below`, `true`, `false`, `null`, `undefined`, `exist`.
-  Words between: `to`, `be`, `been`, `is`, `that`, `and`, `have`, `has`, `with`, `of`, `not`. Nothing
-  else: no `should`, no `assert`, no `oneOf`.
+- `mandor.expect` reads as chai 4: `equal`, `eql`, `deep.equal`, `include`, `keys`, `members`,
+  `oneOf`, `property`, `nested.property`, `a`, `empty`, `ok`, `above`, `least`, `within`, `closeTo`,
+  `lengthOf`, `match`, `string`, `instanceof`, `throw`, `satisfy`. No `should`, no `assert`, no
+  plugins: a word that is not there throws and says which one. All of them: SCRIPTS.md.
 
 ## See it red once
 
@@ -58,10 +59,11 @@ One sets a variable; the next ones of the same run use it.
 mandor.variables.set('token', mandor.response.json().token);
 ```
 
-`mandor.variables` has `get`, `has`, `set`, `replaceIn`. In your tools and the CLI a value lasts one
-run: check a chain with `run_collection` on the folder, or hand the value in `variables` of one
-`send_request`. In the app it stays on that machine: the person sends the login once, then any other
-request. Write guides for the app.
+`mandor.variables` has `get`, `has`, `set`, `replaceIn` (which also fills the built-in ones, such
+as `{{$uuid}}` or `{{$randomEmail}}`). A value is text: compare `Number(mandor.variables.get('n'))`.
+In your tools and the CLI a value lasts one run: check a chain with `run_collection` on the folder,
+or hand the value in `variables` of one `send_request`. In the app it stays on that machine: the
+person sends the login once, then any other request. Write guides for the app.
 
 Login with password. Login and password live in the environment; the password is a secret.
 
@@ -147,16 +149,37 @@ It writes `url`, `headers`, `query` and `body` of this send. Not auth, TLS or se
 
 ## Limits that bite
 
-- Not there: `pm`, `bru`, `insomnia`, `require`, `import`, `fetch`, `setTimeout`. A Postman script
-  fails with `ReferenceError`: rewrite it to `mandor.*`.
+- Not there: `pm`, `bru`, `insomnia`, `tests`, `responseBody`, `require`, `import`, `fetch`,
+  `CryptoJS`. A Postman script fails with `ReferenceError`, and the message says whose API it is:
+  rewrite it to `mandor.*`.
 - `await mandor.sendRequest({ url, method, headers, body })`: 10 per run, 10 s each, no redirects, no
   cookies, no secrets.
 - A secret is unreadable: `get` gives `undefined`, and `{{secret}}` in a field the script wrote stays
   literal. A script that changes the host makes the whole send go without secrets. So: secrets in the
   body, headers or auth of the item, host in the environment.
-- No HMAC with a secret key, no hash built in.
+- No AES, RSA or PBKDF2.
 - 5 s of running time per script; 30 s for all the scripts of one send, waits included.
 - `onBeforeRequest` breaks: the request is not sent.
+
+## Sign a request
+
+```js
+const at = String(Date.now());
+const signature = mandor.crypto.hmac('sha256', '{{apiSecret}}', at + mandor.request.body).hex;
+
+mandor.request.headers.set('X-Sent-At', at);
+mandor.request.headers.set('X-Signature', signature);
+```
+
+`hash(alg, data)` and `hmac(alg, key, data)`: `md5`, `sha1`, `sha256`, `sha384`, `sha512`. Read
+`.hex`, `.base64`, `.base64url` or `.bytes`. A secret is written `'{{name}}'`, never read with
+`get`; the person stores its value.
+
+A text signed is filled as the send fills it, `{{name}}` of every variable included, so signing
+`mandor.request.body` signs what goes out. Do not sign a text with a built-in variable
+(`{{$timestamp}}`, `{{$uuid}}`): the send makes it anew, and the console says
+`signed-dynamic-value name=$timestamp`. Set a variable with `mandor.variables.replaceIn` first
+and write that variable in the request.
 
 ## Who runs them
 

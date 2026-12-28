@@ -11,6 +11,7 @@ import { KeyValueTableContext } from './key-value-context.js';
 import { tableColumnsOf } from './key-value-table-columns.js';
 import { KeyValueToolbar } from './KeyValueToolbar.js';
 import { KeyValueTools } from './KeyValueTools.js';
+import { useGrownCell } from './useGrownCell.js';
 import { useKeyValueTableState, type KeyValueTableOptions } from './useKeyValueTableState.js';
 
 type KeyValueState = ReturnType<typeof useKeyValueTableState>;
@@ -19,6 +20,7 @@ type KeyValueBodyProps = Pick<KeyValueState, 'bulkDraft' | 'changeBulk'> & {
     bulk: boolean;
     checkable: boolean;
     columns: KeyValueColumns;
+    multipart: boolean;
     rowsRef: RefObject<HTMLTableSectionElement | null>;
     title: string;
 };
@@ -58,6 +60,7 @@ export function KeyValueTable({
                     bulkDraft={bulkDraft}
                     checkable={context.checkable}
                     columns={gridColumns}
+                    multipart={context.multipart}
                     rowsRef={rowsRef}
                     changeBulk={changeBulk}
                     title={title}
@@ -73,10 +76,16 @@ function KeyValueBody({
     changeBulk,
     checkable,
     columns,
+    multipart,
     rowsRef,
     title,
 }: KeyValueBodyProps) {
-    const tableColumns = useMemo(() => tableColumnsOf(columns, checkable), [checkable, columns]);
+    const tableColumns = useMemo(
+        () => tableColumnsOf(columns, checkable, multipart),
+        [checkable, columns, multipart],
+    );
+
+    const grown = useGrownCell(rowsRef);
 
     if (bulk) {
         return (
@@ -97,7 +106,12 @@ function KeyValueBody({
     return (
         <Table columns={tableColumns} label={title} rowHover={false}>
             <KeyValueHead columns={columns} />
-            <tbody data-part="key-value-rows" ref={rowsRef}>
+            <tbody
+                data-part="key-value-rows"
+                onBlur={grown.onBlur}
+                onFocusCapture={grown.onFocusCapture}
+                ref={rowsRef}
+            >
                 <KeyValueAutoRows />
                 <KeyValueLines />
                 <KeyValueGhostRow />

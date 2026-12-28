@@ -1,12 +1,22 @@
-import type { InteropDocument, InteropMessage } from '@mandor/interop-core';
+import {
+    type InteropDocument,
+    type InteropMessage,
+    isRecord,
+    maskNumbers,
+    shortSchema,
+} from '@mandor/interop-core';
+import { withSchemaToValue } from '@mandor/validate';
 
 import { textOfSample } from '../document/payload-samples.js';
-import { exampleOfSchema } from './example-of-schema.js';
+
+/** One seed: a document read again opens its messages with the samples it had. */
+const SEED = 1;
 
 /**
  * The body the item opens with: the sample the document shipped, and when it shipped none, one
  * generated from the schema the message promises — an empty payload made every item open blank
- * with its structure sitting beside it in the schema pane.
+ * with its structure sitting beside it in the schema pane. The generator loads apart: whoever
+ * reads the document waits for it first, as `documentToInterop` does.
  */
 export function payloadOf(message: InteropMessage | undefined, document: InteropDocument): string {
     const example = message?.examples[0];
@@ -21,11 +31,36 @@ export function payloadOf(message: InteropMessage | undefined, document: Interop
         return '';
     }
 
-    try {
-        return textOfSample(exampleOfSchema(JSON.parse(text)), message?.payloadType ?? 'json');
-    } catch {
-        return '';
+    const mask = maskNumbers(sampledText(text));
+
+    return mask.restore(textOfSample(sampleOf(mask.text), message?.payloadType ?? 'json'));
+}
+
+/**
+ * The schema to draw from: the message's own, or cut short where its models would make the
+ * sample endless or long. Only a schema that cites something can.
+ */
+function sampledText(text: string): string {
+    const schema: unknown = text.includes('"$ref"') ? JSON.parse(text) : undefined;
+    const short = isRecord(schema) ? shortSchema(schema, schema) : undefined;
+
+    if (short === undefined) {
+        return text;
     }
+
+    // The generator reads one schema: the models painted apart go under its definitions.
+    return JSON.stringify({ ...short.root, ...short.schema, $defs: short.root['$defs'] });
+}
+
+/** The generator is loaded by now, so it answers in this same turn. */
+function sampleOf(schema: string): unknown {
+    let sample: unknown;
+
+    withSchemaToValue((generate) => {
+        sample = JSON.parse(generate(schema, { seed: SEED }));
+    });
+
+    return sample;
 }
 
 /** The text of the schema the message promises, as the document wrote it. */

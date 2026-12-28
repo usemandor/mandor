@@ -1,8 +1,4 @@
-import type {
-    AsyncAPIDocumentInterface,
-    MessageInterface,
-    OperationInterface,
-} from '@asyncapi/parser';
+import type { AsyncAPIDocumentInterface, OperationInterface } from '@asyncapi/parser';
 import {
     type InteropOperation,
     type InteropPayloadSchema,
@@ -13,6 +9,7 @@ import {
 } from '@mandor/interop-core';
 
 import { messageOf } from './map-messages.js';
+import { type MappedOperation, repliesOf, resolvedMessageOf } from './map-replies.js';
 import { securityNamesOf } from './map-security.js';
 import { rawNamed } from './map-servers.js';
 import { operationDirection } from './operation-direction.js';
@@ -35,9 +32,9 @@ const KNOWN = [
 
 /**
  * Every operation, with the arrow already flipped — `operationDirection` answers for that —, once
- * per message it carries: one that offers several is several things a person can send. Security
- * reads from the raw form: the model's requirement shape changes between versions, the written one
- * does not.
+ * per message it carries: one that offers several is several things a person can send or receive.
+ * What its `reply` names comes after them all. Security reads from the raw form: the model's
+ * requirement shape changes between versions, the written one does not.
  */
 export function operationsOf(
     document: AsyncAPIDocumentInterface,
@@ -45,10 +42,10 @@ export function operationsOf(
     schemes: Record<string, InteropSecurityScheme>,
     payloadSchemas: Record<string, InteropPayloadSchema>,
 ): InteropOperation[] {
-    const operations = document
+    const mapped: MappedOperation[] = document
         .operations()
         .all()
-        .flatMap((operation, index) => {
+        .map((operation, index) => {
             const written = rawOperationOf(raw, operation);
             const channel = operation.channels().all()[0]?.id() ?? '';
             const name = nameOr(idOf(operation) ?? channel, `operacion-${String(index + 1)}`);
@@ -60,13 +57,13 @@ export function operationsOf(
                 extras: written === undefined ? {} : unknownKeys(written, KNOWN),
             };
 
-            return carriedBy(operation, name, payloadSchemas).map((carried) => ({
-                ...shared,
-                ...carried,
-            }));
+            return { operation, name, shared };
         });
+    const declared = mapped.flatMap(({ operation, name, shared }) =>
+        carriedBy(operation, name, payloadSchemas).map((carried) => ({ ...shared, ...carried })),
+    );
 
-    return toldApart(operations);
+    return toldApart([...declared, ...repliesOf(mapped, payloadSchemas)]);
 }
 
 /** What the document calls an operation. One of 2.x with no `operationId` answers to its action, which names nothing. */
@@ -95,7 +92,7 @@ function carriedBy(
     return messages.map((message) => ({ name: message.name ?? name, message }));
 }
 
-/** Names that tell the operations apart. The ones the client sends choose first: they become items. */
+/** Names that tell the operations apart. The ones the client sends choose first. */
 function toldApart(operations: readonly InteropOperation[]): InteropOperation[] {
     const { incoming = [], outgoing = [] } = Object.groupBy(
         operations,
@@ -126,15 +123,4 @@ function rawOperationOf(
     const leaf = rawChannel[action];
 
     return isRecord(leaf) ? leaf : undefined;
-}
-
-/**
- * The message as the document says it once its pointers are followed: an operation points at the
- * message of its channel, and the channel at the one of `components`, so what the message carries
- * is not where the operation is written.
- */
-function resolvedMessageOf(message: MessageInterface): Record<string, unknown> | undefined {
-    const written: unknown = message.json();
-
-    return isRecord(written) ? written : undefined;
 }

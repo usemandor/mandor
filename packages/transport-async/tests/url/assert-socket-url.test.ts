@@ -67,6 +67,15 @@ describe('assertSocketUrl', () => {
         },
     );
 
+    /** A fragment never travels, and `ws` refuses to dial an address that carries one. */
+    it.each(['websocket', 'socketio'] as const)('leaves the fragment out on %s', (transport) => {
+        const scheme = transport === 'websocket' ? 'wss' : 'https';
+
+        expect(String(assertSocketUrl(transport, `${scheme}://example.com/s?a=1#top`))).toBe(
+            `${scheme}://example.com/s?a=1`,
+        );
+    });
+
     it('refuses the scheme the transport does not dial', () => {
         expect(() => {
             assertSocketUrl('websocket', 'https://example.com');

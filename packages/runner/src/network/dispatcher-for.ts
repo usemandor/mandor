@@ -18,13 +18,33 @@ function tunnelOf(proxy: URL, tls: AgentTls): Dispatcher {
     return new ProxyAgent({ uri: proxy.href, requestTls: tls });
 }
 
+/**
+ * Builds with the one line undici writes about its own SOCKS5 support kept quiet: it says nothing
+ * a person can act on. Every other warning goes out as it would.
+ */
+function quietly(build: () => Dispatcher): Dispatcher {
+    const emit = Reflect.get(process, 'emitWarning');
+
+    Reflect.set(process, 'emitWarning', (warning: string | Error, ...rest: unknown[]) => {
+        if (!String(warning).startsWith('SOCKS5 proxy support is experimental')) {
+            Reflect.apply(emit, process, [warning, ...rest]);
+        }
+    });
+
+    try {
+        return build();
+    } finally {
+        Reflect.set(process, 'emitWarning', emit);
+    }
+}
+
 /** A SOCKS5 proxy resolves the name of the endpoint itself, so `socks5h:` dials the same. */
 function socksOf(proxy: URL, tls: AgentTls): Dispatcher {
     const url = new URL(proxy.href);
 
     url.protocol = 'socks5:';
 
-    return new Socks5ProxyAgent(url, { requestTls: tls });
+    return quietly(() => new Socks5ProxyAgent(url, { requestTls: tls }));
 }
 
 function agentTlsOf({ tls: { pfx, ...pem }, insecure }: DialNetwork): AgentTls {

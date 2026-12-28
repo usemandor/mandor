@@ -3,7 +3,11 @@ import type { Environment, RequestLine, Variable } from '@mandor/schema';
 import { useRemembered } from '@mandor/ui';
 
 type RequestPairsProps = {
+    /** A table of the query: a new name with no value goes out with no `=`. */
+    bareWhenNew?: boolean | undefined;
     environment: Environment | undefined;
+    /** The keys are given, as the path gives them: only what stands beside each is written. */
+    fixedKeys?: boolean | undefined;
     lines: RequestLine[];
     onChange: (lines: RequestLine[]) => void;
     /** The variables the pairs name and nobody declared, handed over to be declared. */
@@ -23,7 +27,9 @@ const OPENING_COLUMNS: KeyValueColumns = { description: true, value: true };
  * travels by.
  */
 export function RequestPairs({
+    bareWhenNew,
     environment,
+    fixedKeys = false,
     lines,
     onChange,
     onVariablesChange,
@@ -36,12 +42,14 @@ export function RequestPairs({
 
     return (
         <KeyValueTable
+            bulkEdit={!fixedKeys}
             columns={columns}
             environment={environment}
+            fixedKeys={fixedKeys}
             lines={keyValueLinesOf(lines)}
             onColumnsChange={setColumns}
             onLinesChange={(next) => {
-                onChange(requestLinesOf(next, lines));
+                onChange(requestLinesOf(next, lines, { bareWhenNew }));
             }}
             onVariablesChange={onVariablesChange}
             title={title}

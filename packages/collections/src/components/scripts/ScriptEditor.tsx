@@ -37,11 +37,14 @@ export function ScriptEditor(props: ScriptEditorProps) {
             return translate(`collections:${key}`);
         }
 
+        const marked = context.variables.filter(({ secret }) => secret);
+        const secrets = new Set(marked.map(({ name }) => name));
+
         return {
             readOnly,
-            check: foreignMarksOf(translate),
+            check: foreignMarksOf(translate, secrets),
             declarations: scriptTypesOf(event, describe, context),
-            fixes: conversionsOf(translate),
+            fixes: conversionsOf(translate, secrets),
             ghostText: scriptGhostTextOf(event, context),
             suggest: scriptSuggestionsOf(event, context, describe),
             unicodeHighlight: true,

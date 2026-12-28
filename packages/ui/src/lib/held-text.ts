@@ -1,5 +1,18 @@
 import { placeCaretAt } from './caret-offset.js';
 
+/** The Escapes a dialog stayed open for, so that the line under it could give its text back. */
+const leftToLine = new WeakSet<Event>();
+
+/** Says that this Escape was cancelled for the line's sake and is still the line's to use. */
+export function leaveEscapeToLine(event: Event): void {
+    leftToLine.add(event);
+}
+
+/** Whether a surface above the line, a panel it closed, already spent this key. */
+export function isEscapeSpent(event: Event): boolean {
+    return event.defaultPrevented && !leftToLine.has(event);
+}
+
 /**
  * The text a line had when the reader started on it, kept on the line itself, because whoever
  * decides what Escape means, a dialog around it, reads the key before the line does. It goes when

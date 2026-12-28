@@ -77,6 +77,7 @@ export function RequestHeaders({
                 autoLines={autoLines}
                 columns={columns}
                 environment={environment}
+                headers
                 keySuggestions={KEY_HEADER_NAMES}
                 lines={keyValueLinesOf(request.headers)}
                 onAutoFollow={(id) => {

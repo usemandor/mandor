@@ -26,8 +26,8 @@ function dial(...args: Parameters<typeof dialSocketIo>): DialedSocket {
     return socket;
 }
 
-function heardOf(socket: DialedSocket): [string, ...unknown[]][] {
-    const heard: [string, ...unknown[]][] = [];
+function heardOf(socket: DialedSocket): [string | number, ...unknown[]][] {
+    const heard: [string | number, ...unknown[]][] = [];
 
     socket.onAny((event, ...args) => {
         heard.push([event, ...args]);

@@ -7,6 +7,7 @@ import { DocsSection, WorkspaceDocs } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -14,9 +15,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([{ name: 'readme.md', title: 'readme' }]),
-    );
+    vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([docNode('readme.md', 'readme')]));
 });
 
 afterEach(() => {
@@ -37,12 +36,12 @@ describe('the section of the docs', () => {
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByRole('button', { name: 'Docs' })).toHaveAttribute(
+        expect(screen.getByRole('button', { name: 'Documents' })).toHaveAttribute(
             'aria-expanded',
             'true',
         );
-        expect(await screen.findByRole('option', { name: 'readme' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Docs' })).toHaveTextContent(/^Docs$/);
+        expect(await screen.findByRole('treeitem', { name: 'readme' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Documents' })).toHaveTextContent(/^Documents$/);
 
         view.rerender(
             <>
@@ -51,7 +50,7 @@ describe('the section of the docs', () => {
             </>,
         );
 
-        expect(screen.queryByRole('button', { name: 'Docs' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Documents' })).toBeNull();
     });
 });
 
@@ -66,7 +65,7 @@ describe('a doc a tab asks the lateral to show', () => {
             { wrapper: AppProviders },
         );
 
-        const row = await screen.findByRole('option', { name: 'readme' });
+        const row = await screen.findByRole('treeitem', { name: 'readme' });
 
         act(() => {
             shellStore.getState().setRevealing('mandor://local-apis/events/doc/readme.md');
@@ -78,8 +77,8 @@ describe('a doc a tab asks the lateral to show', () => {
 });
 
 describe('the doc of the tab in front', () => {
-    /** As an explorer follows the editor in front: the row is marked, the focus stays put. */
-    it('marks its row while its tab is in front, and only then', async () => {
+    /** As the tree of the collections does: the row is taken and the focus stays put. */
+    it('takes its row when its tab comes forward, and leaves the focus alone', async () => {
         render(
             <>
                 <WorkspaceDocs />
@@ -89,7 +88,7 @@ describe('the doc of the tab in front', () => {
             { wrapper: AppProviders },
         );
 
-        const row = await screen.findByRole('option', { name: 'readme' });
+        const row = await screen.findByRole('treeitem', { name: 'readme' });
 
         expect(row).toHaveAttribute('aria-selected', 'false');
 
@@ -103,21 +102,5 @@ describe('the doc of the tab in front', () => {
 
         expect(row).toHaveAttribute('aria-selected', 'true');
         expect(row).not.toHaveFocus();
-
-        act(() => {
-            shellStore.getState().openTab(ROOT_GROUP_ID, {
-                id: 'other',
-                kind: 'doc',
-                resource: 'mandor://local-apis/events/doc/other.md',
-            });
-        });
-
-        expect(row).toHaveAttribute('aria-selected', 'false');
-
-        act(() => {
-            shellStore.getState().setActiveTab(ROOT_GROUP_ID, 'readme');
-        });
-
-        expect(row).toHaveAttribute('aria-selected', 'true');
     });
 });

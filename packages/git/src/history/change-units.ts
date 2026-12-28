@@ -1,0 +1,98 @@
+import type { ChangedFile } from './history-entry.js';
+import {
+    CONTAINER_KINDS,
+    fileNameOf,
+    folderOf,
+    subjectKindOf,
+    type SubjectKind,
+} from './subject-kind.js';
+
+export type Mark = 'added' | 'modified' | 'deleted' | 'moved';
+
+/** One thing a change did, as a person counts it: a move is one, though git sees two files. */
+export type ChangeUnit = {
+    kind: SubjectKind;
+    mark: Mark;
+    /** The file as it is after the change; the one that left, for a deletion. */
+    file: ChangedFile;
+    /** Where it came from, for a move. */
+    from?: ChangedFile | undefined;
+};
+
+/** The levels whose order file changes only because something arrived or left beside it. */
+const LEVELS: ReadonlySet<SubjectKind> = new Set(['collection', 'folder', 'docFolder']);
+
+/** Whether a file is bookkeeping of another one in the same change. */
+function isBookkeeping(file: ChangedFile, files: readonly ChangedFile[]): boolean {
+    const kind = subjectKindOf(file.path);
+
+    if (kind === 'order') {
+        return true;
+    }
+
+    if (file.path.endsWith('.graphql')) {
+        const yaml = file.path.replace(/\.graphql$/u, '.yaml');
+
+        return files.some((other) => other.path === yaml);
+    }
+
+    const holds = (other: ChangedFile): boolean =>
+        other.status !== 'modified' && other.path.startsWith(`${folderOf(file.path)}/`);
+
+    return LEVELS.has(kind) && file.status === 'modified' && files.some(holds);
+}
+
+/** What a file is told by wherever it sits: its own name, or its folder's for a level file. */
+function identityOf(path: string): string {
+    const kind = subjectKindOf(path);
+    const name = CONTAINER_KINDS.has(kind) ? fileNameOf(folderOf(path)) : fileNameOf(path);
+
+    return `${kind}:${name}`;
+}
+
+/** The one that left which this arrival is, if it is one. */
+function originOf(
+    file: ChangedFile,
+    left: ReadonlyMap<string, ChangedFile>,
+): ChangedFile | undefined {
+    if (file.status !== 'added') {
+        return undefined;
+    }
+
+    return left.get(identityOf(file.path));
+}
+
+/** Pairs a file that left with the one of the same identity that arrived: a move. */
+function paired(files: readonly ChangedFile[]): ChangeUnit[] {
+    const left = new Map(
+        files
+            .filter((file) => file.status === 'deleted')
+            .map((file) => [identityOf(file.path), file]),
+    );
+    const units: ChangeUnit[] = [];
+
+    for (const file of files) {
+        const from = originOf(file, left);
+        const kind = subjectKindOf(file.path);
+
+        if (from !== undefined) {
+            left.delete(identityOf(file.path));
+        }
+
+        units.push({ kind, mark: from === undefined ? file.status : 'moved', file, from });
+    }
+
+    const moved = new Set(units.map((unit) => unit.from));
+
+    return units.filter((unit) => !moved.has(unit.file));
+}
+
+/**
+ * The things one change did. Order files and the other bookkeeping are left out unless there is
+ * nothing else, as after a reorder.
+ */
+export function changeUnits(files: readonly ChangedFile[]): ChangeUnit[] {
+    const told = files.filter((file) => !isBookkeeping(file, files));
+
+    return paired(told.length === 0 ? files : told);
+}

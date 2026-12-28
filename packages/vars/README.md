@@ -18,7 +18,7 @@ flowchart LR
     Scope --> Display["templateStretches / openVariable"]
 ```
 
-`composeScope` fija la precedencia de mayor a menor: `script`, `environment`, `workspace`, `dynamic`, y es el único sitio que conoce ese orden. Quien llama usa `computeDynamicValues` una vez por resolución para generar `$uuid`, `$timestamp` y `$randomInt`; así cada nombre conserva su valor dentro de ese uso. Los valores pueden referirse entre sí.
+`composeScope` fija la precedencia de mayor a menor: `script`, `environment`, `workspace`, `dynamic`, y es el único sitio que conoce ese orden. Quien llama usa `computeDynamicValues` una vez por resolución para las dinámicas de `DYNAMIC_NAMES` (`$uuid`, `$randomEmail`…): cada una se genera al leerla y conserva su valor dentro de ese uso, y persona, lugar y empresa son una sola por uso. Las listas de datos viven en `src/dynamic/data/`. Los valores pueden referirse entre sí.
 
 Nada de la resolución lanza ni bloquea. Un nombre ausente queda escrito como `{{nombre}}` y aparece en `missing` con sus posiciones en el texto original. Un nombre que se repite en su propia cadena, o uno que pasa de diez saltos, también queda escrito: un ciclo en las variables lo ve la persona en lo que sale, nunca como un envío o un dibujo que se rompe.
 

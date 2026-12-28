@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '../../../src/index.js';
 /** The moments of a script, as a column beside the panel of the one open. */
 function showColumn(onValueChange = vi.fn()): ReturnType<typeof vi.fn> {
     render(
-        <Tabs onValueChange={onValueChange} orientation="vertical" value="before">
+        <Tabs name="sections" onValueChange={onValueChange} orientation="vertical" value="before">
             <TabsList label="Momentos">
                 <TabsTab label="Antes del request" value="before" />
                 <TabsTab label="Tras la response" muted value="after" />

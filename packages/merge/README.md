@@ -37,6 +37,12 @@ Una decisión (`Decision`) es `{ pick: 'ours' | 'theirs' }`, que vale para cualq
 
 Un choque (`MergeConflict`) lleva un `id` formado con su ruta unida por `/`. Calcular de nuevo da los mismos `id`, y así una decisión encuentra su pregunta.
 
+## Lectura por partes
+
+`readParts(path, text)` convierte un archivo del repo en partes legibles (`url`, `headers`, `body`, `variables`…, con el nombre de la clave que las guarda) y sus líneas, nunca YAML. La línea de una variable secreta lleva `secret` y su nombre, sin el valor; un archivo roto que marca un secreto no enseña nada de sí. Un `.md` es una sola parte, `content`.
+
+`diffParts(before, after)` compara dos lecturas parte a parte: cada línea sale como igual, quitada o añadida, con su número en cada lado y, en una línea reescrita, el tramo que cambió (`mark`).
+
 ## API pública
 
 Importa desde `@mandor/merge`; [`src/index.ts`](src/index.ts) es su única entrada.
@@ -45,4 +51,8 @@ Importa desde `@mandor/merge`; [`src/index.ts`](src/index.ts) es su única entra
 | ------------- | ------------------------------------------------------------------------------- |
 | `mergeFile`   | `{ path, base, ours, theirs }` con textos (o `null`) dan `{ text, conflicts }`. |
 | `resolveFile` | Lo mismo con `choices` por `id` de choque; deja abierto lo que no se responde.  |
+| `readParts`   | `(path, text)` da `FilePart[]`, lo que el archivo dice por partes.              |
+| `diffParts`   | Dos lecturas dan `DiffPart[]`, línea a línea.                                   |
+| `readClash`   | Los tres textos y lo elegido dan cada sitio a responder y el resultado.         |
+| `clashText`   | El texto que queda con esos lados elegidos, o `null`.                           |
 | `Decision`    | La respuesta a un choque, la que `resolveFile` recibe en `choices` por su `id`. |

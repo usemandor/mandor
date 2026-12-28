@@ -48,6 +48,8 @@ const bundleDocSchema = z.object({
     name: docNameSchema,
     title: z.string().optional(),
     text: z.string(),
+    /** The titles of the folders it is in, outermost first. */
+    folder: z.array(z.string().min(1)).optional(),
 });
 
 const bundleWorkspaceSchema = z.object({

@@ -41,6 +41,7 @@ export function emissionOf(
             bare ? 0 : undefined,
         ),
         ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
+        ...(request.schemaUnchecked === true ? { schemaUnchecked: true } : {}),
     };
 
     if (request.expectAck === undefined) {

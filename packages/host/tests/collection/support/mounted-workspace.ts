@@ -66,7 +66,7 @@ export function mountedWorkspace(reporting: UnreadableDeps = silentReporting()):
         dispose();
         setActiveOrigin(null);
 
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
     });
 
     return {

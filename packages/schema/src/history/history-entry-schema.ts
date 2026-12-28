@@ -8,7 +8,7 @@ import { responseBodySchema } from '../response/response-body.js';
  * `ErrorCode` lives in `ipc` and this package imports nothing: the shape of the code is the
  * contract, and the handler that writes the entry fills it from a real `ErrorCode`.
  */
-const FAILURE_CODE = /^request-[a-z-]+$/;
+const FAILURE_CODE = /^(?:request|network)-[a-z-]+$/;
 
 /**
  * What a send of GraphQL adds to its entry: that it was one, and the operation it ran. Its presence
@@ -34,6 +34,8 @@ const outcomeSchema = z.discriminatedUnion('kind', [
             kind: z.literal('failure'),
             code: z.string().regex(FAILURE_CODE),
             message: z.string(),
+            /** What arrived of the response before the send failed, when its head did. */
+            response: httpResponseSchema.optional(),
         })
         .strict(),
 ]);

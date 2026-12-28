@@ -1,13 +1,13 @@
 import type {
     SnippetBody,
     SnippetBodyOf,
-    SnippetFormField,
     SnippetHeader,
     SnippetRequest,
 } from './snippet-request.js';
 import { urlencodedOf } from './urlencoded-of.js';
 import { isContentType, withContentType } from './content-type-header.js';
-import { fileNameOf } from './file-name-of.js';
+import { formImports, partLines } from './go-form.js';
+import { alignedFields, headerQuote, quote } from './go-literal.js';
 
 /** What the request kept of its own about the wire: whole seconds, and whether to trust any cert. */
 export type GoOptions = { timeoutSeconds: number | undefined; insecureSkipVerify: boolean };
@@ -28,55 +28,6 @@ type Written = {
 type Client = { imports: string[]; blocks: string[][]; name: string };
 
 const URLENCODED = 'application/x-www-form-urlencoded';
-
-/** What a Go literal cannot hold as it came; every other control character goes as `\xNN`. */
-const ESCAPES: Readonly<Partial<Record<string, string>>> = {
-    '\\': '\\\\',
-    '"': '\\"',
-    '\n': '\\n',
-    '\r': '\\r',
-    '\t': '\\t',
-    // The compiler refuses a byte order mark inside source, even inside a string.
-    '﻿': '\\ufeff',
-};
-
-function escapedChar(char: string): string {
-    const code = char.charCodeAt(0);
-
-    return (
-        ESCAPES[char] ??
-        (code < 0x20 || code === 0x7f ? `\\x${code.toString(16).padStart(2, '0')}` : char)
-    );
-}
-
-/**
- * A Go interpreted string literal: backslash and quote escaped, and every control character as
- * `\n`, `\r`, `\t` or `\xNN`, so a value of a collection someone else wrote never closes it. JSON
- * comes close but leaves DEL and the byte order mark as they came and writes a lone surrogate as
- * `\ud800`, which Go refuses; here that becomes U+FFFD, as the file the code is saved to would.
- */
-function quote(text: string): string {
-    return `"${Array.from(text.toWellFormed(), escapedChar).join('')}"`;
-}
-
-/** A text goes as typed; a file is opened from the path the field names and copied in. */
-const LINES_OF_FIELD: Readonly<
-    Record<SnippetFormField['kind'], (field: SnippetFormField, index: number) => string[]>
-> = {
-    text: ({ name, value }) => [`_ = writer.WriteField(${quote(name)}, ${quote(value)})`],
-    file: ({ name, value }, index) => [
-        `file${String(index)}, _ := os.Open(${quote(value)})`,
-        `defer file${String(index)}.Close()`,
-        `part${String(index)}, _ := writer.CreateFormFile(${quote(name)}, ${quote(fileNameOf(value))})`,
-        `_, _ = io.Copy(part${String(index)}, file${String(index)})`,
-    ],
-};
-
-function formImports(fields: SnippetFormField[]): string[] {
-    const imports = ['bytes', 'mime/multipart'];
-
-    return fields.some((field) => field.kind === 'file') ? [...imports, 'os'] : imports;
-}
 
 /** The writer chooses the boundary, so the type of the request goes out of the headers. */
 const WRITTEN_OF_BODY: {
@@ -103,7 +54,7 @@ const WRITTEN_OF_BODY: {
             'payload := &bytes.Buffer{}',
             'writer := multipart.NewWriter(payload)',
             '',
-            ...body.fields.flatMap((field, index) => LINES_OF_FIELD[field.kind](field, index)),
+            ...partLines(body.fields),
             '',
             '_ = writer.Close()',
         ],
@@ -121,18 +72,22 @@ function writtenOf<T extends SnippetBody['type']>(
     return WRITTEN_OF_BODY[type](body, headers);
 }
 
+/** Go drops one of these left among the headers: the request has a field of its own for it. */
+const FIELD_OF_HEADER: ReadonlyMap<string, string> = new Map([['host', 'req.Host']]);
+
+function headerLine([name, value]: SnippetHeader): string {
+    const field = FIELD_OF_HEADER.get(name.toLowerCase());
+
+    return field === undefined
+        ? `req.Header.Add(${quote(name)}, ${headerQuote(value)})`
+        : `${field} = ${headerQuote(value)}`;
+}
+
 /** A timeout of zero is no timeout in Go, and so is one the request did not set. */
 function timeoutFields(seconds: number | undefined): [string, string][] {
     return seconds !== undefined && Number.isInteger(seconds) && seconds > 0
         ? [['Timeout', `${String(seconds)} * time.Second`]]
         : [];
-}
-
-/** The fields of a composite literal, their values lined up as gofmt does. */
-function alignedFields(fields: [string, string][]): string[] {
-    const width = Math.max(...fields.map(([key]) => key.length)) + 2;
-
-    return fields.map(([key, value]) => `\t${`${key}:`.padEnd(width)}${value},`);
 }
 
 /** The default transport, cloned so its proxy and its limits stay, with the check turned off. */
@@ -189,12 +144,7 @@ export function goCommandOf(request: SnippetRequest, options: GoOptions): string
         [`url := ${quote(request.url)}`],
         written.lines,
         [`req, _ := http.NewRequest(${quote(request.method)}, url, ${written.payload})`],
-        [
-            ...written.headers.map(
-                ([name, value]) => `req.Header.Add(${quote(name)}, ${quote(value)})`,
-            ),
-            ...written.after,
-        ],
+        [...written.headers.map(headerLine), ...written.after],
         [`res, _ := ${client.name}.Do(req)`],
         ['defer res.Body.Close()', 'body, _ := io.ReadAll(res.Body)'],
         ['fmt.Println(string(body))'],

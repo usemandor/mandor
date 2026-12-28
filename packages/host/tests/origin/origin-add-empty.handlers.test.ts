@@ -5,11 +5,12 @@ import { pathToFileURL } from 'node:url';
 import { initRepo as initGitRepo } from '@mandor/git';
 import { CHANNELS, type OpenedOrigin, type Result } from '@mandor/ipc';
 import { createOrigin, type Origin } from '@mandor/schema';
-import { rememberOrigin } from '@mandor/store-fs';
+import { everyTurnOver, rememberOrigin, writeGlobals } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bindRuntimeWindow } from '../../src/origin/origin-runtime.js';
-import { dirtyFiles, lastSubject } from '../support/repo-history.js';
+import { reshapeRepo } from '../../src/repo/reshape-repo.js';
+import { dirtyFiles, lastFiles, lastSubject } from '../support/repo-history.js';
 import {
     localOriginRepo,
     setupOriginHandlers,
@@ -115,7 +116,7 @@ describe('emptying an origin from the renderer', () => {
 
         expect(sent).toContainEqual({
             channel: CHANNELS.repoChanged,
-            message: { changes: [{ area: 'repo' }] },
+            message: { changes: [{ area: 'repo' }, { area: 'globals' }] },
         });
     });
 
@@ -149,6 +150,48 @@ describe('emptying an origin from the renderer', () => {
 
         await expect(lastSubject(fixture.localRoot)).resolves.toBe('empty repo');
         await expect(dirtyFiles(fixture.localRoot)).resolves.toEqual([]);
+    });
+
+    it('takes the global variables with it, in the same change', async () => {
+        await reshapeRepo(
+            {
+                root: fixture.localRoot,
+                paths: ['globals.yaml'],
+                change: { kind: 'update-globals' },
+            },
+            () =>
+                writeGlobals(fixture.localRoot, {
+                    variables: [{ name: 'host', value: 'x', enabled: true, secret: false }],
+                }),
+        );
+
+        await empty({ id: 'local' });
+        await everyTurnOver();
+
+        await expect(fixture.exists(fixture.localRoot, 'globals.yaml')).resolves.toBe(false);
+        await expect(lastFiles(fixture.localRoot)).resolves.toContain('globals.yaml');
+        await expect(dirtyFiles(fixture.localRoot)).resolves.toEqual([]);
+    });
+
+    it('lets go of what scripts set in that origin and in no other', async () => {
+        const places = ['local', 'team'].map((origin) => ({
+            origin,
+            workspaceId: 'pagos',
+            environmentId: null,
+        }));
+
+        for (const place of places) {
+            const generation = fixture.scriptVariables.generation(place);
+
+            fixture.scriptVariables.apply(place, generation, [{ name: 'token', value: 't' }]);
+        }
+
+        await empty({ id: 'local' });
+
+        expect(places.map((place) => fixture.scriptVariables.values(place))).toEqual([
+            {},
+            { token: 't' },
+        ]);
     });
 
     it('refuses an origin the machine does not know', async () => {

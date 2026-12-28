@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 
 import { status } from '@mandor/git';
+import { turnOver, everyTurnOver } from '@mandor/store-fs';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -26,10 +27,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     closeRepo();
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function create(payload: unknown): Promise<Result<Connection>> {
@@ -61,6 +63,7 @@ describe('creating a connection from the renderer', () => {
     it('leaves nothing pending behind it', async () => {
         await create({ ...WORKSPACE, name: 'Eco', url: 'wss://echo.example/socket' });
 
+        await turnOver(root);
         await expect(status(root)).resolves.toMatchObject({ clean: true });
     });
 
@@ -97,6 +100,27 @@ describe('creating a connection from the renderer', () => {
         await expect(
             create({ workspaceId: '../escape', name: 'Eco', url: 'wss://echo.example' }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'bad-request' } });
+    });
+});
+
+describe('creating a connection the window already shows', () => {
+    it('files it under the id the window drew, and refuses one already taken', async () => {
+        const request = {
+            workspaceId: 'pagos',
+            name: 'Ticker',
+            url: 'wss://example.test/ws',
+            id: 'q4v8n2k7m5hd',
+        };
+
+        await expect(create(request)).resolves.toMatchObject({
+            ok: true,
+            value: { id: 'q4v8n2k7m5hd' },
+        });
+        await expect(create({ ...request, name: 'Otra' })).resolves.toMatchObject({ ok: false });
+        await expect(list({ workspaceId: 'pagos' })).resolves.toMatchObject({
+            ok: true,
+            value: [{ id: 'q4v8n2k7m5hd', name: 'Ticker' }],
+        });
     });
 });
 

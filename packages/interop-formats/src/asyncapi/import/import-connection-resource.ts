@@ -40,6 +40,7 @@ export function connectionResourceOf(
 ): ImportResource {
     const transport: ConnectionTransport = speaksSocketIo(server) ? 'socketio' : 'websocket';
     const { auth, degradations } = authOf(server.security, security);
+    const named = withVariablesNamed(server);
     const extras = Object.fromEntries(
         Object.entries(server.extras).filter(([key]) => key !== CONNECTION_BESIDE),
     );
@@ -49,7 +50,7 @@ export function connectionResourceOf(
         ...bound,
         ...settingsOf(beside),
         name: server.name,
-        url: beside?.url ?? ADDRESSES[transport](addressOf(server)),
+        url: beside?.url ?? ADDRESSES[transport](addressOf(named)),
         transport,
         ...(environmentId === undefined ? {} : { environmentId }),
         ...(server.description === undefined ? {} : { description: server.description }),
@@ -72,7 +73,7 @@ export function connectionResourceOf(
         degradations: [
             ...protocolNotesOf(server, transport),
             // Beside a connection Mandor wrote, the values go to environments: none is filled in.
-            ...(beside === undefined ? filledInNotes(server) : []),
+            ...(beside === undefined ? filledInNotes(named) : []),
             ...degradations,
         ],
     };
@@ -107,10 +108,21 @@ function reasonOf(mapping: AuthMapping): Degradation[] {
     return 'reason' in mapping ? [mapping.reason] : [];
 }
 
+/** A variable the document gives no value for is one of the environment, as a person writes it. */
+function withVariablesNamed(server: InteropServer): InteropServer {
+    const variables = Object.fromEntries(
+        Object.entries(server.variables).map(([name, variable]) => [
+            name,
+            { ...variable, default: variable.default || `{{${name}}}` },
+        ]),
+    );
+
+    return { ...server, variables };
+}
+
 /**
- * The address with the value the document gives to each variable the server declares, which leaves
- * it ready to dial: no environment enters with a collection. One with no value is left as a person
- * writes a variable, and any other brace is text.
+ * The address with the value of each variable the server declares, which leaves it ready to dial:
+ * no environment enters with a collection. Any other brace is text.
  */
 function addressOf({ url, variables }: InteropServer): string {
     return url.replace(/\{([^{}]+)\}/gu, (written, name: string) => {
@@ -120,7 +132,7 @@ function addressOf({ url, variables }: InteropServer): string {
             return written;
         }
 
-        return variable.default === '' ? `{{${name}}}` : variable.default;
+        return variable.default;
     });
 }
 

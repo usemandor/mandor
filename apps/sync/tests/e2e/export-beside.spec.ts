@@ -24,7 +24,8 @@ collections:
 
 /** The export dialog of the collection, with one server and one doc clicked, up to the file it writes. */
 async function exportPicked(page: Page, file: string): Promise<string> {
-    const collection = page.getByRole('treeitem', { level: 1 }).first();
+    const collections = page.locator('[data-part="collection-tree"]');
+    const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
     await page.getByRole('menuitem', { name: 'Export…' }).click();
@@ -32,7 +33,7 @@ async function exportPicked(page: Page, file: string): Promise<string> {
     const tree = page.locator('[data-part="choice-tree"]');
 
     // What a collection takes along starts folded.
-    for (const name of ['Servers', 'Docs']) {
+    for (const name of ['Servers', 'Documents']) {
         await tree.getByRole('treeitem', { exact: true, name }).click();
     }
 

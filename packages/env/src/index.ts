@@ -8,8 +8,11 @@ export { EnvironmentsDialog } from './components/dialog/EnvironmentsDialog.js';
 export { ManagedEnvironments } from './components/dialog/ManagedEnvironments.js';
 export { EnvironmentFailures } from './components/notice/EnvironmentFailures.js';
 export { AddressField } from './components/field/AddressField.js';
+export type { PathField } from './lib/path-field.js';
 export { EntryLineRow } from './components/entry/EntryLineRow.js';
 export { KeyValueTable } from './components/key-value/KeyValueTable.js';
+export { FileField } from './components/file/FileField.js';
+export type { FileChoices, NamedFile } from './lib/file-choices.js';
 export { KEY_HEADER_NAMES } from './lib/header-names.js';
 export { keyValueLinesOf, requestLinesOf } from './components/key-value/key-value-request.js';
 export {
@@ -37,5 +40,6 @@ export {
 } from './lib/pending-folder-settings-write.js';
 export { ItemPlaceContext } from './lib/item-place.js';
 export { useEnvironments } from './hooks/useEnvironments.js';
+export { useRulingEnvironment } from './hooks/useRulingEnvironment.js';
 export { useWorkspaceAuth } from './hooks/useWorkspaceAuth.js';
 export { FolderVariables } from './components/folder/FolderVariables.js';

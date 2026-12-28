@@ -6,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { cookieJarFile } from '../../src/cookies/cookie-jar-path.js';
 import { graphqlSchemaFile } from '../../src/graphql/graphql-schema-path.js';
+import { writeGlobals } from '../../src/globals/write-globals.js';
 import { historyDir } from '../../src/history/history-path.js';
+import { globalsFile } from '../../src/repo/repo-path.js';
 import { createWorkspace } from '../../src/workspace/create-workspace.js';
 import { emptyRepo } from '../../src/repo/empty-repo.js';
 import { writeRepoTree } from '../../src/repo/write-repo-tree.js';
@@ -23,7 +25,7 @@ describe('emptying a repo', () => {
     });
 
     afterEach(async () => {
-        await rm(root, { force: true, recursive: true });
+        await rm(root, { force: true, recursive: true, maxRetries: 10 });
     });
 
     it('leaves the repo without workspaces and without their directories', async () => {
@@ -67,9 +69,19 @@ describe('emptying a repo', () => {
         await expect(access(join(root, 'workspaces', 'Made By Hand'))).rejects.toThrow('ENOENT');
     });
 
+    it('takes the global variables of the origin with it', async () => {
+        await writeGlobals(root, {
+            variables: [{ name: 'host', value: 'x', enabled: true, secret: false }],
+        });
+
+        await emptyRepo(root);
+
+        await expect(access(globalsFile(root))).rejects.toThrow('ENOENT');
+    });
+
     /** Git keeps no empty folder: an origin cloned with no workspaces has no `workspaces/`. */
     it('takes a repo without the folder of workspaces as already empty', async () => {
-        await rm(join(root, 'workspaces'), { recursive: true });
+        await rm(join(root, 'workspaces'), { recursive: true, maxRetries: 10 });
         await emptyRepo(root);
 
         const loaded = await loadRepo(root);

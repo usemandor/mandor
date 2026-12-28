@@ -10,34 +10,16 @@ import type { SyncRequest } from '../request/sync-request.js';
 import type { SyncResponse } from '../response/sync-response.js';
 import { assertHttpUrl } from '../url/assert-http-url.js';
 import { watchAborts } from './abort-watch.js';
-import { errorMessageOf } from './error-message-of.js';
-import { type AbortSource, errorReasonOf } from './error-reason-of.js';
+import { errorReasonOf } from './error-reason-of.js';
 import { dispatchOptionsOf, encodingsOf } from './hop-response.js';
 import { RawResponseHandler } from './response-handler.js';
+import { proxyFailureOf } from './proxy-failure-of.js';
 import { sendDroppingRefused } from './send-dropping-refused.js';
 import { type HopOutcome, settleHop } from './settle-hop.js';
 import { SyncSendError } from './sync-send-error.js';
-import { unsentReasonOf } from './unsent-reason.js';
 import { waitForSpill } from './wait-for-spill.js';
-
-/** Whether the request of the hop being sent reached its socket: undici hands the controller then. */
-type Wire = { started: boolean };
-
-/**
- * The error a send leaves with. A request that never reached its socket was not sent, and its
- * reason says so: the window must not say the server may have applied what it never received.
- */
-function failure(error: unknown, source: () => AbortSource, wire: Wire): SyncSendError {
-    const failed =
-        error instanceof SyncSendError
-            ? error
-            : new SyncSendError(errorReasonOf(error, source()), errorMessageOf(error));
-    const reason = wire.started ? failed.reason : unsentReasonOf(failed.reason);
-
-    return reason === failed.reason
-        ? failed
-        : new SyncSendError(reason, `request was never sent: ${failed.message}`);
-}
+import { watchedBody } from './watched-body.js';
+import { sendFailure, type Wire } from './send-failure.js';
 
 /**
  * One dispatch: one dispatcher, one timed connector, one hop of the chain. Undici's `dispatch`
@@ -87,7 +69,9 @@ function sendOnce(
 
         const settle = (error: Error | undefined): void => {
             watch.combined.removeEventListener('abort', onAbort);
-            settleHop({ agent, reader, handler, phases }, request, error).then(resolve, reject);
+            const named = error && (proxyFailureOf(error, request, wire.started) ?? error);
+
+            settleHop({ agent, reader, handler, phases }, request, named).then(resolve, reject);
         };
 
         watch.combined.addEventListener('abort', onAbort, { once: true });
@@ -104,7 +88,10 @@ function sendOnce(
                     phases.firstByteAt = performance.now();
                 }
 
-                const started = handler.onResponseStart(controller, status, names, statusMessage);
+                const { receivedHeaders } = phases;
+                const answered =
+                    receivedHeaders === undefined ? controller : { rawHeaders: receivedHeaders };
+                const started = handler.onResponseStart(answered, status, names, statusMessage);
 
                 reader = BodyReader.start(
                     encodingsOf(handler.head.headers),
@@ -193,12 +180,21 @@ async function dialed(
     return { ...hop, proxy, tls };
 }
 
+/** `totalMs` covers the whole send, every hop of it. */
+function timed(response: SyncResponse, startedAt: number): SyncResponse {
+    return {
+        ...response,
+        timings: { ...response.timings, totalMs: performance.now() - startedAt },
+    };
+}
+
 /**
  * Sends one request and resolves with what the wire produced. Every hop gets its own dispatcher
  * — per-request TLS stays per-request, and the phases the response reports are those of the
  * last hop, the one that produced the body — while `totalMs` covers the whole send. The
  * redirect rules live in `followRedirects`; the errors leave as `SyncSendError` with a reason
- * from the closed list, never as a bare undici or system error.
+ * from the closed list, never as a bare undici or system error. One that happens once the head of
+ * the response arrived carries what there is of it in `response`.
  */
 export async function sendRequest(
     request: SyncRequest,
@@ -209,10 +205,11 @@ export async function sendRequest(
     const watch = watchAborts(signal, request.timeouts.totalMs);
     const wire: Wire = { started: false };
     const spill = heldSpill(request.spill);
+    const sending = watchedBody(request.body, watch.combined);
 
     try {
-        const first = { ...request, spill: spill.port };
-        const { response, hops, heldAt } = await followRedirects(first, async (one) => {
+        const first = { ...request, body: sending.body, spill: spill.port };
+        const { response, hops, ...stopped } = await followRedirects(first, async (one) => {
             // Another hop goes out: what the one before spilled is no part of the answer.
             await spill.drop();
 
@@ -226,16 +223,20 @@ export async function sendRequest(
 
         const filed = await spill.file(response);
 
-        return {
-            ...filed,
-            timings: { ...filed.timings, totalMs: performance.now() - startedAt },
-            redirects: hops,
-            ...(heldAt === undefined ? {} : { heldAt }),
-        };
+        return { ...timed(filed, startedAt), redirects: hops, ...stopped };
     } catch (error) {
-        throw failure(error, watch.source, wire);
+        // What the body failed with says more than the error of the socket it cut.
+        const held = { source: watch.source, wire, spill, headers: request.headers };
+        const failed = sending.failure() ?? (await sendFailure(error, held));
+
+        if (failed instanceof SyncSendError && failed.response !== undefined) {
+            failed.response = timed(failed.response, startedAt);
+        }
+
+        throw failed;
     } finally {
         watch.stop();
+        await sending.close();
         await spill.drop();
     }
 }

@@ -5,45 +5,30 @@ import {
     conflictReadRequestSchema,
     conflictReadResultSchema,
 } from '../../src/index.js';
-import { conflictItemSchema } from '../../src/conflict/conflict-detail.js';
 
-const ITEM = {
-    id: 'headers/Accept#0',
-    path: ['headers', 'Accept#0'],
-    shape: 'row',
-    base: { value: { key: 'Accept', value: 'a' } },
-    ours: { value: { key: 'Accept', value: 'b' } },
-    theirs: null,
-    stamp: 'a1',
+const OPENED = {
+    id: 'a',
+    entity: { area: 'repo' },
+    name: 'a',
+    theirs: { author: 'Ana', at: '2026-10-07T10:40:00+02:00' },
+    parts: [],
+    units: [{ id: 'method', stamp: 'a1' }],
+    result: [],
 };
 
-describe('a clash opened with its questions (conflict-detail)', () => {
-    it('round-trips a question whose sides crossed as JSON, one of them missing', () => {
-        expect(conflictItemSchema.parse(ITEM)).toEqual(ITEM);
-    });
+describe('a clash opened (conflict-detail)', () => {
+    it('is asked for by the id of its row and the sides picked, and nothing else', () => {
+        const request = { id: 'a', picks: { method: 'theirs' } };
 
-    it('keeps the text a merge by lines proposed', () => {
-        const text = { ...ITEM, shape: 'text', proposed: 'one\ntwo\n' };
-
-        expect(conflictItemSchema.parse(text)).toEqual(text);
-    });
-
-    it('refuses a side that is not JSON', () => {
-        expect(conflictItemSchema.safeParse({ ...ITEM, ours: { value: () => 1 } }).success).toBe(
-            false,
-        );
-    });
-
-    it('is asked for by the id of its row, and nothing else', () => {
-        expect(conflictReadRequestSchema.parse({ id: 'a' })).toEqual({ id: 'a' });
+        expect(conflictReadRequestSchema.parse(request)).toEqual(request);
         expect(conflictReadRequestSchema.safeParse({ id: 'a', path: '/etc' }).success).toBe(false);
         expect(conflictReadRequestSchema.safeParse({ id: '' }).success).toBe(false);
     });
 
-    it('answers with the clash and its questions', () => {
-        const value = { id: 'a', entity: { area: 'repo' }, name: 'a', conflicts: [ITEM] };
+    it('answers with the clash, who made each side and what there is to answer', () => {
+        const answer = { ok: true, value: OPENED };
 
-        expect(conflictReadResultSchema.parse({ ok: true, value })).toEqual({ ok: true, value });
+        expect(conflictReadResultSchema.parse(answer)).toEqual(answer);
     });
 
     it('pushes an empty message when the list changed (conflict-changed)', () => {

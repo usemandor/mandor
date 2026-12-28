@@ -209,9 +209,11 @@ describe('the origins panel', () => {
         rowMenuOf('Team');
         fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from list' }));
 
-        const dialog = await screen.findByRole('alertdialog', { name: 'Remove Team?' });
+        const dialog = await screen.findByRole('alertdialog', {
+            name: 'Remove Team from the list?',
+        });
         const confirm = within(dialog).getByRole('button', { name: 'Remove Team' });
-        const box = within(dialog).getByRole('textbox', { name: 'Team' });
+        const box = within(dialog).getByRole('textbox', { name: 'Type Team to confirm' });
 
         box.textContent = 'Team';
         fireEvent.input(box);
@@ -261,8 +263,9 @@ describe('the origins panel', () => {
         expect(onSwitch).toHaveBeenCalledWith('team');
     });
 
-    it('empties an origin only after its name is typed by hand', async () => {
+    it('empties an origin and offers the way back', async () => {
         const emptied = vi.spyOn(fakeBridge.origin, 'empty');
+        const restored = vi.spyOn(fakeBridge.changes, 'restore');
 
         await panel();
         rowMenuOf('Team');
@@ -271,12 +274,6 @@ describe('the origins panel', () => {
         const dialog = await screen.findByRole('alertdialog');
         const confirm = within(dialog).getByRole('button', { name: 'Empty Team' });
 
-        expect(confirm).toBeDisabled();
-
-        const box = within(dialog).getByRole('textbox', { name: 'Team' });
-
-        box.textContent = 'Team';
-        fireEvent.input(box);
         await act(() => {
             fireEvent.click(confirm);
 
@@ -285,6 +282,13 @@ describe('the origins panel', () => {
 
         await vi.waitFor(() => {
             expect(emptied).toHaveBeenCalledWith({ id: 'team' });
+        });
+        fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+        expect(restored).toHaveBeenCalledWith({
+            id: 'team',
+            things: [{ area: 'repo' }],
+            rename: false,
         });
     });
 });

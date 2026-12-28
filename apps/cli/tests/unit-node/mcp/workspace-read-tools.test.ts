@@ -183,10 +183,21 @@ describe('reading what a workspace holds beside its collections', () => {
         expect(
             JSON.parse((await session.call('list_docs', { workspace: 'Payments' })).text),
         ).toEqual({
-            docs: expect.arrayContaining([
-                { name: 'guide.md', title: 'Paying', hash: contentHashOf(guide) },
-                { name: 'notes.md', title: 'notes', hash: contentHashOf('Plain.\n') },
-            ]) as unknown,
+            id: `${WORKSPACE}/_docs`,
+            docs: [
+                {
+                    id: `${WORKSPACE}/_docs/notes.md`,
+                    name: 'notes.md',
+                    title: 'notes',
+                    hash: contentHashOf('Plain.\n'),
+                },
+                {
+                    id: `${WORKSPACE}/_docs/guide.md`,
+                    name: 'guide.md',
+                    title: 'Paying',
+                    hash: contentHashOf(guide),
+                },
+            ],
         });
         expect(
             JSON.parse(

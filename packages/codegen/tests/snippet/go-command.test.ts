@@ -273,3 +273,13 @@ describe('the Go a request is copied as', () => {
         }
     });
 });
+
+/** Go drops a Host left among the headers: the request has a field of its own for it. */
+describe('a Host header in Go', () => {
+    it('is set on the request, not added to its headers', () => {
+        const code = goCommandOf({ ...get, headers: [['host', 'tienda.test']] }, plain);
+
+        expect(code).toContain('req.Host = "tienda.test"');
+        expect(code).not.toContain('req.Header.Add');
+    });
+});

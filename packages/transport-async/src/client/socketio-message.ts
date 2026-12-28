@@ -1,4 +1,5 @@
 import type { WsMessage } from './ws-message.js';
+import { writtenNumberOf } from './written-numbers.js';
 
 /**
  * What an event carried as its arguments. When the server asks for an answer the protocol adds
@@ -38,7 +39,7 @@ function listOf(args: unknown[]): WsMessage {
 
 function singleOf(payload: unknown): WsMessage {
     if (typeof payload === 'string') {
-        return { kind: 'text', data: payload };
+        return { kind: 'text', data: writtenNumberOf(payload) ?? payload };
     }
 
     if (payload instanceof Uint8Array) {
@@ -49,16 +50,23 @@ function singleOf(payload: unknown): WsMessage {
 }
 
 /**
- * Bytes inside a value are told by their size, at any depth: the frame is text, and bytes are
- * not. Written as they are they would be a list of numbers four times their size.
+ * A value as the timeline writes it, at any depth. Bytes are told by their size: the frame is
+ * text, and bytes written as they are would be a list of numbers four times their size. A number
+ * the server wrote in a way a double would lose goes back as it travelled.
  */
-function shown(value: unknown): unknown {
+export function shown(value: unknown): unknown {
     if (value instanceof Uint8Array) {
         return `[binary · ${String(value.byteLength)} bytes]`;
     }
 
     if (Array.isArray(value)) {
         return value.map(shown);
+    }
+
+    const written = writtenNumberOf(value);
+
+    if (written !== undefined) {
+        return JSON.rawJSON(written);
     }
 
     if (typeof value === 'object' && value !== null) {

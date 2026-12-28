@@ -181,6 +181,7 @@ describe('the response that crosses the bridge', () => {
                         status: 302,
                         from: URL_ASKED,
                         to: 'https://login.test/account/session',
+                        method: 'GET',
                         strippedHeaders: [],
                     },
                 ],

@@ -60,7 +60,7 @@ describe('CollectionRowMenu', () => {
             declareItemKind({
                 id: 'message',
                 component: DocIcon,
-                newLabel: 'collections:newItem',
+                newLabel: 'requests:newRequest',
             }),
         );
         render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
@@ -70,7 +70,7 @@ describe('CollectionRowMenu', () => {
         openRowMenu();
 
         expect(await screen.findByRole('menuitem', { name: 'New folder' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'New item' })).toBeVisible();
+        expect(screen.getByRole('menuitem', { name: 'New request' })).toBeVisible();
     });
 
     /** Each section the app declared is a line of its own (CollectionSectionLines), which opens the tab on it. */
@@ -90,7 +90,7 @@ describe('CollectionRowMenu', () => {
         const [opened] = selectTabs(shellStore.getState());
 
         expect(opened?.resource).toContain('pedidos');
-        expect(collectionStore.getState().folderSections[opened?.id ?? '']).toBe('variables');
+        expect(shellStore.getState().sections[opened?.resource ?? '']).toBe('variables');
 
         openRowMenu();
 
@@ -104,7 +104,7 @@ describe('CollectionRowMenu', () => {
             declareItemKind({
                 id: 'message',
                 component: DocIcon,
-                newLabel: 'collections:newItem',
+                newLabel: 'requests:newRequest',
             }),
         );
         render(<CollectionRowMenu node={ITEM} workspaceId={WORKSPACE} />, {
@@ -115,7 +115,7 @@ describe('CollectionRowMenu', () => {
 
         expect(await screen.findByRole('menuitem', { name: 'Rename' })).toBeVisible();
         expect(screen.queryByRole('menuitem', { name: 'New folder' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: 'New item' })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: 'New request' })).toBeNull();
     });
 
     it('makes a folder under the row at once, and unfolds the row to show it', async () => {
@@ -134,13 +134,16 @@ describe('CollectionRowMenu', () => {
 
         expect(collectionStore.getState().folded[WORKSPACE]).toEqual([]);
         await waitFor(() => {
-            expect(collectionStore.getState().renaming).toBe('pedidos/new-folder');
+            expect(create).toHaveBeenCalledWith({
+                workspaceId: WORKSPACE,
+                parent: FOLDER.path,
+                id: expect.any(String) as string,
+                name: 'New folder',
+            });
         });
-        expect(create).toHaveBeenCalledWith({
-            workspaceId: WORKSPACE,
-            parent: FOLDER.path,
-            name: 'New folder',
-        });
+        expect(collectionStore.getState().renaming).toBe(
+            `${FOLDER.path}/${create.mock.calls[0]?.[0].id ?? ''}`,
+        );
     });
 
     it('makes an item of a registered kind under the row, named by its kind', async () => {
@@ -153,7 +156,7 @@ describe('CollectionRowMenu', () => {
             declareItemKind({
                 id: 'message',
                 component: DocIcon,
-                newLabel: 'collections:newItem',
+                newLabel: 'requests:newRequest',
             }),
         );
         render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
@@ -161,13 +164,14 @@ describe('CollectionRowMenu', () => {
         });
 
         openRowMenu();
-        fireEvent.click(screen.getByRole('menuitem', { name: 'New item' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'New request' }));
 
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith({
                 workspaceId: WORKSPACE,
                 parent: FOLDER.path,
-                name: 'New item',
+                id: expect.any(String) as string,
+                name: 'New request',
                 itemKind: 'message',
             });
         });

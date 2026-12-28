@@ -101,6 +101,10 @@ test('an HTML answer can be previewed in a frame under the production policy', a
     const frame = page.frameLocator('iframe[data-part="response-page"]');
 
     await expect(frame.locator('#greeting')).toHaveText('hola desde el servidor');
+
+    // The tab keeps the view that was picked for the answers to come: it goes back to the text.
+    await response.getByRole('button', { name: 'Preview' }).click();
+    await expect(response.locator('[data-part="code-editor"]')).toBeVisible();
 });
 
 test('a body bigger than memory is spilled to disk and still read from there', async () => {
@@ -133,6 +137,24 @@ test('a slow send is aborted from the same button and the panel says so', async 
         page.getByText('The request was cancelled before it finished.').first(),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+});
+
+test('a stream that is aborted keeps what had arrived, under the word that it was cut', async () => {
+    await send('GET', '/events');
+    // Nothing of an answer shows until the send is over, so the server says when it is under way.
+    await expect.poll(() => server.streams()).toBe(1);
+    await page.getByRole('button', { name: 'Abort' }).click();
+
+    const response = responseOf(page);
+
+    await expect(
+        page.getByText('The request was cancelled before it finished.').first(),
+    ).toBeVisible();
+    await expect(response.locator('[data-part="response-status"]')).toHaveText('200');
+    await openSection(response, 'Body');
+    await expect(response.locator('[data-part="code-editor"] .view-lines')).toContainText(
+        '"step":2',
+    );
 });
 
 test('a redirect shows its hop in the network of the summary', async () => {

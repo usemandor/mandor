@@ -4,6 +4,7 @@ import type { JsonlExportArea } from '../export/export-jsonl.js';
 import type { GraphqlArea } from '../graphql/graphql-area.js';
 import type { CodegenArea } from '../codegen/codegen-area.js';
 import type { ConflictChangedPush } from '../conflict/conflict-changed.js';
+import type { BodyFilesArea } from '../body-files/body-files-area.js';
 import type { CookiesArea } from '../cookies/cookies-area.js';
 import type { HistoryArea } from '../history/history-area.js';
 import type { RecordArea } from '../record/record-area.js';
@@ -55,11 +56,14 @@ import { emitTo } from './emit-to.js';
 import { defaultConflict, type ConflictChangedHandler } from './default-conflict.js';
 import { defaultLog } from './default-log.js';
 import { defaultNetwork } from './default-network.js';
+import { defaultChanges } from './default-changes.js';
 import { defaultLimits } from './default-limits.js';
 import { defaultScripts } from './default-scripts.js';
 import { defaultImport } from './default-import.js';
+import { defaultPins } from './default-pins.js';
 import { defaultNotice, type NoticeRaisedHandler } from './default-notice.js';
 import { defaultUpdate, type UpdateChangedHandler } from './default-update.js';
+import { defaultBodyFiles } from './default-body-files.js';
 import { defaultCookies } from './default-cookies.js';
 import { defaultHistory } from './default-history.js';
 import { defaultRequest } from './default-request.js';
@@ -83,6 +87,7 @@ export type WholeBridge = CoreBridge & {
     graphql: GraphqlArea;
     cookies: CookiesArea;
     codegen: CodegenArea;
+    bodyFiles: BodyFilesArea;
 };
 
 /** Per-area replacements. Overriding onState or onActivity disconnects the emit helpers. */
@@ -129,6 +134,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
 
     return {
         origin: { ...defaultOrigin(originStateHandlers), ...overrides.origin },
+        changes: { ...defaultChanges(), ...overrides.changes },
         workspace: { ...defaultWorkspace(), ...overrides.workspace },
         auth: { ...defaultAuth(), ...overrides.auth },
         globals: { ...defaultGlobals(), ...overrides.globals },
@@ -144,6 +150,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
             ...overrides.savedGraphqlSchemas,
         },
         session: { ...defaultSession(), ...overrides.session },
+        pins: { ...defaultPins(), ...overrides.pins },
         menu: { ...defaultMenu(editStepHandlers, menuSettingsHandlers), ...overrides.menu },
         app: { ...defaultApp(), ...overrides.app },
         window: { ...defaultWindow(maximizedHandlers), ...overrides.window },
@@ -162,6 +169,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
         graphql: { ...defaultGraphql(), ...overrides.graphql },
         cookies: { ...defaultCookies(), ...overrides.cookies },
         codegen: { ...defaultCodegen(), ...overrides.codegen },
+        bodyFiles: { ...defaultBodyFiles(), ...overrides.bodyFiles },
         emitState: emitTo(stateHandlers),
         emitActivity: emitTo(activityHandlers),
         emitScriptNote: emitTo(noteHandlers),

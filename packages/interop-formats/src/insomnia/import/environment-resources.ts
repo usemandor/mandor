@@ -17,6 +17,10 @@ type Mapping = { variables: Variable[]; degradations: Degradation[] };
 
 /** An environment of Insomnia is free JSON; Mandor's variables are text, one name each. */
 function variableOf(name: string, value: unknown): Mapping {
+    if (isRecord(value)) {
+        return nestedVariables(name, value);
+    }
+
     if (!variableNameSchema.safeParse(name).success) {
         return {
             variables: [],
@@ -24,7 +28,7 @@ function variableOf(name: string, value: unknown): Mapping {
         };
     }
 
-    if (isRecord(value) || Array.isArray(value)) {
+    if (Array.isArray(value)) {
         return {
             variables: [],
             degradations: [degradation('variableIsObject', { name })],
@@ -34,6 +38,16 @@ function variableOf(name: string, value: unknown): Mapping {
     return {
         variables: [{ name, value: textOf(value), enabled: true, secret: false }],
         degradations: [],
+    };
+}
+
+/** Nested data as one variable a leaf, each named by its path: `api.host`. */
+function nestedVariables(name: string, data: Record<string, unknown>): Mapping {
+    const leaves = Object.entries(data).map(([key, value]) => variableOf(`${name}.${key}`, value));
+
+    return {
+        variables: leaves.flatMap((leaf) => leaf.variables),
+        degradations: leaves.flatMap((leaf) => leaf.degradations),
     };
 }
 

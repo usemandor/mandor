@@ -23,14 +23,16 @@ function faultOf(
 
 /**
  * The entry a retry push writes on the timeline: why the attempt before it could not open, or,
- * with no reason, that a live socket dropped. A GraphQL connection brings how its socket closed.
+ * with no reason, that a live socket dropped. A GraphQL connection brings how its socket closed,
+ * and `answer` is what the server said of that attempt.
  */
 export function connectionFaultEntry(
     reason: WsFailureReason | undefined,
     at: number = Date.now(),
     closure?: GraphqlClosure,
+    answer?: string,
 ): NewActivityEntry {
-    const fault: ConnectionFault = { at, ...faultOf(reason, closure) };
+    const fault: ConnectionFault = { at, ...faultOf(reason, closure), answer };
 
     return { at, bytes: 0, detail: fault, kind: 'connection-fault' };
 }

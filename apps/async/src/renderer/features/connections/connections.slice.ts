@@ -1,9 +1,19 @@
-import type { RecordStatus, WsState } from '@mandor/ipc';
+import type { ErrorCode, RecordStatus, WsState } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 
 import type { ConnectionFault } from '../../activity/activity-entry.js';
 
 import type { DialedTarget } from './lib/dialed-target.js';
+
+/** One making or deletion of a connection on its way to disk. */
+export type ConnectionChange = {
+    workspaceId: string;
+    id: string;
+    kind: 'born' | 'gone';
+    apply: () => void;
+    /** Takes it back off the screen once main refused it. */
+    undo: (code: ErrorCode) => void;
+};
 
 /** The resting answer for every connection the recorder does not write. */
 export const RESTING_RECORDING: RecordStatus = Object.freeze({ active: false, entries: 0 });
@@ -19,6 +29,8 @@ export type ConnectionsSlice = {
     homes: Record<string, string>;
     /** When each open socket opened, for the time it has been connected. */
     openedAt: Record<string, number>;
+    /** What is already on screen and main has not answered yet. */
+    pending: ConnectionChange[];
     recordings: Record<string, RecordStatus>;
     /**
      * Ids whose socket was let go for a namesake of another workspace: what main still says of
@@ -44,6 +56,7 @@ export function initialConnectionsSlice(): ConnectionsSlice {
         faults: {},
         homes: {},
         openedAt: {},
+        pending: [],
         recordings: {},
         released: {},
         renaming: null,

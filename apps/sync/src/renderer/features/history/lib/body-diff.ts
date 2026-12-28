@@ -1,7 +1,6 @@
-import type { HttpResponse, ResponseBody } from '@mandor/schema';
+import { bodyTextOf, type HttpResponse, type ResponseBody } from '@mandor/schema';
 import { detectedFormat, formattedJsonc, languageOfFormat, type EditorLanguage } from '@mandor/ui';
 
-import { readableText } from '../../../response/lib/body-bytes.js';
 import { bodyKindOf, contentTypeOf } from '../../../response/lib/body-views.js';
 
 export type BodyChange =
@@ -23,13 +22,13 @@ export function bodyNoteOf(
 /** How much of a body is read to say whether it is JSON when the server did not say. */
 const SAMPLE_CHARS = 4096;
 
-/** The text of a body that stayed in memory as text; no body is the empty text. */
-function textOf(body: ResponseBody | null): string | null {
-    if (body === null) {
+/** The text of a body that stayed in memory and reads as text; no body is the empty text. */
+function textOf(response: HttpResponse): string | null {
+    if (response.body === null) {
         return '';
     }
 
-    return body.kind === 'inline' && body.encoding === 'utf8' ? readableText(body.text) : null;
+    return bodyTextOf(response) ?? null;
 }
 
 /** JSON is laid out so only what moved shows; any other text is compared as it came. */
@@ -86,8 +85,8 @@ function textChange(
  * are not lines.
  */
 export function bodyDiff(before: HttpResponse, after: HttpResponse, limit: number): BodyChange {
-    const left = textOf(before.body);
-    const right = textOf(after.body);
+    const left = textOf(before);
+    const right = textOf(after);
 
     if (left !== null && right !== null && left.length <= limit && right.length <= limit) {
         return left === '' && right === ''

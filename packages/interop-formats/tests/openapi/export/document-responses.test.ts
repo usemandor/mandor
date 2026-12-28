@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { responsesOf } from '../../../src/openapi/export/document-responses.js';
-import { asWritten } from '../../../src/openapi/export/schema-components.js';
+import { asWritten } from '@mandor/interop-core';
 import { exampleOf } from '../support/answered.js';
 
 const CREATED = {

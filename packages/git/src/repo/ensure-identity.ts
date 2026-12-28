@@ -1,7 +1,10 @@
 import { run } from '../git/run.js';
 
+/** The name of who commits when the machine says nobody: it names no person. */
+export const FALLBACK_NAME = 'Mandor';
+
 /** Who commits when the machine says nobody. Local to the repo, never the user's global. */
-const IDENTITY = { 'user.name': 'Mandor', 'user.email': 'mandor@localhost' };
+export const IDENTITY = { 'user.name': FALLBACK_NAME, 'user.email': 'mandor@localhost' };
 
 /**
  * The repos this run already knows can commit. Every save of the app commits, and asking git

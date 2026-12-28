@@ -1,7 +1,7 @@
+import { useMessages } from '@mandor/i18n';
 import type { Environment, Variable } from '@mandor/schema';
 import {
     caretOffsetIn,
-    caretRectAt,
     type FieldVariant,
     Input,
     type PasteAround,
@@ -9,23 +9,21 @@ import {
     type PopoverAnchor,
     rangeOfOffsets,
 } from '@mandor/ui';
-import {
-    useRef,
-    type ComponentProps,
-    type KeyboardEvent,
-    type ReactNode,
-    type RefObject,
-} from 'react';
+import { useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
-import { useVariableHover } from '../../hooks/useVariableHover.js';
+import { useTokenReach } from '../../hooks/useTokenReach.js';
+import { useVariableHover, type VariableHover } from '../../hooks/useVariableHover.js';
 import { useVariableSuggestions } from '../../hooks/useVariableSuggestions.js';
 import { useVariableScope } from '../../hooks/useVariableScope.js';
 import { useWrittenCaret } from '../../hooks/useWrittenCaret.js';
+import { caretAnchorOf } from '../../lib/caret-anchor.js';
 import { completeVariable } from '../../lib/complete-variable.js';
 import { fieldSegments } from '../../lib/field-segments.js';
 import { opensToken, stepsOverClose } from '../../lib/opens-token.js';
+import { pathValueOf, type PathField } from '../../lib/path-field.js';
+import { HoveredParam } from './HoveredParam.js';
+import { HoveredVariable } from './HoveredVariable.js';
 import { SuggestionsPopover } from './SuggestionsPopover.js';
-import { VariablePopover } from './VariablePopover.js';
 
 type VariableInputProps = {
     className?: string | undefined;
@@ -49,6 +47,10 @@ type VariableInputProps = {
     onPasteText?: ((text: string, around: PasteAround) => boolean) | undefined;
     /** Sees a step back before the field takes it; `true` means the owner took it. */
     onUndo?: (() => boolean) | undefined;
+    /** Whether its tokens open their popover: not inside one, where a second would close it. */
+    openable?: boolean | undefined;
+    /** The path of the request, when the field is its url: its names are painted and open. */
+    path?: PathField | undefined;
     placeholder?: string | undefined;
     /** How much of a box the line draws: none when the owner already draws one around it. */
     variant?: FieldVariant | undefined;
@@ -69,6 +71,8 @@ type VariableInputProps = {
  * the panel of a variable stays away, since two panels hanging from one token talk over each
  * other.
  *
+ * Alt and the down arrow open the popover of the token the caret is on, with the focus in it.
+ *
  * The environment in force and the write that changes it arrive from the owner — a
  * connection in Mandor Realtime, the workspace in Mandor Request. This component knows variables,
  * never who holds them.
@@ -86,6 +90,8 @@ export function VariableInput({
     onVariablesChange,
     onPasteText,
     onUndo,
+    openable = true,
+    path,
     placeholder,
     variant = 'text',
     value,
@@ -95,17 +101,10 @@ export function VariableInput({
     const editableRef = editableRefOfCaller ?? ownEditable;
     const caret = useWrittenCaret();
     const caretAnchor = useRef<PopoverAnchor>({
-        getBoundingClientRect: () => {
-            const node = editableRef.current;
-
-            if (node === null) {
-                return new DOMRect();
-            }
-
-            return caretRectAt(node, Math.min(caret.atRef.current ?? 0, node.textContent.length));
-        },
+        getBoundingClientRect: () => caretAnchorOf(editableRef.current, caret.atRef.current),
     });
     const hover = useVariableHover();
+    const reach = useTokenReach(hover, editableRef, openable);
     const scope = useVariableScope(environment);
 
     const suggestions = useVariableSuggestions({
@@ -174,6 +173,10 @@ export function VariableInput({
             return;
         }
 
+        if (!suggestions.open && reach.openFromKeyboard(event)) {
+            return;
+        }
+
         caret.onKeyDown(event);
         suggestions.onKeyDown(event);
 
@@ -182,14 +185,17 @@ export function VariableInput({
         }
     }
 
+    /** The list of suggestions and a popover never hang from the field at once. */
+    const quiet = suggestions.open || disabled || !openable;
+
     return (
         <div
             className="contents"
             data-part="variable-input"
             onBlur={caret.forget}
             onPointerDown={caret.onPointerDown}
-            onPointerOut={hover.onPointerOut}
-            onPointerOver={hover.onPointerOver}
+            onPointerOut={reach.onPointerOut}
+            onPointerOver={reach.onPointerOver}
         >
             <Input
                 className={className}
@@ -203,30 +209,57 @@ export function VariableInput({
                 onPasteText={onPasteText}
                 onUndo={onUndo}
                 placeholder={placeholder}
-                segments={fieldSegments(value, scope)}
+                segments={fieldSegments(value, scope, path?.rows)}
                 variant={variant}
                 value={value}
             />
             <SuggestionsPopover anchor={caretAnchor} suggestions={suggestions} />
+            <HoveredParam hover={hover} onLeave={reach.takeBack} path={path} quiet={quiet}>
+                <PathValueField
+                    environment={environment}
+                    hover={hover}
+                    onVariablesChange={onVariablesChange}
+                    path={path}
+                />
+            </HoveredParam>
             <HoveredVariable
                 environment={environment}
                 hover={hover}
+                onLeave={reach.takeBack}
                 onVariablesChange={onVariablesChange}
-                suggesting={suggestions.open || disabled}
+                quiet={quiet}
                 scope={scope}
             />
         </div>
     );
 }
 
-/** The list of suggestions and the popover of a variable never stand over the field at once. */
-function HoveredVariable({
-    suggesting,
-    ...popover
-}: ComponentProps<typeof VariablePopover> & { suggesting: boolean }) {
-    if (suggesting) {
+/** The value of one path param, written from inside its popover. */
+function PathValueField({
+    environment,
+    hover,
+    onVariablesChange,
+    path,
+}: Pick<VariableInputProps, 'environment' | 'onVariablesChange' | 'path'> & {
+    hover: VariableHover;
+}) {
+    const messages = useMessages('environment');
+    const name = hover.token?.name;
+
+    if (path === undefined || name === undefined) {
         return null;
     }
 
-    return <VariablePopover {...popover} />;
+    return (
+        <VariableInput
+            environment={environment}
+            label={messages('pathValue')}
+            onChange={(value) => {
+                path.onValueChange(name, value);
+            }}
+            onVariablesChange={onVariablesChange}
+            openable={false}
+            value={pathValueOf(path.rows, name)}
+        />
+    );
 }

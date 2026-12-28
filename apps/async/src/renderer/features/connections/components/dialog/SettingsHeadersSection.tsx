@@ -46,6 +46,7 @@ export function SettingsHeadersSection({
             <KeyValueTable
                 columns={columns}
                 environment={environment}
+                headers
                 keySuggestions={KEY_HEADER_NAMES}
                 lines={keyValueLinesOf(headers)}
                 onColumnsChange={setColumns}

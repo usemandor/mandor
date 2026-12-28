@@ -1,6 +1,7 @@
 import type { Origin, OriginSyncState } from '@mandor/schema';
 
 import type { OpenedOrigin } from '../origin/opened-origin.js';
+import type { ActiveOrigin } from '../origin/origin-active.js';
 import type { OriginAddRequest } from '../origin/origin-add.js';
 import type { OriginCheck, OriginCheckRequest } from '../origin/origin-check.js';
 import type { OriginEmptyRequest } from '../origin/origin-empty.js';
@@ -15,6 +16,8 @@ import type { Empty, Result } from '../result/result.js';
  * store of the system— and no answer carries the directory of this machine the origin sits in.
  */
 export type OriginArea = {
+    /** The origin main already works in: the one a window starts in. */
+    active: () => Promise<Result<ActiveOrigin>>;
     add: (input: OriginAddRequest) => Promise<Result<Origin>>;
     /** Asks one remote origin for its refs; the answer is the state the table paints. */
     check: (input: OriginCheckRequest) => Promise<Result<OriginCheck>>;

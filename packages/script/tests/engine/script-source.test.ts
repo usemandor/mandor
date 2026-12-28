@@ -21,7 +21,9 @@ describe('scriptSourceOf', () => {
 
     it('gives the script the names of JavaScript and mandor as parameters, and no other', () => {
         expect(scriptSourceOf(inputOf('x'))).toContain(
-            'async function (console, atob, btoa, URLSearchParams, mandor)',
+            'async function (console, atob, btoa, URLSearchParams, crypto, URL, TextEncoder, ' +
+                'TextDecoder, setTimeout, clearTimeout, setInterval, clearInterval, ' +
+                'queueMicrotask, structuredClone, mandor)',
         );
     });
 

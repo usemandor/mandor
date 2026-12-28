@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
+import { documentJsonOf } from '../../src/format/document-json.js';
 import { isUnreadableSchema, parsedSchema } from '../../src/format/parsed-schema.js';
 
 describe('a schema as the object it is', () => {
     it('reads the text as the object it is', () => {
         expect(parsedSchema('{"type":"object"}')).toEqual({ type: 'object' });
+    });
+
+    it('keeps the digits of a number a double cannot hold, for the document that says it', () => {
+        const schema = parsedSchema('{"minimum":12345678901234567890}');
+
+        expect(documentJsonOf(schema)).toBe('{\n  "minimum": 12345678901234567890\n}\n');
     });
 
     it('says nothing for no text or an empty one', () => {

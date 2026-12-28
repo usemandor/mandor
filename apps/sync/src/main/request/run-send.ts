@@ -1,6 +1,5 @@
-import { requestSendRequestSchema, type Result } from '@mandor/ipc';
+import { requestSendRequestSchema, type SendResult } from '@mandor/ipc';
 import { sendItem, type ReadSecretValue, type SendItemDeps } from '@mandor/runner';
-import type { HttpResponse } from '@mandor/schema';
 
 import { inOpenOrigin } from './in-open-origin.js';
 
@@ -24,7 +23,7 @@ export async function runSend(
     deps: SendDeps & SendItemDeps,
     inflight: Inflight,
     raw: unknown,
-): Promise<Result<HttpResponse>> {
+): Promise<SendResult> {
     const read = inOpenOrigin(requestSendRequestSchema, raw, deps.readSecret);
 
     if (!read.ok) {

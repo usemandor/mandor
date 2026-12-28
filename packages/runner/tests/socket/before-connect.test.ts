@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -40,7 +41,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the scripts a connection runs before it opens', () => {
@@ -103,6 +104,15 @@ describe('the guard an open resolves with', () => {
 
         expect(before.result).toMatchObject({ ok: true, value: { script: { ticket: 'tk-2' } } });
         await expect(readFile(file, 'utf8')).resolves.toBe(written);
+    });
+
+    it('signs with the values of the send', async () => {
+        const source =
+            "mandor.variables.set('ticket', 'tk-3'); mandor.variables.set('sig', mandor.crypto.hash('sha256', '{{ticket}}').hex);";
+        const before = await run(input(source));
+        const sig = createHash('sha256').update('tk-3').digest('hex');
+
+        expect(before.result).toMatchObject({ ok: true, value: { script: { sig } } });
     });
 
     it('says in the console that the socket will not reconnect on its own', async () => {

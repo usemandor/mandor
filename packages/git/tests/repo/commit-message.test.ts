@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { undoneBy } from '../../src/history/undo-trailer.js';
 import { commitMessage } from '../../src/repo/commit-message.js';
 
 describe('naming a commit after the change that caused it', () => {
@@ -52,7 +53,9 @@ describe('naming a commit after the change that caused it', () => {
             'import document Pasarela',
         );
     });
+});
 
+describe('naming a commit after a change to what a workspace holds', () => {
     it('names item changes', () => {
         expect(commitMessage({ kind: 'create-item', name: 'login' })).toBe('create item login');
         expect(commitMessage({ kind: 'update-item', name: 'login' })).toBe('update item login');
@@ -83,6 +86,9 @@ describe('naming a commit after the change that caused it', () => {
         expect(commitMessage({ kind: 'create-doc', name: 'guia' })).toBe('create doc guia');
         expect(commitMessage({ kind: 'update-doc', name: 'guia' })).toBe('update doc guia');
         expect(commitMessage({ kind: 'rename-doc', name: 'guia' })).toBe('rename doc guia');
+        expect(commitMessage({ kind: 'move-doc', name: 'guia', to: 'Manual' })).toBe(
+            'move doc guia to Manual',
+        );
         expect(commitMessage({ kind: 'delete-doc', name: 'guia' })).toBe('delete doc guia');
     });
 
@@ -110,6 +116,12 @@ describe('naming a commit after the change that caused it', () => {
             'update workspaces/a/workspace.yaml',
         );
         expect(commitMessage({ kind: 'outside-edits', count: 3 })).toBe('update 3 files');
+    });
+
+    it('names what a batch of writes touched as a batch, not as edits from outside', () => {
+        expect(commitMessage({ kind: 'batch-writes', count: 3 })).toBe(
+            'update 3 files in one batch',
+        );
     });
 
     it('names the merge of what the origin brought by the origin', () => {
@@ -170,5 +182,14 @@ describe('the commit of the default environment of a workspace', () => {
 describe('the commit of the settings of a folder', () => {
     it('names the folder by the name it carries', () => {
         expect(commitMessage({ kind: 'update-folder', name: 'Altas' })).toBe('update folder Altas');
+    });
+});
+
+describe('the commit of a change taken back', () => {
+    it('says what it did and names the change in a line the history reads back', () => {
+        const message = commitMessage({ kind: 'undo-change', undoes: 'revert', id: 'a1b2c3d' });
+
+        expect(message).toBe('revert a change\n\nMandor-Undoes: revert a1b2c3d');
+        expect(undoneBy(message)).toEqual({ kind: 'revert', id: 'a1b2c3d' });
     });
 });

@@ -1,6 +1,7 @@
 import { type AsyncAPIDocumentInterface, DiagnosticSeverity, Parser } from '@asyncapi/parser';
 
 import { AsyncapiParseError } from './asyncapi-parse-error.js';
+import { referencesSetAside } from './set-aside-references.js';
 
 type ParserOptions = NonNullable<ConstructorParameters<typeof Parser>[0]>;
 
@@ -35,6 +36,21 @@ const KEEP_EXTERNAL_REFS: ParserOptions = {
 
 const parser = new Parser(KEEP_EXTERNAL_REFS);
 
+// A schema with a reference set aside says less than the document does: an example cannot be
+// held against it, and two alternatives of a union may read alike.
+const partParser = new Parser({
+    ...KEEP_EXTERNAL_REFS,
+    ruleset: {
+        extends: [],
+        rules: {
+            'asyncapi2-message-examples': 'off',
+            'asyncapi2-message-examples-custom-format': 'off',
+            'asyncapi2-schema-default': 'off',
+            'asyncapi2-schema-examples': 'off',
+        },
+    },
+});
+
 /**
  * The diagnostics are typed by the linter's own copy of `@stoplight/types`, so the enum the parser
  * exports is another type to the compiler, with the same values: the two meet as numbers.
@@ -43,15 +59,23 @@ function isError(severity: number): boolean {
     return severity === DiagnosticSeverity.Error.valueOf();
 }
 
+type ParsedAsyncapi = {
+    document: AsyncAPIDocumentInterface;
+    raw: Record<string, unknown>;
+    declared: Record<string, unknown>;
+};
+
 /**
  * The one place that reads the parser. The model comes out resolved — local `$ref` followed, 2.x and
  * 3.x wearing one shape — and the raw parsed object comes with it, because extras and bindings
- * read better as they were written than through the model's accessor maze.
+ * read better as they were written than through the model's accessor maze. A model that holds
+ * itself, or is too large to write out wherever it is named, stays the reference it was, and
+ * `declared` is the document it leads into.
  */
-export async function parseAsyncapiDocument(
-    text: string,
-): Promise<{ document: AsyncAPIDocumentInterface; raw: Record<string, unknown> }> {
-    const { document, diagnostics } = await parser.parse(text);
+export async function parseAsyncapiDocument(text: string): Promise<ParsedAsyncapi> {
+    const aside = referencesSetAside(text);
+    const { document, diagnostics } =
+        aside === undefined ? await parser.parse(text) : await partParser.parse(aside.text);
 
     if (document === undefined) {
         const errors = diagnostics
@@ -63,7 +87,9 @@ export async function parseAsyncapiDocument(
         );
     }
 
-    return { document, raw: document.json() };
+    aside?.restore(document.json());
+
+    return { document, raw: document.json(), declared: aside?.declared ?? {} };
 }
 
 function diagnosticMessage(diagnostic: { message: unknown }): string {

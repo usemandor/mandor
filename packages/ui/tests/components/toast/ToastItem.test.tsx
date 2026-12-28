@@ -51,15 +51,15 @@ describe('one floating notice', () => {
         ['info', 'text-text-info'],
         ['success', 'text-text-success'],
         ['warning', 'text-text-warning'],
+        ['removed', 'text-text-secondary'],
     ] as const)('wears its %s tone on the glyph alone', (tone, ink) => {
         draw(spec({ tone }));
 
         expect(byPart('notice-icon')).toHaveClass(ink);
-        // The surface, the edge, the round and the shadow are those of a menu, whatever the tone.
+        // The surface, the edge and the shadow are those of a menu, whatever the tone.
         expect(byPart('toast')).toHaveClass(
             'bg-surface-raised',
             'border-border-subtle',
-            'rounded-panel',
             'shadow-popover',
         );
     });
@@ -84,7 +84,7 @@ describe('one floating notice', () => {
 
         expect(screen.getByRole('button', { name: 'Undo' })).toHaveAttribute(
             'data-variant',
-            'secondary',
+            'link',
         );
 
         expect(onSelect).toHaveBeenCalledOnce();

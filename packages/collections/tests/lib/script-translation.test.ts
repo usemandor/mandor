@@ -48,6 +48,19 @@ describe('the marks of what a script names of another app', () => {
         expect(foreignMarksOf(say)('mandor.variables.get("a");')).toEqual([]);
     });
 
+    it('marks a signature of CryptoJS, and keeps a secret it signs with as its name', () => {
+        const source = 'CryptoJS.HmacSHA256(a, pm.environment.get("k"));';
+        const secrets = new Set(['k']);
+        const marks = foreignMarksOf(say, secrets)(source);
+        const whole = { from: 0, to: source.length };
+        const [fix] = conversionsOf(say, secrets)(source, whole);
+
+        expect(marks.map(({ message }) => message)).toContain(
+            '<collections:script.foreign.translatable {"app":"CryptoJS"}>',
+        );
+        expect(fix?.edits.map(({ text }) => text).join(' ')).toContain("'{{k}}'");
+    });
+
     it('has the words of the marks and the bulb in Spanish and in English', () => {
         const keys = [
             'script.foreign.translatable',

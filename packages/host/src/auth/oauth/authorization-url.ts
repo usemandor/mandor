@@ -1,4 +1,4 @@
-import { endpointUrl } from '@mandor/runner';
+import { askedFor, endpointUrl } from '@mandor/runner';
 
 export type AuthorizationUrlInput = {
     authorizationUrl: string;
@@ -15,14 +15,15 @@ export type AuthorizationUrlInput = {
  * before the browser is asked to open it.
  */
 export function authorizationUrlOf(input: AuthorizationUrlInput): URL {
-    const url = endpointUrl(input.authorizationUrl);
+    const url = endpointUrl(input.authorizationUrl, 'authorization');
+    const scope = askedFor(input.scope);
 
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('client_id', input.clientId);
     url.searchParams.set('redirect_uri', input.redirectUri);
 
-    if (input.scope !== undefined) {
-        url.searchParams.set('scope', input.scope);
+    if (scope !== undefined) {
+        url.searchParams.set('scope', scope);
     }
 
     url.searchParams.set('state', input.state);

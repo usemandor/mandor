@@ -10,6 +10,7 @@ import {
 import {
     authorizationServerOf,
     clientAuthenticationOf,
+    oauthClientOf,
     readTokenAnswer,
     redirectAnswerOf,
     requestOptionsOf,
@@ -55,6 +56,7 @@ export async function requestCodePkce(
             tokenUrl: auth.tokenUrl,
             authorizationUrl: auth.authorizationUrl,
         });
+        const client = oauthClientOf(auth);
         const verifier = generateRandomCodeVerifier();
         const state = generateRandomState();
         const callback = await awaitCallback({
@@ -74,7 +76,6 @@ export async function requestCodePkce(
 
         await options.openExternal(url.href);
 
-        const client = { client_id: auth.clientId };
         const parameters = validateAuthResponse(
             endpoint.server,
             client,

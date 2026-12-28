@@ -170,17 +170,19 @@ collections:
   (WebSocket), `socketio` (Socket.IO) and `operation` (GraphQL). One kind of the other app: whole file refused. `connections` only in `async`.
 - Item: `kind`, `name`, `tags`, `body`. Every field an MCP tool takes goes inside `body`. So the HTTP
   body of a request is `body.body`, with a `type`: `none`; `json`, `text`, `xml` with `content`;
-  `urlencoded`, `form` with `fields`; `binary` with `file`. A `form` field with `kind: file` names its
-  file in `value`.
+  `urlencoded`, `form` with `fields`; `binary` with no `file`. A `form` field with `kind: file` has
+  `value: ''`: no file, path or file name goes in a workspace; the person picks it in the app.
 - Variable: all four keys, `name`, `value`, `enabled`, `secret`. `value` is text: quote numbers and
   booleans.
 - Secret variable: only in `environments` and `globals`, always with `value: ''`. A secret anywhere
   else is refused.
 - `headers`, `query`, `pathParams`, `fields` and, in a connection, `params` (its query): lists of
   lines, never maps. Line: `key`, `value`; optional `enabled`, `description`, `required`, `schema`,
-  `meta`. Absent `enabled` is on.
+  `meta`. Absent `enabled` is on. In `query` and `params`, `bare: true` with `value: ''` sends the
+  name with no `=` (`?wsdl`).
 - `graphql.variables`, `connectionParams`, `payload`, `content`: text, not YAML objects.
-- `payloadType`: `json`, `text`, or `binary` with the payload in base64.
+- `payloadType`: `json`, `text`, or `binary`. A binary payload is sent as bytes, read as
+  `binaryEncoding` says: `text` (UTF-8, the default, left out), `base64` or `hex`.
 - A `message` may say its `channel`. A `socketio` item says its `event` only when it is not its
   `name`, and may say `expectAck`: `{ enabled, timeoutMs }`.
 - Ids of `environments`, `connections`, `graphqlSchemas`: lowercase letters, digits, `-`; each is
@@ -199,4 +201,6 @@ collections:
 - Doc `name`: a file name ending in `.md`, unique among docs with upper and lower case taken as one
   (`Notes.md` and `notes.md` are one file). Its title is the `title` of the front matter of its
   `text`, else its file name: a `title` key beside `name` is accepted and not used.
+- Doc `folder`: the titles of the folders it is filed in, the outermost first, as in
+  `folder: [Guides, Setup]`. Without it the doc is at the top. `docs` is read in the order written.
 - File of a body: path from the folder that holds `mandor.yaml`, `/` between segments, no `..`, no drive.

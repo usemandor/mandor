@@ -1,12 +1,10 @@
-import { itemNameOf, itemPartsOf } from '@mandor/collections';
+import { itemNameOf, itemPartsOf, writeItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { createPendingWrites, onOriginLeft } from '@mandor/shell';
 
-import { asyncBridge } from '../app/async-bridge.js';
-
 import { tellItemWritten } from './item-written.js';
 
-type Fields = Parameters<typeof asyncBridge.collections.writeItem>[0]['fields'];
+type Fields = Parameters<typeof writeItemFile>[0]['fields'];
 
 /** Where the edited items of one kind live in the window, and what of them goes to their file. */
 type Screen<Item> = {
@@ -19,6 +17,8 @@ type Screen<Item> = {
 type Typing<Item> = { onFile: Item | undefined; last: Item };
 
 type ItemWrite<Item> = { item: Item; typing: Typing<Item>; onError: (code: ErrorCode) => void };
+
+type Taken = NonNullable<Awaited<ReturnType<typeof writeItemFile>>>;
 
 type ItemWrites<Item> = {
     schedule: (resource: string, item: Item, onError: (code: ErrorCode) => void) => void;
@@ -48,21 +48,30 @@ export function createItemWrites<Item extends { name: string }>({
 
         // The name the file takes decides whether the event written on the item is its own.
         const name = itemNameOf(resource, item.name);
-        const result = await asyncBridge.collections.writeItem({
+        const result = await writeItemFile({
             fields: fieldsOf(item, name),
             path: parts.path,
             workspaceId: parts.workspaceId,
         });
 
-        if (result.ok) {
-            typing.onFile = item;
-            tellItemWritten(resource, 'tab');
-        } else {
-            putBack(resource, item, typing.onFile);
-            onError(result.error.code);
+        // Nothing there to write on: whoever refused it or took it away already said so.
+        if (result !== null) {
+            answered(resource, { item, typing, onError }, result);
         }
 
         forgetAnswered(resource, item, typing);
+    }
+
+    function answered(resource: string, { item, typing, onError }: ItemWrite<Item>, result: Taken) {
+        if (result.ok) {
+            typing.onFile = item;
+            tellItemWritten(resource, 'tab');
+
+            return;
+        }
+
+        putBack(resource, item, typing.onFile);
+        onError(result.error.code);
     }
 
     function putBack(resource: string, refused: Item, onFile: Item | undefined): void {

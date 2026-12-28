@@ -3,7 +3,7 @@ import {
     distinct,
     fingerprintOf,
     optionalField,
-    pathParamsOf,
+    readablePathParams,
     type ImportResource,
 } from '@mandor/interop-core';
 import { type HttpSend, literalEscapes, requestItemBody, type RequestLine } from '@mandor/schema';
@@ -30,11 +30,14 @@ export function linesOf(rows: readonly InsomniaRow[]): RequestLine[] {
 
 /** The query rows, their `+` written as Insomnia sends it. */
 export function queryLinesOf(rows: readonly InsomniaRow[]): RequestLine[] {
-    return linesOf(rows).map((line) => ({
-        ...line,
-        key: spellPlus(line.key, '%2B'),
-        value: spellPlus(line.value, '%2B'),
-    }));
+    return rows.flatMap((row) =>
+        linesOf([row]).map((line) => ({
+            ...line,
+            key: spellPlus(line.key, '%2B'),
+            value: spellPlus(line.value, '%2B'),
+            ...(row.bare === true ? { bare: true } : {}),
+        })),
+    );
 }
 
 /** A `%` that starts no escape, and the mark that would end a pair when sent raw. */
@@ -83,7 +86,7 @@ function queryOf({ parameters, settings }: InsomniaRequest): RequestLine[] {
 
 /**
  * One request of the collection as a request of the workspace: the url as the document wrote
- * it with its path parameters in braces, the query and the headers in their rows, the body, and
+ * it, the values of its path parameters, the query and the headers in their rows, the body, and
  * its own auth when it asks for one, its switches and its scripts. What Insomnia kept that no
  * field claims is said. A script is someone's code: its text enters untouched.
  */
@@ -94,16 +97,16 @@ export function requestResourceOf(
 ): ImportResource {
     const body = requestBodyOf(request.body);
     const auth = authOf(request.authentication, 'request');
-    const path = pathParamsOf(request.url, request.pathParameters);
     const switches = requestSettingsOf(request.settings);
     const scripts = scriptsOf(request.scripts);
+    const path = readablePathParams(request.url, request.pathParameters);
     const item: HttpSend = {
         name: request.name,
         method: request.method.toUpperCase(),
         url: path.url,
         query: queryOf(request),
         headers: linesOf(request.headers),
-        pathParams: pathLinesOf(path.lines, request.settings.encodeUrl),
+        pathParams: pathLinesOf(path.pathParams, request.settings.encodeUrl),
         body: body.body,
         examples: [],
         settings: switches.settings,

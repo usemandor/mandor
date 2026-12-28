@@ -44,7 +44,7 @@ export function ResponsePanel({ children, resource, response, schema, tests }: R
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-panel">
             <div className="min-h-0 flex-1">
-                <Tabs onValueChange={setSection} value={section}>
+                <Tabs name="response" onValueChange={setSection} value={section}>
                     <TabsStrip>
                         <TabsList label={labels('responseSections')}>
                             <TabsTab label={labels('body')} value="body" />

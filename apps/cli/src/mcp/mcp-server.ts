@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 
 import type { AppName } from '../repos/app-names.js';
+import { registerChangeTools } from './change-tools.js';
 import { registerConnectionTools } from './connection-tools.js';
 import { registerDeleteTool } from './delete-tool.js';
 import { registerExampleTools } from './example-tools.js';
@@ -16,6 +17,7 @@ import { registerItemReadTools } from './item-read-tools.js';
 import type { McpContext } from './mcp-context.js';
 import { registerMessageTools } from './message-tools.js';
 import { registerOperationTools } from './operation-tools.js';
+import { registerOriginRemovalTools } from './origin-removal-tools.js';
 import { registerOriginTools } from './origin-tools.js';
 import { registerRequestTools } from './request-tools.js';
 import { registerSocketIoMessageTools } from './socketio-message-tools.js';
@@ -29,11 +31,13 @@ import { registerWorkspaceReadTools } from './workspace-read-tools.js';
 
 /** What the agent is told once, when it connects: how the tools fit together. */
 const INSTRUCTIONS = `Mandor keeps API collections as files in repos on this machine, and the Mandor apps show them: Request (HTTP and GraphQL requests) and Realtime (WebSocket, Socket.IO and GraphQL connections, with the messages and GraphQL operations they send).
-Read before you write: list_workspaces, then list_items, then get_item. Ids are <workspace id>/<path>, as list_items gives them.
+Read before you write: list_workspaces, then list_items, then get_item. Ids are <workspace id>/<path>, as list_items gives them. Where the id of a collection, folder or request is asked, its address by names works too: <workspace name>/<collection>/<request>.
 Every read and write of an item or connection answers a hash. update_* and delete_items take it as expectedHash and refuse when the file changed since: read again, and decide with what is there now.
 Each write is saved in the history of its origin; the app sends it when it syncs, never this server.
 A secret variable shows its name, never its value: never ask the person for one.
-Workspaces live in origins: list_origins tells them, and add_origin adds one from the repository the person names.`;
+undefinedVariables on a write or a send names what nothing defines: it was saved or sent as written; after a write, a script may still give one a value.
+Workspaces live in origins: list_origins tells them, and add_origin adds one from the repository the person names.
+Each origin keeps its history: list_changes reads it, and restore_change takes a change back as a new one.`;
 
 /**
  * Told only when the person let the agent send: how to test what it registered, each sentence
@@ -127,6 +131,8 @@ export function mandorMcpServer(context: McpContext): McpServer {
     registerDeleteTool(server, context);
     registerImportTool(server, context);
     registerOriginTools(server, context);
+    registerChangeTools(server, context);
+    registerOriginRemovalTools(server, context);
     registerDesignTools(server, context);
     registerExportTool(server, context);
 

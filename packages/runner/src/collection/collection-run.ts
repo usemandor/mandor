@@ -30,6 +30,21 @@ export const collectionRunStepSchema = z
         status: z.number().int().nullable(),
         /** From the first script before it to the last one of its answer, in whole milliseconds. */
         durationMs: z.number().int().nonnegative(),
+        /** From the request leaving to its answer read, redirects included; absent with no answer. */
+        serverMs: z.number().int().nonnegative().optional(),
+        /** The redirects it went through, each with the method the next hop went with. */
+        redirects: z
+            .array(
+                z
+                    .object({
+                        status: z.number().int(),
+                        from: z.string(),
+                        to: z.string(),
+                        method: z.string().optional(),
+                    })
+                    .strict(),
+            )
+            .optional(),
         tests: z.array(scriptTestSchema),
         /** What its scripts wrote to the console, and what the run said of them, in order. */
         logs: z.array(chainLogSchema),
@@ -46,6 +61,10 @@ export const collectionRunStepSchema = z
         scriptsSkipped: z.boolean(),
         /** The secrets that went as `{{name}}`, by their names; absent when none did. */
         secretsWithheld: z.array(z.string()).optional(),
+        /** The names it left written for want of a value, `:name` params too; absent when none. */
+        undefinedVariables: z.array(z.string()).optional(),
+        /** Where its 3xx led that is not http(s), and so was not followed; absent for any other. */
+        redirectNotFollowed: z.string().optional(),
         /** It has no failure: the verdict a terminal, a JSON, a JUnit and an agent all tell. */
         passed: z.boolean(),
     })

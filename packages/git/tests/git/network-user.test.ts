@@ -68,7 +68,7 @@ describe('an address that names its user', () => {
         expect(config).toContain(`url = ${url}`);
         expect(config).not.toContain(TOKEN);
         expect(config).not.toContain(AUTHORIZATION);
-        await rm(dest, { force: true, recursive: true });
+        await rm(dest, { force: true, recursive: true, maxRetries: 10 });
     });
 
     it('fails without repeating the password', async () => {

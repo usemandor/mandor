@@ -4,7 +4,8 @@ import type { HttpResponse, RequestLine } from '@mandor/schema';
 /**
  * Where the last send of a resource stands. A resource that never sent has no entry and reads as
  * `idle`; `sending` carries the id that can cut it; `done` and `failed` are exclusive, so a
- * failure never leaves an old response under it.
+ * failure never leaves an old response under it: the one a failure holds is what arrived of its
+ * own, marked `incomplete`.
  */
 export type SendEntry =
     | { state: 'idle' }
@@ -21,6 +22,9 @@ export type SendEntry =
           error: ErrorCode;
           /** What the transport said, as it said it: the words of the code alone hide the cause. */
           message?: string | undefined;
+          query?: RequestLine[] | undefined;
+          /** What arrived of the response before the send failed, when its head did. */
+          response?: HttpResponse | undefined;
           sendId?: string | undefined;
           state: 'failed';
       };

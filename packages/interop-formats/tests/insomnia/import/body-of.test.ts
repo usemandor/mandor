@@ -78,7 +78,7 @@ describe('requestBodyOf: bodies that are rows', () => {
             type: 'form',
             fields: [
                 { key: 'name', value: 'ana', enabled: true, kind: 'text' },
-                { key: 'avatar', value: 'ana.png', enabled: true, kind: 'file' },
+                { key: 'avatar', value: '', enabled: true, kind: 'file' },
                 { key: 'old', value: 'x', enabled: false, kind: 'text' },
             ],
         });
@@ -87,34 +87,35 @@ describe('requestBodyOf: bodies that are rows', () => {
         ]);
     });
 
-    it('leaves out a file field that names no file', () => {
+    it('keeps a file field that names no file, with nothing to advise', () => {
         const result = requestBodyOf(
             bodyOf('multipart/form-data', { params: [rowOf('avatar', '', { type: 'file' })] }),
         );
 
-        expect(result.body).toEqual({ type: 'form', fields: [] });
-        expect(result.degradations).toEqual([
-            degradation('fileFieldWithoutFile', { key: 'avatar' }),
-        ]);
+        expect(result.body).toEqual({
+            type: 'form',
+            fields: [{ key: 'avatar', value: '', enabled: true, kind: 'file' }],
+        });
+        expect(result.degradations).toEqual([]);
     });
 });
 
 describe('requestBodyOf: a file', () => {
-    it('keeps the name of the file and asks for it to be copied to the repo root', () => {
+    it('names the file that was there and leaves it to be chosen', () => {
         const result = requestBodyOf(
             bodyOf('application/octet-stream', { fileName: '/home/a/data.bin' }),
         );
 
         expect(result).toEqual({
-            body: { type: 'binary', file: 'data.bin' },
+            body: { type: 'binary', file: '' },
             degradations: [degradation('fileToCopy', { name: 'data.bin' })],
         });
     });
 
-    it('has no body when no file is named', () => {
+    it('keeps the binary body when no file is named', () => {
         expect(requestBodyOf(bodyOf('application/octet-stream'))).toEqual({
-            body: { type: 'none' },
-            degradations: [degradation('fileBodyWithoutFile')],
+            body: { type: 'binary', file: '' },
+            degradations: [],
         });
     });
 });
@@ -196,7 +197,7 @@ describe('requestBodyOf: what a row of a table says of itself', () => {
             type: 'form',
             fields: [
                 { key: 'n', value: 'ana', enabled: true, kind: 'text', description: 'Nombre' },
-                { key: 'f', value: 'a.png', enabled: true, kind: 'file', description: 'Foto' },
+                { key: 'f', value: '', enabled: true, kind: 'file', description: 'Foto' },
             ],
         });
     });

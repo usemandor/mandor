@@ -10,20 +10,25 @@ import { AppProviders } from './support/app-providers.js';
 import { treeOnDisk } from './support/tree-on-disk.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
-const BORN = 'pedidos/new-folder';
-
 /** The tree once the folder asked for is on disk: the same two collections, one folder more. */
-const WITH_NEW: CollectionNode[] = TWO_FOLDERS.map((node) =>
-    node.kind === 'collection' && node.path === 'pedidos'
-        ? {
-              ...node,
-              children: [
-                  ...node.children,
-                  { kind: 'folder', name: 'New folder', path: BORN, children: [] },
-              ],
-          }
-        : node,
-);
+function withNew(path: string): CollectionNode[] {
+    return TWO_FOLDERS.map((node) =>
+        node.kind === 'collection' && node.path === 'pedidos'
+            ? {
+                  ...node,
+                  children: [
+                      ...node.children,
+                      { kind: 'folder', name: 'New folder', path, children: [] },
+                  ],
+              }
+            : node,
+    );
+}
+
+/** The path the folder was asked for under, which the window drew. */
+function born(): string {
+    return `pedidos/${vi.mocked(bridge.collections.create).mock.calls[0]?.[0].id ?? ''}`;
+}
 
 async function renderTree(): Promise<void> {
     render(
@@ -49,10 +54,12 @@ function chooseFromRow(row: string, line: string): void {
 
 /** Makes the folder from the menu of «Pedidos», and hands back the field that names it. */
 async function makeFolder(): Promise<HTMLElement> {
-    vi.spyOn(bridge.collections, 'create').mockImplementation(() => {
-        treeOnDisk(WITH_NEW);
+    vi.spyOn(bridge.collections, 'create').mockImplementation(({ id }) => {
+        const path = `pedidos/${id ?? ''}`;
 
-        return Promise.resolve(success(BORN));
+        treeOnDisk(withNew(path));
+
+        return Promise.resolve(success(path));
     });
     await renderTree();
     chooseFromRow('Pedidos', 'New folder');
@@ -89,7 +96,7 @@ describe('Escape on the name of a folder just made', () => {
         fireEvent.keyDown(field, { key: 'Escape' });
 
         await waitFor(() => {
-            expect(remove).toHaveBeenCalledWith({ path: BORN, workspaceId: 'events' });
+            expect(remove).toHaveBeenCalledWith({ path: born(), workspaceId: 'events' });
         });
         await waitFor(() => {
             expect(screen.queryByRole('treeitem', { name: 'New folder' })).toBeNull();

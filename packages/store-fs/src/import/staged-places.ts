@@ -5,7 +5,7 @@ import { segmentsOf } from '@mandor/schema';
 
 import { collectionsFile, folderDir } from '../collection/collection-path.js';
 import { connectionFile } from '../connection/connection-path.js';
-import { docFile } from '../doc/doc-path.js';
+import { docsDir } from '../doc/doc-path.js';
 import { environmentFile } from '../environment/environment-path.js';
 import { globalsFile } from '../repo/repo-path.js';
 import { savedGraphqlSchemaFiles } from '../saved-graphql-schema/saved-graphql-schema-path.js';
@@ -25,7 +25,8 @@ function inCollection(root: string, workspaceId: string, route: string): string[
 const WRITTEN: Record<ResourcePlace, PathsOf> = {
     collection: (root, ws, route) => [collectionsFile(root, ws), collectionFolder(root, ws, route)],
     connection: (root, ws, route) => [connectionFile(root, ws, route)],
-    doc: (root, ws, route) => [docFile(root, ws, route)],
+    // The whole tree of docs: a new one may bring folders and the order of each level.
+    doc: (root, ws) => [docsDir(root, ws)],
     environment: (root, ws, route) => [environmentFile(root, ws, route)],
     folder: inCollection,
     globals: (root) => [globalsFile(root)],

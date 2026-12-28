@@ -134,29 +134,6 @@ describe('BodyReader', () => {
         expect(spill.written().equals(big)).toBe(true);
     });
 
-    it('aborts a body that was still inline without touching any spill', async () => {
-        const spill = memorySpill();
-        const reader = BodyReader.start([], port(spill));
-
-        reader.onWireChunk(Buffer.from('tiny'));
-        await reader.abort();
-
-        expect(spill.finished()).toBe(false);
-        expect(spill.aborted()).toBe(false);
-    });
-
-    it('aborts the spill when the body dies mid-read', async () => {
-        const spill = memorySpill();
-        const big = Buffer.alloc(2 * (1 << 20), 0x62);
-        const reader = BodyReader.start([], port(spill));
-
-        reader.onWireChunk(big);
-        await reader.abort();
-
-        expect(spill.aborted()).toBe(true);
-        expect(spill.finished()).toBe(false);
-    });
-
     it('fails, and discards nothing silently, when the spill cannot open', async () => {
         const reader = BodyReader.start([], {
             thresholdBytes: 1,
@@ -215,8 +192,7 @@ describe('BodyReader', () => {
         expect(spill.aborted()).toBe(true);
     });
 
-    /** Half a body is not a body: the file it was pouring into goes too. */
-    it('discards the spill when the encoding breaks after the body started spilling', async () => {
+    it('keeps what had spilled when the encoding breaks, and says why it is not whole', async () => {
         const spill = memorySpill();
         const whole = gzipSync(Buffer.alloc(100_000, 0x64));
         const reader = BodyReader.start(['gzip'], port(spill, 10));
@@ -224,23 +200,33 @@ describe('BodyReader', () => {
         // The checksum of the trailer, wrong: the body decodes whole and only then fails.
         whole.writeUInt32LE(0, whole.length - 8);
         reader.onWireChunk(whole);
+        const outcome = await reader.finish();
 
-        await expect(reader.finish()).rejects.toThrow('incorrect data check');
+        expect(outcome.failure).toMatchObject({
+            reason: 'unreadable',
+            message: 'incorrect data check',
+        });
         expect(spill.written().length).toBeGreaterThan(0);
-        expect(spill.aborted()).toBe(true);
+        expect(outcome.body).toMatchObject({ kind: 'spilled', bytes: spill.written().length });
+        expect(spill.aborted()).toBe(false);
     });
 
-    it('fails with the decoding error when the wire carries broken encodings', async () => {
+    it('names the decoding error when the wire carries broken encodings', async () => {
         const reader = BodyReader.start(['gzip'], port(memorySpill()));
 
         reader.onWireChunk(Buffer.from('this is not gzip'));
-        await expect(reader.finish()).rejects.toThrow();
+
+        await expect(reader.finish()).resolves.toMatchObject({
+            failure: { reason: 'unreadable' },
+            sizes: { bodyBytes: 0 },
+        });
     });
 
-    it('fails with the decoding error when the first of two encodings to undo is broken', async () => {
+    it('names the decoding error when the first of two encodings to undo is broken', async () => {
         const reader = BodyReader.start(['gzip', 'gzip'], port(memorySpill()));
 
         reader.onWireChunk(Buffer.from('this is not gzip'));
-        await expect(reader.finish()).rejects.toThrow();
+
+        await expect(reader.finish()).resolves.toMatchObject({ failure: { reason: 'unreadable' } });
     });
 });

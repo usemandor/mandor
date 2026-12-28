@@ -99,10 +99,10 @@ async function expectItemOnDisk(repoRoot: string): Promise<void> {
         await itemNamed(tree, `${workspace}/collections`, ['events', ITEM]),
         'the item',
     );
-    const yaml = await tree.read(file);
 
-    expect(yaml).toContain('{{pedidoId}}');
-    expect(yaml).not.toContain('p-1');
+    // The window shows an edit before the disk has it.
+    await expect.poll(() => tree.read(file), { timeout: 15_000 }).toContain('{{pedidoId}}');
+    expect(await tree.read(file)).not.toContain('p-1');
 }
 
 test('sends a collection item through the connection that was chosen, with its value resolved', async () => {

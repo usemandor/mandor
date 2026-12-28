@@ -16,3 +16,11 @@ export function docTitle(name: string): string {
 export function docFileName(id: string): string {
     return `${docTitle(id.trim())}${DOC_EXTENSION}`;
 }
+
+/** The order of the docs of a workspace: by title, and two of one title by file. */
+export function byDocTitle(
+    one: { name: string; title: string },
+    other: { name: string; title: string },
+): number {
+    return one.title.localeCompare(other.title) || one.name.localeCompare(other.name);
+}

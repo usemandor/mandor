@@ -38,7 +38,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     setLimitsInForce(null);
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the read an export is shown and written from', () => {

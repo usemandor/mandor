@@ -1,4 +1,4 @@
-import { asRecord, recordAt } from '../document/node-access.js';
+import { asRecord, recordAt } from '@mandor/interop-core';
 import { CONTENT_TYPE, SET_COOKIE } from '../export/response-headers.js';
 import { exampleText } from './example-text.js';
 

@@ -1,7 +1,13 @@
 import { DeleteIcon, DuplicateIcon, RenameIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { CollectionItemExample, CollectionItemNode } from '@mandor/schema';
-import { fireAndForget, isApplePlatform, originName, shortcutLabel } from '@mandor/shell';
+import {
+    actedPaths,
+    fireAndForget,
+    isApplePlatform,
+    originName,
+    shortcutLabel,
+} from '@mandor/shell';
 import {
     IconButton,
     Menu,
@@ -15,7 +21,6 @@ import {
 import { CollectionRowProvider } from '../../collection-row-context.js';
 import { collectionStore } from '../../collection-store.js';
 import { useItemLeaf } from '../../hooks/useItemLeaf.js';
-import { actedPaths } from '../../lib/acted-paths.js';
 import { exampleResource } from '../../lib/example-resource.js';
 import { exampleRowId } from '../../lib/example-row-id.js';
 import { CollectionRowActions } from './CollectionRowActions.js';

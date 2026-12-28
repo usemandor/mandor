@@ -1,3 +1,5 @@
+import { undoTrailer, type UndoKind } from '../history/undo-trailer.js';
+
 /**
  * What the app did, in the terms the history should read in. The message is built here and
  * not by the caller so the log stays stable: the same change always reads the same way, and
@@ -32,6 +34,7 @@ export type RepoChange =
     | { kind: 'create-doc'; name: string }
     | { kind: 'update-doc'; name: string }
     | { kind: 'rename-doc'; name: string }
+    | { kind: 'move-doc'; name: string; to: string }
     | { kind: 'delete-doc'; name: string }
     | { kind: 'import-graphql-schema'; name: string }
     | { kind: 'update-graphql-schema'; name: string }
@@ -43,7 +46,9 @@ export type RepoChange =
     | { kind: 'migrate-format' }
     | { kind: 'untrack-private' }
     | { kind: 'outside-edit'; path: string }
-    | { kind: 'outside-edits'; count: number };
+    | { kind: 'outside-edits'; count: number }
+    | { kind: 'batch-writes'; count: number }
+    | { kind: 'undo-change'; undoes: UndoKind; id: string };
 
 /**
  * A name the file does not carry reads as `unnamed`: the subject never goes blank, and never
@@ -90,6 +95,7 @@ const BUILDERS: {
     'create-doc': (change) => `create doc ${named(change.name)}`,
     'update-doc': (change) => `update doc ${named(change.name)}`,
     'rename-doc': (change) => `rename doc ${named(change.name)}`,
+    'move-doc': (change) => `move doc ${named(change.name)} to ${named(change.to)}`,
     'delete-doc': (change) => `delete doc ${named(change.name)}`,
     'import-graphql-schema': (change) => `import graphql schema ${named(change.name)}`,
     'update-graphql-schema': (change) => `update graphql schema ${named(change.name)}`,
@@ -102,6 +108,9 @@ const BUILDERS: {
     'untrack-private': () => 'untrack private files',
     'outside-edit': (change) => `update ${change.path}`,
     'outside-edits': (change) => `update ${String(change.count)} files`,
+    'batch-writes': (change) => `update ${String(change.count)} files in one batch`,
+    'undo-change': (change) =>
+        `${change.undoes} a change\n\n${undoTrailer(change.undoes, change.id)}`,
 };
 
 /** The subject the history keeps for one change. */

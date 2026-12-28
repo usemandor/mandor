@@ -6,7 +6,7 @@ import { WINDOW_SIZE } from '../../../../packages/host/src/window/window-size.js
 import { scaleTokenValues } from '../../../../packages/ui/src/styles/token-scale-values.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
-import { createWorkspaceIn } from './support/origin-flow.js';
+import { createWorkspaceIn } from '../../../../packages/repos/tests/support/origin-doors.js';
 
 /** A URL nothing answers on. The tab is here to be measured, never to be dialled. */
 const NOWHERE = 'wss://127.0.0.1:9/socket';

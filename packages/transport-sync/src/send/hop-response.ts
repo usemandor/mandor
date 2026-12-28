@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { Readable } from 'node:stream';
 import type { Dispatcher } from 'undici';
 
 import type { ReadBodyOutcome } from '../body/read-body.js';
@@ -65,20 +66,46 @@ export function dispatchOptionsOf(
     request: Pick<SyncRequest, 'body' | 'headers' | 'method'>,
     url: URL,
 ): Dispatcher.DispatchOptions {
-    const options: Dispatcher.DispatchOptions = {
+    const headers = headersForUrl(request.headers, url);
+
+    return {
         origin: url.origin,
         path: `${url.pathname}${url.search}`,
         method: request.method,
-        headers: headersForUrl(request.headers, url)
-            .map(([name, value]) => [name, value])
-            .flat(),
         headersTimeout: 0,
         bodyTimeout: 0,
+        ...writtenOf(request.body, headers),
     };
+}
 
-    if (request.body !== undefined) {
-        options.body = request.body;
+type Headers = readonly (readonly [string, string])[];
+
+/** The head and the body as undici takes them. */
+function writtenOf(
+    body: SyncRequest['body'],
+    headers: Headers,
+): Pick<Dispatcher.DispatchOptions, 'body' | 'headers'> {
+    if (body === undefined) {
+        return { headers: flat(headers) };
     }
 
-    return options;
+    if (body instanceof Uint8Array) {
+        return { headers: flat(headers), body };
+    }
+
+    // Read while it is written. A stream says no length, so the head says it.
+    return {
+        headers: flat(withLength(headers, body.byteLength)),
+        body: Readable.from(body.chunks(), { objectMode: false }),
+    };
+}
+
+function flat(headers: Headers): string[] {
+    return headers.map(([name, value]) => [name, value]).flat();
+}
+
+function withLength(headers: Headers, bytes: number): Headers {
+    const written = headers.some(([name]) => name.toLowerCase() === 'content-length');
+
+    return written ? headers : [...headers, ['content-length', String(bytes)] as const];
 }

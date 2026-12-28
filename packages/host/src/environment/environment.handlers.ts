@@ -21,12 +21,14 @@ import {
     readTextOrNull,
     writeEnvironment,
     environmentsDir,
+    fileExists,
+    NameTakenError,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
-import { reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
+import { directlyIn, reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { rememberText } from '../repo/known-texts.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
@@ -64,8 +66,8 @@ export function registerEnvironmentHandlers(
 
 const createChannel = rootedHandler(
     environmentCreateRequestSchema,
-    async (root, { workspaceId, name }): Promise<Environment> => {
-        const environment = makeEnvironment({ id: newId(), name });
+    async (root, { workspaceId, name, id = newId() }): Promise<Environment> => {
+        const environment = makeEnvironment({ id, name });
 
         await reshapeRepo(
             {
@@ -73,18 +75,33 @@ const createChannel = rootedHandler(
                 paths: [environmentPath(root, workspaceId, environment.id)],
                 change: { kind: 'create-environment', name: environment.name },
             },
-            () => writeEnvironment(root, workspaceId, environment),
+            () => writeNewEnvironment(root, workspaceId, environment),
         );
 
         return environment;
     },
 );
 
+/** Writing one over another would edit it: an id the window drew that is taken is refused. */
+async function writeNewEnvironment(
+    root: string,
+    workspaceId: string,
+    environment: Environment,
+): Promise<void> {
+    const path = environmentFile(root, workspaceId, environment.id);
+
+    if (await fileExists(path)) {
+        throw new NameTakenError(path);
+    }
+
+    await writeEnvironment(root, workspaceId, environment);
+}
+
 function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(environmentListRequestSchema, async (root, { workspaceId }) => {
         const { environments, warnings } = await readEnvironments(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings, environmentsDir(root, workspaceId));
+        reportUnreadable(notices, logger, warnings, directlyIn(environmentsDir(root, workspaceId)));
 
         for (const { id } of environments) {
             const text = await readTextOrNull(environmentFile(root, workspaceId, id));

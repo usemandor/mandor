@@ -15,7 +15,7 @@ describe('a bundle written in ASCII (asciiBundle)', () => {
         ['a text', "'Añadir una colección…'"],
         ['a character of two units', "'listo 👉 ahí'"],
         ['a template', '`de ${1 + 1} págs. — 中文`'],
-        ['an escape before the character', String.raw`'\é \\é \\\é'`],
+        ['an escape before the character', "'\\é \\\\é \\\\\\é'"],
         ['a comment', "/* C:\\… — así */ 'nada'"],
     ])('keeps what %s says', async (_name, code) => {
         const ascii = asciiCode(code);

@@ -84,6 +84,37 @@ describe('what a change of structure of the collection leaves in the history', (
     });
 });
 
+describe('changes the window asks before the one before was answered', () => {
+    const ID = 'n0tansw3redy';
+
+    it('makes a folder under the id the window drew, and takes what is asked of it next', async () => {
+        const asked = [
+            create({ ...WORKSPACE, parent: '', name: 'Envíos', id: ID }),
+            renameFolder({ ...WORKSPACE, path: ID, name: 'Cobros' }),
+            create({ ...WORKSPACE, parent: ID, name: 'Alta', itemKind: 'message' }),
+            remove({ ...WORKSPACE, path: ID }),
+        ] as const;
+        const answers = await Promise.all(asked);
+
+        expect(answers.map((answer) => answer.ok)).toEqual([true, true, true, true]);
+        expect(answers[0]).toEqual({ ok: true, value: ID });
+        expect((await subjects(repo())).slice(0, 5)).toEqual([
+            'delete folder Cobros',
+            'create item Alta',
+            'rename folder Cobros',
+            'create folder Envíos',
+            'Colecciones',
+        ]);
+        await expect(dirtyFiles(repo())).resolves.toEqual([]);
+    });
+
+    it('refuses an id that is already taken', async () => {
+        const answer = await create({ ...WORKSPACE, parent: '', name: 'Otro', id: 'pedidos' });
+
+        expect(answer.ok ? '' : answer.error.code).toBe('name-taken');
+    });
+});
+
 describe('what an edit of the collection leaves in the history', () => {
     it('waits for the calm and then commits one item under its own name', async () => {
         const before = await commitCount(repo());

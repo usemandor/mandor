@@ -6,7 +6,11 @@
 export type ViewMemory = {
     /** The owner is drawn again. */
     arrive: () => void;
-    claim: (key: string) => () => void;
+    /**
+     * Holds the value while somebody shows it. `away` says that what shows it, and not the whole
+     * owner, unmounts only to come back: a part of the owner that closes.
+     */
+    claim: (key: string, away?: () => boolean) => () => void;
     /** The owner is gone for good: everything held is let go. */
     dispose: () => void;
     /** Whether the owner, off screen, is not the one in front, so coming back is a return. */
@@ -52,13 +56,13 @@ export function createViewMemory(): ViewMemory {
             owner.hidden = hidden;
             owner.leaving = true;
         },
-        claim: (key) => {
+        claim: (key, away) => {
             claims.set(key, (claims.get(key) ?? 0) + 1);
 
             return () => {
                 claims.set(key, (claims.get(key) ?? 1) - 1);
 
-                if (!owner.leaving) {
+                if (!owner.leaving && away?.() !== true) {
                     queueMicrotask(() => {
                         forgetUnclaimed(key);
                     });

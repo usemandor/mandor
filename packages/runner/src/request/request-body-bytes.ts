@@ -1,10 +1,9 @@
-import { basename } from 'node:path';
-
 import { graphqlPayload } from '@mandor/graphql';
 import { bodyAccept, bodyContentType } from '@mandor/schema';
+import type { SendBody } from '@mandor/transport-sync';
 
+import { bodyFileBytes, type BodyFilesPlace, type GivenFiles } from './body-file-bytes.js';
 import { type MultipartPart, multipartOf } from './multipart.js';
-import { readRepoFile } from './repo-file.js';
 import type { ResolvedBody, ResolvedBodyOf } from './request-templates.js';
 
 type Header = readonly [string, string];
@@ -12,48 +11,78 @@ type Header = readonly [string, string];
 type FormField = ResolvedBodyOf<'form'>['fields'][number];
 
 /** What goes on the wire for the body, and the headers once the type it implies is added. */
-export type BodyBytes = { bytes: Uint8Array | undefined; headers: Header[] };
+export type BodyBytes = { bytes: SendBody | undefined; headers: Header[] };
 
 /** `rewritten` replaces the type written by hand, which the bytes no longer match. */
-type Encoded = { bytes: Uint8Array | undefined; contentType?: string | null; rewritten?: string };
+type Encoded = { bytes: SendBody | undefined; contentType?: string | null; rewritten?: string };
 
-async function partOf(root: string, field: FormField): Promise<MultipartPart> {
-    if (field.kind === 'file') {
-        const bytes = await readRepoFile(root, field.value);
+/** A field, and the file handed to the run for it, if one was. */
+type Part = FormField & { given?: string | undefined };
 
-        return { name: field.key, filename: basename(field.value), bytes };
+/** The files handed to the run for a field, which only a file field takes. */
+function pathsHandedTo({ kind, key }: FormField, given: GivenFiles | undefined) {
+    if (kind !== 'file') {
+        return undefined;
     }
 
-    return { name: field.key, text: field.value };
+    return given?.fields.get(key);
 }
 
-/** A file row whose file was never chosen carries nothing: it stays behind, as one switched off. */
-function travels(field: FormField): boolean {
-    return field.kind !== 'file' || field.value !== '';
+/**
+ * The fields that make the parts. A file field the run was handed files for sends one part per
+ * file, where its first row stands, each with the type of the row of its turn.
+ */
+function partsOf(fields: readonly FormField[], given: GivenFiles | undefined): Part[] {
+    return fields.flatMap((field): Part[] => {
+        const paths = pathsHandedTo(field, given);
+
+        if (paths === undefined) {
+            return [field];
+        }
+
+        const rows = fields.filter((other) => other.kind === 'file' && other.key === field.key);
+
+        if (rows[0] !== field) {
+            return [];
+        }
+
+        return paths.map((path, turn) => ({ ...(rows[turn] ?? field), given: path }));
+    });
+}
+
+async function partOf(place: BodyFilesPlace, field: Part): Promise<MultipartPart> {
+    const named = { name: field.key, type: field.contentType };
+
+    if (field.kind === 'file') {
+        const { key, value, local, given } = field;
+        const file = { path: value, local, field: key, given };
+
+        return { ...named, ...(await bodyFileBytes(place, file)) };
+    }
+
+    return { ...named, text: field.value };
 }
 
 /** A `multipart/…` type written by hand stays, completed with the boundary of the body. */
 async function formOf(
-    root: string,
+    place: BodyFilesPlace,
     body: ResolvedBodyOf<'form'>,
     written: string | undefined,
 ): Promise<Encoded> {
-    const fields = body.fields.filter(travels);
-    const parts = await Promise.all(fields.map((field) => partOf(root, field)));
+    const fields = partsOf(body.fields, place.given);
+    const parts = await Promise.all(fields.map((field) => partOf(place, field)));
     const multipart = written?.trimStart().toLowerCase().startsWith('multipart/') === true;
 
-    const built = multipartOf(parts, multipart ? written : undefined);
+    const built = await multipartOf(parts, multipart ? written : undefined);
 
     return multipart ? { ...built, rewritten: built.contentType } : built;
 }
 
-/** A file body with no file chosen is a request with no body. */
-async function binaryOf(root: string, body: ResolvedBodyOf<'binary'>): Promise<Encoded> {
-    if (body.file === '') {
-        return { bytes: undefined };
-    }
+async function binaryOf(place: BodyFilesPlace, body: ResolvedBodyOf<'binary'>): Promise<Encoded> {
+    const file = { path: body.file, local: body.local, given: place.given?.body };
+    const { bytes } = await bodyFileBytes(place, file);
 
-    return { bytes: await readRepoFile(root, body.file) };
+    return { bytes };
 }
 
 /** A body written as text: its utf-8, under the type the body implies. */
@@ -64,35 +93,35 @@ function textOf(body: ResolvedBody, text: string): Encoded {
     };
 }
 
-function contentOf(_root: string, body: ResolvedBodyOf<'json' | 'text' | 'xml'>): Encoded {
+function contentOf(_place: BodyFilesPlace, body: ResolvedBodyOf<'json' | 'text' | 'xml'>): Encoded {
     return textOf(body, body.content);
 }
 
-/** Each type of body as bytes. A file is read from the repo as it is, with no type of its own. */
+/** Each type of body as bytes. A file is read as it is, with no type of its own. */
 const BYTES_OF_TYPE: {
     [T in ResolvedBody['type']]: (
-        root: string,
+        place: BodyFilesPlace,
         body: ResolvedBodyOf<T>,
         written: string | undefined,
     ) => Encoded | Promise<Encoded>;
 } = {
     binary: binaryOf,
     form: formOf,
-    graphql: (_root, body) => textOf(body, graphqlPayload(body)),
+    graphql: (_place, body) => textOf(body, graphqlPayload(body)),
     json: contentOf,
     none: () => ({ bytes: undefined }),
     text: contentOf,
-    urlencoded: (_root, body) => textOf(body, new URLSearchParams(body.fields).toString()),
+    urlencoded: (_place, body) => textOf(body, new URLSearchParams(body.fields).toString()),
     xml: contentOf,
 };
 
 function bytesIn<T extends ResolvedBody['type']>(
     type: T,
-    root: string,
+    place: BodyFilesPlace,
     body: ResolvedBodyOf<T>,
     written: string | undefined,
 ): Encoded | Promise<Encoded> {
-    return BYTES_OF_TYPE[type](root, body, written);
+    return BYTES_OF_TYPE[type](place, body, written);
 }
 
 /** The line, when the body implies one and the user wrote none of that name, whatever its case. */
@@ -124,12 +153,12 @@ function retyped(headers: readonly Header[], contentType: string): Header[] {
  * in the headers is what they meant, whatever the body.
  */
 export async function requestBodyBytes(
-    root: string,
+    place: BodyFilesPlace,
     body: ResolvedBody,
     headers: readonly Header[],
 ): Promise<BodyBytes> {
     const written = headers.find(([key]) => isContentType(key))?.[1];
-    const { bytes, contentType, rewritten } = await bytesIn(body.type, root, body, written);
+    const { bytes, contentType, rewritten } = await bytesIn(body.type, place, body, written);
     const sent = rewritten === undefined ? headers : retyped(headers, rewritten);
     const implied = [
         ...impliedLine(headers, 'content-type', contentType),

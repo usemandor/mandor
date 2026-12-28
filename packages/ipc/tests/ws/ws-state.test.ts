@@ -38,6 +38,18 @@ describe('ws:state push', () => {
         expect(wsStatePushSchema.parse(push)).toEqual(push);
     });
 
+    it('carries what the server answered to the attempt it follows', () => {
+        const push = {
+            answer: 'HTTP 503 Service Unavailable',
+            attempt: 1,
+            connectionId: 'gateway',
+            reason: 'rejected',
+            state: 'reconnecting',
+        };
+
+        expect(wsStatePushSchema.parse(push)).toEqual(push);
+    });
+
     it('rejects an exhausted mark that is not a boolean', () => {
         const result = wsStatePushSchema.safeParse({
             connectionId: 'gateway',

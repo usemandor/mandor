@@ -18,7 +18,9 @@ const tempRoots: string[] = [];
 
 afterEach(async () => {
     await Promise.all(
-        tempRoots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
+        tempRoots
+            .splice(0)
+            .map((root) => rm(root, { recursive: true, maxRetries: 10, force: true })),
     );
 });
 
@@ -137,7 +139,7 @@ describe('read-icon-sources', () => {
         const { provider: pinned, intentions } = await readIconSources();
 
         expect(pinned).toEqual(provider);
-        expect(Object.keys(intentions)).toHaveLength(118);
+        expect(Object.keys(intentions)).toHaveLength(124);
         expect(intentions['add']?.svg).toContain('<path');
         expect(intentions['origin-bitbucket']?.svg).toContain('<path');
     });

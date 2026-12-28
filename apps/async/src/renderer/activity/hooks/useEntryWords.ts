@@ -1,9 +1,9 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
+import { eventNameOf } from '@mandor/schema';
 import { useMemo } from 'react';
 
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 import { entryWords, type EntryWords } from '../lib/entry-words.js';
-import { eventNameOf } from '../lib/event-name.js';
 
 /** The payload an entry may name itself in: bytes and lines that are no frame name nothing. */
 const PAYLOAD_OF_KIND: ByEntryKind<string> = {

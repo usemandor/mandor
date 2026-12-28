@@ -209,7 +209,7 @@ describe('the value a schema was written from', () => {
         const refused = Array.from({ length: 300 }, () => drawnValue(rng, 3)).filter((value) => {
             const compiled = compileSchema(schemaFromValue(value, { required }));
 
-            return !compiled.ok || validateValue(compiled.schema, value).length > 0;
+            return !compiled.ok || validateValue(compiled.schema, value)?.length !== 0;
         });
 
         expect(refused).toEqual([]);

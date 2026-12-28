@@ -100,10 +100,10 @@ async function verifyDisk(sandbox: Sandbox): Promise<void> {
         await itemNamed(tree, `${workspace}/collections`, ['events', ITEM]),
         'the item',
     );
-    const item = await tree.read(file);
 
-    expect(item).toContain('{{correlation}}');
-    expect(item).not.toContain(VALUE);
+    // The window shows an edit before the disk has it: it waits its turn behind the row it edits.
+    await expect.poll(() => tree.read(file), { timeout: 15_000 }).toContain('{{correlation}}');
+    expect(await tree.read(file)).not.toContain(VALUE);
 }
 
 async function exerciseCollection(page: Page, sandbox: Sandbox, url: string): Promise<void> {

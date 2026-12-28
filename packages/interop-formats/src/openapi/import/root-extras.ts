@@ -7,8 +7,8 @@ const KNOWN = ['openapi', 'info', 'servers', 'paths', 'components', 'security', 
 
 /**
  * What the root of the document carries that nothing maps: `webhooks`, `externalDocs`, an
- * extension. It rides along as written, and the user is told, because a section the import did
- * not read is not a section the import lost.
+ * extension. The model carries it as written; no workspace holds it, so an import says of each
+ * that it does not enter.
  */
 export function rootExtrasOf(document: Record<string, unknown>): {
     extras: Record<string, unknown>;
@@ -18,6 +18,6 @@ export function rootExtrasOf(document: Record<string, unknown>): {
 
     return {
         extras,
-        notes: Object.keys(extras).map((key) => degradation('sectionKept', { key })),
+        notes: Object.keys(extras).map((key) => degradation('sectionDropped', { key })),
     };
 }

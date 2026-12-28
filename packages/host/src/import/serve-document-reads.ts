@@ -1,7 +1,7 @@
 import { MessagePort, workerData } from 'node:worker_threads';
 
 import {
-    textFault,
+    soleTextFault,
     type InteropFile,
     type InteropFormat,
     type InteropRead,
@@ -61,8 +61,7 @@ function marked(files: readonly InteropFile[], formats: readonly InteropFormat[]
 
 /** Where the one text of a document stops being readable, when it does. */
 function brokenAt(files: readonly InteropFile[]): ImportProblem | undefined {
-    const [only, ...more] = files;
-    const fault = only === undefined || more.length > 0 ? undefined : textFault(only.text);
+    const fault = soleTextFault(files);
 
     if (fault === undefined) {
         return undefined;

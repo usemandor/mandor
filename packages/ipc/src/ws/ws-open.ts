@@ -32,7 +32,14 @@ export const wsOpenRequestSchema = z
             url: connectionUrlSchema,
             headers: z.record(z.string(), z.string()).optional(),
             params: z
-                .array(z.object({ key: z.string(), value: z.string(), enabled: z.boolean() }))
+                .array(
+                    z.object({
+                        key: z.string(),
+                        value: z.string(),
+                        enabled: z.boolean(),
+                        bare: z.boolean().optional(),
+                    }),
+                )
                 .optional(),
             auth: authConfigSchema.optional(),
         }),

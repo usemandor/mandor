@@ -122,7 +122,7 @@ describe('putting a request saved nowhere into the collection', () => {
 
         const saved = await saveLooseRequest({ name: 'Listar', parent: 'pedidos', resource });
 
-        expect(saved.ok).toBe(false);
+        expect(saved?.ok).toBe(false);
         expect(requestsStore.getState().pendings[resource]).toBeDefined();
     });
 
@@ -151,7 +151,7 @@ describe('putting a request saved nowhere into the collection', () => {
             resource: 'mandor://local/local/loose/gone',
         });
 
-        expect(saved.ok).toBe(false);
+        expect(saved?.ok).toBe(false);
     });
 });
 

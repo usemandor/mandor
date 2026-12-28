@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { initRepo } from '@mandor/git';
 import { CHANNELS, type Channel, type Result } from '@mandor/ipc';
-import { createWorkspace, writeRepoTree, readDoc } from '@mandor/store-fs';
+import { createWorkspace, writeRepoTree, readDoc, turnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerDocHandlers } from '../../src/doc/doc.handlers.js';
@@ -44,7 +44,7 @@ afterEach(async () => {
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function call(channel: Channel, payload: unknown): Promise<Result<unknown>> {
@@ -54,6 +54,9 @@ function call(channel: Channel, payload: unknown): Promise<Result<unknown>> {
 /** The file main drew for a doc it was asked to make under a title. */
 async function created(title: string): Promise<string> {
     const made = await call(CHANNELS.docCreate, { ...WORKSPACE, title });
+
+    // Answered before its commit: what a test then writes by hand must not go into it.
+    await turnOver(root);
 
     return made.ok ? String(made.value) : '';
 }

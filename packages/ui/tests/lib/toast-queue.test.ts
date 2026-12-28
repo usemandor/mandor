@@ -29,6 +29,8 @@ describe('the toast queue', () => {
     it('leaves the error without expiry and gives every other tone one', () => {
         expect(durationFor('error')).toBe(Number.POSITIVE_INFINITY);
         expect(durationFor('warning')).toBeGreaterThan(durationFor('info'));
+        // A notice with a way back stays long enough to reach for it.
+        expect(durationFor('removed')).toBeGreaterThan(durationFor('warning'));
         expect(durationFor('success')).toBeLessThan(Number.POSITIVE_INFINITY);
     });
 
@@ -102,5 +104,15 @@ describe('the toast queue', () => {
 
         expect(folded.map((toast) => toast.key)).toEqual(['a', 'b', 'c']);
         expect(folded[1]?.count).toBe(2);
+    });
+});
+
+describe('a notice that says where something stands', () => {
+    it('takes the place of the one with its key and is not counted', () => {
+        const first = enqueueToast([], { ...request('1 file', 'k'), replaces: true }, 't1');
+        const second = enqueueToast(first, { ...request('2 files', 'k'), replaces: true }, 't2');
+
+        expect(second).toHaveLength(1);
+        expect(second[0]).toMatchObject({ count: 1, title: '2 files' });
     });
 });

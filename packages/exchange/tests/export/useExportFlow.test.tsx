@@ -255,7 +255,7 @@ describe('useExportFlow', () => {
 
         expect(result.current.top.children.map(({ label }) => label)).toEqual([
             'Servers',
-            'Docs',
+            'Documents',
             'registrarPedido',
             'consultarPedido',
         ]);

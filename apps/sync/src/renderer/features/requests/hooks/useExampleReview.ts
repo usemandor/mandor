@@ -76,6 +76,16 @@ export function useExampleReview(
         withSchemaChecker(() => {
             const left = firstViolation(options.schema, hidden.value);
 
+            if (left === 'unchecked') {
+                notify({
+                    detail: labels('exampleAcceptedUnappliedDetail'),
+                    title: labels('exampleAccepted'),
+                    tone: 'warning',
+                });
+
+                return;
+            }
+
             if (left !== undefined) {
                 options.onSchemaLeft?.();
             }

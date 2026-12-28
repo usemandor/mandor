@@ -1,4 +1,5 @@
 import { run } from '../git/run.js';
+import { literally } from './literally.js';
 import { pathParts } from './path-parts.js';
 import { pathsOf } from './paths-of.js';
 
@@ -9,7 +10,7 @@ import { pathsOf } from './paths-of.js';
 export async function unstagedParts(root: string, places: readonly string[]): Promise<string[][]> {
     const files: string[] = [];
 
-    for (const part of pathParts(places)) {
+    for (const part of pathParts(places.map(literally))) {
         const args = ['ls-files', '-o', '-m', '-z', '--exclude-standard', '--', ...part];
 
         files.push(...pathsOf(await run(args, root)));

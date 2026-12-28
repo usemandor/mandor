@@ -63,6 +63,13 @@ description: Las tools de MCP con las que un agente ve orígenes y workspaces, a
     <code>url</code>; uno agregado tiene la dirección de su repositorio.
 </p>
 
+<p>
+    Un servidor arrancado con <code>--repo</code> lista esas carpetas en su lugar, cada una con
+    <code>"kind": "folder"</code> y su <code>folder</code>. Donde una herramienta pide un
+    <code>origin</code>, lo nombran la carpeta tal como se escribió y el nombre de su
+    <code>mandor.yaml</code>, el que le puso <code>mandor init</code>.
+</p>
+
 <!-- tool:list_origins -->
 
 <h3 id="list_origins-example">Ejemplo</h3>
@@ -140,6 +147,108 @@ description: Las tools de MCP con las que un agente ve orígenes y workspaces, a
         </tbody>
     </table>
 </div>
+
+<h2 id="list_changes">list_changes</h2>
+
+<p>
+    Cada origen guarda su historia. Úsala para saber qué cambió, quién y cuándo, o para encontrar lo
+    que se eliminó.
+</p>
+
+<!-- tool:list_changes -->
+
+<h3 id="list_changes-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>list_changes</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","show":"deleted"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "changes": [
+    {
+      "id": "9f2c1ab4",
+      "title": "Delete workspace Shop",
+      "author": "Ana",
+      "at": "2026-12-27T15:04:05+00:00",
+      "unsynced": true
+    }
+  ],
+  "next": null,
+  "pending": 1
+}</code></pre>
+</figure>
+
+<h2 id="get_change">get_change</h2>
+
+<p>El detalle de un cambio. Pide <code>file</code> para leer un archivo antes y después.</p>
+
+<!-- tool:get_change -->
+
+<h3 id="get_change-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>get_change</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","change":"9f2c1ab4"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "9f2c1ab4",
+  "title": "Delete item Create order",
+  "files": [
+    {"file":0,"kind":"request","mark":"deleted","name":"Create order","added":0,"removed":12}
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="restore_change">restore_change</h2>
+
+<p>
+    Vuelve atrás un cambio sin reescribir la historia: lo restaurado es un cambio nuevo. Lo que hoy
+    ocupa el mismo lugar o nombre no se pisa; <code>rename</code> trae con un nombre libre lo que
+    chocaría. Una copia de un entorno a la que no se le pueden quitar los valores secretos no
+    vuelve, y <code>left</code> la nombra.
+</p>
+
+<!-- tool:restore_change -->
+
+<h3 id="restore_change-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>restore_change</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","change":"9f2c1ab4"}</code></pre>
+    <pre class="output"><code class="language-json">{"status":"done","committed":true}</code></pre>
+</figure>
+
+<h2 id="empty_origin">empty_origin</h2>
+
+<p>
+    Deja un origen sin workspaces ni variables globales. Pide el nombre del origen otra vez, y
+    <code>restore_change</code> sobre ese cambio los trae de vuelta.
+</p>
+
+<!-- tool:empty_origin -->
+
+<h3 id="empty_origin-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>empty_origin</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","confirm":"Team"}</code></pre>
+    <pre class="output"><code class="language-json">{"emptied":"Team","committed":true}</code></pre>
+</figure>
+
+<h2 id="remove_origin">remove_origin</h2>
+
+<p>
+    Saca un origen de la app. Lo que solo existe en esta máquina se perdería, así que la tool se
+    niega y dice cuánto es.
+</p>
+
+<!-- tool:remove_origin -->
+
+<h3 id="remove_origin-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>remove_origin</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team"}</code></pre>
+    <pre class="output"><code class="language-json">{"removed":"Team"}</code></pre>
+</figure>
 
 <h2 id="create_workspace">create_workspace</h2>
 

@@ -129,6 +129,19 @@ describe('documentsOf a workspace bundle', () => {
         });
     });
 
+    it('keeps the folders of a doc by their titles, out and back', async () => {
+        const docs = SYNC_WORKSPACE.docs.map((doc) => ({ ...doc, folder: ['Guides', 'Money'] }));
+        const [file] = documentsOf({ ...SYNC_WORKSPACE, docs }, 'sync');
+        const text = documentYamlOf(file?.document);
+        const read = await readFiles([{ path: file?.path ?? '', text }], 'sync');
+
+        expect(parseMandorDocument(text, 'sync').docs[0]?.folder).toEqual(['Guides', 'Money']);
+        expect(read.resources.find(({ place }) => place === 'doc')?.fields['folder']).toEqual([
+            'Guides',
+            'Money',
+        ]);
+    });
+
     it('says how a level mixes its folders and items, and says nothing when it does not', () => {
         const level = { settings: { variables: [], headers: [] }, folders: [], items: [] };
         const files = documentsOf(

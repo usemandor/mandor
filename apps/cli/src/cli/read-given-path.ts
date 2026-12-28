@@ -35,7 +35,7 @@ export async function readGivenPath(
 }
 
 /** Whether the path names a file and no folder; a path that is not there cannot be read. */
-async function isFile(command: string, written: string): Promise<boolean> {
+export async function isGivenFile(command: string, written: string): Promise<boolean> {
     try {
         return (await stat(resolve(written))).isFile();
     } catch {
@@ -46,7 +46,7 @@ async function isFile(command: string, written: string): Promise<boolean> {
 
 /** Refuses a path written on the command line that names no file. */
 export async function assertGivenFile(command: string, written: string): Promise<void> {
-    if (!(await isFile(command, written))) {
+    if (!(await isGivenFile(command, written))) {
         throw new UsageError(`${command} takes a file, and "${written}" is not one.`);
     }
 }

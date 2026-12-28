@@ -16,6 +16,7 @@ describe('the origins the window knows', () => {
     it('is born with none open, none known and nothing switching', () => {
         expect(initialOriginsSlice()).toEqual({
             activeOriginId: null,
+            changesOriginId: null,
             origins: [],
             switchingOrigin: false,
             syncState: null,
@@ -42,6 +43,14 @@ describe('the origins the window knows', () => {
         api.setSwitchingOrigin(false);
 
         expect(read().switchingOrigin).toBe(false);
+    });
+
+    it('remembers which history was asked for', () => {
+        const { api, read } = actions();
+
+        api.showChangesOf('o-1');
+
+        expect(read().changesOriginId).toBe('o-1');
     });
 
     it('holds where the open origin stands against its remote, and forgets it between origins', () => {

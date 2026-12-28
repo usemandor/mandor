@@ -10,7 +10,8 @@ import { trustedSenderIpc } from '../ipc/trusted-sender-ipc.js';
 import { createLogger } from '../log/create-logger.js';
 import { logLevelOf } from '../log/log-level.js';
 import { createNoticeOutbox } from '../notice/raise-notice.js';
-import { openLocalOrigin } from '../origin/open-local-origin.js';
+import { openStartOrigin } from '../origin/open-start-origin.js';
+import { tellLostOrigin } from '../origin/tell-lost-origin.js';
 import { bindRuntimeWindow, closeOriginRuntime, requestSync } from '../origin/origin-runtime.js';
 import { noticeMissingKeychain } from '../origin/system-keychain.js';
 import { openScripts } from '../script/scripts.handlers.js';
@@ -159,18 +160,20 @@ type OpenDeps = Pick<
         cspNonce: string;
     };
 
-/** The local origin and then the window: a window that comes back finds its origin open again. */
+/** The origin and then the window: a window that comes back finds its origin open again. */
 async function openSession(config: OpenConfig, deps: OpenDeps): Promise<CreatedWindow> {
-    await openLocalOrigin(config, deps.userDataDir, deps.logger, deps.holder.language());
+    const language = deps.holder.language();
+    const { lost } = await openStartOrigin(config, deps.userDataDir, deps.logger, language);
+
     deps.timeline.mark('origin-open');
 
-    return open(config, deps);
+    return open(config, deps, lost);
 }
 
 /** What a window opens with: the choices of the app, and where its pieces were built. */
 type OpenConfig = StartHostConfig & CreateWindowOptions;
 
-function open(config: OpenConfig, deps: OpenDeps): CreatedWindow {
+function open(config: OpenConfig, deps: OpenDeps, lost: boolean): CreatedWindow {
     const { cspNonce, holder, logger, timeline } = deps;
     const created = createWindow(
         {
@@ -187,6 +190,7 @@ function open(config: OpenConfig, deps: OpenDeps): CreatedWindow {
     const notices = createNoticeOutbox(created.window);
 
     void noticeMissingKeychain(notices);
+    tellLostOrigin(notices, lost);
     watchFocusEvents(created.window, requestSync);
 
     const undo = [

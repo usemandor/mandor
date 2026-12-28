@@ -27,6 +27,14 @@ describe('closing the variable being written', () => {
         expect(node.textContent).toBe('wss://{{host}}');
     });
 
+    it('closes the braces written after an even run of backslashes', () => {
+        const node = field('C:\\\\{{di');
+
+        completeVariable(node, 'dir');
+
+        expect(node.textContent).toBe('C:\\\\{{dir}}');
+    });
+
     it('leaves the caret right after the closed token', () => {
         const node = field('wss://{{ho');
 

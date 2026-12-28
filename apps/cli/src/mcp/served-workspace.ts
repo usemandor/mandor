@@ -1,7 +1,6 @@
-import type { WorkspaceKind } from '@mandor/schema';
 import { loadRepo } from '@mandor/store-fs';
 
-import { APP_LABELS, APP_OF_KIND, type AppName } from '../repos/app-names.js';
+import { APP_LABELS, APP_OF_KIND, type AppName, KIND_OF_APP } from '../repos/app-names.js';
 import type { KnownRepo } from '../repos/known-repos.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { type McpContext, servedRepos, servedWorkspaces } from './mcp-context.js';
@@ -40,8 +39,24 @@ export async function findWorkspace(context: McpContext, written: string): Promi
     return servedWorkspace(await servedWorkspaces(context), written);
 }
 
-/** The kind of workspace each app keeps. */
-export const KIND_OF_APP: Record<AppName, WorkspaceKind> = { request: 'sync', realtime: 'async' };
+/** The name a folder handed with `--repo` carries in its `mandor.yaml`, as `mandor init` writes it. */
+export async function folderName({ origin, root }: KnownRepo): Promise<string> {
+    return (await loadRepo(root)).repo?.name ?? origin;
+}
+
+/** The repos a name reaches: by their origin, and a folder handed by the name it carries too. */
+async function reposNamed(repos: readonly KnownRepo[], written: string): Promise<KnownRepo[]> {
+    const exact = repos.filter(({ origin }) => origin === written);
+
+    if (exact.length > 0) {
+        return exact;
+    }
+
+    const folders = repos.filter(({ commits }) => !commits);
+    const names = await Promise.all(folders.map(folderName));
+
+    return folders.filter((_, at) => names[at] === written);
+}
 
 /** The origin of one app by its name: the two apps keep theirs apart, in folders of their own. */
 export async function originRepo(
@@ -50,7 +65,13 @@ export async function originRepo(
     app: AppName,
 ): Promise<KnownRepo> {
     const repos = await servedRepos(context, [app]);
-    const repo = repos.find((served) => served.origin === origin);
+    const [repo, another] = await reposNamed(repos, origin);
+
+    if (another !== undefined) {
+        const folders = `${String(repo?.origin)}, ${another.origin}`;
+
+        throw new Error(`"${origin}" names several folders: ${folders}. Pass one of them.`);
+    }
 
     if (repo === undefined) {
         const names = repos.map((served) => served.origin).join(', ');

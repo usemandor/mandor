@@ -27,3 +27,13 @@ describe('the columns of a table of pairs', () => {
         expect(weights).toEqual([1.1, 1, 1.2]);
     });
 });
+
+describe('the key column of a table of parts', () => {
+    /** The kind of the part takes a fixed piece of the cell: the name keeps the rest. */
+    it('keeps more room than the other columns, for the name beside its kind', () => {
+        const columns = tableColumnsOf({ description: true, value: true }, true, true);
+        const key = columns.find((column) => column.id === 'key');
+
+        expect(key).toEqual({ id: 'key', kind: 'fluid', min: 'md', weight: 1.3 });
+    });
+});

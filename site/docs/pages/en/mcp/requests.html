@@ -199,6 +199,25 @@ description: How an AI agent creates and changes HTTP requests of Mandor Request
     ><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","hash":"…","name":"Create order","committed":true,"schemaErrors":[{"at":"/bodySchema","error":"Invalid schema found at #/type: Keyword 'type' is not a valid JSON Schema type - received 'objekt'. Expected one of null, boolean, number, integer, string, object, array"}]}</code></pre>
 </figure>
 
+<p>
+    The same goes for a request that names what nothing defines. It is saved as it came, and
+    <code>undefinedVariables</code> names what no environment, global or folder of the workspace
+    gives, and each <code>:name</code> of the path with no value. A name a before-send script of the
+    request or of its folders writes out is left out; any other script may still give one a value:
+</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre
+        class="output"
+    ><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","hash":"…","name":"Get order","committed":true,"undefinedVariables":["tenant",":orderId"]}</code></pre>
+</figure>
+
+<p>
+    The query of a GraphQL request is checked against the schema saved for it. What does not
+    validate comes in <code>queryErrors</code>, with <code>line</code>, <code>column</code> and
+    <code>error</code>, and the request is saved all the same.
+</p>
+
 <h2 id="next">Next step</h2>
 
 <p>

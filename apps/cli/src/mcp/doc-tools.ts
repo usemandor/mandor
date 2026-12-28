@@ -1,13 +1,18 @@
-import { docFileName, newId } from '@mandor/schema';
+import { childPath, docFileName, docPlace, newId } from '@mandor/schema';
 import {
     contentHashOf,
     createDoc,
     deleteDoc,
     docFile,
-    docRepoPath,
+    docLevelFile,
+    docPlaces,
     docTextWith,
+    folderOfDoc,
+    moveDocNode,
     readDoc,
+    readDocTree,
     replaceDoc,
+    repoRelative,
     titleOfDoc,
     unchangedText,
 } from '@mandor/store-fs';
@@ -18,6 +23,8 @@ import { z } from 'zod';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
+import { docFolderOf, levelOf } from './doc-folder-of.js';
+import { docIdOf } from './doc-node-id.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findWorkspace } from './served-workspace.js';
@@ -35,46 +42,96 @@ const TARGET = {
     expectedHash: z.string().describe('The hash get_doc or the last write answered.'),
 };
 
-const CREATE_INPUT = toolArguments({ workspace: WORKSPACE, title: TITLE, text: TEXT });
+const CREATE_INPUT = toolArguments({
+    workspace: WORKSPACE,
+    title: TITLE,
+    text: TEXT,
+    folder: z
+        .string()
+        .optional()
+        .describe(
+            'The folder of docs it is born in, by the id list_docs gives. Without it, the top.',
+        ),
+    position: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe(
+            'Its place among what the folder holds, from 0. Without it, the end of an order.',
+        ),
+});
 const UPDATE_INPUT = toolArguments({ ...TARGET, title: TITLE.optional(), text: TEXT.optional() });
 const DELETE_INPUT = toolArguments(TARGET);
 
-/** Where a doc is written, and the path git knows its file by. */
+/** The paths git knows a change of one doc by: its file and the order of the folder it is in. */
+function pathsOf(root: string, workspaceId: string, folder: string, name: string): string[] {
+    return [
+        ...docPlaces(root, workspaceId, childPath(folder, name)),
+        repoRelative(root, docLevelFile(root, workspaceId, folder)),
+    ];
+}
+
+/** Where a doc that is there is written, and what git is told of it. */
 function placeOf({ repo, workspace }: FoundWorkspace, name: string) {
+    const folder = folderOfDoc(repo.root, workspace.id, name);
+
     return {
         root: repo.root,
         workspaceId: workspace.id,
         file: docFile(repo.root, workspace.id, name),
-        paths: [docRepoPath(repo.root, workspace.id, name)],
+        paths: pathsOf(repo.root, workspace.id, folder, name),
     };
 }
 
-/** What a write of a doc answers: its file, its title and the hash of what it holds now. */
+/** What a write of a doc answers: its id, file, title and the hash of what it holds now. */
 async function answer(root: string, workspaceId: string, name: string) {
     const text = await readDoc(root, workspaceId, name);
+    const id = docIdOf(workspaceId, childPath(folderOfDoc(root, workspaceId, name), name));
 
-    return { name, title: titleOfDoc(text, name), hash: contentHashOf(text) };
+    return { id, name, title: titleOfDoc(text, name), hash: contentHashOf(text) };
+}
+
+/** Takes a doc just born to the place asked for, among what its folder holds. */
+async function placed(
+    root: string,
+    workspaceId: string,
+    { folder, name, position }: { folder: string; name: string; position: number },
+): Promise<void> {
+    const tree = await readDocTree(root, workspaceId);
+    const from = childPath(folder, name);
+    const beside = levelOf(tree, folder).filter(({ path }) => path !== from)[position];
+    const before = beside === undefined ? null : docPlace(beside.path).key;
+
+    await moveDocNode(root, workspaceId, { from, parent: folder, before });
 }
 
 async function created(
     context: McpContext,
-    { workspace: written, title, text }: z.infer<typeof CREATE_INPUT>,
+    { workspace: written, title, text, folder: into, position }: z.infer<typeof CREATE_INPUT>,
 ): Promise<object> {
     const found = await findWorkspace(context, written);
+    const { root } = found.repo;
+    const workspaceId = found.workspace.id;
+    const folder = await docFolderOf(context, found, into ?? workspaceId);
     const name = docFileName(newId());
-    const { root, workspaceId, paths } = placeOf(found, name);
 
     return writtenInRepo({
         repo: found.repo,
         ended: context.ended,
-        paths,
+        paths: pathsOf(root, workspaceId, folder, name),
         change: () => ({ kind: 'create-doc', name: title }),
         work: async () => {
-            await createDoc(root, workspaceId, { name, title });
+            await createDoc(root, workspaceId, { name, title, folder });
 
             const born = await readDoc(root, workspaceId, name);
 
-            await replaceDoc(root, workspaceId, name, docTextWith(born, { body: text }));
+            // The title asked for wins over one the text may open with.
+            await replaceDoc(root, workspaceId, name, docTextWith(born, { body: text, title }));
+
+            if (position !== undefined) {
+                await placed(root, workspaceId, { folder, name, position });
+            }
 
             return answer(root, workspaceId, name);
         },
@@ -141,7 +198,7 @@ export function registerDocTools(server: McpServer, context: McpContext): void {
         {
             title: 'Create a doc',
             description:
-                'A markdown page of the workspace, such as a getting started or a guide for who reads the API. A collection, folder or request documents itself with its description.',
+                'A markdown page of the workspace, such as a getting started or a guide for who reads the API. A collection, folder or request documents itself with its description. Docs are read in order, in folders if they have them: folder and position say where it goes.',
             inputSchema: CREATE_INPUT,
             annotations: TOOL_HINTS.write,
         },

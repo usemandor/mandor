@@ -1,9 +1,10 @@
 import type { SendableItem } from '@mandor/schema';
 import { fireAndForget, useFailureToast, useKeepTab } from '@mandor/shell';
+import { useRememberedRef } from '@mandor/ui';
 
 import { editRequest } from '../../lib/pending-request-write.js';
 import { saveAnyRequest } from '../../lib/save-any-request.js';
-import { withPathRows } from '../../lib/with-path-rows.js';
+import { withPathRows, type SetAsidePathRow } from '../../lib/with-path-rows.js';
 
 type RequestDraftArgs = {
     resource: string;
@@ -25,6 +26,7 @@ export function useRequestDraft<T extends SendableItem>(
 } {
     const notifyFailure = useFailureToast();
     const keep = useKeepTab();
+    const aside = useRememberedRef<readonly SetAsidePathRow[]>('path-rows-aside', []);
 
     return {
         edit: (changes) => {
@@ -34,7 +36,9 @@ export function useRequestDraft<T extends SendableItem>(
 
             // An edited request is no longer a look the next click replaces.
             keep();
-            editRequest(resource, { ...request, ...changes, ...withPathRows(request, changes) });
+            const written = withPathRows(request, changes, aside);
+
+            editRequest(resource, { ...request, ...written });
         },
         save: () => {
             fireAndForget(

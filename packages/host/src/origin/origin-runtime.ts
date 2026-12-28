@@ -3,14 +3,17 @@ import { CHANNELS } from '@mandor/ipc';
 import type { ChangedEntity, OriginKind, OriginSyncState } from '@mandor/schema';
 import {
     entityOfPath,
+    forgetListedItems,
     type RepoWatcher,
     type StoredOrigin,
     inTurn,
     recoverStages,
+    inRepoTurn,
 } from '@mandor/store-fs';
 
 import { pushToWindow, type PushTarget } from '../ipc/push-to-window.js';
 import type { Logger } from '../log/create-logger.js';
+import { onHistoryMoved } from '../repo/commit-events.js';
 import { onConflictRecorded, onConflictsChanged } from '../repo/conflict-events.js';
 import { forgetTexts } from '../repo/known-texts.js';
 import { forgetLandings } from '../repo/landed-folders.js';
@@ -93,6 +96,12 @@ export function bindRuntimeWindow(
         }
     });
 
+    const stopHistory = onHistoryMoved((root) => {
+        if (running?.root === root && window === target) {
+            pushToWindow(target, CHANNELS.changesMoved, {});
+        }
+    });
+
     const stopState = onSyncStateChanged((root, state) => {
         if (running?.root === root && window === target) {
             pushToWindow(target, CHANNELS.originStateChanged, state);
@@ -102,6 +111,7 @@ export function bindRuntimeWindow(
     return () => {
         stopClashes();
         stopList();
+        stopHistory();
         stopState();
 
         if (window === target) {
@@ -185,7 +195,7 @@ function undoCutImports(root: string): Promise<void> {
 
     undoneImports.add(root);
 
-    return inTurn(root, () => recoverStages(root));
+    return inRepoTurn(root, () => recoverStages(root));
 }
 
 /**
@@ -266,6 +276,7 @@ export function closeOriginRuntime(): void {
     running.watcher.dispose();
     running.loop?.dispose();
     forgetTexts(running.root);
+    forgetListedItems();
     forgetLandings(running.root);
     running = null;
 }

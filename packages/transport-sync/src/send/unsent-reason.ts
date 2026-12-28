@@ -8,6 +8,7 @@ import type { SyncSendReason } from './sync-send-reason.js';
 const UNSENT: Partial<Record<SyncSendReason, SyncSendReason>> = {
     'timeout-total': 'timeout-connect',
     closed: 'unreachable',
+    'proxy-cut': 'proxy-failed',
 };
 
 /** The reason a send that never wrote its request fails with; the rest say the same either way. */

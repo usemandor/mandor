@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { composeScope, computeDynamicValues, resolveText } from '../../src/index.js';
+import { composeScope, computeDynamicValues, DYNAMIC_NAMES, resolveText } from '../../src/index.js';
 
 const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 describe('computeDynamicValues', () => {
-    it('returns a value for each of the three built-in dynamic variables', () => {
+    it('returns a value for each of the built-in dynamic variables', () => {
         const values = computeDynamicValues();
 
-        expect(Object.keys(values).sort()).toEqual(['$randomInt', '$timestamp', '$uuid']);
+        expect(Object.keys(values)).toEqual([...DYNAMIC_NAMES]);
     });
 
     it('returns a UUID-shaped value for $uuid', () => {
@@ -64,5 +64,33 @@ describe('dynamic level in a resolution', () => {
 
         expect(result.text).toBe('env-uuid');
         expect(result.used).toEqual([{ name: '$uuid', level: 'environment', secret: false }]);
+    });
+});
+
+describe('the other names of $uuid', () => {
+    function sent(template: string, declared: Record<string, string> = {}): string {
+        const scope = composeScope({ environment: declared, dynamic: computeDynamicValues() });
+
+        return resolveText(template, scope).text;
+    }
+
+    it.each(['$guid', '$randomUUID'])('gives %s the uuid of the same send', (other) => {
+        const [uuid, same] = sent(`{{$uuid}} {{${other}}}`).split(' ');
+
+        expect(uuid).toMatch(UUID_SHAPE);
+        expect(same).toBe(uuid);
+    });
+
+    it.each(['$guid', '$randomUUID'])('lets a variable declared as %s win', (other) => {
+        expect(sent(`{{${other}}}`, { [other]: 'mine' })).toBe('mine');
+    });
+});
+
+describe('{{$isoTimestamp}}', () => {
+    it('is the moment in UTC with its milliseconds, as Postman writes it', () => {
+        const { $isoTimestamp = '' } = computeDynamicValues();
+
+        expect($isoTimestamp).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/u);
+        expect(Math.abs(Date.parse($isoTimestamp) - Date.now())).toBeLessThan(60_000);
     });
 });

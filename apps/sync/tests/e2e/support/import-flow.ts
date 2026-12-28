@@ -25,7 +25,7 @@ export function pickerOf(page: Page): Locator {
  */
 export function pathValueOf(page: Page, name: string): Locator {
     return page
-        .getByRole('tabpanel', { name: 'Path' })
+        .getByRole('table', { name: 'Path' })
         .getByRole('row', { name })
         .getByRole('textbox', { name: 'Value' });
 }

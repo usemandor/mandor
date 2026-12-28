@@ -21,12 +21,13 @@ export function clampOutput(
     const text = clampText(output.logs, output.tests, limits);
     const allowed = effectsTheEventAllows(output.effects, event);
     const checked = clampEffects(allowed.effects, limits);
-    const { error } = output;
+    const { error, derived } = output;
 
     return {
         effects: checked.effects,
         logs: [...text.logs, ...allowed.notes, ...checked.notes, ...text.notes],
         tests: text.tests,
+        ...(derived === undefined ? {} : { derived }),
         ...(error === undefined
             ? {}
             : { error: { ...error, message: cutLine(error.message, limits.lineBytes) } }),

@@ -1,8 +1,13 @@
-import { type InteropResponseExample, parsedSchema, writableExample } from '@mandor/interop-core';
+import {
+    type Hoisted,
+    exactJsonText,
+    type InteropResponseExample,
+    parsedSchema,
+    writableExample,
+} from '@mandor/interop-core';
 
 import { exampleValue } from './example-value.js';
 import type { LabelledResponse } from './response-headers.js';
-import type { Hoisted } from './schema-components.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
 export const UNSAID_KEY = 'default';
@@ -83,7 +88,7 @@ function schemaOf(media: readonly LabelledResponse[], hoisted: Hoisted): Record<
 
         return schema === undefined ? [] : [hoisted(schema)];
     });
-    const distinct = [...new Map(parsed.map((schema) => [JSON.stringify(schema), schema]))];
+    const distinct = [...new Map(parsed.map((schema) => [exactJsonText(schema), schema]))];
 
     if (distinct.length > 1) {
         return { anyOf: distinct.map(([, schema]) => schema) };

@@ -1,5 +1,5 @@
-import { entityNameSchema, type Environment } from '@mandor/schema';
-import { createPendingWrites } from '@mandor/shell';
+import { entityNameSchema, newId, type Environment } from '@mandor/schema';
+import { createPendingWrites, fireAndForget } from '@mandor/shell';
 
 import { envStore } from '../env-store.js';
 import { fileList } from './writable-variables.js';
@@ -38,11 +38,41 @@ export function flushPendingEnvironmentWrites(workspaceId: string): Promise<void
 }
 
 /**
+ * Makes an environment, on the list at once, and answers its id. One that disk refuses takes with
+ * it what was to be written in it; a name typed meanwhile goes to the notice.
+ */
+export function addEnvironment(workspaceId: string, name: string): string {
+    const id = newId();
+    const key = keyOf(workspaceId, id);
+    const typedSince = (): string | undefined => {
+        const typed = PENDING.waiting(key)?.environment.name;
+
+        return typed === name ? undefined : typed;
+    };
+
+    fireAndForget(
+        envStore
+            .getState()
+            .create(workspaceId, name, id, typedSince)
+            .then((made) => {
+                if (made === null) {
+                    PENDING.cancel(key);
+                }
+            }),
+    );
+
+    return id;
+}
+
+/**
  * Deletes an environment along with what was still to be written in it: a write that arrived once
  * the file is gone would only say the environment does not exist. A deletion that is refused puts
  * the write back.
  */
-export async function removeEnvironment(workspaceId: string, environmentId: string): Promise<void> {
+export async function removeEnvironment(
+    workspaceId: string,
+    environmentId: string,
+): Promise<boolean> {
     const key = keyOf(workspaceId, environmentId);
     const held = PENDING.waiting(key);
 
@@ -54,6 +84,8 @@ export async function removeEnvironment(workspaceId: string, environmentId: stri
     if (!removed && held !== undefined && PENDING.waiting(key) === undefined) {
         PENDING.schedule(key, held);
     }
+
+    return removed;
 }
 
 async function writeNow({ workspaceId, environment, landed }: EnvironmentWrite): Promise<void> {

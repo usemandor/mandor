@@ -1,9 +1,11 @@
 import { withCookieHeader } from './with-cookie-header.js';
 import type { SyncRequest } from '../request/sync-request.js';
 import type { SyncResponse } from '../response/sync-response.js';
+import { CutResponseError } from '../send/cut-response-error.js';
+import { headerBytesOf } from '../send/response-handler.js';
 
 function setCookiesOf(response: SyncResponse): string[] {
-    return response.headers
+    return headerBytesOf(response.headers)
         .filter(([name]) => name.toLowerCase() === 'set-cookie')
         .map(([, value]) => value);
 }
@@ -24,7 +26,14 @@ export async function sendWithCookies(
     }
 
     const headers = withCookieHeader(request.headers, await cookies.header(request.url));
-    const response = await sendOne({ ...request, headers });
+    const response = await sendOne({ ...request, headers }).catch(async (error: unknown) => {
+        // The cookies came with the head: a body cut on its way does not take them back.
+        if (error instanceof CutResponseError) {
+            await cookies.store(request.url, setCookiesOf(error.response));
+        }
+
+        throw error;
+    });
 
     await cookies.store(request.url, setCookiesOf(response));
 

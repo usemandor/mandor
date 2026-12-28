@@ -54,7 +54,12 @@ export async function openSocket(
         connectionsStore.getState().setDialed(connection.id, undefined);
         connectionsStore
             .getState()
-            .setConnectionError(connection.id, opened.error.code, opened.error.message);
+            .setConnectionError(
+                connection.id,
+                opened.error.code,
+                opened.error.message,
+                opened.error.answer,
+            );
     }
 
     return opened.ok;

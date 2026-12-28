@@ -56,6 +56,7 @@ describe('the rows of a request as the parameters the document names', () => {
 
         expect(parameters).toEqual([
             { name: 'petId', in: 'path', required: true, value: '{{petId}}' },
+            { name: 'ver', in: 'query', required: true, value: '1' },
             {
                 name: 'limit',
                 in: 'query',
@@ -67,6 +68,24 @@ describe('the rows of a request as the parameters the document names', () => {
             { name: 'X-Otro', in: 'header', required: false, value: 'v' },
             { name: 'a', in: 'cookie', required: false, value: '1' },
             { name: 'b', in: 'cookie', required: false, value: '2' },
+        ]);
+    });
+
+    it('takes the query written in the url as required rows, before the others', () => {
+        const parameters = parametersOf(
+            parseRequestItem(
+                requestItem({
+                    url: '{{baseUrl}}/pets?fija=1&a%20b=x+y&sola#parte?no=1',
+                    query: [{ key: 'b', value: '2', enabled: true }],
+                }),
+            ),
+        );
+
+        expect(parameters).toEqual([
+            { name: 'fija', in: 'query', required: true, value: '1' },
+            { name: 'a b', in: 'query', required: true, value: 'x+y' },
+            { name: 'sola', in: 'query', required: true, value: '' },
+            { name: 'b', in: 'query', required: false, value: '2' },
         ]);
     });
 

@@ -132,7 +132,7 @@ describe('the application menu template', () => {
         const windows = submenuOf(buildAppMenu('Mandor Realtime', 'es', 'win32'), 'Archivo');
         const entries = [
             mac.find((each) => each.label === 'Settings…'),
-            windows.find((each) => each.label === 'Ajustes…'),
+            windows.find((each) => each.label === 'Configuración…'),
         ];
 
         for (const entry of entries) {

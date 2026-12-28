@@ -72,7 +72,7 @@ function bodyMatches(response, negated, pattern) {
 function bodyEqualsJson(response, negated, expected) {
     const json = claimJson(response, false);
 
-    claim(deepEqual(json, expected, []), negated, {
+    claim(deepEqual(json, expected), negated, {
         is: 'expected response body json to equal ' + repr(expected) + ' but got ' + repr(json),
         not: 'expected response body json to not equal ' + repr(expected),
     });
@@ -144,7 +144,7 @@ function claimJsonAt(json, negated, args) {
         return;
     }
 
-    claim(at.found && deepEqual(at.value, args[1], []), negated, {
+    claim(at.found && deepEqual(at.value, args[1]), negated, {
         is: 'expected response body json at ' + repr(path) + ' to contain ' + repr(args[1]) + ' but got ' + repr(at.value),
         not: 'expected response body json at ' + repr(path) + ' to not contain ' + repr(args[1]),
     });

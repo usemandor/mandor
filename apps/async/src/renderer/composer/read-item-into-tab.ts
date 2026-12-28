@@ -1,7 +1,8 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionItemFields } from '@mandor/schema';
 
-import { asyncBridge } from '../app/async-bridge.js';
+import { readItemFile } from '@mandor/collections';
+
 import { showTab } from './show-tab.js';
 
 /** The item of the collection a connection's composer is asked to hold, and where it goes. */
@@ -23,12 +24,10 @@ export async function readItemIntoTab(
     input: ItemForTab,
     place: (fields: CollectionItemFields) => Promise<ErrorCode | null>,
 ): Promise<ErrorCode | null> {
-    const result = await asyncBridge.collections.readItem({
-        path: input.path,
-        workspaceId: input.workspaceId,
-    });
+    const result = await readItemFile(input);
 
-    if (!showTab(input.connectionId)) {
+    // Nothing there: the request for it was refused or it went, and that was said.
+    if (result === null || !showTab(input.connectionId)) {
         return null;
     }
 

@@ -58,6 +58,21 @@ describe('a choice tree row', () => {
         expect(byPart('checkbox')).toHaveAttribute('aria-checked', 'mixed');
     });
 
+    it('wears the mark of what comes in on a message the server sends, in place of its glyph', () => {
+        renderRow(
+            node('pedidoCreado', {
+                direction: 'incoming',
+                icon: 'transport-socketio',
+                transport: 'socketio',
+            }),
+        );
+
+        expect(screen.getByRole('img', { name: 'Sent by the server over Socket.IO' })).toHaveClass(
+            'text-text-iris',
+        );
+        expect(screen.getByRole('treeitem').querySelector('[data-part="line-icon"]')).toBeNull();
+    });
+
     it('tints the glyph of a connection or a message with its transport', () => {
         renderRow(node('orders', { icon: 'transport-socketio', transport: 'socketio' }));
 

@@ -1,4 +1,4 @@
-import { ItemProvider } from '@mandor/collections';
+import { exampleItemOf, isInTree, ItemProvider } from '@mandor/collections';
 import { TabBody, TabIndicator, TabKind, TabStatus, useTab } from '@mandor/shell';
 import type { PropsWithChildren } from 'react';
 
@@ -10,6 +10,7 @@ import { saveExample } from './lib/example-draft-write.js';
 import { exampleTabTitle } from './lib/example-tab-title.js';
 import { EXAMPLE_TAB_KIND } from './lib/open-example.js';
 import { releaseExample } from './lib/release-example.js';
+import { subscribeExampleTitles } from './lib/subscribe-example-titles.js';
 import { requestsStore } from './requests-store.js';
 
 /** The tab of an example gives its parts the status it stands for, the one in the window first. */
@@ -37,17 +38,12 @@ export function RequestExampleTabKind() {
             }
             icon="http"
             id={EXAMPLE_TAB_KIND}
+            present={(resource) => isInTree(exampleItemOf(resource) ?? resource)}
             release={(_tabId, resource) => {
                 releaseExample(resource);
             }}
             save={(_tabId, resource) => saveExample(resource)}
-            subscribeTitles={(onChange) =>
-                requestsStore.subscribe((state, before) => {
-                    if (state.requests !== before.requests) {
-                        onChange();
-                    }
-                })
-            }
+            subscribeTitles={subscribeExampleTitles}
             title={exampleTabTitle}
         >
             <TabIndicator>

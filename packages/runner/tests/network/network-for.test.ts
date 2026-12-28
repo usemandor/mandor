@@ -35,6 +35,19 @@ function proxyOf(proxy: Partial<NetworkSettings['proxy']>): NetworkSettings['pro
 }
 
 describe('the proxy a url dials through', () => {
+    /** The transport refuses it by name: an error thrown here would read as one of the request. */
+    it.each(['', 'ana'])(
+        'hands on a written proxy that is no URL, for user "%s"',
+        async (username) => {
+            settle({ proxy: proxyOf({ mode: 'custom', url: 'http://', username }) });
+
+            await expect(dial()('https://api.test')).resolves.toEqual({
+                proxy: { url: 'http://' },
+                tls: {},
+            });
+        },
+    );
+
     it('asks the system by default, as http for a socket', async () => {
         const asked: string[] = [];
         const resolveProxy = (url: string): Promise<string> => {

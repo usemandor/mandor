@@ -8,9 +8,20 @@ import type {
 } from './snippet-request.js';
 import { urlencodedOf } from './urlencoded-of.js';
 import { isContentType } from './content-type-header.js';
+import { fileNameOf, partNameOf } from './file-name-of.js';
+import { partTypeOf } from './part-type-of.js';
+import { passesPowershellCheck } from './powershell-header-check.js';
 
-/** What a body adds: lines before the call, arguments of the call, and the headers it keeps. */
-type Written = { lines: string[]; args: string[]; headers: SnippetHeader[] };
+/**
+ * What a body adds: lines before the call, arguments of the call, the headers it keeps, and the
+ * type it names with `-ContentType`.
+ */
+type Written = {
+    lines: string[];
+    args: string[];
+    headers: SnippetHeader[];
+    contentType?: string;
+};
 
 const URLENCODED = 'application/x-www-form-urlencoded';
 
@@ -70,16 +81,86 @@ function entryValue(fields: SnippetFormField[]): string {
     return `@(${fields.map((field) => ITEM_VALUE[field.kind](field.value)).join(', ')})`;
 }
 
+/** As an argument of `Add`, a command needs its parentheses too. */
+function addedValue(fields: SnippetFormField[]): string {
+    const [only] = fields;
+
+    return fields.length === 1 && only !== undefined
+        ? ITEM_VALUE[only.kind](only.value)
+        : entryValue(fields);
+}
+
+/** A hashtable takes `id` and `ID` for one key: such a form goes in a dictionary that does not. */
+function dictionaryLines(named: ReadonlyMap<string, SnippetFormField[]>): string[] {
+    return [
+        '$form = [System.Collections.Specialized.OrderedDictionary]::new()',
+        ...[...named].map(([name, each]) => `$form.Add(${quote(name)}, ${addedValue(each)})`),
+    ];
+}
+
 function formLines(fields: SnippetFormField[]): string[] {
     const named = new Map<string, SnippetFormField[]>();
 
     for (const field of fields) {
-        named.set(field.name, [...(named.get(field.name) ?? []), field]);
+        const name = partNameOf(field.name);
+
+        named.set(name, [...(named.get(name) ?? []), field]);
+    }
+
+    if (new Set([...named.keys()].map((name) => name.toLowerCase())).size < named.size) {
+        return dictionaryLines(named);
     }
 
     const entries = [...named].map(([name, each]) => `    ${quote(name)} = ${entryValue(each)}`);
 
-    return ['$form = @{', ...entries, '}'];
+    return ['$form = [ordered]@{', ...entries, '}'];
+}
+
+const CONTENT_OF_FIELD: Readonly<Record<SnippetFormField['kind'], (value: string) => string>> = {
+    text: (value) => `[System.Net.Http.StringContent]::new(${quote(value)})`,
+    file: (value) =>
+        `[System.Net.Http.StreamContent]::new((${FIELD_VALUE.file(value)}).OpenRead())`,
+};
+
+/** What a part goes as when its field names nothing: what `-Form` gives a file. */
+const UNNAMED_TYPE: Readonly<Record<SnippetFormField['kind'], string | undefined>> = {
+    text: undefined,
+    file: 'application/octet-stream',
+};
+
+/** The name a part is sent under as a file: only a file has one. */
+const SENT_NAME: Readonly<Record<SnippetFormField['kind'], (value: string) => string[]>> = {
+    text: () => [],
+    file: (value) => [quote(partNameOf(fileNameOf(value)))],
+};
+
+function partLines(field: SnippetFormField, index: number): string[] {
+    const at = `$part${String(index + 1)}`;
+    const type = partTypeOf(field) ?? UNNAMED_TYPE[field.kind];
+    const file = SENT_NAME[field.kind](field.value);
+    const typed =
+        type === undefined
+            ? []
+            : [
+                  `${at}.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse(${quote(type)})`,
+              ];
+
+    return [
+        `${at} = ${CONTENT_OF_FIELD[field.kind](field.value)}`,
+        ...typed,
+        `$form.Add(${[at, quote(partNameOf(field.name)), ...file].join(', ')})`,
+    ];
+}
+
+/** `-Form` gives a part no type of its own: a form that names one is built by hand. */
+function formWritten(fields: SnippetFormField[]): Pick<Written, 'lines' | 'args'> {
+    if (fields.every((field) => partTypeOf(field) === undefined)) {
+        return { lines: formLines(fields), args: ['-Form $form'] };
+    }
+
+    const start = '$form = [System.Net.Http.MultipartFormDataContent]::new()';
+
+    return { lines: [start, ...fields.flatMap(partLines)], args: ['-Body $form'] };
 }
 
 /** `-Form` writes the multipart header itself, with its own boundary. */
@@ -87,25 +168,31 @@ const WRITTEN_OF_BODY: {
     [T in SnippetBody['type']]: (body: SnippetBodyOf<T>, headers: SnippetHeader[]) => Written;
 } = {
     none: (_body, headers) => ({ lines: [], args: [], headers }),
-    text: (body, headers) => ({
-        lines: [],
-        args: [
-            `-ContentType ${quote(contentTypeOf(headers, body.contentType))}`,
-            `-Body ${quote(body.text)}`,
-        ],
-        headers: withoutContentType(headers),
-    }),
-    urlencoded: (body, headers) => ({
-        lines: [],
-        args: [
-            `-ContentType ${quote(contentTypeOf(headers, URLENCODED))}`,
-            `-Body ${quote(urlencodedOf(body.fields))}`,
-        ],
-        headers: withoutContentType(headers),
-    }),
+    text: (body, headers) => {
+        const contentType = contentTypeOf(headers, body.contentType);
+
+        return {
+            lines: [],
+            args: [`-ContentType ${quote(contentType)}`, `-Body ${quote(body.text)}`],
+            headers: withoutContentType(headers),
+            contentType,
+        };
+    },
+    urlencoded: (body, headers) => {
+        const contentType = contentTypeOf(headers, URLENCODED);
+
+        return {
+            lines: [],
+            args: [
+                `-ContentType ${quote(contentType)}`,
+                `-Body ${quote(urlencodedOf(body.fields))}`,
+            ],
+            headers: withoutContentType(headers),
+            contentType,
+        };
+    },
     form: (body, headers) => ({
-        lines: formLines(body.fields),
-        args: ['-Form $form'],
+        ...formWritten(body.fields),
         headers: withoutContentType(headers),
     }),
 };
@@ -122,6 +209,14 @@ function methodArgOf(method: string): string {
     const flag = LISTED_METHODS.has(method.toUpperCase()) ? '-Method' : '-CustomMethod';
 
     return `${flag} ${quote(method)}`;
+}
+
+/** The check is turned off only for a request with a header that may not pass it. */
+function uncheckedArgs(headers: SnippetHeader[], contentType: string | undefined): string[] {
+    const sent: SnippetHeader[] =
+        contentType === undefined ? headers : [...headers, ['Content-Type', contentType]];
+
+    return sent.every(passesPowershellCheck) ? [] : ['-SkipHeaderValidation'];
 }
 
 /**
@@ -141,6 +236,7 @@ export function powershellCommandOf(request: SnippetRequest): string {
         methodArgOf(request.method),
         ...(headers.length === 0 ? [] : ['-Headers $headers']),
         ...written.args,
+        ...uncheckedArgs(headers, written.contentType),
     ];
     const opening = headers.length === 0 ? [] : ['$headers = @{}', ...headerLines];
 

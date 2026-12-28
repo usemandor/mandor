@@ -11,8 +11,8 @@ import { PRIVATE_PATHSPECS } from './private-dir.js';
 // private directory holds the session of this machine, so what it holds is read before a move
 // and put back after.
 
-/** What this copy holds at each private path the origin changed: its bytes, or null for none. */
-export type PrivateAside = ReadonlyMap<string, Buffer | null>;
+/** What this copy holds at each path a move would write over: its bytes, or null for none. */
+export type Aside = ReadonlyMap<string, Buffer | null>;
 
 function isMissing(error: unknown): boolean {
     return error instanceof Error && 'code' in error && error.code === 'ENOENT';
@@ -31,26 +31,32 @@ async function heldAt(file: string): Promise<Buffer | null> {
     }
 }
 
-/**
- * Reads what this copy holds at every private path the origin changed since the two parted,
- * before anything moves.
- */
-export async function setPrivateAside(root: string): Promise<PrivateAside> {
-    const changed = await run(
-        ['diff', '--name-only', '--no-renames', '-z', 'HEAD...@{u}', '--', ...PRIVATE_PATHSPECS],
-        root,
-    );
+/** Reads what this copy holds at each of these paths. */
+export async function readAside(root: string, paths: readonly string[]): Promise<Aside> {
     const aside = new Map<string, Buffer | null>();
 
-    for (const path of pathsOf(changed)) {
+    for (const path of paths) {
         aside.set(path, await heldAt(join(root, path)));
     }
 
     return aside;
 }
 
+/**
+ * Reads what this copy holds at every private path the origin changed since the two parted,
+ * before anything moves.
+ */
+export async function setPrivateAside(root: string): Promise<Aside> {
+    const changed = await run(
+        ['diff', '--name-only', '--no-renames', '-z', 'HEAD...@{u}', '--', ...PRIVATE_PATHSPECS],
+        root,
+    );
+
+    return readAside(root, pathsOf(changed));
+}
+
 /** Puts back what this copy held, and takes away what the origin laid where it held nothing. */
-export async function restorePrivate(root: string, aside: PrivateAside): Promise<void> {
+export async function restoreAside(root: string, aside: Aside): Promise<void> {
     for (const [path, bytes] of aside) {
         const file = join(root, path);
 

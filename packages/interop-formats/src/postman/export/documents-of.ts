@@ -4,6 +4,7 @@ import {
     type FormatFile,
     type WorkspaceCollectionSource,
     type WorkspaceData,
+    withTheirDynamics,
 } from '@mandor/interop-core';
 
 import { environmentFileOf } from './environment-file.js';
@@ -39,7 +40,7 @@ function collectionsOf(data: WorkspaceData): readonly WorkspaceCollectionSource[
  * per environment, each in a file named after it with the extension Postman writes, and the
  * variables of the workspace as its globals.
  */
-export function documentsOf(data: WorkspaceData): FormatFile[] {
+function filesOf(data: WorkspaceData): FormatFile[] {
     const collectionStems: string[] = [];
     const environmentStems: string[] = [];
 
@@ -74,4 +75,9 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
         }),
         ...globalsOf(data),
     ];
+}
+
+/** The files with the dynamic variables under the names this app knows. */
+export function documentsOf(data: WorkspaceData): FormatFile[] {
+    return filesOf(data).map((file) => ({ ...file, document: withTheirDynamics(file.document) }));
 }

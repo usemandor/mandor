@@ -1,11 +1,10 @@
-import type { InteropOperation } from '@mandor/interop-core';
+import { asRecord, listAt, recordAt, textAt, type InteropOperation } from '@mandor/interop-core';
 
-import { asRecord, listAt, recordAt, textAt } from '../document/node-access.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOf } from './map-parameters.js';
 import { followed } from '../document/followed.js';
-import { namedSchemaText } from './named-schemas.js';
+import { asWritten } from './as-written.js';
 import { requestBodyOf } from './map-request-body.js';
 import { serversOf } from './map-servers.js';
 import { responsesOf } from './map-responses.js';
@@ -14,6 +13,11 @@ import { looseKeysOf, operationName, saysItsName } from '../document/operation-n
 
 /** What reading one operation needs: the document, followed and as written. */
 type Context = { document: Record<string, unknown>; declared: Record<string, unknown> };
+
+/** An operation read from the paths: it always says where it is. */
+export type HttpOperation = InteropOperation & {
+    http: NonNullable<InteropOperation['http']>;
+};
 
 /** One operation of the paths: where it is, the route item it hangs from, and itself. */
 type Found = {
@@ -43,7 +47,7 @@ const KNOWN = [
 export function operationsOf(
     document: Record<string, unknown>,
     declared: Record<string, unknown> = {},
-): InteropOperation[] {
+): HttpOperation[] {
     const found = Object.entries(recordAt(document, 'paths')).flatMap(([path, item]) => {
         const node = asRecord(item);
 
@@ -92,7 +96,7 @@ function writtenOperation(
 function operationOf(
     { where, item, operation, written, name }: Found,
     context: Context,
-): InteropOperation {
+): HttpOperation {
     const servers = serversOf(operation);
 
     return {
@@ -105,12 +109,14 @@ function operationOf(
             summary: textAt(operation, 'summary'),
             description: textAt(operation, 'description'),
             tags: listAt(operation, 'tags').filter((tag): tag is string => typeof tag === 'string'),
-            parameters: parametersOf(item, operation),
-            requestBody: requestBodyOf(operation, context.document, (type) =>
-                namedSchemaText(written['requestBody'], type, context.declared),
+            parameters: parametersOf(item, operation, context.declared),
+            requestBody: requestBodyOf(
+                operation,
+                context.document,
+                asWritten(written['requestBody'], context.declared),
             ),
-            responses: responsesOf(operation, context.document, (key, type) =>
-                namedSchemaText(recordAt(written, 'responses')[key], type, context.declared),
+            responses: responsesOf(operation, context.document, (key) =>
+                asWritten(recordAt(written, 'responses')[key], context.declared),
             ),
             security: operationSecurityOf(operation),
             ...(servers.length === 0 ? {} : { servers }),

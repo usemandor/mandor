@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -90,10 +91,11 @@ afterEach(async () => {
 describe('the progress of a write', () => {
     it('lists every document, waiting, before anything is on disk', async () => {
         const chosen = await everything();
-        let atFirstPush: Promise<string[]> | undefined;
+        let atFirstPush: string[] | undefined;
 
+        // Read within the push itself: one that answers later can find a file already written.
         bench.onPush = () => {
-            atFirstPush ??= readdir(folder);
+            atFirstPush ??= readdirSync(folder);
         };
 
         await writeOf(bench, chosen);
@@ -102,7 +104,7 @@ describe('the progress of a write', () => {
 
         expect(first?.documents.length).toBeGreaterThan(1);
         expect(new Set(first?.documents.map(({ state }) => state))).toEqual(new Set(['waiting']));
-        await expect(atFirstPush).resolves.toEqual([]);
+        expect(atFirstPush).toEqual([]);
     });
 });
 

@@ -39,6 +39,21 @@ describe('a message the server sends, in a test of a connection', () => {
         expect(echo.received()).toEqual(['welcome']);
     });
 
+    it('is named by its address too, and answers its id', async () => {
+        await fixture.connection('echo', { url: echo.url });
+        const hello = await fixture.saved('hello', 'message', {
+            payload: 'hello',
+            payloadType: 'text',
+        });
+        const report = await fixture.test({
+            id: 'chat/echo',
+            send: ['Chat/saved/hello'],
+            waitFor: { messages: 1 },
+        });
+
+        expect(report).toMatchObject({ passed: true, sent: [{ id: hello }] });
+    });
+
     /** An agent reads the description before it picks what to send: a test acts as the client. */
     it('is told of in the description of the tool', async () => {
         const { tools } = await fixture.session.client.listTools();

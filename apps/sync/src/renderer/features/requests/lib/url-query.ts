@@ -25,11 +25,11 @@ function inLine(text: string): string {
     return text.replace(VARIABLE_OR_HASH, (_, variable?: string) => variable ?? '%23');
 }
 
-/** How the bar spells a row: `key=value`, or the key alone when the value is empty. */
+/** How the bar spells a row: `key=value`, or the key alone when it was written with no `=`. */
 function spellingOf(line: RequestLine): string {
     const key = inLine(line.key);
 
-    return line.value === '' ? key : `${key}=${inLine(line.value)}`;
+    return line.bare === true && line.value === '' ? key : `${key}=${inLine(line.value)}`;
 }
 
 /**
@@ -40,7 +40,7 @@ function spellingOf(line: RequestLine): string {
  *
  * Editing the line from the bar says the pairs it shows and nothing else: a row switched off, or
  * one with neither key nor value, never reaches the line, so it stays in the query where it was,
- * and a row the line still spells keeps what it carries. A pair with no `=` keeps its value empty.
+ * and a row the line still spells keeps what it carries. A pair with no `=` is a row that says so.
  */
 export function composeUrlOf(url: string, query: readonly RequestLine[]): string {
     const shown = query.filter((line) => !isHiddenLine(line));
@@ -54,13 +54,13 @@ export function composeUrlOf(url: string, query: readonly RequestLine[]): string
     return `${before}?${shown.map(spellingOf).join('&')}${fragment}`;
 }
 
-/** The pair a bar segment spells: no `=` keeps the value empty. */
-function pairOf(segment: string): { key: string; value: string } {
+/** The pair a bar segment spells, and whether it was written with no `=`. */
+function pairOf(segment: string): { bare: boolean; key: string; value: string } {
     const equals = segment.indexOf('=');
 
     return equals === -1
-        ? { key: segment, value: '' }
-        : { key: segment.slice(0, equals), value: segment.slice(equals + 1) };
+        ? { bare: true, key: segment, value: '' }
+        : { bare: false, key: segment.slice(0, equals), value: segment.slice(equals + 1) };
 }
 
 type Shown = { at: number; line: RequestLine; spelling: string };

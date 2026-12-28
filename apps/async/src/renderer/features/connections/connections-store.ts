@@ -5,17 +5,30 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import type { ConnectionFault } from '../../activity/activity-entry.js';
 
-import { initialConnectionsSlice, type ConnectionsSlice } from './connections.slice.js';
+import {
+    initialConnectionsSlice,
+    type ConnectionChange,
+    type ConnectionsSlice,
+} from './connections.slice.js';
 import type { DialedTarget } from './lib/dialed-target.js';
+import { updatedDialed, updatedOpenings, updatedReleased, without } from './lib/live-state.js';
 
 type ConnectionsActions = {
     /** Lets go of the list on screen, keeping what each connection is doing. */
     dropList: () => void;
+    /** Takes a connection off the list and keeps what is live of it: main has not answered. */
+    hideConnection: (connectionId: string) => void;
+    setPending: (next: (pending: ConnectionChange[]) => ConnectionChange[]) => void;
     releaseSocket: (connectionId: string) => void;
     removeConnection: (connectionId: string) => void;
     reset: () => void;
     setActiveConnection: (connectionId: string | null) => void;
-    setConnectionError: (connectionId: string, code: ErrorCode | null, message?: string) => void;
+    setConnectionError: (
+        connectionId: string,
+        code: ErrorCode | null,
+        message?: string,
+        answer?: string,
+    ) => void;
     setConnections: (connections: Connection[]) => void;
     setConnectionState: (connectionId: string, state: WsState, attempt?: number) => void;
     setDialed: (connectionId: string, target: DialedTarget | undefined) => void;
@@ -37,64 +50,15 @@ function upsert<T extends { id: string }>(list: readonly T[], entry: T): T[] {
     return [...list, entry];
 }
 
-function without<T>(entries: Record<string, T>, key: string): Record<string, T> {
-    return Object.fromEntries(Object.entries(entries).filter(([each]) => each !== key));
-}
-
-/**
- * The moment each socket opened. It is stamped when the socket lands on open, kept while it stays
- * there, and forgotten as soon as it is anything else: a socket that opens again counts anew.
- */
-const STATES_WITH_TARGET: ReadonlySet<WsState> = new Set([
-    'open',
-    'connecting',
-    'reconnecting',
-    'closing',
-]);
-
-/** A target belongs to a socket that is up, on its way, coming back or going down; no other. */
-function updatedDialed(
-    dialed: Record<string, DialedTarget>,
-    connectionId: string,
-    wsState: WsState,
-): Record<string, DialedTarget> {
-    return STATES_WITH_TARGET.has(wsState) ? dialed : without(dialed, connectionId);
-}
-
-function updatedOpenings(
-    openings: Record<string, number>,
-    connectionId: string,
-    wsState: WsState,
-): Record<string, number> {
-    if (wsState !== 'open') {
-        return without(openings, connectionId);
-    }
-
-    if (openings[connectionId] !== undefined) {
-        return openings;
-    }
-
-    return { ...openings, [connectionId]: Date.now() };
-}
-
-/** A socket that starts connecting is a new one: the mark of the one let go leaves with it. */
-function updatedReleased(
-    released: Record<string, true>,
-    connectionId: string,
-    wsState: WsState,
-): Record<string, true> {
-    if (wsState !== 'connecting') {
-        return released;
-    }
-
-    return without(released, connectionId);
+function sameWords(fault: ConnectionFault, said: Pick<ConnectionFault, 'answer' | 'message'>) {
+    return fault.message === said.message && fault.answer === said.answer;
 }
 
 function updatedFaults(
     faults: Record<string, ConnectionFault>,
     connectionId: string,
     code: ErrorCode | null,
-    message: string | undefined,
+    said: Pick<ConnectionFault, 'answer' | 'message'>,
 ): Record<string, ConnectionFault> {
     const current = faults[connectionId];
 
@@ -102,7 +66,7 @@ function updatedFaults(
         return faults;
     }
 
-    if (code !== null && current?.code === code && current.message === message) {
+    if (code !== null && current?.code === code && sameWords(current, said)) {
         return faults;
     }
 
@@ -111,7 +75,7 @@ function updatedFaults(
     }
 
     // The moment of the failure is stamped on arrival: it is what puts the row in the timeline.
-    return { ...faults, [connectionId]: { at: Date.now(), code, message } };
+    return { ...faults, [connectionId]: { at: Date.now(), code, ...said } };
 }
 
 /** The window without anything it held of the socket under an id. */
@@ -127,6 +91,16 @@ function withoutLive(state: ConnectionsSlice, connectionId: string) {
     };
 }
 
+/** The list without one connection, and nothing on screen still pointing at it. */
+function unlisted(state: ConnectionsSlice, connectionId: string) {
+    return {
+        activeConnectionId:
+            state.activeConnectionId === connectionId ? null : state.activeConnectionId,
+        connections: state.connections.filter((entry) => entry.id !== connectionId),
+        renaming: state.renaming === connectionId ? null : state.renaming,
+    };
+}
+
 function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
     const actions: ConnectionsActions = {
         dropList: () => {
@@ -136,11 +110,14 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
         removeConnection: (connectionId) => {
             set((state) => ({
                 ...withoutLive(state, connectionId),
-                activeConnectionId:
-                    state.activeConnectionId === connectionId ? null : state.activeConnectionId,
-                connections: state.connections.filter((entry) => entry.id !== connectionId),
-                renaming: state.renaming === connectionId ? null : state.renaming,
+                ...unlisted(state, connectionId),
             }));
+        },
+        hideConnection: (connectionId) => {
+            set((state) => unlisted(state, connectionId));
+        },
+        setPending: (next) => {
+            set((state) => ({ pending: next(state.pending) }));
         },
         releaseSocket: (connectionId) => {
             set((state) => ({
@@ -154,8 +131,10 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
         setActiveConnection: (activeConnectionId) => {
             set({ activeConnectionId });
         },
-        setConnectionError: (connectionId, code, message) => {
-            set((state) => ({ faults: updatedFaults(state.faults, connectionId, code, message) }));
+        setConnectionError: (connectionId, code, message, answer) => {
+            const said = { message, answer };
+
+            set((state) => ({ faults: updatedFaults(state.faults, connectionId, code, said) }));
         },
         setConnections: (connections) => {
             set({ connections: [...connections] });

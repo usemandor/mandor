@@ -1,8 +1,8 @@
 import type { CollectionItem, Connection, PlainVariable } from '@mandor/schema';
 
 import { isRecord } from '../ir/is-record.js';
-import { splitUrl } from './split-url.js';
 import type { WorkspaceData, WorkspaceDoc, WorkspaceFolderNode } from './workspace-data.js';
+import { withExamplesOfKept, writtenAfterHead } from './written-after-head.js';
 
 /** Where a text stands in a workspace: what whoever writes values into it needs to know. */
 type WrittenPlace = {
@@ -12,6 +12,8 @@ type WrittenPlace = {
     collection: readonly PlainVariable[];
     /** The environment a connection names, when the text is its own. */
     environmentId?: string | null | undefined;
+    /** The text is the head of a url, which the servers say: whatever it answers is not kept. */
+    ofServers?: boolean | undefined;
 };
 
 /** The writer of the texts of one place. */
@@ -27,8 +29,8 @@ const NOWHERE: WrittenPlace = { folders: [], collection: [] };
 /**
  * The workspace with every text a send or a connection carries written by `writerAt`: the
  * address, rows, bodies, auth and examples, and the words that say them, its docs and
- * descriptions. Scripts, schemas, the declared variables and what a request url carries before
- * its path stay as they are.
+ * descriptions. Scripts, schemas, the declared variables, what a request url carries before
+ * its path and a `{{name}}` of the path that has a path row stay as they are.
  */
 export function workspaceWithValues(data: WorkspaceData, writerAt: WriterAt): WorkspaceData {
     const words = writerAt(placeOfWords(data.collections));
@@ -76,7 +78,9 @@ function folderWithValues(
     const [collection, ...folders] = [...levels]
         .reverse()
         .map(({ settings }) => settings.variables);
-    const write = writerAt({ folders: folders.reverse(), collection: collection ?? [] });
+    const place = { folders: folders.reverse(), collection: collection ?? [] };
+    const write = writerAt(place);
+    const head = writerAt({ ...place, ofServers: true });
     const { auth, description, headers } = folder.settings;
 
     return {
@@ -88,31 +92,29 @@ function folderWithValues(
             ...(auth === undefined ? {} : { auth: written(auth, write) }),
         },
         folders: folder.folders.map((child) => folderWithValues(child, writerAt, levels)),
-        items: folder.items.map((item) => itemWithValues(item, write)),
+        items: folder.items.map((item) => itemWithValues(item, write, head)),
     };
 }
 
-function itemWithValues(item: CollectionItem, write: Write): CollectionItem {
+function itemWithValues(item: CollectionItem, write: Write, head: Write): CollectionItem {
     const { url, ...rest } = item.body;
     const body = written(rest, write);
 
+    if (typeof url !== 'string') {
+        return { ...item, body };
+    }
+
+    const after = writtenAfterHead(url, write, head, item.body['pathParams']);
+    const pathParams = withExamplesOfKept(body['pathParams'], after.kept, write);
+
     return {
         ...item,
-        body: typeof url === 'string' ? { ...body, url: writtenAfterHead(url, write) } : body,
+        body: {
+            ...body,
+            ...(pathParams === undefined ? {} : { pathParams }),
+            url: after.url,
+        },
     };
-}
-
-/**
- * The head is what the servers of a document are made of, with a value for each environment:
- * written here, the path of the base would move into every path and the servers would lose names.
- */
-function writtenAfterHead(url: string, write: Write): string {
-    const { head } = splitUrl(url);
-
-    // Writing it anyway tells the names of the head that have no value to write.
-    write(head);
-
-    return `${head}${write(url.slice(head.length))}`;
 }
 
 /** The same shape with each string written: only texts change, so the type holds. */

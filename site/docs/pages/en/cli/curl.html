@@ -1,0 +1,119 @@
+<!--
+title: mandor curl: a saved request as curl · Mandor Docs
+description: mandor curl prints a saved request as a curl command, with its variables resolved and every secret left as its name. Nothing is sent.
+-->
+
+<h1>mandor curl</h1>
+
+<p class="lead">Prints a saved request as a curl command. Nothing is sent.</p>
+
+<h2 id="syntax">Syntax</h2>
+
+<pre><code class="language-bash">mandor curl &lt;address&gt; [options]
+mandor curl --id &lt;id&gt; [options]</code></pre>
+
+<p>
+    It takes a request of Mandor Request, of HTTP or GraphQL, by the same
+    <a href="{{docs}}cli/addresses.html">address</a> as <code>mandor run</code>. The url, headers,
+    body and auth are written as a send would put them, with the variables of the environment. A
+    secret is never printed: it stays as <code>{{name}}</code>. A token of OAuth2 is not asked for.
+</p>
+
+<h2 id="options">Options</h2>
+
+<table class="options" data-of="mandor curl">
+    <thead>
+        <tr>
+            <th>Option</th>
+            <th>Value</th>
+            <th>Default</th>
+            <th>What it does</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>--id &lt;id&gt;</code></td>
+            <td>Id</td>
+            <td>Off</td>
+            <td>Names the request by its id, as <code>mandor ls</code> prints it.</td>
+        </tr>
+        <tr>
+            <td><code>--env &lt;name&gt;</code></td>
+            <td>Name or id</td>
+            <td>The default one</td>
+            <td>The environment whose variables resolve the request.</td>
+        </tr>
+        <tr>
+            <td><code>--var &lt;name=value&gt;</code></td>
+            <td>Repeatable</td>
+            <td>None</td>
+            <td>Sets a variable.</td>
+        </tr>
+        <tr>
+            <td><code>--origin &lt;name&gt;</code></td>
+            <td>Name</td>
+            <td>All</td>
+            <td>Reads only the origin with this name.</td>
+        </tr>
+        <tr>
+            <td><code>--repo &lt;dir&gt;</code></td>
+            <td>Repeatable</td>
+            <td>The origins of this machine</td>
+            <td>Reads the repo in this folder instead.</td>
+        </tr>
+        <tr>
+            <td><code>-h, --help</code></td>
+            <td>Switch</td>
+            <td>Off</td>
+            <td>Prints the help of the command, in English.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="examples">Examples</h2>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor curl "Shop/Orders/List orders" --env Local</code></pre>
+    <pre class="output wrap">
+curl --url 'http://127.0.0.1:4010/orders?page=1' \
+  -H 'Authorization: Bearer {{token}}'</pre>
+</figure>
+
+<p>
+    What the command cannot carry, such as a file the person picked in the app or a body or field
+    still waiting for one, is said on stderr, so the curl alone can be piped on.
+</p>
+
+<h2 id="errors">Errors and exit codes</h2>
+
+<p>
+    <code>0</code> printed; <code>1</code> the request cannot be written as curl; <code>2</code> the
+    command is written wrong.
+</p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Message</th>
+                <th>Exit</th>
+                <th>What to do</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>error: "Shop" is not a request of Mandor Request.</code></td>
+                <td><code>2</code></td>
+                <td>Name a request, not a workspace or a folder.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Send it with <a href="{{docs}}cli/send.html"><code>mandor send</code></a
+    >, or <a href="{{docs}}cli/run.html"><code>mandor run</code></a
+    >.
+</p>

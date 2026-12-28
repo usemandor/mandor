@@ -19,7 +19,7 @@ describe('eql of the guest: corpus of edge cases', () => {
         expect(DEEP_EQUAL_GUEST).not.toMatch(/`|\$\{/u);
     });
 
-    describe('eql compares the own enumerable keys', () => {
+    describe('eql compares by content, as deep-eql does', () => {
         it.each([
             [
                 'nested equal values',
@@ -29,19 +29,19 @@ describe('eql of the guest: corpus of edge cases', () => {
             [
                 'other value',
                 'mandor.expect({ a: 1 }).to.eql({ a: 2 })',
-                fails('expected {"a":1} to deeply equal {"a":2}'),
+                fails('expected { a: 1 } to deeply equal { a: 2 }'),
             ],
             ['NaN is equal to NaN', 'mandor.expect(NaN).to.eql(NaN)', HOLDS],
             [
                 '-0 is not equal to 0',
                 'mandor.expect(-0).to.eql(0)',
-                fails('expected -0 to deeply equal 0'),
+                fails('expected -0 to deeply equal +0'),
             ],
             ['NaN inside an object', 'mandor.expect({ n: NaN }).to.eql({ n: NaN })', HOLDS],
             [
                 'undefined in an object is a key',
                 'mandor.expect({ a: undefined }).to.eql({})',
-                fails('expected {} to deeply equal {}'),
+                fails('expected { a: undefined } to deeply equal {}'),
             ],
             [
                 'the same undefined key on both sides',
@@ -54,14 +54,14 @@ describe('eql of the guest: corpus of edge cases', () => {
                 HOLDS,
             ],
             [
-                'inherited keys do not count',
+                'inherited keys count',
                 'mandor.expect(Object.create({ a: 1 })).to.eql({})',
-                HOLDS,
+                fails('expected {} to deeply equal {}'),
             ],
             [
-                'inherited keys are not own',
+                'an inherited key equals an own one',
                 'mandor.expect(Object.create({ a: 1 })).to.eql({ a: 1 })',
-                fails('expected {} to deeply equal {"a":1}'),
+                HOLDS,
             ],
             [
                 'the prototype does not count',
@@ -71,25 +71,19 @@ describe('eql of the guest: corpus of edge cases', () => {
             [
                 'an array and an object',
                 'mandor.expect([1, 2]).to.eql({ 0: 1, 1: 2 })',
-                fails('expected [1,2] to deeply equal {"0":1,"1":2}'),
+                fails("expected [ 1, 2 ] to deeply equal { '0': 1, '1': 2 }"),
             ],
             [
                 'arrays of another length',
                 'mandor.expect([1]).to.eql([1, undefined])',
-                fails('expected [1] to deeply equal [1,null]'),
+                fails('expected [ 1 ] to deeply equal [ 1, undefined ]'),
             ],
-            [
-                'a hole is not an undefined',
-                'mandor.expect([, 1]).to.eql([undefined, 1])',
-                fails('expected [null,1] to deeply equal [null,1]'),
-            ],
+            ['a hole is an undefined', 'mandor.expect([, 1]).to.eql([undefined, 1])', HOLDS],
             ['equal dates', 'mandor.expect(new Date(0)).to.eql(new Date(0))', HOLDS],
             [
                 'other dates',
                 'mandor.expect(new Date(0)).to.eql(new Date(1))',
-                fails(
-                    'expected "1970-01-01T00:00:00.000Z" to deeply equal "1970-01-01T00:00:00.001Z"',
-                ),
+                fails('expected 1970-01-01T00:00:00.000Z to deeply equal 1970-01-01T00:00:00.001Z'),
             ],
             [
                 'invalid dates are equal',
@@ -99,7 +93,7 @@ describe('eql of the guest: corpus of edge cases', () => {
             [
                 'a date and an object',
                 'mandor.expect(new Date(0)).to.eql({})',
-                fails('expected "1970-01-01T00:00:00.000Z" to deeply equal {}'),
+                fails('expected 1970-01-01T00:00:00.000Z to deeply equal {}'),
             ],
             ['equal patterns', 'mandor.expect(/a/g).to.eql(/a/g)', HOLDS],
             [
@@ -113,21 +107,17 @@ describe('eql of the guest: corpus of edge cases', () => {
                 'mandor.expect(new Number(1)).to.eql(new Number(2))',
                 fails('expected 1 to deeply equal 2'),
             ],
-            [
-                'a Map is equal only to itself',
-                'mandor.expect(new Map()).to.eql(new Map())',
-                fails('expected [] to deeply equal []'),
-            ],
+            ['two empty Maps', 'mandor.expect(new Map()).to.eql(new Map())', HOLDS],
             ['the same Map', 'const m = new Map(); mandor.expect(m).to.eql(m)', HOLDS],
             [
-                'an Error is equal only to itself',
+                'errors with one name, message and code',
                 'mandor.expect(new Error("x")).to.eql(new Error("x"))',
-                fails('expected Error: x to deeply equal Error: x'),
+                HOLDS,
             ],
             [
                 'another function',
                 'mandor.expect(() => 1).to.eql(() => 1)',
-                fails('expected () => 1 to deeply equal () => 1'),
+                fails('expected [Function] to deeply equal [Function]'),
             ],
             [
                 'a cycle on both sides',
@@ -137,14 +127,12 @@ describe('eql of the guest: corpus of edge cases', () => {
             [
                 'a cycle that differs',
                 'const a = { n: 1 }; a.me = a; const b = { n: 2 }; b.me = b; mandor.expect(a).to.eql(b)',
-                fails(
-                    'expected {"n":1,"me":"[Circular]"} to deeply equal {"n":2,"me":"[Circular]"}',
-                ),
+                fails('expected { n: 1, me: [Circular] } to deeply equal { n: 2, me: [Circular] }'),
             ],
             [
                 'a cycle against none',
                 'const a = { n: 1 }; a.me = a; mandor.expect(a).to.eql({ n: 1, me: { n: 1 } })',
-                fails('expected {"n":1,"me":"[Circular]"} to deeply equal {"n":1,"me":{"n":1}}'),
+                fails('expected { n: 1, me: [Circular] } to deeply equal { n: 1, me: { n: 1 } }'),
             ],
             [
                 'null and undefined',

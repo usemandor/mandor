@@ -1,0 +1,12 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: A websocket that dials http
+connections:
+    - id: chat
+      name: Chat
+      transport: websocket
+      headers: []
+      environmentId: null
+      url: https://chat.example.test/socket

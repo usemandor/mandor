@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 const REQUEST = APP_IMPORTS.request.formats;
@@ -117,7 +117,7 @@ describe('the document an import reads', () => {
         );
     });
 
-    it('sends a format that only makes whole workspaces to the app', async () => {
+    it('sends a format that only makes whole workspaces to --new-workspace', async () => {
         await writeFile(join(dir, 'bundle.json'), '{}');
 
         await expect(
@@ -128,7 +128,7 @@ describe('the document an import reads', () => {
                 ON,
             ),
         ).rejects.toThrow(
-            'A Plain document makes a workspace of its own: import it in Mandor Request.',
+            'A Plain document makes a workspace of its own: import it in Mandor Request, or into a new workspace (--new-workspace, or newWorkspace from an agent).',
         );
     });
 
@@ -157,5 +157,28 @@ describe('the document an import reads', () => {
         await expect(
             importDocument([join(dir, 'odd.yaml')], [broken], 'Mandor Request', ON),
         ).rejects.toThrow('parser broke');
+    });
+});
+
+describe('a document that cannot be read to its end', () => {
+    it.each([
+        ['cut.json', '{"openapi": "3.0.0",\n"info": {"title": "x', 'is cut off at line 2 (JSON)'],
+        ['broken.json', '{"openapi": "3.0.0",\n"info": }\n}', 'has an error at line 2 (JSON)'],
+    ])('says where %s stops, not that it is of no format', async (name, text, said) => {
+        await writeFile(join(dir, name), text);
+
+        await expect(
+            importDocument([join(dir, name)], REQUEST, 'Mandor Request', ON),
+        ).rejects.toThrow(said);
+    });
+
+    it('says it too of one its format recognizes and then cannot read', async () => {
+        const refusing = anyFile({}, { read: () => Promise.reject(new Error('boom')) });
+
+        await writeFile(join(dir, 'cut.json'), '{"a": 1,');
+
+        await expect(
+            importDocument([join(dir, 'cut.json')], [refusing], 'Mandor Request', ON),
+        ).rejects.toThrow('is cut off at line 1 (JSON)');
     });
 });

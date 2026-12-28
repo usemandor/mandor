@@ -1,4 +1,4 @@
-import { declaredTypeOf, type HttpResponse } from '@mandor/schema';
+import { bodyTextOf, declaredTypeOf, type HttpResponse } from '@mandor/schema';
 import { detectedFormat } from '@mandor/ui';
 
 /** What the body is, read off the `content-type` the server gave and, failing that, the bytes. */
@@ -75,12 +75,9 @@ export function bodyFileName(type: string, kind: BodyKind): string {
 }
 
 /**
- * What the body of a response is, from what the window already holds of it: a body kept as text
- * lends its start to the guess, and one in base64 or on disk is left to its type.
+ * What the body of a response is, from what the window already holds of it: a body that reads as
+ * text lends its start to the guess, and one of bytes or on disk is left to its type.
  */
 export function responseKindOf(response: HttpResponse): BodyKind {
-    const { body } = response;
-    const sample = body?.kind === 'inline' && body.encoding === 'utf8' ? body.text : null;
-
-    return bodyKindOf(contentTypeOf(response), sample);
+    return bodyKindOf(contentTypeOf(response), bodyTextOf(response) ?? null);
 }

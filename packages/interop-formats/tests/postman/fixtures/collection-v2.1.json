@@ -99,7 +99,7 @@
                         "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"id\":\"{{$guid}}\",\"email\":\"{{$randomEmail}}\"}",
+                            "raw": "{\"id\":\"{{$guid}}\",\"email\":\"{{$randomColor}}\"}",
                             "options": { "raw": { "language": "json" } }
                         },
                         "url": { "raw": "{{base}}/users" }

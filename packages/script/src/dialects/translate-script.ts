@@ -4,13 +4,13 @@ import {
     type CallExpression,
     type Function,
     type Identifier,
-    type MemberExpression,
     type Program,
 } from 'acorn';
 import { ancestor, full } from 'acorn-walk';
-import MagicString from 'magic-string';
 
 import { BRUNO_DIALECT } from './bruno-dialect.js';
+import { callOf, wordsPast } from './chain-words.js';
+import { withCryptoUses } from './crypto/crypto-uses.js';
 import type {
     DialectRule,
     DialectTable,
@@ -19,8 +19,11 @@ import type {
     ScriptEdit,
     ScriptRange,
 } from './dialect.js';
+import { settled, touching, type Found } from './held-groups.js';
+import { heldIn, type HeldUses, type Root } from './held-values.js';
 import { INSOMNIA_DIALECT } from './insomnia-dialect.js';
 import { POSTMAN_DIALECT } from './postman-dialect.js';
+import { rewritten } from './rewritten.js';
 
 const TABLES: readonly DialectTable[] = [POSTMAN_DIALECT, INSOMNIA_DIALECT, BRUNO_DIALECT];
 
@@ -40,8 +43,6 @@ export type ScriptTranslation = {
     /** The uses of another app that stay as they were, and stay marked. */
     untranslated: readonly ForeignUse[];
 };
-
-type Found = ForeignUse & { edits: readonly ScriptEdit[] | undefined };
 
 /** One name along the chain a root starts: `pm`, `pm.response`, `pm.response.code`. */
 type Link = { at: number; node: AnyNode; path: string };
@@ -102,14 +103,6 @@ function chainOf(ancestors: readonly AnyNode[], root: Identifier): Chain {
     return { end, links };
 }
 
-function callOf(named: AnyNode, holder: AnyNode | undefined): CallExpression | undefined {
-    if (holder?.type !== 'CallExpression' || holder.callee !== named) {
-        return undefined;
-    }
-
-    return holder;
-}
-
 function isFunction(node: AnyNode): node is AnyNode & Function {
     return (
         node.type === 'FunctionDeclaration' ||
@@ -126,43 +119,25 @@ function readsOn(call: CallExpression, outer: AnyNode | undefined): boolean {
     );
 }
 
-/** The name a member reads, or none when only running the script would tell. */
-function wordOf({ computed, property }: MemberExpression): string {
-    if (!computed && property.type === 'Identifier') {
-        return property.name;
-    }
+type Ends = { link: Link; end: Link };
 
-    return property.type === 'Literal' && typeof property.value === 'string' ? property.value : '';
-}
+type Script = { program: Program; source: string };
 
-/** The names read past the node at `at`, in order, through what each call on the way gives. */
-function wordsPast(ancestors: readonly AnyNode[], at: number, inner: AnyNode): string[] {
-    const holder = ancestors[at - 1];
-    const call = callOf(inner, holder);
-
-    if (call !== undefined) {
-        return wordsPast(ancestors, at - 1, call);
-    }
-
-    if (holder?.type !== 'MemberExpression' || holder.object !== inner) {
-        return [];
-    }
-
-    return [wordOf(holder), ...wordsPast(ancestors, at - 1, holder)];
-}
-
-function matchAt(ancestors: readonly AnyNode[], link: Link, end: Link): ForeignMatch {
+function matchAt(script: Script, ancestors: readonly AnyNode[], { link, end }: Ends): ForeignMatch {
     const { at, node: named } = link;
     const call = callOf(named, ancestors[at - 1]);
     const inner = ancestors.slice(0, at).findLast(isFunction);
 
     return {
+        ancestors: ancestors.slice(0, at + 1),
         awaitable: inner === undefined || inner.async,
         awaited: call !== undefined && readsOn(call, ancestors[at - 2]),
         call,
         continued: link !== end,
         named,
+        program: script.program,
         rest: wordsPast(ancestors, at, named),
+        source: script.source,
     };
 }
 
@@ -183,71 +158,98 @@ function knownIn(
         .findLast((each): each is { link: Link; rule: DialectRule } => each.rule !== undefined);
 }
 
-function foundAt(table: DialectTable, root: Identifier, ancestors: readonly AnyNode[]): Found {
+type Read = Script & { held: HeldUses };
+
+function foundAt(read: Read, { ancestors, root, table }: Root): Found {
+    const { held } = read;
     const { end, links } = chainOf(ancestors, root);
     const known = isKeyToo(ancestors) ? undefined : knownIn(table, links);
-    const edits = known?.rule(matchAt(ancestors, known.link, end));
+    const kept = held.sources.get(root);
+    const edits = kept?.written ?? known?.rule(matchAt(read, ancestors, { link: known.link, end }));
 
     return {
         dialect: table.dialect,
         edits,
         from: root.start,
+        group: kept?.group,
+        source: kept !== undefined,
         to: end.node.end,
         translatable: edits !== undefined,
     };
 }
 
-/** Every use of another app's API in the script: a root it does not declare, and the chain it starts. */
-function usesIn(program: Program): Found[] {
+/** A read of a kept value, as a use of the app it came from. */
+function foundRead({ dialect, edits, from, group, to }: HeldUses['reads'][number]): Found {
+    return {
+        dialect,
+        edits,
+        from,
+        group,
+        source: false,
+        to,
+        translatable: edits !== undefined,
+    };
+}
+
+/** Every root of another app's API the script does not declare. */
+function rootsIn(program: Program): Root[] {
     const declared = declaredIn(program);
-    const found: Found[] = [];
+    const roots: Root[] = [];
 
     ancestor(program, {
         Identifier: (node, _state, ancestors) => {
             const table = TABLE_OF_ROOT.get(node.name);
 
             if (table !== undefined && !declared.has(node.name)) {
-                found.push(foundAt(table, node, ancestors));
+                roots.push({ ancestors: [...ancestors], root: node, table });
             }
         },
     });
 
-    return found;
+    return roots;
+}
+
+/**
+ * Every use of another app's API: the chain each root starts, what is read off a kept value, and
+ * what signs with CryptoJS or Node.
+ */
+function usesIn(program: Program, source: string, secrets: ReadonlySet<string>): Found[] {
+    const roots = rootsIn(program);
+    const held = heldIn(program, source, roots);
+    const chains = roots.map((root) => foundAt({ held, program, source }, root));
+    const named = [...chains, ...held.reads.map(foundRead)];
+
+    return settled(withCryptoUses(program, source, secrets, named));
 }
 
 function shown({ dialect, from, to, translatable }: ForeignUse): ForeignUse {
     return { dialect, from, to, translatable };
 }
 
+const NO_SECRETS: ReadonlySet<string> = new Set();
+
 /**
- * Where a script names the API of Postman, Insomnia or Bruno, and whether the bulb can write it
- * in `mandor.`. A script that does not parse has none to show: the editor marks what breaks it.
+ * Where a script names the API of Postman, Insomnia or Bruno, or signs with CryptoJS or Node, and
+ * whether the bulb can write it in `mandor.`. A script that does not parse has none to show: the
+ * editor marks what breaks it. `secrets` are the names of the variables marked secret.
  */
-export function foreignUsesOf(source: string): readonly ForeignUse[] {
+export function foreignUsesOf(source: string, secrets = NO_SECRETS): readonly ForeignUse[] {
     const program = programOf(source);
 
-    return program === undefined ? [] : usesIn(program).map(shown);
-}
-
-function rewritten(source: string, edits: readonly ScriptEdit[]): string {
-    const text = new MagicString(source);
-
-    edits.forEach(({ from, text: replacement, to }) => {
-        text.overwrite(from, to, replacement);
-    });
-
-    return text.toString();
+    return program === undefined ? [] : usesIn(program, source, secrets).map(shown);
 }
 
 /**
  * Writes in `mandor.` what the script names of another app, in the whole script or in the uses
  * that touch `range`. Only names the script does not declare are another app's, and only the
  * tables decide what they become: what has no match stays as it was, and stays marked. Nothing
- * else of the script moves, its comments and blanks included.
+ * else of the script moves, its comments and blanks included. A variable of `secrets` that is
+ * signed with is written as `{{name}}`, as `mandor.crypto` fills it.
  */
 export function translateScript(
     source: string,
     range: ScriptRange = { from: 0, to: source.length },
+    secrets = NO_SECRETS,
 ): ScriptTranslation {
     const program = programOf(source);
 
@@ -255,7 +257,7 @@ export function translateScript(
         return { edits: [], parsed: false, text: source, untranslated: [] };
     }
 
-    const touched = usesIn(program).filter((use) => use.from <= range.to && use.to >= range.from);
+    const touched = touching(usesIn(program, source, secrets), range);
     const edits = touched.flatMap((use) => use.edits ?? []);
 
     return {

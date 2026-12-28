@@ -69,6 +69,7 @@ describe('compiled messages', () => {
         expect(NAMESPACES).toEqual([
             'async',
             'auth',
+            'changes',
             'choice',
             'collections',
             'commands',

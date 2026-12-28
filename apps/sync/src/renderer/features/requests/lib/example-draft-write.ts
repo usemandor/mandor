@@ -122,11 +122,11 @@ export async function saveExample(resource: string): Promise<ErrorCode | null> {
         return null;
     }
 
-    const code = await writeExampleParts(item, (disk) => ({
+    const { code, written } = await writeExampleParts(item, (disk) => ({
         examples: replaced(disk.examples, parts.key, draft.example),
     }));
 
-    if (code === null) {
+    if (written) {
         settleDraft(resource, draft);
         // One that was deleted is back on its request.
         shellStore.getState().restoreResource(resource);

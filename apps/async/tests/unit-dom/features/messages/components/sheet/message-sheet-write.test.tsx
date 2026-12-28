@@ -170,6 +170,25 @@ describe('writing on the sheet of a message', () => {
         expect(rail()).toEqual(['View it']);
     });
 
+    it('writes how a binary payload is written, and says when it cannot be read', async () => {
+        vi.useFakeTimers();
+
+        const write = spyOnWrite();
+
+        await draw({ ...MESSAGE, payload: 'zz', payloadType: 'binary' });
+        press('Edit');
+        fireEvent.keyDown(screen.getByRole('button', { name: 'Binary written as' }), {
+            key: 'Enter',
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(0);
+        });
+        fireEvent.click(screen.getByRole('menuitemradio', { name: 'Hex' }));
+        await pause();
+
+        expect(write.mock.calls.at(-1)?.[0].fields).toMatchObject({ binaryEncoding: 'hex' });
+    });
+
     it('writes the schema and the description in their own editors', async () => {
         vi.useFakeTimers();
 

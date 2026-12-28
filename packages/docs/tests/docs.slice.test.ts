@@ -10,12 +10,16 @@ describe('the state of the docs at birth', () => {
             error: null,
             folderDescriptions: {},
             listed: false,
+            nodes: [],
+            folded: {},
+            selected: [],
+            onDisk: [],
+            pending: [],
             reading: [],
             renaming: null,
             justMade: false,
             sought: null,
             texts: {},
-            views: {},
         });
     });
 
@@ -24,7 +28,7 @@ describe('the state of the docs at birth', () => {
         const first = initialDocsSlice();
         const second = initialDocsSlice();
 
-        first.docs.push({ name: 'a.md', title: 'A' });
+        first.docs.push({ name: 'a.md', title: 'A', folder: [] });
         first.texts['x'] = 'text';
 
         expect(second.docs).toEqual([]);

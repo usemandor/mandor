@@ -2,6 +2,7 @@ import { armAck, emissionOf } from './ack-waiting.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
+import { closedBecause } from './closed-because.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
 import { isFatalClosure } from './fatal-closure.js';
@@ -36,9 +37,6 @@ import {
     retryStatePush,
     scheduleRetry,
 } from './reconnect-policy.js';
-
-/** The reasons Mandor itself cuts a live socket for: a drop that names one says so. */
-const LOCAL_CAUSES: ReadonlySet<string> = new Set(['keepalive', 'too-large']);
 
 export type ConnectionManagerOptions = {
     /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
@@ -248,7 +246,7 @@ export class ConnectionManager {
             this.events.onState({
                 ...push,
                 closure,
-                ...(dropped && !LOCAL_CAUSES.has(reason) ? {} : { reason }),
+                ...closedBecause(dropped, reason, connection.lastError),
                 ...gaveUp,
             });
         }

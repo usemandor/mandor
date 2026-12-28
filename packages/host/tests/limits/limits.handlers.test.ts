@@ -19,6 +19,7 @@ const CHOSEN = {
     schemaMb: 64,
     searchFileMb: 10,
     searchResults: 2500,
+    compareMb: 5,
 };
 
 afterEach(() => {
@@ -34,6 +35,7 @@ describe('the limits main holds to', () => {
             schemaMb: 16,
             searchFileMb: 1,
             searchResults: 500,
+            compareMb: 2,
         });
     });
 

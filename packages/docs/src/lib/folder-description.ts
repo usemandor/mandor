@@ -1,5 +1,5 @@
 import { parseResourceUri } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
+import { bridge, onceOnDisk } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
 import { takeReadTurn } from './take-read-turn.js';
@@ -51,9 +51,12 @@ export async function folderReadSettled(workspaceId: string, path: string): Prom
 
 async function readDescription(key: string, workspaceId: string, path: string): Promise<void> {
     const latest = takeReadTurn(key);
-    const result = await bridge.collections.chain({ workspaceId, parentPath: path });
+    // A folder still on its way is read once it is there, and where it ended up.
+    const result = await onceOnDisk(workspaceId, path, (now) =>
+        bridge.collections.chain({ workspaceId, parentPath: now }),
+    );
 
-    if (result.ok && latest()) {
+    if (result?.ok && latest()) {
         keepFolderDescription(key, result.value[0]?.settings.description ?? '');
     }
 }

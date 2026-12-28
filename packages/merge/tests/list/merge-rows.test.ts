@@ -61,6 +61,7 @@ describe('merging the rows of a list that repeats its keys', () => {
                 base: { value: SECOND },
                 ours: { value: header('Accept', 'mine') },
                 theirs: { value: header('Accept', 'theirs') },
+                pair: [header('Accept', 'mine'), header('Accept', 'theirs')],
             },
         ]);
     });
@@ -179,5 +180,22 @@ describe('the order of the rows only one side moved', () => {
             value: { headers: [other, header('X-Id', '9')] },
             conflicts: [],
         });
+    });
+});
+
+describe('rows that repeat a key', () => {
+    it('pairs each one with its equal before counting them', () => {
+        const result = merged(BASE, [SECOND, ID], [FIRST, header('Accept', 'c'), ID]);
+
+        expect(result).toEqual({ value: { headers: [header('Accept', 'c'), ID] }, conflicts: [] });
+    });
+
+    it('pairs what both sides added by value, whatever the order', () => {
+        const one = header('Accept', 'x');
+        const other = header('Accept', 'y');
+        const result = merged([ID], [ID, one, other], [ID, other, one]);
+
+        expect(result.conflicts).toEqual([]);
+        expect(result.value).toEqual({ headers: [ID, one, other] });
     });
 });

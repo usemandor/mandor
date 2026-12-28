@@ -1,6 +1,6 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { Variable } from '@mandor/schema';
-import { bridge, createPendingWrites } from '@mandor/shell';
+import { bridge, createPendingWrites, onceOnDisk } from '@mandor/shell';
 
 import { chainKey, reloadFolderChains } from './folder-chains.js';
 import { forgetTyped, showTyped } from './typed-chain-edits.js';
@@ -43,11 +43,15 @@ export function flushFolderVariablesWrite(workspaceId: string, path: string): Pr
 async function writeNow(key: string, write: VariablesWrite): Promise<void> {
     const { workspaceId, path, typed, onRefused } = write;
     const list = fileList(typed);
-    const result = await bridge.collections.writeSettings({
-        workspaceId,
-        path,
-        patch: { variables: list.variables },
-    });
+    const patch = { variables: list.variables };
+    const result = await onceOnDisk(workspaceId, path, (now) =>
+        bridge.collections.writeSettings({ workspaceId, path: now, patch }),
+    );
+
+    // The folder never got there: what was typed stays, and whoever lost it already said so.
+    if (result === null) {
+        return;
+    }
 
     if (result.ok) {
         list.landed();

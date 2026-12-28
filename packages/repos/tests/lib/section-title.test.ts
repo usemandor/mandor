@@ -11,11 +11,7 @@ describe('what a part of an entity is called (section-title)', () => {
         expect(sectionTitle(messages, 'body')).toBe('Body');
     });
 
-    it('calls the whole file the file', () => {
-        expect(sectionTitle(messages, '')).toBe('Archivo');
-    });
-
-    it('shows the key itself for a part nobody named', () => {
-        expect(sectionTitle(messages, 'brandNew')).toBe('brandNew');
+    it('never shows a key nobody named', () => {
+        expect(sectionTitle(messages, 'brandNew')).toBe('Otros cambios');
     });
 });

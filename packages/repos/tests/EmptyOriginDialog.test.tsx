@@ -1,5 +1,7 @@
 import { MessagesProvider } from '@mandor/i18n';
+import { success } from '@mandor/ipc';
 import { createOrigin } from '@mandor/schema';
+import { bridge } from '@mandor/shell';
 import { TooltipProvider } from '@mandor/ui';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -19,6 +21,7 @@ function Wrapper({ children }: { children: ReactNode }) {
 
 afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
 });
 
 describe('the empty origin dialog', () => {
@@ -30,9 +33,13 @@ describe('the empty origin dialog', () => {
         expect(screen.queryByRole('alertdialog')).toBeNull();
     });
 
-    /** Emptying cannot be undone: the name typed by hand is the only key. */
-    it('unlocks only when the name is typed by hand', async () => {
+    /** Emptying is taken back from the history, so it says what goes and asks for a click. */
+    it('says how many workspaces go and asks for a click', async () => {
         const onConfirm = vi.fn();
+
+        vi.spyOn(bridge.changes, 'pending').mockResolvedValue(
+            success({ pending: 0, workspaces: 3 }),
+        );
 
         render(<EmptyOriginDialog onCancel={vi.fn()} onConfirm={onConfirm} origin={TEAM} />, {
             wrapper: Wrapper,
@@ -41,12 +48,11 @@ describe('the empty origin dialog', () => {
         const dialog = await screen.findByRole('alertdialog', { name: 'Empty Team?' });
         const confirm = within(dialog).getByRole('button', { name: 'Empty Team' });
 
-        expect(confirm).toBeDisabled();
+        expect(dialog).toHaveTextContent(
+            'Its 3 workspaces and global variables are removed, also for everyone who shares it.',
+        );
+        expect(within(dialog).queryByRole('textbox')).toBeNull();
 
-        const box = within(dialog).getByRole('textbox', { name: 'Team' });
-
-        box.textContent = 'Team';
-        fireEvent.input(box);
         fireEvent.click(confirm);
 
         expect(onConfirm).toHaveBeenCalledWith(TEAM);

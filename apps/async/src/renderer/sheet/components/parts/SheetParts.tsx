@@ -34,7 +34,7 @@ export function SheetParts({
             data-rows={rows}
             data-writing={writing}
         >
-            <Tabs onValueChange={onValueChange} value={value}>
+            <Tabs name="sheet" onValueChange={onValueChange} value={value}>
                 {children}
             </Tabs>
         </section>

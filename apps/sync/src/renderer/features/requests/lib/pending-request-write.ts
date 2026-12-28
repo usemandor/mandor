@@ -1,7 +1,6 @@
-import { itemNameOf, itemPartsOf } from '@mandor/collections';
+import { itemNameOf, itemPartsOf, writeItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { sendableItemBody, type SendableItem } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 import type { PendingRequest } from '../requests.slice.js';
@@ -77,7 +76,7 @@ export async function saveRequest(resource: string): Promise<ErrorCode | null> {
         return null;
     }
 
-    const result = await bridge.collections.writeItem({
+    const result = await writeItemFile({
         fields: {
             kind: pending.request.kind,
             name: itemNameOf(resource, pending.request.name),
@@ -87,11 +86,11 @@ export async function saveRequest(resource: string): Promise<ErrorCode | null> {
         workspaceId: parts.workspaceId,
     });
 
-    if (result.ok) {
+    if (result?.ok === true) {
         return null;
     }
 
     keepUnwritten(resource, pending);
 
-    return result.error.code;
+    return result?.error.code ?? null;
 }

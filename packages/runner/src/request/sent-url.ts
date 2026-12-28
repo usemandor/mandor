@@ -21,12 +21,8 @@ export function sentUrlOf({ url, path, query }: SentUrlParts): Result<string> {
 
     const filled = fillPathParams(url, path, { encode: query.encode });
 
-    if (!filled.ok) {
-        return failure('request-path-param', `the path parameter "${filled.name}" has no value`);
-    }
-
     try {
-        return success(urlWithQuery(withDefaultScheme(filled.url, 'http'), query));
+        return success(urlWithQuery(withDefaultScheme(filled, 'http'), query));
     } catch {
         return failure('request-url', 'the url is not an absolute url');
     }

@@ -31,11 +31,12 @@ function nameAt(path: string): string {
 
 /** The places of the ids, which move together only when one parent holds them all. */
 async function placesOf(context: McpContext, ids: readonly string[]): Promise<NodePlace[]> {
-    if (new Set(ids).size !== ids.length) {
+    const places = await Promise.all(ids.map((id) => findNode(context, id)));
+
+    if (new Set(places.map(({ id }) => id)).size !== places.length) {
         throw new Error('An id is written twice: each one moves once.');
     }
 
-    const places = await Promise.all(ids.map((id) => findNode(context, id)));
     const holders = new Set(
         places.map(({ found, path }) => `${found.workspace.id}/${collectionPlace(path).parent}`),
     );

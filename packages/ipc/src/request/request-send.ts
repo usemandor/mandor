@@ -1,11 +1,13 @@
 import {
     collectionPathSchema,
+    type HttpResponse,
     httpResponseSchema,
     sendableItemSchema,
     slugSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
 
+import type { Err, Ok } from '../result/result.js';
 import { resultSchema } from '../result/result-schema.js';
 
 /**
@@ -30,6 +32,17 @@ export const requestSendRequestSchema = z
     })
     .strict();
 
-export const requestSendResultSchema = resultSchema(httpResponseSchema);
+const [answered, refused] = resultSchema(httpResponseSchema).options;
+
+export const requestSendResultSchema = z.discriminatedUnion('ok', [
+    answered,
+    refused.extend({ response: httpResponseSchema.optional() }),
+]);
+
+/**
+ * How a send ends. One that failed once the head of the response had arrived still brings what
+ * there is of it, marked `incomplete`, beside the error.
+ */
+export type SendResult = Ok<HttpResponse> | (Err & { response?: HttpResponse | undefined });
 
 export type RequestSendRequest = z.infer<typeof requestSendRequestSchema>;

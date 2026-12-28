@@ -22,6 +22,7 @@ describe('the body a curl command describes', () => {
             headers: [],
             query: [],
             notices: [],
+            files: [],
         });
     });
 
@@ -106,15 +107,17 @@ describe('the body a curl command describes', () => {
                 { key: 'b', value: 'x%20y', enabled: true },
             ],
             notices: [],
+            files: [],
         });
     });
 
-    it('turns a single file of the repo into a binary body and asks to copy it', () => {
-        expect(curlBody({ parts: [data('@payload.bin')], get: false, headers: [] })).toEqual({
-            body: { type: 'binary', file: 'payload.bin' },
+    it('turns a single file into a binary body with no file, and names it', () => {
+        expect(curlBody({ parts: [data('@/x/payload.bin')], get: false, headers: [] })).toEqual({
+            body: { type: 'binary', file: '' },
             headers: [header('Content-Type', 'application/x-www-form-urlencoded')],
             query: [],
             notices: [{ code: 'dataFileCopy', subject: 'payload.bin' }],
+            files: [{ field: null, path: '/x/payload.bin', as: 'text' }],
         });
     });
 
@@ -132,7 +135,6 @@ describe('the body a curl command describes', () => {
 
     it.each([
         ['standard input', [data('@-')], false],
-        ['a path outside the repo', [data('@/etc/hosts')], false],
         ['a file next to other parts', [data('@a.txt'), data('b=1')], false],
         ['a file with -G', [data('@a.txt')], true],
     ])('leaves out the file of %s', (_name, parts, get) => {

@@ -103,6 +103,16 @@ describe('the nodes of an export outline', () => {
         expect(nodes.map((each) => each.mark)).toEqual(['GET', undefined]);
     });
 
+    it('carry which way main said a message goes', () => {
+        const nodes = exportChoiceNodes(
+            [{ ...node('message', 'a'), direction: 'incoming' }, node('message', 'b')],
+            NO_WORDS,
+            lossWords,
+        );
+
+        expect(nodes.map((each) => each.direction)).toEqual(['incoming', undefined]);
+    });
+
     it('carry the reason of the format, so a barred node has nothing to pick', () => {
         const nodes = exportChoiceNodes(
             [{ ...node('request', 'a'), reason: 'messagesNotHttp' }, node('message', 'b')],

@@ -3,6 +3,7 @@ import { redactAnswer } from '@mandor/runner';
 import type { ExecuteContext } from '../agent-run.js';
 import { connectionTarget, type Target } from './connection-target.js';
 import { type PlannedSend, plannedSends } from './planned-sends.js';
+import { receivedContracts } from './received-contracts.js';
 import { type Cut, type Opening, openSocket } from './socket-opening.js';
 import { type SentView, sendPlanned, type Through } from './socket-sends.js';
 import { answered, conditionMet, type Full } from './stop-rule.js';
@@ -189,7 +190,9 @@ export async function testConnection(
     const state = testSession(target, input, { startedAt, signal, cancelled, allowed });
 
     try {
-        const report = reportOf(state, await session(state, planned));
+        const opening = await session(state, planned);
+        const received = await receivedContracts(target, state.socket.arrived);
+        const report = reportOf(state, opening, received);
 
         return redactAnswer({ ...report, durationMs: Date.now() - startedAt });
     } finally {

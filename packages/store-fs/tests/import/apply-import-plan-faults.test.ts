@@ -1,3 +1,4 @@
+import { rmSync, writeFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,7 +25,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('an entry the disk does not take', () => {
@@ -62,5 +63,29 @@ describe('an entry the disk does not take', () => {
 
         expect(answer?.ok).toBe(false);
         expect(answer?.code).toMatch(/^E[A-Z]+$/u);
+    });
+
+    it('answers for the notes when their order cannot be written, and does not throw', async () => {
+        const docs = join(root, 'workspaces', 'shop', 'docs');
+        const note = (route: string) =>
+            of({ place: 'doc', route, name: route, fields: { text: '# A' } }, 'x');
+        let left = 2;
+
+        // The folder of docs turns into a file once both are written and before they are ordered.
+        const answers = await applyImportPlan(root, 'shop', adding(note('a.md'), note('b.md')), {
+            wrote: () => {
+                left -= 1;
+
+                if (left === 0) {
+                    rmSync(docs, { recursive: true, maxRetries: 10, force: true });
+                    writeFileSync(docs, '');
+                }
+            },
+        });
+
+        expect(answers).toMatchObject([
+            { route: 'a.md', ok: false, code: 'ENOTDIR' },
+            { route: 'b.md', ok: false, code: 'ENOTDIR' },
+        ]);
     });
 });

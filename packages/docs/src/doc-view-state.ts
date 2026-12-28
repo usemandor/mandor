@@ -2,20 +2,9 @@
 export type DocMode = 'read' | 'write';
 
 /**
- * How one tab is showing its doc. It belongs to the tab and not to the file: the same doc open
- * twice is read in one group while it is written in the other, and neither view moves the other.
- *
- * `mode` is missing until somebody picks a side, and that is not the same as picking the page:
- * a doc with nothing in it opens on the editor, so the answer is read off the file the first
- * time it is drawn and stops being read the moment the reader disagrees.
+ * What a surface is showing: the side, and the page beside the markdown when it is written. The
+ * same doc open twice is read in one group while it is written in the other.
  */
-export type DocViewState = {
-    mode: DocMode | null;
-    /** Whether the writing side shows the page beside it. Off until the reader asks for it. */
-    preview: boolean;
-};
-
-/** What a surface is showing: the side, and the page beside the markdown when it is written. */
 export type DocSurfaceView = { mode: DocMode; preview: boolean };
 
 /** The doc a surface shows: its text, whoever writes it, and the keys it is remembered by. */

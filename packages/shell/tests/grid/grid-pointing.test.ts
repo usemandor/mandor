@@ -20,21 +20,15 @@ function split(left: string | null, right: string | null): GridNode {
     };
 }
 
-function titleOf(each: Tab): string {
-    return `title of ${each.id}`;
-}
-
 describe('telling the build of a grid from the pointing into it', () => {
     it('builds the same grid whichever tab of a group is in front', () => {
-        expect(gridStructureOf(split('one', 'three'), titleOf)).toBe(
-            gridStructureOf(split('two', null), titleOf),
-        );
+        expect(gridStructureOf(split('one', 'three'))).toBe(gridStructureOf(split('two', null)));
     });
 
-    it('builds again when a title changes, since the strip draws it', () => {
-        expect(gridStructureOf(split('one', 'three'), titleOf)).not.toBe(
-            gridStructureOf(split('one', 'three'), (each) => each.id),
-        );
+    it('builds again when the tabs of a group change', () => {
+        const alone: GridNode = { kind: 'leaf', id: 'root', tabs: [tab('one')], activeTab: 'one' };
+
+        expect(gridStructureOf(split('one', 'three'))).not.toBe(gridStructureOf(alone));
     });
 
     it('changes the pointing with the tab in front and with the group in front', () => {

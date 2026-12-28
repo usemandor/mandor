@@ -85,6 +85,11 @@ description: Mandor serves your workspaces to an AI agent over MCP: it reads and
 
 <ul>
     <li>
+        A collection, folder or request is named by the id <code>list_items</code> gives, or by the
+        same address by names <a href="{{docs}}cli/run.html"><code>mandor run</code></a> takes, such
+        as <code>Payments/Orders/List</code>. An address two share is refused, with the id of each.
+    </li>
+    <li>
         It reads before it writes: every change carries the hash of what it read, and nothing you
         edited since is overwritten.
     </li>

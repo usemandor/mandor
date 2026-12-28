@@ -2,13 +2,25 @@ import { literalQueryText, scanTemplate, type TemplateSegment } from '@mandor/sc
 
 import type { DataPart } from './curl-body-part.js';
 
+type TextPiece = { kind: 'text'; text: string; json: boolean; query?: string };
+
 /**
- * A piece of the body: text to send, or the path of a file curl would read. `query` is the text
- * as query rows read it, when that is not the text itself: `-G` moves it there.
+ * A file curl would read. `whole` when it sends its bytes as they are; `textOf` is what its
+ * content sends once it is read.
  */
-export type DataPiece =
-    | { kind: 'text'; text: string; json: boolean; query?: string }
-    | { kind: 'file'; path: string; json: boolean };
+export type FilePiece = {
+    kind: 'file';
+    path: string;
+    json: boolean;
+    whole: boolean;
+    textOf: (content: string) => TextPiece;
+};
+
+/**
+ * A piece of the body: text to send, or a file. `query` is the text as query rows read it, when
+ * that is not the text itself: `-G` moves it there.
+ */
+export type DataPiece = TextPiece | FilePiece;
 
 /** A literal stretch, encoded; a placeholder as it was written, or it would stop being one. */
 function encodedSegment(segment: TemplateSegment): string {
@@ -34,7 +46,7 @@ function rowText(name: string, content: string): string {
     return name === '' ? value.replaceAll('=', '%3D') : value;
 }
 
-function encodedPiece(name: string, content: string): DataPiece {
+function encodedPiece(name: string, content: string): TextPiece {
     return {
         kind: 'text',
         text: named(name, encodeTemplate(content)),
@@ -56,26 +68,38 @@ function urlencodePiece(value: string): DataPiece {
     }
 
     if (at >= 0) {
-        return { kind: 'file', path: value.slice(at + 1), json: false };
+        const textOf = (content: string): TextPiece => encodedPiece(value.slice(0, at), content);
+
+        return { kind: 'file', path: value.slice(at + 1), json: false, whole: false, textOf };
     }
 
     return encodedPiece('', value);
 }
 
+/** How an option reads the file it names, and what it says of the text. */
+type FileReading = { json: boolean; whole: boolean };
+
 /** A value that names a file after `@`, or else the text to send. */
-function fileOrText(value: string, json: boolean): DataPiece {
-    if (value.startsWith('@')) {
-        return { kind: 'file', path: value.slice(1), json };
+function fileOrText(value: string, { json, whole }: FileReading): DataPiece {
+    if (!value.startsWith('@')) {
+        return { kind: 'text', text: value, json };
     }
 
-    return { kind: 'text', text: value, json };
+    // `-d` drops the line breaks of the file it reads, as curl does.
+    const textOf = (content: string): TextPiece => ({
+        kind: 'text',
+        text: whole ? content : content.replace(/[\r\n]/g, ''),
+        json,
+    });
+
+    return { kind: 'file', path: value.slice(1), json, whole, textOf };
 }
 
 /** How each data option reads its value. `--data-raw` has no `@`; `--json` sends JSON. */
 const PIECE_OF_KIND: Readonly<Record<DataPart['kind'], (value: string) => DataPiece>> = {
-    data: (value) => fileOrText(value, false),
-    binary: (value) => fileOrText(value, false),
-    json: (value) => fileOrText(value, true),
+    data: (value) => fileOrText(value, { json: false, whole: false }),
+    binary: (value) => fileOrText(value, { json: false, whole: true }),
+    json: (value) => fileOrText(value, { json: true, whole: true }),
     raw: (value) => ({ kind: 'text', text: value, json: false }),
     urlencode: urlencodePiece,
 };

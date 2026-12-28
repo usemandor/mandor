@@ -23,10 +23,29 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('writing one item', () => {
+    it('takes the old path of a binary body out of the file that had it', async () => {
+        await mountCollection(root, WORKSPACE, {
+            'pedidos/subir.yaml':
+                'kind: request\nname: Subir\nmethod: POST\nbody:\n  type: binary\n  file: old.txt\n',
+        });
+
+        await writeItem(root, WORKSPACE, 'pedidos/subir', {
+            kind: 'request',
+            name: 'Subir',
+            tags: [],
+            body: { method: 'POST', body: { type: 'binary', local: { id: 'b1' } } },
+        });
+
+        const text = await readFile(itemFile(root, WORKSPACE, 'pedidos/subir'), 'utf8');
+
+        expect(text).toContain('id: b1');
+        expect(text).not.toContain('file:');
+    });
+
     it('creates the file, folders included, when the item is new', async () => {
         await writeItem(root, WORKSPACE, 'pedidos/ayer/viejo', {
             kind: 'message',

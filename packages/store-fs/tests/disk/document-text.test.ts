@@ -141,7 +141,19 @@ describe('writing one field', () => {
 
 /** Block style, which a text of several lines is written in, gives its own spaces to the indent. */
 describe('a text with nothing visible in it', () => {
-    const BLANKS = [' \n', '  ', '\n', ' \n\n', '\n ', '\t', '  \n  ', '\t\n\t'];
+    const BLANKS = [
+        ' \n',
+        '  ',
+        '\n',
+        ' \n\n',
+        '\n ',
+        '\t',
+        '  \n  ',
+        '\t\n\t',
+        ' \n \n'.repeat(30),
+        // Words that end in a line of spaces cannot go in a block either.
+        `${'word \n\n \n'.repeat(8)}  `,
+    ];
     const readBack = (text: string): unknown => parseDocument(text).toJS();
 
     it.each(BLANKS)('comes back as written under a new key: %j', (blank) => {

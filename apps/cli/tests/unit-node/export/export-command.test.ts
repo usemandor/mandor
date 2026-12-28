@@ -23,13 +23,23 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await fixture.stop();
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function run(...argv: string[]): Promise<TestIo & { code: number }> {
     const ran = testIo(['export', ...argv], { appData: fixture.appData });
 
     return { ...ran, code: await runMandor(ran.io) };
+}
+
+/** The seed writes a script and an `Authorization` header by hand, which OpenAPI does not take. */
+const SEED_LEFT =
+    /^Written without its scripts: Orders\/[^\n]+\nWritten without some of its headers: Orders\/[^\n]*List\. [^\n]+\n/u;
+
+function besidesTheSeed(err: TestIo['err']): string {
+    expect(err.text()).toMatch(SEED_LEFT);
+
+    return err.text().replace(SEED_LEFT, '');
 }
 
 describe('mandor export', () => {
@@ -39,7 +49,7 @@ describe('mandor export', () => {
         expect(code).toBe(EXIT_CODE.passed);
         expect(out.text()).toMatch(/^openapi: /u);
         expect(out.text()).toContain('/orders/list');
-        expect(err.text()).toBe('');
+        expect(besidesTheSeed(err)).toBe('');
     });
 
     it('tells on stderr what left as text or stayed written, and what would do', async () => {
@@ -115,7 +125,7 @@ describe('mandor export', () => {
 
         expect(code).toBe(EXIT_CODE.passed);
         expect(out.text()).toBe('');
-        expect(err.text()).toBe(`Wrote ${file}\n`);
+        expect(besidesTheSeed(err)).toBe(`Wrote ${file}\n`);
         expect(await readFile(file, 'utf8')).toContain('/orders/list');
     });
 
@@ -198,7 +208,7 @@ describe('mandor export', () => {
 
         expect(code).toBe(EXIT_CODE.passed);
         expect(out.text()).toBe('');
-        expect(err.text()).toBe('');
+        expect(besidesTheSeed(err)).toBe('');
     });
 
     it('with --check fails, naming the file, after a request was edited, and writes nothing', async () => {
@@ -216,7 +226,7 @@ describe('mandor export', () => {
         const { code, err } = await run(...ask, '--check');
 
         expect(code).toBe(EXIT_CODE.failed);
-        expect(err.text()).toBe(`${file} is not what the workspace exports now\n`);
+        expect(besidesTheSeed(err)).toBe(`${file} is not what the workspace exports now\n`);
         expect(await readFile(file, 'utf8')).toBe(before);
     });
 

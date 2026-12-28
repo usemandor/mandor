@@ -9,6 +9,11 @@ import { ArrowOutboundIcon } from './arrow-outbound.js';
 import { BellIcon } from './bell.js';
 import { BinaryIcon } from './binary.js';
 import { BracesIcon } from './braces.js';
+import { ChangeAddedIcon } from './change-added.js';
+import { ChangeDeletedIcon } from './change-deleted.js';
+import { ChangeModifiedIcon } from './change-modified.js';
+import { ChangeMovedIcon } from './change-moved.js';
+import { ChangePointIcon } from './change-point.js';
 import { CheckIcon } from './check.js';
 import { CheckAllIcon } from './check-all.js';
 import { ChevronDownIcon } from './chevron-down.js';
@@ -58,6 +63,7 @@ import { GlobeIcon } from './globe.js';
 import { GraphqlIcon } from './graphql.js';
 import { GripVerticalIcon } from './grip-vertical.js';
 import { HeadersIcon } from './headers.js';
+import { HexIcon } from './hex.js';
 import { HistoryIcon } from './history.js';
 import { HttpIcon } from './http.js';
 import { ImportIcon } from './import.js';
@@ -131,6 +137,11 @@ export const ICONS = {
     bell: BellIcon,
     binary: BinaryIcon,
     braces: BracesIcon,
+    'change-added': ChangeAddedIcon,
+    'change-deleted': ChangeDeletedIcon,
+    'change-modified': ChangeModifiedIcon,
+    'change-moved': ChangeMovedIcon,
+    'change-point': ChangePointIcon,
     check: CheckIcon,
     'check-all': CheckAllIcon,
     'chevron-down': ChevronDownIcon,
@@ -180,6 +191,7 @@ export const ICONS = {
     graphql: GraphqlIcon,
     'grip-vertical': GripVerticalIcon,
     headers: HeadersIcon,
+    hex: HexIcon,
     history: HistoryIcon,
     http: HttpIcon,
     import: ImportIcon,

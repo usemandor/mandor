@@ -162,6 +162,11 @@ Read what one takes: mandor tool &lt;name&gt; --help
   import_document           Import a document
   list_origins              List origins
   add_origin                Add an origin
+  list_changes              List changes
+  get_change                Get one change
+  restore_change            Restore a change
+  empty_origin              Empty an origin
+  remove_origin             Remove an origin
   get_folder                Read a collection or folder
   update_folder             Update a collection or folder
   create_workspace          Create a workspace
@@ -262,8 +267,11 @@ Input, a JSON object:
 <p>
     <code>--batch</code> runs many calls in one start, which is far faster than one command each.
     Each line of the file is <code>{"tool": "&lt;name&gt;", "input": {…}}</code>. The lines run in
-    order, each is answered by one line, and a line that fails leaves the others to run. Each write
-    is its own commit, as it is alone.
+    order, each is answered by one line, and a line that fails leaves the others to run. What the
+    lines write is saved in the history of each origin once, when the batch ends, also when Ctrl+C
+    or <code>--stop-on-error</code> cuts it: a write answers
+    <code>"commitPending": true</code> instead of saving alone. A batch whose process dies saves
+    nothing at that moment and loses nothing: the next command, or the app when it opens, saves it.
 </p>
 
 <figure class="example">

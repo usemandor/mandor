@@ -50,6 +50,15 @@ describe('the requests a run is pointed at', () => {
         });
     });
 
+    it('are every request of the workspace when the workspace is the target', () => {
+        const whole = runTargets(TREE, '');
+        const collections = TREE.flatMap(({ path }) => runTargets(TREE, path).targets);
+
+        expect(whole.found).toBe(true);
+        expect(whole.targets).toEqual(collections);
+        expect(runTargets([], '')).toEqual({ found: true, targets: [] });
+    });
+
     it('are the target itself when it is a request', () => {
         expect(runTargets(TREE, 'orders/admin/purge').targets.map(({ id }) => id)).toEqual([
             'orders/admin/purge',

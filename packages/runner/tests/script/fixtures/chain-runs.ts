@@ -25,7 +25,12 @@ function advance(snapshot: ChainSnapshot, effects: readonly ScriptEffect[]): Cha
 
 export function runOf(
     entries: ChainEntry[],
-    extra: { signal?: AbortSignal; send?: ScriptSender; secretNames?: string[] } = {},
+    extra: {
+        signal?: AbortSignal;
+        send?: ScriptSender;
+        secretNames?: string[];
+        signing?: ChainRun['signing'];
+    } = {},
 ): ChainRun {
     return {
         entries,
@@ -35,6 +40,7 @@ export function runOf(
         place: PLACE,
         secretNames: extra.secretNames ?? [],
         send: extra.send,
+        signing: extra.signing,
     };
 }
 

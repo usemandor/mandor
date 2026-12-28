@@ -4,6 +4,7 @@ import type { QuickJSContext, QuickJSHandle, QuickJSRuntime } from 'quickjs-emsc
 import type { EngineFault, SendLink } from '../contract/worker-message.js';
 import { SCRIPT_LIMITS } from '../limits/script-limits.js';
 
+import { addDynamicValues } from './dynamic-bridge.js';
 import { DESCRIBE_THROWN } from './guest/frame-guest.js';
 import { newGuestClock, type GuestClock } from './guest-clock.js';
 import { parseThrown, SCRIPT_FILE, UNREADABLE, type LineWindow } from './parse-thrown.js';
@@ -24,6 +25,8 @@ export type RunOptions = {
     link?: SendLink | undefined;
     /** The memory the script may use; that of the factory when absent. */
     memoryBytes?: number | undefined;
+    /** What else the guest finds in its global before the script, when the script names it. */
+    hosts?: readonly ((context: QuickJSContext) => void)[];
 };
 
 export type Session = {
@@ -250,6 +253,10 @@ export function newSession(wasm: WasmModule, runMs: number, options: RunOptions)
     const bridge = options.link === undefined ? undefined : newSendBridge(context, options.link);
 
     addSchemaCheck(context);
+    addDynamicValues(context);
+    options.hosts?.forEach((add) => {
+        add(context);
+    });
 
     return {
         runtime,
@@ -269,13 +276,4 @@ export function closeSession(session: Session): void {
     session.describe.dispose();
     session.context.dispose();
     session.runtime.dispose();
-}
-
-/** What a thrown cause that is none of the script's comes to: a trap of the instance. */
-export function trapped(cause: unknown): RunResult {
-    return {
-        ok: false,
-        error: { message: String(cause), errorName: 'EngineTrap' },
-        fault: 'trap',
-    };
 }

@@ -9,8 +9,10 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { isDocId } from './doc-node-id.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
+import { movedDocs } from './move-docs.js';
 import { movedMany } from './move-many.js';
 import {
     assertPlace,
@@ -30,12 +32,12 @@ const MOVE_INPUT = toolArguments({
     id: z
         .union([z.string(), z.array(z.string()).min(1)])
         .describe(
-            'The collection, folder or item to move, by the id list_items gives; or several ids of one parent, in the order they end in.',
+            'The collection, folder or item to move, by the id list_items gives, or the doc or folder of docs, by the id list_docs gives; or several ids of one parent, in the order they end in.',
         ),
     parent: z
         .string()
         .describe(
-            'Where it goes: the id of a collection or folder, or the id of the workspace for the top level, where collections live.',
+            'Where it goes: the id of a collection or folder, or the id of the workspace for the top level, where collections live. A doc or a folder of docs goes to a folder of docs, <workspace id>/_docs being the top.',
         ),
     position: z
         .number()
@@ -99,6 +101,24 @@ async function moved(context: McpContext, { id, parent, position }: MoveOne): Pr
     });
 }
 
+/** One id is answered as itself, the way the collections answer a single move. */
+async function answeredDocs(context: McpContext, { id, ...input }: Move): Promise<object> {
+    const { moved: all, ...rest } = await movedDocs(context, { ...input, ids: [id].flat() });
+
+    return typeof id === 'string' ? { ...rest, ...all[0] } : { ...rest, moved: all };
+}
+
+/** Docs and their folders are told by their ids; everything else is of the collections. */
+function answered(context: McpContext, { id, ...input }: Move): Promise<object> {
+    if ([id].flat().some(isDocId)) {
+        return answeredDocs(context, { id, ...input });
+    }
+
+    return typeof id === 'string'
+        ? moved(context, { ...input, id })
+        : movedMany(context, { ...input, id });
+}
+
 /** The tool that moves a node to another place of its tree, or reorders it where it is. */
 export function registerMoveTools(server: McpServer, context: McpContext): void {
     server.registerTool(
@@ -106,15 +126,10 @@ export function registerMoveTools(server: McpServer, context: McpContext): void 
         {
             title: 'Move or reorder',
             description:
-                'Moves a collection, folder or item to another collection or folder, or changes its position among its siblings. Its id changes with its path: the new one is answered. Several ids of one parent move in one call and end in the order written, answered as `moved`.',
+                'Moves a collection, folder or item to another collection or folder, or changes its position among its siblings; docs and folders of docs move the same way among folders of docs. Its id changes with its path: the new one is answered. Several ids of one parent move in one call and end in the order written, answered as `moved`: every id of one folder with position 0 sets its whole order.',
             inputSchema: MOVE_INPUT,
             annotations: TOOL_HINTS.write,
         },
-        async ({ id, ...input }) =>
-            jsonResult(
-                await (typeof id === 'string'
-                    ? moved(context, { ...input, id })
-                    : movedMany(context, { ...input, id })),
-            ),
+        async (input) => jsonResult(await answered(context, input)),
     );
 }

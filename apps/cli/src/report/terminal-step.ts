@@ -4,6 +4,8 @@ import type { ChainLog } from '@mandor/schema';
 import type { Output, Tone } from '../cli/cli-io.js';
 import { consoleText } from './console-text.js';
 import { contractLines, failedByContract } from './contract-lines.js';
+import { redirectLines, timeText } from './exchange-lines.js';
+import { shownLogs } from './shown-logs.js';
 import { statusText } from './status-text.js';
 
 /** How the names from the collection down to a request are joined where a person reads them. */
@@ -52,6 +54,10 @@ const FAILURE_REASONS: Record<StepFailure, (step: CollectionRunStep) => string |
     'graphql-errors': () => 'GraphQL errors, no test checked it',
     'graphql-unread': () => 'GraphQL answer too large to check for errors, no test checked it',
     contract: () => 'The answer differs from what the request documents',
+    'contract-sent-body': () => 'The server accepted a body the schema of the request refuses',
+    'contract-undocumented': (step) =>
+        `The request documents no answer of status ${String(step.status)}`,
+    'contract-unchecked': () => 'The answer was not judged against its schema',
 };
 
 /** The reason a request failed with no test and no error to say it; null when those say it. */
@@ -78,6 +84,38 @@ function withheldLines(step: CollectionRunStep, output: Output): string[] {
     return [`${DETAIL}${output.paint('yellow', `secrets withheld: ${names}`)}\n`];
 }
 
+/** The variables a request went written with because nothing defines them. */
+function undefinedLines(step: CollectionRunStep, output: Output): string[] {
+    const { undefinedVariables } = step;
+
+    if (undefinedVariables === undefined) {
+        return [];
+    }
+
+    const told = redactedText(`undefined variables: ${undefinedVariables.join(', ')}`);
+
+    return [`${DETAIL}${output.paint('yellow', told)}\n`];
+}
+
+function hopLines(step: CollectionRunStep, output: Output): string[] {
+    return redirectLines(step).map(
+        (line) => `${DETAIL}${output.paint('dim', redactedText(line))}\n`,
+    );
+}
+
+/** Where the redirect of a request led, when it was not followed for not being HTTP. */
+function notFollowedLines(step: CollectionRunStep, output: Output): string[] {
+    const { redirectNotFollowed } = step;
+
+    if (redirectNotFollowed === undefined) {
+        return [];
+    }
+
+    const told = redactedText(`redirect not followed: ${redirectNotFollowed}`);
+
+    return [`${DETAIL}${output.paint('yellow', told)}\n`];
+}
+
 /** A request by its mark, its method and its names: how every line that tells of it starts. */
 function headOf(step: CollectionRunStep, output: Output): string {
     const method = output.paint('bold', methodText(step.method));
@@ -89,15 +127,24 @@ function headOf(step: CollectionRunStep, output: Output): string {
     return `${stepMark(step, output)} ${method} ${redactedText(step.trail.join(TRAIL))}${operation}`;
 }
 
+/** A text of a script with its breaks kept in the column its first line starts at. */
+function hung(text: string, column: number): string {
+    return redactedText(text).replaceAll('\n', `\n${' '.repeat(column)}`);
+}
+
+/** Where the name of a case starts, past its mark, and where its message does. */
+const TEST_COLUMN = DETAIL.length + 2;
+
 function testLines(tests: CollectionRunStep['tests'], output: Output): string[] {
     return tests.map((test) => {
-        const head = `${DETAIL}${markOf(test.passed, output)} ${redactedText(test.name)}\n`;
+        const name = hung(test.name, TEST_COLUMN);
+        const head = `${DETAIL}${markOf(test.passed, output)} ${name}\n`;
 
         if (test.passed || test.message === undefined) {
             return head;
         }
 
-        return `${head}${DETAIL}  ${output.paint('dim', redactedText(test.message))}\n`;
+        return `${head}${DETAIL}  ${output.paint('dim', hung(test.message, TEST_COLUMN))}\n`;
     });
 }
 
@@ -122,24 +169,45 @@ function errorLines(step: CollectionRunStep, output: Output): string[] {
 function consoleLines(step: CollectionRunStep, output: Output): string[] {
     const hang = `\n${DETAIL}${' '.repeat(LEVEL_WIDTH + 1)}`;
 
-    return step.logs.map((log) => {
+    const { logs, omitted } = shownLogs(step.logs);
+    const lines = logs.map((log) => {
         const level = output.paint(LEVEL_TONES[log.level], log.level.padEnd(LEVEL_WIDTH));
 
         return `${DETAIL}${level} ${redactedText(consoleText(log)).replaceAll('\n', hang)}\n`;
     });
+
+    if (omitted === 0) {
+        return lines;
+    }
+
+    const more = `… ${String(omitted)} more lines of the console; --json holds them all`;
+
+    return [...lines, `${DETAIL}${output.paint('dim', more)}\n`];
+}
+
+/** What stopped a request, or only that an earlier one already told it. */
+function stoppedLines(step: CollectionRunStep, output: Output, told: boolean): string[] {
+    if (told) {
+        return [`${DETAIL}${output.paint('dim', 'same cause as above')}\n`];
+    }
+
+    return [...errorLines(step, output), ...undefinedLines(step, output)];
 }
 
 /**
  * Tells one request as it ends: its mark, method and names, the status it got and its time;
- * then its tests, its error and what its scripts wrote.
+ * then its tests, its error and what its scripts wrote. `told` says an earlier request of the
+ * run was stopped by the same cause, which is not written again.
  */
-export function terminalStep(step: CollectionRunStep, output: Output): void {
-    const time = output.paint('dim', `${String(step.durationMs)} ms`);
+export function terminalStep(step: CollectionRunStep, output: Output, told = false): void {
+    const time = output.paint('dim', timeText(step));
     const details = [
+        ...hopLines(step, output),
         ...testLines(step.tests, output),
-        ...errorLines(step, output),
+        ...stoppedLines(step, output, told),
         ...reasonLines(step, output),
         ...withheldLines(step, output),
+        ...notFollowedLines(step, output),
         ...noticeLines(step, output),
         ...consoleLines(step, output),
     ];
@@ -149,14 +217,32 @@ export function terminalStep(step: CollectionRunStep, output: Output): void {
 }
 
 /** Why a request failed, told again at the end of a run: its tests that failed, its error, its reason. */
-export function failureText(step: CollectionRunStep, output: Output): string {
+function detailText(step: CollectionRunStep, output: Output, error: string[]): string {
     const failed = step.tests.filter((test) => !test.passed);
 
     return [
         `${headOf(step, output)}\n`,
         ...testLines(failed, output),
-        ...errorLines(step, output),
+        ...error,
         ...reasonLines(step, output),
         ...(failedByContract(step) ? noticeLines(step, output) : []),
     ].join('');
+}
+
+/** The requests one cause stopped, told again: one by one, and the cause once with how many. */
+export function failureText(steps: readonly CollectionRunStep[], output: Output): string {
+    const [first] = steps;
+
+    if (first === undefined) {
+        return '';
+    }
+
+    if (steps.length === 1) {
+        return detailText(first, output, errorLines(first, output));
+    }
+
+    const shared = errorLines(first, output).join('').trimEnd();
+    const many = output.paint('dim', `(${String(steps.length)} requests)`);
+
+    return `${steps.map((step) => detailText(step, output, [])).join('')}${shared} ${many}\n`;
 }

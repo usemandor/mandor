@@ -71,6 +71,20 @@ describe('the event being composed, with the trail it hangs from', () => {
         expect(composerEventsStore.getState().byConnection['beta']).toBeDefined();
     });
 
+    it('writes how a binary payload is written into the event of its connection', () => {
+        act(() => {
+            composerEventsStore.getState().select('alpha', EVENT);
+        });
+
+        const { result } = renderHook(() => useComposerEvent('alpha'));
+
+        act(() => {
+            result.current.onBinaryEncodingChange('base64');
+        });
+
+        expect(result.current.composerEvent?.binaryEncoding).toBe('base64');
+    });
+
     it('reads the trail of the event the composer holds', () => {
         act(() => {
             composerEventsStore.getState().select('alpha', EVENT);

@@ -96,8 +96,15 @@ description: JavaScript corto que corre junto a un request o una conexión: prob
 
 <p>
     <code>console</code>, <code>atob</code>, <code>btoa</code>, <code>URLSearchParams</code> y un
-    objeto, <code>mandor</code>. No hay <code>require</code>, <code>import</code>,
-    <code>fetch</code> ni temporizadores, ni acceso a tus archivos.
+    objeto, <code>mandor</code>. También, como en Node, <code>crypto</code>, <code>URL</code>,
+    <code>TextEncoder</code>, <code>TextDecoder</code>, <code>structuredClone</code>,
+    <code>setTimeout</code> y <code>setInterval</code>. No hay <code>require</code>,
+    <code>import</code> ni <code>fetch</code>, ni acceso a tus archivos.
+</p>
+
+<p>
+    <code>mandor.crypto.hash</code> y <code>mandor.crypto.hmac</code> firman un request. El texto se
+    rellena como al enviarlo, y <code>{{name}}</code> firma con un secreto que el script no lee.
 </p>
 
 <table class="options">

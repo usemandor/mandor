@@ -9,7 +9,13 @@ export function resultSchema<T>(valueSchema: z.ZodType<T>) {
         z
             .object({
                 ok: z.literal(false),
-                error: z.object({ code: errorCodeSchema, message: z.string() }).strict(),
+                error: z
+                    .object({
+                        code: errorCodeSchema,
+                        message: z.string(),
+                        answer: z.string().optional(),
+                    })
+                    .strict(),
             })
             .strict(),
     ]);

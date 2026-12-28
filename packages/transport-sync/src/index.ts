@@ -1,11 +1,13 @@
 export { sendRequest } from './send/send-request.js';
 export { SyncSendError } from './send/sync-send-error.js';
 export { sendReasonOf } from './send/send-reason-of.js';
+export { cutResponseOf } from './send/cut-response-of.js';
 export type { SyncSendReason } from './send/sync-send-reason.js';
 export type { CookiePort } from './cookie/cookie-port.js';
 export { withCookieHeader } from './cookie/with-cookie-header.js';
 export { headersOnWire } from './request/wire-headers.js';
 export type { CrossOriginGuard, SyncTlsVersion, SyncRequest } from './request/sync-request.js';
 export type { SyncResponse } from './response/sync-response.js';
+export type { SendBody, StreamedBody } from './request/streamed-body.js';
 export type { SyncBody } from './response/sync-body.js';
 export type { BodySpill } from './response/body-spill.js';

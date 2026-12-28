@@ -5,14 +5,15 @@ import {
     fetchRemote,
     type NetworkAccess,
     pushBranch,
-    restorePrivate,
+    restoreAside,
+    setHeldAside,
     setPrivateAside,
-    status,
     untrackPrivate,
 } from '@mandor/git';
 import type { OriginSyncStateName } from '@mandor/schema';
-import { inTurn, type StoredOrigin } from '@mandor/store-fs';
+import { type StoredOrigin, inRepoTurn } from '@mandor/store-fs';
 
+import { announceHistoryMoved } from '../repo/commit-events.js';
 import { flushCommits } from '../repo/commit-scheduler.js';
 import { mergeDivergence, type MergeDivergenceDeps } from './merge-divergence.js';
 
@@ -36,8 +37,8 @@ export type SyncStepDeps = {
  * One step of the synchronization of an origin, and the state it ends in. What the window
  * committed goes first, so what is sent is whole; then the remote is asked what it has.
  * A clash kept for a person stops everything: nothing is brought or sent over it. The remote
- * ahead of this copy is taken when the tree is clean, and so is a remote that diverged: it is
- * merged, and the merge is sent unless it left a clash for a person. This copy only ahead is
+ * ahead of this copy is taken when nothing waits for a commit, and so is a remote that diverged:
+ * it is merged, and the merge is sent unless it left a clash for a person. This copy only ahead is
  * sent. A failure of git is thrown: the loop that called decides when to try again.
  */
 export async function syncStep(
@@ -63,6 +64,8 @@ export async function syncStep(
     if (behind > 0) {
         const state = await reconcile(origin, access, deps);
 
+        announceHistoryMoved(root);
+
         if (state === 'clean') {
             await deps.migrate();
         }
@@ -72,6 +75,7 @@ export async function syncStep(
 
     if (ahead > 0) {
         await pushBranch(root, access);
+        announceHistoryMoved(root);
     }
 
     return 'clean';
@@ -102,8 +106,10 @@ type Reconciled = { state: OriginSyncStateName; send: boolean };
 
 /**
  * Brings the remote in the turn of the repo, so no write of the window is half way through the
- * tree. A tree with something pending waits: a move or a merge would lay files over it. A merge
- * that left nothing to answer waits to be sent, one that did stays here.
+ * tree. A tree with something pending waits: a move or a merge would lay files over it. What holds
+ * the value of a secret never is committed, so it does not count: what the remote changed of it is
+ * set aside and put back, and this machine keeps its file. A merge that left nothing to answer
+ * waits to be sent, one that did stays here.
  *
  * The private directory is this machine's session, and a commit of the remote that carries it
  * would write over it or delete it: what this machine holds there is put back after the move,
@@ -115,15 +121,18 @@ function reconcileInTurn(
 ): Promise<Reconciled> {
     const { root } = origin;
 
-    return inTurn(root, async () => {
+    return inRepoTurn(root, async () => {
         const { ahead } = await aheadBehind(root);
 
-        if (!(await status(root)).clean) {
+        const session = await setPrivateAside(root);
+        const held = await setHeldAside(root);
+
+        if (held === null) {
             return { state: ahead > 0 ? 'diverged' : 'behind', send: false };
         }
 
-        const aside = await setPrivateAside(root);
-        const moved = await move(origin, ahead, deps).finally(() => restorePrivate(root, aside));
+        const aside = new Map([...session, ...held]);
+        const moved = await move(origin, ahead, deps).finally(() => restoreAside(root, aside));
         const untracked = await untrackPrivate(root, commitMessage({ kind: 'untrack-private' }));
 
         if (moved.clash) {

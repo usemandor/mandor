@@ -1,5 +1,4 @@
-import { asRecord } from './node-access.js';
-import { pointerOf } from './schema-walk.js';
+import { asRecord, pointerOf } from '@mandor/interop-core';
 
 /**
  * A node with the references that stand for it followed inside `root`; one that leads back to

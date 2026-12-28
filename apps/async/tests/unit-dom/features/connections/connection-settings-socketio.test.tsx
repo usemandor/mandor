@@ -85,13 +85,13 @@ describe('the socket.io settings of the dialog', () => {
     it('shows the auth section only for a connection that speaks socket.io', () => {
         const view = draw({ transport: 'socketio', url: 'http://localhost:3000' });
 
-        expect(screen.getByRole('option', { name: 'Auth' })).toBeVisible();
+        expect(screen.getByRole('option', { name: 'Payload auth' })).toBeVisible();
         view.unmount();
         connectionsStore.getState().reset();
 
         draw({});
 
-        expect(screen.queryByRole('option', { name: 'Auth' })).toBeNull();
+        expect(screen.queryByRole('option', { name: 'Payload auth' })).toBeNull();
     });
 
     it('writes the namespace of a socket.io connection into its own group', () => {
@@ -147,9 +147,28 @@ describe('the socket.io settings of the dialog', () => {
         expect(stored().socketio).toBeUndefined();
     });
 
+    /** Two sections answer for credentials: each one says what it is and where it travels. */
+    it('tells the auth payload of socket.io apart from the auth of the handshake request', async () => {
+        draw({ transport: 'socketio', url: 'http://localhost:3000' });
+        fireEvent.click(screen.getByRole('option', { name: 'Payload auth' }));
+
+        expect(screen.getByRole('table', { name: 'Payload auth' })).toBeVisible();
+        expect(screen.queryByRole('table', { name: 'Auth del handshake' })).toBeNull();
+        expect(screen.getByText(/El objeto auth que Socket.IO manda al conectar/)).toBeVisible();
+
+        // The section reads the auth of the workspace as it opens.
+        await act(() => {
+            fireEvent.click(screen.getByRole('option', { name: 'Auth del handshake' }));
+
+            return Promise.resolve();
+        });
+
+        expect(screen.getByText('Va en el request HTTP que abre la conexión.')).toBeVisible();
+    });
+
     it('writes an auth entry into the socketio group of the connection', () => {
         draw({ transport: 'socketio', url: 'http://localhost:3000' });
-        fireEvent.click(screen.getByRole('option', { name: 'Auth' }));
+        fireEvent.click(screen.getByRole('option', { name: 'Payload auth' }));
         type('Clave', 'token');
         type('Valor', '{{token}}');
 

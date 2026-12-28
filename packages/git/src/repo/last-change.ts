@@ -1,4 +1,5 @@
 import { run } from '../git/run.js';
+import { literally } from './literally.js';
 
 /**
  * When the history last touched one path, as an ISO instant; null when no commit did or the
@@ -7,7 +8,7 @@ import { run } from '../git/run.js';
  */
 export async function lastChange(root: string, path: string): Promise<string | null> {
     try {
-        const output = await run(['log', '-1', '--format=%aI', '--', path], root);
+        const output = await run(['log', '-1', '--format=%aI', '--', literally(path)], root);
 
         return output === '' ? null : output;
     } catch {

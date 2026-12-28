@@ -1,6 +1,8 @@
 import { SidebarSection, SidebarSectionActions, SidebarSectionBody } from '@mandor/shell';
+import { foldWorkspaceDocs } from '../../lib/fold-workspace-docs.js';
 import { DocsSidebar } from './DocsSidebar.js';
 import { NewDoc } from './NewDoc.js';
+import { NewDocFolder } from './NewDocFolder.js';
 
 /** The name the lateral files the section under, and the one its fold is remembered by. */
 export const DOCS_SECTION_ID = 'docs';
@@ -13,8 +15,14 @@ type DocsSectionProps = {
 /** Puts the notes of the workspace in the lateral while it is mounted. */
 export function DocsSection({ order }: DocsSectionProps) {
     return (
-        <SidebarSection id={DOCS_SECTION_ID} order={order} title="docs:heading">
+        <SidebarSection
+            id={DOCS_SECTION_ID}
+            onFold={foldWorkspaceDocs}
+            order={order}
+            title="docs:heading"
+        >
             <SidebarSectionActions>
+                <NewDocFolder />
                 <NewDoc />
             </SidebarSectionActions>
             <SidebarSectionBody>

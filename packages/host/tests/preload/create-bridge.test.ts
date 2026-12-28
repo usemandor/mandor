@@ -16,6 +16,8 @@ describe('the bridge the preload exposes', () => {
         await bridge.origin.list();
         await bridge.origin.switch({ id: 'local' });
         await bridge.workspace.list();
+        await bridge.pins.load({ workspaceId: 'ws' });
+        await bridge.pins.set({ workspaceId: 'ws', area: 'docs', key: 'a.md', pinned: true });
         await bridge.session.save({
             session: {
                 version: 2,
@@ -35,6 +37,8 @@ describe('the bridge the preload exposes', () => {
             [CHANNELS.originList, undefined],
             [CHANNELS.originSwitch, { id: 'local' }],
             [CHANNELS.workspaceList, undefined],
+            [CHANNELS.pinsLoad, { workspaceId: 'ws' }],
+            [CHANNELS.pinSet, { workspaceId: 'ws', area: 'docs', key: 'a.md', pinned: true }],
             [
                 CHANNELS.sessionSave,
                 {

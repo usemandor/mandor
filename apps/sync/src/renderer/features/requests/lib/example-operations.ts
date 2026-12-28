@@ -64,7 +64,7 @@ export async function renameExample(resource: string, name: string): Promise<Err
     }
 
     let renamed = wanted;
-    const code = await writeExampleParts(item, (disk) => {
+    const { code, written } = await writeExampleParts(item, (disk) => {
         const index = exampleKeys(disk.examples).indexOf(parts.key);
 
         if (index === -1) {
@@ -84,7 +84,7 @@ export async function renameExample(resource: string, name: string): Promise<Err
     });
     const moved = resourceOf(item, exampleKey(renamed));
 
-    if (code !== null || moved === null) {
+    if (!written || moved === null) {
         return code;
     }
 
@@ -106,7 +106,7 @@ export async function duplicateExample(resource: string, copy: string): Promise<
     }
 
     let made = '';
-    const code = await writeExampleParts(item, (disk) => {
+    const { code, written } = await writeExampleParts(item, (disk) => {
         const index = exampleKeys(disk.examples).indexOf(parts.key);
         const original = disk.examples[index];
 
@@ -126,7 +126,7 @@ export async function duplicateExample(resource: string, copy: string): Promise<
     });
     const opened = made === '' ? null : resourceOf(item, exampleKey(made));
 
-    if (code === null && opened !== null) {
+    if (written && opened !== null) {
         openNewExample(opened);
     }
 
@@ -156,7 +156,7 @@ export async function removeExamples(resources: readonly string[]): Promise<Erro
     let refused: ErrorCode | null = null;
 
     for (const [item, gone] of keysByItem) {
-        const code = await writeExampleParts(item, (disk) => {
+        const { code } = await writeExampleParts(item, (disk) => {
             const keys = exampleKeys(disk.examples);
             const kept = examplesApart(disk.examples);
 
@@ -180,7 +180,7 @@ export async function newExample(itemResource: string, name: string): Promise<Er
     const parts = itemPartsOf(itemResource);
     let made = '';
 
-    const code = await writeExampleParts(itemResource, (disk) => {
+    const { code, written } = await writeExampleParts(itemResource, (disk) => {
         made = uniqueExampleName(disk.examples, name);
 
         const example: RequestExample = {
@@ -194,7 +194,7 @@ export async function newExample(itemResource: string, name: string): Promise<Er
     });
     const opened = made === '' ? null : resourceOf(itemResource, exampleKey(made));
 
-    if (code !== null || parts === null || opened === null) {
+    if (!written || parts === null || opened === null) {
         return code;
     }
 

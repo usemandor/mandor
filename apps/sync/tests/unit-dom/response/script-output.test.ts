@@ -65,12 +65,18 @@ describe('what the scripts of a send said, both moments of it joined', () => {
     it('keeps the marks of the send once, whichever moment told them', () => {
         const before = joinedScriptOutput(
             undefined,
-            pushOf({ withheld: ['token'], destinationMoved: true, heldAt: 'https://otro/' }),
+            pushOf({
+                withheld: ['token'],
+                destinationMoved: true,
+                heldAt: 'https://otro/',
+                redirectNotFollowed: 'miapp://cb',
+            }),
         );
         const both = joinedScriptOutput(before, pushOf({ phase: 'response', withheld: ['token'] }));
 
         expect(both.withheld).toEqual(['token']);
         expect(both.destinationMoved).toBe(true);
         expect(both.heldAt).toBe('https://otro/');
+        expect(both.redirectNotFollowed).toBe('miapp://cb');
     });
 });

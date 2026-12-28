@@ -1,10 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { isMissing } from '../disk/is-missing.js';
 import { importStagesDir, mandorDir } from '../repo/repo-path.js';
 import { recoverStage } from './recover-stages.js';
+import { stageName } from './stage-owner.js';
 
 /** Where a document is put together before it lands: `new` has the shape of a repo, `before` holds what was where something changes. */
 export type ImportStage = { new: string; before: string };
@@ -15,7 +15,7 @@ export type ImportStage = { new: string; before: string };
  */
 export async function openStage(root: string): Promise<ImportStage> {
     const stages = importStagesDir(root);
-    const dir = join(stages, randomUUID());
+    const dir = join(stages, stageName());
     const stage = { new: join(dir, 'new'), before: join(dir, 'before') };
 
     await clearFile(stages);

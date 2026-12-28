@@ -6,6 +6,8 @@ import { initCommand } from '../init/init-command.js';
 import { listCommand } from '../list/list-command.js';
 import { mcpCommand } from '../mcp/mcp-command.js';
 import { runCommand } from '../run/run-command.js';
+import { curlPrintCommand } from '../send/curl-print-command.js';
+import { sendCommand } from '../send/send-command.js';
 import { schemaCommand } from '../validate/schema-command.js';
 import { validateCommand } from '../validate/validate-command.js';
 import type { CliIo } from './cli-io.js';
@@ -37,6 +39,8 @@ function version(io: CliIo): number {
 const COMMANDS = new Map<string, Command>([
     ['init', initCommand],
     ['run', runCommand],
+    ['send', sendCommand],
+    ['curl', curlPrintCommand],
     ['ls', listCommand],
     ['import', importCommand],
     ['export', exportCommand],

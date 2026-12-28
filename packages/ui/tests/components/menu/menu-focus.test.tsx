@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     Button,
+    ContextMenu,
+    ContextMenuContent,
+    ContextMenuItem,
+    ContextMenuTrigger,
     InlineNameInput,
     Menu,
     MenuContent,
@@ -44,6 +48,49 @@ function RenamingMenu() {
     );
 }
 
+/** The same commands at the pointer, over the row they act on. */
+function RenamingSurface() {
+    const [renaming, setRenaming] = useState(false);
+
+    return (
+        <>
+            {renaming ? (
+                <InlineNameInput
+                    label="Nombre"
+                    onCancel={vi.fn()}
+                    onCommit={vi.fn(() => true)}
+                    value="pedidos"
+                />
+            ) : null}
+            <ContextMenu>
+                <ContextMenuTrigger>
+                    <Button>Fila</Button>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                    <ContextMenuItem
+                        onSelect={() => {
+                            setRenaming(true);
+                        }}
+                    >
+                        Renombrar
+                    </ContextMenuItem>
+                    <ContextMenuItem onSelect={vi.fn()}>Duplicar</ContextMenuItem>
+                </ContextMenuContent>
+            </ContextMenu>
+        </>
+    );
+}
+
+/** The row holds the focus, as it does when its menu is asked for. */
+function openAtPointer(): void {
+    const surface = screen.getByRole('button', { name: 'Fila' });
+
+    act(() => {
+        surface.focus();
+    });
+    fireEvent.contextMenu(surface);
+}
+
 /** Radix opens the menu on pointerdown of its trigger. */
 function open(): void {
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Opciones' }), {
@@ -82,5 +129,23 @@ describe('where the focus goes once a line is chosen', () => {
         await choose('Duplicar');
 
         expect(screen.getByRole('button', { name: 'Opciones' })).toHaveFocus();
+    });
+});
+
+describe('where the focus goes once a line opened at the pointer is chosen', () => {
+    it('stays in the field the line opened', async () => {
+        render(<RenamingSurface />);
+        openAtPointer();
+        await choose('Renombrar');
+
+        expect(screen.getByRole('textbox', { name: 'Nombre' })).toHaveFocus();
+    });
+
+    it('goes back to the row when the line opened nothing that takes it', async () => {
+        render(<RenamingSurface />);
+        openAtPointer();
+        await choose('Duplicar');
+
+        expect(screen.getByRole('button', { name: 'Fila' })).toHaveFocus();
     });
 });

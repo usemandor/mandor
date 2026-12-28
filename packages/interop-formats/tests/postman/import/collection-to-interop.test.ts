@@ -122,7 +122,7 @@ describe('collectionToInterop: the fixture', () => {
     it('gives each operation a channel of its own named the same, at its url', () => {
         expect(fixture.channels).toHaveLength(fixture.operations.length);
         expect(fixture.channels.find((each) => each.name === 'Users / Get user')?.address).toBe(
-            '{{base}}/users/{id}',
+            '{{base}}/users/:id',
         );
     });
 
@@ -131,7 +131,7 @@ describe('collectionToInterop: the fixture', () => {
 
         expect(get.http).toMatchObject({
             method: 'GET',
-            url: '{{base}}/users/{id}',
+            url: '{{base}}/users/:id',
             group: ['Users'],
             security: ['request:Users / Get user'],
             summary: 'Get user',

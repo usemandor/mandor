@@ -29,14 +29,17 @@ import { registerScriptsHandlers } from '../script/scripts.handlers.js';
 import { registerScriptVariablesHandlers } from '../script/script-variables.handlers.js';
 import { systemChooseNetworkFile } from '../network/system-choose-network-file.js';
 import { systemNetworkFor } from '../network/system-network-for.js';
+import { tellHeldBack } from '../notice/held-back-files.js';
 import { registerNoticeHandlers } from '../notice/notice.handlers.js';
 import { registerLimitsHandlers } from '../limits/limits.handlers.js';
 import { registerUpdateHandlers } from '../update/update.handlers.js';
 import { registerOriginHandlers } from '../origin/origin.handlers.js';
+import { registerChangesHandlers } from '../changes/changes.handlers.js';
 import { keptSecretValues } from '../origin/secret-store.js';
 import { registerSavedGraphqlSchemaHandlers } from '../saved-graphql-schema/saved-graphql-schema.handlers.js';
 import { systemChooseSchemaFile } from '../saved-graphql-schema/system-choose-schema-file.js';
 import { registerSecretHandlers } from '../secret/secret.handlers.js';
+import { registerPinsHandlers } from '../pins/pins.handlers.js';
 import { registerSessionHandlers } from '../session/session.handlers.js';
 import { watchMaximizedEvents } from '../window/maximized-events.js';
 import { registerWindowHandlers } from '../window/window.handlers.js';
@@ -73,6 +76,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             logger: deps.logger,
             scriptVariables,
         }),
+        registerChangesHandlers(ipc, { userDataDir: deps.userDataDir }),
         registerWorkspaceHandlers(ipc, {
             kind: deps.kind,
             forgetWorkspace: deps.forgetWorkspace,
@@ -140,6 +144,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
         registerScriptsHandlers(ipc, deps.scripts),
         registerScriptVariablesHandlers(ipc, scriptVariables),
         registerSessionHandlers(ipc),
+        registerPinsHandlers(ipc),
         registerAboutHandlers(ipc, deps.about),
         registerAppearanceHandlers(ipc, deps.appearance),
         registerMenuHandlers(ipc, { holder: deps.holder }),
@@ -159,6 +164,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
         // Not a channel, but the same lifetime: it listens for as long as the handlers answer.
         logCommitFailures(deps.logger),
         logConflictRecords(deps.logger),
+        tellHeldBack(notices, deps.logger),
         ...deps.handlers.flatMap((register) => register(ipc, context)),
     ];
 }

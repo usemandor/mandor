@@ -7,12 +7,15 @@ import {
     stepOf,
     type SchemaObject,
 } from '../instance-assist/schema-tree.js';
-import type { CompiledSchema } from '../compiled-schema/compiled-schema.js';
+import { schemaOf, type CompiledSchema } from '../compiled-schema/compiled-schema.js';
 import { valueNestsTooDeep } from '../json-nesting/json-nesting.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
+import { appliedTo } from './applied-to.js';
+import { variantCheck, type Meets } from './variant-check.js';
+
 /** The walk of one value: the document, and the fields found, one per place of the value. */
-type Walk = { root: SchemaObject; found: Map<string, string> };
+type Walk = { root: SchemaObject; meets: Meets; found: Map<string, string> };
 
 /** Where the walk stands: its pointer, and the same with no index, which items share. */
 type Spot = { pointer: string; place: string };
@@ -81,7 +84,7 @@ function walkObject(walk: Walk, schemas: SchemaObject[], object: object, at: Spo
 }
 
 function walkValue(walk: Walk, schemas: SchemaObject[], value: unknown, at: Spot): void {
-    const here = expandedSchemas(walk.root, schemas);
+    const here = expandedSchemas(walk.root, schemas, appliedTo(value, walk.meets));
 
     if (Array.isArray(value)) {
         walkList(walk, here, value, at);
@@ -101,12 +104,13 @@ function walkValue(walk: Walk, schemas: SchemaObject[], value: unknown, at: Spot
  */
 export function undocumentedFields(schema: CompiledSchema, value: unknown): string[] {
     const root = readSchema(schema.source);
+    const read = schemaOf(schema);
 
-    if (root === undefined || valueNestsTooDeep(value)) {
+    if (root === undefined || read === undefined || valueNestsTooDeep(value)) {
         return [];
     }
 
-    const walk: Walk = { root, found: new Map() };
+    const walk: Walk = { root, meets: variantCheck(root, read.node), found: new Map() };
 
     walkValue(walk, objectsOf(root), value, { pointer: '', place: '' });
 

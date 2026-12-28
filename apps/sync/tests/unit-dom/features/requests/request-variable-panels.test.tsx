@@ -17,7 +17,7 @@ const REQUEST = httpItemFrom(parseCollectionItem(UNDECLARED_BODY));
 
 const PLACES = [
     { name: 'inQuery', place: 'the query', section: 'params' },
-    { name: 'inPath', place: 'the path', section: 'path' },
+    { name: 'inPath', place: 'the path', section: 'params' },
     { name: 'inHeader', place: 'the headers', section: 'headers' },
     { name: 'inAuth', place: 'the auth', section: 'auth' },
 ];
@@ -41,7 +41,7 @@ describe('the panels whose fields speak variables', () => {
             const onVariablesChange = vi.fn();
 
             render(
-                <Tabs onValueChange={() => undefined} value={section}>
+                <Tabs name="sections" onValueChange={() => undefined} value={section}>
                     <RequestVariablePanels
                         environment={IN_FORCE}
                         onChange={vi.fn()}

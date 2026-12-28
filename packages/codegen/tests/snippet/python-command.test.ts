@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { pythonCommandOf } from '../../src/snippet/python-command.js';
 import type { SnippetRequest } from '../../src/snippet/snippet-request.js';
+import { TYPED_FORM } from './typed-form.js';
 
 const get: SnippetRequest = {
     method: 'GET',
@@ -201,5 +202,14 @@ describe('the Python a request is copied as', () => {
             expect(code).toContain('url = "https://h.example.test/\\"\\\\\\n"\n');
             expect(code).toContain('requests.request("GET\\", evil(\\"", url');
         });
+    });
+});
+
+describe('the type a form field names', () => {
+    it('is said on its part', () => {
+        const code = pythonCommandOf(TYPED_FORM);
+
+        expect(code).toContain('("data", (None, "{}", "application/json"))');
+        expect(code).toContain('open("img/me.png", "rb"), "image/x-me"))');
     });
 });

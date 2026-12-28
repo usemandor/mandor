@@ -13,6 +13,8 @@ const GUIDE: ConflictSummary = {
     name: 'guia.md',
     sections: [],
     source: 'merge',
+    place: {},
+    open: 1,
 };
 const USERS: ConflictSummary = { ...GUIDE, id: 'bbbbbbbbbbbbbbbb', name: 'users' };
 

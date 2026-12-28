@@ -10,7 +10,9 @@ type CodesOfEnd = Readonly<Partial<Record<string, ErrorCode>>>;
  * hands the codes of its own ends: a cancel of a send and of an open are not the same failure.
  */
 export function chainFailure(error: ScriptError, codes: CodesOfEnd): Err {
-    const where = `${error.level ?? ''} ${error.name ?? ''}`.trim();
+    const holder = `${error.level ?? ''} ${error.name ?? ''}`.trim();
+    const line = error.line === undefined ? '' : `line ${String(error.line)}`;
+    const where = [holder, line].filter((part) => part !== '').join(', ');
     const message = where === '' ? error.message : `${where}: ${error.message}`;
 
     return failure(codes[error.errorName] ?? 'script-failed', message);

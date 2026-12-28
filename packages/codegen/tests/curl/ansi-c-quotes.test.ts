@@ -21,6 +21,21 @@ describe('the $-quoted strings of bash', () => {
         expect(expandAnsiCQuotes(text)).toBe(expected);
     });
 
+    // bash writes bytes: what a terminal copies as two or four escapes is one character.
+    it.each([
+        ['two hexadecimal bytes', "$'\\xc3\\xb1'", "'ñ'"],
+        ['three bytes among letters', "$'a\\xe2\\x82\\xacb'", "'a€b'"],
+        ['four bytes', "$'\\xf0\\x9f\\x98\\x80'", "'😀'"],
+        ['octal bytes', "$'\\303\\261'", "'ñ'"],
+        ['a byte order mark', "$'\\xef\\xbb\\xbfx'", "'\uFEFFx'"],
+        ['a high byte on its own, as Firefox writes it', "$'\\xf1and\\xfa'", "'ñandú'"],
+        ['a lead byte with nothing to follow it', "$'\\xc3a'", "'Ãa'"],
+        ['bytes that are no character', "$'\\xc0\\xaf'", "'À¯'"],
+        ['a lead byte before one that cannot continue it', "$'\\xc3\\x41'", "'ÃA'"],
+    ])('reads %s', (_name, text, expected) => {
+        expect(expandAnsiCQuotes(text)).toBe(expected);
+    });
+
     it('leaves the text alone when it has no such string', () => {
         expect(expandAnsiCQuotes('curl \'https://h\' -H "A: b"')).toBe(
             'curl \'https://h\' -H "A: b"',

@@ -16,21 +16,9 @@ export async function readFolderSettings(
     workspaceId: string,
     path: string,
 ): Promise<FolderSettings> {
-    return (
-        (await readFolderFile(root, workspaceId, path)) ??
-        emptyFolderSettings(root, workspaceId, path)
-    );
-}
-
-/** What the file of a level holds, or nothing when there is no file, or it cannot be read. */
-export async function readFolderFile(
-    root: string,
-    workspaceId: string,
-    path: string,
-): Promise<FolderSettings | undefined> {
     const read = await readDocument(levelFile(root, workspaceId, path), parseFolderSettings);
 
-    return read.ok ? read.value : undefined;
+    return read.ok ? read.value : emptyFolderSettings(root, workspaceId, path);
 }
 
 /** What a group with no file says: its directory's name and no order. */

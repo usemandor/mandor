@@ -16,7 +16,7 @@ import {
     linkTo,
     makeSharedRepo,
     switchToOrigin,
-} from './support/origin-flow.js';
+} from '../../../../packages/repos/tests/support/origin-doors.js';
 
 /**
  * What a move leaves behind, in numbers: the DOM, the listeners and the heap of the window are

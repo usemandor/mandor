@@ -29,9 +29,9 @@ function issuesAgainst(text: string, document: unknown): string[] {
         throw new Error('the schema does not compile');
     }
 
-    return validateValue(compiled.schema, document).map(
-        ({ path, message }) => `${path}: ${message}`,
-    );
+    const issues = validateValue(compiled.schema, document);
+
+    return issues?.map(({ path, message }) => `${path}: ${message}`) ?? ['not checked'];
 }
 
 function issuesOf(schemaFile: string, document: unknown): string[] {

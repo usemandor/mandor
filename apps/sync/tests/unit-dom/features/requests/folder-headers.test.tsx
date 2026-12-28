@@ -54,7 +54,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
-    envStore.setState({ folderChains: {} });
+    envStore.getState().reset();
 });
 
 afterEach(async () => {
@@ -98,6 +98,21 @@ describe('the headers of a collection or a folder, in its tab', () => {
 
         expect(write.mock.calls[0]?.[0].patch).toEqual({ headers: [] });
         expect(cell('Value', 0)).toHaveTextContent('acme');
+    });
+
+    it('writes a header said in the bulk text without the space after its colon', async () => {
+        const write = vi.spyOn(bridge.collections, 'writeSettings').mockResolvedValue(success({}));
+
+        await show(chainOf());
+        fireEvent.click(screen.getByRole('button', { name: 'Bulk edit' }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Bulk edit of pairs' }), {
+            target: { value: 'Accept: application/json' },
+        });
+        await act(() => settlePendingWrites());
+
+        expect(write.mock.calls[0]?.[0].patch).toEqual({
+            headers: [{ enabled: true, key: 'Accept', value: 'application/json' }],
+        });
     });
 
     /** The disk does not have the open line: showing it for one draw would say the text again. */
@@ -156,5 +171,24 @@ describe('the headers of a collection or a folder, in its tab', () => {
         );
 
         expect(screen.queryByRole('textbox', { name: 'Key' })).toBeNull();
+    });
+
+    it('paints a name of the environment in force as known', async () => {
+        envStore.setState({
+            environments: [
+                {
+                    id: 'dev',
+                    name: 'dev',
+                    variables: [{ name: 'tenant', value: 'acme', enabled: true, secret: false }],
+                },
+            ],
+            activeEnvironmentIds: { local: 'dev' },
+        });
+        await show(chainOf([{ ...TENANT, value: '{{tenant}}' }]));
+
+        expect(document.querySelector('[data-variable="tenant"]')).toHaveAttribute(
+            'data-tone',
+            'resolved',
+        );
     });
 });

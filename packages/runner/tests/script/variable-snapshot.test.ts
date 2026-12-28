@@ -24,6 +24,7 @@ const SCOPE: EnvironmentScope = {
     secretNames: ['token', 'key'],
     globals: { values: { region: 'eu' }, secrets: { key: 'k3y' } },
     chain: [FOLDER],
+    dynamic: {},
 };
 
 function byName(list: ReturnType<typeof variableSnapshot>): Record<string, unknown> {

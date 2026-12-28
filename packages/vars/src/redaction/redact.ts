@@ -1,6 +1,6 @@
 import { encodeQueryName, encodeQueryValue, typedUrlText } from '@mandor/schema';
 
-import { encodePathValue } from '../path/path-value-text.js';
+import { encodeMarkedPathValue, encodePathValue } from '../path/path-value-text.js';
 import { trimHeaderValue } from '../resolution/trim-header-value.js';
 import { longestFirst } from './longest-first.js';
 import { tooShortToHide } from './too-short-to-hide.js';
@@ -27,7 +27,8 @@ function parsedSpellingsOf(secret: string): string[] {
  * The spellings a secret takes inside a URL, longest first: the value as the keychain keeps it,
  * as a header carries it, without the whitespace around it, whole as `encodeURIComponent` writes
  * it, as a literal query value (`URLSearchParams`, where a space is `+`), as the name or the value
- * of a query row writes it, as a path parameter does and as it leaves typed. A shorter spelling
+ * of a query row writes it, as a path parameter does, one of a label or a matrix too, and as it
+ * leaves typed. A shorter spelling
  * can be a piece of a longer one, so the longest goes first and the shorter finds nothing left of
  * it to eat.
  */
@@ -43,6 +44,7 @@ export function spellingsOf(secret: string): string[] {
         asName,
         asValue,
         encodePathValue(secret),
+        encodeMarkedPathValue(secret),
         ...parsedSpellingsOf(secret),
     ];
 

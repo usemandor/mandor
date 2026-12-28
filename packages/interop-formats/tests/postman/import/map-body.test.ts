@@ -27,7 +27,8 @@ describe('postmanBodyOf', () => {
     it.each([
         ['json', 'application/json'],
         ['xml', 'application/xml'],
-        ['html', 'text/plain'],
+        ['html', 'text/html'],
+        ['javascript', 'application/javascript'],
         [undefined, 'text/plain'],
     ])('reads raw in language %s as %s', (language, contentType) => {
         expect(postmanBodyOf(raw(language)).body).toEqual({

@@ -1,40 +1,49 @@
 import { useMessages } from '@mandor/i18n';
-import { bridge, openConflict, selectConflictFor, shellStore } from '@mandor/shell';
+import { bridge, fireAndForget, shellStore } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
 import { useEffect } from 'react';
 
+import { conflictNotice } from '../lib/conflict-notice.js';
+
 /**
- * Says so when a write or a merge kept a clash for a person to answer, and offers the tab that
- * answers it. The name comes with the push, so the notice never has to work one out from an id;
- * a file that carries none is called an unnamed file. The clash is looked up as the button is
- * pressed, not as the notice appears: the list of the window may not have it yet by then, and by
- * the time of the press it will.
+ * Says so when a write or a merge kept a clash for a person to answer, with one notice for the
+ * whole origin that offers the page where it is answered. The count is the one main lists as the
+ * push arrives, and only the newest question is heard: nine clashes of one merge end as one
+ * notice saying nine.
  */
 export function useConflictToast(): void {
     const messages = useMessages('origins');
     const toast = useToast();
 
-    useEffect(
-        () =>
-            bridge.repo.onConflictRecorded((push) => {
-                toast.notify({
-                    action: {
-                        label: messages('resolveConflict'),
-                        onSelect: () => {
-                            const clash = selectConflictFor(shellStore.getState(), push.entity);
+    useEffect(() => {
+        let asked = 0;
 
-                            if (clash !== undefined) {
-                                openConflict(clash);
-                            }
-                        },
-                    },
-                    title:
-                        push.name === ''
-                            ? messages('conflictRecordedUnnamed')
-                            : messages('conflictRecorded', { name: push.name }),
-                    tone: 'warning',
-                });
-            }),
-        [messages, toast],
-    );
+        return bridge.repo.onConflictRecorded((push) => {
+            const turn = ++asked;
+
+            fireAndForget(
+                bridge.conflict.list().then((answer) => {
+                    if (turn !== asked) {
+                        return;
+                    }
+
+                    toast.notify(
+                        conflictNotice(
+                            {
+                                originId: shellStore.getState().activeOriginId,
+                                waiting: answer.ok ? answer.value : [],
+                                name: push.name,
+                            },
+                            {
+                                resolve: messages('resolveConflict'),
+                                named: (name) => messages('conflictRecorded', { name }),
+                                unnamed: messages('conflictRecordedUnnamed'),
+                                many: (count) => messages('conflictsRecorded', { count }),
+                            },
+                        ),
+                    );
+                }),
+            );
+        });
+    }, [messages, toast]);
 }

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { readClash } from '@mandor/merge';
 import type { ConflictRecord } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -14,7 +15,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { force: true, recursive: true });
+    await rm(root, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function request(method: string): string {
@@ -30,32 +31,35 @@ async function put(path: string, text: string): Promise<void> {
     await writeFile(join(root, path), text, 'utf8');
 }
 
+/** The clash as the page reads it. */
+function clashOf(record: ConflictRecord) {
+    return clashOfRecord(root, record, readClash);
+}
+
 const ITEM = 'workspaces/pagos/collections/login.yaml';
 
 describe('working the questions of a clash out again (clash-of-record)', () => {
     it('asks again about what still clashes, naming it by the name the file carries', async () => {
         await put(ITEM, request('PATCH'));
 
-        const clash = await clashOfRecord(root, recordOf(ITEM, request('POST'), request('PUT')));
+        const clash = await clashOf(recordOf(ITEM, request('POST'), request('PUT')));
 
         expect(clash?.entity).toEqual({ area: 'collections', workspaceId: 'pagos', path: 'login' });
         expect(clash?.name).toBe('Login');
-        expect(clash?.conflicts.map((each) => each.id)).toEqual(['method']);
+        expect(clash?.reading.units.map((each) => each.id)).toEqual(['method']);
     });
 
     it('counts what was edited after the provisional version as this side', async () => {
         await put(ITEM, request('PUT'));
 
-        await expect(
-            clashOfRecord(root, recordOf(ITEM, request('POST'), request('PUT'))),
-        ).resolves.toBeNull();
+        await expect(clashOf(recordOf(ITEM, request('POST'), request('PUT')))).resolves.toBeNull();
     });
 
     it('takes a file that is gone as a side that is not there', async () => {
-        const clash = await clashOfRecord(root, recordOf(ITEM, request('POST'), request('PUT')));
+        const clash = await clashOf(recordOf(ITEM, request('POST'), request('PUT')));
 
-        expect(clash?.conflicts).toHaveLength(1);
-        expect(clash?.conflicts[0]?.ours).toBeNull();
+        expect(clash?.reading.units).toHaveLength(1);
+        expect(clash?.reading.gone).toBe('ours');
     });
 
     /** A file locked or out of reach is not a deleted one: a merge would answer for it. */
@@ -63,7 +67,7 @@ describe('working the questions of a clash out again (clash-of-record)', () => {
         await mkdir(join(root, ITEM), { recursive: true });
 
         await expect(
-            clashOfRecord(root, recordOf(ITEM, request('POST'), request('PUT'))),
+            clashOf(recordOf(ITEM, request('POST'), request('PUT'))),
         ).rejects.toMatchObject({ code: 'EISDIR' });
     });
 
@@ -74,20 +78,16 @@ describe('working the questions of a clash out again (clash-of-record)', () => {
         await put(doc, 'ONE\n');
         await put(workspace, 'name: A\n');
 
-        expect((await clashOfRecord(root, recordOf(doc, 'one\n', 'Uno\n')))?.name).toBe('notes');
-        expect(
-            (await clashOfRecord(root, recordOf(workspace, 'name: B\n', 'name: C\n')))?.name,
-        ).toBe('A');
+        expect((await clashOf(recordOf(doc, 'one\n', 'Uno\n')))?.name).toBe('notes');
+        expect((await clashOf(recordOf(workspace, 'name: B\n', 'name: C\n')))?.name).toBe('A');
     });
 
     it('names a file that is gone by the name the other side wrote, or the base had', async () => {
         const theirs = 'name: Suyo\nmethod: PUT\n';
         const base = 'name: Antes\nmethod: POST\n';
 
-        expect((await clashOfRecord(root, recordOf(ITEM, base, theirs)))?.name).toBe('Suyo');
-        expect((await clashOfRecord(root, recordOf(ITEM, base, 'method: PUT\n')))?.name).toBe(
-            'Antes',
-        );
+        expect((await clashOf(recordOf(ITEM, base, theirs)))?.name).toBe('Suyo');
+        expect((await clashOf(recordOf(ITEM, base, 'method: PUT\n')))?.name).toBe('Antes');
     });
 
     it('names the order of the collections of a workspace by its workspace', async () => {
@@ -96,10 +96,7 @@ describe('working the questions of a clash out again (clash-of-record)', () => {
         await put('workspaces/pagos/workspace.yaml', 'name: Tienda\n');
         await put(order, 'order: mine\n');
 
-        const clash = await clashOfRecord(
-            root,
-            recordOf(order, 'order: base\n', 'order: theirs\n'),
-        );
+        const clash = await clashOf(recordOf(order, 'order: base\n', 'order: theirs\n'));
 
         expect(clash?.name).toBe('Tienda');
     });
@@ -109,7 +106,7 @@ describe('working the questions of a clash out again (clash-of-record)', () => {
 
         await put(path, 'mine\n');
 
-        const clash = await clashOfRecord(root, recordOf(path, 'base\n', 'theirs\n'));
+        const clash = await clashOf(recordOf(path, 'base\n', 'theirs\n'));
 
         expect(clash?.entity).toEqual({ area: 'repo' });
         expect(clash?.name).toBe('');

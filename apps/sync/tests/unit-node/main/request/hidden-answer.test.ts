@@ -60,6 +60,22 @@ describe('what a server answered, on its way to a file of the repo', () => {
         ).toMatchObject({ text: REDACTED });
     });
 
+    /** The bytes spell it in UTF-16, which no spelling of the text finds until it is decoded. */
+    it('hides a secret a body only spells once read in its charset', () => {
+        rememberSessionSecrets(['secret12']);
+
+        const data = Buffer.from('año secret12', 'utf16le').toString('base64');
+        const answer = hiddenValue(
+            httpResponseWith({
+                body: { data, encoding: 'base64', kind: 'inline' },
+                headers: [['content-type', 'text/plain; charset=utf-16le']],
+            }),
+        );
+
+        expect(answer.body).toMatchObject({ encoding: 'utf8', text: `año ${REDACTED}` });
+        expect(answer.headers).toEqual([['content-type', 'text/plain; charset=utf-8']]);
+    });
+
     it('does not touch a name, or a body that is not text', () => {
         rememberSessionSecrets(['sid', 'AAAA']);
 

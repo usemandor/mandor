@@ -21,19 +21,21 @@ const AUTH_DETAILS = [
  */
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
-    row('connections[].auth', { note: 'connectionAsServer' }),
+    row('connections[].auth', { note: 'connectionCredentialsDropped' }),
+    // An AWS signature has no scheme: not even its kind leaves.
+    row('connections[].auth', { note: 'connectionAuthDropped' }, wentWith('type', 'awsv4')),
     ...AUTH_DETAILS.map((name) =>
-        row(`connections[].auth.${name}`, { note: 'connectionAsServer' }),
+        row(`connections[].auth.${name}`, { note: 'connectionCredentialsDropped' }),
     ),
-    row('connections[].autoConnect', { note: 'connectionAsServer' }),
-    row('connections[].handshake', { note: 'connectionAsServer' }),
-    row('connections[].keepalive', { note: 'connectionAsServer' }),
-    row('connections[].retry', { note: 'connectionAsServer' }),
+    row('connections[].autoConnect', { note: 'connectionDialingDropped' }),
+    row('connections[].handshake', { note: 'connectionDialingDropped' }),
+    row('connections[].keepalive', { note: 'connectionDialingDropped' }),
+    row('connections[].retry', { note: 'connectionDialingDropped' }),
     row('connections[].scripts', { note: 'connectionAsServer' }),
     // The settings travel beside the server: of the handshake auth, a literal value does not.
-    row('connections[].socketio.auth.usuario', { note: 'connectionAsServer' }),
-    row('connections[].socketio.disabledAuth.viejo', { note: 'connectionAsServer' }),
-    row('connections[].websocket.verifyCertificate', { note: 'connectionAsServer' }),
+    row('connections[].socketio.auth.usuario', { note: 'connectionCredentialsDropped' }),
+    row('connections[].socketio.disabledAuth.viejo', { note: 'connectionCredentialsDropped' }),
+    row('connections[].websocket.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('docs', { note: 'docInDescription' }),
     // The environment a connection names comes back with what its address takes from it.
     row('environments', { note: 'connectionAsServer' }),

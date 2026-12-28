@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { initRepo, status } from '@mandor/git';
 import { CHANNELS, type ListedWorkspace, type Result } from '@mandor/ipc';
 import { createScriptVariables } from '@mandor/runner';
-import { writeRepoTree } from '@mandor/store-fs';
+import { writeRepoTree, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
@@ -33,10 +33,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function create(payload: unknown): Promise<Result<ListedWorkspace>> {
@@ -99,6 +100,8 @@ describe('creating a workspace from the renderer', () => {
     /** Every write ends in a commit, or the work of the user lives only in the working tree. */
     it('leaves nothing pending behind it', async () => {
         await create({ name: 'API de pagos' });
+        // The window is answered as soon as the files are there: the commit follows.
+        await everyTurnOver();
 
         await expect(status(root)).resolves.toMatchObject({ clean: true });
     });

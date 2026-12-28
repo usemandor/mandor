@@ -1,17 +1,19 @@
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { collectionDir } from '@mandor/store-fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createNoticeOutbox } from '../../src/notice/raise-notice.js';
+import { forgetToldFiles } from '../../src/notice/file-notice.js';
 import { spyWindow } from '../../src/testing/handler-harness.js';
 import { mountedWorkspace, WORKSPACE } from './support/mounted-workspace.js';
 
 const window = spyWindow();
 const logged: string[] = [];
+const notices = createNoticeOutbox(window);
 const { part, repo, tree } = mountedWorkspace({
-    notices: createNoticeOutbox(window),
+    notices,
     logger: {
         log: (_level, message) => {
             logged.push(message);
@@ -62,5 +64,57 @@ describe('reading again what changed in a collection', () => {
 
         expect(window.sent).toHaveLength(before + 1);
         expect(logged.join('\n')).toContain(file);
+    });
+});
+
+describe('a file of a collection that was put right', () => {
+    const GOOD = 'kind: message\nname: Arreglado\n';
+    const BROKEN_DOS = 'name: Dos\nurl: [unclosed\n';
+
+    beforeEach(() => {
+        forgetToldFiles(notices);
+    });
+
+    function fileOf(name: string): string {
+        return join(collectionDir(repo(), WORKSPACE.workspaceId), name);
+    }
+
+    async function putRight(names: readonly string[]): Promise<void> {
+        for (const name of names) {
+            await writeFile(fileOf(name), GOOD, 'utf8');
+        }
+    }
+
+    it('leaves the count of the whole tree, and is told again if it breaks again', async () => {
+        await writeFile(fileOf('pedidos/dos.yaml'), BROKEN_DOS, 'utf8');
+        await tree(WORKSPACE);
+        await putRight(['pedidos/dos.yaml']);
+        await tree(WORKSPACE);
+        await writeFile(fileOf('pedidos/dos.yaml'), BROKEN_DOS, 'utf8');
+        const before = window.sent.length;
+
+        await tree(WORKSPACE);
+
+        expect(window.sent).toHaveLength(before + 1);
+        expect(window.sent.at(-1)?.[1]).toMatchObject({ params: { count: 1, names: ['Dos'] } });
+    });
+
+    it('leaves the count of a partial read only when its collection was read', async () => {
+        await mkdir(fileOf('envios'), { recursive: true });
+        await writeFile(fileOf('envios/uno.yaml'), 'name: Uno\nurl: [unclosed\n', 'utf8');
+        await writeFile(fileOf('pedidos/dos.yaml'), BROKEN_DOS, 'utf8');
+        await tree(WORKSPACE);
+        await putRight(['envios/uno.yaml', 'pedidos/dos.yaml']);
+        await part({ ...WORKSPACE, kept: ['envios'] });
+        await writeFile(fileOf('pedidos/dos.yaml'), BROKEN_DOS, 'utf8');
+        const before = window.sent.length;
+
+        await part({ ...WORKSPACE, kept: ['envios'] });
+
+        // `envios` was not read again: what was told of it stands until it is.
+        expect(window.sent).toHaveLength(before + 1);
+        expect(window.sent.at(-1)?.[1]).toMatchObject({
+            params: { count: 2, names: ['Dos', 'Uno'] },
+        });
     });
 });

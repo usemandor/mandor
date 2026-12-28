@@ -25,7 +25,7 @@ import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
 import { schemaBytesInForce } from '../limits/limits-in-force.js';
-import { reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
+import { directlyIn, reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { GraphqlSchemaRefusedError } from './graphql-schema-refused-error.js';
 import type { SchemaFile } from './read-schema-file.js';
@@ -127,7 +127,12 @@ function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(savedGraphqlSchemaListRequestSchema, async (root, { workspaceId }) => {
         const { schemas, warnings } = await listSavedGraphqlSchemas(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings, savedGraphqlSchemasDir(root, workspaceId));
+        reportUnreadable(
+            notices,
+            logger,
+            warnings,
+            directlyIn(savedGraphqlSchemasDir(root, workspaceId)),
+        );
 
         return schemas.map(({ id, name }) => ({ id, name }));
     });

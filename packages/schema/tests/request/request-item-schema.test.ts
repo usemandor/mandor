@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { RequestExample } from '../../src/request/request-example.js';
-import { requestItemSchema } from '../../src/request/request-item-schema.js';
+import { requestBodySchema, requestItemSchema } from '../../src/request/request-item-schema.js';
 import { parseRequestItem } from '../../src/request/parse-request-item.js';
 
 /** The request of the spec of Sync. */
@@ -193,5 +193,22 @@ describe('parseRequestItem', () => {
         const parsed = requestItemSchema.parse({ name: 'a', examples: [example] });
 
         expect(parsed.examples[0]?.request).toEqual({});
+    });
+});
+
+describe('a field of a form body', () => {
+    /** A part of a multipart body may say what it is, whether it is a text or a file. */
+    it('keeps the content type it names, as written', () => {
+        const body = {
+            type: 'form',
+            fields: [
+                { key: 'data', value: '{}', kind: 'text', contentType: 'application/json' },
+                { key: 'cv', value: 'cv.bin', kind: 'file', contentType: '{{tipo}}' },
+                { key: 'plain', value: '1', kind: 'text' },
+            ],
+        };
+        const enabled = body.fields.map((field) => ({ ...field, enabled: true }));
+
+        expect(requestBodySchema.parse(body)).toEqual({ type: 'form', fields: enabled });
     });
 });

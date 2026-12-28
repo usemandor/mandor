@@ -1,11 +1,13 @@
 import type { Environment, Variable } from '@mandor/schema';
 import { useRemembered } from '@mandor/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { nextLineId } from '../../lib/entry-line.js';
+import type { FileChoices } from '../../lib/file-choices.js';
 import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 
 import {
+    filledKeyValueLines,
     moveKeyValueLine,
     patchOf,
     type KeyValueAutoLine,
@@ -34,11 +36,23 @@ export type KeyValueTableOptions = {
     /** Whether the toolbar carries the menu that turns columns on and off. */
     columnMenu?: boolean | undefined;
     environment: Environment | undefined;
+    /** Where the files of a multipart part are chosen; without it their value is text. */
+    files?: FileChoices | undefined;
+    /**
+     * Whether the keys come from somewhere else: no empty row, and no key is written, switched,
+     * moved or removed. The columns stay where a table of the same pairs has them.
+     */
+    fixedKeys?: boolean | undefined;
+    /** Whether the lines are HTTP headers: the space at the edges of names and values is no part
+     * of them. */
+    headers?: boolean | undefined;
     /** Whether a line's key stops its list from being kept; such a key wears the error line. */
     keyInvalid?: ((line: KeyValueLine) => boolean) | undefined;
     /** The names the key cell suggests while it is being written. */
     keySuggestions?: readonly string[] | undefined;
     lines: readonly KeyValueLine[];
+    /** Whether the lines are the parts of a multipart body: each one a text or a file, and typed. */
+    multipart?: boolean | undefined;
     /** The owner of the auto rows hears the way in of one of them. */
     onAutoFollow?: ((id: string) => void) | undefined;
     onColumnsChange: (columns: KeyValueColumns) => void;
@@ -56,6 +70,25 @@ export type KeyValueTableOptions = {
 };
 
 /**
+ * Fills a line once a dialog has answered: it writes over the lines of that moment, not over the
+ * ones the cell was drawn with when it asked.
+ */
+function useFillLine(
+    lines: readonly KeyValueLine[],
+    onLinesChange: (lines: readonly KeyValueLine[]) => void,
+): KeyValueTableContextValue['fillLine'] {
+    const latest = useRef({ lines, onLinesChange });
+
+    useLayoutEffect(() => {
+        latest.current = { lines, onLinesChange };
+    });
+
+    return (id, parts) => {
+        latest.current.onLinesChange(filledKeyValueLines(latest.current.lines, id, parts));
+    };
+}
+
+/**
  * Everything the table keeps while it stands: the lines and the ways they change, the bulk
  * text, the drag, the cell the walk lands on, and whether the rows the app adds are being
  * read. One object the rows read. `title` tells its table apart from the others of a tab, which
@@ -64,12 +97,14 @@ export type KeyValueTableOptions = {
 export function useKeyValueTableState(options: KeyValueTableOptions, title = '') {
     const { lines, onLinesChange } = options;
     const rootRef = useRef<HTMLDivElement>(null);
+    const fillLine = useFillLine(lines, onLinesChange);
     const rowsRef = useRef<HTMLTableSectionElement>(null);
     const [autoShown, setAutoShown] = useRemembered(`auto-rows:${title}`, false);
     const { bulk, bulkDraft, changeBulk, toggleBulk } = useKeyValueBulk(
         lines,
         title,
         onLinesChange,
+        options,
     );
     const [dragId, setDragId] = useState<string | undefined>(undefined);
     /** The cell of a line just spawned or walked to, focused once its row is drawn. */
@@ -114,12 +149,15 @@ export function useKeyValueTableState(options: KeyValueTableOptions, title = '')
         bulkEdit: options.bulkEdit ?? true,
         checkable: options.checkable ?? true,
         columnMenu: options.columnMenu ?? true,
+        fixedKeys: options.fixedKeys ?? false,
         keyInvalid: options.keyInvalid ?? NEVER_INVALID,
+        multipart: options.multipart ?? false,
         secretable: options.secretable ?? false,
         variables: options.variables ?? true,
         autoShown,
         bulk,
         dragId,
+        fillLine,
         editLine: (id, part) => {
             onLinesChange(lines.map((line) => (line.id === id ? { ...line, ...part } : line)));
         },
@@ -137,12 +175,12 @@ export function useKeyValueTableState(options: KeyValueTableOptions, title = '')
         rowsRef,
         setDragId,
         stacked,
-        spawnLine: (cell, value) => {
+        spawnLine: (cell, value, part) => {
             const id = nextLineId(lines);
 
             onLinesChange([
                 ...lines,
-                { disabled: false, id, name: '', value: '', ...patchOf(cell, value) },
+                { disabled: false, id, name: '', value: '', ...part, ...patchOf(cell, value) },
             ]);
             focusCell.current = { cell, id };
         },

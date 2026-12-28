@@ -3,6 +3,7 @@ import { useLimitBytes } from '@mandor/prefs';
 import { schemaLintOf, type CodeEditorHandle, type EditorOptions } from '@mandor/ui';
 import { useMemo, type Ref } from 'react';
 
+import { BinaryPayloadNote } from '../../../../editor/BinaryPayloadNote.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { SheetCode } from '../../../../sheet/components/parts/SheetCode.js';
 import type { HeldMessage } from '../../lib/held-message.js';
@@ -34,14 +35,21 @@ export function MessagePayloadPart({
     }, [issueMessage, schema]);
 
     return (
-        <SheetCode
-            label={sheet('messageEditor')}
-            language={payloadLanguage(message.payloadType, message.payload, limit)}
-            modelKey={`message-payload-${resource}`}
-            onChange={writing ? onChange : undefined}
-            options={options}
-            ref={ref}
-            value={message.payload}
-        />
+        <>
+            <SheetCode
+                label={sheet('messageEditor')}
+                language={payloadLanguage(message.payloadType, message.payload, limit)}
+                modelKey={`message-payload-${resource}`}
+                onChange={writing ? onChange : undefined}
+                options={options}
+                ref={ref}
+                value={message.payload}
+            />
+            <BinaryPayloadNote
+                encoding={message.binaryEncoding}
+                payload={message.payload}
+                payloadType={message.payloadType}
+            />
+        </>
     );
 }

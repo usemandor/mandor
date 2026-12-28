@@ -10,6 +10,9 @@ const ROW = {
     sections: ['headers'],
     source: 'merge',
     at: '2026-10-07T10:00:00.000Z',
+    place: { workspace: 'Pagos' },
+    method: 'GET',
+    open: 2,
 };
 
 describe('a clash as a row of a list (conflict-summary)', () => {
@@ -19,6 +22,10 @@ describe('a clash as a row of a list (conflict-summary)', () => {
 
     it('accepts a clash of the whole file, with no section', () => {
         expect(conflictSummarySchema.safeParse({ ...ROW, sections: [] }).success).toBe(true);
+    });
+
+    it('refuses a row with nothing to answer', () => {
+        expect(conflictSummarySchema.safeParse({ ...ROW, open: 0 }).success).toBe(false);
     });
 
     it('refuses a source that no step of the app has', () => {

@@ -22,6 +22,11 @@ export function holdsUnsaidHeader({ headers, body }: Parts): boolean {
     return headers.some((line) => SAID[line.key.toLowerCase()]?.(line, body.type) === false);
 }
 
+/** Whether a header is written as a parameter of its own, as any the document has no other word for. */
+export function isParameterHeader({ key }: Line): boolean {
+    return !Object.hasOwn(SAID, key.toLowerCase());
+}
+
 function isSaidByBody({ value, enabled }: Line, bodyType: string): boolean {
     const written = value.trim();
     const waits = scanTemplate(written).some(({ kind }) => kind === 'variable');

@@ -5,6 +5,7 @@ import {
     type SendableBody,
     type SendableBodyOf,
 } from '@mandor/schema';
+import { wireJson } from '@mandor/validate';
 
 import type { ChainSnapshot } from '../script/run-chain.js';
 import type { AppliedEffects } from './apply-script-effects.js';
@@ -13,9 +14,12 @@ type RequestPhoto = NonNullable<ChainSnapshot['request']>;
 
 type Line = RequestPhoto['headers'][number];
 
-/** The body a script reads as text; another kind shows only its type, and none of what it holds. */
+/**
+ * The body a script reads as text; another kind shows only its type, and none of what it holds.
+ * JSON reads as it goes on the wire, without its comments, so that signing it signs what goes out.
+ */
 const TEXT_OF_BODY: { [T in SendableBody['type']]: (body: SendableBodyOf<T>) => string } = {
-    json: (body) => body.content,
+    json: (body) => wireJson(body.content),
     text: (body) => body.content,
     xml: (body) => body.content,
     none: () => '',

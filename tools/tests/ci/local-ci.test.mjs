@@ -133,7 +133,9 @@ describe('local Linux CI', () => {
         const runner = await read('tools/ci/docker-ci.mjs');
         const cleanup = runner.slice(runner.indexOf('} finally {'));
 
-        expect(cleanup).toContain('rmSync(directory, { recursive: true, force: true })');
+        expect(cleanup).toContain(
+            'rmSync(directory, { recursive: true, maxRetries: 10, force: true })',
+        );
     });
 
     /** An edit of code reuses the install; only a manifest or the lockfile runs it again. */

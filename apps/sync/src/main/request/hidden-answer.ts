@@ -1,4 +1,4 @@
-import { answerRedactor } from '@mandor/runner';
+import { answerRedactor, hiddenBody } from '@mandor/runner';
 import { failure, success, type Result } from '@mandor/ipc';
 import { httpResponseSchema, type HttpResponse } from '@mandor/schema';
 
@@ -12,14 +12,6 @@ function hiddenCookie(cookie: Cookie, hide: Hide): Cookie {
         ...(cookie.path !== undefined && { path: hide(cookie.path) }),
         value: hide(cookie.value),
     };
-}
-
-function hiddenBody(body: HttpResponse['body'], hide: Hide): HttpResponse['body'] {
-    if (body?.kind !== 'inline' || body.encoding !== 'utf8') {
-        return body;
-    }
-
-    return { ...body, text: hide(body.text) };
 }
 
 /**
@@ -36,12 +28,13 @@ export function hideAnswer(raw: unknown): Result<HttpResponse> {
 
     const hide = answerRedactor();
     const response = input.data;
+    const { body, headers } = hiddenBody(response, hide);
 
     return success({
         ...response,
-        body: hiddenBody(response.body, hide),
+        body,
         cookies: response.cookies.map((cookie) => hiddenCookie(cookie, hide)),
-        headers: response.headers.map(([name, value]) => [name, hide(value)]),
+        headers: headers.map(([name, value]) => [name, hide(value)]),
         statusText: hide(response.statusText),
     });
 }

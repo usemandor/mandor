@@ -1,5 +1,5 @@
 import { status, type RepoChange } from '@mandor/git';
-import { inTurn, isWriteTemporary } from '@mandor/store-fs';
+import { isWriteTemporary, inRepoTurn } from '@mandor/store-fs';
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
@@ -71,7 +71,7 @@ function touches({ paths, fit }: Owed, places: readonly string[]): boolean {
  * The commits are left owed: reading the repo does not need them.
  */
 export function sweepLeftovers(root: string, home: SecretsHome): Promise<void> {
-    return inTurn(root, async () => {
+    return inRepoTurn(root, async () => {
         const { staged, unstaged, untracked } = await status(root);
         const owedAlready = [...owedTo(root)].flatMap((owed) => owed.paths);
         const paths: string[] = [];

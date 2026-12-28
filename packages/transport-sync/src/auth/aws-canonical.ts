@@ -1,8 +1,18 @@
 /** The characters `encodeURIComponent` spares that AWS still wants encoded. */
 const SPARED = /[!'()*]/g;
 
-/** The services that sign the object's name, not the path as it travels: S3 alone. */
-const SIGNS_THE_NAME: ReadonlySet<string> = new Set(['s3']);
+/** S3, and the services that are S3 under another name. */
+const S3_SERVICES: ReadonlySet<string> = new Set([
+    's3',
+    's3-object-lambda',
+    's3-outposts',
+    's3express',
+]);
+
+/** Whether a service signs as S3 does: the object's name, and the hash of the payload said. */
+export function signsAsS3(service: string): boolean {
+    return S3_SERVICES.has(service);
+}
 
 /** Text encoded as AWS signs it: every byte but `A-Z a-z 0-9 - _ . ~` as `%XX`, in upper case. */
 export function awsEncode(text: string): string {
@@ -26,18 +36,25 @@ function encodedName(segment: string): string {
 }
 
 /**
- * The path of the canonical request. Every service but S3 signs each segment as it travels,
- * encoded once more and never decoded before: a `:` sent raw is signed `%3A`, not `%253A`. S3
- * signs the segment decoded and encoded the AWS way.
+ * The path of the canonical request. Every service but S3's signs it with its repeated slashes
+ * as one, each segment as it travels, encoded once more and never decoded before: a `:` sent raw
+ * is signed `%3A`, not `%253A`. S3 signs the object's name: the path as it is, each segment
+ * decoded and encoded the AWS way. Dot segments are resolved by the url itself.
  */
 export function canonicalPath(pathname: string, service: string): string {
     if (pathname === '') {
         return '/';
     }
 
-    const encoded = SIGNS_THE_NAME.has(service) ? encodedName : awsEncode;
+    if (signsAsS3(service)) {
+        return pathname.split('/').map(encodedName).join('/');
+    }
 
-    return pathname.split('/').map(encoded).join('/');
+    return pathname
+        .replace(/\/{2,}/g, '/')
+        .split('/')
+        .map(awsEncode)
+        .join('/');
 }
 
 /** The query of the canonical request: every pair encoded, sorted by key and then by value. */

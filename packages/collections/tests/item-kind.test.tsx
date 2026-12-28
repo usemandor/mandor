@@ -50,7 +50,7 @@ function ShownItem() {
 
 function MessageKind() {
     return (
-        <ItemKind component={SendIcon} kind="message" newLabel="collections:newItem">
+        <ItemKind component={SendIcon} kind="message" newLabel="requests:newRequest">
             <ItemMark>
                 <span>marca</span>
             </ItemMark>
@@ -70,7 +70,7 @@ describe('a kind of item declared in the tree', () => {
         const leaf = itemLeaf('message');
 
         expect(leaf?.component).toBe(SendIcon);
-        expect(leaf?.newLabel).toBe('collections:newItem');
+        expect(leaf?.newLabel).toBe('requests:newRequest');
         expect(leaf?.body).toBeDefined();
         expect(leaf?.mark).toBeDefined();
         expect(leaf?.status).toBeDefined();

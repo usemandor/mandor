@@ -8,6 +8,10 @@ export type InsomniaRow = {
     /** `file` for a field of a form that sends a file; absent for text. */
     type: string;
     fileName: string;
+    /** The row has no value at all: in the query, Insomnia sends its name with no `=`. */
+    bare?: boolean | undefined;
+    /** The type a text field of a multipart body names; absent when it names none. */
+    contentType?: string | undefined;
 };
 
 export type InsomniaBody = {

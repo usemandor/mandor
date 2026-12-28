@@ -1,28 +1,20 @@
-import { selectConflictFor, selectResourceOfTab, useShellStore } from '@mandor/shell';
+import { EntityConflictMark, selectResourceOfTab, useShellStore } from '@mandor/shell';
 
 import { itemPartsOf } from '../../lib/item-resource.js';
-import { ConflictMark } from '../sidebar/ConflictMark.js';
 
 type ItemConflictMarkProps = { tabId: string };
 
 /**
  * The mark of a tab on an item whose changes clash, the same one its row wears in the tree. The
- * tab is found by its id, since the strip knows no resource, and the clash by the item it shows;
- * it goes as soon as the clash is answered.
+ * tab is found by its id, since the strip knows no resource, and the clash by the item it shows.
  */
 export function ItemConflictMark({ tabId }: ItemConflictMarkProps) {
-    const clash = useShellStore((state) => {
-        const resource = selectResourceOfTab(state, tabId);
-        const parts = resource === null ? null : itemPartsOf(resource);
+    const resource = useShellStore((state) => selectResourceOfTab(state, tabId));
+    const parts = resource === null ? null : itemPartsOf(resource);
 
-        return parts === null
-            ? undefined
-            : selectConflictFor(state, { area: 'collections', ...parts });
-    });
-
-    if (clash === undefined) {
+    if (parts === null) {
         return null;
     }
 
-    return <ConflictMark />;
+    return <EntityConflictMark entity={{ area: 'collections', ...parts }} />;
 }

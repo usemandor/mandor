@@ -48,6 +48,7 @@ describe('messageItemBody', () => {
             'channel',
             'payload',
             'payloadType',
+            'binaryEncoding',
             'schema',
             'description',
         ]);

@@ -1,4 +1,4 @@
-import { type ChangedEntity, isDocName, SEGMENT } from '@mandor/schema';
+import { type ChangedEntity, DOCS_ORDER_FILE, isDocName, SEGMENT } from '@mandor/schema';
 
 import {
     COLLECTION_DEFINITION_FILE,
@@ -51,10 +51,15 @@ function inCollection(workspaceId: string, rest: string[]): FileEntity | null {
         : null;
 }
 
+/** A doc at any depth, or the file of a level: what changes it changes the tree of docs. */
 function inDocs(workspaceId: string, tail: string[]): FileEntity | null {
-    const name = tail.length === 1 ? tail[0] : undefined;
+    const name = tail.at(-1) ?? '';
+    const folders = tail.slice(0, -1);
+    const levelFile = folders.length === 0 ? DOCS_ORDER_FILE : FOLDER_FILE;
 
-    return name !== undefined && isDocName(name) ? { area: 'doc', workspaceId, name } : null;
+    return folders.every(isSegment) && (isDocName(name) || name === levelFile)
+        ? { area: 'doc', workspaceId, name }
+        : null;
 }
 
 /** An environment or a connection: one yaml file named by its id, directly in its folder. */

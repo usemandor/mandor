@@ -8,7 +8,10 @@ import type { HistoryRetention } from './history-retention.js';
 import { recordHistory } from './history-writer.js';
 import { pruneHistory } from './prune-history.js';
 
-/** An abort is the user changing their mind; every other `request-` failure did go out. */
+/**
+ * An abort is the user changing their mind, unless part of the answer had come; every other
+ * `request-` failure did go out.
+ */
 const NOT_REMEMBERED = 'request-aborted';
 
 function isRecorded(event: SendEvent): event is RecordedSend {
@@ -16,7 +19,8 @@ function isRecorded(event: SendEvent): event is RecordedSend {
         return false;
     }
 
-    if (event.outcome.ok) {
+    // What arrived of a response is kept: its body may already be a file the entry has to name.
+    if (event.outcome.ok || event.outcome.response !== undefined) {
         return true;
     }
 

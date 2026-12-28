@@ -16,12 +16,14 @@ function AutoRow(auto: KeyValueAutoLine): ReactNode {
             <TableLeadCell />
             <AutoSwitch />
             <td data-kv-cell="key" data-part="key-value-cell">
-                <span
-                    className="min-w-0 truncate ps-pad-control text-xs"
-                    data-overridden={pisada || undefined}
-                >
-                    {auto.name}
-                </span>
+                <Tooltip content={auto.name} whenCut>
+                    <span
+                        className="min-w-0 truncate ps-pad-control text-xs"
+                        data-overridden={pisada || undefined}
+                    >
+                        {auto.name}
+                    </span>
+                </Tooltip>
             </td>
             <AutoValueCell auto={auto} />
             <AutoDescriptionCell auto={auto} />
@@ -46,12 +48,14 @@ function AutoValueCell({ auto }: { auto: KeyValueAutoLine }) {
 
     return (
         <td data-kv-cell="value" data-part="key-value-cell">
-            <span
-                className="min-w-0 truncate ps-pad-control text-xs"
-                data-overridden={auto.overriddenBy !== undefined || undefined}
-            >
-                <AutoValue auto={auto} />
-            </span>
+            <Tooltip content={auto.value} whenCut>
+                <span
+                    className="min-w-0 truncate ps-pad-control text-xs"
+                    data-overridden={auto.overriddenBy !== undefined || undefined}
+                >
+                    <AutoValue auto={auto} />
+                </span>
+            </Tooltip>
         </td>
     );
 }
@@ -79,9 +83,11 @@ function AutoDescriptionCell({ auto }: { auto: KeyValueAutoLine }) {
 
     return (
         <td data-kv-cell="description" data-part="key-value-cell">
-            <span className="min-w-0 truncate ps-pad-control text-xs">
-                {auto.description ?? ''}
-            </span>
+            <Tooltip content={auto.description ?? ''} whenCut>
+                <span className="min-w-0 truncate ps-pad-control text-xs">
+                    {auto.description ?? ''}
+                </span>
+            </Tooltip>
         </td>
     );
 }

@@ -3,6 +3,9 @@ import { WebSocket, type RawData } from 'ws';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
 import { startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
+import { assertSendable } from './assert-sendable.js';
+import { assertUsableCertificate } from './assert-usable-certificate.js';
+import { hearRefusal } from './hear-refusal.js';
 import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
@@ -80,11 +83,18 @@ export class WsClient {
         const { headers, subprotocols } = offerOf(this.options.headers, this.options.subprotocols);
 
         try {
-            return new WebSocket(
+            assertSendable(headers, subprotocols);
+            assertUsableCertificate(url, this.options.tls);
+
+            const socket = new WebSocket(
                 url,
                 subprotocols,
                 dialOptionsOf({ ...this.options, headers }, signal),
             );
+
+            hearRefusal(socket);
+
+            return socket;
         } catch (error) {
             this.setState('closed');
             throw error;

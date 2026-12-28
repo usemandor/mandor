@@ -1,7 +1,10 @@
 import { httpResponseSchema } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import { exampleOf } from '../../../../src/renderer/features/requests/lib/example-of.js';
+import {
+    bodyUnread,
+    exampleOf,
+} from '../../../../src/renderer/features/requests/lib/example-of.js';
 
 function responseOf(body: unknown, statusText: string) {
     return httpResponseSchema.parse({
@@ -57,6 +60,16 @@ describe('exampleOf', () => {
             { httpOnly: true, name: 'sid', secure: false, value: 'abc' },
         ]);
         expect(example).not.toHaveProperty('headers');
+    });
+
+    it('reads a body in the charset its type declares, for the example and its differences', () => {
+        const response = {
+            ...responseOf({ kind: 'inline', encoding: 'base64', data: btoa('año') }, ''),
+            headers: [['Content-Type', 'text/plain; charset=iso-8859-1']] as [string, string][],
+        };
+
+        expect(exampleOf(response).body).toBe('año');
+        expect(bodyUnread(response)).toBe(false);
     });
 
     it('keeps no body when it came as bytes, and names it by the status alone', () => {

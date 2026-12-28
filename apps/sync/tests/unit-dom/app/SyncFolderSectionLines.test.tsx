@@ -2,7 +2,6 @@ import { MessagesProvider } from '@mandor/i18n';
 import { success } from '@mandor/ipc';
 import { PreferencesProvider } from '@mandor/prefs';
 import type * as Repos from '@mandor/repos';
-import { collectionStore } from '@mandor/collections';
 import { bridge, selectTabs, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,7 +64,7 @@ describe('the menu of a collection in Mandor Request', () => {
         const [opened] = selectTabs(shellStore.getState());
 
         expect(opened?.resource).toContain('tienda');
-        expect(collectionStore.getState().folderSections[opened?.id ?? '']).toBe('auth');
+        expect(shellStore.getState().sections[opened?.resource ?? '']).toBe('auth');
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 });

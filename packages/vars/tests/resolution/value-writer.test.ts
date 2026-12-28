@@ -91,6 +91,41 @@ describe('writing the values of variables into texts that leave', () => {
         expect(writer.at({ ...WHOLE, environmentId: 'deleted' })('{{host}}')).toBe('api.test');
     });
 
+    it('writes nothing into a head, and tells only what no environment gives a value', () => {
+        const writer = valueWriter({
+            environments: ENVIRONMENTS,
+            environmentId: null,
+            globals: [],
+        });
+        const head = writer.at({ ...WHOLE, ofServers: true });
+
+        expect(head('{{host}}/{{gone}}/{{token}}')).toBe('{{host}}/{{gone}}/{{token}}');
+        expect(writer.unwritten()).toEqual(['gone', 'token']);
+    });
+
+    it('judges a head by the environments whose servers go out, when they are named', () => {
+        const writer = valueWriter({
+            environments: [...ENVIRONMENTS, environment('bare', [])],
+            environmentId: null,
+            globals: [],
+            serving: ['bare'],
+        });
+
+        writer.at({ ...WHOLE, ofServers: true })('{{host}}');
+
+        expect(writer.unwritten()).toEqual(['host']);
+    });
+
+    it('judges a head with no environment to ask by the levels alone', () => {
+        const writer = valueWriter({ environments: [], environmentId: null, globals: [] });
+        const head = writer.at({ folders: [], collection: [variable('a', 'b')], ofServers: true });
+
+        head('{{a}}/{{$uuid}}/{{gone}}');
+
+        expect(writer.unwritten()).toEqual(['gone']);
+        expect(writer.generated()).toEqual(['$uuid']);
+    });
+
     it('leaves a text that names nothing byte for byte', () => {
         const writer = valueWriter({ environments: [], environmentId: null, globals: [] });
 
@@ -106,6 +141,15 @@ describe('a value made anew on every send', () => {
         expect(writer.at(WHOLE)(text)).toBe(text);
         expect(writer.generated()).toEqual(['$randomInt', '$timestamp', '$uuid']);
         expect(writer.unwritten()).toEqual(['gone']);
+    });
+
+    it('names the other names of $uuid among them', () => {
+        const writer = valueWriter({ environments: [], environmentId: null, globals: [] });
+
+        writer.at(WHOLE)('{{$guid}} {{$randomUUID}}');
+
+        expect(writer.generated()).toEqual(['$guid', '$randomUUID']);
+        expect(writer.unwritten()).toEqual([]);
     });
 
     it('tells which level gives a name its value, as written, and nothing of a secret', () => {

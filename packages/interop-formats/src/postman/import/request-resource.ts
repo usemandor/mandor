@@ -7,15 +7,15 @@ import {
     type InteropHttpOperation,
     type InteropOperation,
     ownScriptsOf,
+    withDynamicFields,
 } from '@mandor/interop-core';
 import { type HttpSend, requestItemBody } from '@mandor/schema';
 
 import { authAt } from './auth-at.js';
-import { withDynamicFields } from './dynamic-variables.js';
 import { examplesOf } from './examples-of.js';
 import { extrasDegradations } from './extras-degradations.js';
 import { requestBodyOf } from './request-body-of.js';
-import { requestLinesOf } from './request-lines-of.js';
+import { requestLinesOf, withRawType } from './request-lines-of.js';
 import { originOf } from './origin-of.js';
 
 /**
@@ -34,11 +34,13 @@ export function requestResourceOf(
     const body = requestBodyOf(http.requestBody);
     const auth = authAt(http.security, document.security, 'request');
     const extras = extrasDegradations(operation.extras, 'request');
+    const lines = requestLinesOf(http.parameters);
     const request: HttpSend = {
         name,
         method: http.method,
         url: http.url ?? '',
-        ...requestLinesOf(http.parameters),
+        ...lines,
+        headers: withRawType(lines.headers, http.requestBody),
         body: body.body,
         examples: [],
         settings: extras.settings,

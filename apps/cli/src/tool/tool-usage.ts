@@ -15,7 +15,8 @@ JSON in their own ways: a file or stdin spares it.
 --batch runs many calls in one start, which is far faster than one command each. Each line is
 {"tool": "<name>", "input": {…}}, run in order, and each is answered on stdout by one line:
 {"line": 1, "ok": true, "value": …} or {"line": 1, "ok": false, "error": "…"}. A line that fails
-leaves the others to run. Each write is its own commit, as it is alone.
+leaves the others to run. What the lines write is saved in the history of each origin once,
+when the batch ends, also on Ctrl+C and --stop-on-error: a write answers "commitPending".
 
 Options:
   --input <file>        Read the JSON from this file, or from stdin with "-"

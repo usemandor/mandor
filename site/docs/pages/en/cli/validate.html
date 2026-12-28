@@ -11,11 +11,13 @@ description: mandor validate checks a .mandor.yaml file against the format, with
 
 <h2 id="syntax">Syntax</h2>
 
-<pre><code class="language-bash">mandor validate &lt;file&gt; [options]</code></pre>
+<pre><code class="language-bash">mandor validate &lt;path&gt; [options]</code></pre>
 
 <p>
-    It reads only that file, the way the apps read it: nothing is sent, written or opened. What
-    passes here imports.
+    Given a file, it reads only that one, the way the apps read it. Given a folder, it checks every
+    <code>*.mandor.yaml</code>, <code>*.mandor.yml</code> and <code>*.mandor.json</code> file under
+    it and, in a folder where Mandor keeps workspaces (it has a <code>mandor.yaml</code>), tells
+    which stored files cannot be read. Nothing is sent, written or opened. What passes here imports.
 </p>
 
 <h2 id="options">Options</h2>
@@ -130,8 +132,9 @@ broken.mandor.yaml has 2 errors.</pre>
 <h2 id="errors">Errors and exit codes</h2>
 
 <p>
-    <code>0</code> the file is valid, with warnings or not; <code>1</code> it has an error;
-    <code>2</code> the command is wrong or the file cannot be read.
+    <code>0</code> everything checked is valid, with warnings or not; <code>1</code> something has
+    an error or cannot be read in the folder; <code>2</code> the command is wrong, the path cannot
+    be read or the folder has nothing to check.
 </p>
 
 <div class="table-wrap">
@@ -150,9 +153,19 @@ broken.mandor.yaml has 2 errors.</pre>
                 <td>Check the path.</td>
             </tr>
             <tr>
-                <td><code>error: validate takes one file: the workspace file to check.</code></td>
+                <td><code>error: validate takes one file or folder: what to check.</code></td>
                 <td><code>2</code></td>
-                <td>Pass one file.</td>
+                <td>Pass one path.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: validate found nothing to check in "reports": no *.mandor.yaml file
+                        and no mandor.yaml.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Name a file, or a folder that holds one.</td>
             </tr>
         </tbody>
     </table>

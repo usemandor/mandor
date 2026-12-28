@@ -1,6 +1,4 @@
-import { firstNameThat, NAME_BESIDE, operationIdOfRoute } from '@mandor/interop-core';
-
-import { firstText } from './node-access.js';
+import { firstText, firstNameThat, NAME_BESIDE, operationIdOfRoute } from '@mandor/interop-core';
 
 type Route = { method: string; path: string };
 

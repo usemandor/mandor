@@ -1,6 +1,7 @@
 import type { AsyncAPIDocumentInterface, ChannelInterface } from '@asyncapi/parser';
 import { type InteropChannel, nameOr } from '@mandor/interop-core';
 
+import { filledAddress } from './channel-parameters.js';
 import { rawNamed } from './map-servers.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
@@ -28,10 +29,12 @@ export function channelsOf(
         .all()
         .map((channel) => {
             const rawChannel = rawNamed(raw, 'channels', channel.id());
+            const { address, filled } = filledAddress(channel);
 
             return {
                 name: channel.id(),
-                address: nameOr(channel.address() ?? '', channel.id()),
+                address: nameOr(address, channel.id()),
+                ...(filled.length === 0 ? {} : { template: channel.address() ?? undefined }),
                 description: channel.description(),
                 ...serversOfChannel(channel, rawChannel),
                 extras: rawChannel === undefined ? {} : unknownKeys(rawChannel, KNOWN),

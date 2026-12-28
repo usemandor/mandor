@@ -90,7 +90,7 @@ export function ExampleResponse({
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-response">
             <div className="min-h-0 flex-1">
-                <Tabs onValueChange={onSection} value={section}>
+                <Tabs name="example" onValueChange={onSection} value={section}>
                     <TabsStrip>
                         <TabsList label={labels('exampleSections')}>
                             <TabsTab

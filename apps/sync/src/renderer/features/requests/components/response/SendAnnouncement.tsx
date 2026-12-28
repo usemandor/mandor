@@ -22,7 +22,11 @@ export function SendAnnouncement({ entry }: SendAnnouncementProps) {
     const labels = useMessages('requests');
     const language = useLanguage();
 
-    if ('response' in entry) {
+    if ('error' in entry) {
+        return <StatusText className="sr-only">{errors(entry.error)}</StatusText>;
+    }
+
+    if (entry.state === 'done') {
         const { status, statusText, timings } = entry.response;
 
         return (
@@ -34,10 +38,6 @@ export function SendAnnouncement({ entry }: SendAnnouncementProps) {
                 })}
             </StatusText>
         );
-    }
-
-    if ('error' in entry) {
-        return <StatusText className="sr-only">{errors(entry.error)}</StatusText>;
     }
 
     const word = WAIT_WORD[entry.state];

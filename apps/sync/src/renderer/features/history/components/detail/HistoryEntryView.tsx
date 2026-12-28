@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { HistoryEntry } from '@mandor/schema';
+import type { HistoryEntry, HttpResponse } from '@mandor/schema';
 import { Collapsible, CollapsibleBody, CollapsibleHeader, useRemembered } from '@mandor/ui';
 
 import { ResponseHeaders } from '../../../../response/ResponseHeaders.js';
@@ -20,26 +20,41 @@ type SendOutcomeProps = {
 
 const BAND = 'flex h-header min-w-0 shrink-0 items-center gap-gap-control px-pad-panel text-sm';
 
-/** How the send ended: the answer drawn by the views of a live one, or why there is none. */
+/**
+ * How the send ended: the answer drawn by the views of a live one, or why it failed, with what
+ * arrived of the answer under it.
+ */
 function SendOutcome({ outcome, resource }: SendOutcomeProps) {
     const errors = useMessages('errors');
 
     if (outcome.kind === 'failure') {
         return (
-            <div className="flex min-w-0 flex-col" data-part="history-entry-failure">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-part="history-entry-failure">
                 <div className={BAND}>
                     <span className="min-w-0 truncate text-text-error">
                         {errors(failureCodeOf(outcome.code))}
                     </span>
                 </div>
                 <FailureMessage message={failureDetail(outcome.code, outcome.message)} />
+                <Answer response={outcome.response} resource={resource} />
             </div>
         );
     }
 
+    return <Answer response={outcome.response} resource={resource} />;
+}
+
+type AnswerProps = { resource: string; response: HttpResponse | undefined };
+
+/** The answer in the views of a live one; a send that never got one has nothing here. */
+function Answer({ resource, response }: AnswerProps) {
+    if (response === undefined) {
+        return null;
+    }
+
     return (
         <div className="min-h-0 flex-1">
-            <ResponsePanel resource={resource} response={outcome.response} />
+            <ResponsePanel resource={resource} response={response} />
         </div>
     );
 }
@@ -60,7 +75,7 @@ function FailureMessage({ message }: { message: string }) {
 /**
  * One send in full, read only: the request as it left, and under it what came back. The answer
  * is drawn by the views the request panel draws it with, so a stored send reads like a live one.
- * A send that never got an answer says why in the words of its error, and has nothing under it.
+ * A send that failed says why in the words of its error, over what arrived of the answer.
  */
 export function HistoryEntryView({ entry, resource }: HistoryEntryViewProps) {
     const labels = useMessages('history');

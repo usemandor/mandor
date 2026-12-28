@@ -16,6 +16,7 @@ import { walkNotices } from './walk-notices.js';
 const ROW_TONES: Readonly<Record<Notice['tone'], 'error' | 'warning'>> = {
     error: 'error',
     info: 'warning',
+    removed: 'warning',
     success: 'warning',
     warning: 'warning',
 };

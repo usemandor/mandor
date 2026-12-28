@@ -1,6 +1,6 @@
 import type { ConnectionChanges } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
-import { createPendingWrites } from '@mandor/shell';
+import { createPendingWrites, fireAndForget } from '@mandor/shell';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
@@ -23,6 +23,28 @@ const PENDING = createPendingWrites<string, Waiting>((_key, waiting) => writeNow
 /** Two workspaces can list the same id: what one owes is never written to the other. */
 function keyOf({ workspaceId }: WorkspaceScope, connectionId: string): string {
     return `${workspaceId}/${connectionId}`;
+}
+
+/** The connections main is still making: nothing is written over one before its file is there. */
+const MAKING = new Map<string, Promise<boolean>>();
+
+export function writeAfterMaking(
+    scope: WorkspaceScope,
+    connectionId: string,
+    made: Promise<boolean>,
+): void {
+    const key = keyOf(scope, connectionId);
+
+    MAKING.set(key, made);
+    fireAndForget(made.finally(() => MAKING.delete(key)));
+}
+
+/** Whether main made it, once it says; nothing for one that is already on disk. */
+export function connectionBeingMade(
+    scope: WorkspaceScope,
+    connectionId: string,
+): Promise<boolean> | undefined {
+    return MAKING.get(keyOf(scope, connectionId));
 }
 
 /**
@@ -103,6 +125,12 @@ export async function settlePendingConnectionWrite(
 }
 
 async function writeNow({ scope, connectionId, changes }: Waiting): Promise<void> {
+    const made = connectionBeingMade(scope, connectionId);
+
+    if (made !== undefined && !(await made)) {
+        return;
+    }
+
     if (await send(scope, connectionId, changes)) {
         return;
     }

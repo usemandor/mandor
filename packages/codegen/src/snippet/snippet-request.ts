@@ -12,7 +12,15 @@ export type SnippetBody =
     | { type: 'none' }
     | { type: 'text'; contentType: string; text: string }
     | { type: 'urlencoded'; fields: [string, string][] }
-    | { type: 'form'; fields: { name: string; value: string; kind: 'text' | 'file' }[] };
+    | {
+          type: 'form';
+          fields: {
+              name: string;
+              value: string;
+              kind: 'text' | 'file';
+              contentType?: string | undefined;
+          }[];
+      };
 
 /** One header of a request: its name and its value. */
 export type SnippetHeader = [string, string];

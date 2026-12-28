@@ -1,7 +1,7 @@
-import { exampleItemOf, examplePartsOf, itemPartsOf } from '@mandor/collections';
+import { exampleItemOf, examplePartsOf, itemPartsOf, readItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { exampleRequest, type SendableItem } from '@mandor/schema';
-import { bridge, shellStore } from '@mandor/shell';
+import { shellStore } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 import { exampleAt, exampleShown } from './example-draft-write.js';
@@ -20,13 +20,10 @@ async function parentOf(resource: string): Promise<SendableItem | ErrorCode | nu
         return held ?? null;
     }
 
-    const result = await bridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const result = await readItemFile(parts);
 
-    if (!result.ok) {
-        return result.error.code;
+    if (result?.ok !== true) {
+        return result?.error.code ?? null;
     }
 
     return requestOf(result.value) ?? 'fs-read';

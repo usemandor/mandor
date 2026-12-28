@@ -1,7 +1,11 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MenuContext, useMenuContext } from '../../../src/components/menu/menu-context.js';
+import {
+    MenuContext,
+    useChosenCommand,
+    useMenuContext,
+} from '../../../src/components/menu/menu-context.js';
 
 describe('what a menu tells the lines it holds', () => {
     it('promises no check column when nobody asked for one', () => {
@@ -30,5 +34,21 @@ describe('what a menu tells the lines it holds', () => {
         });
 
         expect(result.current.checkable).toBe(true);
+    });
+});
+
+describe('the line a menu was chosen for', () => {
+    it('waits for the menu to close, and runs once', () => {
+        const command = vi.fn();
+        const { result } = renderHook(() => useChosenCommand());
+
+        result.current.choose(command);
+
+        expect(command).not.toHaveBeenCalled();
+
+        result.current.run();
+        result.current.run();
+
+        expect(command).toHaveBeenCalledOnce();
     });
 });

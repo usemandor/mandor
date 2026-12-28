@@ -91,16 +91,28 @@ describe('followRedirects', () => {
                 status: 302,
                 from: 'http://a.test/one',
                 to: 'http://a.test/two',
+                method: 'GET',
                 strippedHeaders: [],
             },
             {
                 status: 301,
                 from: 'http://a.test/two',
                 to: 'http://a.test/three',
+                method: 'GET',
                 strippedHeaders: [],
             },
         ]);
         expect(actor.seen).toHaveLength(3);
+    });
+
+    it('records the method each hop went with, which a status may have changed', async () => {
+        const actor = scriptOf(response(307, '/two'), response(302, '/three'), response(200));
+        const outcome = await followRedirects(
+            request('http://a.test/one', { method: 'POST' }),
+            actor.send,
+        );
+
+        expect(outcome.hops.map(({ method }) => method)).toEqual(['POST', 'GET']);
     });
 
     it('fails with redirect-limit when the chain passes the maximum', async () => {
@@ -145,15 +157,19 @@ describe('followRedirects', () => {
         expect(actor.seen[1]?.headers).toEqual([]);
     });
 
-    it('stops a location the transport does not dial', async () => {
-        const reason = 'redirect-scheme';
-        const actor = scriptOf(response(302, 'file:///etc/passwd'));
-        const from = request('https://a.test/one');
-        const error = await followRedirects(from, actor.send).catch((caught: unknown) => caught);
+    it.each([0, 5])(
+        'answers a location the transport does not dial, with %d redirects allowed',
+        async (max) => {
+            const actor = scriptOf(response(302, 'file:///etc/passwd'));
+            const from = request('https://a.test/one', { redirects: { follow: true, max } });
 
-        expect(error).toBeInstanceOf(SyncSendError);
-        expect((error as SyncSendError).reason).toBe(reason);
-    });
+            const outcome = await followRedirects(from, actor.send);
+
+            expect(outcome.response.status).toBe(302);
+            expect(outcome.redirectNotFollowed).toBe('file:///etc/passwd');
+            expect(actor.seen).toHaveLength(1);
+        },
+    );
 });
 
 describe('a redirect that names no destination that can be read', () => {

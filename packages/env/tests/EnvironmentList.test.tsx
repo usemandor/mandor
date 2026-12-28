@@ -24,6 +24,7 @@ function renderList(overrides: Partial<Parameters<typeof EnvironmentList>[0]> = 
         onCreate: vi.fn(),
         onMakeDefault: vi.fn(),
         onRemove: vi.fn(),
+        onResolve: vi.fn(),
         onSelect: vi.fn(),
     };
 
@@ -32,6 +33,7 @@ function renderList(overrides: Partial<Parameters<typeof EnvironmentList>[0]> = 
             defaultId={null}
             environments={[LOCAL, STAGING]}
             selectedId={null}
+            workspaceId="payments"
             {...handlers}
             {...overrides}
         />,

@@ -6,6 +6,7 @@ import {
     type HttpSend,
 } from '@mandor/schema';
 
+import { bracedPathOf } from '../export/braced-path-of.js';
 import type { InteropOperation, InteropServer } from '../ir/interop-document.js';
 import { irEqual } from '../ir/ir-equal.js';
 import { requestBodyOf } from './body-of-request.js';
@@ -13,6 +14,7 @@ import { NAME_BESIDE } from './operation-of-item.js';
 import { parametersOf } from './parameters-of-request.js';
 import { splitUrl } from './split-url.js';
 import { summaryOfName } from './summary-of-name.js';
+import { withoutFiles } from './without-files.js';
 
 /** What one operation needs to name its security: the schemes of the chain and the default. */
 export type RequestSecurity = {
@@ -66,8 +68,9 @@ export function operationOfRequest(
     security: RequestSecurity,
     servers?: InteropServer[],
 ): InteropOperation {
-    const request = parseHttpSend(item);
-    const { path, pathVariables } = splitUrl(request.url);
+    const request = withoutFiles(parseHttpSend(item));
+    const { path: written, pathVariables } = splitUrl(request.url);
+    const path = bracedPathOf(written, request.pathParams);
     const method = request.method.toUpperCase();
 
     return {

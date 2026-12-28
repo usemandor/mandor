@@ -36,7 +36,7 @@ Lo que no cambia nunca:
 | H3 Colecciones, entornos, variables                | Árbol de colecciones, entornos, `{{var}}`, secretos                                                                                                                                                                                                                                                                                                                                                                                                                                                | `collection-path`, `environment-connection`, `globals`                                                                              |
 | H4 Async completo                                  | Socket.IO v2 a v4 con acks, AsyncAPI entra y sale, reconexión, grabación, schema por mensaje                                                                                                                                                                                                                                                                                                                                                                                                       | `socketio-path`, `asyncapi-*`, `reconnect-path`, `schema-editor`                                                                    |
 | H5 Sync (absorbió H6)                              | HTTP, GraphQL, OpenAPI, Postman, HAR, curl, snippets, historial, cookies, OAuth; instaladores con fuses                                                                                                                                                                                                                                                                                                                                                                                            | `request-road`, `request-send`, `graphql`, `import-*`, `har`, `curl-and-snippets`, `history`, `oauth-and-cookies`                   |
-| H7 Orígenes y conflictos                           | Orígenes conectados, sincronización, merge de tres vías, pestaña de conflicto                                                                                                                                                                                                                                                                                                                                                                                                                      | `two-machines-one-origin`                                                                                                           |
+| H7 Orígenes y conflictos                           | Orígenes conectados, sincronización, merge de tres vías, página de conflictos                                                                                                                                                                                                                                                                                                                                                                                                                      | `two-machines-one-origin`                                                                                                           |
 | H8 Robustez                                        | Memoria plana, entrada hostil topada, arranque con presupuesto, updater por canales beta y estable, respuesta validada por esquema                                                                                                                                                                                                                                                                                                                                                                 | `startup-budget`, `release-memory`, `workload-memory`, `typing-budget`, `faults`, `unreadable-file`; workflow `update-e2e`          |
 | H9 Colecciones completas                           | Colección y carpeta guardan docs, variables, auth y cabeceras; globales pasan al origen; una carpeta entra y sale sola                                                                                                                                                                                                                                                                                                                                                                             | `folder-exchange`, `folder-variables`, `folder-settings`, `folder-auth-headers`                                                     |
 | H10 Scripts                                        | Scripts en sandbox antes y después de cada envío, aprobados por máquina                                                                                                                                                                                                                                                                                                                                                                                                                            | `scripts`, `script-attacks`, `script-memory`, `installed-smoke`                                                                     |
@@ -59,7 +59,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Eje                       | Realtime (async)                                                                                                                                                                                | Request (sync)                                                                                                                      |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Unidad de trabajo         | conexión: sesión larga con estado                                                                                                                                                               | request: transacción sin estado                                                                                                     |
-| Pestaña                   | la conexión **es** la pestaña; no se cierra viva                                                                                                                                                | el request se abre y se cierra libre                                                                                                |
+| Pestaña                   | la conexión **es** la pestaña; cerrarla la desconecta y suelta su actividad                                                                                                                     | el request se abre y se cierra libre                                                                                                |
 | Dueño del estado          | `main`: el socket vive fuera del renderer                                                                                                                                                       | efímero; solo el historial persiste                                                                                                 |
 | Iniciativa                | ambos lados hablan cuando quieren                                                                                                                                                               | solo el cliente inicia                                                                                                              |
 | Correlación               | no existe por defecto; hay que fabricarla                                                                                                                                                       | intrínseca: la respuesta es de su request                                                                                           |
@@ -78,19 +78,92 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
 | Pestaña suelta            | no hay                                                                                                                                                                                          | request suelto con «Guardar en…» y pegado de curl                                                                                   |
 | Ejemplos de respuesta     | no hay: un flujo no tiene una respuesta                                                                                                                                                         | hijos del request en el lateral, con pestaña propia                                                                                 |
-| Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman, HAR y un curl pegado entran; OpenAPI y Postman salen                                                              |
+| Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman, Insomnia, Bruno, HAR y un curl pegado entran; OpenAPI, Postman, Insomnia y Bruno salen                            |
 | Intercambio de workspace  | Mandor, Insomnia, Bruno, con conexiones WebSocket; Postman no entra                                                                                                                             | Mandor, Postman, Insomnia, Bruno, con requests HTTP                                                                                 |
 | Ajustes de carpeta        | docs y variables; auth y cabeceras viven en la conexión                                                                                                                                         | docs, variables, auth y cabeceras, heredadas por los requests                                                                       |
 | Scripts                   | a nivel conexión, tres eventos; salen como línea de la actividad                                                                                                                                | colección, carpeta y request, dos eventos; salen en Tests y Consola                                                                 |
 | Snippets de código        | no hay                                                                                                                                                                                          | `@mandor/codegen`                                                                                                                   |
 | Retención en ajustes      | entradas de actividad por conexión, aplicadas al momento                                                                                                                                        | envíos y días del historial; main poda en el próximo envío                                                                          |
-| CLI (`mandor`)            | `ls` lista sus workspaces; `run` no: un socket espera escenarios                                                                                                                                | `ls` y `run`                                                                                                                        |
+| CLI (`mandor`)            | `ls` lista sus workspaces; `run`, `send` y `curl` no                                                                                                                                            | `ls`, `run`, `send` y `curl`                                                                                                        |
 
 La URL se escribe y se guarda como se teclea; se codifica al enviar y una sola vez (un `%XX` pasa
 tal cual). «Codificar la URL al enviar» viene encendido, es un valor de la app y cada request o
 conexión puede cambiarlo. Apagado, las filas de la query y los params de path salen como están
 escritos y solo se codifica lo que no cabe en una petición HTTP. La credencial en la query va
 codificada siempre.
+
+En Request, un parámetro de ruta es `:id`, en un tramo de la ruta que empieza por `:nombre`; ese
+tramo lleva tantos como escriba (`/users/:id`, `/:lat,:lng`, `/:name.:ext`). Los nombres llevan
+letras, números, `_` y `-`. `/v1/things:batch`, el puerto, `::`, la query y el fragmento son texto.
+`{id}` es texto y `{{id}}` una variable. Con la fila vacía o apagada, `:id` sale como está escrito:
+nada frena el envío. Params tiene dos tablas: Query, y debajo Path, que sale cuando la URL nombra alguno o queda
+una fila con valor. En Path la clave la manda la URL y va en el gris de lo que no se edita: se editan
+valor y descripción. Renombrarlo en la URL conserva el valor, y el de un nombre que se quita vuelve
+si se escribe otra vez en la misma sesión de la pestaña. En la URL usan los tres tonos de una
+variable, el de la fila que la tabla muestra: con valor, vacía o apagada. Al apuntarlos, o con `Alt`
+y flecha abajo desde el cursor, abren un popover como el de las variables: su valor editable, o, con
+la fila apagada, que lo está y el botón que la enciende, y debajo la etiqueta «Path». El mismo atajo
+abre el de una variable.
+
+Al importar, de cualquier formato, cada `:name` sin fila gana una vacía. OpenAPI escribe `{id}`: los
+de un tramo que empieza por uno entran como `:id` con su fila (`/{file}.{ext}` son dos), y los demás
+(`/v{version}`) como variable (`v{{version}}`), sin fila de Path, y la importación lo dice con el
+valor que traiga el documento. Un nombre que la notación no lee (`user.id`, `a b`, `1`) entra de
+OpenAPI, Postman, Bruno e Insomnia como uno que sí (`user_id`, `a_b`, `_1`), en la url y en su fila,
+sin chocar con otro; una variable del documento llamada como el tramo entero manda sobre lo que se
+leería por partes. Al exportar, `:id` con fila sale `{id}`, y un parámetro de ruta sin
+schema sale `type: string`. MCP y CLI traducen igual una `url` que llegue con llaves y, como la app,
+dan una fila vacía a cada `:name` que llegue sin ella. Postman, Bruno e Insomnia escriben `:id`, y
+entra y sale tal cual.
+
+Un par de la query sale como se escribió: `?wsdl` sin `=`, `a=` con él y `=c` sin nombre. Una fila
+nueva sin valor sale sin `=`; escribir un valor se lo pone, y vaciarlo lo deja. Lo guarda la fila
+(`bare`) y lo conservan la URL, el curl pegado, Postman (`value: null`), Bruno, Insomnia y HAR. Un
+archivo sin la marca se envía como antes. OpenAPI no lo representa.
+
+Una respuesta que se corta no se pierde. Si las cabeceras llegaron y el envío acaba en error (el
+servidor corta, vence el tiempo, se cancela o el body pasa del límite), quedan status, cabeceras y
+el body recibido hasta ahí, lo comprimido hasta donde se pudo descomprimir, marcados como
+incompletos junto al error de siempre; un body grande va a disco como cualquier otro. La app los
+enseña bajo la banda del error, con sus pestañas, y el historial los guarda igual. No se juzgan
+contra el schema ni corren pruebas; se copian y se guardan como ejemplo. `send_request` responde
+`response` con `incomplete: true` y `error`. Nada se enseña a medida que llega.
+
+Los campos de un body form-data o urlencoded se escriben en la misma tabla que params y headers,
+con su descripción. En form-data cada campo dice al final de su clave si es texto o archivo, y
+cambiarlo no pierde lo escrito mientras la pestaña siga abierta. Puede llevar el Content-Type de su
+parte, con variables: sale como cabecera de la parte y, vacío, se deduce («Auto»). La columna se
+enseña cuando algún campo lo lleva o cuando se enciende en el menú de columnas.
+
+Ningún archivo se sincroniza. Del campo de archivo y del body binario viaja solo la forma: que es
+de archivo, su nombre, Content-Type, descripción y si está encendido, más un id opaco. Ni el archivo,
+ni su ruta, ni su nombre. Cada persona lo elige en la app con el diálogo del sistema (varios a la vez
+en form-data: una fila por archivo, misma clave); la elección queda en `.mandor/`, que no se
+sincroniza, atada al workspace, al request y a ese id. La ventana no manda ni recibe rutas. Un item
+que llega sin id (MCP, importación) lo toma de la clave y el turno del campo (`withFileIds`), así que
+elegir no cambia el workspace.
+
+- Sin elegir, la celda ofrece «Elegir archivo». Enviar no manda un campo vacío: el error nombra el
+  campo, o el archivo elegido que ya no está. No bloquea editar ni guardar.
+- MCP y CLI: un agente no elige ni nombra ningún archivo, y una escritura que traiga uno se
+  rechaza. `send_request` y `run_collection` usan el elegido en la app; sin él dicen qué campo
+  falta. Ninguna herramienta contesta la ruta.
+- Sin app (CI), la persona lo nombra: `mandor run --file <campo>=<ruta>` (repetible) y
+  `--body-file <ruta>`. No están en el MCP. Un campo, o un cuerpo binario, que ningún request de la
+  corrida tiene es error de uso, con los nombres de los campos de archivo que sí hay.
+- Un workspace anterior con una ruta escrita (`value` o `file`) se lee y se envía mientras el archivo
+  esté dentro del repo; nada la escribe de nuevo y elegir otro la quita.
+- Importar (Postman, Bruno, Insomnia, HAR, curl, o un `.mandor.yaml` con rutas viejas) deja el campo
+  sin archivo, y su fila dice cuál había. Exportar, en cualquier formato, escribe el campo sin ruta.
+  Un cuerpo binario sin ruta vieja no escribe `file`, ni en disco ni en el `.mandor.yaml`.
+
+Un archivo de más de 1 MiB se lee mientras sale: ni main ni la CLI lo tienen entero en memoria.
+Se lee otra vez cada vez que hace falta (una redirección 307 o 308, la respuesta a Digest, la
+firma AWS, que calcula antes su hash). Si cambia o desaparece entre medias, el envío acaba en un
+error con su nombre y el servidor no recibe un body completo. El historial lo relee para guardar
+su copia, y si ya no es el mismo la entrada queda sin body. La consola y `send_request` enseñan
+de un form-data así lo escrito y las cabeceras de cada parte, no esos archivos; de un body
+binario, `send_request` dice solo su tamaño.
 
 Tres trampas que no se unifican: el ack de Socket.IO es un par enlazado en la actividad, no un
 request; la suscripción GraphQL es transporte de Realtime; gRPC, cuando entre, entra en Realtime
@@ -142,6 +215,15 @@ lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo
 escrito.
 
+Un mensaje de tipo binario sale como marco binario en WebSocket y como argumento binario en
+Socket.IO. Se elige cómo está escrito, con un selector junto al del tipo: texto (se envía en UTF-8,
+el de fábrica), Base64 (admite saltos y el alfabeto de URL) o hexadecimal (admite espacios y
+saltos). Las variables se resuelven antes de leer los bytes. Lo que no se puede leer no se envía:
+una línea bajo el editor lo dice mientras se escribe, sin bloquearlo, y el envío responde con el
+motivo. El archivo guarda `binaryEncoding` solo en un mensaje binario que no sea texto. La
+actividad muestra lo enviado como binario, con su peso, y un secreto dentro de esos bytes se tapa
+igual que en un texto. Los scripts, la grabación, la CLI y el MCP tratan el envío igual.
+
 Cada línea de la actividad de Realtime son cuatro columnas: marca, detalle en una línea, peso y
 hora; el nombre del evento, la duración y «tardía» los dicen el tooltip y la banda del detalle. El
 color de la marca dice solo qué es la línea: violeta lo recibido, azul lo enviado y su respuesta,
@@ -149,13 +231,19 @@ verde la conexión abierta, rojo lo que falló y gris lo demás, desconectar inc
 
 Lo que llega por Socket.IO llega entero: un evento sin argumentos aparece como «sin datos», uno con
 varios muestra la lista como JSON (los bytes de cada uno, por su tamaño) y dice cuántos eran, y el
-callback con el que un servidor pide respuesta no cuenta como dato. Un ACK que el servidor llama
+callback con el que un servidor pide respuesta no cuenta como dato. Los números se ven como los
+escribió el servidor (un entero largo, los ceros de un decimal, un exponente), en eventos y en
+respuestas; los scripts y el schema leen su valor. Un ACK que el servidor llama
 sin datos confirma la espera. Si lo llama después de que venciera, la respuesta se enlaza con su
 envío por los últimos 64 plazos vencidos que la conexión recuerda, lleva el tiempo real y se marca
 «tardía»; la fila de «sin respuesta» no se toca, porque la actividad es un registro y no un
 estado. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
 el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva).
 El límite de tamaño de mensaje es por evento y corta también por polling.
+Todo nombre que escriba el servidor llega, también un número o uno vacío. Los que Socket.IO se
+reserva (`connect`, `disconnect` y los demás de cada versión) no se envían, y el error lo dice.
+Cancelar un intento de conexión con el motor ya abierto se despide del servidor antes de cortar
+sus líneas (hasta 2 s); sin motor abierto se cortan al momento.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -164,6 +252,15 @@ no admite dice qué esquemas valen, y una que no se lee como URL pide arreglarla
 escribió y se cortó (cierre o timeout total) dice que el servidor pudo aplicar el cambio solo si
 pudo: un método fuera de GET, HEAD, OPTIONS y QUERY, o una mutación GraphQL; uno que no llegó a salir no
 lo dice. Nada se bloquea: el error aparece al intentar.
+
+Cuando el servidor contesta algo, la línea del fallo y su detalle en Realtime lo enseñan tal
+como vino, con los secretos tapados: el estado, las cabeceras (con `Location` en un 3xx) y el
+cuerpo, hasta 8 KiB, de un handshake rechazado, también a través de un proxy o por polling; el
+mensaje y el `data` con que Socket.IO rechaza un namespace; y la regla que rompió un marco. Una
+respuesta que no es Socket.IO se dice como tal, y un paquete ilegible con la conexión ya abierta la
+cierra diciendo por qué, igual en v2 y en v4. Un header o un subprotocolo con caracteres que no
+caben se nombra antes de marcar, y el `#fragmento` de la URL se escribe y no viaja.
+`test_connection` responde lo mismo en el `message` de su error.
 
 ## Disco
 
@@ -180,7 +277,10 @@ workspaces/<id>/
   collections/<id>/collection.yaml
   collections/<id>/<id>.yaml       item
   collections/<id>/<id>/folder.yaml
+  docs/docs.yaml                   orden
   docs/<id>.md
+  docs/<id>/folder.yaml            carpeta de documentos: nombre y orden
+  docs/<id>/<id>.md
   graphql-schemas/<id>.yaml        esquema guardado: su nombre; el SDL, tal cual llegó, en <id>.graphql
 .mandor/                           privado: historial, cookies, sesión, referencias de secretos
 ```
@@ -188,6 +288,15 @@ workspaces/<id>/
 - **Ids opacos**: `newId()` de `@mandor/schema`, 12 caracteres, acuñado solo por main y por una
   importación. Renombrar reescribe `name` o `title`; el archivo no se mueve. La interfaz nunca
   pinta ruta, segmento ni id.
+- **Documentos**: carpetas anidadas y orden a mano en cada nivel, guardado y fusionado como el de las
+  colecciones. Sin orden guardado se leen por título; con orden, lo nuevo va al final. Un workspace
+  plano se lee igual y no se reescribe. El documento se identifica por el nombre de su archivo, único
+  entre carpetas: moverlo o renombrar su carpeta no rompe enlaces, pestañas ni sesión. Las dos apps
+  usan el árbol del lateral de las colecciones (`shell`): arrastre, teclado y menú. Borrar una carpeta
+  confirma y dice qué hay dentro; un documento cambiado en otro equipo se conserva. Si dos carpetas
+  acaban con el mismo nombre de archivo (a mano o por una fusión), el documento es el de arriba o, si
+  ninguno lo está, el de la primera carpeta por id; el otro sale en el árbol con un aviso, no se abre,
+  no se exporta y solo se puede borrar o mover.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
@@ -198,6 +307,9 @@ workspaces/<id>/
   automática sin marcar se marca al verse su pestaña, y que dos conexiones con el mismo id no quedan
   vivas a la vez: entrar en un workspace cierra la del otro. Las páginas de la app y los ajustes se
   quedan en la ventana; una pestaña cerrada de un workspace se reabre solo en él.
+- Al abrir, la app vuelve donde se dejó: el origen, su workspace, las pestañas con su orden, la
+  activa y los grupos, y cada pestaña en su sección, también la de una colección o carpeta. La de un
+  doc vuelve en el lado en que estaba, editar o leer, y con la vista previa como se dejó.
 
 ## Intercambio
 
@@ -226,9 +338,21 @@ test falla si pierde algo sin declararlo.
   ni con `--prune`: guarda valores que no están en ningún documento. Un OpenAPI no trae entornos por
   esta puerta, porque su `baseUrl` chocaría con el que esté puesto: sus requests llevan la dirección
   del primer servidor, y la fila dice cuántos había. La conexión de un AsyncAPI entra lista para
-  abrirse: la dirección con los valores que trae el documento (`serverVariablesFilled` los nombra)
-  y la primera de sus formas de autenticarse que Mandor tiene, por rellenar. Un AsyncAPI es el mismo
-  de una versión a otra por su `id` o, si no lo trae, por su título, como un OpenAPI.
+  abrirse: la dirección con los valores que trae el documento, y `{{nombre}}` donde no trae ninguno
+  (`serverVariablesFilled` nombra unas y otras), y la primera de sus formas de autenticarse que Mandor tiene, por rellenar. Un AsyncAPI es el mismo
+  de una versión a otra por su `id` o, si no lo trae, por su título, como un OpenAPI. Trae el contrato
+  entero: un mensaje guardado por cada mensaje de cada operación, lo que manda el servidor marcado
+  `incoming`, y los del `reply` de una operación por el lado contrario al de quien pregunta, salvo el
+  que otra operación ya declara. Lo que envía el cliente se nombra y coloca primero: volver a
+  importar lo que entró sin los entrantes los añade sin renombrar ni mover nada. Un mensaje sin
+  ejemplo abre con una muestra de su schema, la del generador de `@mandor/validate` con semilla fija:
+  cumple el schema y lo que este escribe (`const`, `default`, `examples`, `enum`) manda. Es el mismo
+  de «Generar»: donde ningún valor puede cumplirlo (ramas que se contradicen, un obligatorio sin fin)
+  queda a medias, y un schema que se aplica a sí mismo sobre el mismo valor da `{}`. Un parámetro
+  del canal (`sala/{id}`) entra con su `default` y sin él como `{{id}}`, variable de entorno
+  (`channelParametersFilled` nombra unos y otros); al exportar, un `{{id}}` de la dirección de un
+  canal vuelve a `{id}` con su `parameters`; el nombre del mensaje sigue siendo el de la plantilla, para que cambiar el `default` no
+  lo duplique al reimportar; las cabeceras de un mensaje se guardan y vuelven al exportar, sin mostrarse.
 - **La cola** prepara tres documentos a la vez, cada uno aparte del árbol, y coloca uno entero o
   nada cuando ya entraron los de delante: las colecciones quedan en el orden de la lista, pese lo
   que pese cada documento. Uno de más de 64 MiB se lee y se escribe solo, sin otro a la vez, para
@@ -250,10 +374,15 @@ test falla si pierde algo sin declararlo.
   clave de `interop-core` con su texto en inglés y en español.
 - **Lo que acompaña a una colección.** Un formato declara en `beside` qué toma del workspace junto
   a una colección: OpenAPI, entornos y docs; AsyncAPI, conexiones y docs. El diálogo los ofrece en
-  las ramas «Servidores» y «Docs», encima de la colección, y el archivo lleva solo lo marcado. Los
+  las ramas «Servidores» y «Documentos», encima de la colección, y el archivo lleva solo lo marcado. Los
   entornos empiezan marcados, porque sin su dirección el documento no dice dónde está la API; docs
   y conexiones, no: son del workspace y nadie los pidió. La selección no se guarda: la receta que se
   repite es el comando de la CLI.
+- **Carpetas de documentos.** El documento de Mandor lleva en cada doc `folder`, los títulos de sus
+  carpetas de fuera adentro, y los escribe en orden de lectura; al importar, las carpetas se buscan
+  por nombre o se crean, lo que ya estaba no se mueve y lo nuevo va al final en el orden del
+  documento. Una carpeta vacía no viaja. OpenAPI y AsyncAPI no guardan carpetas
+  (`docFoldersDropped`): los documentos salen en orden de lectura.
 - **Docs en la descripción** (`docInDescription`). Cada doc es una sección de `info.description`,
   detrás de la descripción de la colección: su título como `#` y su texto debajo, con los títulos
   un nivel más abajo si alguno quedaría a la altura del suyo. Ningún texto toca al siguiente
@@ -262,15 +391,59 @@ test falla si pierde algo sin declararlo.
   una imagen `mandor://` deja sus palabras y pierde la dirección. Se edita el texto por la posición
   de cada nodo: lo que nadie cambia sale como se escribió. Al importar vuelve como descripción de
   la colección, no como docs.
+- **Schemas de OpenAPI y AsyncAPI al importar.** El schema guardado resuelve solo: un modelo que se
+  contiene, o demasiado grande para escribirlo donde se cita, va una vez en sus `$defs`, sin pisar
+  otro de su nombre. En AsyncAPI igual en el payload, los headers y la key de Kafka: esas
+  referencias no llegan al parser, que recorre cada camino, y en ese documento no corren sus reglas
+  sobre ejemplos y valores por defecto de los schemas. Un payload o unos headers
+  escritos con `schemaFormat` en JSON Schema (los de AsyncAPI y `application/schema+json|yaml`) se
+  guardan como su schema, con los límites de draft-04 como números, y salen sin `schemaFormat`; en
+  otro lenguaje (Avro, Protobuf) van enteros, con su `schemaFormat` alrededor también si vienen de 2.x.
 - **Servidores de OpenAPI.** Salen de la url de cada request, no de un nombre fijo: con lo que
   empieza (`{{baseUrl}}`, un host escrito) hay un server por cada entorno marcado que le da valor.
   Si varios comienzos conviven, `{{baseUrl}}` va en la raíz y los demás en su operación. Lo escrito
   viaja en `x-mandor-url` y vuelve igual.
+- **Parámetros de OpenAPI al importar.** Entran como las filas que salen en la url: `style`,
+  `explode` y el `collectionFormat` de Swagger 2 deciden si una lista repite su nombre o se une; un
+  objeto da una fila por clave (`deepObject`, `f[a]`) y uno con `content` sale como JSON compacto.
+  En la ruta, `label` y `matrix` se escriben como su plantilla (`.blue`, `;color=blue`, con `explode`
+  `;color=blue;color=black`) y sus `.`, `;`, `=` y `,` salen sin codificar.
+  Un obligatorio con `enum` y sin valor toma el primero. Un body o un ejemplo
+  XML sin texto se escribe en XML desde el schema, con su `xml` y el nombre del modelo como raíz. Un body JSON cuyo schema es un
+  texto entra entre comillas; `example: null` es un ejemplo. Lo que se
+  genera para enviar no lleva lo `readOnly`; una respuesta generada, lo `writeOnly`. Un ejemplo
+  inventado corta el modelo que ya se está pintando, y si aun así sería largo, porque unos modelos
+  comparten otros nivel tras nivel, escribe cada uno entero una vez y en las demás lo que no puede
+  faltarle: el body crece con los modelos, no con los caminos. El que trae el documento no se toca.
+  Una cadena larga de modelos entra; la que no puede dice en qué ruta, sin desenrollarla.
+- **Lo que un OpenAPI dice y Mandor no guarda** (versión de `info`, segundo tipo de body o de
+  respuesta, segunda seguridad, tipo y descripción de cabecera de respuesta, `deprecated` de un
+  parámetro, descripción del body, `links`) se avisa una vez por clase, con cuántos y, hasta diez,
+  cuáles: la operación y qué. Una sección de la raíz que nada lee (`webhooks`, `externalDocs`, una
+  extensión) no entra y se nombra, como un server sin transporte en un AsyncAPI (Kafka); el resto sí.
+  Un documento cortado o roto dice su línea, en la app y en la CLI.
+- **Números grandes.** Un número con más dígitos de los que guarda un double (un id de 64 bits,
+  `1e400`) entra y sale con los mismos dígitos, en bodies, ejemplos y schemas, en JSON y en YAML.
+  `2.50` puede salir `2.5`, y OpenAPI lo avisa. Un AsyncAPI guarda el payload con un número así como
+  texto junto a sus ejemplos.
+- **Postman al importar.** Un body `raw` de html o javascript lleva la cabecera `Content-Type`
+  que Postman mandaría, si el request no escribe la suya. Un OAuth 2.0 que solo trae el token
+  entra como lo que se envía: bearer, cabecera con su prefijo o parámetro. Con direcciones, el
+  prefijo y el lugar del token no se guardan, y se avisa.
+- **Query escrita en la url.** Al exportar a Postman y Bruno sus pares van también entre las
+  filas, delante, así vuelven todos y en su orden. En OpenAPI salen como parámetros obligatorios.
+- **Lo que un OpenAPI no puede decir** se avisa en el diálogo y en la CLI: el interruptor de las
+  filas, `Accept` y `Authorization`, las credenciales de un auth, lo que un campo de formulario dice
+  de sí, los nombres repetidos que no van juntos y un número de un body JSON escrito de otro modo.
+- **HAR al importar.** Manda el texto del body: un formulario se lee de él y `params` solo si no
+  lo hay. Un multipart sin `params`, como lo escribe Firefox, lee sus partes del texto.
 - **Variables: se dejan o se interpretan.** `keep`, de fábrica, escribe cada variable como la norma
   la nombra (`{var}`) con su valor por `default`; `resolve` escribe el valor del entorno elegido. En
   los dos, una secreta, apagada o sin definir queda por su nombre y el resumen la dice, igual que una
   dinámica (`{{$uuid}}`), que solo tiene valor al enviar. `resolve` alcanza también guías y
-  descripciones. Se elige en el diálogo, con `mandor export --variables` y en `export_document`.
+  descripciones; una `{{variable}}` de la ruta con fila propia en Path sigue siendo parámetro, con su
+  valor de ejemplo. Una dirección de servidor no acaba en `/`. Se elige en el diálogo, con
+  `mandor export --variables` y en `export_document`.
 - **Operaciones de OpenAPI.** La descripción de una colección o carpeta va en su `tag`; cada response
   lleva, por orden, el texto escrito, la descripción de su único ejemplo, los nombres que alguien puso
   a sus ejemplos o la frase de su estado; `example` sale con su tipo. Un request admite `summary` y
@@ -296,14 +469,17 @@ test falla si pierde algo sin declararlo.
   van además en el binding `ws`, y el namespace de Socket.IO en `pathname`. Cada operación lleva
   `x-mandor-name`. Importar un documento de Mandor devuelve conexiones, entornos y mensajes, los que
   llegan incluidos, y exportarlo otra vez da el mismo documento. No viajan credenciales, scripts,
-  reconexión, plazos ni la verificación del certificado; lo dice el diálogo.
+  reconexión, plazos ni la verificación del certificado; lo dicen el diálogo, la CLI y el MCP, con
+  un aviso aparte y solo para la conexión que tiene algo de eso, nombrada sin ningún valor.
 - **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
   Mandor: `x-mandor-transport` si el servidor del canal no deja claro el transporte, y
   `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin
-  comillas, un número que no cabe en 53 bits, `10.00`, JSON a medio escribir. Un payload JSON
+  comillas, un número que no cabe en 53 bits, `10.00`, JSON a medio escribir, y
+  `x-mandor-binary-encoding` con cómo están escritos los bytes de un mensaje binario. Un payload JSON
   compacto vuelve con sangría. Dos conexiones, dos mensajes o dos schemas distintos con el mismo
-  nombre salen numerados (`(2)`); el que dos mensajes comparten sale una vez. Un schema que no es
-  JSON válido no sale, y la lista lo dice (`schemaUnreadable`), aquí y en OpenAPI.
+  nombre salen numerados (`(2)`); el que dos mensajes comparten sale una vez, y cada `$defs` de
+  payload, headers o key de Kafka, una vez en `components/schemas`. Un schema que no es JSON válido
+  no sale, y la lista lo dice (`schemaUnreadable`), aquí y en OpenAPI.
 - Reimportar un OpenAPI encuentra cada item por la clave que el documento le dio: su
   `operationId` si lo trae, si no `MÉTODO /ruta`. La clave viaja en el origen del item
   (`origin.key`); no entra a la huella, y un cambio de `summary`, o un item que una persona
@@ -344,6 +520,25 @@ test falla si pierde algo sin declararlo.
 
 - Precedencia, del más fuerte al más débil: `script › carpeta (la más honda primero) › entorno
 activo › colección › globales del origen › dinámicas`. No hay variables de workspace.
+- Dinámicas, con los nombres de Postman: `$uuid`, `$timestamp`, `$isoTimestamp` (UTC con
+  milisegundos), `$randomInt`, `$randomBoolean`, `$randomHexColor`, `$randomAlphaNumeric`,
+  `$randomPassword`; persona (`$randomFirstName`, `$randomLastName`, `$randomFullName`,
+  `$randomUserName`, `$randomEmail`), lugar (`$randomPhoneNumber`, `$randomCity`,
+  `$randomStreetAddress`, `$randomCountry`, `$randomCountryCode`, `$randomLatitude`,
+  `$randomLongitude`, `$randomCurrencyCode`), empresa (`$randomCompanyName`, `$randomDomainName`,
+  `$randomUrl`), `$randomJobTitle`, `$randomProductName`, `$randomPrice`, `$randomIP`,
+  `$randomIPV6`, `$randomUserAgent`, `$randomDatePast`, `$randomDateFuture`, `$randomDateRecent`,
+  `$randomLoremWord`, `$randomLoremSentence` y `$randomLoremParagraph`.
+    - Dentro de un envío un nombre vale lo mismo en todas sus apariciones, y persona, lugar y empresa
+      son una sola cada uno: el correo es de ese nombre y de esa empresa. Cada envío saca otros. Solo
+      se genera lo que el texto nombra. Una variable declarada con ese nombre gana.
+    - Correos, dominios y URL son de `example.com`, `.org` y `.net`; las IP, de los rangos de
+      documentación; los teléfonos, de rangos reservados para ficción donde el país los tiene y
+      `+1 …555-01xx` donde no. Listas propias, sin librería.
+    - El autocompletado las ofrece al escribir `{{$`.
+    - Postman y Bruno conocen `$uuid` como `$guid`, y así sale y entra. De Insomnia, los tags
+      `uuid`, `now` y `faker` entran como su dinámica, y una variable anidada como `api.host`; al
+      volver salen como estaban.
 - Rige un solo entorno: el propio (solo una conexión de Realtime lo tiene), si no el de la ventana
   (se elige y se quita en la barra de título), si no el por defecto del workspace, si no ninguno; un
   id que ya no existe cuenta como no elegido. Cambiar el de la ventana no corta sockets: la barra dice
@@ -362,19 +557,54 @@ activo › colección › globales del origen › dinámicas`. No hay variables 
   mano en una cabecera es texto normal y sincroniza.
   Un valor que alguien escribe a mano en un secreto, fuera de la app, pasa a `safeStorage` y el
   archivo se commitea sin él; si `safeStorage` no lo toma, el archivo no se commitea.
+  Tampoco se commitea, desde la app, la CLI ni un agente, ningún otro archivo que traiga
+  `variables` con una marcada secreta y con valor (una copia, un respaldo): se queda como está,
+  solo en el equipo, se avisa y no detiene la sincronización.
 - Auth: mismos esquemas en las dos apps; cambia dónde se aplican (conexión en Realtime; request,
   carpeta o colección en Request). OAuth con PKCE por loopback y client credentials, por la misma
   red que los envíos.
+  Un `scope` o `audience` vacío no se manda. Un token que no llega dice por qué: lo que contestó
+  el servidor (secretos tapados y recortado; de una página, solo el estado), a dónde redirige (no
+  se sigue) o, sin respuesta, el host y el motivo, como en un envío. Un endpoint que no se
+  entiende dice cuál es y qué quedó escrito, sin usuario ni clave.
+- Firma AWS: S3 y `s3-outposts`, `s3-object-lambda` y `s3express` firman el nombre del objeto y
+  dicen el hash del payload; en los demás la ruta se firma con las barras repetidas como una. Una fecha o un token
+  de sesión escritos a mano se firman y salen una vez. Servicio y región, si no se escriben,
+  salen del host.
 
 ## Orígenes
 
 Origen = repo git que el usuario no ve. Sincronizar trae, fusiona en tres vías por valor
-(`@mandor/merge`) y envía. Lo que no fusiona solo abre una pestaña de conflicto con una pregunta
-por diferencia. Nunca `push --force`. URL de origen: `https:`, `ssh:`, `file:` o forma scp, sin
+(`@mandor/merge`) y envía. Lo que no fusiona solo se responde en la página «Conflictos». Nunca
+`push --force`. URL de origen: `https:`, `ssh:`, `file:` o forma scp, sin
 host ni usuario que empiece con guion.
 
+- «Conflictos» es una pestaña por origen, en las dos apps, con todos los archivos que esperan
+  agrupados por workspace y colección, entornos, docs o conexiones. Abrirla desde una fila, el
+  árbol, el aviso (uno por origen) o la barra de estado lleva a ese archivo. El archivo se lee en
+  líneas por partes, no en YAML: lo que no cambió (plegado si es largo), lo que se unió solo y cada
+  choque con los dos lados, quién y cuándo, y «Usar lo mío», «Usar lo de …» o «Usar los dos».
+  Un archivo borrado en un lado ofrece conservarlo o eliminarlo. «Resultado» enseña lo que se
+  va a escribir; «Resolver» espera a que todo esté elegido y pasa al siguiente. Una elección dada
+  sobre un texto que cambió después no cuenta.
+- «Usar los dos» sale solo donde caben los dos, lo mío primero. En una fila que ambos cambiaron o
+  añadieron de headers, query, params de una conexión, campos de un formulario o ejemplos quedan dos
+  filas con todo lo suyo, y el segundo ejemplo toma un nombre libre. No sale en variables ni path
+  params, que son uno por nombre, ni en un valor suelto, ni si un lado eliminó la fila. En un texto
+  sale en cada choque, salvo en la cabecera de un documento. Si los dos lados son JSON, sale solo
+  donde el resultado sigue siendo JSON sin claves repetidas, con las comas puestas, y si juntarlos
+  por líneas daría otra cosa se pregunta por el texto entero. Se lee como en el editor del body: un
+  `{{var}}` sin comillas es un valor, y pasan los comentarios y la coma tras la última entrada. Con
+  un lado a medias se trata como texto. Revisarlo tiene un tope: un texto de varios MB con varios
+  choques se pregunta entero. Un secreto se nombra en los dos lados y su valor no
+  llega a la ventana. La barra de estado dice que hay conflictos aunque el origen no sincronice.
+  Un archivo que no se pudo leer lo dice y deja reintentar.
 - Los commits de Mandor no se firman ni corren hooks, sea cual sea la configuración de git de la
   persona.
+- El origen activo se guarda en los datos de cada app (`active-origin.json`) cuando el cambio sale
+  bien, y al arrancar se abre directamente, sin pasar por `Local` y sin red, con la copia que hay. Si
+  ya no está en la lista, no tiene copia o ese archivo no se puede leer, arranca en `Local` y avisa.
+  Quitar el origen activo lo olvida. `Local` se asegura y registra en cada arranque igual.
 - Al abrir un origen se repara lo que dejó un cierre a medias: se aborta un merge abierto (con sus
   registros de conflicto) y se borran los locks de git de más de un minuto. Al salir, y al
   reiniciar para actualizar, se esperan las escrituras, los commits y el turno de cada repo, 15 s
@@ -388,16 +618,57 @@ host ni usuario que empiece con guion.
   guardar de la persona gana. Entra en el historial tras 1,5 s de calma, con un
   commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
   cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
-  guardar, exportar y sincronizar esperan ese turno.
-- La app, la CLI y el MCP escriben en el mismo repo: quien encuentra el índice de git tomado espera y
-  reintenta, y la lista de orígenes se escribe por turnos entre procesos. Dos que añaden a la vez el
-  mismo origen dejan uno.
+  guardar, exportar y sincronizar esperan ese turno. Si el sistema pierde avisos en una ráfaga, la
+  app repasa el repo entero contra su historial en cuanto se calma.
+- La app, la CLI y el MCP escriben en el mismo repo y no se pisan: lo que se contestó como guardado
+  está en el archivo, y quien llegó tarde recibe que cambió desde que lo leyó. Lo que lee antes de
+  escribir (guardar, crear, mover, borrar, colocar un import, el commit, la sincronización) toma el
+  turno del repo, también entre procesos: `.mandor/write.lock`, que ni git ni el vigía ven. Quien
+  espera deja su aviso y entra antes de que el que lo tiene repita. El archivo dice quién lo tiene:
+  el de un proceso de esta máquina que ya no corre se recoge al momento; el de uno que corre se
+  respeta aunque pase un rato sin renovarlo, ocupado o recién despierta la máquina, hasta 60 s; el
+  de otra máquina, a los 5 s sin renovar. Quien aun así lo pierde no toca el turno ajeno y lo deja
+  en el registro. Un disco que no deja crear ese archivo escribe sin él. Quien además
+  encuentra el índice de git tomado espera y reintenta, quien pierde la carrera de un commit lo
+  repite, y lo que git no dejó guardar a la CLI entra con su siguiente escritura. La lista de orígenes
+  se escribe por turnos entre procesos. Dos que añaden a la vez el mismo origen dejan uno.
 - Una llamada de red sin un byte durante 60 s se abandona, también en el ayudante http de git y en
   ssh, salvo que la persona tenga su propio comando de ssh. Un https que no termina de negociarse
   espera el límite de curl.
 - Un commit que git rechaza se reintenta solo a los 2, 10 y 30 s; después espera al siguiente
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.
+- La historia de un origen se lee por tramos, sin cargarla entera en memoria. El título de un
+  cambio sale de lo que cambió, no del mensaje guardado, así que vale para lo hecho fuera de la app.
+  Volver atrás es siempre un cambio nuevo encima. Lo eliminado vuelve con su carpeta o colección y
+  a su sitio en el orden; lo que hoy ocupa su lugar o su nombre no se pisa: se dice y, para el
+  nombre, se ofrece traerlo con otro. Revertir un archivo editado después une los dos textos y, si
+  chocan, no escribe nada. Tampoco se revierte la creación de un workspace, colección o carpeta que
+  hoy tiene dentro algo que ese cambio no creó. Un valor secreto nunca sale de la historia, sea
+  cual sea el archivo: una copia de un entorno hecha a mano se enseña y vuelve sin él, y si no se
+  le puede quitar no se enseña ni vuelve. El guardado en la máquina sigue con su entorno al
+  restaurarlo. Lo privado de un workspace borrado (cookies, caché de GraphQL, historial de envíos,
+  permisos de scripts) no vuelve. De una copia que no se puede devolver sin su secreto, el resto
+  vuelve y el resultado la nombra, en la app, el MCP y la CLI.
+- Los archivos que el origen guarda sobre sí mismo (su manifiesto y los de git) no son un cambio de
+  la historia ni se revierten: la creación del origen no se lista.
+- La página «Cambios» (pestaña, las dos apps) se abre con «Ver cambios» del menú de un origen o con
+  el botón «Cambios» de Workspaces. A la izquierda la línea de tiempo por días (título, autor, hora,
+  marca de sin sincronizar), filtro de texto y Todos / Eliminados / Míos, y cuántos faltan por
+  sincronizar; arriba título, quién, cuándo, id corto, archivos, `+N −M` y «Restaurar todo» o
+  «Revertir todo»; en medio las cosas agrupadas por workspace y colección con su marca; a la derecha
+  la diferencia, por partes (Visual) o como texto (Texto), con «Restaurar» o «Revertir» por cosa.
+  Bajo 576 px las cosas pasan encima de la diferencia. Las listas son virtuales, la historia llega de
+  100 en 100 y al releerse da al menos tantas como ya había, en memoria hay un solo detalle y cerrar la pestaña no deja nada vivo. Lo que se restaura
+  se marca al momento; si falla, se desmarca y dice por qué. La lista se vuelve a leer cuando la app
+  guarda un cambio y cuando la sincronización trae o envía algo.
+- Eliminar un workspace, colección, carpeta, item, entorno, doc o conexión avisa con «Deshacer».
+  Vaciar un origen quita sus workspaces y sus variables globales (`globals.yaml` es del origen), pide
+  un clic y se restaura de la historia, sin los valores secretos; quitarlo de la lista pide el nombre y
+  dice cuántos cambios sin sincronizar se pierden.
+- El agente (`list_changes`, `get_change`, `restore_change`, `empty_origin`, `remove_origin`) lee la
+  historia y vuelve atrás igual. Vaciar pide el nombre exacto otra vez; quitar se niega con `Local`,
+  con el origen abierto en la app, con cambios sin sincronizar y con conflictos abiertos.
 
 ## Scripts
 
@@ -430,6 +701,31 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
   cierran los parados. La CLI y el MCP corren con los de fábrica.
 - API `mandor.`: `variables`, `request`, `response`, `test`, `expect`, `sendRequest`; en Realtime,
   `socket` y `message`. Lo que un momento no muestra no existe en sus tipos.
+- Headers y query: `get`, `has`, `forEach`, `for of` y `toObject`; se imprimen y pasan a JSON como
+  ese objeto, con la lista de valores en un nombre repetido. `mandor.test` admite `done`, y
+  `sendRequest`, un callback `(error, response)`, como Postman.
+- `console`: además de `log`, `info`, `warn` y `error`, los nombres de un navegador (`debug`,
+  `table`, `group`, `count`, `time`, `assert`, `trace`…); ninguno tumba el script. Dentro de un
+  objeto se ven `undefined`, funciones, símbolos y el nombre y mensaje de un error.
+- Un rechazo que nadie espera, también el de una función `async`, sale en la consola como error
+  con el script y la línea, sin hacer fallar la corrida. Para verlo, el guest recibe el script con
+  cada función `async` vigilada, sin mover líneas (`watch-async.ts`).
+- `mandor.crypto`: `hash` y `hmac` (md5, sha1, sha256, sha384, sha512) con `node:crypto` en el
+  worker, fuera de QuickJS. El texto que se firma (clave y datos) se rellena como lo rellena un
+  envío: el worker resuelve con `resolveText` sobre los mismos niveles, así que se firma lo que
+  sale; los bytes se firman como están, salvo el `{{nombre}}` de un secreto. Una variable
+  dinámica cambia en cada envío: se firma y la consola avisa con su nombre. Un secreto firma
+  como `{{nombre}}`: main manda los niveles al worker solo si el script nombra `crypto`. Lo que
+  un hash saca de un secreto se oculta en consola, informes y registro (una firma cuyo secreto
+  es solo la clave se ve): se recuerda solo lo que el script lee, hasta 4096 por corrida, y sus
+  `bytes` no se escriben en la consola.
+- Estándar de Node y del navegador: `crypto` (con `subtle` para digest y HMAC), `URL`,
+  `TextEncoder`, `TextDecoder` (utf-8), temporizadores, `queueMicrotask` y `structuredClone`. Cada
+  pieza entra en el guest solo si el script la nombra; esperar cuenta contra el tiempo del script y
+  no queda temporizador vivo al terminar.
+- `mandor.expect`: las palabras del `expect` de chai 4 que usan los scripts, con su significado y
+  sus mensajes, escritas en el guest, sin librería. `ASSERTION_API` es la única tabla: de ella
+  salen los tipos, la ayuda y lo que la bombilla convierte. Una palabra que falta lanza y la nombra.
 - `mandor.response.to`: las aserciones de respuesta del chai de Postman, con sus mismos mensajes
   (`status`, `header`, `body`, `jsonBody`, `jsonSchema`, `be.success`, `be.notFound`, `be.json`…).
   `responseTime` y `responseSize` (bytes de cada línea de header más los del body) afirman el
@@ -443,6 +739,15 @@ Diseño público en `SCRIPTS.md` y `SECURITY.md`. Lo esencial:
   tal cual.
 - Lo de otra app se subraya con su nombre; la bombilla lo escribe en `mandor.` (la línea o el
   script entero) con las tablas de `script/src/dialects/`. Nunca al importar, guardar ni exportar.
+  Lo que el script guarda con nombre propio (`const res = await pm.sendRequest(…)`, `pm.response`,
+  `pm.environment`) se sigue y se convierte; si una lectura no tiene equivalente, ni su origen ni
+  ella cambian y quedan marcados. Los globales sueltos del API viejo de Postman (`tests[…]`,
+  `responseBody`, `responseCode.code`, `responseTime`, `environment.x`, `globals.x`,
+  `request.url`, `request.method`, `request.headers[…]`) también, donde el equivalente es exacto;
+  `responseCookies`, `iteration` y el resto quedan marcados. También lo que firma con CryptoJS o
+  con el `crypto` de Node, donde `mandor.crypto` da la misma firma; una clave que sale de una
+  variable secreta pasa a `'{{nombre}}'`. Un nombre que el script declara es
+  suyo.
 - La cadena de scripts, la red, la auth y el envío viven en `@mandor/runner`, puro: las apps y la
   CLI le pasan lo suyo (aprobaciones, llavero, navegador, jars). En la CLI corren sin aprobación:
   escribir `mandor run` es el consentimiento, como `bru run`; `--no-scripts` los salta.
@@ -466,22 +771,47 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   (`mandor.yaml`, `.mandor/` ignorado). No pisa uno que ya existe ni commitea.
 - **`run <dirección>`** (o `--id`): los requests bajo la dirección, en el orden del lateral. La
   dirección son los nombres de la app unidos por `/`, y un nombre guarda su propio `/`
-  (`Payments/Orders/GET /orders/{id}`); ambigua, sale 2 con los candidatos. También sale 2 si no
+  (`Payments/Orders/GET /orders/{id}`); ambigua, sale 2 con los candidatos. El nombre de un
+  workspace solo corre todas sus colecciones. También sale 2 si no
   llega a ningún request, o si es de Realtime: sus mensajes van por una conexión de la app. Lo
   que un script fija pasa al siguiente request y a ninguna otra corrida; cookies en memoria.
   `--env` (si no existe, sale 2 con los que hay y por qué no se leyó cada archivo roto),
   `--var`, `--tags`, `--exclude-tags`, `--bail`, `--strict`, `--no-scripts`, `--insecure`,
-  `--cacert`.
+  `--cacert`, `--file <campo>=<ruta>`, `--body-file <ruta>`.
   `--out` se comprueba antes del primer envío. Un cuerpo grande va a una carpeta temporal de la
   corrida y se suelta al acabar su request; la carpeta se va al acabar la corrida o al salir el
   proceso a mitad, y un disco que falla a mitad de un cuerpo no tumba el proceso.
+- **`send [opciones] <url | curl …>`**: envía sin crear nada. Las opciones de Mandor van antes; lo
+  que sigue es un curl, con la palabra `curl` o sin ella, en un solo texto entre comillas o por
+  stdin con `-`. Una opción de Mandor escrita dentro del curl no envía nada, salvo tras un `--`. Lo
+  lee el lector de curl de la app y sale por el mismo camino que `run`. `-o` escribe como `--out`,
+  que gana si van los dos. Cualquier otra opción que cambiaría el envío o su salida y no se sigue se
+  nombra, igual que la que no se conoce; las sin efecto aquí (`-s`, `-S`, `-v`, `--compressed`)
+  callan. `--workspace` y `--env` dan variables; sin
+  workspace no hay ninguna y se dice lo que quedó sin definir. Un secreto viaja solo a un host que
+  un entorno, una global o `--var` nombra. `-d @archivo` y `-F campo=@archivo` se leen: los nombra
+  la persona. La terminal dice status, tiempo, headers y body, saneados; `--json` un documento;
+  `--out <archivo>` escribe el body tal como llegó, única salida para lo que no es texto. 0 respuesta
+  entera, con cualquier status; 1 no llegó o llegó cortada; 2 mal escrito; 130 cancelado.
+  `--save "<workspace>/<colección>/<carpeta>/<nombre>"` guarda el request como se escribió, con la
+  escritura y el commit de `create_request`; si no se puede, el envío se cuenta igual y el fallo se
+  dice aparte. Ningún archivo se guarda: se nombra cada uno, con su campo.
+- **`curl <dirección>`** (o `--id`): imprime un request guardado de Request como curl, con el
+  generador de `codegen` y la regla de los snippets de la app (`codeOfRequest`, en `runner`):
+  variables del entorno, auth heredada y todo secreto como `{{nombre}}`. No envía ni pide tokens.
+  Lo que no cabe en curl se nombra por stderr, también el body o campo que espera un archivo.
 - **Reporte para personas**, por defecto: encabezado, spinner en el request que corre, línea con
   método, nombres, estado con su texto y tiempo; tests, error y consola de scripts debajo; al
   cerrar, los fallos repetidos y los totales, y cuántos requests no comprobó ningún test
   (`not verified`; el paso que pasó sin comprobación lleva `○` y no `✓`). Nunca pregunta. Sin TTY, con `CI` o con
   `TERM=dumb`, no redibuja; sin TTY o con `NO_COLOR`, sin color. La línea viva mide columnas
   (CJK y emoji valen dos) y nunca se parte; cada aviso sale una vez por corrida. A la terminal
-  solo llegan colores y saltos, ninguna secuencia que traiga el texto de una corrida.
+  solo llegan colores y saltos, ninguna secuencia que traiga el texto de una corrida. El tiempo
+  del servidor va aparte del de la corrida (`200 ms, server 150 ms`) y cada redirección se dice
+  con su status, de dónde, a dónde y con qué método. Una causa que detiene varios requests (una
+  variable sin valor) se escribe una vez, con cuántos; los demás dicen `same cause as above`, y
+  `--json` y JUnit la llevan en cada paso. La consola de cada request se corta a 50 líneas o
+  16 KiB en la terminal y en JUnit, que dicen cuántas quedan; `--json` la lleva entera.
 - **Para programas y CI**: `--json`, un documento en stdout (el resultado zod de `runner`, con
   `reportVersion: 1` arriba) y nada más. `--out <carpeta>` escribe `mandor-results.json` y
   `mandor-junit.xml`; `--reporter` deja uno. Los tres informes leen el veredicto del runner y
@@ -494,9 +824,14 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   responda 500: nadie lo comprobó, y el informe lo cuenta como no comprobado (`verified` falso en
   su paso, `totals.unverified`). `--strict` falla el request que ningún test comprobó si
   responde 400 o más (`failure: status`) o con errores de GraphQL dentro de su 200
-  (`failure: graphql-errors`); con tests mandan los tests. Cada respuesta se juzga además contra
+  (`failure: graphql-errors`); en esos dos, con tests mandan los tests. Cada respuesta se juzga además contra
   el ejemplo de su estado (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
-  cuentan, y solo `--strict` falla el request por una diferencia (`failure: contract`). Un 200 de GraphQL cuyo cuerpo se
+  cuentan, y solo `--strict` falla el request, con tests o sin ellos, cuando difiere
+  (`contract`), cuando había schema y no se juzgó (`contract-unchecked`; un HEAD no), cuando su
+  estado no tiene ejemplo y otros sí tienen schema (`contract-undocumented`) o cuando un 2xx
+  acepta un body que su `bodySchema` rechaza (`contract-sent-body`). No fallan `no-schema`, un
+  request que no documenta nada, un 4xx a un body roto a propósito ni un header que falta. Un body
+  que fue a disco se lee hasta 16 MiB para juzgarlo. Un 200 de GraphQL cuyo cuerpo se
   guardó en disco (más de 1 MiB) se lee igual para buscar `errors`, hasta 16 MiB; por encima no se
   lee y la respuesta lleva `graphqlUninspected`: «sin revisar» no es «sin errores», así que
   `--strict` falla ese paso si ningún test lo comprobó (`failure: graphql-unread`). `--strict` con `--no-scripts` sale 2
@@ -505,7 +840,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **Código de salida**: 0 nada falló (un request sin tests pasa, y la corrida dice cuántos); 1 un
   request o un test falló, o un archivo no se leyó, y con `--strict` también un request sin tests
   con estado de 400 o más, con errores de GraphQL o con una respuesta de GraphQL demasiado grande
-  para revisar, o una respuesta que difiere de su ejemplo; 2
+  para revisar, o uno que no cumple su contrato; 2
   comando mal escrito, o dirección que no coincide o no llega a ningún request; 130 Ctrl+C,
   SIGTERM o SIGHUP (la terminal se cerró): la corrida dice lo que corrió, y otro comando cortado antes de escribir no escribió
   nada. Un segundo Ctrl+C sale en el acto. Si quien lee la salida cierra la tubería, el código
@@ -527,6 +862,14 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
 - **`import <archivo> --workspace <nombre o id>`**: el mismo import de la app (`buildImportPlan`
   y `applyImportPlan` de `store-fs`), por la puerta «colección»: el workspace dice la app y la
   app, qué formatos valen. Un formato que solo crea workspaces sale 2 con la app que lo importa.
+  Con **`--new-workspace [nombre]`** entra por la puerta «workspace» de la app: lo crea (nombre
+  dado, o el de la carpeta o el documento; uno ocupado gana un número) en la app que lee el
+  documento, con un entorno por servidor, requests en `{{baseUrl}}` y la auth del workspace. Dos
+  orígenes que valgan piden `--origin` o `--repo`; `--dry-run` no crea nada. Dice cuántos scripts
+  de otra app entran y cuáles usan su API; con `--convert-scripts` los pasa por `translateScript`,
+  el de la bombilla, y nombra lo que quedó sin convertir. La tool `import_document` del MCP hace
+  lo mismo con `newWorkspace` (excluye a `workspace`) y `convertScripts`; `origin` elige entre
+  dos orígenes, sin salir del que se le dio al servidor.
   Entran las altas y las actualizaciones; lo editado a mano desde el último import, lo que choca
   con algo ajeno y lo que el documento ya no trae quedan fuera, y el reporte dice por qué.
   `--prune` quita lo último, salvo lo que una persona editó desde que se importó, que el reporte
@@ -543,21 +886,27 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `--connection` (repetibles, por nombre o id; un doc, por título o archivo; salen en el orden
   pedido) y `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). Una colección
   lleva solo los docs y conexiones que se nombran; un workspace los lleva todos, o solo los
-  nombrados. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool. Un nombre que nadie tiene, o algo sin sitio en el formato, sale 2. La página para leer
+  nombrados. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool: cada
+  pérdida de lo que la persona escribió, ejemplos incluidos; lo que se escribe de otro modo sin perder
+  nada se calla, y una pérdida nueva sin decidir no compila. Un nombre que nadie tiene, o algo sin
+  sitio en el formato, sale 2. La página para leer
   la hace un visor de fuera (`npx @redocly/cli build-docs`), no Mandor. **Salida estable**:
   el mismo workspace da los mismos bytes cada vez, sin fecha ni id sorteado; `--check` se apoya
   en eso: no escribe, compara bytes con lo que hay en `--out` y sale 1 nombrando cada archivo que
   falta o difiere. Sale 2 si falta `--out` con `--check`, el formato no es el de la app o no hay
   nada que exportar.
-- **`validate <archivo>`**: dice si un archivo de workspace (`.mandor.yaml`) cumple el formato,
-  leído como lo leen las apps (`parseMandorDocument`): lo que pasa aquí se importa. Lee ese
-  archivo y nada más, con el tope de tamaño del import: ni red, ni orígenes, ni secretos, y no
+- **`validate <archivo o carpeta>`**: dice si un archivo de workspace (`.mandor.yaml`) cumple
+  el formato, leído como lo leen las apps (`parseMandorDocument`): lo que pasa aquí se importa. De
+  una carpeta comprueba cada `*.mandor.yaml`, `.yml` y `.json` que tenga dentro y, si tiene
+  `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer; el `--json` es
+  entonces `{ reportVersion, valid, files, unreadable }`. Una carpeta sin nada de eso sale 2.
+  Lee eso y nada más, con el tope de tamaño del import: ni red, ni orígenes, ni secretos, y no
   escribe. Cada problema sale como `archivo:línea:columna  severidad  ruta  mensaje`. Una clave
   que el formato no lista es un aviso (las apps la dejan fuera); `--strict` la vuelve error.
   `--json` imprime
   `{ reportVersion: 1, valid, formatVersion, app, problems }`, con `severity`, `path`, `message`,
-  `line` y `column` en cada problema. Sale 0 sin errores, 1 con alguno, 2 si el archivo falta, es
-  una carpeta o el comando está mal escrito, 130 si lo cortan.
+  `line` y `column` en cada problema. Sale 0 sin errores, 1 con alguno, 2 si la ruta falta, no
+  hay nada que comprobar o el comando está mal escrito, 130 si lo cortan.
 - **`schema [--out <archivo>]`**: imprime el JSON Schema del archivo de workspace que esta CLI
   escribe, o lo guarda en `--out` (hace la carpeta). Es, byte a byte, el archivo versionado del
   contrato. Un JSON Schema dice la forma y lo que un patrón o un `const` pueden decir (un secreto
@@ -581,7 +930,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `passed` es falso, con 2 si el comando o el JSON están mal o falta una flag, con 3 si la tool
   rechaza y con 130 si se cancela; Ctrl+C corta el envío, el socket o el clonado. `--batch` lee una
   llamada por línea y responde una por línea: la que falla no tapa a las demás. Una escritura que llega
-  al disco y no al historial sale con 0 y lo avisa por stderr.
+  al disco y no al historial sale con 0 y lo avisa por stderr. En un lote el historial se guarda una vez
+  por origen, al acabar, también con Ctrl+C o `--stop-on-error`: cada escritura responde
+  `commitPending`, queda debida si el proceso muere y el commit de varias dice
+  `update N files in one batch`.
 - **`--app request|realtime`** en `mcp` y `tool` deja las tools de esa app y las comunes.
 - **Permiso**: `mcp` y `tool` aceptan `--permission write|send|test|test-secrets`, de fábrica
   `write`: leer y escribir; además enviar; además correr scripts y tests; además leer `MANDOR_VAR_*`.
@@ -594,12 +946,16 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   las tools hablan al agente: nunca le piden una flag ni un comando.
     - Orígenes: `list_origins` y `add_origin`, con url https, ssh, scp o `file:`, o una carpeta
       absoluta. Clona donde lo haría la app y sin abrir ventanas. Un repo vacío se inicia; un contenido
-      ajeno, una copia de trabajo o una url con una credencial se rechazan sin dejar nada.
+      ajeno, una copia de trabajo o una url con una credencial se rechazan sin dejar nada. Con `--repo`,
+      el origen se nombra por la carpeta o por el nombre de su `mandor.yaml`, y `list_origins` lista
+      las carpetas.
     - Leer: workspaces, árbol de colecciones, item, entornos, conexiones y docs. De una variable
       secreta, nombre y marca: el valor nunca sale, ni el que un archivo traiga a mano.
     - Registrar: todo lo que una persona edita en las dos apps. Workspaces, entornos, globales, ajustes
       y auth de colecciones y carpetas, requests con sus ejemplos y schemas, schemas de GraphQL, docs,
-      conexiones, mensajes, mover y reordenar; importar y exportar un documento. Lo enviado se valida
+      conexiones, mensajes, mover y reordenar, también documentos y sus carpetas (`list_docs` los da
+      anidados y en orden de lectura, con el id `<workspace>/_docs/…`, que admite títulos); importar y
+      exportar un documento. Lo enviado se valida
       con el esquema con que la app lee sus archivos, y el error nombra el campo; uno que no existe se
       rechaza con el parecido, y si Mandor se actualizó con la sesión abierta, pide reiniciarla. Un JSON
       en una línea se guarda con un campo por línea, sin tocar números, claves ni variables;
@@ -618,7 +974,11 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       respuesta al contarla, y de un script saltado guarda nombre, nivel, evento y tamaño, no su
       código. `send_request` añade `verified`, los `graphqlErrors` si los hay y `graphqlUninspected` si la
       respuesta de GraphQL era demasiado grande para revisar; cada descripción
-      dice qué es `passed`. Sin `--allow-scripts` no corre ningún test y todo request queda sin
+      dice qué es `passed`. Los dos dicen `serverMs` aparte de la duración y cada redirección en
+      `redirects` (status, de, a, método). `run_collection` responde como mucho 100 requests,
+      los fallados primero, con `requestsOmitted`, y de cada consola 50 líneas o 16 KiB, con
+      `logsOmitted`; `send_request` la da entera. `list_items` sin `under` lista como mucho 500
+      items, deja todas las carpetas y dice cuántos faltan (`itemsOmitted`); con `under`, todos. Sin `--allow-scripts` no corre ningún test y todo request queda sin
       comprobar. El destino es el que el item tiene escrito. Un
       token de OAuth se pide una vez por servidor, no en cada llamada. `variables` del agente
       valen solo para ese envío, por encima del entorno, pero resuelven como lo que fija un
@@ -633,33 +993,66 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       uso. El runner devuelve la respuesta con todo secreto de la sesión oculto en cualquier
       grafía de eco (escapado, base64, url). Cancelar la llamada corta lo que está en vuelo.
     - Contrato: `send_request` y `run_collection` comparan cada respuesta con el schema del ejemplo de
-      su estado y responden `matches`, `differs` con los campos, `undocumented` o `no-schema`; con
-      `strict`, la que difiere falla. `saveExample` guarda la respuesta real como ejemplo, con los
+      su estado y responden `matches`, `differs` con los campos, `undocumented`, `no-schema` o
+      `unchecked` con el motivo; con
+      `strict` fallan como en `--strict`. `saveExample` guarda la respuesta real como ejemplo, con los
       secretos tapados y sin cookies ni headers de sesión.
     - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
       veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
-      `bodySchema`). Una escritura que guarda un schema que no es JSON Schema o un ejemplo que no
-      cumple el suyo responde `schemaErrors` o `exampleMismatches`; se guarda igual.
+      `bodySchema`). Un patrón que ningún motor revisa se nombra con su campo en
+      `uncheckedPatterns`, y sin otra diferencia el resultado es `unchecked`, no `matches`. Una
+      escritura que guarda un schema que no es JSON Schema, un patrón sin revisar o un ejemplo que no
+      cumple el suyo responde `schemaErrors`, `uncheckedPatterns` o `exampleMismatches`; se guarda
+      igual. El `schema` de un request GraphQL es el id de un schema guardado, no un JSON Schema:
+      si está, la consulta se revisa con el mismo comprobador que el editor y la escritura responde
+      `queryErrors`.
+    - Sin guardar: `send_request` toma `curl` en lugar de `id` (una url sola vale), con `workspace`
+      opcional; justo uno de los dos. Mismas reglas y mismo permiso, y `warnings` nombra lo que no
+      se siguió. No lee ningún archivo: un curl que nombra uno no se envía, tampoco por
+      `mandor tool`. `get_item` con `"as": "curl"` (y `environment` opcional) responde el request
+      como curl, con los secretos como `{{nombre}}`.
+    - Quien lee un body como texto (pantalla, scripts, contrato, errores GraphQL, lo que ve un
+      agente, ejemplos, consola, historial y diferencias) usa la codificación que declara su
+      `Content-Type` (UTF-8 si no declara ninguna); los secretos se buscan en ese texto. Lo que no se
+      lee como texto queda `unchecked`.
+    - Comprobar un valor nunca lanza. Lo que no se pudo comprobar (anida demasiado o el comprobador
+      falla) se dice «sin revisar», nunca cumplido: `unchecked` en la respuesta, `sentBody.note` en
+      el body enviado, el mensaje de WebSocket marcado, la aserción de un script fallida y las
+      vistas Schema de la ventana.
     - Un mensaje guardado dice quién lo envía con `direction` en su body: `incoming` si es el servidor;
       sin la clave, el cliente. Lo escriben el import de AsyncAPI y las tools de mensajes, y el export
-      lo convierte en `action`. La app no los distingue: se pueden enviar, también con `test_connection`.
+      lo convierte en `action`. La app los marca (§Diseño) y los deja enviar como a los demás, también con
+      `test_connection`.
     - `export_document` exporta un workspace o, con `id`, una colección, carpeta o request, y filtra con
       `tags` y `excludeTags` como `mandor export`. Con `id` solo salen los docs y las conexiones que se
       nombran.
     - `test_connection` abre una conexión guardada de Realtime como la app, envía mensajes u operaciones
-      guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Responde con el mismo
+      guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Cada marco que
+      llega se compara con el schema del mensaje entrante de su canal o evento, con la regla de la
+      actividad de la app, y lleva `contract`; con `strict` falla un enviado o un recibido que
+      difiere (`failure: contract`). Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
-      Con `onMessage` termina tras 2 s de silencio. Cancelar una de Socket.IO que ya abrió su motor se
-      despide del servidor antes de cortar, en 2 s como mucho.
-    - Ids `<workspace>/<ruta>`. Todo lo leído lleva el hash de su archivo (sha256, 16 hex) y
+      Sin envíos y con script `onMessage` termina tras 2 s de silencio.
+    - Un envío responde `undefinedVariables`, solo nombres y solo cuando hay: lo que nada definió y
+      salió como está escrito (`{{nombre}}` de url, query, headers, body o auth, y `:nombre` de la ruta
+      sin valor). Un secreto sin valor va en `secretsWithheld`. Guardar un request por la CLI o el MCP
+      responde lo mismo, juzgado contra todos los entornos, los globales y las carpetas del workspace,
+      sin contar lo que un script previo al envío, del request o de sus carpetas, fija por nombre
+      literal. Es un aviso: se envía y se guarda igual.
+    - Donde se pide el id de una colección, carpeta o request (también `parent` y `under`) vale la
+      dirección de `mandor run`; ambigua o inexistente, el error cita lo escrito entero.
+    - Ids `<workspace>/<ruta>`, los que `run --json` escribe enteros y `--id` acepta. Todo lo leído
+      lleva el hash de su archivo (sha256, 16 hex) y
       toda edición o borrado lo pide (`expectedHash`): si el archivo cambió desde la lectura, no
       se escribe nada y el agente lee otra vez. En un lote de borrado, si uno cambió no se borra
       ninguno y un id repetido se rechaza: todo se comprueba y se borra dentro de los turnos de
       sus repos. `delete_folder` cuenta en disco lo que guarda la carpeta y responde con su
       nombre.
     - Cada cambio es un commit en un origen de la máquina, con solo sus rutas y el mensaje de la
-      app; las escrituras van en serie por repo, y un import planea, escribe y guarda en el
-      mismo turno. Si el agente cierra su extremo, las que ya tienen su turno terminan antes de
+      app; las escrituras van en serie por repo, también frente a la app. Un import cuyas
+      colecciones son todas nuevas se arma aparte y solo su colocación toma el turno; uno que
+      escribe sobre lo que hay, o que al llegar su turno encuentra otras colecciones, planea, escribe
+      y guarda en él. Si el agente cierra su extremo, las que ya tienen su turno terminan antes de
       salir y las que esperaban no empiezan. Una tool de una app sobre un workspace de la otra
       se rechaza diciendo qué guarda ese workspace. Los hints salen de una tabla por tipo de tool
       (`TOOL_HINTS`): las que quitan algo o envían llevan `destructiveHint`; las que leen,
@@ -693,6 +1086,7 @@ defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son
 | Respuesta de Request por defecto        | 50 MiB                                                                                                                                                                                                         |
 | Formatear y colorear un body o un marco | hasta 5 MiB (ajuste: 1–50)                                                                                                                                                                                     |
 | Volcado hex                             | primer 1 MiB, con aviso (ajuste: 1–10)                                                                                                                                                                         |
+| Comparar un cambio en «Cambios»         | un archivo de más de 2 MiB no se compara línea a línea, y la página lo dice (ajuste: 1–10); restaurar y revertir siguen                                                                                        |
 | Historial de Request                    | 500 entradas y 30 días por defecto (ajustes: 100–5000, 7–365), 1 GiB de bodies por workspace (ajuste: 256 MB–5 GB); inline hasta 64 KiB                                                                        |
 | Cookies                                 | 180 por dominio, 3300 por jar, 4096 B por cookie                                                                                                                                                               |
 | Actividad de Realtime en ventana        | 500 entradas por defecto (ajustes: 200–2000), 2 MiB (ajuste: 2–50); main entrega hasta 2000 y ese peso                                                                                                         |
@@ -705,7 +1099,7 @@ defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son
 | Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red                                                                                              |
 | `content-encoding` apilados             | 5                                                                                                                                                                                                              |
 | Respuesta de token OAuth                | 1 MiB                                                                                                                                                                                                          |
-| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas; patrón que no acepta queda fuera y el veredicto lo dice. Main sin motor lineal                                                                                             |
+| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas y la CLI; patrón que no acepta queda fuera y el veredicto lo dice. Con `u`, solo si va anclado en `^` y repite sin tope una vez. Main sin motor lineal                      |
 | Cabeceras sensibles en historial        | en claro, como Postman                                                                                                                                                                                         |
 | Borrar workspace                        | borra su historial y sus bodies                                                                                                                                                                                |
 | YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza                                                                                                        |
@@ -720,25 +1114,28 @@ defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son
 `npm run depcruise` avisa de nombres que exporta más de un módulo. Estos se quedan. Un nombre
 nuevo en el aviso pide una fila aquí o un nombre distinto.
 
-| Nombre                                                                                                                                     | Dónde                                                                     | Motivo                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createConnection`, `createWorkspace`, `deleteConnection`, `createDoc`, `renameDoc`, `deleteDoc`                                           | `schema`, `store-fs`, features                                            | Mismo verbo en capas distintas: `schema` arma, `store-fs` escribe, la feature lo pide por el bridge                                                |
-| `initRepo`                                                                                                                                 | `git`, `store-fs`                                                         | `git` crea o adopta; `store-fs` escribe el esqueleto encima                                                                                        |
-| `addOrigin`, `checkOrigin`, `listOrigins`, `removeOrigin`, `renameOrigin`                                                                  | `host`, `repos`                                                           | Los dos lados de la misma llamada al bridge                                                                                                        |
-| `retryConnectionNow`, `openSocket`, `OpenTarget`, `stopOperation`, `LiveOperation`                                                         | `transport-async`, Async                                                  | El transporte actúa; la app lo pide por el bridge                                                                                                  |
-| `ActivityRecord`                                                                                                                           | `ipc`, `transport-async`                                                  | Espejo: el transporte no importa contratos; lo fija `ws-activity.test-d.ts`                                                                        |
-| `HttpResponse`, `SyncResponse`                                                                                                             | `schema`, `transport-sync`                                                | Espejo: `transport-stays-a-leaf`                                                                                                                   |
-| `SocketIoVersion`, `tlsOptionsOf`                                                                                                          | `schema`, transportes                                                     | Los transportes son hojas y cada uno escribe la forma que habla                                                                                    |
-| `isRecord`                                                                                                                                 | `graphql`, `interop-core`, `validate`                                     | `validate` y `graphql` no dependen de ningún `@mandor/*`                                                                                           |
-| `IconName`                                                                                                                                 | `icons`, `ui`                                                             | Reexportación, una definición                                                                                                                      |
-| `ImportPlan`, `ImportPlanEntry`, `InteropReport`                                                                                           | `interop-core`, `ipc`                                                     | Reexportación del contrato, una definición                                                                                                         |
-| `conflictId`, `ConflictRead`                                                                                                               | `merge`, `store-fs`, `repos`                                              | Tres alturas del mismo choque: archivo, pregunta, pestaña                                                                                          |
-| lectores `xOf` (`authOf`, `schemaOf`, `rowsOf`, `textOf`…)                                                                                 | formatos, `interop-core`, `codegen`, `graphql`, `validate`, features, CLI | Internos a su archivo: cada uno lee su propia forma                                                                                                |
-| `collectionSchema`, `environmentSchema`, `variableSchema`, `FOLDER_FILE`                                                                   | `interop-formats` (Bruno), `schema`, `store-fs`                           | El esquema de Bruno es interno a su formato                                                                                                        |
-| `FormRow`, `ClientCredentialsFields`, `ProxySettings`, `ResponseBody`, `BodyWindow`, `GraphqlOperation`, `RequestScripts`, `VariableTrace` | `ui`, features, Request, `schema`, `ipc`, `vars`                          | El componente se llama como el dato que muestra                                                                                                    |
-| `sendItem`                                                                                                                                 | `runner`, Request                                                         | Los dos lados del envío: la ventana lo pide por el bridge y `runner` lo hace en main                                                               |
-| `ListedWorkspace`                                                                                                                          | `ipc`, CLI                                                                | El mismo listado en dos bordes: la ventana lo recibe por el bridge, `mandor ls` lo imprime sin la app                                              |
-| `runCommand`, `RunOptions`, `RunTarget`                                                                                                    | CLI, `ui`, `script`, `runner`                                             | El subcomando `run` de la CLI, sus opciones y su destino; en los otros, un comando del editor, una corrida del motor y cada request de una corrida |
+| Nombre                                                                                                                                     | Dónde                                                                     | Motivo                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createConnection`, `createWorkspace`, `deleteConnection`, `createDoc`, `renameDoc`, `deleteDoc`                                           | `schema`, `store-fs`, features                                            | Mismo verbo en capas distintas: `schema` arma, `store-fs` escribe, la feature lo pide por el bridge                                                          |
+| `initRepo`                                                                                                                                 | `git`, `store-fs`                                                         | `git` crea o adopta; `store-fs` escribe el esqueleto encima                                                                                                  |
+| `addOrigin`, `checkOrigin`, `listOrigins`, `removeOrigin`, `renameOrigin`                                                                  | `host`, `repos`                                                           | Los dos lados de la misma llamada al bridge                                                                                                                  |
+| `retryConnectionNow`, `openSocket`, `OpenTarget`, `stopOperation`, `LiveOperation`                                                         | `transport-async`, Async                                                  | El transporte actúa; la app lo pide por el bridge                                                                                                            |
+| `ActivityRecord`                                                                                                                           | `ipc`, `transport-async`                                                  | Espejo: el transporte no importa contratos; lo fija `ws-activity.test-d.ts`                                                                                  |
+| `HttpResponse`, `SyncResponse`                                                                                                             | `schema`, `transport-sync`                                                | Espejo: `transport-stays-a-leaf`                                                                                                                             |
+| `SocketIoVersion`, `tlsOptionsOf`                                                                                                          | `schema`, transportes                                                     | Los transportes son hojas y cada uno escribe la forma que habla                                                                                              |
+| `isRecord`                                                                                                                                 | `graphql`, `interop-core`, `validate`                                     | `validate` y `graphql` no dependen de ningún `@mandor/*`                                                                                                     |
+| `IconName`                                                                                                                                 | `icons`, `ui`                                                             | Reexportación, una definición                                                                                                                                |
+| `colonPathOfBraces`, `pathPlaceholdersOf`                                                                                                  | `interop-core`, `vars`                                                    | Reexportación, una definición: los formatos no pueden importar `vars`                                                                                        |
+| `ImportPlan`, `ImportPlanEntry`, `InteropReport`                                                                                           | `interop-core`, `ipc`                                                     | Reexportación del contrato, una definición                                                                                                                   |
+| `conflictId`, `standingPicks`                                                                                                              | `merge`, `store-fs`, `host`, `repos`                                      | La misma pregunta a dos alturas: main la comprueba al escribir, la ventana la pinta                                                                          |
+| lectores `xOf` (`authOf`, `schemaOf`, `rowsOf`, `textOf`, `markOf`…)                                                                       | formatos, `interop-core`, `codegen`, `graphql`, `validate`, features, CLI | Internos a su archivo: cada uno lee su propia forma                                                                                                          |
+| `collectionSchema`, `environmentSchema`, `variableSchema`, `FOLDER_FILE`                                                                   | `interop-formats` (Bruno), `schema`, `store-fs`                           | El esquema de Bruno es interno a su formato                                                                                                                  |
+| `FormRow`, `ClientCredentialsFields`, `ProxySettings`, `ResponseBody`, `BodyWindow`, `GraphqlOperation`, `RequestScripts`, `VariableTrace` | `ui`, features, Request, `schema`, `ipc`, `vars`                          | El componente se llama como el dato que muestra                                                                                                              |
+| `sendItem`                                                                                                                                 | `runner`, Request                                                         | Los dos lados del envío: la ventana lo pide por el bridge y `runner` lo hace en main                                                                         |
+| `ChangeList`, `ChangeSummary`, `ChangeDetail`, `ChangeFile`, `ChangeTexts`, `ChangeTitle`, `DeletedThing`, `UndoBlock`                     | `git`, `ipc`                                                              | Espejo: `ipc` no depende de `git`; el handler entrega uno como el otro y el compilador lo exige                                                              |
+| `ListedWorkspace`                                                                                                                          | `ipc`, CLI                                                                | El mismo listado en dos bordes: la ventana lo recibe por el bridge, `mandor ls` lo imprime sin la app                                                        |
+| `runCommand`, `RunOptions`, `RunTarget`                                                                                                    | CLI, `ui`, `script`, `runner`                                             | El subcomando `run` de la CLI, sus opciones y su destino; en los otros, un comando del editor, una corrida del motor y cada request de una corrida           |
+| `asWritten`, `freeName`, `pointerOf`, `referencesOf`, `withReferences`                                                                     | `interop-core`, `interop-formats`, `schema`, `validate`                   | La misma palabra sobre otro dato: en `interop-core`, del JSON Schema que se escribe; en los otros, de una dirección, un nombre o las variables de un formato |
 
 ## Descartado a propósito
 
@@ -967,7 +1364,7 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   según el ajuste `editor.railSide`, el mismo en las dos apps y en todos los editores; sin
   proveedor va a la derecha y sin menú. Mide por su propio ancho, por contenedor: 28, 32 o 36 px
   de botón, con hueco y radio que salen de él. Tooltips y paletas se abren hacia el editor, nunca
-  sobre la barra. Se mueve de lado desde Ajustes o con clic derecho sobre ella. En GraphQL la
+  sobre la barra. Se mueve de lado desde Configuración o con clic derecho sobre ella. En GraphQL la
   barra es una sola, de alto completo, con el botón de la documentación al final. La query y las
   variables van primero, con 65 de 100, y la documentación detrás: al lado, en el opuesto a la
   barra, desde 400 px de hueco; debajo si no. Su nombre y su buscador comparten línea cuando
@@ -991,17 +1388,17 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   pone hueco y radio a 0; el movimiento reducido quita escala y desplazamiento y conserva el
   fundido.
 - Lo que flota es sólido: diálogos de una superficie con radio 12 y 24 px de aire por los cuatro
-  lados, menús y capas con radio 10, y avisos con radio y sombra de menú. Ajustes es una lista, sin
-  cajas.
+  lados, menús y capas con radio 10, y avisos con radio y sombra de menú. Configuración es una lista,
+  sin cajas.
 - Un aviso tiene la misma forma flotando y en la campana: icono del tono, título, detalle en gris,
   `×N`, y en la línea del título la acción y el cierre. Flotan de a tres como mucho, en columna de
-  380 px, en la esquina que diga Ajustes (abajo a la derecha si no se toca; al cambiarla sale uno
+  380 px, en la esquina que diga Configuración (abajo a la derecha si no se toca; al cambiarla sale uno
   de muestra), dentro de la tarjeta del panel, a 8 px de su línea, sin tapar las barras de título,
   de pestañas ni de estado; si en esa esquina hay tarjetas, encima de ellas, salvo mientras un
   diálogo las tapa. El cuarto saca al más viejo. El de error no se cierra solo; los demás, a los 4
   o 6 s, y el tiempo se detiene con el puntero o el foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
   abierta, retira los flotantes y lo nuevo entra en la lista.
-- Ajustes iguales en las dos apps: General (interfaz: idioma, preguntar antes de cerrar sin guardar,
+- Configuración igual en las dos apps: General (interfaz: idioma, preguntar antes de cerrar sin guardar,
   abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
   fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
   lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
@@ -1024,10 +1421,31 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Request: pegar un comando curl en la importación abre un request suelto y en la URL rellena el
   que está delante, sin avisos; lo que el request no guarda queda en la consola. En la URL, Ctrl+Z
   justo después devuelve el request entero, y un curl que no se puede leer entra como texto.
+- Un mensaje guardado de Realtime que manda el servidor (`incoming`) lleva, en lugar del icono de
+  WebSocket o Socket.IO, la flecha violeta de lo recibido, sola y sin fondo (`IncomingMessageMark`):
+  en el árbol, en su pestaña, en su hoja sin conexión y en la lista de exportar, sin mover el
+  nombre. Su nombre accesible y su tooltip dicen que lo manda el servidor y por qué transporte. El
+  que envía el cliente no cambia.
 - Las acciones de una fila del lateral flotan sobre el final del nombre, como el cierre de una
   pestaña: salen con el puntero o el teclado y no reservan sitio. El menú de una colección o
   carpeta va por grupos: crear, una línea por sección de su pestaña, renombrar y lo de la app,
   borrar.
+- El envío lee lo que curl lee: un `100 Continue` que nadie pidió se salta, y una cabecera mal escrita
+  (fin de línea sin CR, plegada, espacio antes de «:», longitud repetida) se arregla para leerla y se
+  enseña como llegó; por un proxy o en HTTP/2, no. Un redirect a algo que no es HTTP no se sigue: el
+  3xx es la respuesta, y la ventana, la CLI y el MCP dicen a dónde iba.
+- Una cookie vuelve al servidor con los bytes que él escribió, aunque no sean UTF-8.
+- Crear, renombrar, mover o borrar algo de colecciones, documentos, entornos y conexiones se ve en
+  el mismo gesto; el disco va detrás, en orden. Un rechazo se deshace junto con lo que dependía de
+  él, y el aviso lo nombra. Cerrar la ventana o dejar el origen espera lo pendiente.
+- Tablas de clave y valor: en reposo cada celda es una línea, lo que no cabe acaba en «…» y el texto
+  entero sale al apuntar, salvo el de un secreto. La celda con el foco se abre en todas sus líneas
+  (hasta diez; después se desplaza) y se cierra al salir. La tabla Path es la misma que la Query.
+- Fijar: cada persona fija colecciones de la raíz y, en Documentos, carpetas y documentos, desde el
+  menú de la fila. Lo fijado va arriba de su nivel, en el orden a mano, con la marca. Arrastrar
+  reordena dentro de su grupo; soltar en el otro lo deja en el hueco más cercano del propio. Se guarda
+  por workspace en `.mandor/pins/`, por id: no se sincroniza, no se exporta y no llega a la CLI ni al
+  MCP. Lo borrado se olvida y un archivo ilegible vale como vacío. Búsqueda y filtro no cambian.
 - Crear un entorno lo abre al momento, vacío, en el diálogo de entornos.
 
 ## Idiomas
@@ -1040,8 +1458,8 @@ Inglés (base y respaldo) y español. Un idioma nuevo es solo datos, en las dos 
    `_many`, `_other`…). El generador exige las que alcanza un número pequeño; la que falte cae
    en `_other`.
 2. Una fila en `INTERFACE_LANGUAGES` (`packages/schema/src/preference/interface-languages.ts`),
-   con su nombre en su propio idioma y su dirección (`ltr` o `rtl`). El selector de Ajustes, la
-   preferencia y la ventana la leen de ahí. Un test compara la tabla con las carpetas.
+   con su nombre en su propio idioma y su dirección (`ltr` o `rtl`). El selector de Configuración,
+   la preferencia y la ventana la leen de ahí. Un test compara la tabla con las carpetas.
 3. `npm run i18n` regenera el registro tipado.
 4. Si Monaco trae ese idioma (`monaco-editor/nls/lang/<código>.js`), una entrada en `BUNDLES` de
    `packages/ui/src/editor/editor-messages.ts`. Sin ella, los textos del editor quedan en inglés.

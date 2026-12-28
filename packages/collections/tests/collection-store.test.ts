@@ -142,4 +142,15 @@ describe('what folding a line closes (collectionStore)', () => {
         expect(collectionStore.getState().folded['events']).toEqual(['acceso/viejos']);
         expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
     });
+
+    it('closes the name field when the tree of another workspace comes in', () => {
+        collectionStore.getState().setNodes(DEEP, 'events');
+        collectionStore.getState().nameJustMade('acceso');
+        collectionStore.getState().setNodes(DEEP, 'events');
+        expect(collectionStore.getState().renaming).toBe('acceso');
+
+        collectionStore.getState().setNodes([]);
+
+        expect(collectionStore.getState()).toMatchObject({ justMade: false, renaming: null });
+    });
 });

@@ -133,3 +133,22 @@ describe('the variables of a query that are JSON only once resolved', () => {
         });
     });
 });
+
+describe('the numbers of a body with more digits than a double keeps', () => {
+    it.each([
+        ['{"id":12345678901234567890}', '{\n  "id": 12345678901234567890\n}'],
+        ['[1e400]', '[\n  1e400\n]'],
+    ])('are written as they were, from %s', (content, value) => {
+        expect(bodyOf({ type: 'json', content })?.value).toBe(value);
+    });
+
+    it('are written as they were in the variables of a GraphQL operation', () => {
+        const graphql: HttpSend = {
+            ...parseRequestItem(requestItem()),
+            method: 'POST',
+            body: { type: 'graphql', query: '{a}', variables: '{"n":12345678901234567890}' },
+        };
+
+        expect(requestBodyOf(graphql)?.value).toContain('"n": 12345678901234567890');
+    });
+});

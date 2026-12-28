@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { EXIT_CODE } from '../../../src/cli/exit-code.js';
 import { runMandor } from '../../../src/cli/run-mandor.js';
 import { VALIDATE_USAGE } from '../../../src/cli/usage.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, startCliFixture } from '../support/cli-fixture.js';
 import { type TestIo, testIo } from '../support/test-io.js';
 import { corpusCases, corpusText } from '../support/workspace-corpus.js';
 
@@ -29,6 +29,16 @@ const Report = z.strictObject({
     ),
 });
 
+/** What `--json` prints of a folder. */
+const FolderReport = z.strictObject({
+    reportVersion: z.literal(1),
+    valid: z.boolean(),
+    files: z.array(Report.extend({ file: z.string() })),
+    unreadable: z.array(
+        z.strictObject({ file: z.string(), name: z.string().optional(), reason: z.string() }),
+    ),
+});
+
 let folder: string;
 
 beforeEach(async () => {
@@ -36,7 +46,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function run(...argv: string[]): Promise<TestIo & { code: number }> {
@@ -151,8 +161,8 @@ describe('mandor validate', () => {
     });
 
     it.each([
-        ['no file', [], /^error: validate takes one file/mu],
-        ['two files', ['a.yaml', 'b.yaml'], /^error: validate takes one file/mu],
+        ['no file', [], /^error: validate takes one file or folder/mu],
+        ['two files', ['a.yaml', 'b.yaml'], /^error: validate takes one file or folder/mu],
         ['an option it lacks', ['--lenient', 'a.yaml'], /^error: Unknown option '--lenient'/mu],
     ])(
         'is a command written wrong with %s: it exits 2 and points at its help',
@@ -165,20 +175,38 @@ describe('mandor validate', () => {
         },
     );
 
-    it('exits 2 for a file that is not there, and for a folder, which it does not read', async () => {
+    it('exits 2 for a path that is not there, and for a folder with nothing to check', async () => {
         const missing = await run('validate', join(folder, 'missing.mandor.yaml'));
         const inside = join(folder, 'inside');
 
         await mkdir(inside);
 
-        const folderGiven = await run('validate', inside);
+        const empty = await run('validate', inside);
 
         expect(missing.code).toBe(EXIT_CODE.usage);
         expect(missing.err.text()).toContain('validate cannot read');
-        expect(folderGiven.code).toBe(EXIT_CODE.usage);
-        expect(folderGiven.err.text()).toContain(
-            `validate takes a file, and "${inside}" is not one`,
-        );
+        expect(empty.code).toBe(EXIT_CODE.usage);
+        expect(empty.err.text()).toContain(`validate found nothing to check in "${inside}"`);
+    });
+
+    it('checks every workspace file of a folder, and fails when one does', async () => {
+        const good = corpusText('valid/minimal-sync.mandor.yaml');
+
+        await mkdir(join(folder, 'deep'));
+        await written('a.mandor.yaml', good);
+        await written('deep/b.mandor.yml', 'mandor: workspace\n');
+        await written('other.yaml', 'not: ours\n');
+
+        const { code, out } = await run('validate', folder, '--json');
+        const report = FolderReport.parse(JSON.parse(out.text()));
+
+        expect(code).toBe(EXIT_CODE.failed);
+        expect(report.valid).toBe(false);
+        expect(report.files.map(({ file, valid }) => [file, valid])).toEqual([
+            ['a.mandor.yaml', true],
+            ['deep/b.mandor.yml', false],
+        ]);
+        expect(report.unreadable).toEqual([]);
     });
 
     it('exits as cancelled when it was cut before it read the file', async () => {
@@ -205,6 +233,25 @@ describe('mandor validate on a machine with its origins', () => {
     async function listing(root: string): Promise<string[]> {
         return (await readdir(root, { recursive: true })).toSorted();
     }
+
+    it('names the stored files of a repo that cannot be read, and is valid without them', async () => {
+        await seedOrders(fixture);
+
+        const ran = testIo(['validate', fixture.root], { appData: fixture.appData });
+
+        expect(await runMandor(ran.io)).toBe(EXIT_CODE.passed);
+        expect(ran.out.text()).toBe(`${fixture.root} is valid.\n`);
+
+        await fixture.file('orders/broken.yaml', 'name: [\n');
+
+        const broken = testIo(['validate', fixture.root, '--json'], { appData: fixture.appData });
+
+        expect(await runMandor(broken.io)).toBe(EXIT_CODE.failed);
+
+        const { unreadable } = FolderReport.parse(JSON.parse(broken.out.text()));
+
+        expect(unreadable.map(({ file }) => file)).toEqual([expect.stringContaining('broken')]);
+    });
 
     it('sends nothing to the url a request names, and writes nothing anywhere', async () => {
         const path = await written(

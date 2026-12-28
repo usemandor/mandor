@@ -69,6 +69,18 @@ export function openSocket(target: OpenTarget, runtime: SocketRuntime): void {
     });
 }
 
+/**
+ * The TLS socket over the open one, or what node threw making it. It reads the settings right there,
+ * inside the connect event: nothing above would catch the throw and the process would end with it.
+ */
+function secureSocketOf(tcp: net.Socket, tlsOptions: tls.ConnectionOptions): tls.TLSSocket | Error {
+    try {
+        return tls.connect({ ...tlsOptions, socket: tcp });
+    } catch (error) {
+        return error instanceof Error ? error : new Error(String(error));
+    }
+}
+
 /** Runs the TLS handshake on the open socket, with ALPN, and measures it apart. */
 function upgradeTls(
     tcp: net.Socket,
@@ -76,7 +88,14 @@ function upgradeTls(
     tlsOptions: tls.ConnectionOptions,
 ): void {
     const tlsStart = performance.now();
-    const secure = tls.connect({ ...tlsOptions, socket: tcp });
+    const secure = secureSocketOf(tcp, tlsOptions);
+
+    if (secure instanceof Error) {
+        tcp.destroy();
+        runtime.fail(secure);
+
+        return;
+    }
 
     runtime.remember(secure);
     secure.once('error', (error) => {

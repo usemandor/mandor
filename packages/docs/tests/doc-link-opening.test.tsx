@@ -8,6 +8,7 @@ import { DocPreviewTab } from '../src/components/tab/DocPreviewTab.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
 const CONNECTION = 'mandor://local-apis/events/connection/ws-echo';
@@ -56,9 +57,7 @@ beforeEach(() => {
     docsStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([{ name: 'readme.md', title: 'readme' }]),
-    );
+    vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([docNode('readme.md', 'readme')]));
     release = holdingConnections();
 });
 
@@ -187,10 +186,7 @@ describe('following a link of a doc', () => {
     /** The file of a doc is an id nobody can write: its title is what a person links to. */
     it('opens the doc a link with no scheme names by its title', async () => {
         vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-            success([
-                { name: 'readme.md', title: 'readme' },
-                { name: 'd1a2.md', title: 'Guía de inicio' },
-            ]),
+            success([docNode('readme.md', 'readme'), docNode('d1a2.md', 'Guía de inicio')]),
         );
 
         await taking('<guía de inicio>', true);
@@ -203,9 +199,7 @@ describe('following a link of a doc', () => {
     });
 
     it('reads a link written as a file the same way', async () => {
-        vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-            success([{ name: 'd1a2.md', title: 'Guía' }]),
-        );
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([docNode('d1a2.md', 'Guía')]));
 
         await taking('./Gu%C3%ADa.md', true);
 
@@ -221,9 +215,7 @@ describe('following a link of a doc', () => {
         ['./Gu%C3%ADa.md#uso-r%C3%A1pido', 'uso-rápido'],
         ['Guía#no-existe', 'no-existe'],
     ])('opens the doc of a link with a section, %s, and asks for it', async (link, section) => {
-        vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-            success([{ name: 'd1a2.md', title: 'Guía' }]),
-        );
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([docNode('d1a2.md', 'Guía')]));
 
         await taking(link, true);
 
@@ -241,10 +233,7 @@ describe('following a link of a doc', () => {
 
     it('takes a title that holds a # whole before reading a section in it', async () => {
         vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-            success([
-                { name: 'c.md', title: 'C' },
-                { name: 'sharp.md', title: 'C#' },
-            ]),
+            success([docNode('c.md', 'C'), docNode('sharp.md', 'C#')]),
         );
 
         await taking('C#', true);

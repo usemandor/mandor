@@ -1,4 +1,5 @@
 import { isRecord } from '../ir/is-record.js';
+import { exactParse } from './exact-parse.js';
 
 /** The schema as the object it is, when the text it came as is one the document can speak. */
 export function parsedSchema(schema: string | undefined): Record<string, unknown> | undefined {
@@ -7,7 +8,7 @@ export function parsedSchema(schema: string | undefined): Record<string, unknown
     }
 
     try {
-        const parsed: unknown = JSON.parse(schema);
+        const parsed = exactParse(schema);
 
         return isRecord(parsed) ? parsed : undefined;
     } catch {

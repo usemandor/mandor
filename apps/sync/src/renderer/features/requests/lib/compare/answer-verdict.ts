@@ -6,22 +6,33 @@ import { textOfResponse } from '../example-of.js';
 import { schemaViolations } from './schema-violations.js';
 
 /** The schema an answer answers to, the rules of it the answer breaks, and the body it judged. */
-export type AnswerVerdict = { issues: SchemaIssue[]; judged: string; text: string };
+export type AnswerVerdict = {
+    issues: SchemaIssue[];
+    judged: string;
+    text: string;
+    /** The schema could not be applied to the body, so no rule found broken means nothing. */
+    unapplied: boolean;
+};
 
 /**
- * An answer set against the schema it answers to. Nothing when there is none; a schema that
- * cannot be read breaks nothing, and its editor says why.
+ * An answer set against the schema it answers to. Nothing when there is none, or when the body
+ * did not arrive whole; a schema that cannot be read breaks nothing, and its editor says why.
  */
 export function answerVerdict(
     text: string | undefined,
     response: HttpResponse,
 ): AnswerVerdict | undefined {
-    if (text === undefined || text.trim() === '') {
+    if (text === undefined || text.trim() === '' || response.incomplete) {
         return undefined;
     }
 
     const judged = textOfResponse(response);
     const found = schemaViolations(text, judged);
 
-    return { issues: Array.isArray(found) ? found : [], judged, text };
+    return {
+        issues: Array.isArray(found) ? found : [],
+        judged,
+        text,
+        unapplied: found === null,
+    };
 }

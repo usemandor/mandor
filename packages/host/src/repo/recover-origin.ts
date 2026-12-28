@@ -1,5 +1,5 @@
 import { recoverRepo } from '@mandor/git';
-import { inTurn, listConflicts, removeConflict } from '@mandor/store-fs';
+import { listConflicts, removeConflict, inRepoTurn } from '@mandor/store-fs';
 
 /**
  * Puts the repo of an origin right before anything else runs in it, in its turn. A merge left
@@ -8,7 +8,7 @@ import { inTurn, listConflicts, removeConflict } from '@mandor/store-fs';
  * record at all, so every record of a merge found then is that merge's.
  */
 export function recoverOrigin(root: string): Promise<void> {
-    return inTurn(root, async () => {
+    return inRepoTurn(root, async () => {
         const { mergeAborted } = await recoverRepo(root);
 
         if (!mergeAborted) {

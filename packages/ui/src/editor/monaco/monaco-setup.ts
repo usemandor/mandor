@@ -120,3 +120,13 @@ editor.addKeybindingRule({
     command: '-editor.action.insertLineAfter',
     keybinding: KeyMod.CtrlCmd | KeyCode.Enter,
 });
+
+// Ctrl+Shift+A searches the tabs, from an editor too. On Linux the editor comments a block with
+// it: there the comment takes the keys it has everywhere else.
+editor.addKeybindingRules([
+    {
+        command: '-editor.action.blockComment',
+        keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
+    },
+    { command: 'editor.action.blockComment', keybinding: KeyMod.Shift | KeyMod.Alt | KeyCode.KeyA },
+]);

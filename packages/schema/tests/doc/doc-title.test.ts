@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { docFileName, docTitle } from '../../src/index.js';
+import { byDocTitle, docFileName, docTitle } from '../../src/index.js';
 
 describe('the two spellings of a doc name', () => {
     it('drops the extension the list never shows', () => {
@@ -27,5 +27,17 @@ describe('the two spellings of a doc name', () => {
 
     it('trims what was typed before it spells the file', () => {
         expect(docFileName('  notas  ')).toBe('notas.md');
+    });
+});
+
+describe('the order of the docs of a workspace', () => {
+    it('goes by title, and two of one title by file', () => {
+        const docs = [
+            { name: 'b.md', title: 'Notas' },
+            { name: 'z.md', title: 'Altas' },
+            { name: 'a.md', title: 'Notas' },
+        ];
+
+        expect(docs.toSorted(byDocTitle).map(({ name }) => name)).toEqual(['z.md', 'a.md', 'b.md']);
     });
 });

@@ -196,7 +196,12 @@ describe('sendRequest that nobody awaits', () => {
         );
 
         expect(output.logs).toEqual([
-            { level: 'error', text: expect.stringContaining('Error') as string },
+            expect.objectContaining({
+                level: 'error',
+                params: expect.objectContaining({
+                    message: expect.stringContaining('Error') as string,
+                }) as unknown,
+            }),
         ]);
         expect(output).not.toHaveProperty('error');
     });

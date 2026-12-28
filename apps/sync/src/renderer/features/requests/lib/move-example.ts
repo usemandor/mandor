@@ -1,4 +1,10 @@
-import { collectionStore, exampleItemOf, examplePartsOf, itemPartsOf } from '@mandor/collections';
+import {
+    collectionStore,
+    exampleItemOf,
+    examplePartsOf,
+    itemPartsOf,
+    readItemFile,
+} from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import {
     exampleKey,
@@ -7,13 +13,12 @@ import {
     uniqueExampleName,
     type RequestExample,
 } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
 
 import { followExample, resourceOf } from './example-operations.js';
 import { requestOf } from './load-request.js';
 import { inExampleTurn, type ExampleWriter } from './write-example-parts.js';
 
-type ExampleOnDisk = { code: ErrorCode } | { example: RequestExample | undefined };
+type ExampleOnDisk = { code: ErrorCode | null } | { example: RequestExample | undefined };
 
 async function exampleOnDisk(item: string, key: string): Promise<ExampleOnDisk> {
     const parts = itemPartsOf(item);
@@ -22,10 +27,11 @@ async function exampleOnDisk(item: string, key: string): Promise<ExampleOnDisk> 
         return { example: undefined };
     }
 
-    const read = await bridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const read = await readItemFile(parts);
+
+    if (read === null) {
+        return { code: null };
+    }
 
     if (!read.ok) {
         return { code: read.error.code };
@@ -40,7 +46,7 @@ async function exampleOnDisk(item: string, key: string): Promise<ExampleOnDisk> 
     return { example: examplesApart(disk.examples)[exampleKeys(disk.examples).indexOf(key)] };
 }
 
-type Carried = { code: ErrorCode } | { name: string };
+type Carried = { code: ErrorCode | null } | { name: string };
 
 /** Reads and carries in one turn, so what was saved just before the move goes with it. */
 function carryInTurn(from: { item: string; key: string }, target: string): Promise<Carried | null> {
@@ -63,22 +69,25 @@ async function carry(
     target: string,
 ): Promise<Carried> {
     let name = example.name;
-    const written = await write(target, (disk) => {
+    const arrived = await write(target, (disk) => {
         name = uniqueExampleName(disk.examples, example.name);
 
         return { examples: [...disk.examples, { ...example, name }] };
     });
-    const taken =
-        written ??
-        (await write(from.item, (disk) => {
-            const keys = exampleKeys(disk.examples);
 
-            return {
-                examples: examplesApart(disk.examples).filter((_, at) => keys[at] !== from.key),
-            };
-        }));
+    if (!arrived.written) {
+        return { code: arrived.code };
+    }
 
-    return taken === null ? { name } : { code: taken };
+    const taken = await write(from.item, (disk) => {
+        const keys = exampleKeys(disk.examples);
+
+        return {
+            examples: examplesApart(disk.examples).filter((_, at) => keys[at] !== from.key),
+        };
+    });
+
+    return taken.code === null ? { name } : { code: taken.code };
 }
 
 /**

@@ -7,6 +7,15 @@ import { newWasmModule, type WasmModule } from '../../src/engine/wasm-module.js'
 
 const SCHEMA = '{"type":"object","required":["id"],"properties":{"id":{"type":"number"}}}';
 
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const NEVER_ENDS = JSON.stringify({
+    $ref: 'https://example.com/dir/a',
+    $defs: {
+        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+    },
+});
+
 // The checker is there before any test runs: a read before it loads is what the double answers.
 vi.mock(import('@mandor/validate'), async (original) => {
     const real = await original();
@@ -57,6 +66,14 @@ describe('schemaCheckOf', () => {
 
         expect(JSON.parse(schemaCheckOf('{"type":"array"}', deep))).toEqual({
             issues: ['data nests too deep to be checked'],
+        });
+    });
+
+    it('does not pass a value the checker fails on', async () => {
+        await loadSchemaChecker();
+
+        expect(JSON.parse(schemaCheckOf(NEVER_ENDS, '{}'))).toEqual({
+            issues: ['data could not be checked against the schema'],
         });
     });
 

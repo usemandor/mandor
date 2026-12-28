@@ -16,7 +16,7 @@ describe('checking whether an origin answers', () => {
 
     afterEach(async () => {
         vi.unstubAllEnvs();
-        await rm(dir, { force: true, recursive: true });
+        await rm(dir, { force: true, recursive: true, maxRetries: 10 });
     });
 
     it('answers a remote that exists', async () => {

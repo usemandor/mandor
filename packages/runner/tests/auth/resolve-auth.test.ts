@@ -36,7 +36,7 @@ beforeEach(async () => {
 afterEach(async () => {
     forgetSessionSecrets();
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function scope(): ReturnType<typeof composeScope> {
@@ -183,5 +183,11 @@ describe('resolveAuth', () => {
         } finally {
             await server.close();
         }
+    });
+
+    it('names what nothing defines in a credential', async () => {
+        const { missing } = await resolveOwn({ type: 'bearer', token: '{{nobody}}' });
+
+        expect(missing?.map(({ name }) => name)).toEqual(['nobody']);
     });
 });

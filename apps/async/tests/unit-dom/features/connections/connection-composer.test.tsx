@@ -118,6 +118,7 @@ describe('the connection composer', () => {
                     connectionId="alpha"
                     environment={undefined}
                     event={EVENT}
+                    onBinaryEncodingChange={() => undefined}
                     onPayloadChange={() => undefined}
                     onPayloadTypeChange={() => undefined}
                     onVariablesChange={() => undefined}

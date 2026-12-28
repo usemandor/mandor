@@ -74,6 +74,7 @@ beforeEach(() => {
     envStore.getState().reset();
     envStore.setState({
         environments: [LOCAL, PROD],
+        onDisk: [LOCAL, PROD],
         globals: [BASE],
         readWorkspaceId: 'payments',
     });

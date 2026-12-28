@@ -64,6 +64,48 @@ Read, then write. `name` is the file `list_docs` gives.
 
 `delete_doc` takes the same `workspace`, `name`, `expectedHash`.
 
+## Order and folders
+
+A person reads the docs in order: getting started first, then the guides as a reader needs them.
+Leave that order. `list_docs` answers the docs as they read, nested in their folders, each with its
+`id`; without an order set, by title.
+
+Folders only when the list is long: one level per subject, named as the reader would look for it.
+`list_docs` also answers the `id` of the top of the docs, `<workspace id>/_docs`: below,
+`<id of Shop>`. A folder is made with `create_folder`, a doc is born
+in one with `folder` and `position` of `create_doc`, and both move with `move_node`. A folder is
+also reached by its titles, `<workspace id>/_docs/Guides/Payments`.
+
+```json create_folder
+{ "parent": "<id of Shop>", "name": "Guides" }
+```
+
+```json move_node
+{ "id": "<id of Checkout flow>", "parent": "<id of Guides>" }
+```
+
+```json create_doc
+{
+    "workspace": "Shop",
+    "title": "Getting started",
+    "text": "Send `Authorization: Bearer <token>` to every request.",
+    "position": 0
+}
+```
+
+Set the order of a whole level in one call: every id of it, in the order it is read.
+
+```json move_node
+{
+    "id": ["<id of Getting started>", "<id of Guides>"],
+    "parent": "<id of Shop>",
+    "position": 0
+}
+```
+
+A doc keeps its `name` wherever it moves: links between docs still work. `delete_folder` takes an
+empty folder.
+
 ## Descriptions
 
 Set them when you create. Change one later:

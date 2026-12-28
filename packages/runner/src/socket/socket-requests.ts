@@ -50,15 +50,17 @@ export type SocketOpenRequest = {
 
 /**
  * One frame on its way out, already resolved. The template stayed in main: what crosses to a
- * transport is text, plus the collection item it came from so the timeline can name it.
+ * transport is text, or the bytes a binary message says, plus the collection item it came from so
+ * the timeline can name it.
  */
 export type SocketSendRequest = {
     connectionId: string;
-    data: string;
+    data: string | Uint8Array;
     origin?: string | undefined;
     event?: string | undefined;
     expectAck?: { timeoutMs: number } | undefined;
     schemaUnmet?: boolean | undefined;
+    schemaUnchecked?: boolean | undefined;
     /** The text is a JSON payload: a transport of typed arguments sends the value it spells. */
     json?: boolean | undefined;
 };

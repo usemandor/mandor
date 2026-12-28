@@ -6,7 +6,7 @@ import {
     type Variable,
 } from '@mandor/schema';
 
-import { DYNAMIC_NAMES } from '../dynamic/dynamic-names.js';
+import { isDynamicName } from '../dynamic/dynamic-names.js';
 import { composeScope } from './compose-scope.js';
 import { type FoundVariable, lookupVariable } from './lookup-variable.js';
 import { resolutionBudget, resolveText } from './resolve-text.js';
@@ -19,6 +19,12 @@ type PlaceVariables = {
     collection: readonly PlainVariable[];
     /** The environment a connection names; without one the chosen one answers. */
     environmentId?: string | null | undefined;
+    /**
+     * The text is the head of a url: the servers of a document are made of it, one for each
+     * environment, so nothing is written into it and a name of it is left only when none of
+     * those environments, nor a level, gives it a value.
+     */
+    ofServers?: boolean | undefined;
 };
 
 export type ValueWriter = {
@@ -38,6 +44,8 @@ export type ValueWriterInput = {
     /** The one the values are taken from; null takes none. */
     environmentId: string | null;
     globals: readonly Variable[];
+    /** The environments whose servers go out, when not all of them do. */
+    serving?: readonly string[] | undefined;
 };
 
 /**
@@ -50,6 +58,7 @@ export function valueWriter({
     environments,
     environmentId,
     globals,
+    serving,
 }: ValueWriterInput): ValueWriter {
     const marked = new Set(
         markedSecretNames([...environments.flatMap((each) => each.variables), ...globals]),
@@ -57,7 +66,6 @@ export function valueWriter({
     const budget = resolutionBudget();
     const left = new Set<string>();
     const made = new Set<string>();
-    const anew: ReadonlySet<string> = new Set(DYNAMIC_NAMES);
 
     const told = (variables: readonly PlainVariable[]) =>
         Object.fromEntries(
@@ -69,8 +77,10 @@ export function valueWriter({
     const environmentOf = (id: string | null | undefined) =>
         environments.find((each) => each.id === id);
 
-    const scopeAt = (place: PlaceVariables) => {
-        const environment = environmentOf(place.environmentId) ?? environmentOf(environmentId);
+    const served = environments.filter((each) => serving?.includes(each.id) ?? true);
+
+    const scopeAt = (place: PlaceVariables, asked = place.environmentId) => {
+        const environment = environmentOf(asked) ?? environmentOf(environmentId);
 
         return composeScope({
             chain: [
@@ -86,7 +96,27 @@ export function valueWriter({
         });
     };
 
+    const note = (name: string) => {
+        (isDynamicName(name) ? made : left).add(name);
+    };
+
+    const headAt = (place: PlaceVariables) => (text: string) => {
+        // With no environment to ask, the levels alone answer.
+        const asked = served.length > 0 ? served.map(({ id }) => id) : [null];
+        const [first = [], ...rest] = asked.map((id) =>
+            resolveText(text, scopeAt(place, id)).missing.map(({ name }) => name),
+        );
+
+        first.filter((name) => rest.every((missing) => missing.includes(name))).forEach(note);
+
+        return text;
+    };
+
     const at = (place: PlaceVariables) => {
+        if (place.ofServers === true) {
+            return headAt(place);
+        }
+
         const scope = scopeAt(place);
 
         return (text: string): string => {
@@ -98,7 +128,7 @@ export function valueWriter({
             const resolved = resolveText(text, scope, { budget });
 
             resolved.missing.forEach(({ name }) => {
-                (anew.has(name) ? made : left).add(name);
+                note(name);
             });
 
             return resolved.text;

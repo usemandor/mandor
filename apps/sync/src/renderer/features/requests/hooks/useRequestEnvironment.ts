@@ -1,6 +1,5 @@
-import { envStore, rulingEnvironmentId } from '@mandor/env';
+import { useRulingEnvironment } from '@mandor/env';
 import type { Environment } from '@mandor/schema';
-import { useStore } from 'zustand';
 
 import { requestPartsOf } from '../lib/request-parts.js';
 
@@ -17,11 +16,5 @@ export function useRequestEnvironment(resource: string): Environment | undefined
 export function useEnvironmentOfWorkspace(
     workspaceId: string | undefined,
 ): Environment | undefined {
-    // With none chosen on this machine, the default of the workspace rules, as it does in main.
-    const activeId = useStore(envStore, (state) =>
-        workspaceId === undefined ? null : rulingEnvironmentId(state, workspaceId, undefined),
-    );
-    const environments = useStore(envStore, (state) => state.environments);
-
-    return environments.find((each) => each.id === activeId);
+    return useRulingEnvironment(workspaceId ?? null).environment;
 }

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { toolArguments, watchUpdates } from '../../../src/mcp/input-schema.js';
@@ -10,7 +10,8 @@ function refusalOf(sent: Record<string, unknown>, shape: z.ZodRawShape = SHAPE) 
 }
 
 describe('the arguments of a tool', () => {
-    afterEach(() => {
+    // Whichever server started last in this worker left its own check behind.
+    beforeEach(() => {
         watchUpdates(() => false);
     });
 

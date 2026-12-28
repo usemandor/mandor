@@ -162,3 +162,36 @@ describe('the toolbar of a table with less to offer', () => {
         expect(screen.getByRole('button', { name: 'Más acciones' })).toBeVisible();
     });
 });
+
+describe('a table whose keys are given to it', () => {
+    it('reads its keys as text, and offers no empty row, switch, handle or delete', () => {
+        const container = mount(undefined, { fixedKeys: true });
+
+        expect(screen.getByText('start')).toBeVisible();
+        expect(screen.queryByRole('textbox', { name: 'Clave' })).toBeNull();
+        expect(container.querySelector('[data-kv-row="ghost"]')).toBeNull();
+        expect(screen.queryByRole('checkbox', { name: 'Enviar esta entrada' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Arrastrar para reordenar' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Quitar entrada' })).toBeNull();
+    });
+
+    it('still writes the value, and the tabulator goes from value to value', () => {
+        const onLinesChange = vi.fn();
+        const container = mount(onLinesChange, { fixedKeys: true });
+        const first = editableOf(container, '0', 'value');
+        const second = editableOf(container, '1', 'value');
+
+        if (first === null || second === null) {
+            throw new Error('no esta');
+        }
+
+        first.textContent = 'x';
+        fireEvent.input(first);
+        fireEvent.keyDown(first, { key: 'Tab' });
+
+        expect(onLinesChange).toHaveBeenCalledWith(
+            expect.arrayContaining([expect.objectContaining({ id: '0', value: 'x' })]),
+        );
+        expect(document.activeElement).toBe(second);
+    });
+});

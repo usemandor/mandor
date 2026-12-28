@@ -22,7 +22,7 @@ function drawPinned(): void {
     render(
         <MessagesProvider preferences={{ language: 'es' }}>
             <TooltipProvider>
-                <TabOf active={false} onClose={closed} tab={TAB} />
+                <TabOf onClose={closed} tab={TAB} />
             </TooltipProvider>
         </MessagesProvider>,
     );

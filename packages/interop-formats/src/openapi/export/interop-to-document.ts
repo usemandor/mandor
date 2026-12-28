@@ -1,14 +1,13 @@
-import { type InteropDocument, TAG_SEPARATOR } from '@mandor/interop-core';
+import { schemaComponents, type InteropDocument, TAG_SEPARATOR } from '@mandor/interop-core';
 
 import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
 import { securityOfDocument } from './document-security.js';
 import { serversOfDocument } from './document-servers.js';
-import { schemaComponents } from './schema-components.js';
 import { sharedModels } from './shared-models.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
-const DOCUMENT_VERSION = '1.0.0';
+export const DOCUMENT_VERSION = '1.0.0';
 
 /** The version a document speaks when nothing in it needs a newer one. */
 const BASE_VERSION = '3.1.0';

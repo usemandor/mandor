@@ -17,8 +17,10 @@ import { createNetworkBridge } from './bridges/network-bridge.js';
 import { createScriptsBridge } from './bridges/scripts-bridge.js';
 import { createNoticeBridge } from './bridges/notice-bridge.js';
 import { createMenuBridge } from './bridges/menu-bridge.js';
+import { createChangesBridge } from './bridges/changes-bridge.js';
 import { createOriginBridge } from './bridges/origin-bridge.js';
 import { createSecretBridge } from './bridges/secret-bridge.js';
+import { createPinsBridge } from './bridges/pins-bridge.js';
 import { createSessionBridge } from './bridges/session-bridge.js';
 import { createRepoBridge } from './bridges/repo-bridge.js';
 import { createSavedGraphqlSchemaBridge } from './bridges/saved-graphql-schema-bridge.js';
@@ -43,6 +45,7 @@ export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge
 
     return {
         origin: createOriginBridge(call, ipc),
+        changes: createChangesBridge(call, ipc),
         workspace: createWorkspaceBridge(call),
         auth: createAuthBridge(call),
         globals: createGlobalsBridge(call),
@@ -54,6 +57,7 @@ export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge
         doc: createDocBridge(call),
         savedGraphqlSchemas: createSavedGraphqlSchemaBridge(call),
         session: createSessionBridge(call),
+        pins: createPinsBridge(call),
         menu: createMenuBridge(call, ipc),
         window: createWindowBridge(call, ipc),
         app: createAppBridge(call),

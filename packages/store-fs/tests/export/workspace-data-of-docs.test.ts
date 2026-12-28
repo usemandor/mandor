@@ -4,6 +4,9 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { createDoc } from '../../src/doc/create-doc.js';
+import { createDocFolder } from '../../src/doc/create-doc-folder.js';
+import { orderDocLevel } from '../../src/doc/doc-order.js';
 import { writeDoc } from '../../src/doc/write-doc.js';
 import { workspaceDataOf } from '../../src/export/workspace-data-of.js';
 import { writeGlobals } from '../../src/globals/write-globals.js';
@@ -20,10 +23,24 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the docs and variables of a workspace as the codec receives them', () => {
+    it('reads them in their order, each with the titles of the folders it is in', async () => {
+        await createDocFolder(dir, 'tienda', '', { id: 'guias', name: 'Guías' });
+        await createDoc(dir, 'tienda', { name: 'alta.md', title: 'Alta', folder: 'guias' });
+        await createDoc(dir, 'tienda', { name: 'inicio.md', title: 'Inicio' });
+        await orderDocLevel(dir, 'tienda', '', ['inicio.md', 'guias']);
+
+        const data = await workspaceDataOf(dir, 'tienda', WHOLE);
+
+        expect(data.docs.map(({ name, folder }) => ({ name, folder }))).toEqual([
+            { name: 'inicio.md', folder: undefined },
+            { name: 'alta.md', folder: ['Guías'] },
+        ]);
+    });
+
     it('reads each doc by its file, its title, the text exactly as it sits on disk and its body', async () => {
         const guia = '---\ntitle: Guía de uso\n---\n# Guía\n\nPrimero, el token.\n';
 

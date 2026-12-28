@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises';
 
 import { commitAll, initRepo } from '@mandor/git';
 import { CHANNELS, type Empty, type Result } from '@mandor/ipc';
-import { createWorkspace, inTurn, writeRepoTree, readDoc } from '@mandor/store-fs';
+import { createWorkspace, inTurn, writeRepoTree, readDoc, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerDocHandlers } from '../../src/doc/doc.handlers.js';
@@ -32,10 +32,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function write(payload: unknown): Promise<Result<Empty>> {

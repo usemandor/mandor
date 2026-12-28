@@ -5,7 +5,7 @@
 // eslint-disable-next-line no-restricted-imports -- plain Node starts a worker after it, Electron's main does not
 import { setFlagsFromString } from 'node:v8';
 
-import { REGEX_FLAGS } from '../../packages/host/src/runtime/chromium-limits.js';
+import { REGEX_FLAGS } from '../../packages/runner/src/request/regex-flags.js';
 import { loadSchemaChecker } from '../../packages/validate/src/schema-checker/schema-checker.js';
 import { loadSchemaToValue } from '../../packages/validate/src/schema-to-value/load-schema-to-value.js';
 

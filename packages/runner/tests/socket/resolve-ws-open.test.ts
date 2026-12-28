@@ -63,7 +63,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('resolveWsOpen', () => {
@@ -146,6 +146,7 @@ describe('resolveWsOpen', () => {
         expect(request.url).toBe('wss://echo.example/socket?room=1&key=abc');
     });
 
+    /** A row with a value and no name leaves as `=value`, in a socket as in a request. */
     it('appends the params the table says before the query the auth produces', async () => {
         const { request } = await open({
             template: {
@@ -153,14 +154,16 @@ describe('resolveWsOpen', () => {
                 params: [
                     { key: 'room', value: '1', enabled: true },
                     { key: 'draft', value: 'x', enabled: false },
-                    { key: 'half', value: 'ignored', enabled: true },
+                    { key: 'half', value: 'nameless', enabled: true },
                     { key: 'token', value: '{{host}}', enabled: true },
                 ].map((line) => ({ ...line, key: line.key === 'half' ? '' : line.key })),
                 auth: { type: 'apikey', name: 'key', value: 'abc', in: 'query' },
             },
         });
 
-        expect(request.url).toBe('wss://echo.example/socket?room=1&token=echo.example&key=abc');
+        expect(request.url).toBe(
+            'wss://echo.example/socket?room=1&=nameless&token=echo.example&key=abc',
+        );
     });
 
     it('dials a url typed without its scheme with the one its transport speaks', async () => {

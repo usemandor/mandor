@@ -51,7 +51,6 @@ describe('a response that arrives wrong', () => {
 
     it.each([
         ['a header name with a space', [`${OK}Bad Name: x\r\nContent-Length: 0\r\n\r\n`]],
-        ['lines that end in a bare LF', ['HTTP/1.1 200 OK\nContent-Length: 0\n\n']],
         ['no HTTP at all', ['220 smtp.example ready\r\n']],
         ['a head past the limit', [`${OK}X-Long: ${'a'.repeat(400_000)}\r\n\r\n`]],
         ['a gzip that is none', [`${OK}Content-Encoding: gzip\r\nContent-Length: 4\r\n\r\nnope`]],

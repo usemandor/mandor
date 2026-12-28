@@ -10,8 +10,8 @@ describe('the parts of a request a format may lose', () => {
 
     it('reads a row that says nothing as one that is on', () => {
         expect(partsSchema.parse({ query: [{}, 'x'] }).query).toEqual([
-            { key: '', value: '', enabled: true, description: '', schema: '' },
-            { key: '', value: '', enabled: true, description: '', schema: '' },
+            { key: '', value: '', enabled: true, description: '', schema: '', contentType: '' },
+            { key: '', value: '', enabled: true, description: '', schema: '', contentType: '' },
         ]);
     });
 });

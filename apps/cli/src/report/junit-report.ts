@@ -2,6 +2,7 @@ import { type CollectionRun, type CollectionRunStep, redactedText } from '@mando
 
 import { consoleText } from './console-text.js';
 import { contractLines, failedByContract } from './contract-lines.js';
+import { shownLogs } from './shown-logs.js';
 import { failureReason, TRAIL } from './terminal-step.js';
 import { xmlAttribute, xmlText } from './xml-text.js';
 
@@ -43,8 +44,11 @@ function systemOut(step: CollectionRunStep): string {
     const unverified = !step.verified && step.failure === null ? 'not verified: no test ran\n' : '';
     const told = failedByContract(step) ? [] : contractLines(step);
     const notices = told.map((line) => `${line}\n`).join('');
-    const logs = step.logs.map((log) => `[${log.level}] ${consoleText(log)}\n`).join('');
-    const lines = `${unverified}${notices}${logs}`;
+    const { logs, omitted } = shownLogs(step.logs);
+    const written = logs.map((log) => `[${log.level}] ${consoleText(log)}\n`).join('');
+    const more =
+        omitted === 0 ? '' : `… ${String(omitted)} more lines; the JSON report holds them all\n`;
+    const lines = `${unverified}${notices}${written}${more}`;
 
     if (lines === '') {
         return '';

@@ -7,6 +7,7 @@ import { Tooltip } from '../../../src/components/tooltip/Tooltip.js';
 import { TooltipProvider } from '../../../src/components/tooltip/TooltipProvider.js';
 
 const WAIT_MS = 1500;
+const CUT_WAIT_MS = 400;
 /** Longer than the while in which the next text shows at once. */
 const A_WHILE_MS = 400;
 
@@ -80,6 +81,27 @@ describe('the wait of a text, one for the whole window', () => {
         pointAt(screen.getByRole('button', { name: 'Exportar' }));
 
         expect(screen.getByRole('tooltip')).toHaveTextContent('Exportar todo');
+    });
+
+    it('is short for a text its control cuts, and ends as the pointer leaves', () => {
+        cutEveryText();
+
+        const first = drawBeside(
+            <Tooltip content="Importar todo" whenCut>
+                <button type="button">Importar</button>
+            </Tooltip>,
+            'Importar',
+        );
+
+        pointAt(first);
+        pass(CUT_WAIT_MS - 50);
+        expect(screen.queryByRole('tooltip')).toBeNull();
+
+        pass(50);
+        expect(screen.getByRole('tooltip')).toHaveTextContent('Importar todo');
+
+        fireEvent.pointerLeave(first);
+        expect(screen.queryByRole('tooltip')).toBeNull();
     });
 
     it('holds after a control that had nothing to add', () => {

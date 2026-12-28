@@ -88,15 +88,15 @@ Un borde solo cuando separa algo de verdad. El resto lo hacen el tono y el espac
 
 Escalera corta, por tamaño de superficie:
 
-| Superficie                                                | Radio   |
-| --------------------------------------------------------- | ------- |
-| Barras pegadas al borde de la ventana; todo en compacta   | 0       |
-| Elementos < 20 px: insignia, chip, casilla                | 2       |
-| Controles, filas, tooltip, teclas                         | 3       |
-| Pestaña                                                   | 6       |
-| Tarjeta, grupo, menú, popover, sugerencias, paleta, aviso | 10      |
-| Diálogo                                                   | 12      |
-| Punto de estado, interruptor, avatar, contador            | redondo |
+| Superficie                                              | Radio   |
+| ------------------------------------------------------- | ------- |
+| Barras pegadas al borde de la ventana; todo en compacta | 0       |
+| Elementos < 20 px: insignia, chip, casilla              | 2       |
+| Controles, filas, tooltip, teclas                       | 3       |
+| Pestaña, aviso flotante                                 | 6       |
+| Tarjeta, grupo, menú, popover, sugerencias, paleta      | 10      |
+| Diálogo                                                 | 12      |
+| Punto de estado, interruptor, avatar, contador          | redondo |
 
 - **Concéntrico**: radio interior = radio exterior − (relleno + borde), nunca negativo. Mismo
   radio en padre e hijo es el error más visible.

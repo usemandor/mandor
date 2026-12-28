@@ -19,17 +19,48 @@ export async function editHeaderAndBody(page: Page, value: string, body: string)
     await saveRequest(page);
 }
 
-/** Presses the answer of the notice that said something clashed. */
-export async function pressResolveInNotice(page: Page): Promise<void> {
-    await page.getByRole('button', { exact: true, name: 'Resolver' }).first().click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('(Headers)');
+/** The page of everything that clashed, which is one tab however it is opened. */
+function conflictsTab(page: Page): Locator {
+    return page.getByRole('tab', { name: /^Conflictos/ });
 }
 
-/** Writes the answers down, from the foot of the last step: the tab closes once they are in. */
-export async function pressResolve(page: Page): Promise<void> {
-    const foot = page.locator('[data-part="conflict-actions"]');
+/** Presses the answer of the notice that said something clashed: the page opens on the file. */
+export async function pressResolveInNotice(page: Page): Promise<void> {
+    await page.getByRole('button', { exact: true, name: 'Resolver' }).first().click();
+    await expect(conflictsTab(page)).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crear pedido');
+}
 
-    await expect(foot.getByRole('button', { exact: true, name: 'Resolver' })).toBeEnabled();
-    await foot.getByRole('button', { exact: true, name: 'Resolver' }).click();
-    await expect(page.getByRole('tab', { name: /^Conflictos/ })).toHaveCount(0);
+/** Picks a side in a part, whoever the other side says it is, or both of them. */
+export async function pickSide(
+    page: Page,
+    side: 'mine' | 'theirs' | 'both',
+    part: string,
+): Promise<void> {
+    const names = { mine: 'lo mío', theirs: '(?:lo entrante|lo de .+)', both: 'los dos' };
+
+    await page
+        .getByRole('button', { name: new RegExp(`^Usar ${names[side]} en ${part}$`) })
+        .click();
+}
+
+/** What the page says the file will be once written. */
+export async function readResult(page: Page): Promise<string> {
+    await page.getByRole('button', { exact: true, name: 'Resultado' }).click();
+
+    const lines = page.locator('[data-part="conflict-lines-scroller"]');
+
+    await expect(lines).toContainText('X-Canal');
+
+    return lines.innerText();
+}
+
+/** Writes the answers down from the head of the file, which stays on the page as answered. */
+export async function pressResolve(page: Page): Promise<void> {
+    const head = page.locator('[data-part="conflict-header"]');
+
+    await expect(head.getByRole('button', { exact: true, name: 'Resolver' })).toBeEnabled();
+    await head.getByRole('button', { exact: true, name: 'Resolver' }).click();
+    await expect(head).toContainText('Resuelto');
+    await expect(conflictsTab(page)).toHaveCount(1);
 }

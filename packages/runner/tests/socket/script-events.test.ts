@@ -23,7 +23,7 @@ const SOCKET: OpenedSocket = {
 const RECORD = { connectionId: 'echo', at: 0, direction: 'in' as const, id: '1' };
 
 function eventsOf(socket: OpenedSocket = SOCKET, scripts = approvedScripts()) {
-    const sent: string[] = [];
+    const sent: (string | Uint8Array)[] = [];
     const said: EventNote[] = [];
     const opened = new Map([['echo', socket]]);
     const events = newScriptEvents({

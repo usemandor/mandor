@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import type { CollectionItem } from '@mandor/schema';
 
+import { adoptDraftGrants } from '../body-file/local-grants.js';
 import { atomicWrite } from '../disk/atomic-write.js';
 import { orRefusal } from '../disk/or-refusal.js';
 import { readTextOrNull } from '../disk/read-text.js';
@@ -27,4 +28,8 @@ export async function writeItem(
 
     await mkdir(dirname(file), { recursive: true });
     await atomicWrite(file, next);
+
+    if (next.includes('local:')) {
+        await adoptDraftGrants(root, { workspaceId, itemPath: path }, next);
+    }
 }

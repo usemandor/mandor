@@ -24,7 +24,7 @@ export const UNREADABLE: ScriptError = {
  * The place in the script of the first frame of the stack that is inside it. A frame in the guest
  * that wraps the script is skipped: the next one is where the script called into it.
  */
-function locationOf(stack: string, span: LineWindow): Pick<ScriptError, 'line' | 'column'> {
+export function locationOf(stack: string, span: LineWindow): Pick<ScriptError, 'line' | 'column'> {
     const frames = new RegExp(`${SCRIPT_FILE}:(\\d+)(?::(\\d+))?`, 'gu');
 
     for (const found of stack.matchAll(frames)) {

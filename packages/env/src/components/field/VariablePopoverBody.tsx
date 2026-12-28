@@ -1,11 +1,12 @@
 import { useMessages } from '@mandor/i18n';
 import type { Environment, Variable } from '@mandor/schema';
-import { DYNAMIC_NAMES, traceVariable, type VariableScope } from '@mandor/vars';
+import { isDynamicName, traceVariable, type VariableScope } from '@mandor/vars';
 import { Button, Input } from '@mandor/ui';
 
 import { inheritedTrace } from '../../lib/inherited-trace.js';
 import { rulingRow } from '../../lib/ruling-row.js';
 import { InheritedValue } from './InheritedValue.js';
+import { MissingNotice } from './MissingNotice.js';
 import { SecretField } from './SecretField.js';
 import { VariableTrace } from './VariableTrace.js';
 import { type RefObject, useEffect, useRef, useState } from 'react';
@@ -69,7 +70,7 @@ export function VariablePopoverBody({
         );
     }
 
-    if (DYNAMIC_NAMES.some((dynamic) => dynamic === name)) {
+    if (isDynamicName(name)) {
         return (
             <p className="text-sm text-text-secondary" data-part="variable-popover-dynamic">
                 {messages('variableDynamic')}
@@ -186,14 +187,11 @@ function MissingVariable({
     }
 
     return (
-        <>
-            <p className="text-sm text-text-secondary">
-                {messages('variableUndefined', { environment: environment.name })}
-            </p>
-            <Button onClick={onCreate} variant="secondary">
-                {messages('variableCreateIn', { environment: environment.name })}
-            </Button>
-        </>
+        <MissingNotice
+            action={messages('variableCreateIn', { environment: environment.name })}
+            onAction={onCreate}
+            text={messages('variableUndefined', { environment: environment.name })}
+        />
     );
 }
 

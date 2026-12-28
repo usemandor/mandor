@@ -10,6 +10,8 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
+        "@mandor/merge": "0.0.0",
+        "@mandor/schema": "0.0.0",
         "@mandor/store-fs": "0.0.0",
         "simple-git": "4.3.0"
     },

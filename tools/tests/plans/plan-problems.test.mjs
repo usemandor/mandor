@@ -21,7 +21,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(folder, { force: true, recursive: true });
+    await rm(folder, { force: true, recursive: true, maxRetries: 10 });
 });
 
 describe('the claims of a plan', () => {

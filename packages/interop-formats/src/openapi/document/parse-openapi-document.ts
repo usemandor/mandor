@@ -8,6 +8,8 @@ import {
 import { upgrade } from '@scalar/openapi-upgrader';
 import { parse } from 'yaml';
 
+import { keepCollectionFormats } from './collection-format.js';
+import { followedAll, unrollsTooFar, withModelsApart } from './deep-document.js';
 import { OpenapiParseError } from './openapi-parse-error.js';
 
 export type ParsedOpenapi = {
@@ -55,29 +57,88 @@ const DESCRIBING = ['paths', 'webhooks', 'components'];
  */
 export async function parseOpenapiDocument(text: string): Promise<ParsedOpenapi> {
     const raw = rawDocumentOf(text);
-    const result = await validate(structuredClone(withSomething(raw)), OPTIONS);
+
+    try {
+        // The parser follows every way down to a model: it would not end.
+        return unrollsTooFar(raw)
+            ? await readApart(raw)
+            : await readDocument(raw, raw, followedByParser);
+    } catch (error) {
+        return await readTooDeep(raw, error);
+    }
+}
+
+/** A document checked with each of its models alone, and followed here. */
+function readApart(raw: APIDocument): Promise<ParsedOpenapi> {
+    const apart = apiDocumentOf(withModelsApart({ ...raw }));
+
+    return readDocument(raw, apart, followedByHand);
+}
+
+type Follow = (document: APIDocument) => Promise<Record<string, unknown>>;
+
+async function followedByParser(document: APIDocument): Promise<Record<string, unknown>> {
+    const followed = await dereference(structuredClone(document), {
+        ...OPTIONS,
+        // A schema that holds itself stays a reference: followed, it would be a loop in memory.
+        dereference: { circular: 'ignore' },
+    });
+
+    return { ...followed };
+}
+
+/** Out of the parser's reach, so it is followed here. */
+function followedByHand(document: APIDocument): Promise<Record<string, unknown>> {
+    return Promise.resolve(followedAll({ ...document }));
+}
+
+async function readDocument(
+    raw: APIDocument,
+    checked: APIDocument,
+    follow: Follow,
+): Promise<ParsedOpenapi> {
+    const result = await validate(structuredClone(withSomething(checked)), OPTIONS);
 
     if (!result.valid) {
         throw new OpenapiParseError(result.errors.map((error) => firstLine(error.message)));
     }
 
-    const circular = new Set<string>();
-    const resolved = await dereference(upgraded(raw), {
-        ...OPTIONS,
-        dereference: { circular: 'ignore', onCircular: (path) => circular.add(schemaNameOf(path)) },
-    });
+    const declared = upgraded(raw);
 
     return {
-        document: { ...resolved },
-        declared: { ...upgraded(raw) },
+        document: await follow(declared),
+        declared: { ...declared },
         notes: [
             ...conversionNotes(result.specification, raw),
             ...result.warnings.map((warning) =>
                 degradation('documentWarning', { message: firstLine(warning.message) }),
             ),
-            ...[...circular].map((name) => degradation('circularSchema', { name })),
         ],
     };
+}
+
+/** What runs out of depth is a `RangeError`, of the parser or of the stack. */
+async function readTooDeep(raw: APIDocument, error: unknown): Promise<ParsedOpenapi> {
+    if (!(error instanceof RangeError)) {
+        throw error;
+    }
+
+    try {
+        return await readApart(raw);
+    } catch (deeper) {
+        if (!(deeper instanceof RangeError)) {
+            throw deeper;
+        }
+
+        throw new OpenapiParseError([`The schemas of "${deepestOf(error)}" nest too deeply`]);
+    }
+}
+
+/** The model or the path the parser was in when it ran out: the news, without the way there. */
+function deepestOf(error: RangeError): string {
+    const step = /#\/(?:components\/schemas\/|paths\/)?([^/\s]+)/u.exec(error.message)?.[1];
+
+    return step === undefined ? 'the document' : step.replaceAll('~1', '/');
 }
 
 /**
@@ -103,7 +164,11 @@ function isEmpty(part: unknown): boolean {
  * allows a result with no version, which the parser does not read: it is checked like the text.
  */
 function upgraded(raw: APIDocument): APIDocument {
-    return apiDocumentOf(upgrade(structuredClone(raw), '3.1'));
+    const copy = structuredClone(raw);
+
+    keepCollectionFormats(copy);
+
+    return apiDocumentOf(upgrade(copy, '3.1'));
 }
 
 /** What the validator needs from here is that it is an API document; it checks the rest. */
@@ -146,14 +211,6 @@ function conversionNotes(
     return typeof version === 'string' && version.startsWith('3.0')
         ? [degradation('convertedOpenapi30')]
         : [];
-}
-
-/**
- * The parser reports where the loop closes, as a path with the working directory in front:
- * `/…/#/components/schemas/Node/properties/child` is a loop of the schema called `Node`.
- */
-function schemaNameOf(path: string): string {
-    return path.replace(/^.*#\/(?:components\/schemas\/)?/u, '').replace(/\/.*$/u, '');
 }
 
 /** The validator draws a frame of the source around each message; the first line is the news. */

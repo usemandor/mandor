@@ -103,7 +103,8 @@ const TEXT_OF_URL: Record<string, () => string> = {
 const STATUS_OF_URL: Record<string, number> = { '/boom': 500 };
 
 /**
- * Every request is answered with what it carried, but `/slow`, which the test ends, `/token`,
+ * Every request is answered with what it carried, but `/slow`, which the test ends, `/cut`, gone
+ * halfway through its body, `/token`,
  * which grants a token, `/boom`, which fails with a 500, `/hero-errors`, which says in a 200
  * that its operation of GraphQL failed, and `/too-large`, which says it in a 200 too large to read.
  */
@@ -111,6 +112,13 @@ function answer(request: IncomingMessage, response: ServerResponse): void {
     const echoed = { url: request.url, headers: request.headers };
 
     if (request.url === '/slow') {
+        return;
+    }
+
+    if (request.url === '/cut') {
+        response.writeHead(200, { 'content-type': 'application/json', 'content-length': '100' });
+        response.write('{"half":', () => response.destroy());
+
         return;
     }
 

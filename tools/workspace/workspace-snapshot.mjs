@@ -6,7 +6,7 @@ import { parseDocument } from 'yaml';
 const DEFINITIONS = new Set(['collection.yaml', 'folder.yaml']);
 
 /** The files that belong to the workspace as a whole and carry no id of their own. */
-const WHOLE = new Set(['workspace.yaml', 'collections.yaml']);
+const WHOLE = new Set(['workspace.yaml', 'collections.yaml', 'docs.yaml']);
 
 /** The block a doc opens with: `---`, its YAML, `---`. */
 const FRONT_MATTER = /^---\r?\n(?:([\s\S]*?)\r?\n)?---(?:\r?\n|$)/u;

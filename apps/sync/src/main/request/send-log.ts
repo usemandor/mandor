@@ -1,8 +1,6 @@
 import { SEND_LOG_BODY_MAX, type RequestSendLog } from '@mandor/ipc';
-import type { ResponseBody } from '@mandor/schema';
+import { bodyTextOf, charsetOf, declaredTypeOf, type HttpResponse } from '@mandor/schema';
 import type { SendEvent, SendObserver } from '@mandor/runner';
-
-const UTF8 = new TextDecoder('utf-8', { fatal: true });
 
 /** The first characters of a body, as the console is told them. */
 function clipped(text: string): string {
@@ -10,26 +8,48 @@ function clipped(text: string): string {
 }
 
 /** The body that left, when it reads as text: a file or an image is no line of a console. */
-function sentBodyOf(bytes: Uint8Array | undefined): { body?: string } {
+function sentBodyOf({ bytes: body, headers }: NonNullable<SendEvent['sent']>): { body?: string } {
+    // Of a streamed body the console is told what was typed, never its files.
+    const bytes = body instanceof Uint8Array ? body : body?.outline;
+
     if (bytes === undefined || bytes.length === 0) {
         return {};
     }
 
+    const charset = charsetOf(declaredTypeOf({ body: null, headers }));
+
     try {
-        return { body: clipped(UTF8.decode(bytes)) };
+        return { body: clipped(new TextDecoder(charset, { fatal: true }).decode(bytes)) };
     } catch {
         return {};
     }
 }
 
-/** The body that came back, when it stayed in memory as text; one written to disk stays there. */
-function answerBodyOf(body: ResponseBody | null): { body?: string } {
-    if (body?.kind !== 'inline' || body.encoding !== 'utf8' || body.text === '') {
+/**
+ * The body that came back, when it stayed in memory and reads as text; one written to disk stays
+ * there. The window border redacts what it is told, so it is told the text a secret reads in.
+ */
+function answerBodyOf(response: HttpResponse): { body?: string } {
+    const text = bodyTextOf(response);
+
+    if (text === undefined || text === '') {
         return {};
     }
 
-    // The byte order mark is bytes of the body, not text of it: the console reads it as JSON.
-    return { body: clipped(body.text.replace(/^\uFEFF/u, '')) };
+    return { body: clipped(text) };
+}
+
+function answerOf(response: HttpResponse): NonNullable<RequestSendLog['answer']> {
+    const { status, statusText, headers, sizes, timings } = response;
+
+    return {
+        status,
+        statusText,
+        totalMs: timings.totalMs,
+        bodyBytes: sizes.bodyBytes,
+        headers,
+        ...answerBodyOf(response),
+    };
 }
 
 /** What the console of the window writes of a send: what left, and what came back or why not. */
@@ -42,26 +62,19 @@ export function sendLogOf(event: SendEvent): RequestSendLog {
             method: sent.method,
             url: sent.url,
             headers: sent.headers,
-            ...sentBodyOf(sent.bytes),
+            ...sentBodyOf(sent),
         };
     }
 
     if (!outcome.ok) {
         log.error = { code: outcome.error.code, message: outcome.error.message };
-
-        return log;
     }
 
-    const { status, statusText, headers, sizes, timings, body } = outcome.value;
+    const response = outcome.ok ? outcome.value : outcome.response;
 
-    log.answer = {
-        status,
-        statusText,
-        totalMs: timings.totalMs,
-        bodyBytes: sizes.bodyBytes,
-        headers,
-        ...answerBodyOf(body),
-    };
+    if (response !== undefined) {
+        log.answer = answerOf(response);
+    }
 
     return log;
 }

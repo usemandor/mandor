@@ -4,3 +4,8 @@ import { runText } from '../git/run.js';
 export function blobText(root: string, id: string): Promise<string> {
     return runText(['cat-file', 'blob', id], root);
 }
+
+/** The content of one side of a change, empty where the change had none. */
+export async function sideText(root: string, id: string | null): Promise<string> {
+    return id === null ? '' : await blobText(root, id);
+}

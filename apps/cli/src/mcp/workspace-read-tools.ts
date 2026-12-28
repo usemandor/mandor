@@ -23,6 +23,7 @@ import { z } from 'zod';
 import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
+import { listedDocs } from './doc-listing.js';
 import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { nodeIdOf } from './node-place.js';
@@ -112,30 +113,7 @@ async function connections(context: McpContext, written: string): Promise<CallTo
 }
 
 async function docs(context: McpContext, written: string): Promise<CallToolResult> {
-    const { repo, workspace } = await findWorkspace(context, written);
-
-    const listed = await listDocs(repo.root, workspace.id);
-    const hashed = await Promise.all(
-        listed.map(async (entry) => ({
-            ...entry,
-            ...(await docHash(repo.root, workspace.id, entry.name)),
-        })),
-    );
-
-    return jsonResult({ docs: hashed });
-}
-
-/** The hash a write of a doc asks for; a doc that cannot be read has none, and stays listed. */
-async function docHash(
-    root: string,
-    workspaceId: string,
-    name: string,
-): Promise<{ hash?: string }> {
-    try {
-        return { hash: contentHashOf(await readDoc(root, workspaceId, name)) };
-    } catch {
-        return {};
-    }
+    return jsonResult(await listedDocs(await findWorkspace(context, written)));
 }
 
 async function doc(context: McpContext, written: string, name: string): Promise<CallToolResult> {
@@ -197,7 +175,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         {
             title: 'List docs',
             description:
-                'The markdown docs of a workspace: the name get_doc takes, the title and the hash update_doc asks for.',
+                'The markdown docs of a workspace, nested in their folders and in the order they are read: each with its id, the name get_doc takes, the title and the hash update_doc asks for. A folder has its id, title and what it holds as docs.',
             inputSchema: IN_WORKSPACE,
             annotations: TOOL_HINTS.read,
         },

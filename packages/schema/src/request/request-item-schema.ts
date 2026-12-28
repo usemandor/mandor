@@ -4,6 +4,7 @@ import { authConfigSchema } from '../auth/auth-config-schema.js';
 import { graphqlBlockSchema } from '../graphql/graphql-block.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { bodyFilePathSchema } from './body-file-path-schema.js';
+import { localFileSchema } from './local-file.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { responseCookieSchema } from '../response/http-response.js';
 import { METHOD_PATTERN } from './request-methods.js';
@@ -18,6 +19,7 @@ export const requestLineSchema = z.object({
     key: z.string(),
     value: z.string(),
     enabled: z.boolean().default(true),
+    bare: z.boolean().optional(),
     schema: z.string().optional(),
     required: z.boolean().optional(),
     description: z.string().optional(),
@@ -95,10 +97,17 @@ export const requestBodySchema = z.discriminatedUnion('type', [
         fields: z.array(
             requestLineSchema.extend({
                 kind: z.enum(['text', 'file']).default('text'),
+                contentType: z.string().optional(),
+                local: localFileSchema.optional(),
             }),
         ),
     }),
-    z.object({ type: z.literal('binary'), file: bodyFilePathSchema }),
+    z.object({
+        type: z.literal('binary'),
+        /** Empty while no file of the repo is named: none is chosen, or it is one of this machine. */
+        file: z.union([bodyFilePathSchema, z.literal('')]).default(''),
+        local: localFileSchema.optional(),
+    }),
 ]);
 
 /** What an example changes of its request: absent is inherited, so nothing here has a default. */

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readRepoFile } from '../../src/request/repo-file.js';
 import { RepoFileError } from '../../src/request/repo-file-error.js';
+import { heldOf } from './support/streamed.js';
 
 let base: string;
 let root: string;
@@ -19,14 +20,14 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(base, { recursive: true, force: true });
+    await rm(base, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('reading a file the request names', () => {
     it('reads a file that lives inside the repo, relative to its root', async () => {
         const bytes = await readRepoFile(root, 'fixtures/a.bin');
 
-        expect([...bytes]).toEqual([1, 2, 3]);
+        expect([...heldOf(bytes)]).toEqual([1, 2, 3]);
     });
 
     it('refuses a path that climbs out of the repo', async () => {

@@ -57,11 +57,23 @@ export const scriptSnapshotSchema = z.strictObject({
 
 export type ScriptSnapshot = z.infer<typeof scriptSnapshotSchema>;
 
+/** A level of the variables a send resolves against, for `mandor.crypto` to fill the same. */
+const signingLevelSchema = z.strictObject({
+    name: z.enum(['script', 'handed', 'folder', 'environment', 'collection', 'globals', 'dynamic']),
+    values: z.record(z.string(), z.string()),
+    secret: z.array(z.string()),
+});
+
 /** What main gives the worker to run. */
 export const scriptRunInputSchema = z.strictObject({
     event: scriptEventSchema,
     source: z.string(),
     snapshot: scriptSnapshotSchema,
+    /**
+     * The levels of the send, strongest first, secrets and all, so `mandor.crypto` signs what goes
+     * out. Only for a script that names `crypto`, and they never enter QuickJS.
+     */
+    signing: z.array(signingLevelSchema).optional(),
 });
 
 export type ScriptRunInput = z.infer<typeof scriptRunInputSchema>;
@@ -101,6 +113,8 @@ export const scriptRunOutputSchema = z.strictObject({
     logs: z.array(chainLogSchema),
     tests: z.array(scriptTestSchema),
     error: scriptErrorSchema.optional(),
+    /** What the script made out of a secret: hidden wherever it is shown. */
+    derived: z.array(z.string()).optional(),
 });
 
 export type ScriptRunOutput = z.infer<typeof scriptRunOutputSchema>;

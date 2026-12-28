@@ -19,7 +19,7 @@ const QUIET: StepVerdictInput = {
     status: 200,
     graphqlErrors: undefined,
     graphqlUninspected: false,
-    differs: false,
+    contract: null,
     strict: false,
 };
 
@@ -131,8 +131,18 @@ describe('an answer that differs from what its request documents', () => {
     it.each([{ tests: [] }, { tests: PASSING }])(
         'fails only when the run is strict, with tests $tests.length',
         ({ tests }) => {
-            expect(verdictOf({ differs: true, tests }).failure).toBeNull();
-            expect(verdictOf({ differs: true, tests, strict: true }).failure).toBe('contract');
+            expect(verdictOf({ contract: 'contract', tests }).failure).toBeNull();
+            expect(verdictOf({ contract: 'contract', tests, strict: true }).failure).toBe(
+                'contract',
+            );
+        },
+    );
+
+    it.each(['contract-sent-body', 'contract-undocumented', 'contract-unchecked'] as const)(
+        'names what the contract says: %s',
+        (contract) => {
+            expect(verdictOf({ contract, tests: PASSING }).failure).toBeNull();
+            expect(verdictOf({ contract, tests: PASSING, strict: true }).failure).toBe(contract);
         },
     );
 
@@ -142,7 +152,7 @@ describe('an answer that differs from what its request documents', () => {
         { changes: { status: 500 }, failure: 'status' },
         { changes: { graphqlErrors: BROKEN }, failure: 'graphql-errors' },
     ])('is told after $failure', ({ changes, failure }) => {
-        expect(verdictOf({ ...changes, differs: true, strict: true }).failure).toBe(failure);
+        expect(verdictOf({ ...changes, contract: 'contract', strict: true }).failure).toBe(failure);
     });
 });
 
@@ -157,14 +167,14 @@ function combinations(): StepVerdictInput[] {
             statuses.flatMap((status) =>
                 errors.flatMap((graphqlErrors) =>
                     [false, true].flatMap((graphqlUninspected) =>
-                        [false, true].flatMap((differs) =>
+                        [null, 'contract' as const].flatMap((contract) =>
                             [false, true].map((strict) => ({
                                 errored,
                                 tests: ran,
                                 status,
                                 graphqlErrors,
                                 graphqlUninspected,
-                                differs,
+                                contract,
                                 strict,
                             })),
                         ),
@@ -201,7 +211,9 @@ describe('every combination of what a step knows', () => {
     });
 
     it('is the same verdict in both modes for a step with tests whose answer keeps its contract', () => {
-        const checked = combinations().filter(({ tests, differs }) => tests.length > 0 && !differs);
+        const checked = combinations().filter(
+            ({ tests, contract }) => tests.length > 0 && contract === null,
+        );
 
         expect(checked).toHaveLength(96);
 

@@ -17,7 +17,7 @@ const CHECKS = [
     ['duplicates'],
     ['typecheck'],
 ];
-const TESTS = [['test']];
+const TESTS = [['test:unit'], ['test:coverage']];
 const BUILD = [['build']];
 const SCOPES = {
     all: [...CHECKS, ...TESTS, ...BUILD],
@@ -108,22 +108,30 @@ function writeSummary(rows, { summaryFile, log }) {
     }
 }
 
+/** Every block runs, whatever the ones before it said: one run names everything there is to fix. */
 async function runBlocks(steps, settings, rows) {
+    const failed = [];
+
     for (const step of steps) {
         const { code, outcome, seconds } = await runBlock(step, settings);
 
         rows.push({ name: step.name, outcome, seconds });
 
         if (code !== 0) {
-            return code;
+            failed.push({ name: step.name, code });
         }
     }
 
-    return 0;
+    if (failed.length > 0) {
+        settings.log(`[verify] to fix: ${failed.map(({ name }) => name).join(', ')}`);
+    }
+
+    return failed[0]?.code ?? 0;
 }
 
 /**
- * Runs real Node children in order, keeping the active block visible until it exits.
+ * Runs real Node children in order, keeping the active block visible until it exits. One that
+ * fails does not stop the rest.
  * @param {readonly Step[]} steps
  * @param {Options} options
  * @returns {Promise<number>} the first failing exit code, or zero when every block passes

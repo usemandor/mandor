@@ -10,10 +10,11 @@ function part(kind: DataPart['kind'], value: string): DataPart {
 describe('a piece of the body a curl names', () => {
     it.each(['data', 'binary'] as const)('reads %s as text, or as a file after an @', (kind) => {
         expect(dataPieceOf(part(kind, 'a=1'))).toEqual({ kind: 'text', text: 'a=1', json: false });
-        expect(dataPieceOf(part(kind, '@body.json'))).toEqual({
+        expect(dataPieceOf(part(kind, '@body.json'))).toMatchObject({
             kind: 'file',
             path: 'body.json',
             json: false,
+            whole: kind === 'binary',
         });
     });
 
@@ -23,7 +24,7 @@ describe('a piece of the body a curl names', () => {
             text: '{"a":1}',
             json: true,
         });
-        expect(dataPieceOf(part('json', '@a.json'))).toEqual({
+        expect(dataPieceOf(part('json', '@a.json'))).toMatchObject({
             kind: 'file',
             path: 'a.json',
             json: true,
@@ -52,6 +53,11 @@ describe('a piece of the body a curl names', () => {
         ['@a.txt', 'a.txt'],
         ['name@a.txt', 'a.txt'],
     ])('reads %s of a urlencode part as a file', (value, path) => {
-        expect(dataPieceOf(part('urlencode', value))).toEqual({ kind: 'file', path, json: false });
+        expect(dataPieceOf(part('urlencode', value))).toMatchObject({
+            kind: 'file',
+            path,
+            json: false,
+            whole: false,
+        });
     });
 });

@@ -2,6 +2,7 @@ import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { status } from '@mandor/git';
+import { turnOver, everyTurnOver } from '@mandor/store-fs';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -29,10 +30,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     closeRepo();
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function create(payload: unknown): Promise<Result<Connection>> {
@@ -103,6 +105,7 @@ describe('updating a connection from the renderer', () => {
         await update({ ...WORKSPACE, connectionId: ecoId, changes: { name: 'Eco de pruebas' } });
         await flushAllCommits();
 
+        await turnOver(root);
         await expect(status(root)).resolves.toMatchObject({ clean: true });
     });
 

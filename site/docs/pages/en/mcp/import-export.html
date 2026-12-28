@@ -18,6 +18,12 @@ description: Let an AI agent import OpenAPI, Postman and other documents into a 
     Brings a document into a workspace. Ask for <code>dryRun</code> first to see what it would do.
 </p>
 
+<p>
+    With <code>newWorkspace</code> in place of <code>workspace</code> it makes one for the whole
+    contract, with an environment per server and the auth it declares, as
+    <code>mandor import --new-workspace</code> does.
+</p>
+
 <!-- tool:import_document -->
 
 <h3 id="import_document-example">Example</h3>
@@ -123,10 +129,23 @@ description: Let an AI agent import OpenAPI, Postman and other documents into a 
                 <td>
                     <code
                         >A Mandor document makes a workspace of its own: import it in Mandor
-                        Request.</code
+                        Request, or into a new workspace (--new-workspace, or newWorkspace from an
+                        agent).</code
                     >
                 </td>
-                <td>A workspace file of Mandor is imported in the app.</td>
+                <td>
+                    A workspace file of Mandor is imported in the app, or with
+                    <code>newWorkspace</code>.
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >Pass "workspace" or "newWorkspace", one of the two: a workspace that is
+                        there, or one to make for the document.</code
+                    >
+                </td>
+                <td>Pass one of the two.</td>
             </tr>
         </tbody>
     </table>

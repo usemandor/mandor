@@ -1,11 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import {
-    API_BY_EVENT,
-    SCRIPT_API,
-    isStandardName,
-    type ApiEntry,
-} from '../../src/api/script-api.js';
+import type { ApiEntry } from '../../src/api/api-entry.js';
+import { API_BY_EVENT, SCRIPT_API } from '../../src/api/script-api.js';
 import { scriptEventSchema } from '../../src/contract/script-run.js';
 import { newWasmModule, type WasmModule } from '../../src/engine/wasm-module.js';
 import { outputAt } from '../engine/guest/support.js';
@@ -20,7 +16,10 @@ beforeAll(async () => {
 // value or an object with nothing enumerable (the words of response.to) is a leaf, any other object
 // is walked by its own enumerable keys.
 const WALK = `
-const roots = { console, atob, btoa, URLSearchParams, mandor };
+const roots = {
+    console, atob, btoa, URLSearchParams, crypto, URL, TextEncoder, TextDecoder,
+    setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, structuredClone, mandor,
+};
 const found = [];
 function walk(path, value) {
     if (typeof value === 'object' && value !== null && Object.keys(value).length > 0) {
@@ -41,14 +40,14 @@ async function foundIn(event: keyof typeof API_BY_EVENT): Promise<string[]> {
 
 /** The path as a script writes it: `mandor.request.headers.set`, `console.log`. */
 function pathOf(entry: ApiEntry): string {
-    return isStandardName(entry.owner) ? entry.name : `mandor.${entry.name}`;
+    return entry.scope === 'global' ? entry.name : `mandor.${entry.name}`;
 }
 
 function namesOf(event: keyof typeof API_BY_EVENT): string[] {
     const members: readonly string[] = API_BY_EVENT[event].members;
 
     return SCRIPT_API.filter(
-        (entry) => isStandardName(entry.owner) || members.includes(entry.owner),
+        (entry) => entry.scope === 'global' || members.includes(entry.owner),
     ).map(pathOf);
 }
 
@@ -83,11 +82,13 @@ describe('API_BY_EVENT', () => {
 describe('SCRIPT_API', () => {
     it('names every member once, under something some event shows', () => {
         const names = SCRIPT_API.map(({ name }) => name);
-        const shown = Object.values(API_BY_EVENT).flatMap(({ members }) => members);
+        const shown: readonly string[] = Object.values(API_BY_EVENT).flatMap(
+            ({ members }) => members,
+        );
 
         expect(new Set(names).size).toBe(names.length);
         expect(
-            SCRIPT_API.every(({ owner }) => isStandardName(owner) || shown.includes(owner)),
+            SCRIPT_API.every(({ scope, owner }) => scope === 'global' || shown.includes(owner)),
         ).toBe(true);
     });
 

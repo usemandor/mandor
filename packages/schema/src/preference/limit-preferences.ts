@@ -83,6 +83,16 @@ export const LIMIT_PREFERENCES = [
         ...sizes(KIB_BYTES, '256', '512', '1024', '2048'),
     },
     {
+        defaultValue: '2',
+        helpKey: 'preferences:limitCompareHelp',
+        key: 'limits.compareMb',
+        labelKey: 'preferences:limitCompare',
+        scope: 'app',
+        section: 'limits-payloads',
+        type: 'select',
+        ...sizes(MIB_BYTES, '1', '2', '5', '10'),
+    },
+    {
         defaultValue: '16',
         helpKey: 'preferences:limitSchemaHelp',
         key: 'limits.schemaMb',

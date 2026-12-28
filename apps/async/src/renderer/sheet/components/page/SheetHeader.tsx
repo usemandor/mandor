@@ -5,6 +5,7 @@ import type { PropsWithChildren } from 'react';
 import type { ComposedKind } from '../../../composer/composed-kind.js';
 import { TransportLogo } from '../../../features/connections/components/transport/TransportLogo.js';
 import { TRANSPORT_LABELS } from '../../../features/connections/lib/transport-labels.js';
+import { MessageMark } from '../../../features/messages/components/mark/MessageMark.js';
 import { useCollectionName } from '../../hooks/useCollectionName.js';
 import { SHEET_KINDS } from '../../sheet-kinds.js';
 import { SheetOrigin } from './SheetOrigin.js';
@@ -16,7 +17,10 @@ type SheetHeaderProps = PropsWithChildren<{
     kind: ComposedKind;
 }>;
 
-/** The mark of the transport the item is written for, and beside it what the item is. */
+/**
+ * The mark of the transport the item is written for, or of what comes in, and beside it what the
+ * item is.
+ */
 export function SheetHeader({ children, detail, kind }: SheetHeaderProps) {
     const sheet = useMessages('sheet');
     const connections = useMessages('connections');
@@ -29,7 +33,9 @@ export function SheetHeader({ children, detail, kind }: SheetHeaderProps) {
             className="flex min-w-0 shrink-0 items-center gap-gap-group"
             data-part="sheet-header"
         >
-            <TransportLogo transport={transport} />
+            <MessageMark transport={transport}>
+                <TransportLogo transport={transport} />
+            </MessageMark>
             <div className="flex min-w-0 flex-1 flex-col gap-gap-tight" data-part="sheet-names">
                 {children}
                 <SheetOrigin

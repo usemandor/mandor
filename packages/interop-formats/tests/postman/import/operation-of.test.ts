@@ -38,7 +38,7 @@ describe('operationOf', () => {
         });
         expect(operation.http).toMatchObject({
             method: 'POST',
-            url: '{{base}}/users/{id}',
+            url: '{{base}}/users/:id',
             path: '',
             summary: 'Get',
             description: 'the item one',

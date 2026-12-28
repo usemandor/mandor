@@ -30,7 +30,7 @@ import { useWorkspaceScope } from './useWorkspaceScope.js';
  */
 function lineOfPush(push: WsStatePush, previous: WsState): NewActivityEntry | undefined {
     if (push.attempt !== undefined) {
-        return connectionFaultEntry(push.reason, Date.now(), closureOf(push));
+        return connectionFaultEntry(push.reason, Date.now(), closureOf(push), push.answer);
     }
 
     return connectionStatusEntry(previous, push.state);

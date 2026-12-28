@@ -1,20 +1,19 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import type { RepoChange } from '@mandor/git';
 import { mergeFile } from '@mandor/merge';
 import { atomicWrite, readTextOrNull, writeConflict } from '@mandor/store-fs';
 
 import { announceConflictRecorded } from './conflict-events.js';
 import { rememberText, windowText } from './known-texts.js';
-import { writeInRepo } from './write-in-repo.js';
+import { writeInRepo, type WriteInRepoRequest } from './write-in-repo.js';
 
 /** An edit of a whole entity, as the window made it over the text it had. */
 export type GuardedWriteRequest = {
     root: string;
-    /** Relative to the root, forward slashes. */
-    path: string;
-    change: RepoChange | Promise<RepoChange>;
+    /** Relative to the root, forward slashes; a function for a file that can move. */
+    path: WriteInRepoRequest['path'];
+    change: WriteInRepoRequest['change'];
     /** The text the edit makes of the text the window had (`null`: it had no file), applied over that base. */
     oursFrom: (base: string | null) => string;
     /** Work owed before a single byte is written, on either path: where secrets go, for one. */
@@ -37,11 +36,11 @@ export type GuardedWriteRequest = {
 export function guardedWrite(request: GuardedWriteRequest): Promise<void> {
     const { root, path, change } = request;
 
-    return writeInRepo({ root, path, change }, () => settle(request));
+    return writeInRepo({ root, path, change }, (landed) => settle(request, landed));
 }
 
-async function settle(request: GuardedWriteRequest): Promise<void> {
-    const { root, path } = request;
+async function settle(request: GuardedWriteRequest, path: string): Promise<void> {
+    const { root } = request;
     const file = join(root, path);
     const theirs = await readTextOrNull(file);
     const base = windowText(root, path);

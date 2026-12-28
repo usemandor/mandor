@@ -114,5 +114,6 @@ function rowsOf(parameters: readonly InteropParameter[], place: 'query' | 'heade
             key: parameter.name,
             value: parameter.value,
             enabled: parameter.enabled !== false,
+            ...(parameter.bare === true ? { bare: true } : {}),
         }));
 }

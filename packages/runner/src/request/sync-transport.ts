@@ -1,4 +1,5 @@
 import type {
+    cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
@@ -14,4 +15,5 @@ export type SyncTransport = {
     withCookieHeader: typeof withCookieHeader;
     headersOnWire: typeof headersOnWire;
     sendReasonOf: typeof sendReasonOf;
+    cutResponseOf: typeof cutResponseOf;
 };

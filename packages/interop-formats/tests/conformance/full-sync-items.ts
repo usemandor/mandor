@@ -15,7 +15,7 @@ import {
 /** The segments of a url that its path rows stand for: a row of the sample with no segment would be an orphan. */
 function segmentsOf(prefix: string): string {
     return sampleLines(prefix)
-        .map(({ key }) => `/{${key}}`)
+        .map(({ key }) => `/:${key}`)
         .join('');
 }
 
@@ -39,7 +39,7 @@ function examplePathRows(prefix: string): RequestLine[] {
 
 /** What an example changes of every request: a body is for an HTTP request, a query for a GraphQL one. */
 const EXAMPLE_CHANGES = {
-    query: sampleLines('ejq'),
+    query: [...sampleLines('ejq'), line('ejq-sin-igual', '', { bare: true })],
     headers: sampleLines('ejh'),
     auth: AUTHS.digest,
     settings: SETTINGS,
@@ -130,6 +130,14 @@ function exampleWithBody(name: string, body: Record<string, unknown>): Record<st
     return { name, status: '200', contentType: 'application/json', body: '{}', request: { body } };
 }
 
+/** A file field and a binary body with all they say: an old path, and the choice of a person. */
+const PHOTO = {
+    ...line('foto', 'adjuntos/foto.png'),
+    kind: 'file',
+    local: { id: 'foto' },
+} as const;
+const DATA = { type: 'binary', file: 'adjuntos/datos.bin', local: { id: 'datos' } } as const;
+
 const EXAMPLES_BY_BODY = [
     exampleWithBody('Sin cuerpo', { type: 'none' }),
     exampleWithBody('Con json', { type: 'json', content: '{"a":1}' }),
@@ -139,11 +147,11 @@ const EXAMPLES_BY_BODY = [
         type: 'form',
         fields: [
             { ...line('nombre', 'Ana'), kind: 'text' },
-            { ...line('foto', 'adjuntos/foto.png'), kind: 'file' },
+            { ...PHOTO, contentType: 'image/png' },
             { ...fullLine('nota', 'string'), kind: 'text' },
         ],
     }),
-    exampleWithBody('Con binario', { type: 'binary', file: 'adjuntos/datos.bin' }),
+    exampleWithBody('Con binario', DATA),
 ];
 
 const FULL_REQUEST: CollectionItem = {
@@ -152,9 +160,10 @@ const FULL_REQUEST: CollectionItem = {
     tags: ['pedidos', 'escritura'],
     body: {
         method: 'POST',
-        url: `{{baseUrl}}/pedidos/{id}${PATH_PARAMS}`,
+        url: `{{baseUrl}}/pedidos/:id${PATH_PARAMS}`,
         query: [
             ...sampleLines('q'),
+            line('wsdl', '', { bare: true }),
             line('lista', 'a', {
                 enabled: false,
                 required: false,
@@ -215,12 +224,14 @@ const BODY_ITEMS: readonly CollectionItem[] = [
             type: 'form',
             fields: [
                 { ...line('nombre', 'Ana'), kind: 'text' },
-                { ...line('foto', 'adjuntos/foto.png'), kind: 'file' },
+                { ...PHOTO, contentType: 'image/{{format}}' },
                 { ...fullLine('nota', 'string'), kind: 'text' },
             ],
         },
     }),
-    requestOf('cuerpo-binario', { body: { type: 'binary', file: 'adjuntos/datos.bin' } }),
+    requestOf('cuerpo-binario', {
+        body: DATA,
+    }),
     // The same method and address as `cuerpo-json`: a document with one operation for each keeps one.
     requestOf('cuerpo-json-repetido', {
         url: '{{baseUrl}}/x/cuerpo-json',
@@ -238,8 +249,8 @@ const GRAPHQL_REQUEST: CollectionItem = {
     name: 'consulta-pedidos',
     tags: ['graphql'],
     body: {
-        url: `{{baseUrl}}/graphql/{id}${PATH_PARAMS_GRAPHQL}`,
-        query: sampleLines('gq'),
+        url: `{{baseUrl}}/graphql/:id${PATH_PARAMS_GRAPHQL}`,
+        query: [...sampleLines('gq'), line('gq-sin-igual', '', { bare: true })],
         headers: sampleLines('gh'),
         pathParams: [line('id', '7'), ...sampleLines('gp')],
         graphql: {

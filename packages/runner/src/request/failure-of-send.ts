@@ -1,9 +1,10 @@
 import { GraphqlPayloadError } from '@mandor/graphql';
-import { failure, type Err, type ErrorCode } from '@mandor/ipc';
-import type { SyncSendReason } from '@mandor/transport-sync';
+import { failure, type Err, type ErrorCode, type SendResult } from '@mandor/ipc';
+import type { SyncResponse, SyncSendReason } from '@mandor/transport-sync';
 
 import { failureOfRun } from '../failure/failure-of-run.js';
 import { RepoFileError } from './repo-file-error.js';
+import { httpResponseOf } from './response-of.js';
 import type { SyncTransport } from './sync-transport.js';
 
 const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
@@ -11,6 +12,14 @@ const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
     'timeout-connect': 'request-timeout',
     'timeout-total': 'request-timeout',
     tls: 'request-tls',
+    'tls-plain': 'network-tls-plain',
+    'tls-client-required': 'network-tls-client-required',
+    'tls-versions': 'network-tls-version-range',
+    'tls-mismatch': 'network-tls-mismatch',
+    'tls-authority': 'network-tls-authority',
+    'tls-client-cert': 'network-tls-client-cert',
+    'tls-passphrase': 'network-tls-passphrase',
+    'tls-ciphers': 'network-tls-ciphers',
     'http-version': 'request-http-version',
     dns: 'request-unreachable',
     refused: 'request-unreachable',
@@ -21,6 +30,11 @@ const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
     'redirect-scheme': 'request-redirect',
     'redirect-limit': 'request-redirect',
     'proxy-scheme': 'network-proxy',
+    'proxy-url': 'network-proxy-url',
+    'proxy-auth': 'network-proxy-auth',
+    'proxy-refused': 'network-proxy-refused',
+    'proxy-failed': 'network-proxy-failed',
+    'proxy-cut': 'network-proxy-failed',
     'too-large': 'request-too-large',
     scheme: 'request-failed',
     unknown: 'request-failed',
@@ -33,6 +47,7 @@ const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
  */
 const CODE_OF_CUT_WRITE: Partial<Record<SyncSendReason, ErrorCode>> = {
     closed: 'request-closed-unsure',
+    'proxy-cut': 'request-closed-unsure',
     'timeout-total': 'request-timeout-unsure',
 };
 
@@ -83,4 +98,23 @@ export function failureOfSend(
     }
 
     return failureOfRun(error);
+}
+
+/**
+ * The refusal with what arrived of the response before the send failed, marked as not whole. `url`
+ * is the one asked, as it left.
+ */
+export function withCutResponse(
+    refused: Err,
+    cut: SyncResponse | undefined,
+    url: string | undefined,
+): SendResult {
+    if (cut === undefined || url === undefined) {
+        return refused;
+    }
+
+    return {
+        ...refused,
+        response: { ...httpResponseOf(cut, new Date(), url), incomplete: true },
+    };
 }

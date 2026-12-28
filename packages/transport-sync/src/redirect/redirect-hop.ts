@@ -7,5 +7,7 @@ export type RedirectHop = {
     status: number;
     from: string;
     to: string;
+    /** The method the hop to `to` went with: a status may have turned a POST into a GET. */
+    method: string;
     strippedHeaders: string[];
 };

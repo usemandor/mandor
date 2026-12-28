@@ -71,6 +71,16 @@ describe('what an agent reads of an answer', () => {
         });
     });
 
+    it('reads a body in the charset its type declares', () => {
+        const data = Buffer.from('año', 'latin1').toString('base64');
+        const view = answerView({
+            ...answerOf({ kind: 'inline', encoding: 'base64', data }, 3),
+            headers: [['content-type', 'text/plain; charset=iso-8859-1']],
+        });
+
+        expect(view.body).toEqual({ text: 'año', bytes: 3, truncated: false });
+    });
+
     it('omits a binary body and a body too big to keep, saying what they were', () => {
         const stored = {
             kind: 'stored',

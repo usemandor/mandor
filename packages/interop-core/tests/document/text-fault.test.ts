@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { textFault } from '../../src/index.js';
+import { soleTextFault, textFault } from '../../src/index.js';
 
 describe('where a text stops being readable', () => {
     it.each([
@@ -46,5 +46,18 @@ describe('where a text stops being readable', () => {
         ['a second document', 'a: 1\n---\nb: 2\n', 2],
     ])('says on which line a YAML has %s', (_, text, line) => {
         expect(textFault(text)).toMatchObject({ syntax: 'yaml', cut: false, line });
+    });
+});
+
+describe('where the one text of a document stops being readable', () => {
+    const broken = { path: 'a.json', text: '{"a": 1,' };
+
+    it('tells it of a document of one file', () => {
+        expect(soleTextFault([broken])).toEqual({ syntax: 'json', cut: true, line: 1 });
+    });
+
+    it('says nothing of a folder, nor of no file at all', () => {
+        expect(soleTextFault([broken, broken])).toBeUndefined();
+        expect(soleTextFault([])).toBeUndefined();
     });
 });

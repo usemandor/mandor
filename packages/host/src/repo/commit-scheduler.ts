@@ -1,4 +1,4 @@
-import { inTurn } from '@mandor/store-fs';
+import { everyTurnOver, turnOver, inRepoTurn } from '@mandor/store-fs';
 
 import { trackWrite } from '../runtime/write-drain.js';
 import { announceCommitFailed } from './commit-events.js';
@@ -90,18 +90,23 @@ export function hasPendingCommit(root: string, key: string): boolean {
     return waiting.get(root)?.has(key) === true;
 }
 
-/** Commits every key of the repo now, and answers once they and anything in the air landed. */
+/**
+ * Commits every key of the repo now, and answers once they, anything in the air and the turns
+ * asked so far landed: a change of structure is answered before its commit, which holds one.
+ */
 export async function flushCommits(root: string): Promise<void> {
     for (const key of [...(waiting.get(root)?.keys() ?? [])]) {
         void commitKey(root, key);
     }
 
-    await Promise.all([...(inFlight.get(root) ?? [])]);
+    await Promise.all([...(inFlight.get(root) ?? []), turnOver(root)]);
 }
 
 /** Flushes every repo, for the moment the app is about to leave. */
 export async function flushAllCommits(): Promise<void> {
     await Promise.all([...waiting.keys(), ...inFlight.keys()].map((root) => flushCommits(root)));
+    // A repo with nothing but a change of structure behind its answer is in neither list.
+    await everyTurnOver();
 }
 
 /** Forgets what `key` was waiting to commit: the file it named is about to be taken back. */
@@ -177,7 +182,7 @@ async function commit(root: string, key: string, entry: Pending): Promise<void> 
         });
     }
 
-    await inTurn(root, async () => {
+    await inRepoTurn(root, async () => {
         // Forgotten while it waited: whoever forgot it is taking its files away.
         if (due.delete(own)) {
             await land(root, key, entry);

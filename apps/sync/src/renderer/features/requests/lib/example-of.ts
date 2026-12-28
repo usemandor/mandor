@@ -1,25 +1,19 @@
-import type { HttpResponse, RequestExample } from '@mandor/schema';
+import { bodyTextOf, type HttpResponse, type RequestExample } from '@mandor/schema';
 
-import { readableText } from '../../../response/lib/body-bytes.js';
 import { contentTypeOf } from '../../../response/lib/body-views.js';
 
-/** The body of a response as text, or nothing when it came as bytes or went to disk. */
+/** The body of a response as text, or nothing when it reads as none or went to disk. */
 export function textOfResponse(response: HttpResponse): string {
-    const { body } = response;
-
-    return body?.kind === 'inline' && body.encoding === 'utf8' ? readableText(body.text) : '';
+    return bodyTextOf(response) ?? '';
 }
 
 /**
- * Whether the response came with a body that is not read as text: bytes, or so big it went to
- * disk. Nothing is known of what it says, so it is neither the same as another nor different.
+ * Whether the response came with a body that is not read as text: bytes that are none in its
+ * charset, or so big it went to disk. Nothing is known of what it says, so it is neither the same
+ * as another nor different.
  */
-export function bodyUnread({ body }: HttpResponse): boolean {
-    if (body === null) {
-        return false;
-    }
-
-    return body.kind !== 'inline' || body.encoding !== 'utf8';
+export function bodyUnread(response: HttpResponse): boolean {
+    return response.body !== null && bodyTextOf(response) === undefined;
 }
 
 /**

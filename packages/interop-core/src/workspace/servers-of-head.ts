@@ -123,7 +123,25 @@ function filledWhereKnown(template: string, { valueOf }: AddressValues): string 
     });
 }
 
-function serverOf(address: Address, name: string | undefined, fallback = ''): InteropServer {
+/** The slashes an address ends with: a path opens with its own, and the two would be written. */
+const END_SLASHES = /(?<=[^/])\/+$/u;
+
+/** The variable an address ends with, as a document writes it. */
+const ENDS_IN_VARIABLE = /\{([^{}]+)\}$/u;
+
+function withoutEndSlash({ url, variables, filled }: Address): Address {
+    const name = ENDS_IN_VARIABLE.exec(url)?.[1] ?? '';
+    const last = variables[name];
+    const trimmed =
+        last === undefined
+            ? variables
+            : { ...variables, [name]: { ...last, default: last.default.replace(END_SLASHES, '') } };
+
+    return { url: url.replace(END_SLASHES, ''), variables: trimmed, filled };
+}
+
+function serverOf(written: Address, name: string | undefined, fallback = ''): InteropServer {
+    const address = withoutEndSlash(written);
     const host = address.filled.replace(/^[^:/]*:\/\//u, '').split('/')[0] ?? '';
     const shown = host.replace(/^:|:$/gu, '') === '' ? fallback : host;
 

@@ -23,7 +23,7 @@ import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
 import { nameOnDisk } from '../repo/name-on-disk.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
-import { listedWorkspace, listedWorkspaces } from './listed-workspace.js';
+import { listedWorkspaces, madeWorkspace } from './listed-workspace.js';
 
 export type WorkspaceHandlerDeps = {
     /** The kind of workspace this app hosts. Main stamps it; the renderer never sends it. */
@@ -66,7 +66,7 @@ function createChannel(deps: WorkspaceHandlerDeps) {
             () => writeWorkspace(root, { id: newId(), name, kind: deps.kind }),
         );
 
-        return listedWorkspace(root, made);
+        return madeWorkspace(root, made);
     });
 }
 

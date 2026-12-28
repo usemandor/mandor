@@ -1,7 +1,7 @@
 import {
-    colonPathOf,
     concreteAuthOf,
     plainWordOf,
+    writtenAddressOf,
     type FormatDocument,
     type WorkspaceFolderNode,
 } from '@mandor/interop-core';
@@ -9,6 +9,9 @@ import {
     type CollectionItem,
     exampleRequest,
     type HttpSend,
+    isSentQueryRow,
+    queryValueOf,
+    type RequestLine,
     inheritedHeaders,
     parseHttpSend,
     type RequestExample,
@@ -22,19 +25,35 @@ import { bodyDocumentOf, rowMarksOf, rowsOf } from './body-document.js';
 import { profileDocumentOf } from './profile-document.js';
 import { scriptEventsOf } from './script-events.js';
 
+/** The query as Postman writes it: a name with no `=` has a null value, a value may be alone. */
+function queryDocumentOf(lines: readonly RequestLine[]): FormatDocument[] {
+    return lines
+        .filter((line) => line.key !== '' || line.value !== '')
+        .map((line) => ({
+            key: line.key,
+            value: queryValueOf(line, line.value),
+            ...rowMarksOf(line),
+        }));
+}
+
+/** The pairs the url writes go first among the rows: Postman reads the query from the rows. */
 function urlDocumentOf(request: HttpSend): FormatDocument {
-    const path = colonPathOf(request.url);
-    const query = rowsOf(request.query);
+    const { base, pairs, hash } = writtenAddressOf(request.url);
+    const query = [
+        ...pairs.map((each) => ({ key: each.key, value: queryValueOf(each, each.value) })),
+        ...queryDocumentOf(request.query),
+    ];
     const pair = sentPairTemplateOf(request.settings.encodeUrl);
     const sent = request.query
-        .filter((line) => line.key !== '' && line.enabled)
-        .map((line) => pair(line.key, line.value));
+        .filter(isSentQueryRow)
+        .map((line) => pair(line.key, queryValueOf(line, line.value)));
+    const written = [...pairs.map(({ text }) => text), ...sent];
     const variable = request.pathParams
         .filter((line) => line.key !== '')
         .map((line) => ({ key: line.key, value: line.value, ...rowMarksOf(line) }));
 
     return {
-        raw: sent.length === 0 ? path : `${path}?${sent.join('&')}`,
+        raw: `${base}${written.length === 0 ? '' : `?${written.join('&')}`}${hash}`,
         ...(query.length === 0 ? {} : { query }),
         ...(variable.length === 0 ? {} : { variable }),
     };

@@ -360,6 +360,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "hex": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "symbol-numeric",
+                "sha256": "e00256796662055eaa4bb264f81a9bfeae044e599a5ebfc6d21b8a79662c73a1",
+                "license": "CC-BY-4.0"
+            }
+        },
         "http": {
             "state": "approved",
             "source": {
@@ -945,9 +954,56 @@
         "markdown": {
             "state": "approved",
             "source": {
+                "origin": "own",
+                "file": "authoring/markdown.svg",
+                "sha256": "1f58659698ff69462ed2b86148fef6eef5793223e3938f22b58debccd3cb0328",
+                "license": "Mandor (MIT)",
+                "considered": ["markdown", "file-text", "book"],
+                "reason": "markdown trae la M y la flecha sueltas; dentro de su marco son el símbolo de Markdown que se reconoce en una lista."
+            }
+        },
+        "change-added": {
+            "state": "approved",
+            "source": {
                 "origin": "codicons",
-                "id": "markdown",
-                "sha256": "b6fe79c75b9e3c61090678444cbf6ef1b2041ce22d5f0a537e2b4229c16ec094",
+                "id": "diff-added",
+                "sha256": "7d718bd22d7cd8af63aa9a6735eb228fd75ddc6dafbc4532ea35822f4fca6f4a",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "change-modified": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "diff-modified",
+                "sha256": "dd0a690789ba8fb3c75113f5444577699b878aadefe33f20864e2935989e189a",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "change-deleted": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "diff-removed",
+                "sha256": "87966f0bade1e11886673ae3b666a25b21eea3816cba65ff04c29a14f19a71fc",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "change-moved": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "diff-renamed",
+                "sha256": "ba82d4163b9c0b5c913316fcdaf9f0057c5ab18abc580dcaa8a120c09bb8defd",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "change-point": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "git-commit",
+                "sha256": "9f4f74b94a9fff575435f0fb021f2a365c2ee698b6149512be8bbf48000a21c2",
                 "license": "CC-BY-4.0"
             }
         },

@@ -94,15 +94,18 @@ describe('a Socket.IO v2 server', () => {
         client.dispose();
     });
 
-    /** v2 never forbade a name that is not a string; no listener of the client can carry one. */
-    it('hears no event whose name is not a string', async () => {
+    /** v2 never forbade a name that is not a string: what it sends under one still arrives. */
+    it('hears an event whose name is a number', async () => {
         const server = await started(startSocketIoV2Server());
         const { client, seen } = await openedClient(server.url, { version: 'v2' });
 
         client.send('hola', { event: 'numbered' });
 
         await vi.waitFor(() => {
-            expect(seen.messages).toEqual([{ kind: 'text', data: 'hola', event: 'numbered' }]);
+            expect(seen.messages).toEqual([
+                { kind: 'text', data: 'hola', event: '7' },
+                { kind: 'text', data: 'hola', event: 'numbered' },
+            ]);
         });
         client.dispose();
     });

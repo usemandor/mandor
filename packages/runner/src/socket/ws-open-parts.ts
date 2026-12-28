@@ -1,4 +1,5 @@
 import type { WsOpenRequest } from '@mandor/ipc';
+import { isSentQueryRow, queryValueOf } from '@mandor/schema';
 import { trimHeaderValue, urlWithQuery, type AuthParts, type QueryPairs } from '@mandor/vars';
 
 import type { ConnectionTemplate } from './connection-effects.js';
@@ -84,11 +85,11 @@ export function headersWithAuth(
 export function handshakeParams(
     values: Record<string, string>,
     template: ConnectionTemplate,
-): [string, string][] {
-    const pairs: [string, string][] = [];
+): [string, string | null][] {
+    const pairs: [string, string | null][] = [];
 
     for (const [index, line] of (template.params ?? []).entries()) {
-        if (!line.enabled || line.key === '') {
+        if (!isSentQueryRow(line)) {
             continue;
         }
 
@@ -96,7 +97,7 @@ export function handshakeParams(
 
         pairs.push([
             values[`param:${at}:key`] ?? line.key,
-            values[`param:${at}:value`] ?? line.value,
+            queryValueOf(line, values[`param:${at}:value`] ?? line.value),
         ]);
     }
 

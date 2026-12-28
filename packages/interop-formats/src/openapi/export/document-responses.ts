@@ -1,9 +1,12 @@
-import type { InteropResponseExample } from '@mandor/interop-core';
+import {
+    firstText,
+    asWritten,
+    type Hoisted,
+    type InteropResponseExample,
+} from '@mandor/interop-core';
 
-import { firstText } from '../document/node-access.js';
 import { contentOf, labelledOf, UNSAID_KEY } from './response-content.js';
 import { headersOfResponse } from './response-headers.js';
-import { asWritten, type Hoisted } from './schema-components.js';
 import { phraseOfStatus } from './status-phrases.js';
 
 const HTTP_CODE = /^[1-5]\d\d$/u;

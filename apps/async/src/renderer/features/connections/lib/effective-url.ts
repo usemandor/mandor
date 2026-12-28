@@ -2,6 +2,8 @@ import {
     type Connection,
     type ConnectionDefaults,
     FACTORY_CONNECTION_DEFAULTS,
+    isSentQueryRow,
+    queryValueOf,
     resolvedHandshake,
 } from '@mandor/schema';
 import {
@@ -43,12 +45,15 @@ export function effectiveUrlOf(
     });
 }
 
-/** The pairs the table says, resolved: on lines only, and only the ones with a name. */
-function queryOf(connection: Connection, values: Record<string, string>): [string, string][] {
-    const pairs: [string, string][] = [];
+/** The pairs the table says, resolved: on lines only, those with a name or a value. */
+function queryOf(
+    connection: Connection,
+    values: Record<string, string>,
+): [string, string | null][] {
+    const pairs: [string, string | null][] = [];
 
     for (const [index, line] of (connection.params ?? []).entries()) {
-        if (!line.enabled || line.key === '') {
+        if (!isSentQueryRow(line)) {
             continue;
         }
 
@@ -56,7 +61,7 @@ function queryOf(connection: Connection, values: Record<string, string>): [strin
 
         pairs.push([
             values[`param:${at}:key`] ?? line.key,
-            values[`param:${at}:value`] ?? line.value,
+            queryValueOf(line, values[`param:${at}:value`] ?? line.value),
         ]);
     }
 

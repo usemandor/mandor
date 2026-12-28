@@ -10,7 +10,7 @@ import type { Doomed, DoomedExample } from './split-deleting.js';
  * item's together with one write of the app, which lets go of the rows it could take out: a
  * refused write leaves their tabs as they were. Then the nodes, which read the tree again once at the end.
  */
-export async function removeDoomedRows(workspaceId: string, doomed: Doomed): Promise<void> {
+export async function removeDoomedRows(workspaceId: string, doomed: Doomed): Promise<boolean> {
     const origin = originName();
 
     for (const [item, examples] of groupByItem(doomed.examples)) {
@@ -21,7 +21,9 @@ export async function removeDoomedRows(workspaceId: string, doomed: Doomed): Pro
         await itemLeaf(item.itemKind)?.examples?.remove(resources);
     }
 
-    await removeCollectionNodes(workspaceId, doomed.nodes);
+    const removed = await removeCollectionNodes(workspaceId, doomed.nodes);
+
+    return removed && doomed.nodes.length > 0;
 }
 
 function groupByItem(

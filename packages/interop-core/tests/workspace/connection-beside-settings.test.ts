@@ -26,6 +26,14 @@ describe('what goes beside the server of a connection', () => {
         });
     });
 
+    it('keeps of an entry switched off the name too', () => {
+        const disabledAuth = { token: 'literal' };
+
+        expect(settingsBesideOf({ ...CONNECTION, socketio: { disabledAuth } }).socketio).toEqual({
+            disabledAuth: { token: '' },
+        });
+    });
+
     it('never says that a certificate goes unchecked', () => {
         expect(
             settingsBesideOf({ ...CONNECTION, websocket: { verifyCertificate: false } }),

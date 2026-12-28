@@ -39,6 +39,21 @@ describe('effectiveUrlOf', () => {
         expect(url).toBe('wss://gateway.example/socket?live=1&room=1&team=a');
     });
 
+    it('shows a name with no equals sign, and a value with no name, as they leave', () => {
+        const url = effectiveUrlOf(
+            connectionOf({
+                params: [
+                    { bare: true, key: 'wsdl', value: '', enabled: true },
+                    { key: '', value: 'c', enabled: true },
+                ],
+                url: 'wss://gateway.example/socket',
+            }),
+            NO_SCOPE,
+        );
+
+        expect(url).toBe('wss://gateway.example/socket?wsdl&=c');
+    });
+
     it('shows a param as it leaves: the escape and the plus as written', () => {
         const url = effectiveUrlOf(
             connectionOf({ params: [{ key: 'q', value: 'a%20b+c d', enabled: true }] }),

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { createLatestWorkspaceRead } from '../../src/repo/latest-workspace-read.js';
+import {
+    createLandedRead,
+    createLatestWorkspaceRead,
+} from '../../src/repo/latest-workspace-read.js';
 import { shellStore } from '../../src/shell-store.js';
 import { otherWorkspaceIsOpen } from '../../src/workspace/other-workspace-is-open.js';
 
@@ -42,5 +45,59 @@ describe('createLatestWorkspaceRead', () => {
 
     it('takes a window with no workspace open for none that stands in the way', () => {
         expect(otherWorkspaceIsOpen('events')).toBe(false);
+    });
+});
+
+describe('createLandedRead', () => {
+    function held() {
+        const answers: ((rows: string) => void)[] = [];
+
+        return {
+            read: () => {
+                const { promise, resolve } = Promise.withResolvers<string>();
+
+                answers.push(resolve);
+
+                return promise;
+            },
+            answer: (at: number, rows: string) => answers[at]?.(rows),
+        };
+    }
+
+    it('keeps whoever asked first waiting until what overtook it is on screen', async () => {
+        const readLanded = createLandedRead();
+        const landed: string[] = [];
+        const main = held();
+        const seen: string[][] = [];
+        const first = readLanded('opened', main.read, (rows) => landed.push(rows)).then(() => {
+            seen.push([...landed]);
+        });
+        const second = readLanded('opened', main.read, (rows) => landed.push(rows));
+
+        main.answer(0, 'old');
+        await Promise.resolve();
+        expect(seen).toEqual([]);
+
+        main.answer(1, 'new');
+        await Promise.all([first, second]);
+
+        expect(landed).toEqual(['new']);
+        expect(seen).toEqual([['new']]);
+    });
+
+    it('lands nothing of a workspace the window has left', async () => {
+        const readLanded = createLandedRead();
+        const landed: string[] = [];
+
+        shellStore.setState({ activeWorkspaceId: 'other' });
+
+        await expect(
+            readLanded(
+                'opened',
+                () => Promise.resolve('rows'),
+                (rows) => landed.push(rows),
+            ),
+        ).resolves.toBe('rows');
+        expect(landed).toEqual([]);
     });
 });

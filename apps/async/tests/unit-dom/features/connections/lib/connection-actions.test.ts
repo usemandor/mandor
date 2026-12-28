@@ -98,6 +98,19 @@ describe('the actions of one connection', () => {
         );
     });
 
+    it('sends a binary draft in the encoding the composer holds', () => {
+        const { onSend } = actionsOf({
+            composerEvent: { ...COMPOSER_EVENT, binaryEncoding: 'hex', payloadType: 'binary' },
+            payloadType: 'binary',
+        });
+
+        onSend('68 69');
+
+        expect(sendComposerMessage).toHaveBeenLastCalledWith(
+            expect.objectContaining({ binaryEncoding: 'hex', payloadType: 'binary' }),
+        );
+    });
+
     it('sends fire and forget when the composer holds free text', () => {
         const { onSend } = actionsOf();
 

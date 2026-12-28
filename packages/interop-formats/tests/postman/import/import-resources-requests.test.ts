@@ -19,27 +19,28 @@ describe('request-resource: what each request of the collection becomes', () => 
 
         expect(create.fields['body']).toEqual({
             type: 'json',
-            content: '{"id":"{{$uuid}}","email":"{{$randomEmail}}"}',
+            content: '{"id":"{{$uuid}}","email":"{{$randomColor}}"}',
         });
         expect(create.degradations).toEqual([
-            degradation('dynamicVariableUnsupported', { name: '$randomEmail' }),
+            degradation('dynamicVariableUnsupported', { name: '$randomColor' }),
         ]);
     });
 
-    it('names the files of a form and leaves out the row with no file', () => {
+    it('keeps the file fields of a form with no file, advising only the ones that named one', () => {
         const upload = item('upload');
         const body = upload.fields['body'] as { fields: { key: string; value: string }[] };
 
         expect(body.fields.map((each) => each.key)).toContain('avatar');
-        expect(body.fields.find((each) => each.key === 'avatar')?.value).toBe('avatar.png');
-        expect(body.fields.map((each) => each.key)).not.toContain('empty');
+        expect(body.fields.find((each) => each.key === 'avatar')?.value).toBe('');
+        expect(body.fields.map((each) => each.key)).toContain('empty');
+        expect(upload.degradations.map(({ values }) => values['key'])).not.toContain('empty');
         expect(upload.degradations.some(({ values }) => values['name'] === 'avatar.png')).toBe(
             true,
         );
     });
 
-    it('keeps the file of a binary body by name and the query of a graphql one', () => {
-        expect(item('raw-file').fields['body']).toEqual({ type: 'binary', file: 'data.bin' });
+    it('keeps a binary body with no file and the query of a graphql one', () => {
+        expect(item('raw-file').fields['body']).toEqual({ type: 'binary' });
         expect(item('query').fields['body']).toEqual({
             type: 'graphql',
             query: '{ me { id } }',

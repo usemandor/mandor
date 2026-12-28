@@ -18,6 +18,7 @@ import {
 } from '@mandor/validate';
 import type { ComponentType, RefObject } from 'react';
 
+import { BinaryEncodingPalette } from '../../../../editor/BinaryEncodingPalette.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
 import { WaitForAck } from '../../../../editor/WaitForAck.js';
@@ -78,6 +79,13 @@ function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
                 }}
                 onValueChange={(payloadType) => {
                     onEdit({ payloadType });
+                }}
+                payloadType={message.payloadType}
+            />
+            <BinaryEncodingPalette
+                encoding={message.binaryEncoding}
+                onValueChange={(binaryEncoding) => {
+                    onEdit({ binaryEncoding });
                 }}
                 payloadType={message.payloadType}
             />
