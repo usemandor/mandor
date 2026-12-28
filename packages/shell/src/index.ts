@@ -46,6 +46,14 @@ export { usePaneDirection } from './hooks/usePaneDirection.js';
 export { usePaneLayout } from './hooks/usePaneLayout.js';
 export { useWindowReady } from './hooks/useWindowReady.js';
 export { useFollowedResource } from './hooks/useFollowedResource.js';
+export { useEditorArrival } from './hooks/useEditorArrival.js';
+export {
+    askArrival,
+    takeArrival,
+    useArrival,
+    type Arrival,
+    type ArrivalPart,
+} from './arrival/arrival.js';
 export { useResourceSection } from './hooks/useResourceSection.js';
 export { useShellStore } from './hooks/useShellStore.js';
 export { useSplit } from './hooks/useSplit.js';
