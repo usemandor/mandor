@@ -29,6 +29,34 @@ function heldSchemas(workspaceId: string): Record<string, string> | null {
     return schemasOf === workspaceId ? schemas : null;
 }
 
+/** How many schemas stay resolved: a connection that receives has few channels with one. */
+const KEPT = 32;
+
+/** The schemas resolved against each set of models held, gone when the set is. */
+const resolved = new WeakMap<Readonly<Record<string, string>>, Map<string, ResolvedSchema>>();
+
+/** A schema with the models inside, resolved once however many frames are set against it. */
+function resolvedBy(held: Readonly<Record<string, string>>, text: string): ResolvedSchema {
+    const known = resolved.get(held) ?? new Map<string, ResolvedSchema>();
+    const found = known.get(text);
+
+    if (found !== undefined) {
+        return found;
+    }
+
+    const made = resolvedSchema(text, new Map(Object.entries(held)));
+    const oldest = known.keys().next();
+
+    if (known.size === KEPT && !oldest.done) {
+        known.delete(oldest.value);
+    }
+
+    known.set(text, made);
+    resolved.set(held, known);
+
+    return made;
+}
+
 /**
  * `useCalledSchema` for what judges outside a component: the schema with the models it calls by
  * name inside, read once if nothing holds them yet, and the ones it could not be judged by.
@@ -52,5 +80,5 @@ export async function calledSchema(
         return undefined;
     }
 
-    return resolvedSchema(text, new Map(Object.entries(held)));
+    return resolvedBy(held, text);
 }
