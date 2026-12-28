@@ -43,14 +43,14 @@ function UseWhere({ line }: UseRowProps) {
 
     if (places.length < 2) {
         return (
-            <span className="ms-auto min-w-0 truncate text-xs text-text-secondary">
+            <span className="ms-auto max-w-2/3 min-w-0 truncate text-xs text-text-secondary">
                 {places[0]?.said}
             </span>
         );
     }
 
     return (
-        <span className="ms-auto flex min-w-0 items-center gap-gap-control overflow-hidden">
+        <span className="ms-auto flex max-w-2/3 min-w-0 items-center gap-gap-control overflow-hidden">
             {places.map((place) => (
                 <UsePlaceButton key={place.said} line={line} place={place} />
             ))}

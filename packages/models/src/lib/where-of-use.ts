@@ -5,7 +5,7 @@ import { spotOfPointer, type UseSpot } from './spot-of-pointer.js';
 type ScriptWord = `whereScript-${(typeof SCRIPT_EVENTS)[number]}`;
 
 /** What the list says of a place where a model is called. */
-export type UseWord =
+type UseWord =
     | 'whereBody'
     | 'whereField'
     | 'whereHeader'
