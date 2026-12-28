@@ -9,6 +9,7 @@ import { KeyValueContentTypeCell } from './KeyValueContentTypeCell.js';
 import { KeyValuePartKind } from './KeyValuePartKind.js';
 import { KeyValueDescriptionCell } from './KeyValueDescriptionCell.js';
 import { KeyValueKeyInput } from './KeyValueKeyInput.js';
+import { KeyValueSchemaCell } from './KeyValueSchemaCell.js';
 import { walkGrid } from './key-value-walk.js';
 
 /**
@@ -92,6 +93,12 @@ export function KeyValueGhostRow(): ReactNode {
                 asks={table.multipart}
                 onChange={(value) => {
                     spawn('description', value);
+                }}
+                value=""
+            />
+            <KeyValueSchemaCell
+                onChange={(value) => {
+                    spawn('schema', value);
                 }}
                 value=""
             />

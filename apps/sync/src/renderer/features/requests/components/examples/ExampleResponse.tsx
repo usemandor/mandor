@@ -155,19 +155,22 @@ export function ExampleResponse({
                     </TabsPanel>
                     <TabsPanel value="cookies">
                         <ExampleExpectedTable
-                            onWrite={(pairs) => {
-                                onChange(withExpectedCookies(example, pairs));
+                            onWrite={(rows) => {
+                                onChange(withExpectedCookies(example, rows));
                             }}
-                            pairs={expectedCookiesOf(example)}
+                            rows={expectedCookiesOf(example)}
+                            scope={modelKey}
                             title={labels('cookies')}
                         />
                     </TabsPanel>
                     <TabsPanel value="headers">
                         <ExampleExpectedTable
-                            onWrite={(pairs) => {
-                                onChange(withExpectedHeaders(example, pairs));
+                            noted
+                            onWrite={(rows) => {
+                                onChange(withExpectedHeaders(example, rows));
                             }}
-                            pairs={expectedHeadersOf(example)}
+                            rows={expectedHeadersOf(example)}
+                            scope={modelKey}
                             title={labels('headers')}
                         />
                     </TabsPanel>

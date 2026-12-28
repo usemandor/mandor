@@ -13,6 +13,7 @@ import { KeyValueDragHandle } from './KeyValueDragHandle.js';
 import { KeyValueLineKey } from './KeyValueLineKey.js';
 import { KeyValueOverride } from './KeyValueOverride.js';
 import { KeyValuePartKind } from './KeyValuePartKind.js';
+import { KeyValueSchemaCell } from './KeyValueSchemaCell.js';
 import { KeyValueValueCell } from './KeyValueValueCell.js';
 import { TypePopover } from './TypePopover.js';
 
@@ -70,6 +71,12 @@ export function KeyValueRow({ index, line, measure }: KeyValueRowProps): ReactNo
                     table.editLine(line.id, { description });
                 }}
                 value={line.description ?? ''}
+            />
+            <KeyValueSchemaCell
+                onChange={(schema) => {
+                    table.editLine(line.id, { schema });
+                }}
+                value={line.schema ?? ''}
             />
             <LineActions line={line} />
         </tr>

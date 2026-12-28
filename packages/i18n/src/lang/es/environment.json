@@ -29,6 +29,7 @@
     "keyValueColumnContentType": "Content-Type",
     "keyValueColumnDescription": "Descripción",
     "keyValueColumnKey": "Clave",
+    "keyValueColumnSchema": "Schema",
     "keyValueColumnValue": "Valor",
     "keyValueContentTypeAuto": "Auto",
     "keyValueDefault": "Valor por defecto",
