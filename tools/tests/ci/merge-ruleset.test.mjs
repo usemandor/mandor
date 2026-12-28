@@ -66,7 +66,7 @@ describe('the ruleset of main (.github/rulesets/main.json)', () => {
     });
 
     /** Every parameter GitHub requires of the rule is named, and none it does not know. */
-    it('queues entries squashed, five at a time, each one green, with a check timeout of an hour', () => {
+    it('queues entries squashed, five at a time, each one green, with a check timeout of an hour and a half', () => {
         const { parameters } = rule('merge_queue');
 
         expect(parameters).toEqual({
@@ -76,7 +76,7 @@ describe('the ruleset of main (.github/rulesets/main.json)', () => {
             min_entries_to_merge: 1,
             max_entries_to_merge: 5,
             min_entries_to_merge_wait_minutes: 1,
-            check_response_timeout_minutes: 60,
+            check_response_timeout_minutes: 90,
         });
     });
 
