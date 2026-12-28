@@ -7,11 +7,13 @@ import {
 import {
     compileSchema,
     loadSchemaChecker,
+    type NamedSchemas,
     type SchemaIssue,
     validateValue,
 } from '@mandor/validate';
 import { z } from 'zod';
 
+import { judgedSchema } from '../named-model/judged-schema.js';
 import { differencesOf, uncheckedOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
 import { missingHeaders, typeDifference } from './header-contract.js';
 import { type Judged, judgedAnswer, judgedText } from './judged-body.js';
@@ -89,6 +91,15 @@ type Verdict = Omit<ResponseContract, 'example'>;
 
 const PARTLY_CHECKED = 'What was checked matches; the patterns listed were not.';
 
+type Schema = ReturnType<typeof judgedSchema>;
+
+/** The sentences there are to say, as one note. */
+function noteOf(...sentences: (string | undefined)[]): { note?: string } {
+    const note = sentences.filter(Boolean).join(' ');
+
+    return note === '' ? {} : { note };
+}
+
 /**
  * The verdict of the issues a body gave, with what was left out of the check: a body that broke
  * nothing that was looked at does not match while something was not.
@@ -96,32 +107,30 @@ const PARTLY_CHECKED = 'What was checked matches; the patterns listed were not.'
 function verdictOfIssues(
     issues: SchemaIssue[],
     { value, note }: { value: unknown; note?: string },
-    text: string,
+    { text, missing }: Schema,
 ): Verdict {
     const left = uncheckedOf(text);
-    const told = { ...(note === undefined ? {} : { note }), ...left };
+    const told = { ...noteOf(note, missing), ...left };
 
     if (issues.length > 0) {
         return { result: 'differs', ...told, ...differencesOf(issues, value) };
     }
 
-    if (left.uncheckedPatterns === undefined) {
-        return { result: 'matches', ...told };
+    if (left.uncheckedPatterns !== undefined) {
+        return { result: 'unchecked', ...told, ...noteOf(note, missing, PARTLY_CHECKED) };
     }
 
-    const partly = note === undefined ? PARTLY_CHECKED : `${note} ${PARTLY_CHECKED}`;
-
-    return { result: 'unchecked', ...told, note: partly };
+    return { result: missing === undefined ? 'matches' : 'unchecked', ...told };
 }
 
 /** The verdict of a schema that can be read on a body that can be judged. */
 async function verdictOf(
-    text: string,
+    schema: Schema,
     body: Exclude<Judged, { unchecked: string }>,
 ): Promise<Verdict> {
     await loadSchemaChecker();
 
-    const compiled = compileSchema(text);
+    const compiled = compileSchema(schema.text);
 
     if (!compiled.ok) {
         // Loaded above, a schema that does not compile never waits: it says why.
@@ -140,18 +149,23 @@ async function verdictOf(
         return { result: 'unchecked', note: 'The schema could not be applied to the answer.' };
     }
 
-    const extra = undocumentedOf(compiled.schema, body.value);
+    // The fields of a model that is not there would all read as undocumented.
+    const extra = schema.missing === undefined ? undocumentedOf(compiled.schema, body.value) : {};
 
-    return { ...verdictOfIssues(issues, body, text), ...extra };
+    return { ...verdictOfIssues(issues, body, schema), ...extra };
 }
 
 /** A text —a frame on its way out— against the schema written for it. */
-export async function textContract(schema: string, text: string): Promise<Verdict> {
+export async function textContract(
+    schema: string,
+    text: string,
+    models?: NamedSchemas,
+): Promise<Verdict> {
     const body = judgedText(text);
 
     return 'unchecked' in body
         ? { result: 'unchecked', note: body.unchecked }
-        : verdictOf(schema, body);
+        : verdictOf(judgedSchema(schema, models), body);
 }
 
 /** Whether the request asks with HEAD, whose answer carries no body to have a shape. */
@@ -159,12 +173,20 @@ export function asksWithHead(item: SendableItem): boolean {
     return 'method' in item && item.method.toUpperCase() === 'HEAD';
 }
 
+/** What a verdict reads besides the request and its answer. */
+type Beside = {
+    /** Where a body that went to disk is read back from. */
+    root?: string | undefined;
+    /** The models the schemas of the request call by name. */
+    models?: NamedSchemas | undefined;
+};
+
 /** What the body of an answer says of the schema its example wrote. */
 async function bodyVerdict(
     item: SendableItem,
     example: RequestExample,
     response: HttpResponse,
-    root: string | undefined,
+    { root, models }: Beside,
 ): Promise<Verdict> {
     const schema = example.schema ?? '';
 
@@ -180,7 +202,7 @@ async function bodyVerdict(
 
     return 'unchecked' in body
         ? { result: 'unchecked', note: body.unchecked }
-        : verdictOf(schema, body);
+        : verdictOf(judgedSchema(schema, models), body);
 }
 
 /** What the lines of an answer add to the verdict of its body. */
@@ -205,9 +227,9 @@ export async function responseContract(
     item: SendableItem,
     response: HttpResponse,
     sent?: SentRequest,
-    root?: string,
+    read: Beside = {},
 ): Promise<ResponseContract> {
-    const sentBody = await sentBodyContract(item, sent);
+    const sentBody = await sentBodyContract(item, sent, read.models);
     const beside = sentBody === undefined ? {} : { sentBody };
     const example = exampleFor(item, response.status);
 
@@ -215,7 +237,7 @@ export async function responseContract(
         return { result: 'undocumented', ...beside };
     }
 
-    const verdict = await bodyVerdict(item, example, response, root);
+    const verdict = await bodyVerdict(item, example, response, read);
 
     return { ...withHeaders(verdict, example, response), example: example.name, ...beside };
 }

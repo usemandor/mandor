@@ -1,6 +1,7 @@
+import { createModel } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { type RunFixture, startRunFixture } from './support/run-fixture.js';
+import { type RunFixture, startRunFixture, WORKSPACE } from './support/run-fixture.js';
 
 let fixture: RunFixture;
 
@@ -112,5 +113,47 @@ describe('a run that checks what each request documents', () => {
 
         expect(value?.steps[0]).not.toHaveProperty('contract');
         expect(value?.totals).toMatchObject({ differs: 0 });
+    });
+});
+
+describe('a run over a request whose documentation calls a model', () => {
+    it('judges the answer and the body that left by the model of the workspace', async () => {
+        await createModel(fixture.server.root, WORKSPACE, {
+            name: 'Echo',
+            schema: '{"type":"object","required":["total"]}',
+        });
+        await fixture.request('orders/kept', {
+            url: '{{baseUrl}}/echo',
+            method: 'POST',
+            body: { type: 'json', content: '{}' },
+            bodySchema: '{"$ref":"Echo"}',
+            examples: [
+                {
+                    name: 'OK',
+                    status: '200',
+                    contentType: 'application/json',
+                    body: '',
+                    schema: '{"$ref":"Echo"}',
+                },
+            ],
+        });
+
+        const run = await fixture.run({ path: 'orders/kept', contract: true });
+        const missing = [{ field: '/total', got: 'missing' }];
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [
+                    {
+                        contract: {
+                            result: 'differs',
+                            differences: missing,
+                            sentBody: { differences: missing },
+                        },
+                    },
+                ],
+            },
+        });
     });
 });

@@ -10,6 +10,7 @@ import {
 } from '@mandor/schema';
 
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
+import { modelsOfRun } from '../named-model/run-models.js';
 import { SEND_END_CODES } from '../request/request-scripts.js';
 import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
@@ -169,7 +170,9 @@ async function contractOf(run: RequestRun, { answer, item, request }: Sent): Pro
         return { told: {}, failure: null };
     }
 
-    const contract = await responseContract(item, answer.value, request, run.deps.bodiesRoot);
+    const models = await modelsOfRun(run, item);
+    const read = { root: run.deps.bodiesRoot, models };
+    const contract = await responseContract(item, answer.value, request, read);
     const failure = contractFailureOf({ item, status: answer.value.status, contract });
 
     return { told: { contract }, failure };

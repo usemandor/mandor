@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { type OpenedSocket, resolveWsSend, textContract } from '@mandor/runner';
+import { calledModels, type OpenedSocket, resolveWsSend, textContract } from '@mandor/runner';
 import { resolveWsOperation } from '@mandor/runner/ws-operation';
 import {
     type GraphqlBlock,
@@ -70,9 +70,13 @@ async function sendFrame(
     const { withheld, data } = request;
 
     // Only a JSON payload has a schema, and it travels as text.
-    return schema === undefined || typeof data !== 'string'
-        ? { withheld }
-        : { withheld, contract: await textContract(schema, data) };
+    if (schema === undefined || typeof data !== 'string') {
+        return { withheld };
+    }
+
+    const models = await calledModels(place.root, open.workspaceId, [schema]);
+
+    return { withheld, contract: await textContract(schema, data, models) };
 }
 
 async function sendOperation(

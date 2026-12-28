@@ -116,6 +116,7 @@ export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js'
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
 export { textContract } from './request/response-contract.js';
+export { calledModels } from './named-model/called-models.js';
 export { REGEX_FLAGS } from './request/regex-flags.js';
 export { writtenNames } from './request/written-names.js';
 export { type WrittenWarnings, writtenWarnings } from './request/written-warnings.js';

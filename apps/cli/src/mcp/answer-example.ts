@@ -1,4 +1,4 @@
-import { textContract } from '@mandor/runner';
+import { calledModels, textContract } from '@mandor/runner';
 import {
     bodyTextOf,
     exampleKey,
@@ -112,8 +112,21 @@ function sentOf({ response, text, query, wanted }: Answer, held: RequestExample 
     };
 }
 
+/** The answer kept against its schema, the models it calls read from where the request is. */
+async function contractOf(place: NodePlace, schema: string, text: string) {
+    const { repo, workspace } = place.found;
+
+    return textContract(schema, text, await calledModels(repo.root, workspace.id, [schema]));
+}
+
 /** The request as it was read before it was sent. */
-type Read = { id: string; expectedHash: string; query: readonly RequestLine[]; wanted: Wanted };
+type Read = {
+    id: string;
+    expectedHash: string;
+    query: readonly RequestLine[];
+    wanted: Wanted;
+    place: NodePlace;
+};
 
 /**
  * Writes the example, and answers whether the body kept meets its schema: hiding a secret in it
@@ -150,7 +163,7 @@ async function written(
         // Part of a body is not judged against the schema of the whole.
         ...(schema === undefined || got.incomplete
             ? {}
-            : { contract: await textContract(schema, body.text) }),
+            : { contract: await contractOf(asked.place, schema, body.text) }),
     };
 }
 
@@ -184,6 +197,7 @@ export async function answerKeeper(context: McpContext, { id, place, wanted }: S
     const { value, hash } = await readHashed(file, parseCollectionItem);
     const read = {
         id,
+        place,
         expectedHash: hash,
         query: parseSendableItem(value).query,
         wanted: withSchemasLaidOut(wanted),

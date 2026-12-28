@@ -1,4 +1,4 @@
-import { textContract } from '@mandor/runner';
+import { calledModels, textContract } from '@mandor/runner';
 import {
     type CollectionItem,
     INBOUND_ADDRESS,
@@ -75,7 +75,9 @@ export async function receivedContracts(
         read.set(asked.kind, saved);
 
         if (owner !== undefined && owner.schema.trim() !== '') {
-            const verdict = await textContract(owner.schema, frame.data);
+            const { root } = target.found.repo;
+            const models = await calledModels(root, target.found.workspace.id, [owner.schema]);
+            const verdict = await textContract(owner.schema, frame.data, models);
 
             contracts.set(frame.at, { message: owner.name, ...verdict });
         }

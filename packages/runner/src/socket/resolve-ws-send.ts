@@ -1,9 +1,16 @@
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import type { WsSendRequest } from '@mandor/ipc';
 import { binaryBytesOf, type BinaryEncoding, itemParentOf } from '@mandor/schema';
-import { compileSchema, loadSchemaChecker, validateValue } from '@mandor/validate';
+import {
+    compileSchema,
+    loadSchemaChecker,
+    type NamedSchemas,
+    validateValue,
+} from '@mandor/validate';
 import { resolveText, type VariableScope } from '@mandor/vars';
 
+import { calledModels } from '../named-model/called-models.js';
+import { judgedSchema } from '../named-model/judged-schema.js';
 import { PayloadUnreadableError } from './payload-unreadable-error.js';
 import type { SecretsOff } from './resolve-ws-open.js';
 import type { SocketSendRequest } from './socket-requests.js';
@@ -50,6 +57,8 @@ export async function resolveWsSend(
     // The mark of the frame is the checker's answer, so the frame waits for it the first time.
     await loadSchemaChecker();
 
+    const models = await calledModels(place.root, input.workspaceId, [input.schema]);
+
     return {
         connectionId: input.connectionId,
         data,
@@ -57,7 +66,7 @@ export async function resolveWsSend(
         event: input.event,
         expectAck: input.expectAck,
         ...(input.asJson === true ? { json: true } : {}),
-        ...(written ? schemaMarkOf(input.schema, message) : {}),
+        ...(written ? schemaMarkOf(input.schema, message, models) : {}),
         ...withheldIn(withheld),
     };
 }
@@ -113,7 +122,7 @@ type SchemaMark = { schemaUnmet?: true; schemaUnchecked?: true };
  * mark nothing: the renderer already said its part while the payload was typed. A frame the
  * checker could not judge says so, instead of passing for one that meets its schema.
  */
-function schemaMarkOf(schema: string | undefined, text: string): SchemaMark {
+function schemaMarkOf(schema: string | undefined, text: string, models: NamedSchemas): SchemaMark {
     if (schema === undefined || schema.trim() === '') {
         return {};
     }
@@ -126,7 +135,8 @@ function schemaMarkOf(schema: string | undefined, text: string): SchemaMark {
         return {};
     }
 
-    const compiled = compileSchema(schema);
+    const judged = judgedSchema(schema, models);
+    const compiled = compileSchema(judged.text);
 
     if (!compiled.ok) {
         return {};
@@ -134,9 +144,9 @@ function schemaMarkOf(schema: string | undefined, text: string): SchemaMark {
 
     const issues = validateValue(compiled.schema, value);
 
-    if (issues === null) {
-        return { schemaUnchecked: true };
+    if (issues !== null && issues.length > 0) {
+        return { schemaUnmet: true };
     }
 
-    return issues.length > 0 ? { schemaUnmet: true } : {};
+    return issues === null || judged.missing !== undefined ? { schemaUnchecked: true } : {};
 }

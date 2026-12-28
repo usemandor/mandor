@@ -1,19 +1,28 @@
 import { effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
-import { compileSchema, loadSchemaChecker, type UncheckedPattern } from '@mandor/validate';
+import {
+    compileSchema,
+    loadSchemaChecker,
+    type NamedSchemas,
+    resolvedSchema,
+    type UncheckedPattern,
+} from '@mandor/validate';
 
+import { calledModels } from '../named-model/called-models.js';
+import { judgedSchema } from '../named-model/judged-schema.js';
 import { type ContractDifferences, uncheckedOf } from './contract-differences.js';
 import { textContract } from './response-contract.js';
 import { type QueryError, type WrittenPlace, writtenQueryErrors } from './written-query.js';
 
 /**
- * What a write says of what it wrote: the schemas that are none, the patterns no value will be
- * checked against, the examples that do not meet their schema and the query its saved schema
+ * What a write says of what it wrote: the schemas that are none, the models they call that are
+ * not there, the patterns no value will be checked against, the examples that do not meet their schema and the query its saved schema
  * refuses. Nothing is refused: what was
  * sent is saved as it came.
  */
 export type WrittenWarnings = {
     schemaErrors?: { at: string; error: string }[];
     uncheckedPatterns?: ({ at: string } & UncheckedPattern)[];
+    missingModels?: { at: string; name: string }[];
     exampleMismatches?: ({ example: string } & ContractDifferences)[];
     queryErrors?: QueryError[];
 };
@@ -66,27 +75,41 @@ function writtenSchemas(item: WrittenBody): { at: string; text: string }[] {
     return written.flatMap(([at, text]) => (judgeable(text) ? [{ at, text }] : []));
 }
 
-function schemaErrorsOf(item: WrittenBody): { at: string; error: string }[] {
-    return writtenSchemas(item).flatMap(({ at, text }) => {
-        const error = schemaError(text);
+type Written = { at: string; text: string };
+
+function schemaErrorsOf(written: readonly Written[], models: NamedSchemas) {
+    return written.flatMap(({ at, text }) => {
+        const error = schemaError(judgedSchema(text, models).text);
 
         return error === undefined ? [] : [{ at, error }];
     });
 }
 
-function uncheckedPatternsOf(item: WrittenBody) {
-    return writtenSchemas(item).flatMap(({ at, text }) =>
-        (uncheckedOf(text).uncheckedPatterns ?? []).map((each) => ({ at, ...each })),
+function uncheckedPatternsOf(written: readonly Written[], models: NamedSchemas) {
+    return written.flatMap(({ at, text }) => {
+        const found = uncheckedOf(judgedSchema(text, models).text).uncheckedPatterns ?? [];
+
+        return found.map((each) => ({ at, ...each }));
+    });
+}
+
+function missingModelsOf(written: readonly Written[], models: NamedSchemas) {
+    return written.flatMap(({ at, text }) =>
+        resolvedSchema(text, models).unresolved.map((name) => ({ at, name })),
     );
 }
 
 /** The differences of an example that has a body its schema can judge. */
-async function mismatchOf({ name, schema, body }: Example) {
-    if (!judgeable(schema) || !judgeable(body) || schemaError(schema) !== undefined) {
+async function mismatchOf({ name, schema, body }: Example, models: NamedSchemas) {
+    if (!judgeable(schema) || !judgeable(body)) {
         return [];
     }
 
-    const { result, differences, more } = await textContract(schema, body);
+    if (schemaError(judgedSchema(schema, models).text) !== undefined) {
+        return [];
+    }
+
+    const { result, differences, more } = await textContract(schema, body, models);
 
     if (result !== 'differs' || differences === undefined) {
         return [];
@@ -95,22 +118,29 @@ async function mismatchOf({ name, schema, body }: Example) {
     return [{ example: String(name), differences, ...(more === undefined ? {} : { more }) }];
 }
 
+/** Without the lists that are empty: a write with nothing to say says nothing. */
+function told(warnings: Required<WrittenWarnings>): WrittenWarnings {
+    return Object.fromEntries(Object.entries(warnings).filter(([, found]) => found.length > 0));
+}
+
 export async function writtenWarnings(
     item: WrittenBody,
     place: WrittenPlace,
 ): Promise<WrittenWarnings> {
     await loadSchemaChecker();
 
-    const read = readAs(item);
-    const schemaErrors = schemaErrorsOf(read);
-    const unchecked = uncheckedPatternsOf(read);
-    const mismatches = (await Promise.all(examplesOf(item.body).map(mismatchOf))).flat();
-    const queryErrors = await writtenQueryErrors(item.body, place);
+    const written = writtenSchemas(readAs(item));
+    const texts = written.map(({ text }) => text);
+    const models = await calledModels(place.root, place.workspaceId, texts);
+    const mismatches = await Promise.all(
+        examplesOf(item.body).map((example) => mismatchOf(example, models)),
+    );
 
-    return {
-        ...(schemaErrors.length === 0 ? {} : { schemaErrors }),
-        ...(unchecked.length === 0 ? {} : { uncheckedPatterns: unchecked }),
-        ...(mismatches.length === 0 ? {} : { exampleMismatches: mismatches }),
-        ...(queryErrors.length === 0 ? {} : { queryErrors }),
-    };
+    return told({
+        schemaErrors: schemaErrorsOf(written, models),
+        uncheckedPatterns: uncheckedPatternsOf(written, models),
+        missingModels: missingModelsOf(written, models),
+        exampleMismatches: mismatches.flat(),
+        queryErrors: await writtenQueryErrors(item.body, place),
+    });
 }
