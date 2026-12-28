@@ -1,5 +1,6 @@
 import { simpleGit } from 'simple-git';
 
+import { answerAtEnd } from './answer-at-end.js';
 import { gitErrorCodeOf } from './git-error-code.js';
 import { isForcingPush } from './forcing-push.js';
 import { GitError } from './git-error.js';
@@ -90,7 +91,7 @@ export async function runText(args: string[], root: string): Promise<string> {
         allowEnvironment: [...AMBIENT],
         baseDir: root,
         config: CONFIG,
-    });
+    }).outputHandler(answerAtEnd);
 
     try {
         return await whileLocked(
@@ -181,7 +182,9 @@ export async function runNetwork(
         // The header is built here from the access, and the config paths are the session's own:
         // neither is input from outside, which is what these two guards exist to stop.
         unsafe: { allowUnsafeConfigEnvCount: true, allowUnsafeConfigPaths: true },
-    }).env({ ...sessionEnv(), ...networkEnv(access), ...ssh });
+    })
+        .env({ ...sessionEnv(), ...networkEnv(access), ...ssh })
+        .outputHandler(answerAtEnd);
 
     try {
         return (await git.raw(args)).trimEnd();
