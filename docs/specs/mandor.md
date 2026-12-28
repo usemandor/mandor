@@ -321,13 +321,13 @@ workspaces/<id>/
   código propio no baja, ni uno que el request liste en `notInheritedResponses` (ausente, ninguno).
   Para juzgar manda el más exacto, así que un `4XX` propio no tapa un `401` heredado. La regla es
   una función de `schema` (`requestResponses`) y la usan veredicto, `--strict`, CLI y MCP; el
-  veredicto dice de qué nivel salió el ejemplo (`from`). Valen como escritas en cada request: con
-  `--strict`, un estado sin ejemplo falla también en un request que solo hereda respuestas con
-  schema. `validate` revisa sus schemas donde están escritos, una vez; los usos y el renombrado de
-  un modelo las cuentan, y copiar, mover o duplicar la carpeta las lleva. Una cabecera de respuesta
-  guarda nombre, valor y, si se escriben, descripción y schema; la forma `[nombre, valor]` se sigue
-  leyendo. Todavía no tienen pantalla ni viajan a otros formatos, y el archivo de workspace de
-  Mandor admite la clave pero no la escribe ni la importa.
+  veredicto dice de qué nivel salió el ejemplo (`from`). No encienden solas el control de estados sin
+  documentar: con `--strict`, un request sin ejemplos propios no falla por su estado, y uno que los
+  tiene sí, aunque el único schema sea común. `validate` revisa sus schemas donde están escritos,
+  una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
+  las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
+  la forma `[nombre, valor]` se sigue leyendo. Todavía no tienen pantalla ni viajan a otros
+  formatos, y el archivo de workspace de Mandor admite la clave pero no la escribe ni la importa.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
@@ -883,7 +883,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   el ejemplo de su estado, propio o común (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
   cuentan, y solo `--strict` falla el request, con tests o sin ellos, cuando difiere
   (`contract`), cuando había schema y no se juzgó (`contract-unchecked`; un HEAD no), cuando su
-  estado no tiene ejemplo y otros sí tienen schema (`contract-undocumented`) o cuando un 2xx
+  estado no tiene ejemplo en un request con ejemplos propios y alguna de sus respuestas, propia o
+  común, tiene schema (`contract-undocumented`) o cuando un 2xx
   acepta un body que su `bodySchema` rechaza (`contract-sent-body`). No fallan `no-schema`, un
   request que no documenta nada, un 4xx a un body roto a propósito ni un header que falta. Un body
   que fue a disco se lee hasta 16 MiB para juzgarlo. Un 200 de GraphQL cuyo cuerpo se

@@ -156,10 +156,10 @@ Failures
     más, o con errores de GraphQL; una respuesta que
     <a href="{{docs}}cli/tests-contract.html#contract">difiere de su ejemplo</a>
     (<code>contract</code>); una que tenía schema y no se juzgó (<code>contract-unchecked</code>);
-    un status sin ejemplo cuando otros del request sí tienen schema
-    (<code>contract-undocumented</code>); y un 2xx a un body que <code>bodySchema</code> rechaza
-    (<code>contract-sent-body</code>). Un request que no documenta nada, un ejemplo sin schema y un
-    header que falta no hacen fallar nada.
+    un status sin ejemplo, en un request con ejemplos propios y con schema en alguna de sus
+    respuestas, propia o heredada (<code>contract-undocumented</code>); y un 2xx a un body que
+    <code>bodySchema</code> rechaza (<code>contract-sent-body</code>). Un request que no documenta
+    nada, un ejemplo sin schema y un header que falta no hacen fallar nada.
 </p>
 <figure class="example">
     <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --strict --var orderId=ord_9999 --var token=demo-token</code></pre>

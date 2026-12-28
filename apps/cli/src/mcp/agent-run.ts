@@ -38,7 +38,7 @@ export const RUN_INPUT = toolArguments({
         .boolean()
         .optional()
         .describe(
-            'Fails a request no test checked when it answers 400 or more, or with errors of GraphQL, and any request, with tests or not, whose answer differs from its example, in body or Content-Type (`contract`), could not be judged against its schema (`contract-unchecked`), has a status with no example while others have a schema (`contract-undocumented`), or is a 2xx to a body its bodySchema refuses (`contract-sent-body`). Absent, only a failed test or an error fails a request.',
+            'Fails a request no test checked when it answers 400 or more, or with errors of GraphQL, and any request, with tests or not, whose answer differs from its example, in body or Content-Type (`contract`), could not be judged against its schema (`contract-unchecked`), has a status with no example, on a request with examples of its own and a schema in some response of it (`contract-undocumented`), or is a 2xx to a body its bodySchema refuses (`contract-sent-body`). Absent, only a failed test or an error fails a request.',
         ),
 });
 

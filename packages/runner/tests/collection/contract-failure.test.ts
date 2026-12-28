@@ -63,18 +63,31 @@ describe('what a strict run holds against an answer', () => {
         expect(failureOf(undocumented, { asked: item([example({ schema: ' ' })]) })).toBeNull();
     });
 
-    it('counts the shapes written above the request as shapes it documents', () => {
-        const above = {
-            level: 'collection' as const,
-            place: { kind: 'folder' as const, path: 'payments' },
-            name: 'Payments',
-            settings: { responses: [example({ status: '401' })] },
-        };
+    const ABOVE = {
+        level: 'collection' as const,
+        place: { kind: 'folder' as const, path: 'payments' },
+        name: 'Payments',
+        settings: { responses: [example({ status: '401' })] },
+    };
+
+    /** A response written once on a collection does not turn on the check of its requests. */
+    it('asks nothing of the status of a request with no example of its own', () => {
         const failure = contractFailureOf({
             item: item([]),
             status: 200,
             contract: { result: 'undocumented' },
-            chain: [above],
+            chain: [ABOVE],
+        });
+
+        expect(failure).toBeNull();
+    });
+
+    it('counts a shape written above for a request with examples of its own', () => {
+        const failure = contractFailureOf({
+            item: item([example({ schema: '' })]),
+            status: 500,
+            contract: { result: 'undocumented' },
+            chain: [ABOVE],
         });
 
         expect(failure).toBe('contract-undocumented');

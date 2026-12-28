@@ -62,8 +62,9 @@ mandor run --id &lt;id&gt; [options]</code></pre>
                 Also fails a request no test checked when it answers 400 or more, with errors of
                 GraphQL or with a GraphQL answer too large to check, and any request whose answer
                 differs from its example, in body or <code>Content-Type</code>, had a schema and was
-                not judged, has a status with no example while others have a schema, or is a 2xx to
-                a body its <code>bodySchema</code> refuses. Not with <code>--no-scripts</code>.
+                not judged, has a status with no example on a request with examples of its own and a
+                schema, or is a 2xx to a body its <code>bodySchema</code> refuses. Not with
+                <code>--no-scripts</code>.
             </td>
         </tr>
         <tr>

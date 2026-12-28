@@ -153,7 +153,7 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `failure: "graphql-unread"`        | Strict, no test, GraphQL too large to read   | Read it yourself; add a test                   |
 | `failure: "contract"`              | Strict, the answer differs from its example  | Read `contract.differences`                    |
 | `failure: "contract-unchecked"`    | Strict, a schema was there, nothing judged   | Read `contract.note`; not a pass               |
-| `failure: "contract-undocumented"` | Strict, status with no example, others have  | Add the example of that status                 |
+| `failure: "contract-undocumented"` | Strict, no example of status, own ones exist | Add the example of that status                 |
 | `failure: "contract-sent-body"`    | Strict, 2xx to a body `bodySchema` refuses   | Fix the server, or the schema                  |
 | `contract.result` `matches`        | Body meets the schema of its status example  | Good                                           |
 | `contract.result` `differs`        | Field, expected, got: in `differences`       | Fix the server, or the example if it was wrong |

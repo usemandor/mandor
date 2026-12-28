@@ -25,9 +25,10 @@ description: What makes a mandor run pass or fail: tests, unverified requests an
     GraphQL errors, or with a GraphQL answer too large to check. And any request, tested or not,
     fails when its answer differs from <a href="#contract">its example</a> (<code>contract</code>),
     had a schema and was not judged (<code>contract-unchecked</code>; a <code>HEAD</code> is not
-    asked), has a status with no example while others have a schema
-    (<code>contract-undocumented</code>), or is a 2xx to a body its <code>bodySchema</code> refuses
-    (<code>contract-sent-body</code>). A 4xx to a body broken on purpose does not fail for that.
+    asked), has a status with no example on a request that has examples of its own and a schema in
+    some response, its own or inherited (<code>contract-undocumented</code>), or is a 2xx to a body
+    its <code>bodySchema</code> refuses (<code>contract-sent-body</code>). A 4xx to a body broken on
+    purpose does not fail for that.
 </p>
 
 <h2 id="no-scripts">Send without tests</h2>

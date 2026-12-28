@@ -34,6 +34,19 @@ function brokenBody({ sentBody }: ResponseContract): boolean {
     return (sentBody?.differences.length ?? 0) > 0;
 }
 
+/**
+ * A status the request had to document: one with examples of its own and a shape among its
+ * responses, its own or from above. Writing a response on a collection turns the check on for
+ * nothing, and moving one up to it turns it off for nothing.
+ */
+function missedStatus({ item, contract, chain }: CheckedAnswer): boolean {
+    return (
+        contract.result === 'undocumented' &&
+        item.examples.length > 0 &&
+        documentsAShape(item, chain)
+    );
+}
+
 /** A 4xx to a body that breaks its schema is the server saying no to it, as the test meant. */
 function refusedAsMeant({ status, contract }: CheckedAnswer): boolean {
     return status >= 400 && status < 500 && brokenBody(contract);
@@ -43,13 +56,7 @@ function refusedAsMeant({ status, contract }: CheckedAnswer): boolean {
 const RULES: readonly (readonly [ContractFailure, (answer: CheckedAnswer) => boolean])[] = [
     ['contract', ({ contract }) => contract.result === 'differs'],
     ['contract-sent-body', ({ status, contract }) => accepted(status) && brokenBody(contract)],
-    [
-        'contract-undocumented',
-        (answer) =>
-            answer.contract.result === 'undocumented' &&
-            documentsAShape(answer.item, answer.chain) &&
-            !refusedAsMeant(answer),
-    ],
+    ['contract-undocumented', (answer) => missedStatus(answer) && !refusedAsMeant(answer)],
     [
         'contract-unchecked',
         ({ item, contract }) => contract.result === 'unchecked' && !asksWithHead(item),
@@ -59,8 +66,8 @@ const RULES: readonly (readonly [ContractFailure, (answer: CheckedAnswer) => boo
 /**
  * How an answer falls short of what its request documents: it differs, the server accepted a body
  * the request's own schema refuses, its status is none of the documented ones, or it was never
- * judged. A request that documents no shape, itself or from above, falls short of nothing by its
- * status.
+ * judged. A request with no example of its own, or with no shape anywhere in its responses, falls
+ * short of nothing by its status.
  */
 export function contractFailureOf(answer: CheckedAnswer): ContractFailure | null {
     return RULES.find(([, holds]) => holds(answer))?.[0] ?? null;
