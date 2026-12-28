@@ -5,6 +5,7 @@ import {
     resourcesInScope,
     sourceKey,
     withFreeRoutes,
+    withModelsApart,
     withNamesApart,
     type FolderSetting,
     type ImportHalf,
@@ -18,6 +19,7 @@ import {
 import { newId } from '@mandor/schema';
 
 import { titleOfDoc } from '../doc/doc-parts.js';
+import { readModelSchemas } from '../named-model/read-model.js';
 import { readGlobals } from '../globals/read-globals.js';
 import { withGlobalClashes } from './global-clashes.js';
 import { holdSecrets, type HeldSecrets } from './held-secrets.js';
@@ -54,6 +56,24 @@ function asItIs(resources: readonly ImportResource[]): readonly ImportResource[]
 /** Who a document speaks for: what any of them wrote before and it carries no more is a removal. */
 function sourcesOf(resources: readonly ImportResource[]): ReadonlySet<string> {
     return new Set(resources.map(({ origin }) => sourceKey(origin)));
+}
+
+/**
+ * The document with its models told apart from those of the workspace, before anything cuts it:
+ * the two halves of an import must call each model by one name.
+ */
+async function withModelsTold(
+    root: string,
+    { resources }: InteropRead,
+    workspaceId: string | undefined,
+): Promise<readonly ImportResource[]> {
+    const brings = resources.some(({ place }) => place === 'model');
+    const standing =
+        brings && workspaceId !== undefined
+            ? await readModelSchemas(root, workspaceId)
+            : new Map<string, string>();
+
+    return withModelsApart(resources, standing);
 }
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */
@@ -101,7 +121,8 @@ export async function buildImportPlan(
                   places: placesInScope(ask.scope, ask.half),
                   collections: ask.collections,
               });
-    const arriving = as(resourcesInScope(read.resources, ask.scope, ask.half));
+    const told = await withModelsTold(root, read, workspaceId);
+    const arriving = as(resourcesInScope(told, ask.scope, ask.half));
     const placed = withFreeRoutes(withNamesApart(arriving, standing, read.name), standing);
     // Held once each resource is where it will be written, which is how its values are found again.
     const brought = holdSecrets(placed, held);
