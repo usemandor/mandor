@@ -20,13 +20,7 @@ import {
 } from '@mandor/ui';
 import { useMemo, useRef, type RefObject } from 'react';
 
-import {
-    isWhole,
-    violationsAgainst,
-    type ExampleComparison,
-} from '../../lib/compare/compare-example.js';
-import type { ExampleReview } from '../../hooks/useExampleReview.js';
-import type { SendEntry } from '../../responses.slice.js';
+import { isWhole, violationsAgainst } from '../../lib/compare/compare-example.js';
 import { bodyShownOf } from '../../lib/example-body-shown.js';
 import {
     expectedCookiesOf,
@@ -36,20 +30,10 @@ import {
 } from '../../lib/expected-lines.js';
 import { exampleLanguageOf } from '../../lib/example-language.js';
 import { ExampleDiffPanel } from './ExampleDiffPanel.js';
-import { ExampleDiffTab } from './ExampleDiffTab.js';
+import { ExampleDiffTab, type ExampleSendTab } from './ExampleDiffTab.js';
 import { ExampleExpectedTable } from './ExampleExpectedTable.js';
 import { ExampleSchema, type ExampleSchemaTab } from './ExampleSchema.js';
 import { ExampleStatusPicker } from './ExampleStatusPicker.js';
-
-/** What a send of the example brought, and what a person does with it. */
-export type ExampleSendTab = {
-    /** How the answer of the last send differs from the example; `undefined` until one came. */
-    comparison: ExampleComparison | undefined;
-    /** Where the last send of the example stands. */
-    entry: SendEntry;
-    /** What a person does with the differences the last send showed. */
-    review: ExampleReview;
-};
 
 type ExampleResponseProps = {
     example: RequestExample;

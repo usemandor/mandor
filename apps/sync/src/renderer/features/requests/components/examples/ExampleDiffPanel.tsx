@@ -1,7 +1,7 @@
 import type { RequestExample } from '@mandor/schema';
 import { TabsPanel } from '@mandor/ui';
 
-import type { ExampleSendTab } from './ExampleResponse.js';
+import type { ExampleSendTab } from './ExampleDiffTab.js';
 import { ExampleDiff } from './ExampleDiff.js';
 
 type ExampleDiffPanelProps = {
