@@ -1,3 +1,4 @@
+import { itemResource } from '@mandor/collections';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -6,6 +7,9 @@ import { SendResponse } from '../../../../src/renderer/features/requests/compone
 import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { httpResponseWith, textBody } from '../../support/http-response.js';
+
+/** A request of the root of a workspace: the half reads where it is filed. */
+const RESOURCE = itemResource('Local', 'local', 'crear');
 
 afterEach(cleanup);
 
@@ -89,12 +93,12 @@ describe('the half of the response, heard once', () => {
             { error: 'request-timeout', state: 'failed' },
         ];
         const { rerender } = render(
-            <SendResponse entry={entries[0] ?? SENDING} onClear={onClear} resource="r1" />,
+            <SendResponse entry={entries[0] ?? SENDING} onClear={onClear} resource={RESOURCE} />,
             { wrapper: AppProviders },
         );
 
         for (const entry of entries) {
-            rerender(<SendResponse entry={entry} onClear={onClear} resource="r1" />);
+            rerender(<SendResponse entry={entry} onClear={onClear} resource={RESOURCE} />);
 
             expect(screen.getAllByRole('status')).toHaveLength(1);
         }

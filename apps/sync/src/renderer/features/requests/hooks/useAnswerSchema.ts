@@ -1,4 +1,5 @@
 import { exampleResource, itemPartsOf } from '@mandor/collections';
+import { useFolderChain } from '@mandor/env';
 import { useOffReasons } from '@mandor/i18n';
 import { useCalledSchema, useModelNote } from '@mandor/models';
 import {
@@ -6,6 +7,7 @@ import {
     type AnsweringExample,
     exampleKeys,
     type HttpResponse,
+    itemParentOf,
     type SendableBase,
 } from '@mandor/schema';
 import { originName, useKeepTab, useResourceSection } from '@mandor/shell';
@@ -20,13 +22,18 @@ import { answeredOf } from '../lib/answered.js';
 import { editExampleSchema } from '../lib/example-draft-write.js';
 import { bodyUnread, textOfResponse } from '../lib/example-of.js';
 import { generatedSchema } from '../lib/example-schema.js';
+import { inheritedAnswers } from '../lib/inherited-answers.js';
 import { requestsStore } from '../requests-store.js';
 import type { SendEntry } from '../responses.slice.js';
+import { useWriteOwn } from './useWriteOwn.js';
 
 const NOTHING_FOUND: { issues: AnswerSchema['issues']; unapplied?: boolean } = { issues: [] };
 
-/** An example the answer may stand for, with the resource its draft is filed under. */
-type Answer = AnsweringExample & { resource: string };
+/**
+ * An example the answer may stand for: one of the request, with the resource its draft is filed
+ * under, or one taken from a level above, with the name of that level.
+ */
+type Answer = AnsweringExample & { level?: string; resource: string | null };
 
 type Drafts = ReturnType<typeof requestsStore.getState>['exampleDrafts'];
 
@@ -55,6 +62,8 @@ function useAnswers(
     entry: SendEntry,
 ): Answer[] {
     const drafts = useStore(requestsStore, (state) => state.exampleDrafts);
+    const parts = itemPartsOf(resource);
+    const chain = useFolderChain(parts?.workspaceId ?? null, itemParentOf(parts?.path ?? null));
 
     return useMemo(() => {
         const answered = answeredOf(entry);
@@ -63,12 +72,23 @@ function useAnswers(
             return [];
         }
 
-        return answeringExamples(
-            shownAnswers(resource, request, drafts),
+        const own = shownAnswers(resource, request, drafts);
+        const inherited = inheritedAnswers(chain, {
+            examples: own.map(({ example }) => example),
+            notInheritedResponses: request.notInheritedResponses,
+        }).map((found) => ({ ...found, resource: null }));
+
+        return answeringExamples<Answer>(
+            [...own, ...inherited],
             answered.response.status,
             answered.query,
         );
-    }, [drafts, entry, request, resource]);
+    }, [chain, drafts, entry, request, resource]);
+}
+
+/** How the one in sight is read when it is written on a level above; nothing for one of its own. */
+function lentOf(level: string | undefined, onWriteOwn: () => void): AnswerSchema['lent'] {
+    return level === undefined ? undefined : { level, onWriteOwn };
 }
 
 /** What the schema says of the answer, once the checker has loaded. */
@@ -95,6 +115,7 @@ export function useAnswerSchema(
     entry: SendEntry,
 ): AnswerSchema | undefined {
     const off = useOffReasons();
+    const { write } = useWriteOwn(resource);
     const keep = useKeepTab();
     const [picked, pick] = useResourceSection(resource, '', 'response-example');
     const answers = useAnswers(resource, request, entry);
@@ -112,24 +133,36 @@ export function useAnswerSchema(
         return undefined;
     }
 
-    const target = chosen.resource;
+    const { example: standing, key, level, resource: target } = chosen;
     const unread = bodyUnread(response);
     const missed = [!called.whole, response.incomplete, unapplied, unread];
 
     function change(next: string): void {
+        // One read from above is not typed: it is rewritten on the request first.
+        if (target === null) {
+            return;
+        }
+
         // A schema typed is no longer a look the next click replaces.
         keep();
         editExampleSchema(target, next);
     }
 
     return {
-        chosen: chosen.key,
-        examples: answers.map(({ example, key }) => ({ key, name: example.name })),
+        chosen: key,
+        examples: answers.map((answer) => ({
+            key: answer.key,
+            level: answer.level,
+            name: answer.example.name,
+        })),
+        lent: lentOf(level, () => {
+            write(standing);
+        }),
         generateOff: off.body[bodyRead],
         incomplete: response.incomplete,
         issues,
         judged,
-        modelKey: `${target}#schema`,
+        modelKey: `${target ?? `${resource}#${key}`}#schema`,
         modelNote,
         onChange: change,
         onChoose: pick,

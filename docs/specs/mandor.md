@@ -326,7 +326,16 @@ workspaces/<id>/
   tiene sí, aunque el único schema sea común. `validate` revisa sus schemas donde están escritos,
   una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
   las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
-  la forma `[nombre, valor]` se sigue leyendo. Todavía no tienen pantalla; cómo se importan y
+  la forma `[nombre, valor]` se sigue leyendo. La pestaña de colección y de carpeta las edita en
+  su sección «Respuestas», con la lista y el editor de los ejemplos sin la parte del request. El
+  request lista tras las suyas las que toma, de solo lectura y con el nivel del que salen, cuyo
+  nombre abre esa sección: antes de enviar en la mitad de la respuesta, después en la pestaña
+  «Esperadas». Cada fila heredada se aparta («No aplica aquí», apagada y con vuelta en la misma
+  fila) o se escribe como propia. Con una respuesta recibida, el schema y las diferencias cuentan
+  las heredadas y dicen de qué nivel; editar o aceptar lo recibido nunca escribe el nivel, sino una
+  propia. Lo que se escribe en un nivel se ve al instante en los requests abiertos, sin una lectura
+  por request. Las cabeceras de una respuesta muestran y editan descripción y schema, y renombrar
+  una fila no los pierde; las heredadas los muestran también en el request. Cómo se importan y
   exportan, en Intercambio.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.

@@ -6,6 +6,7 @@ import {
     type FolderChainLevel,
     type RequestLine,
     type RequestScripts,
+    type ResponseExample,
     type Variable,
 } from '@mandor/schema';
 import { drawnRows, type RowChange } from '@mandor/shell';
@@ -17,6 +18,7 @@ import { drawnRows, type RowChange } from '@mandor/shell';
 export type TypedChainEdit = {
     auth?: AuthConfig | null;
     headers?: RequestLine[];
+    responses?: ResponseExample[];
     scripts?: RequestScripts | null;
     variables?: Variable[];
 };

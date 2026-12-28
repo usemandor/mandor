@@ -1,3 +1,4 @@
+import { itemResource } from '@mandor/collections';
 import { consoleStore, registerSurface } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,10 +9,13 @@ import type { SendEntry } from '../../../../src/renderer/features/requests/respo
 import { AppProviders } from '../../support/app-providers.js';
 import { httpResponseWith, textBody } from '../../support/http-response.js';
 
+/** A request of the root of a workspace: the half reads where it is filed. */
+const RESOURCE = itemResource('Local', 'local', 'crear');
+
 afterEach(cleanup);
 
 function draw(entry: SendEntry, onClear = vi.fn()): void {
-    render(<SendResponse entry={entry} onClear={onClear} resource="r1" />, {
+    render(<SendResponse entry={entry} onClear={onClear} resource={RESOURCE} />, {
         wrapper: AppProviders,
     });
 }
@@ -149,7 +153,7 @@ describe('the response beside a request, with its ResponseActions', () => {
             <SendResponse
                 entry={{ response, state: 'done' }}
                 onClear={vi.fn()}
-                resource="r1"
+                resource={RESOURCE}
                 schema={{
                     chosen: 'ok',
                     examples: [

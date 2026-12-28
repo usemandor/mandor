@@ -39,19 +39,17 @@ function Harness({ comparison, example, onChange, schema }: HarnessProps) {
 
     return (
         <ExampleResponse
-            comparison={comparison}
-            entry={{ state: 'idle' }}
             example={example}
             modelKey="r1-example"
             onChange={onChange}
             onSection={setSection}
-            review={{ accept: vi.fn() }}
             schema={{
                 onChange: vi.fn(),
                 onGenerate: vi.fn(),
                 text: schema,
             }}
             section={section}
+            send={{ comparison, entry: { state: 'idle' }, review: { accept: vi.fn() } }}
         />
     );
 }
@@ -97,6 +95,27 @@ describe('the answer an example promises', () => {
         fireEvent.mouseDown(screen.getByRole('tab', { name: /^Differences/u }));
 
         expect(screen.getByRole('heading', { name: 'Not checked yet' })).toBeVisible();
+    });
+
+    /** `ExampleDiffTab` and `ExampleDiffPanel` draw nothing without a send. */
+    it('has no Differences tab for an answer no request sends', () => {
+        render(
+            <ExampleResponse
+                example={EXAMPLE}
+                modelKey="folder-response"
+                onChange={vi.fn()}
+                onSection={vi.fn()}
+                schema={{ onChange: vi.fn(), onGenerate: vi.fn(), text: undefined }}
+                section="headers"
+            />,
+            { wrapper: AppProviders },
+        );
+
+        expect(screen.queryByRole('tab', { name: /^Differences/u })).toBeNull();
+        expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
     });
 
     it('puts the Schema tab before the body, filled once there is a schema', () => {
@@ -202,13 +221,10 @@ describe('the answer an example promises', () => {
 
         render(
             <ExampleResponse
-                comparison={compareExample(bare, response)}
-                entry={{ state: 'idle' }}
                 example={bare}
                 modelKey="r1-unproven"
                 onChange={vi.fn()}
                 onSection={vi.fn()}
-                review={{ accept: vi.fn() }}
                 schema={{
                     onChange: vi.fn(),
                     onGenerate: vi.fn(),
@@ -216,6 +232,11 @@ describe('the answer an example promises', () => {
                     unproven: true,
                 }}
                 section="body"
+                send={{
+                    comparison: compareExample(bare, response),
+                    entry: { state: 'idle' },
+                    review: { accept: vi.fn() },
+                }}
             />,
             { wrapper: AppProviders },
         );

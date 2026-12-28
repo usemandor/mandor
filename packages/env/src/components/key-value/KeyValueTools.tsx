@@ -114,6 +114,7 @@ function KeyValueColumnsMenu() {
                 >
                     {messages('keyValueColumnDescription')}
                 </MenuCheckItem>
+                <SchemaColumnItem />
             </MenuContent>
         </Menu>
     );
@@ -136,6 +137,27 @@ function ContentTypeColumnItem() {
             }}
         >
             {messages('keyValueColumnContentType')}
+        </MenuCheckItem>
+    );
+}
+
+function SchemaColumnItem() {
+    const messages = useMessages('environment');
+    const table = useKeyValueTable();
+    const shown = table.columns.schema;
+
+    if (shown === undefined) {
+        return null;
+    }
+
+    return (
+        <MenuCheckItem
+            checked={shown}
+            onSelect={() => {
+                table.onColumnsChange({ ...table.columns, schema: !shown });
+            }}
+        >
+            {messages('keyValueColumnSchema')}
         </MenuCheckItem>
     );
 }

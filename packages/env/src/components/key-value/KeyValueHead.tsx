@@ -15,6 +15,7 @@ const HEAD_LABELS = {
     contentType: 'keyValueColumnContentType',
     description: 'keyValueColumnDescription',
     key: 'keyValueColumnKey',
+    schema: 'keyValueColumnSchema',
     value: 'keyValueColumnValue',
 } as const satisfies Record<KeyValueCell, string>;
 

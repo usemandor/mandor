@@ -3,7 +3,8 @@ import { bridge, followWrite, settlePendingWrites } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
-import { chainKey, loadFolderChain } from '../src/lib/folder-chains.js';
+import { chainKey } from '../src/lib/chain-key.js';
+import { loadFolderChain } from '../src/lib/folder-chains.js';
 import { scheduleFolderSettingsWrite } from '../src/lib/pending-folder-settings-write.js';
 import { scheduleFolderVariablesWrite } from '../src/lib/pending-folder-variables-write.js';
 

@@ -59,6 +59,29 @@ describe('useFolderChain', () => {
         expect(read).toHaveBeenCalledTimes(2);
     });
 
+    it('reads the chain of where a request is now once it moves', async () => {
+        const read = vi
+            .spyOn(bridge.collections, 'chain')
+            .mockResolvedValueOnce(success(chainWith('uno')))
+            .mockResolvedValueOnce(success(chainWith('dos')));
+        const { rerender, result } = renderHook(({ place }) => useFolderChain('payments', place), {
+            initialProps: { place: 'pagos/altas' },
+        });
+
+        await waitFor(() => {
+            expect(result.current[0]?.settings.variables?.[0]?.value).toBe('uno');
+        });
+        rerender({ place: 'pagos/bajas' });
+
+        await waitFor(() => {
+            expect(result.current[0]?.settings.variables?.[0]?.value).toBe('dos');
+        });
+        expect(read).toHaveBeenLastCalledWith({
+            workspaceId: 'payments',
+            parentPath: 'pagos/bajas',
+        });
+    });
+
     it('reads nothing without a workspace', () => {
         const read = vi.spyOn(bridge.collections, 'chain');
         const { result } = renderHook(() => useFolderChain(null, 'pagos'));

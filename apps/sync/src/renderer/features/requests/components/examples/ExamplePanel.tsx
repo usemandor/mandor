@@ -127,15 +127,13 @@ export function ExamplePanel() {
                 <SplitHalf>
                     <Card aria-label={labels('responseLabel')}>
                         <ExampleResponse
-                            comparison={comparison}
-                            entry={entry}
                             example={example}
                             modelKey={resource}
                             onChange={onResponse}
                             onSection={setSection}
-                            review={review}
                             schema={schema}
                             section={section}
+                            send={{ comparison, entry, review }}
                         />
                     </Card>
                 </SplitHalf>

@@ -51,10 +51,12 @@ export type KeyValueColumns = {
     /** Only a table of the parts of a multipart body has it. */
     contentType?: boolean | undefined;
     description: boolean;
+    /** Only a table whose rows say the shape of their value has it: a documented header does. */
+    schema?: boolean | undefined;
     value: boolean;
 };
 
-export type KeyValueCell = 'contentType' | 'description' | 'key' | 'value';
+export type KeyValueCell = 'contentType' | 'description' | 'key' | 'schema' | 'value';
 
 /** The cells of a row, in the order the grid lays them out: the key never moves. */
 export function cellColumnsOf(columns: KeyValueColumns): readonly KeyValueCell[] {
@@ -63,6 +65,7 @@ export function cellColumnsOf(columns: KeyValueColumns): readonly KeyValueCell[]
         ...(columns.value ? (['value'] as const) : []),
         ...(columns.contentType === true ? (['contentType'] as const) : []),
         ...(columns.description ? (['description'] as const) : []),
+        ...(columns.schema === true ? (['schema'] as const) : []),
     ];
 }
 
@@ -70,6 +73,7 @@ const PATCH_OF_CELL: Readonly<Record<KeyValueCell, (value: string) => Partial<Ke
     contentType: (value) => ({ contentType: value }),
     description: (value) => ({ description: value }),
     key: (value) => ({ name: value }),
+    schema: (value) => ({ schema: value }),
     value: (value) => ({ value }),
 };
 

@@ -20,13 +20,7 @@ import {
 } from '@mandor/ui';
 import { useMemo, useRef, type RefObject } from 'react';
 
-import {
-    isWhole,
-    violationsAgainst,
-    type ExampleComparison,
-} from '../../lib/compare/compare-example.js';
-import type { ExampleReview } from '../../hooks/useExampleReview.js';
-import type { SendEntry } from '../../responses.slice.js';
+import { isWhole, violationsAgainst } from '../../lib/compare/compare-example.js';
 import { bodyShownOf } from '../../lib/example-body-shown.js';
 import {
     expectedCookiesOf,
@@ -35,24 +29,20 @@ import {
     withExpectedHeaders,
 } from '../../lib/expected-lines.js';
 import { exampleLanguageOf } from '../../lib/example-language.js';
-import { ExampleDiff } from './ExampleDiff.js';
-import { ExampleDiffMark } from './ExampleDiffMark.js';
+import { ExampleDiffPanel } from './ExampleDiffPanel.js';
+import { ExampleDiffTab, type ExampleSendTab } from './ExampleDiffTab.js';
 import { ExampleExpectedTable } from './ExampleExpectedTable.js';
 import { ExampleSchema, type ExampleSchemaTab } from './ExampleSchema.js';
 import { ExampleStatusPicker } from './ExampleStatusPicker.js';
 
 type ExampleResponseProps = {
-    /** How the answer of the last send differs from the example; `undefined` until one came. */
-    comparison: ExampleComparison | undefined;
-    /** Where the last send of the example stands. */
-    entry: SendEntry;
     example: RequestExample;
     /** Who owns the text: the document of the body is shared by every view of the example. */
     modelKey: string;
     onChange: (example: RequestExample) => void;
     onSection: (section: string) => void;
-    /** What a person does with the differences the last send showed. */
-    review: ExampleReview;
+    /** An answer no request sends on its own, like one of a folder, has none. */
+    send?: ExampleSendTab;
     /** The schema of the status of the example, which the strip shows beside its headers. */
     schema: ExampleSchemaTab;
     /** The tab of the strip that is open. */
@@ -68,16 +58,15 @@ const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
  * of that status while it is written, as any answer would be.
  */
 export function ExampleResponse({
-    comparison,
-    entry,
     example,
     modelKey,
     onChange,
     onSection,
-    review,
     schema,
     section,
+    send,
 }: ExampleResponseProps) {
+    const comparison = send?.comparison;
     const labels = useMessages('requests');
     const words = useMessages('editor');
     const editor = useRef<CodeEditorHandle>(null);
@@ -116,13 +105,7 @@ export function ExampleResponse({
                                 label={labels('headers')}
                                 value="headers"
                             />
-                            <TabsTab
-                                filled={comparison?.count === 0 && known}
-                                label={labels('exampleDiff')}
-                                value="diff"
-                            >
-                                <ExampleDiffMark comparison={comparison} entry={entry} />
-                            </TabsTab>
+                            <ExampleDiffTab known={known} send={send} />
                         </TabsList>
                         <ExampleStatusPicker
                             onChange={(status) => {
@@ -155,19 +138,22 @@ export function ExampleResponse({
                     </TabsPanel>
                     <TabsPanel value="cookies">
                         <ExampleExpectedTable
-                            onWrite={(pairs) => {
-                                onChange(withExpectedCookies(example, pairs));
+                            onWrite={(rows) => {
+                                onChange(withExpectedCookies(example, rows));
                             }}
-                            pairs={expectedCookiesOf(example)}
+                            rows={expectedCookiesOf(example)}
+                            scope={modelKey}
                             title={labels('cookies')}
                         />
                     </TabsPanel>
                     <TabsPanel value="headers">
                         <ExampleExpectedTable
-                            onWrite={(pairs) => {
-                                onChange(withExpectedHeaders(example, pairs));
+                            noted
+                            onWrite={(rows) => {
+                                onChange(withExpectedHeaders(example, rows));
                             }}
-                            pairs={expectedHeadersOf(example)}
+                            rows={expectedHeadersOf(example)}
+                            scope={modelKey}
                             title={labels('headers')}
                         />
                     </TabsPanel>
@@ -179,14 +165,7 @@ export function ExampleResponse({
                             status={example.status}
                         />
                     </TabsPanel>
-                    <TabsPanel value="diff">
-                        <ExampleDiff
-                            comparison={comparison}
-                            entry={entry}
-                            example={example}
-                            onAccept={review.accept}
-                        />
-                    </TabsPanel>
+                    <ExampleDiffPanel example={example} send={send} />
                 </Tabs>
             </div>
         </div>
