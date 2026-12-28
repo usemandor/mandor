@@ -2,15 +2,17 @@ import { assertModelName, childPath, modelFileName } from '@mandor/schema';
 import { withRefRenamed } from '@mandor/validate';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
+import { applyAllOrNone, type Change } from '../disk/all-or-none.js';
 import { atomicWrite } from '../disk/atomic-write.js';
 import { documentTextWith } from '../disk/document-text.js';
 import { FileReadError } from '../disk/file-read-error.js';
 import { fileExists } from '../disk/file-exists.js';
 import { renameWithRetry } from '../disk/rename-with-retry.js';
 import { renameInTreeLevel } from '../tree/tree-order.js';
-import { folderOfTreeFile, treeFileAt } from '../tree/tree-path.js';
+import { folderOfTreeFile, posixRelative, treeFileAt, treeLevelFile } from '../tree/tree-path.js';
 import { type CallingFile, callingFiles } from './calling-files.js';
 import { isModelNameTaken } from './model-names.js';
+import { ModelRenameError } from './model-rename-error.js';
 import { modelsSpace } from './models-space.js';
 
 /** The text of a file once its calls to `from` call `to`. */
@@ -36,9 +38,21 @@ async function standingFile(root: string, workspaceId: string, name: string) {
     return { space, folder, file, fileName };
 }
 
+/** Writing a new text over a file that called the model, or its old one back. */
+function rewriteOf(calling: CallingFile, from: string, to: string): Change {
+    const text = renamedText(calling, from, to);
+
+    return {
+        file: calling.path,
+        apply: () => atomicWrite(calling.file, text),
+        revert: () => atomicWrite(calling.file, calling.text),
+    };
+}
+
 /**
  * Gives a model another name and makes every schema of the workspace call it by it. The new name
- * is refused before anything is written; every new text is made before the first one lands.
+ * is refused before anything is written, and every new text is made before the first one lands.
+ * A file that does not let itself be written undoes the whole rename: `ModelRenameError`.
  */
 export async function renameModel(
     root: string,
@@ -60,10 +74,23 @@ export async function renameModel(
     }
 
     const calling = await callingFiles(root, workspaceId, from);
-    const rewritten = calling.map((each) => [each.file, renamedText(each, from, to)] as const);
+    const rewrites = calling.map((each) => rewriteOf(each, from, to));
     const toName = modelFileName(to);
+    const toFile = treeFileAt(space, childPath(folder, toName));
+    const named: Change = {
+        file: posixRelative(root, file),
+        apply: () => renameWithRetry(file, toFile),
+        revert: () => renameWithRetry(toFile, file),
+    };
+    // The last step: there is nothing after it that could ask for it back.
+    const placed: Change = {
+        file: posixRelative(root, treeLevelFile(space, folder)),
+        apply: () => renameInTreeLevel(space, folder, fileName, toName),
+        revert: () => Promise.resolve(),
+    };
+    const stopped = await applyAllOrNone([rewrites, [named], [placed]]);
 
-    await Promise.all(rewritten.map(([path, text]) => atomicWrite(path, text)));
-    await renameWithRetry(file, treeFileAt(space, childPath(folder, toName)));
-    await renameInTreeLevel(space, folder, fileName, toName);
+    if (stopped !== undefined) {
+        throw new ModelRenameError(stopped);
+    }
 }
