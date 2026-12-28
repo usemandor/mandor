@@ -20,6 +20,8 @@ const TABLES = ['query', 'headers', 'pathParams', 'body.fields'] as const;
  * declares, in an outline note before the export or in a degradation when it is read.
  */
 export const POSTMAN_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...TABLES.flatMap((table) => [
         ...ofRequest(`${table}[].meta`, { note: 'lineDetailsDropped' }),
         ...ofRequest(`${table}[].required`, { note: 'lineDetailsDropped' }),

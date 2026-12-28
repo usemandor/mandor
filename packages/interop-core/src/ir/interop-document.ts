@@ -39,6 +39,8 @@ export type InteropDocument = {
     defaultSecurity: string[];
     /** The payload schemas the document declares by name; messages point at them by name too. */
     payloadSchemas: Record<string, InteropPayloadSchema>;
+    /** The schemas the workspace keeps by name, in the order of the document. Absent: none. */
+    models?: InteropModel[] | undefined;
     /**
      * What the document as a whole says about itself the import wants the user to read: a
      * conversion it made, a section it kept loose. One line each, in the format's own words. A
@@ -63,6 +65,16 @@ export type InteropDocument = {
     sequence?: ('folder' | 'item')[] | undefined;
     /** Scripts of the document as a whole. */
     scripts?: InteropScript[] | undefined;
+};
+
+/** One schema the document declares by a name the workspace keeps: a `$ref` calls it by that. */
+export type InteropModel = {
+    name: string;
+    /** The key the document files it under, when its name had to be another. */
+    key?: string | undefined;
+    /** Its JSON text. */
+    schema: string;
+    description?: string | undefined;
 };
 
 /** A variable as the document wrote it. The name is not checked here: the mapper decides what Mandor can hold. */
@@ -226,6 +238,8 @@ export type InteropRequestBody = {
     value: string;
     /** The JSON Schema of the body as text, when the document gives one. */
     schema?: string | undefined;
+    /** That schema with its references followed, where `schema` calls models: what rows are read from. */
+    shape?: string | undefined;
     required: boolean;
     /** The rows of a `form` or `urlencoded` body. */
     fields?: InteropBodyField[] | undefined;
@@ -291,5 +305,7 @@ export type InteropMessage = {
 export type InteropPayloadSchema = {
     /** The schema exactly as the document wrote it. The text is the contract, and it travels as text. */
     text: string;
+    /** The schema followed whole, when `text` calls models: what a sample is drawn from. */
+    shape?: string | undefined;
     extras: Record<string, unknown>;
 };

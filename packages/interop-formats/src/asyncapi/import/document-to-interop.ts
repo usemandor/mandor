@@ -1,17 +1,22 @@
 import type { AsyncAPIDocumentInterface } from '@asyncapi/parser';
 import {
     degradation,
+    componentModels,
     type Degradation,
     type InteropDocument,
     type InteropGroup,
     type InteropPayloadSchema,
     isRecord,
     nameOr,
+    recordAt,
+    type Schema,
 } from '@mandor/interop-core';
 import { loadSchemaToValue } from '@mandor/validate';
 
 import { documentSourceId } from '../document/document-source-id.js';
 import { domainOfTag } from '../document/group-tag.js';
+import { isModelSchema, withPlainSchemas } from '../document/model-schemas.js';
+import { plainSchema } from '../document/schema-format.js';
 import { parameterNotes } from './channel-parameters.js';
 import { channelsOf } from './map-channels.js';
 import { securitySchemesOf } from './map-security.js';
@@ -31,7 +36,7 @@ const TOP_LEVEL_KNOWN = [
     'operations',
     'components',
 ];
-const COMPONENTS_KNOWN = ['messages', 'securitySchemes'];
+const COMPONENTS_KNOWN = ['messages', 'securitySchemes', 'schemas'];
 
 /**
  * An AsyncAPI document in, the shared intermediate model out. Everything the pipeline does next
@@ -54,8 +59,14 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         ...operation,
         ...wireOfOperation(operation, { channels, servers }),
     }));
-    const messages = selfContainedSchemas({ operations: written, payloadSchemas }, declared);
+    const plain = withPlainSchemas(declared);
+    const models = componentModels(plain, isModelSchema);
+    const messages = selfContainedSchemas(
+        { operations: written, payloadSchemas },
+        { declared: plain, closed: models.closed },
+    );
     const { operations } = messages;
+    const named = models.models();
 
     return {
         name,
@@ -67,8 +78,9 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         operations,
         defaultSecurity: [],
         payloadSchemas: messages.payloadSchemas,
+        ...(named.length === 0 ? {} : { models: named }),
         notes: [...parameterNotes(document), ...namespaceNotesOf({ channels, operations })],
-        extras: extrasOf(raw),
+        extras: extrasOf(raw, declared),
         ...(groups.length === 0 ? {} : { groups }),
     };
 }
@@ -117,13 +129,21 @@ function groupsOf(document: AsyncAPIDocumentInterface): InteropGroup[] {
 }
 
 /**
- * What the document carried that no mapping claimed — top level and inside `components` alike.
- * The parser's annotations are never content and are gone before anything here reaches disk.
+ * What the document carried that no mapping claimed — top level and inside `components` alike,
+ * with the schemas that are no model. The parser's annotations are never content and are gone
+ * before anything here reaches disk.
  */
-function extrasOf(raw: Record<string, unknown>): Record<string, unknown> {
+function extrasOf(raw: Schema, declared: Schema): Record<string, unknown> {
     const extras = unknownKeys(raw, TOP_LEVEL_KNOWN);
     const components = raw['components'];
     const leftover = isRecord(components) ? unknownKeys(components, COMPONENTS_KNOWN) : {};
+    const unread = Object.entries(recordAt(recordAt(declared, 'components'), 'schemas')).filter(
+        ([, said]) => !isModelSchema(plainSchema(said)),
+    );
+
+    if (unread.length > 0) {
+        leftover['schemas'] = Object.fromEntries(unread);
+    }
 
     if (Object.keys(leftover).length > 0) {
         extras['components'] = leftover;

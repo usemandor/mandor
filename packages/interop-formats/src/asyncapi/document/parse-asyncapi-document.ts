@@ -1,7 +1,7 @@
 import { type AsyncAPIDocumentInterface, DiagnosticSeverity, Parser } from '@asyncapi/parser';
 
 import { AsyncapiParseError } from './asyncapi-parse-error.js';
-import { referencesSetAside } from './set-aside-references.js';
+import { documentAsWritten, referencesSetAside } from './set-aside-references.js';
 
 type ParserOptions = NonNullable<ConstructorParameters<typeof Parser>[0]>;
 
@@ -68,9 +68,9 @@ type ParsedAsyncapi = {
 /**
  * The one place that reads the parser. The model comes out resolved — local `$ref` followed, 2.x and
  * 3.x wearing one shape — and the raw parsed object comes with it, because extras and bindings
- * read better as they were written than through the model's accessor maze. A model that holds
- * itself, or is too large to write out wherever it is named, stays the reference it was, and
- * `declared` is the document it leads into.
+ * read better as they were written than through the model's accessor maze. A schema of
+ * `components` a schema calls, and one that holds itself or is too large to write out wherever it
+ * is named, stays the reference it was, and `declared` is the document it leads into.
  */
 export async function parseAsyncapiDocument(text: string): Promise<ParsedAsyncapi> {
     const aside = referencesSetAside(text);
@@ -89,7 +89,9 @@ export async function parseAsyncapiDocument(text: string): Promise<ParsedAsyncap
 
     aside?.restore(document.json());
 
-    return { document, raw: document.json(), declared: aside?.declared ?? {} };
+    const declared = aside?.declared ?? documentAsWritten(text) ?? {};
+
+    return { document, raw: document.json(), declared };
 }
 
 function diagnosticMessage(diagnostic: { message: unknown }): string {

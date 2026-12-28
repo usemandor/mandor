@@ -1,8 +1,11 @@
 import {
+    type Hoisted,
     type InteropParameter,
     type InteropParameterPlace,
     parsedSchema,
 } from '@mandor/interop-core';
+
+import { readSchema } from './example-value.js';
 
 /** A parameter a document says as a list: its schema, the values its rows send and how. */
 export type ParameterList = {
@@ -49,7 +52,10 @@ export function sameNamed(parameters: readonly InteropParameter[]): Rows[] {
  * The list the rows of a query or a header send: several of one name, each an item, or the one
  * whose schema is an array, which the app sends as written, its items joined by commas.
  */
-export function listOfRows(rows: readonly InteropParameter[]): ParameterList | undefined {
+export function listOfRows(
+    rows: readonly InteropParameter[],
+    hoisted: Hoisted,
+): ParameterList | undefined {
     const [first] = rows;
 
     if (first === undefined || !LISTED.has(first.in)) {
@@ -57,7 +63,8 @@ export function listOfRows(rows: readonly InteropParameter[]): ParameterList | u
     }
 
     const written = parsedSchema(first.schema);
-    const isArray = [written?.['type']].flat().includes('array');
+    const promised = readSchema(first.schema, hoisted);
+    const isArray = [promised?.['type']].flat().includes('array');
 
     if (rows.length > 1) {
         const schema = isArray && written !== undefined ? written : arrayOf(written ?? {});

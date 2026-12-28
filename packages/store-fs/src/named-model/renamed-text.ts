@@ -3,6 +3,7 @@ import type { Document } from 'yaml';
 
 import { documentTextWith } from '../disk/document-text.js';
 import { parsedRead } from '../disk/read-document.js';
+import { claimFollowed } from './claim-followed.js';
 import { type SchemaText, schemaTextsOf } from './schema-texts.js';
 
 /** The schemas of a file that call a model. */
@@ -10,18 +11,21 @@ export function callsTo(document: Document, name: string): SchemaText[] {
     return schemaTextsOf(document).filter(({ node }) => namedRefsIn(node.value).includes(name));
 }
 
-/** The text of a file once its `calls` to `from` call `to`, the rest as written. */
-export function textWithCallsRenamed(
-    document: Document,
-    calls: readonly SchemaText[],
-    from: string,
-    to: string,
-): string {
+/** A file as it was read, by its path from the repo, with its schemas that call a model. */
+type Calling = { path: string; text: string; document: Document; calls: readonly SchemaText[] };
+
+/**
+ * The text of a file once its `calls` to `from` call `to`, and the claim of an import with them;
+ * the rest as written.
+ */
+export function textWithCallsRenamed(calling: Calling, from: string, to: string): string {
+    const { document, calls } = calling;
+
     for (const { node } of calls) {
         node.value = withRefRenamed(node.value, from, to);
     }
 
-    return documentTextWith(document, {});
+    return claimFollowed(calling, documentTextWith(document, {}));
 }
 
 /**
@@ -29,8 +33,11 @@ export function textWithCallsRenamed(
  * name, so the two are told as one model by this. The file is read once, however many names are
  * asked. Undefined for one that does not call itself.
  */
-export function selfRenaming(text: string, from: string): ((to: string) => string) | undefined {
-    const read = parsedRead('', text, (input) => input);
+export function selfRenaming(
+    { path, text }: { path: string; text: string },
+    from: string,
+): ((to: string) => string) | undefined {
+    const read = parsedRead(path, text, (input) => input);
 
     if (!read.ok) {
         return undefined;
@@ -50,6 +57,6 @@ export function selfRenaming(text: string, from: string): ((to: string) => strin
             node.value = value;
         }
 
-        return textWithCallsRenamed(document, calls, from, to);
+        return textWithCallsRenamed({ path, text, document, calls }, from, to);
     };
 }

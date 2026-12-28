@@ -142,6 +142,18 @@ export const FULL_SYNC_WORKSPACE: WorkspaceData = {
         },
     ],
     collections: [STORE, UTILITIES],
+    models: [
+        {
+            name: 'Pedido',
+            description: 'Lo que un cliente encarga',
+            schema: '{\n  // Una línea por cada artículo.\n  "type": "object",\n  "properties": { "lineas": { "type": "array", "items": { "$ref": "Linea" } } }\n}',
+        },
+        {
+            name: 'Linea',
+            schema: '{"type":"object","properties":{"pedido":{"$ref":"Pedido"}}}',
+            folder: ['Ventas', 'Detalle'],
+        },
+    ],
     graphqlSchemas: [
         {
             id: 'tienda',

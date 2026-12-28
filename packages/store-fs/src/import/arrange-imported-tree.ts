@@ -1,26 +1,26 @@
-import { type DocNode, docPlace } from '@mandor/schema';
+import { docPlace } from '@mandor/schema';
 
-import { saveDocOrder } from '../doc/doc-order.js';
-import { readDocLevel } from '../doc/doc-level.js';
-import { readDocTree } from '../doc/read-doc-tree.js';
+import { readFolderTree } from '../tree/read-tree.js';
+import { readTreeLevel } from '../tree/tree-level.js';
+import { saveTreeOrder } from '../tree/tree-order.js';
+import type { TreeLeaf, TreeNode, TreeSpace } from '../tree/tree-space.js';
 
-/** The workspace, what it held before the document and where each of its docs is written. */
+/** The tree, what it held before the document and where each of its files is written. */
 type Arrangement = {
-    root: string;
-    workspaceId: string;
+    space: TreeSpace;
     standing: ReadonlySet<string>;
     rank: ReadonlyMap<string, number>;
 };
 
-/** The paths of everything a tree of docs holds. */
-export function pathsIn(nodes: readonly DocNode[]): string[] {
+/** The paths of everything a tree holds. */
+export function pathsIn(nodes: readonly TreeNode<TreeLeaf>[]): string[] {
     return nodes.flatMap((node) =>
         'children' in node ? [node.path, ...pathsIn(node.children)] : [node.path],
     );
 }
 
-/** Where the document writes a doc, or the first of those a folder holds. */
-function rankOf(node: DocNode, rank: ReadonlyMap<string, number>): number {
+/** Where the document writes a file, or the first of those a folder holds. */
+function rankOf(node: TreeNode<TreeLeaf>, rank: ReadonlyMap<string, number>): number {
     if ('children' in node) {
         return Math.min(...node.children.map((child) => rankOf(child, rank)));
     }
@@ -36,7 +36,7 @@ function rankOf(node: DocNode, rank: ReadonlyMap<string, number>): number {
 async function arrangeLevel(
     ask: Arrangement,
     folder: string,
-    nodes: readonly DocNode[],
+    nodes: readonly TreeNode<TreeLeaf>[],
 ): Promise<void> {
     const kept = nodes.filter((node) => ask.standing.has(node.path));
     const fresh = nodes
@@ -55,32 +55,31 @@ async function arrangeLevel(
 }
 
 async function saveLevel(
-    { root, workspaceId }: Arrangement,
+    { space }: Arrangement,
     folder: string,
-    reads: readonly DocNode[],
-    wanted: readonly DocNode[],
+    reads: readonly TreeNode<TreeLeaf>[],
+    wanted: readonly TreeNode<TreeLeaf>[],
 ): Promise<void> {
-    const { order } = await readDocLevel(root, workspaceId, folder);
+    const { order } = await readTreeLevel(space, folder);
 
     if (order.length > 0 || wanted.some((node, at) => node !== reads[at])) {
         const keys = wanted.map((node) => docPlace(node.path).key);
 
-        await saveDocOrder({ root, workspaceId, folder }, keys);
+        await saveTreeOrder(space, folder, keys);
     }
 }
 
 /**
- * Orders the docs and folders an import added as its document writes them. `standing` are the
- * paths it found and `names` the docs of the document, in its order.
+ * Orders the files and folders an import added as its document writes them. `standing` are the
+ * paths it found and `names` the files of the document, in its order.
  */
-export async function arrangeImportedDocs(
-    root: string,
-    workspaceId: string,
+export async function arrangeImportedTree(
+    space: TreeSpace,
     standing: ReadonlySet<string>,
     names: readonly string[],
 ): Promise<void> {
     const rank = new Map(names.map((name, at) => [name, at]));
-    const nodes = await readDocTree(root, workspaceId);
+    const nodes = await readFolderTree(space);
 
-    await arrangeLevel({ root, workspaceId, standing, rank }, '', nodes);
+    await arrangeLevel({ space, standing, rank }, '', nodes);
 }

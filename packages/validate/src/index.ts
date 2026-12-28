@@ -67,4 +67,4 @@ export type { NamedSchemas } from './named-schemas/reached-models.js';
 export { uncheckedReason, type UncheckedModel } from './named-schemas/unchecked-model.js';
 export { namedRefsIn } from './named-schemas/named-refs.js';
 export { ownJudge, type OwnSchema, type OwnFindings } from './named-schemas/own-findings.js';
-export { withRefRenamed } from './named-schemas/renamed-refs.js';
+export { withRefRenamed, withRefsRenamed } from './named-schemas/renamed-refs.js';

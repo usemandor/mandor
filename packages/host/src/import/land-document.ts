@@ -99,6 +99,12 @@ export async function landDocument(
 
     try {
         const { apart, together } = piecesOf(landing);
+
+        // Models are named against the ones that stand, so those of the documents ahead count.
+        if (landing.read.resources.some(({ place }) => place === 'model')) {
+            await ahead;
+        }
+
         const ready = await readyEach(landing, apart);
 
         await ahead;

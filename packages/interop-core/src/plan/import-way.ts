@@ -21,6 +21,8 @@ const NAMED: Record<ResourcePlace, boolean> = {
     globals: false,
     'graphql-schema': true,
     item: false,
+    // Told apart before the plan, by what it says: the schemas that call it must follow.
+    model: false,
     workspace: false,
 };
 

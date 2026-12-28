@@ -88,7 +88,7 @@ describe('the rest of the contract of a message', () => {
         const { items } = await imported(CONTRACT);
 
         expect(items[0]?.fields).toMatchObject({
-            headers: HEADERS,
+            headers: { $ref: 'traza' },
             correlationId: { location: '$message.header#/traza' },
             summary: 'Con traza',
             payloadType: 'text',
@@ -98,7 +98,8 @@ describe('the rest of the contract of a message', () => {
     it('leaves again with its headers', async () => {
         const left = irToDocument(await documentToInterop(JSON.stringify(CONTRACT)));
 
-        expect(JSON.stringify(left)).toContain('"headers":{"type":"object"');
+        expect(JSON.stringify(left)).toContain('"headers":{"$ref":"#/components/schemas/traza"}');
+        expect(left).toHaveProperty('components.schemas.traza', HEADERS);
     });
 });
 

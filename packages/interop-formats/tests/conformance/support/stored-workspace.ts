@@ -23,6 +23,12 @@ import { z } from 'zod';
 
 const docFieldsSchema = z.object({ text: z.string(), folder: z.array(z.string()).optional() });
 
+const modelFieldsSchema = z.object({
+    schema: z.string(),
+    description: z.string().optional(),
+    folder: z.array(z.string()).optional(),
+});
+
 /** The block a doc opens with to say its title, which is not what it says. */
 const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/u;
 
@@ -127,6 +133,10 @@ function placed(
 export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
     const written = writtenBy(plan);
     const below = written.filter(({ place }) => place === 'folder' || place === 'item');
+    const models = placed(written, 'model').map(({ fields, route }) => ({
+        name: route,
+        ...modelFieldsSchema.parse(fields),
+    }));
 
     return {
         name,
@@ -152,5 +162,6 @@ export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
         graphqlSchemas: placed(written, 'graphql-schema').map(({ fields, route }) =>
             savedGraphqlSchemaSchema.parse({ ...fields, id: route }),
         ),
+        ...(models.length > 0 && { models }),
     };
 }

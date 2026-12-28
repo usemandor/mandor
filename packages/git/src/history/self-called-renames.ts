@@ -62,7 +62,8 @@ async function renamedOne(
         return undefined;
     }
 
-    const renaming = selfRenaming(await blobText(root, gone.blob), nameOf(gone.file.path));
+    const { path } = gone.file;
+    const renaming = selfRenaming({ path, text: await blobText(root, gone.blob) }, nameOf(path));
 
     if (renaming === undefined) {
         return undefined;

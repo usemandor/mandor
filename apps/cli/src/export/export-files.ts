@@ -8,6 +8,7 @@ import {
     type InteropCodec,
     namesOfTextUntilResolved,
     type WorkspaceData,
+    withReachedModels,
     workspaceDataInScope,
 } from '@mandor/interop-core';
 import { keptBy, redactedDocument, type TagFilter, underTarget } from '@mandor/runner';
@@ -82,6 +83,17 @@ function namedOf({ connections, docs, envs }: ExportAsk): NamedParts {
     return { connection: connections, doc: docs, environment: envs };
 }
 
+/** Part of a workspace takes the models that part calls; the whole of it takes every one. */
+function withItsModels(
+    data: WorkspaceData,
+    keep: ReturnType<typeof keepOf>,
+    named: NamedParts,
+): WorkspaceData {
+    const whole = keep === undefined && Object.values(named).every((names) => names.length === 0);
+
+    return whole ? data : withReachedModels(data);
+}
+
 /** The format the app writes under that id; one it does not, or one that cannot take the version asked, is an error of use. */
 function formatOf(app: AppName, ask: ExportAsk): InteropFormat {
     const written = writtenFormats(app);
@@ -139,13 +151,14 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
         keep,
     });
     const values = exportValues(data, ask, found.workspace);
-    const tailored = tailorData(workspaceDataInScope(data, scope, besideNamed(format, named)), {
+    const cut = tailorData(workspaceDataInScope(data, scope, besideNamed(format, named)), {
         title: ask.title,
         version: ask.docVersion,
         named,
         without: ask.without,
         written: values.written,
     });
+    const tailored = withItsModels(cut, keep, named);
 
     refuseNoPlace(format, tailored, named);
 

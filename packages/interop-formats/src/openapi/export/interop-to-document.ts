@@ -29,10 +29,11 @@ export function irToDocument(
     const security = securityOfDocument(ir);
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);
-    const hoist = schemaComponents();
+    const hoist = schemaComponents(ir.models);
     const { paths, schemas } = sharedModels(
         pathsOfDocument(ir, hoist.hoisted, givenNames),
         hoist.components(),
+        new Set((ir.models ?? []).map(({ name }) => name)),
     );
     const components = {
         ...emptyAside(schemas, 'schemas'),

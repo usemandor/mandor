@@ -5,6 +5,7 @@ import {
     resourcesInScope,
     sourceKey,
     withFreeRoutes,
+    modelsToldApart,
     withNamesApart,
     type FolderSetting,
     type ImportHalf,
@@ -21,7 +22,8 @@ import { titleOfDoc } from '../doc/doc-parts.js';
 import { readGlobals } from '../globals/read-globals.js';
 import { withGlobalClashes } from './global-clashes.js';
 import { holdSecrets, type HeldSecrets } from './held-secrets.js';
-import { existingResourcesOf } from './import-existing.js';
+import { existingModelsOf, existingResourcesOf } from './import-existing.js';
+import { keepCalledModels } from './keep-called-models.js';
 
 /** What an app keeps of an import: the kinds of leaf it stores and the settings of its folders. */
 export type ImportKeeps = {
@@ -54,6 +56,22 @@ function asItIs(resources: readonly ImportResource[]): readonly ImportResource[]
 /** Who a document speaks for: what any of them wrote before and it carries no more is a removal. */
 function sourcesOf(resources: readonly ImportResource[]): ReadonlySet<string> {
     return new Set(resources.map(({ origin }) => sourceKey(origin)));
+}
+
+/**
+ * The document with its models told apart from those of the workspace, before anything cuts it:
+ * the two halves of an import must call each model by one name.
+ */
+async function withModelsTold(
+    root: string,
+    resources: readonly ImportResource[],
+    workspaceId: string | undefined,
+): Promise<readonly ImportResource[]> {
+    const brings = resources.some(({ place }) => place === 'model');
+    const standing =
+        brings && workspaceId !== undefined ? await existingModelsOf(root, workspaceId) : [];
+
+    return modelsToldApart(resources, standing);
 }
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */
@@ -101,7 +119,9 @@ export async function buildImportPlan(
                   places: placesInScope(ask.scope, ask.half),
                   collections: ask.collections,
               });
-    const arriving = as(resourcesInScope(read.resources, ask.scope, ask.half));
+    // Asked for as a copy first: a copy is a source of its own, with no model found by it.
+    const told = await withModelsTold(root, as(read.resources), workspaceId);
+    const arriving = resourcesInScope(told, ask.scope, ask.half);
     const placed = withFreeRoutes(withNamesApart(arriving, standing, read.name), standing);
     // Held once each resource is where it will be written, which is how its values are found again.
     const brought = holdSecrets(placed, held);
@@ -110,11 +130,20 @@ export async function buildImportPlan(
         ? (await readGlobals(root)).variables
         : [];
 
+    const shown = docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings));
+    const whole = async (): Promise<ImportPlan> =>
+        ask.half === undefined
+            ? shown
+            : (await buildImportPlan(root, read, { ...ask, half: undefined, held: new Map() }))
+                  .plan;
+
     return {
         name: read.name,
-        plan: withGlobalClashes(
-            docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings)),
-            globals,
+        plan: await keepCalledModels(
+            root,
+            workspaceId ?? '',
+            withGlobalClashes(shown, globals),
+            whole,
         ),
     };
 }

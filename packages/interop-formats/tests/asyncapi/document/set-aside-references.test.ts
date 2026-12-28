@@ -28,8 +28,16 @@ describe('the references kept from the parser', () => {
         expect(JSON.stringify(read)).toBe(JSON.stringify(aside?.declared));
     });
 
-    it('leaves a document with no such model for the parser to read as it is', () => {
-        expect(referencesSetAside(written({ type: 'string' }))).toBeUndefined();
+    it('leaves a document that calls no model for the parser to read as it is', () => {
+        const inline = { channels: {}, components: { schemas: { Node: { type: 'string' } } } };
+
+        expect(referencesSetAside(JSON.stringify(inline))).toBeUndefined();
+    });
+
+    it('sets aside those that name a model whole, which the message keeps as said', () => {
+        const aside = referencesSetAside(written({ type: 'string' }));
+
+        expect(aside?.text).not.toContain('"$ref":"#/components/schemas/Node"');
     });
 
     it('leaves to the parser a text it cannot read and an anchor that holds itself', () => {

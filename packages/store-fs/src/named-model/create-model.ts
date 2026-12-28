@@ -1,6 +1,6 @@
 import { mkdir, open } from 'node:fs/promises';
 
-import { assertModelName, childPath, modelFileName } from '@mandor/schema';
+import { assertModelName, childPath, type ItemOrigin, modelFileName } from '@mandor/schema';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
 import { atomicWrite } from '../disk/atomic-write.js';
@@ -19,11 +19,17 @@ type NewModel = {
     folder?: string | undefined;
     description?: string | undefined;
     schema?: string | undefined;
+    /** Only an import says it. */
+    origin?: ItemOrigin | undefined;
 };
 
 /** The text of a brand new model file: no key for what was not said. */
-function newModelText({ description = '', schema = '' }: NewModel): string {
-    const content = description === '' ? { schema } : { description, schema };
+function newModelText({ description = '', schema = '', origin }: NewModel): string {
+    const content = {
+        ...(description !== '' && { description }),
+        schema,
+        ...(origin !== undefined && { origin }),
+    };
 
     return documentTextWith(documentOf(content), {});
 }

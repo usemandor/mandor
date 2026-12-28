@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { irToDocument } from '../../../src/asyncapi/export/interop-to-document.js';
 import { documentToInterop } from '../../../src/asyncapi/import/document-to-interop.js';
 import { importResourcesOf } from '../../../src/asyncapi/import/import-resources.js';
-import { cite, contract, ONE_ITSELF, verdicts, type Schemas } from '../support/models-document.js';
+import {
+    cite,
+    contract,
+    keptModels,
+    keptVerdicts,
+    ONE_ITSELF,
+    verdicts,
+    type Schemas,
+} from '../support/models-document.js';
 
 async function itemOf(text: string): Promise<ImportResource['fields']> {
     const resources = importResourcesOf(await documentToInterop(text));
@@ -47,14 +55,12 @@ describe.each(FORMATS)('a payload written as a schema of %s', (schemaFormat) => 
     const payload = { schemaFormat, schema: cite('Node') };
     const text = contract('3.0.0', { message: { payload }, schemas: ONE_ITSELF });
 
-    it('stores the schema inside, readable on its own', async () => {
-        const stored = JSON.parse(String((await itemOf(text))['schema'])) as Record<
-            string,
-            unknown
-        >;
+    it('calls the model it names, which is kept apart', async () => {
+        const ir = await documentToInterop(text);
+        const stored = JSON.parse(String((await itemOf(text))['schema'])) as object;
 
-        expect(stored).not.toHaveProperty('schemaFormat');
-        expect(verdicts(stored, TREE)).toEqual([true, false]);
+        expect(stored).toEqual({ $ref: 'Node' });
+        expect(keptVerdicts(stored, keptModels(ir), TREE)).toEqual([true, false]);
     });
 
     it('leaves as a schema that reads the same, to the same text ever after', async () => {

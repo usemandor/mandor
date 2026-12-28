@@ -2,7 +2,7 @@ import { degradation, type Degradation } from '@mandor/interop-core';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 // What the mapping consumes whole. `info` gives its title and lets the rest go; `components` gives
-// its security and the schemas the `$ref` already followed.
+// its security and its schemas, which become the models.
 const KNOWN = ['openapi', 'info', 'servers', 'paths', 'components', 'security', 'tags'];
 
 /**

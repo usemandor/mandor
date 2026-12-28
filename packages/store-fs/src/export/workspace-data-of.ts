@@ -27,6 +27,7 @@ import { readGlobals } from '../globals/read-globals.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
+import { modelsOfWorkspace } from './models-of-workspace.js';
 
 /** The item a `keep` question is about: where it sits in the tree and the tags it carries. */
 export type KeptItem = { path: string; tags: readonly string[] };
@@ -46,7 +47,7 @@ export type WorkspaceDataAsk = {
 /**
  * The workspace as the codec wants it, read straight off the disk this process owns: the
  * connections, the environments, the auth and variables of the workspace file, its docs, its
- * GraphQL schemas, and the tree of each collection, every level with what it declares. With a
+ * models, its GraphQL schemas, and the tree of each collection, every level with what it declares. With a
  * `collection` route only that collection is read; the rest of the tree is left alone.
  */
 export async function workspaceDataOf(
@@ -54,19 +55,21 @@ export async function workspaceDataOf(
     workspaceId: string,
     { schemaBytes, collection, keep }: WorkspaceDataAsk,
 ): Promise<WorkspaceData> {
-    const [workspace, listed, environments, collections, docs, graphqlSchemas] = await Promise.all([
-        readWorkspace(root, workspaceId),
-        listConnections(root, workspaceId),
-        listEnvironments(root, workspaceId),
-        walkCollections(
-            root,
-            workspaceId,
-            makersOf(keep),
-            (name) => collection === undefined || name === collection,
-        ),
-        docsOf(root, workspaceId),
-        graphqlSchemasOf(root, workspaceId, schemaBytes),
-    ]);
+    const [workspace, listed, environments, collections, docs, graphqlSchemas, models] =
+        await Promise.all([
+            readWorkspace(root, workspaceId),
+            listConnections(root, workspaceId),
+            listEnvironments(root, workspaceId),
+            walkCollections(
+                root,
+                workspaceId,
+                makersOf(keep),
+                (name) => collection === undefined || name === collection,
+            ),
+            docsOf(root, workspaceId),
+            graphqlSchemasOf(root, workspaceId, schemaBytes),
+            modelsOfWorkspace(root, workspaceId),
+        ]);
 
     return {
         name: workspace.ok ? workspace.value.name : workspaceId,
@@ -79,6 +82,7 @@ export async function workspaceDataOf(
         docs,
         collections: foldersOf(collections.made),
         graphqlSchemas,
+        ...(models.length > 0 && { models }),
     };
 }
 

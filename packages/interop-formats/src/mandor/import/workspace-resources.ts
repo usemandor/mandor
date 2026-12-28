@@ -3,6 +3,7 @@ import {
     degradation,
     environmentFingerprint,
     fingerprintOf,
+    modelResourceOf,
     type ImportResource,
     workspaceFingerprint,
 } from '@mandor/interop-core';
@@ -129,8 +130,8 @@ const BASE_ID = 'base';
 const BASE_NAME = 'Base';
 
 /**
- * What lives above the collections: the workspace file, environments, connections, notes and
- * GraphQL schemas.
+ * What lives above the collections: the workspace file, environments, connections, notes, models
+ * and GraphQL schemas.
  */
 export function workspaceResourcesOf(bundle: WorkspaceBundle, sourceId: string): ImportResource[] {
     return [
@@ -138,6 +139,7 @@ export function workspaceResourcesOf(bundle: WorkspaceBundle, sourceId: string):
         ...environmentsOf(bundle).map((environment) => environmentOf(environment, sourceId)),
         ...bundle.connections.map((connection) => connectionOf(connection, sourceId)),
         ...bundle.docs.map((doc) => docOf(doc, sourceId)),
+        ...bundle.models.map((model) => modelResourceOf(model, { kind: 'mandor', sourceId })),
         ...bundle.graphqlSchemas.map((schema) => graphqlSchemaOf(schema, sourceId)),
     ];
 }

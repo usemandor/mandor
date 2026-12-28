@@ -1,6 +1,8 @@
 import {
     recordAt,
     exactJsonOf,
+    type Hoisted,
+    parsedSchema,
     type ExactNumber,
     isRecord,
     longNumberOf,
@@ -33,6 +35,16 @@ export function exampleValue(text: string, contentType: string): unknown {
     const value = exactJsonOf(text);
 
     return value === undefined || typeof value === 'string' ? text : value;
+}
+
+/** The schema of a text as its types are read, what it calls by name among its definitions. */
+export function readSchema(
+    text: string | undefined,
+    { opened }: Hoisted,
+): Record<string, unknown> | undefined {
+    const schema = parsedSchema(text);
+
+    return schema === undefined ? undefined : opened(schema);
 }
 
 type Typed = number | boolean | ExactNumber | undefined;
