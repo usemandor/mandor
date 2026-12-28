@@ -1,4 +1,5 @@
 import type { RequestSendRequest, SendResult } from '@mandor/ipc';
+import type { FolderChainLevel } from '@mandor/schema';
 import type { SendBody } from '@mandor/transport-sync';
 
 import type { BodyHold } from './body-holds.js';
@@ -27,6 +28,8 @@ export type SendEvent = {
     sent: SentRequest | undefined;
     /** The names it left written for want of a value; absent when it was never resolved. */
     unfilled?: Unfilled | undefined;
+    /** The folders above the item, the closest first, as this send read them. */
+    chain?: readonly FolderChainLevel[] | undefined;
     outcome: SendResult;
     /** What keeps the bodies of the send, until the watcher is done: one it stores goes in too. */
     hold?: BodyHold | undefined;

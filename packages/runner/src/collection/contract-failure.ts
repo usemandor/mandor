@@ -1,4 +1,4 @@
-import type { SendableItem } from '@mandor/schema';
+import type { FolderChainLevel, SendableItem } from '@mandor/schema';
 
 import {
     asksWithHead,
@@ -17,7 +17,13 @@ export const CONTRACT_FAILURES = [
 export type ContractFailure = (typeof CONTRACT_FAILURES)[number];
 
 /** An answer as it was checked: the request that asked, its status and what its contract says. */
-export type CheckedAnswer = { item: SendableItem; status: number; contract: ResponseContract };
+export type CheckedAnswer = {
+    item: SendableItem;
+    status: number;
+    contract: ResponseContract;
+    /** The levels above the request, whose responses document it too. */
+    chain?: readonly FolderChainLevel[] | undefined;
+};
 
 function accepted(status: number): boolean {
     return status >= 200 && status < 300;
@@ -41,7 +47,7 @@ const RULES: readonly (readonly [ContractFailure, (answer: CheckedAnswer) => boo
         'contract-undocumented',
         (answer) =>
             answer.contract.result === 'undocumented' &&
-            documentsAShape(answer.item) &&
+            documentsAShape(answer.item, answer.chain) &&
             !refusedAsMeant(answer),
     ],
     [
@@ -53,7 +59,8 @@ const RULES: readonly (readonly [ContractFailure, (answer: CheckedAnswer) => boo
 /**
  * How an answer falls short of what its request documents: it differs, the server accepted a body
  * the request's own schema refuses, its status is none of the documented ones, or it was never
- * judged. A request that documents no shape falls short of nothing by its status.
+ * judged. A request that documents no shape, itself or from above, falls short of nothing by its
+ * status.
  */
 export function contractFailureOf(answer: CheckedAnswer): ContractFailure | null {
     return RULES.find(([, holds]) => holds(answer))?.[0] ?? null;

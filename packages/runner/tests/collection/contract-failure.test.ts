@@ -63,6 +63,23 @@ describe('what a strict run holds against an answer', () => {
         expect(failureOf(undocumented, { asked: item([example({ schema: ' ' })]) })).toBeNull();
     });
 
+    it('counts the shapes written above the request as shapes it documents', () => {
+        const above = {
+            level: 'collection' as const,
+            place: { kind: 'folder' as const, path: 'payments' },
+            name: 'Payments',
+            settings: { responses: [example({ status: '401' })] },
+        };
+        const failure = contractFailureOf({
+            item: item([]),
+            status: 200,
+            contract: { result: 'undocumented' },
+            chain: [above],
+        });
+
+        expect(failure).toBe('contract-undocumented');
+    });
+
     it('does not fail a HEAD for the body it never carries', () => {
         const asked = item([example()], 'HEAD');
 
