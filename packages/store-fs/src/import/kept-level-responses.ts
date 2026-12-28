@@ -1,38 +1,29 @@
 import {
     answeredOnRequests,
+    partsApart,
     planRewritten,
     type ExistingResource,
     type ImportPlan,
     type ImportResource,
-    type ResourcePlace,
 } from '@mandor/interop-core';
 import type { FolderSettings, ResponseExample } from '@mandor/schema';
 
 import { readFolderSettings } from '../collection/read-folder-settings.js';
-import { carriedBy, editedByHand } from './carried-settings.js';
-import { ownFingerprint, ownFolderFingerprint, type OwnedSettings } from './own-collection.js';
-
-/** The hash an import claims the settings of each kind of level with. */
-const CLAIMS: Partial<Record<ResourcePlace, (level: OwnedSettings & { name: string }) => string>> =
-    {
-        collection: ownFingerprint,
-        folder: ownFolderFingerprint,
-    };
+import { carriedBy, claimBy, editedParts } from './carried-settings.js';
+import { levelRuleOf, type LevelRule } from './level-write.js';
 
 /**
- * Whether the level will stay as it is while the document says something else of it than it last
- * did. A document that says what it said takes nothing back from whoever edited the level.
+ * Whether the level's responses will stay as they are while the document says something else of
+ * them than it last did. A document that says what it said takes nothing back from whoever
+ * edited them.
  */
-function staysBehind(
-    file: FolderSettings,
-    resource: ImportResource,
-    claim: (level: OwnedSettings & { name: string }) => string,
-): boolean {
-    const brought = claim({ name: resource.name, ...carriedBy({ resource }) });
+function staysBehind(file: FolderSettings, resource: ImportResource, { hash }: LevelRule): boolean {
+    const brought = hash({ name: resource.name, ...carriedBy({ resource }) });
+    const claimed = claimBy(file, resource.origin) ?? '';
 
     return (
-        editedByHand(file, resource.origin, claim(file)) &&
-        file.importOrigin?.fingerprint !== brought
+        editedParts(file, resource.origin, hash(file)).includes('responses') &&
+        partsApart(claimed, brought).includes('responses')
     );
 }
 
@@ -55,15 +46,15 @@ export async function keptLevelResponses(
     }
 
     for (const resource of resources) {
-        const claim = CLAIMS[resource.place];
+        const rule = levelRuleOf(resource.place);
 
-        if (claim === undefined) {
+        if (rule === undefined) {
             continue;
         }
 
         const file = await readFolderSettings(root, workspaceId, resource.route);
 
-        if (staysBehind(file, resource, claim)) {
+        if (staysBehind(file, resource, rule)) {
             kept.set(resource.route, file.responses ?? []);
         }
     }

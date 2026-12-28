@@ -533,9 +533,11 @@ test falla si pierde algo sin declararlo.
   respuesta por carpeta: cada request sale con las que toma, y donde no hay ejemplos se cuenta como
   cualquier ejemplo perdido. AsyncAPI no las lleva.
 - **Reimportar respuestas comunes.** El mismo documento no escribe nada, una respuesta que cambia
-  cambia una vez y la que se quita se va. Una colección o carpeta que alguien editó queda como
-  está al actualizar, igual que sus demás ajustes, y los requests toman como propias las que el
-  nivel no dice, para no documentar menos que el documento; reemplazar las escribe en su nivel.
+  cambia una vez y la que se quita se va. De una colección o carpeta se sabe por separado si alguien
+  editó sus respuestas o el resto de sus ajustes: quien pone un token en ella sigue recibiendo las
+  respuestas del documento, y quien escribe las suyas, el resto. Lo editado, vaciado también, queda
+  como está al actualizar; si son las respuestas, los requests toman como propias las que el nivel
+  no dice, para no documentar menos que el documento. Reemplazar escribe lo del documento encima.
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query

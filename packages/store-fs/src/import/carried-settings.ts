@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CLAIM_PARTS, partsApart, type ClaimPart } from '@mandor/interop-core';
 import {
     authConfigSchema,
     plainVariableSchema,
@@ -84,6 +85,11 @@ export function replacingPatchOf(
     };
 }
 
+const PART_OF: Record<ClaimPart, (level: OwnedSettings) => OwnedSettings> = {
+    settings: (level) => ({ ...level, responses: undefined }),
+    responses: ({ responses }) => ({ responses }),
+};
+
 /** Whether a level declares anything an import could have written. */
 export function holdsSettings(level: OwnedSettings): boolean {
     const lists = [level.variables, level.headers, level.responses];
@@ -97,8 +103,13 @@ export function holdsSettings(level: OwnedSettings): boolean {
     );
 }
 
+/** The parts of its claim a level declares something of. */
+export function heldParts(level: OwnedSettings): ClaimPart[] {
+    return CLAIM_PARTS.filter((part) => holdsSettings(PART_OF[part](level)));
+}
+
 /** What this source last wrote of the level, by the claim its file keeps; none without one. */
-function claimBy(file: FolderSettings, origin: ItemOrigin | undefined): string | undefined {
+export function claimBy(file: FolderSettings, origin: ItemOrigin | undefined): string | undefined {
     const written = file.importOrigin;
     const same = written?.kind === origin?.kind && written?.sourceId === origin?.sourceId;
 
@@ -106,23 +117,23 @@ function claimBy(file: FolderSettings, origin: ItemOrigin | undefined): string |
 }
 
 /**
- * Whether a person edited the level, the one answer every part of an import takes. What this
+ * The parts of the level a person edited, the one answer every part of an import takes. What this
  * source claimed and no longer reads the same was edited, emptied too; with no claim of this
  * source, whatever the file holds is theirs.
  */
-export function editedByHand(
+export function editedParts(
     file: FolderSettings,
     origin: ItemOrigin | undefined,
     hash: string,
-): boolean {
+): ClaimPart[] {
     const claim = claimBy(file, origin);
 
-    return claim === undefined ? holdsSettings(file) : claim !== hash;
+    return claim === undefined ? heldParts(file) : partsApart(claim, hash);
 }
 
 /** The claim written beside what the import owns, hashed the way the next import will. */
 export function claimOf(origin: ItemOrigin | undefined, hash: string): ItemOrigin | undefined {
-    return origin === undefined
+    return origin === undefined || hash === ''
         ? undefined
         : { kind: origin.kind, sourceId: origin.sourceId, fingerprint: hash };
 }

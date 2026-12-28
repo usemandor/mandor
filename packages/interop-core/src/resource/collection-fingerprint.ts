@@ -1,6 +1,6 @@
 import { ownScriptsOrNothing } from '@mandor/schema';
 
-import { fingerprintOf } from '../plan/fingerprint-of.js';
+import { levelClaimOf } from './level-claim.js';
 
 /** What an import owns of a collection or a folder. */
 type OwnedSettings = {
@@ -17,7 +17,7 @@ function listed(list: unknown): unknown {
     return Array.isArray(list) && list.length === 0 ? undefined : list;
 }
 
-function ownedOf(settings: OwnedSettings): Record<string, unknown> {
+function ownedOf(settings: OwnedSettings) {
     return {
         description: settings.description,
         auth: settings.auth,
@@ -30,14 +30,18 @@ function ownedOf(settings: OwnedSettings): Record<string, unknown> {
 
 /**
  * What a re-import compares in `collection.yaml`: the name and every setting an import wrote
- * there. `undefined` keys drop out of the hash, so a collection with none of them is read back
- * with the same hash it was written with.
+ * there, the responses told apart. `undefined` keys drop out of the hash, so a collection with
+ * none of them is read back with the same hash it was written with.
  */
 export function collectionFingerprint(fields: OwnedSettings & { name: string }): string {
-    return fingerprintOf({ name: fields.name, ...ownedOf(fields) });
+    const { responses, ...settings } = ownedOf(fields);
+
+    return levelClaimOf({ name: fields.name, ...settings }, responses);
 }
 
 /** The same for `folder.yaml`, without the name: a person who renames a folder edited nothing. */
-export function folderFingerprint(settings: OwnedSettings): string {
-    return fingerprintOf(ownedOf(settings));
+export function folderFingerprint(fields: OwnedSettings): string {
+    const { responses, ...settings } = ownedOf(fields);
+
+    return levelClaimOf(settings, responses);
 }

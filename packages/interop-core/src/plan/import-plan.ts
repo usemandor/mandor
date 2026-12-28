@@ -3,6 +3,7 @@ import type { ItemOrigin } from '@mandor/schema';
 
 import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
+import { followsSomePart } from '../resource/level-claim.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
 import { placeCollection } from './place-collection.js';
 import { currentItemResource } from './current-item-resource.js';
@@ -147,9 +148,19 @@ function entryOf(resource: ImportResource, current: ExistingResource | undefined
 /** An update, and whether it would write what the workspace already holds. */
 function updateOf(standing: ExistingResource, resource: ImportResource): ImportPlanEntry {
     const current = asReadBy(standing, resource);
-    const update = entry('update', resource, !drifted(current));
+    const startsIn = !drifted(current) || followsInPart(current, resource);
+    const update = entry('update', resource, startsIn);
 
     return isUnchanged(current, resource) ? { ...update, unchanged: true } : update;
+}
+
+/** A level edited in one of its parts still starts in for what its document says of the other. */
+function followsInPart(current: ExistingResource, resource: ImportResource): boolean {
+    return followsSomePart(
+        current.origin?.fingerprint ?? '',
+        current.fingerprint ?? '',
+        resource.origin.fingerprint ?? '',
+    );
 }
 
 /** An environment holds the values a person filled in: no document takes it away with it. */

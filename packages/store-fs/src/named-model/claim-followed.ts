@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import { connectionClaimFingerprint, modelFingerprint } from '@mandor/interop-core';
+import { connectionClaimFingerprint, modelFingerprint, followedClaim } from '@mandor/interop-core';
 import {
     parseCollectionItem,
     parseConnection,
@@ -102,9 +102,9 @@ function read(path: string, text: string, claim: Claim): Claimed | undefined {
 }
 
 /**
- * The text of a file a rename wrote over. One that held exactly what an import wrote claims what
- * it holds now, so calling a model by its new name is no edit of a person; one they had edited
- * keeps its claim, and stays edited.
+ * The text of a file a rename wrote over. What held exactly what an import wrote claims what it
+ * holds now, so calling a model by its new name is no edit of a person; what they had edited,
+ * a level in one part or the other, keeps its claim, and stays edited.
  */
 export function claimFollowed(
     file: { path: string; text: string; document: Document },
@@ -113,7 +113,7 @@ export function claimFollowed(
     const claim = claimOfFile(file.path);
     const before = claim && read(file.path, file.text, claim);
 
-    if (claim === undefined || before === undefined || before.claimed !== before.held) {
+    if (claim === undefined || before?.claimed === undefined) {
         return renamed;
     }
 
@@ -123,7 +123,13 @@ export function claimFollowed(
         return renamed;
     }
 
-    file.document.setIn([claim.key, 'fingerprint'], after.held);
+    const followed = followedClaim(before.claimed, before.held, after.held);
+
+    if (followed === before.claimed) {
+        return renamed;
+    }
+
+    file.document.setIn([claim.key, 'fingerprint'], followed);
 
     return documentTextWith(file.document, {});
 }
