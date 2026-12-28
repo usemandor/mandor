@@ -9,9 +9,10 @@ import {
 } from '@mandor/store-fs';
 import { z } from 'zod';
 
+import { modelNames } from '../named-model/model-names.js';
 import { lineFolderOf } from './line-folder-of.js';
 import type { McpContext } from './mcp-context.js';
-import { modelAnswer, modelNames } from './model-lookup.js';
+import { modelAnswer } from './model-lookup.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';
 import { withSimilarModels } from './similar-models.js';

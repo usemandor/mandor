@@ -1,6 +1,6 @@
 /**
  * The models as an agent makes and changes them: model-tools, create-models, model-changes,
- * model-lookup, model-uses-told and similar-models.
+ * model-lookup, model-uses-told, similar-models and similar-name.
  */
 import { initRepo } from '@mandor/git';
 import { readModel, readModelSchemas } from '@mandor/store-fs';

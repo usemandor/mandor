@@ -17,8 +17,15 @@ export type ListedNode = {
     children?: ListedNode[];
 };
 
-/** A workspace as `ls` gives it, with the app it belongs to and its collections. */
-export type ListedWorkspace = { id: string; name: string; app: AppName; collections: ListedNode[] };
+/** A workspace as `ls` gives it, with the app it belongs to, its collections and its models. */
+export type ListedWorkspace = {
+    id: string;
+    name: string;
+    app: AppName;
+    collections: ListedNode[];
+    /** The names a `$ref` calls them by; absent when it has none. */
+    models?: string[];
+};
 
 /** The workspaces of one origin, of both apps. */
 export type ListedOrigin = { origin: string; workspaces: ListedWorkspace[] };
@@ -39,7 +46,7 @@ function listedNode(workspaceId: string, node: CollectionNode): ListedNode {
     };
 }
 
-function listedWorkspace({ found, places }: AddressTarget): ListedWorkspace {
+function listedWorkspace({ found, places, models = [] }: AddressTarget): ListedWorkspace {
     const { id, name, kind } = found.workspace;
 
     return {
@@ -47,6 +54,7 @@ function listedWorkspace({ found, places }: AddressTarget): ListedWorkspace {
         name,
         app: APP_OF_KIND[kind],
         collections: places.flatMap((place) => place.nodes).map((node) => listedNode(id, node)),
+        ...(models.length === 0 ? {} : { models }),
     };
 }
 

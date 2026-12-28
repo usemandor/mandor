@@ -9,7 +9,7 @@ import { readTextOrNull } from '../disk/read-text.js';
 import { treeFilePaths } from '../tree/tree-entries.js';
 import { workspaceDir } from '../workspace/workspace-path.js';
 import { callsTo } from './renamed-text.js';
-import type { SchemaText } from './schema-texts.js';
+import { type SchemaText, schemaTextsOf } from './schema-texts.js';
 import { scriptRefsIn } from './script-refs.js';
 
 /** What of a workspace writes a schema down. */
@@ -46,19 +46,25 @@ async function schemaFiles(root: string, workspaceId: string): Promise<string[]>
     return found.flat().sort();
 }
 
-/** A file nobody can read, or that calls no one, is nobody's caller. */
-async function callingFile(root: string, path: string, name: string): Promise<CallingFile[]> {
+/** A file read for its calls; one with no `$ref` written in it is not even parsed. */
+async function refFile(root: string, path: string) {
     const file = join(root, path);
     const text = await readTextOrNull(file);
 
-    // A file with no `$ref` written in it is not even parsed.
     if (text?.includes('$ref') !== true) {
-        return [];
+        return null;
     }
 
     const read = parsedRead(file, text, (input) => input);
 
-    if (!read.ok) {
+    return read.ok ? { file, text, document: read.document, value: read.value } : null;
+}
+
+/** A file nobody can read, or that calls no one, is nobody's caller. */
+async function callingFile(root: string, path: string, name: string): Promise<CallingFile[]> {
+    const read = await refFile(root, path);
+
+    if (read === null) {
         return [];
     }
 
@@ -66,7 +72,9 @@ async function callingFile(root: string, path: string, name: string): Promise<Ca
     const scripts = scriptRefsIn(read.value, name);
     const found = calls.length + scripts.length > 0;
 
-    return found ? [{ file, path, text, document: read.document, calls, scripts }] : [];
+    const { file, text, document } = read;
+
+    return found ? [{ file, path, text, document, calls, scripts }] : [];
 }
 
 /** Every file of a workspace with a schema or a script that calls a model. */
@@ -77,6 +85,22 @@ export async function callingFiles(
 ): Promise<CallingFile[]> {
     const files = await schemaFiles(root, workspaceId);
     const found = await inGroups(files, (path) => callingFile(root, path, name));
+
+    return found.flat();
+}
+
+/** A schema that writes a `$ref`: its file by the path from the repo, where in it and its text. */
+export type WrittenSchema = { path: string; at: string; text: string };
+
+/** Every schema of a workspace that writes a `$ref`, whatever it calls. */
+export async function writtenRefs(root: string, workspaceId: string): Promise<WrittenSchema[]> {
+    const files = await schemaFiles(root, workspaceId);
+    const found = await inGroups(files, async (path) => {
+        const read = await refFile(root, path);
+        const texts = read === null ? [] : schemaTextsOf(read.document);
+
+        return texts.map(({ node, at }) => ({ path, at, text: node.value }));
+    });
 
     return found.flat();
 }

@@ -13,9 +13,10 @@ import {
     writeModel,
 } from '@mandor/store-fs';
 
+import { modelNames } from '../named-model/model-names.js';
 import { asRead } from './as-read.js';
 import type { McpContext } from './mcp-context.js';
-import { assertModelThere, modelAnswer, modelNames } from './model-lookup.js';
+import { assertModelThere, modelAnswer } from './model-lookup.js';
 import { toldUses, usedBy } from './model-uses-told.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';

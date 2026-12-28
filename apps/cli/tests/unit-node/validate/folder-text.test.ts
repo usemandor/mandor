@@ -16,16 +16,30 @@ describe('the report of a folder as a person reads it', () => {
             problems: [],
         };
         const unreadable = [{ file: 'b.yaml', reason: 'not YAML' }];
-        const text = folderText(
-            'repo',
-            { reportVersion: 1, valid: false, files: [file], unreadable },
-            captured(),
-        );
+        const report = { reportVersion: 1 as const, valid: false, files: [file], unreadable };
+        const text = folderText('repo', { ...report, missingModels: [] }, false, captured());
 
         expect(text).toBe(
             `${join('repo', 'a.mandor.yaml')} is valid.\n` +
                 `${join('repo', 'b.yaml')}  error  not YAML\n` +
                 'repo has errors.\n',
+        );
+    });
+
+    it('tells each call to a model that is not there, as a warning or, strict, an error', () => {
+        const missingModels = [
+            { file: 'a.yaml', at: '/bodySchema', name: 'Ordr', similar: 'Order' },
+            { file: 'b.yaml', at: '/schema', name: 'Cart' },
+        ];
+        const found = { reportVersion: 1 as const, files: [], unreadable: [], missingModels };
+
+        expect(folderText('repo', { ...found, valid: true }, false, captured())).toBe(
+            `${join('repo', 'a.yaml')}  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?\n` +
+                `${join('repo', 'b.yaml')}  warning  /schema  No model is named "Cart".\n` +
+                'repo is valid.\n',
+        );
+        expect(folderText('repo', { ...found, valid: false }, true, captured())).toContain(
+            '  error  /schema  ',
         );
     });
 });

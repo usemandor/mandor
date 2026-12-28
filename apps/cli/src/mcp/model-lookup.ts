@@ -1,18 +1,10 @@
 import { childPath, modelFileName } from '@mandor/schema';
-import { contentHashOf, folderOfModel, type ModelNode, readModelTree } from '@mandor/store-fs';
+import { contentHashOf, folderOfModel } from '@mandor/store-fs';
 
+import { modelNames } from '../named-model/model-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { lineIdOf } from './line-id.js';
 import { MODEL_LINES } from './tree-lines.js';
-
-/** The names of the models of a tree, in any folder. */
-function namesIn(nodes: readonly ModelNode[]): string[] {
-    return nodes.flatMap((node) => ('children' in node ? namesIn(node.children) : [node.name]));
-}
-
-export async function modelNames(root: string, workspaceId: string): Promise<string[]> {
-    return namesIn(await readModelTree(root, workspaceId));
-}
 
 /** Refuses a name no model of the workspace goes by, saying where the names are. */
 export async function assertModelThere(

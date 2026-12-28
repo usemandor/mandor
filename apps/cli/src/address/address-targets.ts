@@ -4,7 +4,13 @@ import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import type { Address, Placed } from './address.js';
 
 /** A workspace an address holds, the places it reaches in its tree, and what the tree lacked. */
-export type AddressTarget = { found: FoundWorkspace; places: Placed[]; warnings: LoadWarning[] };
+export type AddressTarget = {
+    found: FoundWorkspace;
+    places: Placed[];
+    warnings: LoadWarning[];
+    /** The names of its models, when whoever lists the workspace whole tells them too. */
+    models?: string[];
+};
 
 /** Reads the tree of every workspace the address holds and finds its places in each one. */
 export async function addressTargets(

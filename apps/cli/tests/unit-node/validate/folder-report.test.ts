@@ -1,6 +1,6 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -17,10 +17,26 @@ afterEach(async () => {
     await rm(folder, { recursive: true, force: true });
 });
 
-function report(): ReturnType<typeof folderReport> {
+function report(strict = false): ReturnType<typeof folderReport> {
     const { signal } = new AbortController();
 
-    return folderReport({ folder, written: '.', strict: false, signal });
+    return folderReport({ folder, written: '.', strict, signal });
+}
+
+/** A repo with a workspace whose request and model call models, one of them not there. */
+async function repoWithModels(): Promise<void> {
+    const files: [string, string][] = [
+        ['mandor.yaml', 'formatVersion: 1\nname: Local\nworkspaces: [w1]\n'],
+        ['workspaces/w1/workspace.yaml', 'id: w1\nname: Shop\nkind: sync\n'],
+        ['workspaces/w1/models/Order.model.yaml', 'schema: \'{"$ref": "Lin"}\'\n'],
+        ['workspaces/w1/models/Line.model.yaml', 'schema: \'{"type": "string"}\'\n'],
+        ['workspaces/w1/models/Broken.model.yaml', 'schema: [\n'],
+    ];
+
+    for (const [path, text] of files) {
+        await mkdir(dirname(join(folder, path)), { recursive: true });
+        await writeFile(join(folder, path), text);
+    }
 }
 
 describe('what validate finds of a folder', () => {
@@ -38,5 +54,32 @@ describe('what validate finds of a folder', () => {
             files: [{ file: 'a.mandor.yaml', valid: true }],
             unreadable: [],
         });
+    });
+
+    /** missing-models: the calls of a repo to models that are not there. */
+    it('tells each call to a model that is not there and each model that cannot be read', async () => {
+        await repoWithModels();
+
+        const found = await report();
+
+        expect(found.missingModels).toEqual([
+            {
+                file: 'workspaces/w1/models/Order.model.yaml',
+                at: '/schema',
+                name: 'Lin',
+                similar: 'Line',
+            },
+        ]);
+        expect(found.unreadable.map(({ file }) => file)).toEqual([
+            'workspaces/w1/models/Broken.model.yaml',
+        ]);
+    });
+
+    it('makes a missing model an error only when asked to be strict', async () => {
+        await repoWithModels();
+        await rm(join(folder, 'workspaces/w1/models/Broken.model.yaml'));
+
+        await expect(report()).resolves.toMatchObject({ valid: true });
+        await expect(report(true)).resolves.toMatchObject({ valid: false });
     });
 });
