@@ -1,4 +1,4 @@
-import { graphqlBlockSchema, responseCookieSchema } from '@mandor/schema';
+import { graphqlBlockSchema, responseCookieSchema, responseHeaderRowSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
@@ -6,7 +6,7 @@ import { BODY } from './body-schema.js';
 import { toolArguments } from './input-schema.js';
 import { LINES } from './line-schema.js';
 import { outlinedList } from './outlined.js';
-import { SETTINGS, UPDATE_TARGET } from './request-fields.js';
+import { SETTINGS } from './request-fields.js';
 
 /** What an example changes of its request: what it leaves out is the request's. */
 const OVERRIDES = z.strictObject({
@@ -20,9 +20,13 @@ const OVERRIDES = z.strictObject({
     description: z.string().optional(),
 });
 
-/** The request whose example is written, and the example by its name. */
+/** A header a response is expected to have: its row, or only the name and the value. */
+const HEADER = z.union([responseHeaderRowSchema.strict(), z.tuple([z.string(), z.string()])]);
+
+/** What keeps the example written, the read of it, and the example by its name. */
 export const EXAMPLE_TARGET = {
-    ...UPDATE_TARGET,
+    id: z.string().describe('The id of a request, or of a collection or folder.'),
+    expectedHash: z.string().describe('The hash get_item, get_folder or the last write answered.'),
     name: z.string().min(1).describe('The name of the example; a new name adds one.'),
 };
 
@@ -44,10 +48,12 @@ const EXAMPLE_FIELDS = {
             'What every response of this status is, when it has several examples: write it on one of them. null takes it away.',
         ),
     headers: z
-        .array(z.tuple([z.string(), z.string()]))
+        .array(HEADER)
         .nullable()
         .optional()
-        .describe('The response headers, [name, value] each. null takes them away.'),
+        .describe(
+            'The response headers, {name, value, description?, schema? (JSON text)} or [name, value] each. null takes them away.',
+        ),
     cookies: z
         .array(responseCookieSchema.strict())
         .nullable()
@@ -74,7 +80,7 @@ const NEW_EXAMPLE = z.strictObject({ name: z.string().min(1), ...EXAMPLE_FIELDS 
 
 /** The examples a request is made with, told in one line: save_example lists their fields. */
 export const NEW_EXAMPLES = outlinedList(
-    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [[name, value]], cookies?, schema? (JSON text), request?}.',
+    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [{name, value, description?, schema?} or [name, value]], cookies?, schema? (JSON text), request?}.',
     z.array(NEW_EXAMPLE),
 ).optional();
 

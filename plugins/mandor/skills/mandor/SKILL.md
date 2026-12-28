@@ -81,6 +81,8 @@ Strict. Every job.
 12. **A real answer becomes an example only after its test is green.** Before, you document a
     failure. `saveExample` hides only what a variable marks as secret: an answer with a token the
     server made (login, OAuth) gets `save_example` with an invented value instead.
+13. **A response many requests share is written once,** on their collection or folder:
+    `save_example` with its id.
 
 ## The cycle
 

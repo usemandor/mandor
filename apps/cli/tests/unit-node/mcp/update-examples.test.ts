@@ -81,7 +81,7 @@ describe('writing the examples of a request again', () => {
 
         expect(examples.map(({ name }) => name)).toEqual(['Made', 'Refused']);
         expect(examples[0]).toMatchObject({ status: '201', schema: '{\n  "type": "object"\n}' });
-        expect(examples[1]).toMatchObject({ headers: [['Retry-After', '1']] });
+        expect(examples[1]).toMatchObject({ headers: [{ name: 'Retry-After', value: '1' }] });
     });
 
     it('leaves the file as it was, and no commit, when the same list is written again', async () => {

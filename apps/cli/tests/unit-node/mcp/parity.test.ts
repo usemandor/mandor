@@ -39,6 +39,7 @@ type Parity = {
 const DRAWN = 'drawn when it is made, and it names the file';
 const IMPORTED = 'written by an import, never by hand';
 const BY_EXAMPLES = 'each example is written by name';
+const BY_RESPONSES = 'each response is written by name, with save_example';
 
 const REQUEST_WRITTEN = {
     examples: BY_EXAMPLES,
@@ -69,7 +70,11 @@ const PARITY: Parity[] = [
         what: 'a collection or folder',
         keys: Object.keys(folderSettingsSchema.shape),
         tools: ['update_folder'],
-        exceptions: { order: 'move_node sets it', importOrigin: IMPORTED },
+        exceptions: {
+            order: 'move_node sets it',
+            importOrigin: IMPORTED,
+            responses: BY_RESPONSES,
+        },
     },
     {
         what: 'the envelope of an item',
