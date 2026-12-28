@@ -14,7 +14,7 @@ type DocDiagramProps = { line: number | undefined; source: string };
  * reads. Only the first line of the error is shown; the rest is the parser talking to itself.
  */
 export function DocDiagram({ line, source }: DocDiagramProps) {
-    const { drawn, failure, stage } = useDiagram(source);
+    const { drawn, failure } = useDiagram(source);
     const [step, setStep] = useState(DIAGRAM_FIT);
     const [showingCode, setShowingCode] = useState(false);
 
@@ -39,7 +39,6 @@ export function DocDiagram({ line, source }: DocDiagramProps) {
                 source={source}
             />
             <DocDiagramError drawn={drawn} failure={failure} />
-            <div aria-hidden data-part="doc-diagram-stage" ref={stage} />
         </figure>
     );
 }

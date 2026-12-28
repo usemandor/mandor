@@ -54,59 +54,52 @@
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
-        "@playwright/test": "1.66.0",
+        "@playwright/test": "1.66.1",
         "@stylistic/eslint-plugin": "6.1.0",
         "@tailwindcss/vite": "4.3.5",
         "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",
-        "@typescript-eslint/parser": "8.76.0",
+        "@typescript-eslint/parser": "8.77.0",
         "@vitest/coverage-v8": "5.1.2",
         "dependency-cruiser": "18.9.1",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "eslint-plugin-react-hooks": "7.1.1",
         "fast-check": "5.0.1",
-        "globals": "17.15.0",
+        "globals": "17.15.1",
         "graphql": "17.1.0",
         "highlight.js": "11.13.0",
-        "jscpd": "5.4.3",
+        "jscpd": "5.4.4",
         "jsdom": "31.3.0",
         "jsonc-parser": "3.3.1",
-        "knip": "6.56.0",
+        "knip": "6.57.0",
         "npm-check-updates": "23.1.1",
         "prettier": "3.10.3",
         "punycode": "2.3.1",
         "remark-gfm": "4.0.1",
         "remark-parse": "11.0.0",
         "semver": "7.8.6",
-        "turbo": "2.11.14",
+        "turbo": "2.11.17",
         "typescript": "6.0.3",
-        "typescript-eslint": "8.76.0",
-        "typescript-native": "npm:typescript@7.0.2",
+        "typescript-eslint": "8.77.0",
+        "typescript-native": "npm:typescript@7.1.2",
         "unified": "11.0.5",
-        "vite": "8.4.3",
+        "vite": "8.4.5",
         "vitest": "5.1.2",
         "yaml": "2.9.1",
         "zustand": "5.1.0"
     },
     "packageManager": "npm@11.20.0",
     "overrides": {
-        "@electron/asar": "4.3.4",
-        "dompurify": "3.5.1",
-        "engine.io-client@~6.6.1": {
-            "ws": "8.23.2"
-        },
+        "dompurify": "3.5.2",
         "js-beautify": {
-            "glob": "15.0.3"
+            "glob": "15.0.9"
         },
-        "minimatch@^9.0.3": "11.0.13",
-        "minimatch@^10": "11.0.13",
+        "minimatch@^9.0.3": "11.0.21",
+        "minimatch@^10": "11.0.21",
         "parseuri": "file:packages/transport-async/vendor/parseuri",
         "semver@~7.7.3": "7.8.6",
-        "tar": "8.1.8",
-        "temp": {
-            "rimraf": "6.1.5"
-        }
+        "tar": "8.1.12"
     },
     "allowScripts": {
         "@scarf/scarf": false,
