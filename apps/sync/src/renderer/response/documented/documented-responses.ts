@@ -29,8 +29,6 @@ export type DocumentedGroup = {
 export type DocumentedComparison = {
     expected: string;
     language: EditorLanguage;
-    /** Takes what came, in a response of the request's own. */
-    onAccept: () => void;
     received: string;
     /** Nothing differs: there is nothing to take. */
     same: boolean;
@@ -38,6 +36,14 @@ export type DocumentedComparison = {
     statusText: string;
     /** The body that came was not read, so nothing is said of it. */
     unread: boolean;
+};
+
+/** An answer that came for the inherited response in sight. */
+export type DocumentedAnswer = {
+    /** Sets one against the other. It reads both texts whole: only who draws them asks. */
+    compare: () => DocumentedComparison;
+    /** Takes what came, in a response of the request's own. */
+    onAccept: () => void;
 };
 
 /**
@@ -56,6 +62,5 @@ export type DocumentedResponses = {
     own: readonly DocumentedRow[];
     /** The inherited response in sight, with the name of the level it comes from. */
     shown:
-        | { compared?: DocumentedComparison | undefined; level: string; row: DocumentedRow }
-        | undefined;
+        { against?: DocumentedAnswer | undefined; level: string; row: DocumentedRow } | undefined;
 };

@@ -14,7 +14,7 @@ import { LentBar } from '../LentBar.js';
 import { ResponseHeaders } from '../ResponseHeaders.js';
 import { useDocumented } from './documented-context.js';
 import { DocumentedComparisonView } from './DocumentedComparisonView.js';
-import type { DocumentedComparison, DocumentedRow } from './documented-responses.js';
+import type { DocumentedAnswer, DocumentedRow } from './documented-responses.js';
 
 const OPTIONS: EditorOptions = { lineNumbers: 'on', readOnly: true, wordWrap: 'on' };
 
@@ -36,28 +36,28 @@ export function DocumentedPreview() {
             data-part="documented-preview"
         >
             <LentBar level={shown.level} onWriteOwn={shown.row.off ? undefined : writeHere} />
-            <PreviewSections compared={shown.compared} row={shown.row} />
+            <PreviewSections against={shown.against} row={shown.row} />
         </div>
     );
 }
 
 type PreviewSectionsProps = {
-    compared: DocumentedComparison | undefined;
+    against: DocumentedAnswer | undefined;
     row: DocumentedRow;
 };
 
 /** Before a send there is nothing to set against: the differences are not offered. */
-function PreviewSections({ compared, row }: PreviewSectionsProps) {
+function PreviewSections({ against, row }: PreviewSectionsProps) {
     const messages = useMessages('requests');
     const [chosen, setSection] = useRemembered('documented-section', 'diff');
-    const section = compared === undefined && chosen === 'diff' ? 'schema' : chosen;
+    const section = against === undefined && chosen === 'diff' ? 'schema' : chosen;
 
     return (
         <div className="min-h-0 flex-1">
             <Tabs name="documented" onValueChange={setSection} value={section}>
                 <TabsStrip>
                     <TabsList label={messages('exampleSections')}>
-                        <ComparisonTab compared={compared} />
+                        <ComparisonTab against={against} />
                         <TabsTab label={messages('exampleSchema')} value="schema" />
                         <TabsTab label={messages('body')} value="body" />
                         <TabsTab
@@ -67,7 +67,7 @@ function PreviewSections({ compared, row }: PreviewSectionsProps) {
                         />
                     </TabsList>
                 </TabsStrip>
-                <ComparisonSection compared={compared} />
+                <ComparisonSection against={against} />
                 <TabsPanel value="schema">
                     <PreviewSchema row={row} />
                 </TabsPanel>
@@ -87,24 +87,24 @@ function PreviewSections({ compared, row }: PreviewSectionsProps) {
     );
 }
 
-function ComparisonTab({ compared }: Pick<PreviewSectionsProps, 'compared'>) {
+function ComparisonTab({ against }: Pick<PreviewSectionsProps, 'against'>) {
     const messages = useMessages('requests');
 
-    if (compared === undefined) {
+    if (against === undefined) {
         return null;
     }
 
-    return <TabsTab filled={compared.same} label={messages('exampleDiff')} value="diff" />;
+    return <TabsTab label={messages('exampleDiff')} value="diff" />;
 }
 
-function ComparisonSection({ compared }: Pick<PreviewSectionsProps, 'compared'>) {
-    if (compared === undefined) {
+function ComparisonSection({ against }: Pick<PreviewSectionsProps, 'against'>) {
+    if (against === undefined) {
         return null;
     }
 
     return (
         <TabsPanel value="diff">
-            <DocumentedComparisonView {...compared} />
+            <DocumentedComparisonView {...against} />
         </TabsPanel>
     );
 }

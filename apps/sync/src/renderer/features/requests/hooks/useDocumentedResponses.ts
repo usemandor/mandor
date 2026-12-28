@@ -15,7 +15,7 @@ import type {
     DocumentedResponses,
     DocumentedRow,
 } from '../../../response/documented/documented-responses.js';
-import { comparedWith } from '../lib/compared-with.js';
+import { comparedWith, standsFor } from '../lib/compared-with.js';
 import { inheritedGroups, ownRows } from '../lib/documented-rows.js';
 import { openExample } from '../lib/open-example.js';
 import { setResponseAside } from '../lib/set-response-aside.js';
@@ -43,8 +43,8 @@ function rowInSight(
 }
 
 /**
- * The inherited response in sight, set against the answer that came when that answer stands for
- * it.
+ * The inherited response in sight, with the way to set the answer that came against it when it
+ * stands for that answer.
  */
 function useShownResponse(
     resource: string,
@@ -56,21 +56,18 @@ function useShownResponse(
     const shown = rowInSight(groups, picked, response?.status);
 
     // Set aside, it does not count here: there is nothing to set the answer against.
-    if (shown === undefined || response === undefined || shown.row.off) {
+    if (shown === undefined || response === undefined || !standsFor(shown.row, response)) {
         return shown;
     }
 
-    const compared = comparedWith(shown.row, response);
-
-    if (compared === undefined) {
-        return shown;
-    }
-
-    const onAccept = (): void => {
-        accept(resource, shown.row.example, response);
+    const against = {
+        compare: () => comparedWith(shown.row, response),
+        onAccept: (): void => {
+            accept(resource, shown.row.example, response);
+        },
     };
 
-    return { ...shown, compared: { ...compared, onAccept } };
+    return { ...shown, against };
 }
 
 /**

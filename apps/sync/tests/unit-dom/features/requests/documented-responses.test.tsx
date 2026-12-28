@@ -8,17 +8,21 @@ import {
     type ResponseExample,
 } from '@mandor/schema';
 import { bridge, originName, shellStore } from '@mandor/shell';
+import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDocumented } from '../../../../src/renderer/response/documented/documented-context.js';
 import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
+import { compareExample } from '../../../../src/renderer/features/requests/lib/compare/compare-example.js';
 import { SendResponse } from '../../../../src/renderer/features/requests/components/response/SendResponse.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { httpItemFrom } from '../../support/http-item.js';
 import { httpResponseWith, textBody } from '../../support/http-response.js';
+
+vi.mock('../../../../src/renderer/features/requests/lib/compare/compare-example.js', { spy: true });
 
 const ITEM = itemResource('Local', 'local', 'pedidos/crear');
 const CREATED: ResponseExample = {
@@ -61,12 +65,43 @@ function writes() {
 async function show(
     responses: ResponseExample[] = [DENIED],
     entry: SendEntry = { state: 'idle' },
-): Promise<void> {
+): Promise<(next: SendEntry) => Promise<void>> {
     vi.spyOn(bridge.collections, 'chain').mockResolvedValue(success(chain(responses)));
     vi.spyOn(bridge.collections, 'readItem').mockResolvedValue(success(FILE));
-    render(<SendResponse entry={entry} onClear={vi.fn()} resource={ITEM} />, {
-        wrapper: AppProviders,
-    });
+    vi.spyOn(syncBridge.request, 'hideSecrets').mockImplementation((response) =>
+        Promise.resolve(success(response)),
+    );
+
+    // In a tab, as in the app: only the section in sight is mounted.
+    const { Tab } = tabOfTest();
+    const half = (drawn: SendEntry) => (
+        <Tab>
+            <SendResponse entry={drawn} onClear={vi.fn()} resource={ITEM} />
+        </Tab>
+    );
+    const view = render(half(entry), { wrapper: AppProviders });
+
+    await act(() => Promise.resolve());
+
+    return async (next) => {
+        view.rerender(half(next));
+        await act(() => Promise.resolve());
+    };
+}
+
+function answered(body = '{"error":"token"}'): SendEntry {
+    return { response: httpResponseWith({ body: textBody(body), status: 401 }), state: 'done' };
+}
+
+/** The last of the name: the preview of an inherited one has a Body of its own. */
+async function openTab(name: string | RegExp): Promise<void> {
+    const tab = screen.getAllByRole('tab', { name }).at(-1);
+
+    if (tab === undefined) {
+        throw new Error('there is no section to open');
+    }
+
+    fireEvent.mouseDown(tab, { button: 0 });
     await act(() => Promise.resolve());
 }
 
@@ -82,6 +117,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
     requestsStore.getState().setRequest(ITEM, httpItemFrom(parseCollectionItem(FILE)));
+    vi.mocked(compareExample).mockClear();
 });
 
 afterEach(() => {
@@ -171,15 +207,8 @@ describe('the responses a request takes from above, on the request', () => {
         const write = writes();
         const level = vi.spyOn(bridge.collections, 'writeSettings');
 
-        vi.spyOn(syncBridge.request, 'hideSecrets').mockImplementation((response) =>
-            Promise.resolve(success(response)),
-        );
-        await show([DENIED], {
-            response: httpResponseWith({ body: textBody('{"error":"token"}'), status: 401 }),
-            state: 'done',
-        });
-        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Expected' }), { button: 0 });
-        await act(() => Promise.resolve());
+        await show([DENIED], answered());
+        await openTab('Expected');
 
         expect(screen.getByRole('tab', { name: 'Differences' })).toHaveAttribute(
             'aria-selected',
@@ -192,6 +221,34 @@ describe('the responses a request takes from above, on the request', () => {
             examples: [CREATED, { body: '{"error":"token"}', name: 'Denied', status: '401' }],
         });
         expect(level).not.toHaveBeenCalled();
+    });
+
+    it('reads the answer only while the differences are in sight', async () => {
+        const repaint = await show([DENIED], answered());
+
+        expect(compareExample).not.toHaveBeenCalled();
+
+        await openTab('Expected');
+
+        expect(compareExample).toHaveBeenCalledTimes(1);
+
+        await openTab(/^Body/u);
+        vi.mocked(compareExample).mockClear();
+        await repaint(answered('{"error":"other"}'));
+
+        expect(compareExample).not.toHaveBeenCalled();
+    });
+
+    it('sets an answer against a response once, however often it is painted', async () => {
+        const entry = answered();
+        const repaint = await show([DENIED], entry);
+
+        await openTab('Expected');
+        await openTab(/^Body/u);
+        await openTab('Differences');
+        await repaint(entry);
+
+        expect(compareExample).toHaveBeenCalledTimes(1);
     });
 
     it('refuses to draw a part of it on its own', () => {
