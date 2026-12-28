@@ -2,7 +2,7 @@ import { childPath, type CollectionNode, collectionPlace } from '@mandor/schema'
 
 import {
     bridge,
-    foldersAbove,
+    ancestorFolders,
     movedFolders,
     refusedFolders,
     shellStore,
@@ -48,7 +48,7 @@ export async function placeCollectionNodes(
  * is on screen.
  */
 function followFolders(workspaceId: string, moves: readonly FolderMove[]): void {
-    const landing = moves.flatMap(({ to }) => foldersAbove(to));
+    const landing = moves.flatMap(({ to }) => ancestorFolders(to));
 
     changeCollectionFolders(workspaceId, (open) => withFolders(movedFolders(open, moves), landing));
 }

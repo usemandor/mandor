@@ -1,5 +1,5 @@
 import { childPath, type CollectionNode, freeName, newId } from '@mandor/schema';
-import { bridge, foldersAbove, otherWorkspaceIsOpen, withFolders } from '@mandor/shell';
+import { bridge, ancestorFolders, otherWorkspaceIsOpen, withFolders } from '@mandor/shell';
 
 import { collectionStore } from '../collection-store.js';
 import { changeCollectionFolders } from './collection-folders.js';
@@ -62,7 +62,7 @@ function newNode(path: string, name: string, itemKind: string | null): Collectio
 
 /** Opens what would hide the row just made; a new collection or folder stands open itself. */
 function showNew(workspaceId: string, path: string, itemKind: string | null): void {
-    const shown = itemKind === null ? [...foldersAbove(path), path] : foldersAbove(path);
+    const shown = itemKind === null ? [...ancestorFolders(path), path] : ancestorFolders(path);
 
     changeCollectionFolders(workspaceId, (open) => withFolders(open, shown));
 }

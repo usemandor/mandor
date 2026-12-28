@@ -11,10 +11,10 @@ export type OpenFolders = readonly string[];
 export type FolderMove = { from: string; to: string };
 
 /** The paths of the folders that hide `path`, the outermost first. */
-export function foldersAbove(path: string): string[] {
+export function ancestorFolders(path: string): string[] {
     const { parent } = cutPath(path);
 
-    return parent === '' ? [] : [...foldersAbove(parent), parent];
+    return parent === '' ? [] : [...ancestorFolders(parent), parent];
 }
 
 export function withFolders(open: OpenFolders, paths: readonly string[]): OpenFolders {

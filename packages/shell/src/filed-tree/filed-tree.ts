@@ -2,7 +2,7 @@ import { fireAndForget } from '../fire-and-forget.js';
 import { pinsStore } from '../pins/pins-store.js';
 import { shellStore } from '../shell-store.js';
 import {
-    foldersAbove,
+    ancestorFolders,
     withFolders,
     withoutFolder,
     type OpenFolders,
@@ -45,7 +45,7 @@ export function createFiledTree<N extends FiledNode<N>>(config: FiledConfig<N>):
             changeOpen(workspaceId, (open) => (open.length === 0 ? open : []));
         },
         showLine: (workspaceId, path) => {
-            changeOpen(workspaceId, (open) => withFolders(open, foldersAbove(path)));
+            changeOpen(workspaceId, (open) => withFolders(open, ancestorFolders(path)));
             store.getState().setSelected([path]);
         },
     };

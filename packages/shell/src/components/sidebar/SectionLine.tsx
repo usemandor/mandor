@@ -3,7 +3,7 @@ import { arrowPixels, arrowStep, usePointerDrag } from '@mandor/ui';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 import { measuredSections } from '../../sidebar/measured-sections.js';
-import { resizedSections, sidesOf, type SectionBox } from '../../sidebar/resized-sections.js';
+import { resizedSections, openSidesOf, type SectionBox } from '../../sidebar/resized-sections.js';
 import { sectionDraft } from '../../sidebar/section-draft.js';
 import {
     keepSectionHeights,
@@ -49,7 +49,7 @@ export function SectionLine({ line }: SectionLineProps) {
     }
 
     function reset(from: HTMLElement): void {
-        const sides = sidesOf(measuredSections(from), line);
+        const sides = openSidesOf(measuredSections(from), line);
 
         resetSectionHeights([sides.above[0]?.id ?? '', sides.below[0]?.id ?? '']);
     }
@@ -82,7 +82,7 @@ export function SectionLine({ line }: SectionLineProps) {
             onFocus={(event) => {
                 const boxes = measuredSections(event.currentTarget);
 
-                setAbove(Math.round(sidesOf(boxes, line).above[0]?.height ?? 0));
+                setAbove(Math.round(openSidesOf(boxes, line).above[0]?.height ?? 0));
             }}
             onKeyDown={onKeyDown}
             onLostPointerCapture={onLostPointerCapture}

@@ -1,9 +1,7 @@
 import type { OpenFolders } from './open-folders.js';
 
 /** The folders left open, by workspace and then by tree, as the session keeps them. */
-export type OpenFoldersByWorkspace = Readonly<
-    Record<string, Readonly<Record<string, OpenFolders>>>
->;
+type OpenFoldersByWorkspace = Readonly<Record<string, Readonly<Record<string, OpenFolders>>>>;
 
 export type OpenFoldersSlice = { openFolders: OpenFoldersByWorkspace };
 

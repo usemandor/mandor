@@ -4,7 +4,7 @@ import { useDeclaredList } from '../../declare/useDeclared.js';
 import { useShellStore } from '../../hooks/useShellStore.js';
 import { arrangedSections } from '../../sidebar/arranged-sections.js';
 import { withFolded } from '../../sidebar/folded-sections.js';
-import { fillerOf, sidesOf } from '../../sidebar/resized-sections.js';
+import { fillerOf, openSidesOf } from '../../sidebar/resized-sections.js';
 import { sidebarSectionDeclarations } from '../../sidebar/sidebar-section-registry.js';
 import { SectionSlot } from './SectionSlot.js';
 
@@ -41,7 +41,7 @@ export function SidebarSections({ collapsed, onCollapsedChange }: SidebarSection
     return (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-part="sidebar-sections">
             {sections.map((section, at) => {
-                const { above, below } = sidesOf(states, at - 1);
+                const { above, below } = openSidesOf(states, at - 1);
 
                 return (
                     <SectionSlot

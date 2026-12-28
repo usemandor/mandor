@@ -216,7 +216,7 @@ export {
 export { sectionKey } from './sidebar/open-sections.js';
 export { useOpenFolders } from './hooks/useOpenFolders.js';
 export {
-    foldersAbove,
+    ancestorFolders,
     movedFolders,
     refusedFolders,
     standingFolders,

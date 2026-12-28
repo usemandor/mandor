@@ -2,7 +2,7 @@ import { childPath } from '@mandor/schema';
 
 import { shellStore } from '../shell-store.js';
 import {
-    foldersAbove,
+    ancestorFolders,
     movedFolders,
     refusedFolders,
     withFolders,
@@ -64,7 +64,7 @@ export async function placeFiled<N extends PathNode<N>>(
  * open, so what was moved is on screen.
  */
 function follow<N>(tree: FiledTree<N>, workspaceId: string, moves: readonly FolderMove[]): void {
-    const landing = moves.flatMap(({ to }) => foldersAbove(to));
+    const landing = moves.flatMap(({ to }) => ancestorFolders(to));
 
     followSelection(tree, moves);
     shellStore

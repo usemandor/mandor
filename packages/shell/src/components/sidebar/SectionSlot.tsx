@@ -6,12 +6,12 @@ import type { Declared } from '../../declare/declarations.js';
 import { useSectionHeight } from '../../hooks/useSectionHeight.js';
 import type { SidebarSectionLogic } from '../../sidebar/sidebar-section-registry.js';
 import { FaultBoundary } from '../fault/FaultBoundary.js';
-import { landSection, sideOf, type Side } from './section-drop.js';
+import { landSection, landingSideOf, type LandingSide } from './section-drop.js';
 import { SECTION_DRAG_TYPE, SectionGrip } from './SectionGrip.js';
 import { SectionLine } from './SectionLine.js';
 import { SidebarSectionIdContext } from './sidebar-section-context.js';
 
-export type SectionPlace = {
+type SectionPlace = {
     at: number;
     count: number;
     /** Whether it takes what the others leave. */
@@ -31,7 +31,7 @@ type SectionSlotProps = {
 export function SectionSlot({ onOpenChange, place, section }: SectionSlotProps) {
     const translate = useTranslator();
     const height = useSectionHeight(section.id, place);
-    const [drop, setDrop] = useState<Side | undefined>(undefined);
+    const [drop, setDrop] = useState<LandingSide | undefined>(undefined);
     const title = translate(section.title);
 
     return (
@@ -54,7 +54,7 @@ export function SectionSlot({ onOpenChange, place, section }: SectionSlotProps) 
             onDragOver={(event) => {
                 if (event.dataTransfer.types.includes(SECTION_DRAG_TYPE)) {
                     event.preventDefault();
-                    setDrop(sideOf(event));
+                    setDrop(landingSideOf(event));
                 }
             }}
             onDrop={(event) => {
@@ -62,7 +62,7 @@ export function SectionSlot({ onOpenChange, place, section }: SectionSlotProps) 
                 landSection(
                     event.dataTransfer.getData(SECTION_DRAG_TYPE),
                     section.id,
-                    sideOf(event),
+                    landingSideOf(event),
                 );
             }}
         >

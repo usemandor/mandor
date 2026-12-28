@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useOpenFolders } from '../../src/hooks/useOpenFolders.js';
 import { shellStore } from '../../src/shell-store.js';
 import {
-    foldersAbove,
+    ancestorFolders,
     movedFolders,
     standingFolders,
     withFolders,
@@ -25,8 +25,8 @@ afterEach(() => {
 
 describe('the folders a tree keeps open', () => {
     it('names the folders above a path, the outer one first', () => {
-        expect(foldersAbove('pagos/v1/cobros')).toEqual(['pagos', 'pagos/v1']);
-        expect(foldersAbove('pagos')).toEqual([]);
+        expect(ancestorFolders('pagos/v1/cobros')).toEqual(['pagos', 'pagos/v1']);
+        expect(ancestorFolders('pagos')).toEqual([]);
     });
 
     it('opens each folder once, and answers the same list when nothing changes', () => {

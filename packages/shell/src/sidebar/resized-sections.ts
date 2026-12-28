@@ -20,7 +20,7 @@ export function fillerOf(sections: readonly { fills: boolean; id: string; open: 
 }
 
 /** The open sections on each side of the line under `line`, the nearest first. */
-export function sidesOf<S extends { open: boolean }>(sections: readonly S[], line: number) {
+export function openSidesOf<S extends { open: boolean }>(sections: readonly S[], line: number) {
     return {
         above: sections
             .slice(0, line + 1)
@@ -56,7 +56,7 @@ export function resizedSections(
     line: number,
     delta: number,
 ): Record<string, number> {
-    const { above, below } = sidesOf(boxes, line);
+    const { above, below } = openSidesOf(boxes, line);
     const [growing, giving] = delta > 0 ? [above, below] : [below, above];
     const [grower] = growing;
     const heights = new Map<string, number>();
