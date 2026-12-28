@@ -1,4 +1,5 @@
 import { asRecord, recordAt } from '@mandor/interop-core';
+import type { ResponseHeader } from '@mandor/schema';
 import { CONTENT_TYPE, SET_COOKIE } from '../export/response-headers.js';
 import { exampleText } from './example-text.js';
 
@@ -19,7 +20,7 @@ export function headerLabels(response: Record<string, unknown>): string[] {
 export function headersShown(
     response: Record<string, unknown>,
     label: string,
-): [string, string][] | undefined {
+): ResponseHeader[] | undefined {
     const shown = headersOf(response).flatMap(([name, header]) =>
         linesOf(name, valueOf(header, label)),
     );
@@ -36,20 +37,20 @@ function valueOf(header: Record<string, unknown>, label: string): unknown {
 }
 
 /** The lines a shown value is: one, except for the cookies a response sets, one each. */
-function linesOf(name: string, value: unknown): [string, string][] {
+function linesOf(name: string, value: unknown): ResponseHeader[] {
     if (value === undefined) {
         return [];
     }
 
     if (!Array.isArray(value)) {
-        return [[name, exampleText(value)]];
+        return [{ name, value: exampleText(value) }];
     }
 
     const items = value.map((item) => exampleText(item));
 
     return name.toLowerCase() === SET_COOKIE
-        ? items.map((item) => [name, item])
-        : [[name, items.join(', ')]];
+        ? items.map((item) => ({ name, value: item }))
+        : [{ name, value: items.join(', ') }];
 }
 
 function headersOf(response: Record<string, unknown>): [string, Record<string, unknown>][] {

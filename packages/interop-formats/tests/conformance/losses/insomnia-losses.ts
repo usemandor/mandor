@@ -36,6 +36,7 @@ export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
+    row(`${REQUEST}.notInheritedResponses`, { note: 'examplesDropped' }),
     row('collections[].…items[].tags', { note: 'tagsDropped' }),
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.settings.followAuthorizationOnRedirect`, { note: 'settingsDropped' }),

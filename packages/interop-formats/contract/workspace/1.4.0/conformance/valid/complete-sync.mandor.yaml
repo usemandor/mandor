@@ -476,10 +476,10 @@ collections:
                               "estado": "nuevo"
                             }
                           headers:
-                            - - X-Request-Id
-                              - abc
-                            - - Location
-                              - /pedidos/42
+                            - name: X-Request-Id
+                              value: abc
+                            - name: Location
+                              value: /pedidos/42
                           cookies:
                             - name: sesion
                               value: abc123
@@ -745,6 +745,8 @@ collections:
                                 }
                               }
                             }
+                      notInheritedResponses:
+                        - "401"
                       settings: *a1
                       description: Los pedidos, por GraphQL.
                       auth: *a2
@@ -1306,10 +1308,10 @@ collections:
                   "estado": "nuevo"
                 }
               headers:
-                - - X-Request-Id
-                  - abc
-                - - Location
-                  - /pedidos/42
+                - name: X-Request-Id
+                  value: abc
+                - name: Location
+                  value: /pedidos/42
               cookies:
                 - name: sesion
                   value: abc123
@@ -1507,14 +1509,14 @@ collections:
                   "id": 42
                 }
               headers:
-                - - Content-Type
-                  - application/json; charset=utf-8
-                - - Set-Cookie
-                  - carrito=7; Domain=tienda.test; Path=/; HttpOnly
-                - - Set-Cookie
-                  - sesion=9; Path=/; Max-Age=3600; Secure
-                - - X-Request-Id
-                  - def
+                - name: Content-Type
+                  value: application/json; charset=utf-8
+                - name: Set-Cookie
+                  value: carrito=7; Domain=tienda.test; Path=/; HttpOnly
+                - name: Set-Cookie
+                  value: sesion=9; Path=/; Max-Age=3600; Secure
+                - name: X-Request-Id
+                  value: def
               cookies:
                 - name: carrito
                   value: "7"
@@ -1601,6 +1603,8 @@ collections:
                 body:
                   type: binary
                   local: *a11
+          notInheritedResponses:
+            - "401"
           settings: *a1
           description: |-
             Crea un pedido.

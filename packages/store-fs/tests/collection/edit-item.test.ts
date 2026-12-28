@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { parseRequestItem, requestItemBody } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { itemFile } from '../../src/collection/collection-path.js';
@@ -88,5 +89,40 @@ describe('editing an item that must not have changed since it was read', () => {
             }),
         ).rejects.toBeInstanceOf(ChangedOnDiskError);
         expect(await readFile(file, 'utf8')).toContain('Crear (app)');
+    });
+});
+
+describe('a request with response headers an earlier release wrote', () => {
+    const earlier = [
+        'kind: request',
+        'name: Crear',
+        'method: POST',
+        'url: /pedidos # a mano',
+        'examples:',
+        '  - name: Creado',
+        "    status: '201'",
+        '    contentType: application/json',
+        "    body: '{}'",
+        '    headers:',
+        '      - - Location',
+        '        - /pedidos/1',
+        'settings: {}',
+        '',
+    ].join('\n');
+
+    it('is saved as it was but for what the person changed', async () => {
+        await writeFile(file, earlier);
+
+        await editItem(root, WORKSPACE, PATH, {
+            expectedHash: contentHashOf(earlier),
+            change: (item) => ({
+                ...item,
+                body: { ...item.body, ...requestItemBody(parseRequestItem(item)), url: '/orders' },
+            }),
+        });
+
+        await expect(readFile(file, 'utf8')).resolves.toBe(
+            earlier.replace('/pedidos # a mano', '/orders # a mano'),
+        );
     });
 });

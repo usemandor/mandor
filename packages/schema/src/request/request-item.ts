@@ -26,6 +26,11 @@ export type RequestItem<B = RequestBody> = {
     bodyRequired?: boolean | undefined;
     /** The responses the document shows for this request, each with the schema of its answer. */
     examples: RequestExample<B>[];
+    /**
+     * The status codes whose common responses, of the collection and folders above, do not apply
+     * to this request. Absent: every one applies.
+     */
+    notInheritedResponses?: string[] | undefined;
     /** What this request decided for its send; the rest follows the defaults of the app. */
     settings: RequestSettingsOverrides;
     /**

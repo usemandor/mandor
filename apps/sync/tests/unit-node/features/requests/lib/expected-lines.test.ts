@@ -31,6 +31,19 @@ describe('what an example declares, as pairs (expected-lines)', () => {
         expect(withExpectedHeaders(written, [])).toEqual(EXAMPLE);
     });
 
+    it('keeps what a header says of itself while its line is edited', () => {
+        const total = { name: 'X-Total', value: '3', description: 'How many', schema: '{}' };
+        const written = withExpectedHeaders({ ...EXAMPLE, headers: [total] }, [
+            ['X-New', 'a'],
+            ['X-Total', '4'],
+        ]);
+
+        expect(written.headers).toEqual([
+            { name: 'X-New', value: 'a' },
+            { ...total, value: '4' },
+        ]);
+    });
+
     it('keeps the attributes of a cookie under its name', () => {
         const example: RequestExample = {
             ...EXAMPLE,

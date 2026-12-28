@@ -72,6 +72,9 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
     row(`${REQUEST}.graphql.operationName`, { note: 'operationNameDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
+    row(`${REQUEST}.notInheritedResponses`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     ...SETTINGS.map((name) => row(`${REQUEST}.settings.${name}`, { note: 'settingsDropped' })),
     // A request that decides only what Bruno has no setting for loses the whole record.
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),

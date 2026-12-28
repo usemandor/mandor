@@ -69,6 +69,11 @@ export {
     type InheritedHeader,
     inheritedHeaders,
 } from './collection/inherited-headers.js';
+export {
+    type RequestResponse,
+    requestResponses,
+    type ResponseLevel,
+} from './collection/request-responses.js';
 export { parseFolderSettings } from './collection/parse-folder-settings.js';
 export { itemOriginSchema } from './collection/item-origin-schema.js';
 export { type ItemOrigin, type ItemOriginKind } from './collection/item-origin.js';
@@ -310,6 +315,7 @@ export {
     requestLineSchema,
     requestSettingsFieldsSchema,
     requestSettingsSchema,
+    responseExampleSchema,
 } from './request/request-item-schema.js';
 export type { RequestItem, SendableBase } from './request/request-item.js';
 export { type LocalFile, localFileSchema } from './request/local-file.js';
@@ -322,7 +328,11 @@ export { REQUEST_BODY_TYPES, type RequestBodyType } from './request/request-body
 export { METHOD_PATTERN, STANDARD_METHODS } from './request/request-methods.js';
 export { KEY_VALUE_TYPES, type KeyValueMeta } from './request/request-line-meta.js';
 export { parseRequestItem } from './request/parse-request-item.js';
-export type { RequestExample, RequestExampleOverrides } from './request/request-example.js';
+export type {
+    RequestExample,
+    RequestExampleOverrides,
+    ResponseExample,
+} from './request/request-example.js';
 export {
     EXAMPLE_OVERRIDE_KEYS,
     exampleOverrides,
@@ -382,6 +392,7 @@ export {
     type ResponseCookie,
 } from './response/http-response.js';
 export { bodyTextOf } from './response/body-text.js';
+export { type ResponseHeader, responseHeaderSchema } from './response/response-header.js';
 export { charsetOf, declaredAsUtf8, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
 export { HTTP_STATUS_PHRASES } from './response/http-status-phrases.js';

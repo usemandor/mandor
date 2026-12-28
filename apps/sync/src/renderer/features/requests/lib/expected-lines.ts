@@ -1,15 +1,30 @@
 import type { KeyValueLine } from '@mandor/env';
-import type { RequestExample, ResponseCookie } from '@mandor/schema';
+import type { RequestExample, ResponseCookie, ResponseHeader } from '@mandor/schema';
 
 /** What an example declares of its answer, as a table of pairs shows it. */
 export type ExpectedPair = [name: string, value: string];
 
 export function expectedHeadersOf(example: RequestExample): readonly ExpectedPair[] {
-    return example.headers ?? [];
+    return (example.headers ?? []).map(({ name, value }) => [name, value]);
 }
 
 export function expectedCookiesOf(example: RequestExample): readonly ExpectedPair[] {
     return (example.cookies ?? []).map((cookie) => [cookie.name, cookie.value]);
+}
+
+/** The row each pair stands for, with what the next of its name already says of itself. */
+function headersOf(
+    pairs: readonly ExpectedPair[],
+    kept: readonly ResponseHeader[],
+): ResponseHeader[] {
+    const spare = [...kept];
+
+    return pairs.map(([name, value]) => {
+        const at = spare.findIndex((row) => row.name === name);
+        const known = at === -1 ? undefined : spare.splice(at, 1)[0];
+
+        return { ...known, name, value };
+    });
 }
 
 /** The example declaring these headers; with none, it says nothing of them. */
@@ -17,7 +32,7 @@ export function withExpectedHeaders(
     example: RequestExample,
     pairs: readonly ExpectedPair[],
 ): RequestExample {
-    const next: RequestExample = { ...example, headers: [...pairs] };
+    const next: RequestExample = { ...example, headers: headersOf(pairs, example.headers ?? []) };
 
     if (pairs.length === 0) {
         delete next.headers;

@@ -7,6 +7,7 @@ import {
     type MessagePayloadType,
     type RequestScriptEvent,
     type ResponseCookie,
+    type ResponseHeader,
 } from '@mandor/schema';
 
 /**
@@ -280,7 +281,7 @@ export type InteropResponseExample = {
     responseDescription?: string | undefined;
     /** The JSON Schema text the answer keeps. Absent when nobody wrote one. */
     schema?: string | undefined;
-    headers?: [string, string][] | undefined;
+    headers?: ResponseHeader[] | undefined;
     cookies?: ResponseCookie[] | undefined;
     sentWith?: InteropExampleRequest | undefined;
 };

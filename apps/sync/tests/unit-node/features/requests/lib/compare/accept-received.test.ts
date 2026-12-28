@@ -1,3 +1,4 @@
+import type { ResponseHeader } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { acceptedExample } from '../../../../../../src/renderer/features/requests/lib/compare/accept-received.js';
@@ -40,7 +41,10 @@ describe('the received response taken as the expected one (acceptedExample)', ()
     });
 
     it('takes the headers and the cookies, and drops the ones that no longer came', () => {
-        const withHeaders = { ...EXAMPLE, headers: [['x-old', '1']] as [string, string][] };
+        const withHeaders = {
+            ...EXAMPLE,
+            headers: [{ name: 'x-old', value: '1' }] as ResponseHeader[],
+        };
         const accepted = acceptedExample(withHeaders, httpResponseWith({ status: 200 }));
 
         expect(accepted.headers).toBeUndefined();

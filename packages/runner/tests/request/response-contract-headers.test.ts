@@ -1,7 +1,7 @@
 // The judgement of the headers of an answer, `header-contract.ts`.
 import { describe, expect, it } from 'vitest';
 
-import type { RequestExample } from '@mandor/schema';
+import type { RequestExample, ResponseHeader } from '@mandor/schema';
 
 import { responseContract } from '../../src/request/response-contract.js';
 import { answered, example, item } from './support/contract-fixture.js';
@@ -34,7 +34,7 @@ describe('the content type of an answer', () => {
         ['under any', { contentType: '*/*' }, 'text/csv'],
         [
             'read from the header of the example',
-            { headers: [['content-type', 'text/csv']] },
+            { headers: [{ name: 'content-type', value: 'text/csv' }] },
             'text/csv',
         ],
         ['with no type declared, a JSON one', { contentType: '' }, 'application/problem+json'],
@@ -86,11 +86,11 @@ describe('the content type of an answer', () => {
 });
 
 describe('the headers the example documents', () => {
-    const documented: [string, string][] = [
-        ['X-Total', '3'],
-        ['Content-Type', 'application/json'],
-        ['Date', 'today'],
-        ['Connection', 'keep-alive'],
+    const documented: ResponseHeader[] = [
+        { name: 'X-Total', value: '3' },
+        { name: 'Content-Type', value: 'application/json' },
+        { name: 'Date', value: 'today' },
+        { name: 'Connection', value: 'keep-alive' },
     ];
 
     it('names those that did not come, and the result stays', async () => {

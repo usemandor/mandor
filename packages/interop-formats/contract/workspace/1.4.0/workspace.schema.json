@@ -1972,6 +1972,127 @@
                         ]
                     }
                 },
+                "responses": {
+                    "description": "Responses every request below may get, written once. A request takes them for the status codes it documents no response of its own for.",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "contentType": {
+                                "type": "string"
+                            },
+                            "body": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "responseDescription": {
+                                "type": "string"
+                            },
+                            "headers": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "default": "",
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "schema": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "name"
+                                            ]
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2
+                                        }
+                                    ]
+                                }
+                            },
+                            "cookies": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "domain": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "expires": {
+                                            "type": "string"
+                                        },
+                                        "httpOnly": {
+                                            "type": "boolean"
+                                        },
+                                        "secure": {
+                                            "type": "boolean"
+                                        },
+                                        "sameSite": {
+                                            "type": "string",
+                                            "enum": [
+                                                "strict",
+                                                "lax",
+                                                "none"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "value",
+                                        "httpOnly",
+                                        "secure"
+                                    ]
+                                }
+                            },
+                            "schema": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "status",
+                            "contentType",
+                            "body"
+                        ]
+                    }
+                },
                 "scripts": {
                     "type": "object",
                     "properties": {
@@ -2594,18 +2715,43 @@
                                                         "headers": {
                                                             "type": "array",
                                                             "items": {
-                                                                "type": "array",
-                                                                "items": [
+                                                                "anyOf": [
                                                                     {
-                                                                        "type": "string"
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "name": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "value": {
+                                                                                "default": "",
+                                                                                "type": "string"
+                                                                            },
+                                                                            "description": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "schema": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "name"
+                                                                        ]
                                                                     },
                                                                     {
-                                                                        "type": "string"
+                                                                        "type": "array",
+                                                                        "items": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string"
+                                                                            }
+                                                                        ],
+                                                                        "additionalItems": false,
+                                                                        "minItems": 2,
+                                                                        "maxItems": 2
                                                                     }
-                                                                ],
-                                                                "additionalItems": false,
-                                                                "minItems": 2,
-                                                                "maxItems": 2
+                                                                ]
                                                             }
                                                         },
                                                         "cookies": {
@@ -3482,6 +3628,13 @@
                                                         "contentType",
                                                         "body"
                                                     ]
+                                                }
+                                            },
+                                            "notInheritedResponses": {
+                                                "description": "The status codes of the responses of the collection and folders above that this request does not take.",
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
                                                 }
                                             },
                                             "responseSchemas": {
@@ -4105,18 +4258,43 @@
                                                         "headers": {
                                                             "type": "array",
                                                             "items": {
-                                                                "type": "array",
-                                                                "items": [
+                                                                "anyOf": [
                                                                     {
-                                                                        "type": "string"
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "name": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "value": {
+                                                                                "default": "",
+                                                                                "type": "string"
+                                                                            },
+                                                                            "description": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "schema": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "name"
+                                                                        ]
                                                                     },
                                                                     {
-                                                                        "type": "string"
+                                                                        "type": "array",
+                                                                        "items": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string"
+                                                                            }
+                                                                        ],
+                                                                        "additionalItems": false,
+                                                                        "minItems": 2,
+                                                                        "maxItems": 2
                                                                     }
-                                                                ],
-                                                                "additionalItems": false,
-                                                                "minItems": 2,
-                                                                "maxItems": 2
+                                                                ]
                                                             }
                                                         },
                                                         "cookies": {
@@ -4993,6 +5171,13 @@
                                                         "contentType",
                                                         "body"
                                                     ]
+                                                }
+                                            },
+                                            "notInheritedResponses": {
+                                                "description": "The status codes of the responses of the collection and folders above that this request does not take.",
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
                                                 }
                                             },
                                             "responseSchemas": {
@@ -5723,6 +5908,127 @@
                         "required": [
                             "key",
                             "value"
+                        ]
+                    }
+                },
+                "responses": {
+                    "description": "Responses every request below may get, written once. A request takes them for the status codes it documents no response of its own for.",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "contentType": {
+                                "type": "string"
+                            },
+                            "body": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "responseDescription": {
+                                "type": "string"
+                            },
+                            "headers": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "default": "",
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "schema": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "name"
+                                            ]
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2
+                                        }
+                                    ]
+                                }
+                            },
+                            "cookies": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "domain": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "expires": {
+                                            "type": "string"
+                                        },
+                                        "httpOnly": {
+                                            "type": "boolean"
+                                        },
+                                        "secure": {
+                                            "type": "boolean"
+                                        },
+                                        "sameSite": {
+                                            "type": "string",
+                                            "enum": [
+                                                "strict",
+                                                "lax",
+                                                "none"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "value",
+                                        "httpOnly",
+                                        "secure"
+                                    ]
+                                }
+                            },
+                            "schema": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "status",
+                            "contentType",
+                            "body"
                         ]
                     }
                 },

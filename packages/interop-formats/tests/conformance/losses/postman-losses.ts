@@ -42,6 +42,9 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.notInheritedResponses`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),
     // An answer that does not say a type Postman has no preview for gets the header that says it.
     row(

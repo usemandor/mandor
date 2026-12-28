@@ -70,6 +70,10 @@ function headerDifferences(expected: HeaderPairs, received: HeaderPairs): FactDi
         }));
 }
 
+function pairsOf(headers: NonNullable<RequestExample['headers']>): HeaderPairs {
+    return headers.map(({ name, value }) => [name, value]);
+}
+
 /** A cookie either came or did not: the value of a session is another one on every send. */
 function cookieDifferences(
     expected: NonNullable<RequestExample['cookies']>,
@@ -94,7 +98,7 @@ function cookieDifferences(
  */
 export function compareFacts(example: RequestExample, response: HttpResponse): FactDifference[] {
     return [
-        ...headerDifferences(example.headers ?? [], response.headers),
+        ...headerDifferences(pairsOf(example.headers ?? []), response.headers),
         ...cookieDifferences(example.cookies ?? [], response.cookies),
     ];
 }

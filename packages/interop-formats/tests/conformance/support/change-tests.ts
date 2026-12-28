@@ -15,23 +15,21 @@ export function cameWith(field: string, value: unknown): ChangeTest {
     return ({ now }: Change) => isRecord(now) && now[field] === value;
 }
 
-/** The pairs a side holds: itself when it is one, its entries when it is a list of them. */
-function pairsOf(side: unknown): string[][] {
-    if (!Array.isArray(side)) {
-        return [];
-    }
-
-    return typeof side[0] === 'string'
-        ? [side.map(String)]
-        : side.filter((entry) => Array.isArray(entry)).map((entry) => entry.map(String));
+/** The names of the headers a side holds: one row, or a list of them. */
+function headerNamesOf(side: unknown): string[] {
+    return [side]
+        .flat()
+        .flatMap((entry) =>
+            isRecord(entry) && typeof entry['name'] === 'string' ? [entry['name']] : [],
+        );
 }
 
 /** A difference where what went held a header named `name`, whatever its case. */
 export function headerWent(name: string): ChangeTest {
-    return ({ was }: Change) => pairsOf(was).some(([key = '']) => key.toLowerCase() === name);
+    return ({ was }: Change) => headerNamesOf(was).some((each) => each.toLowerCase() === name);
 }
 
 /** A difference where what came holds a header named `name`, whatever its case. */
 export function headerCame(name: string): ChangeTest {
-    return ({ now }: Change) => pairsOf(now).some(([key = '']) => key.toLowerCase() === name);
+    return ({ now }: Change) => headerNamesOf(now).some((each) => each.toLowerCase() === name);
 }

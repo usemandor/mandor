@@ -23,29 +23,21 @@ describe('wentWith and cameWith', () => {
 });
 
 describe('headerCame', () => {
-    it('finds the header in one pair that came, or among a list of them, whatever its case', () => {
+    it('finds the header in one row that came, or among a list of them, whatever its case', () => {
         const came = headerCame('content-type');
+        const type = { name: 'content-TYPE', value: 'text/csv' };
 
-        expect(came(changeOf(undefined, ['Content-Type', 'text/csv']))).toBe(true);
-        expect(
-            came(
-                changeOf(
-                    [],
-                    [
-                        ['X-Id', '1'],
-                        ['content-TYPE', 'text/csv'],
-                    ],
-                ),
-            ),
-        ).toBe(true);
+        expect(came(changeOf(undefined, type))).toBe(true);
+        expect(came(changeOf([], [{ name: 'X-Id', value: '1' }, type]))).toBe(true);
     });
 
-    it('finds nothing in what holds no such header, or no pair at all', () => {
+    it('finds nothing in what holds no such header, or no row at all', () => {
         const came = headerCame('set-cookie');
+        const cookie = { name: 'Set-Cookie', value: 'a=1' };
 
-        expect(came(changeOf(undefined, ['X-Id', '1']))).toBe(false);
+        expect(came(changeOf(undefined, { name: 'X-Id', value: '1' }))).toBe(false);
         expect(came(changeOf(undefined, []))).toBe(false);
-        expect(came(changeOf(['Set-Cookie', 'a=1'], undefined))).toBe(false);
+        expect(came(changeOf(cookie, undefined))).toBe(false);
         expect(came(changeOf(undefined, 'Set-Cookie'))).toBe(false);
     });
 });

@@ -66,7 +66,7 @@ const EXAMPLE: RequestExample = {
     status: '201',
     contentType: 'application/json',
     body: '{"a":1}',
-    headers: [['x-trace', '1']],
+    headers: [{ name: 'x-trace', value: '1' }],
     cookies: [
         {
             name: 'sid',

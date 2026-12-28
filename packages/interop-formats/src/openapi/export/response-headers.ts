@@ -55,8 +55,8 @@ export function headersOfResponse(
 function carriedBy(labelled: readonly LabelledResponse[]): Carried[] {
     return labelled.flatMap(({ response, label }) =>
         (response.headers ?? [])
-            .filter(([name]) => isContract(name))
-            .map(([name, value]) => ({ name, value, label })),
+            .filter(({ name }) => isContract(name))
+            .map(({ name, value }) => ({ name, value, label })),
     );
 }
 

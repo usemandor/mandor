@@ -57,20 +57,26 @@ describe('a response with no body in an OpenAPI document', () => {
     it('comes back as an example with no body, and out the same', async () => {
         const first = documentAnswering({
             ...empty('204'),
-            headers: [['ETag', 'v1']],
+            headers: [{ name: 'ETag', value: 'v1' }],
         });
         const { examples, again } = await roundTripped(first);
 
         expect(examples).toEqual([
-            { name: '204', status: '204', contentType: '', body: '', headers: [['ETag', 'v1']] },
+            {
+                name: '204',
+                status: '204',
+                contentType: '',
+                body: '',
+                headers: [{ name: 'ETag', value: 'v1' }],
+            },
         ]);
         expect(responsesIn(again)).toEqual(responsesIn(first));
     });
 
     it('comes back once per example its headers name', async () => {
         const first = documentAnswering(
-            { ...empty('204', 'one'), headers: [['ETag', 'v1']] },
-            { ...empty('204', 'two'), headers: [['ETag', 'v2']] },
+            { ...empty('204', 'one'), headers: [{ name: 'ETag', value: 'v1' }] },
+            { ...empty('204', 'two'), headers: [{ name: 'ETag', value: 'v2' }] },
         );
         const { examples } = await roundTripped(first);
 

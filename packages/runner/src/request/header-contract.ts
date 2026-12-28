@@ -1,4 +1,4 @@
-import type { HttpResponse, RequestExample } from '@mandor/schema';
+import type { HttpResponse, RequestExample, ResponseHeader } from '@mandor/schema';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ContractDifference } from './contract-differences.js';
@@ -32,6 +32,10 @@ function headerOf(headers: readonly (readonly [string, string])[], name: string)
     return headers.find(([key]) => key.toLowerCase() === name)?.[1] ?? '';
 }
 
+function declaredType(headers: readonly ResponseHeader[]): string {
+    return headers.find((row) => row.name.toLowerCase() === 'content-type')?.value ?? '';
+}
+
 function isJson(text: string): boolean {
     try {
         JSON.parse(text);
@@ -57,9 +61,7 @@ function typeAsked(example: RequestExample) {
         return undefined;
     }
 
-    const declared = mediaType(
-        headerOf(example.headers ?? [], 'content-type') || example.contentType,
-    );
+    const declared = mediaType(declaredType(example.headers ?? []) || example.contentType);
 
     if (declared !== '') {
         return { expected: declared, admits: (got: string) => declares(declared, got) };
@@ -97,7 +99,7 @@ export function missingHeaders(example: RequestExample, response: HttpResponse):
     const came = new Set(response.headers.map(([name]) => name.toLowerCase()));
 
     return (example.headers ?? [])
-        .map(([name]) => name)
+        .map(({ name }) => name)
         .filter((name) => {
             const key = name.trim().toLowerCase();
 

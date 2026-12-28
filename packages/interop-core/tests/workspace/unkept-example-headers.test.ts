@@ -56,4 +56,10 @@ describe('the type and the cookies of an example that its headers do not say', (
             'exampleCookiesAsHeaders',
         ]);
     });
+
+    it('reads a header written as a row the same as one written as a pair', () => {
+        const headers = [{ name: 'Set-Cookie', value: 'sid=1' }];
+
+        expect(notesOf({ cookies: [COOKIE], headers })).toEqual([]);
+    });
 });

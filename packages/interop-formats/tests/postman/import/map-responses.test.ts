@@ -22,8 +22,8 @@ describe('responsesOf', () => {
             contentType: 'application/json',
             body: '{}',
             headers: [
-                ['x', ''],
-                ['content-TYPE', 'Application/JSON; charset=utf-8'],
+                { name: 'x', value: '' },
+                { name: 'content-TYPE', value: 'Application/JSON; charset=utf-8' },
             ],
         });
     });
@@ -80,9 +80,9 @@ describe('responsesOf', () => {
         ]);
 
         expect(example?.headers).toEqual([
-            ['Content-Type', 'text/plain'],
-            ['X-Request-Id', 'abc'],
-            ['Location', '/a'],
+            { name: 'Content-Type', value: 'text/plain' },
+            { name: 'X-Request-Id', value: 'abc' },
+            { name: 'Location', value: '/a' },
         ]);
     });
 
@@ -94,7 +94,7 @@ describe('responsesOf', () => {
             },
         ]);
 
-        expect(example?.headers).toEqual([['Content-Type', '']]);
+        expect(example?.headers).toEqual([{ name: 'Content-Type', value: '' }]);
         expect(example?.contentType).toBe('application/json');
     });
 
