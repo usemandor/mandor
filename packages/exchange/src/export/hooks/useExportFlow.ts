@@ -1,4 +1,4 @@
-import type { InteropScope } from '@mandor/interop-core';
+import type { InteropScope, MissingModel } from '@mandor/interop-core';
 import { useShellStore } from '@mandor/shell';
 import { useMemo, useState } from 'react';
 
@@ -26,6 +26,8 @@ export type ExportFlow = {
     leave: () => void;
     /** Reads what would leave; the collection is the route a collection door was opened on. */
     load: (collection?: string) => Promise<void>;
+    /** The models the document would call and the workspace does not have. */
+    missing: readonly MissingModel[];
     reading: boolean;
     /** Whether each `{{name}}` leaves as its value instead of as it is written. */
     resolve: boolean;
@@ -40,6 +42,8 @@ export type ExportFlow = {
 };
 
 const NOTHING_SHOWN: ChoiceNode = { children: [], icon: null, id: '', label: '', reason: '' };
+
+const NONE_MISSING: readonly MissingModel[] = [];
 
 /**
  * The whole flow of one export dialog: ask main for the outline of the open workspace, or of one
@@ -108,6 +112,7 @@ export function useExportFlow(
                 workspaceId: activeWorkspaceId,
             });
         },
+        missing: outline.shown?.missing ?? NONE_MISSING,
         reading: outline.reading,
         resolve,
         save: start.start,

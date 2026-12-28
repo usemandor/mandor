@@ -1,4 +1,6 @@
 import {
+    missingModelsOf,
+    type MissingModel,
     workspaceOutline,
     type InteropFormat,
     type OutlineNode,
@@ -10,6 +12,9 @@ const NAMES_PER_REASON = 20;
 
 type LeftOut = { why: string; names: string[]; more?: number };
 
+/** A model the document points at and does not have, with what calls it by name. */
+type Missing = { name: string; calledBy: string[]; more?: number };
+
 /** What of the workspace an exported document holds, and what did not fit in its format. */
 export type ExportReport = {
     /** The requests, or the messages and operations, the document carries. */
@@ -18,6 +23,8 @@ export type ExportReport = {
     notWritten: LeftOut[];
     /** What left without a part, or written another way, by reason. */
     partly: LeftOut[];
+    /** The calls to models nobody has: the document points at them. Absent when there are none. */
+    missingModels?: Missing[];
 };
 
 type Placed = { node: OutlineNode; name: string; inCollection: boolean };
@@ -44,13 +51,23 @@ function byReason(entries: readonly { why: string; name: string }[]): LeftOut[] 
     });
 }
 
+function missing({ name, callers }: MissingModel): Missing {
+    const all = callers.map(({ path, model }) => `${model ? 'model ' : ''}${path.join('/')}`);
+    const calledBy = all.slice(0, NAMES_PER_REASON);
+    const more = all.length - calledBy.length;
+
+    return more > 0 ? { name, calledBy, more } : { name, calledBy };
+}
+
 function isItem({ node, inCollection }: Placed): boolean {
     return inCollection && node.kind !== 'collection' && node.kind !== 'folder';
 }
 
 /** Reads the report off the same outline the export dialog of the app shows. */
 export function exportReport(data: WorkspaceData, format: InteropFormat): ExportReport {
-    const placed = placedNodes(workspaceOutline(data, format.unwritten, format.unkept));
+    const outline = workspaceOutline(data, format.unwritten, format.unkept);
+    const placed = placedNodes(outline);
+    const missingModels = missingModelsOf(data, format.unkept, outline).map(missing);
     const barred = placed.flatMap(({ node, name }) =>
         node.reason === undefined || node.reason === '' ? [] : [{ why: node.reason, name }],
     );
@@ -62,5 +79,6 @@ export function exportReport(data: WorkspaceData, format: InteropFormat): Export
         operations: placed.filter((each) => isItem(each) && each.node.reason === undefined).length,
         notWritten: byReason(barred),
         partly: byReason(partly),
+        ...(missingModels.length === 0 ? {} : { missingModels }),
     };
 }

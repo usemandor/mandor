@@ -27,6 +27,7 @@ export const asyncapiFormat: InteropFormat = {
         },
         docs: 'docInDescription',
         writesScripts: false,
+        namesModels: true,
         collection: { variables: 'noVariables', items: 'collectionNameAsFolder' },
         folder: {
             variables: 'noVariables',

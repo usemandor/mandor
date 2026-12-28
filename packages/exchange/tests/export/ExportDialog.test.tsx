@@ -1,3 +1,4 @@
+import { byPart } from '@mandor/ui/testing';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,6 +16,7 @@ function flowOf(overrides: Partial<ExportFlow> = {}): ExportFlow {
         format: 'asyncapi',
         leave: vi.fn(),
         load: vi.fn(),
+        missing: [],
         reading: false,
         resolve: false,
         save: vi.fn(),
@@ -55,6 +57,25 @@ describe('the export dialog', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Export' }));
 
         expect(flow.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('warns of each model that does not exist, by the names of what calls it, and lets go on', () => {
+        const callers = [
+            { path: ['Orders', 'old', 'create'] },
+            { path: ['Alfa'], model: true as const },
+        ];
+        const missing = ['Zeta', 'Yota', 'Xi', 'Pi'].map((name) => ({ name, callers }));
+
+        renderDialog(flowOf({ missing }), [OPENAPI]);
+
+        const warning = byPart('export-missing-models');
+
+        expect(warning).toHaveTextContent(
+            'No model is named Zeta, which create, the model Alfa calls.',
+        );
+        expect(warning).toHaveTextContent('Other missing models: 1.');
+        expect(warning).not.toHaveTextContent('Orders');
+        expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
     });
 
     it('leaves the variables as written until its switch asks for their values', () => {

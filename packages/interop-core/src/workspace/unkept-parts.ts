@@ -64,6 +64,8 @@ export type UnkeptLevels = {
      */
     responsesOnRequests?: boolean;
     request?: UnkeptOfRequest;
+    /** Set when the document writes each model once and a call to one as a reference to it. */
+    namesModels?: boolean;
     message?: UnkeptOfMessage;
 };
 

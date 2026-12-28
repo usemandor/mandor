@@ -1,4 +1,9 @@
-import { workspaceDataInScope, workspaceOutline, type InteropFormat } from '@mandor/interop-core';
+import {
+    workspaceDataInScope,
+    missingModelsOf,
+    workspaceOutline,
+    type InteropFormat,
+} from '@mandor/interop-core';
 import { CHANNELS, exportOutlineRequestSchema, failure, success } from '@mandor/ipc';
 
 import { formattedHandler } from '../ipc/formatted-handler.js';
@@ -65,9 +70,13 @@ function outlineHandler(formats: readonly InteropFormat[], reads: ExportReads) {
                 format.beside,
             );
 
+            const nodes = workspaceOutline(data, format.unwritten, format.unkept);
+            const missingModels = missingModelsOf(data, format.unkept, nodes);
+
             return {
                 name: data.name,
-                nodes: workspaceOutline(data, format.unwritten, format.unkept),
+                nodes,
+                ...(missingModels.length === 0 ? {} : { missingModels }),
             };
         },
         (error) => failure('fs-read', String(error)),

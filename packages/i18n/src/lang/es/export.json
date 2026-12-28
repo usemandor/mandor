@@ -83,6 +83,9 @@
         "tagsDropped": "{{format}} no tiene tags: los de este request no salen",
         "workspaceNameDropped": "{{format}} no tiene sitio para el nombre de un workspace"
     },
+    "missingModel": "No existe el modelo {{name}}, llamado desde {{callers}}. El archivo se escribe igual, apuntando a nada ahí.",
+    "missingModelCaller": "el modelo {{name}}",
+    "missingModelsMore": "Otros modelos que faltan: {{count}}.",
     "run": {
         "count": "{{done, number}} de {{total, number}}",
         "discard": "Descartar",
