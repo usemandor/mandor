@@ -38,7 +38,7 @@ folders → requests with an example per status → tests → export → validat
   a single schema: its `$defs`, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
 - Same method and path twice: only one is written. Keep one request per route, the rest as examples.
 - Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files and, given the
-  folder of an origin, its unreadable files and missing models.
+  folder of an origin (`folder` of `list_origins`), its unreadable files and missing models.
 
 ## Example
 
@@ -202,7 +202,8 @@ Error cases you want checked are requests too, after the main one, each with its
 }
 ```
 
-Path param: `:orderId` in the url, a whole segment of the path, its value in `pathParams`.
+Path param: `:orderId` in the url, at the start of a segment of the path, its value in `pathParams`.
+One segment may hold several: `:lat,:lng`, `:name.:ext`.
 
 ```json create_request
 {

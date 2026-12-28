@@ -68,6 +68,8 @@ it a request with its own test and example:
 A `401` or a `500` every request under a collection answers the same way is written on the
 collection or folder, not in each request. `save_example` and `delete_example` take its id, with
 the hash of `get_folder`. There it has no `request`.
+`create_collection`, `create_folder` and `update_folder` also take the whole list as
+`responses`.
 
 ```json get_folder
 { "id": "<id of Orders>" }

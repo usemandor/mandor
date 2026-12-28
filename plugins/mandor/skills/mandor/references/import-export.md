@@ -123,5 +123,9 @@ Read the answer and report: `operations`, `notWritten` and `partly` (did not fit
 why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as text). Then open the
 file and check it says what you expect.
 
+`unresolvedExamples`: an example keeps a `{{name}}` that nothing resolves and so breaks its schema;
+it is left out. Export with `variables: "resolve"` and an `environment` that defines it, or write a
+real value in the example.
+
 Same method and path twice: one is written, the others are in `notWritten`. A repeated `operationId`
 is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before.

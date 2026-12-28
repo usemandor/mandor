@@ -74,7 +74,7 @@ mandor tool run_collection --input run.json --permission test
 - Many writes: `--batch`. One process, one call a line, in order:
   `{"tool":"create_request","input":{…}}`. One answer a line: `line`, `ok`, `value` or `error`.
   A failed line does not stop the rest; `--stop-on-error` does. Exit not 0 when one failed.
-  `--permission` still needed. Each write is its own commit.
+  `--permission` still needed. The whole batch is one save, at its end.
 
 ```sh
 mandor tool --batch calls.jsonl
