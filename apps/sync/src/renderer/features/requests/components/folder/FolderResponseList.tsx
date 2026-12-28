@@ -1,6 +1,6 @@
 import { useGroupItemCount } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import { IconButton, RowList, Tooltip } from '@mandor/ui';
+import { IconButton, RowList } from '@mandor/ui';
 import { exampleKeys } from '@mandor/schema';
 
 import { useFolderResponsesView } from './folder-responses-context.js';
@@ -19,14 +19,12 @@ export function FolderResponseList() {
                 <p className="min-w-0 flex-1 truncate text-xs text-text-secondary">
                     {messages('folderResponsesFor', { count, name })}
                 </p>
-                <Tooltip content={messages('folderResponseNew')}>
-                    <IconButton
-                        icon="add"
-                        label={messages('folderResponseNew')}
-                        onClick={add}
-                        size="sm"
-                    />
-                </Tooltip>
+                <IconButton
+                    icon="add"
+                    label={messages('folderResponseNew')}
+                    onClick={add}
+                    size="sm"
+                />
             </div>
             <RowList className="min-h-0 flex-1 overflow-y-auto" label={messages('folderResponses')}>
                 {responses.map((response, at) => (

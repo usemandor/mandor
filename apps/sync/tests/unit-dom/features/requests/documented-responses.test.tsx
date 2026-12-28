@@ -189,6 +189,14 @@ describe('the responses a request takes from above, on the request', () => {
         expect(screen.queryByRole('button', { name: 'Write your own' })).toBeNull();
     });
 
+    it('says a command of a row once', async () => {
+        await show();
+
+        fireEvent.focus(screen.getByRole('button', { name: 'Does not apply here' }));
+
+        expect(await screen.findAllByRole('tooltip')).toHaveLength(1);
+    });
+
     it('says of an inherited header what it is and the shape asked of it', async () => {
         await show([
             {

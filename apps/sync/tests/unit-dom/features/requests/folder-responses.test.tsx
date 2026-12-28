@@ -231,6 +231,14 @@ describe('the answers of a collection or a folder, in its tab', () => {
         expect(separator.nextElementSibling).toHaveTextContent('Delete');
     });
 
+    it('says once what the button that adds one does', async () => {
+        await show([DENIED]);
+
+        fireEvent.focus(screen.getByRole('button', { name: 'New response' }));
+
+        expect(await screen.findAllByRole('tooltip')).toHaveLength(1);
+    });
+
     it('refuses to draw a part of it on its own', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

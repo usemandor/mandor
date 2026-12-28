@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { cn, IconButton, ListRow, RowActions, RowLabel, Tooltip } from '@mandor/ui';
+import { cn, IconButton, ListRow, RowActions, RowLabel } from '@mandor/ui';
 
 import { useDocumented } from './documented-context.js';
 import type { DocumentedRow } from './documented-responses.js';
@@ -84,16 +84,14 @@ function SetAsideButton({ row }: { row: DocumentedRow }) {
     const label = messages(row.off ? 'requestResponseApplyAgain' : 'requestResponseNotHere');
 
     return (
-        <Tooltip content={label}>
-            <IconButton
-                icon={row.off ? 'discard' : 'circle-slash'}
-                label={label}
-                onClick={() => {
-                    onSetAside(row.example.status, !row.off);
-                }}
-                size="sm"
-            />
-        </Tooltip>
+        <IconButton
+            icon={row.off ? 'discard' : 'circle-slash'}
+            label={label}
+            onClick={() => {
+                onSetAside(row.example.status, !row.off);
+            }}
+            size="sm"
+        />
     );
 }
 
@@ -107,15 +105,13 @@ function WriteOwnButton({ row }: { row: DocumentedRow }) {
     }
 
     return (
-        <Tooltip content={messages('requestResponseWriteOwn')}>
-            <IconButton
-                icon="edit"
-                label={messages('requestResponseWriteOwn')}
-                onClick={() => {
-                    onWriteOwn(row.example);
-                }}
-                size="sm"
-            />
-        </Tooltip>
+        <IconButton
+            icon="edit"
+            label={messages('requestResponseWriteOwn')}
+            onClick={() => {
+                onWriteOwn(row.example);
+            }}
+            size="sm"
+        />
     );
 }
