@@ -80,7 +80,7 @@ function examplesUnder(
         key,
         response,
         examples.map((example) => {
-            const headers = headersShown(response, example.name);
+            const headers = headersShown(response, example.name, reading.written);
 
             return { ...example, ...(headers !== undefined && { headers }) };
         }),

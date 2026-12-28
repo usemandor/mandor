@@ -1,8 +1,16 @@
 import {
+    asRecord,
+    asWritten,
     exactJsonText,
     isTransmissionHeader,
+    parsedSchema,
+    recordAt,
+    type Hoisted,
     type InteropResponseExample,
 } from '@mandor/interop-core';
+import type { ResponseHeader } from '@mandor/schema';
+
+import { readSchema, typedExample } from './example-value.js';
 
 /** An example of a response with the name the document files its values under. */
 export type LabelledResponse = { response: InteropResponseExample; label: string };
@@ -16,13 +24,19 @@ export const SET_COOKIE = 'set-cookie';
 /** A header is text on the wire, which is all an example shows of one. */
 const TEXT = { type: 'string' };
 
-const LINES = { type: 'array', items: TEXT };
+/** One header of one answer, under the name of its example. */
+type Carried = ResponseHeader & { label: string };
 
-/** One header of one answer: the value it carried under the name of its example. */
-type Carried = { name: string; value: string; label: string };
-
-/** A header the answers of one code carry, as first written, and the lines of each of them. */
-type Header = { name: string; lines: Map<string, string[]> };
+/**
+ * A header the answers of one code carry: its name as first written, the first words and schema
+ * any of them gives it, and the lines of each.
+ */
+type Header = {
+    name: string;
+    description?: string | undefined;
+    schema?: string | undefined;
+    lines: Map<string, string[]>;
+};
 
 /**
  * The headers the answers of one code carry, all of them together: a header is one whatever its
@@ -30,15 +44,18 @@ type Header = { name: string; lines: Map<string, string[]> };
  */
 export function headersOfResponse(
     labelled: readonly LabelledResponse[],
+    hoisted: Hoisted = asWritten,
 ): Record<string, unknown> | undefined {
     const headers = new Map<string, Header>();
 
-    for (const { name, value, label } of carriedBy(labelled)) {
+    for (const { name, value, label, description, schema } of carriedBy(labelled)) {
         const header = headers.get(name.toLowerCase()) ?? {
             name,
             lines: new Map<string, string[]>(),
         };
 
+        header.description = firstSaid(header.description, description);
+        header.schema = firstSaid(header.schema, schema);
         header.lines.set(label, [...(header.lines.get(label) ?? []), value]);
         headers.set(name.toLowerCase(), header);
     }
@@ -48,15 +65,23 @@ export function headersOfResponse(
     }
 
     return Object.fromEntries(
-        [...headers.values()].map((header) => [header.name, headerOf(header, labelled.length)]),
+        [...headers.values()].map((header) => [
+            header.name,
+            headerOf(header, labelled.length, hoisted),
+        ]),
     );
+}
+
+/** The first of two that says anything. */
+function firstSaid(one: string | undefined, other: string | undefined): string | undefined {
+    return one === undefined || one === '' ? other : one;
 }
 
 function carriedBy(labelled: readonly LabelledResponse[]): Carried[] {
     return labelled.flatMap(({ response, label }) =>
         (response.headers ?? [])
             .filter(({ name }) => isContract(name))
-            .map(({ name, value }) => ({ name, value, label })),
+            .map((header) => ({ ...header, label })),
     );
 }
 
@@ -65,20 +90,56 @@ function isContract(name: string): boolean {
 }
 
 /**
+ * What one answer shows of a header: the cookies line by line, a header declared as a list as
+ * the list its line says, anything else as one line.
+ */
+function shownOf(
+    said: readonly string[],
+    listed: boolean,
+    read: Record<string, unknown> | undefined,
+): unknown {
+    if (listed) {
+        return said.map((value) => typedExample(value, read));
+    }
+
+    const line = said.join(', ');
+
+    return [read?.['type']].flat().includes('array')
+        ? line.split(', ').map((value) => typedExample(value, recordAt(asRecord(read), 'items')))
+        : typedExample(line, read);
+}
+
+/** The words and the schema of a header; one nobody gave a schema is the text it travels as. */
+function declaredOf(
+    { name, description, schema }: Header,
+    hoisted: Hoisted,
+): { description?: string; schema: unknown } {
+    const parsed = parsedSchema(schema);
+    const line = parsed === undefined ? TEXT : hoisted(parsed);
+    const listed = name.toLowerCase() === SET_COOKIE;
+
+    return {
+        ...(description !== undefined && { description }),
+        schema: listed ? { type: 'array', items: line } : line,
+    };
+}
+
+/**
  * What every answer says alike is told once; anything else, under the answer that said it. A
  * header with no value in any answer is declared, and shows none.
  */
-function headerOf({ name, lines }: Header, answers: number): Record<string, unknown> {
-    const listed = name.toLowerCase() === SET_COOKIE;
-    const schema = listed ? LINES : TEXT;
+function headerOf(header: Header, answers: number, hoisted: Hoisted): Record<string, unknown> {
+    const listed = header.name.toLowerCase() === SET_COOKIE;
+    const declared = declaredOf(header, hoisted);
+    const read = readSchema(header.schema, hoisted);
     const values = new Map(
-        [...lines]
+        [...header.lines]
             .filter(([, said]) => said.some((value) => value !== ''))
-            .map(([label, said]) => [label, listed ? said : said.join(', ')]),
+            .map(([label, said]) => [label, shownOf(said, listed, read)]),
     );
 
     if (values.size === 0) {
-        return { schema };
+        return declared;
     }
 
     const [first, ...others] = new Map(
@@ -86,11 +147,11 @@ function headerOf({ name, lines }: Header, answers: number): Record<string, unkn
     ).values();
 
     if (values.size === answers && others.length === 0) {
-        return { schema, example: first };
+        return { ...declared, example: first };
     }
 
     return {
-        schema,
+        ...declared,
         examples: Object.fromEntries([...values].map(([label, value]) => [label, { value }])),
     };
 }
