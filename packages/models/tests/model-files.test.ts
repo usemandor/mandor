@@ -274,10 +274,11 @@ describe('the tree of models', () => {
 });
 
 describe('opening what uses a model', () => {
-    const actions = { onOpenItem: vi.fn(), onOpenConnection: vi.fn() };
+    const actions = { onOpenFolder: vi.fn(), onOpenItem: vi.fn(), onOpenConnection: vi.fn() };
     const opening = { actions, aside: false, workspaceId: 'events' };
 
-    it('asks the app for an item or a connection, and opens a model itself', () => {
+    it('asks the app for what is not a model, and opens a model itself', () => {
+        openUse({ kind: 'folder', path: 'b', section: 'scripts' }, opening);
         openUse({ kind: 'item', path: 'a', itemKind: 'http', section: 'body' }, opening);
         openUse({ kind: 'connection', id: 'c1' }, opening);
         openUse({ kind: 'model', name: 'Order' }, opening);
@@ -287,8 +288,15 @@ describe('opening what uses a model', () => {
             path: 'a',
             itemKind: 'http',
             section: 'body',
+            aside: false,
         });
-        expect(actions.onOpenConnection).toHaveBeenCalledWith('events', 'c1');
+        expect(actions.onOpenFolder).toHaveBeenCalledWith({
+            workspaceId: 'events',
+            path: 'b',
+            section: 'scripts',
+            aside: false,
+        });
+        expect(actions.onOpenConnection).toHaveBeenCalledWith('events', 'c1', false);
         expect(open()).toEqual([ORDER]);
         expect(READING_STRIP).toBe('read');
     });

@@ -53,11 +53,16 @@ function Count() {
 }
 
 const onOpenItem = vi.fn();
+const onOpenFolder = vi.fn();
 
 async function renderTab(part: 'body' | 'indicator' = 'body'): Promise<void> {
     render(
         <>
-            <ModelTabKind onOpenItem={onOpenItem} unwrittenMarks={{ request: 'GET' }}>
+            <ModelTabKind
+                onOpenFolder={onOpenFolder}
+                onOpenItem={onOpenItem}
+                unwrittenMarks={{ request: 'GET' }}
+            >
                 <Description />
             </ModelTabKind>
             <DrawnTabPart kind="model" part={part} resource={ORDER} tabId="t1" />
@@ -71,6 +76,7 @@ async function renderTab(part: 'body' | 'indicator' = 'body'): Promise<void> {
 beforeEach(() => {
     openWorkspace([modelNode('Order'), modelNode('Line')]);
     onOpenItem.mockClear();
+    onOpenFolder.mockClear();
     vi.spyOn(bridge.model, 'read').mockResolvedValue(
         success({ name: 'Order', folder: '', schema: SCHEMA, description: 'An order' }),
     );
@@ -146,6 +152,40 @@ describe('the tab of a model', () => {
         expect(onOpenItem).toHaveBeenCalledWith(
             expect.objectContaining({ workspaceId: 'events', path: 'sales/create' }),
         );
+    });
+
+    it('opens a folder on its scripts when one of them calls the model', async () => {
+        vi.spyOn(bridge.model, 'uses').mockResolvedValue(
+            success([
+                {
+                    entity: { area: 'collections', workspaceId: 'events', path: 'sales' },
+                    name: 'Sales',
+                    at: ['/scripts/onResponse/source'],
+                    rewritten: false,
+                },
+            ]),
+        );
+        await renderTab();
+
+        fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
+        fireEvent.click(await screen.findByText('script'));
+
+        expect(onOpenFolder).toHaveBeenCalledWith({
+            workspaceId: 'events',
+            path: 'sales',
+            section: 'scripts',
+            aside: false,
+        });
+        expect(onOpenItem).not.toHaveBeenCalled();
+    });
+
+    it('opens a use beside when asked with Alt', async () => {
+        await renderTab();
+
+        fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
+        fireEvent.click(await screen.findByText('Create order'), { altKey: true });
+
+        expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ aside: true }));
     });
 
     it('writes its schema and its description behind the typing', async () => {

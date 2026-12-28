@@ -1,3 +1,4 @@
+import { leavesOf } from '@mandor/ipc';
 import { selectOpenResources, shellStore } from '@mandor/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -15,6 +16,16 @@ describe('opening the connection that uses a model', () => {
         openUsedConnection('events', 'gone');
 
         expect(selectOpenResources(shellStore.getState())).toEqual([]);
+    });
+
+    it('opens it beside when asked', () => {
+        connectionsStore.setState({
+            connections: [fakeConnection('c1', 'Gateway'), fakeConnection('c2', 'Billing')],
+        });
+        openUsedConnection('events', 'c1');
+        openUsedConnection('events', 'c2', true);
+
+        expect(leavesOf(shellStore.getState().grid)).toHaveLength(2);
     });
 
     it('opens the tab of the connection that is there', () => {

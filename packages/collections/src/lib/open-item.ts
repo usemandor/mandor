@@ -3,12 +3,15 @@ import { originName, shellStore, shownTabId } from '@mandor/shell';
 import { itemLeaf } from '../item-leaf-registry.js';
 import { ITEM_TAB_KIND } from '../item-tab-kind.js';
 import { itemResource } from './item-resource.js';
+import { showCollectionTab } from './show-collection-tab.js';
 
 type OpenItemOptions = {
     itemKind?: string | undefined;
     preview?: boolean;
     /** The section the tab opens on; without one it keeps the one it had. */
     section?: string | undefined;
+    /** Puts its tab in the group beside; one that is open is shown where it is. */
+    aside?: boolean;
 };
 
 /**
@@ -23,7 +26,7 @@ type OpenItemOptions = {
 export function openItem(
     workspaceId: string,
     path: string,
-    { itemKind, preview = false, section }: OpenItemOptions = {},
+    { itemKind, preview = false, section, aside = false }: OpenItemOptions = {},
 ): void {
     const resource = itemResource(originName(), workspaceId, path);
 
@@ -31,19 +34,16 @@ export function openItem(
         return;
     }
 
-    const shell = shellStore.getState();
-
-    shell.openTab(
-        shell.activeGroupId,
+    showCollectionTab(
         {
             id: shownTabId(ITEM_TAB_KIND, resource, `${ITEM_TAB_KIND}-${workspaceId}-${path}`),
             kind: ITEM_TAB_KIND,
             resource,
         },
-        { preview },
+        { preview, aside },
     );
 
     if (section !== undefined) {
-        shell.setSection(resource, section);
+        shellStore.getState().setSection(resource, section);
     }
 }

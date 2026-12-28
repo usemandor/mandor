@@ -1,7 +1,14 @@
 import { BracesIcon, DocIcon } from '@mandor/icons';
-import { success } from '@mandor/ipc';
+import { leavesOf, success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { bridge, selectTabs, shellStore, tabKind, TabProvider } from '@mandor/shell';
+import {
+    bridge,
+    selectTabs,
+    shellStore,
+    tabKind,
+    TabProvider,
+    selectOpenResources,
+} from '@mandor/shell';
 import { translatorIn } from '@mandor/shell/testing/tab-kind';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -102,6 +109,17 @@ describe('the kind of tab of a folder', () => {
         expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([ALTAS]);
         // By what the tab shows, which is what the session saves.
         expect(shellStore.getState().sections[ALTAS]).toBe('variables');
+    });
+});
+
+describe('opening a folder beside', () => {
+    it('splits the window for it, and only shows the tab it already has', () => {
+        openFolderTab('events', 'pedidos');
+        openFolderTab('events', 'pedidos/altas', 'variables', { aside: true });
+        openFolderTab('events', 'pedidos', undefined, { aside: true });
+
+        expect(leavesOf(shellStore.getState().grid)).toHaveLength(2);
+        expect(selectOpenResources(shellStore.getState())).toHaveLength(2);
     });
 });
 

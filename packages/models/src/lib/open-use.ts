@@ -12,11 +12,14 @@ type Openers = {
 };
 
 const OPENERS: Openers = {
-    item: ({ path, itemKind, section }, { actions, workspaceId }) => {
-        actions.onOpenItem({ workspaceId, path, itemKind, section });
+    item: ({ path, itemKind, section }, { actions, aside, workspaceId }) => {
+        actions.onOpenItem({ workspaceId, path, itemKind, section, aside });
     },
-    connection: ({ id }, { actions, workspaceId }) => {
-        actions.onOpenConnection?.(workspaceId, id);
+    folder: ({ path, section }, { actions, aside, workspaceId }) => {
+        actions.onOpenFolder({ workspaceId, path, section, aside });
+    },
+    connection: ({ id }, { actions, aside, workspaceId }) => {
+        actions.onOpenConnection?.(workspaceId, id, aside);
     },
     model: ({ name }, { aside, workspaceId }) => {
         openModel(name, { workspaceId, aside });

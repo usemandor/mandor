@@ -13,6 +13,7 @@ export type UseTarget =
           itemKind: string | undefined;
           section: string | undefined;
       }
+    | { kind: 'folder'; path: string; section: string | undefined }
     | { kind: 'connection'; id: string }
     | { kind: 'model'; name: string };
 
@@ -64,16 +65,6 @@ function nodeAt(nodes: readonly CollectionNode[], path: string): CollectionNode 
 type Placed = { group: Omit<UseGroup, 'lines'>; line: UseLine };
 type Of<Area> = Extract<ChangedEntity, { area: Area }>;
 
-function itemAt(nodes: readonly CollectionNode[], path: string) {
-    const node = nodeAt(nodes, path);
-
-    if (node?.kind !== 'item') {
-        return undefined;
-    }
-
-    return node;
-}
-
 /** The collection an item is in, which is what its uses are listed under. */
 function collectionOf(tree: readonly CollectionNode[], path: string): Placed['group'] {
     const top = tree.find((each) => each.path === path.split('/')[0]);
@@ -81,26 +72,46 @@ function collectionOf(tree: readonly CollectionNode[], path: string): Placed['gr
     return { key: `c:${top?.path ?? ''}`, kind: 'collection', title: top?.name ?? '' };
 }
 
-/** An item opens on the first part of it that calls the model and has a section of its own. */
-function itemTarget(path: string, itemKind: string | undefined, places: UsePlace[]): UseTarget {
+/**
+ * A thing of a collection opens on the first part of it that calls the model and has a section of
+ * its own. A collection or a folder, which calls it from a script, has a tab of its own.
+ */
+function collectionTarget(
+    path: string,
+    node: CollectionNode | undefined,
+    places: UsePlace[],
+): UseTarget {
     const section = places.find((place) => place.section !== undefined)?.section;
 
-    return { kind: 'item', path, itemKind, section };
+    if (node !== undefined && 'children' in node) {
+        return { kind: 'folder', path, section };
+    }
+
+    return { kind: 'item', path, itemKind: node?.itemKind, section };
+}
+
+/** The word a thing of a collection wears: the one its file writes, or the one of its kind. */
+function markOf(node: CollectionNode | undefined, facts: UseFacts): string | undefined {
+    if (node?.kind !== 'item') {
+        return undefined;
+    }
+
+    return node.mark ?? facts.marks?.[node.itemKind];
 }
 
 function itemUse(use: ModelUsed, entity: Of<'collections'>, facts: UseFacts): Placed {
-    const item = itemAt(facts.tree, entity.path);
+    const node = nodeAt(facts.tree, entity.path);
     const places = use.at.map(whereOfUse);
 
     return {
         group: collectionOf(facts.tree, entity.path),
         line: {
             key: `c:${entity.path}`,
-            name: item?.name ?? use.name,
-            mark: item?.mark ?? facts.marks?.[item?.itemKind ?? ''],
+            name: node?.name ?? use.name,
+            mark: markOf(node, facts),
             places,
             fields: [],
-            target: itemTarget(entity.path, item?.itemKind, places),
+            target: collectionTarget(entity.path, node, places),
         },
     };
 }

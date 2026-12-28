@@ -1,4 +1,4 @@
-import { FolderTabKind, ItemTabKind, openItem } from '@mandor/collections';
+import { FolderTabKind, ItemTabKind, openFolderTab, openItem } from '@mandor/collections';
 import { DocPreviewTabKind, DocTabKind, GivenDescription } from '@mandor/docs';
 import { ModelTabKind } from '@mandor/models';
 import { registerSettingsSurface } from '@mandor/prefs';
@@ -42,6 +42,9 @@ export function SyncTabKinds() {
             <DocTabKind />
             <DocPreviewTabKind />
             <ModelTabKind
+                onOpenFolder={({ workspaceId, path, section, aside }) => {
+                    openFolderTab(workspaceId, path, section, { aside });
+                }}
                 onOpenItem={({ workspaceId, path, ...options }) => {
                     openItem(workspaceId, path, options);
                 }}
