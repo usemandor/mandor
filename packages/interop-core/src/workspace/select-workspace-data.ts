@@ -4,6 +4,7 @@ import type { InteropScope } from '../scope/interop-scope.js';
 import { childrenInOrder } from './children-in-order.js';
 import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
 import { type BesideKind, workspaceDataInScope } from './workspace-data-in-scope.js';
+import { withReachedModels } from './workspace-models.js';
 import {
     collectionId,
     connectionId,
@@ -72,11 +73,24 @@ function settingsChosen(
         : { auth: undefined, globals: [] };
 }
 
+/** How many leaves a level holds, at any depth, itself counted. */
+function levelLeaves(level: WorkspaceFolderNode): number {
+    return level.folders.reduce((sum, folder) => sum + levelLeaves(folder), 1 + level.items.length);
+}
+
+/** How much of the workspace there is to choose: what a selection lacks shows in the count. */
+function leavesOf({ docs, connections, environments, collections }: WorkspaceData): number {
+    const listed = docs.length + connections.length + environments.length;
+
+    return collections.reduce((sum, collection) => sum + levelLeaves(collection), listed);
+}
+
 /**
  * The workspace cut down to the leaves the user left marked, named by the routes the outline
  * handed out, and to what the scope covers: a collection export writes of the workspace only what
  * the format takes beside a collection, whatever the request names. What is not a leaf is not
  * asked: a folder with nothing marked under it is gone, and one that stays keeps what it declares.
+ * A workspace that comes whole takes every model; part of it, or of one, the ones it calls.
  */
 export function selectWorkspaceData(
     data: WorkspaceData,
@@ -85,8 +99,7 @@ export function selectWorkspaceData(
     beside: readonly BesideKind[] = [],
 ): WorkspaceData {
     const reached = workspaceDataInScope(data, scope, beside);
-
-    return {
+    const selected = {
         ...reached,
         ...settingsChosen(reached, chosen),
         docs: reached.docs.filter((doc) => chosen.has(docId(doc))),
@@ -102,4 +115,7 @@ export function selectWorkspaceData(
             levelChosen(collection, collectionId(index), chosen),
         ),
     };
+    const whole = scope === 'workspace' && leavesOf(selected) === leavesOf(reached);
+
+    return whole ? selected : withReachedModels(selected);
 }

@@ -1,14 +1,22 @@
 import { exactJsonText } from '../format/exact-json-text.js';
+import type { InteropModel } from '../ir/interop-document.js';
 import { isRecord } from '../ir/is-record.js';
 
 import { pointerOf, type Schema, referencesOf, withReferences } from './schema-walk.js';
 import { type Definition, definitionsOf, keyOf, ownerOf } from './local-definitions.js';
+import { modelNodes, withModelsAt } from './model-nodes.js';
+import { openedBy } from './opened-schema.js';
 
 /** The schema as the document writes it: its definitions gone to components. */
-export type Hoisted = (schema: Schema) => Schema;
+export type Hoisted = ((schema: Schema) => Schema) & {
+    /** The schema as a reader of types sees it, the models it calls within reach. */
+    opened: (schema: Schema) => Schema;
+};
 
 /** A schema written as it came: for whoever writes one with no components to fill. */
-export function asWritten(schema: Schema): Schema {
+export const asWritten: Hoisted = Object.assign(sameSchema, { opened: sameSchema });
+
+function sameSchema(schema: Schema): Schema {
     return schema;
 }
 
@@ -41,11 +49,26 @@ type Told = { text: number; named: Set<Told> };
  * carries with it has no address there: it moves to `components/schemas`. Two of one name that
  * say the same are one component; two that say something else keep a name each. A schema with an
  * address of its own (`$id`) reads its references from itself and stays whole.
+ *
+ * The models of the workspace are the first components, each under its name, and a schema that
+ * calls one by it points at that component.
  */
-export function schemaComponents(): SchemaComponents {
+export function schemaComponents(models: readonly InteropModel[] = []): SchemaComponents {
     const registry: Registry = { signatures: new Map(), nodes: new Map(), texts: new Map() };
+    const named = modelNodes(models);
 
-    function hoisted(schema: Schema): Schema {
+    // A definition that asks for the name of a model takes another one.
+    for (const name of named.keys()) {
+        registry.signatures.set(name, `model:${name}`);
+    }
+
+    const pointed = (node: unknown) =>
+        isRecord(node) ? withModelsAt(node, named, (name) => `${COMPONENTS}${name}`) : node;
+    const written = new Map(
+        [...named].map(([name, node]) => [name, isRecord(node) ? moved(node) : node]),
+    );
+
+    function moved(schema: Schema): Schema {
         const definitions = definitionsOf(schema);
 
         if (schema['$id'] !== undefined || definitions.size === 0) {
@@ -54,22 +77,32 @@ export function schemaComponents(): SchemaComponents {
 
         const names = namesOf(definitions, registry);
         const address = (owner: Definition) => `${COMPONENTS}${String(names.get(owner))}`;
-        const written = (node: Schema) =>
+        const readdressed = (node: Schema) =>
             withReferences(node, (reference) => renamed(definitions, reference, address));
 
         for (const [definition, name] of names) {
             registry.nodes.set(
                 name,
-                isRecord(definition.node) ? written(definition.node) : definition.node,
+                isRecord(definition.node) ? readdressed(definition.node) : definition.node,
             );
         }
 
         const root = definitions.get(keyOf([]));
 
-        return root === undefined ? written(schema) : { $ref: address(root) };
+        return root === undefined ? readdressed(schema) : { $ref: address(root) };
     }
 
-    return { hoisted, components: () => Object.fromEntries(registry.nodes) };
+    const hoisted: Hoisted = Object.assign((schema: Schema) => pointed(moved(schema)) as Schema, {
+        opened: openedBy(named),
+    });
+
+    return {
+        hoisted,
+        components: () =>
+            Object.fromEntries(
+                [...written, ...registry.nodes].map(([name, node]) => [name, pointed(node)]),
+            ),
+    };
 }
 
 /** A reference with the part that leads to a definition written as `address` says it. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { withRefRenamed } from '../../src/named-schemas/renamed-refs.js';
+import { withRefRenamed, withRefsRenamed } from '../../src/named-schemas/renamed-refs.js';
 
 describe('renaming a name a schema calls', () => {
     it('changes every use of it and leaves the rest of the text as written', () => {
@@ -24,4 +24,18 @@ describe('renaming a name a schema calls', () => {
             expect(withRefRenamed(text, 'Cliente', 'Comprador')).toBe(text);
         },
     );
+});
+
+describe('renaming several names at once', () => {
+    it('gives each use its new name once, though one takes the name another leaves', () => {
+        const text = '{"anyOf": [{"$ref": "A"}, {"$ref": "A-2"}, {"$ref": "B"}]}';
+        const names = new Map([
+            ['A', 'A-2'],
+            ['A-2', 'A-3'],
+        ]);
+
+        expect(withRefsRenamed(text, names)).toBe(
+            '{"anyOf": [{"$ref": "A-2"}, {"$ref": "A-3"}, {"$ref": "B"}]}',
+        );
+    });
 });

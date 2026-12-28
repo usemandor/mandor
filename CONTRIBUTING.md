@@ -191,7 +191,7 @@ by something.
 `pure-packages-have-no-runtime-host` · `store-fs-does-not-run-git` ·
 `merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself`
 · `interop-imports-only-schema-and-itself` ·
-`asyncapi-imports-only-schema-itself-and-the-sample-generator` · `formats-do-not-import-formats` ·
+`formats-do-not-import-formats` ·
 `a-format-library-stays-in-its-format` · `listing-a-format-loads-no-parser` · `transport-stays-a-leaf` ·
 `features-do-not-import-features` · `shell-knows-no-feature-and-no-host` · `host-has-no-renderer`
 · `host-names-no-format` · `no-app-type-choice-outside-apps` · `runner-names-the-transport-it-is-handed`

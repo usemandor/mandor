@@ -10,6 +10,7 @@ export {
     type InteropGroup,
     type InteropHttpOperation,
     type InteropMessage,
+    type InteropModel,
     type InteropOperation,
     type InteropExampleRequest,
     type InteropParameter,
@@ -163,7 +164,10 @@ export {
     type WorkspaceDoc,
     type WorkspaceFolderNode,
     type WorkspaceFolderSettings,
+    type WorkspaceModel,
 } from './workspace/workspace-data.js';
+export { mapSchemaTexts, schemaTextsIn } from './workspace/schema-texts.js';
+export { withModelsInlined, withReachedModels } from './workspace/workspace-models.js';
 export { interopDocumentSchema } from './ir/interop-document-schema.js';
 export { interopHttpOperationSchema } from './ir/interop-http-schema.js';
 
@@ -203,6 +207,7 @@ export {
 } from './plan/collection-homes.js';
 export { asCopy, IMPORT_WAYS, replacing, type ImportWay } from './plan/import-way.js';
 export { withFreeRoutes } from './plan/with-free-routes.js';
+export { withModelsApart } from './plan/with-models-apart.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';

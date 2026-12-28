@@ -2,11 +2,11 @@ import { visit } from 'jsonc-parser';
 
 import { namedRefsWritten } from './named-refs.js';
 
-/** Where a value sits in the text. */
-type Written = { offset: number; length: number };
+/** Where a value sits in the text, and what is written there instead. */
+type Written = { offset: number; length: number; value: string };
 
 /** Where the `$ref`s of the given paths write their value. */
-function valuesAt(text: string, paths: Set<string>): Written[] {
+function valuesAt(text: string, paths: ReadonlyMap<string, string>): Written[] {
     const found: Written[] = [];
 
     visit(text, {
@@ -14,8 +14,10 @@ function valuesAt(text: string, paths: Set<string>): Written[] {
             // The path of the value is the last thing the parser says of it.
             const pathOf = place[2];
 
-            if (paths.has(JSON.stringify(pathOf()))) {
-                found.push({ offset, length });
+            const value = paths.get(JSON.stringify(pathOf()));
+
+            if (value !== undefined) {
+                found.push({ offset, length, value });
             }
         },
     });
@@ -23,20 +25,34 @@ function valuesAt(text: string, paths: Set<string>): Written[] {
     return found;
 }
 
-/** The schema text with every `$ref` that calls `from` calling `to`, the rest as written. */
-export function withRefRenamed(text: string, from: string, to: string): string {
-    const calls = namedRefsWritten(text).filter((ref) => ref.name === from);
+/**
+ * The schema text with every `$ref` that calls one of the names calling what `names` gives it,
+ * the rest as written. All at once: a name another takes is not renamed twice.
+ */
+export function withRefsRenamed(text: string, names: ReadonlyMap<string, string>): string {
+    const called = new Map(
+        namedRefsWritten(text).flatMap((ref) => {
+            const to = names.get(ref.name);
 
-    if (calls.length === 0) {
+            return to === undefined || to === ref.name
+                ? []
+                : [[JSON.stringify([...ref.path, '$ref']), JSON.stringify(to)] as const];
+        }),
+    );
+
+    if (called.size === 0) {
         return text;
     }
 
-    const paths = new Set(calls.map((ref) => JSON.stringify([...ref.path, '$ref'])));
-    const called = JSON.stringify(to);
-
     // From the last one, so what is changed moves no offset still to be used.
-    return valuesAt(text, paths).reduceRight(
-        (now, { offset, length }) => now.slice(0, offset) + called + now.slice(offset + length),
+    return valuesAt(text, called).reduceRight(
+        (now, { offset, length, value }) =>
+            now.slice(0, offset) + value + now.slice(offset + length),
         text,
     );
+}
+
+/** The schema text with every `$ref` that calls `from` calling `to`, the rest as written. */
+export function withRefRenamed(text: string, from: string, to: string): string {
+    return withRefsRenamed(text, new Map([[from, to]]));
 }
