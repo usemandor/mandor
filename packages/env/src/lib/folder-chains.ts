@@ -1,4 +1,4 @@
-import type { FolderChainLevel } from '@mandor/schema';
+import type { FolderChainLevel, FolderChainSettings } from '@mandor/schema';
 import { bridge, onceOnDisk } from '@mandor/shell';
 
 import { envStore } from '../env-store.js';
@@ -13,6 +13,17 @@ const inFlight = new Map<string, Promise<void>>();
 /** The key a chain is kept under: the workspace and the folder, never shown to anyone. */
 export function chainKey(workspaceId: string, parentPath: string | null): string {
     return `${workspaceId}\n${parentPath ?? ''}`;
+}
+
+/**
+ * What a collection or a folder says of itself as the window shows it this instant, what is being
+ * typed included: for whoever acts later than the draw it was asked from.
+ */
+export function folderSettingsNow(
+    workspaceId: string,
+    path: string,
+): FolderChainSettings | undefined {
+    return envStore.getState().folderChains[chainKey(workspaceId, path)]?.[0]?.settings;
 }
 
 /**

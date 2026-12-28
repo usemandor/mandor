@@ -303,5 +303,19 @@
     "saveResponseAsExample": "Guardar response como ejemplo",
     "openAsRequest": "Abrir como request",
     "generateFromResponse": "Generar desde la response",
-    "responseSchemaExample": "Example del schema"
+    "responseSchemaExample": "Example del schema",
+    "folderResponseDeleted": "Respuesta borrada",
+    "folderResponseDuplicate": "Duplicar",
+    "folderResponseName": "Respuesta",
+    "folderResponseNameField": "Nombre de la respuesta",
+    "folderResponseNew": "Nueva respuesta",
+    "folderResponseOptions": "Opciones de la respuesta",
+    "folderResponseRemove": "Borrar",
+    "folderResponseRename": "Renombrar",
+    "folderResponses": "Respuestas",
+    "folderResponsesEmpty": "Sin respuestas comunes",
+    "folderResponsesEmptyHint": "Escribe una vez lo que puede recibir cualquier request de abajo, como un 401.",
+    "folderResponsesFor_one": "Vale para {{count, number}} request de {{name}}",
+    "folderResponsesFor_other": "Valen para los {{count, number}} requests de {{name}}",
+    "folderResponsesResize": "Cambiar el ancho de la lista de respuestas"
 }
