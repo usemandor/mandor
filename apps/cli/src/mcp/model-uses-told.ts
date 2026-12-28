@@ -38,8 +38,8 @@ export async function usedBy(root: string, workspaceId: string, name: string): P
  * one when `all` is asked. Nothing is said of a model nothing calls.
  */
 export function listedUses(
-    key: 'usedBy' | 'review',
-    uses: readonly ToldUse[],
+    key: 'usedBy' | 'review' | 'brokenExamples',
+    uses: readonly unknown[],
     all = false,
 ): object {
     if (uses.length === 0) {

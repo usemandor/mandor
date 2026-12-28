@@ -7,6 +7,7 @@ import {
     modelLevelFile,
     modelPlaces,
     modelRenamePlaces,
+    readModelSchemas,
     renameModel,
     repoRelative,
     unchangedText,
@@ -15,6 +16,7 @@ import {
 
 import { modelNames } from '../named-model/model-names.js';
 import { asRead } from './as-read.js';
+import { brokenByModel } from './broken-by-model.js';
 import type { McpContext } from './mcp-context.js';
 import { assertModelThere, modelAnswer } from './model-lookup.js';
 import { listedUses, toldUses, usedBy } from './model-uses-told.js';
@@ -97,6 +99,21 @@ async function warningsOf(
     return withSimilarModels(await writtenSchemaWarnings(place, written), place);
 }
 
+/** The change, and with a new schema the examples it breaks. */
+async function changedAndJudged(root: string, workspaceId: string, ask: ModelUpdateAsk) {
+    const { name, newName = name, schema, allUses } = ask;
+
+    if (schema === undefined) {
+        return changed(root, workspaceId, ask);
+    }
+
+    const before = await readModelSchemas(root, workspaceId);
+    const answer = await changed(root, workspaceId, ask);
+    const broken = await brokenByModel({ root, workspaceId, from: name, to: newName }, before);
+
+    return { ...answer, ...listedUses('brokenExamples', broken, allUses) };
+}
+
 /**
  * Changes what is sent of a model; a new name is written in every schema that calls it, in the
  * same commit. The files it takes are asked for in the turn of the repo, before the rename.
@@ -125,7 +142,7 @@ export async function updatedModel(context: McpContext, ask: ModelUpdateAsk): Pr
                     unchangedText(modelFile(root, workspaceId, name), expectedHash),
                 );
 
-                return changed(root, workspaceId, ask);
+                return changedAndJudged(root, workspaceId, ask);
             },
         });
     });

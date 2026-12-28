@@ -45,6 +45,7 @@ const FolderReport = z.strictObject({
             similar: z.string().optional(),
         }),
     ),
+    brokenExamples: z.array(z.looseObject({ item: z.string(), at: z.string() })),
 });
 
 let folder: string;

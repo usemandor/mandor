@@ -17,7 +17,12 @@ describe('the report of a folder as a person reads it', () => {
         };
         const unreadable = [{ file: 'b.yaml', reason: 'not YAML' }];
         const report = { reportVersion: 1 as const, valid: false, files: [file], unreadable };
-        const text = folderText('repo', { ...report, missingModels: [] }, false, captured());
+        const text = folderText(
+            'repo',
+            { ...report, missingModels: [], brokenExamples: [] },
+            false,
+            captured(),
+        );
 
         expect(text).toBe(
             `${join('repo', 'a.mandor.yaml')} is valid.\n` +
@@ -31,7 +36,13 @@ describe('the report of a folder as a person reads it', () => {
             { file: 'a.yaml', at: '/bodySchema', name: 'Ordr', similar: 'Order' },
             { file: 'b.yaml', at: '/schema', name: 'Cart' },
         ];
-        const found = { reportVersion: 1 as const, files: [], unreadable: [], missingModels };
+        const found = {
+            reportVersion: 1 as const,
+            files: [],
+            unreadable: [],
+            missingModels,
+            brokenExamples: [],
+        };
 
         expect(folderText('repo', { ...found, valid: true }, false, captured())).toBe(
             `${join('repo', 'a.yaml')}  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?\n` +

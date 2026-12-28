@@ -164,6 +164,7 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `contract.sentBody.note`           | The body you sent could not be checked       | Not a pass: say it was not checked             |
 | `schemaErrors`                     | A write saved a schema that is none          | Fix it now                                     |
 | `exampleMismatches`                | A write saved an example its schema refuses  | Fix it now                                     |
+| `brokenExamples`                   | A new schema of a model breaks these         | Fix each, or the schema                        |
 | `queryErrors`                      | The saved GraphQL schema refuses the query   | Fix it now                                     |
 | `logsOmitted`, `requestsOmitted`   | The run was cut to fit                       | `send_request` the one you need                |
 | `itemsOmitted` of `list_items`     | The listing was cut to fit                   | `list_items` with `under`                      |

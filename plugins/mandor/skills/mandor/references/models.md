@@ -63,6 +63,10 @@ each with `get_model` only if you need its shape.
 are: `review` names those that still write the old name, so fix them. It lists the first 20 of
 `reviewCount`; `allUses` lists every one.
 
+With a new `schema`, `brokenExamples` lists the examples, bodies and payloads that met it before
+and do not now (first 20 of `brokenExamplesCount`, each with its request or message, where and
+the fields): fix each one, or the schema.
+
 ```json get_model
 { "workspace": "Shop", "name": "Line" }
 ```
@@ -100,4 +104,4 @@ As the docs: `list_models` answers them nested in their folders, with the `id` o
 ## Check
 
 `mandor validate <origin folder>` names every `$ref` to a model that is not there, with its file and
-place; `--strict` makes it fail.
+place, and every example that does not meet its schema; `--strict` makes both fail.

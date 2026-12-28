@@ -189,6 +189,10 @@ mandor validate ./collections
 mandor schema --out workspace.schema.json
 ```
 
+In a folder with a `mandor.yaml`, `validate` also checks every example, body and payload against
+its schema (`brokenExamples` with `--json`): a warning, an error with `--strict`. A value with a
+`{{variable}}` is not judged.
+
 [workspace-file.md](workspace-file.md).
 
 ## Where it reads

@@ -1,0 +1,99 @@
+import { asRecord, type WorkspaceData, type WorkspaceFolderNode } from '@mandor/interop-core';
+import { type ContractDifferences, exampleMismatch } from '@mandor/runner';
+import { type CollectionItem, effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
+import { loadSchemaChecker, type NamedSchemas } from '@mandor/validate';
+
+/** A value a workspace writes beside its schema: who writes it, by names, and where in it. */
+export type WrittenExample = { item: string; at: string; schema: string; body: string };
+
+/** One that does not meet its schema, with each field and why. */
+export type BrokenExample = { item: string; at: string } & ContractDifferences;
+
+type Pair = { at: string; schema: unknown; body: unknown };
+
+/** The shape and the payload of a message of JSON; a request of GraphQL keeps an id there. */
+function payloadOf({ kind, body }: CollectionItem): Pair[] {
+    const type = body['payloadType'] ?? 'json';
+
+    if (type !== 'json' || effectiveItemKind(kind, body) === GRAPHQL_REQUEST_ITEM_KIND) {
+        return [];
+    }
+
+    return [{ at: '/payload', schema: body['schema'], body: body['payload'] }];
+}
+
+/** What a request sends, when it is JSON. */
+function sentOf({ body }: CollectionItem): Pair[] {
+    const sent = asRecord(body['body']);
+
+    if (sent['type'] !== 'json') {
+        return [];
+    }
+
+    return [{ at: '/body', schema: body['bodySchema'], body: sent['content'] }];
+}
+
+/** The examples a request keeps. */
+function answersOf({ body }: CollectionItem): Pair[] {
+    const examples = body['examples'];
+
+    return (Array.isArray(examples) ? examples : []).map(asRecord).map((example) => ({
+        at: `/examples/${String(example['name'])}`,
+        schema: example['schema'],
+        body: example['body'],
+    }));
+}
+
+/** Each pair with a text on both sides, under whoever writes it. */
+function writtenBy(item: string, pairs: readonly Pair[]): WrittenExample[] {
+    return pairs.flatMap(({ at, schema, body }) =>
+        typeof schema === 'string' && typeof body === 'string' ? [{ item, at, schema, body }] : [],
+    );
+}
+
+function inLevel(level: WorkspaceFolderNode, above: string): WrittenExample[] {
+    const path = above === '' ? level.name : `${above}/${level.name}`;
+    const shared = (level.settings.responses ?? []).map(({ name, schema, body }) => ({
+        at: `/responses/${name}`,
+        schema,
+        body,
+    }));
+
+    return [
+        ...writtenBy(path, shared),
+        ...level.items.flatMap((item) =>
+            writtenBy(`${path}/${item.name}`, [
+                ...sentOf(item),
+                ...payloadOf(item),
+                ...answersOf(item),
+            ]),
+        ),
+        ...level.folders.flatMap((folder) => inLevel(folder, path)),
+    ];
+}
+
+/** Every value of a workspace written beside its schema: examples, bodies and payloads. */
+export function writtenExamples({ collections }: WorkspaceData): WrittenExample[] {
+    return collections.flatMap((collection) => inLevel(collection, ''));
+}
+
+/** Those that do not meet their schema, by the rule a write tells `exampleMismatches` with. */
+export async function brokenExamples(
+    written: readonly WrittenExample[],
+    models: NamedSchemas,
+): Promise<BrokenExample[]> {
+    const found: BrokenExample[] = [];
+
+    await loadSchemaChecker();
+
+    // One at a time: thousands of them share the compiled schemas, and nothing waits on disk.
+    for (const { item, at, schema, body } of written) {
+        const differs = await exampleMismatch({ schema, body }, models);
+
+        if (differs !== undefined) {
+            found.push({ item, at, ...differs });
+        }
+    }
+
+    return found;
+}
