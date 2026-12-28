@@ -17,7 +17,7 @@
         "@mandor/schema": "0.0.0",
         "@mandor/shell": "0.0.0",
         "@mandor/ui": "0.0.0",
-        "mermaid": "12.4.1",
+        "mermaid": "13.0.0",
         "react": "19.3.1",
         "zustand": "5.1.0"
     },

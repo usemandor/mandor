@@ -1,8 +1,3 @@
-// The typings of the built bundle are ambient, and an import cannot carry an ambient declaration
-// into the projects that read this file: only a reference does.
-// eslint-disable-next-line @typescript-eslint/triple-slash-reference
-/// <reference path="./mermaid-bundle.d.ts" />
-
 /** What comes back from drawing: a picture and its natural size, or why it did not come out. */
 export type DiagramDrawing =
     | { height: number; kind: 'drawn'; src: string; width: number }
@@ -35,9 +30,13 @@ function themeVariables(): Record<string, string> {
         noteBkgColor: colour('--markdown-canvas-subtle'),
         noteBorderColor: colour('--markdown-border'),
         noteTextColor: colour('--markdown-fg'),
+        pieOuterStrokeColor: colour('--markdown-border'),
+        pieStrokeColor: colour('--markdown-border'),
         primaryBorderColor: colour('--markdown-border'),
         primaryColor: colour('--markdown-canvas'),
         primaryTextColor: colour('--markdown-fg'),
+        rowEven: colour('--markdown-canvas-subtle'),
+        rowOdd: colour('--markdown-canvas'),
         secondaryColor: colour('--markdown-canvas-subtle'),
         tertiaryColor: colour('--markdown-canvas'),
         textColor: colour('--markdown-fg'),
@@ -72,20 +71,19 @@ function asPicture(svg: string): DiagramDrawing {
 }
 
 /**
- * Draws one diagram inside `stage`, an element of the page that is out of sight, and lets the
- * drawing go. Mermaid measures its labels in the page, and the stylesheet of the stage is what
- * gives them the type they are painted in, since the style Mermaid writes for itself is one the
- * window does not apply. The library is loaded the first time a doc carries a diagram, not before.
+ * Draws one diagram, its colours written in the drawing itself: Mermaid otherwise leaves them in
+ * the style of its root, which the picture does not keep. The library is loaded the first time a
+ * doc carries a diagram, not before.
  *
- * It is loaded as the bundle Mermaid ships built: its entry point pulls two thousand modules of
- * its dependencies into the build of each app, which then runs out of memory putting them together.
+ * It is loaded by its entry point: each kind of diagram is a module of its own, and the bundle
+ * Mermaid ships built names them in a way the build of the apps does not follow.
  */
-export async function drawDiagram(source: string, stage: HTMLElement): Promise<DiagramDrawing> {
-    const { default: mermaid } = await import('mermaid/dist/mermaid.esm.min.mjs');
+export async function drawDiagram(source: string): Promise<DiagramDrawing> {
+    const { default: mermaid } = await import('mermaid');
 
     mermaid.initialize({
         fontFamily: FAMILY,
-        htmlLabels: false,
+        output: { cssVariables: false },
         securityLevel: 'strict',
         startOnLoad: false,
         theme: 'base',
@@ -96,12 +94,10 @@ export async function drawDiagram(source: string, stage: HTMLElement): Promise<D
         await mermaid.parse(source);
         drawn.count += 1;
 
-        const { svg } = await mermaid.render(`doc-diagram-${String(drawn.count)}`, source, stage);
+        const { svg } = await mermaid.render(`doc-diagram-${String(drawn.count)}`, source);
 
         return asPicture(svg);
     } catch (error) {
         return { kind: 'failed', message: error instanceof Error ? error.message : String(error) };
-    } finally {
-        stage.replaceChildren();
     }
 }
