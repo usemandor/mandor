@@ -84,5 +84,14 @@ export const NEW_EXAMPLES = outlinedList(
     z.array(NEW_EXAMPLE),
 ).optional();
 
+const RESPONSES_OUTLINE =
+    'Answers every request below may get, each as save_example takes it, without request, id and expectedHash. The whole list; null takes them away. Request only.';
+
+/** The responses a collection or folder hands down: examples with no request of their own. */
+export const NEW_RESPONSES = outlinedList(RESPONSES_OUTLINE, z.array(NEW_EXAMPLE))
+    .nullable()
+    .optional()
+    .describe(RESPONSES_OUTLINE);
+
 /** An example as save_example was asked for it, its request still out. */
 export type ExampleSent = Omit<z.infer<typeof SAVE_EXAMPLE_INPUT>, 'id' | 'expectedHash'>;

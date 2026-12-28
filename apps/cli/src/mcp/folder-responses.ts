@@ -1,14 +1,13 @@
-import { writtenWarnings } from '@mandor/runner';
 import { folderSettingsSchema, type RequestExample } from '@mandor/schema';
 import { nodePlaces, writeFolderSettings } from '@mandor/store-fs';
 
 import { assertStillRead } from './as-read.js';
 import { type ExampleChange, GROUP_OF_RESPONSES } from './example-change.js';
-import { heldSettings } from './folder-settings-tools.js';
+import { responseWarnings } from './folder-warnings.js';
+import { heldSettings } from './held-settings.js';
 import type { WrittenItem } from './item-writes.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, type NodePlace } from './node-place.js';
-import { withSimilarModels } from './similar-models.js';
 import { validated } from './validated.js';
 import { assertApp } from './workspace-app.js';
 import { writtenInRepo } from './written-in-repo.js';
@@ -58,11 +57,7 @@ export async function editFolderResponses(
             return { id: place.id, hash: (await heldSettings(place)).hash, name };
         },
     });
-    const at = { root: repo.root, workspaceId: workspace.id };
-    const warnings = await writtenWarnings(
-        { kind: GROUP_OF_RESPONSES, body: { responses: left.examples } },
-        at,
-    );
+    const warnings = await responseWarnings(place.found, left.examples);
 
-    return { ...written, ...(await withSimilarModels(warnings, at)), name: left.name };
+    return { ...written, ...warnings, name: left.name };
 }
