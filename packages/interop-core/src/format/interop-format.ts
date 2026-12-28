@@ -16,7 +16,16 @@ export type FormatDocument = Record<string, unknown>;
 export type InteropFile = { path: string; text: string };
 
 /** What an import carries: the name the document gave itself, and what the workspace holds of it. */
-export type InteropRead = { name: string; resources: ImportResource[] };
+export type InteropRead = {
+    name: string;
+    resources: ImportResource[];
+    /**
+     * The same document as it comes in whole, for a format whose requests can lean on the
+     * environment and the auth of a workspace: a plan takes it in place of `resources` where the
+     * document already leans on the one it goes into.
+     */
+    leaning?: ImportResource[] | undefined;
+};
 
 /** One file of an export, still data: the path it takes inside what the user picked. */
 export type FormatFile = {

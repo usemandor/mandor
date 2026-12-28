@@ -368,7 +368,9 @@ test falla si pierde algo sin declararlo.
   conexión cubre todo lo que el documento dice de ella. Un entorno nunca se quita, ni al reemplazar
   ni con `--prune`: guarda valores que no están en ningún documento. Un OpenAPI no trae entornos por
   esta puerta, porque su `baseUrl` chocaría con el que esté puesto: sus requests llevan la dirección
-  del primer servidor, y la fila dice cuántos había. La conexión de un AsyncAPI entra lista para
+  del primer servidor, y la fila dice cuántos había. Salvo donde ese mismo documento ya entró entero
+  y su entorno o el auth del workspace siguen ahí: vuelve a entrar como entonces, también las
+  operaciones nuevas, apoyado en `{{baseUrl}}` y en el auth que hereda. La conexión de un AsyncAPI entra lista para
   abrirse: la dirección con los valores que trae el documento, y `{{nombre}}` donde no trae ninguno
   (`serverVariablesFilled` nombra unas y otras), y la primera de sus formas de autenticarse que Mandor tiene, por rellenar. Un AsyncAPI es el mismo
   de una versión a otra por su `id` o, si no lo trae, por su título, como un OpenAPI. Trae el contrato
