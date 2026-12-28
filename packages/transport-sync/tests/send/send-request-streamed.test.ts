@@ -285,9 +285,10 @@ describe('sending a body that is read as it goes', () => {
     });
 
     it('keeps the answer of a server that replies without reading the body, and closes it', async () => {
-        const origin = await listening((_incoming, response) => {
-            response.writeHead(413, { connection: 'close' });
-            response.end('too big');
+        // It leaves the connection for the client to close, as servers do: Windows throws away an
+        // answer not read yet when the other side cuts with a body still on its way.
+        const origin = await listening((incoming) => {
+            incoming.socket.write('HTTP/1.1 413 No\r\nContent-Length: 0\r\n\r\n');
         });
         const readings = { closed: 0 };
         const body: StreamedBody = {
