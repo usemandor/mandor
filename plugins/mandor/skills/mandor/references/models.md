@@ -32,7 +32,9 @@ One call for all of them: the types of an API go together and may call each othe
 
 Read `missingModels` in the answer of any write: a name no model has, with `similar` when one
 resembles it. It is saved all the same, and nothing is judged by that call until the name is right.
-`schemaErrors` says a schema that does not read.
+`schemaErrors` says a schema that does not read, and `uncheckedModels` a model it calls that
+cannot judge it. Each schema answers only for what it writes itself, so fix a mistake where
+`schemaErrors` tells it: whoever calls that model is then fine.
 
 ## Read and change
 

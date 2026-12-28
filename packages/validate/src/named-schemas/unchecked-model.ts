@@ -1,10 +1,10 @@
 /**
  * A model a schema calls and cannot judge by: none has the name, the one that does cannot be
- * read, or it is written for another draft than the rest of the schema.
+ * read, it is written for another draft than the rest of the schema, or what it writes is wrong.
  */
 export type UncheckedModel = {
     name: string;
-    why: 'missing' | 'unreadable' | 'draft';
+    why: 'missing' | 'unreadable' | 'draft' | 'broken';
     /** The draft of the model, and the one the schema is judged by. */
     written?: string;
     judged?: string;
@@ -13,6 +13,7 @@ export type UncheckedModel = {
 const REASONS: Record<UncheckedModel['why'], (model: UncheckedModel) => string> = {
     missing: () => 'no model is called that',
     unreadable: () => 'it cannot be read as a schema',
+    broken: () => 'its own schema is wrong',
     draft: ({ written, judged }) =>
         `it is written for ${String(written)} and the schema for ${String(judged)}`,
 };

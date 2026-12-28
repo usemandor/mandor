@@ -1,24 +1,26 @@
 import { effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
 import {
+    compileSchema,
     loadSchemaChecker,
     namedRefsIn,
     type NamedSchemas,
+    type OwnFindings,
+    ownJudge,
     type UncheckedPattern,
     uncheckedReason,
 } from '@mandor/validate';
 
 import { calledModels } from '../named-model/called-models.js';
 import { judgedSchema } from '../named-model/judged-schema.js';
-import { type SchemaFinding, schemaError, schemaFindings } from '../named-model/schema-findings.js';
-import type { ContractDifferences } from './contract-differences.js';
+import { type ContractDifferences, uncheckedOf } from './contract-differences.js';
 import { textContract } from './response-contract.js';
 import { type QueryError, type WrittenPlace, writtenQueryErrors } from './written-query.js';
 
 /**
  * What a write says of what it wrote: the schemas that are none, the models they call that are
  * not there or cannot judge them, the patterns no value will be checked against, the examples that
- * do not meet their schema and the query its saved schema refuses. Nothing is refused: what was
- * sent is saved as it came.
+ * do not meet their schema and the query its saved schema refuses. Each schema answers only for
+ * what it writes itself. Nothing is refused: what was sent is saved as it came.
  */
 export type WrittenWarnings = {
     schemaErrors?: { at: string; error: string }[];
@@ -78,7 +80,7 @@ function writtenSchemas(item: WrittenBody): { at: string; text: string }[] {
     return written.flatMap(([at, text]) => (judgeable(text) ? [{ at, text }] : []));
 }
 
-type Written = { at: string; text: string };
+type Written = { at: string; text: string; name?: string };
 
 /** The models the schemas of an item call by name, once each, in the order of the alphabet. */
 export function modelsCalledBy(item: WrittenBody): string[] {
@@ -87,7 +89,7 @@ export function modelsCalledBy(item: WrittenBody): string[] {
     return [...new Set(names)].toSorted((one, other) => one.localeCompare(other));
 }
 
-type Judged = { at: string; finding: SchemaFinding };
+type Judged = { at: string; finding: OwnFindings; patterns: UncheckedPattern[] };
 
 function schemaErrorsOf(judged: readonly Judged[]) {
     return judged.flatMap(({ at, finding: { error } }) =>
@@ -96,7 +98,7 @@ function schemaErrorsOf(judged: readonly Judged[]) {
 }
 
 function uncheckedPatternsOf(judged: readonly Judged[]) {
-    return judged.flatMap(({ at, finding }) => finding.patterns.map((each) => ({ at, ...each })));
+    return judged.flatMap(({ at, patterns }) => patterns.map((each) => ({ at, ...each })));
 }
 
 function modelWarningsOf(judged: readonly Judged[]) {
@@ -116,13 +118,18 @@ function modelWarningsOf(judged: readonly Judged[]) {
     };
 }
 
+/** Whether a schema cannot check a value, read whole with the models it calls. */
+function checksNothing(schema: string, models: NamedSchemas): boolean {
+    return 'message' in compileSchema(judgedSchema(schema, models).text);
+}
+
 /** The differences of an example that has a body its schema can judge. */
 async function mismatchOf({ name, schema, body }: Example, models: NamedSchemas) {
     if (!judgeable(schema) || !judgeable(body)) {
         return [];
     }
 
-    if (schemaError(judgedSchema(schema, models).text) !== undefined) {
+    if (checksNothing(schema, models)) {
         return [];
     }
 
@@ -141,15 +148,12 @@ function told(warnings: Required<WrittenWarnings> | Required<SchemaWarnings>): W
 }
 
 function schemaWarningsOf(written: readonly Written[], models: NamedSchemas) {
-    const findings = schemaFindings(
-        written.map(({ text }) => text),
-        models,
-    );
-    const judged = written.flatMap(({ at }, index) => {
-        const finding = findings[index];
-
-        return finding === undefined ? [] : [{ at, finding }];
-    });
+    const judge = ownJudge(models);
+    const judged = written.map((each) => ({
+        at: each.at,
+        finding: judge(each),
+        patterns: uncheckedOf(each.text).uncheckedPatterns ?? [],
+    }));
 
     return {
         schemaErrors: schemaErrorsOf(judged),
@@ -158,14 +162,16 @@ function schemaWarningsOf(written: readonly Written[], models: NamedSchemas) {
     };
 }
 
-/** What to say of schemas written on their own, such as those of models. */
+/** What to say of the schemas of models that were written, each by the name of its model. */
 export async function writtenSchemaWarnings(
     { root, workspaceId }: Pick<WrittenPlace, 'root' | 'workspaceId'>,
-    written: readonly Written[],
+    written: readonly { name: string; schema: string }[],
 ): Promise<SchemaWarnings> {
     await loadSchemaChecker();
 
-    const judged = written.filter(({ text }) => judgeable(text));
+    const judged = written.flatMap(({ name, schema }) =>
+        judgeable(schema) ? [{ at: `/${name}/schema`, text: schema, name }] : [],
+    );
     const texts = judged.map(({ text }) => text);
 
     return told(schemaWarningsOf(judged, await calledModels(root, workspaceId, texts)));

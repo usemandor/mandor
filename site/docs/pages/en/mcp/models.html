@@ -30,6 +30,12 @@ description: Read, create, rename and delete the models of a workspace over MCP,
     <a href="{{docs}}cli/validate.html"><code>mandor validate</code></a> names them all.
 </p>
 
+<p>
+    On a write each schema answers only for what it writes itself. <code>schemaErrors</code> tells a
+    mistake by its path in that schema, and a schema that calls a model with one reads it in
+    <code>uncheckedModels</code>. Sending or running still judges by every model it reaches.
+</p>
+
 <h2 id="list_models">list_models</h2>
 
 <p>The models of a workspace, in their folders and their order.</p>

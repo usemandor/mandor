@@ -308,7 +308,10 @@ workspaces/<id>/
   documentos, y moverlo no rompe ninguna llamada. Renombrar reescribe cada schema que lo llama en
   un solo cambio y nombra los scripts que aún escriben el nombre anterior. Uno en uso se borra
   igual y se dice dónde se usa. Un nombre que ningún modelo tiene se avisa, con el parecido; nada
-  se bloquea, y lo que ese `$ref` diría no se juzga. Las dos apps los listan, leen, editan, mueven,
+  se bloquea, y lo que ese `$ref` diría no se juzga. Al escribir, cada schema responde solo por lo
+  que él mismo escribe: sus errores con la ruta en su texto, los nombres que no existen y los
+  modelos que llama y no sirven para juzgar; un bucle de referencias que no avanza en el valor se
+  dice en los que lo forman. Al enviar o correr cuenta todo lo que alcanza. Las dos apps los listan, leen, editan, mueven,
   renombran, borran y deshacen por el puente; todavía no tienen pantalla.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.

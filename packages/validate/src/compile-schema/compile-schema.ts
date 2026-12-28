@@ -27,7 +27,7 @@ const cache = new Map<string, CompiledSchema>();
 
 const WAITING = { ok: false, waiting: true } as const;
 
-const ENDLESS =
+export const ENDLESS =
     'the schema refers to itself without moving into the value, so nothing can be checked against it';
 
 export function compileSchema(source: string): CompileSchemaResult {

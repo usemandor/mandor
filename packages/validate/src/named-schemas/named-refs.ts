@@ -45,7 +45,12 @@ export function namedRefsWritten(text: string): NamedRef[] {
     return namedRefsOf(parse(text, [], { allowTrailingComma: true }));
 }
 
+/** The names of these references, each once. */
+export function namesOf(refs: readonly NamedRef[]): string[] {
+    return [...new Set(refs.map(({ name }) => name))];
+}
+
 /** The names a schema text calls, each once. A text half written is read as far as it goes. */
 export function namedRefsIn(text: string): string[] {
-    return [...new Set(namedRefsWritten(text).map((ref) => ref.name))];
+    return namesOf(namedRefsWritten(text));
 }
