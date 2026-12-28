@@ -51,8 +51,10 @@ describe('a model on disk', () => {
             'models/models.yaml': 'order: []\n',
         });
 
+        // One nobody can read is there, so whoever calls it is not told it is missing.
         expect(await readModelSchemas(workspace.root, 'w1')).toEqual(
             new Map([
+                ['Broken', ''],
                 ['Line', '{"type": "string"}\n'],
                 ['Order', '{"type": "object"}\n'],
             ]),

@@ -87,14 +87,14 @@ describe('a schema that names others', () => {
         const text = '{"properties": {"a": {"$ref": "Falta"}, "b": {"type": "string"}}}';
         const resolved = resolvedSchema(text, new Map());
 
-        expect(resolved.unresolved).toEqual(['Falta']);
+        expect(resolved.unchecked).toEqual([{ name: 'Falta', why: 'missing' }]);
         expect(refusedAt(text, {}, { a: 1, b: 2 })).toEqual(['/b']);
     });
 
     it('takes a schema that is not JSON as one that cannot be resolved', () => {
         const resolved = resolvedSchema('{"$ref": "Roto"}', new Map([['Roto', '{"type":']]));
 
-        expect(resolved.unresolved).toEqual(['Roto']);
+        expect(resolved.unchecked).toEqual([{ name: 'Roto', why: 'unreadable' }]);
         expect(compileSchema(resolved.text)).toMatchObject({ ok: true });
     });
 
@@ -147,7 +147,7 @@ describe('a schema that names others', () => {
 
         expect(resolvedSchema(text, new Map([['interno.json', '{}']]))).toEqual({
             text,
-            unresolved: [],
+            unchecked: [],
         });
     });
 
@@ -179,7 +179,7 @@ describe('a schema that names others', () => {
     ])('hands back the very text %s', (text) => {
         expect(resolvedSchema(text, new Map([['Cliente', '{}']]))).toEqual({
             text,
-            unresolved: [],
+            unchecked: [],
         });
     });
 });

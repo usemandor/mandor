@@ -146,4 +146,30 @@ describe('a schema that calls a model', () => {
         expect(warnings.exampleMismatches).toMatchObject([{ example: 'ok' }]);
         expect(warnings.schemaErrors).toBeUndefined();
     });
+
+    it('never passes a value by a model that cannot judge it', async () => {
+        const models = new Map([['Hero', '{"$schema":"http://json-schema.org/draft-07/schema#"}']]);
+        const schema = '{"$schema":"https://json-schema.org/draft/2020-12/schema","$ref":"Hero"}';
+
+        await expect(textContract(schema, '{}', models)).resolves.toEqual({
+            result: 'unchecked',
+            note:
+                'The model "Hero" was not checked: ' +
+                'it is written for draft-07 and the schema for 2020-12.',
+        });
+    });
+
+    it('warns a write of the model that is there and cannot be read, as that', async () => {
+        await createModel(root, 'payments', { name: 'Blank' });
+
+        const warnings = await writtenWarnings(
+            { kind: 'request', body: { bodySchema: '{"$ref":"Blank"}' } },
+            { root, workspaceId: 'payments' },
+        );
+
+        expect(warnings.missingModels).toBeUndefined();
+        expect(warnings.uncheckedModels).toEqual([
+            { at: '/bodySchema', name: 'Blank', reason: 'it cannot be read as a schema' },
+        ]);
+    });
 });

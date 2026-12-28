@@ -5,6 +5,7 @@ import {
     type NamedSchemas,
     resolvedSchema,
     type UncheckedPattern,
+    uncheckedReason,
 } from '@mandor/validate';
 
 import { calledModels } from '../named-model/called-models.js';
@@ -15,14 +16,16 @@ import { type QueryError, type WrittenPlace, writtenQueryErrors } from './writte
 
 /**
  * What a write says of what it wrote: the schemas that are none, the models they call that are
- * not there, the patterns no value will be checked against, the examples that do not meet their schema and the query its saved schema
- * refuses. Nothing is refused: what was
+ * not there or cannot judge them, the patterns no value will be checked against, the examples that
+ * do not meet their schema and the query its saved schema refuses. Nothing is refused: what was
  * sent is saved as it came.
  */
 export type WrittenWarnings = {
     schemaErrors?: { at: string; error: string }[];
     uncheckedPatterns?: ({ at: string } & UncheckedPattern)[];
     missingModels?: { at: string; name: string }[];
+    /** The models that are there and nothing was judged by. */
+    uncheckedModels?: { at: string; name: string; reason: string }[];
     exampleMismatches?: ({ example: string } & ContractDifferences)[];
     queryErrors?: QueryError[];
 };
@@ -93,10 +96,21 @@ function uncheckedPatternsOf(written: readonly Written[], models: NamedSchemas) 
     });
 }
 
-function missingModelsOf(written: readonly Written[], models: NamedSchemas) {
-    return written.flatMap(({ at, text }) =>
-        resolvedSchema(text, models).unresolved.map((name) => ({ at, name })),
+function modelWarningsOf(written: readonly Written[], models: NamedSchemas) {
+    const skipped = written.flatMap(({ at, text }) =>
+        resolvedSchema(text, models).unchecked.map((model) => ({ at, model })),
     );
+    const missing = skipped.filter(({ model }) => model.why === 'missing');
+    const unread = skipped.filter(({ model }) => model.why !== 'missing');
+
+    return {
+        missingModels: missing.map(({ at, model }) => ({ at, name: model.name })),
+        uncheckedModels: unread.map(({ at, model }) => ({
+            at,
+            name: model.name,
+            reason: uncheckedReason(model),
+        })),
+    };
 }
 
 /** The differences of an example that has a body its schema can judge. */
@@ -139,7 +153,7 @@ export async function writtenWarnings(
     return told({
         schemaErrors: schemaErrorsOf(written, models),
         uncheckedPatterns: uncheckedPatternsOf(written, models),
-        missingModels: missingModelsOf(written, models),
+        ...modelWarningsOf(written, models),
         exampleMismatches: mismatches.flat(),
         queryErrors: await writtenQueryErrors(item.body, place),
     });

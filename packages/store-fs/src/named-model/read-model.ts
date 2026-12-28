@@ -38,7 +38,7 @@ function claimingFiles(paths: readonly string[]): [string, string][] {
 
 /**
  * The schema of every model of a workspace, by the name a `$ref` calls it. A file nobody can read
- * is left out, so whoever calls it is told it is missing.
+ * gives an empty one: the model is there, and whoever calls it is told it cannot be read.
  */
 export async function readModelSchemas(root: string, workspaceId: string): Promise<NamedSchemas> {
     const space = modelsSpace(root, workspaceId);
@@ -47,8 +47,8 @@ export async function readModelSchemas(root: string, workspaceId: string): Promi
     const read = await inGroups(claims, async ([name, path]) => {
         const document = await readDocument(join(top, path), parseModelFile);
 
-        return document.ok ? [[name, document.value.schema] as const] : [];
+        return [name, document.ok ? document.value.schema : ''] as const;
     });
 
-    return new Map(read.flat());
+    return new Map(read);
 }

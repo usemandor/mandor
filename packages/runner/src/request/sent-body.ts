@@ -154,7 +154,7 @@ function verdictOf(
     format: Format,
     schema: CompiledSchema,
     value: unknown,
-    { text, missing }: ReturnType<typeof judgedSchema>,
+    { text, skipped }: ReturnType<typeof judgedSchema>,
 ): SentVerdict | undefined {
     const issues = format.judge(schema, value);
 
@@ -164,11 +164,11 @@ function verdictOf(
 
     const left = uncheckedOf(text);
 
-    if (issues.length === 0 && left.uncheckedPatterns === undefined && missing === undefined) {
+    if (issues.length === 0 && left.uncheckedPatterns === undefined && skipped === undefined) {
         return undefined;
     }
 
-    const note = missing === undefined ? {} : { note: missing };
+    const note = skipped === undefined ? {} : { note: skipped };
 
     return { ...differencesOf(issues, value), ...left, ...note };
 }

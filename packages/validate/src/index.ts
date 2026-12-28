@@ -62,6 +62,8 @@ export {
     instanceSuggestionsAt,
     type InstanceHover,
 } from './instance-assist/instance-assist.js';
-export { resolvedSchema, type NamedSchemas } from './named-schemas/resolved-schema.js';
+export { resolvedSchema } from './named-schemas/resolved-schema.js';
+export type { NamedSchemas } from './named-schemas/reached-models.js';
+export { uncheckedReason, type UncheckedModel } from './named-schemas/unchecked-model.js';
 export { namedRefsIn } from './named-schemas/named-refs.js';
 export { withRefRenamed } from './named-schemas/renamed-refs.js';

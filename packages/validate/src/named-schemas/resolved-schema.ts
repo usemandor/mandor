@@ -1,77 +1,25 @@
-import { parse, type ParseError } from 'jsonc-parser';
-
-import { draftOf, idKeyOf } from '../schema-resources/schema-draft.js';
+import { idKeyOf, readsRefAlone } from '../schema-resources/schema-draft.js';
 import { resourcesOf } from '../schema-resources/schema-resources.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
-import { type Addressing, addressModel, asResource } from './model-resource.js';
+import { type Addressing, addressModel, asResource, keepBesideRefs } from './model-resource.js';
 import { type NamedRef, namedRefsOf } from './named-refs.js';
+import {
+    declaredDraft,
+    type NamedSchemas,
+    type Reached,
+    reachedBy,
+    schemaValueOf,
+} from './reached-models.js';
+import type { UncheckedModel } from './unchecked-model.js';
 
-/** JSON Schema texts by the name a `$ref` calls them. */
-export type NamedSchemas = ReadonlyMap<string, string>;
+type Schema = Record<string, unknown>;
 
-/** A schema that stands on its own, and the names it uses that could not be read. */
-export type ResolvedSchema = { text: string; unresolved: string[] };
+/** A schema that stands on its own, and the models it calls that it cannot judge by. */
+export type ResolvedSchema = { text: string; unchecked: UncheckedModel[] };
 
-/** The models a schema reaches, the references that call one, and the names that could not. */
-type Reached = {
-    models: Map<string, unknown>;
-    refs: NamedRef[];
-    unresolved: Set<string>;
-};
-
-/** The value a schema text says, or nothing when it is not JSON: whoever compiles it says so. */
-function schemaValueOf(text: string): unknown {
-    const errors: ParseError[] = [];
-    const value: unknown = parse(text, errors, { allowTrailingComma: true });
-
-    return errors.length === 0 ? value : undefined;
-}
-
-/** Every model the refs reach, straight or through others, read once each so a cycle ends. */
-function reachedBy(refs: NamedRef[], named: NamedSchemas): Reached {
-    const reached: Reached = { models: new Map(), refs: [...refs], unresolved: new Set() };
-
-    // A list walked while it grows: what a model calls is followed after it.
-    for (const { name } of reached.refs) {
-        if (reached.models.has(name) || reached.unresolved.has(name)) {
-            continue;
-        }
-
-        const model = schemaValueOf(named.get(name) ?? '');
-
-        if (model === undefined) {
-            reached.unresolved.add(name);
-        } else {
-            reached.models.set(name, model);
-            reached.refs.push(...namedRefsOf(model));
-        }
-    }
-
-    return reached;
-}
-
-function freeKey(definitions: Map<string, unknown>, name: string): string {
-    let key = name;
-
-    for (let next = 2; definitions.has(key); next += 1) {
-        key = `${name}-${String(next)}`;
-    }
-
-    return key;
-}
-
-/** The definitions of the result: its own, and each model it reaches as a resource of its own. */
-function definitionsOf(root: Record<string, unknown>, { models, refs }: Reached) {
-    const addressing: Addressing = {
-        idKey: idKeyOf(draftOf(root)),
-        taken: new Set(resourcesOf(root).addresses),
-    };
-    const addresses = new Map(
-        [...models].map(([name, model]) => [name, addressModel(model, name, addressing)]),
-    );
-
-    // Each name is pointed at its model; one that cannot be read asks for nothing.
+/** Points each name at the address of its model; one not judged by asks for nothing. */
+function pointAt(refs: NamedRef[], addresses: ReadonlyMap<string, string>): void {
     for (const { name, schema } of refs) {
         const address = addresses.get(name);
 
@@ -81,12 +29,57 @@ function definitionsOf(root: Record<string, unknown>, { models, refs }: Reached)
             schema['$ref'] = address;
         }
     }
+}
+
+/** A key for the definition of a model: nothing points at it, so any free one does. */
+function freeKey(definitions: Map<string, unknown>, name: string): string {
+    // The checker cannot walk a key that means the prototype.
+    const first = name.replace(/^__proto__$/, 'proto');
+    let key = first;
+
+    for (let next = 2; definitions.has(key); next += 1) {
+        key = `${first}-${String(next)}`;
+    }
+
+    return key;
+}
+
+/**
+ * A schema that says no draft takes the one its models say, and what says none with it is read as
+ * that draft reads: an old one would hide what stands beside a reference.
+ */
+function takeDraft(root: Schema, { models, draft }: Reached): void {
+    if (draft === undefined || declaredDraft(root) !== undefined) {
+        return;
+    }
+
+    if (readsRefAlone(draft.name)) {
+        [root, ...models.values()]
+            .filter((document) => declaredDraft(document) === undefined)
+            .forEach(keepBesideRefs);
+    }
+
+    root['$schema'] = draft.declared;
+}
+
+/** The definitions of the result: its own, and each model it reaches as a resource of its own. */
+function definitionsOf(root: Schema, reached: Reached): Map<string, unknown> {
+    const addressing: Addressing = {
+        idKey: idKeyOf(reached.draft?.name),
+        taken: new Set(resourcesOf(root).addresses),
+    };
+    const addresses = new Map(
+        [...reached.models].map(([name, model]) => [name, addressModel(model, name, addressing)]),
+    );
+
+    pointAt(reached.refs, addresses);
+    takeDraft(root, reached);
 
     const own = isRecord(root['$defs']) ? Object.entries(root['$defs']) : [];
     const definitions = new Map<string, unknown>(own);
 
     for (const [name, address] of addresses) {
-        const resource = asResource(models.get(name), address, addressing);
+        const resource = asResource(reached.models.get(name), address, addressing);
 
         definitions.set(freeKey(definitions, name), resource);
     }
@@ -94,19 +87,12 @@ function definitionsOf(root: Record<string, unknown>, { models, refs }: Reached)
     return definitions;
 }
 
-function bundled(
-    root: Record<string, unknown>,
-    refs: NamedRef[],
-    named: NamedSchemas,
-): ResolvedSchema {
-    const reached = reachedBy(refs, named);
+function bundled(root: Schema, refs: NamedRef[], named: NamedSchemas): ResolvedSchema {
+    const reached = reachedBy(root, refs, named);
     const definitions = definitionsOf(root, reached);
     const held = definitions.size > 0 ? { $defs: Object.fromEntries(definitions) } : {};
 
-    return {
-        text: JSON.stringify({ ...root, ...held }),
-        unresolved: [...reached.unresolved],
-    };
+    return { text: JSON.stringify({ ...root, ...held }), unchecked: reached.unchecked };
 }
 
 /**
@@ -120,7 +106,7 @@ export function resolvedSchema(text: string, named: NamedSchemas): ResolvedSchem
     const refs = isRecord(root) ? namedRefsOf(root) : [];
 
     if (!isRecord(root) || refs.length === 0) {
-        return { text, unresolved: [] };
+        return { text, unchecked: [] };
     }
 
     return bundled(root, refs, named);

@@ -3,6 +3,8 @@ import {
     type NamedSchemas,
     nestsTooDeep,
     resolvedSchema,
+    type UncheckedModel,
+    uncheckedReason,
     validateValue,
 } from '@mandor/validate';
 import type { QuickJSContext, QuickJSHandle } from 'quickjs-emscripten-core';
@@ -10,8 +12,8 @@ import type { QuickJSContext, QuickJSHandle } from 'quickjs-emscripten-core';
 /** The name the guest finds the check of a JSON Schema under, before the script runs; the guest then hides it. */
 export const HOST_SCHEMA = 'mandorSchemaCheck';
 
-/** The issues of a value, and one for each model the schema calls that is not there to ask. */
-function issuesOf(found: ReturnType<typeof validateValue>, unresolved: string[]): string[] {
+/** The issues of a value, and one for each model the schema calls that cannot be asked. */
+function issuesOf(found: ReturnType<typeof validateValue>, unchecked: UncheckedModel[]): string[] {
     if (found === null) {
         return ['data could not be checked against the schema'];
     }
@@ -19,8 +21,8 @@ function issuesOf(found: ReturnType<typeof validateValue>, unresolved: string[])
     return [
         ...found.map(({ path, message }) => `data${path} ${message}`),
         // An assertion nobody checked must not pass, and neither does a part of one.
-        ...unresolved.map(
-            (name) => `data was not checked against "${name}": no model is called that`,
+        ...unchecked.map(
+            (model) => `data was not checked against "${model.name}": ${uncheckedReason(model)}`,
         ),
     ];
 }
@@ -40,13 +42,13 @@ export function schemaCheckOf(
         return JSON.stringify({ issues: ['data nests too deep to be checked'] });
     }
 
-    const { text, unresolved } = resolvedSchema(schemaText, models);
+    const { text, unchecked } = resolvedSchema(schemaText, models);
     const compiled = compileSchema(text);
 
     if (compiled.ok) {
         const found = validateValue(compiled.schema, JSON.parse(dataText));
 
-        return JSON.stringify({ issues: issuesOf(found, unresolved) });
+        return JSON.stringify({ issues: issuesOf(found, unchecked) });
     }
 
     const unreadable =

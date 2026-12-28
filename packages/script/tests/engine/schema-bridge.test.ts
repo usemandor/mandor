@@ -127,4 +127,12 @@ describe('a schema that calls a model', () => {
             issues: ['data was not checked against "Hero": no model is called that'],
         });
     });
+
+    it('does not pass by a model that is there and cannot be read, and says so', () => {
+        const blank = new Map([['Hero', '']]);
+
+        expect(JSON.parse(schemaCheckOf(call, '{}', blank))).toEqual({
+            issues: ['data was not checked against "Hero": it cannot be read as a schema'],
+        });
+    });
 });

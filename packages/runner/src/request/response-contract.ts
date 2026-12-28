@@ -107,20 +107,20 @@ function noteOf(...sentences: (string | undefined)[]): { note?: string } {
 function verdictOfIssues(
     issues: SchemaIssue[],
     { value, note }: { value: unknown; note?: string },
-    { text, missing }: Schema,
+    { text, skipped }: Schema,
 ): Verdict {
     const left = uncheckedOf(text);
-    const told = { ...noteOf(note, missing), ...left };
+    const told = { ...noteOf(note, skipped), ...left };
 
     if (issues.length > 0) {
         return { result: 'differs', ...told, ...differencesOf(issues, value) };
     }
 
     if (left.uncheckedPatterns !== undefined) {
-        return { result: 'unchecked', ...told, ...noteOf(note, missing, PARTLY_CHECKED) };
+        return { result: 'unchecked', ...told, ...noteOf(note, skipped, PARTLY_CHECKED) };
     }
 
-    return { result: missing === undefined ? 'matches' : 'unchecked', ...told };
+    return { result: skipped === undefined ? 'matches' : 'unchecked', ...told };
 }
 
 /** The verdict of a schema that can be read on a body that can be judged. */
@@ -149,8 +149,8 @@ async function verdictOf(
         return { result: 'unchecked', note: 'The schema could not be applied to the answer.' };
     }
 
-    // The fields of a model that is not there would all read as undocumented.
-    const extra = schema.missing === undefined ? undocumentedOf(compiled.schema, body.value) : {};
+    // The fields of a model that was not judged by would all read as undocumented.
+    const extra = schema.skipped === undefined ? undocumentedOf(compiled.schema, body.value) : {};
 
     return { ...verdictOfIssues(issues, body, schema), ...extra };
 }

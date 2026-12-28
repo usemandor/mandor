@@ -148,5 +148,5 @@ function schemaMarkOf(schema: string | undefined, text: string, models: NamedSch
         return { schemaUnmet: true };
     }
 
-    return issues === null || judged.missing !== undefined ? { schemaUnchecked: true } : {};
+    return issues === null || judged.skipped !== undefined ? { schemaUnchecked: true } : {};
 }

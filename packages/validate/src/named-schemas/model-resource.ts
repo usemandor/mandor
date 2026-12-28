@@ -46,7 +46,7 @@ export function addressModel(model: unknown, name: string, addressing: Addressin
     return address;
 }
 
-/** The reference of a schema put where a draft that reads it alone still reads what is beside. */
+/** Puts a reference where a draft that reads it alone still reads what is written beside it. */
 function besideRef(schema: Schema): Schema {
     const { $ref, allOf, ...rest } = schema;
 
@@ -55,6 +55,21 @@ function besideRef(schema: Schema): Schema {
     }
 
     return { ...rest, allOf: [...(Array.isArray(allOf) ? (allOf as unknown[]) : []), { $ref }] };
+}
+
+/**
+ * The same over every schema of a document, in place: for one that declares no draft and is
+ * judged by an old one, whose references would hide what it wrote beside them.
+ */
+export function keepBesideRefs(document: unknown): void {
+    for (const { schema } of allSpotsOf(document)) {
+        const kept = besideRef(schema);
+
+        if (kept !== schema) {
+            delete schema['$ref'];
+            schema['allOf'] = kept['allOf'];
+        }
+    }
 }
 
 /**
