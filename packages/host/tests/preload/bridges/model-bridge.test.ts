@@ -19,7 +19,7 @@ describe('the model bridge of the preload', () => {
         await bridge.read(ORDER);
         await bridge.write({ ...ORDER, schema: '{}' });
         await bridge.revert(ORDER);
-        await bridge.uses(ORDER);
+        await bridge.uses({ ...WS, names: ['Order'] });
         await bridge.rename({ ...ORDER, to: 'Purchase' });
         await bridge.delete(ORDER);
         await bridge.createFolder({ ...WS, parent: '', id: 'sales', name: 'Sales' });

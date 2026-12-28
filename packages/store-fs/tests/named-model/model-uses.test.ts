@@ -102,4 +102,18 @@ describe('where a model is used', () => {
 
         expect(schemaTextsOf(document).map(({ at }) => at)).toEqual(['/bodySchema']);
     });
+
+    it('answers for several models in one pass, each file once with every place', async () => {
+        await workspace.dispose();
+        workspace = await modelsWorkspace({
+            'collections/shop/both.yaml': `kind: request\nname: Both\nbodySchema: '{"$ref": "A"}'\nresponseSchemas: {'200': '{"$ref": "B"}'}\n`,
+            'collections/shop/other.yaml': `kind: request\nname: Other\nbodySchema: '{"$ref": "C"}'\n`,
+        });
+
+        const uses = await modelUses(workspace.root, 'w1', ['A', 'B']);
+
+        expect(uses.map(({ name, at }) => [name, at])).toEqual([
+            ['Both', ['/bodySchema', '/responseSchemas/200']],
+        ]);
+    });
 });

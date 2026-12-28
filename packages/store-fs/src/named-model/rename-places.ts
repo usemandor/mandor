@@ -16,7 +16,7 @@ export async function modelRenamePlaces(
 ): Promise<string[]> {
     const { space, folder, file } = await standingModel(root, workspaceId, from);
     const named = treeFileAt(space, childPath(folder, modelFileName(to)));
-    const calling = await callingFiles(root, workspaceId, from);
+    const calling = await callingFiles(root, workspaceId, [from]);
     const rewritten = calling.filter((each) => each.calls.length > 0).map((each) => each.path);
     const moved = [file, named, treeLevelFile(space, folder)];
 

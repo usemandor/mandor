@@ -18,15 +18,13 @@ export function useDoomedUses(workspaceId: string, doomed: readonly ModelNode[])
             const wanted = asked.split('\n');
 
             fireAndForget(
-                Promise.all(wanted.map((name) => bridge.model.uses({ workspaceId, name }))).then(
-                    (results) => {
-                        const uses = results.flatMap((each) => (each.ok ? each.value : []));
+                bridge.model.uses({ workspaceId, names: wanted }).then((result) => {
+                    const uses = result.ok ? result.value : [];
 
-                        if (active) {
-                            setUsed({ asked, count: usesOutside(uses, wanted) });
-                        }
-                    },
-                ),
+                    if (active) {
+                        setUsed({ asked, count: usesOutside(uses, wanted) });
+                    }
+                }),
             );
         }
 

@@ -144,7 +144,7 @@ describe('what a window asks about models as a whole', () => {
         await made('Order');
         await made('Cart', `{"items": ${CALL}}`);
 
-        await expect(screen.call(CHANNELS.modelUses, { name: 'Order' })).resolves.toEqual({
+        await expect(screen.call(CHANNELS.modelUses, { names: ['Order'] })).resolves.toEqual({
             ok: true,
             value: [
                 {

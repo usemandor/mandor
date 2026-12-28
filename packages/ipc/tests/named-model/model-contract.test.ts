@@ -34,12 +34,19 @@ describe('what a window may ask about a model', () => {
         ['delete', modelDeleteRequestSchema, ORDER],
         ['read', modelReadRequestSchema, ORDER],
         ['revert', modelRevertRequestSchema, ORDER],
-        ['uses', modelUsesRequestSchema, ORDER],
         ['write', modelWriteRequestSchema, ORDER],
         ['rename', modelRenameRequestSchema, { ...ORDER, to: 'Purchase' }],
     ])('takes %s by a name that names a file, and no path', (_call, schema, request) => {
         expect(schema.safeParse(request).success).toBe(true);
         expect(schema.safeParse({ ...request, name: '../secrets' }).success).toBe(false);
+    });
+
+    it('asks where several are used by names that name files, one at least', () => {
+        const asked = (names: string[]) => modelUsesRequestSchema.safeParse({ ...WS, names });
+
+        expect(asked(['Order', 'Line']).success).toBe(true);
+        expect(asked(['Order', '../secrets']).success).toBe(false);
+        expect(asked([]).success).toBe(false);
     });
 
     it('asks for one workspace to list them or give their schemas', () => {
@@ -81,7 +88,9 @@ describe('what a window hears back about models', () => {
         expect(modelListResultSchema.parse(await model.list(WS)).ok).toBe(true);
         expect(modelReadResultSchema.parse(await model.read(ORDER)).ok).toBe(true);
         expect(modelSchemasResultSchema.parse(await model.schemas(WS)).ok).toBe(true);
-        expect(modelUsesResultSchema.parse(await model.uses(ORDER)).ok).toBe(true);
+        expect(modelUsesResultSchema.parse(await model.uses({ ...WS, names: ['Order'] })).ok).toBe(
+            true,
+        );
         expect(
             modelRenameResultSchema.parse(await model.rename({ ...ORDER, to: 'Purchase' })).ok,
         ).toBe(true);

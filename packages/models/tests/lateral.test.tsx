@@ -182,4 +182,16 @@ describe('the models in the lateral', () => {
 
         expect(selectOpenResources(shellStore.getState())).toEqual([resourceOf('Order')]);
     });
+
+    it('asks in one go where everything in a folder is used, before deleting it', async () => {
+        const uses = vi.spyOn(bridge.model, 'uses');
+
+        await renderModels();
+        await choose(/Billing/u, 'Delete');
+
+        await waitFor(() => {
+            expect(uses).toHaveBeenCalledWith({ workspaceId: 'events', names: ['Money'] });
+        });
+        expect(uses).toHaveBeenCalledTimes(1);
+    });
 });

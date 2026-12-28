@@ -40,7 +40,7 @@ export function useModelUses(workspaceId: string, name: string): UseGroup[] {
 
         fireAndForget(
             Promise.all([
-                bridge.model.uses({ workspaceId, name }),
+                bridge.model.uses({ workspaceId, names: [name] }),
                 bridge.collections.tree({ workspaceId }),
             ]).then(([uses, tree]) => {
                 if (active && uses.ok && tree.ok) {
