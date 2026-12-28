@@ -185,7 +185,11 @@ describe('changing models', () => {
 
         expect(answer['renamed']).toBe(2);
         expect(answer['review']).toEqual([
-            { id: 'payments/orders/create', name: 'Create', at: ['/scripts/onResponse/source'] },
+            {
+                id: 'payments/orders/create',
+                name: 'POST Create',
+                at: ['/scripts/onResponse/source'],
+            },
         ]);
         expect(answer.id).toBe(`${TOP}/Row.model.yaml`);
         expect((await readModel(fixture.root, WORKSPACE, 'Order')).schema).toContain('"Row"');

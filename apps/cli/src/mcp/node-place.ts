@@ -11,6 +11,9 @@ import { assertApp } from './workspace-app.js';
 /** A node of a workspace, found: the workspace it lives in, its path there and its id. */
 export type NodePlace = { found: FoundWorkspace; path: string; id: string };
 
+/** One found by its names, with the address that says it alone. */
+type NamedPlace = NodePlace & { written?: string | undefined };
+
 /** The id a tool hands out for a node: the id of its workspace and its path, as `ls` prints it. */
 export function nodeIdOf(workspaceId: string, path: string): string {
     return `${workspaceId}/${path}`;
@@ -84,24 +87,25 @@ export function isNodeId(found: readonly FoundWorkspace[], written: string): boo
     return found.some(({ workspace }) => workspace.id === first);
 }
 
-function candidateLine({ found, id }: NodePlace): string {
+function candidateLine({ found, id, written }: NamedPlace): string {
     const { workspace, repo } = found;
+    const address = written === undefined ? '' : `"${written}"  `;
 
-    return `  ${id}  (${APP_LABELS[APP_OF_KIND[workspace.kind]]} · ${repo.origin})`;
+    return `  ${address}${id}  (${APP_LABELS[APP_OF_KIND[workspace.kind]]} · ${repo.origin})`;
 }
 
 /** The nodes an address by names reaches; a whole workspace is no node. */
 async function namedPlaces(
     found: readonly FoundWorkspace[],
     written: string,
-): Promise<NodePlace[]> {
+): Promise<NamedPlace[]> {
     const targets = await addressTargets(found, nameAddress(written));
 
     return targets.flatMap((target) =>
-        target.places.flatMap(({ path }) => {
+        target.places.flatMap(({ path, written }) => {
             const id = path === null ? null : nodeIdOf(target.found.workspace.id, path);
 
-            return path === null || id === null ? [] : [{ found: target.found, path, id }];
+            return path === null || id === null ? [] : [{ found: target.found, path, id, written }];
         }),
     );
 }
@@ -133,7 +137,7 @@ export async function writtenNodePlace(
         );
     }
 
-    return only;
+    return { found: only.found, path: only.path, id: only.id };
 }
 
 /** The node an id or an address names, among the workspaces the server serves now. */

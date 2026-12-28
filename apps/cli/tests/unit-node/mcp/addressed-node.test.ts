@@ -65,6 +65,18 @@ describe('a node named by its address', () => {
         expect(gone.deleted.map(({ id }) => id)).toEqual(['payments/orders/list']);
     });
 
+    it('takes the method before the name, as "mandor ls" writes it', async () => {
+        await fixture.request('orders/again', {
+            name: 'List',
+            method: 'DELETE',
+            url: '{{baseUrl}}/echo',
+        });
+
+        const held = await session.json('get_item', { id: 'Payments/Orders/DELETE List' }, HELD);
+
+        expect(held.id).toBe('payments/orders/again');
+    });
+
     it('tells what was written, whole, when nothing has that address', async () => {
         const told = await session.refusal('get_item', { id: 'Payments/Orders/Nope' });
 
@@ -77,6 +89,7 @@ describe('a node named by its address', () => {
         const told = await session.refusal('get_item', { id: 'Payments/Orders/List' });
 
         expect(told).toContain('"Payments/Orders/List" matches 2 places');
+        expect(told).toContain('"Payments/Orders/GET List"  payments/orders/list');
         expect(told).toContain('payments/orders/again');
         expect(told).toContain('payments/orders/list');
     });

@@ -5,6 +5,8 @@ import {
     type WorkspaceData,
 } from '@mandor/interop-core';
 
+import { markedName } from '../address/marked-name.js';
+
 /** How many names one reason lists before it only counts the rest: whoever reads pays for each. */
 const NAMES_PER_REASON = 20;
 
@@ -26,7 +28,8 @@ type Placed = { node: OutlineNode; name: string; inCollection: boolean };
 function placedNodes(nodes: readonly OutlineNode[], above = '', inCollection = false): Placed[] {
     return nodes.flatMap((node) => {
         const label = node.label === '' ? 'workspace settings' : node.label;
-        const name = above === '' ? label : `${above}/${label}`;
+        const marked = markedName(label, node.mark);
+        const name = above === '' ? marked : `${above}/${marked}`;
         const inside = inCollection || node.kind === 'collection';
 
         return [{ node, name, inCollection: inside }, ...placedNodes(node.children, name, inside)];

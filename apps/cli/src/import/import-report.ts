@@ -7,8 +7,10 @@ import type {
     ImportPlanEntryClass,
     ResourcePlace,
 } from '@mandor/interop-core';
+import { itemFileMark } from '@mandor/schema';
 import { heldOf, type HeldSecrets } from '@mandor/store-fs';
 
+import { markedName } from '../address/marked-name.js';
 import { APP_OF_KIND, type AppName } from '../repos/app-names.js';
 import type { CommitOutcome } from '../repos/commit-change.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
@@ -69,6 +71,8 @@ export type ReportSource = {
     /** Whether the scripts were converted before the plan was made. */
     converted: boolean;
     commit: CommitOutcome;
+    /** The method of each request that stood before the write, by its route. */
+    marks: ReadonlyMap<string, string>;
 };
 
 /**
@@ -142,6 +146,13 @@ function reportedOf(
     };
 }
 
+/** An entry under its method: the one the document brings, else the one the request had. */
+function marked(entry: ImportPlanEntry, marks: ReadonlyMap<string, string>): ImportPlanEntry {
+    const mark = itemFileMark(entry.resource?.fields) ?? marks.get(entry.route);
+
+    return { ...entry, name: markedName(entry.name, mark) };
+}
+
 /** The secrets of what goes in: a value held from an entry that stays out is no loss. */
 function secretsWithoutValue(plan: ImportPlan, held: HeldSecrets): string[] {
     const names = plan.entries
@@ -157,7 +168,8 @@ export function importReport(source: ReportSource): ImportReport {
     const { found, plan, applied, commit } = source;
     const byKey = applied === null ? null : new Map(applied.map((each) => [keyOf(each), each]));
     const { workspace, repo } = found;
-    const scripts = scriptsReport(plan.entries, source.converted);
+    const entries = plan.entries.map((entry) => marked(entry, source.marks));
+    const scripts = scriptsReport(entries, source.converted);
 
     return {
         document: source.document,
@@ -169,7 +181,7 @@ export function importReport(source: ReportSource): ImportReport {
             origin: repo.origin,
         },
         dryRun: applied === null,
-        entries: plan.entries.map((entry) => reportedOf(entry, byKey)),
+        entries: entries.map((entry) => reportedOf(entry, byKey)),
         secretsWithoutValue: secretsWithoutValue(plan, source.held),
         ...(scripts === undefined ? {} : { scripts }),
         committed: commit.committed,

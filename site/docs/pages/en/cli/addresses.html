@@ -20,6 +20,10 @@ description: Name a workspace, collection, folder or request by the names the ap
     <li>
         A name keeps its own <code>/</code>, as in <code>"Payments/Orders/GET /orders/{id}"</code>.
     </li>
+    <li>
+        A request may go after its method, as <code>mandor ls</code> writes it:
+        <code>"Payments/Orders/GET /orders/:id"</code> is not the DELETE of the same path.
+    </li>
     <li>Uppercase and lowercase count.</li>
 </ul>
 
@@ -54,8 +58,8 @@ Payments  environment Local · 1 request
     <pre><code class="language-bash">mandor run "Payments/Orders/Get order" --env Local</code></pre>
     <pre class="output wrap">
 error: "Payments/Orders/Get order" matches 2 places. Name one by its id, with --origin too when two share it:
-  --id e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  (Request · Local)
-  --id e7a7w4vx403y/kkr115sdk5kr/g2vkp6s5s3zb  (Request · Local)
+  "Payments/Orders/GET Get order"  --id e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  (Request · Local)
+  "Payments/Orders/DELETE Get order"  --id e7a7w4vx403y/kkr115sdk5kr/g2vkp6s5s3zb  (Request · Local)
 Run "mandor run --help" for its options.</pre>
 </figure>
 

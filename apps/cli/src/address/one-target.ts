@@ -6,11 +6,15 @@ import type { AddressTarget } from './address-targets.js';
 /** The one place an address reaches: a node of a workspace, or the workspace itself (null). */
 export type OneTarget = { found: FoundWorkspace; path: string | null };
 
-function candidateLine({ found, path }: OneTarget): string {
+/** A place as an address by names said it, to copy, when it came of one. */
+type Candidate = OneTarget & { written?: string | undefined };
+
+function candidateLine({ found, path, written }: Candidate): string {
     const { workspace, repo } = found;
     const id = path === null ? workspace.id : `${workspace.id}/${path}`;
+    const address = written === undefined ? '' : `"${written}"  `;
 
-    return `  --id ${id}  (${APP_LABELS[APP_OF_KIND[workspace.kind]]} · ${repo.origin})`;
+    return `  ${address}--id ${id}  (${APP_LABELS[APP_OF_KIND[workspace.kind]]} · ${repo.origin})`;
 }
 
 /**
@@ -19,7 +23,7 @@ function candidateLine({ found, path }: OneTarget): string {
  */
 export function oneTarget(targets: readonly AddressTarget[], text: string): OneTarget {
     const candidates = targets.flatMap(({ found, places }) =>
-        places.map(({ path }) => ({ found, path })),
+        places.map(({ path, written }) => ({ found, path, written })),
     );
     const [only] = candidates;
 
@@ -34,5 +38,5 @@ export function oneTarget(targets: readonly AddressTarget[], text: string): OneT
         );
     }
 
-    return only;
+    return { found: only.found, path: only.path };
 }
