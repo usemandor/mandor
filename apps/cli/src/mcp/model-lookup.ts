@@ -20,9 +20,17 @@ export async function assertModelThere(
     }
 }
 
-/** What a write of a model answers: its id, its name and the hash of what it holds now. */
-export async function modelAnswer(root: string, workspaceId: string, name: string) {
-    const path = childPath(folderOfModel(root, workspaceId, name), modelFileName(name));
+/**
+ * What a write of a model answers: its id, its name and the hash of what it holds now. A write
+ * that knows its folder says it, so the tree is not walked for it.
+ */
+export async function modelAnswer(
+    root: string,
+    workspaceId: string,
+    name: string,
+    folder = folderOfModel(root, workspaceId, name),
+) {
+    const path = childPath(folder, modelFileName(name));
     const text = await MODEL_LINES.text(root, workspaceId, path);
 
     return { id: lineIdOf(MODEL_LINES, workspaceId, path), name, hash: contentHashOf(text) };

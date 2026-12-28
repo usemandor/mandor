@@ -1,17 +1,16 @@
 import { effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
 import {
-    compileSchema,
     loadSchemaChecker,
     namedRefsIn,
     type NamedSchemas,
-    resolvedSchema,
     type UncheckedPattern,
     uncheckedReason,
 } from '@mandor/validate';
 
 import { calledModels } from '../named-model/called-models.js';
 import { judgedSchema } from '../named-model/judged-schema.js';
-import { type ContractDifferences, uncheckedOf } from './contract-differences.js';
+import { type SchemaFinding, schemaError, schemaFindings } from '../named-model/schema-findings.js';
+import type { ContractDifferences } from './contract-differences.js';
 import { textContract } from './response-contract.js';
 import { type QueryError, type WrittenPlace, writtenQueryErrors } from './written-query.js';
 
@@ -53,13 +52,6 @@ function judgeable(text: unknown): text is string {
     return typeof text === 'string' && text.trim() !== '' && !text.includes('{{');
 }
 
-/** Why a text is no schema; nothing when it is one. */
-function schemaError(text: string): string | undefined {
-    const compiled = compileSchema(text);
-
-    return !compiled.ok && 'message' in compiled ? compiled.message : undefined;
-}
-
 function examplesOf(body: Record<string, unknown>): Example[] {
     const { examples } = body;
 
@@ -95,25 +87,21 @@ export function modelsCalledBy(item: WrittenBody): string[] {
     return [...new Set(names)].toSorted((one, other) => one.localeCompare(other));
 }
 
-function schemaErrorsOf(written: readonly Written[], models: NamedSchemas) {
-    return written.flatMap(({ at, text }) => {
-        const error = schemaError(judgedSchema(text, models).text);
+type Judged = { at: string; finding: SchemaFinding };
 
-        return error === undefined ? [] : [{ at, error }];
-    });
+function schemaErrorsOf(judged: readonly Judged[]) {
+    return judged.flatMap(({ at, finding: { error } }) =>
+        error === undefined ? [] : [{ at, error }],
+    );
 }
 
-function uncheckedPatternsOf(written: readonly Written[], models: NamedSchemas) {
-    return written.flatMap(({ at, text }) => {
-        const found = uncheckedOf(judgedSchema(text, models).text).uncheckedPatterns ?? [];
-
-        return found.map((each) => ({ at, ...each }));
-    });
+function uncheckedPatternsOf(judged: readonly Judged[]) {
+    return judged.flatMap(({ at, finding }) => finding.patterns.map((each) => ({ at, ...each })));
 }
 
-function modelWarningsOf(written: readonly Written[], models: NamedSchemas) {
-    const skipped = written.flatMap(({ at, text }) =>
-        resolvedSchema(text, models).unchecked.map((model) => ({ at, model })),
+function modelWarningsOf(judged: readonly Judged[]) {
+    const skipped = judged.flatMap(({ at, finding }) =>
+        finding.unchecked.map((model) => ({ at, model })),
     );
     const missing = skipped.filter(({ model }) => model.why === 'missing');
     const unread = skipped.filter(({ model }) => model.why !== 'missing');
@@ -153,10 +141,20 @@ function told(warnings: Required<WrittenWarnings> | Required<SchemaWarnings>): W
 }
 
 function schemaWarningsOf(written: readonly Written[], models: NamedSchemas) {
+    const findings = schemaFindings(
+        written.map(({ text }) => text),
+        models,
+    );
+    const judged = written.flatMap(({ at }, index) => {
+        const finding = findings[index];
+
+        return finding === undefined ? [] : [{ at, finding }];
+    });
+
     return {
-        schemaErrors: schemaErrorsOf(written, models),
-        uncheckedPatterns: uncheckedPatternsOf(written, models),
-        ...modelWarningsOf(written, models),
+        schemaErrors: schemaErrorsOf(judged),
+        uncheckedPatterns: uncheckedPatternsOf(judged),
+        ...modelWarningsOf(judged),
     };
 }
 

@@ -1,12 +1,6 @@
 import { writtenSchemaWarnings } from '@mandor/runner';
 import { childPath, isModelName, modelFileName } from '@mandor/schema';
-import {
-    createModel,
-    deleteModel,
-    modelLevelFile,
-    modelPlaces,
-    repoRelative,
-} from '@mandor/store-fs';
+import { createModels, modelLevelFile, modelPlaces, repoRelative } from '@mandor/store-fs';
 import { z } from 'zod';
 
 import { modelNames } from '../named-model/model-names.js';
@@ -83,24 +77,6 @@ async function plannedModels(
     }));
 }
 
-/** Writes them in the order sent; one that fails takes away those written before it. */
-async function writeAll(root: string, workspaceId: string, planned: readonly Planned[]) {
-    const made: Planned[] = [];
-
-    try {
-        for (const model of planned) {
-            await createModel(root, workspaceId, model);
-            made.push(model);
-        }
-    } catch (error) {
-        for (const { name, folder } of made) {
-            await deleteModel(root, workspaceId, name, folder);
-        }
-
-        throw error;
-    }
-}
-
 function pathsOf(root: string, workspaceId: string, planned: readonly Planned[]): string[] {
     const files = planned.map(({ folder, name }) => childPath(folder, modelFileName(name)));
     const folders = [...new Set(planned.map(({ folder }) => folder))];
@@ -135,12 +111,12 @@ export async function createdModels(context: McpContext, ask: CreateModelsAsk): 
                 planned.map(({ name }) => name),
                 await modelNames(root, workspaceId),
             );
-            await writeAll(root, workspaceId, planned);
+            await createModels(root, workspaceId, planned);
 
             const created = [];
 
-            for (const { name } of planned) {
-                created.push(await modelAnswer(root, workspaceId, name));
+            for (const { name, folder } of planned) {
+                created.push(await modelAnswer(root, workspaceId, name, folder));
             }
 
             return { created };

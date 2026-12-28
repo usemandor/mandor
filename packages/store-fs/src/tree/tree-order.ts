@@ -47,6 +47,27 @@ export async function placeInTreeLevel(
     await saveTreeOrder(space, folder, orderPlacing(keys, { name: key, before: before ?? null }));
 }
 
+/**
+ * The same for many at once, at the end and in the order given: the level is read once, however
+ * many arrived.
+ */
+export async function placeAllInTreeLevel(
+    space: TreeSpace,
+    folder: string,
+    keys: readonly string[],
+): Promise<void> {
+    const { order } = await readTreeLevel(space, folder);
+
+    if (order.length === 0) {
+        return;
+    }
+
+    const arrived = new Set(keys);
+    const there = (await keysOf(space, folder)).filter((key) => !arrived.has(key));
+
+    await saveTreeOrder(space, folder, [...there, ...keys]);
+}
+
 /** Takes what left a level out of its order. */
 export async function takeFromTreeLevel(
     space: TreeSpace,

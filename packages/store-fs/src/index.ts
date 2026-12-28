@@ -130,7 +130,7 @@ export { renameDocFolder } from './doc/rename-doc-folder.js';
 export { deleteDocFolder } from './doc/delete-doc-folder.js';
 export { moveDocNode, type DocMove } from './doc/move-doc-node.js';
 export { FolderIntoItselfError } from './tree/folder-into-itself-error.js';
-export { createModel } from './named-model/create-model.js';
+export { createModel, createModels } from './named-model/create-model.js';
 export { deleteModel } from './named-model/delete-model.js';
 export {
     createModelFolder,
