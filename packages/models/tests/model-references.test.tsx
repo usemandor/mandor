@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { useModelReferences } from '../src/hooks/useModelReferences.js';
 import { modelIndex } from '../src/lib/model-index.js';
+import { modelSuggestions } from '../src/lib/model-suggestions.js';
 import { modelsStore } from '../src/models-store.js';
+import { AppProviders } from './support/app-providers.js';
 import { folderNode, modelNode, openWorkspace, resourceOf } from './support/model-tree.js';
 
 const TREE = [folderNode('shop', 'Shop', [modelNode('Money', 'shop')]), modelNode('Card')];
@@ -36,7 +38,7 @@ describe('the models by name', () => {
 
 describe('the models a schema editor marks', () => {
     it('notes the folder of each one called, and warns of the one nobody has', () => {
-        const { result } = renderHook(() => useModelReferences(OPTIONS));
+        const { result } = renderHook(() => useModelReferences(OPTIONS), { wrapper: AppProviders });
         const marked = result.current.references?.referencesOf(SCHEMA);
 
         expect(marked?.map(({ name, note, warning }) => [name, note, warning])).toEqual([
@@ -50,7 +52,7 @@ describe('the models a schema editor marks', () => {
     it('marks nothing until the models are listed, and follows the list', () => {
         modelsStore.getState().reset();
 
-        const { result } = renderHook(() => useModelReferences(OPTIONS));
+        const { result } = renderHook(() => useModelReferences(OPTIONS), { wrapper: AppProviders });
 
         expect(result.current.references).toBeUndefined();
 
@@ -62,7 +64,7 @@ describe('the models a schema editor marks', () => {
     });
 
     it('opens the model of a name pressed, in a tab of its own', () => {
-        const { result } = renderHook(() => useModelReferences(OPTIONS));
+        const { result } = renderHook(() => useModelReferences(OPTIONS), { wrapper: AppProviders });
 
         act(() => {
             result.current.references?.onOpen('Money', false);
@@ -70,6 +72,44 @@ describe('the models a schema editor marks', () => {
 
         expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([
             resourceOf('Money'),
+        ]);
+    });
+});
+
+describe('the models offered while a name is written', () => {
+    const DESCRIBED = {
+        ...modelNode('Money', 'shop'),
+        description: '# An amount\nWith its currency.',
+    };
+    const models = modelIndex([folderNode('shop', 'Shop', [DESCRIBED]), modelNode('Card')]);
+
+    it('gives each with its folder and the first line of its description', () => {
+        const [money, card] = modelSuggestions(models, '{"$ref": ""}', 10);
+
+        expect(money).toEqual({
+            filterText: 'Money Shop',
+            from: 10,
+            insertText: 'Money',
+            kind: 'type',
+            label: 'Money',
+            note: 'Shop',
+            summary: 'An amount',
+            to: 10,
+        });
+        expect(card).toMatchObject({ filterText: 'Card', label: 'Card' });
+        expect(card?.summary).toBeUndefined();
+    });
+
+    it('offers nothing outside the name of another schema', () => {
+        expect(modelSuggestions(models, '{"type": ""}', 10)).toEqual([]);
+    });
+
+    it('comes with the options of the editor', () => {
+        const { result } = renderHook(() => useModelReferences(OPTIONS), { wrapper: AppProviders });
+
+        expect(result.current.suggest?.('{"$ref": ""}', 10).map(({ label }) => label)).toEqual([
+            'Money',
+            'Card',
         ]);
     });
 });

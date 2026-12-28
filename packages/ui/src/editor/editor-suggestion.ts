@@ -2,6 +2,8 @@
 export type EditorSuggestion = {
     detail?: string | undefined;
     documentation?: string | undefined;
+    /** What the list is narrowed by while typing, when it is more than the label. */
+    filterText?: string | undefined;
     /**
      * The offset the text it writes starts at, on the line of the caret: what stands between it
      * and the caret is replaced. With none, the word at the caret is.
@@ -21,6 +23,12 @@ export type EditorSuggestion = {
         | 'type'
         | 'variable';
     label: string;
+    /** Said at the far end of its row: where it comes from. */
+    note?: string | undefined;
+    /** Said after the label, in its row: what it is. */
+    summary?: string | undefined;
+    /** The offset what it replaces ends at, on the line of the caret; with none, the caret. */
+    to?: number | undefined;
 };
 
 /** What a caller suggests at a place of a text: the offset is the caret, counted in characters. */

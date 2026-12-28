@@ -1,10 +1,11 @@
 import { useMessages } from '@mandor/i18n';
-import type { EditorOptions, EditorReferences } from '@mandor/ui';
+import type { EditorOptions, EditorReferences, SuggestionsOf } from '@mandor/ui';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { modelIndex } from '../lib/model-index.js';
 import { modelReferences } from '../lib/model-references.js';
+import { modelSuggestions } from '../lib/model-suggestions.js';
 import { openModel } from '../lib/open-model.js';
 import { modelsStore } from '../models-store.js';
 
@@ -14,8 +15,9 @@ function open(name: string, aside: boolean): void {
 }
 
 /**
- * The options of a schema editor, with the models it calls marked in it. Until the models of the
- * workspace are listed nothing is marked: a name is not missing because it was not read yet.
+ * The options of a schema editor, with the models it calls marked in it and offered while one of
+ * their names is written. Until the models of the workspace are listed nothing is marked: a name
+ * is not missing because it was not read yet.
  */
 export function useModelReferences(options: EditorOptions): EditorOptions {
     const messages = useMessages('models');
@@ -37,5 +39,10 @@ export function useModelReferences(options: EditorOptions): EditorOptions {
         };
     }, [listed, messages, nodes]);
 
-    return useMemo(() => ({ ...options, references }), [options, references]);
+    const suggest = useMemo(
+        (): SuggestionsOf => (text, offset) => modelSuggestions(modelIndex(nodes), text, offset),
+        [nodes],
+    );
+
+    return useMemo(() => ({ ...options, references, suggest }), [options, references, suggest]);
 }
