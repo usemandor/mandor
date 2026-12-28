@@ -2,6 +2,7 @@ import { runText } from '../git/run.js';
 import type { HistoryEntry } from './history-entry.js';
 import { HISTORY_PATHS } from './history-paths.js';
 import { HISTORY_FORMAT, parseHistory } from './parse-history.js';
+import { markSelfCalledRenames } from './self-called-renames.js';
 
 /**
  * The changes `log` finds with `args`, newest first. Merges are left out: what they bring is
@@ -31,5 +32,5 @@ export async function logHistory(
         root,
     );
 
-    return parseHistory(output);
+    return markSelfCalledRenames(root, parseHistory(output));
 }

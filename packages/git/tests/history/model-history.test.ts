@@ -1,3 +1,4 @@
+import { renameModel } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { childNames } from '../../src/history/child-names.js';
@@ -17,6 +18,13 @@ const LEVEL = `${MODELS}/models.yaml`;
 const EMPTY = 'schema: ""\n';
 const CALL = 'name: Crear pedido\nurl: /a\nbodySchema: \'{"$ref": "Order"}\'\n';
 const TYPED = 'schema: \'{"type": "object"}\'\n';
+/** A model that calls itself, as a tree does: its text says its own name. */
+const TREE = `schema: |-
+  {
+    "type": "object",
+    "properties": { "next": { "$ref": "Order" } }
+  }
+`;
 
 const EVERY = { show: 'all', query: '', limit: 10 } as const;
 
@@ -62,6 +70,33 @@ describe('the history of the models', () => {
             name: 'Purchase',
             from: 'Order',
         });
+    });
+
+    it('calls a model that calls itself a rename too, though its text changed with it', async () => {
+        const { root } = await origin();
+
+        await saved(root, { [ORDER]: TREE });
+        await renameModel(root, 'shop', 'Order', 'Purchase');
+        await saved(root, {});
+
+        expect((await newest(root))?.title).toMatchObject({
+            verb: 'rename',
+            what: 'model',
+            name: 'Purchase',
+            from: 'Order',
+        });
+    });
+
+    it('keeps apart a model that calls itself and a different one that came', async () => {
+        const { root } = await origin();
+
+        await saved(root, { [ORDER]: TREE });
+        await saved(root, {
+            [ORDER]: null,
+            [PURCHASE]: TREE.replace('Order', 'Purchase').replace('object', 'array'),
+        });
+
+        expect((await newest(root))?.title).toMatchObject({ verb: 'mixed', count: 2 });
     });
 
     it('keeps a model gone and a different one that came apart', async () => {

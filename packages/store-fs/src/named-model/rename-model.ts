@@ -1,10 +1,8 @@
 import { assertModelName, childPath, modelFileName } from '@mandor/schema';
-import { withRefRenamed } from '@mandor/validate';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
 import { applyAllOrNone, type DiskStep } from '../disk/all-or-none.js';
 import { atomicWrite } from '../disk/atomic-write.js';
-import { documentTextWith } from '../disk/document-text.js';
 import { FileReadError } from '../disk/file-read-error.js';
 import { fileExists } from '../disk/file-exists.js';
 import { renameWithRetry } from '../disk/rename-with-retry.js';
@@ -15,15 +13,7 @@ import { isModelNameTaken } from './model-names.js';
 import { type ModelUse, usesOf } from './model-uses.js';
 import { ModelRenameError } from './model-rename-error.js';
 import { modelsSpace } from './models-space.js';
-
-/** The text of a file once its calls to `from` call `to`. */
-function renamedText({ calls, document }: CallingFile, from: string, to: string): string {
-    for (const { node } of calls) {
-        node.value = withRefRenamed(node.value, from, to);
-    }
-
-    return documentTextWith(document, {});
-}
+import { textWithCallsRenamed } from './renamed-text.js';
 
 /** The file a model has now, and where its folder is. A model that is not there is refused. */
 async function standingFile(root: string, workspaceId: string, name: string) {
@@ -41,7 +31,7 @@ async function standingFile(root: string, workspaceId: string, name: string) {
 
 /** Writing a new text over a file that called the model, or its old one back. */
 function rewriteOf(calling: CallingFile, from: string, to: string): DiskStep {
-    const text = renamedText(calling, from, to);
+    const text = textWithCallsRenamed(calling.document, calling.calls, from, to);
 
     return {
         file: calling.path,

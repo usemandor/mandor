@@ -1,7 +1,6 @@
 import { join } from 'node:path';
 
 import { childPath } from '@mandor/schema';
-import { namedRefsIn } from '@mandor/validate';
 import type { Document } from 'yaml';
 
 import { inGroups } from '../disk/in-groups.js';
@@ -9,7 +8,8 @@ import { parsedRead } from '../disk/read-document.js';
 import { readTextOrNull } from '../disk/read-text.js';
 import { treeFilePaths } from '../tree/tree-entries.js';
 import { workspaceDir } from '../workspace/workspace-path.js';
-import { type SchemaText, schemaTextsOf } from './schema-texts.js';
+import { callsTo } from './renamed-text.js';
+import type { SchemaText } from './schema-texts.js';
 import { scriptRefsIn } from './script-refs.js';
 
 /** What of a workspace writes a schema down. */
@@ -62,9 +62,7 @@ async function callingFile(root: string, path: string, name: string): Promise<Ca
         return [];
     }
 
-    const calls = schemaTextsOf(read.document).filter(({ node }) =>
-        namedRefsIn(node.value).includes(name),
-    );
+    const calls = callsTo(read.document, name);
     const scripts = scriptRefsIn(read.value, name);
     const found = calls.length + scripts.length > 0;
 
