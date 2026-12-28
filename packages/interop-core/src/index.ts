@@ -190,6 +190,7 @@ export {
 } from './resource/degradation.js';
 export { withDocumentNotes } from './resource/with-document-notes.js';
 
+export { answeredOnRequests } from './plan/answered-on-requests.js';
 export { fingerprintOf } from './plan/fingerprint-of.js';
 export { collectionFingerprint, folderFingerprint } from './resource/collection-fingerprint.js';
 export { connectionClaimFingerprint } from './resource/connection-claim-fingerprint.js';
@@ -198,6 +199,7 @@ export { environmentFingerprint } from './resource/environment-fingerprint.js';
 export { workspaceFingerprint } from './resource/workspace-fingerprint.js';
 export {
     importPlan,
+    planRewritten,
     type ImportPlan,
     type ImportPlanEntry,
     type ImportPlanEntryClass,

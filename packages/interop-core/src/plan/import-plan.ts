@@ -94,6 +94,30 @@ export function importPlan(
     return { identity, entries: [...planned, ...removalsOf(aligned, existing, speaksFor)] };
 }
 
+/**
+ * The plan with what `rewrite` makes of its resources, each one it writes otherwise compared
+ * again with what stands where the plan already settled it.
+ */
+export function planRewritten(
+    plan: ImportPlan,
+    existing: readonly ExistingResource[],
+    rewrite: (resources: readonly ImportResource[]) => readonly ImportResource[],
+): ImportPlan {
+    const resources = plan.entries.flatMap(({ resource }) => resource ?? []);
+    const made = rewrite(resources);
+    const otherwise = new Map(resources.map((resource, index) => [resource, made[index]]));
+    const standing = bySpot(existing);
+    const entries = plan.entries.map((planned) => {
+        const next = planned.resource === null ? undefined : otherwise.get(planned.resource);
+
+        return next === undefined || next === planned.resource
+            ? planned
+            : entryOf(next, standing.get(spotOf(next)));
+    });
+
+    return { ...plan, entries };
+}
+
 /** What stands on each spot; the first, when two do. */
 function bySpot(existing: readonly ExistingResource[]): ReadonlyMap<string, ExistingResource> {
     return new Map(existing.toReversed().map((each) => [spotOf(each), each]));

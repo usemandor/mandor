@@ -156,3 +156,61 @@ describe('the common responses in a Mandor bundle', () => {
         ]);
     });
 });
+
+/** Three operations that answer 401 with one response of the components. */
+function openapi(description?: string): string {
+    const shared = description === undefined ? {} : { NoSession: { description } };
+    const answers = description === undefined ? {} : { '401': shared401() };
+    const operation = { get: { responses: { '200': { description: 'OK' }, ...answers } } };
+
+    return JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'Pets', version: '1' },
+        paths: { '/a': operation, '/b': operation, '/c': operation },
+        components: { responses: shared },
+    });
+}
+
+function shared401(): { $ref: string } {
+    return { $ref: '#/components/responses/NoSession' };
+}
+
+/** What the plan of this document would write over what is there, by place. */
+async function changesOf(description?: string): Promise<string[]> {
+    const plan = await planOf('first', 'pets.json', openapi(description));
+
+    return plan.entries.filter((entry) => entry.unchanged !== true).map(({ place }) => place);
+}
+
+async function saidAtCollection(): Promise<string[]> {
+    const [collection] = (await dataOf('first')).collections;
+
+    return (collection?.settings.responses ?? []).map(
+        (each) => each.description ?? each.responseDescription ?? '',
+    );
+}
+
+describe('the common responses of an OpenAPI document imported again', () => {
+    beforeEach(async () => {
+        await imported('first', 'pets.json', openapi('Sign in'));
+    });
+
+    it('write nothing while the document says the same', async () => {
+        await expect(changesOf('Sign in')).resolves.toEqual([]);
+    });
+
+    it('change once, on their level, when the document changes one', async () => {
+        await expect(changesOf('Sign in again')).resolves.toEqual(['collection']);
+
+        await imported('first', 'pets.json', openapi('Sign in again'));
+
+        await expect(saidAtCollection()).resolves.toEqual(['Sign in again']);
+        await expect(changesOf('Sign in again')).resolves.toEqual([]);
+    });
+
+    it('go away when the document takes them away', async () => {
+        await imported('first', 'pets.json', openapi());
+
+        await expect(saidAtCollection()).resolves.toEqual([]);
+    });
+});

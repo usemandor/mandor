@@ -24,6 +24,7 @@ import { withGlobalClashes } from './global-clashes.js';
 import { holdSecrets, type HeldSecrets } from './held-secrets.js';
 import { existingModelsOf, existingResourcesOf } from './import-existing.js';
 import { keepCalledModels } from './keep-called-models.js';
+import { answeringKeptLevels } from './kept-level-responses.js';
 
 /** What an app keeps of an import: the kinds of leaf it stores and the settings of its folders. */
 export type ImportKeeps = {
@@ -38,6 +39,8 @@ export type ImportPlanAsk = ImportKeeps & {
     half?: ImportHalf | undefined;
     /** The workspace the plan is compared with; none compares with nothing, as a new one. */
     workspaceId?: string | undefined;
+    /** Set when the plan writes over what a person set, which only replacing does. */
+    overEdits?: boolean | undefined;
     /** Takes the values of the secrets the document brings, which the plan carries blank. */
     held: HeldSecrets;
     /** The collections of the workspace compared with; all of them without. */
@@ -130,7 +133,13 @@ export async function buildImportPlan(
         ? (await readGlobals(root)).variables
         : [];
 
-    const shown = docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings));
+    const shown = docsNamedAsStored(
+        leaveOutUnstored(
+            await answeringKeptLevels(root, ask, plan, standing),
+            stores,
+            folderSettings,
+        ),
+    );
     const whole = async (): Promise<ImportPlan> =>
         ask.half === undefined
             ? shown
