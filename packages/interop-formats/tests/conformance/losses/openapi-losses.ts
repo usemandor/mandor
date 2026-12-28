@@ -102,6 +102,12 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.notInheritedResponses`, { note: 'exampleDetailsDropped' }),
     ...MOVED_UP,
+    // One that a single operation answers is common to nobody: it comes back on that operation.
+    row(
+        `${REQUEST}.examples`,
+        { filledIn: 'the only request that takes the response carries it' },
+        ({ was }) => was === undefined,
+    ),
     row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     // The media type of the answer says its type: a header that says more has no other place.
     row(
