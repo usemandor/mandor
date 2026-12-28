@@ -7,15 +7,14 @@ import { DocView } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
 
-// Mermaid lays a diagram out by measuring its words in the page, and jsdom measures nothing:
-// the library stands in for itself here with the SVG it would hand back.
+// The library stands in for itself here with the SVG it would hand back.
 const mermaid = vi.hoisted(() => ({
     initialize: vi.fn(),
     parse: vi.fn<(source: string) => Promise<unknown>>(),
     render: vi.fn<() => Promise<{ svg: string }>>(),
 }));
 
-vi.mock('mermaid/dist/mermaid.esm.min.mjs', () => ({ default: mermaid }));
+vi.mock('mermaid', () => ({ default: mermaid }));
 
 const SOURCE = 'graph TD\n  A --> B';
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120"><g/></svg>';
